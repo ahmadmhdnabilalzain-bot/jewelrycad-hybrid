@@ -93,10 +93,10 @@ def check_construction_changes():
     # Deliverables and casting schedule follow the decision.
     assert "CAST IN PLACE" in cz["deliverables"]["spec_sheet"][0]
     assert "SET AFTER CASTING" in di["deliverables"]["spec_sheet"][0]
-    assert cz["casting"]["process"] == "stone-in-place" and cz["casting"]["flask_max_c"] <= 680
-    assert "no boric acid" in cz["casting"]["investment"]
+    assert cz["casting"]["process"] == "stone-in-place" and cz["casting"]["burnout_max_c"] <= 630
+    assert "no boric acid" in cz["casting"]["investment"].lower()
     d_cip = P.construction_rules("diamond_lab", "round", 1.2, 18, "pave")["casting"]
-    assert d_cip["flask_max_c"] <= 630 and "boric" in d_cip["investment"]
+    assert d_cip["flask_max_c"] <= 530 and "boric acid by weight" in d_cip["investment"]
     # The spec-sheet carat estimate uses the stone's own density.
     assert cz["export_stone"]["extra"]["density"] > 5.0
 
@@ -125,12 +125,13 @@ def check_options():
         assert k in keys, f"{k} missing from colourless options {keys}"
     assert "emerald" not in keys and "ruby" not in keys
     assert sum(o["recommended"] for o in opts) == 1
+    assert set(keys[:4]) == {"cz", "moissanite", "diamond_lab", "diamond_natural"}, keys
     for o in opts:
         assert o["pros"] and o["cons"] and o["labels"] and o["price_tier"] in P.PRICE_ORDER
     green = P.options_for({"category": "ring", "stones": [{"role": "centre", "size_mm": 7.0,
                                                            "setting": "prong", "colour": "green"}]})
     em = next(o for o in green if o["stone_type"] == "emerald")
-    assert not em["cast_in_place"] and em["changes"], em
+    assert em["cast_in_place"] == "none" and em["changes"], em
     assert any("occasional wear" in c for c in em["cons"])
     # The stone the photo shows comes first when the reader identified it.
     spec["stones"][0]["stone_type"] = "moissanite"
