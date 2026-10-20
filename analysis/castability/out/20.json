@@ -1,6 +1,6 @@
 {
  "file": "release:designer/20.stl",
- "units": "mm",
+ "units": "mm (max extent 54.3 \u2265 8)",
  "input_faces": 966830,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 3,
-  "seconds": 6.7
+  "seconds": 3.7
  },
  "kind": "figurative parts",
  "bbox_mm": [
@@ -56,6 +56,11 @@
    "plate_below_pave_gauge_mm2": 495.5,
    "tips_below_fail_floor": 6,
    "verdict": "warn",
+   "reasons": [
+    "6 small thin tips/rims (cosmetic)",
+    "8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -77,10 +82,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.065,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -102,10 +109,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.065,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.03
+     "area_beyond_mm2": 0.03,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -127,10 +136,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.067,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -198,10 +209,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.08,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -223,10 +236,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.086,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -271,10 +286,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.101,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -396,10 +413,34 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "13 masses need their own feeder (1 severe)",
+    "254 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 7
+   },
    "cells": 47209,
    "cell_mm": 0.3,
    "parts": 3,
    "hot_spot_sprues_max_per_part": 7,
+   "hot_spot_grid": {
+    "median": 7.0,
+    "min": 6,
+    "max": 7,
+    "counts": [
+     7,
+     6,
+     7,
+     7,
+     7,
+     6,
+     7,
+     6,
+     7
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1064,6 +1105,9 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "126 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.0
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -1084,7 +1128,9 @@
      "area_mm2": 0.3,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.101
+     "kind": "tip",
+     "thickness_mm": 0.101,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1105,7 +1151,9 @@
      "area_mm2": 0.283,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.08
+     "kind": "tip",
+     "thickness_mm": 0.08,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1126,7 +1174,9 @@
      "area_mm2": 0.263,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.072
+     "kind": "tip",
+     "thickness_mm": 0.072,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1443,7 +1493,14 @@
    "inverted_placeholders_removed": []
   },
   "clearance": {
-   "verdict": "fail",
+   "verdict": "warn",
+   "reasons": [
+    "2 gaps, min 0.0369 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": 0.0369
+   },
    "fusing_pairs": [
     {
      "bodies": [
@@ -1456,7 +1513,7 @@
       3.562,
       -0.188
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1469,7 +1526,7 @@
       -3.524,
       -0.223
      ],
-     "level": "fail"
+     "level": "warn"
     }
    ],
    "n_fusing_pairs": 2,
@@ -1501,6 +1558,11 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
- "seconds": 116.1
+ "verdict": "warn",
+ "extremes": {
+  "flow.hot_feeders": 7,
+  "print.cavity_mm3": 0.0,
+  "clearance.gap": 0.0369
+ },
+ "seconds": 76.2
 }

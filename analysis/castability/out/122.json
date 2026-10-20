@@ -1,6 +1,6 @@
 {
  "file": "release:extracted/turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al/alareefi3d/turkish-earring-exclusive-for-the-first-time/122.stl",
- "units": "mm",
+ "units": "mm (max extent 31.2 \u2265 8)",
  "input_faces": 67752,
  "degenerate_faces": 0,
  "repair": {
@@ -51,15 +51,38 @@
    "plate_below_pave_gauge_mm2": 249.9,
    "tips_below_fail_floor": 0,
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {},
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "pass",
+   "reasons": [],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 11472,
    "cell_mm": 0.3,
    "parts": 2,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -232,6 +255,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -247,6 +271,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -278,5 +307,8 @@
   }
  },
  "verdict": "pass",
- "seconds": 14.2
+ "extremes": {
+  "flow.hot_feeders": 1
+ },
+ "seconds": 17.3
 }

@@ -1,6 +1,6 @@
 {
  "file": "release:originals/GLBR-0013.stl",
- "units": "mm",
+ "units": "mm (max extent 105 \u2265 8)",
  "input_faces": 333202,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 30,
   "enclosed_inverted_shells": 15,
   "bodies": 28,
-  "seconds": 3.6
+  "seconds": 3.3
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -68,6 +68,10 @@
     ]
    },
    "verdict": "warn",
+   "reasons": [
+    "3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -143,10 +147,33 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "2 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 32158,
    "cell_mm": 0.3,
    "parts": 28,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 3,
+    "counts": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -776,6 +803,7 @@
     "open (zero-thickness) surfaces 1212.3 mm2 excluded",
     "351 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -1162,7 +1190,14 @@
    ]
   },
   "clearance": {
-   "verdict": "fail",
+   "verdict": "warn",
+   "reasons": [
+    "12 gaps, min 0.1209 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": 0.1209
+   },
    "fusing_pairs": [
     {
      "bodies": [
@@ -1175,7 +1210,7 @@
       -14.13,
       3.485
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1188,7 +1223,7 @@
       -6.057,
       0.397
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1201,7 +1236,7 @@
       -2.02,
       1.0
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1214,7 +1249,7 @@
       -10.093,
       0.924
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1356,6 +1391,10 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
- "seconds": 18.2
+ "verdict": "warn",
+ "extremes": {
+  "flow.hot_feeders": 2,
+  "clearance.gap": 0.1209
+ },
+ "seconds": 25.6
 }

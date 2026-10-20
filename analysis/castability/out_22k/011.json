@@ -84,7 +84,9 @@
      "thickness_mm": 0.07,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -109,7 +111,9 @@
      "thickness_mm": 0.071,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -134,7 +138,9 @@
      "thickness_mm": 0.095,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -159,7 +165,9 @@
      "thickness_mm": 0.117,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1250,7 +1258,9 @@
      "body": 0
     }
    ],
-   "n_suggested_sprues": 39
+   "n_suggested_sprues": 39,
+   "hot_feeder_limit": 21.849999999999998,
+   "reasons": []
   },
   "print": {
    "verdict": "warn",
@@ -1278,7 +1288,8 @@
      "area_mm2": 0.312,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.084
+     "thickness_mm": 0.084,
+     "kind": "tip"
     },
     {
      "centre": [
@@ -1299,7 +1310,8 @@
      "area_mm2": 0.422,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.104
+     "thickness_mm": 0.104,
+     "kind": "tip"
     },
     {
      "centre": [
@@ -1320,7 +1332,8 @@
      "area_mm2": 0.284,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.071
+     "thickness_mm": 0.071,
+     "kind": "tip"
     },
     {
      "centre": [
@@ -1341,7 +1354,8 @@
      "area_mm2": 0.455,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.095
+     "thickness_mm": 0.095,
+     "kind": "tip"
     }
    ],
    "n_min_feature_locations": 4,
@@ -1374,7 +1388,8 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 7441.5 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 7441.5 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314
   },
   "weight": {
    "verdict": "pass",
