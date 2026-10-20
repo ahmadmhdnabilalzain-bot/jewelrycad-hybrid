@@ -307,7 +307,9 @@ def cast_check(man, kind, path=None):
     if path is not None:
         Path(path).write_text(json.dumps(rep, indent=1, default=CA._json_default))
     cl = rep.get('checks', {}).get('clearance', {})
+    th = rep.get('checks', {}).get('thickness', {}).get('thickness_mm', {})
     return {'verdict': rep.get('verdict'), 'checks': {k: v.get('verdict') for k, v in rep.get('checks', {}).items()},
+            'wall_p5_mm': th.get('p5'),
             'bodies': rep.get('repair', {}).get('bodies'), 'fusing_pairs': cl.get('n_fusing_pairs'),
             'touching_pairs': cl.get('touching_pairs'), 'min_gap_mm': cl.get('min_gap_mm'),
             'reasons': {k: v.get('reasons', [])[:3] for k, v in rep.get('checks', {}).items() if v.get('verdict') != 'pass'}}
@@ -384,6 +386,9 @@ def run_one(cid, work, pr, out_dir):
             'notes': 'Cast parts laid out flat; bought: ' + '; '.join(f"{b['item']} {b['spec']} ×{b.get('qty', 1)}" for b in log['bought'])}
     if meta['metal'] not in X.METALS:
         meta['metal'] = f'gold_{KARAT}k_yellow'
+    # the measured wall (castability p5): export's own ray estimate (min_wall_estimate) runs a 32 GB runner out
+    # of memory on a large round part such as a paved head (#68 runs 7-11)
+    meta['min_wall_mm'] = log['castability_flat'].get('wall_p5_mm')
     try:
         files = X.deliver(out_dir / cid, tmesh(flat), stones, meta, findings=finds, stem=cid)
         log['files'] = {k: Path(v).name for k, v in files.items() if not isinstance(v, list)}
@@ -438,6 +443,9 @@ def run_line(cid, work, pr, out_dir):
             'notes': f"{H['n']} identical cast links + box clasp, laid out flat; bought: {H['pins']['item']} {H['pins']['spec']} ×{H['pins']['qty']}"}
     if meta['metal'] not in X.METALS:
         meta['metal'] = f'gold_{KARAT}k_yellow'
+    # the measured wall (castability p5): export's own ray estimate (min_wall_estimate) runs a 32 GB runner out
+    # of memory on a large round part such as a paved head (#68 runs 7-11)
+    meta['min_wall_mm'] = log['castability_flat'].get('wall_p5_mm')
     try:
         files = X.deliver(out_dir / cid, tmesh(flat), stones, meta, stem=cid)
         log['files'] = {k: Path(v).name for k, v in files.items() if not isinstance(v, list)}
