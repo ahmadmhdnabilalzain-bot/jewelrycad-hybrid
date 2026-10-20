@@ -99,8 +99,8 @@ jobs:
           mkdir -p "$DIR"
           # real errors must fail here, or generate would re-pay for outputs that already exist
           names=$(gh release view "$RESULTS" --json assets -q '.assets[].name')
-          if echo "$names" | grep -qE '\.(glb|task\.json|input\.png|preprocess\.json|views\.json|png)$'; then
-            gh release download "$RESULTS" -p '*.glb' -p '*.task.json' -p '*.input.png' -p '*.preprocess.json' -p '*.view_*.png' -D "$DIR" --skip-existing
+          if echo "$names" | grep -qE '(\.glb|\.task\.json|\.input\.png|\.preprocess\.json|\.png|ledger\.json)$'; then
+            gh release download "$RESULTS" -p '*.glb' -p '*.task.json' -p '*.input.png' -p '*.preprocess.json' -p '*.view_*.png' -p ledger.json -D "$DIR" --skip-existing
           fi
           gh release download training-data-v1 -p training_originals.zip -p training.sha256 -D /tmp/td
           (cd /tmp/td && sha256sum -c --ignore-missing training.sha256)
