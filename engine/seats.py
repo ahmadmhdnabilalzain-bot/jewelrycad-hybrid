@@ -74,6 +74,7 @@ RULES = {
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
     "bead_embed": 0.2,
+    "halo_tier_gap": 0.35,         # halo: centre prong bottoms over the bead tips (≥ 0.3 clearance, #84)
     "bead_rail_offset": 0.31,  # rg154: rails at ±0.31 × stone off a single stone line
     # rg168 halo: beads on r 1.87 at 18° between 0.95 stones on r 1.50 → centres 0.641 apart, girdle overlap
     # ≈ 0.15 × bead Ø (rg154 rail ≈ 0.29). 4 beads per melee at the prong rule's 1/3 buried 15 % of a melee.
@@ -605,7 +606,9 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
     bead = _cached("bead", bd, bead_height, RULES["bead_embed"])
     st.retainers.append(m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames], m3d.OpType.Add))
     # host metal above the plate would bury the melee: clear the halo annulus up to under the centre cup
-    lift = bead_height + 0.25                            # centre prong bottoms clear the bead tips
+    # centre prong bottoms (prong_embed below the centre's surface) clear the bead tips by the 0.3 casting
+    # clearance (CONVENTIONS §5: a narrower resin gap fuses in the flask)
+    lift = bead_height + RULES["prong_embed"] + RULES["halo_tier_gap"]
     post_r = max(min(c / 2, R - m / 2 - 0.05), (hole_ratio or 0.3) * c / 2 + 0.3)
     slab = (m3d.Manifold.cylinder(lift - 0.25, od / 2 + 0.3, od / 2 + 0.3, 96)
             - m3d.Manifold.cylinder(lift, post_r, post_r, 96).translate([0, 0, -0.1]))

@@ -201,6 +201,9 @@ def main():
         assert len(halo.meta["centre"]["prong_xy"]) == n_pr
         # the centre prongs start above the bead tips: nothing the centre holds is shared with the halo
         assert halo.meta["centre_lift"] - S.RULES["prong_embed"] > halo.meta["bead_height"]
+        # ... by the 0.3 casting clearance: at 0.05 the resin gap fuses and repair's voxel path leaves specks
+        gap = halo.retainers[0].min_gap(m3d.Manifold.batch_boolean(halo.retainers[1:], m3d.OpType.Add), 1.0)
+        assert gap >= 0.3 - 1e-6, (c, mel, round(gap, 3))
 
     print(f"seats OK: {len(gems)} stones, {len(pave.meta['bead_frames'])} beads, "
           f"volume {out.volume():.1f} mm³, watertight")
