@@ -62,14 +62,14 @@
   "volume_after": 1913.3
  },
  "pave": {
-  "stones": 447,
+  "stones": 414,
   "stone_d": 1.0,
   "pitch_rule": 1.05,
-  "front_stones": 309,
-  "gap_fill_stones": 95,
-  "smaller_fill_stones": 43,
+  "front_stones": 2,
+  "gap_fill_stones": 395,
+  "smaller_fill_stones": 17,
   "girdle_clash_dropped": 0,
-  "beads": 632,
+  "beads": 592,
   "bead_d": 0.4,
   "bead_height": 0.75,
   "hole_d": 0.45,
@@ -77,12 +77,12 @@
   "skin": 0.9,
   "seat_depth": 0.33,
   "conforming_shells": true,
-  "open_back_or_through": 9,
-  "blind_holes": 69,
-  "region_area_mm2": 481.03,
-  "density_stones_per_mm2": 0.929,
-  "chips_dropped": 359,
-  "faces": 868844,
+  "open_back_or_through": 5,
+  "blind_holes": 54,
+  "region_area_mm2": 483.57,
+  "density_stones_per_mm2": 0.856,
+  "chips_dropped": 232,
+  "faces": 790634,
   "decimated": "skipped: would split parts or change volume"
  },
  "missing_parts": [],
@@ -209,8 +209,8 @@
  "cast_parts": [
   {
    "name": "head",
-   "bodies": 2,
-   "volume_mm3": 1719.47,
+   "bodies": 1,
+   "volume_mm3": 1724.84,
    "watertight": true
   },
   {
@@ -265,31 +265,34 @@
  "min_gap_assembled_mm": 0.349,
  "flat_layout": {
   "castings": 9,
-  "bodies": 14,
+  "bodies": 33,
   "min_gap_mm": 2.0
  },
  "castability_flat": {
   "verdict": "warn",
   "checks": {
-   "thickness": "pass",
+   "thickness": "warn",
    "flow": "pass",
    "print": "warn",
    "clearance": "warn",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.371,
-  "bodies": 14,
-  "fusing_pairs": 1,
-  "touching_pairs": 0,
-  "min_gap_mm": 0.2323,
+  "wall_p5_mm": 0.372,
+  "bodies": 18,
+  "fusing_pairs": 0,
+  "touching_pairs": 3,
+  "min_gap_mm": null,
   "reasons": {
+   "thickness": [
+    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
    "print": [
-    "5 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4227.4 mm2 excluded",
-    "2368 debris triangles/fragments dropped"
+    "7 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 4135.1 mm2 excluded",
+    "705 debris triangles/fragments dropped"
    ],
    "clearance": [
-    "1 gaps, min 0.2323 mm, under the 0.3 rule"
+    "1 thin prongs"
    ]
   }
  },
@@ -299,22 +302,19 @@
    "thickness": "pass",
    "flow": "pass",
    "print": "warn",
-   "clearance": "warn",
+   "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.388,
-  "bodies": 22,
-  "fusing_pairs": 1,
-  "touching_pairs": 0,
-  "min_gap_mm": 0.2323,
+  "wall_p5_mm": 0.386,
+  "bodies": 26,
+  "fusing_pairs": 0,
+  "touching_pairs": 3,
+  "min_gap_mm": null,
   "reasons": {
    "print": [
-    "5 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4227.3 mm2 excluded",
-    "2345 debris triangles/fragments dropped"
-   ],
-   "clearance": [
-    "1 gaps, min 0.2323 mm, under the 0.3 rule"
+    "7 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 4135.1 mm2 excluded",
+    "694 debris triangles/fragments dropped"
    ]
   }
  },
@@ -326,12 +326,12 @@
   "manifest": "CB16_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 27.81,
-  "gold_22k_yellow": 31.94,
-  "gold_21k_yellow": 30.61,
-  "gold_14k_yellow": 23.45
+  "gold_18k_yellow": 27.89,
+  "gold_22k_yellow": 32.03,
+  "gold_21k_yellow": 30.7,
+  "gold_14k_yellow": 23.52
  },
- "silhouette_iou": 0.662,
+ "silhouette_iou": 0.634,
  "part_types": 6,
- "seconds": 303.1
+ "seconds": 187.2
 }
