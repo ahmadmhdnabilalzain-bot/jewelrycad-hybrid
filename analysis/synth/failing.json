@@ -9,6 +9,13 @@
     "fail": 1,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.886,
+    "n": 44,
+    "fail": 5,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.727,
@@ -20,6 +27,11 @@
   "examples": {
    "understand": [
     "C0120 (piece.ring+shank.wide+head.signet+pave.flat): stone_count_ok"
+   ],
+   "castability": [
+    "C0221 (piece.bangle): missed_defect",
+    "C0078 (piece.ring+shank.wide+head.prong): missed_defect",
+    "C0302 (piece.ring+shank.tapered+head.signet): missed_defect"
    ],
    "judge": [
     "C0129 (piece.bangle): piece_ok, foil_ok",
@@ -37,6 +49,27 @@
   "follow_up": "filigree scroll / granulation builder (2D curves swept at 0.25-0.4 wire)",
   "pending": null
  },
+ "finding.bail": {
+  "builder": "built",
+  "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.867,
+    "n": 30,
+    "fail": 4,
+    "error": 0
+   }
+  },
+  "examples": {
+   "castability": [
+    "C0002 (piece.pendant+head.bar): missed_defect",
+    "C0194 (piece.pendant+head.signet+pave.flat): missed_defect",
+    "C0019 (piece.pendant+head.bar): missed_defect"
+   ]
+  },
+  "follow_up": null,
+  "pending": null
+ },
  "finding.ear_post": {
   "builder": "built",
   "stages": {
@@ -51,8 +84,22 @@
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 1,
-    "error": 1
+    "fail": 2,
+    "error": 0
+   },
+   "castability": {
+    "state": "partial",
+    "rate": 0.833,
+    "n": 12,
+    "fail": 2,
+    "error": 0
+   },
+   "judge": {
+    "state": "partial",
+    "rate": 0.75,
+    "n": 12,
+    "fail": 3,
+    "error": 0
    }
   },
   "examples": {
@@ -60,8 +107,17 @@
     "C0234 (piece.earring_stud+head.bezel): category_ok"
    ],
    "build": [
-    "C0050 (piece.earring_stud+head.halo): case exceeded 900 s or 5 GB (exit code 1)",
+    "C0050 (piece.earring_stud+head.halo): gems_seated_ok",
     "C0079 (piece.earring_stud+head.halo): gems_seated_ok"
+   ],
+   "castability": [
+    "C0048 (piece.earring_stud+head.prong): missed_defect",
+    "C0083 (piece.earring_stud+head.cluster): missed_defect"
+   ],
+   "judge": [
+    "C0050 (piece.earring_stud+head.halo): foil_ok",
+    "C0082 (piece.earring_stud+head.bezel): foil_ok",
+    "C0226 (piece.earring_stud+head.bezel): foil_ok"
    ]
   },
   "follow_up": null,
@@ -99,6 +155,27 @@
   "follow_up": null,
   "pending": null
  },
+ "head.bar": {
+  "builder": "composed",
+  "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.778,
+    "n": 27,
+    "fail": 6,
+    "error": 0
+   }
+  },
+  "examples": {
+   "castability": [
+    "C0002 (piece.pendant+finding.bail): missed_defect",
+    "C0019 (piece.pendant+finding.bail): missed_defect",
+    "C0005 (piece.ring+shank.classic): missed_defect"
+   ]
+  },
+  "follow_up": null,
+  "pending": null
+ },
  "head.bezel": {
   "builder": "built",
   "stages": {
@@ -109,11 +186,18 @@
     "fail": 1,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.919,
+    "n": 62,
+    "fail": 5,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
-    "rate": 0.79,
+    "rate": 0.758,
     "n": 62,
-    "fail": 13,
+    "fail": 15,
     "error": 0
    }
   },
@@ -121,10 +205,15 @@
    "understand": [
     "C0234 (piece.earring_stud+finding.ear_post): category_ok"
    ],
+   "castability": [
+    "C0178 (piece.pendant+finding.jump_ring): missed_defect",
+    "C0284 (piece.ring+shank.wide): missed_defect",
+    "C0240 (piece.ring+shank.tapered+sculpted.organic+shank.resize): missed_defect"
+   ],
    "judge": [
     "C0289 (piece.ring+shank.wide+sculpted.organic+shank.resize): foil_ok",
     "C0305 (piece.ring+shank.classic): foil_ok",
-    "C0258 (piece.ring+shank.tapered+shank.resize): foil_ok"
+    "C0082 (piece.earring_stud+finding.ear_post): foil_ok"
    ]
   },
   "follow_up": null,
@@ -149,6 +238,25 @@
   "follow_up": "channel-setting builder (rails, seats, lips over the girdle)",
   "pending": null
  },
+ "head.cluster": {
+  "builder": "built",
+  "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.933,
+    "n": 15,
+    "fail": 1,
+    "error": 0
+   }
+  },
+  "examples": {
+   "castability": [
+    "C0083 (piece.earring_stud+finding.ear_post): missed_defect"
+   ]
+  },
+  "follow_up": null,
+  "pending": null
+ },
  "head.halo": {
   "builder": "composed",
   "stages": {
@@ -163,21 +271,21 @@
     "state": "fail",
     "rate": 0.0,
     "n": 19,
-    "fail": 18,
-    "error": 1
+    "fail": 19,
+    "error": 0
    },
-   "repair": {
+   "castability": {
     "state": "partial",
-    "rate": 0.833,
-    "n": 18,
-    "fail": 3,
+    "rate": 0.895,
+    "n": 19,
+    "fail": 2,
     "error": 0
    },
    "judge": {
     "state": "partial",
-    "rate": 0.889,
-    "n": 18,
-    "fail": 2,
+    "rate": 0.842,
+    "n": 19,
+    "fail": 3,
     "error": 0
    }
   },
@@ -188,14 +296,14 @@
    "build": [
     "C0065 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
-    "C0050 (piece.earring_stud+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)"
+    "C0050 (piece.earring_stud+finding.ear_post): gems_seated_ok"
    ],
-   "repair": [
-    "C0046 (piece.pendant+finding.bail): volume_ok",
-    "C0256 (piece.ring+shank.wide+pave.cylindrical): id_ok",
-    "C0185 (piece.ring+shank.wide+pave.cylindrical): id_ok"
+   "castability": [
+    "C0222 (piece.ring+shank.classic+shank.resize): missed_defect",
+    "C0286 (piece.ring+shank.wide): missed_defect"
    ],
    "judge": [
+    "C0050 (piece.earring_stud+finding.ear_post): foil_ok",
     "C0256 (piece.ring+shank.wide+pave.cylindrical): foil_ok",
     "C0250 (piece.ring+shank.classic+shank.resize): foil_ok"
    ]
@@ -206,6 +314,13 @@
  "head.prong": {
   "builder": "built",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.833,
+    "n": 60,
+    "fail": 10,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.817,
@@ -215,6 +330,11 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0140 (piece.ring+shank.wide+sculpted.organic+shank.resize): missed_defect",
+    "C0141 (piece.ring+shank.thin+sculpted.organic+shank.resize): missed_defect",
+    "C0078 (piece.ring+shank.wide+engraving.groove): missed_defect"
+   ],
    "judge": [
     "C0161 (piece.ring+shank.classic+engraving.groove): foil_ok",
     "C0273 (piece.ring+shank.classic+lattice.grid): foil_ok",
@@ -234,6 +354,13 @@
     "fail": 2,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.892,
+    "n": 37,
+    "fail": 4,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.946,
@@ -247,6 +374,11 @@
     "C0076 (piece.pendant+pave.flat+finding.jump_ring): stone_count_ok",
     "C0120 (piece.ring+shank.wide+pave.flat+engraving.groove): stone_count_ok"
    ],
+   "castability": [
+    "C0194 (piece.pendant+pave.flat+finding.bail): missed_defect",
+    "C0124 (piece.ring+shank.classic+pave.flat): missed_defect",
+    "C0302 (piece.ring+shank.tapered+engraving.groove): missed_defect"
+   ],
    "judge": [
     "C0168 (piece.ring+shank.wide+engraving.groove): foil_ok",
     "C0184 (piece.ring+shank.tapered+shank.resize): foil_ok"
@@ -258,6 +390,13 @@
  "head.tension": {
   "builder": "composed",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.929,
+    "n": 14,
+    "fail": 1,
+    "error": 0
+   },
    "judge": {
     "state": "fail",
     "rate": 0.0,
@@ -267,6 +406,9 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0059 (piece.ring+shank.tapered): missed_defect"
+   ],
    "judge": [
     "C0059 (piece.ring+shank.tapered): piece_ok",
     "C0107 (piece.ring+shank.classic): piece_ok",
@@ -300,6 +442,13 @@
  "openwork.pierced": {
   "builder": "missing",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.885,
+    "n": 26,
+    "fail": 3,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.923,
@@ -309,6 +458,11 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0227 (piece.ring+shank.classic+head.bezel): missed_defect",
+    "C0196 (piece.ring+shank.tapered): missed_defect",
+    "C0294 (piece.ring+shank.wide+head.bezel): missed_defect"
+   ],
    "judge": [
     "C0165 (piece.ring+shank.wide+head.bezel): foil_ok",
     "C0295 (piece.ring+shank.wide+head.bezel): foil_ok"
@@ -334,7 +488,7 @@
     "fail": 5,
     "error": 0
    },
-   "repair": {
+   "castability": {
     "state": "partial",
     "rate": 0.913,
     "n": 23,
@@ -359,9 +513,9 @@
     "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0256 (piece.ring+shank.wide+head.halo): gems_seated_ok"
    ],
-   "repair": [
-    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
-    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
+   "castability": [
+    "C0015 (piece.ring+shank.classic): missed_defect",
+    "C0198 (piece.ring+shank.wide+head.prong): missed_defect"
    ],
    "judge": [
     "C0209 (piece.bangle): piece_ok",
@@ -381,12 +535,24 @@
     "n": 2,
     "fail": 2,
     "error": 0
+   },
+   "castability": {
+    "state": "partial",
+    "rate": 0.824,
+    "n": 17,
+    "fail": 3,
+    "error": 0
    }
   },
   "examples": {
    "understand": [
     "C0076 (piece.pendant+head.signet+finding.jump_ring): stone_count_ok",
     "C0120 (piece.ring+shank.wide+head.signet+engraving.groove): stone_count_ok"
+   ],
+   "castability": [
+    "C0194 (piece.pendant+head.signet+finding.bail): missed_defect",
+    "C0124 (piece.ring+shank.classic+head.signet): missed_defect",
+    "C0296 (piece.ring+shank.classic+head.signet+engraving.groove): missed_defect"
    ]
   },
   "follow_up": null,
@@ -402,6 +568,13 @@
  "piece.bangle": {
   "builder": "composed",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.929,
+    "n": 14,
+    "fail": 1,
+    "error": 0
+   },
    "judge": {
     "state": "fail",
     "rate": 0.0,
@@ -411,6 +584,9 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0221 (engraving.groove): missed_defect"
+   ],
    "judge": [
     "C0017 (): piece_ok",
     "C0129 (engraving.groove): piece_ok, foil_ok",
@@ -434,8 +610,22 @@
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 1,
-    "error": 1
+    "fail": 2,
+    "error": 0
+   },
+   "castability": {
+    "state": "partial",
+    "rate": 0.833,
+    "n": 12,
+    "fail": 2,
+    "error": 0
+   },
+   "judge": {
+    "state": "partial",
+    "rate": 0.75,
+    "n": 12,
+    "fail": 3,
+    "error": 0
    }
   },
   "examples": {
@@ -443,8 +633,17 @@
     "C0234 (head.bezel+finding.ear_post): category_ok"
    ],
    "build": [
-    "C0050 (head.halo+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)",
+    "C0050 (head.halo+finding.ear_post): gems_seated_ok",
     "C0079 (head.halo+finding.ear_post): gems_seated_ok"
+   ],
+   "castability": [
+    "C0048 (head.prong+finding.ear_post): missed_defect",
+    "C0083 (head.cluster+finding.ear_post): missed_defect"
+   ],
+   "judge": [
+    "C0050 (head.halo+finding.ear_post): foil_ok",
+    "C0082 (head.bezel+finding.ear_post): foil_ok",
+    "C0226 (head.bezel+finding.ear_post): foil_ok"
    ]
   },
   "follow_up": null,
@@ -466,6 +665,13 @@
     "n": 58,
     "fail": 5,
     "error": 0
+   },
+   "castability": {
+    "state": "partial",
+    "rate": 0.914,
+    "n": 58,
+    "fail": 5,
+    "error": 0
    }
   },
   "examples": {
@@ -477,6 +683,11 @@
     "C0098 (head.halo+finding.jump_ring): gems_seated_ok",
     "C0046 (head.halo+finding.bail): gems_seated_ok",
     "C0263 (head.halo+finding.jump_ring): gems_seated_ok"
+   ],
+   "castability": [
+    "C0002 (head.bar+finding.bail): missed_defect",
+    "C0178 (head.bezel+finding.jump_ring): missed_defect",
+    "C0194 (head.signet+pave.flat+finding.bail): missed_defect"
    ]
   },
   "follow_up": null,
@@ -499,6 +710,13 @@
     "fail": 13,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.873,
+    "n": 236,
+    "fail": 30,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.822,
@@ -518,6 +736,11 @@
     "C0097 (shank.classic+head.halo+pave.cylindrical): gems_seated_ok",
     "C0219 (shank.wide+head.halo): gems_seated_ok"
    ],
+   "castability": [
+    "C0059 (shank.tapered+head.tension): missed_defect",
+    "C0124 (shank.classic+head.signet+pave.flat): missed_defect",
+    "C0140 (shank.wide+head.prong+sculpted.organic+shank.resize): missed_defect"
+   ],
    "judge": [
     "C0161 (shank.classic+head.prong+engraving.groove): foil_ok",
     "C0273 (shank.classic+head.prong+lattice.grid): foil_ok",
@@ -530,6 +753,13 @@
  "sculpted.organic": {
   "builder": "ai_form",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.796,
+    "n": 54,
+    "fail": 11,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.87,
@@ -539,6 +769,11 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0140 (piece.ring+shank.wide+head.prong+shank.resize): missed_defect",
+    "C0141 (piece.ring+shank.thin+head.prong+shank.resize): missed_defect",
+    "C0174 (piece.ring+shank.wide+head.prong+shank.resize): missed_defect"
+   ],
    "judge": [
     "C0289 (piece.ring+shank.wide+head.bezel+shank.resize): foil_ok",
     "C0205 (piece.ring+shank.classic+head.prong): foil_ok",
@@ -565,6 +800,13 @@
     "fail": 5,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.895,
+    "n": 86,
+    "fail": 9,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.837,
@@ -581,6 +823,11 @@
     "C0065 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok",
     "C0097 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok",
     "C0222 (piece.ring+head.halo+shank.resize): gems_seated_ok"
+   ],
+   "castability": [
+    "C0124 (piece.ring+head.signet+pave.flat): missed_defect",
+    "C0268 (piece.ring+shank.resize): missed_defect",
+    "C0222 (piece.ring+head.halo+shank.resize): missed_defect"
    ],
    "judge": [
     "C0161 (piece.ring+head.prong+engraving.groove): foil_ok",
@@ -601,6 +848,13 @@
  "shank.openwork": {
   "builder": "built",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.833,
+    "n": 12,
+    "fail": 2,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.75,
@@ -610,6 +864,10 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0137 (piece.ring+head.prong+sculpted.organic): missed_defect",
+    "C0138 (piece.ring+sculpted.organic): missed_defect"
+   ],
    "judge": [
     "C0223 (piece.ring+head.prong+sculpted.organic): foil_ok",
     "C0067 (piece.ring+head.bezel+sculpted.organic): foil_ok",
@@ -629,6 +887,13 @@
     "fail": 4,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.816,
+    "n": 49,
+    "fail": 9,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.878,
@@ -642,6 +907,11 @@
     "C0028 (piece.ring+shank.thin+head.prong+sculpted.organic): one_solid",
     "C0222 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0041 (piece.ring+shank.wide+head.halo): gems_seated_ok"
+   ],
+   "castability": [
+    "C0140 (piece.ring+shank.wide+head.prong+sculpted.organic): missed_defect",
+    "C0268 (piece.ring+shank.classic): missed_defect",
+    "C0141 (piece.ring+shank.thin+head.prong+sculpted.organic): missed_defect"
    ],
    "judge": [
     "C0289 (piece.ring+shank.wide+head.bezel+sculpted.organic): foil_ok",
@@ -662,6 +932,13 @@
  "shank.tapered": {
   "builder": "built",
   "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.895,
+    "n": 57,
+    "fail": 6,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.719,
@@ -671,10 +948,36 @@
    }
   },
   "examples": {
+   "castability": [
+    "C0059 (piece.ring+head.tension): missed_defect",
+    "C0302 (piece.ring+head.signet+engraving.groove): missed_defect",
+    "C0240 (piece.ring+head.bezel+sculpted.organic+shank.resize): missed_defect"
+   ],
    "judge": [
     "C0258 (piece.ring+head.bezel+shank.resize): foil_ok",
     "C0059 (piece.ring+head.tension): piece_ok",
     "C0251 (piece.ring+head.prong+lattice.grid): foil_ok"
+   ]
+  },
+  "follow_up": null,
+  "pending": null
+ },
+ "shank.thin": {
+  "builder": "built",
+  "stages": {
+   "castability": {
+    "state": "partial",
+    "rate": 0.85,
+    "n": 20,
+    "fail": 3,
+    "error": 0
+   }
+  },
+  "examples": {
+   "castability": [
+    "C0141 (piece.ring+head.prong+sculpted.organic+shank.resize): missed_defect",
+    "C0311 (piece.ring+head.prong+sculpted.organic): missed_defect",
+    "C0202 (piece.ring+head.bar): missed_defect"
    ]
   },
   "follow_up": null,
@@ -704,6 +1007,13 @@
     "fail": 6,
     "error": 0
    },
+   "castability": {
+    "state": "partial",
+    "rate": 0.836,
+    "n": 61,
+    "fail": 10,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.852,
@@ -721,6 +1031,11 @@
     "C0219 (piece.ring+head.halo): gems_seated_ok",
     "C0286 (piece.ring+head.halo): gems_seated_ok",
     "C0256 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok"
+   ],
+   "castability": [
+    "C0140 (piece.ring+head.prong+sculpted.organic+shank.resize): missed_defect",
+    "C0284 (piece.ring+head.bezel): missed_defect",
+    "C0078 (piece.ring+head.prong+engraving.groove): missed_defect"
    ],
    "judge": [
     "C0289 (piece.ring+head.bezel+sculpted.organic+shank.resize): foil_ok",
