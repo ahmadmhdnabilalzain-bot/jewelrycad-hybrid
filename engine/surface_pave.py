@@ -61,6 +61,8 @@ SURFACE_RULES = {
     "cell_ratio": 0.70,
     # Cavity radius behind the skin (per stone, open back): see surface_pave.
     "cavity_ratio": 0.60,
+    # Least metal between an open-back cavity and any other face of the piece (designer walls 0.4–0.5).
+    "cavity_wall": 0.45,
     # CONVENTIONS §3 "Pavé on figurative/curved surfaces": beads Ø0.35–0.45 (a1, mermaid), smaller
     # than the 0.43–0.65 of flat pavé plates; 0.4 × D clamped to that range.
     "bead_ratio": 0.40,
@@ -912,6 +914,33 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             for j in nb:
                 if j != i and cav[i] and (not cav[j] or abs((seats_pts[j] - seats_pts[i]) @ N[i]) > 0.2):
                     cav_r[i] = min(cav_r[i], 0.5 * p)
+    # cavity walls: every point of a cavity's side stays ≥ cavity_wall from any other face of the piece (the
+    # sides of a cuff, a tile's edge, a neighbouring part), else the cavity shrinks (0.8, 0.6) or the back
+    # stays closed; thin walls left there were the 0.08 mm webs castability failed (CB21, CB16)
+    wall = SURFACE_RULES["cavity_wall"]
+    for i in np.nonzero(cav)[0]:
+        f, bdp = frames[i], back_depth[i]
+        top, bot = skin + 0.15, (min(bdp, back_max_hidden) - 0.3 if np.isfinite(bdp) else skin + 1.0)
+        if bot <= top:
+            continue
+        ang = np.linspace(0, 2 * math.pi, 12, endpoint=False)
+        zs = np.linspace(top, bot, max(2, int((bot - top) / 0.4) + 1))
+        ok_r = 0.0
+        for frac in (1.0, 0.8, 0.6):
+            r = frac * cav_r[i]
+            pts = np.array([f[:3, 3] + r * (math.cos(a) * f[:3, 0] + math.sin(a) * f[:3, 1]) - z * f[:3, 2]
+                            for a in ang for z in zs])
+            dist, idx = region.all_tree.query(pts)
+            # only side walls count: not the skin above (normal along the seat) nor the back the cavity
+            # opens into (normal against it)
+            along = np.abs(region.nrm[idx] @ f[:3, 2]) > 0.7
+            if np.all((dist >= wall) | along):
+                ok_r = r
+                break
+        if ok_r:
+            cav_r[i] = ok_r
+        else:
+            cav[i] = False
     for f, bdp, d, R_i, open_i, rcav in zip(frames, back_depth, sizes, R_loc, cav, cav_r):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
