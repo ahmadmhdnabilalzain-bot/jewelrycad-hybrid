@@ -117,8 +117,10 @@ def main():
         H._hole = measure
     inf = rep["inferred"][0] if rep["inferred"] else {}
     print("scooped signet", rep["coverage"]["ring"], {k: v for k, v in inf.items() if k != "src"})
-    assert inf.get("rule", "").startswith("hidden shank"), rep
+    assert inf.get("rule", "").startswith("face without a shank"), rep
     assert H.ID_CLAMP[0] <= inf["id_mm"] <= H.ID_CLAMP[1]
+    w, t = bottom_section(out, S.FingerHole(inf["id_mm"], np.array([0, 1.0, 0]), np.zeros(3), np.array([0, 0, 1.0])))
+    print(f"scooped signet: bottom section {w:.2f} × {t:.2f}")
     assert out.is_watertight and bodies(out) == 1
     assert out.volume > face_only.volume
 

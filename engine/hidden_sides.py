@@ -279,6 +279,46 @@ def _head_width(mesh, hole, head_deg) -> float:
     return float(np.percentile(z[m], 98) - np.percentile(z[m], 2)) if m.sum() > 50 else 6.0
 
 
+def complete_face_shank(mesh: trimesh.Trimesh, pose, spec: dict, axis: np.ndarray, across: np.ndarray,
+                        h: np.ndarray) -> tuple[trimesh.Trimesh, dict] | None:
+    """A face (signet table, figure) whose AI mesh has no finger hole, seen from the top or the front: the face
+    slab is kept, the scoop the AI invented under it is trimmed, and the family's closed shank goes under it.
+    ID from the head proportions (head width across the finger ≈ 1.0 × ID for a signet, 0.7 × ID for a figure;
+    the head stands 0.25 / 0.40 × ID above the ID top: GROUP_figurative §4 rules 2–3), clamped to ID_CLAMP; the
+    order then sets it exactly. The ring's top runs up into the slab, so the two always join."""
+    fam = _family(spec)
+    rule = SHANK_RULES[fam]
+    wr, hr = HEAD_RATIOS[fam]
+    pts, _ = J.sample_surface(mesh, 60_000, 37)
+    c0 = pts.mean(0)
+    q = pts - c0
+    id_mm = float(np.clip(np.ptp(q @ across) / wr, *ID_CLAMP))
+    top = float((q @ h).max())
+    head_t = hr * id_mm  # the slab the head stands in above the ID top
+    centre = c0 + h * (top - head_t - id_mm / 2)
+    centre = centre + axis * (0.5 * ((q @ axis).max() + (q @ axis).min()) - (centre - c0) @ axis)
+    centre = centre + across * (0.5 * ((q @ across).max() + (q @ across).min()) - (centre - c0) @ across)
+    hole = S.FingerHole(id_mm, axis, centre, h)
+    man = seats.trimesh_to_manifold(mesh)
+    level = float(h @ (c0 + h * (top - head_t))) - 0.3  # overlap 0.3 into the shank top (≥ CD-044 0.15)
+    face = man.trim_by_plane(tuple(h), level)
+    width = float(np.ptp(q @ axis))
+    section = SECTION_OF.get((spec.get("shank") or {}).get("profile"), "flat")
+    sh, info = convention_shank(hole, (0.0, 0.0), fam, width, section)
+    z, x = hole.axis, hole.head
+    T = np.eye(4)
+    T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, np.cross(z, x), z, hole.center
+    bore = seats.place(m3d.Manifold.cylinder(80.0, id_mm / 2, id_mm / 2, 256).translate((0, 0, -40.0)), T)
+    out = (face + seats.trimesh_to_manifold(sh)) - bore
+    big = [p for p in out.decompose() if p.volume() >= 0.5]
+    if len(big) != 1:
+        return None
+    info |= {"rule": "face without a shank → convention shank under it", "head_width": round(width, 3),
+             "trimmed_below_face_mm3": round(man.volume() - face.volume(), 2),
+             "hole": "from the head proportions (no finger hole in the AI mesh)"}
+    return seats.manifold_to_trimesh(big[0]), info
+
+
 def complete_shank(mesh: trimesh.Trimesh, cov: dict, spec: dict) -> tuple[trimesh.Trimesh, dict] | None:
     hole = cov.get("_hole")
     if hole is None or "shank" not in cov["parts"] or _is_open(spec):
@@ -446,29 +486,32 @@ def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimes
     out = mesh
     r = None
     if _is_ring(spec):
-        covs = [cov]
-        if cov.get("ring", {}).get("hole", "measured") != "measured":  # an estimated hole: every candidate
-            covs = [coverage(mesh, pose, spec, hole=c, estimated=True) for c in estimate_holes(mesh, pose, spec)]
         before = photo_map.mesh_iou(pose, out)
         tried = []
-        for c in covs:
-            rc = complete_shank(out, c, spec)
-            if rc is None:
-                continue
-            after = photo_map.mesh_iou(pose, rc[0])
+        if cov.get("ring", {}).get("hole") == "measured":
+            rc = complete_shank(out, cov, spec)
+            if rc is not None:
+                tried.append((photo_map.mesh_iou(pose, rc[0]), rc, cov))
+        elif not _is_open(spec) and (spec.get("view") or {}).get("angle") in ("top", "front"):
+            # no finger hole at all, the face toward the camera: a shank under the face, either way round
+            for c in estimate_holes(mesh, pose, spec):
+                across = np.cross(c.head, c.axis)
+                rc = complete_face_shank(out, pose, spec, c.axis, across, c.head)
+                if rc is not None:
+                    tried.append((photo_map.mesh_iou(pose, rc[0]), rc, cov))
+        for after, rc, _ in tried:
             rc[1]["photo_iou"] = (round(before, 4), round(after, 4))
-            tried.append((after, rc, c))
         # a convention completes what the photo does not show; it may not contradict what it shows
         ok = [t for t in tried if t[0] >= before - PHOTO_TOL]
         if ok:
             _, r, cov = max(ok, key=lambda t: t[0])
-            report["coverage"] = {k: v for k, v in cov.items() if not k.startswith("_")}
         if len(tried) > len(ok) or len(tried) > 1:
             report["rejected"] = [t[1][1] for t in tried if r is None or t[1] is not r]
     if r is not None:
         out, info = r
         report["inferred"].append(info)
-        cov = coverage(out, pose, spec, hole=cov["_hole"])  # the head sector of the new shank
+        cov = coverage(out, pose, spec, hole=cov["_hole"]) if cov.get("_hole") is not None else \
+            coverage(out, pose, spec)  # the head sector of the new shank
     r = complete_mirror(out, cov, pose, spec)
     if r is not None:
         out, info = r
