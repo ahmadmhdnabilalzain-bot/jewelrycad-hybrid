@@ -105,7 +105,11 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
     # the reference surface h over the region that is rebuilt: the top a cut goes into ('upper', intaglio)
     # or the field a relief stands on ('lower')
     fl_rings = flatten_rings(face, rd)
-    region = SD._raster(fl_rings, grid) if fl_rings else face.footprint_mask(grid)
+    # the region h is fitted over (and the motif read in): the flatten region, else 'surface_region'
+    # (a sunk panel inside its frame that keeps its sculpt), else the footprint
+    sr = rd.get("surface_region")
+    sr_rings = fl_rings or (flatten_rings(face, {"flatten": sr}) if sr else None)
+    region = SD._raster(sr_rings, grid) if sr_rings else face.footprint_mask(grid)
     env = rd.get("envelope", "upper" if rd.get("polarity", "dark") == "dark" else "lower")
     face, hm = face.refit(grid, hm, region, env)
     gray = gray_of(rgb)
@@ -123,7 +127,7 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
     fp_valid = face.footprint_mask(grid) & np.isfinite(hm)
     return {"face": face, "grid": grid, "hm": hm, "pose": pose, "tex": tex, "valid": valid, "ppm": ppm,
             "hp": hp, "pts": pts, "shift": shift, "shift_z": z, "gray": gray, "pmask": pmask, "fp_valid": fp_valid,
-            "face_candidates": cands, "flatten_rings": fl_rings}
+            "face_candidates": cands, "flatten_rings": fl_rings, "region_rings": sr_rings}
 
 
 def region_rings(face, frac):
@@ -157,8 +161,8 @@ def split_strokes(A, rd):
     g, face = A["grid"], A["face"]
     mode = "intaglio" if rd.get("polarity", "dark") == "dark" else "relief"
     fpv = A["fp_valid"]
-    if A.get("flatten_rings"):
-        fpv = fpv & SD._raster(A["flatten_rings"], g)
+    if A.get("region_rings"):
+        fpv = fpv & SD._raster(A["region_rings"], g)
     rel = SD.relief_strokes(A["hm"], fpv, g.pitch, mode, thr_mm=rd.get("relief_thr_mm", 0.06),
                             edge=rd.get("edge", 0.25), absolute=rd.get("relief_absolute", False))
     pho = SD.strokes(A["hp"], A["valid"], rd.get("polarity", "dark"), thr=rd.get("thr", 1.0), pitch=g.pitch,
@@ -223,8 +227,17 @@ def build_one(mesh, A, rd):
                 sk = SD._prune(skeletonize(m), int(round(0.3 / g.pitch)))
                 m = ndi.distance_transform_edt(~sk) * g.pitch <= L["monoline"] / 2
             m = SD.castable_mask(m, g.pitch)
-            layers.append({"kind": "motif", "rings": SD.mask_to_rings(m, g), "mode": L.get("mode", "intaglio"),
-                           **{k: L[k] for k in ("depth", "technique") if k in L}})
+            lay_m = {"kind": "motif", "rings": SD.mask_to_rings(m, g), "mode": L.get("mode", "intaglio"),
+                     **{k: L[k] for k in ("depth", "technique") if k in L}}
+            if L.get("depth") == "auto" and m.any():
+                # as proud as the AI made it (its p90 over the strokes), so the rebuilt strokes are crisp,
+                # not lower than the soft ones
+                lay_m["depth"] = float(np.clip(np.percentile(SD._fill_nan(A["hm"])[m], 90), 0.3, 0.8))
+            if "around_mm" in L:  # flatten only a halo round these strokes: the sculpt beside them stays
+                import manifold3d as m3d
+                halo = SD.cross_section(lay_m["rings"]).offset(L["around_mm"], m3d.JoinType.Round)
+                A["flatten_rings"] = (A.get("flatten_rings") or []) + [np.asarray(q) for q in halo.to_polygons()]
+            layers.append(lay_m)
         else:
             layers.append(dict(L))
     setting, rep = SD.build_detail(mesh, face, layers, flatten_face=A.get("flatten_rings") or False)

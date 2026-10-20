@@ -24,8 +24,8 @@
         5.5
        ],
        "sector_deg": [
-        105,
-        255
+        125,
+        250
        ],
        "sides": [
         "outer"
@@ -39,8 +39,8 @@
         5.5
        ],
        "sector_deg": [
-        -75,
-        75
+        -70,
+        55
        ],
        "sides": [
         "outer"
@@ -50,7 +50,7 @@
     },
     {
      "kind": "motif",
-     "from": "relief",
+     "from": "both",
      "mode": "intaglio",
      "depth": 0.45
     }
@@ -76,8 +76,9 @@
      "kind": "motif",
      "from": "relief",
      "mode": "relief",
-     "depth": 0.45,
+     "depth": "auto",
      "monoline": 0.5,
+     "around_mm": 0.4,
      "region_frac": [
       0.45,
       0.5,
@@ -88,7 +89,15 @@
    ],
    "envelope": "lower",
    "flatten": false,
-   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening); the raised monogram (lower right) is rebuilt as crisp 0.5-wide bars on its own centre lines, 0.45 proud of the field."
+   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening); the raised monogram (lower right) is rebuilt as crisp 0.5-wide bars on its own centre lines, 0.45 proud of the field.",
+   "surface_region": {
+    "region_frac": [
+     0.45,
+     0.5,
+     1.0,
+     1.0
+    ]
+   }
   },
   "CB11": {
    "source": "bench",
@@ -199,8 +208,11 @@
    "envelope": "upper",
    "flatten": false,
    "relief_absolute": false,
-   "relief_thr_mm": 0.06,
-   "reading": "Cushion signet, sunk rose panel hand-engraved with acanthus scrolls: the background is cut away round the scrolls (relief engraving). The AI kept the scrolls' form; the background is cut 0.3 below the scroll tops so their edges are crisp, the scrolls keep their sculpt (no flattening)."
+   "relief_thr_mm": 0.04,
+   "reading": "Cushion signet, sunk rose panel hand-engraved with acanthus scrolls: the background is cut away round the scrolls (relief engraving). The AI kept the scrolls' form; the background is cut 0.3 below the scroll tops so their edges are crisp, the scrolls keep their sculpt (no flattening).",
+   "surface_region": {
+    "inset_mm": 1.3
+   }
   }
  }
 }
