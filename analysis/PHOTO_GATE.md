@@ -103,7 +103,23 @@ The calibration ran on Ubicloud, in 6 shards with BiRefNet masks, and needed no 
 
 ### Run 3 (area-weighted crop + `framing_cut`; `analysis/photo_gate/report.md`)
 
-RUN3_RESULTS
+Workflow run 39416503946 (`analysis/photo_gate/report.md`, `results.json`) **passes calibration.**
+- **Real photos:** 43/43 pass (36 training, 7 holdout).
+- **Degradations:** 252/252 caught with the right reason, 36/36 for each of the 7.
+- **Framing margins:** for each measure, the worst real photo against the least-cut copy that the measure alone
+  must catch.
+
+  | measure | limit | worst real photo | least-cut copy |
+  |---|---|---|---|
+  | edge share | ≤ 0.04 | 0.026 | 0.034 |
+  | widest cut | ≤ 0.20 | 0.046 | 0.060 |
+  | `framing_cut` | ≤ 1.8 | 0.81 | 1.26 |
+
+  - Each copy is caught by at least one of the three measures.
+  - The low `framing_cut` values come from solid rings, whose stroke is the body itself. Those cuts are caught by
+    the edge share and the widest cut.
+  - Chain pieces cut through a drop are caught by `framing_cut`.
+- **Margins on the other checks** are unchanged from run 2.
 
 ## Integration
 
