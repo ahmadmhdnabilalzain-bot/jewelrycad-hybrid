@@ -177,7 +177,8 @@ def colour_classes(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndarray]:
     inner = ndimage.binary_erosion(mask, iterations=max(1, round(0.004 * max(mask.shape))))
     # black enamel / onyx: dark and not a warm gold shadow (gold shadows keep a saturated brown)
     vmed = np.median(v[inner]) if inner.any() else 0.5
-    black = inner & (v < min(0.30, 0.55 * vmed)) & (s < 0.6)
+    # (below V 0.12 the hue and saturation of a JPEG are noise: any colour that dark is black)
+    black = inner & (v < min(0.30, 0.55 * vmed)) & ((s < 0.6) | (v < 0.12))
     out = {"black": black}
     for name, wins in HUES.items():
         hm = np.zeros_like(inner)
