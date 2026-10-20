@@ -178,16 +178,24 @@ with tempfile.TemporaryDirectory() as d:
     (cm.OUT / 'mermaid-multiview.mv.task.json').write_text(json.dumps({'task_id': 'a', 'credits_consumed': 30}))
     assert cm.cost('image-to-multiview') == 30.0 and cm.cost('multiview-to-model') == 60.0
     assert cm.remaining(cm.PLAN)[0] == ('mermaid-multiview', 'multiview-to-model')
-    bal['v'] = 200.0  # spending elsewhere counts as spent (500 − 200 = 300): 300 + 60 > 320 stops
+    bal['v'] = 50.0  # balance below this step's estimate stops
     try:
         cm.check(req, BASE, {}, lg, 'mermaid-multiview', 'multiview-to-model')
-        raise AssertionError('credit cap must stop')
+        raise AssertionError('balance check must stop')
     except SystemExit:
         pass
     bal['v'] = 470.0
     cm.check(req, BASE, {}, lg, 'mermaid-multiview', 'multiview-to-model')  # 30 + 60 ≤ 320: fits
-    for i in range(7):  # 8 task files → a 9th paid task is refused
-        (cm.OUT / f'x{i}-single.task.json').write_text(json.dumps({'task_id': str(i)}))
+    for i in range(6):  # 6 × 40 + 30 = 270 spent (+ 1 unfinished at its estimate 40 = 310): 310 + 40 > 320
+        (cm.OUT / f'x{i}-single.task.json').write_text(json.dumps({'task_id': str(i), 'credits_consumed': 40}))
+    (cm.OUT / 'x6-single.task.json').write_text(json.dumps({'task_id': '6'}))
+    assert cm.spent_so_far() == 310.0
+    try:
+        cm.check(req, BASE, {}, lg, 'dragon-single', 'image-to-model')
+        raise AssertionError('credit cap must stop')
+    except SystemExit:
+        pass
+    req['budget'] = 1000.0  # 8 task files → a 9th paid task is refused even with credits to spare
     try:
         cm.check(req, BASE, {}, lg, 'dragon-single', 'image-to-model')
         raise AssertionError('task cap must stop')

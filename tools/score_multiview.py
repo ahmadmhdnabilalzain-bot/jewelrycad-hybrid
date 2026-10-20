@@ -2,9 +2,10 @@
 
 usage: uv run python tools/score_multiview.py <ai.glb> <target.stl> <input.png> [--view-from <ref.glb>] [--overlay out.png]
 
-1. Scale: the AI mesh is first scaled to the target's RMS radius, then by the ratio of the two finger-hole
-   diameters (engine/shank.find_finger_hole) when both are found and agree within ±25 %; else the RMS scale stays.
-2. Align: tools/score_phase0.align (PCA frames × 24 axis flips, then ICP), on 100k surface samples.
+1. Scale candidates: the target/AI ratio of RMS radius, of bounding-box diagonal, and of finger-hole diameter
+   (engine/shank.find_finger_hole, when both holes are found and agree with the RMS scale within ±25 %).
+2. Align each: tools/score_phase0.align (PCA frames × 24 axis flips, then ICP), on 100k surface samples; the
+   candidate with the lowest chamfer is kept (all are reported in scale_tried).
 3. Metrics (tools/score_phase0.score): chamfer mm, Hausdorff-95, F@0.2/0.5/1.0, all points.
 4. Photo direction: Tripo puts the input view on one axis of the GLB. The axis is found from the mesh alone:
    the ±X/±Y/±Z orthographic silhouette that best matches the preprocessed input's mask (IoU; handedness
@@ -130,24 +131,43 @@ def part(db, sel):
             'recall@1.0': round(float((x < 1.0).mean()), 3)}
 
 
+def fit(ai, a, b, h_t):
+    """Scale candidates for the AI samples a → target samples b, each aligned (PCA × 24 flips + ICP); the
+    one with the lowest chamfer wins. Candidates: RMS radius, bounding-box diagonal, and the finger-hole
+    diameter ratio when both holes are found (engine/shank) and agree with the RMS scale within ±25 %."""
+    s_rms = rms(b) / rms(a)
+    cands = {'rms': s_rms, 'bbox': float(np.linalg.norm(np.ptp(b, 0)) / np.linalg.norm(np.ptp(a, 0)))}
+    ai_id = None
+    if h_t is not None:
+        scaled = ai.copy()
+        scaled.apply_scale(s_rms)
+        h_a = hole(scaled)
+        if h_a is not None:
+            ai_id = h_a.id_mm
+            if 0.8 < h_t.id_mm / h_a.id_mm < 1.25:
+                cands['finger hole'] = s_rms * h_t.id_mm / h_a.id_mm
+    best, tried = None, {}
+    for name, sc in cands.items():
+        moved, T = sp.align(a * sc, b)
+        ch = sp.score(moved[::4], b[::4])['chamfer_mm']
+        tried[name] = {'scale': round(float(sc), 5), 'chamfer_mm': ch}
+        if best is None or ch < best[0]:
+            best = (ch, moved, T, sc, name)
+    _, moved, T, sc, name = best
+    if ai_id is not None:  # the AI hole at the chosen scale, in mm
+        ai_id = round(ai_id * sc / s_rms, 2)
+    return moved, T, sc, name, ai_id, tried
+
+
 def score(ai_path, target_path, input_png, view_from=None, overlay=None, seed=0):
     ai, tg = load(ai_path), load(target_path)
     a, _ = trimesh.sample.sample_surface(ai, N, seed=seed)
     b, bf = trimesh.sample.sample_surface(tg, N, seed=seed)
     bn = tg.face_normals[bf]
-    s = rms(b) / rms(a)
-    scale_by = 'rms'
     h_t = hole(tg)
-    ai_scaled = ai.copy()
-    ai_scaled.apply_scale(s)
-    h_a = hole(ai_scaled) if h_t is not None else None
-    if h_t is not None and h_a is not None and 0.8 < h_t.id_mm / h_a.id_mm < 1.25:
-        s *= h_t.id_mm / h_a.id_mm
-        scale_by = 'finger hole'
-    moved, T = sp.align(a * s, b)
-    res = {'scale_by': scale_by, 'ai_scale_factor': round(float(s), 5),
-           'target_id_mm': None if h_t is None else round(h_t.id_mm, 2),
-           'ai_id_mm': None if h_a is None else round(h_a.id_mm * (s / (rms(b) / rms(a))), 2),
+    moved, T, s, scale_by, ai_id, tried = fit(ai, a, b, h_t)
+    res = {'scale_by': scale_by, 'scale_tried': tried, 'ai_scale_factor': round(float(s), 5),
+           'target_id_mm': None if h_t is None else round(h_t.id_mm, 2), 'ai_id_mm': ai_id,
            'target_extents_mm': np.round(tg.extents, 2).tolist(), 'ai_triangles': len(ai.faces),
            'ai_components': len(ai.split(only_watertight=False)), **sp.score(moved, b)}
     # photo direction in the AI frame (this mesh, or the reference GLB of the same photo), then in the target frame
@@ -155,9 +175,7 @@ def score(ai_path, target_path, input_png, view_from=None, overlay=None, seed=0)
         ref = load(view_from)
         d_ai, name, ious = view_axis(ref, input_png)
         ra = trimesh.sample.sample_surface(ref, N, seed=seed)[0]
-        sr = rms(b) / rms(ra)
-        _, Tref = sp.align(ra * sr, b)
-        R = Tref[:3, :3]
+        R = fit(ref, ra, b, h_t)[1][:3, :3]
     else:
         d_ai, name, ious = view_axis(ai, input_png)
         R = T[:3, :3]

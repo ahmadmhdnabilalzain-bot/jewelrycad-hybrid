@@ -13,9 +13,11 @@ Budget (hard, from analysis/multiview/request.json, defaults below): at most MAX
 credits over all runs. Every paid step writes its task file before polling (tools/tripo_generate.py), so a
 rerun resumes instead of paying again; designs whose GLB exists are skipped. Before each paid step:
   tasks so far (task files present) + 1 ≤ MAX_TASKS,
-  spent (balance at the first paid step − balance now, kept in multiview/ledger.json) + this step's cost
-  (observed credits_consumed of the same step type, else the estimate) ≤ BUDGET, and balance ≥ that cost.
-Spending by anything else on the same account counts as spent here, so the check can only err on the safe side.
+  spent + this step's cost ≤ BUDGET, and balance ≥ that cost, where
+  spent = credits_consumed of this experiment's task files (a task file without it — unfinished or failed —
+  counts at its estimate) and this step's cost = the observed credits_consumed of the same step type, else the
+  estimate. The account is shared with other sessions, so balance deltas are logged (multiview/ledger.json)
+  but not used as the spend.
 """
 import json
 import os
@@ -97,10 +99,13 @@ def remaining(plan):
     return todo
 
 
-def spent_so_far(lg, bal_now):
-    by_balance = lg['balance_start'] - bal_now if 'balance_start' in lg else 0.0
-    by_tasks = sum(float(json.loads(p.read_text()).get('credits_consumed') or 0) for p in task_files())
-    return max(by_balance, by_tasks)
+def spent_so_far(lg=None, bal_now=None):
+    """Credits of this experiment's paid tasks (unfinished or failed ones at their estimate)."""
+    total = 0.0
+    for p in task_files():
+        c = json.loads(p.read_text()).get('credits_consumed')
+        total += float(c) if c is not None else ESTIMATE[step_of(p)]
+    return total
 
 
 def check(req, base, hdr, lg, hid, step):
