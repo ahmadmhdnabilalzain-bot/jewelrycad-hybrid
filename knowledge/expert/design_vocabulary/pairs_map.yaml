@@ -134,7 +134,7 @@ pairs:
     head: head.figurative
     techniques: [relief.figurative]
     style: [style.figurative_animal]
-    brand_flags: [cartier.panthere]   # crouching panther over the ring: flag only, never refuse
+    brand_flags: [cartier.panthere]   # generic crouching-panther figure only (no emerald eyes/onyx nose/spots) -> low; flag only, never refuse
     notes: "Full-round crouched panther over 155 deg; 5 x d1.8 stone row; open back channel."
   - pair: dragon
     piece_type: ring.signet
