@@ -89,10 +89,11 @@ to 0.05), and 14k keeps the 18k floor.
 - **Cleaning:** `weight_variants/prepare_data.py` → `engine/repair.py` (`floor=False`), as merged on main
   (#109). It falls back to castability.py's repair-lite if repair.py crashes; on main's repair.py, no file needs
   that fallback.
-- **Sunflower:** main's repair.py keeps all 2.38 M faces, because decimating would change its genus. At that size
-  both lighten's voxel field and castability.py exhaust 15 GB. So the sunflower runs on the 500 k-face
-  decimation from the previous repair.py (genus 2271, 271.6 mm³ against 271.9 mm³), the same way
-  CASTABILITY_CALIBRATION analysed it decimated. See §6.
+- **Sunflower:** main's repair.py keeps all 2.38 M faces, because decimating would change its genus. It runs at
+  full resolution, one karat per process (`KARATS=18k …`, #185): one karat peaks at about 9.2 GB, while four
+  karats in one process exceeded 15 GB. Its castability is computed on the real 271.9 mm³ body. Before #185,
+  castability's 10 µm weld broke lighten's manifold of this mesh and read a false "no closed solid" FAIL (§6). An
+  earlier table used a 500 k-face decimation, which hid that and also missed the 21k/22k SOFT_KARAT warnings.
 - **Run:** `weight_variants/calibrate_lighten.py` → `lighten.versions()` per karat. It ran in a cloud session
   container (4 vCPU, 15 GB).
 - **Tables:** `weight_variants/report.py`.
@@ -170,7 +171,7 @@ to 0.05), and 14k keeps the 18k floor.
 | **panther** | open back channel 1.5–2.0 | 16.79 | 16.79 | 16.67 | 0.7% | 0.7% | open_back | warn → warn → warn |
 | pavedome | hollow tile boxes on a 0.6 liner | 7.06 | 7.06 | 7.06 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | scrollband | solid wall 0.75–1.4 | 9.49 | 9.49 | 9.49 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| **sunflower** | openwork filigree | 4.63 | 4.63 | 4.63 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| **sunflower** | openwork filigree | 4.64 | 4.64 | 4.64 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 11.85 | 11.85 | 11.83 | 0.2% | 0.2% | open_back | warn → warn → warn |
 | crossrod | solid Ø2 rods | 23.46 | 23.46 | 23.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | earring122 | filigree lace | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
@@ -215,7 +216,7 @@ to 0.05), and 14k keeps the 18k floor.
 | **panther** | open back channel 1.5–2.0 | 17.52 | 17.52 | 17.48 | 0.3% | 0.3% | open_back | warn → warn → warn |
 | pavedome | hollow tile boxes on a 0.6 liner | 7.36 | 7.36 | 7.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | scrollband | solid wall 0.75–1.4 | 9.90 | 9.90 | 9.90 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| **sunflower** | openwork filigree | 4.84 | 4.84 | 4.84 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| **sunflower** | openwork filigree | 4.84 | 4.84 | 4.84 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 12.36 | 12.36 | 12.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | crossrod | solid Ø2 rods | 24.48 | 24.48 | 24.48 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | earring122 | filigree lace | 1.92 | 1.92 | 1.92 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
@@ -335,7 +336,7 @@ recommended. The karat floors are the reason, not a failure.
 | **mermaid** | open back under all the pavé and the centre stone, rails, a solid bottom sizing segment (pairs/mermaid.md) | 10.77 → 10.72 g at 18k (−0.4 %). The engine finds the same construction and only trims the last scraps. Castability WARN, as in the designer file |
 | **panther** | open back channel 1.5–2.0 deep, rails 1.0–1.6 | −2.5 % at 18k (−0.7 % at 21k, −0.3 % at 22k): the channel is deepened to the karat wall. WARN → WARN → WARN |
 | **dragon** | solid 4–5 mm core under a 0.3 scale skin | 18k: 25.0 → 17.9 g recommended (−29 %) → 14.8 g lightest (−41 %). 22k: 28.8 → 23.2 → 20.3 g. WARN in the designer file and in every version. On the pre-#80 castability.py the dragon FAILed (scale-skin fins 0.12–0.14, 17 hot-spot feeders). There the gate rejected the 22k recommended scoop for a new print failure and delivered the metal as built, which shows the gate works |
-| **sunflower** | openwork filigree (genus ≈ 2,300) | unchanged in every karat (already the lightest build). WARN → WARN → WARN. Run on the 500 k-face decimation (§2) |
+| **sunflower** | openwork filigree (genus ≈ 2,300) | unchanged in every karat (already the lightest build). WARN → WARN → WARN (SOFT_KARAT at 21k/22k). Full 2.38 M faces, one karat per process (§2) |
 
 ![mermaid](weight_variants/img/mermaid.png)
 
@@ -477,9 +478,15 @@ in `alloys_gold.csv`. They are not duplicated in the engine:
 
 - **Castability is not made worse; it is not repaired either.** EE2, which already FAILs, keeps its failure.
   Thickening webs belongs to `engine/repair.py`.
-- **Very large meshes.** A mesh above ~1 M faces exhausts 15 GB in lighten's voxel field and in castability.py.
-  The full 2.38 M-face sunflower from main's repair.py is one; the calibration used a 500 k-face decimation.
-  Follow-up: lighten builds its distance field from a decimated copy and cuts the full mesh.
+- **Very large meshes.** One `versions()` call on the full 2.38 M-face sunflower peaks at about 9.2 GB (about
+  4.5 min, or about 10 min including castability). So the calibration runs heavy files one karat per process
+  (`KARATS=`). In a production job, that is one karat per design job, which fits a 15 GB runner. A lighter
+  distance field (built from a decimated copy, cutting the full mesh) is still the way to bring that peak down.
+- **Castability on dense manifolds (#185).** `castability.prepare` welds vertices at 10 µm. On the sunflower's
+  manifold, that fused 671 pinch-point vertex pairs that manifold3d keeps apart, leaving edges shared by 4–6
+  faces. The 271.9 mm³ body was then rejected and every version read FAIL. `lighten.castability_verdict` now
+  passes its manifold, and castability uses it only when repair-lite's solid differs from it by more than 1 %.
+  No other file in these tables was affected.
 - **Bracelet 91 (197 mm)** has long, thin rail triangles. Its surface seeds are thinned to one per 0.025 mm cell
   (183 M → 5 M points, 10 GB → 1.7 GB, `lighten._surface_points`). The other 39 files stay below the 20 M-point
   threshold and are computed without thinning.
@@ -499,6 +506,8 @@ in `alloys_gold.csv`. They are not duplicated in the engine:
 # release training-data-v1 (never blind-holdout-v1/holdout_targets.zip); the mermaid .rar unpacked with unar
 uv run python analysis/weight_variants/prepare_data.py <data_dir> <repaired>                 # cleaned STLs
 WORKERS=2 uv run python analysis/weight_variants/calibrate_lighten.py <repaired> <out>       # all karats
+for k in 18k 21k 22k 14k; do KARATS=$k WORKERS=1 uv run python analysis/weight_variants/calibrate_lighten.py \
+    <repaired> <out> sunflower; done                       # 2.38 M faces: one karat per process (~9 GB each)
 uv run python analysis/weight_variants/calibrate_estimate.py analysis/understanding/readings.json <out> <repaired>
 uv run python analysis/weight_variants/report.py <out>                                      # the tables
 uv run python analysis/weight_variants/images.py <repaired> <out> analysis/weight_variants/img <keys...>
