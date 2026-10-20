@@ -344,14 +344,13 @@ def voxel_or_manifold_remesh(mesh, pitch=None, level=0.5):
     field = solid.astype(np.float32)
     field[surf] = 0.5
     field = ndimage.gaussian_filter(field, sigma=0.5)
-    verts, faces, _, _ = marching_cubes(field, level=level, spacing=(pitch,) * 3)
-    out = trimesh.Trimesh(verts + origin + pitch / 2, faces[:, ::-1], process=False)  # skimage winds inward
-    # samples exactly at the level give coincident vertices: merge them and drop the collapsed faces
-    out.merge_vertices(digits_vertex=9)
-    f = out.faces
-    out.update_faces((f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]))
-    out.remove_unreferenced_vertices()
-    man = to_manifold(out)
+    # Grid values exactly at the level give coincident vertices and non-manifold edges: nudge the level.
+    for nudge in (1e-4, -1e-4, 3e-4):
+        verts, faces, _, _ = marching_cubes(field, level=level + nudge, spacing=(pitch,) * 3)
+        out = trimesh.Trimesh(verts + origin + pitch / 2, faces[:, ::-1], process=False)  # skimage winds inward
+        man = to_manifold(out)
+        if _ok(man):
+            break
     if _ok(man) and man.volume() < 0:
         man = to_manifold(_flip(out))
     return man, {'pitch_mm': round(pitch, 4), 'grid': [int(s) for s in shape], 'remesh_faces': len(out.faces)}
