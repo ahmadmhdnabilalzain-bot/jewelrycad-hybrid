@@ -1,0 +1,571 @@
+"""Pavé over freeform sculpted surfaces: a mermaid tail, a panther body, a bombé dome.
+
+`seats.pave_field` fills flat and cylindrical patches. A figure from image-to-3D is neither: Tripo
+gives the form right at about 1 mm but melts the stones into bumps (PHASE0_RESULTS). This module lays
+calibrated melee over any region of a mesh and rebuilds the pavé crisply on it:
+
+1. A smooth reference surface S under the region: a robust local quadric fit to dense surface samples
+   (it bridges seat holes, beads and melted bumps up to about 1 mm across).
+2. Geodesic hex packing at stone pitch D + 0.05 (CONVENTIONS §3): a hex lattice grown over S from a
+   seed, its direction carried from stone to stone, then gaps filled greedily. Every stone keeps at
+   least the pitch to every other one, and girdles that would touch on concave parts are dropped.
+3. Each seat oriented to the local normal of S, cut with `seats.round_seat_cutter` (cone 0.74 × D,
+   through-hole 0.45 × D; 0.3–0.5 measured).
+4. Shared domed beads (`seats.bead_pin`) at the triangle centroids of the packing, 3–4 per stone,
+   plus edge beads for stones on the region border.
+5. A skin of 0.6–0.9 under the pavé (the figurative rule from a1 / mermaid, GROUP_figurative §4.6):
+   metal is added up to the skin and, with back='open', the solid behind it is cut away towards the
+   back of the piece, so the holes go through and nothing sealed remains (CONVENTIONS §1).
+
+Everything is returned as a `seats.Setting`, so `seats.apply_settings` does the booleans (manifold3d)
+and `seats.stone_solids` gives the gem bodies for the 3DM. Nothing here re-implements a seat, bead or
+stone: the cutters and pins come from seats.py.
+
+    region = SurfaceRegion(mesh, face_mask)              # or a predicate on points
+    st = surface_pave(region, 1.0, skin=0.9)              # stones, beads, seats, skin, open back
+    metal = seats.apply_settings(mesh, [st])
+    print(st.meta['report'])
+
+All dimensions are mm.
+"""
+
+from __future__ import annotations
+
+import math
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+from scipy.spatial import cKDTree
+
+import seats
+from seats import RULES, Setting, StoneSlot
+
+# --- Measured rules -------------------------------------------------------------------------------
+
+SURFACE_RULES = {
+    # CONVENTIONS §3 "Pavé on figurative/curved surfaces": skin 0.6–0.9, a through-hole per stone.
+    # GROUP_figurative §4.6: pavé skin 0.6 (pavedome tiles) to 0.9 (mermaid figure).
+    "skin": 0.9,
+    "skin_range": (0.6, 0.9),
+    # Tripo's surface over melted pavé is the stone tops, not the metal: the crown of a round
+    # brilliant rises ≈ 0.33 × D above its seat plane (girdle 0.15 D + 0.02 D + crown 0.15 D).
+    "seat_depth_ratio_ai": 0.33,
+    # Stone border: centre ≥ D/2 + 0.15 from the region edge (a bead/rim width, rg154 beads 0.41).
+    "edge_margin_add": 0.15,
+    # Cell radius of the skin pucks and clearance caps: covers the hex Voronoi cell (p/√3 = 0.577 p)
+    # with overlap, so no melted metal survives between stones.
+    "cell_ratio": 0.70,
+    # Open back: cut away solid deeper than the skin when the back is within this depth.
+    "back_max": 4.0,
+    # Girdle-to-girdle gap: designers' pitch D + 0.05 leaves 0.05; never less than 0.02 when tilted.
+    "girdle_gap_min": 0.02,
+}
+
+
+# --- Reference surface ----------------------------------------------------------------------------
+
+class SurfaceRegion:
+    """Dense samples of a host mesh, a region on it, and a smooth reference surface S over that region.
+
+    region: a boolean face mask (len = n faces) or a predicate f(points (n, 3)) -> bool array.
+    smooth: radius of the local quadric fit; it must exceed the features to bridge (seat holes
+    0.4–0.7, beads 0.4–0.65, melted stones ≈ D). Default max(0.8, …) set by the caller."""
+
+    def __init__(self, mesh: trimesh.Trimesh, region, spacing: float = 0.08, smooth: float = 1.0,
+                 seed: int = 0):
+        self.mesh, self.smooth = mesh, float(smooth)
+        n = int(min(4_000_000, max(20_000, mesh.area / spacing ** 2)))
+        pts, fid = trimesh.sample.sample_surface(mesh, n, seed=seed)
+        self.pts, self.nrm = np.asarray(pts), np.asarray(mesh.face_normals[fid])
+        if callable(region):
+            self.predicate, self.mask = region, None
+            self.lab = np.asarray(region(self.pts), bool)
+        else:
+            self.predicate, self.mask = None, np.asarray(region, bool)
+            if len(self.mask) != len(mesh.faces):
+                raise ValueError("face mask length differs from the mesh face count")
+            self.lab = self.mask[fid]
+        if self.lab.sum() < 50:
+            raise ValueError("region is empty or too small to sample")
+        self.all_tree = cKDTree(self.pts)
+        self.rpts, self.rnrm = self.pts[self.lab], self.nrm[self.lab]
+        self.tree = cKDTree(self.rpts)
+        self.area = mesh.area * self.lab.mean()
+
+    def inside(self, p, n) -> bool:
+        """Whether a point of S lies in the region (normal-consistent nearest samples vote)."""
+        if self.predicate is not None:
+            return bool(self.predicate(np.asarray(p, float)[None])[0])
+        d, idx = self.all_tree.query(p, k=12, distance_upper_bound=0.6)
+        idx = idx[np.isfinite(d)]
+        idx = idx[self.nrm[idx] @ n > 0.3]
+        return len(idx) > 0 and self.lab[idx].mean() > 0.5
+
+    def project(self, q, n_hint=None):
+        """Foot point and unit normal of S near q, or None off the region. Weighted quadric fit in the
+        local frame, iteratively reweighted (Tukey) so pits (seat holes) and bumps (beads) drop out."""
+        q = np.asarray(q, float)
+        for _ in range(2):
+            idx = self.tree.query_ball_point(q, self.smooth)
+            if len(idx) < 12:
+                return None
+            X, N = self.rpts[idx], self.rnrm[idx]
+            if n_hint is not None:
+                keep = N @ n_hint > 0.35
+                X, N = X[keep], N[keep]
+                if len(X) < 12:
+                    return None
+            n0 = N.mean(0)
+            if np.linalg.norm(n0) < 1e-6:
+                return None
+            n0 /= np.linalg.norm(n0)
+            e1 = np.cross(n0, [1.0, 0, 0] if abs(n0[0]) < 0.9 else [0, 1.0, 0])
+            e1 /= np.linalg.norm(e1)
+            e2 = np.cross(n0, e1)
+            rel = X - q
+            x, y, z = rel @ e1, rel @ e2, rel @ n0
+            A = np.stack([np.ones_like(x), x, y, x * x, x * y, y * y], 1)
+            w = np.exp(-(x * x + y * y) / (0.5 * self.smooth) ** 2)
+            coef = None
+            for _it in range(4):
+                sw = np.sqrt(w)
+                coef = np.linalg.lstsq(A * sw[:, None], z * sw, rcond=None)[0]
+                r = z - A @ coef
+                s = max(0.04, 1.4826 * np.median(np.abs(r - np.median(r))))
+                u = np.clip(r / (4.0 * s), -1, 1)
+                w = np.exp(-(x * x + y * y) / (0.5 * self.smooth) ** 2) * (1 - u * u) ** 2
+            foot = q + coef[0] * n0
+            nn = n0 - coef[1] * e1 - coef[2] * e2
+            nn /= np.linalg.norm(nn)
+            if np.linalg.norm(foot - q) < 1e-4:
+                return foot, nn
+            q, n_hint = foot, nn  # second pass centred on the foot point
+        return foot, nn
+
+    def metal_intervals(self, origins, dirs):
+        """Metal intervals [t_in, t_out] of the host mesh along each ray (entry/exit by face normal)."""
+        locs, ray_idx, tri = self.mesh.ray.intersects_location(origins, dirs, multiple_hits=True)
+        out = [[] for _ in range(len(origins))]
+        if len(locs) == 0:
+            return out
+        t = np.einsum("ij,ij->i", locs - origins[ray_idx], dirs[ray_idx])
+        enter = np.einsum("ij,ij->i", self.mesh.face_normals[tri], dirs[ray_idx]) < 0
+        for i in np.unique(ray_idx):
+            sel = np.where(ray_idx == i)[0]
+            order = sel[np.argsort(t[sel])]
+            cur = None
+            for k in order:
+                if enter[k]:
+                    cur = t[k] if cur is None else cur
+                elif cur is not None:
+                    out[i].append((cur, t[k]))
+                    cur = None
+        return out
+
+
+# --- Packing --------------------------------------------------------------------------------------
+
+def _rotate(v, axis, ang):
+    return v * math.cos(ang) + np.cross(axis, v) * math.sin(ang) + axis * np.dot(axis, v) * (1 - math.cos(ang))
+
+
+def _tangent(v, n):
+    v = v - n * np.dot(v, n)
+    nv = np.linalg.norm(v)
+    return v / nv if nv > 1e-9 else None
+
+
+def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None, seed_dir=None,
+             fill: bool = True, max_stones: int = 5000, tol: float = 0.005):
+    """Hex packing on S by an advancing front: each new stone sits at exactly `pitch` (chord) from
+    both ends of a front edge, so the packing is the hex lattice on flat S and closes on curved S with
+    the few defects the curvature forces. A greedy gap fill follows. Returns positions (n, 3),
+    normals (n, 3), lattice directions (n, 3) and the front count. Every pair keeps ≥ pitch − tol;
+    every centre is ≥ margin inside the region border."""
+    if seed_point is None:
+        c = region.rpts.mean(0)
+        seed_point = region.rpts[region.tree.query(c)[1]]
+    pr = region.project(seed_point)
+    if pr is None:
+        raise ValueError("seed point is not on the region")
+    p0, n0 = pr
+    d0 = _tangent(np.asarray(seed_dir, float), n0) if seed_dir is not None else None
+    if d0 is None:
+        d0 = _tangent(np.linalg.svd(region.rpts - region.rpts.mean(0), full_matrices=False)[2][0], n0)
+        if d0 is None:
+            d0 = _tangent(np.array([1.0, 0.3, 0.1]), n0)
+
+    probes = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
+    lim = pitch - tol
+
+    def admissible(p, n):
+        if not region.inside(p, n):
+            return False
+        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+        v = np.cross(n, u)
+        return all(region.inside(p + margin * (a * u + b * v), n) for a, b in probes)
+
+    P, N, D = [], [], []
+
+    def too_close(p, skip=()):
+        if not P:
+            return False
+        d = np.linalg.norm(np.asarray(P) - p, axis=1)
+        if skip:
+            d[list(skip)] = np.inf
+        return d.min() < lim
+
+    def apex(i, j, side):
+        """Point of S at `pitch` from stones i and j, on one side of the edge."""
+        m, n = (P[i] + P[j]) / 2, N[i] + N[j]
+        n = n / np.linalg.norm(n)
+        e = P[j] - P[i]
+        half = np.linalg.norm(e) / 2
+        if half >= pitch:
+            return None
+        t = _tangent(np.cross(n, e), n)
+        q = m + side * math.sqrt(pitch ** 2 - half ** 2) * t
+        for _ in range(5):  # project onto S, then a Newton step on both chords in the tangent plane
+            pr = region.project(q, n)
+            if pr is None:
+                return None
+            q, nq = pr
+            ui, uj = q - P[i], q - P[j]
+            li, lj = np.linalg.norm(ui), np.linalg.norm(uj)
+            f = np.array([li - pitch, lj - pitch])
+            if np.abs(f).max() < 2e-4:
+                break
+            a = _tangent(np.array([1.0, 0.3, 0.1]), nq)
+            b = np.cross(nq, a)
+            J = np.array([[ui @ a / li, ui @ b / li], [uj @ a / lj, uj @ b / lj]])
+            if abs(np.linalg.det(J)) < 1e-6:
+                return None
+            dx = np.linalg.solve(J, -f)
+            q, n = q + dx[0] * a + dx[1] * b, nq
+        return q, nq
+
+    if not admissible(p0, n0):
+        raise ValueError("seed point is closer than the margin to the region border")
+    P.append(p0), N.append(n0), D.append(d0)
+    front = []
+    for k in range(6):  # second stone: the first admissible hex direction
+        dk = _rotate(d0, n0, k * math.pi / 3)
+        pr = region.project(p0 + pitch * dk, n0)
+        if pr is None:
+            continue
+        q, nq = pr
+        q = p0 + pitch * (q - p0) / np.linalg.norm(q - p0)
+        pr = region.project(q, nq)
+        if pr is not None and admissible(*pr):
+            P.append(pr[0]), N.append(pr[1]), D.append(_tangent(d0, pr[1]))
+            front.append((0, 1))
+            break
+    head = 0
+    while head < len(front) and len(P) < max_stones:
+        i, j = front[head]
+        head += 1
+        for side in (1, -1):
+            r = apex(i, j, side)
+            if r is None:
+                continue
+            q, nq = r
+            if too_close(q) or not admissible(q, nq):
+                continue
+            k = len(P)
+            dq = _tangent(D[i], nq)
+            P.append(q), N.append(nq), D.append(dq if dq is not None else _tangent(np.array([1.0, 0.3, 0.1]), nq))
+            front += [(i, k), (j, k)]
+    n_front = len(P)
+    if fill:  # greedy gap fill from region samples, nearest the seed first
+        cand = region.rpts[::max(1, len(region.rpts) // 40_000)]
+        order = np.argsort(np.linalg.norm(cand - p0, axis=1))
+        for i in order:
+            if len(P) >= max_stones:
+                break
+            c = cand[i]
+            if np.min(np.linalg.norm(np.asarray(P) - c, axis=1)) < pitch * 0.9:
+                continue
+            pr = region.project(c, region.rnrm[region.tree.query(c)[1]])
+            if pr is None:
+                continue
+            q, nq = pr
+            if too_close(q) or not admissible(q, nq):
+                continue
+            j = int(np.argmin(np.linalg.norm(np.asarray(P) - q, axis=1)))
+            dq = _tangent(D[j], nq)
+            P.append(q), N.append(nq), D.append(dq if dq is not None else _tangent(np.array([1.0, 0.3, 0.1]), nq))
+    return np.array(P), np.array(N), np.array(D), n_front
+
+
+def fill_smaller(region: SurfaceRegion, P, N, Dirs, sizes, fill_sizes, gap: float, edge_add: float,
+                 tol: float = 0.005):
+    """Fill the gaps the curvature leaves with smaller calibrated melee (designers mix sizes: the
+    mermaid tail runs 1.0–1.5). A stone of Ø d at q keeps (d + d_j)/2 + gap from every stone j and
+    d/2 + edge_add from the border. Returns the extended P, N, Dirs, sizes."""
+    P, N, Dirs, sizes = list(P), list(N), list(Dirs), list(sizes)
+    cand = region.rpts[::max(1, len(region.rpts) // 40_000)]
+    probes = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
+    for d in sorted(fill_sizes, reverse=True):
+        for c in cand:
+            A, S = np.asarray(P), np.asarray(sizes)
+            dist = np.linalg.norm(A - c, axis=1)
+            if np.any(dist < (d + S) / 2 + gap - 0.15):
+                continue
+            pr = region.project(c, region.rnrm[region.tree.query(c)[1]])
+            if pr is None:
+                continue
+            q, nq = pr
+            dist = np.linalg.norm(A - q, axis=1)
+            if np.any(dist < (d + S) / 2 + gap - tol) or not region.inside(q, nq):
+                continue
+            u = _tangent(np.array([1.0, 0.3, 0.1]), nq)
+            v = np.cross(nq, u)
+            if not all(region.inside(q + (d / 2 + edge_add) * (a * u + b * v), nq) for a, b in probes):
+                continue
+            j = int(np.argmin(dist))
+            dq = _tangent(Dirs[j], nq)
+            P.append(q), N.append(nq), Dirs.append(dq if dq is not None else u), sizes.append(d)
+    return np.array(P), np.array(N), np.array(Dirs), np.array(sizes, float)
+
+
+def girdle_clashes(P, N, stone_d, gap: float = SURFACE_RULES["girdle_gap_min"],
+                   seat_depth: float = 0.0, pavilion_deg: float = seats.GEM["pavilion_deg"]):
+    """Indices to drop so no two girdles (tilted with their normals) come closer than `gap`.
+    stone_d: one Ø or one per stone."""
+    sizes = np.broadcast_to(np.asarray(stone_d, float), (len(P),))
+    ang = np.linspace(0, 2 * math.pi, 24, endpoint=False)
+    rings = []
+    for p, n, d in zip(P, N, sizes):
+        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+        v = np.cross(n, u)
+        z = seats.girdle_top(d, pavilion_deg) - seat_depth
+        rings.append(p + z * n + d / 2 * (np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v))
+    tree = cKDTree(P)
+    drop = set()
+    for i, j in sorted(tree.query_pairs(sizes.max() + 0.5)):
+        if i in drop or j in drop:
+            continue
+        dmin = np.min(np.linalg.norm(rings[i][:, None] - rings[j][None], axis=2))
+        # sampled ring points: allow the chord sagitta of 24 samples
+        if dmin < gap - max(sizes[i], sizes[j]) / 2 * (1 - math.cos(math.pi / 24)):
+            drop.add(j)
+    return sorted(drop)
+
+
+# --- Beads ----------------------------------------------------------------------------------------
+
+def bead_sites(P, N, pitch: float, stone_d: float, bead_d: float, region: SurfaceRegion | None = None,
+               min_beads: int = 3, sizes=None):
+    """Shared bead sites: centroids of packing triangles chosen so each stone gets 3 (up to 4) beads,
+    then edge beads for border stones. Returns (sites (m, 3), normals (m, 3), per-stone counts)."""
+    sizes = np.full(len(P), stone_d) if sizes is None else np.asarray(sizes, float)
+    gap = pitch - stone_d
+    tree = cKDTree(P)
+    nbr = {i: set() for i in range(len(P))}
+    for i, j in tree.query_pairs(pitch * 1.3):
+        if np.linalg.norm(P[i] - P[j]) <= ((sizes[i] + sizes[j]) / 2 + gap) * 1.3:
+            nbr[i].add(j), nbr[j].add(i)
+    tris = sorted({tuple(sorted((i, j, k))) for i in nbr for j in nbr[i] for k in nbr[i] & nbr[j]})
+    # most equilateral first, so the hex 'up' pattern wins over the stretched defect triangles
+    def stretch(t):
+        e = [np.linalg.norm(P[t[0]] - P[t[1]]), np.linalg.norm(P[t[0]] - P[t[2]]), np.linalg.norm(P[t[1]] - P[t[2]])]
+        return max(e) / min(e)
+    tris.sort(key=stretch)
+    count = np.zeros(len(P), int)
+    used_edges, sites, normals = set(), [], []
+
+    def far_from_sites(c, dmin):
+        return not sites or np.min(np.linalg.norm(np.array(sites) - c, axis=1)) >= dmin
+
+    def add(t, c):
+        n = N[list(t)].sum(0)
+        sites.append(c), normals.append(n / np.linalg.norm(n))
+        for a in t:
+            count[a] += 1
+        used_edges.update({(t[0], t[1]), (t[0], t[2]), (t[1], t[2])})
+
+    def centre(t):
+        # the point equidistant from the three girdles (the triangle centroid for equal stones)
+        w = 1.0 / sizes[list(t)]
+        return (P[list(t)] * w[:, None]).sum(0) / w.sum()
+
+    # pass 1: the 'up' triangles of a hex lattice (no shared edge with a chosen triangle)
+    for t in tris:
+        edges = {(t[0], t[1]), (t[0], t[2]), (t[1], t[2])}
+        if edges & used_edges or any(count[a] >= 3 for a in t):
+            continue
+        c = centre(t)
+        if far_from_sites(c, bead_d + 0.1):
+            add(t, c)
+    # pass 2: stones still short of 3 take any triangle, up to 4 beads per stone
+    for t in tris:
+        if all(count[a] >= min_beads for a in t) or any(count[a] >= 4 for a in t):
+            continue
+        c = centre(t)
+        if far_from_sites(c, bead_d + 0.1):
+            add(t, c)
+    # pass 3: stones still short (border, defects): beads in the free directions around the stone,
+    # as far from the girdle as a triangle-centroid bead
+    for i in np.where(count < min_beads)[0]:
+        n = N[i]
+        u = _tangent(np.array([1.0, 0.3, 0.1]), n)
+        v = np.cross(n, u)
+        r = (sizes[i] + gap) / math.sqrt(3)
+        for a in np.linspace(0, 2 * math.pi, 36, endpoint=False):
+            if count[i] >= min_beads:
+                break
+            c = P[i] + r * (math.cos(a) * u + math.sin(a) * v)
+            d_st = np.linalg.norm(P - c, axis=1) - (sizes + gap) / math.sqrt(3)
+            d_st[i] = np.inf
+            if d_st.min() < -0.03 or not far_from_sites(c, bead_d + 0.1):
+                continue
+            if region is not None and not region.inside(c, n):
+                continue
+            sites.append(c), normals.append(n)
+            count[i] += 1
+            for j in np.where(np.abs(d_st) < 0.08)[0]:  # a bead between two stones serves both
+                count[j] += 1
+    return np.array(sites), np.array(normals), count
+
+
+# --- The setting ----------------------------------------------------------------------------------
+
+def _prism(radius, z0, z1, frame, seg=24):
+    cyl = m3d.Manifold.cylinder(z1 - z0, radius, radius, seg).translate([0, 0, z0])
+    return seats.place(cyl, frame)
+
+
+def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RULES["skin"],
+                 seat_depth: float | None = None, pitch: float | None = None,
+                 hole_ratio: float = RULES["hole_ratio"], bead_d: float | None = None,
+                 bead_height: float = RULES["bead_height"], back: str = "open",
+                 margin: float | None = None, seed_point=None, seed_dir=None,
+                 back_max: float = SURFACE_RULES["back_max"], clearance: float = 1.0,
+                 cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
+                 stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
+                 crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
+                 fill_sizes=None) -> Setting:
+    """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
+    seats.apply_settings); meta['report'] has the counts and measured rule numbers.
+
+    seat_depth: seat plane below S. None → 0.33 × D, for an AI surface whose bumps are the stone
+    tops; pass 0 when S is already the metal (a designer surface or a cleaned skin).
+    back: 'open' cuts the solid behind the skin away to the back of the piece where the back is
+    within back_max (no sealed hollow, the holes go through); 'keep' only guarantees the skin.
+    fill_sizes: smaller calibrated sizes for the curvature gaps. None → the calibrated melee
+    from 0.8 × D up to D (seats.MELEE_MM); () → one size only."""
+    lo, hi = SURFACE_RULES["skin_range"]
+    if not lo - 1e-9 <= skin <= hi + 1e-9:
+        raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
+    rlo, rhi = RULES["hole_ratio_range"]
+    if not rlo - 1e-9 <= hole_ratio <= rhi + 1e-9:
+        raise ValueError(f"hole ratio {hole_ratio} outside the measured {rlo}–{rhi}")
+    if back not in ("open", "keep"):
+        raise ValueError("back must be 'open' or 'keep'")
+    D = float(stone_d)
+    p = pitch or seats.pave_pitch(D)
+    if p < D + 0.05 - 1e-9:
+        raise ValueError(f"pitch {p} below stone + 0.05 (girdles would touch)")
+    sd = SURFACE_RULES["seat_depth_ratio_ai"] * D if seat_depth is None else float(seat_depth)
+    bd = seats.bead_diameter(D) if bead_d is None else float(bead_d)
+    mg = D / 2 + SURFACE_RULES["edge_margin_add"] if margin is None else float(margin)
+
+    P, N, Dirs, n_lattice = hex_pack(region, p, mg, seed_point, seed_dir, fill)
+    n_main = len(P)
+    if fill_sizes is None:
+        fill_sizes = [s for s in seats.MELEE_MM if 0.8 * D - 1e-9 <= s < D - 1e-9]
+    sizes = np.full(len(P), D)
+    if fill and len(fill_sizes):
+        P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
+                                         mg - D / 2)
+    n_total = len(P)
+    drop = girdle_clashes(P, N, sizes, seat_depth=0.0, pavilion_deg=pavilion_deg)
+    keep = np.setdiff1d(np.arange(len(P)), drop)
+    P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
+    seats_pts = P - sd * N
+    frames = [seats.frame_at(s, n, d) for s, n, d in zip(seats_pts, N, Dirs)]
+
+    # skin and back from the host along each normal: the metal interval holding the skin middle
+    lift = 1.0 + sd
+    ivs = region.metal_intervals(P + lift * N, -N)
+    back_depth = []  # depth of the back face below the seat plane (inf: no back within reach)
+    for iv in ivs:
+        mid = lift + sd + skin / 2
+        hit = [b for a, b in iv if a <= mid + 0.05 and b >= mid - skin / 2]
+        back_depth.append(hit[0] - lift - sd if hit else np.inf)
+    back_depth = np.array(back_depth)
+
+    bases, cutters, holes_depth, n_open, n_blind = [], [], [], 0, 0
+    for f, bdp, d in zip(frames, back_depth, sizes):
+        rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
+        bases.append(_prism(rc, -skin, 0.0, f))
+        cutters.append(_prism(rc, 0.0, clearance + sd, f))
+        if back == "open" and skin + 0.05 < bdp <= back_max:
+            cutters.append(_prism(rc, -bdp - 0.3, -skin, f))
+            n_open += 1
+            depth = skin + 0.05
+        elif bdp <= skin + 0.05:
+            n_open += 1
+            depth = skin + 0.05
+        else:
+            depth = min(bdp + 0.1, 1.25 + skin) if np.isfinite(bdp) else skin + 0.05
+            n_blind += int(depth < bdp)
+        depth = math.ceil(depth * 20) / 20  # quantised so the cutter cache is shared
+        holes_depth.append(depth)
+        cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, clearance,
+                                                 cone_half_angle_deg), f))
+
+    sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
+    bead = seats._cached("bead", bd, bead_height, RULES["bead_embed"])
+    bead_frames = [seats.frame_at(s, n) for s, n in zip(sites, snorm)]
+    retainers = [m3d.Manifold.batch_boolean([seats.place(bead, f) for f in bead_frames], m3d.OpType.Add)] \
+        if bead_frames else []
+
+    nn = cKDTree(P).query(P, 2)[0][:, 1] if len(P) > 1 else np.array([np.nan])
+    report = {
+        "stones": int(len(P)), "stone_d": D, "pitch_rule": round(p, 3),
+        "pitch_nn_p10_p50_p90": np.round(np.percentile(nn, [10, 50, 90]), 3).tolist(),
+        "front_stones": int(n_lattice), "gap_fill_stones": int(n_main - n_lattice),
+        "smaller_fill_stones": int(n_total - n_main),
+        "sizes": {f"{k:g}": int(v) for k, v in zip(*np.unique(sizes, return_counts=True))},
+        "girdle_clash_dropped": len(drop),
+        "beads": int(len(sites)), "bead_d": round(bd, 3), "bead_height": bead_height,
+        "beads_per_stone": {str(k): int(v) for k, v in zip(*np.unique(per_stone, return_counts=True))},
+        "hole_d": round(hole_ratio * D, 3), "hole_ratio": hole_ratio,
+        "skin": skin, "seat_depth": round(sd, 3), "open_back_or_through": n_open, "blind_holes": n_blind,
+        "region_area_mm2": round(float(region.area), 2),
+        "density_stones_per_mm2": round(len(P) / max(region.area, 1e-9), 3),
+    }
+    return Setting(kind="surface_pave", stone_d=D, bases=bases, cutters=cutters, retainers=retainers,
+                   stones=[StoneSlot(float(d), f, "seat", stone_type, pavilion_deg, crown_deg)
+                           for d, f in zip(sizes, frames)],
+                   meta={"seat_frames": frames, "sizes": sizes.tolist(), "bead_frames": bead_frames, "bead_d": bd,
+                         "bead_height": bead_height, "pitch": p, "skin": skin, "hole_d": hole_ratio * D,
+                         "hole_depths": holes_depth, "back_depth": back_depth.tolist(),
+                         "cone_half_angle_deg": cone_half_angle_deg, "beads_per_stone": per_stone.tolist(),
+                         "stone_type": stone_type, "pavilion_deg": pavilion_deg, "crown_deg": crown_deg,
+                         "report": report})
+
+
+def skin_under(metal: trimesh.Trimesh, setting: Setting, offset: float | None = None) -> np.ndarray:
+    """Measured metal thickness under the seat plane, between the stones (at each seat frame shifted
+    `offset` sideways, default half the pitch along the lattice direction, so the hole is missed)."""
+    off = setting.meta["pitch"] / 2 if offset is None else offset
+    o, d = [], []
+    for f in setting.meta["seat_frames"]:
+        x, z = f[:3, 0], f[:3, 2]
+        o.append(f[:3, 3] + off * x + 0.05 * z)  # just above the plate top between stones
+        d.append(-z)
+    o, d = np.array(o), np.array(d)
+    locs, ray_idx, tri = metal.ray.intersects_location(o, d, multiple_hits=True)
+    out = np.full(len(o), np.nan)
+    if len(locs):
+        t = np.einsum("ij,ij->i", locs - o[ray_idx], d[ray_idx])
+        enter = np.einsum("ij,ij->i", metal.face_normals[tri], d[ray_idx]) < 0
+        for i in np.unique(ray_idx):
+            sel = np.where(ray_idx == i)[0]
+            sel = sel[np.argsort(t[sel])]
+            if enter[sel[0]] and len(sel) > 1:
+                out[i] = t[sel[1]] - t[sel[0]]
+    return out
