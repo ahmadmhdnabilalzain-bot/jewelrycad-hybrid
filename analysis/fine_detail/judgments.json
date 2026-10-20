@@ -1,0 +1,24 @@
+{
+ "note": "Recorded vision-judge scores (engine/judge.py RUBRIC v2, 0-4 per criterion; ledger #35: the Claude session that built issue #76 scored each piece from the bench judge sheet out/<id>_sheet_after.jpg plus the zoomed face sheet out/<id>_detail.jpg, against the reference photo). 'before' is the bench-complex-v1 record (analysis/bench_complex/judgments.json) for CB08/CB13; CB14 was never generated before this issue, so its 'before' is scored here from out/CB14_sheet_before.jpg. The engine verdict is judge.rubric_verdict(scores); 'verdict' is the judge's own call. Exit criterion (#76): details >= 3 (the rubric's 'one secondary detail missing or different' or better) on every bench signet/engraved piece, and castability not worse.",
+ "judge": "claude-session (issue #76, gap-fine-detail)",
+ "judgments": {
+  "CB13": {
+   "before": {"piece_type": 4, "silhouette": 4, "motif": 3, "stone_layout": 4, "proportions": 4, "details": 2, "verdict": "partial",
+              "reason": "bench-complex-v1 record: lettering illegible, intaglio soft relief, enamel groove lost"},
+   "after": {"piece_type": 4, "silhouette": 4, "motif": 3, "stone_layout": 4, "proportions": 4, "details": 3, "verdict": "match",
+             "reason": "SECRET up the left and DOORS down the right now read in the front and top views (and glyph by glyph off the mesh); the letters are crisp 0.25-0.30 strokes cut 0.21-0.30 deep; the enamel groove ring is cut again; the skull and lower crown are the AI's and still match. One secondary detail differs: the top of SECRET runs into the upper crown, which is partly overwritten."}
+  },
+  "CB14": {
+   "before": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 4, "proportions": 3, "details": 3, "verdict": "match",
+              "reason": "Cushion signet with a sunk acanthus panel in a frame; the scrolls are all there but soft, the cut-away background is not crisp."},
+   "after": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 4, "proportions": 3, "details": 3, "verdict": "match",
+             "reason": "Same scrolls, now with the background cut 0.3 below the scroll tops so their outlines stand crisp (heightmap after); the engraver's fine shading cuts inside the leaves are still absent, so details stay at 3 rather than 4."}
+  },
+  "CB08": {
+   "before": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 4, "proportions": 3, "details": 3, "verdict": "match",
+              "reason": "bench-complex-v1 record: relief face excellent; letters soft"},
+   "after": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 4, "proportions": 3, "details": 3, "verdict": "match",
+             "reason": "Unchanged: no rebuild is applied (readings.json build_note). The AI's raised monogram stands 0.5-0.8 proud and is legible as raised letter bars; the attempted rebuild (run 7, out/ history) did not follow the bars and is not shipped."}
+  }
+ }
+}

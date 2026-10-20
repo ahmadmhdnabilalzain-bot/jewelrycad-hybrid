@@ -127,6 +127,11 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
   harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
+- ✅ **Fine detail below 0.5 mm** (#76, `analysis/FINE_DETAIL.md`): `engine/surface_detail.py` rebuilds lettering,
+  intaglio and relief engraving on the face from the photo + the AI's soft relief (monoline lettering, stroke ≥ 0.25,
+  webs ≥ cut depth, ≥ 0.9 under the cut). CB13 now reads SECRET / DOORS (details 2 → 3, judge match), CB14 and CB08
+  details 3, castability unchanged (WARN = WARN). Rg112 calibration: precision 0.99 / recall 0.91, depth 0.50 = designer.
+  40 of 80 credits (CB14, cached).
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.

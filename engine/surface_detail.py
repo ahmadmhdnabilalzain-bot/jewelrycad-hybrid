@@ -1,0 +1,1396 @@
+"""Fine surface detail below 0.5 mm: lettering, intaglio engraving, raised sigils, milgrain, chasing
+textures and bright-cut facets (issue #76).
+
+Image-to-3D keeps the form at about 1 mm and melts everything finer (PHASE0_RESULTS, the complex bench:
+CB13's SECRET DOORS lettering came back illegible, CB08's monogram soft, CB11's bright-cut facets lost).
+Designers never sculpt this layer: it is drawn in 2D and engraved or embossed onto the form
+(GROUP_figurative §2 layer E: "sigil = 2D extrude 0.45", Rg112's 0.45–0.5 cut-out engraving). This module
+rebuilds it the same way:
+
+1. **Face.** The surface that carries the detail (a signet table, a panel, a patch of a sculpted face) is
+   found on the mesh and given a plane frame (u, v, w) with a smooth height h(u, v): a robust quadric fit
+   that bridges the AI's soft relief, so the AI version can be flattened and replaced.
+2. **Photo → face.** The mesh is registered to the preprocessed photo (judge.silhouette_match, then a
+   continuous refinement of the pose) and the face is rectified: every face cell looks up its photo pixel
+   through that pose, with occlusion. The AI's own soft relief on the face then pins the residual shift.
+3. **Motif.** Dark (intaglio) or bright (relief) strokes are segmented from the rectified face, cleaned
+   and vectorised. Lettering is never traced: the text the understanding step read is re-set in an
+   engraving font on the layout fitted to the photo strokes (arc or line), so it stays legible and the
+   customer can edit it (Phase 3c variations).
+4. **Castable.** Strokes are kept ≥ 0.30 wide (text stroke), metal webs between cuts ≥ 0.35, depth
+   ≤ aspect 1.0 × width, ≥ 0.9 metal left under a cut (Rg112 / Stark rule D C12), all from
+   `knowledge/expert/design_vocabulary/techniques.yaml`.
+5. **Cut or emboss.** Polygons become stepped V-profile prisms (manifold3d CrossSection offsets), warped
+   onto the face along its normal (no undercuts: the cut walls follow the draw direction), and are applied
+   with seats.apply_settings. Milgrain uses lattice.milgrain; texture layers (rigato, scale chasing,
+   hammered, bright-cut, fur) are generated stroke fields through the same cutter. Techniques whose build
+   class in techniques.yaml is post_cast or texture below 0.1 mm become spec-sheet notes, never geometry.
+6. **Verify.** A heightmap of the result measures stroke width, depth and webs, and reads the lettering
+   back glyph by glyph (template match against the font's alphabet).
+
+    face = fit_face(mesh)                                   # the signet table
+    pose = register(mesh_points, photo_mask)
+    tex, ok = rectify(gray, pose, face, mesh)
+    st, rep = build_detail(mesh, face, layers)             # a seats.Setting
+    out = apply(mesh, [st])                                 # seats.apply_settings + cleanup
+
+All dimensions are mm. Mesh coordinates are whatever frame the caller works in (the bench uses
+judge.canonical_frame: rings z = finger axis, +y = head).
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+import yaml
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+from scipy.optimize import minimize
+from scipy.spatial import cKDTree
+
+import judge as J
+import lattice as L
+import seats
+import surface_pave as sp
+from seats import Setting
+
+ROOT = Path(__file__).resolve().parents[1]
+_TECH = yaml.safe_load((ROOT / "knowledge/expert/design_vocabulary/techniques.yaml").read_text())
+TECHNIQUES, _CAST = _TECH["techniques"], _TECH["castability"]
+_WEB = _CAST["web_reference_limits"]
+
+# --- Rules ----------------------------------------------------------------------------------------
+
+RULES = {
+    # engraving.relief_cast: cast engraving on signet tables. Rg112 measured 0.45–0.5 deep
+    # (D_classic notes); cad_default depth 0.5, min width 0.4, metal webs 0.35–0.40, depth/width ≤ 1.
+    "intaglio_depth": float(TECHNIQUES["engraving.relief_cast"]["designer_measured"]["rg112_recess_depth"]),
+    "intaglio_min_width": float(TECHNIQUES["engraving.relief_cast"]["cad_default"]["min_width"]),
+    "web_min": float(TECHNIQUES["engraving.relief_cast"]["dims"]["web_min_width_depth"][0]),
+    "aspect_max": float(TECHNIQUES["engraving.relief_cast"]["dims"]["aspect_max"]),
+    # relief.sigil: emblem extruded 0.45 proud (GROUP_figurative §4); repoussé look: min feature 0.4.
+    "relief_height": float(TECHNIQUES["relief.sigil"]["designer_measured"]["height"]),
+    "relief_min_width": float(TECHNIQUES["relief.repousse_style"]["cad_default"]["min_feature_width"]),
+    # the narrowest stroke: the designers' own floor (filigree wire 0.25, founder rule #23: designer
+    # floors win over the web references), which is also the issue's 0.25. Thickened to, never dropped.
+    "stroke_min": float(_CAST["engine_floors"]["filigree_lattice_wire"]),
+    "stroke_reference": float(_WEB["raised_detail"]["cooksongold_text_stroke"]),  # 0.30, warning tier only
+    # a metal web between two cuts is no taller than it is wide (relief aspect ≤ 1.0): webs narrower than
+    # web_min get a shallower cut, never under the shallowest engraving that stays legible (0.15).
+    "depth_min": 0.15,
+    # engraving.hand: 0.1–0.3 (CAD default only); modelled as a cast-in guide cut, chased after casting.
+    "hand_depth": float(max(TECHNIQUES["engraving.hand"]["cad_default"]["texture_depth"])),
+    "polish_loss": float(max(_WEB["polishing_loss"])),
+    # D_classic C12 (Stark, Rg112): engraving/relief 0.3–0.5, leaving ≥ 0.9 metal under it.
+    "metal_under_min": 0.9,
+    # milgrain: cad_default bead 0.5, pitch 1.0 × bead, overlap 0.05; under 0.4 → hand milgrain note.
+    "milgrain": dict(TECHNIQUES["milgrain"]["cad_default"]),
+    "milgrain_model_min": 0.4,
+    # texture class (guilloché, hammered): depths under this are a finish note, not geometry.
+    "texture_model_min_depth": 0.10,
+    # terrace step of the V profile: the cut walls are stepped every 0.12 mm (polishing rounds them).
+    "terrace_step": 0.12,
+}
+
+DEFAULT_FONT = {"family": "DejaVu Serif", "weight": "bold"}  # matplotlib's bundled engraving-like caps
+
+
+def technique_build(key: str) -> str:
+    """techniques.yaml build class: modelled | texture | post_cast (unknown → modelled)."""
+    return str(TECHNIQUES.get(key, {}).get("build", "modelled"))
+
+
+# --- The face -------------------------------------------------------------------------------------
+
+@dataclass
+class Face:
+    """A plane frame over the detail surface with a smooth height h(u, v) along n.
+
+    3D = c + u e1 + v e2 + (h(u, v) + w) n. e1 × e2 = n, so (u, v) seen from outside reads unmirrored."""
+    c: np.ndarray
+    n: np.ndarray
+    e1: np.ndarray
+    e2: np.ndarray
+    coef: np.ndarray  # quadric coefficients of h: 1, u, v, u², uv, v²
+    footprint: list  # outer ring (k, 2) and hole rings, uv
+    lo: np.ndarray
+    hi: np.ndarray
+    residual_mm: float = 0.0  # robust spread of the mesh about h (the AI's soft relief)
+    face_mask: np.ndarray | None = None
+
+    def h(self, u, v):
+        u, v = np.asarray(u, float), np.asarray(v, float)
+        a = self.coef
+        return a[0] + a[1] * u + a[2] * v + a[3] * u * u + a[4] * u * v + a[5] * v * v
+
+    def to3d(self, u, v, w=0.0):
+        u, v, w = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float), np.asarray(w, float))
+        hh = self.h(u, v) + w
+        return (self.c + u[..., None] * self.e1 + v[..., None] * self.e2 + hh[..., None] * self.n)
+
+    def uvw(self, P):
+        q = np.asarray(P, float) - self.c
+        u, v = q @ self.e1, q @ self.e2
+        return u, v, q @ self.n - self.h(u, v)
+
+    def footprint_mask(self, grid) -> np.ndarray:
+        return _raster(self.footprint, grid)
+
+    def refit(self, grid: "Grid", hm: np.ndarray, mask: np.ndarray, envelope: str = "upper",
+              thr: float = 0.05) -> tuple["Face", np.ndarray]:
+        """The reference surface h refitted to the heightmap cells in `mask` (a quadric added to h):
+        'upper' = the surface the cuts go into (an engraved table: cells under it are cuts), 'lower' = the
+        field a relief stands on, 'median' = robust middle. Returns (new face, heightmap over the new h)."""
+        U, V = grid.centres()
+        ok = mask & np.isfinite(hm)
+        u, v, w = U[ok], V[ok], hm[ok]
+        A = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v], 1)
+        coef, s = _robust_quadric(u, v, w)
+        if envelope in ("upper", "lower"):
+            sgn = 1.0 if envelope == "upper" else -1.0
+            for _ in range(4):
+                keep = sgn * (w - A @ coef) > -thr
+                if keep.sum() < 50:
+                    break
+                coef = np.linalg.lstsq(A[keep], w[keep], rcond=None)[0]
+        f = Face(self.c, self.n, self.e1, self.e2, self.coef + coef, self.footprint, self.lo, self.hi,
+                 float(s), self.face_mask)
+        dh = coef[0] + coef[1] * U + coef[2] * V + coef[3] * U * U + coef[4] * U * V + coef[5] * V * V
+        return f, hm - dh
+
+    def to_json(self) -> dict:
+        return {"c": self.c.round(4).tolist(), "n": self.n.round(4).tolist(), "e1": self.e1.round(4).tolist(),
+                "coef": self.coef.round(5).tolist(), "lo": self.lo.round(3).tolist(), "hi": self.hi.round(3).tolist(),
+                "residual_mm": round(self.residual_mm, 3)}
+
+
+def _robust_quadric(u, v, w, iters: int = 8):
+    A = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v], 1)
+    wt = np.ones_like(u)
+    coef = np.zeros(6)
+    s = 1.0
+    for _ in range(iters):
+        sw = np.sqrt(wt)
+        coef = np.linalg.lstsq(A * sw[:, None], w * sw, rcond=None)[0]
+        r = w - A @ coef
+        s = max(0.02, 1.4826 * np.median(np.abs(r - np.median(r))))
+        x = np.clip(r / (3.0 * s), -1, 1)
+        wt = (1 - x * x) ** 2  # Tukey: the soft relief and the cut-outs drop out
+    return coef, s
+
+
+def face_from_points(P, N=None, normal=None, pitch: float = 0.05, inset: float = 0.15,
+                     face_mask=None) -> Face:
+    """Face frame from surface samples of the detail region (P (n, 3), optional normals N)."""
+    P = np.asarray(P, float)
+    c = P.mean(0)
+    if normal is None:
+        n = np.asarray(N, float).mean(0) if N is not None else np.linalg.svd(P - c, full_matrices=False)[2][2]
+    else:
+        n = np.asarray(normal, float)
+    n = n / np.linalg.norm(n)
+    e1 = np.cross([0.0, 0.0, 1.0] if abs(n[2]) < 0.9 else [1.0, 0, 0], n)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(n, e1)
+    q = P - c
+    u, v, w = q @ e1, q @ e2, q @ n
+    coef, s = _robust_quadric(u, v, w)
+    lo, hi = np.array([u.min(), v.min()]) - 0.2, np.array([u.max(), v.max()]) + 0.2
+    grid = Grid(lo, hi, pitch)
+    occ = np.zeros(grid.shape, bool)
+    ii, jj = grid.index(u, v)
+    occ[ii, jj] = True
+    occ = ndi.binary_closing(occ, structure=_disk(max(1, round(0.25 / pitch))), border_value=0)
+    occ = ndi.binary_fill_holes(occ)
+    lab, k = ndi.label(occ)
+    if k > 1:
+        occ = lab == (np.argmax(ndi.sum(occ, lab, range(1, k + 1))) + 1)
+    if inset > 0:
+        occ = ndi.distance_transform_edt(occ) * pitch > inset
+    rings = mask_to_rings(occ, grid, simplify=0.02)
+    if not rings:
+        raise ValueError("face region has no footprint")
+    return Face(c, n, e1, e2, coef, rings, lo, hi, float(s), face_mask)
+
+
+def table_mask(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), max_turn_deg: float = 40.0,
+               crease_deg: float = 30.0, radius: float | None = None, seed_point=None) -> np.ndarray:
+    """Face mask of the detail surface: grown (surface_pave.grow_region) from the top-most point along
+    `up` (a ring's head direction in the canonical frame), across smooth edges, within max_turn_deg of
+    `up`. A signet table or panel is bounded by its rim crease."""
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    c = mesh.triangles_center
+    facing = mesh.face_normals @ up > math.cos(math.radians(max_turn_deg))
+    if seed_point is None:
+        cand = np.nonzero(facing)[0]
+        seed_point = c[cand[np.argmax(c[cand] @ up)]]
+    r = radius or float(mesh.extents.max())
+    mask = sp.grow_region(mesh, seed_point, r, crease_deg=crease_deg, max_turn_deg=max_turn_deg)
+    return mask & facing
+
+
+def top_face(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), band: float = 2.0, max_turn_deg: float = 35.0,
+             smooth: float = 0.8, pitch: float = 0.1, n: int = 400_000, passes: int = 2, **kw) -> Face:
+    """top_face_once, repeated with `up` replaced by the face's own normal (a head a little off the
+    canonical +y would otherwise leave part of a wide table outside the height band)."""
+    face = None
+    for _ in range(passes):
+        face = top_face_once(mesh, up, band, max_turn_deg, smooth, pitch, n, **kw)
+        up = face.n
+    return face
+
+
+def top_face_once(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), band: float = 2.0, max_turn_deg: float = 35.0,
+                  smooth: float = 0.8, pitch: float = 0.1, n: int = 400_000, **kw) -> Face:
+    """The detail face seen from `up` (a ring's head direction): the outermost surface as seen along −up
+    (a z-buffer from above), within `band` mm of the top, whose normal — averaged over `smooth` mm, so a
+    relief or a melted engraving does not break it up — is within max_turn_deg of `up`; the largest
+    connected patch of it. Unlike crease-bounded growth (table_mask) it holds on a sculpted, wavy face
+    (CB08) and on a recessed table framed by a groove (CB13)."""
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    P, fid = trimesh.sample.sample_surface(mesh, n, seed=3)
+    N = mesh.face_normals[fid]
+    hgt = P @ up
+    top = hgt >= np.percentile(hgt, 99.8) - band
+    P, N, hgt = P[top], N[top], hgt[top]
+    tree = cKDTree(P)
+    sub = np.arange(0, len(P), max(1, len(P) // 60000))
+    Ns = np.zeros_like(N)
+    for i, nb in zip(sub, tree.query_ball_point(P[sub], smooth)):
+        Ns[i] = N[nb].mean(0)
+    # spread the smoothed normals of the subsample to every point (nearest subsample point)
+    _, near = cKDTree(P[sub]).query(P)
+    Ns = Ns[sub][near]
+    Ns /= np.maximum(np.linalg.norm(Ns, axis=1, keepdims=True), 1e-9)
+    e1 = np.cross([0.0, 0.0, 1.0] if abs(up[2]) < 0.9 else [1.0, 0, 0], up)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(up, e1)
+    u, v = P @ e1, P @ e2
+    g = Grid([u.min() - pitch, v.min() - pitch], [u.max() + pitch, v.max() + pitch], pitch)
+    i, j = g.index(u, v)
+    zb = np.full(g.shape, -np.inf)
+    np.maximum.at(zb, (i, j), hgt)
+    seen = hgt >= zb[i, j] - 0.2
+    ok = seen & (Ns @ up > math.cos(math.radians(max_turn_deg)))
+    occ = np.zeros(g.shape, bool)
+    occ[i[ok], j[ok]] = True
+    occ = ndi.binary_closing(occ, structure=_disk(2))
+    lab, k = ndi.label(occ)
+    if not k:
+        raise ValueError("no face facing up")
+    big = np.argmax(ndi.sum(occ, lab, range(1, k + 1))) + 1
+    keep = ok & (lab[i, j] == big)
+    return face_from_points(P[keep], N[keep], normal=Ns[keep].mean(0), **kw)
+
+
+def find_face(mesh: trimesh.Trimesh, pts: np.ndarray, photo_mask: np.ndarray, ups=None, **kw):
+    """The detail face the photo shows, when its direction is not known: top_face along each candidate
+    direction (the 6 axes and 4 diagonals of the head hemisphere), scored by footprint area × how squarely
+    it faces the camera of a first, silhouette-only pose (|n · view|: the silhouette cannot tell front from
+    back). Then the photo pose is refined with the winning face facing the camera.
+    Returns (face, pose, candidates)."""
+    pose0 = register(pts, photo_mask)
+    view = pose0.R[2]
+    if ups is None:
+        r = 1 / math.sqrt(2)
+        ups = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+               (r, r, 0), (-r, r, 0), (0, r, r), (0, r, -r)]
+    cands = []
+    for up in ups:
+        try:
+            f = top_face(mesh, up, passes=1, **kw)
+        except ValueError:
+            continue
+        area = cross_section(f.footprint).area()
+        cands.append((area * abs(float(f.n @ view)), area, f, up))
+    if not cands:
+        raise ValueError("no detail face found")
+    best = max(cands, key=lambda c: c[0])
+    face = top_face(mesh, best[2].n, **kw)
+    pose = register(pts, photo_mask, facing=face.n)
+    table = [{"up": [round(float(x), 3) for x in c[3]], "area_mm2": round(c[1], 2),
+              "facing": round(abs(float(c[2].n @ view)), 3), "score": round(c[0], 2)} for c in cands]
+    return face, pose, table
+
+
+def fit_face(mesh: trimesh.Trimesh, mask=None, up=(0.0, 1.0, 0.0), spacing: float = 0.05, **kw) -> Face:
+    """Face frame of a mesh region (face mask; default: table_mask)."""
+    mask = table_mask(mesh, up) if mask is None else np.asarray(mask, bool)
+    sub = mesh.submesh([np.nonzero(mask)[0]], append=True)
+    n = int(min(600_000, max(20_000, sub.area / spacing ** 2)))
+    P, fid = trimesh.sample.sample_surface(sub, n, seed=0)
+    N = sub.face_normals[fid]
+    w = sub.area_faces[fid]
+    normal = (N * w[:, None]).sum(0)
+    return face_from_points(P, N, normal=normal, face_mask=mask, **kw)
+
+
+# --- Grids, masks and polygons --------------------------------------------------------------------
+
+@dataclass
+class Grid:
+    """A raster over uv: cell (i, j) centre = lo + (j + 0.5, i + 0.5) × pitch (row i along v)."""
+    lo: np.ndarray
+    hi: np.ndarray
+    pitch: float
+
+    def __post_init__(self):
+        self.lo = np.asarray(self.lo, float)
+        self.hi = np.asarray(self.hi, float)
+        self.shape = (int(math.ceil((self.hi[1] - self.lo[1]) / self.pitch)),
+                      int(math.ceil((self.hi[0] - self.lo[0]) / self.pitch)))
+
+    def centres(self):
+        jj, ii = np.meshgrid(np.arange(self.shape[1]), np.arange(self.shape[0]))
+        return self.lo[0] + (jj + 0.5) * self.pitch, self.lo[1] + (ii + 0.5) * self.pitch
+
+    def index(self, u, v):
+        j = np.clip(((np.asarray(u) - self.lo[0]) / self.pitch).astype(int), 0, self.shape[1] - 1)
+        i = np.clip(((np.asarray(v) - self.lo[1]) / self.pitch).astype(int), 0, self.shape[0] - 1)
+        return i, j
+
+    def to_px(self, uv):
+        uv = np.asarray(uv, float)
+        return (uv - self.lo) / self.pitch  # (x = column, y = row) in pixel units
+
+
+def _disk(r: int) -> np.ndarray:
+    y, x = np.mgrid[-r:r + 1, -r:r + 1]
+    return x * x + y * y <= r * r + 0.5
+
+
+def _raster(rings, grid: Grid, fill=True) -> np.ndarray:
+    """Even-odd raster of uv rings."""
+    im = Image.new("1", (grid.shape[1], grid.shape[0]), 0)
+    acc = np.zeros(grid.shape, bool)
+    for r in rings:
+        im.paste(0, (0, 0, im.width, im.height))
+        xy = [tuple(p) for p in grid.to_px(r)]
+        if len(xy) >= 3:
+            ImageDraw.Draw(im).polygon(xy, fill=1)
+            acc ^= np.asarray(im, bool)
+    return acc
+
+
+def mask_to_rings(mask: np.ndarray, grid: Grid, simplify: float = 0.01) -> list:
+    """Vectorise a raster mask: contour rings in uv (even-odd: outer boundaries and holes)."""
+    from skimage.measure import find_contours
+    m = np.pad(mask.astype(float), 1)
+    rings = []
+    for c in find_contours(m, 0.5):
+        if len(c) < 4:
+            continue
+        uv = np.stack([grid.lo[0] + (c[:, 1] - 1 + 0.5) * grid.pitch,
+                       grid.lo[1] + (c[:, 0] - 1 + 0.5) * grid.pitch], 1)
+        cs = m3d.CrossSection([uv], m3d.FillRule.NonZero)
+        if cs.area() < (2 * grid.pitch) ** 2 and abs(_ring_area(uv)) < (2 * grid.pitch) ** 2:
+            continue
+        rings.append(_simplify_ring(uv, simplify))
+    return rings
+
+
+def _ring_area(r):
+    x, y = r[:, 0], r[:, 1]
+    return 0.5 * float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+
+def _simplify_ring(r, eps):
+    cs = m3d.CrossSection([np.asarray(r, float)], m3d.FillRule.EvenOdd).simplify(eps)
+    polys = cs.to_polygons()
+    return np.asarray(max(polys, key=len)) if polys else np.asarray(r, float)
+
+
+def cross_section(rings) -> m3d.CrossSection:
+    rings = [np.asarray(r, float) for r in rings if len(r) >= 3]
+    return m3d.CrossSection(rings, m3d.FillRule.EvenOdd) if rings else m3d.CrossSection()
+
+
+# --- Photo registration and rectification ---------------------------------------------------------
+
+@dataclass
+class Pose:
+    """Orthographic photo pose of mesh points: p = R·P; column = s·p_x + tx; row = −s·p_y + ty;
+    depth p_z (larger = nearer the camera, as judge.render_points)."""
+    R: np.ndarray
+    s: float
+    t: np.ndarray
+    params: tuple = ()
+    iou: float = 0.0
+
+    def project(self, P):
+        p = np.asarray(P, float) @ self.R.T
+        return np.stack([self.s * p[:, 0] + self.t[0], -self.s * p[:, 1] + self.t[1]], 1), p[:, 2]
+
+    def to_json(self) -> dict:
+        return {"azim_elev_roll": [round(float(x), 2) for x in self.params[:3]], "px_per_mm": round(self.s, 3),
+                "t": [round(float(x), 2) for x in self.t], "iou": round(self.iou, 4)}
+
+
+def _sil_mask(pts, R, s, t, shape):
+    uv = np.stack([s * (pts @ R[0]) + t[0], -s * (pts @ R[1]) + t[1]], 1)
+    j, i = np.round(uv[:, 0]).astype(int), np.round(uv[:, 1]).astype(int)
+    ok = (i >= 0) & (i < shape[0]) & (j >= 0) & (j < shape[1])
+    m = np.zeros(shape, bool)
+    m[i[ok], j[ok]] = True
+    return ndi.binary_closing(m, iterations=2, border_value=0)
+
+
+def register(pts: np.ndarray, photo_mask: np.ndarray, work: int = 256, bank=None, n_starts: int = 6,
+             facing=None, min_facing: float = 0.17) -> Pose:
+    """Pose of the mesh points `pts` in the photo: the best views of judge.silhouette_bank (the photo also
+    matched turned by 90° steps, since the bank's rolls only span ±40°), then Nelder–Mead on (azim, elev, roll, scale,
+    shift) maximising the silhouette IoU at `work` px; the best refined start wins.
+
+    facing: a direction (the detail face's normal) the camera must see (cos ≥ min_facing). An orthographic
+    silhouette cannot tell the view from its opposite on a mirror-symmetric piece (a ring seen from above the
+    head or from below the shank); the photo shows the detail, so the face must face the camera."""
+    fn = None if facing is None else np.asarray(facing, float) / np.linalg.norm(facing)
+    pts = np.asarray(pts, float)
+    sub = pts[:: max(1, len(pts) // 40000)]
+    descs, params = bank if bank is not None else J.silhouette_bank(sub)
+    # the bank's rolls span ±40°: the photo mask is also matched turned by 90° steps
+    cand = []
+    for q in range(4):
+        t_desc = J._mask_desc(np.rot90(photo_mask, q), descs.shape[1])
+        iou_q = (descs & t_desc).sum((1, 2)) / np.maximum((descs | t_desc).sum((1, 2)), 1)
+        cand += [(iou_q[i], i, q) for i in np.argsort(-iou_q)[: 2 * n_starts]]
+    H, W = photo_mask.shape
+    k = work / max(H, W)
+    small = np.asarray(Image.fromarray(photo_mask.astype(np.uint8) * 255).resize(
+        (max(1, round(W * k)), max(1, round(H * k))), Image.BILINEAR)) > 127
+    ys, xs = np.nonzero(small)
+    pb_lo, pb_hi = np.array([xs.min(), ys.min()]), np.array([xs.max(), ys.max()])
+
+    p_area, p_c = small.sum(), np.array([xs.mean(), ys.mean()])
+
+    def init(az, el, rl):
+        """Scale from the silhouette areas, shift from the centroids (robust to a protruding part)."""
+        R = J.view_rotation(az, el, rl)
+        lo, hi = (sub @ R.T)[:, :2].min(0), (sub @ R.T)[:, :2].max(0)
+        s = max(pb_hi - pb_lo) / max(hi - lo)
+        t = np.array([(pb_lo + pb_hi)[0] / 2 - s * (lo[0] + hi[0]) / 2, (pb_lo + pb_hi)[1] / 2 + s * (lo[1] + hi[1]) / 2])
+        for _ in range(2):
+            m = _sil_mask(sub, R, s, t, small.shape)
+            if not m.any():
+                break
+            yy, xx = np.nonzero(m)
+            s2 = s * math.sqrt(p_area / len(yy))
+            c_m = np.array([xx.mean(), yy.mean()])
+            t = p_c - (c_m - t) * (s2 / s)  # the model centroid (c_m − t) / s lands on the photo's
+            s = s2
+        return s, t
+
+    def iou_of(R, s, t):
+        m = _sil_mask(sub, R, s, t, small.shape)
+        iou = (m & small).sum() / max(1, (m | small).sum())
+        if fn is not None and R[2] @ fn < min_facing:  # camera on the far side of the face
+            iou -= 1.0
+        return iou
+
+    starts = []
+    for _, i, q in cand:
+        az, el, rl = params[i]
+        for drl in {90 * q, -90 * q}:
+            s, t = init(az, el, rl + drl)
+            starts.append((iou_of(J.view_rotation(az, el, rl + drl), s, t), (az, el, rl + drl), s, t))
+    starts.sort(key=lambda x: -x[0])
+    best = None
+    for _, (az0, el0, rl0), s0, t0 in starts[:n_starts]:
+        def unpack(x, az0=az0, el0=el0, rl0=rl0, s0=s0, t0=t0):
+            az, el, rl = az0 + x[0], el0 + x[1], rl0 + x[2]
+            return J.view_rotation(az, el, rl), s0 * math.exp(x[3]), t0 + x[4:6] * work / 64, (az, el, rl)
+
+        def cost(x, unpack=unpack):
+            R, s, t, _ = unpack(x)
+            return -iou_of(R, s, t)
+
+        x0 = np.zeros(6)
+        r = minimize(cost, x0, method="Nelder-Mead",
+                     options={"xatol": 0.05, "fatol": 1e-4, "maxiter": 500,
+                              "initial_simplex": x0 + np.vstack([np.zeros(6), np.diag([6, 6, 6, 0.05, 1, 1])])})
+        if best is None or r.fun < best[0]:
+            best = (r.fun, unpack(r.x))
+    R, s, t, prm = best[1]
+    return Pose(R, s / k, t / k, prm, float(-best[0]))
+
+
+def heightmap(mesh: trimesh.Trimesh, face: Face, grid: Grid, near: float = 3.0, face_mask=None,
+              seed: int = 0) -> np.ndarray:
+    """Height of the outermost mesh surface over h(u, v), per grid cell (NaN where no surface within
+    `near` of the face). Dense surface samples binned by (u, v), maximum w per cell."""
+    if face_mask is not None:
+        sub = mesh.submesh([np.nonzero(face_mask)[0]], append=True)
+    else:
+        u, v, w = face.uvw(mesh.triangles_center)
+        sel = (u > grid.lo[0] - 1) & (u < grid.hi[0] + 1) & (v > grid.lo[1] - 1) & (v < grid.hi[1] + 1) & (np.abs(w) < near)
+        sub = mesh.submesh([np.nonzero(sel)[0]], append=True)
+    n = int(min(8_000_000, max(50_000, 6 * sub.area / grid.pitch ** 2)))
+    P, _ = trimesh.sample.sample_surface(sub, n, seed=seed)
+    u, v, w = face.uvw(P)
+    ok = (np.abs(w) < near) & (u >= grid.lo[0]) & (u < grid.hi[0]) & (v >= grid.lo[1]) & (v < grid.hi[1])
+    i, j = grid.index(u[ok], v[ok])
+    out = np.full(grid.shape, -np.inf)
+    np.maximum.at(out, (i, j), w[ok])
+    out[~np.isfinite(out)] = np.nan
+    # a cell that only caught samples of a lower surface (the back of the plate) is a sampling gap, not a
+    # pit: no real feature is one cell (0.025) wide, so a cell 0.3 under its 3 × 3 median takes the median
+    med = ndi.median_filter(_fill_nan(out), 3)
+    gap = np.isfinite(out) & (out < med - 0.3)
+    out[gap] = med[gap]
+    return out
+
+
+def _fill_nan(a):
+    bad = ~np.isfinite(a)
+    if not bad.any() or bad.all():
+        return np.nan_to_num(a)
+    idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True)
+    return a[tuple(idx)]
+
+
+def rectify(gray: np.ndarray, pose: Pose, face: Face, grid: Grid, hmap: np.ndarray, mesh_pts=None,
+            occl_tol: float = 0.25):
+    """Photo luminance on the face grid: each cell's surface point (h + heightmap) is projected through
+    the pose and sampled (bilinear). Cells hidden by other metal (z-buffer of `mesh_pts`) or off the
+    photo are invalid. Returns (texture, valid mask, photo px per mm)."""
+    U, V = grid.centres()
+    Hh = _fill_nan(hmap)
+    X = face.to3d(U, V, Hh).reshape(-1, 3)
+    uv, z = pose.project(X)
+    Hp, Wp = gray.shape
+    ok = (uv[:, 0] >= 0) & (uv[:, 0] < Wp - 1) & (uv[:, 1] >= 0) & (uv[:, 1] < Hp - 1)
+    if mesh_pts is not None:
+        mp, mz = pose.project(mesh_pts)
+        zb = np.full(gray.shape, -np.inf)
+        jj, ii = np.round(mp[:, 0]).astype(int), np.round(mp[:, 1]).astype(int)
+        ok2 = (ii >= 0) & (ii < Hp) & (jj >= 0) & (jj < Wp)
+        np.maximum.at(zb, (ii[ok2], jj[ok2]), mz[ok2])
+        zb = ndi.maximum_filter(zb, size=3)
+        ci, cj = np.clip(np.round(uv[:, 1]).astype(int), 0, Hp - 1), np.clip(np.round(uv[:, 0]).astype(int), 0, Wp - 1)
+        ok &= z >= zb[ci, cj] - occl_tol
+    tex = ndi.map_coordinates(gray, [uv[:, 1], uv[:, 0]], order=1, mode="nearest")
+    valid = (ok & np.isfinite(hmap).reshape(-1)).reshape(grid.shape) & face.footprint_mask(grid)
+    # the photo resolution on the face: px per mm along the face (foreshortening included)
+    jac = np.linalg.norm(np.diff(uv.reshape(*grid.shape, 2), axis=1), axis=-1) / grid.pitch
+    ppm = float(np.median(jac[valid[:, 1:]])) if valid[:, 1:].any() else 0.0
+    return tex.reshape(grid.shape), valid, ppm
+
+
+def relief_strokes(hm: np.ndarray, valid: np.ndarray, pitch: float, mode: str = "intaglio", sigma_mm: float = 1.0,
+                   thr_mm: float = 0.06, min_area: float = 0.05, edge: float = 0.25,
+                   absolute: bool = False) -> np.ndarray:
+    """Where the motif is, from the AI mesh's own soft relief: image-to-3D melts a 0.5 cut into a ≈ 0.1–0.3
+    soft depression of the same layout (CB13's emblem and letters, a melted Rg112). Cells deeper (intaglio)
+    or prouder (relief) than `thr_mm` against the local face (a blur that leaves the motif out)."""
+    h = _fill_nan(hm)
+    use = valid.copy()
+    sig = sigma_mm / pitch
+    d = np.zeros_like(h)
+    for _ in range(3):
+        den = ndi.gaussian_filter(use.astype(float), sig) + 1e-6
+        mu = ndi.gaussian_filter(np.where(use, h, 0.0), sig) / den
+        d = np.where(valid, h - mu, 0.0)
+        use = valid & (np.abs(d) < thr_mm)
+    if absolute:  # h is already the surface the cuts go into (Face.refit 'upper') or the relief's field
+        d = np.where(valid, h, 0.0)
+    m = (d < -thr_mm) if mode == "intaglio" else (d > thr_mm)
+    m &= ndi.distance_transform_edt(valid) * pitch > edge
+    m = ndi.binary_opening(m, structure=_disk(1))
+    lab, k = ndi.label(m)
+    if k:
+        area = ndi.sum(m, lab, range(1, k + 1)) * pitch ** 2
+        m = np.isin(lab, np.nonzero(area >= min_area)[0] + 1)
+    return m
+
+
+def highpass(img: np.ndarray, valid: np.ndarray, sigma_px: float, iters: int = 3) -> np.ndarray:
+    """Contrast against the local metal: (I − background) / robust spread. The background is a blur over
+    the valid cells that leaves the strokes out (re-estimated `iters` times), so a filled emblem several mm
+    across stays dark inside instead of keeping only its edges."""
+    v = valid.astype(float)
+    use = valid.copy()
+    d = np.zeros_like(img)
+    for _ in range(iters):
+        den = ndi.gaussian_filter(use.astype(float), sigma_px) + 1e-6
+        mu = ndi.gaussian_filter(np.where(use, img, 0.0), sigma_px) / den
+        d = np.where(valid, img - mu, 0.0)
+        s = 1.4826 * np.median(np.abs(d[use])) + 1e-6
+        use = valid & (np.abs(d) < 2.5 * s)
+    s = 1.4826 * np.median(np.abs(d[use])) + 1e-6
+    del v
+    return np.where(valid, d / s, 0.0)
+
+
+def align_shift(tex_hp: np.ndarray, relief_hp: np.ndarray, valid: np.ndarray, max_shift_px: int, sign: int = 1):
+    """Residual registration on the face: the shift (rows, cols) of the photo texture that best matches
+    the AI mesh's own soft relief (FFT cross-correlation inside the valid cells). Returns (shift, z-score)."""
+    a = np.where(valid, tex_hp, 0.0)
+    b = np.where(valid, relief_hp, 0.0)
+    F = np.fft.rfft2(b) * np.conj(np.fft.rfft2(a))
+    cc = np.fft.irfft2(F, s=a.shape) * sign
+    cc = np.fft.fftshift(cc)
+    ci, cj = a.shape[0] // 2, a.shape[1] // 2
+    win = cc[ci - max_shift_px:ci + max_shift_px + 1, cj - max_shift_px:cj + max_shift_px + 1]
+    k = np.unravel_index(np.argmax(win), win.shape)
+    z = (win[k] - np.median(win)) / (win.std() + 1e-9)
+    return (int(k[0] - max_shift_px), int(k[1] - max_shift_px)), float(z)
+
+
+def strokes(tex_hp: np.ndarray, valid: np.ndarray, polarity: str = "dark", thr: float = 0.9,
+            pitch: float = 0.025, min_area: float = 0.03, edge: float = 0.2) -> np.ndarray:
+    """Stroke mask from the high-passed face texture: dark strokes (engraving, enamel, oxidised recesses)
+    or bright ones (polished raised relief). Specks under `min_area` mm² and the rim band (`edge`) go."""
+    m = (tex_hp < -thr) if polarity == "dark" else (tex_hp > thr)
+    inner = ndi.distance_transform_edt(valid) * pitch > edge
+    m &= inner
+    m = ndi.binary_opening(m, structure=_disk(1))
+    lab, k = ndi.label(m)
+    if k:
+        area = ndi.sum(m, lab, range(1, k + 1)) * pitch ** 2
+        m = np.isin(lab, np.nonzero(area >= min_area)[0] + 1)
+    return m
+
+
+def castable_mask(mask: np.ndarray, pitch: float, stroke_min: float = RULES["stroke_min"],
+                  web_min: float = RULES["web_min"]) -> np.ndarray:
+    """Make a stroke mask castable: strokes thinner than `stroke_min` are thickened about their centre
+    line (never dropped); metal webs between strokes thinner than `web_min` are cut through (merged)."""
+    from skimage.morphology import skeletonize
+    r = max(1, int(round(stroke_min / 2 / pitch)))
+    skel = skeletonize(mask)
+    m = mask | ndi.binary_dilation(skel, structure=_disk(r))
+    rw = max(1, int(round(web_min / 2 / pitch)))
+    closed = ndi.binary_closing(m, structure=_disk(rw), border_value=0)
+    return closed
+
+
+def stroke_stats(mask: np.ndarray, pitch: float, stroke_floor: float = 0.25, web_floor: float = RULES["web_min"],
+                 inside: np.ndarray | None = None) -> dict:
+    """Stroke widths (2 × inscribed radius on the centre line, away from the stroke ends), the share of
+    stroke area narrower than `stroke_floor` (what an opening with that disc removes) and the metal webs
+    between strokes narrower than `web_floor` (what a closing with that disc adds inside the face)."""
+    from skimage.morphology import skeletonize
+    if not mask.any():
+        return {"area_mm2": 0.0}
+    dt = ndi.distance_transform_edt(mask) * pitch
+    sk = skeletonize(mask)
+    ends = sk & (ndi.convolve(sk.astype(int), np.ones((3, 3), int), mode="constant") == 2)
+    far = ndi.distance_transform_edt(~ends) * pitch > dt.max() if ends.any() else np.ones_like(sk)
+    sel = sk & (ndi.distance_transform_edt(~ends) * pitch > 2 * dt) if ends.any() else sk
+    w = 2 * dt[sel if sel.any() else sk] + pitch
+    del far
+    # a disc of (2r + 1) cells ≈ the floor, to the grid's resolution (one cell)
+    r = max(1, int(round((stroke_floor / pitch - 1) / 2)))
+    thin = mask & ~ndi.binary_opening(mask, structure=_disk(r))
+    rw = max(1, int(round((web_floor / pitch - 1) / 2)))
+    web = ndi.binary_closing(mask, structure=_disk(rw), border_value=0) & ~mask
+    if inside is not None:
+        web &= inside
+    return {"area_mm2": round(float(mask.sum() * pitch ** 2), 3), "components": int(ndi.label(mask)[1]),
+            "stroke_width_mm": {"p5": round(float(np.percentile(w, 5)), 3), "p50": round(float(np.median(w)), 3)},
+            f"thin_fraction_below_{stroke_floor}": round(float(thin.sum() / mask.sum()), 4),
+            f"web_area_below_{web_floor}_mm2": round(float(web.sum() * pitch ** 2), 3)}
+
+
+# --- Lettering ------------------------------------------------------------------------------------
+
+def _font(font=None):
+    from matplotlib.font_manager import FontProperties
+    f = dict(DEFAULT_FONT, **(font or {}))
+    return FontProperties(family=f["family"], weight=f["weight"])
+
+
+_GLYPH_CACHE: dict = {}
+
+
+def glyph(ch: str, font=None):
+    """Glyph outline rings at cap height 1 (baseline y = 0, left bearing x = 0) and its advance."""
+    from matplotlib.textpath import TextPath
+    key = (ch, tuple(sorted((font or {}).items())))
+    if key in _GLYPH_CACHE:
+        return _GLYPH_CACHE[key]
+    fp = _font(font)
+    cap = TextPath((0, 0), "H", size=1.0, prop=fp).get_extents().height
+    if ch == " ":
+        out = ([], 0.38)
+    else:
+        tp = TextPath((0, 0), ch, size=1.0 / cap, prop=fp)
+        rings = [np.asarray(p, float) for p in tp.to_polygons() if len(p) >= 3]
+        ext = tp.get_extents()
+        x0 = ext.x0
+        rings = [r - [x0, 0] for r in rings]
+        out = (rings, float(ext.width))
+    _GLYPH_CACHE[key] = out
+    return out
+
+
+def _prune(sk: np.ndarray, length: int) -> np.ndarray:
+    """Remove skeleton spurs shorter than `length` px that end at a junction (serif nubs, noise)."""
+    sk = sk.copy()
+    K = np.ones((3, 3), int)
+    for _ in range(3):
+        nb = ndi.convolve(sk.astype(int), K, mode="constant") - sk
+        ends = np.argwhere(sk & (nb == 1))
+        removed = False
+        for e in ends:
+            path, cur, prev = [tuple(e)], tuple(e), None
+            while len(path) <= length:
+                i, j = cur
+                nbrs = [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)
+                        if (di or dj) and 0 <= i + di < sk.shape[0] and 0 <= j + dj < sk.shape[1] and sk[i + di, j + dj]]
+                nxt = [p for p in nbrs if p != prev and p not in path]
+                if len(nbrs) >= 3 or len(nxt) != 1:
+                    break
+                prev, cur = cur, nxt[0]
+                path.append(cur)
+            i, j = cur
+            deg = sk[max(0, i - 1):i + 2, max(0, j - 1):j + 2].sum() - 1
+            if len(path) <= length and deg >= 3:
+                for p in path[:-1]:
+                    sk[p] = False
+                removed = True
+        if not removed:
+            break
+    return sk
+
+
+def glyph_monoline(ch: str, font=None, width: float = 0.26, res: int = 160):
+    """Single-stroke version of a glyph at cap height 1: the outline's centre line (skeleton, spurs
+    pruned) swept to a uniform stroke `width` (fraction of cap height), as CNC engraving fonts are.
+    Uniform strokes are what survive casting: an outline font's hairlines would be 0.05–0.1 mm."""
+    from skimage.morphology import skeletonize
+    key = ("mono", ch, tuple(sorted((font or {}).items())), round(width, 4), res)
+    if key in _GLYPH_CACHE:
+        return _GLYPH_CACHE[key]
+    rings, adv = glyph(ch, font)
+    if not rings:
+        out = ([], adv)
+    else:
+        g = Grid([-width, -0.4], [adv + width, 1.4], 1.0 / res)
+        sk = _prune(skeletonize(_raster(rings, g)), int(0.12 * res))
+        m = ndi.distance_transform_edt(~sk) <= width / 2 * res
+        out = (mask_to_rings(m, g, simplify=0.004), adv)
+    _GLYPH_CACHE[key] = out
+    return out
+
+
+@dataclass
+class TextLayout:
+    """Text set on an arc around (cx, cy) (baseline radius r, centred at angle theta, glyph tops
+    outward = 'outer' or inward = 'inner'), or on a line (cx, cy = centre, theta = direction).
+    stroke: uniform stroke width in mm (monoline engraving lettering); None draws the font outline."""
+    text: str
+    kind: str  # "arc" | "line"
+    cx: float
+    cy: float
+    r: float
+    theta: float
+    height: float
+    side: str = "outer"
+    tracking: float = 0.12
+    font: dict = field(default_factory=dict)
+    score: float = 0.0
+    stroke: float | None = None
+    offsets: list | None = None  # per-glyph shift along the path (mm): hand-spaced lettering
+
+    def _glyph(self, ch):
+        if self.stroke:
+            return glyph_monoline(ch, self.font, self.stroke / self.height)
+        return glyph(ch, self.font)
+
+    def glyph_frames(self):
+        """Per glyph: (char, origin uv of its baseline centre, x axis, y axis (up), advance)."""
+        # the same spacing for the outline (fit) and the monoline (build) version, so the letters stay where
+        # the photo has them; the monoline's thinner strokes widen the gaps (measured after the build)
+        trk = self.tracking * self.height
+        adv = [glyph(ch, self.font)[1] * self.height + trk for ch in self.text]
+        total = sum(adv) - trk
+        out, s = [], -total / 2
+        offs = self.offsets or [0.0] * len(self.text)
+        for ch, a, off in zip(self.text, adv, offs):
+            mid = s + (a - trk) / 2 + off
+            s += a
+            if self.kind == "line":
+                d = np.array([math.cos(self.theta), math.sin(self.theta)])
+                nrm = np.array([-d[1], d[0]])
+                o = np.array([self.cx, self.cy]) + mid * d - 0.5 * self.height * nrm
+                out.append((ch, o, d, nrm, a))
+            else:
+                # arc: walking along the text turns clockwise for glyphs standing outward (top arc),
+                # anticlockwise for glyphs hanging inward (bottom arc)
+                sgn = -1.0 if self.side == "outer" else 1.0
+                ang = self.theta + sgn * mid / self.r
+                rad = np.array([math.cos(ang), math.sin(ang)])
+                tan = sgn * np.array([-rad[1], rad[0]])
+                up = rad if self.side == "outer" else -rad
+                o = np.array([self.cx, self.cy]) + self.r * rad
+                out.append((ch, o, tan, up, a))
+        return out
+
+    def glyph_rings(self):
+        """Rings in uv per glyph (each glyph mapped through its frame; arcs bend it per point)."""
+        out = []
+        for ch, o, x, y, _ in self.glyph_frames():
+            rs, w = self._glyph(ch)
+            one = []
+            for r in rs:
+                p = r * self.height
+                p = p - [w * self.height / 2, 0]
+                if self.kind == "arc":
+                    sgn = -1.0 if self.side == "outer" else 1.0
+                    ang0 = math.atan2(o[1] - self.cy, o[0] - self.cx)
+                    rr = self.r + (p[:, 1] if self.side == "outer" else -p[:, 1])
+                    ang = ang0 + sgn * p[:, 0] / self.r
+                    q = np.stack([self.cx + rr * np.cos(ang), self.cy + rr * np.sin(ang)], 1)
+                else:
+                    q = o + p[:, :1] * x + p[:, 1:2] * y
+                one.append(q)
+            out.append(one)
+        return out
+
+    def rings(self, grow: float = 0.0):
+        """All glyph rings in uv."""
+        out = [r for g in self.glyph_rings() for r in g]
+        if grow:
+            cs = cross_section(out).offset(grow, m3d.JoinType.Round)
+            return [np.asarray(p) for p in cs.to_polygons()]
+        return out
+
+    def space(self, gap: float, step: float = 0.02, max_shift: float = 0.6) -> float:
+        """Move glyphs apart along the path until every neighbouring pair is ≥ `gap` apart (a metal web
+        between two cuts no narrower than they are deep). Letters on an arc crowd at their feet. Returns
+        the largest shift (mm); the text stays centred."""
+        self.offsets = list(self.offsets or [0.0] * len(self.text))
+        idx = [k for k, ch in enumerate(self.text) if ch != " "]
+        for _ in range(int(max_shift / step)):
+            gr = self.glyph_rings()
+            moved = False
+            for a, b in zip(idx[:-1], idx[1:]):
+                ca, cb = cross_section(gr[a]), cross_section(gr[b])
+                if (ca.offset(gap / 2, m3d.JoinType.Round) ^ cb.offset(gap / 2, m3d.JoinType.Round)).area() > 1e-6:
+                    for k in range(b, len(self.text)):
+                        self.offsets[k] += step
+                    moved = True
+            if not moved:
+                break
+        mean = float(np.mean(self.offsets))
+        self.offsets = [o - mean for o in self.offsets]
+        return float(np.ptp(self.offsets)) if self.offsets else 0.0
+
+    def to_json(self) -> dict:
+        return {"text": self.text, "kind": self.kind, "cx": round(self.cx, 3), "cy": round(self.cy, 3),
+                "r": round(self.r, 3), "theta_deg": round(math.degrees(self.theta), 2), "height": round(self.height, 3),
+                "side": self.side, "tracking": round(self.tracking, 3), "font": dict(DEFAULT_FONT, **self.font),
+                "stroke": self.stroke, "score": round(self.score, 3),
+                "offsets": None if not self.offsets else [round(float(o), 3) for o in self.offsets]}
+
+
+def letter_stroke(height: float) -> float:
+    """Monoline stroke for a cap height: 0.2 × cap (a bold engraving face) within the floor 0.25 – 0.4."""
+    return float(min(0.4, max(RULES["stroke_min"], 0.2 * height)))
+
+
+def letter_web(height: float, stroke: float) -> float:
+    """The narrowest metal inside a letter: E, S and B stack three strokes and two gaps in one cap height."""
+    return (height - 3 * stroke) / 2
+
+
+def _dice(a, b):
+    return 2 * (a & b).sum() / max(1, a.sum() + b.sum())
+
+
+def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centre=None, font=None,
+             sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2,
+             direction_deg: float | None = None) -> TextLayout:
+    """Lay `text` so its raster best matches the photo stroke mask `target` (Dice). Arc: centre, baseline
+    radius, mid angle, cap height, side and tracking; line: centre, direction and cap height.
+    stroke: monoline stroke width in mm (default letter_stroke of the cap height).
+    direction_deg: line layouts only, the reading direction in uv (0 = along +u, −90 = along −v), when the
+    reading recorded it; otherwise both directions of the strokes' main axis are tried.
+    A coarse search on a blurred target, then Nelder–Mead on the exact target from the best `n_refine`
+    starts of EACH orientation (side / direction): text and its upside-down, reversed twin can score alike
+    on the blurred target (S, O, D are near-symmetric); the refined score decides. The fit compares the
+    font's OUTLINE with the photo (photo letters are outline letters; serifs and stems tell the orientation);
+    the returned layout carries the monoline stroke the engraving is built with."""
+    font = font or {}
+
+    def stroke_for(h):
+        return stroke or letter_stroke(h)
+
+    U, V = grid.centres()
+    tgt = target & (~exclude if exclude is not None else True)
+    if not tgt.any():
+        raise ValueError("no strokes to fit the text to")
+    if centre is None:
+        centre = (float(U[tgt].mean()), float(V[tgt].mean()))
+    blur = ndi.gaussian_filter(tgt.astype(float), 2.0) > 0.15  # tolerant target for the coarse search
+
+    def score(lay, t=blur):
+        return _dice(_raster(lay.rings(), grid), t)
+
+    coarse = {}  # orientation → [(score, layout)]
+    cx, cy = centre
+    if kind == "arc":
+        rr = np.hypot(U - cx, V - cy)
+        rad = rr[tgt]
+        lo_r, hi_r = np.percentile(rad, 10), np.percentile(rad, 90)
+        hs = heights or np.linspace(0.6, 0.95, 4) * max(0.3, hi_r - lo_r)
+        for h in hs:
+            for side in sides:
+                r0 = lo_r if side == "outer" else hi_r
+                for th in np.radians(np.arange(0, 360, 6)):
+                    lay = TextLayout(text, "arc", cx, cy, float(r0), float(th), float(h), side, 0.12, font)
+                    coarse.setdefault(side, []).append((score(lay), lay))
+        names = ("cx", "cy", "r", "theta", "height", "tracking")
+        steps = np.array([0.2, 0.2, 0.2, math.radians(4), 0.1, 0.05])
+    else:
+        pts = np.stack([U[tgt], V[tgt]], 1)
+        evals, evecs = np.linalg.eigh(np.cov((pts - pts.mean(0)).T))
+        d = evecs[:, 1]
+        h0 = 4 * math.sqrt(max(evals[0], 1e-6))
+        ths = (math.atan2(d[1], d[0]), math.atan2(-d[1], -d[0]))
+        if direction_deg is not None:  # the reader saw which way the text runs (uv, +v up)
+            ths = (math.radians(direction_deg),)
+        for k, th0 in enumerate(ths):
+            for h in (heights or [h0 * f for f in (0.7, 0.85, 1.0)]):
+                lay = TextLayout(text, "line", cx, cy, 0.0, th0, float(h), "outer", 0.12, font)
+                coarse.setdefault(k, []).append((score(lay), lay))
+        names = ("cx", "cy", "theta", "height", "tracking")
+        steps = np.array([0.2, 0.2, math.radians(3), 0.1, 0.05])
+
+    def make(x, x0):
+        kw = {k: float(v) for k, v in zip(names, x)}
+        h = max(0.3, kw["height"])
+        return TextLayout(text, kind, kw.get("cx", x0.cx), kw.get("cy", x0.cy), kw.get("r", x0.r), kw["theta"],
+                          h, x0.side, min(0.6, max(-0.1, kw["tracking"])), font)
+
+    best = None
+    for cands in coarse.values():
+        for _, x0 in sorted(cands, key=lambda c: -c[0])[:n_refine]:
+            xs = np.array([getattr(x0, k) for k in names], float)
+            r = minimize(lambda x, x0=x0: -score(make(x, x0), tgt), xs, method="Nelder-Mead",
+                         options={"maxiter": 300, "xatol": 1e-3, "fatol": 1e-4,
+                                  "initial_simplex": xs + np.vstack([np.zeros(len(xs)), np.diag(steps)])})
+            lay = make(r.x, x0)
+            sc = _refine_glyphs(lay, lambda la: score(la, tgt))
+            if best is None or -sc < best[0]:
+                best = (-sc, lay)
+    lay = best[1]
+    lay.score = float(-best[0])
+    lay.stroke = stroke_for(lay.height)
+    return lay
+
+
+def _refine_glyphs(lay: TextLayout, score, span: float = 0.35, steps: int = 7, passes: int = 2) -> float:
+    """Shift each glyph along the path (±span × cap height) where it best matches: hand-cut lettering is
+    not evenly spaced. Changes lay.offsets in place; returns the final score."""
+    lay.offsets = list(lay.offsets or [0.0] * len(lay.text))
+    best = score(lay)
+    for _ in range(passes):
+        for k, ch in enumerate(lay.text):
+            if ch == " ":
+                continue
+            base = lay.offsets[k]
+            for d in np.linspace(-span, span, steps) * lay.height:
+                lay.offsets[k] = base + d
+                sc = score(lay)
+                if sc > best + 1e-6:
+                    best, base = sc, base + d
+            lay.offsets[k] = base
+    return best
+
+
+def _alphabet(text: str) -> str:
+    base = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&"
+    return "".join(sorted(set(base + text.upper().replace(" ", ""))))
+
+
+def read_text(stroke: np.ndarray, grid: Grid, layout: TextLayout, alphabet: str | None = None) -> dict:
+    """Read the lettering back from a stroke mask measured on the built mesh: each glyph slot of the
+    layout is compared (IoU in the slot's box) with every glyph of the alphabet set the same way; the
+    best match is the reading. A blobbed, broken or missing letter reads as another glyph or '?'."""
+    alphabet = alphabet or _alphabet(layout.text)
+    U, V = grid.centres()
+    out, scores = [], []
+    for k, (ch, o, x, y, a) in enumerate(layout.glyph_frames()):
+        if ch == " ":
+            out.append(" ")
+            continue
+        # the slot: glyph box in its local frame, sampled from the stroke mask
+        rel = np.stack([U - o[0], V - o[1]], -1)
+        if layout.kind == "arc":
+            ang0 = math.atan2(o[1] - layout.cy, o[0] - layout.cx)
+            ang = np.arctan2(V - layout.cy, U - layout.cx)
+            dang = (ang - ang0 + np.pi) % (2 * np.pi) - np.pi
+            sgn = -1.0 if layout.side == "outer" else 1.0
+            lx = sgn * dang * layout.r
+            rr = np.hypot(U - layout.cx, V - layout.cy)
+            ly = (rr - layout.r) if layout.side == "outer" else (layout.r - rr)
+        else:
+            lx, ly = rel @ x, rel @ y
+        h = layout.height
+        box = (np.abs(lx) < 0.5 * a + 0.1 * h) & (ly > -0.25 * h) & (ly < 1.25 * h)
+        obs = stroke & box
+        best, best_s = "?", 0.0
+        for g in alphabet:
+            one = TextLayout(g, layout.kind, layout.cx, layout.cy, layout.r, layout.theta, h, layout.side,
+                             layout.tracking, layout.font, stroke=layout.stroke)
+            # place the candidate glyph in this slot
+            if layout.kind == "arc":
+                sgn = -1.0 if layout.side == "outer" else 1.0
+                one.theta = math.atan2(o[1] - layout.cy, o[0] - layout.cx)
+            else:
+                one.cx, one.cy = (o + 0.5 * h * y).tolist()
+            m = _raster(one.rings(), grid) & box
+            s = (m & obs).sum() / max(1, (m | obs).sum())
+            if s > best_s:
+                best, best_s = g, s
+        out.append(best if best_s >= 0.35 else "?")
+        scores.append(round(float(best_s), 3))
+    return {"read": "".join(out), "expected": layout.text, "ok": "".join(out) == layout.text,
+            "glyph_iou": scores}
+
+
+# --- Texture layers and borders -------------------------------------------------------------------
+
+def border_groove(face: Face, inset: float, width: float):
+    """A groove ring following the face outline (an enamel frame): uv rings."""
+    cs = cross_section(face.footprint)
+    ring = cs.offset(-inset, m3d.JoinType.Round) - cs.offset(-inset - width, m3d.JoinType.Round)
+    return [np.asarray(p) for p in ring.to_polygons()]
+
+
+def texture_strokes(face: Face, pattern: str, pitch: float, width: float, angle_deg: float = 0.0,
+                    length: float | None = None, seed: int = 0, region=None):
+    """Stroke field for a texture layer, as uv rings clipped to the face (or `region` rings):
+    rigato (parallel grooves, lattice.hatch), scale (scale chasing, lattice.scales), hammered (dimples),
+    fur (short strokes along `angle_deg` with jitter), bright_cut (short wedge cuts along a hatch)."""
+    lo, hi = face.lo, face.hi
+    c = (lo + hi) / 2
+    rng = np.random.default_rng(seed)
+    th = math.radians(angle_deg)
+    rot = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]])
+    polys = []
+    if pattern == "rigato":
+        curves, _ = L.hatch(lo - c, hi - c, pitch, angle_deg)
+        polys = [_stroke_poly(q + c, width) for q in curves]
+    elif pattern == "scale":
+        curves, _ = L.scales(lo - c, hi - c, pitch)
+        polys = [_stroke_poly(q @ rot.T + c, width) for q in curves]
+    elif pattern == "hammered":
+        for j, y in enumerate(np.arange(lo[1], hi[1], pitch * 0.87)):
+            for x in np.arange(lo[0] + (pitch / 2 if j % 2 else 0), hi[0], pitch):
+                p = np.array([x, y]) + rng.normal(0, 0.12 * pitch, 2)
+                polys.append(L._circle(p, width / 2, 0.05)[:-1])
+    elif pattern in ("fur", "bright_cut"):
+        ln = length or 3 * width
+        for j, y in enumerate(np.arange(lo[1], hi[1], pitch)):
+            for x in np.arange(lo[0] + (pitch / 2 if j % 2 else 0), hi[0], pitch * (1.0 if pattern == "fur" else 1.6)):
+                a = th + (rng.normal(0, 0.25) if pattern == "fur" else 0.0)
+                d = np.array([math.cos(a), math.sin(a)]) * ln / 2
+                p = np.array([x, y])
+                if pattern == "fur":
+                    polys.append(_stroke_poly(np.array([p - d, p + d]), width))
+                else:  # bright-cut: a lozenge facet, widest in the middle, cut at the graver angle
+                    nrm = np.array([-d[1], d[0]]) / max(1e-9, np.linalg.norm(d)) * width / 2
+                    polys.append(np.array([p - d, p + nrm, p + d, p - nrm]))
+    else:
+        raise ValueError(f"unknown texture {pattern!r}")
+    cs = cross_section(polys) if pattern == "hammered" else m3d.CrossSection([np.asarray(p) for p in polys], m3d.FillRule.NonZero)
+    clip = cross_section(region or face.footprint)
+    return [np.asarray(p) for p in (cs ^ clip).to_polygons()]
+
+
+def _stroke_poly(q, width):
+    """A polyline swept to a stroke of `width` (round caps), as one ring."""
+    seg = [m3d.CrossSection.batch_hull([m3d.CrossSection.circle(width / 2, 12).translate(tuple(a)),
+                                        m3d.CrossSection.circle(width / 2, 12).translate(tuple(b))])
+           for a, b in zip(q[:-1], q[1:])]
+    u = m3d.CrossSection.batch_boolean(seg, m3d.OpType.Add) if len(seg) > 1 else seg[0]
+    return max((np.asarray(p) for p in u.to_polygons()), key=len)
+
+
+# --- Building the cutters and reliefs -------------------------------------------------------------
+
+def _prism(face: Face, cs: m3d.CrossSection, w0: float, w1: float, refine: float | None = None) -> m3d.Manifold:
+    """Prism of a uv cross-section from w0 to w1 over h(u, v), warped onto the face along n."""
+    if cs.is_empty():
+        return m3d.Manifold()
+    m = m3d.Manifold.extrude(cs, float(w1 - w0)).translate((0.0, 0.0, float(w0)))
+    if refine:
+        m = m.refine_to_length(refine)
+
+    def warp(X):
+        X = np.asarray(X, float)
+        return face.to3d(X[:, 0], X[:, 1], X[:, 2])
+
+    return m.warp_batch(warp)
+
+
+def profile_levels(depth: float, aspect: float = RULES["aspect_max"], step: float = RULES["terrace_step"]):
+    """Stepped V profile: [(inset from the stroke edge, depth)], so depth at distance x from the edge is
+    ≤ 2 · aspect · x and the full `depth` is reached only where the stroke is ≥ depth / aspect wide."""
+    k = max(1, int(math.ceil(depth / step)))
+    z = [depth * (i + 1) / k for i in range(k)]
+    return [((z[i - 1] if i else 0.0) / (2 * aspect), z[i]) for i in range(k)]
+
+
+def engrave(face: Face, rings, depth: float, clear: float = 1.0, aspect: float = RULES["aspect_max"]) -> list:
+    """Cutters for intaglio strokes: stepped V grooves `depth` deep (capped by aspect × width)."""
+    cs = cross_section(rings)
+    out = []
+    for inset, z in profile_levels(depth, aspect):
+        c = cs.offset(-inset, m3d.JoinType.Round) if inset > 0 else cs
+        if c.is_empty():
+            break
+        out.append(_prism(face, c, -z, clear))
+    return out
+
+
+def emboss(face: Face, rings, height: float, embed: float = 0.3, aspect: float = RULES["aspect_max"]) -> list:
+    """Raised strokes `height` proud of h with a stepped draft (no undercut), embedded `embed` below."""
+    cs = cross_section(rings)
+    out = []
+    for inset, z in profile_levels(height, aspect):
+        c = cs.offset(-inset, m3d.JoinType.Round) if inset > 0 else cs
+        if c.is_empty():
+            break
+        out.append(_prism(face, c, -embed, z))
+    return out
+
+
+def flatten(face: Face, rings=None, fill: float = 0.6, clear: float = 3.0, refine: float = 0.4,
+            gap: float = 0.01):
+    """Replace the AI's soft version of the face by h, inside `rings` (default the footprint): a cutter
+    clears the soft surface from −fill up, then an exact slab from −fill − 0.05 to h is added back. The
+    slab is `gap` wider than the cut, so their walls are never coplanar (coplanar faces leave zero-volume
+    slivers and micro-cavities) and no fin of the old surface stands between them (a narrower slab would).
+    Returns (cutters, slabs): apply the slab after the cutter (a retainer)."""
+    cs = cross_section(rings or face.footprint)
+    return [_prism(face, cs, -fill, clear, refine)], \
+        [_prism(face, cs.offset(gap, m3d.JoinType.Round), -fill - 0.05, 0.0, refine)]
+
+
+def milgrain_beads(face: Face, bead_d: float | None = None, inset: float | None = None, rings=None):
+    """Milgrain along the face rim: lattice.milgrain bead positions on the footprint outline offset
+    inward, half-embedded spheres (ridge = 0.5 × bead, techniques.yaml cad_default)."""
+    mg = RULES["milgrain"]
+    bead_d = float(bead_d or mg["bead_d"])
+    if bead_d < RULES["milgrain_model_min"]:
+        return [], {"note": f"hand milgrain after casting (bead {bead_d} < {RULES['milgrain_model_min']})"}
+    inset = bead_d / 2 + 0.1 if inset is None else inset
+    cs = cross_section(rings or face.footprint).offset(-inset, m3d.JoinType.Round)
+    beads = []
+    pitch = bead_d * mg["pitch_over_bead"] - mg["overlap"]
+    for p in cs.to_polygons():
+        p = np.asarray(p)
+        loop = np.vstack([p, p[:1]])
+        for q in L.milgrain(np.c_[loop, np.zeros(len(loop))], bead_d, pitch):
+            c = face.to3d(q[0], q[1], mg["ridge_height_over_bead"] * bead_d - bead_d / 2)
+            beads.append(m3d.Manifold.sphere(bead_d / 2, 16).translate(tuple(np.asarray(c).ravel())))
+    return beads, {"beads": len(beads), "bead_d": bead_d, "pitch": round(pitch, 3)}
+
+
+def plate_thickness(mesh: trimesh.Trimesh, face: Face, uv, reach: float = 6.0) -> np.ndarray:
+    """Metal under the face at uv points: first metal interval along −n from just above h."""
+    uv = np.atleast_2d(np.asarray(uv, float))
+    X = face.to3d(uv[:, 0], uv[:, 1], 0.5)
+    ivs = sp.metal_intervals(mesh, X, np.broadcast_to(-face.n, X.shape).copy(), reach)
+    out = np.full(len(uv), np.nan)
+    for k, iv in enumerate(ivs):
+        if iv:
+            # from h: the face is rebuilt to h (flatten), so a soft AI pit above the cut does not count
+            t_in = iv[0][0] if iv[0][0] > 0.5 + 0.6 else 0.5
+            out[k] = iv[0][1] - t_in
+    return out
+
+
+# --- The detail layers ----------------------------------------------------------------------------
+
+LAYER_DEFAULTS = {
+    # mode, depth/height (mm), technique key (build class from techniques.yaml)
+    "lettering": {"mode": "intaglio", "technique": "engraving.relief_cast"},
+    "motif": {"mode": "intaglio", "technique": "engraving.relief_cast"},
+    "groove": {"mode": "intaglio", "technique": "enamel.champleve", "width": 0.4, "depth": 0.4, "inset": 0.3},
+    "milgrain": {"technique": "milgrain"},
+    "texture": {"mode": "intaglio", "technique": "texture.scale"},
+}
+
+
+def layer_depth(layer: dict) -> float:
+    mode = layer.get("mode", "intaglio")
+    if "depth" in layer:
+        return float(layer["depth"])
+    if layer.get("technique") == "engraving.hand":
+        return RULES["hand_depth"]
+    return RULES["intaglio_depth"] if mode == "intaglio" else RULES["relief_height"]
+
+
+def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_face: bool = True,
+                 under_min: float = RULES["metal_under_min"]) -> tuple[Setting, dict]:
+    """Turn detail layers (each with uv `rings` or a generator: lettering layout, groove, texture,
+    milgrain) into one seats.Setting: flatten the face, cut intaglio strokes, emboss relief, add beads.
+    Depths are capped so ≥ `under_min` of metal stays under every cut."""
+    # order (seats.apply_settings): clear the soft face (cutters) → exact slab, reliefs, beads (retainers)
+    # → engraving (post_cutters), so the cuts go into the new face and nothing fills them back
+    bases, cutters, retainers, post, notes, rep = [], [], [], [], [], {"layers": []}
+    if flatten_face is not False and flatten_face is not None:
+        # True: the whole footprint; a list of uv rings: only there (a table inside its bezel, a monogram
+        # patch on a sculpted face that must keep its sculpt)
+        c, slab = flatten(face, None if flatten_face is True else flatten_face)
+        cutters += c
+        retainers += slab
+    # metal under the face: caps the cut depth (D C12: ≥ 0.9 under the engraving)
+    samp = _sample_footprint(face, 300)
+    th = plate_thickness(mesh, face, samp)
+    th_ok = th[np.isfinite(th)]
+    plate = float(np.percentile(th_ok, 5)) if len(th_ok) else float("nan")
+    rep["plate_p5_mm"] = round(plate, 3) if np.isfinite(plate) else None
+    cap = plate - under_min if np.isfinite(plate) else RULES["intaglio_depth"]
+    for layer in layers:
+        lay = dict(LAYER_DEFAULTS.get(layer.get("kind", "motif"), {}), **layer)
+        kind, tech = lay.get("kind", "motif"), lay.get("technique", "")
+        build = technique_build(tech) if tech else "modelled"
+        lr = {"kind": kind, "technique": tech, "build": build}
+        if kind == "milgrain":
+            beads, info = milgrain_beads(face, lay.get("bead_d"), lay.get("inset"))
+            retainers += beads
+            lr.update(info)
+            if "note" in info:
+                notes.append(info["note"])
+            rep["layers"].append(lr)
+            continue
+        rings = lay.get("rings")
+        if rings is None and kind == "groove":
+            rings = border_groove(face, lay["inset"], lay["width"])
+        if rings is None and kind == "texture":
+            rings = texture_strokes(face, lay["pattern"], lay["pitch"], lay["width"], lay.get("angle_deg", 0.0),
+                                    lay.get("length"), region=lay.get("region"))
+        if rings is None and "layout" in lay:
+            rings = lay["layout"].rings(lay.get("grow", 0.0))
+        depth = layer_depth(lay)
+        if kind == "texture" and depth < RULES["texture_model_min_depth"]:
+            notes.append(f"{lay.get('pattern')} texture {depth} mm deep: finish after casting")
+            lr["note"] = notes[-1]
+            rep["layers"].append(lr)
+            continue
+        mode = lay.get("mode", "intaglio")
+        if mode == "intaglio" and rings:
+            # the metal under THESE strokes (D C12: ≥ 0.9 left under the cut); the face-wide p5 is
+            # set by rims and hollow-back walls the cut never reaches
+            pts_in = _sample_rings(rings, 200)
+            th_in = plate_thickness(mesh, face, pts_in) if len(pts_in) else np.array([])
+            th_in = th_in[np.isfinite(th_in)]
+            if len(th_in):
+                cap = float(np.percentile(th_in, 10)) - under_min
+                lr["plate_under_strokes_p10_mm"] = round(cap + under_min, 3)
+        if "layout" in lay and lay["layout"].stroke:
+            # lettering: webs inside the letters set the depth (a fin no taller than it is wide), and the
+            # letters are spaced so the webs between them are as wide as the cut is deep
+            L = lay["layout"]
+            web = letter_web(L.height, L.stroke)
+            lr["web_inside_letters_mm"] = round(web, 3)
+            if web < RULES["web_min"]:
+                depth = min(depth, max(RULES["depth_min"], web))
+            depth = min(depth, RULES["aspect_max"] * L.stroke)
+            lr["spacing_shift_mm"] = round(L.space(min(depth, RULES["web_min"])), 3)
+            rings = L.rings()
+        if mode == "intaglio":
+            d = min(depth, cap) if np.isfinite(cap) else depth
+            if d < depth - 1e-6:
+                lr["depth_capped_by_plate"] = True
+            d = max(d, 0.15)
+            post += engrave(face, rings, d)
+        else:
+            d = depth
+            retainers += emboss(face, rings, d)
+        if build == "post_cast":
+            notes.append(f"{tech}: cast-in guide {d:.2f} mm deep; finish by hand after casting")
+        lr.update({"mode": mode, "depth_mm": round(d, 3), "rings": len(rings)})
+        rep["layers"].append(lr)
+    rep["notes"] = notes
+    st = Setting(kind="surface_detail", stone_d=0.0, bases=bases, cutters=cutters, retainers=retainers,
+                 post_cutters=post, meta={"report": rep})
+    return st, rep
+
+
+def _sample_rings(rings, n: int) -> np.ndarray:
+    """About n uv points spread inside the rings (even-odd)."""
+    cs = cross_section(rings)
+    if cs.is_empty():
+        return np.zeros((0, 2))
+    b = np.asarray(cs.bounds(), float).ravel()
+    lo, hi = b[:2], b[2:]
+    g = Grid(lo, hi, max(0.02, float(np.sqrt(max(cs.area(), 1e-6) / n))))
+    m = _raster(rings, g)
+    U, V = g.centres()
+    return np.stack([U[m], V[m]], 1)
+
+
+def _sample_footprint(face: Face, n: int) -> np.ndarray:
+    g = Grid(face.lo, face.hi, max(0.1, float(np.sqrt(np.prod(face.hi - face.lo) / n))))
+    m = face.footprint_mask(g)
+    U, V = g.centres()
+    return np.stack([U[m], V[m]], 1)
+
+
+def apply(mesh: trimesh.Trimesh, settings: list[Setting], tol: float = 1e-3) -> trimesh.Trimesh:
+    """seats.apply_settings, then manifold3d simplify at `tol` (1 µm): the warped cutters leave vertices
+    closer than float32 resolution, which an STL would collapse into a broken surface."""
+    man = seats.apply_settings(seats.trimesh_to_manifold(mesh), settings).simplify(tol)
+    # zero-volume shells where a cut wall meets the old surface edge-on: dropped, never shipped
+    parts = [p for p in man.decompose() if abs(p.volume()) > 1e-3]
+    if len(parts) != len(man.decompose()):
+        man = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
+    raw = seats.manifold_to_trimesh(man)
+    # zero-area slivers where a cut grazes the surface: an STL reader splits them off as debris
+    m = trimesh.Trimesh(raw.vertices, raw.faces, process=True)
+    m.update_faces(m.nondegenerate_faces(height=1e-7))
+    m.remove_unreferenced_vertices()
+    return m if m.is_watertight and m.is_winding_consistent else raw
+
+
+def measure(mesh: trimesh.Trimesh, face: Face, grid: Grid, depth: float, mode: str = "intaglio",
+            face_mask=None) -> dict:
+    """Measured detail on a built mesh: heightmap over h, stroke mask at half depth, stroke widths,
+    depths, and the webs between strokes."""
+    hm = heightmap(mesh, face, grid, face_mask=face_mask)
+    inside = face.footprint_mask(grid)
+    inside = ndi.binary_erosion(inside, structure=_disk(2))
+    hmf = _fill_nan(hm)  # cells no sample landed in take their neighbour's height
+    # strokes at the surface (their top edge), not mid-depth: the V profile narrows downwards
+    t = min(0.05, depth / 4)
+    m = (hmf < -t) & inside if mode == "intaglio" else (hmf > t) & inside
+    lab, k = ndi.label(m)
+    if k:  # single-cell specks are sampling noise, not strokes (the floor stroke covers > 70 cells)
+        area = ndi.sum(m, lab, range(1, k + 1)) * grid.pitch ** 2
+        m = np.isin(lab, np.nonzero(area >= 0.01)[0] + 1)
+    out = {"stroke": stroke_stats(m, grid.pitch, inside=inside), "mode": mode}
+    if m.any():
+        lab, k = ndi.label(m)
+        ext = ndi.minimum(hmf, lab, range(1, k + 1)) if mode == "intaglio" else ndi.maximum(hmf, lab, range(1, k + 1))
+        ext = np.abs(np.asarray(ext))
+        out["depth_mm"] = {"p10": round(float(np.percentile(ext, 10)), 3), "p50": round(float(np.median(ext)), 3),
+                           "max": round(float(ext.max()), 3)}
+    return out, m, hm
+
+
+# --- Pictures -------------------------------------------------------------------------------------
+
+def hillshade(hm: np.ndarray, pitch: float, az: float = 315.0, alt: float = 45.0) -> np.ndarray:
+    """Shaded relief of a heightmap (uint8, row 0 = top of the face as seen from outside)."""
+    z = _fill_nan(hm)
+    gy, gx = np.gradient(z, pitch)
+    a, e = math.radians(az), math.radians(alt)
+    nx, ny, nz = -gx, -gy, np.ones_like(z)
+    nn = np.sqrt(nx * nx + ny * ny + 1)
+    L = np.array([math.cos(e) * math.sin(a), math.cos(e) * math.cos(a), math.sin(e)])
+    sh = (nx * L[0] + ny * L[1] + nz * L[2]) / nn
+    img = np.clip(255 * (0.15 + 0.85 * sh), 0, 255).astype(np.uint8)
+    img[~np.isfinite(hm)] = 255
+    return img[::-1]
