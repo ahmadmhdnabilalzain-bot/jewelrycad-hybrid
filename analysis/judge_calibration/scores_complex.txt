@@ -1,0 +1,138 @@
+Y001 4 4 4 3 4 4 L4 S4 x=0 match | Same open loop crossing a pointed triangular wire with a pave-seated wave bar on a flat band.
+Y002 4 3 4 4 3 3 L4 S4 x=0 match | Same filigree scroll crown with a single tube bezel on a thin round wire band.
+Y003 4 1 0 4 1 0 L0 S0 x=0 different | Candidate is a sculpted mermaid ring, not an oval signet with the skull, crown and SECRET DOORS lettering (signature engraved oval seal missing).
+Y004 4 4 4 4 3 4 L4 S4 x=0 match | Same bypass band ending in a round seven-seat pave disc and a small round bezel.
+Y005 4 4 4 4 4 3 L3 S4 x=0 match | Same octagonal castellated signet with direwolf head over sunburst and Winterfell shield on the shoulders, lettering slightly soft.
+Y006 0 0 0 0 0 0 L4 S0 x=0 different | Candidate is a crowned bulldog pendant, not a pave panther-head open bangle (signature panther head and pave body missing).
+Y007 4 1 0 0 1 0 L4 S0 x=0 different | Candidate is a domed mesh-lattice ring, not a wide openwork band with a large bezel solitaire and side diamonds (Buccellati telato/lace openwork and engraved rims missing).
+Y008 4 2 0 1 2 0 L4 S1 x=0 different | Candidate is a marquise-eye frame with a grid of seats, not the filigree scroll crown with a single bezel (scroll motif missing).
+Y009 4 1 0 0 1 0 L4 S4 x=0 different | Candidate is a crouching animal ring, not a six emerald-cut half-eternity band.
+Y010 0 0 0 0 0 0 L4 S0 x=0 different | Candidate is an interlocked double-hoop pendant, not a ribbed pave dome ring (signature segmented pave ribs missing).
+Y011 4 1 2 1 1 1 L4 S2 x=0 partial | Candidate shows a cat head with a spiked collar and drop elements but in a distorted elongated layout without the pave face or the row of round drops under the collar (Panthere pave head wrong).
+Y012 4 4 4 4 4 4 L4 S4 x=0 match | Same marquise eye frame on a thin band with a diagonal grid of tube seats inside.
+Y013 4 1 0 0 1 0 L4 S1 x=0 different | Candidate is a pear-shaped filigree prong head ring, not the marquise eye frame with a tube-seat grid (eye frame and grid missing).
+Y014 4 1 0 0 1 0 L4 S0 x=0 different | Candidate is a cluster of textured interlocking rings, not a Panthere head earring with enamel and pave tassel drops (panther head, enamel plaques, pear drops missing).
+Y015 4 1 1 4 1 1 L4 S0 x=0 different | Candidate is a flat engraved floral band, not a domed openwork flower cocktail ring with beaded petals (domed flower head and pierced gallery missing).
+Y016 0 0 0 0 0 0 L4 S0 x=0 different | Candidate is an interlocked double-hoop pendant, not a mixed-shape stone tennis bracelet (signature alternating fancy-shape seats missing).
+Y017 4 4 4 4 4 4 L4 S4 x=0 match | Same six double-prong ball-tipped solitaire head on a flat tapered band.
+Y018 4 2 0 4 2 0 L4 S0 x=0 different | Candidate is a round skull-and-lettering seal signet, not a cushion-square signet with hand-engraved acanthus scrolls (scroll engraving missing).
+Y019 4 3 3 4 3 2 L4 S4 x=0 partial | Same seven-stone flower cluster, but the crescent swirl surround and bypass shank are missing and the shank has added teardrop openings.
+Y020 4 2 2 0 2 1 L4 S1 x=0 different | Candidate is a spotted panther-head wrap ring, not a striped tiger ring with a cabochon on a halo above the head (enamel stripes, cabochon halo and paw missing).
+Y021 4 0 0 4 0 0 L4 S0 x=0 different | Candidate is an openwork key pendant, not a bundle of crossed tubes (crossed tube cluster missing).
+Y022 4 1 2 0 1 1 L4 S1 x=0 different | Candidate is a crouching panther on a domed band, not a pave Panthere head on an open wrap ring (pave head and bypass open body missing).
+Y023 4 0 0 0 0 0 L4 S0 x=0 different | Candidate is a six-prong solitaire, not a woven-texture oval signet ring (braided texture and oval seal missing).
+Y024 4 4 4 3 4 3 L4 S4 x=0 match | Same panther-head bypass ring with spotted pave head and body and plain open tail end.
+Y025 4 1 0 0 1 0 L4 S0 x=0 different | Reference is an openwork leaf head with a seven-stone cluster on a thin wire band, candidate is a prong-set half-eternity row ring; signature openwork leaf missing.
+Y026 4 3 4 3 3 3 L4 S3 x=0 match | Same mermaid ring hugging a centre stone with coral-branch prongs and pave tail, scale tiles on the tail softened into bead texture.
+Y027 0 0 0 0 0 0 L4 S0 x=0 different | Reference is a crossed-rod bundle pendant, candidate is a beaded segmented ring; crossed rods missing.
+Y028 0 1 0 0 0 0 L4 S0 x=0 different | Reference is a mixed-shape tennis bracelet, candidate is a thin bypass ring with a small round cluster.
+Y029 4 3 2 4 3 1 L2 S1 x=0 partial | Same oval signet shape, but the woven braided shank and photo face pattern are replaced by a plain shank and a skull-and-lettering seal; braided shank missing.
+Y030 4 4 4 4 4 4 L4 S4 x=0 match | Same seven-stone star flower cluster flanked by teardrop cutouts on a tapered band.
+Y031 4 3 4 3 3 4 L4 S4 x=1 partial | Same wavy split band with marquise pave eye, but the candidate carries a stray flat sheet fused to the band.
+Y032 4 4 4 4 4 4 L4 S4 x=0 match | Same filigree dome ring with central beaded sunflower, side paisley clusters and openwork gallery band.
+Y033 4 1 0 1 2 0 L4 S0 x=0 different | Reference is a looped heart ribbon with a pave strip, candidate is a four-petal diamond-shape flower with a bead row; loop ribbon missing.
+Y034 4 1 1 0 1 0 L4 S0 x=0 different | Reference is a pave lotus flower with leaves on a split band, candidate is a beaded filigree sunflower dome ring; pave petals and leaves missing.
+Y035 0 0 0 0 0 0 L4 S0 x=0 different | Reference is a crossed-rod bundle pendant, candidate is an engraved signet ring.
+Y036 4 1 1 0 2 0 L4 S0 x=0 different | Reference is a two-lion-head bypass ring with diamond plaques, candidate is a hedgehog spike ring; lion heads missing.
+Y037 4 3 3 4 3 3 L4 S3 x=0 match | Same thin wire ring with two overlapping loops and a single bezel stone at the join, loops slightly tighter and more knotted; double loop softened.
+Y038 4 4 4 3 4 4 L4 S4 x=0 match | Same crossover eye-shaped band framing a round halo cluster.
+Y039 4 1 0 1 2 0 L4 S0 x=0 different | Reference is a scroll filigree ring with one bezel stone, candidate is an openwork leaf head with a cluster; scrolls missing.
+Y040 4 2 1 1 2 1 L4 S0 x=0 different | Reference has two overlapping wire loops with a bezel stone, candidate is a bypass curl with a prong cluster head; double loop missing.
+Y041 4 1 2 0 2 1 L4 S1 x=0 different | Reference is a crouching full-body panther on a band with a channel stone row, candidate is a panther-head bypass ring; crawling body and stone row missing.
+Y042 4 1 0 1 2 0 L4 S0 x=0 different | Reference is a crossover eye band with a halo cluster, candidate is a looped ribbon with a bead strip; halo eye missing.
+Y043 0 0 0 0 0 0 L4 S0 x=0 different | Reference is a princess-cut solitaire pendant, candidate is a scroll-engraved wide band.
+Y044 4 4 4 3 3 4 L4 S4 x=0 match | Same shared-claw half-eternity row of about six step-cut seats on a plain band.
+Y045 parts A:0,1,1,1,1,1 L4 S0 x=0 different | Reference is a star cluster ring with teardrop cutouts, candidate is laid-flat marquise and pear seat links with a ring connector; star cluster missing.
+Y046 4 1 0 0 1 0 L4 S0 x=0 different | Reference is a bar-top band with a row of round stones, candidate is an engraved signet ring; stone bar missing.
+Y047 4 3 4 3 3 3 L4 S3 x=0 partial | Same Panthere head earrings with dangling articulated strands ending in pear drops, but the candidate carries more strands than the photo and the panther head is softened (signature: pave panther head, articulated fringe softened).
+Y048 4 1 0 1 1 0 L4 S0 x=0 different | A thin crossover band with a small halo head replaces the mermaid figure ring with scale pave and six-prong centre (signature: mermaid figure, scale tail missing).
+Y049 4 4 4 3 4 4 L4 S4 x=0 match | Same curled openwork leaf head with a seven-stone cluster on a thin plain band.
+Y050 parts A:0,0,0,0,0,0;B:0,0,0,0,0,0;C:0,1,0,0,1,0;D:4,2,2,2,2,1 L4 S2 x=1 different | Ladder strips and frames with no counterpart replace the princess four-prong solitaire pendant; only a square cup with a bail stub relates (signature: V-bail princess basket only partly present).
+Y051 4 4 3 3 3 3 L4 S4 x=0 match | Same seven-stone flower cluster backed by a curved swirl on a bypass band, the backing loop slightly different.
+Y052 4 4 4 4 4 3 L4 S4 x=0 match | Same two interlocked twisted filigree hoops hung from a loop; the small flower at the top is not modelled.
+Y053 4 1 0 0 1 1 L4 S0 x=0 different | A hedgehog spike ring replaces the pave Panthere head wrap ring (signature: panther head with eyes and wrapping body missing).
+Y054 4 1 1 4 1 1 L4 S0 x=0 different | A cascade of many small textured rings replaces the two interlocked filigree hoops (signature: twisted filigree double hoop missing).
+Y055 4 1 0 0 1 0 L0 S0 x=0 different | A prong-set half-eternity band replaces the octagonal Winterfell signet with direwolf crest and lettered shoulders (signature: direwolf crest, castellated bezel, WINTER FELL shield missing).
+Y056 4 1 0 0 1 0 L4 S0 x=0 different | A marquise frame with a grid of pave seats replaces the six-prong tulip solitaire head on a flat band (signature: six-prong solitaire head missing).
+Y057 4 1 0 0 1 0 L4 S0 x=0 different | A scroll tiara ring with one small seat replaces the marquise eye frame enclosing a grid of peg settings (signature: eye frame with peg grid missing).
+Y058 4 1 0 4 2 0 L1 S0 x=0 different | An octagonal Winterfell crest signet replaces the oval signet with braided rope texture on the shoulders (signature: braided texture missing).
+Y059 4 4 4 3 3 3 L4 S3 x=0 match | Same open cuff with a pave panther head at one end and a tapered pave terminal at the other, the head detail softened (signature: Panthere head softened).
+Y060 4 1 0 0 1 0 L4 S0 x=0 different | A four-rhombus petal ring with accent rows replaces the marquise eye frame with a peg grid (signature: eye frame with peg grid missing).
+Y061 4 2 1 0 3 1 L4 S1 x=0 different | An engraved floral scroll band without stones replaces the wide openwork band with a large bezel centre stone and flower-set side stones (signature: lace openwork, rigato edges, centre bezel missing).
+Y062 4 1 1 4 1 1 L4 S0 x=0 different | Two interlocked filigree hoops replace the cascade of many textured small rings (signature: ring cascade missing).
+Y063 4 1 2 0 1 1 L4 S1 x=0 partial | A sculpted mermaid figure shank with a large flat plate replaces the mermaid hugging a six-prong centre stone with pave scale tail (signature: six-prong head and scale pave missing, mermaid only in idea).
+Y064 4 1 1 0 1 1 L4 S0 x=0 different | A coiled Serpenti-style scale ring replaces the pave skull with a coiled snake and a carved skull on top (signature: skull missing).
+Y065 4 1 0 0 1 1 L4 S0 x=0 different | A textured flower and leaf ring replaces the wide openwork band with a large bezel centre stone (signature: lace openwork, rigato edges, centre bezel missing).
+Y066 4 1 0 1 1 0 L4 S0 x=0 different | A beaded mermaid ring with prong head replaces the thin wire ring with a double loop and one small bezel (signature: double wire loop missing).
+Y067 parts A:0,0,0,2,0,0;B:0,0,0,2,0,0;C:0,0,0,1,0,0;D:0,0,0,1,0,0 L4 S0 x=1 different | Loose sprued prong settings replace the split-band ring with a four-rhombus cross and pave bar (signature: rhombus cross motif missing).
+Y068 parts A:0,0,0,4,0,0;B:0,0,0,4,0,0;C:0,0,0,4,0,0;D:0,0,0,4,0,0 L0 S0 x=1 different | Ladder strips and frames replace the oval signet with a deep-carved swirl face (signature: engraved swirl face missing).
+Y069 4 2 2 2 3 2 L4 S2 x=0 partial | Same plain band with a row of stones across the top, but small round seats replace six prong-set emerald cuts (signature: shared-prong emerald-cut row wrong).
+Y070 4 3 3 3 3 3 L4 S3 x=0 match | Same tiger-head ring with raised paw, coiled striped body and cabochon on the head, though the head setting is a petal rosette rather than a pave halo and the enamel stripes are softened to engraved ridges (signature: tiger head, paw, enamel stripes).
+Y071 4 3 4 4 3 3 L4 S4 x=0 match | Same flat bar top with a single row of about six seats on a plain band, the band shoulder notch slightly different.
+Y072 4 3 2 3 3 2 L2 S2 x=0 partial | Oval signet with a skull emblem, but the crown, banner and "SECRET DOORS" lettering are rearranged into a garbled ring of text (signature: crowned skull with lettered banner).
+Y073 4 1 0 0 2 0 L4 S1 x=0 different | Reference has an openwork leaf head with a seven-stone cluster, the candidate is a wire loop knot with one small seat (signature: openwork leaf with cluster).
+Y074 4 4 4 3 4 4 L4 S4 x=1 match | Same open butterfly on a thin band with one half pave-set and the other plain, but a fused flat sheet sits under the ring.
+Y075 4 1 0 0 1 0 L4 S0 x=0 different | Reference shows a crouching panther over the band with a stone row, the candidate is a beaded dragon/coral ring (signature: panther body and head).
+Y076 4 1 0 1 2 0 L4 S1 x=0 different | Reference has a round pave cluster disc plus a small bezel stone on a bypass band, the candidate is a twisted crossover band with one small halo seat (signature: pave disc and bezel drop).
+Y077 4 1 0 0 1 0 L4 S0 x=0 different | Reference is a domed band of segmented pave ribs, the candidate is a crouching panther ring with no ribs (signature: pave rib segments).
+Y078 4 1 2 0 2 1 L4 S1 x=0 different | Reference is a pave panther head bypass ring, the candidate is a striped tiger ring with a cabochon rosette on the head (signature: pave Panthere head, bypass smooth body).
+Y079 0 0 0 0 0 0 L4 S0 x=0 different | Reference is a pair of interlocked filigree hoop drop earrings, the candidate is a leaf-shaped cluster ring (signature: interlocked filigree hoops).
+Y080 4 1 0 4 1 0 L4 S0 x=0 different | Reference is an Art Nouveau head among swirling tentacles, the candidate is a crowned bulldog pendant (signature: female profile with tentacle swirls).
+Y081 4 0 0 4 0 0 L4 S0 x=0 different | Reference is an interlocked double filigree hoop earring, the candidate is a twisted rod hyperboloid drop (signature: interlocked filigree hoops).
+Y082 0 0 0 0 0 0 L4 S0 x=0 different | Reference is a ring with a four-point open star and a pave band, the candidate is a skeleton key pendant (signature: open star motif).
+Y083 4 3 1 0 3 1 L4 S1 x=0 partial | Same open-ended bangle form, but the terminals are a single feline-like head and a plain end instead of two scaled snake heads with lozenge stones (signature: snake heads, scales, lozenge stones).
+Y084 4 0 0 4 0 0 L4 S0 x=0 different | Reference is a cascade of interlocking textured rings, the candidate is a pair of cartoon figure charms (signature: interlocked ring cascade).
+Y085 4 4 4 3 4 3 L4 S4 x=0 match | Same hedgehog ring with pyramid spikes coiling around the finger and a small head, the pave seats on the head not resolvable.
+Y086 4 2 0 0 2 0 L4 S0 x=0 different | Reference is a domed band of segmented pave ribs, the candidate is an oval openwork mesh dome on a split shank (signature: pave rib segments).
+Y087 4 4 4 4 3 4 L4 S4 x=0 match | Same four-prong square princess basket pendant with a folded bail.
+Y088 4 1 0 0 1 0 L1 S0 x=0 different | Reference is a wide sculpted mermaid signet with anchor letters and a shell, the candidate is a beaded dragon/coral ring with an open seat (signature: mermaid figure, anchor monogram, shell).
+Y089 4 1 0 0 1 0 L4 S0 x=0 different | Reference is a pave butterfly lariat with butterfly drops, the candidate is an openwork disc on a rope chain (signature: butterfly centre and drops).
+Y090 4 1 0 4 1 0 L4 S0 x=0 different | Reference is a woven-texture oval signet, the candidate is an ornate beaded sunflower ring (signature: woven basket texture, oval plate).
+Y091 parts A:4,1,1,0,1,1;B:4,1,1,0,1,1 L4 S1 x=0 different | Reference is a multi-row marquise and pear diamond cluster bracelet, the candidate links are straight single-row ladders of square seats (signature: overlapping marquise/pear clusters).
+Y092 4 4 4 4 3 3 L4 S4 x=0 match | Same pear solitaire head with looped scroll gallery and wide tapered band.
+Y093 4 3 4 3 3 3 L4 S4 x=0 match | Same pave lotus flower with bezel-set centre cluster, two pave leaves and segmented bypass shank.
+Y094 4 1 0 0 1 0 L4 S0 x=0 different | Reference is a slim bypass ring with a small seven-stone cluster, candidate is a wide ornate filigree dome ring; signature cluster head missing.
+Y095 4 1 0 0 2 0 L4 S0 x=0 different | Reference has a geometric open-diamond cross with a centre stone and pave bar, candidate is a scroll-filigree band with none of those elements.
+Y096 parts A:4,3,3,2,3,3;B:4,3,3,2,3,3;C:4,2,2,2,2,2;D:4,2,2,2,2,2 L4 S2 x=0 partial | Same bar-linked prong station bracelet idea, but candidate has only oval and round seats while the photo mixes pear, emerald, oval and cushion stones (mixed-shape stations missing).
+Y097 4 4 4 4 3 4 L4 S4 x=0 match | Same princess solitaire in a four-claw head on a pave-set shank.
+Y098 parts A:4,1,1,1,2,1;B:4,1,1,1,2,1;C:4,1,1,1,1,1;D:4,1,1,1,1,1 L4 S1 x=0 different | Reference is a tilted marquise/pear/princess cluster on a double chain, candidate is a line of bar-linked oval and round stations; scattered mixed-shape cluster missing.
+Y099 4 3 4 3 3 3 L4 S4 x=0 match | Same round bezel centre with halo of seats and pave shoulders with side pierced holes on a wide shank.
+Y100 parts A:4,3,3,3,3,3;B:4,3,3,3,3,3;C:4,3,3,4,3,3;D:4,3,3,3,3,3 L4 S4 x=0 match | Same princess-cut tennis bracelet of square box settings joined by bars, with box clasp.
+Y101 4 1 0 0 1 0 L4 S0 x=0 different | Reference is a pear solitaire with scroll gallery, candidate is an octagonal signet with an emblem; prong-set pear head missing.
+Y102 4 3 4 3 3 3 L4 S4 x=0 match | Same wavy band of separated pave-set segments with slots between them.
+Y103 4 3 3 1 3 3 L4 S2 x=0 partial | Same animal-head pendant with spiked collar, dangling round drops and bail, but the head is smooth with no pave seats or eye seats (panther pave head and eyes missing).
+Y104 4 0 0 3 0 0 L4 S0 x=0 different | Reference is a woven-texture oval signet ring, candidate is a thin wire knot ring; woven signet texture missing.
+Y105 parts A:4,4,4,4,4,3;B:4,3,3,4,3,3 L4 S4 x=0 match | Same layered scalloped filigree flower drop with heart connector on a hook ear wire.
+Y106 parts A:4,3,3,2,3,3 L4 S3 x=0 partial | Same tilted mixed marquise, oval and pear prong stations, but no princess seats and about 15 stones against roughly 18 (mixed-shape cluster softened).
+Y107 4 0 0 0 0 0 L4 S0 x=0 different | Reference is a crouching panther ring with a channel line of stones, candidate is a bare square prong head with loops; panther figure missing.
+Y108 4 1 0 0 1 0 L4 S0 x=0 different | Reference is an oval signet with deep scroll engraving, candidate is a six-prong solitaire on a plain band; engraved signet face missing.
+Y109 4 4 4 3 4 4 L4 S4 x=0 match | Same open diamond-petal cross with centre seat over a split band with a pave bar.
+Y110 4 1 0 0 1 0 L4 S0 x=0 different | Reference is an oval diamond-cut lattice dome on a split shank, candidate is a band of pave segments; openwork lattice dome missing.
+Y111 4 3 0 4 3 0 L0 S0 x=0 different | Both are oval signets, but the candidate shows a dragon crest with scale shank instead of the skull, crown and SECRET DOORS lettering.
+Y112 4 3 4 4 3 3 L3 S4 x=0 match | Same mermaid relief with shell and raised letters on a wavy-topped ring, the letters softened.
+Y113 4 3 4 4 3 3 L4 S3 x=0 match | Same oval openwork lattice dome on a split shank, the diamond-cut lattice faceting softened.
+Y114 4 2 3 1 1 2 L4 S2 x=0 partial | Same open wrap ring ending in a panther head, but the band is thin and the head small and unpaved (pave panther head and massive tapering body missing).
+Y115 4 4 3 3 3 3 L4 S4 x=0 match | Same wide band with raised rails and a central frieze of floral scroll ornament with small seats.
+Y116 4 3 4 3 3 3 L4 S4 x=1 partial | Same three round halo stations on a fine chain, but the candidate carries a large curved slab/sheet around the piece that is not jewelry.
+Y117 4 1 0 0 1 1 L4 S1 different | Candidate is a plain-band pear prong head with wire curls, not the domed filigree flower cocktail ring with beaded openwork (signature filigree dome and openwork shank missing).
+Y118 4 1 0 1 2 1 L4 S1 different | Candidate is a single-row half-eternity band with no open diamond-petal cross motif or split double band (signature cross petals missing).
+Y119 4 4 4 4 4 4 L4 S4 x=0 match | Same twisted hourglass bundle of rods with a small bail.
+Y120 0 0 0 0 0 0 L4 S0 different | Reference is a channel-set bar ring while the candidate is a twisted rod-bundle pendant.
+Y121 4 4 4 4 4 3 L3 S4 x=0 match | Same tapered dragon-scale signet ring with a round emblem face and wing detail on the shoulder.
+Y122 4 2 1 2 2 1 L4 S2 different | Candidate has a round pave disc on a thin bypass band with a loop, not the seven-stone flower cluster on a band with teardrop cutouts (signature flower cluster and cutouts missing).
+Y123 4 1 0 0 1 0 L4 S0 different | Reference is an open marquise-frame ring with a grid of tube settings, while the candidate is a flower cluster ring with teardrop cutouts.
+Y124 parts A:4,1,0,0,1,0 L4 S0 x=0 different | Candidate parts are marquise/pear prong-frame links, not square princess-cut box-set tennis links.
+Y125 4 1 1 4 1 1 L4 S1 different | Candidate is a textured leaf-and-petal flower bypass ring, not the domed filigree sunflower ring with beaded openwork shank (signature filigree dome missing).
+Y126 4 3 4 3 3 3 L4 S3 x=0 match | Same crouching panther draped over the band with paws forward and a row of seats below, details softened.
+Y127 4 4 4 4 4 4 L4 S4 x=0 match | Same oval signet with swirling scroll engraving on a tapered band.
+Y128 4 4 4 3 4 4 L4 S4 x=0 match | Same key pendant with an openwork rosette bow, ribbed stem and notched bit.
+Y129 4 2 2 0 2 2 L4 S1 partial | Candidate is a single big-cat head ring with a domed top, while the photo shows two lion heads in a bypass with pave plaques and stone eyes (signature twin heads and pave plaques missing).
+Y130 4 1 0 1 1 0 L4 S1 different | Candidate is a looped bypass band with a pave stripe, not a tall six-prong solitaire head on a flat knife band (signature six-prong head missing).
+Y131 4 4 4 3 4 4 L4 S4 x=0 match | Same two-coil serpent wrap with tapered scale tiles carrying pave seats and an open underside.
+Y132 4 2 0 0 2 1 L4 S0 different | Candidate is a granulated segmented dome band, not a wide flat band with applied scroll filigree and accent stones.
+Y133 4 1 0 0 1 0 L4 S0 different | Candidate is a small cluster bypass ring, not an open marquise-frame ring with a grid of tube settings.
+Y134 4 1 0 0 1 1 L1 S0 different | Candidate is a dragon-scale signet, not a mermaid-embraced six-prong solitaire with pave scale shank.
+Y135 4 3 4 4 3 3 L4 S3 x=0 match | Same cascading cluster of interlocked textured rings, ring sizes slightly smaller and denser (signature textured interlocked rings softened).
+Y136 0 2 1 0 1 1 L4 S1 different | Candidate is a coiled serpent-scale ring, not an open bangle with two facing snake heads holding kite-shaped stones (signature twin snake heads missing).
+Y137 0 0 0 0 0 0 L4 S0 different | Candidate is a four-prong square head with a loop, not an openwork rosette key pendant.
+Y138 0 0 0 0 0 0 L4 S0 different | Candidate is a dragon-scale signet ring, not an openwork rosette key pendant.
