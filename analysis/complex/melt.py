@@ -1,6 +1,6 @@
 """Melt a designer mesh the way image-to-3D does (Phase 0: form right at ~1 mm, pavé melted): a voxel
 closing (exact distance transforms) fills the seat holes and cones, an opening removes the beads and prongs thinner than the
-ball, then marching cubes. Used to test the construction modules on the designer's own form, with the
+ball, then marching cubes and Taubin smoothing. Used to test the construction modules on the designer's own form, with the
 designer's crisp detail as the answer.
 
     melted = melt(mesh)
@@ -44,7 +44,7 @@ def _erode(g, r, pitch):
     return ndi.distance_transform_edt(g, sampling=pitch) > r
 
 
-def melt(mesh, pitch=0.035, close_r=0.3, open_r=0.24, box=None):
+def melt(mesh, pitch=0.035, close_r=0.3, open_r=0.24, box=None, smooth_iters=12):
     """close_r > hole radius (Ø0.4–0.55 holes and their cones fill); open_r just above the bead
     radius (Ø0.35–0.45 beads go) and under half the thinnest skin to keep (0.6 → 0.3).
     box=(lo, hi): melt only inside this box (memory), spliced into the untouched rest."""
@@ -52,7 +52,7 @@ def melt(mesh, pitch=0.035, close_r=0.3, open_r=0.24, box=None):
     if box is not None:
         lo_b, hi_b = np.asarray(box[0], float), np.asarray(box[1], float)
         cube = m3d_box(lo_b, hi_b)
-        inner = melt(man ^ m3d_box(lo_b - 1.0, hi_b + 1.0), pitch, close_r, open_r)
+        inner = melt(man ^ m3d_box(lo_b - 1.0, hi_b + 1.0), pitch, close_r, open_r, smooth_iters=smooth_iters)
         return seats.manifold_to_trimesh((man - cube) + (seats.trimesh_to_manifold(inner) ^ cube))
     g, lo = voxels(man, pitch)
     pad = int(np.ceil(close_r / pitch)) + 2
@@ -69,4 +69,7 @@ def melt(mesh, pitch=0.035, close_r=0.3, open_r=0.24, box=None):
     tm = trimesh.Trimesh(v, f[:, ::-1], process=True)
     if tm.volume < 0:
         tm.invert()
+    # image-to-3D surfaces are smooth, not voxel-stepped: Taubin smoothing (volume-preserving) takes the
+    # 0.035 staircase off without shrinking the form
+    trimesh.smoothing.filter_taubin(tm, lamb=0.5, nu=-0.53, iterations=smooth_iters)
     return tm

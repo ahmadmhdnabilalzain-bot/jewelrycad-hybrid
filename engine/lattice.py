@@ -292,7 +292,17 @@ def _clip_lift(chart: Chart, poly2d, keep3d=None, min_len: int = 2):
             cur = []
     if cur:
         runs.append(cur)
-    return [(np.array([p for p, _ in r]), np.array([n for _, n in r])) for r in runs if len(r) >= min_len]
+    out = []
+    for r in runs:
+        if len(r) < min_len:
+            continue
+        X, Nn = np.array([p for p, _ in r]), np.array([n for _, n in r])
+        # normals averaged along the run (5 points): a strip turns with the surface, not with its noise
+        k = np.ones(5) / 5
+        pad = np.pad(Nn, ((2, 2), (0, 0)), mode="edge")
+        Nn = np.stack([np.convolve(pad[:, j], k, mode="valid") for j in range(3)], 1)
+        out.append((X, Nn / np.linalg.norm(Nn, axis=1, keepdims=True)))
+    return out
 
 
 _SPHERE = None

@@ -51,8 +51,11 @@ SURFACE_RULES = {
     # Tripo's surface over melted pavé is the stone tops, not the metal: the crown of a round
     # brilliant rises ≈ 0.33 × D above its seat plane (girdle 0.15 D + 0.02 D + crown 0.15 D).
     "seat_depth_ratio_ai": 0.33,
-    # Stone border: centre ≥ D/2 + 0.15 from the region edge (a bead/rim width, rg154 beads 0.41).
-    "edge_margin_add": 0.15,
+    # Stone border: centre ≥ D/2 + 0.35 from the region edge, a bead rim. Calibrated on pavedome
+    # (analysis/COMPLEX_CONSTRUCTION.md): + 0.15 packed 117 stones on its 12 tiles, + 0.35 packs 60
+    # (designer 55–60); the decode's tile rule "width = n columns × 0.9 + 2 × rim" with 1.6-wide
+    # one-column tiles gives the same 0.35 rim.
+    "edge_margin_add": 0.35,
     # Cell radius of the skin pucks and clearance caps: covers the hex Voronoi cell (p/√3 = 0.577 p)
     # with overlap, so no melted metal survives between stones.
     "cell_ratio": 0.70,

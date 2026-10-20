@@ -1,0 +1,122 @@
+{
+ "takim6r.stl": {
+  "samples": 1500000,
+  "wire_area_frac": 0.177,
+  "plate_area_frac": 0.822,
+  "lump_area_frac": 0.0,
+  "wire_peaks": [
+   {
+    "gauge": 0.287,
+    "area_frac": 0.456
+   },
+   {
+    "gauge": 0.462,
+    "area_frac": 0.233
+   },
+   {
+    "gauge": 0.587,
+    "area_frac": 0.225
+   },
+   {
+    "gauge": 1.262,
+    "area_frac": 0.066
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.275,
+   0.445,
+   0.967
+  ],
+  "seconds": 89.6
+ },
+ "5_7.stl": {
+  "samples": 1120622,
+  "wire_area_frac": 0.689,
+  "plate_area_frac": 0.311,
+  "lump_area_frac": 0.001,
+  "wire_peaks": [
+   {
+    "gauge": 0.287,
+    "area_frac": 0.404
+   },
+   {
+    "gauge": 0.362,
+    "area_frac": 0.435
+   },
+   {
+    "gauge": 0.537,
+    "area_frac": 0.265
+   },
+   {
+    "gauge": 0.712,
+    "area_frac": 0.113
+   },
+   {
+    "gauge": 0.787,
+    "area_frac": 0.091
+   },
+   {
+    "gauge": 0.987,
+    "area_frac": 0.066
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.279,
+   0.43,
+   0.942
+  ],
+  "seconds": 52.5
+ },
+ "takim6.stl": {
+  "samples": 1500000,
+  "wire_area_frac": 0.051,
+  "plate_area_frac": 0.949,
+  "lump_area_frac": 0.0,
+  "wire_peaks": [
+   {
+    "gauge": 0.262,
+    "area_frac": 0.057
+   },
+   {
+    "gauge": 0.637,
+    "area_frac": 0.916
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.568,
+   0.634,
+   0.662
+  ],
+  "seconds": 79.8
+ },
+ "011.stl": {
+  "samples": 1500000,
+  "wire_area_frac": 0.112,
+  "plate_area_frac": 0.888,
+  "lump_area_frac": 0.0,
+  "wire_peaks": [
+   {
+    "gauge": 0.262,
+    "area_frac": 0.199
+   },
+   {
+    "gauge": 0.387,
+    "area_frac": 0.263
+   },
+   {
+    "gauge": 0.487,
+    "area_frac": 0.593
+   },
+   {
+    "gauge": 0.587,
+    "area_frac": 0.263
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.254,
+   0.495,
+   0.598
+  ],
+  "seconds": 58.8
+ }
+}
