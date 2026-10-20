@@ -281,7 +281,7 @@ def _head_width(mesh, hole, head_deg) -> float:
 
 def complete_face_shank(mesh: trimesh.Trimesh, pose, spec: dict, axis: np.ndarray, across: np.ndarray,
                         h: np.ndarray) -> tuple[trimesh.Trimesh, dict] | None:
-    """A face (signet table, figure) whose AI mesh has no finger hole, seen from the top or the front: the face
+    """A signet face whose AI mesh has no finger hole, seen from the top or the front: the face
     slab is kept, the scoop the AI invented under it is trimmed, and the family's closed shank goes under it.
     ID from the head proportions (head width across the finger ≈ 1.0 × ID for a signet, 0.7 × ID for a figure;
     the head stands 0.25 / 0.40 × ID above the ID top: GROUP_figurative §4 rules 2–3), clamped to ID_CLAMP; the
@@ -492,8 +492,9 @@ def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimes
             rc = complete_shank(out, cov, spec)
             if rc is not None:
                 tried.append((photo_map.mesh_iou(pose, rc[0]), rc, cov))
-        elif not _is_open(spec) and (spec.get("view") or {}).get("angle") in ("top", "front"):
-            # no finger hole at all, the face toward the camera: a shank under the face, either way round
+        elif _family(spec) == "signet" and not _is_open(spec) and (spec.get("view") or {}).get("angle") in ("top", "front"):
+            # a signet face with no finger hole, toward the camera: a shank under the face, either way round
+            # (a sculpted figure is not a slab to trim: its AI shank, when it made one, is kept)
             for c in estimate_holes(mesh, pose, spec):
                 across = np.cross(c.head, c.axis)
                 rc = complete_face_shank(out, pose, spec, c.axis, across, c.head)
