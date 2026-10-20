@@ -12,6 +12,7 @@ live here. Nothing important exists only on someone's laptop.
 
 | You want… | Read |
 |---|---|
+| **Every founder instruction (read first)** | [`FOUNDER_INSTRUCTIONS.md`](FOUNDER_INSTRUCTIONS.md) |
 | The full plan, phases and exit tests | [`PLAN.md`](PLAN.md) |
 | How designers build castable jewelry (the engine's rules, with numbers) | [`analysis/CONVENTIONS.md`](analysis/CONVENTIONS.md) |
 | Proof those rules were independently re-measured | [`analysis/audit/AUDIT.md`](analysis/audit/AUDIT.md) |
