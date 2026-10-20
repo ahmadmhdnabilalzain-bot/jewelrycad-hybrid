@@ -61,6 +61,9 @@ RULES = {
     "rabbit_splay": (0.78, 1.75),
     "rabbit_void": (2.8, 3.6),
     "rabbit_block": (1.95, 1.03, 1.22),
+    # round wire of the same volume: Ø1.07 makes each ear 12.1 mm³ (GPD census 12.149); the 1.1 × 0.91 section
+    # is a rounded rectangle, between an ellipse (Ø1.0) and a rectangle (Ø1.13)
+    "rabbit_wire_eq": 1.07,
     # Hidden (tube) bail, behind the head: no designer file has one, so catalogue values (confidence L):
     # closed die-struck bail opening 2.4–3.1 (FCW-037), wall = designer rim wall 0.6 (neck10010 rim).
     "hidden_bore": 2.4,
@@ -267,7 +270,7 @@ def rabbit_ear_bail(chain_width: float | None = None, karat: int = 18) -> Findin
     front-back plane, splaying in X from the root to the top, on a connector block. The block sits behind the
     attachment point (z < 0), the ears rise along +Y. The void grows only if the chain needs it."""
     wa, wb = RULES["rabbit_wire"]
-    d = karat_value(math.sqrt(wa * wb), "round", karat)
+    d = karat_value(RULES["rabbit_wire_eq"], "round", karat)
     vz, vy = RULES["rabbit_void"]
     vz = max(vz, bail_opening(chain_width, vz))
     x0, x1 = RULES["rabbit_splay"]
@@ -286,7 +289,8 @@ def rabbit_ear_bail(chain_width: float | None = None, karat: int = 18) -> Findin
     block = to_manifold(cq.Workplane("XY").box(bx, by, bz).translate((0, by / 2 - 0.2, -bz / 2)))
     man = m3d.Manifold.batch_boolean(ears + [block], m3d.OpType.Add)
     dims = {"wire_eq_d": round(d, 3), "wire_designer": (wa, wb), "void_front_back": round(vz, 3), "void_height": vy,
-            "splay": (x0, x1), "block": (bx, by, bz), "rise": round(by / 2 + 2 * a, 3)}
+            "splay": (x0, x1), "block": (bx, by, bz),
+            "top_above_block_centre": round(by / 2 + 2 * a - (by / 2 - 0.2), 3)}
     return Finding("rabbit-ear bail", "rabbit_ear_bail", True, dims, man)
 
 

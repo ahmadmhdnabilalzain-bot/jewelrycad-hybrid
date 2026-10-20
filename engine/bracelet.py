@@ -51,7 +51,7 @@ STYLES = {
         "bottom_frame_z": (0.0, 0.8), "top_frame_z": (1.9, 2.7),
         "block": (1.2, 2.3, 2.6), "block_at": 1.70 / 4.0, "hinge_z": 1.55,
         "tab": (0.70, 0.65), "tab_designer_len": 8.13, "overhang": 0.0,  # past the eye the tab would enter the next basket
-        "pitch_designer": 6.9, "pitch_ratio": 1.0, "pitch_add": 2.9, "grid_cols": 5,  # stone + 2.5–3 of bar  # pitch 6.5–7.3 (photo); 5 × 5 grid by shape family
+        "pitch_designer": 6.9, "pitch_ratio": 0.0, "pitch_add": 6.9, "grid_cols": 5,  # blocks at ±1.70 for every shape → one pitch  # pitch 6.5–7.3 (photo); 5 × 5 grid by shape family
     },
 }
 
@@ -84,10 +84,12 @@ class Link:
     notes: list = field(default_factory=list)
 
 
-def prong_d(stone: float) -> float:
-    """GROUP_nonring §3: prong Ø ≈ 0.2 × stone (0.50 at 3, 0.60 at ≤ 4 fancy, 0.70 at 5–6, 0.84 at 4 round,
-    1.07 at 5 princess)."""
-    return float(np.clip(0.21 * stone, 0.5, 1.08))
+def prong_d(stone: float, shape: str = "round") -> float:
+    """GROUP_nonring §3 / glbr0020 §7: round and square stones ≈ 0.21 × stone (0.84 at 4 round, 1.07 at 5
+    princess); long fancies by their length: 0.50 at 3, 0.60 at 4, 0.70 at 5–6 (never more)."""
+    if shape in ("round", "princess", "cushion", "asscher"):
+        return float(np.clip(0.21 * stone, 0.5, 1.08))
+    return float(np.clip(0.1 * stone + 0.2, 0.5, 0.7))
 
 
 def line_link(stone_mm: float = 5.0, shape: str = "princess", style: str = "box_tab", karat: int = 18,
@@ -100,9 +102,13 @@ def line_link(stone_mm: float = 5.0, shape: str = "princess", style: str = "box_
     tw, tt = (F.karat_value(v, "round", karat) for v in st["tab"])
     eye_w, eye_h = tw + 2 * CL, tt + 2 * CL
     fa, fc = st["frame_along"] * s, st["frame_across"] * sw
+    if style == "bar" and shape != "round":  # glbr0013 §6: fancy frame = stone − 0.3
+        fa, fc = s - 0.3, sw - 0.3
     parts, notes = [], []
     outer = _outline(shape, fa, fc, 96)
     inner = _outline(shape, st["seat_open"] * s, st["seat_open"] * sw, 96)
+    if style == "bar" and shape != "round":  # glbr0013 §3: fancy frames are 0.40–0.45 wide (oval 4.69 → 3.88)
+        inner = _outline(shape, fa - 2 * 0.42, fc - 2 * 0.42, 96)
     # the frame gap is opened (bottom frame lowered) so the tab passes between the frames with ≥ 0.3 everywhere
     gap_extra = 0.0
     if style == "box_tab":
@@ -132,7 +138,7 @@ def line_link(stone_mm: float = 5.0, shape: str = "princess", style: str = "box_
         t0 += gap_extra  # raise the top frame and the prongs
         parts.append(_ring2d(outer, inner, t0, t0 + ft))
         parts.append(_ring2d(outline_scale(outer, 0.85), outline_scale(inner, 0.85), z0, z0 + ft))
-        pdia = F.karat_value(prong_d(s), "round", karat)
+        pdia = F.karat_value(prong_d(s, shape), "round", karat)
         n = st["prongs"]
         for a in np.linspace(0, 2 * np.pi, n, endpoint=False) + np.pi / n:
             x, y = s / 2 * math.cos(a), sw / 2 * math.sin(a)  # on the girdle: 0013 round 4.0 → (±1.41, ±1.41)
@@ -147,8 +153,11 @@ def line_link(stone_mm: float = 5.0, shape: str = "princess", style: str = "box_
     by = max(st["block"][1], eye_w + 2 * wall)
     bz = max(st["block"][2], eye_h + 2 * wall)
     at = st["block_at"] * s
-    eye_block = _box(bx, by, bz, (-at, 0, hz))
-    tab_block = _box(bx, by, bz, (at, 0, hz))
+    if style == "bar":  # glbr0013 census: blocks are rounded plates (4.1 mm³ in a 1.19 × 2.3 × 2.6 box)
+        eye_block, tab_block = (_stadium_x(bx, by, bz).translate([sx * at, 0, hz]) for sx in (-1, 1))
+    else:
+        eye_block = _box(bx, by, bz, (-at, 0, hz))
+        tab_block = _box(bx, by, bz, (at, 0, hz))
     body = _union(parts + [eye_block, tab_block])
     eye_hole = _box(bx + 0.2, eye_w, eye_h, (-at, 0, hz))
     body = body - eye_hole
@@ -173,6 +182,16 @@ def line_link(stone_mm: float = 5.0, shape: str = "princess", style: str = "box_
             "block_at": round(at, 3), "hinge_z": round(hz, 3), "tab_len": round(x_to - x_from, 3), "frame_gap_extra": round(gap_extra, 3),
             "volume_mm3": round(link.volume(), 3)}
     return Link(link, Stone(shape, (s, sw) if shape != "round" else (s,), (0, 0, 0.3)), style, pitch, dims, notes)
+
+
+def _stadium_x(lx, wy, hz) -> m3d.Manifold:
+    """Plate of thickness lx along X whose YZ outline is a stadium wy × hz (round ends top and bottom)."""
+    r = wy / 2
+    body = m3d.CrossSection.square([wy, max(hz - 2 * r, 0.01)], center=True)
+    ends = [m3d.CrossSection.circle(r, 48).translate([0, sz * (hz / 2 - r)]) for sz in (-1, 1)]
+    cs = m3d.CrossSection.batch_boolean([body] + ends, m3d.OpType.Add)
+    return m3d.Manifold.extrude(cs, lx).translate([0, 0, -lx / 2]).rotate([0, 90, 0]).rotate([90, 0, 0]) \
+        .rotate([0, 0, 0])
 
 
 def outline_scale(o, f):
@@ -206,30 +225,53 @@ class LineBracelet:
 
 
 def line_bracelet(length_mm: float, stone_mm: float = 5.0, shape: str = "princess", style: str = "box_tab",
-                  karat: int = 18, cols: int | None = None, stone_w: float | None = None) -> LineBracelet:
-    """Line bracelet of the ordered length: N identical links + a stone-set box clasp, laid out flat in a grid."""
-    link = line_link(stone_mm, shape, style, karat, stone_w)
-    bb = link.manifold.bounding_box()
-    width = bb[4] - bb[1]
-    clasp = F.box_clasp(width - F.RULES["box_width_add"], karat, height=max(2.9, bb[5] - bb[2] - 2.0))
-    # assembled clasp length along the bracelet: box + tongue cover + clearance, joined at one pitch each end
+                  karat: int = 18, cols: int | None = None, stone_w: float | None = None,
+                  cycle: list[tuple] | None = None) -> LineBracelet:
+    """Line bracelet of the ordered length: N links + a stone-set box clasp, laid out flat in a grid.
+    cycle: optional [(shape, L, W), ...] repeating stone sequence (GLBR-0013: oval, pear, emerald, heart, round);
+    every family is one fixed link, the bracelet uses the largest family pitch for all of them."""
+    fams = [line_link(L, sh, style, karat, W) for sh, L, W in cycle] if cycle else [line_link(stone_mm, shape, style, karat, stone_w)]
+    pitch = max(f.pitch for f in fams)
+    if any(f.pitch != pitch for f in fams):  # rebuild the shorter-pitch families so their tabs reach the next eye
+        fams = [_with_pitch(f, pitch, style, karat) for f in fams]
+    link = fams[0]
+    bbs = [f.manifold.bounding_box() for f in fams]
+    width = max(b[4] - b[1] for b in bbs)
+    height = max(b[5] - b[2] for b in bbs)
+    clasp = F.box_clasp(width - F.RULES["box_width_add"], karat, height=max(2.9, height - 2.0))
+    # assembled clasp length along the bracelet: box + tongue cover + clearance
     L_box = clasp["dims"]["box"][0]
     clasp_len = L_box + clasp["dims"]["wall"] + 0.6 + CL
-    n = max(1, round((length_mm - clasp_len) / link.pitch))
-    length = n * link.pitch + clasp_len
-    # flat layout: grid of identical copies (GLBR-0031 3 columns, 0013 5 × 5), gaps ≥ 1.0 in X and ≥ 0.3 in Y
+    n = max(1, round((length_mm - clasp_len) / pitch))
+    length = n * pitch + clasp_len
+    # flat layout: grid of the links (GLBR-0031 3 columns, 0013 5 × 5), gaps ≥ 1.0 in X and ≥ 0.3 in Y
     cols = cols or STYLES[style]["grid_cols"]
-    dx = (bb[3] - bb[0]) + 1.0
-    dy = (bb[4] - bb[1]) + CL
+    dx = max(b[3] - b[0] for b in bbs) + 1.0
+    dy = width + CL
     layout = []
     for i in range(n):
         r, c = divmod(i, cols)
-        layout.append((f"link_{i + 1:02d}", link.manifold.translate([c * dx, r * dy, 0])))
+        layout.append((f"link_{i + 1:02d}", fams[i % len(fams)].manifold.translate([c * dx, r * dy, 0])))
     rows = math.ceil(n / cols)
     layout.append(("clasp_box", clasp["box"].manifold().translate([0, rows * dy + 2.0, 0])))
     layout.append(("clasp_tongue", clasp["tongue"].manifold().translate([L_box + 3.0, rows * dy + 2.0, 0])))
-    notes = list(link.notes) + clasp["notes"]
-    return LineBracelet(link, n, clasp, round(length, 2), length_mm, layout, notes)
+    notes = sorted({x for f in fams for x in f.notes}) + clasp["notes"]
+    lb = LineBracelet(link, n, clasp, round(length, 2), length_mm, layout, notes)
+    lb.families = fams
+    return lb
+
+
+def _with_pitch(link: Link, pitch: float, style: str, karat: int) -> Link:
+    """Same link at a longer pitch (only the tab grows)."""
+    st = dict(STYLES[style])
+    st["pitch_ratio"], st["pitch_add"] = 0.0, pitch
+    saved = STYLES[style]
+    STYLES[style] = st
+    try:
+        s = link.stone.dims
+        return line_link(s[0], link.stone.shape, style, karat, s[1])
+    finally:
+        STYLES[style] = saved
 
 
 def assembled_preview(lb: LineBracelet, n: int = 3) -> list:
@@ -242,7 +284,7 @@ def assembled_preview(lb: LineBracelet, n: int = 3) -> list:
 STATION = {  # glbr0020 §3–§4
     "pitch": 3.99, "group": 3, "tilt_deg": 35.0,
     "bottom_frame": (0.0, 0.8), "top_frame": (1.8, 2.6), "prong_top": 4.1, "frame_wall": 0.6,
-    "bridge_d": 1.25, "bridge_z": 1.2,
+    "bridge_d": 1.25, "bridge_z": 1.2, "bridge_len": 1.6,  # short bridges between neighbouring frames
     "eye_od": 2.5, "eye_t": 0.9, "eye_waist": 0.9, "eye_mouth": 1.13, "pin_d": 0.8, "pin_len": 1.0, "y_offset": 5.0,
     "end_overhang": 2.15,  # (60.2 − 15 × 3.99) / 2 of end prongs and terminal pins
 }
@@ -257,7 +299,7 @@ def basket(shape: str, L: float, W: float, karat: int = 18) -> m3d.Manifold:
     b0, b1 = st["bottom_frame"]
     top = _ring2d(_outline(shape, L, W), _outline(shape, max(L - 2 * wall, 0.6 * L), max(W - 2 * wall, 0.55 * W)), t0, t1)
     bot = _ring2d(_outline(shape, 0.8 * L, 0.8 * W), _outline(shape, 0.5 * L, 0.4 * W), b0, b1)
-    pdia = F.karat_value(prong_d(max(L, W)) * 0.85, "round", karat)
+    pdia = F.karat_value(prong_d(max(L, W), shape), "round", karat)
     n = 3 if shape == "pear" else 4
     o = _outline(shape, L, W, 360)
     angs = [0, 120, 240] if n == 3 else [45, 135, 225, 315]
@@ -301,7 +343,7 @@ def station_bar(stones: list[tuple], length_mm: float = 177.8, clasp_mm: float =
         xs = [x0 + k * st["pitch"] for k in range(len(g))]
         parts = [baskets[i].translate([xs[k], 0, 0]) for k, i in enumerate(g)]
         for xa, xb in zip(xs[:-1], xs[1:]):
-            parts.append(_box(xb - xa, st["bridge_d"], st["bridge_d"], ((xa + xb) / 2, 0, st["bridge_z"])))
+            parts.append(_box(st["bridge_len"], st["bridge_d"], st["bridge_d"], ((xa + xb) / 2, 0, st["bridge_z"])))
         return _union(parts), xs
 
     # Groups left to right. Each rivet sits UNDER the bar at the boundary between two groups, so the baskets
@@ -456,13 +498,13 @@ def bangle(inner: tuple[float, float] = OVAL_M, band_w: float = 10.5, thick: flo
     # clasp end: box on the bottom half (its length along −Z, opening up, height outward), tongue on the top half
     clasp = F.box_clasp(band_w - F.RULES["box_width_add"], karat, length=6.0, height=t + 1.6)
     L, W, H = clasp["dims"]["box"]
-    to_end = lambda m: m.rotate([0, -90, 0]).translate([-a + 0.4, 0, -L - CL / 2])  # noqa: E731
+    to_end = lambda m: m.rotate([0, -90, 0]).translate([-a, 0, -L - CL / 2])  # noqa: E731  inner face flush
     box = to_end(clasp["box"].manifold())
     tongue = to_end(F.to_manifold(clasp["tongue_assembled"]))
     # replace the band end by the box, leaving 0.4 of band inside the box's closed end so they fuse
-    env_box = _box(H + 2 * t, band_w + 2, L - 0.4, (-a + 0.4 - H / 2, 0, -(L - 0.4) / 2 - CL / 2))
+    env_box = _box(H + 2 * t, band_w + 2, L - 0.4, (-a - H / 2, 0, -(L - 0.4) / 2 - CL / 2))
     tb = tongue.bounding_box()
-    env_tongue = _box(H + 2 * t, band_w + 2, tb[5] - CL / 2 - 0.4, (-a + 0.4 - H / 2, 0, (tb[5] - 0.4 + CL / 2) / 2))
+    env_tongue = _box(H + 2 * t, band_w + 2, tb[5] - CL / 2 - 0.4, (-a - H / 2, 0, (tb[5] - 0.4 + CL / 2) / 2))
     bot = (bot - env_box) + box
     top = (top - env_tongue) + tongue
     gap = F.min_gap(top, bot, 2.0)
