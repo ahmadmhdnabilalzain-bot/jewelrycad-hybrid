@@ -894,7 +894,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             sag = max(SURFACE_RULES["cavity_sag"], rc * rc / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
             cutters.append(_prism(rc, -bdp - 0.3, -skin - sag, f))
             n_open += 1
-            depth = skin + 0.05
+            depth = skin + sag + 0.05  # the hole reaches the (sagged) cavity top: no membrane left
         elif bdp <= skin + 0.05:
             n_open += 1
             depth = skin + 0.05
