@@ -1,2 +1,2 @@
-run 8 (judge-complex: #87 spec vetoes, open bores, bangle/cuff classes)
+run 9 (judge-complex: #87; report commits onto the branch tip)
 # Edit and push this file on a branch to run .github/workflows/synth.yml (all 320 cases of analysis/synth/plan.json, 16 shards).
