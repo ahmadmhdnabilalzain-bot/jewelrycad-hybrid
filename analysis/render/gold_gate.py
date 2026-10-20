@@ -1,0 +1,90 @@
+"""Phase 3b gold gate (#74): designer pieces in the karats customers order, through render.render_job.
+
+The product is always gold (ledger #38/#40: 18k, 21k, 22k, rarely 14k), and complex designs are the bar (ledger
+#48: the mermaid ring is the minimum). This set renders the complex training designs (mermaid, crouched panther,
+dragon, the pavé panther bracelet centre), a link bracelet, a pendant and an earring in karat gold. It goes
+through `render_job`, the same call engine/job.py makes, so the files are the web contract's render_01.png …
+Training-data-v1 only, never the blind holdout (analysis/BLIND_HOLDOUT.md).
+
+usage: uv run python analysis/render/gold_gate.py <dir with the designer files> <out dir> [--preset final]
+       [--only mermaid,...]
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import trimesh
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "engine"))
+import render as R  # noqa: E402
+
+# design id: (file name under src, gold colour, karat, kind, note)
+DESIGNS = {
+    "mermaid": ("STL....stl", "yellow", "18k", "ring", "goddess-of-the-sea mermaid ring (ledger #48 minimum)"),
+    "panther_ring": ("03.stl", "yellow", "22k", "ring", "crouched full-body panther ring"),
+    "dragon": ("dragon.stl", "yellow", "21k", "ring", "dragon signet"),
+    "panther_bracelet": ("20.stl", "yellow", "18k", "bracelet", "pavé panther heads bracelet centre, oval link"),
+    "glbr0020": ("GLBR-0020.stl", "rose", "18k", "bracelet", "link bracelet, cast parts"),
+    "pendant10010": ("12#10010P.stl", "yellow", "21k", "pendant", "pendant with bail"),
+    "earring_3alola": ("3alola-earning1.stl", "yellow", "22k", "earring", "Gulf drop earring"),
+    "rg188": ("1 (188).stl", "rose", "18k", "ring", "7-stone flower cluster (the #79 reference)"),
+    "rg154": ("1 (154).stl", "white", "18k", "ring", "geometric open ring, pavé channel"),
+}
+
+
+def run(src: Path, out: Path, preset: str, only=None) -> list:
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for did, (fname, colour, karat, kind, note) in DESIGNS.items():
+        if only and did not in only:
+            continue
+        path = next(src.rglob(fname), None)
+        if path is None:
+            print(f"skip {did}: {fname} not under {src}")
+            continue
+        t0 = time.time()
+        mesh = trimesh.load(path, force="mesh")
+        files = R.render_job(mesh, [], out / did, metal=colour, karat=karat, preset=preset, name=did, kind=kind)
+        rep = json.loads((out / did / "render_report.json").read_text())
+        rep.update(design=did, file=fname, note=note, karat=karat, colour=colour, faces=len(mesh.faces),
+                   offered=[f.name for f in files], total_s=round(time.time() - t0, 1))
+        (out / did / "render_report.json").write_text(json.dumps(rep, indent=1))
+        rows.append(rep)
+        print(f"{did:18s} {karat} {colour:6s} catalogue {rep['catalogue']}/{len(rep['views'])} "
+              f"gate {rep['gate']['verdict']}  render {rep['render_s']} s", flush=True)
+    (out / "results.json").write_text(json.dumps(rows, indent=1))
+    (out / "summary.md").write_text(summary(rows))
+    return rows
+
+
+def summary(rows) -> str:
+    lines = ["| Design | Kind | Gold | Gate | Views catalogue | Strict | Render s | s / view |",
+             "|---|---|---|---|---|---|---|---|"]
+    tot = ok = gates = 0
+    for r in rows:
+        n = len(r["views"])
+        strict = sum(v["verdict_strict"] == "catalogue" for v in r["views"])
+        tot, ok, gates = tot + n, ok + r["catalogue"], gates + (r["gate"]["verdict"] == "catalogue")
+        lines.append(f"| {r['design']} | {r['kind']} | {r['metal_label']} | "
+                     f"{'✅' if r['gate']['verdict'] == 'catalogue' else '❌'} | {r['catalogue']}/{n} | {strict}/{n} | "
+                     f"{r['render_s']} | {r['render_s'] / max(n, 1):.1f} |")
+    lines.append(f"| **all** | | | **{gates}/{len(rows)}** | **{ok}/{tot}** | | | |")
+    lines += ["", "Failures:", ""]
+    for r in rows:
+        for v in r["views"]:
+            if v["verdict"] != "catalogue":
+                lines.append(f"- {r['design']} / {v['view']}: {'; '.join(v['failures'])}")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src")
+    ap.add_argument("out")
+    ap.add_argument("--preset", default="final")
+    ap.add_argument("--only")
+    a = ap.parse_args()
+    run(Path(a.src), Path(a.out), a.preset, a.only.split(",") if a.only else None)
