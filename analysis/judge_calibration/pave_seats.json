@@ -1,0 +1,1302 @@
+{
+ "thresholds": {
+  "PIT_PX_MM": 0.08,
+  "PIT_DETREND_MM": 1.0,
+  "PIT_DEPTH_MM": 0.2,
+  "PIT_DYNAMIC_MM": 0.12,
+  "PIT_D_RANGE_MM": [
+   0.2,
+   10.0
+  ],
+  "PIT_MAX_ELONG": 2.5,
+  "PIT_MIN_SOLIDITY": 0.6,
+  "PAVE_SEAT_SETTINGS": [
+   "pave",
+   "channel",
+   "flush"
+  ],
+  "PAVE_SEAT_MIN_READ": 6,
+  "PAVE_SEAT_FLOOR": 0.3333333333333333
+ },
+ "matched": [
+  {
+   "set": "designer",
+   "id": "dragon",
+   "measured": 377,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "glbr0013",
+   "measured": 59,
+   "field": "pca-z",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "glbr0020",
+   "measured": 30,
+   "field": "world-y",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "glbr0031",
+   "measured": 678,
+   "field": "world-z",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "gpd0006",
+   "measured": 2,
+   "field": "pca+x",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "neck10010",
+   "measured": 28,
+   "field": "pca-z",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "panther",
+   "measured": 27,
+   "field": "ring",
+   "read_seat_set": 5,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "pavedome",
+   "measured": 69,
+   "field": "ring",
+   "read_seat_set": 160,
+   "truth_seat_set": 57,
+   "verdict": "partial"
+  },
+  {
+   "set": "designer",
+   "id": "rg112",
+   "measured": 2,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "rg154",
+   "measured": 16,
+   "field": "ring",
+   "read_seat_set": 11,
+   "truth_seat_set": null,
+   "verdict": "match"
+  },
+  {
+   "set": "designer",
+   "id": "rg158",
+   "measured": 8,
+   "field": "ring",
+   "read_seat_set": 6,
+   "truth_seat_set": null,
+   "verdict": "match"
+  },
+  {
+   "set": "designer",
+   "id": "rg168",
+   "measured": 13,
+   "field": "ring",
+   "read_seat_set": 10,
+   "truth_seat_set": null,
+   "verdict": "match"
+  },
+  {
+   "set": "designer",
+   "id": "rg173",
+   "measured": 8,
+   "field": "ring",
+   "read_seat_set": 7,
+   "truth_seat_set": null,
+   "verdict": "match"
+  },
+  {
+   "set": "designer",
+   "id": "rg180",
+   "measured": 11,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "rg188",
+   "measured": 10,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "rg190",
+   "measured": 4,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "rg193",
+   "measured": 21,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "rg230",
+   "measured": 5,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "ring008",
+   "measured": 21,
+   "field": "ring",
+   "read_seat_set": 16,
+   "truth_seat_set": null,
+   "verdict": "match"
+  },
+  {
+   "set": "designer",
+   "id": "ring021",
+   "measured": 4,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "designer",
+   "id": "scrollband",
+   "measured": 5,
+   "field": "ring",
+   "read_seat_set": 1,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0001",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0002",
+   "measured": 8,
+   "field": "pca+z",
+   "read_seat_set": 7,
+   "truth_seat_set": 7,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0003",
+   "measured": 1,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0004",
+   "measured": 5,
+   "field": "world+z",
+   "read_seat_set": 6,
+   "truth_seat_set": 6,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0005",
+   "measured": 6,
+   "field": "ring",
+   "read_seat_set": 6,
+   "truth_seat_set": 6,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0006",
+   "measured": 3,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0008",
+   "measured": 12,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0009",
+   "measured": 30,
+   "field": "ring",
+   "read_seat_set": 21,
+   "truth_seat_set": 21,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0010",
+   "measured": 1,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0011",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0012",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0013",
+   "measured": 21,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0014",
+   "measured": 12,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0015",
+   "measured": 32,
+   "field": "ring",
+   "read_seat_set": 32,
+   "truth_seat_set": 32,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0016",
+   "measured": 99,
+   "field": "ring",
+   "read_seat_set": 99,
+   "truth_seat_set": 99,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0017",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0018",
+   "measured": 1,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0019",
+   "measured": 6,
+   "field": "pca-z",
+   "read_seat_set": 5,
+   "truth_seat_set": 5,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0029",
+   "measured": 1,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0030",
+   "measured": 1,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0031",
+   "measured": 63,
+   "field": "ring",
+   "read_seat_set": 63,
+   "truth_seat_set": 63,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0032",
+   "measured": 38,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0033",
+   "measured": 57,
+   "field": "pca+z",
+   "read_seat_set": 56,
+   "truth_seat_set": 56,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0034",
+   "measured": 6,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0035",
+   "measured": 33,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0036",
+   "measured": 99,
+   "field": "ring",
+   "read_seat_set": 84,
+   "truth_seat_set": 84,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0038",
+   "measured": 4,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0039",
+   "measured": 8,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0040",
+   "measured": 6,
+   "field": "ring",
+   "read_seat_set": 6,
+   "truth_seat_set": 6,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0041",
+   "measured": 2,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0042",
+   "measured": 29,
+   "field": "ring",
+   "read_seat_set": 20,
+   "truth_seat_set": 20,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0043",
+   "measured": 6,
+   "field": "ring",
+   "read_seat_set": 6,
+   "truth_seat_set": 6,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0044",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0045",
+   "measured": 2,
+   "field": "pca-z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0046",
+   "measured": 12,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0047",
+   "measured": 25,
+   "field": "world+z",
+   "read_seat_set": 20,
+   "truth_seat_set": 20,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0048",
+   "measured": 1,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0049",
+   "measured": 2,
+   "field": "pca+y",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0051",
+   "measured": 19,
+   "field": "world+z",
+   "read_seat_set": 18,
+   "truth_seat_set": 18,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0053",
+   "measured": 12,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0056",
+   "measured": 8,
+   "field": "ring",
+   "read_seat_set": 8,
+   "truth_seat_set": 8,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0059",
+   "measured": 27,
+   "field": "ring",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0064",
+   "measured": 121,
+   "field": "ring",
+   "read_seat_set": 116,
+   "truth_seat_set": 116,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0065",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0067",
+   "measured": 9,
+   "field": "ring",
+   "read_seat_set": 8,
+   "truth_seat_set": 8,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0068",
+   "measured": 94,
+   "field": "ring",
+   "read_seat_set": 92,
+   "truth_seat_set": 92,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0069",
+   "measured": 63,
+   "field": "ring",
+   "read_seat_set": 59,
+   "truth_seat_set": 59,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0072",
+   "measured": 36,
+   "field": "ring",
+   "read_seat_set": 36,
+   "truth_seat_set": 36,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0073",
+   "measured": 14,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0074",
+   "measured": 2,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0075",
+   "measured": 10,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0076",
+   "measured": 28,
+   "field": "world+z",
+   "read_seat_set": 23,
+   "truth_seat_set": 23,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0077",
+   "measured": 43,
+   "field": "pca-z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0079",
+   "measured": 3,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0083",
+   "measured": 18,
+   "field": "pca+z",
+   "read_seat_set": 18,
+   "truth_seat_set": 18,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0084",
+   "measured": 16,
+   "field": "world+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0086",
+   "measured": 1,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0091",
+   "measured": 9,
+   "field": "ring",
+   "read_seat_set": 9,
+   "truth_seat_set": 9,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0092",
+   "measured": 7,
+   "field": "ring",
+   "read_seat_set": 7,
+   "truth_seat_set": 7,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0099",
+   "measured": 15,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0100",
+   "measured": 21,
+   "field": "ring",
+   "read_seat_set": 18,
+   "truth_seat_set": 18,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0101",
+   "measured": 69,
+   "field": "ring",
+   "read_seat_set": 60,
+   "truth_seat_set": 60,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0102",
+   "measured": 2,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0103",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0104",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0113",
+   "measured": 27,
+   "field": "pca-z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0120",
+   "measured": 8,
+   "field": "ring",
+   "read_seat_set": 8,
+   "truth_seat_set": 8,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0121",
+   "measured": 36,
+   "field": "ring",
+   "read_seat_set": 32,
+   "truth_seat_set": 32,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0122",
+   "measured": 67,
+   "field": "ring",
+   "read_seat_set": 61,
+   "truth_seat_set": 61,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0123",
+   "measured": 36,
+   "field": "ring",
+   "read_seat_set": 36,
+   "truth_seat_set": 36,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0124",
+   "measured": 40,
+   "field": "ring",
+   "read_seat_set": 40,
+   "truth_seat_set": 40,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0125",
+   "measured": 90,
+   "field": "ring",
+   "read_seat_set": 90,
+   "truth_seat_set": 90,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0127",
+   "measured": 36,
+   "field": "ring",
+   "read_seat_set": 36,
+   "truth_seat_set": 36,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0128",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0129",
+   "measured": 45,
+   "field": "ring",
+   "read_seat_set": 44,
+   "truth_seat_set": 44,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0131",
+   "measured": 61,
+   "field": "ring",
+   "read_seat_set": 60,
+   "truth_seat_set": 60,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0132",
+   "measured": 47,
+   "field": "ring",
+   "read_seat_set": 46,
+   "truth_seat_set": 46,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0149",
+   "measured": 7,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0150",
+   "measured": 7,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0154",
+   "measured": 2,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0156",
+   "measured": 42,
+   "field": "ring",
+   "read_seat_set": 42,
+   "truth_seat_set": 42,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0159",
+   "measured": 6,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0173",
+   "measured": 72,
+   "field": "ring",
+   "read_seat_set": 72,
+   "truth_seat_set": 72,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0174",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0194",
+   "measured": 9,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0212",
+   "measured": 27,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0213",
+   "measured": 127,
+   "field": "ring",
+   "read_seat_set": 124,
+   "truth_seat_set": 124,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0217",
+   "measured": 28,
+   "field": "ring",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0224",
+   "measured": 107,
+   "field": "ring",
+   "read_seat_set": 110,
+   "truth_seat_set": 110,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0228",
+   "measured": 142,
+   "field": "ring",
+   "read_seat_set": 136,
+   "truth_seat_set": 136,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0238",
+   "measured": 1,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0239",
+   "measured": 25,
+   "field": "pca-z",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0242",
+   "measured": 26,
+   "field": "pca-z",
+   "read_seat_set": 20,
+   "truth_seat_set": 20,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0251",
+   "measured": 20,
+   "field": "pca-z",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0253",
+   "measured": 26,
+   "field": "ring",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0257",
+   "measured": 22,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0266",
+   "measured": 23,
+   "field": "world+z",
+   "read_seat_set": 23,
+   "truth_seat_set": 23,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0267",
+   "measured": 16,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0269",
+   "measured": 22,
+   "field": "pca-z",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0270",
+   "measured": 70,
+   "field": "ring",
+   "read_seat_set": 70,
+   "truth_seat_set": 70,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0276",
+   "measured": 88,
+   "field": "ring",
+   "read_seat_set": 88,
+   "truth_seat_set": 88,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0293",
+   "measured": 10,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0299",
+   "measured": 63,
+   "field": "ring",
+   "read_seat_set": 60,
+   "truth_seat_set": 60,
+   "verdict": "match"
+  },
+  {
+   "set": "synth",
+   "id": "C0317",
+   "measured": 12,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": 0,
+   "verdict": null
+  },
+  {
+   "set": "synth",
+   "id": "C0319",
+   "measured": 27,
+   "field": "ring",
+   "read_seat_set": 19,
+   "truth_seat_set": 19,
+   "verdict": "match"
+  }
+ ],
+ "tripo": [
+  {
+   "set": "tripo",
+   "id": "CB01",
+   "measured": 8,
+   "field": "ring",
+   "read_seat_set": 140,
+   "truth_seat_set": null,
+   "verdict": "different"
+  },
+  {
+   "set": "tripo",
+   "id": "CB02",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 160,
+   "truth_seat_set": null,
+   "verdict": "different"
+  },
+  {
+   "set": "tripo",
+   "id": "CB03",
+   "measured": 0,
+   "field": "ring",
+   "read_seat_set": 24,
+   "truth_seat_set": null,
+   "verdict": "different"
+  },
+  {
+   "set": "tripo",
+   "id": "CB05",
+   "measured": 7,
+   "field": "ring",
+   "read_seat_set": 12,
+   "truth_seat_set": null,
+   "verdict": "partial"
+  },
+  {
+   "set": "tripo",
+   "id": "CB08",
+   "measured": 40,
+   "field": "pca+z",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "tripo",
+   "id": "CB09",
+   "measured": 41,
+   "field": "ring",
+   "read_seat_set": 126,
+   "truth_seat_set": null,
+   "verdict": "different"
+  },
+  {
+   "set": "tripo",
+   "id": "CB11",
+   "measured": 95,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "tripo",
+   "id": "CB13",
+   "measured": 15,
+   "field": "ring",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "tripo",
+   "id": "CB16",
+   "measured": 43,
+   "field": "world-y",
+   "read_seat_set": 90,
+   "truth_seat_set": null,
+   "verdict": "partial"
+  },
+  {
+   "set": "tripo",
+   "id": "CB17",
+   "measured": 40,
+   "field": "pca+y",
+   "read_seat_set": 120,
+   "truth_seat_set": null,
+   "verdict": "partial"
+  },
+  {
+   "set": "tripo",
+   "id": "CB18",
+   "measured": 55,
+   "field": "world-x",
+   "read_seat_set": 0,
+   "truth_seat_set": null,
+   "verdict": null
+  },
+  {
+   "set": "tripo",
+   "id": "CB21",
+   "measured": 2,
+   "field": "ring",
+   "read_seat_set": 200,
+   "truth_seat_set": null,
+   "verdict": "different"
+  }
+ ],
+ "crossed": {
+  "pairs": 4010,
+  "match": 851,
+  "partial": 711,
+  "different": 2448,
+  "match_examples": [
+   "panther (27 pits) vs rg154 (11 read)",
+   "rg180 (11 pits) vs rg154 (11 read)",
+   "rg188 (10 pits) vs rg154 (11 read)",
+   "rg193 (21 pits) vs rg154 (11 read)",
+   "ring008 (21 pits) vs rg154 (11 read)",
+   "dragon (377 pits) vs rg154 (11 read)",
+   "glbr0013 (59 pits) vs rg154 (11 read)",
+   "glbr0020 (30 pits) vs rg154 (11 read)",
+   "glbr0031 (678 pits) vs rg154 (11 read)",
+   "neck10010 (28 pits) vs rg154 (11 read)",
+   "C0084 (16 pits) vs rg154 (11 read)",
+   "C0032 (38 pits) vs rg154 (11 read)",
+   "C0046 (12 pits) vs rg154 (11 read)",
+   "C0077 (43 pits) vs rg154 (11 read)",
+   "C0257 (22 pits) vs rg154 (11 read)",
+   "C0035 (33 pits) vs rg154 (11 read)",
+   "C0075 (10 pits) vs rg154 (11 read)",
+   "C0053 (12 pits) vs rg154 (11 read)",
+   "C0293 (10 pits) vs rg154 (11 read)",
+   "C0013 (21 pits) vs rg154 (11 read)"
+  ]
+ },
+ "summary": {
+  "matched_checked": 59,
+  "matched_different": 0,
+  "matched_match": 58,
+  "tripo_checked": 8,
+  "tripo_different": 5
+ }
+}

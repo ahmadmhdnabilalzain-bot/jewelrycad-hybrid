@@ -760,7 +760,7 @@ def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
 # PIT_DEPTH_MM is split at its separate minima. A seat cup or through-hole is such a pit; beads, prongs and the
 # plate between beads are not, since the plate drains to the field's edge. Openwork gaps, texture and engraving can
 # also form pits, so the measured count is a FLOOR check only: the judge vetoes a model with far fewer seats than
-# the stones read (`compare_pave_seats`), never one with more. Calibration: analysis/JUDGE_COMPLEX.md §7.
+# the stones read (`compare_pave_seats`), never one with more. Calibration: analysis/JUDGE_COMPLEX.md §8.
 PIT_PX_MM = 0.08  # height-field cell, as SEAT_PX_MM: a 0.4 mm seat hole (1 mm melee) is 5 cells across
 PIT_DETREND_MM = 1.0  # Gaussian sigma of the removed form: wider than a seat, narrower than a bar or a dome
 PIT_DEPTH_MM = 0.2  # a pit is at least this deep below its spill level (cups 0.3-0.6, through-holes 1-3)
@@ -856,8 +856,9 @@ def _is_seat_pit(p: dict) -> bool:
 def pave_seat_layout(pts: np.ndarray, px: float = PIT_PX_MM) -> dict:
     """Seat-like pits on any piece, rings and sculpted surfaces included (mm points, e.g. SEAT_POINTS samples).
     count = the most seat pits seen in one field (a seat faces one way; the other fields see its back or its
-    through-hole). On the designer rings with seat-set stones: rg154 16 vs 14 in the STL, rg158 9 vs 6, rg168 10 vs
-    11, rg173 7 vs 8, pavedome 65 vs about 55-60 holes (analysis/JUDGE_COMPLEX.md §7)."""
+    through-hole). Synth: 53/53 pavé, halo, channel and bar models reach their true count (99/99 signet pavé, 6/6
+    bar rows); designer rings: rg154 16 (14 stones in the STL), rg168 13 (11), rg173 8 (8), pavedome 69 (about 57
+    holes) (analysis/JUDGE_COMPLEX.md §8)."""
     ext = np.ptp(pts, axis=0).max()
     if not MM_SPAN_RANGE[0] <= ext <= MM_SPAN_RANGE[1]:
         return {"applicable": False, "count": 0, "fields": {}}
