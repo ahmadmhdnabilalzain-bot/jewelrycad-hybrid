@@ -254,7 +254,10 @@ def parse_line(line):
     head, reason = line.rstrip("\n").split(" | ", 1)
     f = head.split()
     rec = {"verdict": f[-1], "reason": reason}
-    assert f[-2] in ("x=0", "x=1"), line
+    if f[-2] not in ("x=0", "x=1"):  # a line without the flag: no extraneous geometry (parse_judgment's default)
+        assert f[-2][0] == "S", line
+        f.insert(len(f) - 1, "x=0")
+        rec["flag_defaulted"] = True
     rec["extraneous_geometry"] = f[-2] == "x=1"
     assert f[-4][0] == "L" and f[-3][0] == "S", line
     rec["legibility"], rec["signature"] = int(f[-4][1:]), int(f[-3][1:])
