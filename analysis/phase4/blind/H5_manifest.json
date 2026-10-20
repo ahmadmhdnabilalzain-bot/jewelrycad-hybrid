@@ -1,0 +1,170 @@
+{
+ "id": "H5",
+ "class": "Y-necklace centre (pendant connector) with two dangles",
+ "parts": [
+  "butterfly_large",
+  "small_1",
+  "small_2"
+ ],
+ "part_extents_mm": {
+  "butterfly_large": [
+   18.62,
+   15.88,
+   4.79
+  ],
+  "small_1": [
+   4.68,
+   6.79,
+   4.89
+  ],
+  "small_2": [
+   5.05,
+   7.94,
+   4.89
+  ]
+ },
+ "part_volumes_mm3": {
+  "butterfly_large": 342.09,
+  "small_1": 49.82,
+  "small_2": 68.22
+ },
+ "volume_mm3": 460.13,
+ "weight_g": {
+  "22": 8.19,
+  "21": 7.85,
+  "18": 7.13,
+  "14": 6.01
+ },
+ "scale_mm_per_unit": 85.882,
+ "anchor": "butterfly width 14.6 mm (1.5 mm chain anchor)",
+ "repair": {
+  "big": {
+   "faces_in": 1941634,
+   "shells_in": 711,
+   "shells_out": 2,
+   "watertight": true,
+   "volume_mm3": 811.5,
+   "path": "voxel-remesh (1 of 1 components)",
+   "floor_removed": true,
+   "seconds": 27.6,
+   "pitch_mm": 0.163
+  },
+  "small_1": {
+   "faces_in": 1941634,
+   "shells_in": 711,
+   "shells_out": 2,
+   "watertight": true,
+   "volume_mm3": 811.5,
+   "path": "voxel-remesh (1 of 1 components)",
+   "floor_removed": true,
+   "seconds": 27.6,
+   "pitch_mm": 0.163
+  },
+  "small_2": {
+   "faces_in": 1941634,
+   "shells_in": 711,
+   "shells_out": 2,
+   "watertight": true,
+   "volume_mm3": 811.5,
+   "path": "voxel-remesh (1 of 1 components)",
+   "floor_removed": true,
+   "seconds": 27.6,
+   "pitch_mm": 0.163
+  }
+ },
+ "bought": [
+  {
+   "item": "neck chain (bought)",
+   "spec": "1.5 mm cable, 2 pieces for a 457 mm (18 in) necklace",
+   "qty": 2
+  },
+  {
+   "item": "dangle chain (bought)",
+   "spec": "1.5 mm cable, 8 mm and 15 mm",
+   "qty": 2
+  },
+  {
+   "item": "jump ring",
+   "spec": "ID 1.6 \u00d7 0.7",
+   "qty": 6
+  },
+  {
+   "item": "lobster clasp",
+   "spec": "10.25 mm",
+   "qty": 1
+  }
+ ],
+ "dims": {
+  "butterfly_large": [
+   18.62,
+   15.88,
+   4.79
+  ],
+  "small_1": [
+   4.68,
+   6.79,
+   4.89
+  ],
+  "small_2": [
+   5.05,
+   7.94,
+   4.89
+  ],
+  "eyes": [
+   {
+    "at": "upper wing tip",
+    "id": 1.6,
+    "wire": 0.8,
+    "od": 3.2
+   },
+   {
+    "at": "upper wing tip",
+    "id": 1.6,
+    "wire": 0.8,
+    "od": 3.2
+   },
+   {
+    "at": "under the body",
+    "id": 1.6,
+    "wire": 0.8,
+    "od": 3.2
+   },
+   {
+    "at": "under the body",
+    "id": 1.6,
+    "wire": 0.8,
+    "od": 3.2
+   }
+  ]
+ },
+ "castability": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "thickness_mm": {
+   "p1": 0.165,
+   "p5": 0.498,
+   "p50": 1.909,
+   "p95": 4.57,
+   "max": 4.614
+  },
+  "n_thin_locations": 1,
+  "seconds": 4.8
+ },
+ "stl_sha256": "3f3fc3dc809b4d1ede1ba7266b87bfba9d0d42ec68eecd7bb41e669742a23504",
+ "package": {
+  "stl": "H5_piece_18Y_v1_mm.stl",
+  "stl_light": "H5_piece_18Y_v1_light_mm.stl",
+  "3dm": "H5.3dm",
+  "pdf": "H5_spec.pdf",
+  "previews": 4,
+  "manifest": "H5_manifest.json"
+ },
+ "seconds": 39.6,
+ "generated_utc": "2026-10-20T10:24:08Z"
+}
