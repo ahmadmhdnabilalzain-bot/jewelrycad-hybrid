@@ -72,7 +72,7 @@
   ]
  },
  "before": {
-  "photo_iou": 0.8993,
+  "photo_iou": 0.9518,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -116,7 +116,7 @@
    {
     "volume_mm3": 261.0,
     "reach_mm": 1.78,
-    "photo_iou": 0.8571,
+    "photo_iou": 0.9389,
     "kept": false
    },
    {
@@ -125,8 +125,8 @@
     "kept": false
    }
   ],
-  "photo_iou_before": 0.8993,
-  "photo_iou_after": 0.8993,
+  "photo_iou_before": 0.9518,
+  "photo_iou_after": 0.9518,
   "kept": 0
  },
  "hidden": {
@@ -187,7 +187,7 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.8979,
+  "photo_iou": 0.9517,
   "watertight": true,
   "volume_mm3": 746.48,
   "castability": {
@@ -227,5 +227,5 @@
    }
   }
  },
- "seconds": 158.5
+ "seconds": 220.8
 }

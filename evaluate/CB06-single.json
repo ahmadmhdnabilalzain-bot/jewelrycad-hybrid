@@ -72,7 +72,7 @@
   ]
  },
  "before": {
-  "photo_iou": 0.9472,
+  "photo_iou": 0.9476,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -129,51 +129,30 @@
      "hidden": 0.814
     },
     "head": {
-     "visible": 0.186,
-     "foreshortened": 0.011,
-     "hidden": 0.814
+     "visible": 0.188,
+     "foreshortened": 0.012,
+     "hidden": 0.812
     },
     "shank": {
-     "visible": 0.0,
-     "foreshortened": 0.0,
-     "hidden": 0.0,
-     "arc_seen": 0.0
+     "visible": 0.147,
+     "foreshortened": 0.004,
+     "hidden": 0.853,
+     "arc_seen": 1.0
     }
    },
    "ring": {
-    "id_mm": 20.0,
+    "id_mm": 16.4,
     "head_deg": [
-     150.0,
+     114.0,
      150.0
     ],
     "hole": "estimated from the head (no finger hole in the AI mesh)",
     "bottom_thickness": 1.0,
-    "view_vs_head_deg": 0.0
+    "view_vs_head_deg": 60.7
    }
   },
-  "inferred": [
-   {
-    "family": "classic",
-    "id_mm": 20.0,
-    "bottom_w_t": [
-     2.4,
-     1.8
-    ],
-    "top_w_t": [
-     3.55,
-     2.3
-    ],
-    "open_top_deg": 284.0,
-    "src": "CONVENTIONS \u00a72 classic shank bottom 2.0\u20133.4 \u00d7 1.7\u20132.1; shank.FAMILIES classic top 2.30",
-    "rule": "hidden shank \u2192 convention shank",
-    "shank_visible": 0.0,
-    "shank_arc_seen": 0.0,
-    "hole": "estimated from the head (no finger hole in the AI mesh)",
-    "head_width": 11.062,
-    "dropped_bodies": 1
-   }
-  ],
-  "changed": true
+  "inferred": [],
+  "changed": false
  },
  "regions": [],
  "inlays": {
@@ -196,35 +175,34 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9458,
+  "photo_iou": 0.9476,
   "watertight": true,
-  "volume_mm3": 881.18,
+  "volume_mm3": 1343.42,
   "castability": {
    "verdict": "warn",
    "checks": {
     "thickness": "warn",
     "flow": "warn",
-    "print": "warn",
+    "print": "pass",
     "clearance": "pass",
     "weight": "pass"
    },
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.39,
-     "p50_mm": 2.014,
+     "p5_mm": 0.49,
+     "p50_mm": 2.18,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 11,
+     "n_porosity_risk": 9,
      "n_severe": 0,
-     "n_suggested_sprues": 15
+     "n_suggested_sprues": 10
     },
     "print": {
      "reasons": [
-      "features below 0.20 mm (tips/rims below 0.15 print short)",
-      "6 debris triangles/fragments dropped"
+      "4 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -233,9 +211,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 13.66
+    "grams_18k_yellow_nominal": 20.82
    }
   }
  },
- "seconds": 78.5
+ "seconds": 110.6
 }

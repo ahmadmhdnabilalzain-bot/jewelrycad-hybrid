@@ -72,7 +72,7 @@
   ]
  },
  "before": {
-  "photo_iou": 0.8481,
+  "photo_iou": 0.9748,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -296,7 +296,7 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.8248,
+  "photo_iou": 0.9538,
   "watertight": true,
   "volume_mm3": 875.13,
   "castability": {
@@ -337,5 +337,5 @@
    }
   }
  },
- "seconds": 63.4
+ "seconds": 94.1
 }

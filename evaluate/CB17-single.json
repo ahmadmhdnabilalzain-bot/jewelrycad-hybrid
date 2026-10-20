@@ -72,7 +72,7 @@
   ]
  },
  "before": {
-  "photo_iou": 0.3902,
+  "photo_iou": 0.3923,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -293,7 +293,7 @@
   }
  },
  "after": {
-  "photo_iou": 0.4042,
+  "photo_iou": 0.4056,
   "watertight": true,
   "volume_mm3": 1216.12,
   "castability": {
@@ -334,5 +334,5 @@
    }
   }
  },
- "seconds": 64.6
+ "seconds": 72.8
 }

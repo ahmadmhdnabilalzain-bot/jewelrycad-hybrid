@@ -45,7 +45,7 @@
   ]
  },
  "before": {
-  "photo_iou": 0.9458,
+  "photo_iou": 0.9469,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -102,51 +102,30 @@
      "hidden": 0.807
     },
     "head": {
-     "visible": 0.193,
-     "foreshortened": 0.009,
-     "hidden": 0.807
+     "visible": 0.187,
+     "foreshortened": 0.008,
+     "hidden": 0.813
     },
     "shank": {
-     "visible": 0.0,
-     "foreshortened": 0.0,
-     "hidden": 0.0,
-     "arc_seen": 0.0
+     "visible": 0.213,
+     "foreshortened": 0.012,
+     "hidden": 0.787,
+     "arc_seen": 1.0
     }
    },
    "ring": {
-    "id_mm": 20.0,
+    "id_mm": 14.0,
     "head_deg": [
-     150.0,
-     150.0
+     78.0,
+     74.0
     ],
     "hole": "estimated from the head (no finger hole in the AI mesh)",
-    "bottom_thickness": 1.0,
-    "view_vs_head_deg": 5.3
+    "bottom_thickness": 0.789,
+    "view_vs_head_deg": 89.9
    }
   },
-  "inferred": [
-   {
-    "family": "classic",
-    "id_mm": 20.0,
-    "bottom_w_t": [
-     2.4,
-     1.8
-    ],
-    "top_w_t": [
-     3.55,
-     2.3
-    ],
-    "open_top_deg": 284.0,
-    "src": "CONVENTIONS \u00a72 classic shank bottom 2.0\u20133.4 \u00d7 1.7\u20132.1; shank.FAMILIES classic top 2.30",
-    "rule": "hidden shank \u2192 convention shank",
-    "shank_visible": 0.0,
-    "shank_arc_seen": 0.0,
-    "hole": "estimated from the head (no finger hole in the AI mesh)",
-    "head_width": 22.124,
-    "dropped_bodies": 1
-   }
-  ],
-  "changed": true
+  "inferred": [],
+  "changed": false
  },
  "regions": [
   {
@@ -364,15 +343,15 @@
     "role": "centre",
     "colour": "green",
     "measured": [
-     3.401,
-     3.02
+     3.417,
+     3.004
     ],
     "centre": [
-     1.893,
+     1.901,
      10.725,
-     0.314
+     0.319
     ],
-    "lump": 0.39
+    "lump": 0.383
    },
    {
     "shape": "round",
@@ -397,22 +376,22 @@
     "role": "eye",
     "colour": "green",
     "measured": [
-     1.016,
-     1.016
+     1.003,
+     1.003
     ],
     "centre": [
-     5.124,
-     6.402,
-     3.593
+     5.135,
+     6.393,
+     3.595
     ],
-    "lump": 0.395
+    "lump": 0.391
    }
   ],
   "inlays": {
    "enamel": {
-    "cells": 21,
-    "area_mm2": 27.009,
-    "volume_mm3": 12.7888,
+    "cells": 20,
+    "area_mm2": 25.285,
+    "volume_mm3": 12.0524,
     "depth": 0.5,
     "wall": 0.45
    }
@@ -425,7 +404,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5768,
+    "area_mm2": 0.5592000000000001,
     "keys": 0,
     "region": 0,
     "cell": 0,
@@ -435,7 +414,17 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 1.352,
+    "area_mm2": 1.2804,
+    "keys": 1,
+    "region": 2,
+    "cell": 3,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.3024,
     "keys": 0,
     "region": 2,
     "cell": 3,
@@ -445,7 +434,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.6904000000000001,
+    "area_mm2": 0.6924000000000001,
     "keys": 0,
     "region": 2,
     "cell": 3,
@@ -455,27 +444,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.3308,
-    "keys": 0,
-    "region": 2,
-    "cell": 3,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 0.33759999999999996,
-    "keys": 0,
-    "region": 2,
-    "cell": 3,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 0.5856000000000001,
+    "area_mm2": 0.5896000000000001,
     "keys": 0,
     "region": 4,
     "cell": 5,
@@ -485,7 +454,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5444000000000001,
+    "area_mm2": 0.5608,
     "keys": 0,
     "region": 4,
     "cell": 5,
@@ -495,7 +464,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.6664000000000002,
+    "area_mm2": 0.52,
     "keys": 0,
     "region": 5,
     "cell": 6,
@@ -505,7 +474,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.48160000000000003,
+    "area_mm2": 0.30400000000000005,
     "keys": 0,
     "region": 5,
     "cell": 6,
@@ -515,7 +484,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.8980000000000001,
+    "area_mm2": 0.9256000000000002,
     "keys": 0,
     "region": 6,
     "cell": 8,
@@ -525,7 +494,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.7776000000000002,
+    "area_mm2": 0.7744,
     "keys": 0,
     "region": 7,
     "cell": 9,
@@ -535,7 +504,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.40360000000000007,
+    "area_mm2": 0.3816,
     "keys": 0,
     "region": 7,
     "cell": 9,
@@ -545,7 +514,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.34840000000000004,
+    "area_mm2": 0.3268,
     "keys": 0,
     "region": 7,
     "cell": 9,
@@ -555,7 +524,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.6908000000000003,
+    "area_mm2": 0.6672,
     "keys": 0,
     "region": 8,
     "cell": 10,
@@ -565,7 +534,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5460000000000003,
+    "area_mm2": 0.5603999999999998,
     "keys": 0,
     "region": 8,
     "cell": 10,
@@ -575,7 +544,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5596,
+    "area_mm2": 0.366,
     "keys": 0,
     "region": 8,
     "cell": 10,
@@ -585,7 +554,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 1.1324000000000003,
+    "area_mm2": 0.5524000000000001,
     "keys": 0,
     "region": 9,
     "cell": 11,
@@ -595,7 +564,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.48840000000000006,
+    "area_mm2": 0.40639999999999993,
     "keys": 0,
     "region": 9,
     "cell": 11,
@@ -605,7 +574,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5124,
+    "area_mm2": 1.2216,
     "keys": 0,
     "region": 9,
     "cell": 11,
@@ -615,7 +584,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.4452,
+    "area_mm2": 0.5132000000000001,
     "keys": 0,
     "region": 11,
     "cell": 13,
@@ -625,7 +594,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.4580000000000001,
+    "area_mm2": 1.0616,
     "keys": 0,
     "region": 11,
     "cell": 13,
@@ -635,7 +604,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5024,
+    "area_mm2": 1.1628,
     "keys": 0,
     "region": 11,
     "cell": 13,
@@ -645,7 +614,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5528000000000002,
+    "area_mm2": 1.0280000000000002,
     "keys": 0,
     "region": 11,
     "cell": 13,
@@ -655,37 +624,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.4152,
-    "keys": 0,
-    "region": 11,
-    "cell": 13,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 0.3960000000000001,
-    "keys": 0,
-    "region": 11,
-    "cell": 13,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 1.062,
-    "keys": 0,
-    "region": 11,
-    "cell": 13,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 0.4960000000000001,
+    "area_mm2": 0.4624000000000001,
     "keys": 0,
     "region": 12,
     "cell": 14,
@@ -695,7 +634,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.8068000000000001,
+    "area_mm2": 0.8320000000000004,
     "keys": 0,
     "region": 12,
     "cell": 14,
@@ -705,7 +644,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.7404000000000001,
+    "area_mm2": 1.0052,
     "keys": 0,
     "region": 13,
     "cell": 15,
@@ -715,7 +654,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.938,
+    "area_mm2": 0.9096000000000001,
     "keys": 0,
     "region": 13,
     "cell": 15,
@@ -725,7 +664,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 1.0044000000000002,
+    "area_mm2": 0.7748,
     "keys": 0,
     "region": 13,
     "cell": 15,
@@ -735,7 +674,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.8344000000000001,
+    "area_mm2": 0.7312,
     "keys": 0,
     "region": 13,
     "cell": 15,
@@ -745,7 +684,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.3176,
+    "area_mm2": 0.3279999999999999,
     "keys": 0,
     "region": 14,
     "cell": 16,
@@ -755,7 +694,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.3816000000000001,
+    "area_mm2": 0.33520000000000005,
     "keys": 0,
     "region": 14,
     "cell": 16,
@@ -765,7 +704,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.37920000000000004,
+    "area_mm2": 0.3008000000000001,
     "keys": 0,
     "region": 14,
     "cell": 16,
@@ -775,7 +714,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.3456,
+    "area_mm2": 0.3820000000000001,
     "keys": 0,
     "region": 14,
     "cell": 17,
@@ -785,7 +724,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.4176,
+    "area_mm2": 0.3552,
     "keys": 0,
     "region": 14,
     "cell": 17,
@@ -795,7 +734,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.41920000000000013,
+    "area_mm2": 0.42800000000000005,
     "keys": 0,
     "region": 15,
     "cell": 18,
@@ -805,17 +744,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5360000000000001,
-    "keys": 0,
-    "region": 17,
-    "cell": 21,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 0.7548,
+    "area_mm2": 0.39359999999999995,
     "keys": 0,
     "region": 18,
     "cell": 22,
@@ -825,7 +754,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.3176000000000001,
+    "area_mm2": 0.8064000000000001,
     "keys": 0,
     "region": 18,
     "cell": 22,
@@ -835,7 +764,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5128,
+    "area_mm2": 0.5652,
     "keys": 0,
     "region": 19,
     "cell": 23,
@@ -845,7 +774,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.31479999999999997,
+    "area_mm2": 0.32239999999999996,
     "keys": 0,
     "region": 20,
     "cell": 24,
@@ -855,7 +784,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.3136,
+    "area_mm2": 0.37120000000000003,
     "keys": 0,
     "region": 21,
     "cell": 25,
@@ -865,17 +794,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.4256000000000001,
-    "keys": 0,
-    "region": 21,
-    "cell": 25,
-    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-   },
-   {
-    "material": "enamel",
-    "depth": 0.5,
-    "wall": 0.45,
-    "area_mm2": 0.4072,
+    "area_mm2": 0.6148000000000002,
     "keys": 0,
     "region": 22,
     "cell": 26,
@@ -885,7 +804,7 @@
     "material": "enamel",
     "depth": 0.5,
     "wall": 0.45,
-    "area_mm2": 0.5920000000000001,
+    "area_mm2": 0.6112000000000002,
     "keys": 0,
     "region": 24,
     "cell": 28,
@@ -918,9 +837,9 @@
   }
  },
  "after": {
-  "photo_iou": 0.9184,
+  "photo_iou": 0.9423,
   "watertight": true,
-  "volume_mm3": 899.13,
+  "volume_mm3": 1148.96,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -933,20 +852,20 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.273,
-     "p50_mm": 1.09,
-     "area_below_fail_mm2": 0.63,
-     "tips_below_fail": 2
+     "p5_mm": 0.5,
+     "p50_mm": 1.366,
+     "area_below_fail_mm2": 0.3,
+     "tips_below_fail": 1
     },
     "flow": {
-     "n_porosity_risk": 9,
+     "n_porosity_risk": 10,
      "n_severe": 0,
-     "n_suggested_sprues": 16
+     "n_suggested_sprues": 15
     },
     "print": {
      "reasons": [
       "features below 0.20 mm (tips/rims below 0.15 print short)",
-      "97 debris triangles/fragments dropped"
+      "101 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -955,9 +874,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 13.94
+    "grams_18k_yellow_nominal": 17.81
    }
   }
  },
- "seconds": 123.2
+ "seconds": 130.1
 }
