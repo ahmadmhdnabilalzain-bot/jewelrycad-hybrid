@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 13:10 UTC)
+## Status (2026-10-20, 14:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -82,13 +82,16 @@ live here. Nothing important exists only on someone's laptop.
     (`analysis/UNITS.md`).
   - ✅ Pavé face budget (#101): melee tessellation + decimation keep pavé fields under 500 k faces (a 160-stone field
     went from 3.6 M to 226 k triangles).
+  - ✅ `seats.halo_head` (#100): the centre in its own raised prong head over a beaded halo plate, nothing shared
+    (built the way rg168 is). Gems ≤ 6 % buried (was 17–24 % with `cluster_head`); on the 19 synth `head.halo` cases
+    build went from 0/19 to 19/19 after the fusing-gap fix. The synth hook-up and `head.halo: built` are still to land (#84).
 - ✅ **Phase 4: non-ring categories** (#51, `analysis/PHASE4_RESULTS.md`): `engine/findings.py`, `bracelet.py`,
   `pendant.py`, `earring.py` (bails, jump rings, posts, hooks, hinges, box clasps, line bracelets, station bars,
   bangles, pairs). Blind H4/H5/H7 on cast parts: shape score 0.65–0.85 (small H5 butterflies 0.97), H5 has exactly
   the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
-- ✅ **Generalisation without Tripo spend** (ledger #49):
+- ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
   - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
     build 286/320, recommend 293/293, repair 320/320, castability 319/320 with 0 planted defects missed,
@@ -119,11 +122,11 @@ live here. Nothing important exists only on someone's laptop.
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %). The exit is **not met**; scoring the v2 readings blind is #98.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** weight variants (PR #41), generalization without Tripo spend (PR #61), castability proven
-  floors (PR #80, the Phase 1 exit), complex construction: freeform pavé, lattice, multiview (PR #95), halo head
-  (PR #100, #84), pavé melee counts (PR #103, #91).
+- 🔄 **In progress:** weight variants (PR #41), castability proven floors (PR #80, the Phase 1 exit), complex
+  construction: freeform pavé, lattice, multiview (PR #95), bangle and cuff ID measurement (PR #106, #86), resize on
+  thin shanks (PR #107, #88), repair must not add defects to designer files (#105), halo synth hook-up (#84).
   Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps
-  #67–#78, synth findings #84–#91, laid-flat judge (#96), Phase 2 exit (#98).
+  #67–#78, builders for synth-only blocks (#90), judge without vision (#87), laid-flat judge (#96), Phase 2 exit (#98).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
