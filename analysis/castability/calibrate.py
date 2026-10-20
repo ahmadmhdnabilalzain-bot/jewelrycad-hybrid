@@ -1,11 +1,12 @@
 """Calibration run of engine/castability.py on every training STL (release training-data-v1) and the 7 raw
 Tripo GLBs (release phase0-tripo). Heavy: run it in the cloud, never on the laptop.
 
-usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...]
+usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--karat 22]
 <data_dir> holds designer/ originals/ extracted/ (the unzipped training zips; the mermaid .rar unpacked with unar)
 and tripo/ (H*.glb plus the H*.json score files, whose ai_scale_factor gives the GLB → mm scale).
 Each file runs in its own process (manifold3d can crash on hostile input). Writes out/<name>.json per file,
-out/summary.json, and heatmaps for the files listed in HEATMAPS."""
+out/summary.json, and heatmaps for the files listed in HEATMAPS. With --karat K the reports go to out_<K>k/ with
+the SOFT_KARAT warnings (issue #34); compare them with out/ using karat_check.py."""
 import argparse
 import glob
 import hashlib
@@ -38,10 +39,10 @@ def files(data):
     return out
 
 
-def run_one(path, scale=None, kind=None, png=False):
+def run_one(path, scale=None, kind=None, png=False, karat=None):
     name = Path(path).stem
     code = (f"import sys, json; sys.path.insert(0, {str(ENGINE)!r}); import castability as C\n"
-            f"rep, F = C.analyse({path!r}, kind={kind!r}, scale={scale!r})\n"
+            f"rep, F = C.analyse({path!r}, kind={kind!r}, scale={scale!r}, karat={karat!r})\n"
             f"json.dump(rep, open({str(OUT / (name + '.json'))!r}, 'w'), indent=1, default=C._json_default)\n"
             f"if F is not None and {png!r}: C.heatmap(F, {str(OUT / (name + '_heat.png'))!r}, {name!r})\n")
     r = subprocess.run([sys.executable, '-I', '-W', 'ignore', '-c', code], capture_output=True, text=True)
@@ -56,7 +57,11 @@ def main():
     ap.add_argument('data')
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--only', nargs='*')
+    ap.add_argument('--karat', type=int, default=None)
     a = ap.parse_args()
+    global OUT
+    if a.karat:
+        OUT = HERE / f'out_{a.karat}k'
     OUT.mkdir(exist_ok=True)
     jobs, seen = [], {}
     for f in files(a.data):
@@ -66,11 +71,11 @@ def main():
             print(f'duplicate: {f} = {seen[h]}')
             continue
         seen[h] = f
-        jobs.append((f, None, KIND.get(name, None), name in HEATMAPS))
+        jobs.append((f, None, KIND.get(name, None), name in HEATMAPS and not a.karat, a.karat))
     for g in sorted(glob.glob(f'{a.data}/tripo/H*.glb')):
         name = Path(g).stem
         sc = json.load(open(g[:-4] + '.json'))['ai_scale_factor']
-        jobs.append((g, sc, KIND.get(name, 'ring'), name in HEATMAPS))
+        jobs.append((g, sc, KIND.get(name, 'ring'), name in HEATMAPS and not a.karat, a.karat))
     if a.only:
         jobs = [j for j in jobs if Path(j[0]).stem in a.only]
     with ThreadPoolExecutor(a.jobs) as ex:

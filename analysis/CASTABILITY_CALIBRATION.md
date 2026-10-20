@@ -260,3 +260,76 @@ castable as delivered.
   solidification simulation.
 - **Field feedback:** factory reports after launch become new regression cases (PLAN.md Phase 6.3).
 - **Runtime:** 2–5 min on 2 M-face filigree files (011, EE, TAKIM 6) on 4 vCPU; under 20 s on typical rings.
+
+
+## Karat-aware warnings (issue #34): the designer files at 22k
+
+`castability.analyse(..., karat=22)` adds SOFT_KARAT warnings (`engine/karat.py`, values from
+`knowledge/expert/gold_production/engine_defaults.yaml`). The designer floors stay the floors, so a karat
+**never changes a verdict**. 18k and 14k add no warnings, because their multiplier is 1.0.
+
+- Run: cloud session (4 vCPU), 3 files in parallel, about 50 minutes. Data: the same 47 unique training STLs,
+  with the mermaid unpacked with `unar`.
+  - `uv run python analysis/castability/calibrate.py <data_dir> --jobs 3 --karat 22` writes `out_22k/`.
+  - `uv run python analysis/castability/karat_check.py 22` compares it with `out/` and exits 1 if any verdict
+    moved.
+- Measured parts: the thinnest prong or bead, which is the median local thickness of the thinnest one, and the
+  solid shank bottom, compared with the fashion-shank minimum. Values within 0.005 mm of a minimum count as at
+  the minimum (measurement resolution).
+
+**Result: 0 of 47 verdicts moved.** The 7 FAILs are the same real violations listed in §3. 15 files raise
+SOFT_KARAT at 22k. Most are 1.0 mm fashion shanks that need 1.40 in 22k; the rest are small prongs and beads
+below 0.70. These are 18k/14k designs, so the warnings are what a 22k order of them should print on the spec
+sheet.
+
+| File | Verdict | Verdict at 22k | Same | SOFT_KARAT at 22k (measured < 22k minimum, mm) |
+|---|---|---|---|---|
+| 01 | WARN | WARN | yes | - |
+| 011 | WARN | WARN | yes | - |
+| 02 | WARN | WARN | yes | - |
+| 03 | WARN | WARN | yes | - |
+| 1 (154) (1) | PASS | PASS | yes | shank_fashion 1.01 < 1.40 |
+| 1 (158) | WARN | WARN | yes | shank_fashion 1.02 < 1.40 |
+| 1 (168) | WARN | WARN | yes | shank_fashion 1.04 < 1.40 |
+| 1 (173) | PASS | PASS | yes | shank_fashion 1.02 < 1.40 |
+| 1 (180) | WARN | WARN | yes | prong 0.53 < 0.70; shank_fashion 1.04 < 1.40 |
+| 1 (188) | WARN | WARN | yes | shank_fashion 1.04 < 1.40 |
+| 1 (190) | WARN | WARN | yes | shank_fashion 1.02 < 1.40 |
+| 1 (193) | WARN | WARN | yes | shank_fashion 1.01 < 1.40 |
+| 1 (230) | PASS | PASS | yes | shank_fashion 1.02 < 1.40 |
+| 1 KOCANLi | WARN | WARN | yes | - |
+| 1 | FAIL | FAIL | yes | - |
+| 12#10010P | FAIL | FAIL | yes | - |
+| 122 with casting supports, printing supports | WARN | WARN | yes | - |
+| 122 | PASS | PASS | yes | - |
+| 20 | FAIL | FAIL | yes | - |
+| 3alola-earning1-without | WARN | WARN | yes | - |
+| 3alola-earning1 | WARN | WARN | yes | - |
+| 5 (7) | WARN | WARN | yes | - |
+| 50 | WARN | WARN | yes | - |
+| 51 | WARN | WARN | yes | - |
+| 91 | WARN | WARN | yes | prong 0.69 < 0.70 |
+| ADCAD-323 | WARN | WARN | yes | - |
+| EE1 | FAIL | FAIL | yes | - |
+| EE2 | FAIL | FAIL | yes | - |
+| Five-Stone Bar Ring - Ready for printable - 3D Model | WARN | WARN | yes | - |
+| GLBR-0013 | FAIL | FAIL | yes | prong 0.60 < 0.70 |
+| GLBR-0020 | WARN | WARN | yes | prong 0.50 < 0.70 |
+| GLBR-0031 | WARN | WARN | yes | - |
+| GPD-0006 | WARN | WARN | yes | - |
+| Rg112Nf | WARN | WARN | yes | shank_fashion 1.25 < 1.40 |
+| Ring008A1 | WARN | WARN | yes | shank_fashion 0.93 < 1.40 |
+| Ring021 | WARN | WARN | yes | - |
+| Ring_StarkHouse_175 | WARN | WARN | yes | - |
+| Ring_StarkHouse_185 | WARN | WARN | yes | - |
+| Ring_StarkHouse_195 | WARN | WARN | yes | - |
+| Ring_StarkHouse_205 | WARN | WARN | yes | - |
+| Ring_StarkHouse_215 | WARN | WARN | yes | - |
+| STL... | WARN | WARN | yes | - |
+| TAKIM 6 R | WARN | WARN | yes | - |
+| TAKIM 6 | WARN | WARN | yes | - |
+| a1 | WARN | WARN | yes | - |
+| dragon | FAIL | FAIL | yes | - |
+| drnGNf | WARN | WARN | yes | shank_fashion 1.04 < 1.40 |
+
+47 files, 0 verdicts moved, 15 files with SOFT_KARAT warnings

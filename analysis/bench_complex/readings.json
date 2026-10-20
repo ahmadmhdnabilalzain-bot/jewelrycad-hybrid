@@ -1,0 +1,2030 @@
+{
+ "note": "The reading a 20-year designer makes of each benchmark photo, recorded as data: the DesignSpec (engine/design_spec.py schema, PR #30), which parts are SCULPTED (AI image-to-3D) vs ENGINEERED (code), and the expected difficulties. Recorded by the Claude session that built the benchmark (ledger #35: dev-time AI runs on Claude sessions), from the photos alone, before any Tripo output was seen.",
+ "readings": {
+  "CB01": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 140,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "setting_detail": "micro_pave",
+      "count_visible": 70
+     },
+     {
+      "role": "eye",
+      "shape": "marquise",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.12,
+      "colour": "green"
+     },
+     {
+      "role": "accent",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.1,
+      "colour": "black",
+      "setting_detail": "carved onyx nose"
+     }
+    ],
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Cartier Panthère"
+    ],
+    "confidence": 0.8,
+    "notes": "Panther head on the end of a bypass shank; the other end is a plain polished tapering terminal. Spots (onyx) on some versions; this one is all-diamond head.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "panther head (skull, ears, muzzle, brow ridges) as a smooth envelope 0.9 mm under the pavé skin",
+    "neck/shoulder transition into the shank"
+   ],
+   "engineered": [
+    "bypass shank: court profile, tapering 6→3.5 mm, open overlap gap ≥ 1.0 mm",
+    "plain polished terminal",
+    "pavé field over the doubly curved head (seats + beads on a freeform surface, 1.0–1.3 mm melee, skin 0.9)",
+    "marquise eye bezels, carved-onyx nose seat",
+    "open back under the head (U-gallery) for weight and light"
+   ],
+   "difficulties": [
+    "pavé on a freeform doubly curved surface (seats.py only does plane/cylinder patches)",
+    "Tripo melts the pavé into a bumpy skin: the head envelope must be recovered under it",
+    "bypass shank: open, overlapping ends; the ID circle is not closed",
+    "eye/nose shapes below 2 mm"
+   ],
+   "scale_anchor": "ring size → ID; head width ≈ 0.75 × ID; melee 1.0–1.3 mm counted across the muzzle"
+  },
+  "CB02": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.wire_bundle",
+     "profile": "profile.flat",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "styles": [
+     "style.figurative_animal",
+     "style.contemporary"
+    ],
+    "motifs": [
+     "motif.serpent"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "texture.scale"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 160,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "count_visible": 60
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Bulgari Serpenti"
+    ],
+    "confidence": 0.85,
+    "notes": "Serpenti Viper: two coils of articulated-looking scale segments (rigid ring); each scale a hexagonal pavé tile with a polished rim.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "serpent head (low, flat) at the upper coil end",
+    "tail taper at the lower coil end"
+   ],
+   "engineered": [
+    "helical coil path: 2 turns around the finger, pitch ≈ segment width, ID from ring size",
+    "scale segment = parametric tile (hexagonal top, polished rim 0.5, pavé inside) arrayed along the helix, tapering",
+    "pavé in each tile (rail/hex layout on a gently curved tile)",
+    "open back of each tile (light, weight)"
+   ],
+   "difficulties": [
+    "non-planar, non-circular shank: a 2-turn helix with a varying cross-section",
+    "repeated tiles must be arrayed along a path, not sculpted (Tripo fuses them)",
+    "hidden underside of the coils (photo shows the top only)",
+    "~160 stones, most hidden by the angle"
+   ],
+   "scale_anchor": "ring size → ID; tile width ≈ 0.4 × ID at the head, tapering to ≈ 0.2 × ID"
+  },
+  "CB03": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.cocktail.dome"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "tapered",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:hedgehog"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 24,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.06,
+      "count_visible": 14
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.07,
+      "colour": "blue"
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.06,
+      "colour": "black",
+      "setting_detail": "black diamond nose"
+     }
+    ],
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Boucheron Hans the hedgehog"
+    ],
+    "confidence": 0.8,
+    "notes": "Bombé hedgehog body made of ~60 faceted four-sided pyramids in staggered rows; pavé face and front paws wrap the shank.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "face/snout and paws (organic)",
+    "the body dome envelope (smooth)"
+   ],
+   "engineered": [
+    "pyramid spikes: one faceted pyramid primitive (base ≈ 3 mm, height ≈ 2 mm) arrayed in staggered rows over the dome",
+    "pavé on the face",
+    "sapphire eye bezels, nose seat",
+    "bypass shank, polished",
+    "hollowed dome with a vented liner (weight: a solid dome would be ~15 g in 18k)"
+   ],
+   "difficulties": [
+    "repeated faceted elements: Tripo rounds the pyramid edges and loses the row count",
+    "sharp facet edges must stay sharp (engineered primitive), but castable (edge radius ≥ 0.1)",
+    "hollowing a dome under an array of spikes",
+    "pavé face on a tiny curved snout"
+   ],
+   "scale_anchor": "ring size → ID; dome ≈ 0.9 × ID wide; ~6 rows of pyramids across"
+  },
+  "CB04": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.toi_et_moi"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "styles": [
+     "style.figurative_animal",
+     "style.retro"
+    ],
+    "motifs": [
+     "custom:lion"
+    ],
+    "techniques": [
+     "relief.figurative",
+     "engraving.hand",
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 14,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "setting_detail": "diamond-set collar plaques (platinum)"
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 4,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.08,
+      "colour": "green"
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish",
+      "satin"
+     ]
+    },
+    "brand_markers": [
+     "David Webb"
+    ],
+    "confidence": 0.7,
+    "notes": "Two lions, one above the other on a bypass/toi-et-moi ring, chased fur all over, white-metal collar plaques set with diamonds, emerald eyes. Photo is a near-vertical view: shank hardly visible.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "two lion heads and bodies with mane (the whole visible form)"
+   ],
+   "engineered": [
+    "bypass shank under the figures (hidden in the photo, inferred)",
+    "collar plaques: flat bezel plates with pavé",
+    "eye bezels",
+    "chased fur texture as a displacement layer (0.15–0.3 mm grooves)"
+   ],
+   "difficulties": [
+    "two sculpted figures facing each other; the second is half hidden",
+    "fur chasing 0.15–0.3 mm deep: below Tripo resolution",
+    "the shank is almost invisible: hidden-side inference",
+    "two-tone: white-metal plaques are separate parts (or rhodium) on a yellow body"
+   ],
+   "scale_anchor": "ring size → ID; each head ≈ 0.7 × ID"
+  },
+  "CB05": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "side",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "styles": [
+     "style.figurative_animal",
+     "style.retro"
+    ],
+    "motifs": [
+     "custom:tiger"
+    ],
+    "techniques": [
+     "enamel.champleve",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.3,
+      "colour": "green",
+      "setting_detail": "collet with a diamond surround"
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 12,
+      "arrangement": "halo",
+      "setting": "pave",
+      "size_rel": 0.06
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.06,
+      "colour": "green"
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "David Webb"
+    ],
+    "confidence": 0.75,
+    "notes": "Tiger whose body wraps the finger, head at the top carrying an emerald cabochon in a diamond collet; black enamel stripes all over (champlevé recesses). Seen from the side.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "tiger head (muzzle, ears, open eyes) and the curled body/paws around the finger"
+   ],
+   "engineered": [
+    "ID circle and an inner sizing liner (the body is the shank)",
+    "stripe recesses 0.3–0.5 deep for enamel (champlevé cells) from the photo's black pattern",
+    "cabochon collet + diamond halo on the head",
+    "eye bezels"
+   ],
+   "difficulties": [
+    "enamel stripes: colour regions in the photo must become recessed cells in the metal",
+    "the body IS the shank: sizing must keep the figure (no separate band)",
+    "side view: the far side of the tiger is hidden"
+   ],
+   "scale_anchor": "ring size → ID; cabochon ≈ 0.3 × ID"
+  },
+  "CB06": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "styles": [
+     "style.figurative_human",
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:skull",
+     "motif.serpent"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 220,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "colour": "grey",
+      "count_visible": 150
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 70,
+      "arrangement": "line",
+      "setting": "pave",
+      "size_rel": 0.06,
+      "colour": "pink",
+      "setting_detail": "serpent body"
+     },
+     {
+      "role": "accent",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.5,
+      "colour": "orange",
+      "setting_detail": "carved coral skull, pinned"
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "black_rhodium",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Lydia Courteille"
+    ],
+    "confidence": 0.65,
+    "notes": "A fully pavé human skull (open eye sockets) wrapped by a pink-sapphire serpent; a carved coral skull sits on top. Top-down view, shank barely visible.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "skull (cranium, sockets, jaw) envelope under the pavé",
+    "serpent body path over the skull"
+   ],
+   "engineered": [
+    "pavé over the whole skull (freeform, two colours)",
+    "serpent as a swept tube along a 3D curve with a single pavé line",
+    "mount for the carved coral skull (a separate bought part; post + glue seat)",
+    "shank inferred (hidden)",
+    "hollow skull with a vented liner"
+   ],
+   "difficulties": [
+    "multi-material: a carved stone figure is a separate part the engine must leave a seat for",
+    "two pavé colours on one freeform surface",
+    "deep sockets = undercuts",
+    "top-down view hides the shank"
+   ],
+   "scale_anchor": "ring size → ID; skull ≈ 1.0 × ID long"
+  },
+  "CB07": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band.wide",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "very_wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.bezel",
+     "gallery": "gallery.open",
+     "height_class": "flush"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [
+     "custom:leaf_openwork"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "engraving.hand",
+     "milgrain"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.45,
+      "setting_detail": "engraved yellow-gold bezel"
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 10,
+      "arrangement": "row",
+      "setting": "bezel",
+      "size_rel": 0.15,
+      "count_visible": 6
+     }
+    ],
+    "symmetry": "polar",
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish",
+      "satin"
+     ]
+    },
+    "brand_markers": [
+     "Buccellati"
+    ],
+    "confidence": 0.75,
+    "notes": "Wide band: two yellow-gold engraved (rigato) rails, between them a white-gold pierced leaf openwork with bezel-set diamonds; large old-cut centre in an engraved bezel.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "wide band, two edge rails 1.2 mm with rigato engraving (texture)",
+    "pierced leaf openwork panel: 2D motif from the photo, mirrored, arrayed around the band, 0.6 mm",
+    "bezels for the side stones in the openwork",
+    "centre bezel with engraved rim",
+    "two-tone split (yellow rails / white panel)"
+   ],
+   "difficulties": [
+    "openwork must be regenerated from a 2D motif (Tripo fills the holes)",
+    "engraving below 0.2 mm (texture layer)",
+    "polar array of an openwork motif around a band",
+    "no sculpt at all: a pure ornament-generator design"
+   ],
+   "scale_anchor": "ring size → ID; band ≈ 0.55 × ID wide; centre ≈ 0.45 × ID"
+  },
+  "CB08": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.d_shape",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "styles": [
+     "style.art_nouveau",
+     "style.figurative_human"
+    ],
+    "motifs": [
+     "custom:mermaid",
+     "custom:shell",
+     "custom:monogram"
+    ],
+    "techniques": [
+     "relief.figurative",
+     "relief.repousse_style"
+    ],
+    "stones": [],
+    "symmetry": "none",
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish",
+      "oxidised"
+     ]
+    },
+    "confidence": 0.6,
+    "notes": "Antique freeform signet: a mermaid in relief with a shell, sea texture and a raised monogram on an irregular wavy-edged face. Top view only; shank not visible.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "mermaid figure, shell and sea relief (0.3–1.2 mm proud) on the face"
+   ],
+   "engineered": [
+    "freeform face outline (from the photo silhouette) on a signet shoulder",
+    "tapered D-section shank (hidden, inferred)",
+    "raised monogram as a 2D extrusion 0.5 mm (the letters are vector-like)"
+   ],
+   "difficulties": [
+    "a human face and torso a few mm tall: detail below 0.5 mm",
+    "top view only: the face's thickness and the shank are inferred",
+    "lettering must be crisp (2D extrusion), not sculpted",
+    "oxidised recesses read as depth: depth-from-shading ambiguity"
+   ],
+   "scale_anchor": "ring size → ID; face ≈ 1.1 × ID wide"
+  },
+  "CB09": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster",
+     "subtypes": [
+      "ring.toi_et_moi"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.flower_cluster",
+     "gallery": "gallery.open",
+     "height_class": "high"
+    },
+    "styles": [
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:lotus"
+    ],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.18,
+      "prongs": 6
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 126,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "count_visible": 80
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Van Cleef & Arpels Lotus"
+    ],
+    "confidence": 0.75,
+    "notes": "Between-the-finger ring: two layered lotus flowers on one end, leaves on the other, open hinged-looking shank. Every petal is a pavé-set curved blade with a polished rim.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "flower massing (petal layout and curl) only as a reference envelope"
+   ],
+   "engineered": [
+    "petal = parametric curved blade (rim 0.5, pavé inside) arrayed in two layers (8 + 8) with rotation offset",
+    "leaves = same blade family, larger",
+    "pavé on every petal (curved patches)",
+    "between-the-finger open shank with two terminals",
+    "centre stone in a 6-prong head",
+    "petal undersides open (light + weight)"
+   ],
+   "difficulties": [
+    "~16 overlapping pavé petals: undersides hidden, petals must not fuse (gap ≥ 0.3)",
+    "pavé on curved blades (freeform pavé)",
+    "two-finger shank geometry",
+    "Tripo merges overlapping petals into one lump"
+   ],
+   "scale_anchor": "ring size → ID; flower ≈ 1.2 × ID across; melee 1.0–1.5 mm"
+  },
+  "CB10": {
+   "design_spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.charm",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.botanical",
+     "style.classic"
+    ],
+    "motifs": [
+     "custom:leaf_openwork"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "engraving.hand"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 30,
+      "arrangement": "scatter",
+      "setting": "bezel",
+      "size_mm_est": 1.0,
+      "size_ref": "piece_width",
+      "count_visible": 12
+     }
+    ],
+    "symmetry": "polar",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "satin",
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.fixed",
+      "detail": ""
+     },
+     {
+      "type": "chain.rope",
+      "detail": "bought chain"
+     }
+    ],
+    "brand_markers": [
+     "Buccellati Ramage"
+    ],
+    "confidence": 0.6,
+    "notes": "A hollow sphere (≈ 14 mm) of pierced leaves with small diamonds, on a fixed bail and a rope chain. Small in the frame.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "sphere shell 0.6 mm with a pierced leaf motif mapped onto it (spherical openwork)",
+    "diamond bezels at leaf junctions",
+    "fixed bail",
+    "chain is a bought finding, not cast"
+   ],
+   "difficulties": [
+    "openwork on a closed sphere: the far side is visible through the holes",
+    "tiny in frame (chain dominates): crop to the cast part",
+    "chain must be dropped from the AI mesh"
+   ],
+   "scale_anchor": "chain gauge and bail; sphere ≈ 14 mm (typical)"
+  },
+  "CB11": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cocktail.dome",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": "gallery.open",
+     "height_class": "high"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [
+     "openwork.lattice",
+     "engraving.bright_cut"
+    ],
+    "stones": [],
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.85,
+    "notes": "Large oval bombé dome made of a regular pierced lattice (diamond-shaped cells, bright-cut faceted bars), split shank.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "dome surface (oval ellipsoid cap, ≈ 22 × 18 mm, 8 mm tall)",
+    "lattice: cell pattern mapped on the dome, bars 0.6 wide × 0.8 deep, bright-cut facets",
+    "split shank joining the dome edge",
+    "lattice is self-supporting: no liner"
+   ],
+   "difficulties": [
+    "lattice regeneration: Tripo returns a closed shell with bumps where the holes should be",
+    "cell count and orientation from the photo",
+    "bars at the floor (wire ≥ 0.4 in 10–18k) while keeping the look",
+    "pure ornament design: no sculpt at all"
+   ],
+   "scale_anchor": "ring size → ID; dome ≈ 1.2 × ID long; ~14 cells across"
+  },
+  "CB13": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "styles": [
+     "style.heraldic",
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:skull",
+     "custom:crown",
+     "custom:lettering"
+    ],
+    "techniques": [
+     "engraving.hand",
+     "enamel.champleve"
+    ],
+    "stones": [],
+    "symmetry": "none",
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.8,
+    "notes": "Oval signet: an inset engraved (intaglio) table with a skull, crown, stars and the words SECRET DOORS around it, framed by a black enamel groove.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "signet body: oval table ≈ 0.75 × ID, tapered court shank",
+    "intaglio engraving 0.15–0.3 deep from the photo's dark strokes (vectorised)",
+    "lettering as true text paths (font-like)",
+    "enamel groove 0.4 wide × 0.4 deep around the table"
+   ],
+   "difficulties": [
+    "engraving depth 0.15–0.3: invisible to Tripo; must be a vector engraving pass",
+    "intaglio vs relief: dark = cut (here) must be decided from shading",
+    "lettering legibility after casting (≥ 0.25 stroke)"
+   ],
+   "scale_anchor": "ring size → ID; table ≈ 0.75 × ID"
+  },
+  "CB14": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet.mens",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.flat_court",
+     "width_class": "very_wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [
+     "motif.scroll",
+     "motif.acanthus"
+    ],
+    "techniques": [
+     "engraving.hand"
+    ],
+    "stones": [],
+    "symmetry": "none",
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "rose",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.8,
+    "notes": "Cushion-square signet with a sunk rose-gold panel hand-engraved with acanthus scrolls; white body.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "cushion signet body",
+    "sunk panel (0.3 deep) as a separate rose-gold part or a recess",
+    "acanthus scroll engraving 0.1–0.25 deep as a vector texture"
+   ],
+   "difficulties": [
+    "hand engraving at 0.1–0.25 mm: below Tripo; needs an engraving generator from the photo",
+    "two-tone panel inlay"
+   ],
+   "scale_anchor": "ring size → ID; table ≈ 0.85 × ID square"
+  },
+  "CB15": {
+   "design_spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.medallion",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.art_nouveau",
+     "style.figurative_human"
+    ],
+    "motifs": [
+     "motif.serpent",
+     "motif.whiplash"
+    ],
+    "techniques": [
+     "enamel.champleve",
+     "relief.figurative"
+    ],
+    "stones": [],
+    "symmetry": "none",
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "satin"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.jump_ring_fixed",
+      "detail": ""
+     }
+    ],
+    "confidence": 0.6,
+    "notes": "Lalique: a woman's profile in gold relief, her hair of writhing enamelled serpents/tentacles (blue enamel over gold). Black museum background.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "the profile face and the tentacle hair as one relief, 3–5 mm proud"
+   ],
+   "engineered": [
+    "back plate (closed back, 0.8)",
+    "enamel cells: recesses under every blue region (0.4 deep, walls 0.3)",
+    "jump-ring bail at the top"
+   ],
+   "difficulties": [
+    "most of the visible surface is enamel, not metal: the metal surface is under it (inferred)",
+    "face detail below 0.5 mm",
+    "black background (the preprocess must still cut it cleanly)",
+    "relief depth from one front view"
+   ],
+   "scale_anchor": "none in the photo; typical pendant ≈ 45 mm"
+  },
+  "CB16": {
+   "design_spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.charm",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 90,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_mm_est": 1.0,
+      "size_ref": "piece_width",
+      "count_visible": 60
+     },
+     {
+      "role": "eye",
+      "shape": "pear",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_mm_est": 2.5,
+      "size_ref": "piece_width",
+      "colour": "green"
+     },
+     {
+      "role": "accent",
+      "shape": "pear",
+      "count": 4,
+      "arrangement": "row",
+      "setting": "prong",
+      "size_mm_est": 2.5,
+      "size_ref": "piece_width",
+      "setting_detail": "pendant drops"
+     }
+    ],
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.hinged",
+      "detail": "clip bail"
+     }
+    ],
+    "brand_markers": [
+     "Cartier Panthère"
+    ],
+    "confidence": 0.7,
+    "notes": "Pavé panther head pendant with pear emerald eyes, onyx nose and spots, pear diamonds hanging under the chin; a clip bail. Small in frame on a reflective floor.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "panther head envelope (front-facing)"
+   ],
+   "engineered": [
+    "pavé over the head",
+    "pear eye prong settings",
+    "hanging pear drops on jump rings (articulated)",
+    "clip bail behind the head",
+    "open back"
+   ],
+   "difficulties": [
+    "floor reflection under the piece (preprocess must drop it)",
+    "articulated drops = separate parts",
+    "the back (bail fixing) is hidden",
+    "freeform pavé"
+   ],
+   "scale_anchor": "melee ≈ 1.0 mm; head ≈ 20 mm"
+  },
+  "CB17": {
+   "design_spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.chandelier",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 2,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 120,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_mm_est": 1.1,
+      "size_ref": "piece_width",
+      "count_visible": 100
+     },
+     {
+      "role": "eye",
+      "shape": "pear",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_mm_est": 1.8,
+      "size_ref": "piece_width",
+      "colour": "green"
+     },
+     {
+      "role": "accent",
+      "shape": "baguette",
+      "count": 6,
+      "arrangement": "line",
+      "setting": "bezel",
+      "size_mm_est": 2.0,
+      "size_ref": "piece_width",
+      "colour": "black",
+      "setting_detail": "onyx / red lacquer bars"
+     },
+     {
+      "role": "accent",
+      "shape": "pear",
+      "count": 6,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_mm_est": 3.0,
+      "size_ref": "piece_width",
+      "setting_detail": "pear-shaped pavé drops"
+     }
+    ],
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "post",
+      "detail": "with clip"
+     },
+     {
+      "type": "jump_ring",
+      "detail": "tassel articulation"
+     }
+    ],
+    "brand_markers": [
+     "Cartier Panthère"
+    ],
+    "confidence": 0.7,
+    "notes": "A mirrored pair: pavé panther head on the ear, three articulated tassels of pavé and onyx/lacquer links ending in pear drops (per earring ≈ 42 × 15 mm).",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "panther head (one, mirrored for the pair)"
+   ],
+   "engineered": [
+    "link family: bar links with bezel inlays, pavé links, pear-drop terminals, all joined by jump rings (clearance ≥ 0.3)",
+    "three tassels hung from the head",
+    "ear post + clip back",
+    "mirror the whole earring for the pair"
+   ],
+   "difficulties": [
+    "the photo shows TWO copies: detect the pair and build one, mirrored",
+    "articulated multi-part piece: Tripo fuses the links",
+    "inlay colour cells (lacquer/onyx)",
+    "findings hidden behind the head"
+   ],
+   "scale_anchor": "earring ≈ 42 mm long (listing); melee ≈ 1.1 mm"
+  },
+  "CB18": {
+   "design_spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.chandelier",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 2,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [
+     "twisted_wire.round_wire_loop",
+     "engraving.hand"
+    ],
+    "stones": [],
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "satin"
+     ]
+    },
+    "findings": [
+     {
+      "type": "finding.omega",
+      "detail": "omega clip with post"
+     }
+    ],
+    "brand_markers": [
+     "Buccellati Hawaii"
+    ],
+    "confidence": 0.85,
+    "notes": "A pair of chandeliers of ~20 interlocking textured gold circles each (Ø ≈ 5–8 mm, wire ≈ 0.9), graduated, hand-welded.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "circle = torus primitive (wire 0.9, textured)",
+    "graph of which circles interlock, from the photo; positions solved so linked circles pass through each other with ≥ 0.3 clearance",
+    "top circle on an omega clip/post",
+    "build one, mirror for the pair"
+   ],
+   "difficulties": [
+    "interlocking separate rings: the cast must keep them apart (clearance ≥ 0.3) or they fuse",
+    "Tripo turns ~20 thin rings into a webbed lump",
+    "the pair: build one",
+    "texture on 0.9 wire"
+   ],
+   "scale_anchor": "small Hawaii ≈ 42 mm long (listing)"
+  },
+  "CB21": {
+   "design_spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.cuff",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 200,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_mm_est": 1.1,
+      "size_ref": "piece_width",
+      "count_visible": 120
+     },
+     {
+      "role": "eye",
+      "shape": "pear",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_mm_est": 2.0,
+      "size_ref": "piece_width",
+      "colour": "green"
+     },
+     {
+      "role": "accent",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_mm_est": 2.0,
+      "size_ref": "piece_width",
+      "colour": "black",
+      "setting_detail": "onyx nose"
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Cartier Panthère"
+    ],
+    "confidence": 0.75,
+    "notes": "Open cuff: a pavé panther head on one end, a pavé-covered tail end on the other, a plain polished round-section body between.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "panther head at one end",
+    "tail end"
+   ],
+   "engineered": [
+    "cuff body: round section ≈ 3.5 mm swept on an oval (wrist ≈ 60 × 50 mm inner), open gap ≈ 25 mm",
+    "pavé over the head and tail (freeform)",
+    "eye/nose settings",
+    "hollow or lightened body (a solid 18k cuff this size is ≈ 40 g)"
+   ],
+   "difficulties": [
+    "sizing by wrist, not ring size: an oval, open cuff",
+    "freeform pavé on both ends",
+    "big casting: lightening and porosity",
+    "Tripo resolution spread over a 65 mm object: the head gets few triangles"
+   ],
+   "scale_anchor": "wrist size → inner oval; head ≈ 15 mm"
+  },
+  "CB22": {
+   "design_spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.cuff",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.victorian",
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "motif.serpent"
+    ],
+    "techniques": [
+     "texture.scale",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "mixed",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_mm_est": 4.0,
+      "size_ref": "piece_width",
+      "colour": "black",
+      "setting_detail": "lozenge onyx/sapphire plaques"
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 16,
+      "arrangement": "scatter",
+      "setting": "flush",
+      "size_mm_est": 1.0,
+      "size_ref": "piece_width",
+      "setting_detail": "rose-cut diamonds in white-metal collars"
+     }
+    ],
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "satin"
+     ]
+    },
+    "confidence": 0.75,
+    "notes": "Open cuff ending in two facing snake heads; scale chasing on the necks, smooth satin body; lozenge stone plaques on the heads, rose-cut diamonds in white collars.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "one snake head (mirrored for the other)"
+   ],
+   "engineered": [
+    "round-section cuff body",
+    "scale texture as a tiled displacement on the necks (pitch ≈ 1 mm)",
+    "lozenge bezel plaques",
+    "white-metal collars",
+    "mirror the head"
+   ],
+   "difficulties": [
+    "mirrored pair of heads facing across the gap",
+    "scale texture at ~1 mm pitch (texture layer)",
+    "two-tone collars"
+   ],
+   "scale_anchor": "wrist size; head ≈ 12 mm"
+  },
+  "CB23": {
+   "design_spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.link",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": null,
+    "head": null,
+    "styles": [
+     "style.botanical",
+     "style.retro"
+    ],
+    "motifs": [
+     "custom:flower_cluster"
+    ],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "side",
+      "shape": "marquise",
+      "count": 52,
+      "arrangement": "cluster",
+      "setting": "prong",
+      "size_mm_est": 5.0,
+      "size_ref": "piece_width"
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 81,
+      "arrangement": "cluster",
+      "setting": "prong",
+      "size_mm_est": 2.5,
+      "size_ref": "piece_width"
+     }
+    ],
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "clasp.box",
+      "detail": "hidden box clasp with safety"
+     }
+    ],
+    "confidence": 0.7,
+    "notes": "Line of flower clusters (marquise petals around round centres), each cluster a hinged link; stones dominate, metal is a prong gallery.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "link module: cluster gallery with prong heads for 4 marquise + 3 round",
+    "hinge between links (pin + knuckles, clearance ≥ 0.3)",
+    "repeat the link to the ordered length (never scale)",
+    "box clasp"
+   ],
+   "difficulties": [
+    "the stones ARE the design: the metal under them is hidden (inferred gallery)",
+    "multi-part: ~20 hinged links",
+    "Tripo models stones as metal lumps",
+    "length from the order"
+   ],
+   "scale_anchor": "marquise ≈ 5 × 2.5 mm (listing 20 ct / 133 stones); bracelet length from the order"
+  }
+ }
+}

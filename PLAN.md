@@ -202,6 +202,9 @@ AI quality:
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
 - Line bracelets: link repeat to length, hinge/tab clearance ≥ 0.3; H4 blind.
 - Filigree and lattice as procedural texture, at the gauges designers ship (0.25–0.30; see CONVENTIONS §4).
+- **Status:** findings, bracelets/bangles, pendant and earring attachment built and calibrated on the designer
+  files; H4/H5/H7 part-level blind check run. Results: [`analysis/PHASE4_RESULTS.md`](analysis/PHASE4_RESULTS.md).
+  Procedural filigree is still open (the H7 blind check shows why it is needed).
 
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
