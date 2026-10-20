@@ -358,13 +358,18 @@ def check_render_quality(v: JobView, **_):
     renders = v.renders()
     if not renders:
         raise Unverifiable('no renders')
+    step = v.step('render') or {}
+    srep = step.get('report') if isinstance(step.get('report'), dict) else {}
+    # Blender renders are judged on the ranges for their metal (render.judge_ranges: the calibration set is all
+    # rose gold, so white metals drop the saturation floor and yellow gold the ceiling); the stub on the strict ones
+    R = module('render') if srep.get('renderer') == 'blender' and srep.get('metal') else None
+    ranges = R.judge_ranges(srep['metal'])[0] if R is not None else None
     per, bad = {}, []
     for r in renders:
-        q = J.judge_render_quality(str(r))
+        q = J.judge_render_quality(str(r), ranges) if ranges else J.judge_render_quality(str(r))
         per[r.name] = {'verdict': q.verdict, 'failures': q.failures}
         if q.verdict != 'catalogue':
             bad.append(f'{r.name}: {", ".join(q.failures[:2])}')
-    step = v.step('render') or {}
     data = {'renders': per, 'renderer': (step.get('report') or {}).get('renderer') if isinstance(
         step.get('report'), dict) else None}
     if bad:
