@@ -1,0 +1,373 @@
+# Source registry for knowledge/expert/cad_workflow/*.yaml.
+# Every `src:` key used in recipes.yaml / tools.yaml / production.yaml must be defined here
+# (check_recipes.py enforces it).
+#
+# access:
+#   full     = the document was downloaded and read in full (Gemvision PDFs on S3)
+#   excerpt  = only search-engine excerpts were read (the cloud proxy blocked a direct fetch);
+#              treat the number as "reported", lower confidence
+#   internal = this repository's own measurements of designer STLs (the founder's ground truth)
+# kind: official_doc | vendor_tutorial | standard | casting_house | forum | course | internal
+# Retrieved 2026-10-20.
+
+sources:
+  # ---------- official CAD-software documentation ----------
+  MG19:
+    title: MatrixGold 2019 Training Guide (Stuller/Gemvision, 06.18.2019), command reference
+    url: https://s3.amazonaws.com/gemvision.com/Manuals/MatrixGold+2019+Training+Guide.pdf
+    kind: official_doc
+    access: full
+  MGQS:
+    title: MatrixGold Quick Start Guide (solitaire walkthrough)
+    url: https://s3.amazonaws.com/gemvision.com/Images/MatrixGold/GettingStarted/MatrixGold%20Quick%20Start%20Guide.pdf
+    kind: official_doc
+    access: full
+  RG6:
+    title: RhinoGold 6.0 Training Guide (TDM Solutions, 2016)
+    url: https://s3.amazonaws.com/gemvision.com/Images/RhinoGold/Manual/RhinoGold+6.0+Training+Guide(2016).pdf
+    kind: official_doc
+    access: full
+  MG310:
+    title: MatrixGold 3.10 "Efficiency Update" (Prong Guides, Azure Cutters, mini head builder)
+    url: https://blog.rhino3d.com/2025/07/matrixgold-310-efficiency-update.html
+    kind: official_doc
+    access: excerpt
+  MG311:
+    title: MatrixGold 3.11 "Agility Update" (Matching Band Rail, Smart Prong, global parametric toggle)
+    url: https://blog.rhino3d.com/2025/12/matrixgold-311-agility-update.html
+    kind: official_doc
+    access: excerpt
+  MG4:
+    title: MatrixGold 4.0 feature list (Scoop hollowing, Tech Report / Gem Report, Bangle Rail)
+    url: https://www.evotechpacific.com.au/matrixgold
+    kind: vendor_tutorial
+    access: excerpt
+  MG3_SIGNET:
+    title: Gemvision introduces MatrixGold 3 (Advanced Signet Ring builder)
+    url: https://instoremag.com/gemvision-introduces-matrixgold-3/
+    kind: vendor_tutorial
+    access: excerpt
+  RA_SHANK:
+    title: RhinoArtisan docs, Classic shank (top/middle/bottom profiles; Solid/Thickness/Comfort)
+    url: https://rhinoartisan.com/docs/7/shanks/classic/
+    kind: official_doc
+    access: excerpt
+  RA_ETERNITY:
+    title: RhinoArtisan scripting API, Eternity (gem 2 mm, band 2.25 x 1.5 defaults)
+    url: https://rhinoartisan.com/docs/scripting/reference/shanks/eternity/
+    kind: official_doc
+    access: excerpt
+  RA_GEMS_CURVE:
+    title: RhinoArtisan scripting API, Gems on Curve (gap 0.2, diameter 1.5 defaults; Gem Inside)
+    url: https://rhinoartisan.com/docs/scripting/reference/gemsets/gems-on-curve/
+    kind: official_doc
+    access: excerpt
+  RA_PAVE_SURF:
+    title: RhinoArtisan scripting API, PaveApi.OnSurface (gem 1.3, prong 0.8, border 0.1, min 0.9)
+    url: https://rhinoartisan.com/docs/scripting/reference/gemsets/pave-on-surface/
+    kind: official_doc
+    access: excerpt
+  RA_CUTTER:
+    title: RhinoArtisan docs, Cutter (heights/widths as % of stone, drill shape, Gem Inside)
+    url: https://rhinoartisan.com/docs/7/diamonds/gemsets/cutter/
+    kind: official_doc
+    access: excerpt
+  RA_RESIZER:
+    title: RhinoArtisan docs, Ring Resizer (protected zone + angle)
+    url: https://rhinoartisan.com/docs/7/manufacturing/ring-resizer/
+    kind: official_doc
+    access: excerpt
+  RA_RECOVER:
+    title: RhinoArtisan docs, Gem Recover (MatrixGold gems are block instances)
+    url: https://rhinoartisan.com/docs/7/diamonds/gem-tools/recover/
+    kind: official_doc
+    access: excerpt
+  RA_GEMLIST:
+    title: RhinoArtisan docs, Gems list (round ct from chart, others volume x density)
+    url: https://rhinoartisan.com/docs/7/tech-docs/gems-list-by-selection/
+    kind: official_doc
+    access: excerpt
+  RA_PAVE_BLOG:
+    title: RhinoArtisan blog, Master secrets for a perfect pave (>=0.25 between stones, prongs 0.40-0.8)
+    url: https://rhinoartisan.com/blog/master-secrets-for-a-perfect-pave/
+    kind: vendor_tutorial
+    access: excerpt
+  RA_PRONG_COURSE:
+    title: RhinoArtisan course, Sculpted Elegance, gems prongs and pave (prong 0.6, over girdle 0.2-0.3)
+    url: https://rhinoartisan.com/courses/sculpted-elegance-v7/gems-prongs-and-pave/
+    kind: course
+    access: excerpt
+  RA_FLOW_COURSE:
+    title: RhinoArtisan course, flow along curve
+    url: https://rhinoartisan.com/courses/fashion-jewelry/flow-along-curve-3/
+    kind: course
+    access: excerpt
+  PEACOCK:
+    title: Peacock (Grasshopper jewelry plugin) on Food4Rhino; Cutter component inputs
+    url: https://www.food4rhino.com/en/app/peacock
+    kind: official_doc
+    access: excerpt
+  PEACOCK_CUTTER:
+    title: Peacock Cutter component (TopH, BotH, GrdlH, depth 0-1, scale, elevation)
+    url: https://grasshopperdocs.com/components/peacock/cutter.html
+    kind: official_doc
+    access: excerpt
+  MCNEEL_STL:
+    title: Rhino 8 help, STL import/export (max distance edge to surface)
+    url: https://docs.mcneel.com/rhino/8/help/en-us/fileio/stereolithography_stl_import_export.htm
+    kind: official_doc
+    access: excerpt
+  MCNEEL_UNITS:
+    title: Rhino 8 help, Units and tolerances (0.01 mm default; 0.01-0.001 recommended)
+    url: https://docs.mcneel.com/rhino/8/help/en-us/documentproperties/units.htm
+    kind: official_doc
+    access: excerpt
+  OPENNURBS_TOL:
+    title: openNURBS ON_3dmUnitsAndTolerances (absolute tolerance default 0.001)
+    url: https://developer.rhino3d.com/api/cpp/class_o_n__3dm_units_and_tolerances.html
+    kind: official_doc
+    access: excerpt
+  MCNEEL_CLOSED:
+    title: McNeel wiki, closed solids FAQ (STL needs closed polysurface; ShowEdges naked)
+    url: https://wiki.mcneel.com/rhino/faqclosedsolids
+    kind: official_doc
+    access: excerpt
+  MCNEEL_SWEEP2:
+    title: RhinoScript AddSweep2 (cross-sections ordered from rail start)
+    url: https://developer.rhino3d.com/api/rhinoscript/surface_and_polysurface_methods/addsweep2.htm
+    kind: official_doc
+    access: excerpt
+  RHINO_FLOW_TIP:
+    title: Rhino tips, FlowAlongSrf (flat base surface = unrolled target)
+    url: https://tips.rhino3d.com/2009/02/learn-how-to-use-command-flowalongsrf.html
+    kind: official_doc
+    access: excerpt
+  RHINO_SHRINKWRAP:
+    title: Rhino tips 2025-08, FlowAlongSurface floral ring then ShrinkWrap to one mesh
+    url: https://tips.rhino3d.com/2025/08/
+    kind: official_doc
+    access: excerpt
+  # ---------- forums (McNeel discourse) ----------
+  MCNEEL_FLOW_RIGID:
+    title: McNeel discourse, FlowAlongSrf deformation (use Rigid / orient + boolean)
+    url: https://discourse.mcneel.com/t/strange-deformation-behaviour-with-flowalongsrf/24542
+    kind: forum
+    access: excerpt
+  MCNEEL_FLOW_RING:
+    title: McNeel discourse, FlowAlongSrf for ring design (shrink trimmed surfaces first)
+    url: https://discourse.mcneel.com/t/flowalongsrf-for-ring-design/68117
+    kind: forum
+    access: excerpt
+  MCNEEL_FLOW_GAPS:
+    title: McNeel discourse, gaps after flow break BooleanUnion (push parts into the base)
+    url: https://discourse.mcneel.com/t/rhino-help-for-a-beginner/49141
+    kind: forum
+    access: excerpt
+  MCNEEL_RESIZE:
+    title: McNeel discourse, adjust the size of the ring
+    url: https://discourse.mcneel.com/t/adjust-the-size-of-the-ring/146956
+    kind: forum
+    access: excerpt
+  MCNEEL_MORPH:
+    title: McNeel discourse, alternative to Box Morph (Surface Morph for curved shanks)
+    url: https://discourse.mcneel.com/t/alternative-to-box-morph/136984
+    kind: forum
+    access: excerpt
+  MCNEEL_USERTEXT:
+    title: McNeel discourse, object UserText lost when saving without plugin data
+    url: https://discourse.mcneel.com/t/objects-usertext-lost-after-saving-w-o-plugin-data/160451
+    kind: forum
+    access: excerpt
+  # ---------- manufacturing standards / casting houses ----------
+  STULLER_STD:
+    title: Stuller CAD/CAM Production Standards (girdle-girdle 0.15, prong >=0.45, bezel >=0.45, channel wall 0.4, openings >=0.4, finishing removes up to 0.2)
+    url: https://stuller.scene7.com/is/content/Stuller/DAS/27075240-5d0c-4b5d-88a5-a6bf00ee2785.pdf
+    kind: casting_house
+    access: excerpt
+  STULLER_OLD:
+    title: Stuller CAD guidelines, older edition (shank profile height >=1.7, bridge >=1.2, openings >=0.5)
+    url: http://stuller.scene7.com/is/content/Stuller/DAS/09b4e2e2-e12e-45f8-a2ed-a4f80104aa9f.pdf
+    kind: casting_house
+    access: excerpt
+  COOKSON_GUIDE:
+    title: Cooksongold precious metal casting design guidelines (walls 0.8, claws 0.5, text 0.3, posts soldered after)
+    url: https://www.cooksongold.com/precious-metal-casting/design-guidelines
+    kind: casting_house
+    access: excerpt
+  COOKSON_RESIZE:
+    title: Cooksongold blog, resizing a basic band ring in Rhino (uniform scale)
+    url: https://www.cooksongold.com/blog/learn/resizing-a-basic-band-ring-using-rhino-3d-a-comprehensive-guide/
+    kind: casting_house
+    access: excerpt
+  MATERIALISE_GOLD:
+    title: Materialise design guide, gold (walls >=0.8, ring band >=1.0, one shell per part)
+    url: https://www.materialise.com/en/academy/industrial/design-am/gold
+    kind: casting_house
+    access: excerpt
+  MATERIALISE_SHRINK:
+    title: i.materialise forum, shrinkage gold casting (scale up 3-5 %)
+    url: https://i.materialise.com/forum/t/shrinkage-gold-casting/3472
+    kind: forum
+    access: excerpt
+  MORRIS_WATSON:
+    title: Morris & Watson CAD design guidelines (gaps/holes >0.20, min thickness 0.40, flat 0.50)
+    url: https://www.morrisandwatson.com/casting/cad-design-guidelines
+    kind: casting_house
+    access: excerpt
+  FORMLABS_BASIC:
+    title: Formlabs white paper, Jewelry 3D printing basic design parameters, supports and orientation (walls/prongs >=0.5)
+    url: https://media.formlabs.com/m/3d8d183d3454c130/original/Jewelry-3D-Printing-Basic-Design-Parameters-Supports-and-Orientation-ENUS-P-.pdf
+    kind: casting_house
+    access: excerpt
+  FORMLABS_WAX:
+    title: Formlabs Castable Wax casting guide (filigree to 0.3, hollow shells 0.7)
+    url: https://formlabs-media.formlabs.com/filer_public/cb/16/cb16362f-506a-4b40-bee3-d67b33aefdf7/castable_wax_casting_guide.pdf
+    kind: casting_house
+    access: excerpt
+  FORMLABS_CAST:
+    title: Formlabs, introduction to casting with Formlabs resins (sprue on shortest path, hollow + vent thick parts)
+    url: https://formlabs.com/support/Introduction-to-casting-with-Formlabs-resins/
+    kind: casting_house
+    access: excerpt
+  FORMLABS_SHRINK:
+    title: Formlabs forum, casting shrinkage (prints at 102-105 %)
+    url: https://forum.formlabs.com/t/casting-shrinking-printing-shrinkage/9452
+    kind: forum
+    access: excerpt
+  GANOKSIN_SHRINK:
+    title: Orchid/Ganoksin, calculating metal shrinkage in gold casting (~1 % to 5 %)
+    url: https://orchid.ganoksin.com/t/calculating-metal-shrinkage-in-gold-casting/47497
+    kind: forum
+    access: excerpt
+  GANOKSIN_WEIGHT:
+    title: Orchid/Ganoksin, CAD design calculating weight (volume x density; wax x 12.9 / 15.1)
+    url: https://orchid.ganoksin.com/t/cad-design-calculating-weight/21985
+    kind: forum
+    access: excerpt
+  KAPRIELIAN:
+    title: Kaprielian print & cast file requirements (STL preferred, 3DM accepted)
+    url: https://www.kaprielian.com/print-and-cast
+    kind: casting_house
+    access: excerpt
+  # ---------- setting craft / courses ----------
+  GANOKSIN_PRONG:
+    title: Ganoksin article, CAD modeling prong settings (gallery rule of thirds; 0.2-0.3 clearance under pavilion)
+    url: https://www.ganoksin.com/article/cad-modeling-prong-settings/
+    kind: course
+    access: excerpt
+  GANOKSIN_GUIDE:
+    title: Orchid/Ganoksin, basic guidelines for jewelry design (prong >=0.5, ~1 mm above girdle for 2-4 mm stones, +0.1-0.2 cleanup)
+    url: https://orchid.ganoksin.com/t/basic-guidelines-for-jewelry-design/42291
+    kind: forum
+    access: excerpt
+  JCK_PRONG:
+    title: JCK, Practical stone setting part V, beginning prong setting (tip ~80 % of crown height)
+    url: https://www.jckonline.com/magazine-article/practical-stone-setting-part-v-beginning-prong-setting/
+    kind: course
+    access: excerpt
+  JCK_PAVE:
+    title: JCK, Practical stone setting part 26, shared-bead pave (hole ~75 % of stone, 3 mm stones at 3.2 pitch)
+    url: https://www.jckonline.com/magazine-article/practical-stone-setting-part-26-shared-bead-pav-setting/
+    kind: course
+    access: excerpt
+  ASET_PAVE:
+    title: A-Set, pave technique (micro-pave gaps to 0.15)
+    url: https://www.a-set.be/techniques/pave/
+    kind: course
+    access: excerpt
+  ENGRAVERS_PAVE:
+    title: Engraver's Cafe, layout on pave eternity ring (centre-to-centre = stone + 0.2-0.3)
+    url: https://engraverscafe.com/threads/how-do-you-layout-on-pave-eternity-ring.18094/
+    kind: forum
+    access: excerpt
+  ORCHID_ETERNITY:
+    title: Orchid/Ganoksin, stone size for eternity ring (do not count on the outer circumference)
+    url: https://orchid.ganoksin.com/t/stone-size-for-eternity-ring/56969
+    kind: forum
+    access: excerpt
+  ETERNITY_CALC:
+    title: Eternity ring stone-count calculator (C at girdle depth, N = floor(C/(w+gap)))
+    url: https://getcarit.com/eternity-ring-calculator/
+    kind: vendor_tutorial
+    access: excerpt
+  HONHO:
+    title: Honho jewelry CAD design guide (secondary; prongs 0.6-0.7, bezel 0.8-1.0)
+    url: https://www.honhojewelry.com/jewelry-cad-design-guide/
+    kind: vendor_tutorial
+    access: excerpt
+  PAVE_SIZES:
+    title: Diamond Ateliers pave guide (pave melee 1.5-2.0, micro 1.0-1.5)
+    url: https://diamondateliers.com/blogs/blog/pave-setting-diamond-guide
+    kind: vendor_tutorial
+    access: excerpt
+  PATENT_SEAT:
+    title: US patent 6279436 on seat cutting (tool angle 5-10 deg steeper than pavilion)
+    url: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6279436
+    kind: standard
+    access: excerpt
+  BRILLIANT:
+    title: Round brilliant (Tolkowsky) proportions, pavilion ~40.75 deg, crown ~34.5 deg, depth ~59-62 %
+    url: https://en.wikipedia.org/wiki/Brilliant_(diamond_cut)
+    kind: standard
+    access: excerpt
+  CADJS:
+    title: CAD Jewellery Skills, Matrix tutorial part 1 (Ring Rail, Profile Placer, Gem Loader, Bezel Builder)
+    url: https://www.cadjewelleryskills.com/jewellery-tech-blog-topics/jewellery-cad-video-tutorials/video-tutorial-matrix-rhino-jewellery-cad-techniques-part-1-ring-rail-profile-placer-gem-loader-bezel-builder/
+    kind: course
+    access: excerpt
+  TENNIS_VIDEO:
+    title: MatrixGold tennis bracelet tutorial (one link + Object on Curve)
+    url: https://www.youtube.com/watch?v=hJE96E8d9SM
+    kind: vendor_tutorial
+    access: excerpt
+  TENNIS_EXAMPLE:
+    title: Commercial tennis bracelet model, 52 stones, 6.51 pitch, box clasp 5.99 x 5.52
+    url: https://www.cgtrader.com/3d-print-models/jewelry/bracelet/ultimate-tennis-bracelet-10-point-diamond
+    kind: vendor_tutorial
+    access: excerpt
+  STULLER_POST:
+    title: "Stuller blog, standard ear post #1800 (0.033 x 0.432 in = 0.84 x 11 mm)"
+    url: https://blog.stuller.com/?p=28192
+    kind: vendor_tutorial
+    access: excerpt
+  OTTOFREI_POST:
+    title: Otto Frei friction ear posts (11.1 mm long, 0.76 / 0.90 mm)
+    url: https://www.ottofrei.com/products/sterling-silver-friction-ear-posts-pack-of-12
+    kind: vendor_tutorial
+    access: excerpt
+  JUMPRING:
+    title: Jump ring gauge/ID guide (4 mm ID 22 ga ... 6 mm ID 18 ga; supplier charts conflict)
+    url: https://www.harpercrown.com/blogs/topics/understanding-jump-ring-gauges-a-guide-to-different-jump-ring-gauges-and-sizes
+    kind: vendor_tutorial
+    access: excerpt
+  # ---------- this repository (designer STLs decoded; founder ground truth) ----------
+  CONV:
+    title: analysis/CONVENTIONS.md (47 designer STLs, audited)
+    url: analysis/CONVENTIONS.md
+    kind: internal
+    access: internal
+  G_CLASSIC:
+    title: analysis/pairs/GROUP_classic.md (7 classic/solitaire/signet/row pairs)
+    url: analysis/pairs/GROUP_classic.md
+    kind: internal
+    access: internal
+  G_FIG:
+    title: analysis/pairs/GROUP_figurative.md (6 figurative pairs)
+    url: analysis/pairs/GROUP_figurative.md
+    kind: internal
+    access: internal
+  G_NONRING:
+    title: analysis/pairs/GROUP_nonring.md (7 bracelet/pendant/earring pairs)
+    url: analysis/pairs/GROUP_nonring.md
+    kind: internal
+    access: internal
+  G_ROSE:
+    title: analysis/pairs/GROUP_rosegold.md (9 rose-gold fashion rings, one designer)
+    url: analysis/pairs/GROUP_rosegold.md
+    kind: internal
+    access: internal
+  ENGINE:
+    title: Engine choice made in this document where sources are silent or conflict (reasoning in README)
+    url: knowledge/expert/cad_workflow/README.md
+    kind: internal
+    access: internal

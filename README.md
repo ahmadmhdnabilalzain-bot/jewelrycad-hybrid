@@ -12,12 +12,14 @@ live here. Nothing important exists only on someone's laptop.
 
 | You want… | Read |
 |---|---|
+| **Every founder instruction (read first)** | [`FOUNDER_INSTRUCTIONS.md`](FOUNDER_INSTRUCTIONS.md) |
 | The full plan, phases and exit tests | [`PLAN.md`](PLAN.md) |
 | How designers build castable jewelry (the engine's rules, with numbers) | [`analysis/CONVENTIONS.md`](analysis/CONVENTIONS.md) |
 | Proof those rules were independently re-measured | [`analysis/audit/AUDIT.md`](analysis/audit/AUDIT.md) |
 | How a designer got from a specific photo to a specific STL (the engine's playbook) | [`analysis/pairs/`](analysis/pairs/) (`GROUP_*.md` first) |
 | Phase 0: how good Tripo really is (scored blind) | [`analysis/PHASE0_RESULTS.md`](analysis/PHASE0_RESULTS.md) |
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
+| Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
 ## How the engine works (target design)
@@ -76,10 +78,12 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **Work runs as parallel cloud agents** (one branch and PR each). Live progress: the pinned **📊 Live project status** issue |
 | 2026-10-20 | **No test factory.** Production readiness = the designer standard + software castability analysis (calibrated so every proven designer file passes) + field feedback after launch (PLAN Phase 6) |
 | 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
+| 2026-10-20 | **AI during development runs on Claude sessions (founder's Max plan), not the API.** Their judgments and readings are recorded as data and replayed by the engine (`RecordedVisionProvider`). The Anthropic API (`AnthropicVisionProvider`) is switched on only at launch (Phase 5) |
 
 ## Ground rules for contributors
 
 - **Blind protocol:** never open `blind-holdout-v1/holdout_targets.zip` except through the `score` stage.
   New test designs go into the holdout **before** anyone looks at their STLs.
+- **Agents: keep your PR as a draft while working; mark it ready (`gh pr ready`) only when its done-criteria are met.** The coordinator (every 15 min) merges ready PRs whose `self-checks` pass.
 - Every module ships with one runnable self-check (`tools/test_*.py`); CI runs them before every stage.
 - Accept work only by measured numbers on real files, not by reports or receipts.

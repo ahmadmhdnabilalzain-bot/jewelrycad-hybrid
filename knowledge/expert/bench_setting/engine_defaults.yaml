@@ -1,0 +1,154 @@
+# What the CAD must hand a setter: the decided defaults, after comparing the researched rules
+# (rules_*.csv) with the designers' production-proven files (analysis/CONVENTIONS.md §3-4,
+# analysis/pairs/GROUP_*.md) and the gems_settings / metals_casting knowledge bases.
+# Founder rule: where they disagree, the designer files win.
+# Every value lists the rule ids it rests on (`rules`); designer evidence is cited as `designer`.
+# Units: mm unless stated. "x stone" = multiple of the stone's girdle diameter (or width for fancy shapes).
+# check_rules.py verifies every id listed under `rules` exists in a rules_*.csv file.
+
+version: 2026-10-20
+
+prong_head:
+  prong_angle_deg: {value: 75, min: 70, max: 80, rules: [PR-001]}
+  prong_centre: {value: on the girdle outline, rules: [PR-022, PR-031, PR-041, PR-042],
+                 designer: "GROUP_nonring: prong-circle diameter = stone, centres on the girdle"}
+  prong_overlap_into_girdle: {value: 0.5, unit: x prong diameter, rules: [PR-031, PR-044],
+                              note: "Stuller's 0.15 mm / 25% is overruled by the designer files"}
+  seat_notch_in_stl: {value: none, rules: [PR-022, PR-002],
+                      note: "the setter cuts a 40-50% bearing (GIA); the STL carries no notch"}
+  prong_diameter:
+    rules: [CD-033, PR-069, PR-071, PR-072]
+    designer: "CONVENTIONS §3 claw/prong row; GROUP_nonring prong row"
+    table:  # stone diameter upper bound -> prong diameter
+      - {stone_max: 1.6, value: 0.58, min: 0.55, max: 0.62}
+      - {stone_max: 3.0, value: 0.60}
+      - {stone_max: 5.0, value: 0.70}
+      - {stone_max: 8.0, value: 0.20, unit: x stone, note: "designer 0.84 at 4 mm round, 1.07 at 5 mm princess"}
+      - {stone_max: 99, value: 0.15, unit: x stone, note: ">= 1.2 for ~2 ct (PR-069)"}
+    waist_floor: {value: 0.50, rules: [CD-033], note: "0.45 is Stuller's absolute minimum"}
+  prong_length_above_girdle:
+    rule: max(crown_height + 0.3, designer value)
+    designer: "tips 0.6-1.0 above the cup rim for stones <= 2 mm; rise 0.47 x stone above the upper gallery"
+    rules: [PR-025, PR-046, CD-054]
+    note: "left long on purpose: the setter trims to 75-85% of table height (PR-004)"
+  v_prong:
+    use_for: [pear point, marquise points, heart point]
+    princess_default: round corner prong tangent to the corner (designer); V only when the photo shows it
+    section: ">= side prong section"
+    tip_void: required (the stone point must touch no metal)
+    rules: [PR-020, PR-049, PR-055, PR-014]
+  prong_count:
+    default: "follow the photo; if unseen: 4 below 0.5 ct, 6 at 0.5 ct and above"
+    pear_open_platinum_head: 5
+    rules: [PR-019, PR-016, PR-073]
+  gallery:
+    upper_rail_height: middle third of the girdle-to-culet distance
+    gap_to_pavilion: {diamond: 0.25, coloured: 0.4}
+    lower_rail: below the culet height
+    rail_gap_min: 0.4
+    rules: [PR-050, PR-051, PR-052, PR-030, CD-046]
+  culet_to_finger: {value: 0.8, min: 0.5, rules: [PR-023], designer: "ADCAD-323 culet >= 0.8 above the finger"}
+  metal_around_major_stone_per_side: {value: 0.5, min: 0.45, max: 0.6, rules: [CD-053],
+                                      designer: "GROUP_classic head W = stone W + 2 x (0.45-0.6)"}
+  platinum: {prong_scale_vs_white_gold: 1.1, rules: [PR-013, CD-078],
+             note: "GIA says only 'slightly larger'; 1.1 is our engineering pick, flagged as such"}
+  nickel_white_gold_heads: {warn: true, rules: [PR-064],
+                            note: "14k Ni white gold heads crack while setting (Grice, SFS 2002); prefer Pd white or yellow heads"}
+
+bezel_tube_flush:
+  seat_diameter: {value: 0.0, unit: mm over stone, melee_bezel: -0.05, rules: [PR-070], designer: "cup OD = stone; GS VS-01"}
+  wall_above_girdle: {value: 0.5, unit: x crown height, min_for_melee: 0.15, rules: [BZ-001]}
+  wall_thickness:
+    rules: [BZ-007, BZ-009, BZ-017, BZ-018, BZ-010]
+    designer: "5 (7) tube 0.4-0.5 -> 0.25 lip; stock tube OD 2.0 bore 1.2; R46 collet 0.8"
+    table:
+      - {stone_max: 5.0, base: 0.45, lip: 0.25}
+      - {stone_max: 8.0, base: interpolate 0.45 -> 0.8, lip: 0.3}
+      - {stone_max: 99, base: 0.8, lip: 0.4}
+  tube_od: {value: 0.9, unit: mm over stone, min: 0.8, max: 1.0, designer: "CONVENTIONS §3 tube/collet"}
+  cabochon_inside_bezel: {value: 0.33, unit: x stone height, rules: [BZ-015], confidence: L}
+  flush:
+    through_hole: {value: 0.75, unit: x stone, rules: [BZ-021, PV-057]}
+    seat_ledge_min: {value: 0.3, rules: [BZ-022]}
+    metal_thickness: "> stone total depth, else open a through-hole so the culet clears the back (BZ-024, PV-058, PV-059)"
+
+channel:
+  bead_set_bar:   # what the designers ship (Five-Stone)
+    channel_width: {value: 0.1, unit: mm over stone}
+    rail: {value: 0.55, stones_up_to: 1.5}
+    stone_gap: 0.4
+    blind_seat_floor: 1.2
+    designer: "fivestone.md; CONVENTIONS §3"
+    rules: [BZ-029, PV-010, PV-011]
+  grooved_channel:   # no designer file yet: research values
+    width: {value: 0.93, min: 0.9, max: 0.95, unit: x stone, rules: [BZ-025, BZ-033, BZ-034]}
+    cutter_depth: {value: 0.65, unit: x stone depth, rules: [BZ-035]}
+    wall: {value: 0.8, min: 0.55, stones_from: 2.5, gia_large_stones: 1.0, rules: [BZ-029, BZ-036]}
+    stone_gap: 0.15
+    table: flush with the wall top
+    rules_extra: [BZ-037, BZ-038]
+
+pave:
+  layout:
+    field_pave_gap: {value: 0.05, max_curved: 0.15, designer: "B, A2, figurative: pitch = stone + 0.05-0.15", rules: [PV-014, BZ-037]}
+    row_with_beads_between_gap: {table: [{stone_max: 1.10, value: 0.35}, {stone_max: 1.80, value: 0.45}, {stone_max: 99, value: 0.50}],
+                                 rules: [PV-010, PV-011, PV-012], designer: "Five-Stone 0.4 at 1.5 mm"}
+    hex_rows: {offset: 0.5, unit: x pitch, row_pitch: 0.866, rules: [PV-015, PV-016]}
+  border: {value: 0.5, min: 0.45, rules: [PV-001], designer: "edge rail 0.45-0.6"}
+  bright_cut_side_allowance: {value: 0.5, only_when: photo shows a bright-cut border, rules: [PV-002, PV-039],
+                              fashion_row_default: "stone = 0.75 x band width (designer)"}
+  plate: {value: 0.40, figurative_skin: [0.6, 0.9], designer: "CONVENTIONS §3"}
+  seat:
+    top_of_hole: {value: 0.75, unit: x stone, rules: [PV-033]}
+    through_bore: {value: 0.45, min: 0.35, max: 0.5, unit: x stone, rules: [PV-064, CD-037],
+                   designer: "pavé holes 0.34-0.55 x stone"}
+    table: flush with the plate surface (melee <= 1.5)
+    rules_extra: [PV-031, PV-038]
+  beads:
+    diameter: {value: 0.4, unit: x stone, min_mm: 0.43, figurative_min_mm: 0.35, rules: [PV-040, PV-019, PV-024]}
+    proud: {value: 0.6, unit: fraction of bead height above the surface, rules: [PV-018, PV-020]}
+    gap_between_beads_min: {value: 0.05, rules: [PV-017]}
+    per_stone: {square: 4, hex: 6, single_row: 2 per gap, rules: [PV-045, PV-046]}
+    method: cast-in pins (designer); the setter pushes and rounds them
+  micro_pave_stone_max: {value: 1.0, rules: [PV-054]}
+
+soft_gems:
+  # Decide the setting from hardness, toughness and cleavage (GIA care pages, GIA durability paper 1987).
+  # The Mohs < 7 cut-off and the 6-prong fallback are OUR engineering thresholds drawn from those sources,
+  # not numbers any one source states.
+  rule: >
+    Ring + (Mohs < 7, or toughness 'poor', or perfect cleavage, or pointed corners/thin girdle) ->
+    full bezel, half bezel or V-prong guards; never a tension setting. If the photo shows prongs on such a
+    stone, keep them but use 6 prongs, guard every point, and raise the spec-sheet warning.
+  rules: [BZ-052, BZ-053, BZ-055, BZ-056, BZ-057, BZ-058, BZ-059, BZ-060, BZ-061, PR-061, PR-063, PR-062]
+  stones:
+    opal: {mohs: [5, 6.5], setting: full bezel}
+    turquoise: {mohs: [5, 6], setting: bezel}
+    moonstone: {mohs: [6, 6.5], cleavage: 2 directions, setting: bezel; rings discouraged}
+    tanzanite: {mohs: [6, 7], cleavage: yes, setting: protective (bezel / halo / V-guards)}
+    peridot: {mohs: [6.5, 7], setting: protective prongs or bezel}
+    emerald: {mohs: [7.5, 8], note: fractured and filled, setting: bezel, halo, half-bezel or V-prong corners}
+    pearl: {mohs: 2.5, setting: peg cup + adhesive (not stone-set)}
+
+casting_design:
+  finishing_allowance: {add_to_gauges: 0, prong_and_bead_stock: as modelled, rules: [PR-028, CD-050, CD-051, CD-052],
+                        note: "designer gauges already are the pre-finish CAD; do not thicken them"}
+  floors:
+    structural_wall: {value: 0.8, applies_to: load paths (gallery, collet base), rules: [CD-029]}
+    shank_fashion: {value: 1.0, rules: [CD-048], designer: "CONVENTIONS §2"}
+    decorative_infill: {value: 0.25, rules: [CD-030, CD-035, CD-036], designer: "CONVENTIONS §4"}
+    hole_or_opening: {value: 0.35, rules: [CD-037, PV-064]}
+    element_overlap_before_union: {value: 0.06, preferred: 0.15, rules: [CD-044]}
+  checks:   # flag, never auto-thicken
+    - {check: abrupt thick-thin step or thick-thin-thick feed path, rules: [CD-018, CD-019, CD-020, CD-021]}
+    - {check: seat-hole depth / diameter > 2.25, rules: [CD-038, CD-039]}
+    - {check: engraving deeper than wide or deeper than 0.5, rules: [CD-039, CD-040]}
+    - {check: solid section > 3-4 mm when the factory prints castable resin, rules: [CD-024, CD-026]}
+    - {check: sharp external edge (round >= 0.1), rules: [CD-023]}
+  feeders:
+    landing: thickest concealed face; feed thick to thin
+    contact_diameter: ">= the section it feeds"
+    rules: [CD-001, CD-005, CD-008, CD-012]
+  shrinkage: {model_scale: 1.0, rules: [CD-059, CD-065], note: "ship nominal size; the factory scales for its own process"}
+  stone_in_place: {allowed: [diamond, ruby, sapphire, garnet, CZ], culet_hole: open, girdles_touch: false,
+                   rules: [CD-067, CD-068, CD-069]}

@@ -1,0 +1,2258 @@
+[
+ {
+  "stl": "rg154",
+  "photo": "rg158",
+  "label": "hard_negative",
+  "id": "C01",
+  "silhouette": {
+   "iou": 0.4258,
+   "azim": 320,
+   "elev": 85,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.25,
+  "verdict": "different",
+  "reason": "thin bands alike, but the reference motif is a looping ribbon with a pave wave; the candidate has rhombus leaves and a centre stone"
+ },
+ {
+  "stl": "rg188",
+  "photo": "rg188",
+  "label": "matched",
+  "id": "C02",
+  "silhouette": {
+   "iou": 0.5744,
+   "azim": 320,
+   "elev": 30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.9,
+  "verdict": "match",
+  "reason": "the same 7-stone cluster cradled in a crescent swirl on a thin bypass shank"
+ },
+ {
+  "stl": "rg230",
+  "photo": "rg230",
+  "label": "matched",
+  "id": "C03",
+  "silhouette": {
+   "iou": 0.6237,
+   "azim": 220,
+   "elev": -30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same filigree scroll curls with one bezel stone on a thin shank"
+ },
+ {
+  "stl": "rg173",
+  "photo": "rg173",
+  "label": "matched",
+  "id": "C04",
+  "silhouette": {
+   "iou": 0.442,
+   "azim": 180,
+   "elev": 85,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same round 7-stone plate on a bypass shank with the small bezel below"
+ },
+ {
+  "stl": "neck10010",
+  "photo": "rg154",
+  "label": "cross_negative",
+  "id": "C05",
+  "silhouette": {
+   "iou": 0.351,
+   "azim": 240,
+   "elev": 30,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a ring, the candidate is a key pendant"
+ },
+ {
+  "stl": "glbr0013",
+  "photo": "glbr0020",
+  "label": "hard_negative",
+  "id": "C06",
+  "silhouette": {
+   "iou": 0.1616,
+   "azim": 60,
+   "elev": 0,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 1,
+   "stone_layout": 2,
+   "proportions": 1,
+   "details": 1
+  },
+  "judge_verdict": "partial",
+  "weighted": 1.2,
+  "verdict": "different",
+  "reason": "both are stone bracelets, but the candidate is spaced bar-linked settings while the reference is a continuous row of fancy stones on a double chain"
+ },
+ {
+  "stl": "gpd0006",
+  "photo": "neck10010",
+  "label": "hard_negative",
+  "id": "C07",
+  "silhouette": {
+   "iou": 0.0557,
+   "azim": 80,
+   "elev": -60,
+   "roll": 20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.35,
+  "verdict": "different",
+  "reason": "both pendants, but a princess four-prong basket is not an openwork key"
+ },
+ {
+  "stl": "panther",
+  "photo": "pavedome",
+  "label": "hard_negative",
+  "id": "C08",
+  "silhouette": {
+   "iou": 0.4704,
+   "azim": 120,
+   "elev": 85,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "the reference is a segmented pave dome band, the candidate a panther figure ring"
+ },
+ {
+  "stl": "H2",
+  "photo": "H2",
+  "label": "tripo",
+  "id": "C09",
+  "silhouette": {
+   "iou": 0.4628,
+   "azim": 140,
+   "elev": -60,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2
+  },
+  "judge_verdict": "partial",
+  "weighted": 2.45,
+  "verdict": "partial",
+  "reason": "the wave band and eye-shaped cluster are there, but the stones are melted and a large flat sheet surrounds the ring"
+ },
+ {
+  "stl": "H5",
+  "photo": "H5",
+  "label": "tripo",
+  "id": "C10",
+  "silhouette": {
+   "iou": 0.1592,
+   "azim": 40,
+   "elev": -60,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 1,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 0.8,
+  "verdict": "different",
+  "reason": "the chain Y shape is there, but there is no butterfly, no stones, and a large flat disc dominates"
+ },
+ {
+  "stl": "pavedome",
+  "photo": "pavedome",
+  "label": "matched",
+  "id": "C11",
+  "silhouette": {
+   "iou": 0.4789,
+   "azim": 240,
+   "elev": -30,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.7,
+  "verdict": "match",
+  "reason": "the same domed band of separate pave tiles with slits"
+ },
+ {
+  "stl": "fivestone",
+  "photo": "rg154",
+  "label": "cross_negative",
+  "id": "C12",
+  "silhouette": {
+   "iou": 0.3675,
+   "azim": 180,
+   "elev": 85,
+   "roll": -20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "the reference is a rhombus-leaf ring with a split pave shank; the candidate is a plain band with a five-seat bar"
+ },
+ {
+  "stl": "glbr0020",
+  "photo": "glbr0031",
+  "label": "hard_negative",
+  "id": "C13",
+  "silhouette": {
+   "iou": 0.4169,
+   "azim": 120,
+   "elev": 0,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 1,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.9,
+  "verdict": "different",
+  "reason": "princess box-link tennis bracelet vs segments of tilted fancy settings"
+ },
+ {
+  "stl": "dragon",
+  "photo": "dragon",
+  "label": "matched",
+  "id": "C14",
+  "silhouette": {
+   "iou": 0.8341,
+   "azim": 40,
+   "elev": -60,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same scaled signet with the dragon sigil face"
+ },
+ {
+  "stl": "rg230",
+  "photo": "rg154",
+  "label": "hard_negative",
+  "id": "C15",
+  "silhouette": {
+   "iou": 0.4541,
+   "azim": 160,
+   "elev": 85,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.25,
+  "verdict": "different",
+  "reason": "a rhombus-leaf head vs filigree scroll curls on a thin band"
+ },
+ {
+  "stl": "neck10010",
+  "photo": "neck10010",
+  "label": "matched",
+  "id": "C16",
+  "silhouette": {
+   "iou": 0.1642,
+   "azim": 260,
+   "elev": 85,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same openwork key with the rosette head and the turned shaft"
+ },
+ {
+  "stl": "crossrod",
+  "photo": "crossrod",
+  "label": "matched",
+  "id": "C17",
+  "silhouette": {
+   "iou": 0.2529,
+   "azim": 100,
+   "elev": 85,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same crossed-rod bundle with a small bail"
+ },
+ {
+  "stl": "earring122",
+  "photo": "earring122",
+  "label": "matched",
+  "id": "C18",
+  "silhouette": {
+   "iou": 0.1348,
+   "azim": 300,
+   "elev": 85,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.9,
+  "verdict": "match",
+  "reason": "the same pair of interlocked lattice tube hoops; the ear hook and flower bead appear only in the photo"
+ },
+ {
+  "stl": "glbr0031",
+  "photo": "rg112",
+  "label": "cross_negative",
+  "id": "C19",
+  "silhouette": {
+   "iou": 0.0958,
+   "azim": 140,
+   "elev": 60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is an engraved signet ring, the candidate the parts of a box-link bracelet"
+ },
+ {
+  "stl": "rg188",
+  "photo": "rg190",
+  "label": "hard_negative",
+  "id": "C20",
+  "silhouette": {
+   "iou": 0.3644,
+   "azim": 240,
+   "elev": -30,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 0,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.35,
+  "verdict": "different",
+  "reason": "thin rose bands alike, but two interlaced wire loops with one bezel is not a swirl around a 7-stone cluster"
+ },
+ {
+  "stl": "adcad323",
+  "photo": "adcad323",
+  "label": "matched",
+  "id": "C21",
+  "silhouette": {
+   "iou": 0.8241,
+   "azim": 220,
+   "elev": 60,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same row of emerald-cut prong seats along a plain band"
+ },
+ {
+  "stl": "stark",
+  "photo": "dragon",
+  "label": "cross_negative",
+  "id": "C22",
+  "silhouette": {
+   "iou": 0.8435,
+   "azim": 140,
+   "elev": 60,
+   "roll": -20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 2.0,
+  "verdict": "partial",
+  "reason": "both signets, but the scaled dragon signet is not the octagonal wolf-crest signet with plain shank"
+ },
+ {
+  "stl": "glbr0013",
+  "photo": "glbr0013",
+  "label": "matched",
+  "id": "C23",
+  "silhouette": {
+   "iou": 0.257,
+   "azim": 60,
+   "elev": 0,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.5,
+  "verdict": "match",
+  "reason": "the same 25 bar-linked fancy-shape settings and box clasp, laid out flat as cast parts"
+ },
+ {
+  "stl": "rg188",
+  "photo": "ring008",
+  "label": "cross_negative",
+  "id": "C24",
+  "silhouette": {
+   "iou": 0.4112,
+   "azim": 300,
+   "elev": -60,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "an eye-shaped wire frame around a grid of pins vs a swirl around a 7-stone cluster"
+ },
+ {
+  "stl": "rg154",
+  "photo": "rg154",
+  "label": "matched",
+  "id": "C25",
+  "silhouette": {
+   "iou": 0.3869,
+   "azim": 320,
+   "elev": 85,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same rhombus-leaf head, centre stone and split pave shank"
+ },
+ {
+  "stl": "ring021",
+  "photo": "ring021",
+  "label": "matched",
+  "id": "C26",
+  "silhouette": {
+   "iou": 0.3285,
+   "azim": 100,
+   "elev": -60,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same flat tapered band with a tall six-claw solitaire head"
+ },
+ {
+  "stl": "rg193",
+  "photo": "rg230",
+  "label": "hard_negative",
+  "id": "C27",
+  "silhouette": {
+   "iou": 0.4597,
+   "azim": 220,
+   "elev": -30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.25,
+  "verdict": "different",
+  "reason": "filigree scrolls with a bezel vs a fan leaf with a honeycomb lattice and a cluster"
+ },
+ {
+  "stl": "rg180",
+  "photo": "rg180",
+  "label": "matched",
+  "id": "C28",
+  "silhouette": {
+   "iou": 0.4094,
+   "azim": 200,
+   "elev": 85,
+   "roll": 20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same 7-stone flower with teardrop cut-outs on both shoulders"
+ },
+ {
+  "stl": "rg112",
+  "photo": "rg112",
+  "label": "matched",
+  "id": "C29",
+  "silhouette": {
+   "iou": 0.0573,
+   "azim": 200,
+   "elev": 85,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same oval signet with scroll engraving and tapering shank"
+ },
+ {
+  "stl": "rg193",
+  "photo": "rg193",
+  "label": "matched",
+  "id": "C30",
+  "silhouette": {
+   "iou": 0.5009,
+   "azim": 220,
+   "elev": -30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same fan leaf with honeycomb lattice and 7-stone cluster on a thin shank"
+ },
+ {
+  "stl": "glbr0031",
+  "photo": "glbr0031",
+  "label": "matched",
+  "id": "C31",
+  "silhouette": {
+   "iou": 0.4888,
+   "azim": 40,
+   "elev": -60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.5,
+  "verdict": "match",
+  "reason": "the same princess box links with corner posts and box clasp, laid out as cast parts"
+ },
+ {
+  "stl": "earring122",
+  "photo": "glbr0013",
+  "label": "hard_negative",
+  "id": "C32",
+  "silhouette": {
+   "iou": 0.3178,
+   "azim": 0,
+   "elev": 85,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a bracelet, the candidate an earring of interlocked hoops"
+ },
+ {
+  "stl": "rg193",
+  "photo": "earring122",
+  "label": "cross_negative",
+  "id": "C33",
+  "silhouette": {
+   "iou": 0.125,
+   "azim": 200,
+   "elev": 60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pair of earrings, the candidate a ring"
+ },
+ {
+  "stl": "rg154",
+  "photo": "ring008",
+  "label": "cross_negative",
+  "id": "C34",
+  "silhouette": {
+   "iou": 0.4512,
+   "azim": 120,
+   "elev": -60,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "an eye frame around a grid of pins vs a rhombus-leaf head on a split shank"
+ },
+ {
+  "stl": "gpd0006",
+  "photo": "gpd0006",
+  "label": "matched",
+  "id": "C35",
+  "silhouette": {
+   "iou": 0.0536,
+   "azim": 200,
+   "elev": 0,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same four-prong princess basket with the V bail"
+ },
+ {
+  "stl": "glbr0031",
+  "photo": "gpd0006",
+  "label": "hard_negative",
+  "id": "C36",
+  "silhouette": {
+   "iou": 0.0964,
+   "azim": 220,
+   "elev": 85,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pendant, the candidate a tennis bracelet"
+ },
+ {
+  "stl": "fivestone",
+  "photo": "fivestone",
+  "label": "matched",
+  "id": "C37",
+  "silhouette": {
+   "iou": 0.6343,
+   "azim": 300,
+   "elev": 60,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same band with a raised bar of five seats"
+ },
+ {
+  "stl": "glbr0020",
+  "photo": "glbr0020",
+  "label": "matched",
+  "id": "C38",
+  "silhouette": {
+   "iou": 0.2118,
+   "azim": 120,
+   "elev": 0,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.5,
+  "verdict": "match",
+  "reason": "the same row of tilted fancy-shape settings (15), cast in segments; the chains appear only in the photo"
+ },
+ {
+  "stl": "neck10010",
+  "photo": "crossrod",
+  "label": "hard_negative",
+  "id": "C39",
+  "silhouette": {
+   "iou": 0.6615,
+   "azim": 120,
+   "elev": 85,
+   "roll": -20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.2,
+  "verdict": "different",
+  "reason": "both pendants, but a crossed-rod bundle is not an openwork key"
+ },
+ {
+  "stl": "mermaid",
+  "photo": "rg190",
+  "label": "cross_negative",
+  "id": "C40",
+  "silhouette": {
+   "iou": 0.3644,
+   "azim": 40,
+   "elev": -30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.4,
+  "verdict": "different",
+  "reason": "thin wire loops with one bezel vs a mermaid figure ring with a large centre stone"
+ },
+ {
+  "stl": "stark",
+  "photo": "stark",
+  "label": "matched",
+  "id": "C41",
+  "silhouette": {
+   "iou": 0.7219,
+   "azim": 320,
+   "elev": 30,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same octagonal wolf-crest signet with the Winterfell shields on the shoulders"
+ },
+ {
+  "stl": "H7",
+  "photo": "H7",
+  "label": "tripo",
+  "id": "C42",
+  "silhouette": {
+   "iou": 0.366,
+   "azim": 320,
+   "elev": 30,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.75,
+  "verdict": "match",
+  "reason": "the same flower drop earrings: filigree layered flower, heart, French hook"
+ },
+ {
+  "stl": "ring008",
+  "photo": "rg230",
+  "label": "cross_negative",
+  "id": "C43",
+  "silhouette": {
+   "iou": 0.4523,
+   "azim": 160,
+   "elev": 60,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 3,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 1.15,
+  "verdict": "different",
+  "reason": "filigree scrolls with a bezel vs an eye frame around a grid of pins"
+ },
+ {
+  "stl": "sunflower",
+  "photo": "dragon",
+  "label": "hard_negative",
+  "id": "C44",
+  "silhouette": {
+   "iou": 0.839,
+   "azim": 220,
+   "elev": -60,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.7,
+  "verdict": "different",
+  "reason": "both heavy ornamental rings, but scaled signet faces vs a granulated sunflower head"
+ },
+ {
+  "stl": "ring021",
+  "photo": "dragon",
+  "label": "cross_negative",
+  "id": "C45",
+  "silhouette": {
+   "iou": 0.6448,
+   "azim": 140,
+   "elev": 60,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "a scaled signet vs a plain band with a six-claw solitaire head"
+ },
+ {
+  "stl": "rg158",
+  "photo": "rg158",
+  "label": "matched",
+  "id": "C46",
+  "silhouette": {
+   "iou": 0.44,
+   "azim": 140,
+   "elev": 60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same looping wire ribbon with the pave wave over a flat band"
+ },
+ {
+  "stl": "r46",
+  "photo": "sunflower",
+  "label": "cross_negative",
+  "id": "C47",
+  "silhouette": {
+   "iou": 0.6275,
+   "azim": 220,
+   "elev": 30,
+   "roll": 20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.4,
+  "verdict": "different",
+  "reason": "a sunflower dome of granules and wire vs a pear solitaire basket with loop gallery"
+ },
+ {
+  "stl": "fivestone",
+  "photo": "adcad323",
+  "label": "hard_negative",
+  "id": "C48",
+  "silhouette": {
+   "iou": 0.7402,
+   "azim": 60,
+   "elev": 30,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "partial",
+  "weighted": 2.15,
+  "verdict": "partial",
+  "reason": "both bands with a row of stones across the top, but six raised emerald-cut prong seats are not a flat bar of five small rounds"
+ },
+ {
+  "stl": "panther",
+  "photo": "adcad323",
+  "label": "cross_negative",
+  "id": "C49",
+  "silhouette": {
+   "iou": 0.6435,
+   "azim": 240,
+   "elev": 30,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "an emerald-cut eternity row vs a panther figure ring"
+ },
+ {
+  "stl": "glbr0020",
+  "photo": "rg180",
+  "label": "cross_negative",
+  "id": "C50",
+  "silhouette": {
+   "iou": 0.419,
+   "azim": 260,
+   "elev": 0,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a ring, the candidate the segments of a bracelet"
+ },
+ {
+  "stl": "scrollband",
+  "photo": "scrollband",
+  "label": "matched",
+  "id": "C51",
+  "silhouette": {
+   "iou": 0.3968,
+   "azim": 120,
+   "elev": 85,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same wide band with raised rims and acanthus-scroll relief panels"
+ },
+ {
+  "stl": "H3",
+  "photo": "H3",
+  "label": "tripo",
+  "id": "C52",
+  "silhouette": {
+   "iou": 0.401,
+   "azim": 340,
+   "elev": 85,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2
+  },
+  "judge_verdict": "partial",
+  "weighted": 2.45,
+  "verdict": "partial",
+  "reason": "the open bow with pave loops is recognisable, but it is melted and a large flat sheet is fused to the shank"
+ },
+ {
+  "stl": "mermaid",
+  "photo": "mermaid",
+  "label": "matched",
+  "id": "C53",
+  "silhouette": {
+   "iou": 0.7546,
+   "azim": 40,
+   "elev": 30,
+   "roll": -20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.9,
+  "verdict": "match",
+  "reason": "the same mermaid wrapped around a large four-claw centre seat with scale pave down the shank"
+ },
+ {
+  "stl": "crossrod",
+  "photo": "fivestone",
+  "label": "cross_negative",
+  "id": "C54",
+  "silhouette": {
+   "iou": 0.4573,
+   "azim": 140,
+   "elev": 30,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a ring, the candidate a crossed-rod pendant"
+ },
+ {
+  "stl": "rg158",
+  "photo": "ring021",
+  "label": "cross_negative",
+  "id": "C55",
+  "silhouette": {
+   "iou": 0.3529,
+   "azim": 280,
+   "elev": 60,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "a six-claw solitaire on a flat band vs a looping wire ribbon with pave"
+ },
+ {
+  "stl": "r46",
+  "photo": "ring008",
+  "label": "hard_negative",
+  "id": "C56",
+  "silhouette": {
+   "iou": 0.438,
+   "azim": 240,
+   "elev": -30,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "an eye frame around a pin grid vs a pear solitaire basket with a loop gallery"
+ },
+ {
+  "stl": "r46",
+  "photo": "r46",
+  "label": "matched",
+  "id": "C57",
+  "silhouette": {
+   "iou": 0.6321,
+   "azim": 220,
+   "elev": 30,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same pear basket with the loop-scroll gallery on a plain band"
+ },
+ {
+  "stl": "glbr0013",
+  "photo": "rg154",
+  "label": "cross_negative",
+  "id": "C58",
+  "silhouette": {
+   "iou": 0.4589,
+   "azim": 40,
+   "elev": 0,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a ring, the candidate the parts of a bracelet"
+ },
+ {
+  "stl": "stark",
+  "photo": "r46",
+  "label": "hard_negative",
+  "id": "C59",
+  "silhouette": {
+   "iou": 0.6681,
+   "azim": 120,
+   "elev": 60,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "a pear solitaire vs an octagonal crest signet"
+ },
+ {
+  "stl": "scrollband",
+  "photo": "gpd0006",
+  "label": "cross_negative",
+  "id": "C60",
+  "silhouette": {
+   "iou": 0.0445,
+   "azim": 260,
+   "elev": 85,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pendant, the candidate a ring"
+ },
+ {
+  "stl": "rg180",
+  "photo": "rg188",
+  "label": "hard_negative",
+  "id": "C61",
+  "silhouette": {
+   "iou": 0.5361,
+   "azim": 40,
+   "elev": -30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 2,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "partial",
+  "weighted": 2.7,
+  "verdict": "partial",
+  "reason": "both carry a 7-stone hex cluster on a thin shank, but a crescent swirl on a bypass is not a straight band with teardrop cut-outs"
+ },
+ {
+  "stl": "dragon",
+  "photo": "neck10010",
+  "label": "cross_negative",
+  "id": "C62",
+  "silhouette": {
+   "iou": 0.0422,
+   "azim": 260,
+   "elev": 0,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pendant, the candidate a ring"
+ },
+ {
+  "stl": "dragon",
+  "photo": "mermaid",
+  "label": "hard_negative",
+  "id": "C63",
+  "silhouette": {
+   "iou": 0.5715,
+   "azim": 140,
+   "elev": -30,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.1,
+  "verdict": "different",
+  "reason": "a mermaid with a big centre stone vs a scaled dragon signet"
+ },
+ {
+  "stl": "rg112",
+  "photo": "crossrod",
+  "label": "cross_negative",
+  "id": "C64",
+  "silhouette": {
+   "iou": 0.2827,
+   "azim": 140,
+   "elev": 85,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pendant, the candidate a ring"
+ },
+ {
+  "stl": "mermaid",
+  "photo": "panther",
+  "label": "hard_negative",
+  "id": "C65",
+  "silhouette": {
+   "iou": 0.697,
+   "azim": 220,
+   "elev": -60,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.4,
+  "verdict": "different",
+  "reason": "both figurative rings, but a crouching panther is not a mermaid around a centre stone"
+ },
+ {
+  "stl": "pavedome",
+  "photo": "crossrod",
+  "label": "cross_negative",
+  "id": "C66",
+  "silhouette": {
+   "iou": 0.3742,
+   "azim": 120,
+   "elev": 85,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pendant, the candidate a ring"
+ },
+ {
+  "stl": "rg112",
+  "photo": "fivestone",
+  "label": "hard_negative",
+  "id": "C67",
+  "silhouette": {
+   "iou": 0.5626,
+   "azim": 300,
+   "elev": 30,
+   "roll": -20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "a band with a bar of five stones vs an engraved oval signet"
+ },
+ {
+  "stl": "rg180",
+  "photo": "ring008",
+  "label": "cross_negative",
+  "id": "C68",
+  "silhouette": {
+   "iou": 0.3944,
+   "azim": 300,
+   "elev": -60,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 1.0,
+  "verdict": "different",
+  "reason": "an eye frame around a pin grid vs a 7-stone flower with teardrop cut-outs"
+ },
+ {
+  "stl": "rg190",
+  "photo": "dragon",
+  "label": "cross_negative",
+  "id": "C69",
+  "silhouette": {
+   "iou": 0.4736,
+   "azim": 300,
+   "elev": 60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.2,
+  "verdict": "different",
+  "reason": "a heavy scaled signet vs thin wire loops with one bezel"
+ },
+ {
+  "stl": "H1",
+  "photo": "H1",
+  "label": "tripo",
+  "id": "C70",
+  "silhouette": {
+   "iou": 0.8515,
+   "azim": 40,
+   "elev": 60,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.7,
+  "verdict": "match",
+  "reason": "the same halo solitaire with a bezel rim, beaded halo and pave shank with see-through holes; the centre stone is solid metal and the pave is melted"
+ },
+ {
+  "stl": "rg168",
+  "photo": "rg168",
+  "label": "matched",
+  "id": "C71",
+  "silhouette": {
+   "iou": 0.404,
+   "azim": 140,
+   "elev": 85,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same crossover eye shank around a round halo cluster"
+ },
+ {
+  "stl": "rg190",
+  "photo": "rg193",
+  "label": "hard_negative",
+  "id": "C72",
+  "silhouette": {
+   "iou": 0.5577,
+   "azim": 320,
+   "elev": 30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.05,
+  "verdict": "different",
+  "reason": "a fan leaf with lattice and a 7-stone cluster vs interlaced wire loops with one bezel"
+ },
+ {
+  "stl": "H4",
+  "photo": "H4",
+  "label": "tripo",
+  "id": "C73",
+  "silhouette": {
+   "iou": 0.2605,
+   "azim": 140,
+   "elev": 85,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2
+  },
+  "judge_verdict": "match",
+  "weighted": 3.2,
+  "verdict": "match",
+  "reason": "the same chain bracelet with three halo stations in a row and a clasp; the halos are softened"
+ },
+ {
+  "stl": "crossrod",
+  "photo": "earring122",
+  "label": "hard_negative",
+  "id": "C74",
+  "silhouette": {
+   "iou": 0.1256,
+   "azim": 340,
+   "elev": -60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a pair of earrings, the candidate a crossed-rod pendant"
+ },
+ {
+  "stl": "ring008",
+  "photo": "ring021",
+  "label": "hard_negative",
+  "id": "C75",
+  "silhouette": {
+   "iou": 0.3857,
+   "azim": 120,
+   "elev": 60,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "a six-claw solitaire vs an eye frame around a pin grid"
+ },
+ {
+  "stl": "earring122",
+  "photo": "pavedome",
+  "label": "cross_negative",
+  "id": "C76",
+  "silhouette": {
+   "iou": 0.426,
+   "azim": 120,
+   "elev": 60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a set of rings, the candidate an earring of interlocked hoops"
+ },
+ {
+  "stl": "rg173",
+  "photo": "glbr0013",
+  "label": "cross_negative",
+  "id": "C77",
+  "silhouette": {
+   "iou": 0.5666,
+   "azim": 200,
+   "elev": 85,
+   "roll": 20
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a bracelet, the candidate a ring"
+ },
+ {
+  "stl": "panther",
+  "photo": "panther",
+  "label": "matched",
+  "id": "C78",
+  "silhouette": {
+   "iou": 0.7273,
+   "azim": 60,
+   "elev": -60,
+   "roll": 20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same crouching panther over the head with a row of five stones across the shank"
+ },
+ {
+  "stl": "ring021",
+  "photo": "rg112",
+  "label": "hard_negative",
+  "id": "C79",
+  "silhouette": {
+   "iou": 0.0682,
+   "azim": 160,
+   "elev": 85,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "an engraved oval signet vs a six-claw solitaire"
+ },
+ {
+  "stl": "rg168",
+  "photo": "mermaid",
+  "label": "cross_negative",
+  "id": "C80",
+  "silhouette": {
+   "iou": 0.5381,
+   "azim": 120,
+   "elev": -30,
+   "roll": -10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "a mermaid with a big centre stone vs a thin crossover band with a small halo"
+ },
+ {
+  "stl": "rg230",
+  "photo": "ring008",
+  "label": "cross_negative",
+  "id": "C81",
+  "silhouette": {
+   "iou": 0.3848,
+   "azim": 180,
+   "elev": 85,
+   "roll": -30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "an eye frame around a pin grid vs filigree scroll curls with a bezel"
+ },
+ {
+  "stl": "sunflower",
+  "photo": "rg188",
+  "label": "cross_negative",
+  "id": "C82",
+  "silhouette": {
+   "iou": 0.4569,
+   "azim": 220,
+   "elev": 0,
+   "roll": -20
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "a 7-stone cluster in a crescent swirl on a thin shank vs a granulated sunflower dome"
+ },
+ {
+  "stl": "adcad323",
+  "photo": "rg193",
+  "label": "cross_negative",
+  "id": "C83",
+  "silhouette": {
+   "iou": 0.4433,
+   "azim": 200,
+   "elev": -60,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.75,
+  "verdict": "different",
+  "reason": "a fan leaf with lattice and a cluster vs a band with a row of emerald-cut prong seats"
+ },
+ {
+  "stl": "rg158",
+  "photo": "rg168",
+  "label": "hard_negative",
+  "id": "C84",
+  "silhouette": {
+   "iou": 0.5383,
+   "azim": 140,
+   "elev": 85,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 1,
+   "stone_layout": 1,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.8,
+  "verdict": "different",
+  "reason": "thin rose crossover bands alike, but an eye around a round halo is not a looping ribbon with a pave wave"
+ },
+ {
+  "stl": "rg190",
+  "photo": "rg190",
+  "label": "matched",
+  "id": "C85",
+  "silhouette": {
+   "iou": 0.6298,
+   "azim": 320,
+   "elev": 30,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same two interlaced wire loops with a single bezel at the top of a thin shank"
+ },
+ {
+  "stl": "rg173",
+  "photo": "rg180",
+  "label": "hard_negative",
+  "id": "C86",
+  "silhouette": {
+   "iou": 0.4703,
+   "azim": 200,
+   "elev": 85,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.75,
+  "verdict": "different",
+  "reason": "7 stones each, but a star flower with teardrop cut-outs is not a round pave plate on a bypass with a bezel below"
+ },
+ {
+  "stl": "sunflower",
+  "photo": "sunflower",
+  "label": "matched",
+  "id": "C87",
+  "silhouette": {
+   "iou": 0.8031,
+   "azim": 140,
+   "elev": -30,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same sunflower dome with granulated centre, rope petals and wire-grid shank"
+ },
+ {
+  "stl": "H6",
+  "photo": "H6",
+  "label": "tripo",
+  "id": "C88",
+  "silhouette": {
+   "iou": 0.6774,
+   "azim": 220,
+   "elev": 60,
+   "roll": 10
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3
+  },
+  "judge_verdict": "match",
+  "weighted": 3.9,
+  "verdict": "match",
+  "reason": "the same four-prong princess solitaire on a pave shank; the stone is solid metal and the pave is shallow"
+ },
+ {
+  "stl": "rg168",
+  "photo": "rg173",
+  "label": "hard_negative",
+  "id": "C89",
+  "silhouette": {
+   "iou": 0.3377,
+   "azim": 340,
+   "elev": 85,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.75,
+  "verdict": "different",
+  "reason": "a round pave plate on a bypass vs a crossover eye around a halo"
+ },
+ {
+  "stl": "scrollband",
+  "photo": "sunflower",
+  "label": "hard_negative",
+  "id": "C90",
+  "silhouette": {
+   "iou": 0.6845,
+   "azim": 60,
+   "elev": 0,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 4,
+   "proportions": 1,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.3,
+  "verdict": "different",
+  "reason": "a sunflower dome ring vs a straight wide band with scroll relief"
+ },
+ {
+  "stl": "ring008",
+  "photo": "ring008",
+  "label": "matched",
+  "id": "C91",
+  "silhouette": {
+   "iou": 0.4917,
+   "azim": 120,
+   "elev": -60,
+   "roll": 30
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4
+  },
+  "judge_verdict": "match",
+  "weighted": 4.0,
+  "verdict": "match",
+  "reason": "the same eye-shaped wire frame around a diagonal grid of pins"
+ },
+ {
+  "stl": "adcad323",
+  "photo": "stark",
+  "label": "hard_negative",
+  "id": "C92",
+  "silhouette": {
+   "iou": 0.4856,
+   "azim": 0,
+   "elev": -60,
+   "roll": 40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.6,
+  "verdict": "different",
+  "reason": "an octagonal crest signet vs an emerald-cut eternity row"
+ },
+ {
+  "stl": "gpd0006",
+  "photo": "panther",
+  "label": "cross_negative",
+  "id": "C93",
+  "silhouette": {
+   "iou": 0.6297,
+   "azim": 100,
+   "elev": 60,
+   "roll": 0
+  },
+  "scores": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0
+  },
+  "judge_verdict": "different",
+  "weighted": 0.0,
+  "verdict": "different",
+  "reason": "the reference is a ring, the candidate a pendant"
+ },
+ {
+  "stl": "pavedome",
+  "photo": "scrollband",
+  "label": "hard_negative",
+  "id": "C94",
+  "silhouette": {
+   "iou": 0.4543,
+   "azim": 80,
+   "elev": -60,
+   "roll": -40
+  },
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 1
+  },
+  "judge_verdict": "different",
+  "weighted": 1.1,
+  "verdict": "different",
+  "reason": "both wide bands, but acanthus relief panels are not segmented pave tiles"
+ }
+]
