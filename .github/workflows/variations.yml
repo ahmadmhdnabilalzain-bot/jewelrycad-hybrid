@@ -48,9 +48,14 @@ jobs:
         run: |
           gh release download bench-complex-v1 -p 'CB08.input.png' -p 'CB21.input.png' -D /tmp/bench
           stage=$(grep -oP '^stage=\K\S+' analysis/variations/RUN_GENERATE || echo round1)
-          if [ "$stage" = castability2 ] || [ "$stage" = image3d2 ]; then
+          if [ "$stage" = castability2 ] || [ "$stage" = image3d2 ] || [ "$stage" = final2 ]; then
             gh release download bench-complex-v1 -p 'CB08.glb' -p 'CB21.glb' -D /tmp/bench
             gh release download complex-multiview -p 'mermaid-single.glb' -D /tmp/mv
+            # designer STLs: the training zips and the vendor ZIPs inside them, unpacked as in phase1.yml
+            gh release download training-data-v1 -p training_designer_stl.zip -D /tmp/td
+            unzip -q /tmp/td/training_designer_stl.zip -d /tmp/tdx/designer
+            unzip -q /tmp/td/training_originals.zip -d /tmp/tdx/originals
+            find /tmp/tdx -name '*.zip' -print0 | while IFS= read -r -d '' z; do unzip -qo "$z" -d "${z%.zip}" || echo "::warning::could not unpack $z"; done
           fi
 
       - name: Generate concept images / run the round-2 stage (credit caps enforced by the ledgers)
@@ -63,7 +68,8 @@ jobs:
           stage=$(grep -oP '^stage=\K\S+' ../analysis/variations/RUN_GENERATE || echo round1)
           only=$(grep -oP '^only=\K\S+' ../analysis/variations/RUN_GENERATE || true)
           C="uv run python ../analysis/variations/calibrate.py"
-          A="--zip /tmp/td/training_originals.zip --bench /tmp/bench --mv /tmp/mv --model $model --only=$only"
+          B="--zip /tmp/td/training_originals.zip --bench /tmp/bench --mv /tmp/mv --data /tmp/tdx --model $model"
+          A="$B --only=$only"
           case "$stage" in
             round1)
               $C plan
@@ -72,6 +78,7 @@ jobs:
             all2) $C generate2 $A; $C grids2; $C report2 ;;
             image3d2) $C image3d2 $A; $C report2 ;;
             castability2) $C image3d2 $A; $C castability2 $A; $C report2 ;;  # image3d2: cache hits are free
+            final2) $C image3d2 $B; $C castability2 $A; $C generate2 $B; $C grids2; $C report2 ;;
             *) $C "$stage" $A ;;
           esac
 

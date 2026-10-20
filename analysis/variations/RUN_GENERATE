@@ -1,5 +1,5 @@
-Edit this file to run .github/workflows/variations.yml. Round 2 (issue #121): stage=probe2|all2|image3d2|castability2.
+Edit this file to run .github/workflows/variations.yml. Round 2 (issue #121): stage=probe2|all2|image3d2|castability2|final2.
 model=banana
-stage=castability2
-only=
-run=4
+stage=final2
+only=adcad323,r46
+run=5

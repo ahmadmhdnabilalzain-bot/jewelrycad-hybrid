@@ -252,7 +252,7 @@ IMAGE3D_ORDER = ["scrollband", "r46"]
 DESIGNER_STL = {  # training sets: the designer's STL of the same photo (analysis/pairs/<set>.json)
     "ring021": ["Ring021.stl"], "glbr0031": ["GLBR-0031.stl"], "rg168": ["1 (168).stl"],
     "adcad323": ["ADCAD-323.stl"], "gpd0006": ["GPD-0006.stl"], "r46": ["R46/01.stl", "R46/02.stl"],
-    "rg112": ["Rg112Nf.stl"], "scrollband": ["drnGNf.stl"], "mermaid": ["goddess-of-the-sea"]}
+    "rg112": ["Rg112Nf.stl"], "scrollband": ["drnGNf.stl"]}
 KIND2 = {"glbr0031": "bracelet", "gpd0006": "pendant", "love_bangle": "bracelet", "quatrefoil": "pendant",
          "cb21": "bracelet"}
 
@@ -399,21 +399,18 @@ def stage_image3d2(a):
     print(f"round 2 spent {budget.spent} / {CAP2}")
 
 
-def _zip_meshes(zf, names, tmp):
-    """Designer STL(s) of a set from training_originals.zip, matched by path suffix."""
+def _designer_meshes(root, names):
+    """Designer STL(s) of a set, found by path suffix under the unpacked training data (training_originals.zip,
+    training_designer_stl.zip and the vendor ZIPs inside them, unpacked as in phase1.yml)."""
     import trimesh
     import repair as R
+    files = [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.lower().endswith(".stl")]
     parts = []
     for want in names:
-        hits = [n for n in zf.namelist() if n.lower().endswith(".stl") and (n.endswith("/" + want) or n == want
-                                                                            or ("/" + want + "/") in "/" + n)]
+        hits = sorted(f for f in files if f.replace(os.sep, "/").endswith("/" + want))
         if not hits:
             raise FileNotFoundError(want)
-        for h in hits[:1] if want.endswith(".stl") else hits:
-            p = os.path.join(tmp, os.path.basename(h))
-            with open(p, "wb") as f:
-                f.write(zf.read(h))
-            parts.append(R.load_mesh(p))
+        parts.append(R.load_mesh(hits[0]))
     return trimesh.util.concatenate(parts)
 
 
@@ -426,8 +423,8 @@ def cast_one(args):
     try:
         if src[0] == "glb":
             mesh, floor = R.scale_to(R.load_mesh(src[1], units="none"), src[2]), True
-        elif src[0] == "zip":
-            mesh, floor = _zip_meshes(zipfile.ZipFile(src[1]), src[2], src[3]), False
+        elif src[0] == "data":
+            mesh, floor = _designer_meshes(src[1], src[2]), False
         else:  # iconic procedural mesh (analysis/variations/iconic.py), mm
             import iconic
             mesh = iconic.love_bangle() if k == "love_bangle" else iconic.quatrefoil()[0]
@@ -450,8 +447,6 @@ def stage_castability2(a):
     designer STL of the same photo for training sets, the procedural mesh for iconic sets) and the new Tripo
     GLB of every presented sculpt_3d variation. No credits."""
     import multiprocessing
-    import tempfile
-    tmp = tempfile.mkdtemp()
     r2 = json.load(open(ROUND2, encoding="utf-8")) if os.path.exists(ROUND2) else {}
     jobs = []
     for k in SETS2:
@@ -461,7 +456,7 @@ def stage_castability2(a):
             jobs.append((k, "source: cached Tripo GLB", kind, ("glb", os.path.join(d, s["source_3d"]["asset"]),
                                                                  NOMINAL_GLB_MM[s["source_3d"]["category"]])))
         elif s["source"] == "training":
-            jobs.append((k, "source: designer STL", kind, ("zip", a.zip, DESIGNER_STL[k], tmp)))
+            jobs.append((k, "source: designer STL", kind, ("data", a.data, DESIGNER_STL[k])))
         else:
             jobs.append((k, "source: procedural mesh", kind, ("iconic",)))
         for v in presented(k, r2) if k in r2 else []:
@@ -567,6 +562,7 @@ if __name__ == "__main__":
     ap.add_argument("--zip", help="training_originals.zip (generate, generate2, castability2)")
     ap.add_argument("--bench", default="/tmp/bench", help="bench-complex-v1 assets: CB*.input.png, CB*.glb")
     ap.add_argument("--mv", default="/tmp/mv", help="complex-multiview assets: mermaid-single.glb")
+    ap.add_argument("--data", default="/tmp/tdx", help="unpacked training data (castability2)")
     ap.add_argument("--work", default="/tmp/variations_work")
     ap.add_argument("--model", default=V.DEFAULT_MODEL)
     ap.add_argument("--only", default="", help="comma-separated sets")
