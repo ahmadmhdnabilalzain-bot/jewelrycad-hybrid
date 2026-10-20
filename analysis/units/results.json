@@ -294,7 +294,7 @@
   "wall": 0.09149,
   "old": 10.0,
   "new": 10.0,
-  "why": "cm\u2192mm (max extent 2.96 < 8, mean wall 0.0915 < 0.3)"
+  "why": "cm\u2192mm (max extent 2.96 < 8, mean wall 0.0915 < 0.16)"
  },
  {
   "file": "originals/3alola-earning1/3alola-earning1.stl",
@@ -305,7 +305,7 @@
   "wall": 0.09104,
   "old": 10.0,
   "new": 10.0,
-  "why": "cm\u2192mm (max extent 2.96 < 8, mean wall 0.091 < 0.3)"
+  "why": "cm\u2192mm (max extent 2.96 < 8, mean wall 0.091 < 0.16)"
  },
  {
   "file": "originals/GLBR-0013.stl",
@@ -492,7 +492,7 @@
   "wall": 0.13281,
   "old": 10.0,
   "new": 10.0,
-  "why": "cm\u2192mm (max extent 2.57 < 8, mean wall 0.133 < 0.3)"
+  "why": "cm\u2192mm (max extent 2.57 < 8, mean wall 0.133 < 0.16)"
  },
  {
   "file": "originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl",
@@ -503,7 +503,7 @@
   "wall": 0.13281,
   "old": 10.0,
   "new": 10.0,
-  "why": "cm\u2192mm (max extent 2.57 < 8, mean wall 0.133 < 0.3)"
+  "why": "cm\u2192mm (max extent 2.57 < 8, mean wall 0.133 < 0.16)"
  },
  {
   "file": "originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_215.obj",
@@ -514,7 +514,7 @@
   "wall": 0.13932,
   "old": 10.0,
   "new": 10.0,
-  "why": "cm\u2192mm (max extent 2.69 < 8, mean wall 0.139 < 0.3)"
+  "why": "cm\u2192mm (max extent 2.69 < 8, mean wall 0.139 < 0.16)"
  },
  {
   "file": "originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_215.stl",
@@ -525,7 +525,7 @@
   "wall": 0.13932,
   "old": 10.0,
   "new": 10.0,
-  "why": "cm\u2192mm (max extent 2.69 < 8, mean wall 0.139 < 0.3)"
+  "why": "cm\u2192mm (max extent 2.69 < 8, mean wall 0.139 < 0.16)"
  },
  {
   "file": "originals/dragon.stl",

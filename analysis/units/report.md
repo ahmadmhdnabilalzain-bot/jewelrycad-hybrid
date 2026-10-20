@@ -2,7 +2,7 @@
 
 55 meshes read (0 unreadable). Read as cm: 12. Decisions changed from the old extent-only rule: 0.
 
-Walls of the cm files (file units): max 0.1393. Smallest wall of a file under 8 read as mm: 0.0000.
+Mean walls (file units): cm files 0.0910–0.1393; mm files 0.1798–1.2111. Files under 8 read as mm: 0. Limit WALL_CM_MAX = 0.16.
 
 | file | faces | extent | wall 2V/A | old | new | reason |
 |---|---|---|---|---|---|---|
@@ -12,12 +12,12 @@ Walls of the cm files (file units): max 0.1393. Smallest wall of a file under 8 
 | originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_185.stl | 386420 | 2.318 | 0.12 | ×10 | ×10 | cm→mm (max extent 2.32 < 2.5: too small for mm) |
 | originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_195.obj | 386420 | 2.44 | 0.1263 | ×10 | ×10 | cm→mm (max extent 2.44 < 2.5: too small for mm) |
 | originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_195.stl | 386420 | 2.44 | 0.1263 | ×10 | ×10 | cm→mm (max extent 2.44 < 2.5: too small for mm) |
-| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.obj | 386420 | 2.565 | 0.1328 | ×10 | ×10 | cm→mm (max extent 2.57 < 8, mean wall 0.133 < 0.3) |
-| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl | 386420 | 2.565 | 0.1328 | ×10 | ×10 | cm→mm (max extent 2.57 < 8, mean wall 0.133 < 0.3) |
-| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_215.obj | 386420 | 2.691 | 0.1393 | ×10 | ×10 | cm→mm (max extent 2.69 < 8, mean wall 0.139 < 0.3) |
-| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_215.stl | 386420 | 2.691 | 0.1393 | ×10 | ×10 | cm→mm (max extent 2.69 < 8, mean wall 0.139 < 0.3) |
-| originals/3alola-earning1/3alola-earning1-without.stl | 990264 | 2.955 | 0.09149 | ×10 | ×10 | cm→mm (max extent 2.96 < 8, mean wall 0.0915 < 0.3) |
-| originals/3alola-earning1/3alola-earning1.stl | 995980 | 2.955 | 0.09104 | ×10 | ×10 | cm→mm (max extent 2.96 < 8, mean wall 0.091 < 0.3) |
+| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.obj | 386420 | 2.565 | 0.1328 | ×10 | ×10 | cm→mm (max extent 2.57 < 8, mean wall 0.133 < 0.16) |
+| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl | 386420 | 2.565 | 0.1328 | ×10 | ×10 | cm→mm (max extent 2.57 < 8, mean wall 0.133 < 0.16) |
+| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_215.obj | 386420 | 2.691 | 0.1393 | ×10 | ×10 | cm→mm (max extent 2.69 < 8, mean wall 0.139 < 0.16) |
+| originals/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_215.stl | 386420 | 2.691 | 0.1393 | ×10 | ×10 | cm→mm (max extent 2.69 < 8, mean wall 0.139 < 0.16) |
+| originals/3alola-earning1/3alola-earning1-without.stl | 990264 | 2.955 | 0.09149 | ×10 | ×10 | cm→mm (max extent 2.96 < 8, mean wall 0.0915 < 0.16) |
+| originals/3alola-earning1/3alola-earning1.stl | 995980 | 2.955 | 0.09104 | ×10 | ×10 | cm→mm (max extent 2.96 < 8, mean wall 0.091 < 0.16) |
 | originals/GPD-0006.stl | 15972 | 10.96 | 0.4725 | ×1 | ×1 | mm (max extent 11 ≥ 8) |
 | originals/1 (230).stl | 40130 | 20.41 | 0.4779 | ×1 | ×1 | mm (max extent 20.4 ≥ 8) |
 | originals/1 (158).stl | 39506 | 20.56 | 0.5352 | ×1 | ×1 | mm (max extent 20.6 ≥ 8) |
