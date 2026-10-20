@@ -2,10 +2,11 @@
 
 usage: uv run python tools/tripo_generate.py [--only H1] [--model v3.1-20260211]
 API: https://developers.tripo3d.com/en/docs/generation-image-to-model (checked 2026-10-20)
-Reads TRIPO_API_KEY from .env (never printed). Writes phase0/tripo/<H>.glb + <H>.task.json.
+Reads TRIPO_API_KEY from the environment or .env (never printed). Writes phase0/tripo/<H>.glb + <H>.task.json.
 Skips designs whose GLB already exists, so reruns don't spend credits.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -13,7 +14,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
-PHOTOS = Path('C:/Users/Opera/jewelrycad-training-data/blind_holdout/photos')
+PHOTOS = ROOT / 'data' / 'holdout' / 'photos'  # from release blind-holdout-v1/holdout_photos.zip
 OUT = ROOT / 'phase0' / 'tripo'
 BASE = 'https://openapi.tripo3d.com/v3'
 HOLDOUT = {  # from analysis/BLIND_HOLDOUT.md
@@ -24,11 +25,14 @@ HOLDOUT = {  # from analysis/BLIND_HOLDOUT.md
 
 
 def api_key():
-    for line in (ROOT / '.env').read_text(encoding='utf-8').splitlines():
+    if os.environ.get('TRIPO_API_KEY'):  # GitHub Actions secret
+        return os.environ['TRIPO_API_KEY']
+    env = ROOT / '.env'
+    for line in (env.read_text(encoding='utf-8').splitlines() if env.exists() else []):
         k, _, v = line.partition('=')
         if k.strip() == 'TRIPO_API_KEY':
             return v.strip().strip('"\'')
-    sys.exit('TRIPO_API_KEY not found in .env')
+    sys.exit('TRIPO_API_KEY not set (env var or .env)')
 
 
 def check(r):

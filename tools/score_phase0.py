@@ -16,7 +16,7 @@ import trimesh
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = Path('C:/Users/Opera/jewelrycad-training-data/blind_holdout/targets')
+TARGETS = ROOT / 'data' / 'holdout' / 'targets'  # from release blind-holdout-v1/holdout_targets.zip
 TARGET = {'H1': 'Rng083A.stl', 'H2': '1 (165).stl', 'H3': '1 (240).stl', 'H4': 'GLBR-0023.stl',
           'H5': '12#10013P.stl', 'H6': 'princess-cut-diamond-engagement-ring-cad-model20260909-1-cvllzt.zip',
           'H7': '001.stl'}
