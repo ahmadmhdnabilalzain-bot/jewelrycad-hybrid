@@ -21,13 +21,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
 import render as R  # noqa: E402
 
-# design id: (file name under src, gold colour, karat, kind, note)
+# GLBR-0020 was tried and dropped: like GLBR-0031/0013 in examples.py it is a layout of cast parts, not a
+# catalogue subject (fill 0.08-0.10 on the front and top views).
+# design id: (file name(s) under src, gold colour, karat, kind, note)
 DESIGNS = {
     "mermaid": ("STL....stl", "yellow", "18k", "ring", "goddess-of-the-sea mermaid ring (ledger #48 minimum)"),
     "panther_ring": ("03.stl", "yellow", "22k", "ring", "crouched full-body panther ring"),
     "dragon": ("dragon.stl", "yellow", "21k", "ring", "dragon signet"),
     "panther_bracelet": ("20.stl", "yellow", "18k", "bracelet", "pavé panther heads bracelet centre, oval link"),
-    "glbr0020": ("GLBR-0020.stl", "rose", "18k", "bracelet", "link bracelet, cast parts"),
+    "ee_bangle": (("EE1.stl", "EE2.stl"), "yellow", "22k", "bracelet",
+                  "hinged braided oval bangle, both cast halves in place (sprue runners included)"),
     "pendant10010": ("12#10010P.stl", "yellow", "21k", "pendant", "pendant with bail"),
     "earring_3alola": ("3alola-earning1.stl", "yellow", "22k", "earring", "Gulf drop earring"),
     "rg188": ("1 (188).stl", "rose", "18k", "ring", "7-stone flower cluster (the #79 reference)"),
@@ -41,15 +44,16 @@ def run(src: Path, out: Path, preset: str, only=None) -> list:
     for did, (fname, colour, karat, kind, note) in DESIGNS.items():
         if only and did not in only:
             continue
-        path = next(src.rglob(fname), None)
-        if path is None:
-            print(f"skip {did}: {fname} not under {src}")
+        names = (fname,) if isinstance(fname, str) else fname
+        paths = [next(src.rglob(n), None) for n in names]
+        if None in paths:
+            print(f"skip {did}: {names} not under {src}")
             continue
         t0 = time.time()
-        mesh = trimesh.load(path, force="mesh")
+        mesh = trimesh.util.concatenate([trimesh.load(p, force="mesh") for p in paths])
         files = R.render_job(mesh, [], out / did, metal=colour, karat=karat, preset=preset, name=did, kind=kind)
         rep = json.loads((out / did / "render_report.json").read_text())
-        rep.update(design=did, file=fname, note=note, karat=karat, colour=colour, faces=len(mesh.faces),
+        rep.update(design=did, file=" + ".join(names), note=note, karat=karat, colour=colour, faces=len(mesh.faces),
                    offered=[f.name for f in files], total_s=round(time.time() - t0, 1))
         (out / did / "render_report.json").write_text(json.dumps(rep, indent=1))
         rows.append(rep)

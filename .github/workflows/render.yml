@@ -190,7 +190,7 @@ jobs:
           (cd /tmp/td && sha256sum -c training.sha256)
           mkdir -p data
           unzip -q /tmp/td/training_originals.zip -x '*.zip' -d data
-          unzip -q /tmp/td/training_designer_stl.zip '*20.stl' -d data/designer
+          unzip -q /tmp/td/training_designer_stl.zip '*/20.stl' '*EE1.stl' '*EE2.stl' -d data/designer
           unzip -q /tmp/td/training_originals.zip goddess-of-the-sea.zip 3alola-earning1.zip -d /tmp/td
           unzip -q /tmp/td/3alola-earning1.zip 3alola-earning1.stl -d data/earring
           unzip -q /tmp/td/goddess-of-the-sea.zip -d /tmp/td/mermaid
