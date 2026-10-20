@@ -21,9 +21,9 @@
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.626,
+     "plate_under_strokes_p10_mm": 2.636,
      "web_inside_letters_mm": 0.215,
-     "spacing_shift_mm": 1.285,
+     "spacing_shift_mm": 1.125,
      "mode": "intaglio",
      "depth_mm": 0.215,
      "rings": 7
@@ -32,9 +32,9 @@
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.73,
+     "plate_under_strokes_p10_mm": 2.742,
      "web_inside_letters_mm": 0.215,
-     "spacing_shift_mm": 0.38,
+     "spacing_shift_mm": 0.28,
      "mode": "intaglio",
      "depth_mm": 0.215,
      "rings": 9
@@ -69,12 +69,12 @@
      "stroke": 0.25,
      "score": 0.319,
      "offsets": [
-      -0.608,
-      -0.332,
+      -0.548,
       -0.272,
-      -0.008,
-      0.543,
-      0.677
+      -0.212,
+      -0.048,
+      0.503,
+      0.577
      ]
     },
     {
@@ -94,11 +94,11 @@
      "stroke": 0.25,
      "score": 0.404,
      "offsets": [
-      -0.133,
-      -0.131,
-      -0.128,
-      0.147,
-      0.246
+      -0.073,
+      -0.071,
+      -0.068,
+      0.207,
+      0.006
      ]
     }
    ],
@@ -113,11 +113,11 @@
       0.404
      ],
      "shared_height": 1.179,
-     "candidates": {
-      "1.510": 3.314,
-      "1.179": 3.932,
-      "1.359": 3.692
-     },
+     "anchor": "DOORS",
+     "support": [
+      1.533,
+      2.019
+     ],
      "scores": [
       0.319,
       0.404
@@ -127,24 +127,24 @@
   },
   "watertight": true,
   "bodies": 1,
-  "faces": 396112,
-  "volume_change_mm3": 0.491,
+  "faces": 398776,
+  "volume_change_mm3": 0.359,
   "measured": {
    "stroke": {
-    "area_mm2": 96.934,
-    "components": 32,
+    "area_mm2": 97.255,
+    "components": 29,
     "stroke_width_mm": {
-     "p5": 0.137,
+     "p5": 0.166,
      "p50": 0.275
     },
-    "thin_fraction_below_0.25": 0.0345,
-    "web_area_below_0.35_mm2": 1.766
+    "thin_fraction_below_0.25": 0.036,
+    "web_area_below_0.35_mm2": 1.66
    },
    "mode": "intaglio",
    "depth_mm": {
     "p10": 0.215,
-    "p50": 0.366,
-    "max": 1.108
+    "p50": 0.477,
+    "max": 1.11
    }
   },
   "read_back": [
@@ -153,12 +153,12 @@
     "expected": "SECRET",
     "ok": true,
     "glyph_iou": [
-     0.811,
+     0.781,
+     0.815,
      0.806,
-     0.799,
-     0.838,
-     0.816,
-     0.782
+     0.83,
+     0.817,
+     0.688
     ]
    },
    {
@@ -167,10 +167,10 @@
     "ok": true,
     "glyph_iou": [
      0.854,
-     0.842,
-     0.822,
-     0.851,
-     0.757
+     0.835,
+     0.838,
+     0.713,
+     0.711
     ]
    }
   ],
@@ -223,14 +223,14 @@
     "bodies": 1,
     "thickness": {
      "p5_mm": 1.233,
-     "p50_mm": 2.244,
+     "p50_mm": 2.241,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 5,
+     "n_porosity_risk": 4,
      "n_severe": 0,
-     "n_suggested_sprues": 6
+     "n_suggested_sprues": 5
     },
     "print": {
      "reasons": [
@@ -246,7 +246,7 @@
     "grams_18k_yellow_nominal": 13.86
    }
   },
-  "seconds": 119.5
+  "seconds": 87.2
  },
  "CB08": {
   "id": "CB08",
