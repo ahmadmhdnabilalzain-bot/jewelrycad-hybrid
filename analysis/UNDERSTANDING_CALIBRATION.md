@@ -1,8 +1,10 @@
 # Phase 2 calibration: photo → DesignSpec → recommended dimensions
 
-**Verdict (round v4, §11): setting type meets the exit on a fresh blind set, 23/23 (100 %), and piece type
-24/24. Stone count does not: 13/16 (81 %).** The three count misses all have named causes (§11.3). The v4 round
-was scored on synthetic pieces, not on customer photos (caveats in §11.4). The two-reader rounds on the 29
+**Verdict (round v5, §12): the PLAN Phase 2 exit is met on a fresh blind set of 24 synthetic pieces.** Piece
+type 24/24, stone count within ±10 % 18/18, setting type 23/23. Round v4 (§11) had missed stone count, 13/16;
+rubric v5 fixed the cause, short bead-set rows derived from the plate instead of counted (§11.3). Both rounds were
+scored on synthetic pieces, not on customer photos (caveats in §11.4, which apply to v5 too). Counts of large
+pavé fields (above 20) are outside the exit tolerance and still overshoot (§12.3). The two-reader rounds on the 29
 training photos are kept below, unchanged.
 
 | PLAN Phase 2 exit | Target | Reader 1, blind (29 training photos) | Reader 2, blind and independent | Met? |
@@ -409,6 +411,8 @@ and the eye count was correct.
 
 **Proposed rule 12 fix for the next round** (not applied here; it would be tuned on this set): keep the eye count
 for a single row of up to 20 stones the reader can see one by one, and derive the count only for 2-D fields.
+Applied as rubric v5 and scored blind in §12. Re-scored under v5, this set gives 15/16 (V04 stays wrong); that is
+in-sample and not a score.
 
 **Large pavé fields (above 20, not part of the exit tolerance).** Derived counts overshoot badly: V24 187 vs 49,
 V13 191 vs 110, V20 138 vs 76. On these fields the eye counts were closer: 79, 127 and 80. Arc lengths read too
@@ -445,3 +449,83 @@ replaces the photo size of that group, with the photo size kept in `how`.
 - Tested in `engine/test_recommend.py` (`test_measured_seat_beats_photo_ratio`).
 
 The seat **detector** on a Tripo mesh, which supplies those widths, is a separate follow-up.
+
+## 12. Round v5: rubric v5 scored blind on 24 fresh pieces (#98)
+
+### 12.1 What changed (rubric v5, rule 12)
+
+A single row of up to 20 stones keeps the reader's eye count (`stone_count.ROW_EYE_MAX`,
+`stone_count.eye_counted`). The count derived from `field_rel` is only a cross-check, written to `notes`
+("Eye counts kept: …"). Longer rows and 2-D fields are still derived. The rubric text also says how to count such a
+row: count the stone tables, not the beads or bars (a row with a bead at each end has one bead more than stones),
+and measure `field_rel` edge to edge of the outer stones, not of the plate. Committed in PR #172 before any v5
+case existed.
+
+### 12.2 Protocol and result
+
+The protocol is §11.1 with `--round 5`:
+- `blind_v4.py prepare --round 5 --n 24 --seed 598`, with seeds of round v4 excluded and case ids `W01 … W24`.
+- This session read the 24 PNGs (and enlarged crops of them) and committed `readings_v5.json` (`ef89a67`).
+  Only then was the sealed list opened and scored.
+- Scoring: `blind_v4.py score --round 5`, which writes `results_v5.json` and `blind_v5_cases.json`.
+
+| PLAN Phase 2 exit | Target | Round v5, blind (24 fresh pieces) | Met? |
+|---|---|---|---|
+| Piece type | 100 % | **100 %** (24/24) | ✅ |
+| Stone count within ±10 % (counts ≤ 20) | all | **100 %** (18/18) | ✅ |
+| Setting type | ≥ 90 % | **100 %** (23/23 pieces with stones) | ✅ |
+
+**What the set contained:**
+- bead-set bar rows ×3 (3, 5 and 7 stones)
+- a bead-set row on the band ×1 (12 stones)
+- channel rows ×3
+- claw halos ×4 (three rings, one pendant)
+- claw clusters ×4: two 1+5 without shoulders, and a 1+5 and a 1+6 with pavé shoulders
+- prong solitaires ×3
+- bezel ×3: two solitaires (one with pavé shoulders) and a pendant over a lattice
+- tension ×1
+- a pavé field on a band ×1
+- a pavé pendant plate ×1
+- an engraved signet with no stones ×1
+
+**The rule change was what decided it.** Under the v4 rule the four short rows derive one stone too many each
+(W01 8/7, W07 13/12, W16 4/3, W19 6/5). Two of them, of 3 and 5 stones, have zero tolerance, so v4 would have
+scored 16/18 (89 %). Every row's eye count was exact.
+
+**Halo counts were within tolerance but not exact:** W02 21/20, W10 19/18, W18 21/19. The reader counted claw
+tips and added the centre.
+
+**Exact taxonomy type was right on 17/24.**
+- Bar heads ×3: read as ring.band; the truth is ring.five_stone. This is the same as v4.
+- Channel rows ×3: read as ring.band; the truth is ring.eternity.half.
+- The pavé pendant plate and the claw-halo pendant: read as geometric and medallion, the truth the other way
+  round.
+
+None of these is scored by the exit (category is).
+
+### 12.3 Large pavé fields still overshoot (outside the exit, follow-up)
+
+Fields above 20 stones are not in the exit tolerance, but the construction lays exactly the count the
+understanding reports, so the error matters later.
+
+| case | truth | derived (rule 12) | eye |
+|---|---|---|---|
+| W04 cluster + pavé shoulders | 145 | 227 (+57 %) | 167 (+15 %) |
+| W09 bezel + pavé shoulders | 53 | 153 (+189 %) | 91 (+72 %) |
+| W14 pavé pendant plate | 80 | 224 (+180 %) | 130 (+63 %) |
+| W17 cluster + pavé shoulders | 32 | 150 (+369 %) | 106 (+231 %) |
+| W24 pavé field on a band | 32 | 36 (+13 %) | 32 (exact) |
+
+- The flat field seen square-on (W24) derives within 13 %.
+- Every curved shoulder and the plate overshoot by 1.6–4.7×, worse than the eye count.
+- Round v4 showed the same (V24, V13, V20).
+- The likely causes are those of §11.3. The arc length is read too long on shoulders seen at an angle, and
+  `field_count` treats a bead-set shoulder (beads and stones alternating along rails) as a dense hex field.
+- This is filed as a follow-up. It is not fixed here, because the fix would be tuned on this set.
+
+### 12.4 Caveats
+
+§11.4 applies unchanged: synthetic pieces, a preview renderer, one reader, and a reader who knows the generator's
+label conventions. That reader had also seen round v4's cases and truth. The exit is met on the engine's own
+building blocks. A customer-photo score still needs the sealed holdout `score` stage, or a new training batch with
+designer STLs.
