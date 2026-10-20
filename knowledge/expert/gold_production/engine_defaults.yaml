@@ -1,0 +1,290 @@
+# What the engine should use for gold production. Decided from the CSVs in this folder, compared against
+# analysis/CONVENTIONS.md and the merged knowledge/expert/* (see vs_existing.csv).
+# Founder rules: the product is ALWAYS gold (18k/21k/22k, rarely 14k; other metals only on explicit request);
+# where a source and the designers' production-proven files disagree, the designer files win.
+# Every number lists the CSV row ids it rests on (`rows`); validate.py checks they exist and that each
+# density equals its cited row. "derived" rows are our own calculation from cited inputs (confidence L).
+# Units: mm, g/cm3, degC unless stated.
+
+version: 2026-10-20
+
+default_metal: gold_18k_yellow
+allowed_karats: [18, 21, 22, 14]       # order = how often customers ask (founder)
+other_metals: only on explicit customer request (densities in knowledge/expert/metals_casting/alloys.csv)
+
+# --- 1. Metals: densities for the weight estimate (g = union volume mm3 x density / 1000) ---------------
+metals:
+  gold_22k_yellow:
+    karat: 22
+    fineness: 916
+    colour: yellow
+    density_g_cm3: 17.8
+    density_row: au22y.density.cookson_ds
+    spread: [17.6, 17.9]
+    rows: [au22y.density.cookson_ds, au22y.density.ore, au22y.density.cameo_b, au22y.density.derived]
+    stamp: "22K 916"
+    note: the Gulf, Indian and Turkish (22 ayar) staple; always yellow
+  gold_21k_yellow:
+    karat: 21
+    fineness: 875
+    colour: yellow
+    density_g_cm3: 17.06
+    density_row: au21y.density.derived_7030
+    spread: [16.9, 17.2]
+    rows: [au21y.density.derived_7030, au21y.density.derived_5050, au21y.density.patent]
+    stamp: "21K 875"
+    note: >-
+      no supplier publishes a 21k density; derived by the inverse rule of mixtures (Au87.5, Cu:Ag 70:30), which
+      reproduces the published 22k (17.77 vs 17.8) and 18k (15.47 vs 15.5) values. A patent quotes 17.006.
+      21k (875) is a Gulf fineness: UAE, Saudi Arabia, Oman, Qatar, Bahrain and Turkey mark it; the Vienna
+      Convention (CCM) and India (BIS) have no 875 grade.
+  gold_18k_yellow:
+    karat: 18
+    fineness: 750
+    colour: yellow
+    density_g_cm3: 15.5
+    density_row: au18y.density.cookson_kk
+    spread: [15.1, 15.6]
+    rows: [au18y.density.cookson_kk, au18y.density.cookson_hcb, au18y.density.stuller, au18y.density.derived_kk,
+           au18y.density.shapeways]
+    stamp: "18K 750"
+    note: Zn-free alloys; zinc-bearing casting alloys run 15.1-15.3. Same value as engine/export.py today
+  gold_18k_rose:
+    karat: 18
+    fineness: 750
+    colour: rose
+    density_g_cm3: 15.18
+    density_row: au18r.density.stuller
+    spread: [15.18, 15.3]
+    rows: [au18r.density.stuller, au18r.density.cookson_rp]
+    stamp: "18K 750"
+  gold_18k_white_pd:
+    karat: 18
+    fineness: 750
+    colour: white (palladium, nickel-free)
+    density_g_cm3: 16.0
+    density_row: au18wpd.density.cookson_nf
+    spread: [15.8, 16.3]
+    rows: [au18wpd.density.cookson_nf, au18wpd.density.cookson_mw, au18wpd.density.cookson_sw,
+           au18wpd.density.cookson_aa225]
+    stamp: "18K 750"
+    note: the default white (nickel rules for piercing parts, EU/UK). Casts ~300 C hotter than yellow 18k
+  gold_18k_white_ni:
+    karat: 18
+    fineness: 750
+    colour: white (nickel)
+    density_g_cm3: 14.64
+    density_row: au18wni.density.stuller
+    spread: [14.4, 14.8]
+    rows: [au18wni.density.stuller, au18wni.density.argen_tradvan, au18wni.density.cookson_wnc]
+    stamp: "18K 750"
+  gold_14k_yellow:
+    karat: 14
+    fineness: 585
+    colour: yellow
+    density_g_cm3: 13.07
+    density_row: au14y.density.stuller
+    spread: [12.7, 13.5]
+    rows: [au14y.density.stuller, au14y.density.cookson_ay, au14y.density.argen]
+    stamp: "14K 585"
+    note: >-
+      UAE/Dubai DCL and Turkey list 14k as 583; a 585 alloy meets a 583 mark, so cast 585 everywhere
+      (density difference about -0.02). engine/export.py uses 13.1 today
+  gold_14k_rose:
+    karat: 14
+    fineness: 585
+    colour: rose
+    density_g_cm3: 13.26
+    density_row: au14r.density.stuller
+    spread: [12.92, 13.6]
+    rows: [au14r.density.stuller, au14r.density.umicore, au14r.density.argen]
+    stamp: "14K 585"
+  gold_14k_white_ni:
+    karat: 14
+    fineness: 585
+    colour: white (nickel)
+    density_g_cm3: 12.61
+    density_row: au14wni.density.stuller
+    spread: [12.61, 12.9]
+    rows: [au14wni.density.stuller, au14wni.density.cookson_aw, au14wni.density.argen_ultra]
+    stamp: "14K 585"
+  gold_14k_white_pd:
+    karat: 14
+    fineness: 585
+    colour: white (palladium)
+    density_g_cm3: 14.5
+    density_row: au14wpd.density.cookson_nf
+    spread: [14.5, 14.7]
+    rows: [au14wpd.density.cookson_nf, au14wpd.density.argen]
+    stamp: "14K 585"
+
+weight:
+  formula: "g = union volume (mm3) x density / 1000; sprues, struts and other sacrificial geometry excluded"
+  spec_sheet_shows: "ordered metal in bold, plus 22k, 21k, 18k and 14k yellow for comparison"
+  rows: [au18y.density.cookson_kk, au22y.density.cookson_ds, au21y.density.derived_7030, au14y.density.stuller]
+  note: weights are estimates; Turkish and Indian casters price per gram, so print them to 0.01 g
+  price_basis_rows: [ffr.tr.mucevherdokum.pricing]
+
+# --- 2. Per-karat minimum dimensions ----------------------------------------------------------------------
+# No supplier, bureau or standard publishes per-karat minimums. The multipliers below are DERIVED (rows
+# min.*.derived, confidence L): equal yield load to the 18k part, hardness as the proxy for yield
+# (22k cast ~60-80 HV, 21k ~97 HV interpolated, 18k ~149 HV). Round parts scale with R^(1/3), flat sections
+# and pins with R^(1/2).
+#
+# Founder rule: the designer floors (analysis/CONVENTIONS.md) stay the floors. How the engine uses this:
+#   - recommend: when the ordered karat is 21k/22k, the structural parts the ENGINE generates (prongs, shank,
+#     bezel, beads, ear-post seat, hinge pin, jump-ring eyes) are max(designer default, designer default x mult).
+#   - castability: never FAIL a piece on these multipliers (a designer file must still pass); a structural part
+#     below designer floor x mult gets a SOFT_KARAT warning on the spec sheet.
+#   - never applied to filigree/lace, pave plates or decorative wire (designer gauge kept, founder rule).
+karat_multipliers:
+  rows: [ratio.strength.22k.derived, ratio.strength.21k.derived, ratio.strength.18k.derived,
+         ratio.strength.14k.derived, hv.18k.ascast.shapeways, hv.22k.ascast.fischerbuhner, hv.22k.legor.casting,
+         hv.21k.derived]
+  round:          # prong diameter, pave bead, ear post, jump-ring / link wire
+    22: 1.23
+    21: 1.15
+    18: 1.0
+    14: 1.0
+    rows: [min.prong.22k.derived, min.prong.21k.derived, min.bead.22k.derived, min.earpost.22k.derived,
+           min.jumpring.22k.derived, min.jumpring.21k.derived]
+  flat:           # shank thickness, bezel wall, structural wall, hinge pin
+    22: 1.36
+    21: 1.24
+    18: 1.0
+    14: 1.0
+    rows: [min.shank.22k.derived, min.shank.21k.derived, min.wall.22k.derived, min.bezel.22k.derived,
+           min.hingepin.22k.derived, min.hingepin.21k.derived]
+  not_scaled: [filigree, lace, pave_plate, decorative_wire, engraving]
+  note: 14k is clamped to 1.0 (stronger than 18k; published floors are castability floors, not strength)
+
+minimums_mm:      # designer floor (CONVENTIONS) -> engine value per karat = floor x multiplier, rounded up to 0.05
+  prong_diameter_small_stones: {floor: 0.55, kind: round, by_karat: {22: 0.70, 21: 0.65, 18: 0.55, 14: 0.55},
+                                rows: [min.prong.18k.stuller, min.prong.22k.derived, min.prong.21k.derived],
+                                designer: "CONVENTIONS §3 claw row (0.55-0.62, stones <= 1.6)"}
+  prong_waist: {floor: 0.50, kind: round, by_karat: {22: 0.65, 21: 0.60, 18: 0.50, 14: 0.50},
+                rows: [min.prong.18k.stuller, min.prong.22k.derived], designer: "CONVENTIONS §3 waisted mid 0.51-0.55"}
+  shank_thickness_fashion: {floor: 1.0, kind: flat, by_karat: {22: 1.40, 21: 1.25, 18: 1.0, 14: 1.0},
+                            rows: [min.shank.18k.stuller, min.shank.22k.derived, min.shank.21k.derived],
+                            designer: "CONVENTIONS §2 thin fashion shank 1.00"}
+  shank_thickness_classic: {floor: 1.7, kind: flat, by_karat: {22: 2.35, 21: 2.15, 18: 1.7, 14: 1.7},
+                            rows: [min.shank.18k.stuller, min.shank.22k.derived],
+                            designer: "CONVENTIONS §2 classic 1.7-2.1 (22k/21k values sit above the measured band)"}
+  bezel_wall_base: {floor: 0.45, kind: flat, by_karat: {22: 0.65, 21: 0.60, 18: 0.45, 14: 0.45},
+                    rows: [min.bezel.18k.stuller, min.bezel.22k.derived, min.bezel.21k.derived],
+                    designer: "CONVENTIONS §3 tube wall 0.4-0.5 at the base"}
+  pave_bead: {floor: 0.43, kind: round, by_karat: {22: 0.55, 21: 0.50, 18: 0.43, 14: 0.43},
+              rows: [min.bead.18k.stuller, min.bead.22k.derived, min.bead.21k.derived],
+              designer: "CONVENTIONS §3 beads 0.43-0.65", note: "22k: 4 beads per stone, no micro-pave below 1.0 mm stones"}
+  ear_post_diameter: {floor: 0.80, kind: round, by_karat: {22: 1.0, 21: 0.95, 18: 0.80, 14: 0.80},
+                      rows: [min.earpost.general.ore, min.earpost.22k.derived, min.earpost.21k.derived],
+                      designer: "sizing_findings: bought post 0.76/0.80",
+                      note: "posts are bought; the spec sheet asks for a same-karat hard post of this diameter"}
+  hinge_pin: {kind: flat, multiplier_only: true, rows: [min.hingepin.22k.derived, min.hingepin.21k.derived]}
+  filigree_wire: {floor: 0.25, kind: not_scaled, rows: [min.wall.18k.stuller],
+                  designer: "CONVENTIONS §4 founder rule: floor = what designers ship"}
+  pave_plate: {floor: 0.40, kind: not_scaled, rows: [min.wall.18k.stuller], designer: "CONVENTIONS §3"}
+
+functional_parts:
+  springs_clasp_tongues_lever_backs:
+    22: "not cast in conventional 22k: bought same-karat hard/work-hardened part, or spec a hard 22k alloy"
+    21: avoid cast springs; same as 22k
+    18: work-hardened or age-hardened stock
+    14: ok
+    rows: [min.spring.22k.derived, min.spring.21k.derived, min.spring.18k.derived, min.spring.14k.derived,
+           hv.22k.co.aged.fischerbuhner, hv.22k.mintek.peak]
+  tension_setting: {22: not_allowed, 21: not_allowed, 18: special alloy only, 14: special alloy only,
+                    rows: [min.tension.22k.derived, min.tension.21k.derived, min.tension.18k.derived]}
+  diamond_claw_settings_in_22k:
+    value: "allowed with the karat multipliers; spec sheet recommends a hard 22k casting alloy (e.g. Legor hard 22k, 100->120 HV aged) or proposes 18k for the piece"
+    rows: [sec.diamond.18k.pref, sec.22k.prongtips, sec.kundan.24kfoil, hv.22k.legor.casting]
+    note: an 18k or platinum head on a 22k piece breaks the single-fineness hallmark (see hallmarking)
+
+# --- 3. Hallmarking and fineness -------------------------------------------------------------------------
+hallmarking:
+  cast_margin_per_mille: {value: 3, rows: [x.cast.margin.derived, it.cast.753, us.tol.unsoldered],
+                          note: "cast 3-5 per mille above the mark; most target markets allow zero negative tolerance"}
+  zero_negative_tolerance: {regions: [India, Vienna Convention, Italy, Turkey, Saudi Arabia],
+                            rows: [in.tolerance, vc.tolerance, it.tolerance, tr.tolerance, sa.tolerance.removed]}
+  solder_and_findings:
+    rule: "every part, solder and bought finding at the article's fineness; otherwise mark the lower karat"
+    rows: [vc.solder, in.solder.grades, in.findings.rule, x.findings.match.derived, uk.solder.s4, us.tol.soldered]
+  fineness_by_region:
+    UAE: {value: [999, 916, 875, 750, 666, 583, 500], rows: [ae.fineness.dcl, ae.fineness.law, ae.fineness.14k.conflict]}
+    Saudi_Arabia: {value: [999.9, 916, 875, 750], rows: [sa.fineness]}
+    Oman: {value: [916, 875, 750], rows: [om.fineness]}
+    Qatar: {value: [999.9, 916, 875, 750], rows: [qa.fineness]}
+    Turkey: {value: [916, 875, 750, 585], rows: [tr.fineness], note: "14 ayar 583 or 585 unconfirmed"}
+    India: {value: [585, 750, 833, 916, 958, 995], rows: [in.fineness.2022, in.fineness.9k], note: "no 21k grade"}
+    Italy: {value: [750, 585, 375], rows: [it.fineness]}
+    Vienna_Convention: {value: [999, 916, 750, 585, 375], rows: [vc.fineness], note: "no 875: 21k cannot get the CCM"}
+    Hong_Kong: {value: [333, 375, 500, 585, 625, 750], rows: [hk.scope], note: "hallmarking not mandatory"}
+  mark_area:
+    value: "reserve a flat >= 3 x 1 mm patch on a concealed face (inside shank bottom) for the karat stamp / laser mark; India also needs room for BIS mark + grade + 6-char HUID"
+    rows: [in.mark.components, in.huid, it.mark.id]
+    note: patch size from metals_casting NEW item 4 (our proposal, not a published size)
+  spec_sheet_warns:
+    - {when: "karat 21 and destination EU/UK/India", text: "875 is not a legal grade there", rows: [vc.fineness, in.fineness.2022]}
+    - {when: "mixed-karat parts", text: "piece must be stamped at the lowest karat", rows: [x.findings.match.derived]}
+
+# --- 4. Export ----------------------------------------------------------------------------------------------
+export:
+  bundle: [metal STL (binary, mm), 3DM (Rhino, mm; metal + gem solids + bought findings on layers), spec sheet PDF + JSON]
+  rows: [ffr.derived.format_bundle, ffr.stuller.format_preferred, ffr.cooksongold.format, ffr.tr.mucevherdokum.format,
+         ffr.ae.saqlain.format, ffr.kaprielian.format]
+  stl:
+    encoding: binary
+    units: mm
+    rows: [ffr.stl.units, ffr.stl.binary_mm, printer.chitubox.file_units]
+    note: STL carries no units; write "_mm" in the file name and the units on the spec sheet
+  shells:
+    value: "one closed 2-manifold shell per physical cast part (overlaps unioned); separate parts as separate STLs plus the layout file; never stones in the STL"
+    rows: [ffr.derived.shells, ffr.chemgold.shells, ffr.imaterialise.shells, ffr.stuller.shells, printer.formlabs.file_multipart,
+           printer.solidscape.file_watertight, printer.generic.file_shells]
+  mesh:
+    chord_tolerance_mm: 0.005
+    face_target: 300000
+    face_cap: 1000000
+    file_size_cap_mb: 50
+    rows: [ffr.derived.facet_budget, ffr.shapeways.polycount, ffr.cooksongold.filesize, printer.generic.file_tolerance,
+           printer.generic.file_dense]
+    note: >-
+      CONVENTIONS §7 caps at 300-500k faces (designer files) and cad_workflow uses 0.005 chord; S4 3D (Turkey)
+      takes 5 MB uploads, so the spec sheet offers a <= 100k-face light STL as well
+  extra_formats_on_request:
+    step_iges: {use: "JewelCAD shops (HK, Surat) and CNC wax milling", rows: [ffr.hk.hkqf.formats, ffr.cn.bavlo.igs, ffr.protolabs.stl_cnc]}
+    obj_3mf: {use: "online bureaus", rows: [ffr.shapeways.formats, printer.formlabs.input_formats]}
+  shrinkage:
+    policy: nominal
+    scale_applied: 1.000
+    rows: [ffr.derived.shrink_policy, ffr.cooksongold.shrink, ffr.slicer.asiga_ini, ffr.shrink.ask_caster, ffr.imaterialise.shrink_policy]
+    note: >-
+      the factory or its slicer/resin profile compensates; the spec sheet says "true size, no shrink compensation
+      applied". Same policy as metals_casting, bench_setting and cad_workflow.
+    on_request:
+      gold_any_karat: 1.02
+      range: [1.015, 1.02]
+      rows: [ffr.shrink.gold_guide, ffr.shrink.oem_range, ffr.shrink.calib_rod]
+      note: "no source gives a per-karat factor; one factor for all gold. Applied to the metal STL only, written in the file name and spec sheet, never stacked on the factory's own"
+    rubber_mould_master: {range_pct: [6, 12], rows: [ffr.stuller.master_shrink, ffr.master.rule_of_thumb]}
+  supports_sprues:
+    value: none (the factory orients, supports and sprues in its own slicer)
+    rows: [ffr.cooksongold.sprue, ffr.in.iifl.flow, printer.generic.file_supportmarks]
+  naming:
+    pattern: "<style>_<part>_<sizesystem><size>_<karat><colour>_v<rev>_mm.stl"
+    example: "JC1042_ring_US7_22Y_v1_mm.stl"
+    rows: [ffr.derived.naming]
+    note: no factory standard found; our proposal
+  delivery: {value: "one zip <= 25 MB (WhatsApp, WeTransfer and web-form friendly)", rows: [ffr.ae.channel_summary, ffr.ae.rapid3d.whatsapp]}
+
+spec_sheet_fields:
+  - {field: style and revision, rows: [ffr.spec.generic_fields]}
+  - {field: karat + fineness + colour, rows: [ffr.specialtycasting.form_karat, ffr.specialtycasting.form_colour, ffr.spec.fineness]}
+  - {field: estimated weight per karat (22/21/18/14, ordered metal bold), rows: [ffr.tr.mucevherdokum.pricing, au18y.density.cookson_kk]}
+  - {field: ring size with the size system named + inner diameter mm, rows: [ffr.specialtycasting.form_size]}
+  - {field: "stone list: shape, mm size, count, quality, setting, set-in-wax yes/no", rows: [ffr.specialtycasting.form_stones, ffr.stuller.stones_in_file]}
+  - {field: finish (polish, rhodium for white), rows: [ffr.spec.generic_fields]}
+  - {field: hallmark / stamp request and mark area, rows: [in.mark.components, ffr.spec.us_stamp]}
+  - {field: units, scale applied, part list, rows: [ffr.stl.units, ffr.derived.shrink_policy]}
+  - {field: soft-karat and RISKY warnings, rows: [min.prong.22k.derived]}
+  - {field: "target printer pixel note: details below 2 x the printer's XY pixel may not print", rows: [printer.generic.pixel_floor]}

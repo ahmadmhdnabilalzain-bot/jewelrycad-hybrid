@@ -7,6 +7,7 @@
 Run: python knowledge/expert/gold_production/validate.py  (exit 1 on any problem)
 """
 import csv
+import math
 import re
 import sys
 from pathlib import Path
@@ -116,6 +117,17 @@ def check_defaults(data, ids, rows):
             errors.append(f"engine_defaults.yaml: {key} density_row missing or unknown")
         elif abs(float(src["value"]) - float(m["density_g_cm3"])) > 1e-9:
             errors.append(f"engine_defaults.yaml: {key} density {m['density_g_cm3']} != {src['id']} {src['value']}")
+    mult = cfg["karat_multipliers"]
+    for name, m in cfg["minimums_mm"].items():
+        if m.get("kind") not in ("round", "flat") or "by_karat" not in m:
+            continue
+        for karat, got in m["by_karat"].items():
+            f = mult[m["kind"]][karat]
+            want = m["floor"] if f == 1 else math.ceil(round(m["floor"] * f / 0.05, 6)) * 0.05
+            if abs(got - want) > 1e-6:
+                errors.append(f"engine_defaults.yaml: minimums_mm.{name} {karat}k = {got}, floor x mult -> {want:.2f}")
+            if got < m["floor"]:
+                errors.append(f"engine_defaults.yaml: minimums_mm.{name} {karat}k is below the designer floor")
     return errors, len(cited)
 
 

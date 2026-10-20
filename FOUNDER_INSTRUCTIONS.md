@@ -49,3 +49,4 @@ Status key: ✅ applied · 🔄 in progress · ⏳ planned (phase) · 🔁 stand
 | 35 | 2026-10-20 | During development use Claude sessions (the founder's plan), not the Anthropic API; the API only at launch | 🔁 | README decision log; RecordedVisionProvider |
 | 36 | 2026-10-20 | **Always record the founder's instructions in a ledger, so nothing is missed** | 🔁 | this file |
 | 37 | 2026-10-20 | Keep working without the founder prompting: a **coordinator every 15 minutes** merges finished work and starts follow-ups | 🔁 | `.github/workflows/coordinator.yml` (every 15 min, mechanical) + hourly cloud routine (judgement) |
+| 38 | 2026-10-20 | **The product is always gold:** mostly 18k, 21k and 22k, rarely 14k; other metals only if a customer explicitly asks. Every delivered file must work at any gold factory worldwide (UAE, Turkey, India, Italy, Hong Kong) | 🔁 | `knowledge/expert/gold_production/engine_defaults.yaml`; engine follow-up issues |
