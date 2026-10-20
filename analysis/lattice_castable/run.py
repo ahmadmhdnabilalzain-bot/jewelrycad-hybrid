@@ -186,7 +186,9 @@ def filigree_crop(man):
     import manifold3d as m3d
     F = CA.thickness_field([b for b in man.decompose() if b.volume() > 1e-3], max_points=600_000)
     fine = (F['T'] > 0.22) & (F['T'] < 0.32)
-    c = np.median(F['P'][fine], axis=0) if fine.sum() > 100 else np.array(man.bounding_box()).reshape(2, 3).mean(0)
+    pts = F['P'][fine] if fine.sum() > 100 else F['P']
+    m = np.median(pts, axis=0)
+    c = pts[np.argmin(np.linalg.norm(pts - m, axis=1))]  # on the metal (a ring's median is in its hole)
     box = m3d.Manifold.cube([CROP] * 3, True).translate(list(c))
     parts = sorted((man ^ box).decompose(), key=lambda b: -b.volume())
     return parts[0], [round(float(x), 2) for x in c]
