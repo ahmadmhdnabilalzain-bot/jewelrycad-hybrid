@@ -1,0 +1,45 @@
+{
+ "source": "iconic",
+ "photo": "sources/love_bangle.png",
+ "spec_from": "hand-written from brand_markers.yaml / variation_grammar.yaml examples",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.bangle.hinged",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "cad_render"
+  },
+  "styles": [
+   "style.contemporary"
+  ],
+  "motifs": [
+   "custom:screw_head"
+  ],
+  "techniques": [],
+  "stones": [],
+  "shank": null,
+  "head": null,
+  "symmetry": "polar",
+  "openwork": false,
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [
+   "cartier.love"
+  ],
+  "concept": [],
+  "variable": [],
+  "confidence": 0.9,
+  "notes": "Flat oval rigid bangle with low raised rims; 10 flat slotted screw heads evenly spaced on the outer face. Iconic-style source built from brand_markers.yaml cartier.love distinctive elements.",
+  "schema_version": 1
+ }
+}

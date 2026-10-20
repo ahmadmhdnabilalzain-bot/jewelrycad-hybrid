@@ -102,6 +102,25 @@ already measured the designer sprue rules from file 122.
 
 ## 3. Phases, each with an exit test
 
+> **How the engine is trusted on ANY design (ledger #49):**
+> - **Building blocks:** the engine is built from a finite set of building blocks, and coverage is measured per block
+>   (`analysis/COVERAGE.md`).
+> - **Free synthetic tests** with known answers exercise every step except Tripo.
+> - **Tripo is paid once per design** (cache), plus a small stratified hard benchmark of about 40–50 designs.
+> - **Every customer job self-verifies before delivery** (judge, castability, size, weight); on failure it escalates
+>   through targeted strategies until it passes. It is never delivered broken and never shown to the customer as a
+>   failure (ledger #50).
+> - **The only allowed rejection is photo QUALITY** (photo gate: resolution, blur, occlusion, worn or partial views),
+>   with a precise request for a better or extra photo.
+> - **Launch gate:** zero failures on the stratified hard benchmark and on a fresh never-seen complex set. Launch is
+>   decided by this gate, not the calendar.
+> - **Hard real jobs become regression tests automatically.**
+>
+> **Difficulty bar (founder, ledger #48):** customer photos are complex designs from any brand. The training
+> mermaid ring is the MINIMUM difficulty. Every exit test must include the complex benchmark (`bench-complex-v1`):
+> figurative, freeform pavé, lattice/filigree, and brand-style pieces. Passing only simple solitaires does not
+> pass a phase.
+
 ### Phase 0: quality ceiling of image-to-3D (≈1 week) **← do first, it is the riskiest assumption**
 - **Tripo is the image-to-3D engine** (founder decision: it is sharper than the Replicate-hosted models they
   tried). Replicate is only a GPU-compute option, e.g. for renders.
@@ -112,6 +131,12 @@ already measured the designer sprue rules from file 122.
 - **Exit:** pick a provider, and get an honest map of which detail survives (≈0.5 mm+ forms) and which
   must be procedural (pavé, filigree at 0.3 mm, engraving).
 - Runs on a cloud worker, not the laptop: it has 16 GB of RAM and analysis already hit OOM.
+- **Status:**
+  - Phase 0 (`analysis/PHASE0_RESULTS.md`): ring form is right at about 1 mm; fine detail is procedural.
+  - Phase 0b (`analysis/PHASE0B_RESULTS.md`): input preprocessing (`engine/preprocess.py`) plus
+    `enable_image_autofix` removed the floor sheets. Ring chamfer went 0.60 → 0.39 mm and the judge rates 4/4
+    rings MATCH.
+  - Default Tripo input: `pre-autofix`.
 
 ### Phase 1: deterministic core on known-good meshes (≈2 weeks)
 Build steps 5–7 first, using **designer STLs as stand-ins for the AI mesh** so this work is independent of
@@ -168,6 +193,10 @@ AI quality:
 - The chosen variation re-enters the pipeline at step 3.
 - **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
+- **Status (2026-10-20):** `engine/variations.py` built (plan → concept images → image-to-3D hand-off,
+  `run_job`/`choose`). First calibration: **5/10 sets** (25/30 variations) with Tripo `banana` at 5 credits
+  per image (100 credits spent). The 4 failure causes are fixed in code and await a ≈ 25-credit re-run;
+  castability after the 3D steps is not measured yet. See `analysis/VARIATIONS_RESULTS.md`.
 
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
@@ -177,6 +206,11 @@ AI quality:
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
   variations; approve the renders; pay; download the STL, 3DM and spec sheet.
+- Customer choices in the web app (ledger #41–43):
+  - **weight:** recommended vs lightest possible, with gram estimates for each
+  - **karat:** 18k, 21k or 22k (14k rarely)
+  - **stone type:** from the options the engine proposes after reading the photo (CZ, diamond, lab diamond, moissanite, coloured…)
+  Each choice changes the generated files: weight via lightening, karat via minimum dimensions and weight, stone type via holders/seats and cast-in-place.
 - Stripe at $20 per design. Packaging of variations and renders to be decided: included vs add-on.
 - Before launch (deferred by the founder until the engine works):
   - brand/iconic-design flag with a logged user acknowledgment (never a refusal)
@@ -184,6 +218,9 @@ AI quality:
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
+- **Status:** the app is in `web/` (flow, Stripe test mode, Vercel Blob, Playwright smoke tests in CI). It talks
+  to the engine through `web/ENGINE_CONTRACT.md` (`job.yml` inputs and callbacks) and runs a mock engine until then.
+  Deployment steps and secrets: `web/ENV.md`.
 - **Exit:** a stranger completes a paid order and receives files that pass every castability check.
 
 ### Phase 6: castability without a test factory (founder decision 2026-10-20: no test factory is available)

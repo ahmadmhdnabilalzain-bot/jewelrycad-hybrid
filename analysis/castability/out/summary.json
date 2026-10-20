@@ -1,0 +1,526 @@
+{
+ "011": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 KOCANLi": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "20": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "fail",
+   "weight": "pass"
+  }
+ },
+ "5 (7)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "50": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "51": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "91": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "EE1": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "EE2": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "TAKIM 6": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "TAKIM 6 R": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "03": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (154) (1)": {
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (158)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (168)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (173)": {
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (180)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (188)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (190)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "1 (193)": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  }
+ },
+ "1 (230)": {
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "12#10010P": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "fail",
+   "weight": "pass"
+  }
+ },
+ "a1": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "dragon": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "fail",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "drnGNf": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "GLBR-0013": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "fail",
+   "weight": "pass"
+  }
+ },
+ "GLBR-0020": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  }
+ },
+ "GLBR-0031": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "warn",
+   "weight": "pass"
+  }
+ },
+ "GPD-0006": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Rg112Nf": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring008A1": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring021": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "01": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "02": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "122": {
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "122 with casting supports, printing supports": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "3alola-earning1": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "3alola-earning1-without": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "ADCAD-323": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Five-Stone Bar Ring - Ready for printable - 3D Model": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring_StarkHouse_175": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring_StarkHouse_185": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring_StarkHouse_195": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring_StarkHouse_205": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "Ring_StarkHouse_215": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "STL...": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "H1": {
+  "verdict": "fail",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "H2": {
+  "verdict": "fail",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "H3": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "H4": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "pass",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "H5": {
+  "verdict": "fail",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "H6": {
+  "verdict": "fail",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "H7": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "pass",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ }
+}
