@@ -25,7 +25,8 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
     11 castability   castability.analyse                                                    (PR #36)
-    12 render        render (Blender, Phase 3b) when merged; until then a STUB: judge.render_mesh views
+    12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
+                     (judge.render_mesh views) where Blender isn't installed
     13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
     14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
 
@@ -682,13 +683,19 @@ RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0
                 'back': (180, 15, 0), 'low': (20, -20, 0)}
 
 
-def step_render(mesh, gems, job_dir, gold_colour):
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
     out_dir = job_dir / 'renders'
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
-    if R is not None and hasattr(R, 'render_job'):  # Phase 3b Blender renders (PR from p3b-renders)
-        files = R.render_job(mesh, gems, out_dir, metal=gold_colour)
-        return files, {'renderer': 'blender', 'files': [Path(f).name for f in files]}
+    if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
+        files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
+                             **(render_kwargs or {}))
+        rep = json.loads((out_dir / 'render_report.json').read_text())
+        gate = rep.get('gate') or {}
+        return files, {'renderer': 'blender', 'metal': rep['metal'], 'preset': rep['preset'],
+                       'render_s': rep['render_s'], 'gate': gate,
+                       'files': [f'renders/{Path(f).name}' for f in files],
+                       'verdict': 'pass' if gate.get('verdict') == 'catalogue' else 'fail'}
     J = _need('judge', 'main')
     from PIL import Image
     imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, n_points=1_500_000, metal=gold_colour)
@@ -720,7 +727,8 @@ def step_judge(mesh, mask):
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
-            design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None):
+            design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
+            render_kwargs=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -797,7 +805,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh, grams = light
             keep('lighten', mesh)
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
-        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, required=False, module_name='render')
+        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
+                            required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,

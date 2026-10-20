@@ -1,6 +1,8 @@
 # Photoreal catalogue renders (engine/render.py, PLAN Phase 3b) on Ubicloud, never on the founder's laptop.
 # - examples: the analysis/RENDER_RESULTS.md set from training-data-v1 (never the blind holdout), one runner per
 #   design, scored by the render-quality judge → release "renders-examples-v1".
+# - gold: the karat-gold gate set (analysis/render/gold_gate.py: mermaid, panthers, dragon, bracelets, pendant,
+#   earring in 18k/21k/22k) through render.render_job, as engine/job.py calls it → release "renders-gold-v1".
 # - single job: any mesh in the repo or on a release → release "renders-jobs-v1" (one zip per run).
 name: render
 
@@ -15,6 +17,11 @@ on:
         type: choice
         options: [gold_yellow, gold_rose, gold_white, platinum, silver_925]
         default: gold_yellow
+      karat:
+        description: gold karat (single job; empty = the 18k-tuned colour)
+        type: choice
+        options: ['', 14k, 18k, 21k, 22k]
+        default: ''
       preset:
         type: choice
         options: [final, preview]
@@ -35,12 +42,20 @@ on:
 permissions:
   contents: write
 
+# one run per branch: a newer push supersedes the running one (two runs uploading the same release asset race
+# and fail with "ReleaseAsset.name already exists")
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   EXAMPLES: renders-examples-v1
   JOBS: renders-jobs-v1
+  GOLD: renders-gold-v1
   # inputs reach the shell through env only, never interpolated into scripts
   MESH: ${{ inputs.mesh || 'examples' }}
   METAL: ${{ inputs.metal || 'gold_yellow' }}
+  KARAT: ${{ inputs.karat }}
   PRESET: ${{ inputs.preset || 'final' }}
   VIEWS: ${{ inputs.views }}
   TURNTABLE: ${{ inputs.turntable || '0' }}
@@ -56,6 +71,7 @@ jobs:
     outputs:
       designs: ${{ steps.p.outputs.designs }}
       examples: ${{ steps.p.outputs.examples }}
+      gold: ${{ steps.p.outputs.gold }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -67,6 +83,7 @@ jobs:
       - id: p
         run: |
           echo "designs=$(uv run python -c 'import sys; sys.path.insert(0, "analysis/render"); import json, examples; print(json.dumps(list(examples.DESIGNS)))')" >> "$GITHUB_OUTPUT"
+          echo "gold=$(uv run python -c 'import sys; sys.path.insert(0, "analysis/render"); import json, gold_gate; print(json.dumps(list(gold_gate.DESIGNS)))')" >> "$GITHUB_OUTPUT"
           if [ "$MESH" = examples ]; then echo "examples=true" >> "$GITHUB_OUTPUT"; else echo "examples=false" >> "$GITHUB_OUTPUT"; fi
 
   examples:
@@ -111,6 +128,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           gh release view "$EXAMPLES" >/dev/null 2>&1 || gh release create "$EXAMPLES" --target "$SHA" \
             --title "renders-examples-v1: Phase 3b catalogue renders" \
             --notes "Made by .github/workflows/render.yml from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
@@ -120,8 +138,8 @@ jobs:
           for v in hero front top; do [ -f "$d/$v.png" ] && cp "$d/$v.png" "${DESIGN}_$v.png"; done
           [ -f "$d/turntable.gif" ] && cp "$d/turntable.gif" "${DESIGN}_turntable.gif"
           (cd out && zip -qr "../${DESIGN}_renders.zip" "$DESIGN" -x '*/turntable/*')
-          gh release upload "$EXAMPLES" "results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_*.png "${DESIGN}_renders.zip" --clobber
-          if [ -f "${DESIGN}_turntable.gif" ]; then gh release upload "$EXAMPLES" "${DESIGN}_turntable.gif" --clobber; fi
+          up "$EXAMPLES" "results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_*.png "${DESIGN}_renders.zip" --clobber
+          if [ -f "${DESIGN}_turntable.gif" ]; then up "$EXAMPLES" "${DESIGN}_turntable.gif" --clobber; fi
 
   summary:
     needs: [plan, examples]
@@ -138,6 +156,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           mkdir -p r && gh release download "$EXAMPLES" -p 'results_*.json' -D r --clobber
           uv run python - <<'EOF' > summary.md
           import json, glob, sys
@@ -150,7 +169,92 @@ jobs:
           print(examples.summary(rows))
           EOF
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
-          gh release upload "$EXAMPLES" results.json summary.md --clobber
+          up "$EXAMPLES" results.json summary.md --clobber
+
+  gold:
+    needs: plan
+    if: needs.plan.outputs.examples == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        design: ${{ fromJSON(needs.plan.outputs.gold) }}
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 180
+    env:
+      DESIGN: ${{ matrix.design }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Blender (bpy wheel)
+        run: bash render/setup.sh
+      - name: Fetch designer files (training-data-v1; never the blind holdout)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download training-data-v1 -p training_originals.zip -p training_designer_stl.zip -p training.sha256 -D /tmp/td
+          (cd /tmp/td && sha256sum -c training.sha256)
+          mkdir -p data
+          unzip -q /tmp/td/training_originals.zip -x '*.zip' -d data
+          unzip -q /tmp/td/training_designer_stl.zip '*/20.stl' '*EE1.stl' '*EE2.stl' -d data/designer
+          unzip -q /tmp/td/training_originals.zip goddess-of-the-sea.zip 3alola-earning1.zip -d /tmp/td
+          unzip -q /tmp/td/3alola-earning1.zip 3alola-earning1.stl -d data/earring
+          unzip -q /tmp/td/goddess-of-the-sea.zip -d /tmp/td/mermaid
+          sudo apt-get install -y -q unar >/dev/null
+          unar -q -o data/mermaid "$(find /tmp/td/mermaid -name '*.rar')"
+      - name: Render and judge
+        run: |
+          uv run python analysis/render/gold_gate.py data out --preset "$PRESET" --only "$DESIGN"
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
+          gh release view "$GOLD" >/dev/null 2>&1 || gh release create "$GOLD" --target "$SHA" \
+            --title "renders-gold-v1: Phase 3b karat-gold gate" \
+            --notes "Made by .github/workflows/render.yml (gold job) from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
+          d="out/$DESIGN"
+          cp out/results.json "gold_results_$DESIGN.json"
+          cp "$d/sheet.jpg" "${DESIGN}_sheet.jpg"
+          [ -f "$d/render_01.png" ] && cp "$d/render_01.png" "${DESIGN}_render_01.png"
+          (cd out && zip -qr "../${DESIGN}_renders.zip" "$DESIGN")
+          up "$GOLD" "gold_results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_render_01.png "${DESIGN}_renders.zip" --clobber
+
+  gold-summary:
+    needs: [plan, gold]
+    if: always() && needs.plan.outputs.examples == 'true'
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Combine the per-design results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
+          mkdir -p r && gh release download "$GOLD" -p 'gold_results_*.json' -D r --clobber
+          uv run python - <<'EOF' > summary.md
+          import json, glob, sys
+          sys.path.insert(0, "analysis/render")
+          import gold_gate
+          order = list(gold_gate.DESIGNS)
+          rows = [row for f in sorted(glob.glob("r/gold_results_*.json")) for row in json.load(open(f))
+                  if row["design"] in order]  # designs dropped from the set keep stale assets on the release
+          rows.sort(key=lambda r: order.index(r["design"]) if r["design"] in order else 99)
+          json.dump(rows, open("gold_results.json", "w"), indent=1)
+          print(gold_gate.summary(rows))
+          EOF
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          cp summary.md gold_summary.md
+          up "$GOLD" gold_results.json gold_summary.md --clobber
 
   single:
     needs: plan
@@ -186,6 +290,7 @@ jobs:
         run: |
           args=(--metal "$METAL" --preset "$PRESET" --turntable "$TURNTABLE" --out out/job)
           [ -n "$VIEWS" ] && args+=(--views "$VIEWS")
+          [ -n "$KARAT" ] && args+=(--karat "$KARAT")
           uv run python engine/render.py "$INPUT" "${args[@]}" | tee log.txt
           { echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish to release
@@ -194,8 +299,9 @@ jobs:
           SHA: ${{ github.sha }}
           RUN: ${{ github.run_id }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           gh release view "$JOBS" >/dev/null 2>&1 || gh release create "$JOBS" --target "$SHA" \
             --title "renders-jobs-v1: on-demand renders" --notes "One zip per run of .github/workflows/render.yml." || true
           (cd out && zip -qr "../render_${RUN}.zip" job -x 'job/turntable/*')
           cp out/job/sheet.jpg "render_${RUN}_sheet.jpg"
-          gh release upload "$JOBS" "render_${RUN}.zip" "render_${RUN}_sheet.jpg" --clobber
+          up "$JOBS" "render_${RUN}.zip" "render_${RUN}_sheet.jpg" --clobber
