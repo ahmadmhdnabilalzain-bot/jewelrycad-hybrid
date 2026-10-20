@@ -100,3 +100,15 @@ half = S.mirror_half(asym, pa, keep=+1)
 ph = S.find_plane(half, (1.0, 0, 0), axis=Y)
 assert half.is_watertight and ph.score > 0.99, ph
 print('ok mirror_half: watertight, score', round(ph.score, 4))
+
+# the guard: a thin wire on one side only passes the gate (same motifs, mostly) but the average would erase it
+wire = trimesh.creation.cylinder(radius=0.3, height=7.0, sections=24)
+wire.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, Y))
+wire.apply_translation([3.5, 0, 13.5])
+one_sided = tri(man(sym) + man(wire))
+pw = S.find_plane(one_sided, (1.0, 0, 0), axis=Y)
+kept, rep = S.symmetrize(one_sided, 'mirror', pitch=pitch)
+assert S.should_symmetrize('mirror', pw.match), pw
+assert kept is one_sided and rep['applied'] is False and not rep['harm']['ok'], rep
+print(f"ok guard: a one-sided wire passes the gate (match {pw.match:.3f}) but the average would lose "
+      f"{rep['harm']['lost_frac']:.1%} of the surface, so the mesh is kept")

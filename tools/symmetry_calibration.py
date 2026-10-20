@@ -91,7 +91,8 @@ def check(path, cast=False):
     avg = symmetry.mirror_average(mesh, plane)
     row['self'] = {'moved_mm': round(symmetry.surface_distance(mesh, avg), 4),
                    'volume_change': round(float(avg.volume / mesh.volume - 1), 5),
-                   'watertight': bool(avg.is_watertight), 'faces': len(avg.faces)}
+                   'watertight': bool(avg.is_watertight), 'faces': len(avg.faces),
+                   'harm': symmetry.harm(mesh, avg, plane)}
     if cast:
         row['self']['cast_before'] = cast_verdict(mesh)
         row['self']['cast_after'] = cast_verdict(avg)
@@ -102,14 +103,16 @@ def check(path, cast=False):
         fixed = symmetry.mirror_average(bad, pb)
         (mb, rb), (ma, ra) = dist_stats(bad, mesh), dist_stats(fixed, mesh)
         row['known_answer'][name] = {'score_distorted': round(pb.score, 4), 'before_mean_mm': mb, 'before_rms_mm': rb,
-                                     'after_mean_mm': ma, 'after_rms_mm': ra, 'watertight': bool(fixed.is_watertight)}
+                                     'after_mean_mm': ma, 'after_rms_mm': ra, 'watertight': bool(fixed.is_watertight),
+                                     'match_distorted': round(pb.match, 4), 'harm': symmetry.harm(bad, fixed, pb)}
     row['seconds'] = round(time.time() - t, 1)
     return row
 
 
 def check_glb(path, reading, us=7):
     """A real Tripo GLB through the job's own steps (load, repair with floor removal, canonicalise at US `us`), then the
-    gate as the job runs it: the mirror match, and when it fires, how far averaging moves the mesh."""
+    gate and the guard as the job runs them: the mirror match, how far averaging moves the mesh, what it would take
+    away (symmetry.harm), and whether the job keeps it."""
     import job
     row = {'file': Path(path).name, 'tripo': True, 'reading': reading, 'ring': True}
     t = time.time()
@@ -120,12 +123,64 @@ def check_glb(path, reading, us=7):
     row['score'] = p.score
     out, rep = symmetry.symmetrize(mesh, reading, ring=True)
     row['gate'] = rep
-    if not rep['applied']:  # what averaging would have done, for the record
+    if 'harm' in rep:
+        row['harm'] = rep['harm']
+    else:  # the gate said no before averaging: what averaging would have done, for the record
         out = symmetry.mirror_average(mesh, p)
         row['would_move_mm'] = round(symmetry.surface_distance(mesh, out), 4)
-    row['volume_change'] = round(float(out.volume / mesh.volume - 1), 5)
+        row['harm'] = symmetry.harm(mesh, out, p)
+    row['volume_change'] = row['harm']['volume_change']
     row['seconds'] = round(time.time() - t, 1)
     return row
+
+
+# training STL → its decoded pair (analysis/pairs), whose photo reading is in analysis/understanding/readings_r2.json
+PAIR_OF = {'Ring021.stl': 'ring021', 'ADCAD-323.stl': 'adcad323', 'Ring008A1.stl': 'ring008', 'Rg112Nf.stl': 'rg112',
+           'drnGNf.stl': 'scrollband', 'a1.stl': 'pavedome', '03.stl': 'panther', '1.stl': 'sunflower',
+           'dragon.stl': 'dragon', '01.stl': 'r46', 'Ring_StarkHouse_195.stl': 'stark', 'GPD-0006.stl': 'gpd0006',
+           '12#10010P.stl': 'neck10010', 'GLBR-0013.stl': 'glbr0013', 'GLBR-0020.stl': 'glbr0020',
+           'GLBR-0031.stl': 'glbr0031', '122.stl': 'earring122',
+           'Five-Stone Bar Ring - Ready for printable - 3D Model.stl': 'fivestone',
+           **{f'1 ({n}).stl': f'rg{n}' for n in (154, 158, 168, 173, 180, 188, 190, 193, 230)}}
+
+
+def readings():
+    path = ROOT / 'analysis' / 'understanding' / 'readings_r2.json'
+    return {k: v.get('spec', v).get('symmetry') for k, v in json.loads(path.read_text())['readings'].items()}
+
+
+def summarise(paths):
+    """Markdown table of calibration rows (designer + Tripo), joined with the photo readings. `Job` = what the job
+    does: average only when the gate (reading `mirror`, match ≥ THRESHOLD) and the guard (symmetry.harm) both pass."""
+    rd = readings()
+    rows = {}
+    for p in paths:  # a later file's row for the same STL wins (re-runs with more fields)
+        for r in json.loads(Path(p).read_text()):
+            rows[r['file'].split('__')[-1]] = r
+    out = ['| File | Reading | Match | Surface score | Moves (mm) | Volume | Lost surface | Job | '
+           'Castability before → after | Lopsided: mean before → after (mm) | Lopsided: volume, lost, guard |',
+           '|---|---|---|---|---|---|---|---|---|---|---|']
+    for name, r in sorted(rows.items(), key=lambda kv: (not kv[1].get('tripo'), kv[0])):
+        if r.get('error'):
+            out.append(f"| {name} | | | | | | | error: {r['error'][:60]} | | | |")
+            continue
+        reading = r.get('reading') or rd.get(PAIR_OF.get(name, ''))
+        plane = r['planes'].get('x') or max(r['planes'].values(), key=lambda q: q['match'])
+        s_, k = r.get('self') or {}, (r.get('known_answer') or {}).get('lopsided', {})
+        h = s_.get('harm') or r.get('harm') or {}
+        vol = h.get('volume_change', s_.get('volume_change', r.get('volume_change')))
+        ok = h['ok'] if 'ok' in h else (vol is not None and abs(vol) <= symmetry.MAX_VOLUME_CHANGE)
+        gate = bool(reading) and symmetry.should_symmetrize(reading, plane['match'])
+        job = 'average' if gate and ok else ('no: guard' if gate else 'no: gate')
+        moved = s_.get('moved_mm', (r.get('gate') or {}).get('moved_mm', r.get('would_move_mm')))
+        kh = k.get('harm') or {}
+        lop = (f"{k['before_mean_mm']} → {k['after_mean_mm']}" if k else '—')
+        lop_h = (f"{kh['volume_change']:+.1%}, {kh['lost_frac']:.1%}, {'ok' if kh['ok'] else 'refused'}" if kh else '—')
+        lost = f"{h['lost_frac']:.1%}" if 'lost_frac' in h else '—'
+        out.append(f"| {name}{' (Tripo)' if r.get('tripo') else ''} | {reading or '—'} | {plane['match']:.3f} | "
+                   f"{plane['score']:.3f} | {moved} | {vol:+.1%} | {lost} | {job} | "
+                   f"{s_.get('cast_before', '—')} → {s_.get('cast_after', '—')} | {lop} | {lop_h} |")
+    return '\n'.join(out)
 
 
 def main(argv=None):
@@ -138,7 +193,11 @@ def main(argv=None):
     ap.add_argument('--list', action='store_true', help='print the file names of this shard and stop')
     ap.add_argument('--shard', type=int, default=0)
     ap.add_argument('--shards', type=int, default=1)
+    ap.add_argument('--summarise', nargs='+', help='calibration JSON files → a markdown table on stdout')
     a = ap.parse_args(argv)
+    if a.summarise:
+        print(summarise(a.summarise))
+        return
     files = sorted({p.name: p for d in a.dirs for p in Path(d).rglob('*') if p.suffix.lower() == '.stl'}.values(),
                    key=lambda p: p.name)
     files = [p for p in files[a.shard::a.shards] if a.only is None or p.name == a.only]

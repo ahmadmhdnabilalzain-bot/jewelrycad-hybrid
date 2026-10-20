@@ -14,7 +14,9 @@ mesh with the average of itself and its mirror image.
   point-to-plane distance in a band around the surface), averaged with its mirror, marching cubes. Watertight by
   construction; a symmetric input comes back within a fraction of the pitch.
 - `mirror_half(mesh, plane, keep)`: exact alternative: keep one half, mirror it, union (manifold3d).
-- `should_symmetrize(spec_symmetry, score)`: the gate; calibrated on the designer STLs (analysis/SYMMETRY.md).
+- `should_symmetrize(spec_symmetry, match)`: the gate before averaging; `harm(mesh, out, plane)`: the guard after
+  it (volume, lost surface, bodies). Averaging erases any feature whose mirror partner is more than its own width
+  away, so the result is kept only when it did no harm. Calibrated on the designer STLs (analysis/SYMMETRY.md).
 """
 from dataclasses import asdict, dataclass
 
@@ -25,6 +27,8 @@ from scipy.spatial import cKDTree
 
 THRESHOLD = 0.80        # Plane.match above which a `mirror` reading is applied (analysis/SYMMETRY.md)
 THRESHOLD_NO_SPEC = 0.90  # with no photo reading, only a mesh that is already nearly symmetric
+MAX_VOLUME_CHANGE = 0.02  # the average may straighten the piece, never take metal away (analysis/SYMMETRY.md)
+MAX_LOST = 0.01           # nor erase surface: ≤ 1 % of it may end up > coarse/2 from the result
 MAX_TILT = np.radians(10)
 MAX_VOXELS = 60_000_000
 
@@ -312,9 +316,29 @@ def surface_distance(a, b, n=20000, seed=0):
     return float(np.mean(surface_distances(a, b, n, seed)))
 
 
+def lost_fraction(src, out, dist_mm, n=20000, seed=0):
+    """Fraction of src's surface farther than dist_mm from out: a wire, prong or motif with no mirror partner is
+    erased by the average (both signed distances must agree), which a mean distance hides."""
+    pts, _ = _samples(src, n, seed)
+    surf, sn = _samples(out, 8 * n, seed + 1)
+    _, i = cKDTree(surf).query(pts, workers=-1)
+    return float(np.mean(np.abs(np.einsum('ij,ij->i', pts - surf[i], sn[i])) > dist_mm))
+
+
+def harm(mesh, out, plane):
+    """What the average took away: volume change, lost surface, extra bodies. `ok` when it only straightened the
+    piece (MAX_VOLUME_CHANGE, MAX_LOST; analysis/SYMMETRY.md)."""
+    dv = float(out.volume / mesh.volume - 1)
+    lost = lost_fraction(mesh, out, 0.5 * plane.coarse_mm)
+    bodies = (len(mesh.split(only_watertight=False)), len(out.split(only_watertight=False)))
+    return {'volume_change': round(dv, 5), 'lost_frac': round(lost, 5), 'bodies': list(bodies),
+            'ok': bool(abs(dv) <= MAX_VOLUME_CHANGE and lost <= MAX_LOST and bodies[1] <= bodies[0]
+                       and out.is_watertight)}
+
+
 def symmetrize(mesh, spec_symmetry=None, ring=True, mode='average', pitch=None):
-    """The job step: measure the left/right plane (rings: x = 0 of the canonical frame), gate it, and return
-    (mesh, report). The mesh is unchanged when the gate says no."""
+    """The job step: measure the left/right plane (rings: x = 0 of the canonical frame), gate it, average, and keep
+    the result only if it did no harm (`harm`). Returns (mesh, report); the mesh is unchanged when either says no."""
     if ring:
         cands = [('x', find_plane(mesh, (1.0, 0, 0), axis=(0, 1.0, 0)))]
     else:
@@ -325,8 +349,12 @@ def symmetrize(mesh, spec_symmetry=None, ring=True, mode='average', pitch=None):
         rep['applied'] = False
         return mesh, rep
     out = mirror_average(mesh, pl, pitch) if mode == 'average' else mirror_half(mesh, pl)
+    h = harm(mesh, out, pl)
+    rep |= {'mode': mode, 'moved_mm': round(surface_distance(mesh, out), 4), 'faces': len(out.faces),
+            'watertight': bool(out.is_watertight), 'harm': h}
+    if not h['ok']:
+        rep |= {'applied': False, 'why': 'the average would erase or move metal (features with no mirror partner)'}
+        return mesh, rep
     after = find_plane(out, pl.normal, axis=(0, 1.0, 0) if ring else None)
-    rep |= {'applied': True, 'mode': mode, 'score_after': round(after.score, 4), 'match_after': round(after.match, 4),
-            'moved_mm': round(surface_distance(mesh, out), 4), 'faces': len(out.faces),
-            'watertight': bool(out.is_watertight)}
+    rep |= {'applied': True, 'score_after': round(after.score, 4), 'match_after': round(after.match, 4)}
     return out, rep
