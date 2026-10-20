@@ -1,0 +1,14 @@
+{
+ "cap": 150.0,
+ "spent": 0.0,
+ "price_per_image": null,
+ "calls": [],
+ "balance_log": [
+  {
+   "when": "probe",
+   "base": "https://openapi.tripo3d.ai/v3",
+   "balance": 1270.0,
+   "frozen": 40.0
+  }
+ ]
+}
