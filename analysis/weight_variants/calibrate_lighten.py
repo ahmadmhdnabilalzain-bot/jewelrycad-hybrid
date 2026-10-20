@@ -20,6 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "engine"))
 import lighten as L  # noqa: E402
 
+# the 197 mm link bracelet d_91 needs ~14 GB at the default 30 M voxels: MAX_VOXELS=12e6 runs it in 15 GB
+L.RULES["max_voxels"] = float(os.environ.get("MAX_VOXELS", L.RULES["max_voxels"]))
+
 # key → (category for the frame, piece type: the blind photo reading's type; designer-only files by analyst notes)
 FILES = {
     "rg154": ("ring", "ring.fashion.motif"), "rg158": ("ring", "ring.fashion.motif"), "rg168": ("ring", "ring.halo"),

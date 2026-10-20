@@ -80,7 +80,7 @@ def main():
             sm["saved"].append(s_dl)
             sm["regressions"] += bool((cr or {}).get("regression")) + bool((cl or {}).get("regression"))
             sm["fail_in"] += (r.get("castability_in") or {}).get("verdict") == "fail"
-            strat = light["strategy"] if s_rl > 0 or s_dl > 0 else "— (already light)"
+            strat = light["strategy"] if s_rl > 0 or s_dl > 0 else "— (nothing safe to remove)"
             print(f"| {name} | {DESIGNER_BUILD[key][1]} | {des:.2f} | {g_rec:.2f} | {g_light:.2f} | "
                   f"{100 * s_rl:.1f}% | {100 * s_dl:.1f}% | {strat} | "
                   f"{cast(r.get('castability_in'))} → {cast(cr)} → {cast(cl)} |")
