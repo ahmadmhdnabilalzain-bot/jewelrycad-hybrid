@@ -120,7 +120,9 @@ def test_design_verdict():
     X = R.RenderVerdict(R.REJECT, [], {})
     assert R.design_render_verdict([C, C, C, A]) == R.CATALOGUE
     assert R.design_render_verdict([A, C, C, C]) == R.ACCEPTABLE  # the hero must be catalogue
-    assert R.design_render_verdict([C, C, A, X]) == R.REJECT
+    assert R.design_render_verdict([C, C, C, X]) == R.CATALOGUE  # the rejected view is simply not offered
+    assert R.design_render_verdict([C, C, A, X]) == R.ACCEPTABLE  # 2/4 catalogue < 75 %
+    assert R.design_render_verdict([X, X]) == R.REJECT
     assert R.design_render_verdict([]) == R.REJECT
 
 

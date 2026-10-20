@@ -1,0 +1,380 @@
+{
+ "R01": {
+  "src": "12-10013P-01@R-viwe1.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R02": {
+  "src": "GLBR-0013-01@R-viwe4.png",
+  "set": "negative:zfight",
+  "kind": "zfight",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R03": {
+  "src": "1-168-@R-viwe4.png",
+  "set": "negative:black_faces",
+  "kind": "black_faces",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R04": {
+  "src": "GLBR-0023-01@R-viwe4.png",
+  "set": "negative:noise",
+  "kind": "noise",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R05": {
+  "src": "1-190-@R-viwe2.png",
+  "set": "negative:black_faces",
+  "kind": "black_faces",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R06": {
+  "src": "GLBR-0031-01@R-viwe4.png",
+  "set": "negative:black_faces",
+  "kind": "black_faces",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R07": {
+  "src": "1-193-@R-viwe2.png",
+  "set": "negative:zfight",
+  "kind": "zfight",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R08": {
+  "src": "GLBR-0020-01@R-viwe4.png",
+  "set": "negative:wrong_metal",
+  "kind": "wrong_metal",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R09": {
+  "src": "1-240-@R-viwe2.png",
+  "set": "negative:missing_gems",
+  "kind": "missing_gems",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R10": {
+  "src": "12-10013P-01@R-viwe1.png",
+  "set": "negative:black_faces",
+  "kind": "black_faces",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R11": {
+  "src": "GLBR-0013-01@R-viwe4.png",
+  "set": "negative:flat_lighting",
+  "kind": "flat_lighting",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R12": {
+  "src": "1-188-@R-viwe2.png",
+  "set": "negative:blur",
+  "kind": "blur",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R13": {
+  "src": "1-168-@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R14": {
+  "src": "1-193-@R-viwe2.png",
+  "set": "negative:floating_gem",
+  "kind": "floating_gem",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R15": {
+  "src": "1-154-@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R16": {
+  "src": "1-240-@R-viwe2.png",
+  "set": "negative:noise",
+  "kind": "noise",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R17": {
+  "src": "12-10013P-01@R-viwe1.png",
+  "set": "negative:floating_gem",
+  "kind": "floating_gem",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R18": {
+  "src": "1-165-@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R19": {
+  "src": "12-10010P-01@R-viwe1.png",
+  "set": "negative:blur",
+  "kind": "blur",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R20": {
+  "src": "1-168-@R-viwe4.png",
+  "set": "negative:floating_gem",
+  "kind": "floating_gem",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R21": {
+  "src": "12-10010P-01@R-viwe1.png",
+  "set": "negative:cropped",
+  "kind": "cropped",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R22": {
+  "src": "1-173-@R-viwe4.png",
+  "set": "negative:zfight",
+  "kind": "zfight",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R23": {
+  "src": "12-10010P-01@R-viwe1.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R24": {
+  "src": "1-230-@R-viwe2.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R25": {
+  "src": "1-165-@R-viwe4.png",
+  "set": "negative:blur",
+  "kind": "blur",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R26": {
+  "src": "GLBR-0023-01@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R27": {
+  "src": "1-190-@R-viwe2.png",
+  "set": "negative:cropped",
+  "kind": "cropped",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R28": {
+  "src": "GLBR-0013-01@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R29": {
+  "src": "GLBR-0031-01@R-viwe4.png",
+  "set": "negative:cropped",
+  "kind": "cropped",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R30": {
+  "src": "GPD-0006@R-viwe1.png",
+  "set": "negative:floating_gem",
+  "kind": "floating_gem",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R31": {
+  "src": "1-230-@R-viwe2.png",
+  "set": "negative:wrong_metal",
+  "kind": "wrong_metal",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R32": {
+  "src": "1-154-@R-viwe4.png",
+  "set": "negative:wrong_metal",
+  "kind": "wrong_metal",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R33": {
+  "src": "1-154-@R-viwe4.png",
+  "set": "negative:flat_lighting",
+  "kind": "flat_lighting",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R34": {
+  "src": "1-180-@R-viwe4.png",
+  "set": "negative:missing_gems",
+  "kind": "missing_gems",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R35": {
+  "src": "1-180-@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R36": {
+  "src": "1-190-@R-viwe2.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R37": {
+  "src": "1-165-@R-viwe4.png",
+  "set": "negative:cropped",
+  "kind": "cropped",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R38": {
+  "src": "1-173-@R-viwe4.png",
+  "set": "negative:flat_lighting",
+  "kind": "flat_lighting",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R39": {
+  "src": "1-158-@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R40": {
+  "src": "1-188-@R-viwe2.png",
+  "set": "negative:noise",
+  "kind": "noise",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R41": {
+  "src": "GLBR-0020-01@R-viwe4.png",
+  "set": "negative:missing_gems",
+  "kind": "missing_gems",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R42": {
+  "src": "GPD-0006@R-viwe1.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R43": {
+  "src": "1-173-@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R44": {
+  "src": "GLBR-0031-01@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R45": {
+  "src": "1-158-@R-viwe4.png",
+  "set": "negative:missing_gems",
+  "kind": "missing_gems",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R46": {
+  "src": "GLBR-0023-01@R-viwe4.png",
+  "set": "negative:blur",
+  "kind": "blur",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R47": {
+  "src": "1-193-@R-viwe2.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R48": {
+  "src": "1-158-@R-viwe4.png",
+  "set": "negative:noise",
+  "kind": "noise",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R49": {
+  "src": "GLBR-0020-01@R-viwe4.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R50": {
+  "src": "1-240-@R-viwe2.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R51": {
+  "src": "1-180-@R-viwe4.png",
+  "set": "negative:wrong_metal",
+  "kind": "wrong_metal",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R52": {
+  "src": "1-188-@R-viwe2.png",
+  "set": "positive",
+  "kind": "",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R53": {
+  "src": "GPD-0006@R-viwe1.png",
+  "set": "negative:zfight",
+  "kind": "zfight",
+  "metal": "18k rose gold",
+  "stones": true
+ },
+ "R54": {
+  "src": "1-230-@R-viwe2.png",
+  "set": "negative:flat_lighting",
+  "kind": "flat_lighting",
+  "metal": "18k rose gold",
+  "stones": true
+ }
+}

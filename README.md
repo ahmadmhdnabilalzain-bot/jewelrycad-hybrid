@@ -111,7 +111,10 @@ live here. Nothing important exists only on someone's laptop.
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
-  6/11 designer designs pass at catalogue quality (exit "5/5" met), 48/83 views; release `renders-examples-v1`.
+  6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
+  Calibrated render judge (#63, `engine/render_judge.py`, `analysis/RENDER_JUDGE_CALIBRATION.md`): 18/18 designer
+  renders CATALOGUE, 0/36 degraded copies CATALOGUE. On 5 complex gold designs: 2/5 at catalogue quality, so the
+  Phase 3b exit is not met yet (lighting and shading fixes listed there).
 - ✅ **Complex construction** (ledger #48, #95, `analysis/COMPLEX_CONSTRUCTION.md`): `engine/surface_pave.py` (pavé
   on any sculpted region; on the melted a1 dome, 60 stones against the designer's 55–60, hole 0.45, skin 0.6),
   `engine/lattice.py` (openwork, lattice and filigree at the CONVENTIONS gauges; TAKIM 6 R strips 0.31 against the

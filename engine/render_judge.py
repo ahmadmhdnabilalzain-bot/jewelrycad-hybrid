@@ -42,9 +42,11 @@ VERDICTS = (CATALOGUE, ACCEPTABLE, REJECT)
 
 MIN_LONG_SIDE_PX = 1200  # catalogue images are shown full-screen and zoomed; renders are 2048 px
 MIN_OBJECT_SHARE = 0.01  # object pixels / frame: below this the frame is empty (piece lost or far too small)
-MAX_CLIP_HIGH = 0.06  # blown object pixels (> 0.98); designer max 0.021, metric range ceiling 0.043
-MAX_BG_NOISE = 0.02  # background std after removing a smooth trend; designer max 0.0077, range ceiling 0.016
-MAX_OBJECT_NOISE = 0.035  # object high-frequency residual (MAD of image − median3); designers ≤ 0.012
+MAX_CLIP_HIGH = 0.06  # blown object pixels (> 0.98); designer max 0.021, metric range ceiling 0.043. Measurable only
+# with an alpha channel (render PNGs are RGBA): on a flat white image blown metal merges into the background
+MAX_BG_NOISE = 0.02  # gross-failure guard only: real catalogue renders reach 0.014 (contact shadows of the bangle)
+MAX_OBJECT_NOISE = 0.027  # object high-frequency residual (MAD of image − median3): designer renders ≤ 0.023 (fine
+# chains), Blender renders ≤ 0.012, grainy degraded copies ≥ 0.031
 MIN_GEM_CONTAINED = 0.98  # share of gem pixels on or next to the metal silhouette (a floating gem fails)
 GEM_CONTACT_PX = 0.006  # "next to": within this fraction of the long side (prong tips, gaps between claws)
 
@@ -337,13 +339,14 @@ def judge_render(img, vision: RenderJudgment | None = None, ranges: dict | None 
 
 
 def design_render_verdict(view_verdicts: Sequence[RenderVerdict]) -> str:
-    """A design is at catalogue quality when its hero (first) view is CATALOGUE and at least 75 % of its views
-    are (render.design_verdict's rule); presentable (ACCEPTABLE) when no offered view is REJECT."""
-    if not view_verdicts:
-        return REJECT
+    """A design's render verdict. REJECT views are never offered to the customer (render_job drops them), so:
+    - CATALOGUE when the hero (first) view is CATALOGUE and at least 75 % of ALL its views are CATALOGUE
+      (render.design_verdict's rule);
+    - ACCEPTABLE when at least one view can be offered but the catalogue bar is missed;
+    - REJECT when no view can be offered."""
     vs = [x.verdict for x in view_verdicts]
+    if not vs or all(v == REJECT for v in vs):
+        return REJECT
     if vs[0] == CATALOGUE and vs.count(CATALOGUE) >= 0.75 * len(vs):
         return CATALOGUE
-    if REJECT not in vs:
-        return ACCEPTABLE
-    return REJECT
+    return ACCEPTABLE
