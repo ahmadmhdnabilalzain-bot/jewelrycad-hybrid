@@ -141,7 +141,7 @@ def test_rubric_rules_and_providers():
                 FakeClient.messages.last = req
 
                 class Block:
-                    type, text = "text", json.dumps(jd(motif=3, details=2))
+                    type, text = "text", json.dumps(jd(motif=3, details=3))
 
                 class Resp:
                     stop_reason, content = "end_turn", [Block()]
@@ -341,6 +341,8 @@ def test_part_layout_and_seats():
     ring_pts, _ = J.sample_surface(solitaire(), 200_000)
     assert J.part_layout(ring_pts).n_parts == 1 and not J.seat_layout(ring_pts)["applicable"]
     assert J.compare_seats(J.seat_layout(ring_pts), [{"shape": "round", "count": 1}]) is None
+    assert J.compare_seats(seats, []) is None  # no stones read: openwork openings are not seats
+    assert J.compare_seats(seats, [{"shape": "mixed", "count": 40}]).verdict == J.PARTIAL  # shape unknown
     # #96: a laid-flat vision MATCH needs geometry to agree
     flat = J.parse_judgment(jd(parts=[{"part": "link", **{k: 4 for k in J.RUBRIC_CRITERIA}}]))
     assert J.rubric_verdict(flat) == J.MATCH
@@ -363,6 +365,11 @@ def test_rubric_v3_gates():
     illegible = J.parse_judgment(jd(silhouette=4, motif=3, details=2, legibility=1))  # CB13: 3.5 weighted
     assert illegible.weighted >= J.RUBRIC_MATCH and J.rubric_verdict(illegible) == J.PARTIAL
     assert J.rubric_verdict(J.parse_judgment(jd(signature=2))) == J.PARTIAL
+    # two deviations at once (motif one element off AND a detail missing) is PARTIAL; either alone stays MATCH
+    two = jd(silhouette=3, motif=3, stone_layout=4, proportions=3, details=2)  # rg180 vs rg188, 3.10
+    assert J.parse_judgment(two).weighted >= J.RUBRIC_MATCH and J.rubric_verdict(J.parse_judgment(two)) == J.PARTIAL
+    assert J.rubric_verdict(J.parse_judgment(jd(silhouette=3, motif=4, proportions=3, details=2))) == J.MATCH
+    assert J.rubric_verdict(J.parse_judgment(jd(silhouette=3, motif=3, proportions=3, details=3))) == J.MATCH
     assert J.parse_judgment(jd()).gates == {}  # v1-v2 recordings carry no gates and keep their verdicts
     try:
         J.parse_judgment(jd(legibility=6))

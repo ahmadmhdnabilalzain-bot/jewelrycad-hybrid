@@ -696,11 +696,12 @@ def _count_score(a: int, b: int) -> float:
 
 def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
     """Seats measured on the candidate vs the stones read from the photo (DesignSpec stone groups: count, shape).
-    None when the seat check does not apply. MATCH needs the count within tolerance and the same dominant
-    shape class; both wrong is DIFFERENT."""
-    if not seats.get("applicable"):
-        return None
+    None when the seat check does not apply, or when the photo shows no stones: the openings of a stoneless
+    openwork piece are not seats (a pierced key pendant has 8 of them). MATCH needs the count within tolerance and
+    the same dominant shape class; DIFFERENT needs both measured and both wrong."""
     want = sum(int(g.get("count", 0)) for g in stones)
+    if not seats.get("applicable") or want == 0:
+        return None
     s = {"stone_count": _count_score(int(seats["count"]), want)}
     by_cls: dict = {}
     for g in stones:
@@ -711,7 +712,7 @@ def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
         s["seat_shape"] = float(max(by_cls, key=by_cls.get) == max(seats["shapes"], key=seats["shapes"].get))
     notes = [f"{seats['count']} seats measured vs {want} stones read"]
     ok = all(v == 1.0 for v in s.values())
-    bad = s["stone_count"] == 0.0 and s.get("seat_shape", 0.0) == 0.0
+    bad = s["stone_count"] == 0.0 and s.get("seat_shape") == 0.0
     verdict = MATCH if ok else DIFFERENT if bad else PARTIAL
     return FeatureMatch(verdict, round(sum(s.values()) / len(s), 4), s, notes)
 
@@ -969,6 +970,10 @@ RUBRIC_JSON_SCHEMA = {
 # (analysis/JUDGE_RUBRIC_V2.md, third blind round)
 RUBRIC_MATCH = 3.0  # weighted mean score (0-4) at or above → match, if motif and stone layout hold
 RUBRIC_DIFFERENT = 2.0  # below → different
+# v3: a MATCH carrying details < 3 needs an exact motif (4, or a part mean >= 3.5). It changes no verdict in runs
+# 1, 3, 3b or the 12 bench judgments and removes the one false MATCH of the complex round (rg180 vs rg188: motif 3,
+# details 2, the judge's own reason naming the missing surround and shank); JUDGE_COMPLEX.md §4
+MOTIF_EXACT = 3.5
 
 
 def aggregate_parts(parts: Sequence[dict]) -> dict:
@@ -1003,13 +1008,16 @@ def rubric_verdict(j: VisionJudgment) -> str:
     engine decides by these calibrated rules so that every provider is held to the same standard).
     Extraneous geometry caps the verdict at PARTIAL: the design may be right, but the mesh cannot ship.
     So does a rubric v3 gate (legibility, signature) below GATE_MIN: illegible lettering or a lost brand
-    signature is a different piece to a buyer (CB13, #78)."""
+    signature is a different piece to a buyer (CB13, #78). And so do two deviations at once: a motif one element
+    off (< MOTIF_EXACT) together with a secondary detail missing (details < 3) is noticed by a buyer (the
+    rubric's own "partial"); analysis/JUDGE_COMPLEX.md §4."""
     if j.scores.get("piece_type", 4) == 0:
         return DIFFERENT
     w = j.weighted
     if w < RUBRIC_DIFFERENT:
         return DIFFERENT
-    if w >= RUBRIC_MATCH and j.scores["motif"] >= 3 and j.scores["stone_layout"] >= 2 \
+    two_off = j.scores["motif"] < MOTIF_EXACT and j.scores["details"] < 3
+    if w >= RUBRIC_MATCH and j.scores["motif"] >= 3 and j.scores["stone_layout"] >= 2 and not two_off \
             and not j.extraneous_geometry and all(j.gates.get(g, 4) >= GATE_MIN for g in RUBRIC_GATES):
         return MATCH
     return PARTIAL
@@ -1138,7 +1146,9 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
     - Without vision (#87): the feature signals must ALL agree. The result is the weakest of geometry, spec and
       seats, so a geometry MATCH no longer outvotes a spec that sees a different setting or stone count.
     - Vetoes: a piece-type mismatch makes it DIFFERENT; a DIFFERENT feature signal caps a MATCH at PARTIAL.
-    The silhouette score never decides."""
+    The seat signal counts only on laid-flat pieces, where it is validated (3/3 bracelets); on one-piece work it is
+    recorded but ignored, since openwork openings read as seats (a pierced key pendant). The silhouette score
+    never decides."""
     sig, rules = {}, []
     if vision is not None:
         sig["vision"] = {"verdict": rubric_verdict(vision), "weighted": round(vision.weighted, 3),
@@ -1149,13 +1159,16 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
             sig[name] = asdict(x)
     if silhouette is not None:
         sig["silhouette"] = silhouette
+    multi = bool(laid_flat) if laid_flat is not None else bool(vision is not None and vision.parts)
+    if seats is not None and not multi:
+        sig["seats"]["ignored"] = "not a laid-flat piece"
+        seats = None
     feats = [x for x in (geometry, spec, seats) if x is not None]
     if vision is None and not feats:
         raise ValueError("no signal to judge with")
     rank = {MATCH: 2, PARTIAL: 1, DIFFERENT: 0}
     if vision is not None:
         v = sig["vision"]["verdict"]
-        multi = bool(vision.parts) if laid_flat is None else laid_flat
         if v == MATCH and multi and not any(x is not None and x.verdict == MATCH for x in (geometry, seats)):
             v = PARTIAL
             rules.append("laid-flat: vision MATCH without geometry agreement")
