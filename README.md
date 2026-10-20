@@ -71,6 +71,11 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **The training STLs are valid, production-proven designer work.** Their minimum gauges are the engine's floors, not stricter numbers of our own |
 | 2026-10-20 | **Branded designs:** the engine never refuses. A flag plus a logged user acknowledgment, and legal docs; deferred until the engine works |
 | 2026-10-20 | **GitHub is the source of truth;** CI runs on **Ubicloud**; nothing stays on the laptop |
+| 2026-10-20 | **AI models:** Claude through the Anthropic API reads the photo; Tripo makes the 3D and (via its image-to-image models) the variation concept images. No OpenRouter for now (only later, for model fallback). All geometry is deterministic code. Keys are GitHub secrets |
+| 2026-10-20 | **Expert knowledge to the level of a 20-year designer:** researched per domain (gems and settings, sizing and findings, metals and casting, design vocabulary, CAD workflow) into `knowledge/expert/`. Every rule has numbers and a cited source, and is checked against the designers' STLs, which win conflicts |
+| 2026-10-20 | **Work runs as parallel cloud agents** (one branch and PR each). Live progress: the pinned **📊 Live project status** issue |
+| 2026-10-20 | **No test factory.** Production readiness = the designer standard + software castability analysis (calibrated so every proven designer file passes) + field feedback after launch (PLAN Phase 6) |
+| 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
 
 ## Ground rules for contributors
 
