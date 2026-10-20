@@ -194,7 +194,11 @@ AI quality:
   judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
   Karat gold (14/18/21/22k) and `render_job` (job.py step 12, web contract names): **9/9 complex designs pass** in
   karat gold on Ubicloud: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
-  a drop earring, and two rings (release `renders-gold-v1`). Exit met.
+  a drop earring, and two rings (release `renders-gold-v1`). That gate is metric-only.
+  **Calibrated render judge (#63, `analysis/RENDER_JUDGE_CALIBRATION.md`):** `engine/render_judge.py` (pre-checks
+  + a 1–5 vision rubric) rates 18/18 designer studio renders CATALOGUE and 0/36 degraded copies CATALOGUE. On 5
+  complex gold designs it scores **2/5 at catalogue quality** (mermaid, dragon; the other 3 are ACCEPTABLE), so the
+  exit is **not met**: flat light on smooth forms, dark mirror faces and tessellation in reflections are the fixes.
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
 - DesignSpec fields are split into "concept" fields (locked) and "variable" fields: pattern, engraving,
