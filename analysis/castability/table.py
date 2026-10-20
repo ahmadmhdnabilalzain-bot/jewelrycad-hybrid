@@ -1,10 +1,13 @@
 """Print the per-file calibration table (markdown) from analysis/castability/out/*.json.
 
-usage: uv run python analysis/castability/table.py > /tmp/table.md"""
+usage: uv run python analysis/castability/table.py [out_dir] > table.md"""
 import json
+import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / 'out'
+if len(sys.argv) > 1:
+    OUT = Path(sys.argv[1])
 ORDER = ['designer', 'originals', 'extracted', 'tripo']
 
 
@@ -17,42 +20,14 @@ def group(r):
 
 
 def why(r):
-    """Short reason for every non-pass check."""
+    """Short reason for every non-pass check: the checks' own reasons, which name the feature class and, for a
+    WARN inside the proven range, the proven reference file."""
     c = r.get('checks', {})
     out = []
-    t = c.get('thickness', {})
-    if t.get('verdict') in ('warn', 'fail'):
-        locs = t.get('locations', [])
-        nf = sum(1 for l in locs if l['level'] == 'fail')
-        tips = t.get('tips_below_fail_floor', 0)
-        tmin = min((l['thickness_mm'] for l in locs), default=None)
-        sh = t.get('shank', {})
-        s = f"thin: {t.get('n_locations', 0)} patches, min {tmin}"
-        if nf:
-            s += f", {nf} fail"
-        if tips:
-            s += f", {tips} tips"
-        if sh.get('verdict') in ('warn', 'fail'):
-            s += f", shank {sh['thickness_mm']}"
-        out.append(s)
-    fl = c.get('flow', {})
-    if fl.get('verdict') in ('warn', 'fail'):
-        s = f"flow: {fl.get('n_porosity_risk', 0)} starved masses ({fl.get('n_severe', 0)} severe), " \
-            f"{fl.get('hot_spot_sprues_max_per_part', 0)} hot-spot feeders/part"
-        if fl.get('transitions', {}).get('abrupt_count'):
-            s += f", {fl['transitions']['abrupt_count']} abrupt steps"
-        out.append(s)
-    p = c.get('print', {})
-    if p.get('verdict') in ('warn', 'fail'):
-        out.append('print: ' + '; '.join(p.get('reasons', [])))
-    cl = c.get('clearance', {})
-    if cl.get('verdict') in ('warn', 'fail'):
-        s = 'clearance:'
-        if cl.get('n_fusing_pairs'):
-            s += f" {cl['n_fusing_pairs']} pairs, min gap {cl['min_gap_mm']}"
-        if cl.get('thin_prongs'):
-            s += f" {len(cl['thin_prongs'])} thin prongs"
-        out.append(s)
+    for k in ('thickness', 'flow', 'print', 'clearance'):
+        ch = c.get(k, {})
+        if ch.get('verdict') in ('warn', 'fail'):
+            out.append(f"{k}: " + '; '.join(ch.get('reasons') or [ch['verdict']]))
     if r.get('reason'):
         out.append(r['reason'])
     return '<br>'.join(out)

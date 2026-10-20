@@ -30,6 +30,15 @@ hot = [s for s in fl['suggested_sprues'] if s['reason'] == 'hot spot']
 assert len(hot) == 2 and {np.sign(s['point'][0]) for s in hot} == {-1, 1}, hot   # one feeder per ball
 print('ok dumbbell 0.8 neck: flow', fl['verdict'], 'mass', m['modulus_mass_mm'], 'neck', m['modulus_neck_mm'])
 
+# 1a. the hot-spot count is the median over the shifted cell grids (issue #66: 91.stl read 9-18 on one mesh),
+# so moving the piece by part of a cell does not change the judged count
+hg = fl['hot_spot_grid']
+assert len(hg['counts']) == 9 and hg['min'] <= hg['median'] <= hg['max'], hg
+assert fl['hot_spot_sprues_max_per_part'] == int(np.ceil(hg['median'])) == 2, hg
+rep, _ = analyse(dumbbell(0.8) + 0.13, kind='pendant', scale=1.0, max_points=400_000)
+assert rep['checks']['flow']['hot_spot_sprues_max_per_part'] == 2, rep['checks']['flow']['hot_spot_grid']
+print('ok hot-spot count is pose-independent:', hg)
+
 # 1b. same with a 0.15 neck: below every proven gauge and everything beyond it depends on it → thickness FAIL
 rep, _ = analyse(dumbbell(0.15), kind='pendant', scale=1.0, max_points=400_000)
 th = rep['checks']['thickness']
@@ -71,15 +80,24 @@ rep, _ = analyse(trimesh.creation.annulus(r_min=8.5, r_max=9.4, height=3.0, sect
 assert rep['checks']['thickness']['shank']['verdict'] == 'warn', rep['checks']['thickness']['shank']
 print('ok thin band shank warn')
 
-# 4. two rings 0.1 mm apart → they would fuse (CONVENTIONS §5: ≥ 0.3), clearance FAIL with the location
+# 4. two rings 0.1 mm apart → they fuse (CONVENTIONS §5: ≥ 0.3). Proven files ship gaps down to 0.037 (20),
+# so this warns, naming the proven file, with the location; below 85 % of the closest proven gap it fails
 r1 = trimesh.creation.annulus(r_min=8.5, r_max=10.0, height=2.0, sections=256)
 r2 = r1.copy()
 r2.apply_translation([0, 0, 2.1])
 rep, _ = analyse(tris(r1, r2), kind='ring', scale=1.0, max_points=400_000)
 cl = rep['checks']['clearance']
-assert cl['verdict'] == 'fail' and cl['n_fusing_pairs'] == 1 and abs(cl['min_gap_mm'] - 0.1) < 0.01, cl
+assert cl['verdict'] == 'warn' and cl['n_fusing_pairs'] == 1 and abs(cl['min_gap_mm'] - 0.1) < 0.01, cl
 assert abs(cl['fusing_pairs'][0]['location'][2] - 1.05) < 0.1, cl['fusing_pairs']
-print('ok rings 0.1 apart: clearance fail, gap', cl['min_gap_mm'], 'at', cl['fusing_pairs'][0]['location'])
+assert 'proven file 20' in cl['reasons'][0], cl['reasons']
+print('ok rings 0.1 apart: clearance warn, gap', cl['min_gap_mm'], 'at', cl['fusing_pairs'][0]['location'])
+
+r3 = r1.copy()
+r3.apply_translation([0, 0, 2.02])
+rep, _ = analyse(tris(r1, r3), kind='ring', scale=1.0, max_points=400_000)
+cl = rep['checks']['clearance']
+assert cl['verdict'] == 'fail' and abs(cl['min_gap_mm'] - 0.02) < 0.005 and cl['fail_floor_mm'] < 0.035, cl
+print('ok rings 0.02 apart: clearance fail (closer than any proven file)')
 
 # 4b. 0.5 mm apart is fine
 r2.apply_translation([0, 0, 0.4])
@@ -92,3 +110,62 @@ P = prepare(trimesh.creation.annulus(r_min=0.85, r_max=1.0, height=0.3).triangle
 assert P['units'].startswith('cm') and abs(P['solid'].volume() - np.pi * (100 - 72.25) * 3) < 3, P['units']
 assert fill_length(0.27) == 6.0
 print('ok units')
+
+# 6. proven floors (founder rule #23): a thin web inside the proven range warns and names the proven file;
+# the same web thinner than every proven file fails. PROVEN is pinned here so the
+# synthetic case does not move when the calibration table is regenerated.
+import castability as C  # noqa: E402
+
+C.PROVEN = {'thickness.web_t.plate': {'value': 0.131, 'file': 'EE1'},
+            'print.web_t.any': {'value': 0.097, 'file': 'EE2'}}
+
+
+def web(t, w=2.0, d=2.5):
+    """A 4 mm block with a thin w × d sheet of thickness t sticking out of one face (a scallop web)."""
+    block = trimesh.creation.box((4, 4, 4))
+    sheet = trimesh.creation.box((d + 0.5, w, t))
+    sheet.apply_translation([2 + d / 2 - 0.25, 0, 0])
+    return tris(block, sheet)
+
+
+assert C.grade_patch('thickness', 'plate', 'tip', 0.13, 10.0)[:2] == ('warn', 'web')
+assert C.grade_patch('thickness', 'plate', 'tip', 0.10, 10.0)[0] == 'fail'        # < 0.85 × 0.131
+assert C.grade_patch('thickness', 'plate', 'tip', 0.13, 90.0)[0] == 'warn'        # area is reported, not graded
+assert C.grade_patch('thickness', 'plate', 'bridge', 0.17, 3.0)[0] == 'fail'      # no proven plate bridge
+assert C.grade_patch('thickness', 'wire', 'tip', 0.13, 3.0)[0] == 'warn'          # held to the plate entry
+assert C.grade_patch('thickness', 'prong', 'tip', 0.17, 3.0)[0] == 'fail'         # no proven prong web
+assert C.grade_patch('thickness', 'plate', 'tip', 0.05, 1.0)[:2] == ('warn', 'tip')
+rep, _ = analyse(web(0.14), kind='pendant', scale=1.0, max_points=600_000)
+th = rep['checks']['thickness']
+webs = [l for l in th['locations'] if l.get('kind') == 'web']
+assert th['verdict'] == 'warn' and webs and all(l['level'] == 'warn' for l in webs), th['locations'][:3]
+assert any('EE1' in r for r in th['reasons']) and abs(webs[0]['thickness_mm'] - 0.14) < 0.02, th['reasons']
+print('ok 0.14 web: thickness warn,', th['reasons'][0])
+rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
+assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
+print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])
+
+# 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
+# every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give
+import json  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+CAL = Path(__file__).resolve().parents[1] / 'analysis' / 'castability'
+for out in (CAL / 'out', CAL / 'out_22k'):
+    reps = {f.stem: json.loads(f.read_text()) for f in out.glob('*.json') if f.name != 'summary.json'}
+    designer = {k: r['verdict'] for k, r in reps.items() if 'tripo/' not in r.get('file', '')}
+    tripo = {k: r['verdict'] for k, r in reps.items() if 'tripo/' in r.get('file', '')}
+    assert all(v in ('pass', 'warn') for v in designer.values()), {k: v for k, v in designer.items() if v not in ('pass', 'warn')}
+    assert all(v == 'fail' for v in tripo.values()), tripo
+    assert out.name != 'out' or (len(designer) == 47 and len(tripo) == 7), (len(designer), len(tripo))
+    print(f'ok {out.name}: {len(designer)} designer reports, 0 FAIL; {len(tripo)} raw Tripo, all FAIL')
+# the pipeline view (after engine/repair.py) is reported, not asserted here: its FAILs are repair defects
+# (CASTABILITY_CALIBRATION §2b), which the Phase 1 exit test (tools/phase1_exit.py) holds repair to
+rep_fail = sorted(f.stem for f in (CAL / 'out_repaired').glob('*.json')
+                  if f.name != 'summary.json' and json.loads(f.read_text())['verdict'] not in ('pass', 'warn'))
+print('info out_repaired FAIL (repair defects, §2b):', rep_fail)
+r = subprocess.run([sys.executable, str(CAL / 'proven_floors.py'), '--check'], capture_output=True, text=True)
+assert r.returncode == 0, r.stdout + r.stderr
+print('ok', r.stdout.strip())
