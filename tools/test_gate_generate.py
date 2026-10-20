@@ -1,0 +1,106 @@
+"""Self-check for tools/gate_generate.py (offline, no credits, no network).
+
+- plan: exactly the benchmark designs without a gate source; holdouts first; `new` designs are blocked; every
+  ready design has a recorded reading the gate can load
+- resolve_photos: holdout by name, training by sha256 (a renamed copy is found), bench by id only when its
+  manifest status is ok; nothing named like a target is ever used
+- the spend caps: never more than MAX_PER_RUN, the run's budget or TOTAL_BUDGET over all runs; cache hits cost 0
+- source_lines: only designs with a GLB and an uploaded photo, in the launch gate's sources.yaml format
+"""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate_generate as G
+import launch_gate as L
+
+# --- plan on the real benchmark ---------------------------------------------------------------------------------
+rows = G.plan()
+bench_ids = [d['id'] for d in yaml.safe_load(G.BENCHMARK.read_text())['designs']]
+have = set(yaml.safe_load(G.SOURCES.read_text())['sources'])
+assert {r['id'] for r in rows} == set(bench_ids) - have, 'plan must list exactly the designs with no gate source'
+groups = [G.GROUP_ORDER.index(r['group']) for r in rows]
+assert groups == sorted(groups), 'holdouts first, then bench, training pairs, new'
+for r in rows:
+    if r['group'] == 'new':
+        assert r['blocked'], r
+    if not r['blocked']:
+        assert r['reading'] in L.READINGS, r
+        assert L.readings_for(r['id'], r['reading'])[r['id']]['spec'], r['id']
+        assert 'target' not in (r['photo'] or '').lower()
+    if r['group'] in ('blind-holdout-v1', 'training-data-v1') and not r['blocked']:
+        assert r['sha256'] and len(r['sha256']) == 64, r
+ready = [r for r in rows if not r['blocked']]
+assert ready, 'something must be generatable'
+assert len(ready) * G.CREDITS_PER_DESIGN <= G.TOTAL_BUDGET, 'the plan fits the issue #177 budget'
+
+# --- photo resolution on a synthetic tree ------------------------------------------------------------------------
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    src, work = td / 'src', td / 'work'
+    (src / 'holdout').mkdir(parents=True)
+    (src / 'training' / 'a' / 'b').mkdir(parents=True)
+    (src / 'bench').mkdir(parents=True)
+    (src / 'holdout' / 'H9.png').write_bytes(b'holdout-photo')
+    (src / 'holdout' / 'H9_target.png').write_bytes(b'never')
+    (src / 'training' / 'a' / 'b' / 'renamed.png').write_bytes(b'training-photo')
+    (src / 'bench' / 'CB98.jpg').write_bytes(b'bench-photo')
+    (src / 'bench' / 'CB99.jpg').write_bytes(b'bench-photo-2')
+    sha = G.sha256(src / 'training' / 'a' / 'b' / 'renamed.png')
+    test_rows = [
+        {'id': 'H9', 'group': 'blind-holdout-v1', 'photo': 'H9.png', 'sha256': None, 'reading': 'understanding',
+         'blocked': None},
+        {'id': 'tp1', 'group': 'training-data-v1', 'photo': 'Original.png', 'sha256': sha,
+         'reading': 'understanding', 'blocked': None},
+        {'id': 'tp2', 'group': 'training-data-v1', 'photo': 'gone.png', 'sha256': '0' * 64,
+         'reading': 'understanding', 'blocked': None},
+        {'id': 'CB98', 'group': 'bench-complex-v1', 'photo': 'CB98.*', 'sha256': None, 'reading': 'bench',
+         'blocked': None},
+        {'id': 'CB99', 'group': 'bench-complex-v1', 'photo': 'CB99.*', 'sha256': None, 'reading': 'bench',
+         'blocked': None},
+        {'id': 'N9', 'group': 'new', 'photo': None, 'sha256': None, 'reading': None, 'blocked': 'no photo'},
+    ]
+    out = {r['id']: r for r in G.resolve_photos(test_rows, work, src, bench_ok={'CB98'})}
+    assert out['H9']['file'] == 'H9.png' and (work / 'photos' / 'H9.png').read_bytes() == b'holdout-photo'
+    assert out['tp1']['file'] == 'tp1.png', 'training photos are found by their recorded sha256'
+    assert out['tp2']['blocked'] and 'file' not in out['tp2']
+    assert out['CB98']['file'] == 'CB98.jpg'
+    assert out['CB99']['blocked'], 'a bench photo whose fetch status is not ok is never used'
+    assert out['N9']['blocked'] and 'file' not in out['N9']
+    assert not any('target' in p.name for p in (work / 'photos').iterdir())
+    assert json.loads((work / 'photos.json').read_text())
+
+    # queue + spend accounting
+    tripo = work / 'tripo'
+    tripo.mkdir()
+    (tripo / 'H9.glb').write_bytes(b'glTF')
+    (tripo / 'H9.input.png').write_bytes(b'png')
+    (tripo / 'H9.task.json').write_text(json.dumps({'credits_consumed': 50}))
+    (tripo / 'tp1.task.json').write_text(json.dumps({'cache_hit': 'abc', 'credits_consumed': 40}))
+    ready_rows, todo, new = G.queue(work)
+    assert [r['id'] for r in ready_rows] == ['H9', 'tp1', 'CB98']
+    assert todo == ['tp1', 'CB98'] and new == ['CB98'], (todo, new)
+    assert G.spent_so_far(tripo) == 50, 'a cache hit costs 0; a paid task its own credits_consumed'
+    assert G.queue(work, only=['CB98'])[1] == ['CB98']
+
+    # source lines: only designs with a GLB and the uploaded photo; parseable as the gate's sources format
+    lines = G.source_lines(work)
+    assert len(lines) == 1 and lines[0].startswith('  H9: '), lines
+    entry = yaml.safe_load('sources:\n' + '\n'.join(lines))['sources']['H9']
+    assert entry == {'release': G.RELEASE, 'glb': 'H9.glb', 'photo': 'H9.input.png', 'reading': 'understanding',
+                     'judgment': 'none'}, entry
+
+# --- caps ---------------------------------------------------------------------------------------------------------
+assert G.allowed(30, 10_000, 0) == G.MAX_PER_RUN, 'never more than 12 per run'
+assert G.allowed(5, 120, 0) == 3, 'never more than the run budget'
+assert G.allowed(12, 480, G.TOTAL_BUDGET - 80) == 2, 'never past the total budget over all runs'
+assert G.allowed(12, 480, G.TOTAL_BUDGET) == 0
+assert G.allowed(12, 480, G.TOTAL_BUDGET + 40) == 0
+assert G.MAX_PER_RUN * G.CREDITS_PER_DESIGN <= 480 and G.TOTAL_BUDGET == 1300
+assert G.MODEL == 'v3.1-20260211' and G.AUTOFIX, 'the one benchmark setting (BENCHMARK_POLICY.md rule 3)'
+
+print(f'test_gate_generate: OK ({len(rows)} missing, {len(ready)} ready ≈ {len(ready) * 40} credits)')
