@@ -933,14 +933,9 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     print(f"pave_sculpted: applied → {paved.num_tri()} faces", flush=True)
     paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
     dec = {}
-    if paved.num_tri() > PAVED_FACES:  # hundreds of seats and beads: up to 11 M faces (a pair's flat layout took
-        tol = 0.002                    # the runner down, #68 runs 7-10). manifold3d's own simplify first (in place,
-        while paved.num_tri() > PAVED_FACES and tol <= 0.05:  # always manifold), ≤ 0.05 mm (printer scale): under a seat's
-            paved, dec = paved.simplify(tol), {"decimated": f"manifold-simplify {tol} mm"}  # 0.45 × D hole
-            tol *= 2
-        if paved.num_tri() > PAVED_FACES:
-            import repair as R
-            paved, dec = R.decimate_clean(paved, PAVED_FACES, max_volume_change=0.02)
+    if paved.num_tri() > PAVED_FACES:  # repair.decimate_clean keeps every bead attached (same shells) or skips
+        import repair as R
+        paved, dec = R.decimate_clean(paved, PAVED_FACES, max_volume_change=0.02)
     stones = []
     for d, fr, kind in st.stones:
         n = fr[:3, 2]
