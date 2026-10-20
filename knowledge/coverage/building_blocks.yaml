@@ -150,13 +150,13 @@ blocks:
   shank.euro_knife:
     slot: shank
     taxonomy: [shank.euro, shank.knife_edge, profile.knife_edge, profile.court]
-    engine: null (make_shank has a flat-inside rectangular section only)
-    status: missing
-    params: {}
+    engine: "engine/shank.py make_shank(section='d' | 'knife' | 'euro' | 'comfort')"
+    status: built
+    params: {section: [flat, d, knife, euro, comfort], euro_flat_mm: 6.0, comfort_dome: 0.3, comfort_min_t: 1.5, source: "taxonomy profile.* / shank.euro / shank.knife_edge; whiteflash.comfort"}
     synth: null
-    test_status: {self_check: null}
+    test_status: {self_check: engine/test_shank_profiles.py}
     issues: ["#90"]
-    follow_up: "section profiles beyond flat/D: knife edge, euro square bottom, comfort fit"
+    note: "not in the synth plan yet (the plan is fixed); every profile is measured by its self-check at US 4/7/12"
 
   # ---------------------------------------------------------------------------------------------- heads
   head.prong:
