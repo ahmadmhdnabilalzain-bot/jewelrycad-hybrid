@@ -192,6 +192,9 @@ AI quality:
 - **Status (2026-10-20):** `engine/render.py` works. 6 designer designs (4 rings, a bangle, a pendant; rose and
   yellow gold, silver, platinum) pass the render-quality gate on Ubicloud at 22–139 s per 2048 px view (CPU). The
   judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
+  Karat gold (14/18/21/22k) and `render_job` (job.py step 12, web contract names): **9/9 complex designs pass** in
+  karat gold on Ubicloud: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
+  a drop earring, and two rings (release `renders-gold-v1`). Exit met.
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
 - DesignSpec fields are split into "concept" fields (locked) and "variable" fields: pattern, engraving,

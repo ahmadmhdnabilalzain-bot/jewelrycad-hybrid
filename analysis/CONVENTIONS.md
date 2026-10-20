@@ -19,7 +19,7 @@ All dimensions are in mm.
 | Stones are **never** modelled in the cast STL; each stone is represented by its seat and prongs | 0 gem bodies in 47 files (03.stl has an inverted Ø1.9 placeholder disc, which is not a stone) | all | H |
 | Bought findings are not modelled: chains, clasps on chains, ear wires, jump rings between parts | GLBR-0020, GPD-0006, 12#10010P, 122, KOCANLı | C, E, A2 | H |
 | Multi-part pieces are shipped as separate bodies laid flat (links in a grid, stations in wearing order, mirrored pairs) | GLBR-0013/31, 50/51, 20, EE1/EE2 | A1, A2, C | H |
-| Units: mm normally; **some files are in cm** → detect from size (max extent < 8 → ×10). Caution: this would misread a genuine mm stud or charm under 8 mm | 7 of 50 in cm (Stark ×5, 3alola ×2) | D, E, audit | H |
+| Units: mm normally; **some files are in cm** → max extent < 8 **and** mean wall 2V/A < 0.16 file units → ×10 (`engine/units.py`, analysis/UNITS.md). A genuine mm stud or charm under 8 mm keeps its walls ≥ 0.18 and stays mm (#89) | 7 of 50 in cm (Stark ×5, 3alola ×2) | D, E, audit | H |
 | Weight is reduced with **open backs (U-channels) or openwork**, never with sealed hollows; hollow links/bands are vented | 7/7 figurative; 91, 20, EE | E, A1, A2 | H |
 | Large solid figurative rings (panther, dragon, about 20 g in 18k) are left solid by designers. Our policy: open-back scoop with a 1.0–1.2 wall | 03, dragon | E | L |
 
