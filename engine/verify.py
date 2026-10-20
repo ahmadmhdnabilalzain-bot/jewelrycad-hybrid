@@ -1,0 +1,434 @@
+"""The delivery gate (founder ledger #49): a finished job verifies itself before anything reaches the customer.
+
+usage (library):
+    v = verify(job_dir, photo='photo.png', vision=RecordedVisionProvider('judgments.json'), vision_key='H1')
+    v.passed, v.failing, v.to_dict()
+usage (CLI):
+    uv run python engine/verify.py jobs/x [--photo p.png] [--judgments j.json --key H1] [--anthropic]
+
+Every check below must pass. A check that cannot run (a missing file, module or signal) FAILS with the reason
+"could not verify": an unverified file is never delivered.
+
+    design_match    the vision rubric (engine/judge.py; rubric v2 when merged) on the renders vs the customer's
+                    photo, combined by judge.judge_design_match. MATCH passes; PARTIAL and DIFFERENT fail.
+                    Provider: recorded/session judgments during development (founder #35), the Anthropic API at
+                    launch (AnthropicVisionProvider).
+    castability     castability.analyse on the delivered STL (or the job's own castability step): PASS, or WARN
+                    when every warning sub-check names its reason (thin spots, feeders, print notes). FAIL fails.
+    ring_id         the finger hole of the DELIVERED STL, measured again (shank.measure_id), within ±0.05 mm of
+                    the ordered ID. Non-ring pieces: n/a (passes with the reason).
+    weight          the delivered grams (weight.exact) inside the range predicted from the photo
+                    (weight.estimate(spec, size)[karat][version] lo..hi, widened by WEIGHT_SLACK).
+    stone_seats     every stone row placed by the job matches what stone_policy.construction_rules allows for the
+                    chosen stone type (holder not forbidden, cast-in-place decision identical, seats only on
+                    supported cuts). A design without stones passes with the reason.
+    watertight      the delivered STL is one closed, consistently wound solid with a positive volume.
+    render_quality  judge.judge_render_quality on every render: all must be "catalogue".
+
+The verdict is structured: {passed, failing, checks: [{name, status, reason, data}]}, written to
+`<job_dir>/verify.json` and folded into `job_report.json` by engine/retry.py.
+"""
+from __future__ import annotations
+
+import importlib
+import json
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+ENGINE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ENGINE))
+
+ID_TOL_MM = 0.05          # PLAN §2 step 7, README: ring size ±0.05 mm
+WEIGHT_SLACK = 0.10       # the predicted lo..hi is a model band (weight.py LOO); ±10 % more before failing
+CHECKS = ('design_match', 'castability', 'ring_id', 'weight', 'stone_seats', 'watertight', 'render_quality')
+PASS, WARN, FAIL = 'pass', 'warn', 'fail'
+
+
+def module(name):
+    """engine/<name>.py, or None while it isn't merged (errors inside a module still raise)."""
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError as e:
+        if e.name == name:
+            return None
+        raise
+
+
+@dataclass
+class Check:
+    name: str
+    status: str            # pass | warn | fail   (warn = passes, with a reason the factory sees)
+    reason: str
+    data: dict = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return self.status in (PASS, WARN)
+
+
+@dataclass
+class Verdict:
+    checks: list
+
+    @property
+    def passed(self) -> bool:
+        return all(c.ok for c in self.checks)
+
+    @property
+    def failing(self) -> list[str]:
+        return [c.name for c in self.checks if not c.ok]
+
+    def get(self, name) -> Check | None:
+        return next((c for c in self.checks if c.name == name), None)
+
+    def to_dict(self) -> dict:
+        return {'passed': self.passed, 'failing': self.failing, 'checks': [asdict(c) for c in self.checks]}
+
+
+class Unverifiable(Exception):
+    """The check cannot run: it fails with this reason."""
+
+
+# ---------------------------------------------------------------- the finished job, as the checks see it
+
+class JobView:
+    """Read-only view of a finished job directory (engine/job.py layout), loaded lazily."""
+
+    def __init__(self, job_dir, photo=None, report=None, mesh=None):
+        self.dir = Path(job_dir)
+        rp = self.dir / 'job_report.json'
+        self.report = report if report is not None else (json.loads(rp.read_text()) if rp.exists() else {})
+        self.photo = Path(photo) if photo else self._find_photo()
+        self._mesh = mesh
+
+    def _find_photo(self):
+        name = self.report.get('photo')
+        p = self.dir / 'input' / name if name else None
+        return p if p is not None and p.exists() else None
+
+    @property
+    def order(self) -> dict:
+        return self.report.get('order', {})
+
+    @property
+    def output(self) -> dict:
+        return self.report.get('output') or {}
+
+    def step(self, name) -> dict | None:
+        return next((s for s in reversed(self.report.get('steps', [])) if s.get('step') == name), None)
+
+    def step_report(self, name) -> dict | None:
+        s = self.step(name)
+        return s.get('report') if s and isinstance(s.get('report'), dict) else None
+
+    def stl_path(self) -> Path:
+        stl = (self.output.get('files') or {}).get('stl')
+        if stl and (self.dir / stl).exists():
+            return self.dir / stl
+        cands = sorted(p for p in self.dir.glob('*.stl') if 'light' not in p.stem)
+        if not cands:
+            raise Unverifiable('no delivered metal STL in the job folder')
+        return cands[0]
+
+    @property
+    def mesh(self):
+        if self._mesh is None:
+            import trimesh
+            self._mesh = trimesh.load(self.stl_path(), force='mesh', process=True)
+        return self._mesh
+
+    def renders(self) -> list[Path]:
+        files = [self.dir / r for r in self.output.get('renders') or []]
+        if not files and (self.dir / 'renders').is_dir():
+            files = sorted((self.dir / 'renders').glob('*.png'))
+        return [f for f in files if f.exists()]
+
+    @property
+    def category(self) -> str:
+        spec = (self.step_report('understand') or {}).get('spec') or {}
+        return (spec.get('piece') or {}).get('category') or ('ring' if self.order.get('target_id_mm') else 'unknown')
+
+
+# ---------------------------------------------------------------- checks
+
+def check_design_match(v: JobView, vision=None, vision_key=None, **_):
+    J = module('judge')
+    if J is None:
+        raise Unverifiable('engine/judge.py missing')
+    if vision is None:
+        raise Unverifiable('no vision judge configured (recorded judgments in development, the Anthropic API '
+                           'at launch); the design match is never assumed')
+    if v.photo is None:
+        raise Unverifiable("the customer's photo is not in the job folder")
+    from PIL import Image
+    renders = v.renders()
+    if not renders:
+        raise Unverifiable('no renders to show the judge')
+    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=vision_key)
+    sil = (v.step_report('judge') or {}).get('silhouette')
+    dv = J.judge_design_match(vision=vj, silhouette=sil)
+    flag = bool(getattr(vj, 'extraneous_geometry', False))
+    data = {'verdict': dv.verdict, 'weighted': round(vj.weighted, 3), 'scores': vj.scores,
+            'provider': vj.provider, 'judge_reason': vj.reason, 'rubric_version': getattr(J, 'RUBRIC_VERSION', 1),
+            'extraneous_geometry': flag}
+    if dv.verdict == J.MATCH:
+        return PASS, f'vision rubric MATCH (weighted {vj.weighted:.2f}/4)', data
+    weak = [k for k, s in vj.scores.items() if k != 'piece_type' and s < 3]
+    return FAIL, (f'vision rubric {dv.verdict} (weighted {vj.weighted:.2f}/4; weak: {", ".join(weak) or "none"})'
+                  + ('; extraneous geometry' if flag else '')), data
+
+
+def castability_reasons(rep: dict) -> tuple[list[str], list[str]]:
+    """(reasons, warn sub-checks without one) for a castability.analyse report."""
+    reasons, bare = [], []
+    for name, ck in (rep.get('checks') or {}).items():
+        if ck.get('verdict') != WARN:
+            continue
+        got = list(ck.get('reasons') or [])
+        if name == 'thickness':
+            for loc in (ck.get('locations') or [])[:3]:
+                got.append(f"{loc.get('class', 'region')} {loc.get('thickness_mm', '?')} mm "
+                           f"(floor {loc.get('floor_mm', '?')})")
+            if ck.get('n_locations', 0) > 3:
+                got.append(f"+{ck['n_locations'] - 3} more thin spots")
+        elif name == 'flow':
+            if ck.get('n_porosity_risk'):
+                got.append(f"{ck['n_porosity_risk']} isolated masses need their own feeder "
+                           f"({ck.get('n_suggested_sprues', 0)} sprue points suggested)")
+            if (ck.get('transitions') or {}).get('abrupt_count'):
+                got.append(f"{ck['transitions']['abrupt_count']} abrupt thick-to-thin transitions")
+        elif name == 'clearance':
+            if ck.get('n_fusing_pairs'):
+                got.append(f"{ck['n_fusing_pairs']} close gaps (min {ck.get('min_gap_mm')} mm)")
+            if ck.get('thin_prongs'):
+                got.append(f"{len(ck['thin_prongs'])} thin prongs")
+        if got:
+            reasons += [f'{name}: {g}' for g in got]
+        else:
+            bare.append(name)
+    return reasons, bare
+
+
+def check_castability(v: JobView, rerun_castability=False, **_):
+    rep = None if rerun_castability else v.step_report('castability')
+    if rep is None or 'verdict' not in rep:
+        C = module('castability')
+        if C is None:
+            raise Unverifiable('no castability report and engine/castability.py missing')
+        kind = 'ring' if v.category == 'ring' else None
+        rep, _ = C.analyse(np.asarray(v.mesh.triangles, np.float64), kind=kind)
+    verdict = rep.get('verdict')
+    sub = {k: c.get('verdict') for k, c in (rep.get('checks') or {}).items()}
+    data = {'verdict': verdict, 'sub_checks': sub}
+    if verdict == PASS:
+        return PASS, 'castability PASS', data
+    if verdict == WARN:
+        reasons, bare = castability_reasons(rep)
+        data['reasons'] = reasons
+        if bare:
+            return FAIL, f'castability WARN without a reason on: {", ".join(bare)}', data
+        return WARN, 'castability WARN: ' + '; '.join(reasons[:4]), data
+    failed = [k for k, s in sub.items() if s == FAIL] or [rep.get('reason', '?')]
+    return FAIL, f'castability FAIL ({", ".join(failed)})', data
+
+
+def check_ring_id(v: JobView, **_):
+    if v.category not in ('ring', 'unknown'):
+        return PASS, f'n/a: a {v.category} has no finger size', {'n/a': True}
+    target = v.order.get('target_id_mm')
+    if target is None:
+        raise Unverifiable('the order has no target inner diameter')
+    S = module('shank')
+    if S is None:
+        raise Unverifiable('engine/shank.py missing (finger-hole measurement)')
+    measured = float(S.measure_id(v.mesh))
+    err = measured - float(target)
+    data = {'target_mm': round(float(target), 4), 'measured_mm': round(measured, 4), 'error_mm': round(err, 4),
+            'tolerance_mm': ID_TOL_MM}
+    if abs(err) <= ID_TOL_MM:
+        return PASS, f'ID {measured:.3f} mm (target {target:.3f}, error {err:+.3f})', data
+    return FAIL, f'ID {measured:.3f} mm is {err:+.3f} mm off the ordered {target:.3f} (±{ID_TOL_MM})', data
+
+
+def predicted_range(v: JobView) -> dict:
+    """weight.estimate(spec, size)[karat][version] from the job's photo reading."""
+    W = module('weight')
+    if W is None:
+        raise Unverifiable('engine/weight.py missing (PR #41)')
+    spec = (v.step_report('understand') or {}).get('spec')
+    if not spec:
+        raise Unverifiable('no DesignSpec reading to predict the weight from')
+    size = {'id_mm': v.order['target_id_mm']} if v.order.get('target_id_mm') else None
+    colour = v.order.get('gold_colour')
+    est = W.estimate(spec, size, colour=colour)
+    return est[v.order['karat']][v.order.get('weight_version', 'recommended')]
+
+
+def delivered_grams(v: JobView) -> float:
+    k, ver = v.order['karat'], v.order.get('weight_version', 'recommended')
+    grams = v.output.get('grams')
+    if grams and k in grams:
+        return float(grams[k][ver])
+    W = module('weight')
+    if W is None:
+        raise Unverifiable('no delivered grams and engine/weight.py missing')
+    return float(W.weight_g(W.volume_mm3(v.mesh), k, v.order.get('gold_colour') or 'yellow'))
+
+
+def check_weight(v: JobView, weight_range=None, **_):
+    if 'karat' not in v.order:
+        raise Unverifiable('the order has no karat')
+    rng = weight_range or predicted_range(v)
+    g = delivered_grams(v)
+    lo, hi = rng['lo'] * (1 - WEIGHT_SLACK), rng['hi'] * (1 + WEIGHT_SLACK)
+    data = {'grams': round(g, 2), 'predicted': rng, 'accepted': [round(lo, 2), round(hi, 2)],
+            'karat': v.order['karat'], 'version': v.order.get('weight_version')}
+    if lo <= g <= hi:
+        return PASS, f"{g:.2f} g within the predicted {rng['lo']}–{rng['hi']} g", data
+    side = 'under' if g < lo else 'over'
+    data['side'] = side
+    return FAIL, f"{g:.2f} g is {side} the predicted {rng['lo']}–{rng['hi']} g (accepted {lo:.1f}–{hi:.1f})", data
+
+
+def check_stone_seats(v: JobView, **_):
+    seats = v.step(name='seats')
+    stones = v.step_report('stone_options')
+    rows = (seats or {}).get('report', {}).get('stones') if isinstance((seats or {}).get('report'), dict) else None
+    if seats is None or seats.get('status') == 'skipped':
+        if stones is None and (v.step('stone_options') or {}).get('status') == 'skipped':
+            return PASS, 'no stones in the design', {'stones': 0}
+        raise Unverifiable('stones were chosen but the seats step did not run')
+    if seats.get('status') == 'failed' or rows is None:
+        raise Unverifiable(f"seats step {seats.get('status')}: {str(seats.get('report'))[:160]}")
+    if not rows:
+        return PASS, 'no stones in the design', {'stones': 0}
+    P = module('stone_policy')
+    if P is None:
+        raise Unverifiable('engine/stone_policy.py missing')
+    st = v.order.get('stone_type')
+    karat = int(str(v.order.get('karat', '18k')).rstrip('k'))
+    problems, checked = [], []
+    for r in rows:
+        size = float(r['size_mm'][1] if isinstance(r['size_mm'], (list, tuple)) else r['size_mm'])
+        cut = r.get('shape') or 'round'
+        try:
+            rules = P.construction_rules(st, cut if cut != 'mixed' else 'round', size, karat, r.get('setting'))
+        except ValueError as e:
+            problems.append(f"{r.get('role')} {cut} {size} mm: {e}")
+            continue
+        want = {'setting': rules['setting'], 'cast_in_place': rules['cast_in_place']}
+        got = {'setting': r.get('setting'), 'cast_in_place': r.get('cast_in_place')}
+        checked.append({'role': r.get('role'), 'cut': cut, 'size_mm': size, 'policy': want, 'built': got})
+        if got['setting'] != want['setting']:
+            problems.append(f"{r.get('role')} {cut} {size} mm: holder {got['setting']!r}, the policy for {st} "
+                            f"says {want['setting']!r}")
+        if bool(got['cast_in_place']) != bool(want['cast_in_place']):
+            problems.append(f"{r.get('role')} {cut}: cast-in-place {got['cast_in_place']} vs policy "
+                            f"{want['cast_in_place']}")
+        if 'cut at' in str(r.get('seat', '')) and cut != 'round':
+            problems.append(f"{r.get('role')}: a seat was cut for a fancy {cut} (setter-only)")
+    data = {'stone_type': st, 'stones': checked}
+    if seats.get('verdict') == FAIL:
+        problems.append('the seated mesh is not watertight')
+    if problems:
+        return FAIL, '; '.join(problems[:3]), data | {'problems': problems}
+    return PASS, f'{len(checked)} stone rows valid for {st}', data
+
+
+def check_watertight(v: JobView, **_):
+    m = v.mesh
+    bodies = m.split(only_watertight=False) if len(m.faces) < 2_000_000 else [m]
+    data = {'watertight': bool(m.is_watertight), 'winding_consistent': bool(m.is_winding_consistent),
+            'volume_mm3': round(float(m.volume), 3) if m.is_watertight else None, 'bodies': len(bodies),
+            'faces': len(m.faces)}
+    if not m.is_watertight:
+        return FAIL, 'the delivered STL is not watertight', data
+    if not m.is_winding_consistent or m.volume <= 0:
+        return FAIL, 'inconsistent winding or non-positive volume', data
+    return PASS, f'watertight, {data["volume_mm3"]} mm3, {len(bodies)} bodies', data
+
+
+def check_render_quality(v: JobView, **_):
+    J = module('judge')
+    if J is None:
+        raise Unverifiable('engine/judge.py missing')
+    renders = v.renders()
+    if not renders:
+        raise Unverifiable('no renders')
+    per, bad = {}, []
+    for r in renders:
+        q = J.judge_render_quality(str(r))
+        per[r.name] = {'verdict': q.verdict, 'failures': q.failures}
+        if q.verdict != 'catalogue':
+            bad.append(f'{r.name}: {", ".join(q.failures[:2])}')
+    step = v.step('render') or {}
+    data = {'renders': per, 'renderer': (step.get('report') or {}).get('renderer') if isinstance(
+        step.get('report'), dict) else None}
+    if bad:
+        return FAIL, f'{len(bad)}/{len(renders)} renders below catalogue quality ({bad[0]})', data
+    return PASS, f'{len(renders)} renders at catalogue quality', data
+
+
+CHECK_FNS = {'design_match': check_design_match, 'castability': check_castability, 'ring_id': check_ring_id,
+             'weight': check_weight, 'stone_seats': check_stone_seats, 'watertight': check_watertight,
+             'render_quality': check_render_quality}
+
+
+def verify(job_dir, *, photo=None, vision=None, vision_key=None, checks=CHECKS, report=None, mesh=None,
+           weight_range=None, rerun_castability=False, write=True) -> Verdict:
+    """Run every check on a finished job. Nothing is skipped: a check that cannot run fails, with the reason."""
+    v = JobView(job_dir, photo=photo, report=report, mesh=mesh)
+    kw = dict(vision=vision, vision_key=vision_key, weight_range=weight_range, rerun_castability=rerun_castability)
+    out = []
+    if v.report.get('status') == 'failed':
+        out.append(Check('job', FAIL, f"the job stopped: {v.report.get('error', '?')}"))
+    for name in checks:
+        try:
+            status, reason, data = CHECK_FNS[name](v, **kw)
+        except Unverifiable as e:
+            status, reason, data = FAIL, f'could not verify: {e}', {'unverifiable': True}
+        except Exception as e:  # a crashing check is a failed check, never a silent pass
+            status, reason, data = FAIL, f'check crashed: {type(e).__name__}: {e}', {'unverifiable': True}
+        out.append(Check(name, status, reason, _plain(data)))
+    verdict = Verdict(out)
+    if write and v.dir.exists():
+        (v.dir / 'verify.json').write_text(json.dumps(verdict.to_dict(), indent=1))
+    return verdict
+
+
+def _plain(o):
+    if isinstance(o, dict):
+        return {str(k): _plain(x) for k, x in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_plain(x) for x in o]
+    if isinstance(o, (np.floating, np.integer, np.bool_)):
+        return o.item()
+    return o
+
+
+def summary(verdict: Verdict) -> str:
+    return '\n'.join(f"  {'✓' if c.ok else '✗'} {c.name:15s} {c.status:4s}  {c.reason}" for c in verdict.checks)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description='Verify a finished job before delivery (ledger #49).')
+    ap.add_argument('job_dir')
+    ap.add_argument('--photo')
+    ap.add_argument('--judgments', help='recorded vision judgments (JSON) for development')
+    ap.add_argument('--key', help='key of this job in --judgments')
+    ap.add_argument('--anthropic', action='store_true', help='launch: judge with the Anthropic API')
+    a = ap.parse_args(argv)
+    J = module('judge')
+    vision = (J.RecordedVisionProvider(a.judgments) if a.judgments else
+              J.AnthropicVisionProvider() if a.anthropic else None)
+    v = verify(a.job_dir, photo=a.photo, vision=vision, vision_key=a.key)
+    print(('PASSED' if v.passed else f'FAILED: {", ".join(v.failing)}') + '\n' + summary(v))
+    return 0 if v.passed else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

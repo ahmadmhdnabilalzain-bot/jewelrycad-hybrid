@@ -1,0 +1,3385 @@
+{
+ "ring021": {
+  "source": "training",
+  "family": "ring.solitaire",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "concept_text": "solitaire ring; a single round centre stone (prong set); reverse tapered shank",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Rose gold",
+    "change": "make the metal rose gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "rose",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.solitaire",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "round",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.38,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "head.crown with double claws",
+       "prongs": 12,
+       "colour": "colourless",
+       "count_visible": null
+      }
+     ],
+     "shank": {
+      "style": "shank.reverse_tapered",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "reverse_tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.crown",
+      "gallery": "gallery.rail",
+      "height_class": "high"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.75,
+     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "rose"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_shape",
+    "title": "Oval-cut centre stone",
+    "change": "change the centre stone from round cut to oval cut (same size, same setting style, same count)",
+    "edits": [
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].shape",
+      "old": "round",
+      "new": "oval",
+      "coupled": [
+       "head",
+       "prongs (V-prongs on points)",
+       "halo outline",
+       "gallery"
+      ]
+     },
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].prongs",
+      "old": 12,
+      "new": 12,
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.solitaire",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "oval",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.38,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "head.crown with double claws",
+       "prongs": 12,
+       "colour": "colourless",
+       "count_visible": null
+      }
+     ],
+     "shank": {
+      "style": "shank.reverse_tapered",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "reverse_tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.crown",
+      "gallery": "gallery.rail",
+      "height_class": "high"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.75,
+     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (solitaire ring; a single round centre stone (prong set); reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "stone_colour",
+    "title": "Emerald centre stone",
+    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "colourless",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.solitaire",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "round",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.38,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "head.crown with double claws",
+       "prongs": 12,
+       "colour": "emerald green",
+       "count_visible": null
+      }
+     ],
+     "shank": {
+      "style": "shank.reverse_tapered",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "reverse_tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.crown",
+      "gallery": "gallery.rail",
+      "height_class": "high"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.75,
+     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (solitaire ring; a single round centre stone (prong set); reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "glbr0031": {
+  "source": "training",
+  "family": "bracelet.tennis",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "concept_text": "tennis bracelet; 28 princess station stones in a line (prong set)",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Yellow gold",
+    "change": "make the metal yellow gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "yellow",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.tennis",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "station",
+       "shape": "princess",
+       "count": 28,
+       "arrangement": "line",
+       "setting": "prong",
+       "size_rel": null,
+       "size_ref": "link_width",
+       "size_mm_est": 5.0,
+       "setting_detail": "box links, corner prongs",
+       "prongs": 4,
+       "colour": "colourless",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "clasp.box",
+       "detail": ""
+      },
+      {
+       "type": "safety_catch",
+       "detail": ""
+      }
+     ],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.7,
+     "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "yellow"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_shape",
+    "title": "Cushion-cut station stones",
+    "change": "change the station stones from princess cut to cushion cut (same size, same setting style, same count)",
+    "edits": [
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].shape",
+      "old": "princess",
+      "new": "cushion",
+      "coupled": [
+       "head",
+       "prongs (V-prongs on points)",
+       "halo outline",
+       "gallery"
+      ]
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.tennis",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "station",
+       "shape": "cushion",
+       "count": 28,
+       "arrangement": "line",
+       "setting": "prong",
+       "size_rel": null,
+       "size_ref": "link_width",
+       "size_mm_est": 5.0,
+       "setting_detail": "box links, corner prongs",
+       "prongs": 4,
+       "colour": "colourless",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "clasp.box",
+       "detail": ""
+      },
+      {
+       "type": "safety_catch",
+       "detail": ""
+      }
+     ],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.7,
+     "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the station stones from princess cut to cushion cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (tennis bracelet; 28 princess station stones in a line (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "stone_colour",
+    "title": "Emerald station stones",
+    "change": "make the station stones emerald green gemstones (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "colourless",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.tennis",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "station",
+       "shape": "princess",
+       "count": 28,
+       "arrangement": "line",
+       "setting": "prong",
+       "size_rel": null,
+       "size_ref": "link_width",
+       "size_mm_est": 5.0,
+       "setting_detail": "box links, corner prongs",
+       "prongs": 4,
+       "colour": "emerald green",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "clasp.box",
+       "detail": ""
+      },
+      {
+       "type": "safety_catch",
+       "detail": ""
+      }
+     ],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.7,
+     "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the station stones emerald green gemstones (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (tennis bracelet; 28 princess station stones in a line (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "love_bangle": {
+  "source": "iconic",
+  "family": null,
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "concept_text": "bangle hinged bracelet; motif: screw head",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Rose gold",
+    "change": "make the metal rose gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "rose",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.bangle.hinged",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:screw_head"
+     ],
+     "techniques": [],
+     "stones": [],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [
+      "cartier.love"
+     ],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.9,
+     "notes": "Flat oval rigid bangle with low raised rims; 10 flat slotted screw heads evenly spaced on the outer face. Iconic-style source built from brand_markers.yaml cartier.love distinctive elements.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "rose"
+    },
+    "flags": [
+     "brand_resemblance:cartier.love (flag only, never blocks; acknowledgment logged at checkout)"
+    ]
+   },
+   {
+    "id": "v2",
+    "attribute": "engraving",
+    "title": "Engraving on the outer surface",
+    "change": "add a fine hand-engraved scroll pattern on the outer metal surface; nothing else changes",
+    "edits": [
+     {
+      "attribute": "engraving",
+      "path": "techniques",
+      "old": [],
+      "new": [
+       "engraving.hand"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.bangle.hinged",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:screw_head"
+     ],
+     "techniques": [
+      "engraving.hand"
+     ],
+     "stones": [],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [
+      "cartier.love"
+     ],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.9,
+     "notes": "Flat oval rigid bangle with low raised rims; 10 flat slotted screw heads evenly spaced on the outer face. Iconic-style source built from brand_markers.yaml cartier.love distinctive elements.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved scroll pattern on the outer metal surface; nothing else changes. Keep everything else exactly as it is in the image: the same piece (bangle hinged bracelet; motif: screw head), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": [
+     "brand_resemblance:cartier.love (flag only, never blocks; acknowledgment logged at checkout)"
+    ]
+   },
+   {
+    "id": "v3",
+    "attribute": "texture_finish",
+    "title": "Hammered finish",
+    "change": "give the metal surfaces a hand-hammered faceted texture instead of mirror polish",
+    "edits": [
+     {
+      "attribute": "texture_finish",
+      "path": "metal.finish",
+      "old": [
+       "high_polish"
+      ],
+      "new": [
+       "hammered"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.bangle.hinged",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:screw_head"
+     ],
+     "techniques": [],
+     "stones": [],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "hammered"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [
+      "cartier.love"
+     ],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.9,
+     "notes": "Flat oval rigid bangle with low raised rims; 10 flat slotted screw heads evenly spaced on the outer face. Iconic-style source built from brand_markers.yaml cartier.love distinctive elements.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a hand-hammered faceted texture instead of mirror polish. Keep everything else exactly as it is in the image: the same piece (bangle hinged bracelet; motif: screw head), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": [
+     "brand_resemblance:cartier.love (flag only, never blocks; acknowledgment logged at checkout)"
+    ]
+   }
+  ],
+  "declined": [],
+  "flags": [
+   "brand_resemblance:cartier.love (flag only, never blocks; acknowledgment logged at checkout)"
+  ]
+ },
+ "quatrefoil": {
+  "source": "iconic",
+  "family": null,
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "concept_text": "geometric pendant; a single cabochon centre stone (bezel set); motif: quatrefoil",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Rose gold",
+    "change": "make the metal rose gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "rose",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.geometric",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [
+      "motif.quatrefoil"
+     ],
+     "techniques": [
+      "milgrain"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "cabochon",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "bezel",
+       "size_rel": null,
+       "size_ref": "piece_width",
+       "size_mm_est": 16.0,
+       "setting_detail": "flat inlay in a beaded frame",
+       "prongs": null,
+       "colour": "white mother-of-pearl",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "bail.fixed",
+       "detail": "small loop at the top lobe"
+      }
+     ],
+     "brand_markers": [
+      "vca.alhambra"
+     ],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.9,
+     "notes": "Quatrefoil frame with a beaded rim and a flat white inlay. Iconic-style source built from brand_markers.yaml vca.alhambra distinctive elements.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "rose"
+    },
+    "flags": [
+     "brand_resemblance:vca.alhambra (flag only, never blocks; acknowledgment logged at checkout)"
+    ]
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_colour",
+    "title": "Emerald centre stone",
+    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "white mother-of-pearl",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.geometric",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [
+      "motif.quatrefoil"
+     ],
+     "techniques": [
+      "milgrain"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "cabochon",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "bezel",
+       "size_rel": null,
+       "size_ref": "piece_width",
+       "size_mm_est": 16.0,
+       "setting_detail": "flat inlay in a beaded frame",
+       "prongs": null,
+       "colour": "emerald green",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "bail.fixed",
+       "detail": "small loop at the top lobe"
+      }
+     ],
+     "brand_markers": [
+      "vca.alhambra"
+     ],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.9,
+     "notes": "Quatrefoil frame with a beaded rim and a flat white inlay. Iconic-style source built from brand_markers.yaml vca.alhambra distinctive elements.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (geometric pendant; a single cabochon centre stone (bezel set); motif: quatrefoil), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": [
+     "brand_resemblance:vca.alhambra (flag only, never blocks; acknowledgment logged at checkout)"
+    ]
+   },
+   {
+    "id": "v3",
+    "attribute": "engraving",
+    "title": "Engraving on the metal frame",
+    "change": "add a fine hand-engraved border on the visible metal frame; nothing else changes",
+    "edits": [
+     {
+      "attribute": "engraving",
+      "path": "techniques",
+      "old": [
+       "milgrain"
+      ],
+      "new": [
+       "milgrain",
+       "engraving.hand"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.geometric",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [
+      "motif.quatrefoil"
+     ],
+     "techniques": [
+      "milgrain",
+      "engraving.hand"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "cabochon",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "bezel",
+       "size_rel": null,
+       "size_ref": "piece_width",
+       "size_mm_est": 16.0,
+       "setting_detail": "flat inlay in a beaded frame",
+       "prongs": null,
+       "colour": "white mother-of-pearl",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": null,
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "bail.fixed",
+       "detail": "small loop at the top lobe"
+      }
+     ],
+     "brand_markers": [
+      "vca.alhambra"
+     ],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.9,
+     "notes": "Quatrefoil frame with a beaded rim and a flat white inlay. Iconic-style source built from brand_markers.yaml vca.alhambra distinctive elements.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved border on the visible metal frame; nothing else changes. Keep everything else exactly as it is in the image: the same piece (geometric pendant; a single cabochon centre stone (bezel set); motif: quatrefoil), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": [
+     "brand_resemblance:vca.alhambra (flag only, never blocks; acknowledgment logged at checkout)"
+    ]
+   }
+  ],
+  "declined": [],
+  "flags": [
+   "brand_resemblance:vca.alhambra (flag only, never blocks; acknowledgment logged at checkout)"
+  ]
+ },
+ "rg168": {
+  "source": "training",
+  "family": "ring.halo",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry",
+   "shank_style"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "concept_text": "halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Yellow gold",
+    "change": "make the metal yellow gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "yellow",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.halo",
+      "subtypes": [
+       "ring.cluster"
+      ]
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:eye"
+     ],
+     "techniques": [
+      "pave.bead_set"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "round",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.12,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion cluster centre",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": null
+      },
+      {
+       "role": "halo",
+       "shape": "round",
+       "count": 10,
+       "arrangement": "halo",
+       "setting": "pave",
+       "size_rel": 0.06,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion halo, shared beads",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": 10
+      }
+     ],
+     "shank": {
+      "style": "shank.crossover",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.halo",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": true,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Two strands twist into an eye (vesica) opening around an illusion halo.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "yellow"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_shape",
+    "title": "Oval-cut centre stone",
+    "change": "change the centre stone from round cut to oval cut (same size, same setting style, same count)",
+    "edits": [
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].shape",
+      "old": "round",
+      "new": "oval",
+      "coupled": [
+       "head",
+       "prongs (V-prongs on points)",
+       "halo outline",
+       "gallery",
+       "halo outline follows the new centre shape"
+      ]
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.halo",
+      "subtypes": [
+       "ring.cluster"
+      ]
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:eye"
+     ],
+     "techniques": [
+      "pave.bead_set"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "oval",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.12,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion cluster centre",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": null
+      },
+      {
+       "role": "halo",
+       "shape": "round",
+       "count": 10,
+       "arrangement": "halo",
+       "setting": "pave",
+       "size_rel": 0.06,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion halo, shared beads",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": 10
+      }
+     ],
+     "shank": {
+      "style": "shank.crossover",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.halo",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": true,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Two strands twist into an eye (vesica) opening around an illusion halo.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "stone_colour",
+    "title": "Emerald centre stone",
+    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "colourless",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.halo",
+      "subtypes": [
+       "ring.cluster"
+      ]
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:eye"
+     ],
+     "techniques": [
+      "pave.bead_set"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "round",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.12,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion cluster centre",
+       "prongs": null,
+       "colour": "emerald green",
+       "count_visible": null
+      },
+      {
+       "role": "halo",
+       "shape": "round",
+       "count": 10,
+       "arrangement": "halo",
+       "setting": "pave",
+       "size_rel": 0.06,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion halo, shared beads",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": 10
+      }
+     ],
+     "shank": {
+      "style": "shank.crossover",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.halo",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": true,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Two strands twist into an eye (vesica) opening around an illusion halo.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "adcad323": {
+  "source": "training",
+  "family": "ring.eternity",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "concept_text": "eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Rose gold",
+    "change": "make the metal rose gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "rose",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.eternity.half",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "emerald",
+       "count": 6,
+       "arrangement": "row",
+       "setting": "prong",
+       "size_rel": 0.27,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "shared claw prongs, east-west",
+       "prongs": 4,
+       "colour": "colourless",
+       "count_visible": 6
+      }
+     ],
+     "shank": {
+      "style": "shank.shared_prong",
+      "profile": "profile.d_shape",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.shared_prong",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Row of east-west emerald cuts on the upper half, shared double claws.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "rose"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_shape",
+    "title": "Oval-cut centre stones",
+    "change": "change the centre stones from emerald cut to oval cut (same size, same setting style, same count)",
+    "edits": [
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].shape",
+      "old": "emerald",
+      "new": "oval",
+      "coupled": [
+       "head",
+       "prongs (V-prongs on points)",
+       "halo outline",
+       "gallery"
+      ]
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.eternity.half",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "oval",
+       "count": 6,
+       "arrangement": "row",
+       "setting": "prong",
+       "size_rel": 0.27,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "shared claw prongs, east-west",
+       "prongs": 4,
+       "colour": "colourless",
+       "count_visible": 6
+      }
+     ],
+     "shank": {
+      "style": "shank.shared_prong",
+      "profile": "profile.d_shape",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.shared_prong",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Row of east-west emerald cuts on the upper half, shared double claws.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stones from emerald cut to oval cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "stone_colour",
+    "title": "Emerald centre stones",
+    "change": "make the centre stones emerald green gemstones (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "colourless",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.eternity.half",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "emerald",
+       "count": 6,
+       "arrangement": "row",
+       "setting": "prong",
+       "size_rel": 0.27,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "shared claw prongs, east-west",
+       "prongs": 4,
+       "colour": "emerald green",
+       "count_visible": 6
+      }
+     ],
+     "shank": {
+      "style": "shank.shared_prong",
+      "profile": "profile.d_shape",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.shared_prong",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Row of east-west emerald cuts on the upper half, shared double claws.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stones emerald green gemstones (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "gpd0006": {
+  "source": "training",
+  "family": "pendant.solitaire",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "concept_text": "solitaire pendant; a single princess centre stone (prong set)",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Yellow gold",
+    "change": "make the metal yellow gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "yellow",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.solitaire",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "princess",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": null,
+       "size_ref": "piece_width",
+       "size_mm_est": 5.0,
+       "setting_detail": "head.prong_4 corners",
+       "prongs": 4,
+       "colour": "colourless",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": {
+      "style": "head.prong_4",
+      "gallery": "gallery.open",
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "bail.v_rabbit_ear",
+       "detail": ""
+      },
+      {
+       "type": "chain.cable",
+       "detail": ""
+      }
+     ],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "yellow"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_shape",
+    "title": "Cushion-cut centre stone",
+    "change": "change the centre stone from princess cut to cushion cut (same size, same setting style, same count)",
+    "edits": [
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].shape",
+      "old": "princess",
+      "new": "cushion",
+      "coupled": [
+       "head",
+       "prongs (V-prongs on points)",
+       "halo outline",
+       "gallery"
+      ]
+     },
+     {
+      "attribute": "stone_shape",
+      "path": "stones[0].prongs",
+      "old": 4,
+      "new": 4,
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.solitaire",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "cushion",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": null,
+       "size_ref": "piece_width",
+       "size_mm_est": 5.0,
+       "setting_detail": "head.prong_4 corners",
+       "prongs": 4,
+       "colour": "colourless",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": {
+      "style": "head.prong_4",
+      "gallery": "gallery.open",
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "bail.v_rabbit_ear",
+       "detail": ""
+      },
+      {
+       "type": "chain.cable",
+       "detail": ""
+      }
+     ],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from princess cut to cushion cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (solitaire pendant; a single princess centre stone (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "stone_colour",
+    "title": "Emerald centre stone",
+    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "colourless",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "pendant",
+      "type": "pendant.solitaire",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [],
+     "techniques": [],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "princess",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": null,
+       "size_ref": "piece_width",
+       "size_mm_est": 5.0,
+       "setting_detail": "head.prong_4 corners",
+       "prongs": 4,
+       "colour": "emerald green",
+       "count_visible": null
+      }
+     ],
+     "shank": null,
+     "head": {
+      "style": "head.prong_4",
+      "gallery": "gallery.open",
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [
+      {
+       "type": "bail.v_rabbit_ear",
+       "detail": ""
+      },
+      {
+       "type": "chain.cable",
+       "detail": ""
+      }
+     ],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (solitaire pendant; a single princess centre stone (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "r46": {
+  "source": "training",
+  "family": null,
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "concept_text": "cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Yellow gold",
+    "change": "make the metal yellow gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "yellow",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.cocktail",
+      "subtypes": [
+       "ring.solitaire"
+      ]
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [
+      "motif.scroll"
+     ],
+     "techniques": [
+      "filigree"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "pear",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.7,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "ball prongs; V at the tip",
+       "prongs": 5,
+       "colour": "orange",
+       "count_visible": null
+      }
+     ],
+     "shank": {
+      "style": "shank.plain",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.basket",
+      "gallery": "gallery.filigree_scroll",
+      "height_class": "medium"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Large pear citrine in a 5-prong basket; scroll wire gallery; wide plain band.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "yellow"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "stone_colour",
+    "title": "Emerald centre stone",
+    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting)",
+    "edits": [
+     {
+      "attribute": "stone_colour",
+      "path": "stones[0].colour",
+      "old": "orange",
+      "new": "emerald green",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.cocktail",
+      "subtypes": [
+       "ring.solitaire"
+      ]
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [
+      "motif.scroll"
+     ],
+     "techniques": [
+      "filigree"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "pear",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.7,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "ball prongs; V at the tip",
+       "prongs": 5,
+       "colour": "emerald green",
+       "count_visible": null
+      }
+     ],
+     "shank": {
+      "style": "shank.plain",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.basket",
+      "gallery": "gallery.filigree_scroll",
+      "height_class": "medium"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Large pear citrine in a 5-prong basket; scroll wire gallery; wide plain band.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "pattern_swap",
+    "title": "Art Deco geometric rosettes pattern",
+    "change": "replace the flowing scrolls surface ornament with Art Deco geometric rosettes, covering the same area at the same relief height",
+    "edits": [
+     {
+      "attribute": "pattern_swap",
+      "path": "motifs",
+      "old": [
+       "motif.scroll"
+      ],
+      "new": [
+       "motif.star_rosette"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.cocktail",
+      "subtypes": [
+       "ring.solitaire"
+      ]
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.classic"
+     ],
+     "motifs": [
+      "motif.star_rosette"
+     ],
+     "techniques": [
+      "filigree"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "pear",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.7,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "ball prongs; V at the tip",
+       "prongs": 5,
+       "colour": "orange",
+       "count_visible": null
+      }
+     ],
+     "shank": {
+      "style": "shank.plain",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.basket",
+      "gallery": "gallery.filigree_scroll",
+      "height_class": "medium"
+     },
+     "symmetry": "mirror",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Large pear citrine in a 5-prong basket; scroll wire gallery; wide plain band.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: replace the flowing scrolls surface ornament with Art Deco geometric rosettes, covering the same area at the same relief height. Keep everything else exactly as it is in the image: the same piece (cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "rg112": {
+  "source": "training",
+  "family": "ring.signet",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry",
+   "shank_style"
+  ],
+  "variable": [
+   "metal_colour",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "concept_text": "signet ring; motif: calligraphy; reverse tapered shank",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Rose gold",
+    "change": "make the metal rose gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "rose",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.signet",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.heraldic"
+     ],
+     "motifs": [
+      "custom:calligraphy"
+     ],
+     "techniques": [
+      "engraving.relief_cast"
+     ],
+     "stones": [],
+     "shank": {
+      "style": "shank.reverse_tapered",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "reverse_tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.signet_table",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "none",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Oval signet table with deep-cut calligraphic strokes; shank tapers to the back.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "rose"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "pattern_swap",
+    "title": "Guilloche pattern",
+    "change": "replace the cast relief ornament with an engine-turned guilloche pattern on the same area",
+    "edits": [
+     {
+      "attribute": "pattern_swap",
+      "path": "techniques",
+      "old": [
+       "engraving.relief_cast"
+      ],
+      "new": [
+       "guilloche"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.signet",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.heraldic"
+     ],
+     "motifs": [
+      "custom:calligraphy"
+     ],
+     "techniques": [
+      "guilloche"
+     ],
+     "stones": [],
+     "shank": {
+      "style": "shank.reverse_tapered",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "reverse_tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.signet_table",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "none",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Oval signet table with deep-cut calligraphic strokes; shank tapers to the back.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: replace the cast relief ornament with an engine-turned guilloche pattern on the same area. Keep everything else exactly as it is in the image: the same piece (signet ring; motif: calligraphy; reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "texture_finish",
+    "title": "Hammered finish",
+    "change": "give the metal surfaces a hand-hammered faceted texture instead of mirror polish",
+    "edits": [
+     {
+      "attribute": "texture_finish",
+      "path": "metal.finish",
+      "old": [
+       "high_polish"
+      ],
+      "new": [
+       "hammered"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.signet",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.heraldic"
+     ],
+     "motifs": [
+      "custom:calligraphy"
+     ],
+     "techniques": [
+      "engraving.relief_cast"
+     ],
+     "stones": [],
+     "shank": {
+      "style": "shank.reverse_tapered",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "reverse_tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.signet_table",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "none",
+     "openwork": false,
+     "metal": {
+      "colour": "yellow",
+      "secondary": null,
+      "finish": [
+       "hammered"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Oval signet table with deep-cut calligraphic strokes; shank tapers to the back.",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a hand-hammered faceted texture instead of mirror polish. Keep everything else exactly as it is in the image: the same piece (signet ring; motif: calligraphy; reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ },
+ "scrollband": {
+  "source": "training",
+  "family": "ring.band.wide",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "concept_text": "band wide ring; 4 round accent stones in a scatter (prong set); motif: acanthus, fleur de lis, scroll; plain shank",
+  "variations": [
+   {
+    "id": "v1",
+    "attribute": "metal_colour",
+    "title": "Rose and white gold",
+    "change": "make the yellow gold parts rose gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "two_tone",
+      "new": "rose",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.band.wide",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.baroque_revival"
+     ],
+     "motifs": [
+      "motif.acanthus",
+      "motif.fleur_de_lis",
+      "motif.scroll"
+     ],
+     "techniques": [
+      "relief.repousse_style"
+     ],
+     "stones": [
+      {
+       "role": "accent",
+       "shape": "round",
+       "count": 4,
+       "arrangement": "scatter",
+       "setting": "prong",
+       "size_rel": 0.14,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "4 square prongs per stone",
+       "prongs": 4,
+       "colour": "blue",
+       "count_visible": 2
+      }
+     ],
+     "shank": {
+      "style": "shank.plain",
+      "profile": "profile.flat",
+      "width_class": "very_wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.none_band",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "rose",
+      "secondary": "white",
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Wide band with raised rims; white acanthus/fleur-de-lis relief around the band; blue stones in 4-prong settings between ornaments (2 visible, 4 assumed around).",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "two_tone",
+     "to": "rose"
+    },
+    "flags": []
+   },
+   {
+    "id": "v2",
+    "attribute": "pattern_swap",
+    "title": "Art Deco geometric rosettes pattern",
+    "change": "replace the acanthus leaves, fleurs-de-lis and flowing scrolls surface ornament with Art Deco geometric rosettes, covering the same area at the same relief height",
+    "edits": [
+     {
+      "attribute": "pattern_swap",
+      "path": "motifs",
+      "old": [
+       "motif.acanthus",
+       "motif.fleur_de_lis",
+       "motif.scroll"
+      ],
+      "new": [
+       "motif.star_rosette"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.band.wide",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.baroque_revival"
+     ],
+     "motifs": [
+      "motif.star_rosette"
+     ],
+     "techniques": [
+      "relief.repousse_style"
+     ],
+     "stones": [
+      {
+       "role": "accent",
+       "shape": "round",
+       "count": 4,
+       "arrangement": "scatter",
+       "setting": "prong",
+       "size_rel": 0.14,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "4 square prongs per stone",
+       "prongs": 4,
+       "colour": "blue",
+       "count_visible": 2
+      }
+     ],
+     "shank": {
+      "style": "shank.plain",
+      "profile": "profile.flat",
+      "width_class": "very_wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.none_band",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "two_tone",
+      "secondary": "white",
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Wide band with raised rims; white acanthus/fleur-de-lis relief around the band; blue stones in 4-prong settings between ornaments (2 visible, 4 assumed around).",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: replace the acanthus leaves, fleurs-de-lis and flowing scrolls surface ornament with Art Deco geometric rosettes, covering the same area at the same relief height. Keep everything else exactly as it is in the image: the same piece (band wide ring; 4 round accent stones in a scatter (prong set); motif: acanthus, fleur de lis, scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid two_tone gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   },
+   {
+    "id": "v3",
+    "attribute": "texture_finish",
+    "title": "Hammered finish",
+    "change": "give the metal surfaces a hand-hammered faceted texture instead of mirror polish",
+    "edits": [
+     {
+      "attribute": "texture_finish",
+      "path": "metal.finish",
+      "old": [
+       "high_polish"
+      ],
+      "new": [
+       "hammered"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.band.wide",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "cad_render"
+     },
+     "styles": [
+      "style.baroque_revival"
+     ],
+     "motifs": [
+      "motif.acanthus",
+      "motif.fleur_de_lis",
+      "motif.scroll"
+     ],
+     "techniques": [
+      "relief.repousse_style"
+     ],
+     "stones": [
+      {
+       "role": "accent",
+       "shape": "round",
+       "count": 4,
+       "arrangement": "scatter",
+       "setting": "prong",
+       "size_rel": 0.14,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "4 square prongs per stone",
+       "prongs": 4,
+       "colour": "blue",
+       "count_visible": 2
+      }
+     ],
+     "shank": {
+      "style": "shank.plain",
+      "profile": "profile.flat",
+      "width_class": "very_wide",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.none_band",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "polar",
+     "openwork": false,
+     "metal": {
+      "colour": "two_tone",
+      "secondary": "white",
+      "finish": [
+       "hammered"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges",
+      "shank_style",
+      "proportions"
+     ],
+     "confidence": 0.8,
+     "notes": "Wide band with raised rims; white acanthus/fleur-de-lis relief around the band; blue stones in 4-prong settings between ornaments (2 visible, 4 assumed around).",
+     "schema_version": 1
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a hand-hammered faceted texture instead of mirror polish. Keep everything else exactly as it is in the image: the same piece (band wide ring; 4 round accent stones in a scatter (prong set); motif: acanthus, fleur de lis, scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid two_tone gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": []
+   }
+  ],
+  "declined": [],
+  "flags": []
+ }
+}

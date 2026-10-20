@@ -1,0 +1,107 @@
+{
+ "source": "training",
+ "photo": "1-168-@R-viwe4.png",
+ "photo_sha256": "864390f848443b976c54d2ebe3e0078b0bb01c7d538db5aae4232e07dace8191",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.halo",
+   "subtypes": [
+    "ring.cluster"
+   ]
+  },
+  "view": {
+   "angle": "front",
+   "copies": 1,
+   "photo_kind": "studio_render"
+  },
+  "styles": [
+   "style.contemporary"
+  ],
+  "motifs": [
+   "custom:eye"
+  ],
+  "techniques": [
+   "pave.bead_set"
+  ],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "round",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "prong",
+    "size_rel": 0.12,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "illusion cluster centre",
+    "prongs": null,
+    "colour": "colourless",
+    "count_visible": null
+   },
+   {
+    "role": "halo",
+    "shape": "round",
+    "count": 10,
+    "arrangement": "halo",
+    "setting": "pave",
+    "size_rel": 0.06,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "illusion halo, shared beads",
+    "prongs": null,
+    "colour": "colourless",
+    "count_visible": 10
+   }
+  ],
+  "shank": {
+   "style": "shank.crossover",
+   "profile": "profile.flat",
+   "width_class": "medium",
+   "taper": "none",
+   "open": false
+  },
+  "head": {
+   "style": "head.halo",
+   "gallery": null,
+   "height_class": "low"
+  },
+  "symmetry": "mirror",
+  "openwork": true,
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry",
+   "shank_style"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "confidence": 0.8,
+  "notes": "Two strands twist into an eye (vesica) opening around an illusion halo.",
+  "schema_version": 1
+ }
+}

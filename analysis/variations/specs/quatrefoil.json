@@ -1,0 +1,67 @@
+{
+ "source": "iconic",
+ "photo": "sources/quatrefoil.png",
+ "spec_from": "hand-written from brand_markers.yaml / variation_grammar.yaml examples",
+ "spec": {
+  "piece": {
+   "category": "pendant",
+   "type": "pendant.geometric",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "front",
+   "copies": 1,
+   "photo_kind": "cad_render"
+  },
+  "styles": [
+   "style.classic"
+  ],
+  "motifs": [
+   "motif.quatrefoil"
+  ],
+  "techniques": [
+   "milgrain"
+  ],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "cabochon",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "bezel",
+    "size_rel": null,
+    "size_ref": "piece_width",
+    "size_mm_est": 16.0,
+    "setting_detail": "flat inlay in a beaded frame",
+    "prongs": null,
+    "colour": "white mother-of-pearl",
+    "count_visible": null
+   }
+  ],
+  "shank": null,
+  "head": null,
+  "symmetry": "polar",
+  "openwork": false,
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [
+   {
+    "type": "bail.fixed",
+    "detail": "small loop at the top lobe"
+   }
+  ],
+  "brand_markers": [
+   "vca.alhambra"
+  ],
+  "concept": [],
+  "variable": [],
+  "confidence": 0.9,
+  "notes": "Quatrefoil frame with a beaded rim and a flat white inlay. Iconic-style source built from brand_markers.yaml vca.alhambra distinctive elements.",
+  "schema_version": 1
+ }
+}
