@@ -1,15 +1,15 @@
 {
  "summary": {
-  "sets_passed": 0,
+  "sets_passed": 4,
   "sets": 13,
-  "original10_passed": 0,
+  "original10_passed": 4,
   "original10": 10,
   "complex_passed": 0,
   "complex": 3,
   "exit_bar": ">= 8/10 (and >= 80% of all sets)",
   "exit_met": false,
   "concept_ok": 5,
-  "castable": 0,
+  "castable": 8,
   "paid_candidates": 46,
   "paid_candidates_judged": 20,
   "paid_candidates_passed": 16,
@@ -69,14 +69,14 @@
  "sets": {
   "ring021": false,
   "glbr0031": false,
-  "love_bangle": false,
-  "quatrefoil": false,
+  "love_bangle": true,
+  "quatrefoil": true,
   "rg168": false,
   "adcad323": false,
   "gpd0006": false,
   "r46": false,
-  "rg112": false,
-  "scrollband": false,
+  "rg112": true,
+  "scrollband": true,
   "mermaid": false,
   "cb08": false,
   "cb21": false
@@ -88,14 +88,14 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
@@ -105,8 +105,8 @@
     "texture_finish"
    ],
    "concept_ok": false,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": [
     "v4",
@@ -120,14 +120,14 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
@@ -135,8 +135,8 @@
     "stone_shape"
    ],
    "concept_ok": false,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": [
     "v4",
@@ -150,28 +150,28 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "engraving",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "texture_finish",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": true,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": []
   },
@@ -181,28 +181,28 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "pass",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "pass",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "engraving",
      "route": "source_3d",
-     "castability": null,
+     "castability": "pass",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": true,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "pass",
    "complex": false,
    "pending": []
   },
@@ -212,21 +212,21 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "stone_shape",
      "route": "bounded_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": false,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": [
     "v3"
@@ -238,28 +238,28 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "error",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "stone_shape",
      "route": "bounded_3d",
-     "castability": null,
+     "castability": "error",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "error",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": true,
    "castable": false,
-   "source_castability": null,
+   "source_castability": "error",
    "complex": false,
    "pending": []
   },
@@ -269,14 +269,14 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
@@ -284,8 +284,8 @@
     "stone_shape"
    ],
    "concept_ok": false,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": [
     "v4",
@@ -299,7 +299,7 @@
      "id": "v2",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "error",
      "candidate": 1
     },
     {
@@ -313,7 +313,7 @@
    "withheld": [],
    "concept_ok": false,
    "castable": false,
-   "source_castability": null,
+   "source_castability": "error",
    "complex": false,
    "pending": [
     "v1"
@@ -325,28 +325,28 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "pattern_swap",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "texture_finish",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": true,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": []
   },
@@ -356,28 +356,28 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "pattern_swap",
      "route": "sculpt_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "texture_finish",
      "route": "source_3d",
-     "castability": null,
+     "castability": "warn",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": true,
-   "castable": false,
-   "source_castability": null,
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": []
   },
@@ -386,7 +386,7 @@
    "withheld": [],
    "concept_ok": false,
    "castable": false,
-   "source_castability": null,
+   "source_castability": "warn",
    "complex": true,
    "pending": [
     "v1",
@@ -399,7 +399,7 @@
    "withheld": [],
    "concept_ok": false,
    "castable": false,
-   "source_castability": null,
+   "source_castability": "warn",
    "complex": true,
    "pending": [
     "v1",
@@ -412,7 +412,7 @@
    "withheld": [],
    "concept_ok": false,
    "castable": false,
-   "source_castability": null,
+   "source_castability": "warn",
    "complex": true,
    "pending": [
     "v1",
