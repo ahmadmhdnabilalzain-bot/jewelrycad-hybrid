@@ -1,5 +1,7 @@
 # Phase 3c results: concept-preserving design variations
 
+> Round 2 (exit attempt) in progress: issue #121, branch `claude/loving-planck-orsiws`.
+
 **Result: 5 of 10 variation sets pass. The PLAN exit is ≥ 8/10, so the exit is NOT met yet.**
 
 Per variation, 25 of 30 pass:
