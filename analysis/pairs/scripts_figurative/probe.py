@@ -37,6 +37,10 @@ def frame(m, pts):
     ax = int(np.argmin(m.extents))
     others = [i for i in range(3) if i != ax]
     P = pts[:, others]
+    if len(sys.argv) > 4 and sys.argv[4] == 'core':
+        # ponytail: overhanging head skirts (dragon) intrude into the projection; use only the central 4 mm of width
+        wq0 = pts[:, ax] - (pts[:, ax].min() + pts[:, ax].max()) / 2
+        P = P[np.abs(wq0) < 2.0]
     # largest empty circle by grid search around bbox centre
     tree = cKDTree(P)
     c0 = (P.min(0) + P.max(0)) / 2
@@ -70,6 +74,7 @@ def main():
     pts, fi = trimesh.sample.sample_surface(m, 400_000, seed=1)
     nrm = m.face_normals[fi]
     ax, others, c, ID, head_ang = frame(m, pts)
+    res['inscribed_mode'] = sys.argv[4] if len(sys.argv) > 4 else 'full_width'
     res.update(axis=int(ax), hole_centre=c.round(3).tolist(), ID_inscribed=round(float(ID), 2),
                US_size=round((ID - 11.63) / 0.8128, 1),  # US approx: 17.32 -> 7.0
                head_angle_deg=round(math.degrees(head_ang), 1))
