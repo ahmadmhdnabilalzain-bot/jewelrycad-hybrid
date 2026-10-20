@@ -136,13 +136,16 @@ def calibrated_sizes() -> dict:
 
 
 def snap_size(shape: str, L: float, W: float) -> tuple[float, float]:
-    """Nearest calibrated size of the shape (cabochons: round or oval)."""
+    """Nearest calibrated size of the shape (cabochons: round or oval); a stone smaller than 0.75 × the smallest
+    calibrated size keeps its measured size to 0.1 mm (custom cut)."""
     key = {"cabochon": "oval", "cabochon_round": "round"}.get(shape, shape)
     table = calibrated_sizes().get(key) or calibrated_sizes()["oval"]
     if key == "round" and shape != "cabochon_round":  # faceted round: melee table / 0.05 mm (seats)
         d = seats.snap_stone((L + W) / 2)
         return d, d
     arr = np.array(table, float)
+    if L < 0.75 * arr[:, 0].min():  # below every calibrated size: a custom-cut stone (figurative eyes often are)
+        return round(max(L, 0.8), 1), round(max(W, 0.6), 1)
     i = int(np.argmin(np.hypot(np.log(arr[:, 0] / L), np.log(arr[:, 1] / W))))
     return float(arr[i, 0]), float(arr[i, 1])
 
