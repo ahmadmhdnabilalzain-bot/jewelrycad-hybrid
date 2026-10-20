@@ -166,7 +166,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           mkdir -p /tmp/a
-          gh run download "$RUN_ID" -p 'multipart-*' -D /tmp/a
+          gh run download "$RUN_ID" -p 'multipart-*' -D /tmp/a || echo "::warning::no piece artifact downloaded (every piece failed?)"
           for d in /tmp/a/multipart-*; do
             [ -d "$d" ] || continue
             [ -d "$d/analysis/multipart" ] && cp -r "$d/analysis/multipart/." analysis/multipart/
