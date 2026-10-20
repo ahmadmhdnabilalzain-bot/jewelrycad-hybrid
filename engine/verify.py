@@ -219,7 +219,7 @@ def check_castability(v: JobView, rerun_castability=False, **_):
         if C is None:
             raise Unverifiable('no castability report and engine/castability.py missing')
         kind = 'ring' if v.category == 'ring' else None
-        rep, _ = C.analyse(np.asarray(v.mesh.triangles, np.float64), kind=kind)
+        rep, _ = C.analyse(np.asarray(v.mesh.triangles, np.float64), kind=kind, scale=1.0)  # engine mesh: mm (#89)
     verdict = rep.get('verdict')
     sub = {k: c.get('verdict') for k, c in (rep.get('checks') or {}).items()}
     data = {'verdict': verdict, 'sub_checks': sub}

@@ -146,7 +146,7 @@ def castability_report(stl_path) -> dict | None:
     """engine/castability.py verdicts when the module exists (None otherwise)."""
     if C is None:
         return None
-    return C.analyse(str(stl_path))
+    return C.analyse(str(stl_path), scale=1.0)  # our own STL: always mm (#89)
 
 
 def to_trimesh(man: m3d.Manifold) -> trimesh.Trimesh:

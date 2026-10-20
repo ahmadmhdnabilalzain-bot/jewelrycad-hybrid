@@ -118,7 +118,7 @@ def install_fakes():
         return {k: {'recommended': round(v * d / 1000, 2), 'lightest': round(0.7 * v * d / 1000, 2)}
                 for k, d in (('18k', 15.5), ('21k', 16.9), ('22k', 17.8), ('14k', 13.1))}
 
-    def analyse(tris, kind=None):
+    def analyse(tris, kind=None, scale=None):
         CALLS.append(('castability', kind, len(tris)))
         return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
 
