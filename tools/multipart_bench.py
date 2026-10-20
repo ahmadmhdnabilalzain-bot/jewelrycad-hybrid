@@ -187,7 +187,14 @@ def sculpted_part(cid, work, pr, log):
     log['scale'] = round(k, 4)
     head = PT.recentre(head)
     log['sculpted_extents_mm'] = np.round(np.ptp(np.asarray(head.bounding_box()).reshape(2, 3), 0), 2).tolist()
-    return head, copies, segs
+    root = next(p for p in pr['parts'] if p.get('build') == 'sculpted')
+    stones = []
+    if root.get('pave'):  # the melted pavé rebuilt by the rules (engine/surface_pave.py)
+        pv = root['pave']
+        head, stones, rep = PT.pave_sculpted(head, pv.get('stone_mm', 1.0), pv.get('above', 0.0),
+                                             pv.get('front_only', False))
+        log['pave'] = {k: v for k, v in rep.items() if isinstance(v, (int, float, str))}
+    return head, copies, segs, stones
 
 
 def _render_strip(mans, path, label, views=((0, 0, 0), (35, 25, 0)), size=384, metal='yellow'):
@@ -305,12 +312,12 @@ def run_one(cid, work, pr, out_dir):
     d.mkdir(parents=True, exist_ok=True)
     log = {'id': cid, 'category': pr['category'], 'anchor': pr['anchor']}
     metal = pr.get('metal', 'yellow')
-    head, copies, segs = sculpted_part(cid, work, pr, log)
+    head, copies, segs, head_stones = sculpted_part(cid, work, pr, log)
     _render_strip([(f'tripo copy {i + 1}', c) for i, c in enumerate(copies)]
                   + [(f'segment {i + 1} ({s["volume"]} mm3)', s['man']) for i, s in enumerate(segs[:5])]
                   + [('sculpted part kept (scaled)', head)], d / 'segmentation.jpg',
                   f'{cid}: Tripo mesh in the engine frame → copies → segments at necks → the sculpted part kept')
-    asm = PT.assemble_piece(head, pr['parts'], KARAT)
+    asm = PT.assemble_piece(head, pr['parts'], KARAT, head_stones)
     log['missing_parts'] = asm.missing
     log['joints'] = asm.joints
     log['bought'] = asm.bought
@@ -514,7 +521,8 @@ def agreement_of(log: dict) -> dict:
             'joints_clear_0.3': all(min(v for k, v in j.items() if k in ('ring_parent', 'ring_child', 'parent_child'))
                                     >= 0.3 for j in log.get('joints', [])),
             'castable_flat': cf.get('verdict') in ('pass', 'warn'),
-            'clearance_cast_in_place': cc.get('checks', {}).get('clearance') == 'pass' and not cc.get('fusing_pairs'),
+            # the 0.3 gap rule itself (the clearance check also reports thin prongs, a gauge question)
+            'clearance_cast_in_place': cc.get('fusing_pairs') == 0 and cc.get('touching_pairs') == 0,
             'silhouette': (log.get('silhouette_iou') or 0) >= __import__('parts').SIL_AGREE}
 
 

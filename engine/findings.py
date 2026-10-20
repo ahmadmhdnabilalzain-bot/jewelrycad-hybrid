@@ -395,17 +395,22 @@ def lever_back(karat: int = 18, height: float = RULES["lever_height"]) -> Findin
 # --- Hinge knuckles ---------------------------------------------------------------------------------------
 
 def hinge_knuckles(length: float, n: int = 3, karat: int = 18, axial_gap: float = MIN_CLEARANCE,
-                   hole: float = RULES["hinge_hole"]) -> tuple[Finding, Finding, Finding]:
+                   hole: float = RULES["hinge_hole"], pin: float | None = None,
+                   wall: float | None = None) -> tuple[Finding, Finding, Finding]:
     """Alternating knuckles along X (centred at the origin) for two leaves, a pin hole through all of them and
     an axial gap ≥ 0.3 between neighbours. Leaf A gets knuckles 0, 2, 4…; leaf B 1, 3… The pin (bought wire)
-    is the third Finding. Pin and wall are karat-scaled as hinge pins ("flat", min.hingepin.*.derived)."""
+    is the third Finding. Pin and wall are karat-scaled as hinge pins ("flat", min.hingepin.*.derived).
+    pin / wall default to the bangle hinge (EE1/EE2: 2.0 / 0.9); bracelet links pass their own rivet scale
+    (GLBR-0020 rivet pivots: pin 0.8 in a 2.5 eye, bracelet.STATION); the hole stays pin + 0.21."""
     if n % 2 == 0 or n < 3:
         raise ValueError("knuckle count must be odd and ≥ 3 (FCW-073)")
     if axial_gap < MIN_CLEARANCE:
         raise ValueError(f"axial gap {axial_gap} < {MIN_CLEARANCE}")
-    pin = karat_value(RULES["hinge_pin"], "flat", karat)
+    if pin is not None:
+        hole = 0.0
+    pin = karat_value(RULES["hinge_pin"] if pin is None else pin, "flat", karat)
     hole = max(hole, pin + (RULES["hinge_hole"] - RULES["hinge_pin"]))
-    wall = karat_value(RULES["hinge_wall"], "flat", karat)
+    wall = karat_value(RULES["hinge_wall"] if wall is None else wall, "flat", karat)
     od = hole + 2 * wall
     seg = (length - (n - 1) * axial_gap) / n
     if seg < od * 0.5:

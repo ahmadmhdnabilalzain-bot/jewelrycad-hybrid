@@ -729,7 +729,7 @@ def _build_part(spec: dict, karat: int, last: bool) -> Part:
     return p
 
 
-def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18) -> Assembly:
+def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18, head_stones: list | None = None) -> Assembly:
     """Assemble one piece from its part graph (DesignSpec.parts dicts): the sculpted root (already segmented,
     scaled and in the engine frame, top at y = 0), its findings (post on the back, bail on top), and the strands of
     engineered parts hanging from it on jump rings, each strand a chain (every engineered part has one child)."""
@@ -765,7 +765,7 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18) -> Assembly
         for k in kids(e.name):
             if k.get("build") == "bought":
                 bought.append({"item": k["id"], "spec": k.get("detail", ""), "karat": karat, "qty": 1})
-    head_part = Part(root["id"], "head", head, "sculpted", bottom=eyes)
+    head_part = Part(root["id"], "head", head, "sculpted", stones=list(head_stones or []), bottom=eyes)
     joints += [{"parent": head_part.name, "child": e.name, "kind": "jump_ring",
                 **joint_gaps(head_part.man, e.man, r[1])} for e, r in zip(extra, rings)]
     hanging = []
@@ -821,22 +821,27 @@ def _rot_z(deg: float) -> list:
     return [0, 0, float(deg)]
 
 
-def cluster_link(stones: list, pitch: float, karat: int = 18, hinge_len: float = 7.2, bar: float = 1.0,
+RIVET = {"pin": B.STATION["pin_d"], "wall": (B.STATION["eye_od"] - B.STATION["pin_d"] - 0.21) / 2}  # GLBR-0020
+
+
+def cluster_link(stones: list, pitch: float, karat: int = 18, hinge_len: float = 6.0, bar: float = 1.0,
                  bar_t: float = 0.8) -> dict:
     """One cluster link of a hinged line bracelet, links along +X. Every stone sits in its own basket
-    (bracelet.basket: GLBR-0020 frames + prongs) joined by gallery bars (0.8 thick) to a pair of hinge leaves:
-    leaf A (outer knuckles, findings.hinge_knuckles) at +pitch/2, leaf B (middle knuckle) at −pitch/2, so link
-    i's leaf A interleaves with link i+1's leaf B on a bought pin. The neighbours' knuckles are cut out of the
-    link with findings.knuckle_clearance_cutter (≥ 0.3 all round). stones: [{shape, L, W, x, y, rot}].
-    Returns {'man', 'stones' (export.Stone), 'pin', 'dims'}."""
-    a, b, pin = F.hinge_knuckles(hinge_len, 3, karat, axial_gap=CL + MARGIN)
-    zc = bar_t / 2  # the hinge axis runs in the gallery's mid-plane, across the bracelet (Y)
+    (bracelet.basket: GLBR-0020 frames + prongs) on gallery bars (0.8 thick); under them, posts carry a pair of
+    hinge leaves (findings.hinge_knuckles at the GLBR-0020 rivet scale: pin 0.8, eye 2.5) whose axis runs
+    across the bracelet BELOW the gallery, so the stones can fill the whole pitch as in a cluster line:
+    leaf A (outer knuckles) at +pitch/2, leaf B (middle knuckle) at −pitch/2; link i's leaf A interleaves with
+    link i+1's leaf B on a bought pin. The neighbours' knuckles are cut out of the link with
+    findings.knuckle_clearance_cutter (≥ 0.3 + margin all round). stones: [{shape, L, W, x, y, rot}].
+    Returns {'man', 'stones' (export.Stone), 'pin', 'knuckles', 'dims'}."""
+    a, b, pin = F.hinge_knuckles(hinge_len, 3, karat, axial_gap=CL + MARGIN, **RIVET)
+    od = a.dims["od"]
+    zc = -od / 2 - 0.1  # the knuckles hang just under the gallery (z < 0)
 
     def placed(f, x):  # knuckles along X → along Y at x
         return f.manifold().rotate([0, 0, 90]).translate([float(x), 0.0, zc])
 
     A, Bm = placed(a, pitch / 2), placed(b, -pitch / 2)
-    od = a.dims["od"]
     parts, out = [], []
     for st in stones:
         bk = B.basket(st["shape"], st["L"], st["W"], karat).rotate(_rot_z(st.get("rot", 0)))
@@ -844,25 +849,34 @@ def cluster_link(stones: list, pitch: float, karat: int = 18, hinge_len: float =
         r = math.radians(st.get("rot", 0))
         out.append(Stone(st["shape"], (st["L"], st["W"]) if st["shape"] != "round" else (st["L"],),
                          (st["x"], st["y"], 2.6 + 0.15), (0, 0, 1), "prong", (math.cos(r), math.sin(r), 0.0)))
-    # gallery bars: every stone to the centre, the centre to each own knuckle
-    ends = [(pitch / 2 - 0.2, y) for y in (-(hinge_len / 2 - a.dims["knuckle_len"] / 2), hinge_len / 2 - a.dims["knuckle_len"] / 2)]
-    ends += [(-pitch / 2 + 0.2, 0.0)]
-    for x, y in [(s["x"], s["y"]) for s in stones] + ends:
+    # gallery bars from the centre to every stone and to the top of each own knuckle's post
+    kl = a.dims["knuckle_len"]
+    yo = hinge_len / 2 - kl / 2  # outer knuckle centres (leaf A); leaf B's middle knuckle at y = 0
+    posts = [(pitch / 2 - od / 2 + 0.2, y) for y in (-yo, yo)] + [(-pitch / 2 + od / 2 - 0.2, 0.0)]
+    for x, y in [(s["x"], s["y"]) for s in stones] + posts:
         L = math.hypot(x, y)
         if L < 1e-6:
             continue
         parts.append(m3d.Manifold.cube([L, bar, bar_t]).translate([0, -bar / 2, 0])
                      .rotate([0, 0, math.degrees(math.atan2(y, x))]))
+    # posts: from the gallery down onto the knuckle (each spans its knuckle's length, inside its own leaf)
+    for (x, y), side in zip(posts, (1, 1, -1)):
+        xk = side * pitch / 2
+        parts.append(m3d.Manifold.cube([abs(xk - x) + 0.3, kl * 0.8, bar_t - zc]).translate(
+            [min(x, xk) - (0.15 if side > 0 else 0.15), y - kl * 0.4, zc]))
     body = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
     # the neighbours' knuckles: link i+1's leaf B sits at +pitch/2, link i−1's leaf A at −pitch/2
     cut_left = F.knuckle_clearance_cutter(F.Finding("a", "hinge_knuckles", True, a.dims, a.manifold()), CL + MARGIN) \
         .rotate([0, 0, 90]).translate([-pitch / 2, 0, zc])
     cut_right = F.knuckle_clearance_cutter(F.Finding("b", "hinge_knuckles", True, b.dims, b.manifold()), CL + MARGIN) \
         .rotate([0, 0, 90]).translate([pitch / 2, 0, zc])
-    body = body - cut_left - cut_right + A + Bm
+    # the pin bore of the own knuckles stays open through the posts
+    bore = m3d.Manifold.cylinder(hinge_len + 2, a.dims["hole"] / 2, a.dims["hole"] / 2, 48).rotate([90, 0, 0])
+    bores = [bore.translate([x, hinge_len / 2 + 1, zc]) for x in (pitch / 2, -pitch / 2)]
+    body = m3d.Manifold.batch_boolean([body - cut_left - cut_right, A, Bm], m3d.OpType.Add) - bores[0] - bores[1]
     return {"man": body, "stones": out, "pin": pin, "knuckles": (A, Bm),
             "dims": {"pitch": pitch, "hinge": a.dims, "knuckle_od": round(od, 2), "stones": len(stones),
-                     "bar": (bar, bar_t)}}
+                     "bar": (bar, bar_t), "hinge_axis_z": round(zc, 2)}}
 
 
 def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
@@ -880,3 +894,37 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
     pins = dict(link["pin"].bought, qty=n - 1)
     return {"n": n, "length_mm": round(n * p + clasp_len, 2), "parts": parts, "preview": preview,
             "preview_gap_mm": gap, "pins": pins, "clasp": clasp["dims"], "notes": clasp["notes"]}
+
+
+# --- 9. Pavé on the sculpted part (engine/surface_pave.py, #95) ---------------------------------------------
+
+def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, front_only: bool = False,
+                  skin: float = 0.9) -> tuple[m3d.Manifold, list, dict]:
+    """Rebuild the pavé Tripo melted on a sculpted head (surface_pave: rules-only packing on the curved surface,
+    seats 0.33 × D under the melted stone tops, beads, skin): over every outward-facing surface above
+    `above` × the part's height from its bottom (leaving the bottom band where the eyes go), the front half only
+    with `front_only`. Returns (paved manifold, export.Stone list, the surface_pave report)."""
+    import surface_pave as SP
+    tm = S.manifold_to_trimesh(man)
+    lo, hi = tm.bounds
+    c = (lo + hi) / 2
+    y0 = lo[1] + above * (hi[1] - lo[1])
+
+    def region(p):
+        ok = p[:, 1] > y0
+        return ok & (p[:, 2] > c[2]) if front_only else ok
+
+    def outward(p):
+        v = p - c
+        return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+
+    reg = SP.SurfaceRegion(tm, region, spacing=0.06, smooth=1.0, outward=outward)
+    st = SP.surface_pave(reg, stone_d, skin=skin, back="keep")
+    paved, chips = SP.apply(man, [st])
+    paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
+    stones = []
+    for d, fr, kind in st.stones:
+        n = fr[:3, 2]
+        stones.append(Stone("round", (float(d),), tuple(fr[:3, 3] + n * S.girdle_height(d, kind)), tuple(n), "pave"))
+    rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones))
+    return paved, stones, rep

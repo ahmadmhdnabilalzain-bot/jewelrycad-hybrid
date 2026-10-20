@@ -24,7 +24,12 @@
      "build": "sculpted",
      "hang": "arc",
      "arc_deg": 180,
-     "detail": "pavé panther head with its spiked collar; the drops and the oversized bail ring Tripo fused on are cut away"
+     "detail": "pavé panther head with its spiked collar; the drops and the oversized bail ring Tripo fused on are cut away",
+     "pave": {
+      "stone_mm": 1.0,
+      "above": 0.3,
+      "front_only": true
+     }
     },
     {
      "id": "bail",
@@ -132,7 +137,11 @@
      "build": "sculpted",
      "hang": "row",
      "spacing": 3.6,
-     "detail": "pavé panther head with the pavé ribbon collar; the rigid fused tassel bars are cut away"
+     "detail": "pavé panther head with the pavé ribbon collar; the rigid fused tassel bars are cut away",
+     "pave": {
+      "stone_mm": 1.1,
+      "above": 0.15
+     }
     },
     {
      "id": "post",
@@ -339,8 +348,8 @@
    "anchor": "marquise ≈ 5 × 2.5 mm (listing: 20 ct, 133 stones); length 177.8 mm (7 in) from the order",
    "line": {
     "length_mm": 177.8,
-    "pitch": 11.0,
-    "hinge_len": 7.2,
+    "pitch": 8.6,
+    "hinge_len": 6.0,
     "stones": [
      {
       "shape": "round",
@@ -353,41 +362,64 @@
       "shape": "marquise",
       "L": 5.0,
       "W": 2.5,
-      "x": 0.4,
-      "y": 3.7,
-      "rot": 75
+      "x": -1.07,
+      "y": 3.95,
+      "rot": 60
      },
      {
       "shape": "marquise",
       "L": 5.0,
       "W": 2.5,
-      "x": -0.4,
-      "y": -3.7,
-      "rot": 75
-     },
-     {
-      "shape": "round",
-      "L": 2.2,
-      "W": 2.2,
-      "x": -1.6,
-      "y": 1.6
-     },
-     {
-      "shape": "round",
-      "L": 2.2,
-      "W": 2.2,
-      "x": 1.6,
-      "y": -1.6
+      "x": 1.07,
+      "y": -3.95,
+      "rot": 60
      },
      {
       "shape": "pear",
       "L": 4.0,
       "W": 2.5,
-      "x": 0.0,
-      "y": 6.9,
-      "rot": 90
+      "x": 2.0,
+      "y": 2.6,
+      "rot": -60
+     },
+     {
+      "shape": "pear",
+      "L": 4.0,
+      "W": 2.5,
+      "x": -2.0,
+      "y": -2.6,
+      "rot": 120
+     },
+     {
+      "shape": "round",
+      "L": 2.0,
+      "W": 2.0,
+      "x": -2.7,
+      "y": 0.54
+     },
+     {
+      "shape": "round",
+      "L": 2.0,
+      "W": 2.0,
+      "x": 2.7,
+      "y": -0.54
+     },
+     {
+      "shape": "round",
+      "L": 1.8,
+      "W": 1.8,
+      "x": 1.25,
+      "y": 6.71
+     },
+     {
+      "shape": "round",
+      "L": 1.8,
+      "W": 1.8,
+      "x": -1.25,
+      "y": -6.71
      }
-    ]
+    ],
+    "layout_note": "a spray per link: round centre, 2 marquise and 2 pear petals at ±60°, 4 round accents; stones ≥ 0.25 apart (girdle to girdle) and ≥ 0.3 inside the pitch, so neighbouring links' baskets clear by ≥ 0.6"
    },
    "parts": [
     {
@@ -395,7 +427,7 @@
      "role": "link",
      "build": "engineered",
      "shape": "cluster_link",
-     "detail": "flower-spray cluster: a round centre, two marquise petals, two round accents, a pear; every stone in its own basket"
+     "detail": "flower-spray cluster: a round centre, two marquise and two pear petals, four round accents; every stone in its own basket"
     },
     {
      "id": "next link",
