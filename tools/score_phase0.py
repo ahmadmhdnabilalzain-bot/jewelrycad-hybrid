@@ -103,11 +103,13 @@ def overlay(a, b, path, title):
 def run(hid, provider):
     ai = trimesh.load(ROOT / 'phase0' / provider / f'{hid}.glb', force='mesh')
     tg = load_target(TARGET[hid])
-    ai.apply_scale(np.linalg.norm(tg.extents) / np.linalg.norm(ai.extents))
     a = trimesh.sample.sample_surface(ai, N, seed=0)[0]
     b = trimesh.sample.sample_surface(tg, N, seed=0)[0]
-    a, _ = align(a, b)
+    rms = lambda p: np.sqrt(((p - p.mean(0)) ** 2).sum(1).mean())  # rotation-independent size
+    scale = rms(b) / rms(a)
+    a, _ = align(a * scale, b)
     res = {'id': hid, 'provider': provider, 'target_extents_mm': np.round(tg.extents, 2).tolist(),
+           'ai_scale_factor': round(float(scale), 5),
            'ai_triangles': len(ai.faces), 'ai_watertight': bool(ai.is_watertight),
            'ai_components': len(ai.split(only_watertight=False)), **score(a, b)}
     out = ROOT / 'phase0' / f'scores_{provider}'
@@ -124,7 +126,7 @@ if __name__ == '__main__':
     only = args[args.index('--only') + 1] if '--only' in args else None
     ids = [only] if only else list(TARGET)
     missing = [h for h in TARGET if not (ROOT / 'phase0' / provider / f'{h}.glb').exists()]
-    if missing and not only:
+    if missing:  # applies to --only too: no target is revealed until all 7 exist
         sys.exit(f'blind protocol: generate all first; missing {missing}')
     for h in ids:
         run(h, provider)

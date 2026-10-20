@@ -45,7 +45,13 @@ def call(method, url, hdr, tries=5, **kw):
     """One API call; backoff on 1007/2000/429/5xx, fail fast on everything else."""
     timeout = kw.pop('timeout', 120)
     for attempt in range(tries):
-        r = requests.request(method, url, headers=hdr, timeout=timeout, **kw)
+        try:
+            r = requests.request(method, url, headers=hdr, timeout=timeout, **kw)
+        except requests.RequestException as e:  # network blip: retry like a 5xx
+            if attempt == tries - 1:
+                raise TripoError(f'network error at {url}: {e!r}')
+            time.sleep(2 ** attempt * 3)
+            continue
         try:
             body = r.json()
         except ValueError:
@@ -75,13 +81,20 @@ def pick_base(hdr):
 
 
 def generate(base, hid, photo, model, hdr):
-    # bytes, not a file handle, so a retried upload isn't empty
-    up = call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})
-    task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
-                # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail
-                json={'input': up['file_token'], 'model': model, 'texture': False,
-                      'pbr': False, 'geometry_quality': 'detailed'})
-    tid = task['task_id']
+    meta = OUT / f'{hid}.task.json'
+    if meta.exists():  # paid task from an earlier run: resume polling, don't pay again
+        tid = json.loads(meta.read_text())['task_id']
+        print(f'{hid}: resuming task {tid}')
+    else:
+        # bytes, not a file handle, so a retried upload isn't empty
+        up = call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})
+        task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
+                    # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail.
+                    # 'model' is the V3 native name of model_version (migration guide §3.1)
+                    json={'input': up['file_token'], 'model': model, 'texture': False,
+                          'pbr': False, 'geometry_quality': 'detailed'})
+        tid = task['task_id']
+        meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model}))
     t0 = time.time()
     while True:
         d = call('GET', f'{base}/tasks/{tid}', hdr, timeout=60)
@@ -92,9 +105,13 @@ def generate(base, hid, photo, model, hdr):
             raise TripoError(f'{hid}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
         time.sleep(5)
     # single merged key in V3 (§5.2); signed URL valid ~24 h, downloaded right away anyway
-    (OUT / f'{hid}.glb').write_bytes(requests.get(d['output']['model_url'], timeout=300).content)
-    (OUT / f'{hid}.task.json').write_text(json.dumps({'photo': photo.name, 'model': model,
-                                                      'seconds': round(time.time() - t0), **d}, indent=1))
+    r = requests.get(d['output']['model_url'], timeout=300)
+    r.raise_for_status()
+    if r.content[:4] != b'glTF':
+        raise TripoError(f'{hid}: download is not a GLB ({r.content[:40]!r})')
+    (OUT / f'{hid}.glb').write_bytes(r.content)
+    meta.write_text(json.dumps({'photo': photo.name, 'model': model,
+                                'seconds': round(time.time() - t0), **d}, indent=1))
     print(f'{hid}: ok in {time.time() - t0:.0f}s, credits {d.get("credits_consumed")}')
 
 
