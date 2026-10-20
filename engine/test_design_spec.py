@@ -114,6 +114,14 @@ def test_anthropic_provider_builds_request_offline():
         assert word in U.READING_RUBRIC
 
 
+def test_second_reader_readings_all_valid():
+    p = U.RecordedProvider(U.READINGS.parent / "readings_r2.json")
+    splits = [p.record(k)["split"] for k in p.keys()]
+    assert (splits.count("training"), splits.count("bench-complex-v1"), splits.count("holdout")) == (29, 21, 7)
+    for k in p.keys():
+        assert D.validate(p.read(key=k)) == [], k
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
