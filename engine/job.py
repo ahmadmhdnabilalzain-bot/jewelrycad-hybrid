@@ -416,7 +416,8 @@ def shank_is_construction(spec):
             and 'shank_style' not in (getattr(spec, 'concept', None) or []))
 
 
-FIT_T, FIT_W = (0.55, 1.0), (0.7, 1.0)  # section fit: radial thickness / width ratios allowed (thin only, max -45 %)
+FIT_T, FIT_W = (0.35, 1.0), (0.7, 1.0)  # section fit: thickness / width ratios allowed (thin only)
+FIT_SKIN = 0.8  # mm: the outer layer (beads, pavé, texture) moves rigidly; only the metal under it is compressed
 FIT_BLEND_DEG = 15.0
 
 
@@ -439,7 +440,9 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
     vertex's height above the bore is scaled by kt(phi) and (width=True) its offset from the band's centre line along
     the finger axis by kw(phi). kt = recommended T(phi) / AI T(phi) (the recommended section lofted bottom → top like
     shank.make_shank), clamped to FIT_T, smoothed over ±10 deg and blended to 1 over FIT_BLEND_DEG at the head.
-    Tripo fills shoulders solid and thickens bands; this removes that metal and nothing visible changes place.
+    Layered: the outer FIT_SKIN mm (beads, pavé, texture) is shifted in rigidly and only the core under it is
+    compressed, so surface detail keeps its height. Tripo fills shoulders solid and thickens bands; this removes
+    that metal and the design keeps its look.
     The bore (r = ID / 2) and the faces are untouched, so the ID and watertightness are kept exactly."""
     from scipy.ndimage import uniform_filter1d
     kw_ = rec.shank_kwargs()
@@ -477,8 +480,15 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
     kt_v = np.interp(phi, ph, np.tile(kt, 3))
     kw_v = np.interp(phi, ph, np.tile(kw, 3))
     yc_v = np.interp(phi, ph, np.tile(yc, 3))
-    outside = r >= R - 1e-6
-    r_new = np.where(outside, R + (r - R) * kt_v, r)
+    # layered: the outer skin L keeps its relief (shifted in by dt), the core under it is compressed
+    t_v = np.interp(phi, ph, np.tile(np.where(ok, t_ai, 0), 3))
+    t_new = t_v * kt_v
+    dt = t_v - t_new
+    L = np.minimum(FIT_SKIN, 0.5 * t_new)
+    hgt = r - R
+    core = (t_new - L) / np.maximum(t_v - L, 1e-6)
+    h_new = np.where(hgt >= t_v - L, hgt - dt, hgt * core)
+    r_new = np.where((r >= R - 1e-6) & (dt > 1e-6), R + np.maximum(h_new, 0), r)
     s_ = np.where(r > 1e-9, r_new / np.where(r > 1e-9, r, 1), 1.0)
     V[:, 0] *= s_
     V[:, 2] *= s_

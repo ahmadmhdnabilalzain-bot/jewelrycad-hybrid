@@ -183,7 +183,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(s[k]['status'] == 'ok' for k in s if k != 'render'), {k: (v['status'], v['report']) for k, v in s.items()}
     sh = s['shank']['report']
     assert abs(sh['id_measured_mm'] - ID7) < 0.05 and s['shank']['verdict'] == 'pass' and sh['mode'] == 'fit'
-    assert sh['volume_mm3'] < sh['volume_ai_mm3'] and 0.55 <= sh['kt_min'] < 1 and sh['width_fitted'], sh
+    assert sh['volume_mm3'] < sh['volume_ai_mm3'] and 0.35 <= sh['kt_min'] < 1 and sh['width_fitted'], sh
     assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['watertight']
