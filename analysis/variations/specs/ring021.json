@@ -1,0 +1,87 @@
+{
+ "source": "training",
+ "photo": "Ring021.png",
+ "photo_sha256": "684761b7858f410e7679d88fc1631f0bf5194b8a1e59254667d2efabba0e2b86",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.solitaire",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "cad_render"
+  },
+  "styles": [
+   "style.classic"
+  ],
+  "motifs": [],
+  "techniques": [],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "round",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "prong",
+    "size_rel": 0.38,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "head.crown with double claws",
+    "prongs": 12,
+    "colour": "colourless",
+    "count_visible": null
+   }
+  ],
+  "shank": {
+   "style": "shank.reverse_tapered",
+   "profile": "profile.flat",
+   "width_class": "medium",
+   "taper": "reverse_tapered",
+   "open": false
+  },
+  "head": {
+   "style": "head.crown",
+   "gallery": "gallery.rail",
+   "height_class": "high"
+  },
+  "symmetry": "mirror",
+  "openwork": false,
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "confidence": 0.75,
+  "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
+  "schema_version": 1
+ }
+}
