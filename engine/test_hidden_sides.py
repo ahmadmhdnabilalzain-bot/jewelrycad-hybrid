@@ -44,6 +44,18 @@ def signet():
     return union(thin, face, motif)
 
 
+def scooped_signet():
+    """The signet face over a thin arch that does not close under the finger (no finger hole)."""
+    arch = S.make_shank(ID, "thin", open_top_angle_deg=200)  # opening at +Z ...
+    arch.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [0, 1, 0]))  # ... turned to the bottom
+    face = trimesh.creation.cylinder(radius=1.0, height=2.6, sections=96)
+    face.apply_scale((7.0, 5.5, 1.0))
+    face.apply_translation((0, 0, ID / 2 + 1.5))
+    motif = trimesh.creation.box((3.0, 1.2, 0.6))
+    motif.apply_translation((2.5, 1.0, ID / 2 + 2.95))
+    return union(arch, face, motif)
+
+
 def bilateral():
     base = S.make_shank(ID, "classic")
     head = trimesh.creation.icosphere(4, 4.5)
@@ -85,7 +97,7 @@ def main():
     out, rep = H.complete(mesh, pose, spec, hole=HOLE)
     cov = rep["coverage"]["parts"]
     print("signet coverage", cov, rep["coverage"]["ring"])
-    assert cov["shank"]["visible"] < H.SHANK_HIDDEN
+    assert cov["shank"]["arc_seen"] < H.SHANK_ARC
     assert rep["inferred"] and rep["inferred"][0]["rule"].startswith("hidden shank"), rep
     hole = S.FingerHole(bore_id(out), np.array([0, 1.0, 0]), np.zeros(3), np.array([0, 0, 1.0]))
     w, t = bottom_section(out, hole)
@@ -94,6 +106,22 @@ def main():
     assert abs(w - 4.0) < 0.25 and abs(t - 1.6) < 0.15, (w, t)
     assert out.is_watertight and bodies(out) == 1
     assert out.volume > mesh.volume  # the 1.0 thin band became a 1.6–2.4 signet shank
+
+    # 1b. the same face over an open scoop (no finger hole at all, like CB08): the hole comes from the face
+    face_only = scooped_signet()
+    rgb = photo(face_only, (8.0, 12.0, 0.0))
+    pose = photo_map.fit_pose(face_only, rgb, None)
+    measure, H._hole = H._hole, lambda m: None  # no hole to find (shank.find_finger_hole searches ≈ 1 min first)
+    try:
+        out, rep = H.complete(face_only, pose, spec)
+    finally:
+        H._hole = measure
+    inf = rep["inferred"][0] if rep["inferred"] else {}
+    print("scooped signet", rep["coverage"]["ring"], {k: v for k, v in inf.items() if k != "src"})
+    assert inf.get("rule", "").startswith("hidden shank"), rep
+    assert H.ID_CLAMP[0] <= inf["id_mm"] <= H.ID_CLAMP[1]
+    assert out.is_watertight and bodies(out) == 1
+    assert out.volume > face_only.volume
 
     # 2. bilateral head, far ear lost
     ai, truth = bilateral()

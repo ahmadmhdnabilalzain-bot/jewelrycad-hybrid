@@ -42,8 +42,9 @@ import seats
 import shank as S
 
 FORESHORTENED = math.sin(math.radians(20))  # seen at less than 20° to the surface
-SHANK_HIDDEN = 0.15   # the shank counts as hidden when less than this share of its surface is visible (a ring
-#                       seen whole shows 0.25–0.45 of it: outer face and one side; a top view of a signet 0.02)
+SHANK_ARC = 0.35      # the shank counts as hidden when the photo shows less than this share of its arc (5° bins
+#                       with any visible face); a ring seen whole shows 0.6–1.0 of it, a signet from the top little
+SHANK_ARC_TOP = 0.5   # a top view shows the shank only edge-on at the sides of the head
 MIRROR_GAIN = 0.004   # a mirrored head must fit the photo outline this much better than the AI head
 MIRROR_VOLUME = 0.005 # …or fit as well and give back ≥ 0.5 % of the volume (a lost part, not noise)
 HEAD_OVERLAP_DEG = 8  # the convention shank runs this far into the head sector, so the two fuse (≥ CD-044 0.15)
@@ -66,11 +67,61 @@ def _is_ring(spec: dict) -> bool:
     return (spec.get("piece") or {}).get("category") == "ring"
 
 
+def _is_open(spec: dict) -> bool:
+    """Bypass, coil, split and between-the-finger shanks: no closed convention shank replaces them."""
+    sh = spec.get("shank") or {}
+    return bool(sh.get("open")) or sh.get("style") in ("shank.bypass", "shank.coil", "shank.split",
+                                                       "shank.toi_et_moi", "shank.open")
+
+
 def _hole(mesh):
-    try:
-        return S.find_finger_hole(mesh)
-    except ValueError:
-        return None
+    for rng in (S.RING_ID_RANGE, None):  # an AI shank can be oval or too small for the ring range
+        try:
+            return S.find_finger_hole(mesh, id_range=rng)
+        except ValueError:
+            continue
+    return None
+
+
+# Head proportions when the photo shows no finger hole at all (GROUP_figurative §4 rules 2 and 3): head width
+# across the finger ≈ 1.0 × ID for a signet face, 0.7 × ID for a figure; head height above the ID top 0.25 × ID
+# (signet), 0.38–0.41 × ID (figure).
+HEAD_RATIOS = {"signet": (1.0, 0.25), "classic": (0.7, 0.40)}
+ID_CLAMP = (14.0, 20.0)  # US 3–10.5: a size the order then sets exactly (shank.resize_exact)
+
+
+def estimate_hole(mesh: trimesh.Trimesh, pose, spec: dict) -> S.FingerHole:
+    """A finger hole for a ring whose AI mesh has none (a face over an invented scoop, CB08): the head points to
+    the camera for top and front views (else along the mean visible normal); the finger axis is the in-plane
+    direction the face does not bend along; ID and centre from the family's head proportions."""
+    pts, nrm = J.sample_surface(mesh, 120_000, 29)
+    ref, _ = J.sample_surface(mesh, 250_000, 5)
+    vis = (nrm @ pose.view_dir > 0.05) & pose.visible(pts, ref=ref)
+    angle = (spec.get("view") or {}).get("angle")
+    h = pose.view_dir if angle in ("top", "front") or vis.sum() < 100 else nrm[vis].mean(0)
+    h = h / np.linalg.norm(h)
+    q = pts - pts.mean(0)
+    qp = q - np.outer(q @ h, h)
+    _, _, vt = np.linalg.svd(qp[:: max(1, len(qp) // 20000)], full_matrices=False)
+    e1 = vt[0] - h * (vt[0] @ h)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(h, e1)
+    top = vis if vis.sum() >= 100 else np.ones(len(pts), bool)
+    z = q[top] @ h
+
+    def bend(e):  # curvature of the face along e
+        t = q[top] @ e
+        return abs(np.polyfit(t, z, 2)[0]) if np.ptp(t) > 1e-6 else 0.0
+    axis, across = (e2, e1) if bend(e1) >= bend(e2) else (e1, e2)
+    fam = _family(spec)
+    wr, hr = HEAD_RATIOS[fam]
+    width = float(np.ptp(q @ across))
+    id_mm = float(np.clip(width / wr, *ID_CLAMP))
+    top_h = float((pts @ h).max())
+    centre = (pts.mean(0) - h * (pts.mean(0) @ h) + h * (top_h - id_mm / 2 - hr * id_mm)
+              + axis * (0.5 * ((pts @ axis).max() + (pts @ axis).min()) - pts.mean(0) @ axis)
+              + across * (0.5 * ((pts @ across).max() + (pts @ across).min()) - pts.mean(0) @ across))
+    return S.FingerHole(id_mm, axis, centre, h)
 
 
 def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=None) -> dict:
@@ -82,7 +133,11 @@ def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=Non
     vis = (facing > 0.02) & pose.visible(pts, ref=ref)
     fore = vis & (facing < FORESHORTENED)
     parts = {"all": np.ones(len(pts), bool)}
-    hole = hole or (_hole(mesh) if _is_ring(spec) else None)
+    estimated = False
+    if hole is None and _is_ring(spec):
+        hole = _hole(mesh)
+        if hole is None and not _is_open(spec):
+            hole, estimated = estimate_hole(mesh, pose, spec), True
     info = {}
     if hole is not None:
         left, right, tb, head = S.detect_head(mesh, hole)
@@ -92,6 +147,7 @@ def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=Non
         head_zone = (deg <= left) & (deg >= -right)
         parts |= {"head": head_zone, "shank": ~head_zone}
         info = {"id_mm": round(hole.id_mm, 3), "head_deg": (round(left, 1), round(right, 1)),
+                "hole": "estimated from the head (no finger hole in the AI mesh)" if estimated else "measured",
                 "bottom_thickness": round(tb, 3), "view_vs_head_deg": round(math.degrees(math.acos(
                     max(-1.0, min(1.0, float(pose.view_dir @ head))))), 1)}
     else:
@@ -103,6 +159,11 @@ def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=Non
         out[k] = {"visible": round(float((vis & m).sum()) / tot, 3),
                   "foreshortened": round(float((fore & m).sum()) / tot, 3),
                   "hidden": round(float((~vis & m).sum()) / tot, 3)}
+    if "shank" in parts:  # how much of the shank's arc the photo shows at all (any face of it)
+        bins = np.floor((deg + 180) / 5).astype(int)
+        sh = parts["shank"]
+        seen = [b for b in np.unique(bins[sh]) if (vis & sh & (bins == b)).sum() >= max(10, 0.02 * (sh & (bins == b)).sum())]
+        out["shank"]["arc_seen"] = round(len(seen) / max(1, len(np.unique(bins[sh]))), 3)
     angle = (spec.get("view") or {}).get("angle")
     return {"view_angle": angle, "pose": {"view": pose.view, "iou": pose.iou, "photo_iou": pose.photo_iou},
             "parts": out, "ring": info, "_hole": hole}
@@ -161,9 +222,10 @@ def _head_width(mesh, hole, head_deg) -> float:
 
 def complete_shank(mesh: trimesh.Trimesh, cov: dict, spec: dict) -> tuple[trimesh.Trimesh, dict] | None:
     hole = cov.get("_hole")
-    if hole is None or "shank" not in cov["parts"]:
-        return None
-    if cov["parts"]["shank"]["visible"] >= SHANK_HIDDEN:
+    if hole is None or "shank" not in cov["parts"] or _is_open(spec):
+        return None  # an open shank (bypass, split) is the design itself: the AI's prior completes it
+    limit = SHANK_ARC_TOP if (spec.get("view") or {}).get("angle") == "top" else SHANK_ARC
+    if cov["parts"]["shank"]["arc_seen"] >= limit and cov["ring"].get("hole") == "measured":
         return None
     head_deg = cov["ring"]["head_deg"]
     family = _family(spec)
@@ -179,11 +241,12 @@ def complete_shank(mesh: trimesh.Trimesh, cov: dict, spec: dict) -> tuple[trimes
     parts = sorted(out.decompose(), key=lambda p: -p.volume())
     out = parts[0] if parts else out
     info |= {"rule": "hidden shank → convention shank", "shank_visible": cov["parts"]["shank"]["visible"],
+             "shank_arc_seen": cov["parts"]["shank"]["arc_seen"], "hole": cov["ring"].get("hole"),
              "head_width": round(width, 3), "dropped_bodies": max(0, len(parts) - 1)}
     return seats.manifold_to_trimesh(out), info
 
 
-def _mirror_plane(mesh, cov, pose) -> tuple[np.ndarray, np.ndarray, float]:
+def mirror_plane(mesh, cov, pose) -> tuple[np.ndarray, np.ndarray, float]:
     """The bilateral plane: for a ring, through the finger axis and the head direction; otherwise the canonical
     plane (judge.canonical_frame) with the best mirror match. Returns (point, normal, mean mirror error mm)."""
     pts, _ = J.sample_surface(mesh, 40_000, 17)
@@ -229,7 +292,7 @@ def complete_mirror(mesh: trimesh.Trimesh, cov: dict, pose, spec: dict) -> tuple
     if spec.get("symmetry") != "mirror":
         return None
     import photo_map
-    c, n, err = _mirror_plane(mesh, cov, pose)
+    c, n, err = mirror_plane(mesh, cov, pose)
     hole = cov.get("_hole")
     head_deg = cov["ring"]["head_deg"] if hole is not None else None
     man = seats.trimesh_to_manifold(mesh)
@@ -257,6 +320,58 @@ def complete_mirror(mesh: trimesh.Trimesh, cov: dict, pose, spec: dict) -> tuple
     return best["mesh"], info
 
 
+FUSE_MIN_MM3 = 2.0     # a part the second route adds must be at least this big (not a skin sliver)…
+FUSE_MIN_REACH = 1.0   # …stand this far off the single-image mesh (a lost part, not a slightly different surface)…
+FUSE_GAIN = 0.002      # …and fill this much more of the photo's outline (the photo shows it; the single route lost it)
+
+
+def fuse_views(base: trimesh.Trimesh, other: trimesh.Trimesh, pose, hole=None) -> tuple[trimesh.Trimesh, dict]:
+    """Second views without a second photo: `other` is the multiview-route mesh of the same photo, aligned to
+    `base` (the single-image mesh, better on everything the photo shows). The parts `other` has and `base` lost
+    are added one by one, largest first, when each makes the piece fill more of the photo's outline: an occluded
+    leaf the single route dropped comes back; a back the photo never shows stays the single route's."""
+    import photo_map
+    from scipy.spatial import cKDTree
+    bm, om = seats.trimesh_to_manifold(base), seats.trimesh_to_manifold(other)
+    extra = sorted((p for p in (om - bm).decompose() if p.volume() >= FUSE_MIN_MM3), key=lambda p: -p.volume())
+    bpts, _ = J.sample_surface(base, 150_000, 31)
+    tree = cKDTree(bpts)
+    cur = bm
+    cur_iou = photo_map.mesh_iou(pose, base)
+    report = {"rule": "multiview parts the single image lost, kept when they fill the photo outline",
+              "candidates": [], "photo_iou_before": round(cur_iou, 4)}
+    bore = None
+    if hole is not None:
+        z, x = hole.axis, hole.head
+        T = np.eye(4)
+        T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, np.cross(z, x), z, hole.center
+        bore = seats.place(m3d.Manifold.cylinder(80.0, hole.id_mm / 2, hole.id_mm / 2, 256).translate((0, 0, -40.0)), T)
+    for part in extra[:12]:
+        pm = seats.manifold_to_trimesh(part)
+        reach = float(tree.query(pm.sample(2000, seed=0) if len(pm.faces) else pm.vertices)[0].max())
+        rec = {"volume_mm3": round(part.volume(), 2), "reach_mm": round(reach, 2)}
+        if reach < FUSE_MIN_REACH:
+            rec["kept"] = False
+            report["candidates"].append(rec)
+            continue
+        cand = cur + part
+        if bore is not None:
+            cand = cand - bore
+        ct = seats.manifold_to_trimesh(cand)
+        iou = photo_map.mesh_iou(pose, ct)
+        rec["photo_iou"] = round(iou, 4)
+        rec["kept"] = bool(iou >= cur_iou + FUSE_GAIN)
+        if rec["kept"]:
+            cur, cur_iou = cand, iou
+        report["candidates"].append(rec)
+    report["photo_iou_after"] = round(cur_iou, 4)
+    report["kept"] = sum(c["kept"] for c in report["candidates"])
+    parts = sorted(cur.decompose(), key=lambda p: -p.volume())
+    keep = [p for p in parts if p.volume() >= 0.5] or parts[:1]
+    out = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
+    return seats.manifold_to_trimesh(out), report
+
+
 def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimesh.Trimesh, dict]:
     """Coverage, then every convention that applies; returns the completed mesh and the report.
     hole: the finger hole when it is already measured (shank.find_finger_hole), else it is measured here."""
@@ -278,4 +393,5 @@ def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimes
         out = seats.manifold_to_trimesh(m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1
                                         else keep[0])
     report["changed"] = out is not mesh
+    report["_hole"] = cov.get("_hole")  # for the caller (mirror plane, fusion); not JSON
     return out, report

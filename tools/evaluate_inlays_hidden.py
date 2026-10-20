@@ -26,8 +26,8 @@ BENCH = ROOT / 'analysis' / 'bench_complex'
 # Bench pieces whose reading has set coloured stones (eyes, cabochons) or inlays, generated in bench-complex-v1
 INLAY_IDS = ['CB01', 'CB03', 'CB05', 'CB13', 'CB16', 'CB17', 'CB21']
 # Off-angle photos (side, top, near vertical, occluded part) and their routes
-HIDDEN = [('CB05', 'multiview'), ('CB08', 'single'), ('CB09', 'single'), ('CB09', 'multiview'),
-          ('CB04', 'single'), ('CB06', 'single')]
+HIDDEN = [('CB05', 'multiview'), ('CB05', 'fused'), ('CB08', 'single'), ('CB09', 'single'), ('CB09', 'multiview'),
+          ('CB09', 'fused'), ('CB04', 'single'), ('CB06', 'single')]
 NOMINAL_MM = {'ring_figurative': 24, 'ring_floral_pave': 26, 'ring_openwork': 23, 'ring_signet': 22,
               'pendant': 40, 'earrings': 35, 'bracelet': 68}  # as tools/bench_complex.py
 KIND = {'pendant': 'pendant', 'earrings': 'earring', 'bracelet': 'bracelet'}
@@ -62,7 +62,11 @@ def _mesh(job, work: Path, cat: str):
     stl = work / 'bench' / f"{job['cid']}_repaired.stl"
     if job['route'] == 'single' and stl.exists():
         return trimesh.load(stl, force='mesh'), 'bench-complex-v1 repaired'
+    if job['route'] == 'fused':  # the single-image mesh; the multiview mesh is fused in evaluate()
+        return _mesh({**job, 'route': 'single', 'id': f"{job['cid']}-single"}, work, cat)
     glb = work / 'tripo' / f"{job['id']}.glb"
+    if not glb.exists():  # the bench's own single-image GLB
+        glb = work / 'bench' / f"{job['cid']}.glb"
     raw = R.scale_to(R.load_mesh(glb, units='none'), NOMINAL_MM[cat])
     fixed, rep = R.repair(raw)
     return fixed, f"{glb.name} repaired ({rep['shells_in']} → {rep['shells_out']} shells)"
@@ -73,6 +77,46 @@ def _photo(job, work: Path) -> Path:
         if p.exists():
             return p
     raise FileNotFoundError(job['cid'])
+
+
+def sheet(mesh, photo: Path, pose, path: Path, label: str, metal='yellow') -> float:
+    """The calibrated judge layout (tools/bench_complex.judge_sheet), with the photo-matched tile rendered from
+    photo_map's pose (rolls to ±90°, refined at the photo's resolution). Returns the photo IoU at that pose."""
+    from PIL import Image, ImageDraw
+    import judge as J
+    import photo_map
+    import bench_complex as B
+    pts, nrm = J.sample_surface(mesh, int(9 * 384 * 384), 0)
+    pc, nc = (pts - pose.centre) @ pose.frame.T, nrm @ pose.frame.T
+    views = [pose.view] + B.STD_VIEWS
+    cands = [Image.fromarray(J.render_points(pc, nc, J.view_rotation(*v), 384, metal=metal)[0]) for v in views]
+    ref = Image.open(photo).convert('RGBA')
+    bg = Image.new('RGBA', ref.size, (255, 255, 255, 255))
+    bg.alpha_composite(ref)
+    ref = bg.convert('RGB')
+    ref.thumbnail((576, 576))
+    canvas = Image.new('RGB', (576 + 3 * 288, 576 + 30), 'white')
+    canvas.paste(ref, ((576 - ref.width) // 2, 30 + (576 - ref.height) // 2))
+    for i, im in enumerate(cands):
+        canvas.paste(im.resize((288, 288)), (576 + (i % 3) * 288, 30 + (i // 3) * 288))
+    d = ImageDraw.Draw(canvas)
+    d.text((6, 8), f'{label}   REFERENCE PHOTO', fill='black')
+    d.text((582, 8), 'CANDIDATE: photo-matched view (photo_map pose), then 3/4, front, top, side', fill='black')
+    d.line([(576, 0), (576, 606)], fill='black', width=2)
+    canvas.save(path, quality=88)
+    return round(photo_map.mesh_iou(pose, mesh), 4)
+
+
+def _align(other, base):
+    """Rigidly align another route's mesh to the single-image mesh (tools/score_phase0.align: PCA × 24 flips + ICP)."""
+    import judge as J
+    import score_phase0 as P
+    a, _ = J.sample_surface(other, 60_000, 1)
+    b, _ = J.sample_surface(base, 60_000, 2)
+    _, T = P.align(a, b)
+    out = other.copy()
+    out.apply_transform(T)
+    return out
 
 
 def _cast(mesh, path: Path, kind: str) -> dict:
@@ -189,15 +233,28 @@ def evaluate(job: dict, work: Path) -> dict:
     pose = photo_map.fit_pose(mesh, rgb, alpha)
     out['pose'] = {'view': pose.view, 'sil_iou': pose.iou, 'photo_iou': pose.photo_iou, 'edge': pose.edge,
                    'alternatives': pose.alternatives}
-    info = B.judge_sheet(mesh, photo, ev / f'{key}_before_sheet.jpg', f'{key} BEFORE')
-    out['before'] = {'silhouette_iou': round(float(info['silhouette']['iou']), 3)}
+    out['before'] = {'photo_iou': sheet(mesh, photo, pose, ev / f'{key}_before_sheet.jpg', f'{key} BEFORE')}
     out['before']['castability'] = _cast(mesh, ev / f'{key}_before.stl', kind)
+    # second route: the parts the multiview mesh has and the single-image mesh lost
+    if job['route'] == 'fused':
+        import trimesh
+        import repair as R
+        mv = trimesh.load(work / 'eval' / f"{cid}-multiview_before.stl", force='mesh') \
+            if (work / 'eval' / f"{cid}-multiview_before.stl").exists() else \
+            R.repair(R.scale_to(R.load_mesh(work / 'tripo' / f'{cid}-multiview.glb', units='none'), NOMINAL_MM[cat]))[0]
+        mesh, out['fusion'] = hidden_sides.fuse_views(mesh, _align(mv, mesh), pose)
     # hidden sides
     mesh_h, hrep = hidden_sides.complete(mesh, pose, spec)
+    hole = hrep.pop('_hole', None)
     out['hidden'] = hrep
+    plane = None
+    if spec.get('symmetry') == 'mirror' and hole is not None:
+        c, n, err = hidden_sides.mirror_plane(mesh_h, {'_hole': hole}, pose)
+        plane = (c, n)
+        out['mirror_plane_error_mm'] = round(err, 3)
     # stones and inlays
     regions = inlays.detect(rgb, pose.mask, spec)
-    plan = inlays.place(mesh_h, pose, regions, spec)
+    plan = inlays.place(mesh_h, pose, regions, spec, plane, rgb)
     detect_overlay(rgb, pose, regions, plan, ev / f'{key}_detect.jpg', key)
     res = inlays.build(mesh_h, plan, karat=18)
     out['regions'] = [{'kind': r.kind, 'colour': r.colour, 'role': r.role, 'area_px': int(r.area_px),
@@ -207,8 +264,7 @@ def evaluate(job: dict, work: Path) -> dict:
                                         for _, g in inlays.stone_groups(spec)],
                        'inlay_materials': inlays.inlay_materials(spec)}
     final = res.mesh
-    info = B.judge_sheet(final, photo, ev / f'{key}_after_sheet.jpg', f'{key} AFTER (#69 + #75)')
-    out['after'] = {'silhouette_iou': round(float(info['silhouette']['iou']), 3),
+    out['after'] = {'photo_iou': sheet(final, photo, pose, ev / f'{key}_after_sheet.jpg', f'{key} AFTER (#69 + #75)'),
                     'watertight': bool(final.is_watertight), 'volume_mm3': round(float(final.volume), 2)}
     out['after']['castability'] = _cast(final, ev / f'{key}_after.stl', kind)
     try:

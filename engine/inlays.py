@@ -177,7 +177,7 @@ def colour_classes(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndarray]:
     inner = ndimage.binary_erosion(mask, iterations=max(1, round(0.004 * max(mask.shape))))
     # black enamel / onyx: dark and not a warm gold shadow (gold shadows keep a saturated brown)
     vmed = np.median(v[inner]) if inner.any() else 0.5
-    black = inner & (v < min(0.22, 0.45 * vmed)) & (s < 0.6)
+    black = inner & (v < min(0.30, 0.55 * vmed)) & (s < 0.6)
     out = {"black": black}
     for name, wins in HUES.items():
         hm = np.zeros_like(inner)
@@ -185,10 +185,17 @@ def colour_classes(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndarray]:
             hm |= (h >= a) & (h < b)
         sat = 0.55 if name in ("red", "pink") else 0.28  # rose gold sits at hue 10–25, S ≈ 0.3–0.5
         out[name] = inner & hm & (s > sat) & (v > 0.10)
-    for k in out:  # clean speckle: open then close at ~0.3 % of the image
+    for k in out:  # clean speckle: open then close at ~0.3 % of the image; highlights inside a region are filled
         it = max(1, round(0.002 * max(mask.shape)))
-        out[k] = ndimage.binary_closing(ndimage.binary_opening(out[k], iterations=1), iterations=it) & inner
+        m = ndimage.binary_closing(ndimage.binary_opening(out[k], iterations=1), iterations=it)
+        out[k] = ndimage.binary_fill_holes(m) & inner
     return out
+
+
+def _merged(m: np.ndarray) -> np.ndarray:
+    """A set stone's facets and reflections split it into fragments: close at ~0.6 % of the image."""
+    it = max(1, round(0.006 * max(m.shape)))
+    return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=it))
 
 
 @dataclass(eq=False)
@@ -264,13 +271,19 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
     """Stones and inlay regions in the photo, as the DesignSpec asks for them."""
     classes = classes or colour_classes(rgb, mask)
     obj = float(mask.sum())
+    ys, xs = np.nonzero(mask)
+    extent = float(max(np.ptp(ys), np.ptp(xs)) + 1) if len(ys) else float(max(mask.shape))
     blobs = {c: _blobs(m, c) for c, m in classes.items()}
+    stone_blobs: dict[str, list] = {}
     used: set[int] = set()
+    taken = np.zeros(mask.shape, bool)
     out: list[Region] = []
     for gi, g in stone_groups(spec):
         col = g["colour"].lower()
         col = {"grey": "black"}.get(col, col)
-        cands = [b for b in blobs.get(col, []) if id(b) not in used]
+        if col not in stone_blobs:
+            stone_blobs[col] = _blobs(_merged(classes.get(col, np.zeros(mask.shape, bool))), col)
+        cands = [b for b in stone_blobs[col] if id(b) not in used and not (b.mask & taken).any()]
         # a set stone is compact, and not a large part of the piece (≤ 6 % of the object; ≥ 0.01 %)
         cands = [b for b in cands if b.compact > 0.45 and 1e-4 * obj <= b.area_px <= 0.06 * obj]
         n = int(g.get("count") or 1)
@@ -280,6 +293,10 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
                 for j in range(i + 1, len(cands)):
                     a, b = cands[i], cands[j]
                     sim = min(a.area_px, b.area_px) / max(a.area_px, b.area_px)
+                    d = math.dist(a.centre_px, b.centre_px)
+                    # two eyes of one face: apart by more than their size, closer than a third of the piece
+                    if sim < 0.15 or d < 1.5 * math.sqrt(max(a.area_px, b.area_px)) or d > 0.35 * extent:
+                        continue
                     sc = sim * (a.compact + b.compact) * math.log1p(a.area_px + b.area_px)
                     if best is None or sc > best:
                         best, pick = sc, [a, b]
@@ -291,6 +308,7 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
             pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:n]
         for b in pick:
             used.add(id(b))
+            taken |= b.mask
             b.kind, b.group, b.role, b.colour = "stone", gi, g.get("role", ""), col
             b.shape = g.get("shape") or "round"
             b.setting = g.get("setting") or "bezel"
@@ -301,8 +319,16 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
     for col, mat in mats.items():
         if col in stone_cols and mat == "enamel":
             continue  # leftovers of a stone's colour (reflections, the halo of an eye) are not enamel
+        edge = mask & ~ndimage.binary_erosion(mask, iterations=max(2, round(0.015 * extent)))
         for b in blobs.get(col, []):
-            if id(b) in used or b.area_px < 2e-4 * obj:
+            if id(b) in used or (b.mask & taken).any():
+                continue
+            # an inlay is a band (stripe, groove, link: ≥ 0.1 % of the piece and ≥ 2.5 × as long as wide) or a
+            # panel (≥ 0.5 % of the piece), not a dark facet, a letter or a speck; and not a shadow on the outline
+            band = b.area_px >= 1e-3 * obj and b.axes_px[0] >= 2.5 * b.axes_px[1]
+            if not band and b.area_px < 5e-3 * obj:
+                continue
+            if (b.mask & edge).sum() > 0.5 * b.area_px:
                 continue
             used.add(id(b))
             b.kind, b.material, b.colour = "inlay", mat, col
@@ -407,7 +433,11 @@ def _bump(mesh, tree, c, n, r, min_h: float = 0.15):
 SAMPLE_DENSITY = 60.0  # surface samples per mm² for inlay regions (≈ 0.13 mm apart)
 
 
-def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict) -> Plan:
+def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict, mirror_plane=None,
+          rgb: np.ndarray | None = None) -> Plan:
+    """Regions → stones and inlays on the mesh. mirror_plane: (point, normal) of a bilateral figure (for a ring,
+    hidden_sides' plane through the finger axis and the head); with it, a stone of a pair the photo does not show is
+    mirrored from its partner, unless the photo (rgb) shows plain metal where it would be."""
     import judge as J
     plan = Plan()
     ref, _ = J.sample_surface(mesh, 250_000, 5)
@@ -458,7 +488,10 @@ def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict) -> Pla
             if bb is None:
                 break
             bump = bb
-        if bump is not None and np.linalg.norm(bump[0] - c) < 2 * R + 1.0:
+        # the lump is the stone only when it is about the size of the stone region and where it is (a brow or a
+        # head next to a small eye is a bigger lump nearby)
+        if bump is not None and max(bump[3], bump[4]) <= 1.5 * max(L, 1.0) and \
+                np.linalg.norm(bump[0] - c) <= max(R, 0.6):
             c, n, x, L, W, lump, faces = bump
             if r.shape == "round" or r.shape == "cabochon":
                 L = W = (L + W) / 2 if L / max(W, 1e-6) < 1.15 else L
@@ -476,40 +509,53 @@ def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict) -> Pla
         size = snap_size(shape, L, W)
         plan.stones.append(StonePlan(r, c + level * n, n, x, size, (round(L, 3), round(W, 3)), lump,
                                      np.asarray(faces)))
-    _mirror_missing(mesh, pose, plan, regions, spec)
+    if mirror_plane is not None:
+        _mirror_missing(mesh, pose, plan, spec, mirror_plane, rgb)
     return plan
 
 
-def _symmetry_plane(pose) -> tuple[np.ndarray, np.ndarray] | None:
-    """Mirror plane of a bilateral figure in mesh coordinates: for a ring the plane through the finger axis and
-    the head direction (canonical x = 0); otherwise the canonical plane whose normal is the PCA x axis."""
-    return pose.centre, pose.frame[0]
-
-
-def _mirror_missing(mesh, pose, plan: Plan, regions, spec):
+def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None):
     """A group the photo shows fewer of than the DesignSpec counts (one eye turned away from the camera) is
-    completed by mirroring the stones found, when the DesignSpec says the figure is mirror-symmetric."""
+    completed by mirroring the stones found across the figure's plane, when the DesignSpec says the figure is
+    mirror-symmetric. A mirrored stone that would sit where the photo shows plain metal is dropped."""
     if spec.get("symmetry") != "mirror":
         return
-    c0, nrm = _symmetry_plane(pose)
+    c0, nrm = (np.asarray(v, float) for v in plane)
+    nrm = nrm / np.linalg.norm(nrm)
+    classes = colour_classes(rgb, pose.mask) if rgb is not None else None
+    ref = None
     for gi, g in stone_groups(spec):
         have = [s for s in plan.stones if s.region.group == gi]
         need = int(g.get("count") or 1) - len(have)
         for s in have[:max(0, need)]:
-            ref = lambda p: p - 2 * ((p - c0) @ nrm) * nrm  # noqa: E731
-            mirr = lambda v: v - 2 * (v @ nrm) * nrm  # noqa: E731
-            p = ref(s.centre)
+            p = s.centre - 2 * ((s.centre - c0) @ nrm) * nrm
             if np.linalg.norm(p - s.centre) < max(s.size):  # on the plane itself: a single central stone
                 continue
-            closest, _, tri = trimesh.proximity.closest_point(mesh, p[None])
+            closest, dist, tri = trimesh.proximity.closest_point(mesh, p[None])
+            if dist[0] > 1.0:  # no metal there: the plane does not fit this figure
+                plan.notes.append(f"{g.get('role')} {gi}: mirror position is {dist[0]:.1f} mm off the metal, not set")
+                continue
+            if classes is not None:
+                import judge as J
+                if ref is None:
+                    ref, _ = J.sample_surface(mesh, 250_000, 5)
+                if pose.visible(closest, ref=ref)[0] and mesh.face_normals[tri[0]] @ pose.view_dir > 0.1:
+                    (u, v), _ = pose.project(closest)
+                    r = max(2, int(0.5 * min(s.size) * pose.px_per_mm))
+                    win = classes[s.region.colour][max(0, int(v) - r):int(v) + r, max(0, int(u) - r):int(u) + r]
+                    if win.size == 0 or win.mean() < 0.1:
+                        plan.notes.append(f"{g.get('role')} {gi}: the photo shows metal at the mirror position, "
+                                          "not set")
+                        continue
+            mirr = lambda v: v - 2 * (v @ nrm) * nrm  # noqa: E731
             nn = mesh.face_normals[tri[0]]
             n = mirr(s.normal)
             n = n if n @ nn > 0 else nn
             r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
                        s.region.role, s.region.shape, s.region.material, s.region.setting, source="mirror")
-            plan.stones.append(StonePlan(r, closest[0] + (s.centre - trimesh.proximity.closest_point(
-                mesh, s.centre[None])[0][0]) @ s.normal * n, n, mirr(s.x_axis), s.size, s.measured, s.lump,
-                np.array([], int)))
+            height = float((s.centre - trimesh.proximity.closest_point(mesh, s.centre[None])[0][0]) @ s.normal)
+            plan.stones.append(StonePlan(r, closest[0] + height * n, n, mirr(s.x_axis), s.size, s.measured, s.lump,
+                                         np.array([], int)))
             plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, mirrored from its partner")
 
 
@@ -957,10 +1003,10 @@ def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
     return Result(out, settings, stones, inlays, report)
 
 
-def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18, pose=None):
+def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18, pose=None, mirror_plane=None):
     """Photo + DesignSpec + repaired mesh → Result (and the pose and regions, for the record)."""
     import photo_map
     pose = pose or photo_map.fit_pose(mesh, rgb, alpha)
     regions = detect(rgb, pose.mask, spec)
-    plan = place(mesh, pose, regions, spec)
+    plan = place(mesh, pose, regions, spec, mirror_plane, rgb)
     return build(mesh, plan, karat), pose, regions, plan
