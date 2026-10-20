@@ -1,0 +1,4619 @@
+{
+ "meta": {
+  "reader": "Claude session p2-finish (second, independent reader; vision provider during development, founder instruction #35)",
+  "date": "2026-10-20",
+  "rubric": "engine/understand.py READING_RUBRIC",
+  "protocol": "Second blind reader (session p2-finish): readings of the 29 training photos and the 21 bench-complex-v1 photos.\nWritten from the photos only; analysis/pairs/*, the STLs, CONVENTIONS.md, the reader-1 readings (except the one\nrg154 record seen while checking the file format) and the bench designer readings were not opened.",
+  "photos": "training: release training-data-v1 / training_originals.zip (photo->key map from readings.json); complex: release bench-complex-v1 / bench_complex_v1.zip"
+ },
+ "readings": {
+  "rg154": {
+   "photo": "1-154-@R-viwe4.png",
+   "photo_sha256": "f18c6541bdb623e889992cc23662a711bb8bfaef4e50a6be007c245d0a038a67",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.fashion.motif",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:diamond_kite_star"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.13,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "head.prong_4",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 1
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 11,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.06,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set row on the upper strand",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 11
+     }
+    ],
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.flat",
+     "width_class": "thin",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Two strands; four kite-shaped open petals around the centre stone, one petal rotated.",
+    "schema_version": 1
+   }
+  },
+  "rg158": {
+   "photo": "1-158-@R-viwe4.png",
+   "photo_sha256": "21eb240ea83eda00cd6b526765989328fc01e2eebc5581d79a9e1cae8983c68b",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.fashion.motif",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "motif.swirl",
+     "custom:heart_loop"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 6,
+      "arrangement": "graduated_row",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead/micro-prong row on a swirl tail",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 6
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Open looping ribbon motif on top of a flat band; 6 graduated melee on the inner swirl.",
+    "schema_version": 1
+   }
+  },
+  "rg168": {
+   "photo": "1-168-@R-viwe4.png",
+   "photo_sha256": "864390f848443b976c54d2ebe3e0078b0bb01c7d538db5aae4232e07dace8191",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.halo",
+     "subtypes": [
+      "ring.cluster"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.14,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "illusion plate, small prongs",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 1
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 10,
+      "arrangement": "halo",
+      "setting": "pave",
+      "size_rel": 0.055,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set halo plate",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 10
+     }
+    ],
+    "shank": {
+     "style": "shank.crossover",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.halo",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Twisted crossover shank opens into an eye shape around a round halo plate; halo count 10 +-2.",
+    "schema_version": 1
+   }
+  },
+  "rg173": {
+   "photo": "1-173-@R-viwe4.png",
+   "photo_sha256": "e78b0fa5611359de786344194260230497ceef228e0cf2640b59a6c9071b6901",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.bypass",
+     "subtypes": [
+      "ring.cluster"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.minimal"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set",
+     "setting.bezel_tube"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 7,
+      "arrangement": "cluster_hex",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "1+6 bead-set disc",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 7
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "setting.bezel_tube at the open end",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.cluster",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Open wire ring: a pave disc on one end, a small bezel dot on the other.",
+    "schema_version": 1
+   }
+  },
+  "rg180": {
+   "photo": "1-180-@R-viwe4.png",
+   "photo_sha256": "c66a673a321494e1087f9350ddf0103bc32036a3ee86f04348c900daa327bc3b",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic",
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:flower"
+    ],
+    "techniques": [
+     "blind_pocket.cutout"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 7,
+      "arrangement": "cluster_hex",
+      "setting": "prong",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "head.flower_cluster shared prongs",
+      "prongs": 2,
+      "colour": "colourless",
+      "count_visible": 7
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.flower_cluster",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "1+6 flower cluster with shared prongs; teardrop cutouts in the shoulders.",
+    "schema_version": 1
+   }
+  },
+  "rg188": {
+   "photo": "1-188-@R-viwe2.png",
+   "photo_sha256": "eda90dec40067f4ac2e4cfbe87728229e06e6c239acfb7a2201e50fec376ca2d",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "motif.swirl"
+    ],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 7,
+      "arrangement": "cluster_hex",
+      "setting": "prong",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "raised shared-prong cluster",
+      "prongs": 2,
+      "colour": "colourless",
+      "count_visible": 7
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.flat",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.cluster",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "1+6 cluster on a raised basket inside an open swirl frame on a thin shank.",
+    "schema_version": 1
+   }
+  },
+  "rg190": {
+   "photo": "1-190-@R-viwe2.png",
+   "photo_sha256": "365ec035aefe2562dda4784278f84bb554a5e6d50572c27613535764a212f8af",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.fashion.wire",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.minimal"
+    ],
+    "motifs": [
+     "custom:double_loop"
+    ],
+    "techniques": [
+     "setting.bezel_tube",
+     "twisted_wire.round_wire_loop"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.06,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "setting.bezel_tube",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Round-wire ring whose top rises into two upright loops; one tube-set melee.",
+    "schema_version": 1
+   }
+  },
+  "rg193": {
+   "photo": "1-193-@R-viwe2.png",
+   "photo_sha256": "efff313a677bd127717f3721379fbb8e690652e3b20ecbdce07fed3b89f0c991",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster",
+     "subtypes": [
+      "ring.fashion.motif"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.botanical"
+    ],
+    "motifs": [
+     "motif.ginkgo"
+    ],
+    "techniques": [
+     "openwork.lattice"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 7,
+      "arrangement": "cluster_hex",
+      "setting": "prong",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "1+6 shared-prong cluster",
+      "prongs": 2,
+      "colour": "colourless",
+      "count_visible": 7
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.cluster",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Fan/ginkgo leaf frame with an open lattice holding a 1+6 cluster.",
+    "schema_version": 1
+   }
+  },
+  "rg230": {
+   "photo": "1-230-@R-viwe2.png",
+   "photo_sha256": "d99122d9f582d8a438512a5daab0094ff29b67ec3b7d09eecc2684576184d88e",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.fashion.wire",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.victorian"
+    ],
+    "motifs": [
+     "motif.scroll"
+    ],
+    "techniques": [
+     "filigree",
+     "setting.bezel_tube"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.06,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "setting.bezel_tube",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Scroll/C-curl wire crown on a thin band; one tube-set stone at the centre.",
+    "schema_version": 1
+   }
+  },
+  "ring008": {
+   "photo": "Ring008A.png",
+   "photo_sha256": "f0ebea89b9b2c65021e321b4f9856f46b116dd3c8956a4c2ccdccf9fcc30fa5a",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cocktail",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 16,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "empty seat holes between shared pins",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 0
+     }
+    ],
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.dome_pave",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.5,
+    "notes": "CAD render, stones not shown: a square field of seat tubes and pins inside a marquise frame; seat count is an estimate (12-25).",
+    "schema_version": 1
+   }
+  },
+  "ring021": {
+   "photo": "Ring021.png",
+   "photo_sha256": "684761b7858f410e7679d88fc1631f0bf5194b8a1e59254667d2efabba0e2b86",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.37,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "head.double_claw (6 pairs)",
+      "prongs": 12,
+      "colour": "colourless",
+      "count_visible": 0
+     }
+    ],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.double_claw",
+     "gallery": "gallery.open",
+     "height_class": "high"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Empty high double-claw head on a flat tapered shank; stone not modelled.",
+    "schema_version": 1
+   }
+  },
+  "rg112": {
+   "photo": "Rg112A.png",
+   "photo_sha256": "972cc243354c3a71c88557ec3239d79b5e3588d71db04810a31941d7acc890c8",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "motif.swirl",
+     "custom:calligraphy"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "engraving.relief_cast"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Oval signet table pierced with calligraphy-like strokes.",
+    "schema_version": 1
+   }
+  },
+  "fivestone": {
+   "photo": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+   "photo_sha256": "adcbeb49ad422aeae35acf6b15c1497e9b51b86ef4cddcad7c633b361a216c85",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.five_stone",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.minimal"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 5,
+      "arrangement": "row",
+      "setting": "prong",
+      "size_rel": 0.1,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "head.bar, shared prongs inside a bar frame",
+      "prongs": 2,
+      "colour": "colourless",
+      "count_visible": 5
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.bar",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Five equal rounds in a rectangular bar head; shared prongs between them.",
+    "schema_version": 1
+   }
+  },
+  "adcad323": {
+   "photo": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+   "photo_sha256": "7538aea5b033efacf40c287d651bea7d568c045b21fb6805596d47e4c2400dad",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.eternity.half",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "side",
+      "shape": "emerald",
+      "count": 6,
+      "arrangement": "row",
+      "setting": "prong",
+      "size_rel": 0.2,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "east-west emerald cuts, shared prongs",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 6
+     }
+    ],
+    "shank": {
+     "style": "shank.shared_prong",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.shared_prong",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Six east-west emerald cuts on the top of the band, shared V-claws.",
+    "schema_version": 1
+   }
+  },
+  "stark": {
+   "photo": "Stark_Ring.jpg",
+   "photo_sha256": "4c77cf04cdeff4ec1942ce8544a7fb958200f612a8f11c4cd450373210a04111",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet.mens",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.heraldic",
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:wolf",
+     "motif.sunburst"
+    ],
+    "techniques": [
+     "relief.figurative",
+     "relief.sigil",
+     "texture.oxidised"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "oxidised",
+      "satin"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Game of Thrones: House Stark / Winterfell"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Octagonal signet table with a wolf head relief and crenellated rim; shield with text on the shoulder.",
+    "schema_version": 1
+   }
+  },
+  "r46": {
+   "photo": "08.png",
+   "photo_sha256": "7a1b2742a163a09e547635168778c016674589c7a4c8273fd839812b26dfed5d",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cocktail",
+     "subtypes": [
+      "ring.solitaire"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [
+     "motif.scroll"
+    ],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "pear",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.8,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "3 ball prongs + V tip, scroll gallery",
+      "prongs": 4,
+      "colour": "orange (citrine/madeira)",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.prong_4",
+     "gallery": "gallery.filigree_scroll",
+     "height_class": "high"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "One large pear (or rounded-triangle) coloured stone; tip held by a V corner.",
+    "schema_version": 1
+   }
+  },
+  "dragon": {
+   "photo": "1 (1).jpg",
+   "photo_sha256": "b5c607fb95b26f20b9350d87db37475dd732227b557e5b69efa6d05d116c4515",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet.mens",
+     "subtypes": [
+      "ring.figurative"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 2,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.heraldic",
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:dragon",
+     "motif.wing"
+    ],
+    "techniques": [
+     "texture.scale",
+     "relief.sigil",
+     "relief.figurative"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "very_wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Game of Thrones: House Targaryen"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Two copies shown. Scale-textured shank, dragon wings on the shoulders, round sigil table with a white rim.",
+    "schema_version": 1
+   }
+  },
+  "mermaid": {
+   "photo": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+   "photo_sha256": "83e736bd0626a02892ade330690231dd61ab3893f9d0b388664638b65d649a6a",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.cocktail"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.figurative_human"
+    ],
+    "motifs": [
+     "custom:mermaid"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative",
+     "texture.scale"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.5,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "6 coral-branch prongs",
+      "prongs": 6,
+      "colour": "blue (topaz)",
+      "count_visible": 1
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 150,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set pave on tail scales, arms, shank",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 110
+     }
+    ],
+    "shank": {
+     "style": "shank.pave",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": "gallery.open",
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Mermaid wraps the shank and holds a large blue round; pave count very rough (120-200).",
+    "schema_version": 1
+   }
+  },
+  "panther": {
+   "photo": "1.jpg",
+   "photo_sha256": "398e15c11b3849c3c0d0199a4f041cf1e2b65b02e83180118c6d7724ef6e527a",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 5,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.09,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead/micro-prong row across the band",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 5
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.75,
+    "notes": "White-gold panther crouched over a rose band; one row of 5 melee in front of its paws.",
+    "schema_version": 1
+   }
+  },
+  "pavedome": {
+   "photo": "لقطة-الشاشة-2023-11-17-191205.jpg",
+   "photo_sha256": "9ef3b57784716e23ae6dc8f5f0753b028921803ce22bebc492322dbd5ba2779c",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cocktail.dome",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "multi",
+     "copies": 3,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 160,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.06,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set pave on ribbed segments",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 120
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.dome_pave",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.55,
+    "notes": "Three views of one ring: a ribbed half dome of pave segments with gaps between; count rough (120-220).",
+    "schema_version": 1
+   }
+  },
+  "scrollband": {
+   "photo": "Dn2A.png",
+   "photo_sha256": "fb70746b935f22daa1362aeff766721ef171d89c179e4e24e528f2263874c4e5",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band.wide",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.baroque_revival"
+    ],
+    "motifs": [
+     "motif.acanthus",
+     "motif.fleur_de_lis",
+     "motif.scroll"
+    ],
+    "techniques": [
+     "relief.repousse_style"
+    ],
+    "stones": [
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 4,
+      "arrangement": "scatter",
+      "setting": "prong",
+      "size_rel": 0.12,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "4-prong stations between the scrolls",
+      "prongs": 4,
+      "colour": "blue (sapphire)",
+      "count_visible": 2
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "flush",
+      "size_rel": 0.05,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "hidden stone inside the band",
+      "prongs": null,
+      "colour": "blue",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "very_wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_band",
+     "gallery": null,
+     "height_class": "flush"
+    },
+    "symmetry": "polar",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Wide band, raised white acanthus/fleur-de-lis scrolls between prong-set blue stones; station count assumed 4 around.",
+    "schema_version": 1
+   }
+  },
+  "sunflower": {
+   "photo": "f1.jpg",
+   "photo_sha256": "35a689f6fa99149375101c30a7b8aee1d822dea39b0d5c0bd4695072d1f78f79",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cocktail.dome",
+     "subtypes": [
+      "ring.figurative"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.ethnic_filigree",
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:sunflower",
+     "motif.scroll"
+    ],
+    "techniques": [
+     "filigree",
+     "granulation",
+     "openwork.lattice",
+     "twisted_wire.rope"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.wire_bundle",
+     "profile": "profile.flat",
+     "width_class": "very_wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.flower_cluster",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Domed sunflower of granulation on a wide filigree openwork shank; no stones.",
+    "schema_version": 1
+   }
+  },
+  "crossrod": {
+   "photo": "present.png",
+   "photo_sha256": "15f1ecc88b780cec2257eeb619f54a8a8f62b61ed4ece508f136b5b0f6a2ae1f",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.geometric",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "lifestyle"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:crossed_rods"
+    ],
+    "techniques": [],
+    "stones": [],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.jump_ring_fixed",
+      "detail": ""
+     },
+     {
+      "type": "chain.rolo",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Bundle of round rods crossed in an X; watermark logo is not part of the design.",
+    "schema_version": 1
+   }
+  },
+  "earring122": {
+   "photo": "122-3.jpg",
+   "photo_sha256": "4cea92fff9ffb1360aeafb595db3ce287952a0e461675690baa59f6b042ae71e",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.drop",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 2,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.ethnic_filigree"
+    ],
+    "motifs": [
+     "custom:interlocked_hoops",
+     "custom:flower"
+    ],
+    "techniques": [
+     "filigree",
+     "openwork.lattice"
+    ],
+    "stones": [],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "finding.french_hook",
+      "detail": ""
+     },
+     {
+      "type": "jump_ring",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Pair. Two interlocked lattice hoops with a white spiral band, a white flower bead under a French hook.",
+    "schema_version": 1
+   }
+  },
+  "glbr0013": {
+   "photo": "GLBR-0013-01@R-viwe4.png",
+   "photo_sha256": "600e68b887f58920e9eab3bc268aa3645ad85f5d241edb0570175b83f7b9526e",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.line.bar_link",
+     "subtypes": [
+      "bracelet.tennis"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "station",
+      "shape": "mixed",
+      "count": 24,
+      "arrangement": "line",
+      "setting": "prong",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 5.0,
+      "setting_detail": "4-prong baskets: round, oval, pear, emerald, heart, marquise",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 22
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "clasp.box",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Mixed-shape stones linked by short bars; count 22-26.",
+    "schema_version": 1
+   }
+  },
+  "glbr0020": {
+   "photo": "GLBR-0020-01@R-viwe4.png",
+   "photo_sha256": "276a25ca2a3345262dc6ad0608d13a136e68dcdf07f91c519b3e2be64840ac73",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.station",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "station",
+      "shape": "mixed",
+      "count": 15,
+      "arrangement": "row",
+      "setting": "prong",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 3.5,
+      "setting_detail": "mixed marquise/pear/oval/emerald/round, prongs",
+      "prongs": 3,
+      "colour": "colourless",
+      "count_visible": 15
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "chain.cable",
+      "detail": "double strand"
+     },
+     {
+      "type": "clasp.spring_ring",
+      "detail": ""
+     },
+     {
+      "type": "chain_station",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "A central bar of 15 mixed-shape stones on a double cable chain.",
+    "schema_version": 1
+   }
+  },
+  "glbr0031": {
+   "photo": "GLBR-0031-01@R-viwe4.png",
+   "photo_sha256": "5b4d0edf46e0572db226e746155cd6e6f09c60f886b2e1281279bbc9cd5546ca",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.tennis",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "station",
+      "shape": "princess",
+      "count": 32,
+      "arrangement": "line",
+      "setting": "prong",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 5.0,
+      "setting_detail": "square box links with corner prongs",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 24
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "polar",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "clasp.box",
+      "detail": ""
+     },
+     {
+      "type": "safety_catch",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Princess-cut tennis line, ~30-34 links.",
+    "schema_version": 1
+   }
+  },
+  "gpd0006": {
+   "photo": "GPD-0006@R-viwe1.png",
+   "photo_sha256": "b75dedb393e78bab6071adbc88cae5017fd39b1cfaa4c78d2d810411372bdf4b",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "princess",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 5.0,
+      "setting_detail": "head.prong_4",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 1
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.v_rabbit_ear",
+      "detail": ""
+     },
+     {
+      "type": "chain.cable",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.9,
+    "notes": "Princess solitaire in a 4-claw basket under a rabbit-ear bail.",
+    "schema_version": 1
+   }
+  },
+  "neck10010": {
+   "photo": "12-10010P-01@R-viwe1.png",
+   "photo_sha256": "2ad9f59307285ed08f20070e62c59c981953d6d4a7949bcecaed57bf194fb6b8",
+   "split": "training",
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.charm.key",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "motif.star_rosette"
+    ],
+    "techniques": [
+     "openwork.motif_frame"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.5,
+      "setting_detail": "tube/bezel at the rosette centre",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "jump_ring",
+      "detail": ""
+     },
+     {
+      "type": "chain.cable",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Key pendant: round bow with an open geometric rosette, one small stone at its centre.",
+    "schema_version": 1
+   }
+  },
+  "CB01": {
+   "photo": "CB01.jpg",
+   "photo_sha256": "0fc79f54808e391f0dc9002d170a2ee6e5da6d8920dac6421dbafb6dc0d77459",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 140,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set pave head and shoulder",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 100
+     },
+     {
+      "role": "eye",
+      "shape": "pear",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.17,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "green (emerald)",
+      "count_visible": 2
+     },
+     {
+      "role": "accent",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.12,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "carved onyx nose (inlay)",
+      "prongs": null,
+      "colour": "black (onyx)",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Cartier Panthere"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Pave panther head on an open court shank; pave count rough.",
+    "schema_version": 1
+   }
+  },
+  "CB02": {
+   "photo": "CB02.jpg",
+   "photo_sha256": "dd83ad296f59ab7e13f600fffc7b6f209934f18eea0df62ed1b6654c03d07462",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "motif.serpent"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "texture.scale"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 200,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "pave scale segments",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 140
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "very_wide",
+     "taper": "tapered",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Bulgari Serpenti Viper"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.55,
+    "notes": "Two-coil serpent of articulated pave scale segments.",
+    "schema_version": 1
+   }
+  },
+  "CB03": {
+   "photo": "CB03.jpg",
+   "photo_sha256": "f741e729cbddf3f5376b3c19083bc7a76c4140f4a2f7f8ac889e65b90e4bd3db",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:hedgehog"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 22,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "pave face",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 18
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "blue (sapphire)",
+      "count_visible": 2
+     },
+     {
+      "role": "accent",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "nose",
+      "prongs": null,
+      "colour": "black",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Boucheron Hans the hedgehog"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Faceted pyramid spines form the dome; pave face.",
+    "schema_version": 1
+   }
+  },
+  "CB04": {
+   "photo": "CB04.jpg",
+   "photo_sha256": "b22c7e8585f169ac1cbb6c81a9c675d31423aec5cedfb9c514a21783ca8d29f7",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal",
+     "style.retro"
+    ],
+    "motifs": [
+     "custom:lion"
+    ],
+    "techniques": [
+     "relief.figurative",
+     "engraving.hand"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 14,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "white-gold pave plaques on both heads",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 12
+     },
+     {
+      "role": "eye",
+      "shape": "cabochon",
+      "count": 4,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.1,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "green (emerald)",
+      "count_visible": 3
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "polar",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Two lion heads facing each other on a bypass, chased mane texture.",
+    "schema_version": 1
+   }
+  },
+  "CB05": {
+   "photo": "CB05.jpg",
+   "photo_sha256": "97d3a15a8c69122812e83e26a03470d6f57376934dd2c4abbf1e7b206fcc7f21",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:tiger"
+    ],
+    "techniques": [
+     "enamel.champleve",
+     "relief.figurative",
+     "granulation"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "cabochon",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.5,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "4 prongs",
+      "prongs": 4,
+      "colour": "green (emerald)",
+      "count_visible": 1
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 12,
+      "arrangement": "halo",
+      "setting": "bezel",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "rose cuts in a white-gold collet halo",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 7
+     },
+     {
+      "role": "eye",
+      "shape": "cabochon",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.1,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "green (emerald)",
+      "count_visible": 1
+     }
+    ],
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Tiger with black enamel stripes wraps the finger; cabochon in a halo on the head.",
+    "schema_version": 1
+   }
+  },
+  "CB06": {
+   "photo": "CB06.jpg",
+   "photo_sha256": "6bdf3cf4b6bc970c7a0e51487c0726f95354d69e521ae1123049f6eeb9070425",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_human"
+    ],
+    "motifs": [
+     "custom:skull",
+     "motif.serpent"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 300,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "white diamond pave skull",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 200
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 120,
+      "arrangement": "line",
+      "setting": "pave",
+      "size_rel": 0.06,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "pink sapphire snake",
+      "prongs": null,
+      "colour": "pink",
+      "count_visible": 90
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.05,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "black",
+      "count_visible": 2
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.figurative",
+     "gallery": null,
+     "height_class": "high"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "black_rhodium",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.45,
+    "notes": "Pave skull with a pink pave snake, carved coral skull on top (a carved part, not a seat). Counts very rough.",
+    "schema_version": 1
+   }
+  },
+  "CB07": {
+   "photo": "CB07.jpg",
+   "photo_sha256": "d004fef2c0295a12fde34689860827da13e4c82bc7cf788ae4a2413cb13a4522",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band.wide",
+     "subtypes": [
+      "ring.solitaire.accented"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.classic",
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:leaf"
+    ],
+    "techniques": [
+     "openwork.lattice",
+     "engraving.hand",
+     "texture.florentine"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.45,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "engraved bezel",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 12,
+      "arrangement": "scatter",
+      "setting": "bezel",
+      "size_rel": 0.13,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "collets in openwork leaves",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 10
+     }
+    ],
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "very_wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.bezel",
+     "gallery": null,
+     "height_class": "flush"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "yellow",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Buccellati style"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.65,
+    "notes": "Wide openwork band with engraved yellow rims; large bezel round flanked by two rows of collet stones.",
+    "schema_version": 1
+   }
+  },
+  "CB08": {
+   "photo": "CB08.jpg",
+   "photo_sha256": "2c157f396cc358f076f116d4a6747f768c8f6a4f1a6fc281a68ab78ba0177656",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet",
+     "subtypes": [
+      "ring.figurative"
+     ]
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.art_nouveau",
+     "style.figurative_human"
+    ],
+    "motifs": [
+     "custom:mermaid",
+     "custom:shell",
+     "custom:letters"
+    ],
+    "techniques": [
+     "relief.figurative",
+     "texture.oxidised"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "very_wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "oxidised"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.75,
+    "notes": "Free-form relief table: mermaid, shell and raised monogram letters.",
+    "schema_version": 1
+   }
+  },
+  "CB09": {
+   "photo": "CB09.jpg",
+   "photo_sha256": "56cfbed857355408199c48c775a212cfdc268f43adaf8ddc33c25b27a928bec1",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative",
+     "subtypes": [
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:lotus",
+     "custom:leaf"
+    ],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.2,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 6,
+      "arrangement": "halo",
+      "setting": "bezel",
+      "size_rel": 0.12,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "collets around the centre",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 6
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 200,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "pave petals and leaves",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 160
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.flower_cluster",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Van Cleef & Arpels Lotus between-the-finger"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.55,
+    "notes": "Layered pave petals; counts rough.",
+    "schema_version": 1
+   }
+  },
+  "CB10": {
+   "photo": "CB10.jpg",
+   "photo_sha256": "9f07aa2a376b0239c34e2651acb431848feb3d97eda93ec65c35ff711bccc44a",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.medallion",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.classic",
+     "style.botanical"
+    ],
+    "motifs": [
+     "motif.acanthus"
+    ],
+    "techniques": [
+     "engraving.hand",
+     "texture.florentine",
+     "openwork.motif_frame"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 7,
+      "arrangement": "scatter",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 2.0,
+      "setting_detail": "collets among engraved leaves",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 7
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 30,
+      "arrangement": "outline",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.0,
+      "setting_detail": "rim of small stones",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 20
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.fixed",
+      "detail": ""
+     },
+     {
+      "type": "chain.wheat",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [
+     "Buccellati style"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.45,
+    "notes": "Small in the photo; stone counts uncertain.",
+    "schema_version": 1
+   }
+  },
+  "CB11": {
+   "photo": "CB11.png",
+   "photo_sha256": "ea35f775e3f2f0da169c5b9a589912d1168a91234d57edf2d7c8df3be8c186ff",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cocktail.dome",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [
+     "openwork.lattice",
+     "engraving.bright_cut"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Oval domed diamond-cut lattice on a split shank; no stones.",
+    "schema_version": 1
+   }
+  },
+  "CB13": {
+   "photo": "CB13.jpg",
+   "photo_sha256": "ddd57c050722a5bfd4f8a5de7a0b08414ae71710ef9c156cb358020c55028378",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.heraldic"
+    ],
+    "motifs": [
+     "custom:skull",
+     "custom:crown",
+     "custom:letters"
+    ],
+    "techniques": [
+     "engraving.hand",
+     "texture.oxidised"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Oval signet with engraved skull, crown and lettering.",
+    "schema_version": 1
+   }
+  },
+  "CB14": {
+   "photo": "CB14.jpg",
+   "photo_sha256": "b85940eb24f91381d6f6631df679f2bf1859337c7c9527af31ff89655dc49aba",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet.mens",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.victorian"
+    ],
+    "motifs": [
+     "motif.acanthus",
+     "motif.scroll"
+    ],
+    "techniques": [
+     "engraving.hand"
+    ],
+    "stones": [],
+    "shank": {
+     "style": "shank.tapered",
+     "profile": "profile.court",
+     "width_class": "very_wide",
+     "taper": "tapered",
+     "open": false
+    },
+    "head": {
+     "style": "head.signet_table",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "rose",
+     "finish": [
+      "satin"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Cushion signet, rose-gold table hand-engraved with scrolls.",
+    "schema_version": 1
+   }
+  },
+  "CB15": {
+   "photo": "CB15.jpg",
+   "photo_sha256": "678944c10c8e8ba75f0bbefd152b6e28c86375657daae2c5a1921ae0901b56b6",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.medallion",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.art_nouveau",
+     "style.figurative_human"
+    ],
+    "motifs": [
+     "custom:woman_profile",
+     "custom:flowers"
+    ],
+    "techniques": [
+     "enamel.champleve",
+     "relief.figurative"
+    ],
+    "stones": [],
+    "shank": null,
+    "head": null,
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "jump_ring",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Gold profile framed by curling blue enamelled flower masses; no stones.",
+    "schema_version": 1
+   }
+  },
+  "CB16": {
+   "photo": "CB16.jpg",
+   "photo_sha256": "8dd14989753f480c051eaaa08f5e8e09cf2376a9ee964476d52c531d43f6fc11",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.charm",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 90,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.2,
+      "setting_detail": "pave head",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 70
+     },
+     {
+      "role": "eye",
+      "shape": "marquise",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 3.0,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "green (emerald)",
+      "count_visible": 2
+     },
+     {
+      "role": "accent",
+      "shape": "cabochon",
+      "count": 5,
+      "arrangement": "row",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 2.0,
+      "setting_detail": "onyx nose and collar studs",
+      "prongs": null,
+      "colour": "black",
+      "count_visible": 5
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 6,
+      "arrangement": "row",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 2.5,
+      "setting_detail": "dangling collet drops",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 6
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.hinged",
+      "detail": "clip bail"
+     }
+    ],
+    "brand_markers": [
+     "Cartier Panthere"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Panther-head charm with a collar and six collet drops.",
+    "schema_version": 1
+   }
+  },
+  "CB17": {
+   "photo": "CB17.jpg",
+   "photo_sha256": "811c9180f7621968c0b480b91db40cb5eeda611c6cab0df8e6794a995a81d94f",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.chandelier",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 2,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "enamel.champleve"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 110,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.2,
+      "setting_detail": "pave head, links and pear drops (per earring)",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 80
+     },
+     {
+      "role": "eye",
+      "shape": "pear",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 3.0,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "green (emerald)",
+      "count_visible": 1
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "finding.omega",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [
+     "Cartier Panthere"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.5,
+    "notes": "Pair. Panther heads with three articulated pave/onyx tassels ending in pear drops.",
+    "schema_version": 1
+   }
+  },
+  "CB18": {
+   "photo": "CB18.jpg",
+   "photo_sha256": "e87fd2cd88a00f4d2a0713940ab9861c0816e4d139eaa0e2ddfb537aac6df6a5",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.chandelier",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 2,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [
+     "custom:interlocked_circles"
+    ],
+    "techniques": [
+     "twisted_wire.rope",
+     "engraving.machine"
+    ],
+    "stones": [],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "finding.omega",
+      "detail": "clip"
+     }
+    ],
+    "brand_markers": [
+     "Buccellati Hawaii"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Pair. Cascade of textured interlocking wire rings.",
+    "schema_version": 1
+   }
+  },
+  "CB20": {
+   "photo": "CB20.jpg",
+   "photo_sha256": "eef3efae61ff2e9ae374a050e33cc2ad220e9382b1501329ba9d52b82cab6a22",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.bangle.hinged",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 16,
+      "arrangement": "scatter",
+      "setting": "flush",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 2.2,
+      "setting_detail": "platinum flush/gypsy settings",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 11
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "platinum",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "safety_catch",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [
+     "Tiffany & Co. Etoile (stamped)"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Two crossing bands, flush-set diamonds scattered; hinged with a box catch.",
+    "schema_version": 1
+   }
+  },
+  "CB21": {
+   "photo": "CB21.jpg",
+   "photo_sha256": "8c51baf2262ef94c8d0f62ede824df181ecfe86c76de23f8215accc2c73f60e1",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.cuff",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "custom:panther"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 300,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.3,
+      "setting_detail": "pave head and tail",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 200
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.5,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "green (emerald)",
+      "count_visible": 1
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "none",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [
+     "Cartier Panthere style"
+    ],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.5,
+    "notes": "Open cuff, pave panther head facing a pave tail end.",
+    "schema_version": 1
+   }
+  },
+  "CB22": {
+   "photo": "CB22.png",
+   "photo_sha256": "f747e6983a991085901bf7da9da014386e6cf2d08bd0728be07be7a5abf0a64d",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.cuff",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.victorian",
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "motif.serpent"
+    ],
+    "techniques": [
+     "texture.scale",
+     "engraving.hand",
+     "relief.figurative"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "marquise",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 8.0,
+      "setting_detail": "lozenge (kite) stone in a rubover",
+      "prongs": null,
+      "colour": "dark blue/black",
+      "count_visible": null
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 16,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.0,
+      "setting_detail": "rose-cut pave on the head plaques",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 12
+     },
+     {
+      "role": "eye",
+      "shape": "round",
+      "count": 4,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.2,
+      "setting_detail": null,
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 2
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.55,
+    "notes": "Two snake heads facing; scale-engraved tube body.",
+    "schema_version": 1
+   }
+  },
+  "CB23": {
+   "photo": "CB23.jpg",
+   "photo_sha256": "ce7b1a8563d4400a6d9c242c7662fd2caf8cbd41376b8484086f97d3ba954204",
+   "split": "bench-complex-v1",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.tennis",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.classic",
+     "style.botanical"
+    ],
+    "motifs": [
+     "motif.garland"
+    ],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "station",
+      "shape": "mixed",
+      "count": 200,
+      "arrangement": "cluster",
+      "setting": "prong",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 4.0,
+      "setting_detail": "marquise, pear and round clusters",
+      "prongs": 3,
+      "colour": "colourless",
+      "count_visible": 110
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "polar",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "clasp.box",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.45,
+    "notes": "Wreath-like cluster line; count rough (150-250).",
+    "schema_version": 1
+   }
+  }
+ }
+}
