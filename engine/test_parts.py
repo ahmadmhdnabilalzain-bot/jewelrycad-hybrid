@@ -124,7 +124,8 @@ def test_part_readings_are_valid_specs():
     for cid, pr in pieces.items():
         spec = D.from_dict(dict(reads[cid]['design_spec'], parts=pr['parts']))
         assert D.validate(spec) == [], (cid, D.validate(spec))
-        assert spec.parts and sum(p.build == 'sculpted' for p in spec.parts) == 1, cid
+        n_sculpted = sum(p.build == 'sculpted' for p in spec.parts)
+        assert spec.parts and n_sculpted == (0 if 'line' in pr else 1), (cid, n_sculpted)  # CB23: nothing to sculpt
     assert 'parts' in D.json_schema()['properties']
     bad = D.from_dict({'piece': {'category': 'earring', 'type': 'earring.drop'},
                        'parts': [{'id': 'a', 'role': 'head', 'build': 'sculpted'},
