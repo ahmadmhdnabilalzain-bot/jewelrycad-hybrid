@@ -51,15 +51,8 @@
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 2,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.75,
-    "n": 12,
-    "fail": 3,
-    "error": 0
+    "fail": 1,
+    "error": 1
    }
   },
   "examples": {
@@ -67,13 +60,8 @@
     "C0234 (piece.earring_stud+head.bezel): category_ok"
    ],
    "build": [
-    "C0050 (piece.earring_stud+head.halo): gems_seated_ok",
+    "C0050 (piece.earring_stud+head.halo): case exceeded 900 s or 5 GB (exit code 1)",
     "C0079 (piece.earring_stud+head.halo): gems_seated_ok"
-   ],
-   "judge": [
-    "C0050 (piece.earring_stud+head.halo): foil_ok",
-    "C0082 (piece.earring_stud+head.bezel): foil_ok",
-    "C0226 (piece.earring_stud+head.bezel): foil_ok"
    ]
   },
   "follow_up": null,
@@ -123,9 +111,9 @@
    },
    "judge": {
     "state": "partial",
-    "rate": 0.758,
+    "rate": 0.79,
     "n": 62,
-    "fail": 15,
+    "fail": 13,
     "error": 0
    }
   },
@@ -136,7 +124,7 @@
    "judge": [
     "C0289 (piece.ring+shank.wide+sculpted.organic+shank.resize): foil_ok",
     "C0305 (piece.ring+shank.classic): foil_ok",
-    "C0082 (piece.earring_stud+finding.ear_post): foil_ok"
+    "C0258 (piece.ring+shank.tapered+shank.resize): foil_ok"
    ]
   },
   "follow_up": null,
@@ -175,14 +163,21 @@
     "state": "fail",
     "rate": 0.0,
     "n": 19,
-    "fail": 19,
+    "fail": 18,
+    "error": 1
+   },
+   "repair": {
+    "state": "partial",
+    "rate": 0.833,
+    "n": 18,
+    "fail": 3,
     "error": 0
    },
    "judge": {
     "state": "partial",
-    "rate": 0.842,
-    "n": 19,
-    "fail": 3,
+    "rate": 0.889,
+    "n": 18,
+    "fail": 2,
     "error": 0
    }
   },
@@ -193,10 +188,14 @@
    "build": [
     "C0065 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
-    "C0050 (piece.earring_stud+finding.ear_post): gems_seated_ok"
+    "C0050 (piece.earring_stud+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)"
+   ],
+   "repair": [
+    "C0046 (piece.pendant+finding.bail): volume_ok",
+    "C0256 (piece.ring+shank.wide+pave.cylindrical): id_ok",
+    "C0185 (piece.ring+shank.wide+pave.cylindrical): id_ok"
    ],
    "judge": [
-    "C0050 (piece.earring_stud+finding.ear_post): foil_ok",
     "C0256 (piece.ring+shank.wide+pave.cylindrical): foil_ok",
     "C0250 (piece.ring+shank.classic+shank.resize): foil_ok"
    ]
@@ -329,10 +328,17 @@
     "error": 0
    },
    "build": {
-    "state": "fail",
-    "rate": 0.565,
+    "state": "partial",
+    "rate": 0.783,
     "n": 23,
-    "fail": 10,
+    "fail": 5,
+    "error": 0
+   },
+   "repair": {
+    "state": "partial",
+    "rate": 0.913,
+    "n": 23,
+    "fail": 2,
     "error": 0
    },
    "judge": {
@@ -351,7 +357,11 @@
    "build": [
     "C0065 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0209 (piece.bangle): id_ok"
+    "C0256 (piece.ring+shank.wide+head.halo): gems_seated_ok"
+   ],
+   "repair": [
+    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
+    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
    ],
    "judge": [
     "C0209 (piece.bangle): piece_ok",
@@ -392,13 +402,6 @@
  "piece.bangle": {
   "builder": "composed",
   "stages": {
-   "build": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 14,
-    "fail": 14,
-    "error": 0
-   },
    "judge": {
     "state": "fail",
     "rate": 0.0,
@@ -408,11 +411,6 @@
    }
   },
   "examples": {
-   "build": [
-    "C0017 (): id_ok",
-    "C0129 (engraving.groove): id_ok",
-    "C0209 (pave.cylindrical): id_ok"
-   ],
    "judge": [
     "C0017 (): piece_ok",
     "C0129 (engraving.groove): piece_ok, foil_ok",
@@ -436,15 +434,8 @@
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 2,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.75,
-    "n": 12,
-    "fail": 3,
-    "error": 0
+    "fail": 1,
+    "error": 1
    }
   },
   "examples": {
@@ -452,13 +443,8 @@
     "C0234 (head.bezel+finding.ear_post): category_ok"
    ],
    "build": [
-    "C0050 (head.halo+finding.ear_post): gems_seated_ok",
+    "C0050 (head.halo+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)",
     "C0079 (head.halo+finding.ear_post): gems_seated_ok"
-   ],
-   "judge": [
-    "C0050 (head.halo+finding.ear_post): foil_ok",
-    "C0082 (head.bezel+finding.ear_post): foil_ok",
-    "C0226 (head.bezel+finding.ear_post): foil_ok"
    ]
   },
   "follow_up": null,
