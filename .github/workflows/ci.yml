@@ -13,7 +13,7 @@ permissions:
 jobs:
   self-checks:
     runs-on: ubicloud-standard-2-ubuntu-2204
-    timeout-minutes: 20
+    timeout-minutes: 30  # the self-checks already take 13-18 min; 20 left no room for new modules (#70)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

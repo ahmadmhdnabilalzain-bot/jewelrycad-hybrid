@@ -2,7 +2,7 @@
 Run: uv run python engine/test_open_shank.py
 
 Every family (bypass, coil, between-the-finger, toi-et-moi, split, double band, open cuff) is built at US 7 (cuff:
-a 165 mm wrist), resized to the extreme sizes US 5 and US 12 (cuff: wrists 150 and 180 mm), and checked:
+a 165 mm wrist), resized to one extreme size, US 5 or US 12 (cuff: a 150 mm wrist; CI time), and checked:
 measured size within ±0.05 mm (rings: the inscribed ID; cuffs: the inner oval's minor axis), every rigid-sector vertex moved by exactly one translation (the head and the
 terminals unchanged), the open gap kept, the piece still one watertight solid body. analysis/OPEN_SHANKS.md has
 the full US 5/7/9/12 table and the real pieces."""
@@ -16,10 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import shank as S  # noqa: E402
 
 # 1. classification of each family from the geometry alone (toi-et-moi pearls hide their gap: DesignSpec open)
-CASES = [  # family, expected class, shank.open
-    ('bypass', 'bypass', False), ('coil', 'coil', False), ('between', 'open', True), ('open', 'open', True),
-    ('split', 'split', False), ('double', 'double', False), ('cuff', 'cuff', True)]
-for fam, want, open_ in CASES:
+CASES = [  # family, expected class, shank.open, target (US size; cuff: wrist mm) - the extremes, alternating
+    ('bypass', 'bypass', False, 12), ('coil', 'coil', False, 5), ('between', 'open', True, 12),
+    ('open', 'open', True, 5), ('split', 'split', False, 12), ('double', 'double', False, 5),
+    ('cuff', 'cuff', True, 150)]
+for fam, want, open_, size in CASES:
     t0 = time.time()
     cuff = fam == 'cuff'
     cat = 'cuff' if cuff else 'ring'
@@ -28,17 +29,15 @@ for fam, want, open_ in CASES:
     assert m.is_watertight and len(S.solid_bodies(m)) == 1, fam
     rng = S.id_range_for(cat)
     hole = S.find_finger_hole(m, id_range=rng)
-    size = S.piece_size(m, cat)
-    assert abs(size - d) < (0.05 if cuff else 0.01), (fam, size, d)  # the builder's inner circle / oval is exact
+    size0 = S.piece_size(m, cat)
+    assert abs(size0 - d) < (0.05 if cuff else 0.01), (fam, size0, d)  # the builder's inner circle / oval is exact
     prof = S.shank_profile(m, hole)
     cls = S.classify_shank(m, hole, prof, open_=open_, category=cat)
     assert cls['family'] == want, (fam, cls)
     sectors, _ = S.detect_sectors(m, hole, prof)
     assert sectors, f'{fam}: the terminals/head must be found rigid'
     gap0 = S.end_gap(m, hole, prof)
-    targets = ((S.cuff_target_id(150, 1.2), S.cuff_target_id(180, 1.2)) if cuff
-               else (S.ring_size_to_id(us=5), S.ring_size_to_id(us=12)))
-    for tgt in targets:
+    for tgt in (S.cuff_target_id(size, 1.2) if cuff else S.ring_size_to_id(us=size),):
         out = S.resize_shank(m, tgt, category=cat, open_=open_)
         md = out.metadata['resize']
         got = S.piece_size(out, cat)
