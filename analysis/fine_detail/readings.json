@@ -15,6 +15,7 @@
      "kind": "lettering",
      "from": "both",
      "mode": "intaglio",
+     "around_mm": 0.35,
      "segments": [
       {
        "text": "SECRET",
@@ -50,17 +51,24 @@
     },
     {
      "kind": "motif",
-     "from": "both",
+     "from": "relief",
      "mode": "intaglio",
-     "depth": 0.45
+     "depth": 0.4,
+     "band_mm": [
+      5.3,
+      7.5
+     ],
+     "technique": "enamel.champleve"
     }
    ],
    "envelope": "median",
-   "flatten": {
+   "flatten": false,
+   "relief_thr_mm": 0.06,
+   "reading": "Oval intaglio table: SECRET up the left side and DOORS down the right (glyph tops outward), skull centre, crown above, small crown below, all cut; a black enamel groove frames the table inside the polished bezel.",
+   "surface_region": {
     "inset_mm": 1.8
    },
-   "relief_thr_mm": 0.06,
-   "reading": "Oval intaglio table: SECRET up the left side and DOORS down the right (glyph tops outward), skull centre, crown above, small crown below, all cut; a black enamel groove frames the table inside the polished bezel."
+   "build_note": "The AI's skull and crowns already match (rubric motif 3); they are kept. Only a 0.35 halo round the re-set lettering is rebuilt, and the lost enamel groove ring (0.4 x 0.4) is cut from the mesh's own soft ring."
   },
   "CB08": {
    "source": "bench",
@@ -71,22 +79,7 @@
     "inspect",
     "build"
    ],
-   "layers": [
-    {
-     "kind": "motif",
-     "from": "relief",
-     "mode": "relief",
-     "depth": "auto",
-     "monoline": 0.5,
-     "around_mm": 0.4,
-     "region_frac": [
-      0.45,
-      0.5,
-      1.0,
-      1.0
-     ]
-    }
-   ],
+   "layers": [],
    "envelope": "lower",
    "flatten": false,
    "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening); the raised monogram (lower right) is rebuilt as crisp 0.5-wide bars on its own centre lines, 0.45 proud of the field.",
@@ -97,7 +90,8 @@
      1.0,
      1.0
     ]
-   }
+   },
+   "build_note": "No rebuild applied. The AI's monogram already stands ~0.5-0.8 proud and the rubric already gave details 3 (match). Run 7 rebuilt it from the soft relief inside the reading's region: the extracted bars did not follow the letters (a halo puddle, bars off the F-E-B-R strokes), i.e. worse than the AI's. The engine's rule: a rebuild that does not agree with the piece's own strokes is not applied."
   },
   "CB11": {
    "source": "bench",
