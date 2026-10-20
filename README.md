@@ -43,7 +43,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 11:10 UTC)
+## Status (2026-10-20, 12:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -55,7 +55,7 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **Phase 3: end-to-end ring job** (`engine/job.py`, Actions → `job`): photo + size + karat + weight version +
   stone type → STL, 3DM, spec sheet, renders, `job_report.json`. Blind test on H1/H2/H3/H6: ID exact 4/4, castable
   4/4, design MATCH 3/4, but weight within ±20 % only 2/4 (stones modelled as metal, heavy shank sections), so the
-  exit is **not met** yet. Renders are a stub until Phase 3b lands.
+  exit is **not met** yet (#81). Real renders inside the job are PR #83.
 - 🔄 **Phase 1: deterministic core.** Modules merged; the integration and exit test are in PR #39.
   - ✅ `engine/repair.py`: all 7 raw Tripo meshes → watertight (`analysis/REPAIR_RESULTS.md`).
   - ✅ `engine/shank.py`: Ring021, ADCAD-323 and rg154 resized to US 5/7/9/12; ID error ≤ +0.010 mm
@@ -79,18 +79,29 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
   harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
-- ✅ **Judges:** `engine/judge.py` calibrated (blind re-run: 0/58 wrong designs accepted, 28/29 right designs
-  MATCH, `analysis/JUDGE_BLIND_RERUN.md`). Rubric v2 in PR #29.
+- ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
+  Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
+  6/11 designer designs pass at catalogue quality (exit "5/5" met), 48/83 views; release `renders-examples-v1`.
+- ✅ **Judges:** `engine/judge.py` rubric v2 + third blind round (#29, `analysis/JUDGE_RUBRIC_V2.md`): 83/87
+  binary, 1/58 false MATCH (a laid-flat bracelet); 75/76 on non-laid-flat sheets. Laid-flat multi-part pieces
+  are the open gap (#96); an independent replication is PR #97.
 - ✅ **Stone types** (ledger #43): `engine/stone_policy.py`, cast-in-place vs set after casting
   (`analysis/STONE_TYPES.md`).
 - ✅ **Expert knowledge:** sizing/findings, metals/casting, gems/settings, bench setting, CAD workflow, design
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
 - ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
   failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
-- 🔄 **In progress:** Phase 1 pipeline (PR #39), Phase 2 understanding (PR #30), weight variants (PR #41),
-  generalization without Tripo spend (PR #61), judge rubric v2 (PR #29), photo-quality gate (PR #65),
-  Phase 3b renders (PR #79), castability proven floors (PR #80).
-  Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps #67–#78.
+- 🔄 **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
+  - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
+    setting type 78 %/70 % (target ≥ 90 %). The exit is **not met**; scoring the v2 readings blind is #98.
+  - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
+- 🔄 **In progress:** Phase 1 pipeline (PR #39), weight variants (PR #41), generalization without Tripo spend
+  (PR #61), photo-quality gate (PR #65), castability proven floors (PR #80), renders in the job (PR #83),
+  complex construction: freeform pavé, lattice, multiview (PR #95), judge replication (PR #97).
+  Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps
+  #67–#78, synth findings #84–#91, laid-flat judge (#96), Phase 2 exit (#98).
+- ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
+  15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
   smoke tests in CI; it switches to the real engine when `job.yml` lands and the keys in `web/ENV.md` are pasted.
 
@@ -104,6 +115,7 @@ live here. Nothing important exists only on someone's laptop.
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
+| Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, workflow `render.yml`, release **`renders-examples-v1`** |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
 Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
