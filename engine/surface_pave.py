@@ -344,15 +344,13 @@ def _border_loops(F):
 def _fill_small_loops(region, P, Nn, F, max_hole: float):
     """Close the patch's holes with a perimeter under `max_hole` (seat holes, openings of a lattice
     the AI kept, sampling gaps) by a fan from the loop centroid projected onto S, so the region is
-    the envelope: one chart, one shell, a frame only on the true border. The longest loop of each
-    piece is its border and stays open."""
+    the envelope: one chart, one shell, a frame only on the true border. Outer borders (wound the
+    other way) stay open."""
     loops = _border_loops(F)
     if not loops:
         return P, Nn, F
     per = [float(np.linalg.norm(P[l] - np.roll(P[l], -1, 0), axis=1).sum()) for l in loops]
-    # the border of a piece is its longest loop: never fill the longest loop overall, nor any loop
-    # longer than max_hole
-    order = np.argsort(per)[::-1]
+    order = np.argsort(per)[::-1]  # the longest loop overall is a border and stays open
     newP, newN, newF = [P], [Nn], [F]
     n = len(P)
     for k in order[1:]:
@@ -362,6 +360,12 @@ def _fill_small_loops(region, P, Nn, F, max_hole: float):
         c = P[lp].mean(0)
         nc = Nn[lp].sum(0)
         nc /= max(np.linalg.norm(nc), 1e-12)
+        # with the patch on the left of its border edges, an outer border winds counter-clockwise
+        # about the normal and a hole clockwise: only holes are closed (a small separate piece keeps
+        # its own border)
+        q = P[lp] - c
+        if np.cross(q, np.roll(q, -1, 0)).sum(0) @ nc >= 0:
+            continue
         pr = region.project(c, nc)
         if pr is not None:
             c, nc = pr
@@ -413,24 +417,29 @@ def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
     keep_v, Fl = np.unique(F, return_inverse=True)
     Fl = Fl.reshape(-1, 3)
     pos = np.searchsorted(used, keep_v)
-    P, Nn = P[pos], Nn[pos]
+    P, Nn, V = P[pos], Nn[pos], V[pos]
+    n0 = len(P)
     P, Nn, Fl = _fill_small_loops(region, P, Nn, Fl, max_hole)
-    out = (P, Nn, Fl)
+    V = np.concatenate([V, P[n0:]])  # a closed hole's centre has no original point: S itself
+    out = (P, Nn, Fl, V)
     if cache:
         region._patch = out
     return out
 
 
-def region_shell(region: SurfaceRegion, z0: float, z1: float, faces=None, normal_iters: int = 3):
+def region_shell(region: SurfaceRegion, z0: float, z1: float, faces=None, normal_iters: int = 3,
+                 above_original: bool = False):
     """Solid between the offsets z0 < z1 of S along its normal, over the region's faces: the region
     patch is projected onto S (vertex by vertex), offset both ways and closed by side walls along its
     border. It follows the curved surface, so a skin or a clearance built from it leaves no terraces
     (flat per-stone discs do). Returns a manifold3d.Manifold, or None if the patch is not a clean
-    manifold surface (then the caller falls back to per-stone cells)."""
+    manifold surface (then the caller falls back to per-stone cells).
+    above_original: the bottom never goes below the original mesh, so the shell removes only what
+    stands above it. Not for clearing melted bumps (their tops are original too)."""
     patch = _shell_patch(region, faces)
     if patch is None:
         return None
-    P, Nn, Fl = patch
+    P, Nn, Fl, V = patch
     # smooth the normals over the patch, so the offsets do not cross
     E = np.concatenate([Fl[:, [0, 1]], Fl[:, [1, 2]], Fl[:, [2, 0]]])
     for _ in range(normal_iters):
@@ -439,7 +448,11 @@ def region_shell(region: SurfaceRegion, z0: float, z1: float, faces=None, normal
         np.add.at(acc, E[:, 1], Nn[E[:, 0]])
         Nn = acc / np.linalg.norm(acc, axis=1, keepdims=True)
     n = len(P)
-    top, bot = P + z1 * Nn, P + z0 * Nn
+    zb = np.full(len(P), float(z0))
+    if above_original:
+        zb = np.maximum(zb, np.einsum("ij,ij->i", V - P, Nn))
+    zt = np.maximum(float(z1), zb + 0.05)
+    top, bot = P + zt[:, None] * Nn, P + zb[:, None] * Nn
     Eo = np.concatenate([Fl[:, [0, 1]], Fl[:, [1, 2]], Fl[:, [2, 0]]])  # oriented edges
     key = np.sort(Eo, axis=1)
     _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
@@ -451,6 +464,11 @@ def region_shell(region: SurfaceRegion, z0: float, z1: float, faces=None, normal
                     tri_verts=tri.astype(np.uint32))
     man = m3d.Manifold(mesh)
     if man.status() != m3d.Error.NoError or man.volume() <= 0:
+        return None
+    # a folded offset (normals crossing over a narrow or sharply curved patch) shows as a volume far
+    # from area × thickness: refuse it, the caller falls back to per-stone cells
+    area = 0.5 * np.linalg.norm(np.cross(P[Fl[:, 1]] - P[Fl[:, 0]], P[Fl[:, 2]] - P[Fl[:, 0]]), axis=1).sum()
+    if not above_original and abs(man.volume() / max(area * (z1 - z0), 1e-9) - 1) > 0.25:
         return None
     return man
 
@@ -832,17 +850,17 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     back_depth = np.array(back_depth)
 
     bases, cutters, holes_depth, n_open, n_blind = [], [], [], 0, 0
-    shells = None
-    if conform:
-        skin_shell = region_shell(region, -sd - skin, -sd)
-        clear_shell = region_shell(region, -sd, clearance)
-        if skin_shell is not None and clear_shell is not None:
-            shells = (skin_shell, clear_shell)
-            bases.append(skin_shell)
-            cutters.append(clear_shell)
+    # skin and clearance follow S when both shells are sound; otherwise both are per-stone cells (a
+    # conforming clearance over flat skin discs splits thin hollow tiles, as on pavedome)
+    skin_shell = region_shell(region, -sd - skin, -sd) if conform else None
+    clear_shell = region_shell(region, -sd, clearance) if skin_shell is not None else None
+    shells = skin_shell is not None and clear_shell is not None
+    if shells:
+        bases.append(skin_shell)
+        cutters.append(clear_shell)
     for f, bdp, d in zip(frames, back_depth, sizes):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
-        if shells is None:
+        if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
             cutters.append(_prism(rc, 0.0, clearance + sd, f))
         if back == "open" and skin + 0.05 < bdp <= back_max:
@@ -879,7 +897,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         "beads": int(len(sites)), "bead_d": round(bd, 3), "bead_height": bead_height,
         "beads_per_stone": {str(k): int(v) for k, v in zip(*np.unique(per_stone, return_counts=True))},
         "hole_d": round(hole_ratio * D, 3), "hole_ratio": hole_ratio,
-        "skin": skin, "seat_depth": round(sd, 3), "conforming_shells": shells is not None, "open_back_or_through": n_open, "blind_holes": n_blind,
+        "skin": skin, "seat_depth": round(sd, 3), "conforming_shells": shells, "open_back_or_through": n_open, "blind_holes": n_blind,
         "region_area_mm2": round(float(region.area), 2),
         "density_stones_per_mm2": round(len(P) / max(region.area, 1e-9), 3),
     }

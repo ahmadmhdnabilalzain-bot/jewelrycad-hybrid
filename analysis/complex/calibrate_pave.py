@@ -44,6 +44,7 @@ DESIGNER = {
 
 import os  # noqa: E402
 
+CONFORM = os.environ.get('CONFORM', '1') == '1'
 MELT = os.environ.get('MELT', '1') == '1'
 STONE = float(os.environ.get('STONE', 1.0))
 EDGE_ADD = float(os.environ.get('EDGE_ADD', sp.SURFACE_RULES['edge_margin_add']))
@@ -108,7 +109,7 @@ def run(label, stl_dir, out):
             man, _ = repair.decimate_clean(repair.to_manifold(melt(host, box=box)), 600_000)
             host = repair.from_manifold(man)
             host.export(cached)
-    res = {'label': label, 'melted_host': MELT, 'edge_add': EDGE_ADD, 'stone': STONE, 'repair': {k: rep[k] for k in ('path', 'watertight', 'volume_mm3', 'faces_out')}}
+    res = {'label': label, 'melted_host': MELT, 'conform': CONFORM, 'edge_add': EDGE_ADD, 'stone': STONE, 'repair': {k: rep[k] for k in ('path', 'watertight', 'volume_mm3', 'faces_out')}}
     settings = []
     if label == 'pavedome':
         regs = tile_regions(raw, frame)
@@ -116,7 +117,7 @@ def run(label, stl_dir, out):
         for m in regs:
             r = sp.SurfaceRegion(host, m, spacing=0.05, smooth=0.6, outward=frame.radial)
             settings.append(sp.surface_pave(r, STONE, skin=0.6, seat_depth=0.0, back='keep',
-                                            margin=STONE / 2 + EDGE_ADD))
+                                            margin=STONE / 2 + EDGE_ADD, conform=CONFORM))
         win = (-16, 13, -4, 4)
     elif label == 'mermaid':
         r = sp.SurfaceRegion(host, lambda p: mermaid_fin(frame, p), spacing=0.05, smooth=0.9, outward=[0, 1.0, 0])

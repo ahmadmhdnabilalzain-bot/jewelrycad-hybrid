@@ -70,7 +70,7 @@ class Chart:
         patch = sp._shell_patch(region)
         if patch is None:
             raise ValueError("region has no clean patch to flatten")
-        P, N, F = patch
+        P, N, F, _ = patch
         self.P, self.N, self.F = P, N, F
         # one LSCM per connected piece of the patch (two pins only hold their own piece), laid side by
         # side in the chart with a gap so one pattern covers them all
