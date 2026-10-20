@@ -16,8 +16,8 @@
    "not_covered": 0
   },
   "build": {
-   "pass": 320,
-   "fail": 0,
+   "pass": 301,
+   "fail": 19,
    "error": 0,
    "not_run": 0,
    "not_covered": 0
@@ -54,7 +54,7 @@
  "blocks": {
   "engraving.groove": {
    "cases": 48,
-   "builder": "built",
+   "builder": "missing",
    "stages": {
     "understand": {
      "state": "not_run",
@@ -64,16 +64,16 @@
      "error": 0
     },
     "recommend": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 35,
+     "state": "not_covered",
+     "rate": null,
+     "n": 0,
      "fail": 0,
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 48,
+     "state": "not_covered",
+     "rate": null,
+     "n": 0,
      "fail": 0,
      "error": 0
     },
@@ -167,10 +167,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.846,
      "n": 26,
-     "fail": 0,
+     "fail": 4,
      "error": 0
     },
     "repair": {
@@ -263,10 +263,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.833,
      "n": 12,
-     "fail": 0,
+     "fail": 2,
      "error": 0
     },
     "repair": {
@@ -318,10 +318,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.893,
      "n": 28,
-     "fail": 0,
+     "fail": 3,
      "error": 0
     },
     "repair": {
@@ -576,7 +576,7 @@
   },
   "head.halo": {
    "cases": 19,
-   "builder": "built",
+   "builder": "composed",
    "stages": {
     "understand": {
      "state": "not_run",
@@ -593,10 +593,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "fail",
+     "rate": 0.0,
      "n": 19,
-     "fail": 0,
+     "fail": 19,
      "error": 0
     },
     "repair": {
@@ -1005,10 +1005,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.824,
      "n": 17,
-     "fail": 0,
+     "fail": 3,
      "error": 0
     },
     "repair": {
@@ -1211,10 +1211,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.833,
      "n": 12,
-     "fail": 0,
+     "fail": 2,
      "error": 0
     },
     "repair": {
@@ -1266,10 +1266,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.87,
      "n": 54,
-     "fail": 0,
+     "fail": 7,
      "error": 0
     },
     "repair": {
@@ -1322,9 +1322,9 @@
     },
     "build": {
      "state": "pass",
-     "rate": 1.0,
+     "rate": 0.958,
      "n": 240,
-     "fail": 0,
+     "fail": 10,
      "error": 0
     },
     "repair": {
@@ -1431,10 +1431,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.938,
      "n": 80,
-     "fail": 0,
+     "fail": 5,
      "error": 0
     },
     "repair": {
@@ -1596,10 +1596,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.933,
      "n": 45,
-     "fail": 0,
+     "fail": 3,
      "error": 0
     },
     "repair": {
@@ -1693,9 +1693,9 @@
     },
     "build": {
      "state": "pass",
-     "rate": 1.0,
+     "rate": 0.961,
      "n": 51,
-     "fail": 0,
+     "fail": 2,
      "error": 0
     },
     "repair": {
@@ -1843,10 +1843,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.945,
      "n": 55,
-     "fail": 0,
+     "fail": 3,
      "error": 0
     },
     "repair": {
@@ -1881,7 +1881,7 @@
   },
   "texture.surface": {
    "cases": 0,
-   "builder": "built",
+   "builder": "missing",
    "stages": {
     "understand": {
      "state": "not_covered",
