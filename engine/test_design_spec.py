@@ -122,6 +122,24 @@ def test_second_reader_readings_all_valid():
         assert D.validate(p.read(key=k)) == [], k
 
 
+def test_blind_v4_round_readings_valid_and_scores_recorded():
+    """Round v4 (#98, UNDERSTANDING_CALIBRATION.md §11): every reading parses under rubric v4, the readings were
+    committed for exactly the sealed cases, and the recorded summary matches its rows."""
+    import json
+    assert U.RUBRIC_VERSION >= 4 and "13. SETTING FAMILY" in U.READING_RUBRIC
+    here = U.READINGS.parent
+    p = U.RecordedProvider(here / "readings_v4.json")
+    sealed = json.loads((here / "blind_v4_cases.json").read_text())["cases"]
+    assert sorted(p.keys()) == sorted(c["id"] for c in sealed) and len(sealed) == 24
+    for k in p.keys():
+        assert D.validate(p.read(key=k)) == [], k
+    res = json.loads((here / "results_v4.json").read_text())
+    rows = res["rows"].values()
+    assert res["summary"]["setting"] == {"ok": sum(r["setting_ok"] for r in rows if r["has_stones"]),
+                                         "n": sum(r["has_stones"] for r in rows)}
+    assert res["summary"]["setting"]["ok"] / res["summary"]["setting"]["n"] >= 0.9
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
