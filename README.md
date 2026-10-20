@@ -1,0 +1,79 @@
+# JewelryCAD Hybrid: an AI jewelry designer
+
+**One photo of any jewelry + the main size → design variations → photoreal renders → after approval, a
+factory-ready metal STL + 3DM file and a spec sheet.** For anyone: factories, wholesalers, or a private buyer
+with a screenshot of a ring they liked. The user never enters dimensions: the engine recommends the stones and
+every hidden dimension, based on how professional designers actually build. Price target: $20 per design.
+
+GitHub is the single source of truth for this project: code, data, analysis, decisions and results all
+live here. Nothing important exists only on someone's laptop.
+
+## Start here
+
+| You want… | Read |
+|---|---|
+| The full plan, phases and exit tests | [`PLAN.md`](PLAN.md) |
+| How designers build castable jewelry (the engine's rules, with numbers) | [`analysis/CONVENTIONS.md`](analysis/CONVENTIONS.md) |
+| Proof those rules were independently re-measured | [`analysis/audit/AUDIT.md`](analysis/audit/AUDIT.md) |
+| How a designer got from a specific photo to a specific STL (the engine's playbook) | [`analysis/pairs/`](analysis/pairs/) (`GROUP_*.md` first) |
+| The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
+| Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
+
+## How the engine works (target design)
+
+1. **Understand** the photo into a structured design spec: piece type, motifs, stones, settings, shank style.
+2. **Recommend** every hidden dimension and stone size from `CONVENTIONS.md`.
+3. **Optional variations** that keep the concept (pattern, engraving, stones), shown as concept images first.
+4. **Visible form** from **Tripo** image-to-3D (the chosen engine).
+5. **Exact construction** in code:
+   - CadQuery: the shank at the ordered size, stone seats, prongs, bails
+   - manifold3d: booleans with the AI mesh
+6. **Repair and checks:**
+   - watertight, wall thickness at the designers' minimums
+   - ring size ±0.05 mm, clearances, weight
+7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
+8. **Deliver** STL + 3DM + spec sheet.
+
+## Status (2026-10-20)
+
+- ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
+  (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
+- 🔄 **Photo→STL decoding.** 9 of about 30 training pairs decoded so far (rose-gold ring family); the other
+  groups are in progress.
+- 🔄 **Phase 0: Tripo quality ceiling on the 7 sealed blind photos.**
+  - Done: all 7 generated (v3.1, Ultra geometry, 40 credits each).
+  - In progress: scoring against the revealed designer STLs.
+- ⏳ **Phase 1** (repair, exact shank, seats, 3DM export) has not started.
+
+## Where everything is
+
+| What | Where |
+|---|---|
+| Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
+| Workflows (always on Ubicloud runners) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score` |
+| Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
+| Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
+| Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
+| Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
+
+Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
+`uv run python tools/<script>.py`. Python 3.13 is pinned, because manifold3d has no wheel for 3.15.
+
+## Founder decisions (log)
+
+| Date | Decision |
+|---|---|
+| 2026-10-20 | **Hybrid approach:** AI image-to-3D for the visible design; engineered construction for hidden parts; an exact parametric shank; automatic repair and checks |
+| 2026-10-20 | **Nothing from the earlier Codex project is reused** (it ran about 2 months without a working result): no code, workflows, outputs or conclusions |
+| 2026-10-20 | **Tripo** is the image-to-3D engine (sharper than the Replicate-hosted models tried earlier). Replicate is only a GPU-compute option |
+| 2026-10-20 | **Users are anyone.** Outputs are a **metal STL + 3DM**, plus **variations** and **photoreal renders with approval** before production files |
+| 2026-10-20 | **The training STLs are valid, production-proven designer work.** Their minimum gauges are the engine's floors, not stricter numbers of our own |
+| 2026-10-20 | **Branded designs:** the engine never refuses. A flag plus a logged user acknowledgment, and legal docs; deferred until the engine works |
+| 2026-10-20 | **GitHub is the source of truth;** CI runs on **Ubicloud**; nothing stays on the laptop |
+
+## Ground rules for contributors
+
+- **Blind protocol:** never open `blind-holdout-v1/holdout_targets.zip` except through the `score` stage.
+  New test designs go into the holdout **before** anyone looks at their STLs.
+- Every module ships with one runnable self-check (`tools/test_*.py`); CI runs them before every stage.
+- Accept work only by measured numbers on real files, not by reports or receipts.
