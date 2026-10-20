@@ -11,8 +11,8 @@ calibrated melee over any region of a mesh and rebuilds the pavé crisply on it:
    least the pitch to every other one, and girdles that would touch on concave parts are dropped.
 3. Each seat oriented to the local normal of S, cut with `seats.round_seat_cutter` (cone 0.74 × D,
    through-hole 0.45 × D; 0.3–0.5 measured).
-4. Shared domed beads (`seats.bead_pin`) at the triangle centroids of the packing, 3–4 per stone,
-   plus edge beads for stones on the region border.
+4. Shared domed beads (`seats.bead_pin`, Ø0.35–0.45 as on the figurative pairs) at the triangle
+   centroids of the packing, 3–4 per stone, plus edge beads for stones on the region border.
 5. A skin of 0.6–0.9 under the pavé (the figurative rule from a1 / mermaid, GROUP_figurative §4.6):
    metal is added up to the skin and, with back='open', the solid behind it is cut away towards the
    back of the piece, so the holes go through and nothing sealed remains (CONVENTIONS §1).
@@ -56,6 +56,10 @@ SURFACE_RULES = {
     # Cell radius of the skin pucks and clearance caps: covers the hex Voronoi cell (p/√3 = 0.577 p)
     # with overlap, so no melted metal survives between stones.
     "cell_ratio": 0.70,
+    # CONVENTIONS §3 "Pavé on figurative/curved surfaces": beads Ø0.35–0.45 (a1, mermaid), smaller
+    # than the 0.43–0.65 of flat pavé plates; 0.4 × D clamped to that range.
+    "bead_ratio": 0.40,
+    "bead_d_range": (0.35, 0.45),
     # Open back: cut away solid deeper than the skin when the back is within this depth.
     "back_max": 4.0,
     # Girdle-to-girdle gap: designers' pitch D + 0.05 leaves 0.05; never less than 0.02 when tilted.
@@ -70,10 +74,13 @@ class SurfaceRegion:
 
     region: a boolean face mask (len = n faces) or a predicate f(points (n, 3)) -> bool array.
     smooth: radius of the local quadric fit; it must exceed the features to bridge (seat holes
-    0.4–0.7, beads 0.4–0.65, melted stones ≈ D). Default max(0.8, …) set by the caller."""
+    0.4–0.7, beads 0.4–0.65, melted stones ≈ D).
+    outward: optional f(points) -> rough outward unit vectors (or one vector). Samples facing away
+    are left out, so a positional region never takes the inner face of a thin skin (0.6 under the
+    top of a hollow tile)."""
 
     def __init__(self, mesh: trimesh.Trimesh, region, spacing: float = 0.08, smooth: float = 1.0,
-                 seed: int = 0):
+                 seed: int = 0, outward=None):
         self.mesh, self.smooth = mesh, float(smooth)
         n = int(min(4_000_000, max(20_000, mesh.area / spacing ** 2)))
         pts, fid = trimesh.sample.sample_surface(mesh, n, seed=seed)
@@ -86,12 +93,37 @@ class SurfaceRegion:
             if len(self.mask) != len(mesh.faces):
                 raise ValueError("face mask length differs from the mesh face count")
             self.lab = self.mask[fid]
+        if outward is not None:
+            o = outward(self.pts) if callable(outward) else np.broadcast_to(np.asarray(outward, float), self.pts.shape)
+            self.lab &= np.einsum("ij,ij->i", self.nrm, o) > 0.0
         if self.lab.sum() < 50:
             raise ValueError("region is empty or too small to sample")
         self.all_tree = cKDTree(self.pts)
         self.rpts, self.rnrm = self.pts[self.lab], self.nrm[self.lab]
         self.tree = cKDTree(self.rpts)
         self.area = mesh.area * self.lab.mean()
+
+    def interior_order(self, margin: float, n_max: int = 400):
+        """Region samples ordered from the most interior (distance to the nearest outside sample of
+        the same facing) down to `margin`, for picking a packing seed."""
+        sub = self.rpts[::max(1, len(self.rpts) // 4000)]
+        subn = self.rnrm[::max(1, len(self.rpts) // 4000)]
+        out_pts, out_n = self.pts[~self.lab], self.nrm[~self.lab]
+        if len(out_pts) == 0:
+            depth = -np.linalg.norm(sub - sub.mean(0), axis=1)
+        else:
+            tree = cKDTree(out_pts)
+            d, idx = tree.query(sub, k=16, distance_upper_bound=4 * margin + 2)
+            ok = np.isfinite(d)
+            idx = np.where(ok, idx, 0)
+            agree = np.einsum('ijk,ik->ij', out_n[idx], subn) > 0.3
+            d = np.where(ok & agree, d, np.inf)
+            depth = d.min(1)
+            depth = np.where(np.isfinite(depth), depth, 4 * margin + 2)
+        c = self.rpts.mean(0)
+        order = np.lexsort((np.linalg.norm(sub - c, axis=1), -np.round(depth, 1)))
+        order = [i for i in order if depth[i] >= margin * 0.9][:n_max]
+        return sub[order]
 
     def inside(self, p, n) -> bool:
         """Whether a point of S lies in the region (normal-consistent nearest samples vote)."""
@@ -138,30 +170,70 @@ class SurfaceRegion:
             foot = q + coef[0] * n0
             nn = n0 - coef[1] * e1 - coef[2] * e2
             nn /= np.linalg.norm(nn)
+            # the quadric's slope is noisy where beads, pits or melted bumps crowd a small ball: keep
+            # the mean normal (they average out) unless the fit agrees with it within 20°
+            if nn @ n0 < math.cos(math.radians(20)):
+                nn = n0
             if np.linalg.norm(foot - q) < 1e-4:
                 return foot, nn
             q, n_hint = foot, nn  # second pass centred on the foot point
         return foot, nn
 
-    def metal_intervals(self, origins, dirs):
-        """Metal intervals [t_in, t_out] of the host mesh along each ray (entry/exit by face normal)."""
-        locs, ray_idx, tri = self.mesh.ray.intersects_location(origins, dirs, multiple_hits=True)
-        out = [[] for _ in range(len(origins))]
+    def normal_at(self, p, radius: float, hint):
+        """Normal of the least-squares plane through the region samples within `radius` of p whose
+        normals agree with the hint: positions, not face normals, so bumps, voxel steps and pits
+        average out over a ball wider than they are."""
+        idx = self.tree.query_ball_point(p, radius)
+        if len(idx) < 12:
+            return hint
+        X, Nn = self.rpts[idx], self.rnrm[idx]
+        X = X[Nn @ hint > 0.0]
+        if len(X) < 12:
+            return hint
+        n = np.linalg.svd(X - X.mean(0), full_matrices=False)[2][2]
+        return n if n @ hint > 0 else -n
+
+    def metal_intervals(self, origins, dirs, reach: float = 8.0):
+        """Metal intervals [t_in, t_out] of the host mesh along each ray, up to `reach`."""
+        if not hasattr(self, "_centres"):
+            self._centres = cKDTree(self.mesh.triangles_center)
+        return metal_intervals(self.mesh, origins, dirs, reach, self._centres)
+
+
+def metal_intervals(mesh, origins, dirs, reach: float = 8.0, centres=None, chunk: int = 16):
+    """Metal intervals [t_in, t_out] of a closed mesh along each ray (entry/exit by face normal), up
+    to `reach`. Rays go in small chunks against the faces near them, so a large mesh does not blow
+    the memory of the multi-hit ray query."""
+    origins, dirs = np.asarray(origins, float), np.asarray(dirs, float)
+    out = [[] for _ in range(len(origins))]
+    if len(origins) == 0:
+        return out
+    centres = centres if centres is not None else cKDTree(mesh.triangles_center)
+    for c0 in range(0, len(origins), chunk):
+        o, d = origins[c0:c0 + chunk], dirs[c0:c0 + chunk]
+        near = set()
+        for a in o:
+            near.update(centres.query_ball_point(a, reach))
+        if not near:
+            continue
+        idx = np.fromiter(near, int)
+        sub = trimesh.Trimesh(mesh.vertices, mesh.faces[idx], process=False)
+        locs, ray_idx, tri = sub.ray.intersects_location(o, d, multiple_hits=True)
         if len(locs) == 0:
-            return out
-        t = np.einsum("ij,ij->i", locs - origins[ray_idx], dirs[ray_idx])
-        enter = np.einsum("ij,ij->i", self.mesh.face_normals[tri], dirs[ray_idx]) < 0
+            continue
+        t = np.einsum("ij,ij->i", locs - o[ray_idx], d[ray_idx])
+        enter = np.einsum("ij,ij->i", sub.face_normals[tri], d[ray_idx]) < 0
         for i in np.unique(ray_idx):
-            sel = np.where(ray_idx == i)[0]
+            sel = np.where((ray_idx == i) & (t <= reach))[0]
             order = sel[np.argsort(t[sel])]
             cur = None
             for k in order:
                 if enter[k]:
                     cur = t[k] if cur is None else cur
                 elif cur is not None:
-                    out[i].append((cur, t[k]))
+                    out[c0 + i].append((cur, t[k]))
                     cur = None
-        return out
+    return out
 
 
 # --- Packing --------------------------------------------------------------------------------------
@@ -183,21 +255,7 @@ def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None
     the few defects the curvature forces. A greedy gap fill follows. Returns positions (n, 3),
     normals (n, 3), lattice directions (n, 3) and the front count. Every pair keeps ≥ pitch − tol;
     every centre is ≥ margin inside the region border."""
-    if seed_point is None:
-        c = region.rpts.mean(0)
-        seed_point = region.rpts[region.tree.query(c)[1]]
-    pr = region.project(seed_point)
-    if pr is None:
-        raise ValueError("seed point is not on the region")
-    p0, n0 = pr
-    d0 = _tangent(np.asarray(seed_dir, float), n0) if seed_dir is not None else None
-    if d0 is None:
-        d0 = _tangent(np.linalg.svd(region.rpts - region.rpts.mean(0), full_matrices=False)[2][0], n0)
-        if d0 is None:
-            d0 = _tangent(np.array([1.0, 0.3, 0.1]), n0)
-
     probes = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
-    lim = pitch - tol
 
     def admissible(p, n):
         if not region.inside(p, n):
@@ -205,6 +263,31 @@ def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None
         u = _tangent(np.array([1.0, 0.3, 0.1]), n)
         v = np.cross(n, u)
         return all(region.inside(p + margin * (a * u + b * v), n) for a, b in probes)
+
+    if seed_point is None:  # the most interior admissible point, nearest the centroid on ties
+        seed = None
+        for q in region.interior_order(margin):
+            pr = region.project(q)
+            if pr is not None and admissible(*pr):
+                seed = pr
+                break
+        if seed is None:
+            return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3)), 0
+        p0, n0 = seed
+    else:
+        pr = region.project(seed_point)
+        if pr is None:
+            raise ValueError("seed point is not on the region")
+        p0, n0 = pr
+        if not admissible(p0, n0):
+            raise ValueError("seed point is closer than the margin to the region border")
+    d0 = _tangent(np.asarray(seed_dir, float), n0) if seed_dir is not None else None
+    if d0 is None:
+        d0 = _tangent(np.linalg.svd(region.rpts - region.rpts.mean(0), full_matrices=False)[2][0], n0)
+        if d0 is None:
+            d0 = _tangent(np.array([1.0, 0.3, 0.1]), n0)
+
+    lim = pitch - tol
 
     P, N, D = [], [], []
 
@@ -245,8 +328,6 @@ def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None
             q, n = q + dx[0] * a + dx[1] * b, nq
         return q, nq
 
-    if not admissible(p0, n0):
-        raise ValueError("seed point is closer than the margin to the region border")
     P.append(p0), N.append(n0), D.append(d0)
     front = []
     for k in range(6):  # second stone: the first admissible hex direction
@@ -351,6 +432,23 @@ def girdle_clashes(P, N, stone_d, gap: float = SURFACE_RULES["girdle_gap_min"],
         if dmin < gap - max(sizes[i], sizes[j]) / 2 * (1 - math.cos(math.pi / 24)):
             drop.add(j)
     return sorted(drop)
+
+
+def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, iters: int = 2):
+    """Seat normals: the plane normal over `radius` (SurfaceRegion.normal_at), then averaged with the
+    packing neighbours, so neighbouring seats stay parallel like a designer's pavé on a tile and a
+    lone bump cannot tip one stone."""
+    N = np.array([region.normal_at(p, radius, n) for p, n in zip(P, N)])
+    if len(P) < 2:
+        return N
+    pairs = np.array(list(cKDTree(P).query_pairs(pitch * 1.3)))
+    for _ in range(iters):
+        acc = N.copy()
+        if len(pairs):
+            np.add.at(acc, pairs[:, 0], N[pairs[:, 1]])
+            np.add.at(acc, pairs[:, 1], N[pairs[:, 0]])
+        N = acc / np.linalg.norm(acc, axis=1, keepdims=True)
+    return N
 
 
 # --- Beads ----------------------------------------------------------------------------------------
@@ -468,10 +566,19 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     if p < D + 0.05 - 1e-9:
         raise ValueError(f"pitch {p} below stone + 0.05 (girdles would touch)")
     sd = SURFACE_RULES["seat_depth_ratio_ai"] * D if seat_depth is None else float(seat_depth)
-    bd = seats.bead_diameter(D) if bead_d is None else float(bead_d)
+    blo, bhi = SURFACE_RULES["bead_d_range"]
+    bd = min(bhi, max(blo, SURFACE_RULES["bead_ratio"] * D)) if bead_d is None else float(bead_d)
     mg = D / 2 + SURFACE_RULES["edge_margin_add"] if margin is None else float(margin)
 
     P, N, Dirs, n_lattice = hex_pack(region, p, mg, seed_point, seed_dir, fill)
+    if len(P) == 0:  # the region is narrower than one stone and its border
+        return Setting(kind="surface_pave", stone_d=D,
+                       meta={"seat_frames": [], "sizes": [], "bead_frames": [], "pitch": p, "skin": skin,
+                             "report": {"stones": 0, "stone_d": D, "beads": 0, "sizes": {},
+                                        "beads_per_stone": {}, "pitch_nn_p10_p50_p90": [None] * 3,
+                                        "bead_d": round(bd, 3), "hole_d": round(hole_ratio * D, 3),
+                                        "hole_ratio": hole_ratio, "skin": skin,
+                                        "region_area_mm2": round(float(region.area), 2)}})
     n_main = len(P)
     if fill_sizes is None:
         fill_sizes = [s for s in seats.MELEE_MM if 0.8 * D - 1e-9 <= s < D - 1e-9]
@@ -480,6 +587,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
                                          mg - D / 2)
     n_total = len(P)
+    N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D))
+    Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)
+                     for d, n in zip(Dirs, N)])
     drop = girdle_clashes(P, N, sizes, seat_depth=0.0, pavilion_deg=pavilion_deg)
     keep = np.setdiff1d(np.arange(len(P)), drop)
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
@@ -557,15 +667,22 @@ def skin_under(metal: trimesh.Trimesh, setting: Setting, offset: float | None = 
         x, z = f[:3, 0], f[:3, 2]
         o.append(f[:3, 3] + off * x + 0.05 * z)  # just above the plate top between stones
         d.append(-z)
-    o, d = np.array(o), np.array(d)
-    locs, ray_idx, tri = metal.ray.intersects_location(o, d, multiple_hits=True)
     out = np.full(len(o), np.nan)
-    if len(locs):
-        t = np.einsum("ij,ij->i", locs - o[ray_idx], d[ray_idx])
-        enter = np.einsum("ij,ij->i", metal.face_normals[tri], d[ray_idx]) < 0
-        for i in np.unique(ray_idx):
-            sel = np.where(ray_idx == i)[0]
-            sel = sel[np.argsort(t[sel])]
-            if enter[sel[0]] and len(sel) > 1:
-                out[i] = t[sel[1]] - t[sel[0]]
+    for i, iv in enumerate(metal_intervals(metal, np.array(o), np.array(d), reach=4.0)):
+        if iv and iv[0][0] < 0.3:  # the first metal met is the plate itself
+            out[i] = iv[0][1] - iv[0][0]
     return out
+
+
+def apply(metal, settings: list[Setting], min_chip_mm3: float = 0.5):
+    """seats.apply_settings, then drop the floating chips the region cells leave when they cut through
+    old metal at the region border (melted bumps of an AI mesh, a designer's old beads): disconnected
+    bodies under `min_chip_mm3` go; the main body and real separate parts stay. Returns (metal, n_dropped)."""
+    is_tm = isinstance(metal, trimesh.Trimesh)
+    man = seats.apply_settings(seats.trimesh_to_manifold(metal) if is_tm else metal, settings)
+    parts = man.decompose()
+    keep = [p for p in parts if p.volume() >= min_chip_mm3] or [max(parts, key=lambda p: p.volume())]
+    if len(keep) < len(parts):
+        man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
+    out = seats.manifold_to_trimesh(man) if is_tm else man
+    return out, len(parts) - len(keep)
