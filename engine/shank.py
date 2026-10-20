@@ -218,6 +218,12 @@ class DetachedError(ValueError):
     """A resize split the ring into more solid bodies than it had (issue #88)."""
 
 
+# A designer file can already ship tiny loose bodies, e.g. Ring_StarkHouse_175/205: 8-9 beads of 0.05-0.1 mm3 that
+# only touch the band. Moving the shank by microns makes one more or one fewer of them touch, so when the input has
+# such bodies their count is not compared; a split of anything larger (a prong is ~0.3 mm3 and up) still raises.
+LOOSE_BEAD_MM3 = 0.25
+
+
 # ---------------------------------------------------------------------------------------------
 # Measuring the finger hole
 # ---------------------------------------------------------------------------------------------
@@ -560,7 +566,8 @@ def resize_exact(ring_mesh, target_id_mm, tol_mm=0.005, max_iter=4, blend_deg=35
     Connectivity is verified (issue #88): the resized ring must not have more solid bodies than the input
     (`bodies_before` / `bodies_after` in the metadata), else DetachedError. An input that is already more
     than one body (e.g. a sculpted top resting on a thin shank at a point) is reported, not repaired here:
-    it is the caller's job to fuse it before casting."""
+    it is the caller's job to fuse it before casting. If the input already has loose bodies under
+    LOOSE_BEAD_MM3, bodies of that size are not counted (`bodies_ignored_below_mm3`)."""
     before = solid_bodies(ring_mesh)
     hole = find_finger_hole(ring_mesh)
     left, right, tb, head_dir = detect_head(ring_mesh, hole)
@@ -578,9 +585,11 @@ def resize_exact(ring_mesh, target_id_mm, tol_mm=0.005, max_iter=4, blend_deg=35
         else:
             aim -= got - target_id_mm
     after = solid_bodies(out)
+    tiny = LOOSE_BEAD_MM3 if any(v <= LOOSE_BEAD_MM3 for v in before[1:]) else 0.0
     out.metadata['resize'].update(id_target=target_id_mm, id_aim=trace[-1][0], id_measured=got, bottom_t=tb,
-                                  iterations=trace, bodies_before=len(before), bodies_after=len(after))
-    if len(after) > len(before):
+                                  iterations=trace, bodies_before=len(before), bodies_after=len(after),
+                                  bodies_ignored_below_mm3=tiny)
+    if sum(v > tiny for v in after) > sum(v > tiny for v in before):
         raise DetachedError(f'resize to ID {target_id_mm:.3f} split the ring: {len(before)} solid bodies -> '
                             f'{len(after)} ({[round(v, 2) for v in after]} mm3)')
     return out

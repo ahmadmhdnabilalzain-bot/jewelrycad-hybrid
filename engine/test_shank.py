@@ -193,6 +193,31 @@ finally:
 out = S.resize_exact(shells, S.ring_size_to_id(us=8))  # the real resize keeps the overlapping shells together
 assert out.metadata['resize']['bodies_after'] == 1
 
+# a designer file that already ships tiny loose beads (Ring_StarkHouse_175/205: 0.05-0.1 mm3 each): one more bead
+# coming free is not a split; a larger part coming free still is
+def _bead(r, z):
+    return trimesh.creation.icosphere(2, r).apply_translation([0, 0, z])
+
+
+beaded = trimesh.util.concatenate([thin, _bead(0.25, -d6 / 2 - 3.0), _bead(0.25, -d6 / 2 - 4.0)])
+assert len(S.solid_bodies(beaded)) == 3
+for extra_r, ok in ((0.25, True), (0.7, False)):  # 0.06 mm3 bead / 1.4 mm3 part
+    def _shedding(mesh, target, _r=extra_r, **kw):  # the resize plus one more loose body
+        out = _resize(mesh, target, **kw)
+        shed = trimesh.util.concatenate([out, _bead(_r, d6 / 2 + 5.0)])  # well clear of the moved beads
+        shed.metadata['resize'] = out.metadata['resize']
+        return shed
+    S.resize_ring = _shedding
+    try:
+        out = S.resize_exact(beaded, S.ring_size_to_id(us=8))
+        assert ok, f'a {extra_r} mm part came free and was accepted'
+        assert out.metadata['resize']['bodies_after'] == 4 and out.metadata['resize']['bodies_ignored_below_mm3'] > 0
+    except S.DetachedError as e:
+        assert not ok, e
+        print('guard (loose beads in the input):', e)
+    finally:
+        S.resize_ring = _resize
+
 # 7. bangles and cuffs (#86): the ring window (ID 10-30) finds no hole; BANGLE_ID_RANGE (40-85) and the
 #    extent-derived window (None) measure the wrist opening; measure_inner reads an oval's axes, across a cuff's gap
 import bracelet as B  # noqa: E402
