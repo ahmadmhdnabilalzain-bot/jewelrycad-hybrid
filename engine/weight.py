@@ -7,9 +7,9 @@ Two ways:
   (analysis/understanding/readings.json) as input, the designer STLs as truth. Error: analysis/WEIGHT_VARIANTS.md.
 - **(b) exact weights** (`exact`, `weight_g`): from a mesh. manifold3d union volume × the karat density.
 
-Densities: knowledge/expert/gold_production/engine_defaults.yaml `metals` (g/cm³ = mg/mm³; cited rows in
-alloys_gold.csv). Karats: 18k, 21k, 22k, rarely 14k. 21k and 22k are quoted in yellow (the only colours there);
-rose/white use their own row when it exists.
+Densities (g/cm³ = mg/mm³): knowledge/expert/gold_production/engine_defaults.yaml (the engine's metal table, also
+used by engine/export.py), then knowledge/reference/metal_densities.csv. Karats: 18k, 21k, 22k, rarely 14k.
+21k and 22k are always yellow; rose/white use their own row when it exists.
 
     est = estimate(spec, size=7)                     # US ring size 7 (or {"id_mm": 17.3}); bracelets: length mm
     est["18k"]["recommended"] → {"g": 5.1, "lo": 3.9, "hi": 6.6}
@@ -19,37 +19,56 @@ rose/white use their own row when it exists.
 
 from __future__ import annotations
 
+import csv
 import math
 from dataclasses import asdict, is_dataclass
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULTS = ROOT / "knowledge" / "expert" / "gold_production" / "engine_defaults.yaml"
+DEFAULTS_YAML = ROOT / "knowledge" / "expert" / "gold_production" / "engine_defaults.yaml"
+DENSITY_CSV = ROOT / "knowledge" / "reference" / "metal_densities.csv"
 KARATS = ("18k", "21k", "22k", "14k")
-WHITE = "gold_{k}_white_pd"  # nickel-free white (sold worldwide; the EU limits nickel); 21k/22k have no white row
+_CSV_ALLOY = {  # (karat, colour) → row of metal_densities.csv (fallback when the gold-production table lacks it)
+    ("24k", "yellow"): "24k fine gold",
+    ("22k", "yellow"): "22k yellow gold",
+    ("21k", "yellow"): "21k yellow gold (875)",
+    ("18k", "yellow"): "18k yellow gold",
+    ("18k", "white"): "18k white gold (palladium)",
+    ("18k", "rose"): "18k rose/red gold",
+    ("14k", "yellow"): "14k yellow gold",
+    ("14k", "white"): "14k white gold (nickel)",
+    ("14k", "rose"): "14k rose/red gold",
+}
 
 
 @lru_cache(maxsize=None)
 def densities() -> dict[str, float]:
-    """{metal key: g/cm³} from engine_defaults.yaml `metals` (knowledge/expert/gold_production, cited rows)."""
-    with open(DEFAULTS, encoding="utf-8") as f:
-        return {k: float(v["density_g_cm3"]) for k, v in yaml.safe_load(f)["metals"].items()}
+    """g/cm³ by name: the gold-production table (gold_<karat>_<colour>, the engine's source, also used by
+    engine/export.py) over the reference CSV (alloy names)."""
+    out = {}
+    with open(DENSITY_CSV, encoding="utf-8") as f:
+        out.update({r["alloy"]: float(r["density_g_cm3"]) for r in csv.DictReader(f)})
+    if DEFAULTS_YAML.exists():
+        import yaml  # noqa: PLC0415
+
+        metals = yaml.safe_load(DEFAULTS_YAML.read_text(encoding="utf-8")).get("metals", {})
+        out.update({k: float(m["density_g_cm3"]) for k, m in metals.items()})
+    return out
 
 
 def density(karat: str = "18k", colour: str = "yellow") -> float:
-    """g/cm³. Colours without a row for that karat (21k/22k rose or white) fall back to yellow."""
-    k = str(karat).rstrip("k") + "k"
-    key = WHITE.format(k=k) if colour == "white" else f"gold_{k}_{colour}"
+    """g/cm³ for a karat and colour. White = the palladium (nickel-free) default white; a colour with no row for that
+    karat (21k/22k rose or white) falls back to yellow."""
     d = densities()
-    if key not in d:
-        key = f"gold_{k}_yellow"
-    if key not in d:
-        raise KeyError(f"no density for {karat} {colour}")
-    return d[key]
+    names = [f"gold_{karat}_{colour}", f"gold_{karat}_white_pd" if colour == "white" else None,
+             _CSV_ALLOY.get((karat, colour)), f"gold_{karat}_yellow", _CSV_ALLOY.get((karat, "yellow"))]
+    for n in names:
+        if n and n in d:
+            return d[n]
+    raise KeyError(f"no density for {karat} {colour}")
 
 
 def weight_g(volume_mm3: float, karat: str = "18k", colour: str = "yellow") -> float:
@@ -86,8 +105,6 @@ def us_to_id(us: float) -> float:
 
 
 WIDTH = {"thin": 0, "medium": 1, "wide": 2, "very_wide": 3}
-HEIGHT = {"flush": 0, "low": 1, "medium": 2, "high": 3}
-SOLID_TYPES = ("signet", "band", "figurative", "geometric")  # construction with big solid masses
 
 
 def _spec_dict(spec) -> dict:
@@ -111,35 +128,37 @@ def _main_stone_mm(s: dict, ref_mm: float | None) -> float:
 
 
 def ring_features(spec, id_mm: float) -> np.ndarray:
-    """Features of the ring model (log volume is linear in them). Order = RING_MODEL["features"]."""
+    """Features of the ring model, order = RING_MODEL["features"]. log V = log(ID) + coef · the others: metal grows
+    with the band length (∝ ID); the photo tells how wide and how open the build is. Head height, stone size and a
+    solid-mass flag were tried and did not lower the leave-one-out error on 21 rings (WEIGHT_VARIANTS.md)."""
     s = _spec_dict(spec)
-    sh, hd = s.get("shank") or {}, s.get("head") or {}
-    ptype = s["piece"]["type"]
-    solid = any(t in ptype for t in SOLID_TYPES) and not s.get("openwork")
-    return np.array([
-        1.0,
-        math.log(id_mm),
-        WIDTH.get(sh.get("width_class"), 1),
-        HEIGHT.get(hd.get("height_class"), 1),
-        1.0 if s.get("openwork") else 0.0,
-        math.log1p(_main_stone_mm(s, id_mm)),
-        1.0 if solid else 0.0,
-    ])
+    sh = s.get("shank") or {}
+    return np.array([1.0, math.log(id_mm), WIDTH.get(sh.get("width_class"), 1), 1.0 if s.get("openwork") else 0.0])
 
 
-def fit_log_linear(X: np.ndarray, y: np.ndarray, ridge: float = 1.0) -> np.ndarray:
-    """Ridge least squares on log volume; the intercept and log(size) columns are not penalised."""
-    P = np.eye(X.shape[1]) * ridge
-    P[0, 0] = P[1, 1] = 0.0
-    return np.linalg.solve(X.T @ X + P, X.T @ y)
+def fit_log_linear(X: np.ndarray, y: np.ndarray, ridge: float = 1.0, size_col: int | None = 1,
+                   size_exp: float = 1.0) -> np.ndarray:
+    """Ridge least squares on log volume. The size column has a fixed exponent (volume ∝ size^size_exp; the
+    training sizes cluster too tightly to fit it), the intercept is not penalised."""
+    keep = [c for c in range(X.shape[1]) if c != size_col]
+    yy = y - (size_exp * X[:, size_col] if size_col is not None else 0)
+    Z = X[:, keep]
+    P = np.eye(len(keep)) * ridge
+    P[0, 0] = 0.0
+    b = np.linalg.solve(Z.T @ Z + P, Z.T @ yy)
+    out = np.zeros(X.shape[1])
+    out[keep] = b
+    if size_col is not None:
+        out[size_col] = size_exp
+    return out
 
 
-def loo_errors(X: np.ndarray, y: np.ndarray, ridge: float = 1.0) -> np.ndarray:
+def loo_errors(X: np.ndarray, y: np.ndarray, ridge: float = 1.0, **kw) -> np.ndarray:
     """Leave-one-out residuals (log space) of `fit_log_linear`."""
     out = []
     for i in range(len(y)):
         m = np.arange(len(y)) != i
-        out.append(y[i] - X[i] @ fit_log_linear(X[m], y[m], ridge))
+        out.append(y[i] - X[i] @ fit_log_linear(X[m], y[m], ridge, **kw))
     return np.array(out)
 
 
@@ -147,41 +166,41 @@ def loo_errors(X: np.ndarray, y: np.ndarray, ridge: float = 1.0) -> np.ndarray:
 # with engine/lighten.py on the designer STLs; inputs = blind photo readings + the designer's ring size).
 # `band` = the 10th–90th percentile of the leave-one-out log residuals: the quoted range.
 RING_MODEL = {
-    "features": ["1", "log_id", "width", "height", "openwork", "log1p_stone", "solid"],
-    "coef": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],  # replaced by the calibration below
-    "band": [-0.35, 0.35],
+    "features": ["1", "log_id", "width", "openwork"],
+    "coef": [2.2496, 1.0, 0.5613, -0.5428],
+    "band": [-0.745, 0.651],  # LOO median |error| 33.7%, p90 91.8% (n = 21)
 }
 # Non-rings: too few training pairs for a regression. Pendants/earrings: V = k · H³ (H = largest dimension, mm);
-# line bracelets: V = c · L · (stone + 1.5)² (L = cast length); stations: fixed cast part (CONVENTIONS §5).
+# line bracelets: V = c · L · (stone + 1.5)² (L = length); stations: fixed cast part (CONVENTIONS §5).
 OTHER_MODEL = {
-    "pendant": {"k": 0.02, "band": [-0.6, 0.6]},
-    "earring": {"k": 0.02, "band": [-0.6, 0.6]},
-    "necklace": {"k": 0.02, "band": [-0.6, 0.6]},
-    "bracelet": {"c": 0.12, "band": [-0.5, 0.5], "station_mm3": 230.0},
+    # n = 4 pendants/earrings, 2 line bracelets, 1 station: indicative only
+    "pendant": {"k": 0.01507, "band": [-1.84, 1.84]},
+    "earring": {"k": 0.01507, "band": [-1.84, 1.84]},
+    "necklace": {"k": 0.01507, "band": [-1.84, 1.84]},
+    "bracelet": {"c": 0.17712, "band": [-1.84, 1.84], "station_mm3": 228.9},
     "default_size_mm": {"pendant": 25.0, "earring": 25.0, "necklace": 30.0, "bracelet": 180.0},
 }
-# Saving of the lightest version vs the recommended one, by construction class and karat (median over the
-# calibration files, analysis/WEIGHT_VARIANTS.md). Classes: "solid" (big solid masses), "light" (already open,
-# openwork, thin fashion), "other".
-SAVING = {
-    "solid": {"18k": 0.25, "21k": 0.2, "22k": 0.17, "14k": 0.28},
-    "other": {"18k": 0.1, "21k": 0.08, "22k": 0.06, "14k": 0.12},
-    "light": {"18k": 0.02, "21k": 0.01, "22k": 0.01, "14k": 0.03},
+# Lightest vs recommended, by construction class and karat: mean and largest saving over the calibration files.
+# Only the 3D tells the exact saving (engine/lighten.py); the photo can only bound it.
+SAVING = {  # n = 13 solid, 15 light
+    "solid": {"18k": {"mean": 0.055, "max": 0.206}, "21k": {"mean": 0.041, "max": 0.177},
+              "22k": {"mean": 0.028, "max": 0.145}, "14k": {"mean": 0.072, "max": 0.24}},
+    "light": {"18k": {"mean": 0.003, "max": 0.047}, "21k": {"mean": 0.0, "max": 0.0},
+              "22k": {"mean": 0.0, "max": 0.0}, "14k": {"mean": 0.006, "max": 0.089}},
 }
 
 
 def construction_class(spec) -> str:
+    """"light" = an open, thin build (openwork that is not a signet/band, or a thin shank): nothing left to remove.
+    "solid" = everything else: thick metal the lightest version may scoop."""
     s = _spec_dict(spec)
     ptype = s["piece"]["type"]
-    techs = " ".join(s.get("techniques") or [])
-    if s.get("openwork") or "filigree" in techs or "lattice" in techs:
-        return "light"
-    if any(t in ptype for t in SOLID_TYPES):
-        return "solid"
     sh = s.get("shank") or {}
+    if s.get("openwork") and not any(t in ptype for t in ("signet", "band")):
+        return "light"
     if s["piece"]["category"] == "ring" and sh.get("width_class") == "thin":
         return "light"
-    return "other"
+    return "solid"
 
 
 def _size_mm(category: str, size) -> float:
@@ -239,9 +258,9 @@ def estimate(spec, size=None, karats=KARATS, colour: str | None = None) -> dict:
         sv = SAVING[cls][k]
         g = {q: v[q] / 1000 * rho for q in ("mm3", "lo", "hi")}
         out[k] = {"recommended": {"g": round(g["mm3"], 1), "lo": round(g["lo"], 1), "hi": round(g["hi"], 1)},
-                  "lightest": {"g": round(g["mm3"] * (1 - sv), 1), "lo": round(g["lo"] * (1 - sv), 1),
-                               "hi": round(g["hi"] * (1 - sv), 1)},
-                  "saving_pct": round(100 * sv)}
+                  "lightest": {"g": round(g["mm3"] * (1 - sv["mean"]), 1), "lo": round(g["lo"] * (1 - sv["max"]), 1),
+                               "hi": round(g["hi"], 1)},
+                  "saving_pct": round(100 * sv["mean"]), "saving_max_pct": round(100 * sv["max"])}
     return out
 
 

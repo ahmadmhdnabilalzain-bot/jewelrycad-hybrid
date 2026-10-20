@@ -5,6 +5,7 @@
 import json
 import os
 import sys
+from glob import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "engine"))
@@ -37,7 +38,7 @@ DESIGNER_BUILD = {
 def main():
     cal = sys.argv[1]
     res = {}
-    for line in open(os.path.join(cal, "lighten_results.jsonl")):
+    for line in (x for p in sorted(glob(os.path.join(cal, "lighten_results*.jsonl"))) for x in open(p)):
         r = json.loads(line)
         res.setdefault(r["key"], {})[r.get("karat", "err")] = r
     order = list(DESIGNER_BUILD)
@@ -66,7 +67,11 @@ def main():
                  for k in res[key] if k in W.KARATS)
         cv = light["checks"]["castability"]
         note = "pass" if ok else "FAIL"
-        if not cv.get("passed_in", True):
+        if "verdict" in cv:  # engine/castability.py: designer file → lightest (18k), new warnings named
+            note += f' · cast {cv.get("verdict_in")} → {cv["verdict"]}'
+            if cv.get("new_warn"):
+                note += f' (+warn {", ".join(cv["new_warn"])})'
+        elif not cv.get("passed_in", True):
             note += " (input already fails stub)"
         build, desc = DESIGNER_BUILD[key]
         if build == "light":

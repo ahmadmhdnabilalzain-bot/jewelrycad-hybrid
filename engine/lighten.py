@@ -49,7 +49,7 @@ All lengths are in mm.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, is_dataclass
 
 import manifold3d as m3d
 import numpy as np
@@ -228,6 +228,10 @@ class Field:
     concealed: np.ndarray = field(repr=False, default=None)
     visible_pts: np.ndarray = field(repr=False, default=None)
     verdict_in: dict | None = None  # castability of the input, per karat (lightening must not make it worse)
+
+    @property
+    def cast_kind(self) -> str:
+        return "ring" if self.frame.kind == "ring" else "pendant"
 
 
 def _surface_points(tri: np.ndarray, spacing: float) -> np.ndarray:
@@ -477,9 +481,10 @@ def _drill(f: Field, cav: np.ndarray, d: float, spacing: float | None, per_cavit
     holes = []
     opened = np.zeros_like(cav)
     need = d / 2 + 2 * f.pitch + _wall_of(f, cav)
-    lab, n = ndimage.label(cav)
-    for c in range(1, n + 1):
-        idx = np.argwhere(lab == c)
+    lab, _ = ndimage.label(cav)
+    for c, sl in enumerate(ndimage.find_objects(lab), 1):  # per cavity, inside its own bounding box
+        sub = lab[sl] == c
+        idx = np.argwhere(sub) + np.array([q.start for q in sl])
         pts = f.origin + idx * f.pitch
         # room for the hole: its rim stays outside the visible-face walls
         room = (f.d_top[tuple(idx.T)] > need) & (f.d_side[tuple(idx.T)] > need)
@@ -514,7 +519,7 @@ def _drill(f: Field, cav: np.ndarray, d: float, spacing: float | None, per_cavit
             if not spacing and len(chosen) >= per_cavity:
                 break
         if chosen:
-            opened |= lab == c
+            opened[sl] |= sub
     return holes, opened
 
 
@@ -536,7 +541,7 @@ def _align_z(d: np.ndarray, p: np.ndarray) -> np.ndarray:
 def castability_verdict(man: m3d.Manifold, kind: str | None = None, karat: str | None = None,
                        max_points: int = 1_500_000) -> dict:
     """engine/castability.py on a version: verdict, the verdict per check, and the SOFT_KARAT warnings.
-    kind: 'ring' forces the shank rule, None auto-detects (castability.analyse)."""
+    kind: 'ring' forces the shank rule, anything else disables it (castability.analyse)."""
     try:
         import castability as C  # noqa: PLC0415  (heavy; imported only when a verdict is asked for)
     except ImportError:  # pragma: no cover
@@ -562,6 +567,7 @@ def castability_regression(v_in: dict, v_out: dict) -> bool:
 
 
 def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail: float) -> dict:
+    """The cheap geometric checks (`versions` adds the castability verdict to the versions it delivers)."""
     ch = {"manifold": out.status() == m3d.Error.NoError}
     if cavity.is_empty():
         ch.update(min_wall_mm=None, visible_unchanged=True)
@@ -603,7 +609,13 @@ def _drop_specks(man: m3d.Manifold, n_bodies: int) -> tuple[m3d.Manifold, float]
 STRATEGIES = ("open_back", "hollow_vented", "openwork_back")
 
 
+def karat_key(karat) -> str:
+    """18, "18" or "18k" → "18k"."""
+    return f"{int(str(karat).lower().rstrip('k'))}k"
+
+
 def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest") -> LightenResult:
+    karat = karat_key(karat)
     fl = (KARAT_FLOORS if version == "lightest" else RECOMMENDED)[karat]
     wall, rail = fl["wall"], fl["rail"]
     min_depth = RULES["min_depth_lightest" if version == "lightest" else "min_depth_recommended"]
@@ -648,7 +660,7 @@ def has_openwork(spec=None, piece_type: str | None = None) -> bool:
     """The design already has openwork (DesignSpec `openwork`, filigree/lattice techniques, or such a type)."""
     words = [piece_type or ""]
     if spec is not None:
-        s = spec.to_dict() if hasattr(spec, "to_dict") else spec if isinstance(spec, dict) else vars(spec)
+        s = (spec.to_dict() if hasattr(spec, "to_dict") else asdict(spec) if is_dataclass(spec) else dict(spec))
         if s.get("openwork"):
             return True
         words += [str((s.get("piece") or {}).get("type", ""))] + [str(t) for t in s.get("techniques") or []]
@@ -668,21 +680,17 @@ def default_strategies(f: Field, category: str | None = None, piece_type: str | 
     return out + (["openwork_back"] if openwork else [])
 
 
-def _kind(f: Field) -> str | None:
-    return "ring" if f.frame.kind == "ring" else None
-
-
 def input_verdict(f: Field, karat: str) -> dict:
     f.verdict_in = f.verdict_in or {}
     if karat not in f.verdict_in:
-        f.verdict_in[karat] = castability_verdict(f.man, _kind(f), karat)
+        f.verdict_in[karat] = castability_verdict(f.man, f.cast_kind, karat)
     return f.verdict_in[karat]
 
 
 def _cast_ok(f: Field, r: LightenResult) -> bool:
     """Run engine/castability.py on a version (unchanged metal reuses the input's verdict) and record it."""
     vin = input_verdict(f, r.karat)
-    v = dict(vin) if r.manifold is f.man else castability_verdict(r.manifold, _kind(f), r.karat)
+    v = dict(vin) if r.manifold is f.man else castability_verdict(r.manifold, f.cast_kind, r.karat)
     v["verdict_in"] = vin["verdict"]
     v["regression"] = castability_regression(vin, v)
     r.checks["castability"] = v
@@ -706,6 +714,7 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     the input is replaced by the next safe candidate (finally the unchanged metal). openwork: None = from `spec` /
     `piece_type` (`has_openwork`).
     """
+    karat = karat_key(karat)
     f = field_ or prepare(mesh, category)
     if openwork is None:
         openwork = has_openwork(spec, piece_type)
@@ -736,8 +745,13 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
 
 
 def shank_floor(karat: str, style: str = "classic") -> dict:
-    """Minimum shank section for engine/shank.py's lightest version (CONVENTIONS §2, PROVISIONAL per karat):
-    thin fashion 1.0 thick × 1.28 wide; classic 1.7 × 2.0. Softer karats get +0.1 per step above 18k."""
-    base = {"fashion": (1.0, 1.28), "classic": (1.7, 2.0), "band": (1.4, 4.0)}[style]
-    bump = {"14k": 0.0, "18k": 0.0, "21k": 0.1, "22k": 0.2}[karat]
-    return {"thickness": round(base[0] + bump, 2), "width": base[1], "provisional": True}
+    """Minimum shank section for engine/shank.py's lightest version: thickness from engine/karat.py (CONVENTIONS §2
+    floors 1.0 fashion / 1.7 classic, scaled for 21k/22k); width = the designer minimum (1.28 fashion, 2.0
+    classic, 4.0 band)."""
+    k = int(karat.rstrip("k"))
+    part = {"fashion": "shank_fashion", "classic": "shank_classic", "band": "shank_fashion"}[style]
+    width = {"fashion": 1.28, "classic": 2.0, "band": 4.0}[style]
+    t = _karat.part_minimum(part, k)
+    if style == "band":
+        t = max(t, _karat.scale_part("structural_wall", 1.4, k))  # wide bands ship 1.4–1.75 thick
+    return {"thickness": t, "width": width}
