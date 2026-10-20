@@ -459,20 +459,27 @@ class Builder:
         d = self.p["head"]["stone_d"]
         H = S.RULES["collet_height"]
         rise = H - S.RULES["collet_seat_below_lip"] - S.RULES["sink"]
-        # the collet bore runs 0.5 into what it stands on: a post narrower than the bore would be cut off
+        # the collet bore runs 0.5 into what it stands on and is often wider than the shank top: a post as wide as
+        # the collet, reaching 0.8 into the host, keeps it attached (a tube wall after the bore is cut)
         surface, _ = self._mount_z(d, rise, ped_r=d / 2 + 0.3)
+        self.adds.append(_cyl_z(d / 2 + 0.3, self.z_top - 0.8, surface + 0.15))
         st = S.collet_setting(d, S.frame_at([x, y, surface], [0, 0, 1], [1, 0, 0]))
         self._add_setting(st, 1)
 
     def _cluster(self, stones_xy_d, kind):
         dmax = max(d for _, _, d in stones_xy_d)
         cup, sink = S.RULES["cup_height"], S.RULES["sink"]
-        surface, seat = self._mount_z(dmax, cup - sink)
         ext = max(math.hypot(x, y) + d / 2 for x, y, d in stones_xy_d)
-        self.adds.append(_cyl_z(0.75 * ext, surface - 0.4, seat - cup + 0.2))  # gallery disc under the cups
+        # a raised cluster stands on a post as wide as the cluster: the centre stone's clearance hollows it
+        surface, seat = self._mount_z(dmax, cup - sink, ped_r=ext - 0.2)
+        self.adds.append(_cyl_z(ext - 0.1, surface - 0.4, seat - cup + 0.2))  # gallery disc under every cup
         st = S.cluster_head([(d, S.frame_at([x, y, seat], [0, 0, 1], [1, 0, 0])) for x, y, d in stones_xy_d])
         st.kind = kind
-        self._add_setting(st, len(stones_xy_d))
+        self._add_setting(st, len(stones_xy_d), clear=False)
+        for g in S.stone_solids([st]):  # only the large stones reach below their cups; melee sit inside them
+            if g.metadata["stone_d"] >= dmax - 1e-6:
+                c = g.centroid
+                self.cuts.append(S.trimesh_to_manifold(g).translate(-c).scale([1.04] * 3).translate(c))
 
     def head_cluster(self):
         h = self.p["head"]
@@ -608,8 +615,8 @@ class Builder:
         if mode == "wrap":   # openwork shank: lobes along the open arc, clear of the finger
             w = self.p["shank"]["width_bottom"]
             centres, radii = [], []
-            n = int(math.ceil(2 * math.pi * (self.r_in + 1.0) * 300 / 360 / 0.8))  # lobes overlap (pitch 0.8)
-            for a in np.linspace(-150, 150, n):
+            n = int(math.ceil(2 * math.pi * (self.r_in + 1.0) * 336 / 360 / 0.8))  # lobes overlap (pitch 0.8)
+            for a in np.linspace(-168, 168, n):  # into the 8 mm sizing segment at the bottom (±~22°)
                 rho = float(rng.uniform(1.0, 1.5))
                 r = self.r_in + 0.6 * rho  # sunk into the finger circle, then cut flush with the bore below
                 centres.append([r * math.sin(math.radians(a)), float(rng.uniform(-0.3, 0.3)) * w / 4,
@@ -1224,7 +1231,7 @@ def _attribute(res: dict, covered: dict) -> dict:
         st = {}
         for s in STAGES:
             v = res["stages"].get(s, {}).get("status", "not_run")
-            if covered.get(blk) == "not_covered" and s in ("build", "recommend"):
+            if covered.get(blk) in ("not_covered", "missing") and s in ("build", "recommend"):
                 v = "not_covered"
             st[s] = v
         out[blk] = st

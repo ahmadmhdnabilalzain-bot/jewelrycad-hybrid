@@ -6,41 +6,41 @@ Builder: **built** = an engine module builds it · **composed** = built from eng
 
 | block | slot | builder | engine module | understand | recommend | build | repair | castability | render | judge |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `engraving.groove` | ornament | missing | null (synth cuts grooves with SurfacePatch.shell to test the downstrea | · | ⬜ | ❌ | ✅ | ✅ | ✅ | 🟡 |
+| `engraving.groove` | ornament | missing | null (synth cuts grooves with SurfacePatch.shell to test the downstrea | 🟡 | ⬜ | ❌ | ✅ | ✅ | ✅ | 🟡 |
 | `filigree.scroll` | ornament | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `finding.bail` | finding | missing | engine/findings.py flat_ring_bail / rabbit_ear_bail / hidden_bail | · | ⬜ | ❌ | ✅ | 🟡 | ✅ | 🟡 |
+| `finding.bail` | finding | missing | engine/findings.py flat_ring_bail / rabbit_ear_bail / hidden_bail | ✅ | ⬜ | ❌ | ✅ | 🟡 | ✅ | 🟡 |
 | `finding.ear_hook` | finding | missing | engine/findings.py french_hook / lever_back | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `finding.ear_post` | finding | missing | engine/findings.py ear_post + post_seat | · | ⬜ | ⬜ | ✅ | ✅ | ✅ | 🟡 |
-| `finding.jump_ring` | finding | missing | engine/findings.py jump_ring | · | ⬜ | ❌ | ✅ | 🟡 | 🟡 | 🟡 |
-| `head.bar` | head | composed | engine/seats.py pave_field(layout='rail') on a flat bar | · | · | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `head.bezel` | head | built | engine/seats.py collet_setting (tube/collet; full bezel = collet with  | · | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
+| `finding.ear_post` | finding | missing | engine/findings.py ear_post + post_seat | ❌ | ⬜ | ⬜ | ✅ | ✅ | ✅ | 🟡 |
+| `finding.jump_ring` | finding | missing | engine/findings.py jump_ring | ❌ | ⬜ | ❌ | ✅ | 🟡 | 🟡 | 🟡 |
+| `head.bar` | head | composed | engine/seats.py pave_field(layout='rail') on a flat bar | ✅ | · | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `head.bezel` | head | built | engine/seats.py collet_setting (tube/collet; full bezel = collet with  | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
 | `head.channel` | head | composed | engine/seats.py seat_only (seats) + SurfacePatch.shell (rails); no cha | · | · | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| `head.cluster` | head | built | engine/seats.py cluster_head (shared prongs by Delaunay) | · | · | 🟡 | ✅ | ✅ | ✅ | ✅ |
-| `head.halo` | head | composed | engine/seats.py cluster_head (centre + melee ring); no dedicated halo  | · | · | ❌ | 🟡 | ❌ | 🟡 | ❌ |
-| `head.prong` | head | built | engine/seats.py prong_head | · | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
-| `head.signet` | head | composed | null (synth uses a flat table box) | · | · | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| `head.cluster` | head | built | engine/seats.py cluster_head (shared prongs by Delaunay) | ✅ | · | 🟡 | ✅ | ✅ | ✅ | ✅ |
+| `head.halo` | head | composed | engine/seats.py cluster_head (centre + melee ring); no dedicated halo  | ❌ | · | ❌ | 🟡 | ❌ | 🟡 | ❌ |
+| `head.prong` | head | built | engine/seats.py prong_head | ✅ | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
+| `head.signet` | head | composed | null (synth uses a flat table box) | ❌ | · | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | `head.tension` | head | composed | engine/shank.py open_top_angle_deg + engine/seats.py seat_only notches | · | · | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `lattice.grid` | ornament | missing | null (synth builds a rim + crossed round wires to test the downstream  | · | ⬜ | ⬜ | ✅ | 🟡 | ✅ | ✅ |
+| `lattice.grid` | ornament | missing | null (synth builds a rim + crossed round wires to test the downstream  | ✅ | ⬜ | ⬜ | ✅ | 🟡 | ✅ | ✅ |
 | `link.chain_clasp` | finding | missing | engine/findings.py box_clasp; chains are bought (spec sheet only) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | `link.hinge` | finding | missing | engine/findings.py hinge_knuckles + engine/bracelet.py | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `openwork.pierced` | ornament | missing | null (synth pierces a plate with round windows) | · | ⬜ | ⬜ | ✅ | ✅ | ✅ | 🟡 |
-| `pave.cylindrical` | pave | built | engine/seats.py pave_field(SurfacePatch('cylinder')) | · | · | ❌ | ❌ | ❌ | ❌ | ❌ |
-| `pave.flat` | pave | built | engine/seats.py pave_field(SurfacePatch('plane')) | · | · | ❌ | 🟡 | ❌ | ❌ | ❌ |
+| `openwork.pierced` | ornament | missing | null (synth pierces a plate with round windows) | ✅ | ⬜ | ⬜ | ✅ | ✅ | ✅ | 🟡 |
+| `pave.cylindrical` | pave | built | engine/seats.py pave_field(SurfacePatch('cylinder')) | ❌ | · | ❌ | ❌ | ❌ | ❌ | ❌ |
+| `pave.flat` | pave | built | engine/seats.py pave_field(SurfacePatch('plane')) | ❌ | · | ❌ | 🟡 | ❌ | ❌ | ❌ |
 | `pave.freeform` | pave | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `piece.bangle` | piece | composed | engine/shank.py make_shank at bangle ID (round only; oval bangles and  | · | · | ❌ | 🟡 | 🟡 | 🟡 | ❌ |
-| `piece.earring_stud` | piece | composed | null (head block + ear post from engine/findings.py) | · | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
-| `piece.pendant` | piece | composed | null (body = head or ornament block on a backplate; bail from engine/f | · | · | 🟡 | ✅ | 🟡 | 🟡 | 🟡 |
-| `piece.ring` | piece | built | engine/shank.py (size circle) + every block below | · | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
-| `sculpted.organic` | ornament | ai_form | Tripo (visible form) + engine/repair.py + engine/shank.py union / resi | · | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
-| `shank.classic` | shank | built | engine/shank.py make_shank(profile_family='classic') | · | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
+| `piece.bangle` | piece | composed | engine/shank.py make_shank at bangle ID (round only; oval bangles and  | ✅ | · | ❌ | 🟡 | 🟡 | 🟡 | ❌ |
+| `piece.earring_stud` | piece | composed | null (head block + ear post from engine/findings.py) | ❌ | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
+| `piece.pendant` | piece | composed | null (body = head or ornament block on a backplate; bail from engine/f | 🟡 | · | 🟡 | ✅ | 🟡 | 🟡 | 🟡 |
+| `piece.ring` | piece | built | engine/shank.py (size circle) + every block below | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
+| `sculpted.organic` | ornament | ai_form | Tripo (visible form) + engine/repair.py + engine/shank.py union / resi | ✅ | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
+| `shank.classic` | shank | built | engine/shank.py make_shank(profile_family='classic') | 🟡 | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
 | `shank.euro_knife` | shank | missing | null (make_shank has a flat-inside rectangular section only) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `shank.openwork` | shank | built | engine/shank.py make_shank(profile_family='openwork') (8 mm solid sizi | · | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
-| `shank.resize` | shank | built | engine/shank.py resize_ring (head rigid, shank bent, ID exact) | · | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
+| `shank.openwork` | shank | built | engine/shank.py make_shank(profile_family='openwork') (8 mm solid sizi | ✅ | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
+| `shank.resize` | shank | built | engine/shank.py resize_ring (head rigid, shank bent, ID exact) | ✅ | · | 🟡 | ✅ | 🟡 | ✅ | 🟡 |
 | `shank.split` | shank | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `shank.tapered` | shank | built | engine/shank.py make_shank(width_top != width_bottom, thickness_top != | · | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
-| `shank.thin` | shank | built | engine/shank.py make_shank(profile_family='thin') | · | · | 🟡 | ✅ | 🟡 | ✅ | ✅ |
+| `shank.tapered` | shank | built | engine/shank.py make_shank(width_top != width_bottom, thickness_top != | ✅ | · | 🟡 | ✅ | ✅ | ✅ | 🟡 |
+| `shank.thin` | shank | built | engine/shank.py make_shank(profile_family='thin') | ✅ | · | 🟡 | ✅ | 🟡 | ✅ | ✅ |
 | `shank.twisted` | shank | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| `shank.wide` | shank | built | engine/shank.py make_shank(profile_family='wide') | · | · | 🟡 | ✅ | 🟡 | 🟡 | 🟡 |
+| `shank.wide` | shank | built | engine/shank.py make_shank(profile_family='wide') | ❌ | · | 🟡 | ✅ | 🟡 | 🟡 | 🟡 |
 | `texture.surface` | ornament | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
 Legend: ✅ passes (≥ 95 % of its cases) · 🟡 partial (60–95 %) · ❌ fails (< 60 %) · ⬜ not covered (no builder, or never synthesised) · · not run yet (module or recorded readings pending).

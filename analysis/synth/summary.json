@@ -2,10 +2,10 @@
  "cases": 320,
  "totals": {
   "understand": {
-   "pass": 0,
-   "fail": 0,
+   "pass": 14,
+   "fail": 6,
    "error": 0,
-   "not_run": 320,
+   "not_run": 300,
    "not_covered": 0
   },
   "recommend": {
@@ -57,10 +57,10 @@
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.667,
+     "n": 3,
+     "fail": 1,
      "error": 0
     },
     "recommend": {
@@ -73,9 +73,9 @@
     "build": {
      "state": "fail",
      "rate": 0.0,
-     "n": 5,
+     "n": 4,
      "fail": 0,
-     "error": 5
+     "error": 4
     },
     "repair": {
      "state": "pass",
@@ -153,9 +153,9 @@
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 3,
      "fail": 0,
      "error": 0
     },
@@ -249,10 +249,10 @@
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.0,
+     "n": 1,
+     "fail": 1,
      "error": 0
     },
     "recommend": {
@@ -304,10 +304,10 @@
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.333,
+     "n": 3,
+     "fail": 2,
      "error": 0
     },
     "recommend": {
@@ -359,9 +359,9 @@
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
@@ -414,10 +414,10 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.667,
+     "n": 3,
+     "fail": 1,
      "error": 0
     },
     "recommend": {
@@ -524,9 +524,9 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
      "fail": 0,
      "error": 0
     },
@@ -579,10 +579,10 @@
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.0,
+     "n": 1,
+     "fail": 1,
      "error": 0
     },
     "recommend": {
@@ -634,9 +634,9 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 4,
      "fail": 0,
      "error": 0
     },
@@ -689,10 +689,10 @@
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.333,
+     "n": 3,
+     "fail": 2,
      "error": 0
     },
     "recommend": {
@@ -799,9 +799,9 @@
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
@@ -936,9 +936,9 @@
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
      "fail": 0,
      "error": 0
     },
@@ -991,10 +991,10 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.0,
+     "n": 2,
+     "fail": 2,
      "error": 0
     },
     "recommend": {
@@ -1046,10 +1046,10 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.0,
+     "n": 2,
+     "fail": 2,
      "error": 0
     },
     "recommend": {
@@ -1142,9 +1142,9 @@
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
@@ -1197,10 +1197,10 @@
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.0,
+     "n": 1,
+     "fail": 1,
      "error": 0
     },
     "recommend": {
@@ -1252,10 +1252,10 @@
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.667,
+     "n": 6,
+     "fail": 2,
      "error": 0
     },
     "recommend": {
@@ -1307,10 +1307,10 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.75,
+     "n": 12,
+     "fail": 3,
      "error": 0
     },
     "recommend": {
@@ -1362,9 +1362,9 @@
    "builder": "ai_form",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
      "fail": 0,
      "error": 0
     },
@@ -1417,10 +1417,10 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.8,
+     "n": 5,
+     "fail": 1,
      "error": 0
     },
     "recommend": {
@@ -1513,9 +1513,9 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
@@ -1568,9 +1568,9 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
      "fail": 0,
      "error": 0
     },
@@ -1664,9 +1664,9 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
@@ -1719,9 +1719,9 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
@@ -1815,10 +1815,10 @@
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
+     "state": "fail",
+     "rate": 0.5,
+     "n": 4,
+     "fail": 2,
      "error": 0
     },
     "recommend": {

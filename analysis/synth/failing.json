@@ -2,12 +2,19 @@
  "engraving.groove": {
   "builder": "missing",
   "stages": {
+   "understand": {
+    "state": "partial",
+    "rate": 0.667,
+    "n": 3,
+    "fail": 1,
+    "error": 0
+   },
    "build": {
     "state": "fail",
     "rate": 0.0,
-    "n": 5,
+    "n": 4,
     "fail": 0,
-    "error": 5
+    "error": 4
    },
    "judge": {
     "state": "partial",
@@ -18,15 +25,18 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0120 (piece.ring+shank.wide+head.signet+pave.flat): stone_count_ok"
+   ],
    "build": [
-    "C0129 (piece.bangle): id_ok",
-    "C0130 (piece.bangle): id_ok",
-    "C0123 (piece.ring+shank.classic+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0030 (piece.ring+shank.wide+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code 127)",
+    "C0061 (piece.bangle): id_ok",
+    "C0120 (piece.ring+shank.wide+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "judge": [
-    "C0129 (piece.bangle): piece_ok, foil_ok",
-    "C0161 (piece.ring+shank.classic+head.prong): foil_ok",
-    "C0130 (piece.bangle): piece_ok"
+    "C0061 (piece.bangle): piece_ok",
+    "C0126 (piece.bangle): piece_ok",
+    "C0129 (piece.bangle): piece_ok, foil_ok"
    ]
   },
   "follow_up": "engraving / relief displacement layer (sigil, scroll panel, text)",
@@ -66,17 +76,17 @@
   },
   "examples": {
    "build": [
-    "C0194 (piece.pendant+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0032 (piece.pendant+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
     "C0046 (piece.pendant+head.halo): gems_seated_ok",
-    "C0032 (piece.pendant+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0194 (piece.pendant+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "castability": [
-    "C0145 (piece.pendant+head.signet+pave.flat): MemoryError()",
-    "C0031 (piece.pendant+head.bezel+lattice.grid): false_alarm"
+    "C0031 (piece.pendant+head.bezel+lattice.grid): false_alarm",
+    "C0145 (piece.pendant+head.signet+pave.flat): MemoryError()"
    ],
    "judge": [
-    "C0145 (piece.pendant+head.signet+pave.flat): MemoryError((1670758, 3, 3), dtype('float64'))",
     "C0109 (piece.pendant+head.bezel+lattice.grid): piece_ok",
+    "C0145 (piece.pendant+head.signet+pave.flat): MemoryError((1670758, 3, 3), dtype('float64'))",
     "C0207 (piece.pendant+head.prong): foil_ok"
    ]
   },
@@ -93,6 +103,13 @@
  "finding.ear_post": {
   "builder": "missing",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.0,
+    "n": 1,
+    "fail": 1,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.75,
@@ -102,6 +119,9 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0234 (piece.earring_stud+head.bezel): category_ok"
+   ],
    "judge": [
     "C0050 (piece.earring_stud+head.halo): foil_ok",
     "C0082 (piece.earring_stud+head.bezel): foil_ok",
@@ -114,6 +134,13 @@
  "finding.jump_ring": {
   "builder": "missing",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.333,
+    "n": 3,
+    "fail": 2,
+    "error": 0
+   },
    "build": {
     "state": "fail",
     "rate": 0.0,
@@ -144,10 +171,14 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0076 (piece.pendant+head.signet+pave.flat): stone_count_ok",
+    "C0098 (piece.pendant+head.halo): stone_count_ok"
+   ],
    "build": [
+    "C0072 (piece.pendant+head.halo): gems_seated_ok",
     "C0098 (piece.pendant+head.halo): gems_seated_ok",
-    "C0243 (piece.pendant+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0263 (piece.pendant+head.halo): gems_seated_ok"
+    "C0243 (piece.pendant+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "castability": [
     "C0076 (piece.pendant+head.signet+pave.flat): MemoryError((1360310, 3), dtype('float64'))",
@@ -169,6 +200,13 @@
  "head.bezel": {
   "builder": "built",
   "stages": {
+   "understand": {
+    "state": "partial",
+    "rate": 0.667,
+    "n": 3,
+    "fail": 1,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.871,
@@ -192,20 +230,23 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0234 (piece.earring_stud+finding.ear_post): category_ok"
+   ],
    "build": [
-    "C0258 (piece.ring+shank.tapered+shank.resize): one_solid",
-    "C0319 (piece.ring+shank.classic+lattice.grid): one_solid",
-    "C0064 (piece.ring+shank.classic+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0051 (piece.ring+shank.thin): one_solid",
+    "C0064 (piece.ring+shank.classic+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0151 (piece.ring+shank.classic+shank.resize): one_solid"
    ],
    "castability": [
     "C0031 (piece.pendant+lattice.grid+finding.bail): false_alarm",
-    "C0319 (piece.ring+shank.classic+lattice.grid): false_alarm",
-    "C0208 (piece.ring+shank.classic+pave.cylindrical): false_alarm"
+    "C0051 (piece.ring+shank.thin): false_alarm",
+    "C0151 (piece.ring+shank.classic+shank.resize): false_alarm"
    ],
    "judge": [
-    "C0289 (piece.ring+shank.wide+sculpted.organic+shank.resize): foil_ok",
-    "C0305 (piece.ring+shank.classic): foil_ok",
-    "C0082 (piece.earring_stud+finding.ear_post): foil_ok"
+    "C0082 (piece.earring_stud+finding.ear_post): foil_ok",
+    "C0109 (piece.pendant+lattice.grid+finding.bail): piece_ok",
+    "C0150 (piece.pendant+finding.jump_ring): foil_ok"
    ]
   },
   "follow_up": null,
@@ -243,8 +284,8 @@
   },
   "examples": {
    "build": [
-    "C0315 (piece.ring+shank.classic+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0035 (piece.ring+shank.wide+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0035 (piece.ring+shank.wide+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0315 (piece.ring+shank.classic+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
    ]
   },
   "follow_up": null,
@@ -253,6 +294,13 @@
  "head.halo": {
   "builder": "composed",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.0,
+    "n": 1,
+    "fail": 1,
+    "error": 0
+   },
    "build": {
     "state": "fail",
     "rate": 0.0,
@@ -290,29 +338,32 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0098 (piece.pendant+finding.jump_ring): stone_count_ok"
+   ],
    "build": [
-    "C0065 (piece.ring+shank.classic+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0097 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
-    "C0050 (piece.earring_stud+finding.ear_post): gems_seated_ok"
+    "C0009 (piece.ring+shank.classic): gems_seated_ok",
+    "C0041 (piece.ring+shank.wide+shank.resize): gems_seated_ok",
+    "C0046 (piece.pendant+finding.bail): gems_seated_ok"
    ],
    "repair": [
     "C0097 (piece.ring+shank.classic+pave.cylindrical): MemoryError((2192806, 3), dtype('float64'))",
     "C0256 (piece.ring+shank.wide+pave.cylindrical): MemoryError((9948708,), dtype([('f0', '<i8'), ('f1', '<i8')]))"
    ],
    "castability": [
+    "C0057 (piece.ring+shank.tapered): MemoryError((1435948, 3), dtype('float64'))",
     "C0097 (piece.ring+shank.classic+pave.cylindrical): MemoryError()",
-    "C0219 (piece.ring+shank.wide): MemoryError((1666262, 3), dtype('float64'))",
-    "C0286 (piece.ring+shank.wide): MemoryError((1519416, 3), dtype('float64'))"
+    "C0219 (piece.ring+shank.wide): MemoryError((1666262, 3), dtype('float64'))"
    ],
    "render": [
+    "C0057 (piece.ring+shank.tapered): MemoryError((1539788, 3), dtype('float64'))",
     "C0219 (piece.ring+shank.wide): MemoryError((1782642, 3, 3), dtype('float64'))",
-    "C0256 (piece.ring+shank.wide+pave.cylindrical): MemoryError((3323600, 3), dtype('int64'))",
-    "C0057 (piece.ring+shank.tapered): MemoryError((1539788, 3), dtype('float64'))"
+    "C0256 (piece.ring+shank.wide+pave.cylindrical): MemoryError((3323600, 3), dtype('int64'))"
    ],
    "judge": [
     "C0050 (piece.earring_stud+finding.ear_post): foil_ok",
-    "C0219 (piece.ring+shank.wide): MemoryError()",
-    "C0286 (piece.ring+shank.wide): MemoryError((1519404, 2, 3), dtype('float64'))"
+    "C0057 (piece.ring+shank.tapered): MemoryError((1439278, 3, 3), dtype('float64'))",
+    "C0219 (piece.ring+shank.wide): MemoryError()"
    ]
   },
   "follow_up": "dedicated halo builder: lower melee ring with micro-prongs, 4 prongs on the centre",
@@ -338,14 +389,14 @@
   },
   "examples": {
    "build": [
-    "C0257 (piece.ring+shank.wide+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0028 (piece.ring+shank.thin+sculpted.organic+shank.resize): one_solid",
     "C0066 (piece.ring+shank.openwork+sculpted.organic): one_solid",
-    "C0028 (piece.ring+shank.thin+sculpted.organic+shank.resize): one_solid"
+    "C0119 (piece.ring+shank.wide+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "judge": [
-    "C0161 (piece.ring+shank.classic+engraving.groove): foil_ok",
+    "C0063 (piece.ring+shank.classic+pave.cylindrical): foil_ok",
     "C0066 (piece.ring+shank.openwork+sculpted.organic): piece_ok",
-    "C0306 (piece.ring+shank.classic): foil_ok"
+    "C0140 (piece.ring+shank.wide+sculpted.organic+shank.resize): foil_ok"
    ]
   },
   "follow_up": null,
@@ -354,6 +405,13 @@
  "head.signet": {
   "builder": "composed",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.333,
+    "n": 3,
+    "fail": 2,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.73,
@@ -391,28 +449,32 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0076 (piece.pendant+pave.flat+finding.jump_ring): stone_count_ok",
+    "C0120 (piece.ring+shank.wide+pave.flat+engraving.groove): stone_count_ok"
+   ],
    "build": [
-    "C0194 (piece.pendant+pave.flat+finding.bail): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0123 (piece.ring+shank.classic+pave.flat+engraving.groove): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0030 (piece.ring+shank.wide+pave.flat+engraving.groove): case exceeded 900 s or 5 GB (exit code 127)"
+    "C0016 (piece.ring+shank.classic+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0030 (piece.ring+shank.wide+pave.flat+engraving.groove): case exceeded 900 s or 5 GB (exit code 127)",
+    "C0032 (piece.pendant+pave.flat+finding.bail): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "repair": [
-    "C0145 (piece.pendant+pave.flat+finding.bail): MemoryError('std::bad_alloc')",
-    "C0124 (piece.ring+shank.classic+pave.flat): MemoryError('std::bad_alloc')"
+    "C0124 (piece.ring+shank.classic+pave.flat): MemoryError('std::bad_alloc')",
+    "C0145 (piece.pendant+pave.flat+finding.bail): MemoryError('std::bad_alloc')"
    ],
    "castability": [
-    "C0145 (piece.pendant+pave.flat+finding.bail): MemoryError()",
     "C0076 (piece.pendant+pave.flat+finding.jump_ring): MemoryError((1360310, 3), dtype('float64'))",
+    "C0122 (piece.ring+shank.classic+pave.flat): MemoryError((1158114, 3), dtype('float64'))",
     "C0124 (piece.ring+shank.classic+pave.flat): MemoryError((1679840, 3, 3), dtype('float64'))"
    ],
    "render": [
-    "C0145 (piece.pendant+pave.flat+finding.bail): MemoryError((2041058, 3, 3), dtype('float64'))",
     "C0076 (piece.pendant+pave.flat+finding.jump_ring): MemoryError((1656550, 2, 3), dtype('float64'))",
+    "C0122 (piece.ring+shank.classic+pave.flat): MemoryError((1369714, 3), dtype('float64'))",
     "C0124 (piece.ring+shank.classic+pave.flat): MemoryError((2025492, 2, 3), dtype('float64'))"
    ],
    "judge": [
-    "C0145 (piece.pendant+pave.flat+finding.bail): MemoryError((1670758, 3, 3), dtype('float64'))",
     "C0076 (piece.pendant+pave.flat+finding.jump_ring): MemoryError()",
+    "C0122 (piece.ring+shank.classic+pave.flat): MemoryError((1158114, 2, 3), dtype('float64'))",
     "C0124 (piece.ring+shank.classic+pave.flat): MemoryError()"
    ]
   },
@@ -432,9 +494,9 @@
   },
   "examples": {
    "judge": [
+    "C0012 (piece.ring+shank.classic): piece_ok",
     "C0059 (piece.ring+shank.tapered): piece_ok",
-    "C0107 (piece.ring+shank.classic): piece_ok",
-    "C0012 (piece.ring+shank.classic): piece_ok"
+    "C0100 (piece.ring+shank.tapered): piece_ok"
    ]
   },
   "follow_up": "tension head builder with spring-hardness rule per karat",
@@ -497,6 +559,13 @@
  "pave.cylindrical": {
   "builder": "built",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.0,
+    "n": 2,
+    "fail": 2,
+    "error": 0
+   },
    "build": {
     "state": "fail",
     "rate": 0.217,
@@ -534,19 +603,23 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0015 (piece.ring+shank.classic): stone_count_ok",
+    "C0162 (piece.ring+shank.wide): stone_count_ok"
+   ],
    "build": [
-    "C0065 (piece.ring+shank.classic+head.halo): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0209 (piece.bangle): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0035 (piece.ring+shank.wide+head.cluster): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0060 (piece.bangle): id_ok",
+    "C0064 (piece.ring+shank.classic+head.bezel): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "repair": [
-    "C0097 (piece.ring+shank.classic+head.halo): MemoryError((2192806, 3), dtype('float64'))",
     "C0060 (piece.bangle): MemoryError((3760986, 3), dtype('float64'))",
+    "C0097 (piece.ring+shank.classic+head.halo): MemoryError((2192806, 3), dtype('float64'))",
     "C0125 (piece.bangle): MemoryError((3667598, 2, 3), dtype('float64'))"
    ],
    "castability": [
-    "C0097 (piece.ring+shank.classic+head.halo): MemoryError()",
     "C0060 (piece.bangle): MemoryError((3760470, 3), dtype('float64'))",
+    "C0097 (piece.ring+shank.classic+head.halo): MemoryError()",
     "C0125 (piece.bangle): MemoryError()"
    ],
    "render": [
@@ -556,8 +629,8 @@
    ],
    "judge": [
     "C0060 (piece.bangle): MemoryError((3760470, 3, 3), dtype('float64'))",
-    "C0125 (piece.bangle): MemoryError((1833553, 3), dtype('float64'))",
-    "C0063 (piece.ring+shank.classic+head.prong): foil_ok"
+    "C0063 (piece.ring+shank.classic+head.prong): foil_ok",
+    "C0125 (piece.bangle): MemoryError((1833553, 3), dtype('float64'))"
    ]
   },
   "follow_up": null,
@@ -566,6 +639,13 @@
  "pave.flat": {
   "builder": "built",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.0,
+    "n": 2,
+    "fail": 2,
+    "error": 0
+   },
    "build": {
     "state": "fail",
     "rate": 0.412,
@@ -603,28 +683,32 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0076 (piece.pendant+head.signet+finding.jump_ring): stone_count_ok",
+    "C0120 (piece.ring+shank.wide+head.signet+engraving.groove): stone_count_ok"
+   ],
    "build": [
-    "C0194 (piece.pendant+head.signet+finding.bail): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0123 (piece.ring+shank.classic+head.signet+engraving.groove): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0030 (piece.ring+shank.wide+head.signet+engraving.groove): case exceeded 900 s or 5 GB (exit code 127)"
+    "C0016 (piece.ring+shank.classic+head.signet): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0030 (piece.ring+shank.wide+head.signet+engraving.groove): case exceeded 900 s or 5 GB (exit code 127)",
+    "C0032 (piece.pendant+head.signet+finding.bail): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "repair": [
-    "C0145 (piece.pendant+head.signet+finding.bail): MemoryError('std::bad_alloc')",
-    "C0124 (piece.ring+shank.classic+head.signet): MemoryError('std::bad_alloc')"
+    "C0124 (piece.ring+shank.classic+head.signet): MemoryError('std::bad_alloc')",
+    "C0145 (piece.pendant+head.signet+finding.bail): MemoryError('std::bad_alloc')"
    ],
    "castability": [
-    "C0145 (piece.pendant+head.signet+finding.bail): MemoryError()",
     "C0076 (piece.pendant+head.signet+finding.jump_ring): MemoryError((1360310, 3), dtype('float64'))",
+    "C0122 (piece.ring+shank.classic+head.signet): MemoryError((1158114, 3), dtype('float64'))",
     "C0124 (piece.ring+shank.classic+head.signet): MemoryError((1679840, 3, 3), dtype('float64'))"
    ],
    "render": [
-    "C0145 (piece.pendant+head.signet+finding.bail): MemoryError((2041058, 3, 3), dtype('float64'))",
     "C0076 (piece.pendant+head.signet+finding.jump_ring): MemoryError((1656550, 2, 3), dtype('float64'))",
+    "C0122 (piece.ring+shank.classic+head.signet): MemoryError((1369714, 3), dtype('float64'))",
     "C0124 (piece.ring+shank.classic+head.signet): MemoryError((2025492, 2, 3), dtype('float64'))"
    ],
    "judge": [
-    "C0145 (piece.pendant+head.signet+finding.bail): MemoryError((1670758, 3, 3), dtype('float64'))",
     "C0076 (piece.pendant+head.signet+finding.jump_ring): MemoryError()",
+    "C0122 (piece.ring+shank.classic+head.signet): MemoryError((1158114, 2, 3), dtype('float64'))",
     "C0124 (piece.ring+shank.classic+head.signet): MemoryError()"
    ]
   },
@@ -680,8 +764,8 @@
   "examples": {
    "build": [
     "C0017 (): id_ok",
-    "C0129 (engraving.groove): id_ok",
-    "C0209 (pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0060 (pave.cylindrical): id_ok",
+    "C0061 (engraving.groove): id_ok"
    ],
    "repair": [
     "C0060 (pave.cylindrical): MemoryError((3760986, 3), dtype('float64'))",
@@ -700,8 +784,8 @@
    ],
    "judge": [
     "C0017 (): piece_ok",
-    "C0129 (engraving.groove): piece_ok, foil_ok",
-    "C0130 (engraving.groove): piece_ok"
+    "C0060 (pave.cylindrical): MemoryError((3760470, 3, 3), dtype('float64'))",
+    "C0061 (engraving.groove): piece_ok"
    ]
   },
   "follow_up": null,
@@ -710,6 +794,13 @@
  "piece.earring_stud": {
   "builder": "composed",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.0,
+    "n": 1,
+    "fail": 1,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.833,
@@ -726,6 +817,9 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0234 (head.bezel+finding.ear_post): category_ok"
+   ],
    "build": [
     "C0050 (head.halo+finding.ear_post): gems_seated_ok",
     "C0079 (head.halo+finding.ear_post): gems_seated_ok"
@@ -742,6 +836,13 @@
  "piece.pendant": {
   "builder": "composed",
   "stages": {
+   "understand": {
+    "state": "partial",
+    "rate": 0.667,
+    "n": 6,
+    "fail": 2,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.862,
@@ -772,25 +873,29 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0076 (head.signet+pave.flat+finding.jump_ring): stone_count_ok",
+    "C0098 (head.halo+finding.jump_ring): stone_count_ok"
+   ],
    "build": [
-    "C0098 (head.halo+finding.jump_ring): gems_seated_ok",
-    "C0194 (head.signet+pave.flat+finding.bail): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0046 (head.halo+finding.bail): gems_seated_ok"
+    "C0032 (head.signet+pave.flat+finding.bail): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0046 (head.halo+finding.bail): gems_seated_ok",
+    "C0072 (head.halo+finding.jump_ring): gems_seated_ok"
    ],
    "castability": [
-    "C0145 (head.signet+pave.flat+finding.bail): MemoryError()",
+    "C0031 (head.bezel+lattice.grid+finding.bail): false_alarm",
     "C0076 (head.signet+pave.flat+finding.jump_ring): MemoryError((1360310, 3), dtype('float64'))",
-    "C0031 (head.bezel+lattice.grid+finding.bail): false_alarm"
+    "C0145 (head.signet+pave.flat+finding.bail): MemoryError()"
    ],
    "render": [
-    "C0145 (head.signet+pave.flat+finding.bail): MemoryError((2041058, 3, 3), dtype('float64'))",
     "C0076 (head.signet+pave.flat+finding.jump_ring): MemoryError((1656550, 2, 3), dtype('float64'))",
+    "C0145 (head.signet+pave.flat+finding.bail): MemoryError((2041058, 3, 3), dtype('float64'))",
     "C0265 (head.halo+finding.jump_ring): MemoryError((1357202, 3), dtype('float64'))"
    ],
    "judge": [
-    "C0145 (head.signet+pave.flat+finding.bail): MemoryError((1670758, 3, 3), dtype('float64'))",
     "C0076 (head.signet+pave.flat+finding.jump_ring): MemoryError()",
-    "C0109 (head.bezel+lattice.grid+finding.bail): piece_ok"
+    "C0109 (head.bezel+lattice.grid+finding.bail): piece_ok",
+    "C0145 (head.signet+pave.flat+finding.bail): MemoryError((1670758, 3, 3), dtype('float64'))"
    ]
   },
   "follow_up": null,
@@ -799,6 +904,13 @@
  "piece.ring": {
   "builder": "built",
   "stages": {
+   "understand": {
+    "state": "partial",
+    "rate": 0.75,
+    "n": 12,
+    "fail": 3,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.852,
@@ -822,20 +934,25 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0015 (shank.classic+pave.cylindrical): stone_count_ok",
+    "C0120 (shank.wide+head.signet+pave.flat+engraving.groove): stone_count_ok",
+    "C0162 (shank.wide+pave.cylindrical): stone_count_ok"
+   ],
    "build": [
-    "C0065 (shank.classic+head.halo+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0097 (shank.classic+head.halo+pave.cylindrical): gems_seated_ok",
-    "C0257 (shank.wide+head.prong+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0009 (shank.classic+head.halo): gems_seated_ok",
+    "C0016 (shank.classic+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0028 (shank.thin+head.prong+sculpted.organic+shank.resize): one_solid"
    ],
    "castability": [
-    "C0097 (shank.classic+head.halo+pave.cylindrical): MemoryError()",
-    "C0219 (shank.wide+head.halo): MemoryError((1666262, 3), dtype('float64'))",
-    "C0028 (shank.thin+head.prong+sculpted.organic+shank.resize): false_alarm"
+    "C0028 (shank.thin+head.prong+sculpted.organic+shank.resize): false_alarm",
+    "C0051 (shank.thin+head.bezel): false_alarm",
+    "C0057 (shank.tapered+head.halo): MemoryError((1435948, 3), dtype('float64'))"
    ],
    "judge": [
-    "C0161 (shank.classic+head.prong+engraving.groove): foil_ok",
-    "C0289 (shank.wide+head.bezel+sculpted.organic+shank.resize): foil_ok",
-    "C0305 (shank.classic+head.bezel): foil_ok"
+    "C0012 (shank.classic+head.tension): piece_ok",
+    "C0057 (shank.tapered+head.halo): MemoryError((1439278, 3, 3), dtype('float64'))",
+    "C0058 (shank.tapered+head.bar): foil_ok"
    ]
   },
   "follow_up": null,
@@ -861,14 +978,14 @@
   },
   "examples": {
    "build": [
-    "C0066 (piece.ring+shank.openwork+head.prong): one_solid",
     "C0028 (piece.ring+shank.thin+head.prong+shank.resize): one_solid",
+    "C0066 (piece.ring+shank.openwork+head.prong): one_solid",
     "C0136 (piece.ring+shank.openwork): one_solid"
    ],
    "judge": [
-    "C0289 (piece.ring+shank.wide+head.bezel+shank.resize): foil_ok",
     "C0066 (piece.ring+shank.openwork+head.prong): piece_ok",
-    "C0140 (piece.ring+shank.wide+head.prong+shank.resize): foil_ok"
+    "C0140 (piece.ring+shank.wide+head.prong+shank.resize): foil_ok",
+    "C0179 (piece.ring+shank.tapered+head.prong): foil_ok"
    ]
   },
   "follow_up": null,
@@ -877,6 +994,13 @@
  "shank.classic": {
   "builder": "built",
   "stages": {
+   "understand": {
+    "state": "partial",
+    "rate": 0.8,
+    "n": 5,
+    "fail": 1,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.849,
@@ -900,20 +1024,23 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0015 (piece.ring+pave.cylindrical): stone_count_ok"
+   ],
    "build": [
-    "C0065 (piece.ring+head.halo+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0097 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok",
-    "C0123 (piece.ring+head.signet+pave.flat+engraving.groove): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0009 (piece.ring+head.halo): gems_seated_ok",
+    "C0016 (piece.ring+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0064 (piece.ring+head.bezel+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)"
    ],
    "castability": [
     "C0097 (piece.ring+head.halo+pave.cylindrical): MemoryError()",
-    "C0124 (piece.ring+head.signet+pave.flat): MemoryError((1679840, 3, 3), dtype('float64'))",
-    "C0319 (piece.ring+head.bezel+lattice.grid): false_alarm"
+    "C0122 (piece.ring+head.signet+pave.flat): MemoryError((1158114, 3), dtype('float64'))",
+    "C0124 (piece.ring+head.signet+pave.flat): MemoryError((1679840, 3, 3), dtype('float64'))"
    ],
    "judge": [
-    "C0161 (piece.ring+head.prong+engraving.groove): foil_ok",
-    "C0305 (piece.ring+head.bezel): foil_ok",
-    "C0306 (piece.ring+head.prong): foil_ok"
+    "C0012 (piece.ring+head.tension): piece_ok",
+    "C0063 (piece.ring+head.prong+pave.cylindrical): foil_ok",
+    "C0101 (piece.ring+head.tension): piece_ok"
    ]
   },
   "follow_up": null,
@@ -984,19 +1111,19 @@
   },
   "examples": {
    "build": [
-    "C0258 (piece.ring+shank.tapered+head.bezel): one_solid",
     "C0028 (piece.ring+shank.thin+head.prong+sculpted.organic): one_solid",
-    "C0222 (piece.ring+shank.classic+head.halo): case exceeded 900 s or 5 GB (exit code -11)"
+    "C0041 (piece.ring+shank.wide+head.halo): gems_seated_ok",
+    "C0151 (piece.ring+shank.classic+head.bezel): one_solid"
    ],
    "castability": [
     "C0028 (piece.ring+shank.thin+head.prong+sculpted.organic): false_alarm",
     "C0151 (piece.ring+shank.classic+head.bezel): false_alarm",
-    "C0313 (piece.ring+shank.tapered+head.bezel): false_alarm"
+    "C0250 (piece.ring+shank.classic+head.halo): false_alarm"
    ],
    "judge": [
-    "C0289 (piece.ring+shank.wide+head.bezel+sculpted.organic): foil_ok",
-    "C0258 (piece.ring+shank.tapered+head.bezel): foil_ok",
-    "C0140 (piece.ring+shank.wide+head.prong+sculpted.organic): foil_ok"
+    "C0140 (piece.ring+shank.wide+head.prong+sculpted.organic): foil_ok",
+    "C0184 (piece.ring+shank.tapered+head.signet): foil_ok",
+    "C0250 (piece.ring+shank.classic+head.halo): foil_ok"
    ]
   },
   "follow_up": null,
@@ -1029,14 +1156,14 @@
   },
   "examples": {
    "build": [
-    "C0258 (piece.ring+head.bezel+shank.resize): one_solid",
+    "C0057 (piece.ring+head.halo): gems_seated_ok",
     "C0068 (piece.ring+head.signet+pave.flat): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0057 (piece.ring+head.halo): gems_seated_ok"
+    "C0258 (piece.ring+head.bezel+shank.resize): one_solid"
    ],
    "judge": [
-    "C0258 (piece.ring+head.bezel+shank.resize): foil_ok",
-    "C0059 (piece.ring+head.tension): piece_ok",
-    "C0236 (piece.ring+head.tension): piece_ok"
+    "C0057 (piece.ring+head.halo): MemoryError((1439278, 3, 3), dtype('float64'))",
+    "C0058 (piece.ring+head.bar): foil_ok",
+    "C0059 (piece.ring+head.tension): piece_ok"
    ]
   },
   "follow_up": null,
@@ -1083,6 +1210,13 @@
  "shank.wide": {
   "builder": "built",
   "stages": {
+   "understand": {
+    "state": "fail",
+    "rate": 0.5,
+    "n": 4,
+    "fail": 2,
+    "error": 0
+   },
    "build": {
     "state": "partial",
     "rate": 0.77,
@@ -1113,25 +1247,29 @@
    }
   },
   "examples": {
+   "understand": [
+    "C0120 (piece.ring+head.signet+pave.flat+engraving.groove): stone_count_ok",
+    "C0162 (piece.ring+pave.cylindrical): stone_count_ok"
+   ],
    "build": [
-    "C0257 (piece.ring+head.prong+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
-    "C0219 (piece.ring+head.halo): gems_seated_ok",
-    "C0030 (piece.ring+head.signet+pave.flat+engraving.groove): case exceeded 900 s or 5 GB (exit code 127)"
+    "C0030 (piece.ring+head.signet+pave.flat+engraving.groove): case exceeded 900 s or 5 GB (exit code 127)",
+    "C0035 (piece.ring+head.cluster+pave.cylindrical): case exceeded 900 s or 5 GB (exit code -11)",
+    "C0041 (piece.ring+head.halo+shank.resize): gems_seated_ok"
    ],
    "castability": [
+    "C0198 (piece.ring+head.prong+pave.cylindrical): MemoryError((2338218, 3, 3), dtype('float64'))",
     "C0219 (piece.ring+head.halo): MemoryError((1666262, 3), dtype('float64'))",
-    "C0286 (piece.ring+head.halo): MemoryError((1519416, 3), dtype('float64'))",
-    "C0287 (piece.ring+head.signet+pave.flat+engraving.groove): MemoryError((1143102, 3), dtype('float64'))"
+    "C0256 (piece.ring+head.halo+pave.cylindrical): MemoryError((3323600, 3, 3), dtype('float64'))"
    ],
    "render": [
+    "C0198 (piece.ring+head.prong+pave.cylindrical): MemoryError((2766696, 2, 3), dtype('float64'))",
     "C0219 (piece.ring+head.halo): MemoryError((1782642, 3, 3), dtype('float64'))",
-    "C0256 (piece.ring+head.halo+pave.cylindrical): MemoryError((3323600, 3), dtype('int64'))",
-    "C0198 (piece.ring+head.prong+pave.cylindrical): MemoryError((2766696, 2, 3), dtype('float64'))"
+    "C0256 (piece.ring+head.halo+pave.cylindrical): MemoryError((3323600, 3), dtype('int64'))"
    ],
    "judge": [
-    "C0289 (piece.ring+head.bezel+sculpted.organic+shank.resize): foil_ok",
-    "C0219 (piece.ring+head.halo): MemoryError()",
-    "C0140 (piece.ring+head.prong+sculpted.organic+shank.resize): foil_ok"
+    "C0090 (piece.ring+head.channel): foil_ok",
+    "C0140 (piece.ring+head.prong+sculpted.organic+shank.resize): foil_ok",
+    "C0156 (piece.ring+head.prong+engraving.groove): foil_ok"
    ]
   },
   "follow_up": null,
