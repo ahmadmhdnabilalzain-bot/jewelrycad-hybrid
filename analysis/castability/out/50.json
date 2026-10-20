@@ -1,5 +1,5 @@
 {
- "file": "release:designer/50.stl",
+ "file": "/tmp/claude-0/-home-user-jewelrycad-hybrid/f84b8268-ea01-51f8-a38c-5c8ef468c766/scratchpad/data/designer/50.stl",
  "units": "mm",
  "input_faces": 647500,
  "degenerate_faces": 661,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 6,
-  "seconds": 2.3
+  "seconds": 8.1
  },
  "kind": "necklace",
  "bbox_mm": [
@@ -56,6 +56,11 @@
    "plate_below_pave_gauge_mm2": 20.8,
    "tips_below_fail_floor": 8,
    "verdict": "warn",
+   "reasons": [
+    "8 small thin tips/rims (cosmetic)",
+    "4 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -77,10 +82,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.03,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -125,10 +132,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.067,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -150,10 +159,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.07,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -175,10 +186,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.072,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -223,10 +236,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.082,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -248,10 +263,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.084,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -273,10 +290,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.086,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -321,10 +340,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.091,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -354,6 +375,13 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "3 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 3
+   },
    "cells": 60267,
    "cell_mm": 0.3,
    "parts": 6,
@@ -1011,6 +1039,9 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "29 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.0
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -1031,7 +1062,9 @@
      "area_mm2": 0.262,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.064
+     "kind": "tip",
+     "thickness_mm": 0.064,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1052,7 +1085,9 @@
      "area_mm2": 0.608,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.078
+     "kind": "tip",
+     "thickness_mm": 0.078,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1073,7 +1108,9 @@
      "area_mm2": 0.512,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.094
+     "kind": "tip",
+     "thickness_mm": 0.094,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1391,6 +1428,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -1422,5 +1464,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 54.9
+ "extremes": {
+  "flow.hot_feeders": 3,
+  "print.cavity_mm3": 0.0
+ },
+ "seconds": 118.2
 }
