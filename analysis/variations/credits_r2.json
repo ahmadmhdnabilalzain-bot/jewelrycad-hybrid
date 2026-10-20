@@ -202,10 +202,6 @@
   {
    "when": "generate2 end",
    "balance": 1070.0
-  },
-  {
-   "when": "generate2 end",
-   "balance": 990.0
   }
  ],
  "prices": {
