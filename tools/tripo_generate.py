@@ -6,7 +6,8 @@ usage: uv run python tools/tripo_generate.py [--variant pre] [--only H1,H2] [--m
 --preprocess-only: write the preprocessed inputs of a variant and stop (no API call).
 API: https://developers.tripo3d.ai (V3; V2→V3 migration guide checked 2026-10-20)
 Reads TRIPO_API_KEY from the environment or .env (never printed). Writes <out>/<H>.glb + <H>.task.json, where
-<out> is phase0/tripo for the Phase 0 baseline and phase0b/<variant> for a variant (VARIANTS below).
+<out> is phase0/tripo for the Phase 0 baseline (--variant base) and phase0b/<variant> otherwise (VARIANTS below).
+The default variant is pre-autofix, the Phase 0b winner.
 Skips designs whose GLB already exists, so reruns don't spend credits. Before every paid task the balance is
 checked: the run stops if it is below what the remaining tasks need, or if this run would spend more than
 --budget credits.
@@ -42,6 +43,7 @@ VARIANTS = {
     'pre': ('phase0b/pre', 'phase0b-tripo-pre', True, False),  # (a) engine/preprocess.py output
     'pre-autofix': ('phase0b/pre-autofix', 'phase0b-tripo-pre-autofix', True, True),  # (b) (a) + autofix
 }
+DEFAULT_VARIANT = 'pre-autofix'  # Phase 0b winner (analysis/PHASE0B_RESULTS.md); 'base' reproduces Phase 0
 
 
 class TripoError(Exception):
@@ -165,7 +167,7 @@ def opt(args, name, default=None):
 if __name__ == '__main__':
     args = sys.argv[1:]
     model = opt(args, '--model', 'v3.1-20260211')
-    variant = opt(args, '--variant', 'base')
+    variant = opt(args, '--variant', DEFAULT_VARIANT)
     if variant not in VARIANTS:
         sys.exit(f'unknown variant {variant!r}; one of {list(VARIANTS)}')
     folder, _, pre, autofix = VARIANTS[variant]

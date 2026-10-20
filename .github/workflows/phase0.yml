@@ -20,8 +20,8 @@ on:
       variant:
         description: input variant
         type: choice
-        options: [base, pre, pre-autofix]
-        default: base
+        options: [pre-autofix, pre, base]
+        default: pre-autofix  # Phase 0b winner; base reproduces Phase 0
       only:
         description: optional designs, comma-separated, e.g. H1,H2,H3,H6
         required: false
