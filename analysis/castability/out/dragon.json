@@ -1,5 +1,5 @@
 {
- "file": "release:originals/dragon.stl",
+ "file": "/tmp/claude-0/data/originals/dragon.stl",
  "units": "mm",
  "input_faces": 1099629,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 8.6
+  "seconds": 19.5
  },
  "kind": "ring",
  "bbox_mm": [
@@ -59,7 +59,7 @@
     "below_warn": 63.34
    },
    "plate_below_pave_gauge_mm2": 737.4,
-   "tips_below_fail_floor": 23,
+   "tips_below_fail_floor": 26,
    "shank": {
     "axis": 1,
     "bore_diameter_mm": 15.53,
@@ -68,85 +68,25 @@
     "bottom_direction_deg": 287.5,
     "thickness_mm": 1.508,
     "width_mm": 4.37,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
-   "verdict": "fail",
+   "verdict": "warn",
+   "reasons": [
+    "2 wire webs below 0.18 (min 0.135 mm), within the proven range of dragon 0.135",
+    "1 plate webs below 0.18 (min 0.117 mm), within the proven range of dragon 0.117",
+    "23 small thin tips/rims (cosmetic)",
+    "51 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {
+    "web_t.wire": 0.135,
+    "web_area.wire": 9.569,
+    "web_t.plate": 0.117,
+    "web_area.plate": 3.705,
+    "shank_solid": 1.508
+   },
    "locations": [
-    {
-     "centre": [
-      9.75,
-      0.33,
-      6.39
-     ],
-     "bbox_min": [
-      8.19,
-      -1.54,
-      -1.0
-     ],
-     "bbox_max": [
-      11.19,
-      1.2,
-      10.29
-     ],
-     "area_mm2": 3.705,
-     "level": "fail",
-     "class": "plate",
-     "role": "tip",
-     "thickness_mm": 0.117,
-     "floor_mm": 0.18,
-     "below": "fail floor",
-     "area_beyond_mm2": 0.06
-    },
-    {
-     "centre": [
-      -9.91,
-      1.7,
-      1.73
-     ],
-     "bbox_min": [
-      -11.24,
-      -1.19,
-      -6.25
-     ],
-     "bbox_max": [
-      -8.3,
-      4.56,
-      10.06
-     ],
-     "area_mm2": 9.569,
-     "level": "fail",
-     "class": "wire",
-     "role": "tip",
-     "thickness_mm": 0.135,
-     "floor_mm": 0.18,
-     "below": "fail floor",
-     "area_beyond_mm2": 0.03
-    },
-    {
-     "centre": [
-      9.74,
-      1.91,
-      -2.68
-     ],
-     "bbox_min": [
-      7.43,
-      -1.45,
-      -8.63
-     ],
-     "bbox_max": [
-      10.92,
-      4.55,
-      5.31
-     ],
-     "area_mm2": 7.064,
-     "level": "fail",
-     "class": "wire",
-     "role": "tip",
-     "thickness_mm": 0.143,
-     "floor_mm": 0.18,
-     "below": "fail floor",
-     "area_beyond_mm2": 0.02
-    },
     {
      "centre": [
       4.92,
@@ -167,10 +107,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.014,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -192,10 +134,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.015,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -240,10 +184,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.019,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -265,10 +211,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.021,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -290,10 +238,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.022,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -338,10 +288,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.045,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -363,10 +315,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.053,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -411,10 +365,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.057,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -505,10 +461,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.061,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.05
+     "area_beyond_mm2": 0.05,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -530,10 +488,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.061,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -601,10 +561,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.064,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -626,10 +588,12 @@
      "level": "warn",
      "class": "shank",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.066,
      "floor_mm": 0.8,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -676,12 +640,98 @@
      "thickness_mm": 0.069,
      "floor_mm": 1.0,
      "below": "engine floor"
+    },
+    {
+     "centre": [
+      1.68,
+      0.06,
+      -11.62
+     ],
+     "bbox_min": [
+      1.24,
+      -0.08,
+      -11.73
+     ],
+     "bbox_max": [
+      2.25,
+      0.18,
+      -11.49
+     ],
+     "area_mm2": 0.306,
+     "level": "warn",
+     "class": "shank",
+     "role": "tip",
+     "kind": "tip",
+     "thickness_mm": 0.07,
+     "floor_mm": 0.8,
+     "below": "fail floor",
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
+    },
+    {
+     "centre": [
+      3.4,
+      0.25,
+      -11.21
+     ],
+     "bbox_min": [
+      2.89,
+      0.09,
+      -11.36
+     ],
+     "bbox_max": [
+      3.86,
+      0.39,
+      -11.01
+     ],
+     "area_mm2": 0.331,
+     "level": "warn",
+     "class": "shank",
+     "thickness_mm": 0.074,
+     "floor_mm": 1.0,
+     "below": "engine floor"
+    },
+    {
+     "centre": [
+      1.74,
+      -0.61,
+      -11.59
+     ],
+     "bbox_min": [
+      1.24,
+      -0.74,
+      -11.71
+     ],
+     "bbox_max": [
+      2.27,
+      -0.51,
+      -11.46
+     ],
+     "area_mm2": 0.302,
+     "level": "warn",
+     "class": "shank",
+     "role": "tip",
+     "kind": "tip",
+     "thickness_mm": 0.075,
+     "floor_mm": 0.8,
+     "below": "fail floor",
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     }
    ],
    "n_locations": 77
   },
   "flow": {
-   "verdict": "fail",
+   "verdict": "warn",
+   "reasons": [
+    "16 masses need their own feeder (0 severe)",
+    "11742 abrupt thick-to-thin steps",
+    "17 hot-spot feeders on one part, within the proven range of dragon 17"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 17
+   },
    "cells": 31351,
    "cell_mm": 0.3,
    "parts": 1,
@@ -1480,6 +1530,9 @@
     "250 debris triangles/fragments dropped",
     "71 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.003
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -1500,7 +1553,9 @@
      "area_mm2": 1.231,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.14
+     "kind": "tip",
+     "thickness_mm": 0.14,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1521,7 +1576,9 @@
      "area_mm2": 0.505,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.146
+     "kind": "tip",
+     "thickness_mm": 0.146,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1542,7 +1599,9 @@
      "area_mm2": 1.872,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.107
+     "kind": "tip",
+     "thickness_mm": 0.107,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1563,7 +1622,9 @@
      "area_mm2": 0.257,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.061
+     "kind": "tip",
+     "thickness_mm": 0.061,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1584,7 +1645,9 @@
      "area_mm2": 0.831,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.143
+     "kind": "tip",
+     "thickness_mm": 0.143,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1605,7 +1668,9 @@
      "area_mm2": 0.518,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.144
+     "kind": "tip",
+     "thickness_mm": 0.144,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1626,7 +1691,9 @@
      "area_mm2": 0.856,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.13
+     "kind": "tip",
+     "thickness_mm": 0.13,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1647,7 +1714,9 @@
      "area_mm2": 0.323,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.108
+     "kind": "tip",
+     "thickness_mm": 0.108,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1668,7 +1737,9 @@
      "area_mm2": 1.103,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.125
+     "kind": "tip",
+     "thickness_mm": 0.125,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1689,7 +1760,9 @@
      "area_mm2": 1.608,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.11
+     "kind": "tip",
+     "thickness_mm": 0.11,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1710,7 +1783,9 @@
      "area_mm2": 1.228,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.143
+     "kind": "tip",
+     "thickness_mm": 0.143,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1731,7 +1806,9 @@
      "area_mm2": 0.276,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.07
+     "kind": "tip",
+     "thickness_mm": 0.07,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1752,7 +1829,9 @@
      "area_mm2": 0.315,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.022
+     "kind": "tip",
+     "thickness_mm": 0.022,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1773,7 +1852,9 @@
      "area_mm2": 0.299,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.057
+     "kind": "tip",
+     "thickness_mm": 0.057,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1794,7 +1875,9 @@
      "area_mm2": 0.261,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.057
+     "kind": "tip",
+     "thickness_mm": 0.057,
+     "proven_ref": null
     }
    ],
    "n_min_feature_locations": 38,
@@ -1992,6 +2075,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -2022,6 +2110,15 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
- "seconds": 72.2
+ "verdict": "warn",
+ "extremes": {
+  "thickness.web_t.wire": 0.135,
+  "thickness.web_area.wire": 9.569,
+  "thickness.web_t.plate": 0.117,
+  "thickness.web_area.plate": 3.705,
+  "thickness.shank_solid": 1.508,
+  "flow.hot_feeders": 17,
+  "print.cavity_mm3": 0.003
+ },
+ "seconds": 170.7
 }

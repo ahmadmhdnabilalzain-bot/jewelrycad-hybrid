@@ -1,5 +1,5 @@
 {
- "file": "release:designer/TAKIM 6.stl",
+ "file": "/tmp/claude-0/data/designer/TAKIM 6.stl",
  "units": "mm",
  "input_faces": 1536484,
  "degenerate_faces": 63,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 8.4
+  "seconds": 23.2
  },
  "kind": "bangle",
  "bbox_mm": [
@@ -51,6 +51,10 @@
    "plate_below_pave_gauge_mm2": 7891.6,
    "tips_below_fail_floor": 0,
    "verdict": "warn",
+   "reasons": [
+    "983 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -632,6 +636,13 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "5 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 6
+   },
    "cells": 121415,
    "cell_mm": 0.3,
    "parts": 2,
@@ -1123,6 +1134,9 @@
    "reasons": [
     "3 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.0
+   },
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [
@@ -1166,6 +1180,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -1197,5 +1216,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 290.9
+ "extremes": {
+  "flow.hot_feeders": 6,
+  "print.cavity_mm3": 0.0
+ },
+ "seconds": 842.6
 }

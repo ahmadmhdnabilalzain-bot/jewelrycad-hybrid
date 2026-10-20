@@ -1,5 +1,5 @@
 {
- "file": "release:tripo/H7.glb",
+ "file": "/tmp/claude-0/data/tripo/H7.glb",
  "units": "scaled \u00d713.4501",
  "input_faces": 1885142,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 20.1
+  "seconds": 63.4
  },
  "kind": "earring",
  "bbox_mm": [
@@ -51,6 +51,13 @@
    "plate_below_pave_gauge_mm2": 15.0,
    "tips_below_fail_floor": 0,
    "verdict": "fail",
+   "reasons": [
+    "1 plate webs fail, thinnest 0.15 mm: beyond every proven file (thinnest proven web: dragon 0.117)"
+   ],
+   "extremes": {
+    "web_t.plate": 0.15,
+    "web_area.plate": 23.276
+   },
    "locations": [
     {
      "centre": [
@@ -72,16 +79,23 @@
      "level": "fail",
      "class": "plate",
      "role": "tip",
+     "kind": "web",
      "thickness_mm": 0.15,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.02
+     "area_beyond_mm2": 0.02,
+     "proven_ref": "dragon 0.117"
     }
    ],
    "n_locations": 1
   },
   "flow": {
    "verdict": "pass",
+   "reasons": [],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 270,
    "cell_mm": 0.3,
    "parts": 1,
@@ -118,8 +132,12 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "open (zero-thickness) surfaces 172.4 mm2 excluded",
     "51 debris triangles/fragments dropped",
-    "bridges or webs below 0.15 mm do not print"
+    "1 bridges/webs below 0.15 mm (thinnest 0.076) beyond every proven file"
    ],
+   "extremes": {
+    "bridge_t.any": 0.076,
+    "bridge_area.any": 10.381
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -140,7 +158,9 @@
      "area_mm2": 10.381,
      "level": "fail",
      "role": "bridge",
-     "thickness_mm": 0.076
+     "kind": "bridge",
+     "thickness_mm": 0.076,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -161,7 +181,9 @@
      "area_mm2": 0.368,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.082
+     "kind": "tip",
+     "thickness_mm": 0.082,
+     "proven_ref": null
     }
    ],
    "n_min_feature_locations": 2,
@@ -227,6 +249,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -258,5 +285,12 @@
   }
  },
  "verdict": "fail",
- "seconds": 22.6
+ "extremes": {
+  "thickness.web_t.plate": 0.15,
+  "thickness.web_area.plate": 23.276,
+  "flow.hot_feeders": 1,
+  "print.bridge_t.any": 0.076,
+  "print.bridge_area.any": 10.381
+ },
+ "seconds": 69.5
 }

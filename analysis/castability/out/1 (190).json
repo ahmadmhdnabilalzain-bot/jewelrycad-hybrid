@@ -1,5 +1,5 @@
 {
- "file": "release:originals/1 (190).stl",
+ "file": "/tmp/claude-0/data/originals/1 (190).stl",
  "units": "mm",
  "input_faces": 22144,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.2
+  "seconds": 0.4
  },
  "kind": "ring",
  "bbox_mm": [
@@ -63,14 +63,27 @@
     "bottom_direction_deg": 267.5,
     "thickness_mm": 1.02,
     "width_mm": 1.33,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 1.02
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "1 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 4552,
    "cell_mm": 0.3,
    "parts": 1,
@@ -143,6 +156,7 @@
    "reasons": [
     "210 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -158,6 +172,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -189,5 +208,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 4.2
+ "extremes": {
+  "thickness.shank_solid": 1.02,
+  "flow.hot_feeders": 2
+ },
+ "seconds": 6.5
 }

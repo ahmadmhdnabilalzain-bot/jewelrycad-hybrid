@@ -1,5 +1,5 @@
 {
- "file": "release:designer/51.stl",
+ "file": "/tmp/claude-0/data/designer/51.stl",
  "units": "mm",
  "input_faces": 647176,
  "degenerate_faces": 419,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 5,
-  "seconds": 2.8
+  "seconds": 8.1
  },
  "kind": "necklace",
  "bbox_mm": [
@@ -56,6 +56,11 @@
    "plate_below_pave_gauge_mm2": 8.6,
    "tips_below_fail_floor": 2,
    "verdict": "warn",
+   "reasons": [
+    "2 small thin tips/rims (cosmetic)",
+    "8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -77,10 +82,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.065,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -102,10 +109,12 @@
      "level": "warn",
      "class": "wire",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.067,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -296,6 +305,13 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "2 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 61801,
    "cell_mm": 0.3,
    "parts": 5,
@@ -881,6 +897,9 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "21 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.0
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -1178,6 +1197,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -1209,5 +1233,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 59.3
+ "extremes": {
+  "flow.hot_feeders": 2,
+  "print.cavity_mm3": 0.0
+ },
+ "seconds": 153.3
 }

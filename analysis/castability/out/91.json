@@ -1,5 +1,5 @@
 {
- "file": "release:designer/91.stl",
+ "file": "/tmp/claude-0/data/designer/91.stl",
  "units": "mm",
  "input_faces": 200004,
  "degenerate_faces": 3,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 1.1
+  "seconds": 2.2
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -68,6 +68,11 @@
     ]
    },
    "verdict": "warn",
+   "reasons": [
+    "1 small thin tips/rims (cosmetic)",
+    "44 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -89,10 +94,12 @@
      "level": "warn",
      "class": "plate",
      "role": "tip",
+     "kind": "tip",
      "thickness_mm": 0.102,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": null
     },
     {
      "centre": [
@@ -651,6 +658,14 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "8 masses need their own feeder (0 severe)",
+    "191 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 9
+   },
    "cells": 170476,
    "cell_mm": 0.3,
    "parts": 3,
@@ -1519,6 +1534,9 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "6 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.0
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -1610,6 +1628,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -1647,5 +1670,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 211.3
+ "extremes": {
+  "flow.hot_feeders": 9,
+  "print.cavity_mm3": 0.0
+ },
+ "seconds": 551.2
 }

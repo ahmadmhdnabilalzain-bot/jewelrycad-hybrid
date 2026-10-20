@@ -1,5 +1,5 @@
 {
- "file": "release:originals/GLBR-0020.stl",
+ "file": "/tmp/claude-0/data/originals/GLBR-0020.stl",
  "units": "mm",
  "input_faces": 43330,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 5,
-  "seconds": 0.1
+  "seconds": 0.3
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -63,6 +63,10 @@
     ]
    },
    "verdict": "warn",
+   "reasons": [
+    "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -115,6 +119,13 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "3 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 14457,
    "cell_mm": 0.3,
    "parts": 5,
@@ -279,6 +290,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -294,6 +306,13 @@
   },
   "clearance": {
    "verdict": "warn",
+   "reasons": [
+    "2 thin prongs"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -378,5 +397,8 @@
   }
  },
  "verdict": "warn",
- "seconds": 5.2
+ "extremes": {
+  "flow.hot_feeders": 2
+ },
+ "seconds": 13.8
 }

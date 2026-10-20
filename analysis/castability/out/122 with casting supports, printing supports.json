@@ -1,5 +1,5 @@
 {
- "file": "release:extracted/turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al/alareefi3d/turkish-earring-exclusive-for-the-first-time/122 with casting supports, printing supports.stl",
+ "file": "/tmp/claude-0/data/extracted/turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al/alareefi3d/turkish-earring-exclusive-for-the-first-time/122 with casting supports, printing supports.stl",
  "units": "mm",
  "input_faces": 104906,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.4
+  "seconds": 1.0
  },
  "kind": "earring + sprue tree",
  "bbox_mm": [
@@ -56,11 +56,21 @@
    "plate_below_pave_gauge_mm2": 324.5,
    "tips_below_fail_floor": 0,
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {},
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "11 masses need their own feeder (0 severe)",
+    "2 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 12
+   },
    "cells": 39635,
    "cell_mm": 0.3,
    "parts": 1,
@@ -610,6 +620,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -625,6 +636,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -656,5 +672,8 @@
   }
  },
  "verdict": "warn",
- "seconds": 34.2
+ "extremes": {
+  "flow.hot_feeders": 12
+ },
+ "seconds": 94.2
 }

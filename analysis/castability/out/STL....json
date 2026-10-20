@@ -1,5 +1,5 @@
 {
- "file": "release:extracted/mermaid_rar_out/STL....stl",
+ "file": "/tmp/claude-0/data/extracted/goddess-of-the-sea/CreatorWorld/jcr-1009-goddess-of-the-sea-sterling-mermaid-ring/STL....stl",
  "units": "mm",
  "input_faces": 447628,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 3.6
+  "seconds": 7.6
  },
  "kind": "ring",
  "bbox_mm": [
@@ -80,14 +80,28 @@
     "bottom_direction_deg": 307.5,
     "thickness_mm": 1.399,
     "width_mm": 4.67,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 1.399
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "11 masses need their own feeder (0 severe)",
+    "665 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 12
+   },
    "cells": 30599,
    "cell_mm": 0.3,
    "parts": 1,
@@ -699,6 +713,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -714,6 +729,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -751,5 +771,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 23.2
+ "extremes": {
+  "thickness.shank_solid": 1.399,
+  "flow.hot_feeders": 12
+ },
+ "seconds": 58.8
 }

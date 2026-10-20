@@ -1,5 +1,5 @@
 {
- "file": "release:originals/GLBR-0031.stl",
+ "file": "/tmp/claude-0/data/originals/GLBR-0031.stl",
  "units": "mm",
  "input_faces": 87764,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 33,
-  "seconds": 0.5
+  "seconds": 1.2
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -56,6 +56,10 @@
    "plate_below_pave_gauge_mm2": 1.1,
    "tips_below_fail_floor": 0,
    "verdict": "warn",
+   "reasons": [
+    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -85,6 +89,14 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "8 masses need their own feeder (0 severe)",
+    "3 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 83006,
    "cell_mm": 0.3,
    "parts": 33,
@@ -1149,6 +1161,7 @@
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "2 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [
     {
      "centre": [
@@ -1185,6 +1198,13 @@
   },
   "clearance": {
    "verdict": "warn",
+   "reasons": [
+    "26 gaps, min 0.2422 mm, under the 0.3 rule"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": 0.2422
+   },
    "fusing_pairs": [
     {
      "bodies": [
@@ -1477,5 +1497,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 37.7
+ "extremes": {
+  "flow.hot_feeders": 2,
+  "clearance.gap": 0.2422
+ },
+ "seconds": 84.5
 }

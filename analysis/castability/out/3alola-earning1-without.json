@@ -1,5 +1,5 @@
 {
- "file": "release:extracted/3alola-earning1/3alola-earning1-without.stl",
+ "file": "/tmp/claude-0/data/extracted/3alola-earning1/3alola-earning1-without.stl",
  "units": "cm\u2192mm (max extent < 8)",
  "input_faces": 990264,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 5.1
+  "seconds": 12.7
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -56,11 +56,20 @@
    "plate_below_pave_gauge_mm2": 0.0,
    "tips_below_fail_floor": 0,
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {},
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "54 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 37011,
    "cell_mm": 0.3,
    "parts": 1,
@@ -515,6 +524,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -530,6 +540,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -561,5 +576,8 @@
   }
  },
  "verdict": "warn",
- "seconds": 33.3
+ "extremes": {
+  "flow.hot_feeders": 1
+ },
+ "seconds": 75.9
 }

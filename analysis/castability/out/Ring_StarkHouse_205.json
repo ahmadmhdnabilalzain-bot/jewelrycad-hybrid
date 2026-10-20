@@ -1,5 +1,5 @@
 {
- "file": "release:extracted/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl",
+ "file": "/tmp/claude-0/data/extracted/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl",
  "units": "cm\u2192mm (max extent < 8)",
  "input_faces": 386420,
  "degenerate_faces": 8,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 15,
-  "seconds": 1.7
+  "seconds": 4.1
  },
  "kind": "ring",
  "bbox_mm": [
@@ -68,14 +68,27 @@
     "bottom_direction_deg": 202.5,
     "thickness_mm": 1.674,
     "width_mm": 6.51,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 1.674
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "304 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 21563,
    "cell_mm": 0.3,
    "parts": 15,
@@ -470,6 +483,7 @@
    "reasons": [
     "4 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -485,6 +499,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -516,5 +535,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 17.5
+ "extremes": {
+  "thickness.shank_solid": 1.674,
+  "flow.hot_feeders": 1
+ },
+ "seconds": 43.0
 }

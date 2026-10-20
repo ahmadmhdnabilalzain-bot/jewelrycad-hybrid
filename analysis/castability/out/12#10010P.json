@@ -1,5 +1,5 @@
 {
- "file": "release:originals/12#10010P.stl",
+ "file": "/tmp/claude-0/data/originals/12#10010P.stl",
  "units": "mm",
  "input_faces": 67594,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 2,
-  "seconds": 0.2
+  "seconds": 0.8
  },
  "kind": "earring",
  "bbox_mm": [
@@ -56,11 +56,21 @@
    "plate_below_pave_gauge_mm2": 2.9,
    "tips_below_fail_floor": 0,
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {},
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "2 masses need their own feeder (0 severe)",
+    "3 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 3
+   },
    "cells": 5782,
    "cell_mm": 0.3,
    "parts": 2,
@@ -292,6 +302,7 @@
    "reasons": [
     "3 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -306,7 +317,14 @@
    "inverted_placeholders_removed": []
   },
   "clearance": {
-   "verdict": "fail",
+   "verdict": "warn",
+   "reasons": [
+    "1 gaps, min 0.0382 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": 0.0382
+   },
    "fusing_pairs": [
     {
      "bodies": [
@@ -319,7 +337,7 @@
       11.029,
       -0.72
      ],
-     "level": "fail"
+     "level": "warn"
     }
    ],
    "n_fusing_pairs": 1,
@@ -351,6 +369,10 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
- "seconds": 3.7
+ "verdict": "warn",
+ "extremes": {
+  "flow.hot_feeders": 3,
+  "clearance.gap": 0.0382
+ },
+ "seconds": 12.7
 }

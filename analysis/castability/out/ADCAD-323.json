@@ -1,5 +1,5 @@
 {
- "file": "release:extracted/emerald-cut-diamond-eternity-band-ring20260910-1-e3ttin/CADia/emerald-cut-diamond-eternity-band-ring/ADCAD-323.stl",
+ "file": "/tmp/claude-0/data/extracted/emerald-cut-diamond-eternity-band-ring20260910-1-e3ttin/CADia/emerald-cut-diamond-eternity-band-ring/ADCAD-323.stl",
  "units": "mm",
  "input_faces": 27598,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.1
+  "seconds": 0.3
  },
  "kind": "ring",
  "bbox_mm": [
@@ -68,9 +68,17 @@
     "bottom_direction_deg": 217.5,
     "thickness_mm": 1.854,
     "width_mm": 2.33,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "warn",
+   "reasons": [
+    "4 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {
+    "shank_solid": 1.854
+   },
    "locations": [
     {
      "centre": [
@@ -169,6 +177,14 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "1 masses need their own feeder (0 severe)",
+    "3 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 8520,
    "cell_mm": 0.3,
    "parts": 1,
@@ -289,6 +305,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -304,6 +321,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -335,5 +357,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 4.8
+ "extremes": {
+  "thickness.shank_solid": 1.854,
+  "flow.hot_feeders": 2
+ },
+ "seconds": 11.4
 }

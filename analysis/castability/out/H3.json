@@ -1,5 +1,5 @@
 {
- "file": "release:tripo/H3.glb",
+ "file": "/tmp/claude-0/data/tripo/H3.glb",
  "units": "scaled \u00d718.8135",
  "input_faces": 1967781,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 6.8
+  "seconds": 20.7
  },
  "kind": "ring",
  "bbox_mm": [
@@ -60,6 +60,13 @@
     "width_mm": 1.71
    },
    "verdict": "fail",
+   "reasons": [
+    "1 plate webs fail, thinnest 0.084 mm: beyond every proven file (thinnest proven web: dragon 0.117)"
+   ],
+   "extremes": {
+    "web_t.plate": 0.084,
+    "web_area.plate": 90.705
+   },
    "locations": [
     {
      "centre": [
@@ -81,16 +88,25 @@
      "level": "fail",
      "class": "plate",
      "role": "tip",
+     "kind": "web",
      "thickness_mm": 0.084,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "proven_ref": "dragon 0.117"
     }
    ],
    "n_locations": 1
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "3 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 19.549999999999997,
+   "extremes": {
+    "hot_feeders": 4
+   },
    "cells": 4788,
    "cell_mm": 0.3,
    "parts": 1,
@@ -224,8 +240,12 @@
    "reasons": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "1 debris triangles/fragments dropped",
-    "bridges or webs below 0.15 mm do not print"
+    "1 bridges/webs below 0.15 mm (thinnest 0.084) beyond every proven file (proven: EE2 0.097)"
    ],
+   "extremes": {
+    "web_t.any": 0.084,
+    "web_area.any": 90.201
+   },
    "min_feature_locations": [
     {
      "centre": [
@@ -246,7 +266,9 @@
      "area_mm2": 90.201,
      "level": "fail",
      "role": "tip",
-     "thickness_mm": 0.084
+     "kind": "web",
+     "thickness_mm": 0.084,
+     "proven_ref": "EE2 0.097"
     }
    ],
    "n_min_feature_locations": 1,
@@ -263,6 +285,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -294,5 +321,12 @@
   }
  },
  "verdict": "fail",
- "seconds": 21.4
+ "extremes": {
+  "thickness.web_t.plate": 0.084,
+  "thickness.web_area.plate": 90.705,
+  "flow.hot_feeders": 4,
+  "print.web_t.any": 0.084,
+  "print.web_area.any": 90.201
+ },
+ "seconds": 60.3
 }
