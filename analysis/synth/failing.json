@@ -51,15 +51,8 @@
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 2,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.75,
-    "n": 12,
-    "fail": 3,
-    "error": 0
+    "fail": 1,
+    "error": 1
    }
   },
   "examples": {
@@ -67,13 +60,8 @@
     "C0234 (piece.earring_stud+head.bezel): category_ok"
    ],
    "build": [
-    "C0050 (piece.earring_stud+head.halo): gems_seated_ok",
+    "C0050 (piece.earring_stud+head.halo): case exceeded 900 s or 5 GB (exit code 1)",
     "C0079 (piece.earring_stud+head.halo): gems_seated_ok"
-   ],
-   "judge": [
-    "C0050 (piece.earring_stud+head.halo): foil_ok",
-    "C0082 (piece.earring_stud+head.bezel): foil_ok",
-    "C0226 (piece.earring_stud+head.bezel): foil_ok"
    ]
   },
   "follow_up": null,
@@ -123,9 +111,9 @@
    },
    "judge": {
     "state": "partial",
-    "rate": 0.758,
+    "rate": 0.79,
     "n": 62,
-    "fail": 15,
+    "fail": 13,
     "error": 0
    }
   },
@@ -136,14 +124,14 @@
    "judge": [
     "C0289 (piece.ring+shank.wide+sculpted.organic+shank.resize): foil_ok",
     "C0305 (piece.ring+shank.classic): foil_ok",
-    "C0082 (piece.earring_stud+finding.ear_post): foil_ok"
+    "C0258 (piece.ring+shank.tapered+shank.resize): foil_ok"
    ]
   },
   "follow_up": null,
   "pending": null
  },
  "head.channel": {
-  "builder": "composed",
+  "builder": "built",
   "stages": {
    "judge": {
     "state": "partial",
@@ -158,7 +146,7 @@
     "C0090 (piece.ring+shank.wide): foil_ok"
    ]
   },
-  "follow_up": "channel-setting builder (rails, seats, lips over the girdle)",
+  "follow_up": null,
   "pending": null
  },
  "head.halo": {
@@ -175,14 +163,21 @@
     "state": "fail",
     "rate": 0.0,
     "n": 19,
-    "fail": 19,
+    "fail": 18,
+    "error": 1
+   },
+   "repair": {
+    "state": "partial",
+    "rate": 0.833,
+    "n": 18,
+    "fail": 3,
     "error": 0
    },
    "judge": {
     "state": "partial",
-    "rate": 0.842,
-    "n": 19,
-    "fail": 3,
+    "rate": 0.889,
+    "n": 18,
+    "fail": 2,
     "error": 0
    }
   },
@@ -193,10 +188,14 @@
    "build": [
     "C0065 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
-    "C0050 (piece.earring_stud+finding.ear_post): gems_seated_ok"
+    "C0050 (piece.earring_stud+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)"
+   ],
+   "repair": [
+    "C0046 (piece.pendant+finding.bail): volume_ok",
+    "C0256 (piece.ring+shank.wide+pave.cylindrical): id_ok",
+    "C0185 (piece.ring+shank.wide+pave.cylindrical): id_ok"
    ],
    "judge": [
-    "C0050 (piece.earring_stud+finding.ear_post): foil_ok",
     "C0256 (piece.ring+shank.wide+pave.cylindrical): foil_ok",
     "C0250 (piece.ring+shank.classic+shank.resize): foil_ok"
    ]
@@ -226,7 +225,7 @@
   "pending": null
  },
  "head.signet": {
-  "builder": "composed",
+  "builder": "built",
   "stages": {
    "understand": {
     "state": "fail",
@@ -253,11 +252,11 @@
     "C0184 (piece.ring+shank.tapered+shank.resize): foil_ok"
    ]
   },
-  "follow_up": "signet table builder (flat/cushion/oval tables blended into the shoulders)",
+  "follow_up": null,
   "pending": null
  },
  "head.tension": {
-  "builder": "composed",
+  "builder": "built",
   "stages": {
    "judge": {
     "state": "fail",
@@ -274,7 +273,7 @@
     "C0012 (piece.ring+shank.classic): piece_ok"
    ]
   },
-  "follow_up": "tension head builder with spring-hardness rule per karat",
+  "follow_up": null,
   "pending": null
  },
  "lattice.grid": {
@@ -335,6 +334,13 @@
     "fail": 10,
     "error": 0
    },
+   "repair": {
+    "state": "partial",
+    "rate": 0.913,
+    "n": 23,
+    "fail": 2,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.609,
@@ -352,6 +358,10 @@
     "C0065 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0209 (piece.bangle): id_ok"
+   ],
+   "repair": [
+    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
+    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
    ],
    "judge": [
     "C0209 (piece.bangle): piece_ok",
@@ -436,15 +446,8 @@
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 2,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.75,
-    "n": 12,
-    "fail": 3,
-    "error": 0
+    "fail": 1,
+    "error": 1
    }
   },
   "examples": {
@@ -452,13 +455,8 @@
     "C0234 (head.bezel+finding.ear_post): category_ok"
    ],
    "build": [
-    "C0050 (head.halo+finding.ear_post): gems_seated_ok",
+    "C0050 (head.halo+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)",
     "C0079 (head.halo+finding.ear_post): gems_seated_ok"
-   ],
-   "judge": [
-    "C0050 (head.halo+finding.ear_post): foil_ok",
-    "C0082 (head.bezel+finding.ear_post): foil_ok",
-    "C0226 (head.bezel+finding.ear_post): foil_ok"
    ]
   },
   "follow_up": null,
@@ -603,13 +601,6 @@
    ]
   },
   "follow_up": null,
-  "pending": null
- },
- "shank.euro_knife": {
-  "builder": "missing",
-  "stages": {},
-  "examples": {},
-  "follow_up": "section profiles beyond flat/D: knife edge, euro square bottom, comfort fit",
   "pending": null
  },
  "shank.openwork": {
