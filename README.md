@@ -21,6 +21,9 @@ live here. Nothing important exists only on someone's laptop.
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
 | Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
+| **What the engine can and cannot build, per building block** (ledger #49) | [`analysis/COVERAGE.md`](analysis/COVERAGE.md), blocks in [`knowledge/coverage/building_blocks.yaml`](knowledge/coverage/building_blocks.yaml) |
+| Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py`, workflow `synth` |
+| The fixed hard benchmark and its one-time Tripo budget; the Tripo cache | [`analysis/BENCHMARK_POLICY.md`](analysis/BENCHMARK_POLICY.md), `engine/tripo_cache.py` (release `tripo-cache`) |
 | The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
@@ -78,6 +81,7 @@ live here. Nothing important exists only on someone's laptop.
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
+| Every paid Tripo output, content-addressed (sha256 of photo + model + settings): never paid twice | release **`tripo-cache`** (`engine/tripo_cache.py`) |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
 Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then

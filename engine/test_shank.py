@@ -50,6 +50,13 @@ for us, fam, wb, tb, wt, tt, open_deg in ((5, 'classic', 2.5, 1.8, 3.4, 2.2, 0),
     assert abs(dome) < 0.002, 'flat inside, starts at r = ID/2'
     assert m.is_watertight and m.volume > 0
 
+# large sizes: the bore chord sag reached 0.052 at US 12+ and the measured ID was 0.10 small (found by engine/synth.py)
+for us in (12, 13):
+    d = S.ring_size_to_id(us=us)
+    err = S.measure_id(S.make_shank(d, 'classic')) - d
+    print(f'US{us} classic default: ID err {err:+.4f}')
+    assert abs(err) <= 0.01, f'US{us} ID'
+
 # openwork: only the solid sizing segment (~8 mm of arc) at the bottom
 d = S.ring_size_to_id(us=7)
 m = S.make_shank(d, 'openwork')

@@ -1,0 +1,119 @@
+# The fixed hard benchmark (ledger #49, analysis/BENCHMARK_POLICY.md). Each design is generated through Tripo ONCE,
+# through the cache (engine/tripo_cache.py); every later engine change re-runs it at zero credits.
+# blocks: the building blocks (knowledge/coverage/building_blocks.yaml) the design exercises; the self-check
+# engine/test_synth.py asserts every block appears at least 3 times.
+# truth: how the result is scored. designer_stl = a designer STL exists (training pair: geometry is scored;
+# holdout: sealed, revealed only by the score stage after generation); judge_only = public photo, scored by the
+# calibrated judge + castability + size (no STL exists).
+# status: cached = its Tripo output is already in the cache (paid); to_generate = paid once, when the run happens.
+schema_version: 1
+variant: pre-autofix        # engine/preprocess.py + enable_image_autofix, v3.1 detailed (the Phase 0b winner)
+model: v3.1-20260211
+credits_per_design: 40      # measured: Phase 0 and 0b, 40 credits per v3.1 detailed generation
+
+designs:
+  # ---- sealed blind holdouts (analysis/BLIND_HOLDOUT.md); targets revealed only by the score stage --------------
+  - {id: H1, source: blind-holdout-v1, truth: designer_stl, status: cached, desc: "halo solitaire, pavé shank",
+     blocks: [piece.ring, shank.classic, shank.resize, head.halo, head.prong, pave.cylindrical]}
+  - {id: H2, source: blind-holdout-v1, truth: designer_stl, status: cached, desc: "rose-gold wave ring, pavé marquise cluster",
+     blocks: [piece.ring, shank.thin, shank.resize, head.cluster, pave.freeform, sculpted.organic]}
+  - {id: H3, source: blind-holdout-v1, truth: designer_stl, status: cached, desc: "rose-gold open bow ring, pavé loops",
+     blocks: [piece.ring, shank.thin, shank.split, shank.resize, pave.freeform, openwork.pierced]}
+  - {id: H4, source: blind-holdout-v1, truth: designer_stl, status: to_generate, desc: "chain bracelet, three halo stations",
+     blocks: [link.chain_clasp, head.halo, finding.jump_ring]}
+  - {id: H5, source: blind-holdout-v1, truth: designer_stl, status: to_generate, desc: "butterfly Y-necklace on chain",
+     blocks: [piece.pendant, sculpted.organic, link.chain_clasp, finding.jump_ring, pave.freeform]}
+  - {id: H6, source: blind-holdout-v1, truth: designer_stl, status: cached, desc: "princess 4-prong solitaire, pavé shank",
+     blocks: [piece.ring, shank.classic, shank.resize, head.prong, pave.cylindrical]}
+  - {id: H7, source: blind-holdout-v1, truth: designer_stl, status: to_generate, desc: "flower drop earrings on hook",
+     blocks: [finding.ear_hook, head.cluster, finding.jump_ring]}
+
+  # ---- complex public designs (release bench-complex-v1, PR #53 / analysis/COMPLEX_BENCHMARK.md) -------------
+  - {id: CB01, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Cartier Panthère ring, bypass",
+     blocks: [piece.ring, sculpted.organic, pave.freeform, shank.split, head.bezel]}
+  - {id: CB02, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Bulgari Serpenti Viper ring",
+     blocks: [piece.ring, sculpted.organic, pave.freeform, texture.surface, shank.twisted]}
+  - {id: CB03, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Boucheron hedgehog ring",
+     blocks: [piece.ring, sculpted.organic, pave.freeform, texture.surface, head.bezel]}
+  - {id: CB04, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "David Webb double lion head",
+     blocks: [piece.ring, sculpted.organic, texture.surface, shank.split]}
+  - {id: CB05, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "David Webb tiger ring, enamel",
+     blocks: [piece.ring, sculpted.organic, pave.freeform, engraving.groove, head.bezel]}
+  - {id: CB07, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Buccellati engraved openwork ring",
+     blocks: [piece.ring, openwork.pierced, engraving.groove, texture.surface, shank.wide]}
+  - {id: CB08, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Art Nouveau mermaid ring",
+     blocks: [piece.ring, sculpted.organic, shank.split]}
+  - {id: CB09, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "VCA Lotus between-the-finger",
+     blocks: [piece.ring, pave.freeform, sculpted.organic, shank.split, head.cluster]}
+  - {id: CB10, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Buccellati Ramage sphere pendant",
+     blocks: [piece.pendant, lattice.grid, filigree.scroll, finding.bail]}
+  - {id: CB11, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "openwork lattice dome ring",
+     blocks: [piece.ring, lattice.grid, shank.classic, shank.resize]}
+  - {id: CB12, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Byzantine filigree grapevine ring",
+     blocks: [piece.ring, filigree.scroll, openwork.pierced, shank.thin]}
+  - {id: CB13, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "deep-carved crest signet",
+     blocks: [piece.ring, head.signet, engraving.groove, shank.tapered, shank.resize]}
+  - {id: CB14, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "hand-engraved lion signet",
+     blocks: [piece.ring, head.signet, engraving.groove, shank.tapered]}
+  - {id: CB16, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Cartier Panthère pendant",
+     blocks: [piece.pendant, sculpted.organic, pave.freeform, finding.bail, head.bezel]}
+  - {id: CB17, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Panthère earrings, paved, posts",
+     blocks: [piece.earring_stud, sculpted.organic, pave.freeform, finding.ear_post]}
+  - {id: CB18, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Buccellati Hawaii chandelier earrings",
+     blocks: [link.chain_clasp, finding.ear_hook, texture.surface]}
+  - {id: CB19, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Buccellati Ramage earrings",
+     blocks: [piece.earring_stud, openwork.pierced, lattice.grid, link.hinge, finding.ear_post]}
+  - {id: CB20, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Bulgari Serpenti bracelet",
+     blocks: [piece.bangle, sculpted.organic, pave.freeform, texture.surface]}
+  - {id: CB21, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Cartier double panther bangle",
+     blocks: [piece.bangle, sculpted.organic, head.bezel]}
+  - {id: CB22, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "Victorian double snake bangle",
+     blocks: [piece.bangle, link.hinge, sculpted.organic, head.prong, engraving.groove]}
+  - {id: CB23, source: bench-complex-v1, truth: judge_only, status: to_generate, desc: "floral cluster line bracelet",
+     blocks: [head.cluster, link.hinge, link.chain_clasp]}
+
+  # ---- decoded training pairs (training-data-v1): the designer STL is the answer, so geometry is scored --------
+  - {id: ring008, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "split wire ring, pin lattice eye",
+     blocks: [piece.ring, shank.split, shank.thin, lattice.grid]}
+  - {id: rg112, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "oval signet, scroll engraving",
+     blocks: [piece.ring, head.signet, engraving.groove, shank.tapered, shank.resize]}
+  - {id: fivestone, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "five-stone bar ring",
+     blocks: [piece.ring, head.bar, shank.classic, shank.resize]}
+  - {id: rg154, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "3 open leaves, rail pavé",
+     blocks: [piece.ring, head.prong, pave.cylindrical, openwork.pierced, shank.split, head.bar]}
+  - {id: rg168, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "halo disc, crossover shank",
+     blocks: [piece.ring, head.halo, shank.split, shank.thin]}
+  - {id: rg173, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "bypass, tube bezel + cluster",
+     blocks: [piece.ring, head.bezel, head.cluster, shank.split, shank.thin]}
+  - {id: rg193, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "ginkgo honeycomb lattice + cluster",
+     blocks: [piece.ring, lattice.grid, head.cluster, shank.openwork]}
+  - {id: rg230, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "filigree scroll curls, bezel",
+     blocks: [piece.ring, filigree.scroll, head.bezel, shank.openwork]}
+  - {id: scrollband, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "9 mm acanthus relief band",
+     blocks: [piece.ring, shank.wide, engraving.groove, texture.surface, shank.resize]}
+  - {id: pavedome, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "pavé tile dome",
+     blocks: [piece.ring, pave.flat, pave.freeform, shank.classic]}
+  - {id: mermaid, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "mermaid, d10 centre, ~100 pavé",
+     blocks: [piece.ring, sculpted.organic, pave.freeform, head.prong, shank.openwork]}
+  - {id: glbr0031, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "princess box-link tennis bracelet",
+     blocks: [head.prong, link.hinge, link.chain_clasp, head.channel]}
+  - {id: neck10010, source: training-data-v1, truth: designer_stl, status: to_generate, desc: "key pendant, star lattice, bail",
+     blocks: [piece.pendant, lattice.grid, head.bezel, finding.bail, finding.jump_ring]}
+
+  # ---- new public designs for blocks no existing design covers 3 times (fetched like bench-complex-v1) ---------
+  - {id: N1, source: new, truth: judge_only, status: to_generate, desc: "channel-set round eternity band, knife-edge",
+     blocks: [piece.ring, head.channel, shank.wide, shank.euro_knife]}
+  - {id: N2, source: new, truth: judge_only, status: to_generate, desc: "tension-set solitaire, square (euro) shank",
+     blocks: [piece.ring, head.tension, shank.euro_knife, shank.resize]}
+  - {id: N3, source: new, truth: judge_only, status: to_generate, desc: "channel-set baguette half-eternity, tapered knife edge",
+     blocks: [piece.ring, head.channel, shank.tapered, shank.euro_knife]}
+  - {id: N4, source: new, truth: judge_only, status: to_generate, desc: "tension ring with bypass ends",
+     blocks: [piece.ring, head.tension, shank.split, shank.twisted]}
+  - {id: N5, source: new, truth: judge_only, status: to_generate, desc: "tension-set pendant on a fixed bail",
+     blocks: [piece.pendant, head.tension, finding.bail, head.bar]}
+  - {id: N6, source: new, truth: judge_only, status: to_generate, desc: "basket diamond studs (push backs)",
+     blocks: [piece.earring_stud, head.prong, finding.ear_post, finding.ear_hook]}
+  - {id: N7, source: new, truth: judge_only, status: to_generate, desc: "rope-twist bangle with pavé bar and hinge",
+     blocks: [piece.bangle, shank.twisted, head.bar, pave.flat, link.hinge, filigree.scroll]}
+  - {id: N8, source: new, truth: judge_only, status: to_generate, desc: "cuff bangle with a flat pavé plate, hammered",
+     blocks: [piece.bangle, head.signet, pave.flat, texture.surface]}

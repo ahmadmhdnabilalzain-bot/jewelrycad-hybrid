@@ -173,7 +173,7 @@ def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bot
     v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.3)
     r_in = id_mm / 2
     r = np.hypot(v[:, 0], v[:, 2])
-    bore = (r < r_in) & (r > r_in - 0.05)
+    bore = (r < r_in) & (r > r_in - 0.15)  # chord sag reaches 0.052 at US 12+ (engine/synth.py found it)
     v[bore, 0] *= r_in / r[bore]
     v[bore, 2] *= r_in / r[bore]
     return trimesh.Trimesh(v, f, process=True)
