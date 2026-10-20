@@ -1,32 +1,8 @@
 {
  "engraving.groove": {
   "builder": "missing",
-  "stages": {
-   "understand": {
-    "state": "partial",
-    "rate": 0.667,
-    "n": 3,
-    "fail": 1,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.727,
-    "n": 44,
-    "fail": 12,
-    "error": 0
-   }
-  },
-  "examples": {
-   "understand": [
-    "C0120 (piece.ring+shank.wide+head.signet+pave.flat): stone_count_ok"
-   ],
-   "judge": [
-    "C0129 (piece.bangle): piece_ok, foil_ok",
-    "C0161 (piece.ring+shank.classic+head.prong): foil_ok",
-    "C0130 (piece.bangle): piece_ok"
-   ]
-  },
+  "stages": {},
+  "examples": {},
   "follow_up": "engraving / relief displacement layer (sigil, scroll panel, text)",
   "pending": null
  },
@@ -37,31 +13,42 @@
   "follow_up": "filigree scroll / granulation builder (2D curves swept at 0.25-0.4 wire)",
   "pending": null
  },
+ "finding.bail": {
+  "builder": "built",
+  "stages": {
+   "build": {
+    "state": "partial",
+    "rate": 0.846,
+    "n": 26,
+    "fail": 4,
+    "error": 0
+   }
+  },
+  "examples": {
+   "build": [
+    "C0242 (piece.pendant+head.halo): gems_seated_ok",
+    "C0047 (piece.pendant+head.halo): gems_seated_ok",
+    "C0239 (piece.pendant+head.halo): gems_seated_ok"
+   ]
+  },
+  "follow_up": null,
+  "pending": null
+ },
  "finding.ear_post": {
   "builder": "built",
   "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 1,
-    "fail": 1,
-    "error": 0
-   },
    "build": {
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 1,
-    "error": 1
+    "fail": 2,
+    "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0234 (piece.earring_stud+head.bezel): category_ok"
-   ],
    "build": [
-    "C0050 (piece.earring_stud+head.halo): case exceeded 900 s or 5 GB (exit code 1)",
-    "C0079 (piece.earring_stud+head.halo): gems_seated_ok"
+    "C0051 (piece.earring_stud+head.halo): gems_seated_ok",
+    "C0083 (piece.earring_stud+head.halo): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -70,80 +57,19 @@
  "finding.jump_ring": {
   "builder": "built",
   "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.333,
-    "n": 3,
-    "fail": 2,
-    "error": 0
-   },
    "build": {
     "state": "partial",
-    "rate": 0.857,
+    "rate": 0.893,
     "n": 28,
-    "fail": 4,
+    "fail": 3,
     "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0098 (piece.pendant+head.halo): stone_count_ok",
-    "C0076 (piece.pendant+head.signet+pave.flat): stone_count_ok"
-   ],
    "build": [
-    "C0098 (piece.pendant+head.halo): gems_seated_ok",
-    "C0263 (piece.pendant+head.halo): gems_seated_ok",
-    "C0072 (piece.pendant+head.halo): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "head.bezel": {
-  "builder": "built",
-  "stages": {
-   "understand": {
-    "state": "partial",
-    "rate": 0.667,
-    "n": 3,
-    "fail": 1,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.79,
-    "n": 62,
-    "fail": 13,
-    "error": 0
-   }
-  },
-  "examples": {
-   "understand": [
-    "C0234 (piece.earring_stud+finding.ear_post): category_ok"
-   ],
-   "judge": [
-    "C0289 (piece.ring+shank.wide+sculpted.organic+shank.resize): foil_ok",
-    "C0305 (piece.ring+shank.classic): foil_ok",
-    "C0258 (piece.ring+shank.tapered+shank.resize): foil_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "head.channel": {
-  "builder": "built",
-  "stages": {
-   "judge": {
-    "state": "partial",
-    "rate": 0.909,
-    "n": 11,
-    "fail": 1,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0090 (piece.ring+shank.wide): foil_ok"
+    "C0251 (piece.pendant+head.halo): gems_seated_ok",
+    "C0076 (piece.pendant+head.halo): gems_seated_ok",
+    "C0269 (piece.pendant+head.halo): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -152,252 +78,54 @@
  "head.halo": {
   "builder": "composed",
   "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 1,
-    "fail": 1,
-    "error": 0
-   },
    "build": {
     "state": "fail",
     "rate": 0.0,
     "n": 19,
-    "fail": 18,
-    "error": 1
-   },
-   "repair": {
-    "state": "partial",
-    "rate": 0.833,
-    "n": 18,
-    "fail": 3,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.889,
-    "n": 18,
-    "fail": 2,
+    "fail": 19,
     "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0098 (piece.pendant+finding.jump_ring): stone_count_ok"
-   ],
    "build": [
-    "C0065 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
-    "C0097 (piece.ring+shank.classic+pave.cylindrical): gems_seated_ok",
-    "C0050 (piece.earring_stud+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)"
-   ],
-   "repair": [
-    "C0046 (piece.pendant+finding.bail): volume_ok",
-    "C0256 (piece.ring+shank.wide+pave.cylindrical): id_ok",
-    "C0185 (piece.ring+shank.wide+pave.cylindrical): id_ok"
-   ],
-   "judge": [
-    "C0256 (piece.ring+shank.wide+pave.cylindrical): foil_ok",
-    "C0250 (piece.ring+shank.classic+shank.resize): foil_ok"
+    "C0242 (piece.pendant+finding.bail): gems_seated_ok",
+    "C0059 (piece.ring+shank.tapered): gems_seated_ok",
+    "C0251 (piece.pendant+finding.jump_ring): gems_seated_ok"
    ]
   },
   "follow_up": "dedicated halo builder: lower melee ring with micro-prongs, 4 prongs on the centre",
   "pending": null
  },
- "head.prong": {
-  "builder": "built",
-  "stages": {
-   "judge": {
-    "state": "partial",
-    "rate": 0.817,
-    "n": 60,
-    "fail": 11,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0161 (piece.ring+shank.classic+engraving.groove): foil_ok",
-    "C0273 (piece.ring+shank.classic+lattice.grid): foil_ok",
-    "C0306 (piece.ring+shank.classic): foil_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "head.signet": {
-  "builder": "built",
-  "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.333,
-    "n": 3,
-    "fail": 2,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.946,
-    "n": 37,
-    "fail": 2,
-    "error": 0
-   }
-  },
-  "examples": {
-   "understand": [
-    "C0076 (piece.pendant+pave.flat+finding.jump_ring): stone_count_ok",
-    "C0120 (piece.ring+shank.wide+pave.flat+engraving.groove): stone_count_ok"
-   ],
-   "judge": [
-    "C0168 (piece.ring+shank.wide+engraving.groove): foil_ok",
-    "C0184 (piece.ring+shank.tapered+shank.resize): foil_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "head.tension": {
-  "builder": "built",
-  "stages": {
-   "judge": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 14,
-    "fail": 14,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0059 (piece.ring+shank.tapered): piece_ok",
-    "C0107 (piece.ring+shank.classic): piece_ok",
-    "C0012 (piece.ring+shank.classic): piece_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
  "lattice.grid": {
   "builder": "missing",
-  "stages": {
-   "judge": {
-    "state": "partial",
-    "rate": 0.885,
-    "n": 26,
-    "fail": 3,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0273 (piece.ring+shank.classic+head.prong): foil_ok",
-    "C0251 (piece.ring+shank.tapered+head.prong): foil_ok",
-    "C0299 (piece.pendant+head.bezel+finding.jump_ring): foil_ok"
-   ]
-  },
+  "stages": {},
+  "examples": {},
   "follow_up": "lattice regeneration builder (Tripo melts lattices into shells)",
   "pending": "lattice regeneration (agent complex-construction)"
  },
  "openwork.pierced": {
   "builder": "missing",
-  "stages": {
-   "judge": {
-    "state": "partial",
-    "rate": 0.923,
-    "n": 26,
-    "fail": 2,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0165 (piece.ring+shank.wide+head.bezel): foil_ok",
-    "C0295 (piece.ring+shank.wide+head.bezel): foil_ok"
-   ]
-  },
+  "stages": {},
+  "examples": {},
   "follow_up": "pierced openwork from a 2D motif (photo silhouette \u2192 windows)",
   "pending": null
  },
  "pave.cylindrical": {
   "builder": "built",
   "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 2,
-    "fail": 2,
-    "error": 0
-   },
    "build": {
     "state": "partial",
-    "rate": 0.783,
-    "n": 23,
-    "fail": 5,
-    "error": 0
-   },
-   "repair": {
-    "state": "partial",
-    "rate": 0.913,
-    "n": 23,
-    "fail": 2,
-    "error": 0
-   },
-   "repair": {
-    "state": "partial",
-    "rate": 0.913,
-    "n": 23,
-    "fail": 2,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.609,
-    "n": 23,
-    "fail": 9,
+    "rate": 0.824,
+    "n": 17,
+    "fail": 3,
     "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0162 (piece.ring+shank.wide): stone_count_ok",
-    "C0015 (piece.ring+shank.classic): stone_count_ok"
-   ],
    "build": [
-    "C0065 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0256 (piece.ring+shank.wide+head.halo): gems_seated_ok"
-   ],
-   "repair": [
-    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
-    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
-   ],
-   "repair": [
-    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
-    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
-   ],
-   "judge": [
-    "C0209 (piece.bangle): piece_ok",
-    "C0060 (piece.bangle): piece_ok",
-    "C0125 (piece.bangle): piece_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "pave.flat": {
-  "builder": "built",
-  "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 2,
-    "fail": 2,
-    "error": 0
-   }
-  },
-  "examples": {
-   "understand": [
-    "C0076 (piece.pendant+head.signet+finding.jump_ring): stone_count_ok",
-    "C0120 (piece.ring+shank.wide+head.signet+engraving.groove): stone_count_ok"
+    "C0069 (piece.ring+shank.classic+head.halo): gems_seated_ok",
+    "C0101 (piece.ring+shank.classic+head.halo): gems_seated_ok",
+    "C0122 (piece.ring+shank.wide+head.halo): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -413,19 +141,17 @@
  "piece.bangle": {
   "builder": "composed",
   "stages": {
-   "judge": {
-    "state": "fail",
-    "rate": 0.0,
+   "castability": {
+    "state": "partial",
+    "rate": 0.929,
     "n": 14,
-    "fail": 14,
+    "fail": 1,
     "error": 0
    }
   },
   "examples": {
-   "judge": [
-    "C0017 (): piece_ok",
-    "C0129 (engraving.groove): piece_ok, foil_ok",
-    "C0209 (pave.cylindrical): piece_ok"
+   "castability": [
+    "C0225 (engraving.groove): missed_defect"
    ]
   },
   "follow_up": null,
@@ -434,28 +160,18 @@
  "piece.earring_stud": {
   "builder": "composed",
   "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 1,
-    "fail": 1,
-    "error": 0
-   },
    "build": {
     "state": "partial",
     "rate": 0.833,
     "n": 12,
-    "fail": 1,
-    "error": 1
+    "fail": 2,
+    "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0234 (head.bezel+finding.ear_post): category_ok"
-   ],
    "build": [
-    "C0050 (head.halo+finding.ear_post): case exceeded 900 s or 5 GB (exit code 1)",
-    "C0079 (head.halo+finding.ear_post): gems_seated_ok"
+    "C0051 (head.halo+finding.ear_post): gems_seated_ok",
+    "C0083 (head.halo+finding.ear_post): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -464,84 +180,7 @@
  "piece.pendant": {
   "builder": "composed",
   "stages": {
-   "understand": {
-    "state": "partial",
-    "rate": 0.667,
-    "n": 6,
-    "fail": 2,
-    "error": 0
-   },
    "build": {
-    "state": "partial",
-    "rate": 0.914,
-    "n": 58,
-    "fail": 5,
-    "error": 0
-   }
-  },
-  "examples": {
-   "understand": [
-    "C0098 (head.halo+finding.jump_ring): stone_count_ok",
-    "C0076 (head.signet+pave.flat+finding.jump_ring): stone_count_ok"
-   ],
-   "build": [
-    "C0098 (head.halo+finding.jump_ring): gems_seated_ok",
-    "C0046 (head.halo+finding.bail): gems_seated_ok",
-    "C0263 (head.halo+finding.jump_ring): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "piece.ring": {
-  "builder": "built",
-  "stages": {
-   "understand": {
-    "state": "partial",
-    "rate": 0.75,
-    "n": 12,
-    "fail": 3,
-    "error": 0
-   },
-   "build": {
-    "state": "partial",
-    "rate": 0.945,
-    "n": 236,
-    "fail": 13,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.822,
-    "n": 236,
-    "fail": 42,
-    "error": 0
-   }
-  },
-  "examples": {
-   "understand": [
-    "C0162 (shank.wide+pave.cylindrical): stone_count_ok",
-    "C0015 (shank.classic+pave.cylindrical): stone_count_ok",
-    "C0120 (shank.wide+head.signet+pave.flat+engraving.groove): stone_count_ok"
-   ],
-   "build": [
-    "C0065 (shank.classic+head.halo+pave.cylindrical): gems_seated_ok",
-    "C0097 (shank.classic+head.halo+pave.cylindrical): gems_seated_ok",
-    "C0219 (shank.wide+head.halo): gems_seated_ok"
-   ],
-   "judge": [
-    "C0161 (shank.classic+head.prong+engraving.groove): foil_ok",
-    "C0273 (shank.classic+head.prong+lattice.grid): foil_ok",
-    "C0289 (shank.wide+head.bezel+sculpted.organic+shank.resize): foil_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "sculpted.organic": {
-  "builder": "ai_form",
-  "stages": {
-   "judge": {
     "state": "partial",
     "rate": 0.87,
     "n": 54,
@@ -550,10 +189,10 @@
    }
   },
   "examples": {
-   "judge": [
-    "C0289 (piece.ring+shank.wide+head.bezel+shank.resize): foil_ok",
-    "C0205 (piece.ring+shank.classic+head.prong): foil_ok",
-    "C0223 (piece.ring+shank.openwork+head.prong): foil_ok"
+   "build": [
+    "C0242 (head.halo+finding.bail): gems_seated_ok",
+    "C0251 (head.halo+finding.jump_ring): gems_seated_ok",
+    "C0076 (head.halo+finding.jump_ring): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -562,62 +201,19 @@
  "shank.classic": {
   "builder": "built",
   "stages": {
-   "understand": {
-    "state": "partial",
-    "rate": 0.8,
-    "n": 5,
-    "fail": 1,
-    "error": 0
-   },
    "build": {
     "state": "partial",
-    "rate": 0.942,
-    "n": 86,
+    "rate": 0.938,
+    "n": 80,
     "fail": 5,
     "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.837,
-    "n": 86,
-    "fail": 14,
-    "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0015 (piece.ring+pave.cylindrical): stone_count_ok"
-   ],
    "build": [
-    "C0065 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok",
-    "C0097 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok",
-    "C0222 (piece.ring+head.halo+shank.resize): gems_seated_ok"
-   ],
-   "judge": [
-    "C0161 (piece.ring+head.prong+engraving.groove): foil_ok",
-    "C0273 (piece.ring+head.prong+lattice.grid): foil_ok",
-    "C0305 (piece.ring+head.bezel): foil_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "shank.openwork": {
-  "builder": "built",
-  "stages": {
-   "judge": {
-    "state": "partial",
-    "rate": 0.75,
-    "n": 12,
-    "fail": 3,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0223 (piece.ring+head.prong+sculpted.organic): foil_ok",
-    "C0067 (piece.ring+head.bezel+sculpted.organic): foil_ok",
-    "C0135 (piece.ring+head.prong+sculpted.organic): foil_ok"
+    "C0319 (piece.ring+head.halo+shank.resize): gems_seated_ok",
+    "C0100 (piece.ring+head.halo+shank.resize): gems_seated_ok",
+    "C0069 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -628,29 +224,17 @@
   "stages": {
    "build": {
     "state": "partial",
-    "rate": 0.918,
-    "n": 49,
-    "fail": 4,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.878,
-    "n": 49,
-    "fail": 6,
+    "rate": 0.933,
+    "n": 45,
+    "fail": 3,
     "error": 0
    }
   },
   "examples": {
    "build": [
-    "C0028 (piece.ring+shank.thin+head.prong+sculpted.organic): one_solid",
-    "C0222 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0041 (piece.ring+shank.wide+head.halo): gems_seated_ok"
-   ],
-   "judge": [
-    "C0289 (piece.ring+shank.wide+head.bezel+sculpted.organic): foil_ok",
-    "C0258 (piece.ring+shank.tapered+head.bezel): foil_ok",
-    "C0240 (piece.ring+shank.tapered+head.bezel+sculpted.organic): foil_ok"
+    "C0319 (piece.ring+shank.classic+head.halo): gems_seated_ok",
+    "C0100 (piece.ring+shank.classic+head.halo): gems_seated_ok",
+    "C0042 (piece.ring+shank.wide+head.halo): gems_seated_ok"
    ]
   },
   "follow_up": null,
@@ -663,27 +247,6 @@
   "follow_up": "split / bypass / crossover shank builder (two rails meeting at the head)",
   "pending": null
  },
- "shank.tapered": {
-  "builder": "built",
-  "stages": {
-   "judge": {
-    "state": "partial",
-    "rate": 0.719,
-    "n": 57,
-    "fail": 16,
-    "error": 0
-   }
-  },
-  "examples": {
-   "judge": [
-    "C0258 (piece.ring+head.bezel+shank.resize): foil_ok",
-    "C0059 (piece.ring+head.tension): piece_ok",
-    "C0251 (piece.ring+head.prong+lattice.grid): foil_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
  "shank.twisted": {
   "builder": "missing",
   "stages": {},
@@ -694,42 +257,19 @@
  "shank.wide": {
   "builder": "built",
   "stages": {
-   "understand": {
-    "state": "fail",
-    "rate": 0.5,
-    "n": 4,
-    "fail": 2,
-    "error": 0
-   },
    "build": {
     "state": "partial",
-    "rate": 0.902,
-    "n": 61,
-    "fail": 6,
-    "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.852,
-    "n": 61,
-    "fail": 9,
+    "rate": 0.945,
+    "n": 55,
+    "fail": 3,
     "error": 0
    }
   },
   "examples": {
-   "understand": [
-    "C0162 (piece.ring+pave.cylindrical): stone_count_ok",
-    "C0120 (piece.ring+head.signet+pave.flat+engraving.groove): stone_count_ok"
-   ],
    "build": [
-    "C0219 (piece.ring+head.halo): gems_seated_ok",
-    "C0286 (piece.ring+head.halo): gems_seated_ok",
-    "C0256 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok"
-   ],
-   "judge": [
-    "C0289 (piece.ring+head.bezel+sculpted.organic+shank.resize): foil_ok",
-    "C0156 (piece.ring+head.prong+engraving.groove): foil_ok",
-    "C0224 (piece.ring+head.bezel+engraving.groove): foil_ok"
+    "C0253 (piece.ring+head.halo): gems_seated_ok",
+    "C0042 (piece.ring+head.halo+shank.resize): gems_seated_ok",
+    "C0122 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok"
    ]
   },
   "follow_up": null,

@@ -1066,9 +1066,11 @@ def judge_spec(spec: dict) -> dict:
     """Ground-truth DesignSpec → the field set engine/judge.py compare_spec scores."""
     st = spec.get("stones", [])
     main = max(st, key=lambda g: g.get("size_mm_est", 0), default=None)
+    shank = spec.get("shank") or {}
     return {"piece_type": spec["piece"]["category"], "stone_count": _stone_total(spec),
             "setting_types": sorted({g["setting"] for g in st}), "openwork": bool(spec.get("openwork")),
-            "stone_pattern": main["arrangement"] if main else "none"}
+            "stone_pattern": main["arrangement"] if main else "none",
+            "techniques": sorted(spec.get("techniques") or []), "shank_style": shank.get("style")}
 
 
 def check_judge(case: dict, b: Built, foil: tuple | None, meta: dict) -> tuple[dict, tuple]:
