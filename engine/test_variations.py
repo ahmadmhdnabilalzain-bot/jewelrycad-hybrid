@@ -326,7 +326,7 @@ def test_prompts_per_model():
     assert all("the 10 halo stones" in p for p in (b, c, sd))  # every stone group is named
     assert "rejected because: halo removed" in V.image_prompt(halo, ch, "stone_colour", hint="halo removed")
     assert "keeps its exact colour" in V.image_prompt(halo, "make the metal rose gold", "metal_colour")
-    assert V.model_ladder("stone_shape")[1] == "chat_image" and V.model_ladder("engraving", "seedream_v5")[0] == "seedream_v5"
+    assert V.model_ladder("stone_shape")[1] == V.CHAT_IMAGE and V.model_ladder("engraving", "seedream_v5")[0] == "seedream_v5"
 
 
 def test_screen_candidate():
@@ -365,24 +365,33 @@ def test_judge_filter_and_backfill():
         budget = V.CreditBudget(os.path.join(d, "credits.json"), cap=100)
         out = os.path.join(d, "out")
         ok = {k: 4 for k in V.VARIATION_CRITERIA + ("edit_visible",)}
-        # v2 (stone shape): c1 rejected, c2 rejected -> withheld; v3 passes; the back-fill v4 passes
+        # v2 (stone shape): c1 rejected, c2 rejected -> withheld; v3 passes; the back-fill v4 is a FREE second
+        # gold colour (local recolour), tried before any further paid edit
         rec = {"out/v1.c1": ok, "out/v2.c1": {**ok, "edit_visible": 1, "reason": "outline unchanged"},
-               "out/v2.c2": {**ok, "edit_visible": 2}, "out/v3.c1": ok, "out/v4.c1": ok}
+               "out/v2.c2": {**ok, "edit_visible": 2}, "out/v3.c1": ok, "out/x_metal_colour_white.c1": ok}
         res = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": out, "n": 3, "max_candidates": 2},
                         client, budget, judge=V.RecordedVariationJudge(rec))
         st = {v["id"]: (v["attribute"], v["image_status"]) for v in res["variations"]}
         assert st["v2"][0] == "stone_shape" and st["v2"][1].startswith("withheld"), st
-        assert res["withheld"] == ["stone_shape"] and st["v4"][1] == "ok", st
-        assert fake.models[:2] == ["banana", "chat_image"]  # the retry used the next model of the ladder
+        assert res["withheld"] == ["stone_shape"] and st["x_metal_colour_white"] == ("metal_colour", "ok"), st
+        assert res["variations"][3]["method"] == "recolour" and res["variations"][3]["spec"]["metal"]["colour"] == "white"
+        assert fake.models[:2] == ["banana", V.CHAT_IMAGE]  # the retry used the next model of the ladder
         cand2 = res["variations"][1]["candidates"][1]
         assert "outline unchanged" in cand2["prompt"]  # the judge's reason reached the retry prompt
         shown = [v["id"] for v in V.to_contract(res)[0]["variations"]]
-        assert shown == ["v1", "v3", "v4"]  # the rejected variation is never presented
-        assert budget.data["prices"]["banana"] == 5
-        # an unjudged candidate (no recording yet) is held back, never shown
+        assert shown == ["v1", "v3", "x_metal_colour_white"]  # the rejected variation is never presented
+        assert budget.data["prices"]["banana"] == 5 and budget.spent == 15  # v2.c1, v2.c2, v3.c1; both gold colours are local
+        # budget reached after a rejected candidate: withheld (and back-filled), never left half-done
+        tight = V.CreditBudget(None, cap=0)
+        res3 = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": out + "_b", "n": 3, "max_candidates": 2},
+                         client, tight, judge=V.RecordedVariationJudge({"out_b/v1.c1": ok}))
+        assert [v["image_status"].split(":")[0] for v in res3["variations"]] == ["ok", "budget", "budget"]
+        # an unjudged candidate (no recording yet) is held back, never shown, and it fills its slot: no back-fill
+        # is paid while judgments are pending
         res2 = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": os.path.join(d, "o2"), "n": 3},
                          client, budget, judge=V.RecordedVariationJudge({}))
         assert all(v["image"] is None for v in res2["variations"][1:])
+        assert len(res2["variations"]) == 3 and all(v["image_status"].startswith("pending") for v in res2["variations"][1:])
 
 
 if __name__ == "__main__":

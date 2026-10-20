@@ -48,7 +48,7 @@ jobs:
         run: |
           gh release download bench-complex-v1 -p 'CB08.input.png' -p 'CB21.input.png' -D /tmp/bench
           stage=$(grep -oP '^stage=\K\S+' analysis/variations/RUN_GENERATE || echo round1)
-          if [ "$stage" = castability2 ]; then
+          if [ "$stage" = castability2 ] || [ "$stage" = image3d2 ]; then
             gh release download bench-complex-v1 -p 'CB08.glb' -p 'CB21.glb' -D /tmp/bench
             gh release download complex-multiview -p 'mermaid-single.glb' -D /tmp/mv
           fi
@@ -71,7 +71,7 @@ jobs:
               $C grids ;;
             all2) $C generate2 $A; $C grids2; $C report2 ;;
             image3d2) $C image3d2 $A; $C report2 ;;
-            castability2) $C castability2 $A; $C report2 ;;
+            castability2) $C image3d2 $A; $C castability2 $A; $C report2 ;;  # image3d2: cache hits are free
             *) $C "$stage" $A ;;
           esac
 

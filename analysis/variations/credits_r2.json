@@ -195,5 +195,6 @@
  "prices": {
   "banana": 5.0,
   "seedream_v5": 5.0
- }
+ },
+ "note": "Keys v4..v8 of ring021 and v4..v6 of glbr0031/gpd0006 were positional back-fill ids in pass 1; the files were renamed to stable ids x_<attribute> (ring021: v4 shank_style, v5 milgrain_edges, v6 engraving, v7 setting_style, v8 texture_finish; glbr0031/gpd0006: v4 engraving, v5 texture_finish, v6 milgrain_edges)."
 }

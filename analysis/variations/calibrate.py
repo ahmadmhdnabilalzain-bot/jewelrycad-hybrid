@@ -246,6 +246,9 @@ CAST2 = os.path.join(HERE, "castability_r2.json")
 GRIDS2 = os.path.join(HERE, "grids_r2")
 MAX_CANDIDATES = 2
 TRIPO_3D_CREDITS = 40.0  # v3.1 detailed geometry (Phase 0)
+# Paid image-to-3D of sculpt_3d variations, in this order, while the round-2 cap allows (after pass 1 had spent
+# 110 of 150, one fits: the wide-band pattern swap, the purest "new sculpted metal" case of the set).
+IMAGE3D_ORDER = ["scrollband", "r46"]
 DESIGNER_STL = {  # training sets: the designer's STL of the same photo (analysis/pairs/<set>.json)
     "ring021": ["Ring021.stl"], "glbr0031": ["GLBR-0031.stl"], "rg168": ["1 (168).stl"],
     "adcad323": ["ADCAD-323.stl"], "gpd0006": ["GPD-0006.stl"], "r46": ["R46/01.stl", "R46/02.stl"],
@@ -317,7 +320,7 @@ def stage_generate2(a):
             if f.endswith(".task.json"):
                 with open(os.path.join(d, f)) as fi, open(os.path.join(work, f), "w") as fo:
                     fo.write(fi.read())
-        for vid in sorted({f.split(".")[0] for f in os.listdir(d) if f.startswith("v")}):
+        for vid in sorted({f.split(".")[0] for f in os.listdir(d) if f.startswith(("v", "x_"))}):
             for c in range(1, MAX_CANDIDATES + 2):
                 rp = repo_cand(k, vid, c)
                 if os.path.exists(rp):
@@ -368,7 +371,7 @@ def stage_image3d2(a):
     out = os.path.join(a.work, "3d")
     os.makedirs(out, exist_ok=True)
     from pathlib import Path
-    for k in SETS2:
+    for k in IMAGE3D_ORDER:
         for v in presented(k, r2) if k in r2 else []:
             if v["route"] != "sculpt_3d":
                 continue

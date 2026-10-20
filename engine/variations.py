@@ -567,13 +567,16 @@ def parse_request(text: str, spec: dict) -> tuple[list[str], list[dict]]:
 #                but re-renders the whole picture, so the keep-list must be explicit.
 #   seedream_v5  Seedream: reads the prompt as a description of the TARGET image; best for surface edits
 #                (pattern, finish, colour) when phrased as "the same photo of ..., with ...".
-IMAGE_MODELS = ("banana", "chat_image", "seedream_v5")
+# The API's own ids (HTTP 400 code 1004 lists them: banana, banana2, banana_pro, chat_image_1, chat_image_1.5,
+# chat_image_2, chat_image_2.5_*, seedream...); the bare name "chat_image" is rejected (round 2, issue #121).
+CHAT_IMAGE = "chat_image_2"
+IMAGE_MODELS = ("banana", CHAT_IMAGE, "seedream_v5")
 DEFAULT_MODEL = "banana"
 # candidate order per attribute when the judge rejects a candidate (the next one tries another model)
-MODEL_LADDER = {"stone_shape": ("banana", "chat_image", "seedream_v5"),
-                "stone_size": ("banana", "chat_image"), "stone_count": ("banana", "chat_image"),
-                "setting_style": ("banana", "chat_image")}
-DEFAULT_LADDER = ("banana", "seedream_v5", "chat_image")
+MODEL_LADDER = {"stone_shape": ("banana", CHAT_IMAGE, "seedream_v5"),
+                "stone_size": ("banana", CHAT_IMAGE), "stone_count": ("banana", CHAT_IMAGE),
+                "setting_style": ("banana", CHAT_IMAGE)}
+DEFAULT_LADDER = ("banana", "seedream_v5", CHAT_IMAGE)
 
 
 def model_ladder(attribute: str, first: str | None = None) -> tuple[str, ...]:
@@ -626,7 +629,7 @@ def image_prompt(spec: dict, change: str, attribute: str | None = None, model: s
         return (f"The same studio product photo of this {metal} gold jewelry piece, identical in every way except: "
                 f"{change}. {EMPTY_SETTING if stone_edit else ''}{extra}Identical: {must}. Photorealistic, "
                 f"no hands, no text, no extra objects.")
-    if model == "chat_image":  # a full re-render: the keep-list goes first and is explicit
+    if model.startswith("chat_image"):  # a full re-render: the keep-list goes first and is explicit
         return (f"Edit this jewelry product image. Keep EXACTLY as in the image: {must}. "
                 f"Make only this one change: {change}. {EMPTY_SETTING if stone_edit else ''}{extra}"
                 f"Photorealistic studio product render, same composition. No hands, no text, no extra objects.")
@@ -1026,7 +1029,10 @@ def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoIm
                         _paid_edit(client, budget, up, prompt, m, out / f"{v.id}.c{k}.task.json",
                                    f"{out.name}/{v.id}.c{k}").save(cpath)
             except BudgetExceeded as e:
-                status = f"budget: {e}"
+                # after a rejected candidate the variation cannot be shown within budget: withheld (back-filled)
+                rejected = any(c.get("verdict") or (c.get("screen") or {}).get("ok") is False
+                               for c in rec["candidates"])
+                status = f"withheld: budget reached after a rejected candidate ({e})" if rejected else f"budget: {e}"
                 break
             except TripoError as e:
                 crec["error"] = str(e)[:200]
@@ -1080,6 +1086,13 @@ def foreground_mask(img: Image.Image, side: int = 384) -> np.ndarray:
     return np.asarray(mi) > 127
 
 
+def plain_backdrop(img: Image.Image) -> bool:
+    """True when the image border is one even colour (the silhouette check is only meaningful then)."""
+    a = np.asarray(img.convert("L").resize((256, 256)), float)
+    border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1], a[3], a[-4], a[:, 3], a[:, -4]])
+    return float(np.percentile(np.abs(border - np.median(border)), 90)) < 12
+
+
 def _framed(img: Image.Image, mask: np.ndarray, side: int = 160) -> tuple[np.ndarray, np.ndarray]:
     """The object cropped to its mask's box and centred in a square: image models re-frame (a 16:9 input
     comes back square and zoomed), so outlines are compared in the object's own frame."""
@@ -1103,6 +1116,8 @@ def screen_candidate(src: Image.Image, cand: Image.Image, attribute: str) -> dic
     mc, b = _framed(cand, foreground_mask(cand))
     inter, union = float((ms & mc).sum()), float((ms | mc).sum())
     iou = inter / union if union else 1.0
+    if not plain_backdrop(src):  # a patterned backdrop (round 2: ring021) is not in the mask the model returns
+        iou = max(iou, 1.0)
     changed = float((np.abs(a - b).max(-1) > 12).mean())
     # calibrated on the 30 judged round-1 images: re-framing and patterned backdrops put correct edits as low
     # as 0.33 IoU, so only a clear redraw is stopped here; an unchanged picture (the small pendant stone of
@@ -1318,16 +1333,37 @@ def run_job(job: dict, client: TripoImageClient | None = None, budget: CreditBud
         # back-fill: a withheld variation's slot goes to the next attribute (new ids, never re-used)
         while True:
             withheld = [r["attribute"] for r in images.values() if r.get("status", "").startswith("withheld")]
-            shown = sum(1 for r in images.values() if r.get("image"))
-            if not withheld or shown >= n or len(plan.variations) >= n + MAX_VARIATIONS:
+            # a slot is filled by a shown variation AND by one still awaiting the judge (round 2: counting only
+            # shown ones made the back-fill pay for a new variation every pass while judgments were pending)
+            filled = sum(1 for r in images.values() if r.get("image") or r.get("status", "").startswith("pending"))
+            if not withheld or filled >= n or len(plan.variations) >= n + MAX_VARIATIONS:
                 break
             bigger = plan_variations(job["spec"], len(plan.variations) + 1, req, exclude=withheld)
-            used = {x.attribute for x in plan.variations}
-            extra = [v for v in bigger.variations if v.attribute not in used]
+            # a variation is identified by its attribute AND value, so a second gold colour can fill a slot
+            # once every other attribute was withheld (grammar: metal colour is free; the houses offer all three)
+            used = {(x.attribute, str(x.edits[0].new)) for x in plan.variations}
+            extra = [v for v in bigger.variations if (v.attribute, str(v.edits[0].new)) not in used
+                     and v.attribute not in withheld]
+            # the slot of a rejected variation goes first to a FREE exact one (another gold colour, local
+            # recolour): it cannot fail the judge and costs nothing; only then to the next paid image edit
+            src = as_dict(job["spec"])
+            if "metal_colour" not in withheld and can_recolour(src):
+                cur = (src.get("metal") or {}).get("colour", "yellow")
+                for title, change, edits in _metal_candidates(src, avoid=[x.spec["metal"]["colour"]
+                                                                          for x in plan.variations
+                                                                          if x.attribute == "metal_colour"]):
+                    v = copy.deepcopy(src)
+                    for e in edits:
+                        _set(v, e.path, copy.deepcopy(e.new))
+                    v["concept"], v["variable"] = plan.concept, plan.variable
+                    extra.insert(0, Variation("", "metal_colour", title, change, edits, v, "recolour",
+                                              recolour={"from": cur, "to": edits[0].new}, flags=list(plan.flags)))
+                    break
             if not extra:
                 break
             v = extra[0]
-            v.id = f"v{len(plan.variations) + 1}"
+            # a stable id from what it is, not its position: reruns with other judgments never mix up images
+            v.id = f"x_{v.attribute}" + (f"_{v.edits[0].new}" if v.attribute == "metal_colour" else "")
             plan.variations.append(v)
             for r in generate_concept_images(plan, job["photo"], job["out_dir"], only=[v.id], **gen):
                 images[r["id"]] = r
