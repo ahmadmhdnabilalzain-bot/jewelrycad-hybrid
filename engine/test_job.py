@@ -52,6 +52,16 @@ def install_fakes():
         a = np.asarray(im)[..., :3].min(2) < 200
         return NS(image=im, mask=a, info={'method': 'fake', 'mask_fraction': float(a.mean())})
 
+    def check_many(photos, views=None):
+        """Fake gate: a photo named 'blurry*' fails sharpness; the others pass with preprocess() as their pre."""
+        CALLS.append(('photo_gate', [Path(p).name for p in photos]))
+        res = [NS(ok=False, reasons=['sharpness'], pre=None) if Path(p).name.startswith('blurry')
+               else NS(ok=True, reasons=[], pre=preprocess(p)) for p in photos]
+        ok = [i for i, r in enumerate(res) if r.ok]
+        reqs = [] if ok else ['Please upload a sharper photo.']
+        return NS(ok=bool(ok), primary=ok[0] if ok else None, extra_views=ok[1:], results=res, requests=reqs,
+                  to_json=lambda: {'ok': bool(ok), 'requests': reqs, 'reasons': [r.reasons for r in res]})
+
     stones = [NS(role='centre', shape='round', count=1, setting='prong', colour='colourless', prongs=4),
               NS(role='accent', shape='round', count=12, setting='pave', colour='colourless', prongs=None)]
     spec = NS(piece=NS(category='ring', type='ring.solitaire'), stones=stones, metal=NS(colour='yellow'),
@@ -124,6 +134,7 @@ def install_fakes():
 
     sys.modules.update({
         'preprocess': fake('preprocess', preprocess=preprocess),
+        'photo_gate': fake('photo_gate', check_many=check_many),
         'understand': fake('understand', understand=understand, AnthropicProvider=None),
         'recommend': fake('recommend', recommend=recommend),
         'repair': fake('repair', load_mesh=lambda p, units='auto': trimesh.load(p, force='mesh'), scale_to=scale_to,
@@ -159,7 +170,7 @@ def photo(path):
 def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
-    assert names == ['preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
+    assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
                      'canonicalise', 'shank', 'seats', 'lighten', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
@@ -190,6 +201,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
     assert s['lighten']['report']['version'] == 'lightest'
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
+    assert ('photo_gate', ['ring.png']) in CALLS and s['preprocess']['report']['from'] == 'photo_gate'
     assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]
     assert ('recommend', 7, 18) in CALLS
     out = r['output']
@@ -252,6 +264,32 @@ with tempfile.TemporaryDirectory() as tmp:
         raise AssertionError('unknown stone accepted')
     except ValueError as e:
         assert 'not offered' in str(e)
+    # 7. photo quality is the only decline (ledger #50): a failing photo ends the job 'declined' with the request,
+    # before any spend; a second photo that passes fixes it and becomes the main input
+    blurry = photo(tmp / 'blurry.png')
+    CALLS.clear()
+    d = job.run_job(blurry, 7, 18, 'recommended', 'cz', tmp / 'job7', spec_key='T1',
+                    generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
+    r = json.loads((d / 'job_report.json').read_text())
+    assert r['status'] == 'declined' and r['requests'] == ['Please upload a sharper photo.'], r
+    assert [x['step'] for x in r['steps']] == ['photo_gate'] and r['steps'][0]['verdict'] == 'fail'
+    assert not any(c[0] in ('understand', 'tripo') for c in CALLS)
+    d = job.run_job(blurry, 7, 18, 'recommended', 'cz', tmp / 'job7b', glb=glb, spec_key='T1', extra_photos=[ph])
+    r, s = check_report(d)
+    assert r['photo'] == 'ring.png' and r['extra_views'] == [] and s['photo_gate']['verdict'] == 'pass'
+    assert (d / 'input' / 'blurry.png').exists() and (d / 'input' / 'ring.png').exists()
+    ph2 = photo(tmp / 'side.png')
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7c', glb=glb, spec_key='T1', extra_photos=[ph2])
+    assert json.loads((d / 'job_report.json').read_text())['extra_views'] == ['side.png']
+
+    # 8. without the gate module the step is skipped (status partial), never a decline
+    saved = sys.modules['photo_gate']
+    sys.modules['photo_gate'] = None
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job8', glb=glb, spec_key='T1')
+    sys.modules['photo_gate'] = saved
+    r, s = check_report(d)
+    assert s['photo_gate']['status'] == 'skipped' and r['status'] == 'partial'
+
 # 6. attach_parts: a part floating 0.3 mm off the main body is moved onto it and unioned; a far one stays apart
 a = trimesh.creation.box([4, 4, 4])
 b = trimesh.creation.box([2, 2, 2])
@@ -262,4 +300,4 @@ man, rep = job.attach_parts(job._manifold(a) + job._manifold(b) + job._manifold(
 assert len(rep['attached']) == 1 and 0.25 < rep['attached'][0]['gap_mm'] < 0.35 and len(rep['left_apart']) == 1, rep
 assert len(man.decompose()) == 2 and abs(man.volume() - (64 + 8 - 4 * 0.15 + 1.5 ** 3)) < 0.05  # 0.15 overlap
 
-print('ok: job orchestration, reuse/generate/budget, skipped modules, validation, attach_parts')
+print('ok: job orchestration, photo gate (decline / second photo), reuse/generate/budget, skipped modules, validation, attach_parts')

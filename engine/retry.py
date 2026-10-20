@@ -3,7 +3,7 @@
 usage (library):
     out = guarded_job('photo.png', 7, karat=18, weight_version='recommended', stone_type='cz', job_dir='jobs/x',
                       vision=RecordedVisionProvider('judgments.json'), vision_key='H1')
-    out['status']  delivered | needs_attention
+    out['status']  delivered | needs_attention | declined (photo quality, the only decline: ledger #50)
 usage (CLI):
     uv run python engine/retry.py photo.png --us 7 --karat 18 --stone cz --out jobs/x [--glb a.glb]
         [--judgments j.json --key H1 | --anthropic] [--max-tripo 3]
@@ -429,6 +429,13 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
             rec['run'] = f'{type(e).__name__}: {e}'[:400]
         rec['tripo_calls'] = budget.calls - calls0
         rec['seconds'] = round(time.time() - ta, 1)
+        declined = _declined(adir)
+        if declined is not None:  # photo quality (engine/photo_gate.py): ask for a better photo, never retry
+            rec.update(status='declined', requests=declined)
+            report['attempts'].append(rec)
+            report.update(status='declined', deliver=False, charge=False, requests=declined,
+                          customer_message=' '.join(declined))
+            break
         verdict = verifier(adir, photo=photo, vision=vision, vision_key=vision_key)
         ctx.verdicts.append(verdict)
         rec.update(status='passed' if verdict.passed else 'failed', verify=_verdict_record(verdict))
@@ -447,12 +454,13 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
         strategy = next_strategy(ctx, ladder, tried, budget) if runs < max_attempts else None
         if strategy is None:
             break
-    if report['status'] != 'delivered':
+    if report['status'] not in ('delivered', 'declined'):
         report.update(needs_attention(ctx, report))
     report['tripo'] = {'calls': budget.calls, 'credits': budget.credits, 'log': ctx.tripo_log}
     report['seconds'] = round(time.time() - t0, 1)
     write()
-    if record_regression and (len(report['attempts']) > 1 or report['status'] != 'delivered'):
+    if record_regression and report['status'] != 'declined' and \
+            (len(report['attempts']) > 1 or report['status'] != 'delivered'):
         R = module('regression')
         if R is not None:
             try:
@@ -491,10 +499,24 @@ def callback_body(report: dict, job_id: str, stage: str = 'build', attempt: int 
     deliverables; the app shows `message` and never asks for payment."""
     if report['status'] == 'delivered':
         return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'done'}
+    if report['status'] == 'declined':  # same no-charge state; the message asks for the photo it needs
+        return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'needs_attention',
+                'message': report['customer_message'],
+                'result': {'needs_attention': {'reasons': report['requests'], 'photo': True, 'attempts': 1}}}
     return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'needs_attention',
             'message': report.get('customer_message', CUSTOMER_MESSAGE),
             'result': {'needs_attention': {'reasons': report.get('customer_reasons', []),
                                            'attempts': len(report.get('attempts', []))}}}
+
+
+def _declined(adir: Path) -> list[str] | None:
+    """The photo gate's requests when run_job declined this attempt's photo, else None."""
+    rp = Path(adir) / 'job_report.json'
+    try:
+        r = json.loads(rp.read_text())
+    except (OSError, ValueError):
+        return None
+    return list(r.get('requests') or []) if r.get('status') == 'declined' else None
 
 
 def _attempt_glb(adir: Path) -> Path | None:
