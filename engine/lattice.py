@@ -224,15 +224,35 @@ def hex_grid(lo, hi, cell: float, step: float = 0.2):
     return out, np.array(cells)
 
 
-def diamond(lo, hi, cell: float, angle_deg: float = 60.0, step: float = 0.2):
-    """Two families of straight wires crossing at `angle_deg` (lattice / trellis)."""
+def diamond(lo, hi, cell: float, cross_deg: float = 60.0, step: float = 0.2):
+    """Two families of straight wires at ±cross_deg/2 to the chart's u axis (lattice / trellis); the
+    rhombus' long diagonal lies along u when cross_deg < 90. (Named cross_deg, not angle_deg, because
+    lattice()'s own angle_deg rotates the whole pattern.)"""
     out = []
     span = np.linalg.norm(hi - lo) + 2 * cell
     c = (lo + hi) / 2
-    for th in (math.radians(angle_deg / 2), -math.radians(angle_deg / 2)):
+    for th in (math.radians(cross_deg / 2), -math.radians(cross_deg / 2)):
         d = np.array([math.cos(th), math.sin(th)])
         nrm = np.array([-d[1], d[0]])
-        sp_ = cell / math.sin(math.radians(angle_deg))  # wire spacing so the cells are `cell` wide
+        sp_ = cell / math.sin(math.radians(cross_deg))  # wire spacing so the cells are `cell` wide
+        for o in np.arange(-span / 2, span / 2, sp_):
+            a, b = c + o * nrm - span / 2 * d, c + o * nrm + span / 2 * d
+            out.append(_densify(np.array([a, b]), step))
+    return out, np.zeros((0, 2))
+
+
+def grid(lo, hi, cell: float, cell_v: float | None = None, skew_deg: float = 0.0, step: float = 0.2):
+    """Two families of straight wires: along u (spaced cell_v apart, default cell) and across it at
+    90° + skew_deg (spaced cell apart along u). Holes in aligned rows and columns, as on a pierced dome
+    whose bars run along and across it (CB11); a diamond net staggers them instead."""
+    out = []
+    cv = cell if cell_v is None else cell_v
+    sk = math.radians(skew_deg)
+    span = np.linalg.norm(hi - lo) + 2 * max(cell, cv)
+    c = (lo + hi) / 2
+    # along-u wires cut the v axis every cv; across wires (at 90° + skew) cut the u axis every cell
+    for d, sp_ in ((np.array([1.0, 0.0]), cv), (np.array([-math.sin(sk), math.cos(sk)]), cell * math.cos(sk))):
+        nrm = np.array([-d[1], d[0]])
         for o in np.arange(-span / 2, span / 2, sp_):
             a, b = c + o * nrm - span / 2 * d, c + o * nrm + span / 2 * d
             out.append(_densify(np.array([a, b]), step))
@@ -264,7 +284,7 @@ def hatch(lo, hi, pitch: float, angle_deg: float = 0.0, step: float = 0.2):
             for o in np.arange(-span / 2, span / 2, pitch)], np.zeros((0, 2))
 
 
-PATTERNS = {"flower_of_life": flower_of_life, "hex": hex_grid, "diamond": diamond, "scales": scales,
+PATTERNS = {"flower_of_life": flower_of_life, "hex": hex_grid, "diamond": diamond, "grid": grid, "scales": scales,
             "hatch": hatch}
 
 
