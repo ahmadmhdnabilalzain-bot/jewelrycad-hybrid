@@ -1,0 +1,219 @@
+# Links the taxonomy (taxonomy.yaml) and techniques (techniques.yaml) to the decoded designer
+# photo->STL pairs in analysis/pairs/. Every id below must exist in taxonomy.yaml or techniques.yaml
+# (checked by check_vocabulary.py). Evidence = the pair's own <id>.md / <id>.json (measured, not web).
+# Numbers quoted here are copied from those decodes, in mm.
+schema_version: 1
+source_of_truth: analysis/pairs/<pair>.json
+pairs:
+  # ---------- classic rings (analysis/pairs/GROUP_classic.md) ----------
+  - pair: ring008
+    piece_type: ring.fashion.wire
+    shank: shank.split          # the wire splits into two and frames an eye on top
+    head: head.none_openwork
+    techniques: [openwork.lattice]
+    style: [style.contemporary]
+    notes: "D-section wire 1.00 x 1.10; eye frame 10.0 x 8.83 filled with a 6x6 grid of radial pins d0.70 (pitch 0.92)."
+  - pair: ring021
+    piece_type: ring.solitaire
+    shank: shank.plain          # flat rectangular band 3.39 x 2.09, constant
+    head: head.tulip
+    gallery: gallery.open
+    techniques: []
+    style: [style.contemporary]
+    notes: "Tulip/claw head, 12 ball-tipped claws (4 singles + 4 pairs), gallery ring wire 0.55; no stone modelled."
+  - pair: rg112
+    piece_type: ring.signet
+    shank: shank.tapered
+    head: head.signet_table
+    techniques: [engraving.relief_cast, motif.scroll]
+    style: [style.victorian]
+    notes: "Oval table 12.5 x 10.0, scroll/flame engraving recessed 0.5 (not pierced), hollow back 1.6 deep."
+  - pair: fivestone
+    piece_type: ring.five_stone
+    shank: shank.plain
+    head: head.bar
+    setting_ref: gems_and_settings/bead_set   # owned by the gems & settings session
+    techniques: []
+    style: [style.minimal]
+    notes: "5 x round 1.5 bead-set in a straight bar; band 2.80 x 1.70; stone = 0.54 x band W."
+  - pair: adcad323
+    piece_type: ring.eternity.half
+    shank: shank.shared_prong
+    head: head.shared_prong
+    gallery: gallery.peekaboo_windows
+    techniques: []
+    style: [style.classic]
+    notes: "6 emerald cuts 3.60 x 2.60 east-west, shared U-prongs, 17.4 deg pitch, window under each stone."
+  - pair: stark
+    piece_type: ring.signet.mens
+    shank: shank.tapered
+    head: head.signet_table
+    techniques: [relief.figurative, texture.oxidised, motif.sunburst]
+    style: [style.heraldic]
+    brand_flags: [ip.franchise_heraldry]   # 'Winter Fell' wolf sigil: licensed-franchise marker, flag only
+    notes: "Octagonal plate, crenellated border (0.25 crenels), wolf relief over a sunburst, shoulder cartouches."
+  - pair: r46
+    piece_type: ring.cocktail
+    shank: shank.split
+    head: head.basket
+    gallery: gallery.filigree_scroll
+    techniques: [filigree, motif.scroll]
+    style: [style.victorian]
+    notes: "Large pear along the finger, ball prongs + V tip, two tiers of filigree scrolls, separate head file."
+
+  # ---------- rose-gold fashion family (analysis/pairs/GROUP_rosegold.md) ----------
+  - pair: rg154
+    piece_type: ring.fashion.motif
+    shank: shank.split          # upper pave band + lower plain band
+    head: head.prong_3
+    techniques: [pave.bead_set, openwork.motif_frame]
+    style: [style.contemporary, style.botanical]
+    notes: "3 open rhombus leaves polar-copied, 11 pave stones ~0.9 pitch 0.95 = 0.75 x band W."
+  - pair: rg158
+    piece_type: ring.fashion.motif
+    shank: shank.plain
+    head: head.none_openwork
+    techniques: [twisted_wire.round_wire_loop, pave.bead_set]
+    style: [style.contemporary]
+    notes: "Round-wire heart-like loop (wire 0.49 x band W) + a pave ribbon of 6 graduated stones."
+  - pair: rg168
+    piece_type: ring.halo
+    shank: shank.crossover      # twisted crossover opening into an almond eye
+    head: head.halo
+    techniques: [pave.bead_set]
+    style: [style.contemporary]
+    notes: "Halo disc OD 4.07 = centre + 2 x halo stone + 0.2; 1 + 10 stones."
+  - pair: rg173
+    piece_type: ring.bypass
+    shank: shank.bypass
+    head: head.cluster
+    techniques: [setting.bezel_tube]
+    style: [style.contemporary]
+    variation_note: "Toi-et-moi relative: two different heads on the two bypass ends (cluster plate + single bezel)."
+    notes: "Stock tube OD 2.00 bezel + round 7-stone cluster plate."
+  - pair: rg180
+    piece_type: ring.cluster
+    shank: shank.tapered
+    head: head.flower_cluster
+    techniques: [blind_pocket.cutout]
+    style: [style.botanical]
+    notes: "7-stone flower, 12 ball prongs, teardrop blind pockets 0.5 deep on the shoulders."
+  - pair: rg188
+    piece_type: ring.cluster
+    shank: shank.plain
+    head: head.cluster
+    techniques: [motif.swirl]
+    style: [style.contemporary]
+    notes: "Crescent swirl ledge around a 7-stone hex cluster in scalloped cups."
+  - pair: rg190
+    piece_type: ring.fashion.wire
+    shank: shank.plain
+    head: head.bezel
+    techniques: [twisted_wire.round_wire_loop]
+    style: [style.minimal]
+    notes: "Two interlaced round-wire loops 4 mm above the shank, one stone in a stock d2.0 tube."
+  - pair: rg193
+    piece_type: ring.cluster
+    shank: shank.plain
+    head: head.cluster
+    techniques: [openwork.lattice, motif.ginkgo]
+    style: [style.art_nouveau, style.botanical]
+    notes: "Fan/ginkgo leaf frame with honeycomb lattice + 7-stone hex cluster on a hidden post."
+  - pair: rg230
+    piece_type: ring.fashion.motif
+    shank: shank.plain
+    head: head.bezel
+    techniques: [filigree, motif.scroll]
+    style: [style.victorian]
+    notes: "Flat filigree of 5 scroll curls with ball ends (wire 0.67) around a bezel stone."
+
+  # ---------- figurative rings (analysis/pairs/GROUP_figurative.md) ----------
+  - pair: panther
+    piece_type: ring.figurative
+    shank: shank.tapered
+    head: head.figurative
+    techniques: [relief.figurative]
+    style: [style.figurative_animal]
+    brand_flags: [cartier.panthere]   # crouching panther over the ring: flag only, never refuse
+    notes: "Full-round crouched panther over 155 deg; 5 x d1.8 stone row; open back channel."
+  - pair: dragon
+    piece_type: ring.signet
+    shank: shank.tapered
+    head: head.signet_table
+    techniques: [relief.sigil, texture.scale, motif.wing]
+    style: [style.figurative_animal, style.heraldic]
+    brand_flags: [ip.franchise_heraldry]   # three-headed dragon sigil (franchise heraldry)
+    notes: "Sigil relief 0.45, scale skin 0.3 (0.37 proud), mirrored wings as separate shells."
+  - pair: scrollband
+    piece_type: ring.band.wide
+    shank: shank.plain
+    head: head.none_band
+    techniques: [relief.repousse_style, motif.acanthus, motif.fleur_de_lis, motif.scroll]
+    style: [style.baroque_revival]
+    notes: "9.0 wide band, plain rims, acanthus + fleur-de-lis relief 0.4-0.65 on a 1.0 field, 3 x d2.0 seats at 120 deg."
+  - pair: pavedome
+    piece_type: ring.cocktail.dome
+    shank: shank.plain
+    head: head.dome_pave
+    techniques: [pave.bead_set]
+    style: [style.contemporary]
+    notes: "Dome of 12 separate pave tiles (hollow boxes on a 0.6 liner), ~60 x d0.9."
+  - pair: sunflower
+    piece_type: ring.cocktail
+    shank: shank.wire_bundle
+    head: head.flower_cluster
+    techniques: [granulation, twisted_wire.rope, filigree, openwork.lattice]
+    style: [style.botanical, style.ethnic_filigree]
+    notes: "Granulated dome (granule 0.6), rope-wire petals, polar arrays 12/24, open wire cage, no stones."
+  - pair: mermaid
+    piece_type: ring.figurative
+    shank: shank.plain
+    head: head.prong_4_claw
+    techniques: [relief.figurative, pave.bead_set, texture.scale]
+    style: [style.figurative_human]
+    notes: "d10 centre in 4 Y-claws; mermaid figure with ~100 pave d1.0-1.5; open-backed shank sides."
+
+  # ---------- non-ring pieces (analysis/pairs/GROUP_nonring.md) ----------
+  - pair: glbr0013
+    piece_type: bracelet.line.bar_link
+    techniques: []
+    style: [style.contemporary]
+    notes: "Mixed fancy shapes (oval, pear, emerald, heart, round), one stone per link, flat bar joints, stone-set box clasp."
+  - pair: glbr0020
+    piece_type: bracelet.station
+    chain: chain.cable
+    techniques: []
+    style: [style.contemporary]
+    notes: "One row of 15 mixed fancy stones on a double cable chain; rigid groups of 3 on rivet pivots."
+  - pair: glbr0031
+    piece_type: bracelet.tennis
+    techniques: []
+    style: [style.classic]
+    notes: "Princess box links, box tab hinge, stone-set box clasp + figure-8 safety."
+  - pair: gpd0006
+    piece_type: pendant.solitaire
+    head: head.prong_4
+    bail: bail.v_rabbit_ear
+    techniques: []
+    style: [style.classic]
+    notes: "4-prong princess 5.0 with a V (rabbit-ear) bail."
+  - pair: neck10010
+    piece_type: pendant.charm.key
+    head: head.bezel
+    bail: bail.jump_ring_fixed
+    techniques: [openwork.lattice, motif.star_rosette]
+    style: [style.victorian]
+    notes: "Key: 8-point star rosette lattice head, one bezel melee, turned shaft, soldered flat ring + loose jump ring."
+  - pair: earring122
+    piece_type: earring.drop
+    findings: [finding.french_hook]
+    techniques: [filigree, openwork.lattice]
+    style: [style.ethnic_filigree]
+    notes: "Two interlocked lattice-tube hoops (Turkish filigree style) on a French hook with a flower bead."
+  - pair: crossrod
+    piece_type: pendant.geometric
+    chain: chain.rolo
+    bail: bail.jump_ring_fixed
+    techniques: []
+    style: [style.contemporary, style.minimal]
+    notes: "15 straight rods forming a hyperboloid bow-tie; rolo chain."
