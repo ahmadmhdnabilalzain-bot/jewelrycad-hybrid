@@ -133,4 +133,63 @@ for us in (5, 12):
     assert not info['head_vertex_mask'].any() and abs(info['lift'] - info['dr']) < 1e-12
     assert abs(got - d) <= 0.005 and abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02
     assert out.is_watertight and out.volume > 0
+
+# 6. thin shank (1.0 T x 1.57 W, synth C0028) under a 4.1 mm 4-prong head: one solid at every size (issue #88)
+d6 = S.ring_size_to_id(us=6)
+thin = S.make_shank(d6, 'thin', 1.57, 1.0, 1.57, 1.0, 0)
+top = d6 / 2 + 1.0
+post = trimesh.creation.cylinder(radius=0.9, height=1.6, sections=48)
+post.apply_translation([0, 0, top + 0.8 - 0.3])  # sunk 0.3 into the 1.0 mm shank top
+cup = trimesh.creation.cylinder(radius=2.15, height=0.9, sections=64)
+cup.apply_translation([0, 0, top + 1.3 + 0.45])
+claws = []
+for k in range(4):
+    c = trimesh.creation.cylinder(radius=0.38, height=2.2, sections=16)
+    c.apply_translation([2.05 * math.cos(math.pi / 4 + k * math.pi / 2), 2.05 * math.sin(math.pi / 4 + k * math.pi / 2),
+                         top + 1.3 + 1.1])
+    claws.append(c)
+solitaire = S.union([thin, post, cup] + claws)
+assert solitaire.is_watertight and len(S.solid_bodies(solitaire)) == 1
+for us in (3, 9, 13):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_exact(solitaire, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    mask = info['head_vertex_mask']
+    rigid = np.abs(out.vertices[mask] - solitaire.vertices[mask] - info['lift'] * info['head_dir']).max()
+    w, t, _ = bottom_section(out, d)
+    print(f'thin solitaire US6 -> US{us}: ID err {got - d:+.4f}, bodies {info["bodies_before"]} -> '
+          f'{info["bodies_after"]}, head ±{info["head_deg"][0]:.0f}°, rigid dev {rigid:.1e}, W {w:.3f} T {t:.3f}')
+    assert info['bodies_before'] == info['bodies_after'] == 1, 'head stays joined to the thin shank'
+    assert abs(got - d) <= 0.005 and rigid < 1e-9 and info['mode'] == 'rigid_head'
+    assert abs(w - 1.57) < 0.02 and abs(t - 1.0) < 0.02 and out.is_watertight
+
+# a head resting ON the shank (0.01 mm clear: synth C0028's sculpted top) is 2 bodies before any resize: reported
+floating = cup.copy()
+floating.apply_translation([0, 0, top + 0.01 - floating.bounds[0][2]])
+loose = trimesh.util.concatenate([thin, floating])
+assert len(S.solid_bodies(loose)) == 2
+# overlapping shells (not unioned) are one body
+assert len(S.solid_bodies(trimesh.util.concatenate([thin, post]))) == 1
+
+# a resize never changes the faces, so one connected shell cannot come apart; overlapping UN-unioned shells (as Tripo
+# delivers sculpted parts) can. The guard refuses a resize that separates them (a deliberately broken resize).
+shells = trimesh.util.concatenate([thin, post, cup] + claws)
+assert len(S.solid_bodies(shells)) == 1
+n_band = len(thin.vertices)
+_resize = S.resize_ring
+def _tearing(mesh, target, **kw):
+    out = _resize(mesh, target, **kw)
+    out.vertices[n_band:] += 3.0 * out.metadata['resize']['head_dir']  # head shells lifted off the band
+    return out
+S.resize_ring = _tearing
+try:
+    S.resize_exact(shells, S.ring_size_to_id(us=8))
+    raise AssertionError('a torn ring was returned')
+except S.DetachedError as e:
+    print('guard:', e)
+finally:
+    S.resize_ring = _resize
+out = S.resize_exact(shells, S.ring_size_to_id(us=8))  # the real resize keeps the overlapping shells together
+assert out.metadata['resize']['bodies_after'] == 1
 print('test_shank OK')

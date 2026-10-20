@@ -1,0 +1,7 @@
+{
+ "stages": ["score"],
+ "plan": ["mermaid:multiview", "mermaid:single", "panther:single", "panther:multiview", "dragon:single"],
+ "max_tasks": 8,
+ "budget": 320,
+ "nonce": 4
+}

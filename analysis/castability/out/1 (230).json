@@ -1,6 +1,6 @@
 {
  "file": "release:originals/1 (230).stl",
- "units": "mm",
+ "units": "mm (max extent 20.4 \u2265 8)",
  "input_faces": 40130,
  "degenerate_faces": 0,
  "repair": {
@@ -63,18 +63,45 @@
     "bottom_direction_deg": 267.5,
     "thickness_mm": 1.018,
     "width_mm": 1.34,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 1.018
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "pass",
+   "reasons": [],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 4220,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -117,6 +144,7 @@
    "reasons": [
     "210 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -132,6 +160,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -163,5 +196,9 @@
   }
  },
  "verdict": "pass",
- "seconds": 4.2
+ "extremes": {
+  "thickness.shank_solid": 1.018,
+  "flow.hot_feeders": 1
+ },
+ "seconds": 3.6
 }

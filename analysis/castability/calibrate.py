@@ -1,7 +1,7 @@
 """Calibration run of engine/castability.py on every training STL (release training-data-v1) and the 7 raw
 Tripo GLBs (release phase0-tripo). Heavy: run it in the cloud, never on the laptop.
 
-usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--karat 22]
+usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--repaired] [--karat 22] [--shard K/N]
 <data_dir> holds designer/ originals/ extracted/ (the unzipped training zips; the mermaid .rar unpacked with unar)
 and tripo/ (H*.glb plus the H*.json score files, whose ai_scale_factor gives the GLB → mm scale).
 Each file runs in its own process (manifold3d can crash on hostile input). Writes out/<name>.json per file,
@@ -20,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE.parents[1] / 'engine'
 OUT = HERE / 'out'
+REPAIRED = False
 
 # piece type per file, from the analyses in analysis/*/notes.md; None = ring (auto-detect the finger hole)
 KIND = {
@@ -41,8 +42,17 @@ def files(data):
 
 def run_one(path, scale=None, kind=None, png=False, karat=None):
     name = Path(path).stem
-    code = (f"import sys, json; sys.path.insert(0, {str(ENGINE)!r}); import castability as C\n"
-            f"rep, F = C.analyse({path!r}, kind={kind!r}, scale={scale!r}, karat={karat!r})\n"
+    src = repr(path)
+    pre = ''
+    if REPAIRED:
+        # as engine/pipeline.py does it: repair.repair (floor off for designer files), then analyse kind=None
+        pre = (f"import repair as R, numpy as np\n"
+               f"m, _ = R.repair(R.load_mesh({path!r}), floor=False)\n"
+               f"src = np.asarray(m.triangles)\n")
+        src, kind, scale = 'src', None, 1.0
+    code = (f"import sys, json; sys.path.insert(0, {str(ENGINE)!r}); import castability as C\n" + pre +
+            f"rep, F = C.analyse({src}, kind={kind!r}, scale={scale!r}, karat={karat!r})\n"
+            f"rep['file'] = rep.get('file') or {path!r}\n"
             f"json.dump(rep, open({str(OUT / (name + '.json'))!r}, 'w'), indent=1, default=C._json_default)\n"
             f"if F is not None and {png!r}: C.heatmap(F, {str(OUT / (name + '_heat.png'))!r}, {name!r})\n")
     r = subprocess.run([sys.executable, '-I', '-W', 'ignore', '-c', code], capture_output=True, text=True)
@@ -57,11 +67,16 @@ def main():
     ap.add_argument('data')
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--only', nargs='*')
+    ap.add_argument('--repaired', action='store_true',
+                    help='run engine/repair.py first, as the Phase 1 pipeline does; writes out_repaired/ (no Tripo)')
     ap.add_argument('--karat', type=int, default=None)
+    ap.add_argument('--shard', default=None, help="K/N: run every N-th file (by size, largest first) from K")
     a = ap.parse_args()
-    global OUT
+    global OUT, REPAIRED
+    if a.repaired:
+        OUT, REPAIRED = HERE / 'out_repaired', True
     if a.karat:
-        OUT = HERE / f'out_{a.karat}k'
+        OUT = OUT.parent / (OUT.name + f'_{a.karat}k')
     OUT.mkdir(exist_ok=True)
     jobs, seen = [], {}
     for f in files(a.data):
@@ -72,12 +87,15 @@ def main():
             continue
         seen[h] = f
         jobs.append((f, None, KIND.get(name, None), name in HEATMAPS and not a.karat, a.karat))
-    for g in sorted(glob.glob(f'{a.data}/tripo/H*.glb')):
+    for g in [] if REPAIRED else sorted(glob.glob(f'{a.data}/tripo/H*.glb')):
         name = Path(g).stem
         sc = json.load(open(g[:-4] + '.json'))['ai_scale_factor']
         jobs.append((g, sc, KIND.get(name, 'ring'), name in HEATMAPS and not a.karat, a.karat))
     if a.only:
         jobs = [j for j in jobs if Path(j[0]).stem in a.only]
+    if a.shard:
+        k, n = map(int, a.shard.split('/'))
+        jobs = sorted(jobs, key=lambda j: -os.path.getsize(j[0]))[k::n]
     with ThreadPoolExecutor(a.jobs) as ex:
         for name in ex.map(lambda j: run_one(*j), jobs):
             r = json.load(open(OUT / (name + '.json')))

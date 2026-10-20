@@ -1,6 +1,6 @@
 {
  "file": "release:originals/Ring021.stl",
- "units": "mm",
+ "units": "mm (max extent 30.1 \u2265 8)",
  "input_faces": 200428,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.7
+  "seconds": 0.6
  },
  "kind": "ring",
  "bbox_mm": [
@@ -68,18 +68,45 @@
     "bottom_direction_deg": 272.5,
     "thickness_mm": 2.088,
     "width_mm": 3.39,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 2.088
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "pass",
+   "reasons": [],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 12453,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -144,6 +171,9 @@
    "reasons": [
     "13 sealed micro-cavities < 0.01 mm3"
    ],
+   "extremes": {
+    "cavity_mm3": 0.0
+   },
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [
@@ -277,6 +307,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -308,5 +343,10 @@
   }
  },
  "verdict": "warn",
- "seconds": 10.0
+ "extremes": {
+  "thickness.shank_solid": 2.088,
+  "flow.hot_feeders": 1,
+  "print.cavity_mm3": 0.0
+ },
+ "seconds": 9.4
 }
