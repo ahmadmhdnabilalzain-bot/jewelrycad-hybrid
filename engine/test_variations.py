@@ -112,7 +112,7 @@ def test_brand_flag_carried():
 
 def test_repo_specs_plan():
     files = sorted(glob.glob(os.path.join(HERE, "..", "analysis", "variations", "specs", "*.json")))
-    assert len(files) == 10, files
+    assert len(files) == 13, files
     for f in files:
         with open(f, encoding="utf-8") as fh:
             spec = json.load(fh)["spec"]

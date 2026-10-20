@@ -1,3 +1,5 @@
-Edit this file to run .github/workflows/variations.yml (concept images; credit cap 100).
+Edit this file to run .github/workflows/variations.yml. Round 2 (issue #121): stage=probe2|all2|image3d2|castability2.
 model=banana
-run=1
+stage=probe2
+only=
+run=2
