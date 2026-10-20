@@ -108,7 +108,8 @@ def setup_world(w: dict):
     nt, N, L = _nodes(world)
     out = N.new("ShaderNodeOutputWorld")
     white = N.new("ShaderNodeBackground")
-    white.inputs["Color"].default_value = (1, 1, 1, 1)
+    tint = tuple(w.get("tint", (1.0, 1.0, 1.0)))
+    white.inputs["Color"].default_value = (*tint, 1)
     white.inputs["Strength"].default_value = w["white"]
     mapping = None
     if w.get("hdri"):
@@ -120,15 +121,23 @@ def setup_world(w: dict):
         L.new(mapping.outputs["Vector"], tex.inputs["Vector"])
         env = N.new("ShaderNodeBackground")
         env.inputs["Strength"].default_value = w["strength"]
+        col = tex.outputs["Color"]
+        if w.get("tint"):
+            # warm studio (#162): polished yellow gold mirrors the grey studio as olive in its mid-tones
+            mul = N.new("ShaderNodeVectorMath")
+            mul.operation = "MULTIPLY"
+            mul.inputs[1].default_value = tint
+            L.new(col, mul.inputs[0])
+            col = mul.outputs["Vector"]
         if w.get("clamp"):
             # cap the bare bulbs in the HDRI: they only make pinpoint blow-outs and fireflies on polished metal
             cl = N.new("ShaderNodeVectorMath")
             cl.operation = "MINIMUM"
             cl.inputs[1].default_value = (w["clamp"],) * 3
-            L.new(tex.outputs["Color"], cl.inputs[0])
+            L.new(col, cl.inputs[0])
             L.new(cl.outputs["Vector"], env.inputs["Color"])
         else:
-            L.new(tex.outputs["Color"], env.inputs["Color"])
+            L.new(col, env.inputs["Color"])
         add = N.new("ShaderNodeAddShader")
         L.new(env.outputs["Background"], add.inputs[0])
         L.new(white.outputs["Background"], add.inputs[1])

@@ -76,6 +76,12 @@ assert R.judge_ranges("gold_22k_yellow") == R.judge_ranges("gold_yellow")
 assert R.judge_ranges("gold_21k_white")[1] == ["saturation floor"]
 for k in [k for k in R.METALS if k.startswith("gold_")]:
     assert all(0 < v <= 1 for v in R.METALS[k]["color"] + R.METALS[k]["tint"]), k
+# warm studio for yellow gold only (#162, exit round 5): every yellow karat inherits it; neutral metals stay grey
+for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
+    t = R.METALS[k]["world"]["tint"]
+    assert t[0] >= t[1] > t[2] > 0, k
+for k in R.NEUTRAL_METALS:
+    assert "tint" not in R.METALS[k].get("world", {}), k
 
 # --- web contract names and the design gate (render_job's output) --------------------------------------
 with tempfile.TemporaryDirectory() as d:

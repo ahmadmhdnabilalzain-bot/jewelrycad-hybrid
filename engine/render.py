@@ -61,9 +61,14 @@ METALS = {
     # roughness 0.04 (was 0.07): crisper highlight edges, so smooth sculpture keeps the calibrated sharpness (panther
     # hero 0.123 -> 0.130 on white; floor 0.1287, exit round 3). At 0.03 the textured dragon's inner shank mirrors
     # its own contact shadow on the table as crushed black (clip_low 0.006-0.011 > 0.0058, round 4)
+    # warm, darker studio (exit round 5): a large smooth flank mirrors the grey studio, and yellow gold times mid
+    # grey read olive/khaki (panther hero, metal realism 3 in rounds 3-4). A warm world (white 0.2, tint below; the
+    # area lights stay white, so highlights stay neutral) turns those mid-tones amber, and the darker surround
+    # raises the highlight-edge contrast (panther hero sharpness on white 0.130 -> 0.143). Light power 0.22 keeps
+    # the metered highlights under the clip limit (0.4: clip_high 0.063 > 0.0427)
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
-                    "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
-                    "world": {"white": 0.4}},
+                    "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.22,
+                    "world": {"white": 0.2, "tint": (1.0, 0.82, 0.55)}},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
