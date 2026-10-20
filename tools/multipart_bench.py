@@ -137,6 +137,15 @@ def part_readings() -> dict:
     return json.loads(PART_READINGS.read_text(encoding='utf-8'))['pieces']
 
 
+def mark(cid, stage, t0=[None]):
+    """One progress line per stage with the peak memory, so a runner that dies shows where."""
+    import resource
+    import time
+    t0[0] = t0[0] or time.time()
+    print(f'[{cid}] {stage}: {time.time() - t0[0]:.0f}s, peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB',
+          flush=True)
+
+
 def tmesh(man):
     import seats as S
     return S.manifold_to_trimesh(man)
@@ -169,11 +178,13 @@ def sculpted_part(cid, work, pr, log):
     log['copy_volumes_mm3'] = [round(c.volume(), 1) for c in copies]
     one = copies[0]
     log['tripo_copy_extents_mm'] = np.round(np.ptp(np.asarray(one.bounding_box()).reshape(2, 3), 0), 2).tolist()
+    mark(cid, f'copies {len(copies)}, {one.num_tri()} faces')
     if seg.get('weld'):
         segs = [{'man': one, 'volume': round(one.volume(), 2)}]
     else:
         segs = PT.segment(one)
     log['segments'] = [{k: v for k, v in s.items() if k != 'man'} for s in segs]
+    mark(cid, f'segments {len(segs)}')
     head = segs[0]['man']
     if seg.get('keep_y'):
         bb = one.bounding_box()
@@ -191,6 +202,7 @@ def sculpted_part(cid, work, pr, log):
     stones = []
     if root.get('pave'):  # the melted pavé rebuilt by the rules (engine/surface_pave.py)
         pv = root['pave']
+        mark(cid, f'pavé on {head.num_tri()} faces')
         head, stones, rep = PT.pave_sculpted(head, pv.get('stone_mm', 1.0), pv.get('above', 0.0),
                                              pv.get('front_only', False))
         log['pave'] = {k: v for k, v in rep.items() if isinstance(v, (int, float, str))}
@@ -312,12 +324,15 @@ def run_one(cid, work, pr, out_dir):
     d.mkdir(parents=True, exist_ok=True)
     log = {'id': cid, 'category': pr['category'], 'anchor': pr['anchor']}
     metal = pr.get('metal', 'yellow')
+    mark(cid, 'start')
     head, copies, segs, head_stones = sculpted_part(cid, work, pr, log)
+    mark(cid, 'sculpted part')
     _render_strip([(f'tripo copy {i + 1}', c) for i, c in enumerate(copies)]
                   + [(f'segment {i + 1} ({s["volume"]} mm3)', s['man']) for i, s in enumerate(segs[:5])]
                   + [('sculpted part kept (scaled)', head)], d / 'segmentation.jpg',
                   f'{cid}: Tripo mesh in the engine frame → copies → segments at necks → the sculpted part kept')
     asm = PT.assemble_piece(head, pr['parts'], KARAT, head_stones)
+    mark(cid, 'assembled')
     log['missing_parts'] = asm.missing
     log['joints'] = asm.joints
     log['bought'] = asm.bought
@@ -357,8 +372,11 @@ def run_one(cid, work, pr, out_dir):
     log['flat_layout'] = {'castings': len(layout), 'bodies': len(flat.decompose()),
                           'min_gap_mm': PT.sibling_gaps([m for _, m in layout], 3.0)}
     kind = {'pendant': 'pendant', 'earrings': 'earring'}.get(pr['category'], 'auto')
+    mark(cid, f'flat layout {flat.num_tri()} faces')
     log['castability_flat'] = cast_check(flat, kind, d / 'castability_flat.json')
+    mark(cid, 'castability flat')
     log['castability_cast_in_place'] = cast_check(asm.cast_in_place(), kind, d / 'castability_cast_in_place.json')
+    mark(cid, 'castability cast in place')
     # factory files: metal STL (flat layout) + 3DM (metal, stones, bought findings) + spec sheet
     stones = [s for s in asm.stones]
     finds = [(n, tmesh(m)) for s in sides for n, m in s.rings + s.findings]
