@@ -60,11 +60,43 @@ SURFACE_RULES = {
     # than the 0.43–0.65 of flat pavé plates; 0.4 × D clamped to that range.
     "bead_ratio": 0.40,
     "bead_d_range": (0.35, 0.45),
+    "cavity_sag": 0.05,
+    # Clearance above S that the region shell clears: the melted stones and beads stand ≈ 0.3–0.4
+    # proud of S. Kept low so a layer crossing above the pavé (an arm over a ribbon) is not clipped;
+    # each seat cutter still clears its own stone (Ø D, 1.0 high).
+    "clearance": 0.45,
     # Open back: cut away solid deeper than the skin when the back is within this depth.
     "back_max": 4.0,
     # Girdle-to-girdle gap: designers' pitch D + 0.05 leaves 0.05; never less than 0.02 when tilted.
     "girdle_gap_min": 0.02,
 }
+
+
+# --- Regions --------------------------------------------------------------------------------------
+
+def grow_region(mesh: trimesh.Trimesh, seed_point, radius: float, crease_deg: float = 35.0,
+                max_turn_deg: float = 75.0) -> np.ndarray:
+    """Face mask of a smooth patch around a seed: grown across face adjacency, within `radius` of
+    the seed, never across a crease sharper than `crease_deg` (the edge of a ribbon, a rim, a
+    claw), and never turning more than `max_turn_deg` from the seed normal. This is how a region is
+    picked on an AI mesh (from a click, or from the understanding step's motif location); a box in
+    space would also take the layers stacked under the patch."""
+    seed_point = np.asarray(seed_point, float)
+    c = mesh.triangles_center
+    f0 = int(np.argmin(np.linalg.norm(c - seed_point, axis=1)))
+    n0 = mesh.face_normals[f0]
+    ok = (np.linalg.norm(c - seed_point, axis=1) <= radius) & (mesh.face_normals @ n0 > math.cos(math.radians(max_turn_deg)))
+    adj = mesh.face_adjacency
+    smooth = mesh.face_adjacency_angles < math.radians(crease_deg)
+    a, b = adj[smooth, 0], adj[smooth, 1]
+    import scipy.sparse as sps
+    from scipy.sparse.csgraph import breadth_first_order
+    keep = ok[a] & ok[b]
+    g = sps.coo_matrix((np.ones(keep.sum()), (a[keep], b[keep])), shape=(len(c), len(c)))
+    order = breadth_first_order(g, f0, directed=False, return_predecessors=False)
+    mask = np.zeros(len(c), bool)
+    mask[order] = True
+    return mask
 
 
 # --- Reference surface ----------------------------------------------------------------------------
@@ -93,6 +125,7 @@ class SurfaceRegion:
             if len(self.mask) != len(mesh.faces):
                 raise ValueError("face mask length differs from the mesh face count")
             self.lab = self.mask[fid]
+        self.outward = outward
         if outward is not None:
             o = outward(self.pts) if callable(outward) else np.broadcast_to(np.asarray(outward, float), self.pts.shape)
             self.lab &= np.einsum("ij,ij->i", self.nrm, o) > 0.0
@@ -180,7 +213,7 @@ class SurfaceRegion:
         return foot, nn
 
     def normal_at(self, p, radius: float, hint):
-        """Normal of the least-squares plane through the region samples within `radius` of p whose
+        """Normal at p of a least-squares quadric through the region samples within `radius` whose
         normals agree with the hint: positions, not face normals, so bumps, voxel steps and pits
         average out over a ball wider than they are."""
         idx = self.tree.query_ball_point(p, radius)
@@ -191,7 +224,18 @@ class SurfaceRegion:
         if len(X) < 12:
             return hint
         n = np.linalg.svd(X - X.mean(0), full_matrices=False)[2][2]
-        return n if n @ hint > 0 else -n
+        n = n if n @ hint > 0 else -n
+        # a one-sided ball (the region border) gives the plane of its centroid: take the slope of a
+        # least-squares quadric at p instead
+        e1 = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(n, e1)
+        rel = X - p
+        x, y, z = rel @ e1, rel @ e2, rel @ n
+        A = np.stack([np.ones_like(x), x, y, x * x, x * y, y * y], 1)
+        coef = np.linalg.lstsq(A, z, rcond=None)[0]
+        nq = n - coef[1] * e1 - coef[2] * e2
+        return nq / np.linalg.norm(nq)
 
     def metal_intervals(self, origins, dirs, reach: float = 8.0):
         """Metal intervals [t_in, t_out] of the host mesh along each ray, up to `reach`."""
@@ -200,14 +244,41 @@ class SurfaceRegion:
         return metal_intervals(self.mesh, origins, dirs, reach, self._centres)
 
 
-def metal_intervals(mesh, origins, dirs, reach: float = 8.0, centres=None, chunk: int = 16):
+def metal_intervals(mesh, origins, dirs, reach: float = 8.0, centres=None, chunk: int = 64):
     """Metal intervals [t_in, t_out] of a closed mesh along each ray (entry/exit by face normal), up
-    to `reach`. Rays go in small chunks against the faces near them, so a large mesh does not blow
-    the memory of the multi-hit ray query."""
+    to `reach`. Only the faces in a thin tube around the ray segments take part (one submesh, one
+    ray tree), so a large mesh costs neither the memory nor the time of the multi-hit query."""
     origins, dirs = np.asarray(origins, float), np.asarray(dirs, float)
     out = [[] for _ in range(len(origins))]
     if len(origins) == 0:
         return out
+    centres = centres if centres is not None else cKDTree(mesh.triangles_center)
+    edge = float(np.percentile(mesh.edges_unique_length, 99.9)) if len(mesh.faces) else 0.0
+    steps = np.arange(0.0, reach + 0.25, 0.25)
+    probe = (origins[:, None, :] + steps[None, :, None] * dirs[:, None, :]).reshape(-1, 3)
+    near = centres.query_ball_point(probe, 0.25 + edge)
+    idx = np.unique(np.fromiter((j for js in near for j in js), int))
+    if len(idx) == 0:
+        return out
+    sub = trimesh.Trimesh(mesh.vertices, mesh.faces[idx], process=False)
+    for c0 in range(0, len(origins), chunk):
+        o, d = origins[c0:c0 + chunk], dirs[c0:c0 + chunk]
+        locs, ray_idx, tri = sub.ray.intersects_location(o, d, multiple_hits=True)
+        if len(locs) == 0:
+            continue
+        t = np.einsum("ij,ij->i", locs - o[ray_idx], d[ray_idx])
+        enter = np.einsum("ij,ij->i", sub.face_normals[tri], d[ray_idx]) < 0
+        for i in np.unique(ray_idx):
+            sel = np.where((ray_idx == i) & (t <= reach))[0]
+            order = sel[np.argsort(t[sel])]
+            cur = None
+            for k in order:
+                if enter[k]:
+                    cur = t[k] if cur is None else cur
+                elif cur is not None:
+                    out[c0 + i].append((cur, t[k]))
+                    cur = None
+    return out
     centres = centres if centres is not None else cKDTree(mesh.triangles_center)
     for c0 in range(0, len(origins), chunk):
         o, d = origins[c0:c0 + chunk], dirs[c0:c0 + chunk]
@@ -234,6 +305,98 @@ def metal_intervals(mesh, origins, dirs, reach: float = 8.0, centres=None, chunk
                     out[c0 + i].append((cur, t[k]))
                     cur = None
     return out
+
+
+def region_faces(region: SurfaceRegion, outward=None) -> np.ndarray:
+    """Face indices of the host inside the region (mask, or predicate on face centres; with
+    `outward`, only the faces facing it)."""
+    m = region.mesh
+    sel = region.mask.copy() if region.mask is not None else np.asarray(region.predicate(m.triangles_center), bool)
+    if outward is not None:
+        o = outward(m.triangles_center) if callable(outward) else np.broadcast_to(np.asarray(outward, float),
+                                                                                  m.triangles_center.shape)
+        sel &= np.einsum("ij,ij->i", m.face_normals, o) > 0.0
+    return np.where(sel)[0]
+
+
+def _shell_patch(region: SurfaceRegion, faces=None):
+    """The region's faces projected onto S: (points, normals, local faces), or None. Cached on the
+    region, since the skin and the clearance shell share it."""
+    cache = faces is None
+    if cache and getattr(region, "_patch", None) is not None:
+        return region._patch
+    m = region.mesh
+    faces = region_faces(region, getattr(region, "outward", None)) if faces is None else faces
+    if len(faces) == 0:
+        return None
+    # project the patch onto S; keep the faces that still lie along S (folded ones would fold the
+    # offsets) and drop faces on non-manifold edges
+    F = m.faces[faces]
+    used, Fl = np.unique(F, return_inverse=True)
+    Fl = Fl.reshape(-1, 3)
+    V = m.vertices[used].astype(float)
+    vn = trimesh.Trimesh(V, Fl, process=False).vertex_normals
+    P, Nn, ok = V.copy(), vn.copy(), np.zeros(len(V), bool)
+    for i, (v, n) in enumerate(zip(V, vn)):
+        pr = region.project(v, n)
+        if pr is not None:
+            P[i], Nn[i], ok[i] = pr[0], pr[1], True
+    fsn = Nn[Fl].sum(1)
+    fsn /= np.linalg.norm(fsn, axis=1, keepdims=True)
+    # after projection a melted bump's sides lie flat on S; only triangles that fold over (steep
+    # walls of ribs or rims inside the region) point away from S and are dropped
+    tn = np.cross(P[Fl[:, 1]] - P[Fl[:, 0]], P[Fl[:, 2]] - P[Fl[:, 0]])
+    tl = np.linalg.norm(tn, axis=1)
+    along = np.einsum("ij,ij->i", tn, fsn) > 0.5 * np.maximum(tl, 1e-12)
+    F = F[along & ok[Fl].all(1)]
+    e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    _, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True)
+    bad = (cnt[inv.ravel()] > 2).reshape(3, -1).any(0)
+    F = F[~bad]
+    if len(F) == 0:
+        return None
+    keep_v, Fl = np.unique(F, return_inverse=True)
+    Fl = Fl.reshape(-1, 3)
+    pos = np.searchsorted(used, keep_v)
+    P, Nn = P[pos], Nn[pos]
+    out = (P, Nn, Fl)
+    if cache:
+        region._patch = out
+    return out
+
+
+def region_shell(region: SurfaceRegion, z0: float, z1: float, faces=None, normal_iters: int = 3):
+    """Solid between the offsets z0 < z1 of S along its normal, over the region's faces: the region
+    patch is projected onto S (vertex by vertex), offset both ways and closed by side walls along its
+    border. It follows the curved surface, so a skin or a clearance built from it leaves no terraces
+    (flat per-stone discs do). Returns a manifold3d.Manifold, or None if the patch is not a clean
+    manifold surface (then the caller falls back to per-stone cells)."""
+    patch = _shell_patch(region, faces)
+    if patch is None:
+        return None
+    P, Nn, Fl = patch
+    # smooth the normals over the patch, so the offsets do not cross
+    E = np.concatenate([Fl[:, [0, 1]], Fl[:, [1, 2]], Fl[:, [2, 0]]])
+    for _ in range(normal_iters):
+        acc = Nn.copy()
+        np.add.at(acc, E[:, 0], Nn[E[:, 1]])
+        np.add.at(acc, E[:, 1], Nn[E[:, 0]])
+        Nn = acc / np.linalg.norm(acc, axis=1, keepdims=True)
+    n = len(P)
+    top, bot = P + z1 * Nn, P + z0 * Nn
+    Eo = np.concatenate([Fl[:, [0, 1]], Fl[:, [1, 2]], Fl[:, [2, 0]]])  # oriented edges
+    key = np.sort(Eo, axis=1)
+    _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    border = Eo[cnt[inv.ravel()] == 1]
+    a, b = border[:, 0], border[:, 1]
+    sides = np.concatenate([np.stack([b, a, a + n], 1), np.stack([b, a + n, b + n], 1)])
+    tri = np.concatenate([Fl, Fl[:, ::-1] + n, sides])
+    mesh = m3d.Mesh(vert_properties=np.concatenate([top, bot]).astype(np.float32),
+                    tri_verts=tri.astype(np.uint32))
+    man = m3d.Manifold(mesh)
+    if man.status() != m3d.Error.NoError or man.volume() <= 0:
+        return None
+    return man
 
 
 # --- Packing --------------------------------------------------------------------------------------
@@ -434,21 +597,24 @@ def girdle_clashes(P, N, stone_d, gap: float = SURFACE_RULES["girdle_gap_min"],
     return sorted(drop)
 
 
-def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, iters: int = 2):
-    """Seat normals: the plane normal over `radius` (SurfaceRegion.normal_at), then averaged with the
-    packing neighbours, so neighbouring seats stay parallel like a designer's pavé on a tile and a
-    lone bump cannot tip one stone."""
+def smooth_normals(region: SurfaceRegion, P, N, pitch: float, radius: float, outlier_deg: float = 15.0):
+    """Seat normals: the quadric normal over `radius` (SurfaceRegion.normal_at); a seat that still
+    disagrees with its packing neighbours by more than `outlier_deg` (a lone bump tipped it) takes
+    their mean. Plain averaging is not used: on a curved surface it tips the border stones inward."""
     N = np.array([region.normal_at(p, radius, n) for p, n in zip(P, N)])
-    if len(P) < 2:
+    if len(P) < 3:
         return N
-    pairs = np.array(list(cKDTree(P).query_pairs(pitch * 1.3)))
-    for _ in range(iters):
-        acc = N.copy()
-        if len(pairs):
-            np.add.at(acc, pairs[:, 0], N[pairs[:, 1]])
-            np.add.at(acc, pairs[:, 1], N[pairs[:, 0]])
-        N = acc / np.linalg.norm(acc, axis=1, keepdims=True)
-    return N
+    nbr = cKDTree(P).query_ball_point(P, pitch * 1.3)
+    out = N.copy()
+    for i, js in enumerate(nbr):
+        js = [j for j in js if j != i]
+        if len(js) < 2:
+            continue
+        m = N[js].sum(0)
+        m /= np.linalg.norm(m)
+        if N[i] @ m < math.cos(math.radians(outlier_deg)):
+            out[i] = m
+    return out
 
 
 # --- Beads ----------------------------------------------------------------------------------------
@@ -539,20 +705,23 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  hole_ratio: float = RULES["hole_ratio"], bead_d: float | None = None,
                  bead_height: float = RULES["bead_height"], back: str = "open",
                  margin: float | None = None, seed_point=None, seed_dir=None,
-                 back_max: float = SURFACE_RULES["back_max"], clearance: float = 1.0,
+                 back_max: float = SURFACE_RULES["back_max"], clearance: float = SURFACE_RULES["clearance"],
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
-                 fill_sizes=None) -> Setting:
+                 fill_sizes=None, conform: bool = True) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
     seat_depth: seat plane below S. None → 0.33 × D, for an AI surface whose bumps are the stone
     tops; pass 0 when S is already the metal (a designer surface or a cleaned skin).
+    clearance: height above S that is cleared over the whole region (melted bumps, old beads).
     back: 'open' cuts the solid behind the skin away to the back of the piece where the back is
     within back_max (no sealed hollow, the holes go through); 'keep' only guarantees the skin.
     fill_sizes: smaller calibrated sizes for the curvature gaps. None → the calibrated melee
-    from 0.8 × D up to D (seats.MELEE_MM); () → one size only."""
+    from 0.8 × D up to D (seats.MELEE_MM); () → one size only.
+    conform: skin and clearance as shells that follow S over the whole region (region_shell);
+    False, or a patch that is not a clean manifold, uses per-stone cells (flat discs)."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -607,12 +776,23 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     back_depth = np.array(back_depth)
 
     bases, cutters, holes_depth, n_open, n_blind = [], [], [], 0, 0
+    shells = None
+    if conform:
+        skin_shell = region_shell(region, -sd - skin, -sd)
+        clear_shell = region_shell(region, -sd, clearance)
+        if skin_shell is not None and clear_shell is not None:
+            shells = (skin_shell, clear_shell)
+            bases.append(skin_shell)
+            cutters.append(clear_shell)
     for f, bdp, d in zip(frames, back_depth, sizes):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
-        bases.append(_prism(rc, -skin, 0.0, f))
-        cutters.append(_prism(rc, 0.0, clearance + sd, f))
+        if shells is None:
+            bases.append(_prism(rc, -skin, 0.0, f))
+            cutters.append(_prism(rc, 0.0, clearance + sd, f))
         if back == "open" and skin + 0.05 < bdp <= back_max:
-            cutters.append(_prism(rc, -bdp - 0.3, -skin, f))
+            # flat cavity top under a curved skin: start it a little deeper so the skin between the
+            # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
+            cutters.append(_prism(rc, -bdp - 0.3, -skin - SURFACE_RULES["cavity_sag"], f))
             n_open += 1
             depth = skin + 0.05
         elif bdp <= skin + 0.05:
@@ -623,7 +803,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             n_blind += int(depth < bdp)
         depth = math.ceil(depth * 20) / 20  # quantised so the cutter cache is shared
         holes_depth.append(depth)
-        cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, clearance,
+        cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, 1.0,
                                                  cone_half_angle_deg), f))
 
     sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
@@ -643,7 +823,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         "beads": int(len(sites)), "bead_d": round(bd, 3), "bead_height": bead_height,
         "beads_per_stone": {str(k): int(v) for k, v in zip(*np.unique(per_stone, return_counts=True))},
         "hole_d": round(hole_ratio * D, 3), "hole_ratio": hole_ratio,
-        "skin": skin, "seat_depth": round(sd, 3), "open_back_or_through": n_open, "blind_holes": n_blind,
+        "skin": skin, "seat_depth": round(sd, 3), "conforming_shells": shells is not None, "open_back_or_through": n_open, "blind_holes": n_blind,
         "region_area_mm2": round(float(region.area), 2),
         "density_stones_per_mm2": round(len(P) / max(region.area, 1e-9), 3),
     }
