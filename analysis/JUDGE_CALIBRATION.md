@@ -123,6 +123,8 @@ Hard negative: the panther against the pavé-dome photo (C08, 0.6 → DIFFERENT)
 - **The judge was this session, not yet the API.** It had read the pair decodings in `analysis/pairs/`
   before judging. The shuffle and blinding stop it from knowing which sheet is which pair, but it still
   recognises the designs.
+  **Blind re-run done:** [`JUDGE_BLIND_RERUN.md`](JUDGE_BLIND_RERUN.md). It gave 86/87, still with 0/58
+  false matches, but a narrower margin, and Tripo H2/H3 flipped to MATCH. It proposes rubric fixes.
 - **Re-run once a key exists.** When `ANTHROPIC_API_KEY` is added, re-run all 94 sheets with
   `AnthropicVisionProvider`. Accept that provider only if it also reaches 87/87, or say what it misses.
   The judgments are stored per sheet, so the comparison is mechanical.
