@@ -292,7 +292,7 @@ PHOTO = {
     "density_sigma": 0.8,     # specks per mm², averaged over 0.8 mm
     "density_min": 1.8,       # pavé: ≥ 1.8 specks/mm² (polished gold 0.2–0.6, faceted metal ≤ 1.3 on the bench)
     "density_max_metal": 0.9, # visible and below this: polished metal, vetoes the texture
-    "refine": ((-15, 16, 5), (-15, 16, 5), (-10, 11, 5)),
+    "refine": ((-10, 11, 5), (-10, 11, 5), (-5, 6, 5)),
 }
 
 
@@ -334,8 +334,9 @@ def _view_points(P, az, el, rl):
 
 
 def photo_pose(mesh_pts: np.ndarray, mask: np.ndarray, top: int = 4) -> list[dict]:
-    """Candidate poses (azim, elev, roll) of the mesh in the photo, best silhouette IoU first: the judge's
-    view-sphere search, each of the `top` distinct best refined on a 5° grid."""
+    """Candidate poses (azim, elev, roll) of the mesh in the photo, best first: the judge's view-sphere search
+    (64 px), then each of the `top` distinct best refined on a 5° grid at 256 px, ranked by IoU less 0.01 × the
+    outline's p95 distance in px."""
     import judge
     bank = judge.silhouette_bank(mesh_pts, res=64)
     t = judge._mask_desc(mask, 64)
@@ -348,22 +349,37 @@ def photo_pose(mesh_pts: np.ndarray, mask: np.ndarray, top: int = 4) -> list[dic
             seeds.append((az, el, rl))
         if len(seeds) >= top:
             break
-    t96 = judge._mask_desc(mask, 96)
+    tf = judge._mask_desc(mask, 256)
+    dt_t = _outline_dt(tf)
     out = []
     for az0, el0, rl0 in seeds:
         best = None
         for da in range(*PHOTO["refine"][0]):
             for de in range(*PHOTO["refine"][1]):
                 for dr in range(*PHOTO["refine"][2]):
-                    q = _view_points(mesh_pts, az0 + da, max(-89, min(89, el0 + de)), rl0 + dr)
-                    m = _silhouette(q, 192)
-                    d = judge._mask_desc(m, 96)
-                    v = (d & t96).sum() / max(1, (d | t96).sum())
+                    el = max(-89, min(89, el0 + de))
+                    d = judge._mask_desc(_silhouette(_view_points(mesh_pts, az0 + da, el, rl0 + dr), 512), 256)
+                    v = (d & tf).sum() / max(1, (d | tf).sum())
                     if best is None or v > best["iou"]:
-                        best = {"iou": float(v), "azim": az0 + da, "elev": max(-89, min(89, el0 + de)), "roll": rl0 + dr}
+                        best = {"iou": float(v), "azim": az0 + da, "elev": el, "roll": rl0 + dr, "_d": d}
+        d = best.pop("_d")
+        # outline distance (px of 256): a silhouette and its near-mirror differ in small protrusions (a snout,
+        # an ear) that the IoU barely sees
+        best["outline_p95"] = round(float(max(np.percentile(dt_t[_outline(d)], 95),
+                                              np.percentile(_outline_dt(d)[_outline(tf)], 95))), 2)
         out.append(best)
-    out.sort(key=lambda b: -b["iou"])
+    out.sort(key=lambda b: -(b["iou"] - 0.01 * b["outline_p95"]))
     return out
+
+
+def _outline(b):
+    from scipy import ndimage
+    return b & ~ndimage.binary_erosion(b)
+
+
+def _outline_dt(b):
+    from scipy import ndimage
+    return ndimage.distance_transform_edt(~_outline(b))
 
 
 def _silhouette(q, k):
@@ -400,34 +416,120 @@ def project_to_photo(F: Field, pose: dict, mask: np.ndarray, pixel_mm: float = 0
     return np.stack([u, v], 1), vis, ppm
 
 
-def photo_samples(F: Field, rgba, tex: np.ndarray | None = None, poses=None):
-    """Per-sample pavé evidence from the photo: (pavé, metal, info). pavé = visible and sparkling; metal =
-    visible and plainly polished. Of the candidate poses, the one whose sparkle agrees best with the mesh
-    texture wins (it resolves the front/back ambiguity of a silhouette)."""
+def photo_view(F: Field, rgba, tex: np.ndarray | None = None, poses=None) -> dict:
+    """The photo-matched view: pose, each sample's photo pixel, visibility and the sparkle labels. Of the
+    candidate poses (photo_pose), the best silhouette at 256 px with the closest outline wins."""
     mask = photo_mask(rgba)
     sub = F.P[:: max(1, len(F.P) // 60000)]
-    poses = poses or photo_pose(sub, mask)
-    best = None
+    poses = poses or photo_pose(F.P[:: max(1, len(F.P) // 200_000)], mask, top=6)
+    best, dens = None, None
     for pose in poses:
         uv, vis, ppm = project_to_photo(F, pose, mask)
-        dens = sparkle_density(rgba, ppm) if best is None or abs(ppm - best[4]) > 0.5 else best[5]
-        h, w = dens.shape
+        if dens is None or abs(ppm - dens[1]) > 0.5:
+            dens = (sparkle_density(rgba, ppm), ppm)
+        d = dens[0]
+        h, w = d.shape
         ui = np.clip(np.round(uv[:, 0]).astype(int), 0, w - 1)
         vi = np.clip(np.round(uv[:, 1]).astype(int), 0, h - 1)
-        inside = mask[vi, ui]
-        d = np.where(vis & inside, dens[vi, ui], np.nan)
-        pave = vis & inside & (d >= PHOTO["density_min"])
-        metal = vis & inside & (d < PHOTO["density_max_metal"])
-        agree = 0.0
-        if tex is not None and (vis & inside).any():
-            vi_ = vis & inside
-            agree = float(np.mean(pave[vi_] == tex[vi_]))
-        score = pose["iou"] + 0.5 * agree
-        if best is None or score > best[0]:
-            best = (score, pave, metal, {"pose": pose, "agree_with_texture": round(agree, 3),
-                                         "visible_share": round(float((vis & inside).mean()), 3),
-                                         "px_per_mm": round(float(ppm), 2)}, ppm, dens)
-    return best[1], best[2], best[3]
+        seen = vis & mask[vi, ui]
+        dv = np.where(seen, d[vi, ui], np.nan)
+        pave = seen & (dv >= PHOTO["density_min"])
+        metal = seen & (dv < PHOTO["density_max_metal"])
+        agree = float(np.mean(pave[seen] == tex[seen])) if tex is not None and seen.any() else 0.0
+        score = pose["iou"] - 0.01 * pose["outline_p95"]
+        if best is None or score > best["score"]:
+            best = {"score": score, "uv": uv, "seen": seen, "pave": pave, "metal": metal, "ppm": ppm,
+                    "size": (w, h),
+                    "info": {"pose": pose, "agree_with_texture": round(agree, 3),
+                             "visible_share": round(float(seen.mean()), 3), "px_per_mm": round(float(ppm), 2)}}
+    return best
+
+
+def photo_samples(F: Field, rgba, tex: np.ndarray | None = None, poses=None):
+    """Per-sample pavé evidence from the photo alone: (pavé, metal, info). pavé = visible and sparkling;
+    metal = visible and plainly polished."""
+    v = photo_view(F, rgba, tex, poses)
+    return v["pave"], v["metal"], v["info"]
+
+
+def _in_polygons(xy, polys) -> np.ndarray:
+    from matplotlib.path import Path as MPath
+    out = np.zeros(len(xy), bool)
+    for poly in polys:
+        out |= MPath(np.asarray(poly, float)).contains_points(xy)
+    return out
+
+
+def grow_hidden(F: Field, seed: np.ndarray, allowed: np.ndarray, step: float = 0.4, reach: float = 4.0,
+                crease_deg: float = 35.0):
+    """Grow a label from `seed` through `allowed` samples (hidden and textured), `step` at a time, up to
+    `reach` mm, never across a crease sharper than crease_deg (a pyramid edge, a tile wall): the photo shows
+    one side, the mesh texture carries the field round the same smooth form."""
+    lab = seed.copy()
+    tree = cKDTree(F.P)
+    front = np.nonzero(seed)[0]
+    cmin = math.cos(math.radians(crease_deg))
+    for _ in range(int(reach / step)):
+        if len(front) == 0:
+            break
+        nb = tree.query_ball_point(F.P[front], step, workers=-1)
+        src = np.repeat(front, [len(x) for x in nb])
+        dst = np.fromiter((j for x in nb for j in x), np.int64, len(src))
+        ok = allowed[dst] & ~lab[dst] & (np.einsum("ij,ij->i", F.N[src], F.N[dst]) > cmin)
+        new = np.unique(dst[ok])
+        lab[new] = True
+        front = new
+    return lab
+
+
+def close_label(F: Field, lab: np.ndarray, r: float = 0.6) -> np.ndarray:
+    """Morphological closing on the surface: dilate by r, then erode by r (normal-consistent balls). Fills
+    the pinholes a photo projection leaves (self-occlusion, missed samples) without growing the border."""
+    sub = np.arange(0, len(F.P), 3)
+    nn = cKDTree(F.P[sub]).query(F.P, workers=-1)[1]
+    v, _ = _ball_stats(F, sub, r, lab.astype(float), k=160)
+    dil = v[nn] > 0.02
+    v2, _ = _ball_stats(F, sub, r, dil.astype(float), k=160)
+    return v2[nn] > 0.98
+
+
+def read_label(mesh, F: Field, view: dict, regions: dict, tex: np.ndarray, stone_pts=()):
+    """Pavé label from the reader's photo polygons: visible samples inside a polygon, grown into the hidden,
+    textured surface round the form; visible samples outside every polygon block the growth. Samples on a
+    single stone (eyes, a centre) are left out of the pavé."""
+    w, h = view["size"]
+    xy = view["uv"] / np.array([w, h]) * 100.0
+    polys = [poly for g in regions.values() for poly in g.get("polygons", [])]
+    lab = view["seen"] & _in_polygons(xy, polys) if polys else np.zeros(len(F.P), bool)
+    lab = grow_hidden(F, lab, tex & ~view["seen"]) if lab.any() else lab
+    lab = close_label(F, lab) if lab.any() else lab
+    for p, r in stone_pts:
+        lab &= np.linalg.norm(F.P - p, axis=1) > r
+    return lab
+
+
+def locate_points(F: Field, view: dict, pts_pct, radius_mm: float = 0.6):
+    """Surface point and normal under each photo point (percent of width/height): the front-most visible
+    sample within radius_mm of it, the normal from the samples within 0.8 mm."""
+    w, h = view["size"]
+    tree = cKDTree(F.P)
+    out = []
+    import judge
+    Rv = judge.view_rotation(view["info"]["pose"]["azim"], view["info"]["pose"]["elev"])
+    for x, y in pts_pct:
+        px = np.array([x * w / 100.0, y * h / 100.0])
+        d = np.linalg.norm(view["uv"] - px, axis=1) / view["ppm"]
+        cand = np.nonzero(view["seen"] & (d <= radius_mm))[0]
+        if len(cand) == 0:
+            cand = np.nonzero(view["seen"] & (d <= 2 * radius_mm))[0]
+        if len(cand) == 0:
+            continue
+        z = (F.P[cand] @ Rv.T)[:, 2]
+        i = cand[np.argmax(z - 2.0 * d[cand])]
+        nb = tree.query_ball_point(F.P[i], 0.8)
+        n = F.N[nb][F.N[nb] @ F.N[i] > 0.3].mean(0)
+        out.append((F.P[i], n / np.linalg.norm(n)))
+    return out
 
 
 # --- domes (set stones) ----------------------------------------------------------------------------
@@ -472,8 +574,9 @@ def _groups(spec):
     return out
 
 
-def match(fields: list[PaveField], ds: list[Dome], spec=None) -> list[dict]:
-    """One entry per DesignSpec stone group: what was found on the mesh for it."""
+def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict | None = None) -> list[dict]:
+    """One entry per DesignSpec stone group: what was found on the mesh for it. point_domes: {group: dome
+    indices} located from the reader's photo points; otherwise single stones take the detected domes by role."""
     gs = _groups(spec)
     pave_i = [i for i, g in enumerate(gs) if g["arrangement"] in ("pave_field", "halo", "line", "row", "scatter")
               and g["shape"] == "round" and g["role"] in ("melee", "halo", "accent", "side")]
@@ -493,14 +596,19 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None) -> list[dict]:
     for i, g in enumerate(gs):
         if i in pave_i:
             continue
-        cand = [k for k in range(len(ds)) if k not in used]
-        if g["role"] == "centre":
-            cand.sort(key=lambda k: -ds[k].width_mm)
-        n = int(g.get("count") or 1)
-        take = cand[:n]
+        if point_domes is not None:
+            take = list(point_domes.get(i, []))
+            src = "photo points"
+        else:
+            cand = [k for k in range(len(ds)) if k not in used]
+            if g["role"] == "centre":
+                cand.sort(key=lambda k: -ds[k].width_mm)
+            take = cand[:int(g.get("count") or 1)]
+            src = "domes"
         used.update(take)
-        out.append({"group": i, **g, "found": "domes" if take else "none", "domes": take,
-                    "width_mm": round(float(np.median([ds[k].width_mm for k in take])), 2) if take else None})
+        ws = [ds[k].width_mm for k in take if np.isfinite(ds[k].width_mm)]
+        out.append({"group": i, **g, "found": "domes" if take else "none", "located_by": src, "domes": take,
+                    "width_mm": round(float(np.median(ws)), 2) if ws else (0.0 if take else None)})
     out.sort(key=lambda e: e["group"])
     return out
 
@@ -522,30 +630,41 @@ def bore_facing(mesh: trimesh.Trimesh, F: Field) -> np.ndarray | None:
     return np.einsum("ij,ij->i", F.N, rad) < -0.3
 
 
-def pave_label(mesh, F: Field, photo=None):
-    """Per-sample pavé label: the texture region, confirmed and extended by the photo when one is given.
-    A texture patch is kept when the photo sees it sparkle (or cannot see it at all and it joins one that
-    does); a patch the photo sees as polished metal is dropped; sparkle without texture is added (Tripo
-    smoothed the stones away). Ring bore faces never take pavé."""
+def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pts=(), view=None):
+    """Per-sample pavé label.
+    - regions (the reader's stone locations in the photo) → read_label: the read polygons on the visible
+      side, grown round the form through the hidden texture;
+    - photo only → the texture, confirmed by the photo's sparkle: a patch the photo sees as polished metal
+      is dropped, sparkle without texture is added (Tripo smoothed the stones away);
+    - neither → the texture alone.
+    Ring bore faces never take pavé. Returns (label, info, view)."""
     tex = texture_samples(F)
     info = {"texture_share": round(float(tex.mean()), 3)}
     bore = bore_facing(mesh, F)
+    view = None
     if photo is None:
         lab = tex
     else:
-        pav, met, pinfo = photo_samples(F, photo, tex)
-        info |= pinfo
-        lab = (tex & ~met) | pav
-        # close the label over 0.6 mm (sparkle and texture interleave at the stone pitch)
-        sub = np.arange(0, len(F.P), 4)
-        vote, _ = _ball_stats(F, sub, 0.6, lab.astype(float), k=200)
-        lab = vote[cKDTree(F.P[sub]).query(F.P, workers=-1)[1]] >= 0.5
-        info["photo_pave_share"] = round(float(pav.mean()), 3)
+        view = view or photo_view(F, photo, tex)
+        info |= view["info"]
+        pav, met = view["pave"], view["metal"]
         F.photo_pave, F.photo_metal = pav, met
+        if regions:
+            lab = read_label(mesh, F, view, regions, tex, stone_pts)
+            info["source"] = "reader regions + mesh texture"
+            seen = view["seen"] & lab
+            info["sparkle_agreement_in_read_region"] = round(float(pav[seen].mean()), 3) if seen.any() else None
+        else:
+            lab = (tex & ~met) | pav
+            sub = np.arange(0, len(F.P), 4)
+            vote, _ = _ball_stats(F, sub, 0.6, lab.astype(float), k=200)
+            lab = vote[cKDTree(F.P[sub]).query(F.P, workers=-1)[1]] >= 0.5
+            info["source"] = "photo sparkle + mesh texture"
+        info["photo_pave_share"] = round(float(pav.mean()), 3)
     if bore is not None:
         lab &= ~bore
         info["bore_faces_excluded"] = True
-    return lab, info
+    return lab, info, view
 
 
 def keep_confirmed(fields: list[PaveField], F: Field, min_share: float = 0.25, min_mm2: float = 2.0):
@@ -565,14 +684,40 @@ def keep_confirmed(fields: list[PaveField], F: Field, min_share: float = 0.25, m
     return out
 
 
-def detect(mesh: trimesh.Trimesh, spec=None, photo=None, with_domes: bool = True) -> Detection:
-    """photo: the customer's photo (RGBA with the preprocess mask, or RGB on white), optional."""
+def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = None,
+           with_domes: bool = True) -> Detection:
+    """photo: the customer's photo (RGBA with the preprocess mask, or RGB on white), optional.
+    regions: the reader's stone locations in that photo, {group index: {"polygons": [[[x%, y%], …]],
+    "points": [[x%, y%], …]}} (analysis/complex_seats/stone_regions.json), optional."""
     F = bump_field(mesh)
     texture_energy(F)
-    lab, linfo = pave_label(mesh, F, photo)
-    fl = keep_confirmed(pave_fields(mesh, F, sel=lab), F)
+    regions = {int(k): v for k, v in (regions or {}).items()}
+    located, view0 = {}, None
+    if photo is not None and regions:
+        view0 = photo_view(F, photo, texture_samples(F))
+        for gi, g in regions.items():
+            if g.get("points"):
+                located[gi] = locate_points(F, view0, g["points"])
+    stone_r = []
+    gs = _groups(spec)
+    for gi, pts in located.items():
+        sz = 1.5 if gi >= len(gs) else {"centre": 3.0}.get(gs[gi]["role"], 0.9)
+        stone_r += [(p, sz) for p, _ in pts]
+    lab, linfo, view = pave_label(mesh, F, photo, regions, stone_r, view0)
+    fl = pave_fields(mesh, F, sel=lab)
+    if not regions:
+        fl = keep_confirmed(fl, F)
     ds = domes(mesh, F) if with_domes else []
-    det = Detection(fl, ds, match(fl, ds, spec))
+    point_domes = {}
+    for gi, pts in located.items():
+        idx = []
+        for p, n in pts:
+            near = [d for d in ds if np.linalg.norm(d.point - p) < max(1.2, 0.5 * d.width_mm)]
+            wmm = near[0].width_mm if near else float("nan")
+            ds.append(Dome(p, n, wmm, near[0].height_mm if near else 0.0))
+            idx.append(len(ds) - 1)
+        point_domes[gi] = idx
+    det = Detection(fl, ds, match(fl, ds, spec, point_domes if regions else None))
     det.report = {
         "samples": int(len(F.P)), "label": linfo, "energy_p50_p90": np.percentile(F.E, [50, 90]).round(4).tolist(),
         "fields": [{"area_mm2": round(f.area_mm2, 1), "pitch_mm": None if f.pitch_mm is None else round(f.pitch_mm, 3),

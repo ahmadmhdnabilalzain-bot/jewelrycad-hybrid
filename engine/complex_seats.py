@@ -65,7 +65,25 @@ def _outward(mesh):
     return lambda p: (p - c) / (np.linalg.norm(p - c, axis=1, keepdims=True) + 1e-9)
 
 
-def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=12):
+def figurative(spec) -> bool:
+    if spec is None:
+        return False
+    t = getattr(spec.piece, "type", "") or ""
+    st = " ".join(getattr(spec, "styles", None) or [])
+    return "figurative" in t or "figurative" in st
+
+
+def edge_margin(d, spec):
+    """Stone centre to field border. Rimmed fields (tiles, petals, a cuff's band) keep surface_pave's
+    calibrated rim (D/2 + 0.35, pavedome). On a figure the pavé runs to the motif's edge and to the eye
+    bezels with only a border bead between girdle and edge: D/2 + half the bead (Ø 0.35–0.45)."""
+    if not figurative(spec):
+        return None
+    lo, hi = sp.SURFACE_RULES["bead_d_range"]
+    return d / 2 + min(hi, max(lo, sp.SURFACE_RULES["bead_ratio"] * d)) / 2
+
+
+def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=12, spec=None):
     """surface_pave settings for one pavé group, one per detected field."""
     d = float(d or group["width_mm"])
     r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave")
@@ -80,7 +98,7 @@ def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fie
         except ValueError:
             continue
         st = sp.surface_pave(region, d, skin=skin, back="open", hole_ratio=kw["hole_ratio"],
-                             pitch=max(kw.get("pitch") or 0, seats.pave_pitch(d)),
+                             pitch=max(kw.get("pitch") or 0, seats.pave_pitch(d)), margin=edge_margin(d, spec),
                              cone_half_angle_deg=kw["cone_half_angle_deg"], stone_type=stone_type,
                              pavilion_deg=kw["pavilion_deg"], crown_deg=kw["crown_deg"])
         if st.meta["report"]["stones"]:
@@ -109,18 +127,16 @@ def single_settings(mesh, det, group, stone_type, karat):
     return out, gems
 
 
-def _girdle_overlaps(frames, sizes):
-    """Pairs of stones whose girdle discs come closer than 0 (in the plane of either)."""
-    if len(frames) < 2:
+def _girdle_overlaps(st) -> int:
+    """Stones whose girdle rings (tilted with their seats, at the girdle height above the seat plane) touch:
+    surface_pave.girdle_clashes on the built seat frames with no gap allowed."""
+    fr = st.meta["seat_frames"]
+    if len(fr) < 2:
         return 0
-    P = np.array([f[:3, 3] for f in frames])
-    sizes = np.asarray(sizes)
-    tree = cKDTree(P)
-    bad = 0
-    for i, j in tree.query_pairs(float(sizes.max()) * 1.0):
-        if np.linalg.norm(P[i] - P[j]) < (sizes[i] + sizes[j]) / 2 - 0.02:
-            bad += 1
-    return bad
+    P = np.array([f[:3, 3] for f in fr])
+    N = np.array([f[:3, 2] for f in fr])
+    return len(sp.girdle_clashes(P, N, st.meta["sizes"], gap=0.0, seat_depth=0.0,
+                                 pavilion_deg=st.meta.get("pavilion_deg", seats.GEM["pavilion_deg"])))
 
 
 def measure(metal, st) -> dict:
@@ -132,7 +148,7 @@ def measure(metal, st) -> dict:
     share = float(np.mean((fin >= lo) & (fin <= hi))) if len(fin) else 0.0
     D = rep["stone_d"]
     pitch50 = rep["pitch_nn_p10_p50_p90"][1]
-    overl = _girdle_overlaps(st.meta["seat_frames"], st.meta["sizes"])
+    overl = _girdle_overlaps(st)
     problems = []
     if share < CHECK["skin_share_min"]:
         problems.append(f"skin {lo}-{hi} under only {share:.0%} of the stones")
@@ -154,14 +170,16 @@ def measure(metal, st) -> dict:
 
 
 def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
-          skin: float = 0.9) -> Built:
+          skin: float = 0.8) -> Built:
+    """skin 0.8: the middle of the designers' 0.6 (pavedome) – 0.9 (mermaid) range, so the measured skin stays
+    inside it where a curved skin sags."""
     import export
     t0 = time.time()
     settings, rows, gem_specs = [], [], []
     for g in det.groups:
         role, shape = g.get("role"), g.get("shape") or "round"
         if g.get("found") == "pave_fields" and g.get("width_mm"):
-            sts, r = pave_settings(mesh, det, g, stone_type, karat, skin)
+            sts, r = pave_settings(mesh, det, g, stone_type, karat, skin, spec=spec)
             settings += sts
             rows.append({"group": g["group"], "role": role, "shape": "round", "count_read": g.get("count"),
                          "count": int(sum(s.meta["report"]["stones"] for s in sts)), "size_mm": [g["width_mm"]] * 2,
@@ -187,10 +205,9 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     metal, chips = sp.apply(mesh, settings) if settings else (mesh, 0)
     gems = []
     for st in settings:
-        for slot in st.stones:
-            f = slot.frame
-            gems.append(export.Stone("round", (float(slot.stone_d),),
-                                     tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(slot.stone_d)),
+        for d, f, _kind in st.stones:
+            gems.append(export.Stone("round", (float(d),),
+                                     tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                                      tuple(f[:3, 2]), st.kind, tuple(f[:3, 0]), material=stone_type))
     for shape, d, f, r in gem_specs:
         L = d * (2.0 if shape in ("marquise",) else 1.5 if shape in ("pear", "oval") else 1.0)

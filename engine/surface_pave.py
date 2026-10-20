@@ -836,7 +836,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D))
     Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)
                      for d, n in zip(Dirs, N)])
-    drop = girdle_clashes(P, N, sizes, seat_depth=0.0, pavilion_deg=pavilion_deg)
+    # at the girdles' real height: the seats go sd under S, where on a convex form (a snout, R ≈ 2) the
+    # girdles are closer together than on S itself
+    drop = girdle_clashes(P, N, sizes, seat_depth=sd, pavilion_deg=pavilion_deg)
     keep = np.setdiff1d(np.arange(len(P)), drop)
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     seats_pts = P - sd * N
