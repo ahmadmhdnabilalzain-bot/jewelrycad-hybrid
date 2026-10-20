@@ -92,9 +92,8 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
     """Pose, face, grid, heightmap, rectified texture and its high-pass."""
     face_rd = rd.get("face", {})
     up = np.asarray(face_rd.get("up", [0, 1, 0]), float)
-    mask_f = SD.table_mask(mesh, up, max_turn_deg=face_rd.get("max_turn_deg", 40.0),
-                           crease_deg=face_rd.get("crease_deg", 30.0))
-    face = SD.fit_face(mesh, mask_f, up=up, inset=face_rd.get("inset", 0.15))
+    face = SD.top_face(mesh, up, band=face_rd.get("band", 2.0), max_turn_deg=face_rd.get("max_turn_deg", 35.0),
+                       inset=face_rd.get("inset", 0.15))
     grid = SD.Grid(face.lo, face.hi, pitch)
     hm = SD.heightmap(mesh, face, grid)
     pts, _ = J.sample_surface(mesh, 400_000, 1)
@@ -112,16 +111,28 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
         hp = ndi.shift(hp, shift, order=0, mode="constant")
     else:
         shift = (0, 0)
+    fp_valid = face.footprint_mask(grid) & np.isfinite(hm)
     return {"face": face, "grid": grid, "hm": hm, "pose": pose, "tex": tex, "valid": valid, "ppm": ppm,
-            "hp": hp, "pts": pts, "shift": shift, "shift_z": z, "gray": gray, "pmask": pmask}
+            "hp": hp, "pts": pts, "shift": shift, "shift_z": z, "gray": gray, "pmask": pmask, "fp_valid": fp_valid}
 
 
 def split_strokes(A, rd):
     """Photo strokes → (letters mask, motif mask) per the reading: letters in the band [r0, r1] mm about
     the face centre (or everything for a line layout), the motif inside/outside per the reading."""
     g, face = A["grid"], A["face"]
-    st = SD.strokes(A["hp"], A["valid"], rd.get("polarity", "dark"), thr=rd.get("thr", 1.0), pitch=g.pitch,
-                    min_area=rd.get("min_area", 0.03), edge=rd.get("edge", 0.25))
+    src = rd.get("strokes_from", "relief")
+    mode = "intaglio" if rd.get("polarity", "dark") == "dark" else "relief"
+    rel = SD.relief_strokes(A["hm"], A["fp_valid"], g.pitch, mode, thr_mm=rd.get("relief_thr_mm", 0.06),
+                            edge=rd.get("edge", 0.25))
+    pho = SD.strokes(A["hp"], A["valid"], rd.get("polarity", "dark"), thr=rd.get("thr", 1.0), pitch=g.pitch,
+                     min_area=rd.get("min_area", 0.03), edge=rd.get("edge", 0.25))
+    if src == "relief":
+        st = rel
+    elif src == "photo":
+        st = pho
+    else:  # the relief says where, the photo sharpens it near there
+        st = rel | (pho & ndi.binary_dilation(rel, iterations=int(round(0.3 / g.pitch))))
+    A["relief_strokes"], A["photo_strokes"] = rel, pho
     U, V = g.centres()
     fp = face.footprint_mask(g)
     cu, cv = rd.get("centre", (float(U[fp].mean()), float(V[fp].mean())))
@@ -205,14 +216,17 @@ def stage_inspect(data, pid):
     g = A["grid"]
     hs = SD.hillshade(A["hm"], g.pitch)
     rgbm = np.stack([st * 255, letters * 255, motif * 255], -1)[::-1]
-    panels = [photo_crop(rgb, A["pose"], A["face"]), grid_img(np.where(A["valid"], A["tex"], np.nan)),
-              grid_img(np.clip(A["hp"], -4, 4), -4, 4), _u8(rgbm), Image.fromarray(hs),
+    full = Image.fromarray((rgb * 255).astype(np.uint8))
+    cmpm = np.stack([A["photo_strokes"] * 255, A["relief_strokes"] * 255, np.zeros_like(st)], -1)[::-1]
+    panels = [full, photo_crop(rgb, A["pose"], A["face"]), grid_img(np.where(A["valid"], A["tex"], np.nan)),
+              grid_img(np.clip(A["hp"], -4, 4), -4, 4), Image.fromarray(hs), _u8(cmpm), _u8(rgbm),
               zoom_render(mesh, A["pose"], A["face"], metal=rd.get("metal", "yellow"))]
-    labels = ["photo (face crop)", "photo rectified onto the face (uv, +v up)", "high-pass (dark < 0 < bright)",
-              "strokes: red all, green letters band, blue motif", "AI mesh heightmap over the face fit",
+    labels = ["photo (preprocessed)", "photo (face crop)", "photo rectified onto the face (uv, +v up)",
+              "high-pass (dark < 0 < bright)", "AI mesh heightmap over the face fit",
+              "strokes: red photo, green mesh relief, yellow both", "used: red all, green letters band, blue motif",
               "AI mesh, photo-matched view (zoom)"]
     sheet(panels, labels, OUT / f"{pid}_inspect.jpg",
-          title=f"{pid} inspect: pose IoU {A['pose'].iou:.3f}, {A['ppm']:.1f} photo px/mm on the face, "
+          cols=4, cell=420, title=f"{pid} inspect: pose IoU {A['pose'].iou:.3f}, {A['ppm']:.1f} photo px/mm on the face, "
                 f"shift {A['shift']} (z {A['shift_z']:.1f})")
     U, V = g.centres()
     info = {"id": pid, "pose": A["pose"].to_json(), "face": A["face"].to_json(), "photo_px_per_mm": round(A["ppm"], 2),
@@ -330,13 +344,15 @@ def stage_calibrate(data, pid):
                 "depth_mm": {"p50": round(float(np.median(np.abs(tvals))), 3),
                              "p90": round(float(np.percentile(np.abs(tvals), 90)), 3)} if truth.any() else None}
     # melt the head the way image-to-3D does (form at ~1 mm, everything under 0.3 gone), keep the rest
-    lo = face.to3d(face.lo[0], face.lo[1], -2.5)
-    hi = face.to3d(face.hi[0], face.hi[1], 1.5)
-    box = (np.minimum(lo, hi) - 0.5, np.maximum(lo, hi) + 0.5)
+    corners = np.array([face.to3d(u, v, w) for u in (face.lo[0], face.hi[0]) for v in (face.lo[1], face.hi[1])
+                        for w in (-2.5, 1.5)])
+    box = (corners.min(0) - 0.5, corners.max(0) + 0.5)
     melted = melt(mesh, box=box)
     A = analyse(melted, rgb, alpha, rd)
     A["face"], A["grid"] = face, g  # same face frame: the comparison is cell by cell
-    tex, valid, ppm = SD.rectify(A["gray"], A["pose"], face, g, SD.heightmap(melted, face, g), mesh_pts=A["pts"])
+    A["hm"] = SD.heightmap(melted, face, g)
+    A["fp_valid"] = face.footprint_mask(g) & np.isfinite(A["hm"])
+    tex, valid, ppm = SD.rectify(A["gray"], A["pose"], face, g, A["hm"], mesh_pts=A["pts"])
     sig = rd.get("hp_sigma_mm", 0.8) / g.pitch
     A["hp"], A["valid"] = SD.highpass(tex, valid, sig), valid
     setting, rep, layouts, (st, letters, motif) = build_one(melted, A, rd)

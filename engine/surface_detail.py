@@ -212,6 +212,60 @@ def table_mask(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), max_turn_deg: float = 
     return mask & facing
 
 
+def top_face(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), band: float = 2.0, max_turn_deg: float = 35.0,
+             smooth: float = 0.8, pitch: float = 0.1, n: int = 400_000, passes: int = 2, **kw) -> Face:
+    """top_face_once, repeated with `up` replaced by the face's own normal (a head a little off the
+    canonical +y would otherwise leave part of a wide table outside the height band)."""
+    face = None
+    for _ in range(passes):
+        face = top_face_once(mesh, up, band, max_turn_deg, smooth, pitch, n, **kw)
+        up = face.n
+    return face
+
+
+def top_face_once(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), band: float = 2.0, max_turn_deg: float = 35.0,
+                  smooth: float = 0.8, pitch: float = 0.1, n: int = 400_000, **kw) -> Face:
+    """The detail face seen from `up` (a ring's head direction): the outermost surface as seen along −up
+    (a z-buffer from above), within `band` mm of the top, whose normal — averaged over `smooth` mm, so a
+    relief or a melted engraving does not break it up — is within max_turn_deg of `up`; the largest
+    connected patch of it. Unlike crease-bounded growth (table_mask) it holds on a sculpted, wavy face
+    (CB08) and on a recessed table framed by a groove (CB13)."""
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    P, fid = trimesh.sample.sample_surface(mesh, n, seed=3)
+    N = mesh.face_normals[fid]
+    hgt = P @ up
+    top = hgt >= np.percentile(hgt, 99.8) - band
+    P, N, hgt = P[top], N[top], hgt[top]
+    tree = cKDTree(P)
+    sub = np.arange(0, len(P), max(1, len(P) // 60000))
+    Ns = np.zeros_like(N)
+    for i, nb in zip(sub, tree.query_ball_point(P[sub], smooth)):
+        Ns[i] = N[nb].mean(0)
+    # spread the smoothed normals of the subsample to every point (nearest subsample point)
+    _, near = cKDTree(P[sub]).query(P)
+    Ns = Ns[sub][near]
+    Ns /= np.maximum(np.linalg.norm(Ns, axis=1, keepdims=True), 1e-9)
+    e1 = np.cross([0.0, 0.0, 1.0] if abs(up[2]) < 0.9 else [1.0, 0, 0], up)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(up, e1)
+    u, v = P @ e1, P @ e2
+    g = Grid([u.min() - pitch, v.min() - pitch], [u.max() + pitch, v.max() + pitch], pitch)
+    i, j = g.index(u, v)
+    zb = np.full(g.shape, -np.inf)
+    np.maximum.at(zb, (i, j), hgt)
+    seen = hgt >= zb[i, j] - 0.2
+    ok = seen & (Ns @ up > math.cos(math.radians(max_turn_deg)))
+    occ = np.zeros(g.shape, bool)
+    occ[i[ok], j[ok]] = True
+    occ = ndi.binary_closing(occ, structure=_disk(2))
+    lab, k = ndi.label(occ)
+    if not k:
+        raise ValueError("no face facing up")
+    big = np.argmax(ndi.sum(occ, lab, range(1, k + 1))) + 1
+    keep = ok & (lab[i, j] == big)
+    return face_from_points(P[keep], N[keep], normal=Ns[keep].mean(0), **kw)
+
+
 def fit_face(mesh: trimesh.Trimesh, mask=None, up=(0.0, 1.0, 0.0), spacing: float = 0.05, **kw) -> Face:
     """Face frame of a mesh region (face mask; default: table_mask)."""
     mask = table_mask(mesh, up) if mask is None else np.asarray(mask, bool)
@@ -473,6 +527,30 @@ def rectify(gray: np.ndarray, pose: Pose, face: Face, grid: Grid, hmap: np.ndarr
     jac = np.linalg.norm(np.diff(uv.reshape(*grid.shape, 2), axis=1), axis=-1) / grid.pitch
     ppm = float(np.median(jac[valid[:, 1:]])) if valid[:, 1:].any() else 0.0
     return tex.reshape(grid.shape), valid, ppm
+
+
+def relief_strokes(hm: np.ndarray, valid: np.ndarray, pitch: float, mode: str = "intaglio", sigma_mm: float = 1.0,
+                   thr_mm: float = 0.06, min_area: float = 0.05, edge: float = 0.25) -> np.ndarray:
+    """Where the motif is, from the AI mesh's own soft relief: image-to-3D melts a 0.5 cut into a ≈ 0.1–0.3
+    soft depression of the same layout (CB13's emblem and letters, a melted Rg112). Cells deeper (intaglio)
+    or prouder (relief) than `thr_mm` against the local face (a blur that leaves the motif out)."""
+    h = _fill_nan(hm)
+    use = valid.copy()
+    sig = sigma_mm / pitch
+    d = np.zeros_like(h)
+    for _ in range(3):
+        den = ndi.gaussian_filter(use.astype(float), sig) + 1e-6
+        mu = ndi.gaussian_filter(np.where(use, h, 0.0), sig) / den
+        d = np.where(valid, h - mu, 0.0)
+        use = valid & (np.abs(d) < thr_mm)
+    m = (d < -thr_mm) if mode == "intaglio" else (d > thr_mm)
+    m &= ndi.distance_transform_edt(valid) * pitch > edge
+    m = ndi.binary_opening(m, structure=_disk(1))
+    lab, k = ndi.label(m)
+    if k:
+        area = ndi.sum(m, lab, range(1, k + 1)) * pitch ** 2
+        m = np.isin(lab, np.nonzero(area >= min_area)[0] + 1)
+    return m
 
 
 def highpass(img: np.ndarray, valid: np.ndarray, sigma_px: float, iters: int = 3) -> np.ndarray:
