@@ -18,7 +18,7 @@ Stages scored per case (each: pass / fail / error / not_covered / not_run):
                later stages are tested).
   repair       engine/repair.py on a dirtied copy (overlapping shell, debris): watertight, volume and ID kept.
   castability  engine/castability.py verdict vs the expected answer. ~1 case in 8 carries a planted defect
-               (a 0.12 mm fin, a sub-floor lattice wire, a 0.08 mm fusing gap) and must FAIL; the rest must not.
+               (a 0.07 mm fin, a sub-floor lattice wire, a 0.01-0.025 mm fusing gap) and must FAIL; the rest must not.
   render       the judge's preview renderer (engine/judge.py render_points, marked `preview`): object present, framed,
                not clipped. engine/render.py (Blender Cycles, its own bpy environment, minutes per view) is too slow
                for hundreds of cases; it is exercised by its own render workflow and judge.
@@ -308,7 +308,7 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
         p["ornament"] = {"w": j(_u(rng, 7, 10, 1)), "l": j(_u(rng, 8, 12, 1)), "wire_d": _u(rng, 0.30, 0.60),
                          "pitch": _u(rng, 1.2, 2.2), "rim": 0.6}
         if case.get("defect") == "thin_wire":
-            p["ornament"]["wire_d"] = 0.14
+            p["ornament"]["wire_d"] = 0.09  # beyond the thinnest proven wire (0.135, dragon) less 15 %
     elif orn == "openwork.pierced":
         p["ornament"] = {"w": j(_u(rng, 7, 10, 1)), "l": j(_u(rng, 8, 12, 1)), "t": _u(rng, 0.8, 1.2),
                          "hole_d": _u(rng, 0.8, 2.0), "web": _u(rng, 0.5, 1.0)}
@@ -987,18 +987,20 @@ def plant_defect(case: dict, b: Built) -> m3d.Manifold:
         return man
     bb = man.bounding_box()
     hi = np.array(bb[3:])
-    if d == "thin_fin":  # a 0.12 mm web standing 3 mm proud of the top: below every floor (0.18 fail)
-        fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.12, hi[2] + 3.0)
+    # Both defects lie beyond every production-proven designer file (castability.PROVEN, founder rule #23):
+    # the thinnest proven web is 0.097 (EE2) and the closest proven gap 0.037 (20), less the 15 % margin.
+    if d == "thin_fin":  # a 0.07 mm web standing 3 mm proud of the top
+        fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.07, hi[2] + 3.0)
         return man + fin
     if d == "fused_gap":  # a separate 1.2 mm ball ~0.08 mm from the piece: fuses when cast (fail < 0.20)
         v = S.manifold_to_trimesh(man).vertices
         top = v[np.argmax(v[:, 2])]
-        ball = m3d.Manifold.sphere(0.6, 32).translate([top[0], top[1], top[2] + 0.6 + 0.08])
+        ball = m3d.Manifold.sphere(0.6, 32).translate([top[0], top[1], top[2] + 0.6 + 0.018])
         gap = man.min_gap(ball, 1.0)
-        for _ in range(10):  # nearer metal beside the top point: lift until the gap is 0.06-0.12
-            if gap >= 0.06:
+        for _ in range(20):  # nearer metal beside the top point: lift until the gap is 0.01-0.025
+            if gap >= 0.01:
                 break
-            ball = ball.translate([0, 0, 0.03])
+            ball = ball.translate([0, 0, 0.005])
             gap = man.min_gap(ball, 1.0)
         b.truth["planted_gap_mm"] = round(float(gap), 3)
         return man + ball
