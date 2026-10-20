@@ -213,6 +213,10 @@ def render_mesh(mesh: trimesh.Trimesh, views: Sequence[tuple[float, float, float
 # ---------------------------------------------------------------------------------------------------------
 
 RING_ID_RANGE_MM = (12.0, 25.0)  # US 0..14 and a margin; bangles/bracelets are > 45
+BANGLE_MIN_ID_MM = 32.0  # wider than any finger, narrower than any wrist (bangles and cuffs are 50-70)
+RING_BORE_RATIO = 0.35  # scale-free ring rule, bore ID / largest extent: big-head rings CB05 0.375, CB09 0.393; nearest
+# non-ring, the gpd0006 pendant window, 0.282; was 0.45 (analysis/JUDGE_COMPLEX.md §2)
+MM_SPAN_RANGE = (3.0, 400.0)  # a largest extent in this range is taken as millimetres
 
 
 def _occupancy(p2: np.ndarray, res: int) -> tuple[np.ndarray, float, np.ndarray]:
@@ -241,9 +245,27 @@ def _pca_frame(pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return c, vt  # rows: largest → smallest extent
 
 
+OPEN_BORE_COVERAGE = 0.65  # an open shank (tension, bypass, cuff) must surround the bore on >= 65 % of directions
+
+
+def _ray_coverage(occ: np.ndarray, cy: float, cx: float, r: float, n: int = 72) -> float:
+    """Share of directions from (cy, cx) that meet metal between 0.9 r and 1.8 r (+3 px)."""
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    rs = np.linspace(0.9 * r, 1.8 * r + 3, 24)
+    yy = np.clip(np.round(cy + np.outer(np.sin(ang), rs)).astype(int), 0, occ.shape[0] - 1)
+    xx = np.clip(np.round(cx + np.outer(np.cos(ang), rs)).astype(int), 0, occ.shape[1] - 1)
+    return float(occ[yy, xx].any(1).mean())
+
+
 def find_bore(pts: np.ndarray, res: int = 160) -> dict | None:
-    """Detect a finger bore: the largest enclosed through-hole along one of the PCA axes that contains the
-    centroid's projection. Returns {axis, center, radius} in world units, or None."""
+    """Detect a finger (or wrist) bore along one of the PCA axes. Returns {axis, center, radius, open,
+    coverage, circularity} in world units, or None.
+    - closed: the largest enclosed through-hole;
+    - open (#78, #87): tension, bypass and cuff shanks leave a gap, so the bore is the largest hole inside the
+      piece's convex hull, accepted only when metal surrounds it on >= OPEN_BORE_COVERAGE of the directions.
+    Each is tried on the raw occupancy and on a morphological opening of it, which removes thin inner arcs (a
+    double inner wall, a sizing bar) that would otherwise shrink the inscribed circle (CB05, CB09)."""
+    from skimage.morphology import convex_hull_image
     c, vt = _pca_frame(pts)
     best = None
     for k in range(3):
@@ -251,27 +273,34 @@ def find_bore(pts: np.ndarray, res: int = 160) -> dict | None:
         e1, e2 = vt[(k + 1) % 3], vt[(k + 2) % 3]
         q = pts - c
         p2 = np.stack([q @ e1, q @ e2], 1)
-        occ, px, origin = _occupancy(p2, res)
-        holes, _ = _enclosed_holes(occ)
-        if not holes.any():
-            continue
-        lab, nh = ndimage.label(holes)
-        sizes = ndimage.sum(holes, lab, range(1, nh + 1))
-        j = int(np.argmax(sizes)) + 1
-        hole = lab == j
-        frac = hole.sum() / max(1, (occ | holes).sum())
-        if frac < 0.12:
-            continue
-        dt = ndimage.distance_transform_edt(hole)
-        yy, xx = np.unravel_index(np.argmax(dt), dt.shape)
-        r = (dt[yy, xx] + 0.5) * px
-        ctr2 = origin + (np.array([xx, yy]) + 0.5) * px
-        center = c + ctr2[0] * e1 + ctr2[1] * e2
-        # the bore must be near-circular: inscribed circle area vs hole area
-        circ = math.pi * (dt[yy, xx] + 0.5) ** 2 / hole.sum()
-        score = frac * circ
-        if circ > 0.45 and (best is None or score > best["score"]):
-            best = {"axis": ax, "center": center, "radius": r, "score": score, "circularity": circ}
+        occ0, px, origin = _occupancy(p2, res)
+        for occ in (occ0, ndimage.binary_opening(occ0, iterations=2)):
+            if not occ.any():
+                continue
+            holes, _ = _enclosed_holes(occ)
+            hull = convex_hull_image(occ)
+            for region, is_open in ((holes, False), (hull & ~occ & ~holes, True)):
+                if not region.any():
+                    continue
+                lab, nh = ndimage.label(region)
+                sizes = ndimage.sum(region, lab, range(1, nh + 1))
+                hole = lab == int(np.argmax(sizes)) + 1
+                frac = hole.sum() / max(1, hull.sum() if is_open else (occ | holes).sum())
+                if frac < 0.12:
+                    continue
+                dt = ndimage.distance_transform_edt(hole)
+                yy, xx = np.unravel_index(np.argmax(dt), dt.shape)
+                rpx = dt[yy, xx] + 0.5
+                # the bore must be near-circular: inscribed circle area vs hole area
+                circ = math.pi * rpx ** 2 / hole.sum()
+                cov = _ray_coverage(occ, yy, xx, rpx)
+                if circ <= 0.45 or (is_open and cov < OPEN_BORE_COVERAGE):
+                    continue
+                score = frac * circ * (0.8 * cov if is_open else 1.0)
+                if best is None or score > best["score"]:
+                    ctr2 = origin + (np.array([xx, yy]) + 0.5) * px
+                    best = {"axis": ax, "center": c + ctr2[0] * e1 + ctr2[1] * e2, "radius": rpx * px,
+                            "score": score, "circularity": circ, "open": is_open, "coverage": cov}
     return best
 
 
@@ -318,6 +347,8 @@ class GeometryFeatures:
     d2: list  # pairwise-distance histogram (scale-free)
     points: list  # 2000 canonical surface points / scale (for pose-tolerant silhouette comparison)
     ring: dict = field(default_factory=dict)  # ID-relative ring proportions
+    # ring | ring.open (tension, bypass, signet with a filled back) | bangle | cuff | other  (#78, #87)
+    piece_class: str = ""
 
     def to_json(self) -> dict:
         return asdict(self)
@@ -358,11 +389,8 @@ def geometry_features(mesh: trimesh.Trimesh, n: int = 120_000, seed: int = 0) ->
     """Feature-level description of a piece from its geometry (units: mm when the mesh is in mm)."""
     pts, _ = sample_surface(mesh, n, seed)
     bore = find_bore(pts)
-    if bore is not None:
-        idmm = 2 * bore["radius"]
-        is_ring = RING_ID_RANGE_MM[0] <= idmm <= RING_ID_RANGE_MM[1] or _scale_free_ring(pts, bore)
-    else:
-        is_ring = False
+    piece_class = classify_bore(pts, bore)
+    is_ring = piece_class.startswith("ring")
     if not is_ring:
         bore = None
     F = canonical_frame(pts, bore)
@@ -405,13 +433,26 @@ def geometry_features(mesh: trimesh.Trimesh, n: int = 120_000, seed: int = 0) ->
     return GeometryFeatures(
         is_ring=bool(is_ring), scale_mm=float(scale), extents_ratio=(ext / ext.max()).round(4).tolist(),
         symmetry=round(sym, 4), openwork=round(openwork, 4), d2=d2.round(5).tolist(),
-        points=(q[pick] / scale).round(4).tolist(), ring={k: round(v, 4) for k, v in ring.items()})
+        points=(q[pick] / scale).round(4).tolist(), ring={k: round(v, 4) for k, v in ring.items()},
+        piece_class=piece_class)
 
 
-def _scale_free_ring(pts: np.ndarray, bore: dict) -> bool:
-    """For meshes in arbitrary units (AI output): ring if the bore is wide relative to the piece."""
-    span = np.ptp(pts, axis=0).max()
-    return 2 * bore["radius"] / span > 0.45
+def classify_bore(pts: np.ndarray, bore: dict | None) -> str:
+    """Piece class from the bore. In millimetres (largest extent within MM_SPAN_RANGE) the ID decides: a finger
+    ID is a ring, a wrist ID a bangle (closed) or a cuff (open); the scale-free rule alone let bangles through
+    as rings (#87). Otherwise (AI output in arbitrary units, or a mesh scaled to a nominal extent) a bore wide
+    relative to the piece is a ring."""
+    if bore is None:
+        return "other"
+    span = float(np.ptp(pts, axis=0).max())
+    idmm = 2 * bore["radius"]
+    ring = "ring.open" if bore.get("open") else "ring"
+    if MM_SPAN_RANGE[0] <= span <= MM_SPAN_RANGE[1]:
+        if idmm >= BANGLE_MIN_ID_MM:
+            return "cuff" if bore.get("open") else "bangle"
+        if RING_ID_RANGE_MM[0] <= idmm <= RING_ID_RANGE_MM[1]:
+            return ring
+    return ring if idmm / span > RING_BORE_RATIO else "other"
 
 
 def _iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -485,7 +526,11 @@ def compare_features(cand: GeometryFeatures, ref: GeometryFeatures) -> FeatureMa
 # ---------------------------------------------------------------------------------------------------------
 
 SPEC_FIELDS = ("piece_type", "stone_count", "stone_pattern", "setting_types", "motifs", "symmetric",
-               "openwork", "shank_profile")
+               "openwork", "shank_profile", "shank_style", "techniques")
+# A field below 1.0 (stone_count: outside the PLAN tolerance; setting_types: any setting family added or missing)
+# or below 0.5 (motifs, stone_pattern, techniques) blocks a MATCH whatever the weighted score (#87): a 4-prong vs a
+# bezel solitaire, or a solitaire with vs without pave shoulders, is a different design to a buyer.
+SPEC_CRITICAL = {"motifs": 0.5, "stone_pattern": 0.5, "techniques": 0.5, "setting_types": 1.0, "stone_count": 1.0}
 
 
 def _jaccard(a, b) -> float:
@@ -503,10 +548,10 @@ def compare_spec(cand: dict, ref: dict) -> FeatureMatch:
         a, b = int(cand["stone_count"]), int(ref["stone_count"])
         tol = 0 if b <= 5 else max(1, round(0.1 * b)) if b <= 20 else round(0.2 * b)
         s["stone_count"] = 1.0 if abs(a - b) <= tol else 0.5 if abs(a - b) <= 2 * tol + 1 else 0.0
-    for k in ("stone_pattern", "shank_profile"):
+    for k in ("stone_pattern", "shank_profile", "shank_style"):
         if k in cand and k in ref:
             s[k] = float(cand[k] == ref[k])
-    for k in ("setting_types", "motifs"):
+    for k in ("setting_types", "motifs", "techniques"):
         if k in cand and k in ref:
             s[k] = _jaccard(cand[k], ref[k])
     for k in ("symmetric", "openwork"):
@@ -517,18 +562,153 @@ def compare_spec(cand: dict, ref: dict) -> FeatureMatch:
     if s.get("piece_type", 1.0) == 0.0:
         return FeatureMatch(DIFFERENT, 0.0, s, ["different piece type"])
     w = {"piece_type": 1, "stone_count": 2, "stone_pattern": 2, "setting_types": 1.5, "motifs": 2.5,
-         "symmetric": 0.5, "openwork": 1, "shank_profile": 1}
+         "symmetric": 0.5, "openwork": 1, "shank_profile": 1, "shank_style": 1, "techniques": 1.5}
     score = sum(w[k] * v for k, v in s.items()) / sum(w[k] for k in s)
-    critical = [k for k in ("motifs", "stone_pattern") if k in s and s[k] < 0.5]
+    critical = [k for k, floor in SPEC_CRITICAL.items() if k in s and s[k] < floor]
     notes += [f"{k} differs" for k in critical]
     verdict = MATCH if score >= 0.8 and not critical else PARTIAL if score >= 0.5 else DIFFERENT
     return FeatureMatch(verdict, round(score, 4), s, notes)
 
 
+def piece_type_of(f: GeometryFeatures) -> str:
+    """DesignSpec piece category geometry can vouch for: ring, bracelet (bangle, cuff) or other."""
+    pc = f.piece_class or ("ring" if f.is_ring else "other")
+    return "ring" if pc.startswith("ring") else "bracelet" if pc in ("bangle", "cuff") else "other"
+
+
 def spec_from_features(f: GeometryFeatures) -> dict:
     """The DesignSpec fields geometry can vouch for on its own."""
-    return {"piece_type": "ring" if f.is_ring else "other", "symmetric": f.symmetry >= 0.6,
-            "openwork": f.openwork >= 0.08}
+    return {"piece_type": piece_type_of(f), "symmetric": f.symmetry >= 0.6, "openwork": f.openwork >= 0.08}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Multi-part layout and stone seats (laid-flat pieces #96; the seat check of #78)
+# ---------------------------------------------------------------------------------------------------------
+
+ISLAND_MIN_SHARE = 0.02  # an island (spatially separate part) carries >= 2 % of the surface; smaller is debris
+LAID_FLAT_MIN_PARTS = 3  # the 3 training bracelets lay out 5-9 islands; every training ring has 1-2
+PART_TYPE_TOL = 0.15  # islands within ±15 % in surface share and in each sorted extent are one part type
+
+
+@dataclass
+class PartLayout:
+    n_parts: int
+    laid_flat: bool
+    types: list  # [{"type": "A", "count": n, "members": [island ids], "share": f, "extents": [...]}], largest first
+    labels: np.ndarray | None = None  # island id per input point (-1 = debris); not serialised
+
+    def to_json(self) -> dict:
+        return {"n_parts": self.n_parts, "laid_flat": self.laid_flat, "types": self.types}
+
+
+def part_layout(pts: np.ndarray) -> PartLayout:
+    """Spatially separate parts of a piece (cast parts laid out flat or apart). Designer files overlap many
+    shells inside one part (rg154 has 37 connected components but 1 island), so parts are found as islands of a
+    voxel occupancy at 1/400 of the largest extent, not as mesh components."""
+    span = float(np.ptp(pts, axis=0).max()) or 1.0
+    vox = span / 400
+    ij = np.floor((pts - pts.min(0)) / vox).astype(int) + 1
+    g = np.zeros(ij.max(0) + 2, bool)
+    g[tuple(ij.T)] = True
+    lab, k = ndimage.label(ndimage.binary_dilation(g, iterations=1))
+    pl = lab[tuple(ij.T)] - 1
+    share = np.bincount(pl, minlength=k) / len(pts)
+    keep = np.nonzero(share >= ISLAND_MIN_SHARE)[0]
+    labels = np.where(np.isin(pl, keep), pl, -1)
+    info = []
+    for i in keep:
+        q = pts[pl == i]
+        info.append((int(i), float(share[i]), np.sort(np.ptp(q, axis=0))[::-1]))
+    info.sort(key=lambda t: -t[1])
+    types: list = []
+    for i, sh, ext in info:
+        for t in types:
+            if abs(sh - t["share"]) <= PART_TYPE_TOL * t["share"] and \
+                    np.all(np.abs(ext - t["_ext"]) <= PART_TYPE_TOL * np.maximum(t["_ext"], 1e-9)):
+                t["members"].append(i)
+                break
+        else:
+            types.append({"members": [i], "share": sh, "_ext": ext})
+    for n, t in enumerate(types):
+        t["type"] = chr(ord("A") + n) if n < 26 else f"T{n}"
+        t["count"] = len(t["members"])
+        t["extents"] = [round(float(x), 3) for x in t.pop("_ext")]
+        t["share"] = round(t["share"], 4)
+    return PartLayout(len(keep), len(keep) >= LAID_FLAT_MIN_PARTS, types, labels)
+
+
+SEAT_PX_MM = 0.08  # top-view raster for seat openings: a 1 mm melee seat is 12 px across
+SEAT_D_RANGE_MM = (1.0, 10.0)  # equivalent diameter of a seat opening (melee to a large centre stone)
+SEAT_FLAT_RATIO = 0.35  # the seat check reads a top view: only for flat pieces (smallest / largest extent)
+SHAPE_CLASS = {"round": "round", "heart": "round", "trillion": "round", "princess": "square", "square": "square",
+               "asscher": "square", "cushion": "square", "radiant": "square", "oval": "elongated",
+               "marquise": "elongated", "pear": "elongated", "emerald": "elongated", "baguette": "elongated"}
+
+
+def seat_layout(pts: np.ndarray, px: float = SEAT_PX_MM) -> dict:
+    """Stone seats seen from the top of a flat piece (mm): the enclosed openings of seat size in the top-view
+    occupancy, with a shape class per opening (round / square / elongated, from the opening's second moments
+    and its fill of its own principal-axes box). On the 3 laid-flat training bracelets this finds 15/15, 30/31
+    and 26/27 of the designer's stones (analysis/JUDGE_COMPLEX.md §3). Rings and other non-flat pieces return
+    {"applicable": False}: their seats face many directions."""
+    c, vt = _pca_frame(pts)
+    q = (pts - c) @ vt.T
+    ext = np.ptp(q, axis=0)
+    if not (MM_SPAN_RANGE[0] <= ext[0] <= MM_SPAN_RANGE[1]) or ext[2] / ext[0] > SEAT_FLAT_RATIO:
+        return {"applicable": False, "count": 0, "shapes": {}}
+    ij = np.floor((q[:, :2] - q[:, :2].min(0)) / px).astype(int) + 3
+    occ = np.zeros(ij.max(0)[::-1] + 4, bool)
+    occ[ij[:, 1], ij[:, 0]] = True
+    occ = ndimage.binary_closing(occ, iterations=1)
+    holes, _ = _enclosed_holes(occ)
+    lab, k = ndimage.label(holes)
+    shapes: dict = {}
+    count = 0
+    for sl, i in zip(ndimage.find_objects(lab), range(1, k + 1)):
+        yy, xx = np.nonzero(lab[sl] == i)
+        area = len(yy) * px * px
+        d = 2 * math.sqrt(area / math.pi)
+        if not SEAT_D_RANGE_MM[0] <= d <= SEAT_D_RANGE_MM[1]:
+            continue
+        xy = np.stack([xx, yy], 1).astype(float)
+        xy -= xy.mean(0)
+        w, v = np.linalg.eigh(np.cov(xy.T) + 1e-9 * np.eye(2))
+        elong = math.sqrt(w[1] / max(w[0], 1e-9))
+        pr = xy @ v
+        box = np.prod(np.ptp(pr, axis=0) + 1)
+        fill = len(yy) / box
+        cls = "elongated" if elong >= 1.3 else "square" if fill >= 0.88 else "round"
+        shapes[cls] = shapes.get(cls, 0) + 1
+        count += 1
+    return {"applicable": True, "count": count, "shapes": shapes}
+
+
+def _count_score(a: int, b: int) -> float:
+    """PLAN Phase 2 stone-count tolerance of the reading b: exact up to 5, ±10 % (at least 1) to 20, ±20 % above."""
+    tol = 0 if b <= 5 else max(1, round(0.1 * b)) if b <= 20 else round(0.2 * b)
+    return 1.0 if abs(a - b) <= tol else 0.5 if abs(a - b) <= 2 * tol + 1 else 0.0
+
+
+def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
+    """Seats measured on the candidate vs the stones read from the photo (DesignSpec stone groups: count, shape).
+    None when the seat check does not apply. MATCH needs the count within tolerance and the same dominant
+    shape class; both wrong is DIFFERENT."""
+    if not seats.get("applicable"):
+        return None
+    want = sum(int(g.get("count", 0)) for g in stones)
+    s = {"stone_count": _count_score(int(seats["count"]), want)}
+    by_cls: dict = {}
+    for g in stones:
+        cls = SHAPE_CLASS.get(str(g.get("shape", "")).lower())
+        if cls:
+            by_cls[cls] = by_cls.get(cls, 0) + int(g.get("count", 0))
+    if by_cls and seats["shapes"]:
+        s["seat_shape"] = float(max(by_cls, key=by_cls.get) == max(seats["shapes"], key=seats["shapes"].get))
+    notes = [f"{seats['count']} seats measured vs {want} stones read"]
+    ok = all(v == 1.0 for v in s.values())
+    bad = s["stone_count"] == 0.0 and s.get("seat_shape", 0.0) == 0.0
+    verdict = MATCH if ok else DIFFERENT if bad else PARTIAL
+    return FeatureMatch(verdict, round(sum(s.values()) / len(s), 4), s, notes)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -651,7 +831,10 @@ def silhouette_match(bank_or_mesh, photo_mask: np.ndarray, frame: np.ndarray | N
 
 RUBRIC_CRITERIA = ("piece_type", "silhouette", "motif", "stone_layout", "proportions", "details")
 RUBRIC_WEIGHTS = {"silhouette": 0.25, "motif": 0.30, "stone_layout": 0.20, "proportions": 0.15, "details": 0.10}
-RUBRIC_VERSION = 2  # v2: per-part scoring, preview-blur rule, extraneous_geometry flag, 1/3 anchors (JUDGE_RUBRIC_V2.md)
+RUBRIC_VERSION = 3  # v2: per-part scoring, preview-blur rule, extraneous_geometry flag, 1/3 anchors (JUDGE_RUBRIC_V2.md)
+# v3 (#78, #96, analysis/JUDGE_COMPLEX.md): legibility and brand-signature gates, part close-ups and pair crops
+RUBRIC_GATES = ("legibility", "signature")  # scored 0-4 like the criteria, never weighted; < GATE_MIN caps at PARTIAL
+GATE_MIN = 3
 
 RUBRIC = """\
 You judge whether a CANDIDATE jewelry model is the same design as a REFERENCE photo.
@@ -682,6 +865,12 @@ assembled. Instead:
 4. The scores for the piece are the MEAN over part types of each criterion (piece_type: the minimum).
    Report the per-part scores in "parts"; the engine computes the mean.
 Piece type of a laid-flat part is the category of the assembled piece (a bracelet link is a bracelet).
+When the sheet carries PART close-ups (one top-down close-up per distinct part type, and an assembled strip of
+the main part in a row), score each part type from its close-up: seat count, seat shapes and the outline of
+that part. Never score a part type from the overview, where hinges and connectors dominate.
+
+PAIRS. When the photo shows a pair or several copies (earrings, cufflinks), the reference panel is cropped to one
+copy; compare the candidate with that one copy.
 
 EXTRANEOUS GEOMETRY. Set "extraneous_geometry": true when the candidate contains metal that belongs to no
 jewelry: a fused floor or background plate, a slab or sheet the piece sits on, print supports, stray sheets,
@@ -715,6 +904,20 @@ Score each criterion 0-4 (use the written anchors; the in-between values are for
   4 = all present; 3 = one secondary detail missing or different; 2 = some missing or different;
   1 = one detail matches; 0 = none match.
 
+Two GATES, scored 0-4 the same way. They do not enter the mean, but either one below 3 caps the verdict at
+PARTIAL, because a buyer rejects the piece for it whatever else is right:
+- legibility: lettering, monograms, numerals, crests and emblems the photo shows.
+  4 = every letter and emblem element readable and in place (or the photo shows none); 3 = readable, edges
+  soft; 2 = some letters or emblem parts unreadable or garbled; 1 = only blobs where the text or emblem is;
+  0 = missing.
+- signature: the signature elements of the design's house style that the photo shows, the things that make a
+  buyer name the brand or the model. Examples: Serpenti scale tiles and the coiled body; a Panthere head with
+  spots, an articulated or bypass body; Buccellati rigato/telato engraving and lace openwork; an Alhambra
+  clover with a beaded edge; a nail head and point; a stacked spiral band; a six-prong solitaire head; enamel
+  stripes or plaques on an animal; a hedgehog's pyramid spikes. List them in "signature_elements".
+  4 = every signature element present and placed right (or the photo shows none); 3 = all present, one
+  softened; 2 = one missing or wrong; 1 = only the general idea; 0 = none.
+
 Then give the overall verdict: "match" (a buyer would accept it as the same piece), "partial" (the same
 idea or family, but a buyer would notice that it is a different piece), or "different".
 Give a one-sentence reason.
@@ -724,7 +927,8 @@ _SCORE = {"type": "integer", "enum": [0, 1, 2, 3, 4]}
 RUBRIC_JSON_SCHEMA = {
     "type": "object",
     "properties": {
-        **{k: _SCORE for k in RUBRIC_CRITERIA},
+        **{k: _SCORE for k in RUBRIC_CRITERIA + RUBRIC_GATES},
+        "signature_elements": {"type": "array", "items": {"type": "string"}},
         "extraneous_geometry": {"type": "boolean"},
         "parts": {"type": "array", "items": {
             "type": "object",
@@ -733,7 +937,8 @@ RUBRIC_JSON_SCHEMA = {
         "verdict": {"type": "string", "enum": [MATCH, PARTIAL, DIFFERENT]},
         "reason": {"type": "string"},
     },
-    "required": list(RUBRIC_CRITERIA) + ["extraneous_geometry", "parts", "verdict", "reason"],
+    "required": list(RUBRIC_CRITERIA + RUBRIC_GATES) + ["signature_elements", "extraneous_geometry", "parts",
+                                                         "verdict", "reason"],
     "additionalProperties": False,
 }
 
@@ -763,6 +968,7 @@ class VisionJudgment:
     provider: str = ""
     extraneous_geometry: bool = False  # non-jewelry metal in the candidate (plate, support, sheet, debris)
     parts: list = field(default_factory=list)  # per-part-type scores for laid-flat multi-part pieces
+    gates: dict = field(default_factory=dict)  # rubric v3 legibility / signature (absent in v1-v2 recordings = 4)
 
     @property
     def weighted(self) -> float:
@@ -772,14 +978,16 @@ class VisionJudgment:
 def rubric_verdict(j: VisionJudgment) -> str:
     """Deterministic verdict from the per-criterion scores (the judge's own overall call is recorded, but the
     engine decides by these calibrated rules so that every provider is held to the same standard).
-    Extraneous geometry caps the verdict at PARTIAL: the design may be right, but the mesh cannot ship."""
+    Extraneous geometry caps the verdict at PARTIAL: the design may be right, but the mesh cannot ship.
+    So does a rubric v3 gate (legibility, signature) below GATE_MIN: illegible lettering or a lost brand
+    signature is a different piece to a buyer (CB13, #78)."""
     if j.scores.get("piece_type", 4) == 0:
         return DIFFERENT
     w = j.weighted
     if w < RUBRIC_DIFFERENT:
         return DIFFERENT
     if w >= RUBRIC_MATCH and j.scores["motif"] >= 3 and j.scores["stone_layout"] >= 2 \
-            and not j.extraneous_geometry:
+            and not j.extraneous_geometry and all(j.gates.get(g, 4) >= GATE_MIN for g in RUBRIC_GATES):
         return MATCH
     return PARTIAL
 
@@ -800,7 +1008,7 @@ def _check_scores(d: dict, where: str = "") -> dict:
 
 
 def parse_judgment(data: dict, provider: str = "") -> VisionJudgment:
-    """Validate a judgment (rubric v2; v1 recordings without the flag or parts still parse). With "parts",
+    """Validate a judgment (rubric v3; v1-v2 recordings without the flag, parts or gates still parse). With "parts",
     the piece scores are the part aggregate (`aggregate_parts`), whatever top-level scores were given."""
     parts = [{"part": str(p.get("part", f"part{i + 1}")), **_check_scores(p, f"part {i + 1}: ")}
              for i, p in enumerate(data.get("parts") or [])]
@@ -811,7 +1019,11 @@ def parse_judgment(data: dict, provider: str = "") -> VisionJudgment:
     flag = data.get("extraneous_geometry", False)
     if not isinstance(flag, bool):
         raise ValueError(f"extraneous_geometry must be a boolean, got {flag!r}")
-    return VisionJudgment(scores, verdict, data.get("reason", ""), provider, flag, parts)
+    gates = {g: int(data[g]) for g in RUBRIC_GATES if g in data}
+    for g, v in gates.items():
+        if not 0 <= v <= 4:
+            raise ValueError(f"{g}={v} outside 0..4")
+    return VisionJudgment(scores, verdict, data.get("reason", ""), provider, flag, parts, gates)
 
 
 class RecordedVisionProvider:
@@ -893,31 +1105,47 @@ class DesignVerdict:
 
 
 def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMatch | None = None,
-                       spec: FeatureMatch | None = None, silhouette: dict | None = None) -> DesignVerdict:
-    """Combine the available signals. The vision rubric decides when present (it is the only signal
-    calibrated on photo-vs-model pairs). Geometry and spec act as vetoes: a piece-type mismatch or a
-    DIFFERENT geometry/spec verdict caps the result at PARTIAL/DIFFERENT. Without vision, geometry decides
-    (mesh vs mesh), then spec. The silhouette score never decides alone."""
-    sig = {}
+                       spec: FeatureMatch | None = None, silhouette: dict | None = None,
+                       seats: FeatureMatch | None = None, laid_flat: bool | None = None) -> DesignVerdict:
+    """Combine the available signals.
+    - With vision: the rubric decides (it is the only signal calibrated on photo-vs-model pairs). On a laid-flat
+      multi-part piece (`laid_flat`, or a judgment scored per part) a vision MATCH needs a geometry signal to
+      agree, the mesh comparison or the measured seats vs the reading; else it is PARTIAL (#96: every false
+      MATCH of round 3 was a misread laid-flat sheet).
+    - Without vision (#87): the feature signals must ALL agree. The result is the weakest of geometry, spec and
+      seats, so a geometry MATCH no longer outvotes a spec that sees a different setting or stone count.
+    - Vetoes: a piece-type mismatch makes it DIFFERENT; a DIFFERENT feature signal caps a MATCH at PARTIAL.
+    The silhouette score never decides."""
+    sig, rules = {}, []
     if vision is not None:
         sig["vision"] = {"verdict": rubric_verdict(vision), "weighted": round(vision.weighted, 3),
                          "scores": vision.scores, "provider": vision.provider,
-                         "extraneous_geometry": vision.extraneous_geometry}
-    if geometry is not None:
-        sig["geometry"] = asdict(geometry)
-    if spec is not None:
-        sig["spec"] = asdict(spec)
+                         "extraneous_geometry": vision.extraneous_geometry, "gates": vision.gates}
+    for name, x in (("geometry", geometry), ("spec", spec), ("seats", seats)):
+        if x is not None:
+            sig[name] = asdict(x)
     if silhouette is not None:
         sig["silhouette"] = silhouette
-    order = [x for x in (sig.get("vision"), sig.get("geometry"), sig.get("spec")) if x]
-    if not order:
+    feats = [x for x in (geometry, spec, seats) if x is not None]
+    if vision is None and not feats:
         raise ValueError("no signal to judge with")
-    v = order[0]["verdict"]
-    vetoes = [x for x in (geometry, spec) if x is not None]
-    if any(x.scores.get("piece_type", 1) == 0 for x in vetoes):
+    rank = {MATCH: 2, PARTIAL: 1, DIFFERENT: 0}
+    if vision is not None:
+        v = sig["vision"]["verdict"]
+        multi = bool(vision.parts) if laid_flat is None else laid_flat
+        if v == MATCH and multi and not any(x is not None and x.verdict == MATCH for x in (geometry, seats)):
+            v = PARTIAL
+            rules.append("laid-flat: vision MATCH without geometry agreement")
+    else:
+        v = min((x.verdict for x in feats), key=rank.get)
+    if any(x.scores.get("piece_type", 1) == 0 for x in feats):
         v = DIFFERENT
-    elif v == MATCH and any(x.verdict == DIFFERENT for x in vetoes):
+        rules.append("piece type differs")
+    elif v == MATCH and any(x.verdict == DIFFERENT for x in feats):
         v = PARTIAL
+        rules.append("a feature signal is DIFFERENT")
+    if rules:
+        sig["rules"] = rules
     return DesignVerdict(v, sig)
 
 
