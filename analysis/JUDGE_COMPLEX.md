@@ -23,9 +23,9 @@ The one negative above 3.0 (the rg180 STL vs the rg188 photo, 3.10 in both round
 both rounds. The v3 two-deviation rule rejects it (§4). That rule was fixed after round A, frozen in efd0df9 before
 round B, and held out of sample in round B.
 
-Without vision, the synthetic judge now accepts no different design that the spec can see (§5). Synth run 9: judge
-**318/320** (was 259/320). Every tension ring and every bangle now reads correctly (0/14 and 0/14 before). The last 2
-foils are closed by the techniques veto, which synth run 10 checks.
+Without vision, the synthetic judge now accepts no different design that the spec can see (§5). Synth judge:
+**320/320** in run 10 (259/320 before). Every twin of the same design is MATCH, no different design is MATCH, and
+every tension ring and bangle reads its piece type correctly (0/14 and 0/14 before).
 
 ## 1. Protocol
 
@@ -226,7 +226,7 @@ Synth judge column (`analysis/SYNTH_RESULTS.md`, workflow `synth`):
 |---|---|---|---|
 | run 7 (before) | 259/320 | 31 | 28 (14 tension, 14 bangle) |
 | run 9 | 318/320 | 2 (bezel + sculpted relief) | **0** |
-| run 10 (techniques veto) | see SYNTH_RESULTS.md | | |
+| **run 10** (techniques veto) | **320/320** | **0** | **0** |
 
 Every twin of the same design still MATCHes.
 
@@ -254,13 +254,18 @@ Every twin of the same design still MATCHes.
 | #78: complex ring families in `geometry_features` | ✅ CB01, CB05, CB09, CB21 (CB08 has no visible shank) |
 | #96: 0 laid-flat negatives MATCH; geometry agreement before a vision MATCH; a test | ✅ |
 | #96: the 3 laid-flat matched pairs MATCH | ❌ 1/3: glbr0013 and glbr0020 stay PARTIAL by vision (seats agree) |
-| #87: different designs no longer MATCH without vision; tension and bangle piece types | ✅ run 9: 0 piece-type errors, 2 foils left, closed in run 10 |
+| #87: the synth judge column ✅ for `head.tension`, `piece.bangle` and every head block | ✅ run 10: judge 320/320, every block 100 % |
 
 **Still open:**
 - **Laid-flat stone shapes.** Mixed stone shapes on laid-flat links are below what a 384 px point-splat close-up shows.
   Next: Blender close-ups of each part type (`engine/render.py`, #63), or a per-part seat-shape signal that replaces
   the judge's stone-layout score when the seats agree with the reading. That needs its own blind round.
 - **Seat checks on rings and sculpted pavé.**
+
+**Seen in passing (not this PR's).** In synth run 10, castability fell from 318 to 282 cases passing: planted defects
+(a 0.12 mm fin, a sub-floor wire, a 0.08 mm fusing gap) now come out WARN, not FAIL. This comes from #80 (FAIL only
+beyond every production-proven designer file), which merged after the run-7 report. This PR does not touch
+castability or repair; it is filed as a follow-up.
 
 Reproduce:
 

@@ -114,7 +114,7 @@ live here. Nothing important exists only on someone's laptop.
   - New in v3: legibility and brand-signature gates, a two-deviation rule, laid-flat part close-ups, and a seat
     check that must agree before a laid-flat MATCH.
   - Without vision, every feature signal must agree, and setting types, techniques and stone count are vetoes.
-    Synth judge 259 → 318/320.
+    Synth judge 259 → 320/320.
   - Open bores now classify tension, bypass and cuff shanks; bangles no longer read as rings.
   - Still open: 2 laid-flat matched bracelets stay PARTIAL (mixed stone shapes are unresolved in point splats).
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
