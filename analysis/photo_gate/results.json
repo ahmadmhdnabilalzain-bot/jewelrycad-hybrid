@@ -1,0 +1,7000 @@
+[
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 650,
+   "sharpness": 0.368,
+   "exposure_dark": 0.577,
+   "exposure_bright": 0.048,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0001
+  },
+  "method": "birefnet",
+  "secs": 24.7
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 650,
+   "sharpness": 0.298,
+   "exposure_dark": 0.976,
+   "exposure_bright": 0.823,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.1
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 801,
+   "sharpness": 2.856,
+   "exposure_dark": 0.54,
+   "exposure_bright": 0.0,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1376
+  },
+  "method": "birefnet",
+  "secs": 26.5
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 651,
+   "sharpness": 0.368,
+   "exposure_dark": 0.579,
+   "exposure_bright": 0.05,
+   "single": 2,
+   "framing": 0.2678,
+   "framing_run": 0.5945,
+   "framing_cut": 6.24,
+   "visibility": 0.0002
+  },
+  "method": "birefnet",
+  "secs": 26.0
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 649,
+   "sharpness": 0.368,
+   "exposure_dark": 0.035,
+   "exposure_bright": 0.0,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 27.1
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 175,
+   "sharpness": 0.323,
+   "exposure_dark": 0.557,
+   "exposure_bright": 0.0,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 25.7
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 649,
+   "sharpness": 0.372,
+   "exposure_dark": 0.662,
+   "exposure_bright": 0.009,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.5911
+  },
+  "method": "birefnet",
+  "secs": 25.8
+ },
+ {
+  "set": "holdout",
+  "name": "001-3.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1086,
+   "sharpness": 0.441,
+   "exposure_dark": 0.584,
+   "exposure_bright": 0.014,
+   "single": 12,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 23.6
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2003,
+   "sharpness": 0.393,
+   "exposure_dark": 0.744,
+   "exposure_bright": 0.009,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1325
+  },
+  "method": "alpha",
+  "secs": 4.5
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1982,
+   "sharpness": 0.35,
+   "exposure_dark": 0.976,
+   "exposure_bright": 0.923,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0011
+  },
+  "method": "birefnet",
+  "secs": 31.2
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1994,
+   "sharpness": 3.927,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4491
+  },
+  "method": "birefnet",
+  "secs": 44.7
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1059,
+   "sharpness": 0.406,
+   "exposure_dark": 0.73,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.1775,
+   "framing_run": 0.6245,
+   "framing_cut": 4.252,
+   "visibility": 0.1213
+  },
+  "method": "birefnet",
+  "secs": 35.5
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1996,
+   "sharpness": 0.387,
+   "exposure_dark": 0.044,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 35.8
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.424,
+   "exposure_dark": 0.734,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0126
+  },
+  "method": "birefnet",
+  "secs": 40.4
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2004,
+   "sharpness": 0.568,
+   "exposure_dark": 0.71,
+   "exposure_bright": 0.006,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7933
+  },
+  "method": "birefnet",
+  "secs": 38.5
+ },
+ {
+  "set": "holdout",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2150,
+   "sharpness": 0.357,
+   "exposure_dark": 0.736,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0002
+  },
+  "method": "birefnet",
+  "secs": 36.5
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1982,
+   "sharpness": 0.352,
+   "exposure_dark": 0.769,
+   "exposure_bright": 0.01,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0782
+  },
+  "method": "alpha",
+  "secs": 5.5
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1935,
+   "sharpness": 0.333,
+   "exposure_dark": 0.982,
+   "exposure_bright": 0.946,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.9
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1984,
+   "sharpness": 3.917,
+   "exposure_dark": 0.791,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3985
+  },
+  "method": "birefnet",
+  "secs": 38.7
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1980,
+   "sharpness": 0.361,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.1611,
+   "framing_run": 0.1359,
+   "framing_cut": 2.059,
+   "visibility": 0.0674
+  },
+  "method": "birefnet",
+  "secs": 32.7
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1980,
+   "sharpness": 0.344,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 36.8
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.401,
+   "exposure_dark": 0.762,
+   "exposure_bright": 0.004,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.004
+  },
+  "method": "birefnet",
+  "secs": 34.0
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1980,
+   "sharpness": 0.393,
+   "exposure_dark": 0.714,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7436
+  },
+  "method": "birefnet",
+  "secs": 39.3
+ },
+ {
+  "set": "holdout",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2243,
+   "sharpness": 0.284,
+   "exposure_dark": 0.786,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.5
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2505,
+   "sharpness": 0.365,
+   "exposure_dark": 0.812,
+   "exposure_bright": 0.099,
+   "single": 1,
+   "framing": 0.0072,
+   "framing_run": 0.0114,
+   "framing_cut": 0.759,
+   "visibility": 0.0
+  },
+  "method": "alpha",
+  "secs": 3.1
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2445,
+   "sharpness": 0.082,
+   "exposure_dark": 1.0,
+   "exposure_bright": 0.997,
+   "single": 1,
+   "framing": 0.0032,
+   "framing_run": 0.0123,
+   "framing_cut": 0.595,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 36.5
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2530,
+   "sharpness": 3.398,
+   "exposure_dark": 0.916,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0254,
+   "framing_run": 0.0642,
+   "framing_cut": 1.552,
+   "visibility": 0.034
+  },
+  "method": "birefnet",
+  "secs": 35.4
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2280,
+   "sharpness": 0.359,
+   "exposure_dark": 0.813,
+   "exposure_bright": 0.105,
+   "single": 1,
+   "framing": 0.0339,
+   "framing_run": 0.0601,
+   "framing_cut": 3.688,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 36.8
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2508,
+   "sharpness": 0.354,
+   "exposure_dark": 0.049,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.009,
+   "framing_run": 0.0228,
+   "framing_cut": 0.976,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 36.4
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 151,
+   "sharpness": 0.296,
+   "exposure_dark": 0.845,
+   "exposure_bright": 0.118,
+   "single": 1,
+   "framing": 0.0156,
+   "framing_run": 0.0365,
+   "framing_cut": 1.414,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.9
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2507,
+   "sharpness": 0.814,
+   "exposure_dark": 0.706,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0095,
+   "framing_run": 0.0246,
+   "framing_cut": 0.058,
+   "visibility": 0.7579
+  },
+  "method": "birefnet",
+  "secs": 41.4
+ },
+ {
+  "set": "holdout",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2246,
+   "sharpness": 0.125,
+   "exposure_dark": 0.749,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 39.9
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2950,
+   "sharpness": 0.274,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.031,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "alpha",
+  "secs": 3.4
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2958,
+   "sharpness": 0.182,
+   "exposure_dark": 0.986,
+   "exposure_bright": 0.954,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.4
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2978,
+   "sharpness": 3.508,
+   "exposure_dark": 0.825,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4273
+  },
+  "method": "birefnet",
+  "secs": 43.2
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1572,
+   "sharpness": 0.29,
+   "exposure_dark": 0.756,
+   "exposure_bright": 0.019,
+   "single": 1,
+   "framing": 0.13,
+   "framing_run": 0.5525,
+   "framing_cut": 8.969,
+   "visibility": 0.0001
+  },
+  "method": "birefnet",
+  "secs": 36.0
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2952,
+   "sharpness": 0.264,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 37.6
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.301,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.017,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 28.9
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2950,
+   "sharpness": 0.415,
+   "exposure_dark": 0.713,
+   "exposure_bright": 0.016,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7247
+  },
+  "method": "birefnet",
+  "secs": 35.5
+ },
+ {
+  "set": "holdout",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 3031,
+   "sharpness": 0.229,
+   "exposure_dark": 0.736,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 35.0
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 362,
+   "sharpness": 0.532,
+   "exposure_dark": 0.716,
+   "exposure_bright": 0.037,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 21.9
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 363,
+   "sharpness": 0.656,
+   "exposure_dark": 0.996,
+   "exposure_bright": 0.98,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.6
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 357,
+   "sharpness": 5.137,
+   "exposure_dark": 0.672,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.2
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 316,
+   "sharpness": 0.524,
+   "exposure_dark": 0.721,
+   "exposure_bright": 0.04,
+   "single": 1,
+   "framing": 0.2219,
+   "framing_run": 0.5158,
+   "framing_cut": 3.34,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 23.8
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 363,
+   "sharpness": 0.533,
+   "exposure_dark": 0.043,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.0
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.599,
+   "exposure_dark": 0.717,
+   "exposure_bright": 0.008,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.5
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 362,
+   "sharpness": 0.843,
+   "exposure_dark": 0.691,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7215
+  },
+  "method": "birefnet",
+  "secs": 29.5
+ },
+ {
+  "set": "holdout",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1076,
+   "sharpness": 0.282,
+   "exposure_dark": 0.716,
+   "exposure_bright": 0.035,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.2
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 629,
+   "sharpness": 0.328,
+   "exposure_dark": 0.555,
+   "exposure_bright": 0.009,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0975
+  },
+  "method": "birefnet",
+  "secs": 29.1
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 610,
+   "sharpness": 0.274,
+   "exposure_dark": 0.884,
+   "exposure_bright": 0.741,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 25.5
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 624,
+   "sharpness": 3.57,
+   "exposure_dark": 0.561,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4455
+  },
+  "method": "birefnet",
+  "secs": 29.0
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 592,
+   "sharpness": 0.354,
+   "exposure_dark": 0.542,
+   "exposure_bright": 0.014,
+   "single": 1,
+   "framing": 0.2848,
+   "framing_run": 0.6976,
+   "framing_cut": 3.875,
+   "visibility": 0.1419
+  },
+  "method": "birefnet",
+  "secs": 28.0
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 629,
+   "sharpness": 0.325,
+   "exposure_dark": 0.033,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 28.4
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.34,
+   "exposure_dark": 0.551,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.103
+  },
+  "method": "birefnet",
+  "secs": 28.6
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 629,
+   "sharpness": 0.309,
+   "exposure_dark": 0.662,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7662
+  },
+  "method": "birefnet",
+  "secs": 27.6
+ },
+ {
+  "set": "holdout",
+  "name": "Ring083.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1141,
+   "sharpness": 0.355,
+   "exposure_dark": 0.557,
+   "exposure_bright": 0.008,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0105
+  },
+  "method": "birefnet",
+  "secs": 26.1
+ },
+ {
+  "set": "training",
+  "name": "001-3.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 650,
+   "sharpness": 0.368,
+   "exposure_dark": 0.577,
+   "exposure_bright": 0.048,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0001
+  },
+  "method": "birefnet",
+  "secs": 33.6
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1184,
+   "sharpness": 0.246,
+   "exposure_dark": 0.721,
+   "exposure_bright": 0.109,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 164.9
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1175,
+   "sharpness": 0.202,
+   "exposure_dark": 0.949,
+   "exposure_bright": 0.893,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.7
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1203,
+   "sharpness": 3.944,
+   "exposure_dark": 0.734,
+   "exposure_bright": 0.006,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.0
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1185,
+   "sharpness": 0.259,
+   "exposure_dark": 0.692,
+   "exposure_bright": 0.081,
+   "single": 1,
+   "framing": 0.2082,
+   "framing_run": 0.5173,
+   "framing_cut": 3.25,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.4
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1184,
+   "sharpness": 0.242,
+   "exposure_dark": 0.043,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.9
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.35,
+   "exposure_dark": 0.713,
+   "exposure_bright": 0.01,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.0
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1184,
+   "sharpness": 0.254,
+   "exposure_dark": 0.704,
+   "exposure_bright": 0.022,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6421
+  },
+  "method": "birefnet",
+  "secs": 21.9
+ },
+ {
+  "set": "training",
+  "name": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1055,
+   "sharpness": 0.303,
+   "exposure_dark": 0.723,
+   "exposure_bright": 0.063,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 25.4
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 753,
+   "sharpness": 0.468,
+   "exposure_dark": 0.554,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1656
+  },
+  "method": "birefnet",
+  "secs": 77.8
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 742,
+   "sharpness": 0.419,
+   "exposure_dark": 0.929,
+   "exposure_bright": 0.787,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0135
+  },
+  "method": "birefnet",
+  "secs": 34.9
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 752,
+   "sharpness": 4.286,
+   "exposure_dark": 0.569,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3356
+  },
+  "method": "birefnet",
+  "secs": 37.3
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 744,
+   "sharpness": 0.431,
+   "exposure_dark": 0.58,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.2307,
+   "framing_run": 0.4073,
+   "framing_cut": 2.923,
+   "visibility": 0.3103
+  },
+  "method": "birefnet",
+  "secs": 36.8
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 753,
+   "sharpness": 0.467,
+   "exposure_dark": 0.033,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.7
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.509,
+   "exposure_dark": 0.549,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1348
+  },
+  "method": "birefnet",
+  "secs": 35.5
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 753,
+   "sharpness": 0.499,
+   "exposure_dark": 0.67,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7264
+  },
+  "method": "birefnet",
+  "secs": 32.7
+ },
+ {
+  "set": "training",
+  "name": "08.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1451,
+   "sharpness": 0.495,
+   "exposure_dark": 0.556,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0118
+  },
+  "method": "birefnet",
+  "secs": 35.8
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 629,
+   "sharpness": 0.294,
+   "exposure_dark": 0.35,
+   "exposure_bright": 0.031,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0268
+  },
+  "method": "birefnet",
+  "secs": 85.1
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 628,
+   "sharpness": 0.3,
+   "exposure_dark": 0.732,
+   "exposure_bright": 0.434,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0102
+  },
+  "method": "birefnet",
+  "secs": 31.0
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 636,
+   "sharpness": 3.335,
+   "exposure_dark": 0.352,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.2459
+  },
+  "method": "birefnet",
+  "secs": 25.7
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 484,
+   "sharpness": 0.333,
+   "exposure_dark": 0.332,
+   "exposure_bright": 0.033,
+   "single": 1,
+   "framing": 0.2526,
+   "framing_run": 0.9029,
+   "framing_cut": 1.937,
+   "visibility": 0.0553
+  },
+  "method": "birefnet",
+  "secs": 41.5
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 628,
+   "sharpness": 0.294,
+   "exposure_dark": 0.021,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.6
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.216,
+   "exposure_dark": 0.345,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0243
+  },
+  "method": "birefnet",
+  "secs": 29.2
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 629,
+   "sharpness": 0.314,
+   "exposure_dark": 0.599,
+   "exposure_bright": 0.007,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.5868
+  },
+  "method": "birefnet",
+  "secs": 40.8
+ },
+ {
+  "set": "training",
+  "name": "1 (1).jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1613,
+   "sharpness": 0.364,
+   "exposure_dark": 0.347,
+   "exposure_bright": 0.025,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0029
+  },
+  "method": "birefnet",
+  "secs": 35.6
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1769,
+   "sharpness": 0.377,
+   "exposure_dark": 0.778,
+   "exposure_bright": 0.02,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0791
+  },
+  "method": "alpha",
+  "secs": 2.4
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1710,
+   "sharpness": 0.378,
+   "exposure_dark": 0.972,
+   "exposure_bright": 0.928,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.6
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1734,
+   "sharpness": 3.997,
+   "exposure_dark": 0.809,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4048
+  },
+  "method": "birefnet",
+  "secs": 35.0
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1076,
+   "sharpness": 0.383,
+   "exposure_dark": 0.789,
+   "exposure_bright": 0.015,
+   "single": 1,
+   "framing": 0.21,
+   "framing_run": 0.5892,
+   "framing_cut": 3.057,
+   "visibility": 0.0675
+  },
+  "method": "birefnet",
+  "secs": 30.4
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1754,
+   "sharpness": 0.369,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.9
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 148,
+   "sharpness": 0.445,
+   "exposure_dark": 0.786,
+   "exposure_bright": 0.004,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0161
+  },
+  "method": "birefnet",
+  "secs": 43.4
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1774,
+   "sharpness": 0.523,
+   "exposure_dark": 0.713,
+   "exposure_bright": 0.006,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7535
+  },
+  "method": "birefnet",
+  "secs": 35.7
+ },
+ {
+  "set": "training",
+  "name": "1-154-@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2160,
+   "sharpness": 0.35,
+   "exposure_dark": 0.795,
+   "exposure_bright": 0.01,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0003
+  },
+  "method": "birefnet",
+  "secs": 31.5
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1934,
+   "sharpness": 0.389,
+   "exposure_dark": 0.788,
+   "exposure_bright": 0.003,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1215
+  },
+  "method": "alpha",
+  "secs": 3.2
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1908,
+   "sharpness": 0.386,
+   "exposure_dark": 0.978,
+   "exposure_bright": 0.931,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.2
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness",
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1923,
+   "sharpness": 3.926,
+   "exposure_dark": 0.806,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.5004
+  },
+  "method": "birefnet",
+  "secs": 35.6
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1083,
+   "sharpness": 0.396,
+   "exposure_dark": 0.798,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.1256,
+   "framing_run": 0.2696,
+   "framing_cut": 1.432,
+   "visibility": 0.0918
+  },
+  "method": "birefnet",
+  "secs": 24.4
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1928,
+   "sharpness": 0.384,
+   "exposure_dark": 0.047,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.3
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.379,
+   "exposure_dark": 0.791,
+   "exposure_bright": 0.003,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.059
+  },
+  "method": "birefnet",
+  "secs": 87.0
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1933,
+   "sharpness": 0.496,
+   "exposure_dark": 0.723,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7208
+  },
+  "method": "birefnet",
+  "secs": 24.3
+ },
+ {
+  "set": "training",
+  "name": "1-158-@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2154,
+   "sharpness": 0.342,
+   "exposure_dark": 0.797,
+   "exposure_bright": 0.003,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0027
+  },
+  "method": "birefnet",
+  "secs": 24.9
+ },
+ {
+  "set": "training",
+  "name": "1-165-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2003,
+   "sharpness": 0.393,
+   "exposure_dark": 0.744,
+   "exposure_bright": 0.009,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1325
+  },
+  "method": "alpha",
+  "secs": 2.8
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1981,
+   "sharpness": 0.392,
+   "exposure_dark": 0.764,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1104
+  },
+  "method": "alpha",
+  "secs": 3.7
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1944,
+   "sharpness": 0.323,
+   "exposure_dark": 0.969,
+   "exposure_bright": 0.903,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.3
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1956,
+   "sharpness": 3.848,
+   "exposure_dark": 0.782,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4579
+  },
+  "method": "birefnet",
+  "secs": 34.7
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1038,
+   "sharpness": 0.46,
+   "exposure_dark": 0.767,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.1993,
+   "framing_run": 0.6837,
+   "framing_cut": 3.385,
+   "visibility": 0.1174
+  },
+  "method": "birefnet",
+  "secs": 30.4
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1966,
+   "sharpness": 0.389,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.8
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.363,
+   "exposure_dark": 0.763,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0597
+  },
+  "method": "birefnet",
+  "secs": 71.3
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1980,
+   "sharpness": 0.595,
+   "exposure_dark": 0.719,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7559
+  },
+  "method": "birefnet",
+  "secs": 29.6
+ },
+ {
+  "set": "training",
+  "name": "1-168-@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2121,
+   "sharpness": 0.315,
+   "exposure_dark": 0.77,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0031
+  },
+  "method": "birefnet",
+  "secs": 33.1
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1904,
+   "sharpness": 0.35,
+   "exposure_dark": 0.752,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0502
+  },
+  "method": "alpha",
+  "secs": 3.2
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1883,
+   "sharpness": 0.324,
+   "exposure_dark": 0.976,
+   "exposure_bright": 0.924,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.9
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1902,
+   "sharpness": 3.882,
+   "exposure_dark": 0.767,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4029
+  },
+  "method": "birefnet",
+  "secs": 34.9
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 973,
+   "sharpness": 0.43,
+   "exposure_dark": 0.75,
+   "exposure_bright": 0.011,
+   "single": 1,
+   "framing": 0.2388,
+   "framing_run": 0.9912,
+   "framing_cut": 3.96,
+   "visibility": 0.0492
+  },
+  "method": "birefnet",
+  "secs": 30.2
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1892,
+   "sharpness": 0.351,
+   "exposure_dark": 0.045,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.7
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 149,
+   "sharpness": 0.387,
+   "exposure_dark": 0.746,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 27.7
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1899,
+   "sharpness": 0.449,
+   "exposure_dark": 0.707,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7328
+  },
+  "method": "birefnet",
+  "secs": 30.2
+ },
+ {
+  "set": "training",
+  "name": "1-173-@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2126,
+   "sharpness": 0.355,
+   "exposure_dark": 0.751,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.1
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1947,
+   "sharpness": 0.392,
+   "exposure_dark": 0.786,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.135
+  },
+  "method": "alpha",
+  "secs": 3.0
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1904,
+   "sharpness": 0.374,
+   "exposure_dark": 0.975,
+   "exposure_bright": 0.913,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.7
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1935,
+   "sharpness": 4.103,
+   "exposure_dark": 0.803,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.359
+  },
+  "method": "birefnet",
+  "secs": 42.2
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1027,
+   "sharpness": 0.422,
+   "exposure_dark": 0.783,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.1503,
+   "framing_run": 0.4983,
+   "framing_cut": 2.862,
+   "visibility": 0.1282
+  },
+  "method": "birefnet",
+  "secs": 38.1
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1944,
+   "sharpness": 0.401,
+   "exposure_dark": 0.047,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.2
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 149,
+   "sharpness": 0.436,
+   "exposure_dark": 0.787,
+   "exposure_bright": 0.039,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0601
+  },
+  "method": "birefnet",
+  "secs": 34.0
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1949,
+   "sharpness": 0.639,
+   "exposure_dark": 0.726,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7399
+  },
+  "method": "birefnet",
+  "secs": 41.5
+ },
+ {
+  "set": "training",
+  "name": "1-180-@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2120,
+   "sharpness": 0.395,
+   "exposure_dark": 0.787,
+   "exposure_bright": 0.003,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0035
+  },
+  "method": "birefnet",
+  "secs": 40.8
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1934,
+   "sharpness": 0.399,
+   "exposure_dark": 0.744,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0944
+  },
+  "method": "alpha",
+  "secs": 5.6
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1877,
+   "sharpness": 0.323,
+   "exposure_dark": 0.957,
+   "exposure_bright": 0.882,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0001
+  },
+  "method": "birefnet",
+  "secs": 45.2
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1935,
+   "sharpness": 3.927,
+   "exposure_dark": 0.765,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3238
+  },
+  "method": "birefnet",
+  "secs": 47.8
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1924,
+   "sharpness": 0.336,
+   "exposure_dark": 0.766,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.1306,
+   "framing_run": 0.2895,
+   "framing_cut": 3.422,
+   "visibility": 0.087
+  },
+  "method": "birefnet",
+  "secs": 49.4
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1925,
+   "sharpness": 0.391,
+   "exposure_dark": 0.044,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.3
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.415,
+   "exposure_dark": 0.747,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0212
+  },
+  "method": "birefnet",
+  "secs": 41.7
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1925,
+   "sharpness": 0.458,
+   "exposure_dark": 0.708,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.762
+  },
+  "method": "birefnet",
+  "secs": 50.2
+ },
+ {
+  "set": "training",
+  "name": "1-188-@R-viwe2.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2253,
+   "sharpness": 0.338,
+   "exposure_dark": 0.773,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0009
+  },
+  "method": "birefnet",
+  "secs": 49.6
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2098,
+   "sharpness": 0.307,
+   "exposure_dark": 0.766,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0295
+  },
+  "method": "alpha",
+  "secs": 4.3
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2057,
+   "sharpness": 0.247,
+   "exposure_dark": 0.974,
+   "exposure_bright": 0.925,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.9
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2086,
+   "sharpness": 3.708,
+   "exposure_dark": 0.805,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3348
+  },
+  "method": "birefnet",
+  "secs": 33.1
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2094,
+   "sharpness": 0.287,
+   "exposure_dark": 0.77,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.1169,
+   "framing_run": 0.1261,
+   "framing_cut": 1.922,
+   "visibility": 0.0213
+  },
+  "method": "birefnet",
+  "secs": 31.7
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2094,
+   "sharpness": 0.298,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.1
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.35,
+   "exposure_dark": 0.779,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 35.8
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2094,
+   "sharpness": 0.355,
+   "exposure_dark": 0.713,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7438
+  },
+  "method": "birefnet",
+  "secs": 37.7
+ },
+ {
+  "set": "training",
+  "name": "1-190-@R-viwe2.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2234,
+   "sharpness": 0.262,
+   "exposure_dark": 0.815,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 37.3
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1924,
+   "sharpness": 0.301,
+   "exposure_dark": 0.774,
+   "exposure_bright": 0.013,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0273
+  },
+  "method": "alpha",
+  "secs": 3.8
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1877,
+   "sharpness": 0.261,
+   "exposure_dark": 0.986,
+   "exposure_bright": 0.955,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.0
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1928,
+   "sharpness": 3.8,
+   "exposure_dark": 0.806,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3438
+  },
+  "method": "birefnet",
+  "secs": 32.3
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1922,
+   "sharpness": 0.294,
+   "exposure_dark": 0.774,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.1357,
+   "framing_run": 0.2773,
+   "framing_cut": 4.177,
+   "visibility": 0.024
+  },
+  "method": "birefnet",
+  "secs": 33.9
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1922,
+   "sharpness": 0.292,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.7
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.37,
+   "exposure_dark": 0.777,
+   "exposure_bright": 0.013,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 23.0
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1921,
+   "sharpness": 0.336,
+   "exposure_dark": 0.714,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7236
+  },
+  "method": "birefnet",
+  "secs": 32.3
+ },
+ {
+  "set": "training",
+  "name": "1-193-@R-viwe2.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2255,
+   "sharpness": 0.285,
+   "exposure_dark": 0.83,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.1
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1907,
+   "sharpness": 0.326,
+   "exposure_dark": 0.775,
+   "exposure_bright": 0.018,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0459
+  },
+  "method": "alpha",
+  "secs": 3.6
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1858,
+   "sharpness": 0.258,
+   "exposure_dark": 0.981,
+   "exposure_bright": 0.941,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.7
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1909,
+   "sharpness": 3.875,
+   "exposure_dark": 0.804,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3111
+  },
+  "method": "birefnet",
+  "secs": 33.1
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1906,
+   "sharpness": 0.315,
+   "exposure_dark": 0.778,
+   "exposure_bright": 0.008,
+   "single": 1,
+   "framing": 0.1067,
+   "framing_run": 0.2135,
+   "framing_cut": 1.699,
+   "visibility": 0.0391
+  },
+  "method": "birefnet",
+  "secs": 26.1
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1905,
+   "sharpness": 0.318,
+   "exposure_dark": 0.046,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.7
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.366,
+   "exposure_dark": 0.778,
+   "exposure_bright": 0.013,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.1
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1905,
+   "sharpness": 0.361,
+   "exposure_dark": 0.714,
+   "exposure_bright": 0.004,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7123
+  },
+  "method": "birefnet",
+  "secs": 27.8
+ },
+ {
+  "set": "training",
+  "name": "1-230-@R-viwe2.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2241,
+   "sharpness": 0.292,
+   "exposure_dark": 0.816,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.5
+ },
+ {
+  "set": "training",
+  "name": "1-240-@R-viwe2.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 1982,
+   "sharpness": 0.352,
+   "exposure_dark": 0.769,
+   "exposure_bright": 0.01,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0782
+  },
+  "method": "alpha",
+  "secs": 4.9
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 645,
+   "sharpness": 0.465,
+   "exposure_dark": 0.743,
+   "exposure_bright": 0.115,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0597
+  },
+  "method": "birefnet",
+  "secs": 27.1
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 583,
+   "sharpness": 0.379,
+   "exposure_dark": 0.942,
+   "exposure_bright": 0.85,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 27.7
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 633,
+   "sharpness": 3.94,
+   "exposure_dark": 0.777,
+   "exposure_bright": 0.106,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.221
+  },
+  "method": "birefnet",
+  "secs": 30.2
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 637,
+   "sharpness": 0.413,
+   "exposure_dark": 0.749,
+   "exposure_bright": 0.105,
+   "single": 1,
+   "framing": 0.2404,
+   "framing_run": 0.5212,
+   "framing_cut": 2.839,
+   "visibility": 0.1196
+  },
+  "method": "birefnet",
+  "secs": 27.7
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 644,
+   "sharpness": 0.461,
+   "exposure_dark": 0.044,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.9
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 149,
+   "sharpness": 0.403,
+   "exposure_dark": 0.737,
+   "exposure_bright": 0.087,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0461
+  },
+  "method": "birefnet",
+  "secs": 30.1
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 645,
+   "sharpness": 0.616,
+   "exposure_dark": 0.722,
+   "exposure_bright": 0.037,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7506
+  },
+  "method": "birefnet",
+  "secs": 37.1
+ },
+ {
+  "set": "training",
+  "name": "1.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1054,
+   "sharpness": 0.348,
+   "exposure_dark": 0.741,
+   "exposure_bright": 0.109,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0076
+  },
+  "method": "birefnet",
+  "secs": 33.6
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2478,
+   "sharpness": 0.32,
+   "exposure_dark": 0.818,
+   "exposure_bright": 0.157,
+   "single": 1,
+   "framing": 0.0097,
+   "framing_run": 0.0135,
+   "framing_cut": 0.707,
+   "visibility": 0.0
+  },
+  "method": "alpha",
+  "secs": 2.7
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2270,
+   "sharpness": 0.116,
+   "exposure_dark": 0.997,
+   "exposure_bright": 0.985,
+   "single": 1,
+   "framing": 0.0044,
+   "framing_run": 0.02,
+   "framing_cut": 0.89,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 36.5
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2493,
+   "sharpness": 3.365,
+   "exposure_dark": 0.917,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0254,
+   "framing_run": 0.0654,
+   "framing_cut": 1.488,
+   "visibility": 0.0469
+  },
+  "method": "birefnet",
+  "secs": 40.9
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2295,
+   "sharpness": 0.287,
+   "exposure_dark": 0.826,
+   "exposure_bright": 0.154,
+   "single": 1,
+   "framing": 0.1185,
+   "framing_run": 0.2427,
+   "framing_cut": 4.111,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.1
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2478,
+   "sharpness": 0.305,
+   "exposure_dark": 0.049,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0108,
+   "framing_run": 0.0283,
+   "framing_cut": 0.894,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.1
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.292,
+   "exposure_dark": 0.847,
+   "exposure_bright": 0.043,
+   "single": 1,
+   "framing": 0.0156,
+   "framing_run": 0.0435,
+   "framing_cut": 1.581,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 35.0
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2478,
+   "sharpness": 0.724,
+   "exposure_dark": 0.707,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0119,
+   "framing_run": 0.0318,
+   "framing_cut": 0.067,
+   "visibility": 0.732
+  },
+  "method": "birefnet",
+  "secs": 40.7
+ },
+ {
+  "set": "training",
+  "name": "12-10010P-01@R-viwe1.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2272,
+   "sharpness": 0.208,
+   "exposure_dark": 0.667,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0016,
+   "framing_run": 0.0057,
+   "framing_cut": 1.265,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 35.7
+ },
+ {
+  "set": "training",
+  "name": "12-10013P-01@R-viwe1.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2505,
+   "sharpness": 0.365,
+   "exposure_dark": 0.812,
+   "exposure_bright": 0.099,
+   "single": 1,
+   "framing": 0.0072,
+   "framing_run": 0.0114,
+   "framing_cut": 0.759,
+   "visibility": 0.0
+  },
+  "method": "alpha",
+  "secs": 2.6
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 698,
+   "sharpness": 0.397,
+   "exposure_dark": 0.654,
+   "exposure_bright": 0.015,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0045
+  },
+  "method": "birefnet",
+  "secs": 43.0
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 654,
+   "sharpness": 0.48,
+   "exposure_dark": 0.98,
+   "exposure_bright": 0.911,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0021
+  },
+  "method": "birefnet",
+  "secs": 44.2
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 663,
+   "sharpness": 3.663,
+   "exposure_dark": 0.537,
+   "exposure_bright": 0.0,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1775
+  },
+  "method": "birefnet",
+  "secs": 44.2
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 653,
+   "sharpness": 0.364,
+   "exposure_dark": 0.65,
+   "exposure_bright": 0.014,
+   "single": 2,
+   "framing": 0.1091,
+   "framing_run": 0.1286,
+   "framing_cut": 2.608,
+   "visibility": 0.0043
+  },
+  "method": "birefnet",
+  "secs": 45.1
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 653,
+   "sharpness": 0.39,
+   "exposure_dark": 0.039,
+   "exposure_bright": 0.0,
+   "single": 2,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 44.6
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.358,
+   "exposure_dark": 0.635,
+   "exposure_bright": 0.0,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 44.0
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 654,
+   "sharpness": 0.47,
+   "exposure_dark": 0.684,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6716
+  },
+  "method": "birefnet",
+  "secs": 44.7
+ },
+ {
+  "set": "training",
+  "name": "122-3.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1049,
+   "sharpness": 0.409,
+   "exposure_dark": 0.728,
+   "exposure_bright": 0.005,
+   "single": 11,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 44.8
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 533,
+   "sharpness": 0.331,
+   "exposure_dark": 0.607,
+   "exposure_bright": 0.033,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0492
+  },
+  "method": "birefnet",
+  "secs": 31.5
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 501,
+   "sharpness": 0.301,
+   "exposure_dark": 0.887,
+   "exposure_bright": 0.762,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 36.9
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 529,
+   "sharpness": 3.413,
+   "exposure_dark": 0.609,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.2189
+  },
+  "method": "birefnet",
+  "secs": 30.8
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 486,
+   "sharpness": 0.31,
+   "exposure_dark": 0.621,
+   "exposure_bright": 0.023,
+   "single": 1,
+   "framing": 0.2898,
+   "framing_run": 0.9074,
+   "framing_cut": 1.9,
+   "visibility": 0.1139
+  },
+  "method": "birefnet",
+  "secs": 28.5
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 534,
+   "sharpness": 0.329,
+   "exposure_dark": 0.036,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.6
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.379,
+   "exposure_dark": 0.607,
+   "exposure_bright": 0.02,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0351
+  },
+  "method": "birefnet",
+  "secs": 29.9
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 532,
+   "sharpness": 0.326,
+   "exposure_dark": 0.665,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7701
+  },
+  "method": "birefnet",
+  "secs": 37.6
+ },
+ {
+  "set": "training",
+  "name": "Dn2A.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1101,
+   "sharpness": 0.356,
+   "exposure_dark": 0.607,
+   "exposure_bright": 0.033,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0026
+  },
+  "method": "birefnet",
+  "secs": 37.9
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 827,
+   "sharpness": 0.432,
+   "exposure_dark": 0.798,
+   "exposure_bright": 0.08,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.7
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 537,
+   "sharpness": 0.427,
+   "exposure_dark": 0.942,
+   "exposure_bright": 0.899,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 25.4
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 789,
+   "sharpness": 3.922,
+   "exposure_dark": 0.805,
+   "exposure_bright": 0.041,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 28.0
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 725,
+   "sharpness": 0.454,
+   "exposure_dark": 0.797,
+   "exposure_bright": 0.043,
+   "single": 1,
+   "framing": 0.1704,
+   "framing_run": 0.2897,
+   "framing_cut": 1.545,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.8
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 825,
+   "sharpness": 0.426,
+   "exposure_dark": 0.048,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 26.2
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.401,
+   "exposure_dark": 0.795,
+   "exposure_bright": 0.073,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 26.6
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 827,
+   "sharpness": 0.509,
+   "exposure_dark": 0.72,
+   "exposure_bright": 0.005,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7087
+  },
+  "method": "birefnet",
+  "secs": 29.3
+ },
+ {
+  "set": "training",
+  "name": "Five-Stone-Bar-Ring-Ready-for-printable-3D-Model-28.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1613,
+   "sharpness": 0.327,
+   "exposure_dark": 0.797,
+   "exposure_bright": 0.08,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.8
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2942,
+   "sharpness": 0.305,
+   "exposure_dark": 0.754,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0019
+  },
+  "method": "alpha",
+  "secs": 2.9
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2973,
+   "sharpness": 0.175,
+   "exposure_dark": 0.988,
+   "exposure_bright": 0.962,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.7
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2907,
+   "sharpness": 4.048,
+   "exposure_dark": 0.809,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3024
+  },
+  "method": "birefnet",
+  "secs": 35.5
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1609,
+   "sharpness": 0.375,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0504,
+   "framing_run": 0.196,
+   "framing_cut": 1.498,
+   "visibility": 0.0137
+  },
+  "method": "birefnet",
+  "secs": 27.0
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2943,
+   "sharpness": 0.297,
+   "exposure_dark": 0.045,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.7
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.376,
+   "exposure_dark": 0.757,
+   "exposure_bright": 0.014,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 27.8
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2944,
+   "sharpness": 0.3,
+   "exposure_dark": 0.711,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6511
+  },
+  "method": "birefnet",
+  "secs": 31.5
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0013-01@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 3040,
+   "sharpness": 0.336,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.003,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.1
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2888,
+   "sharpness": 0.335,
+   "exposure_dark": 0.735,
+   "exposure_bright": 0.027,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "alpha",
+  "secs": 3.7
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2898,
+   "sharpness": 0.231,
+   "exposure_dark": 0.987,
+   "exposure_bright": 0.962,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.6
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2911,
+   "sharpness": 3.867,
+   "exposure_dark": 0.837,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.2297
+  },
+  "method": "birefnet",
+  "secs": 44.4
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1580,
+   "sharpness": 0.314,
+   "exposure_dark": 0.744,
+   "exposure_bright": 0.025,
+   "single": 1,
+   "framing": 0.0599,
+   "framing_run": 0.2283,
+   "framing_cut": 3.162,
+   "visibility": 0.0002
+  },
+  "method": "birefnet",
+  "secs": 26.7
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2890,
+   "sharpness": 0.33,
+   "exposure_dark": 0.044,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 28.3
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 149,
+   "sharpness": 0.366,
+   "exposure_dark": 0.77,
+   "exposure_bright": 0.025,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.5
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2890,
+   "sharpness": 0.339,
+   "exposure_dark": 0.712,
+   "exposure_bright": 0.01,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6192
+  },
+  "method": "birefnet",
+  "secs": 30.8
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0020-01@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 3034,
+   "sharpness": 0.272,
+   "exposure_dark": 0.735,
+   "exposure_bright": 0.001,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.7
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0023-01@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2950,
+   "sharpness": 0.274,
+   "exposure_dark": 0.761,
+   "exposure_bright": 0.031,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "alpha",
+  "secs": 2.8
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2903,
+   "sharpness": 0.297,
+   "exposure_dark": 0.745,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.009
+  },
+  "method": "alpha",
+  "secs": 3.7
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2889,
+   "sharpness": 0.259,
+   "exposure_dark": 0.976,
+   "exposure_bright": 0.935,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 41.3
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2877,
+   "sharpness": 3.609,
+   "exposure_dark": 0.764,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4055
+  },
+  "method": "birefnet",
+  "secs": 43.2
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1593,
+   "sharpness": 0.369,
+   "exposure_dark": 0.749,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.1517,
+   "framing_run": 0.3883,
+   "framing_cut": 1.255,
+   "visibility": 0.0201
+  },
+  "method": "birefnet",
+  "secs": 39.6
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2904,
+   "sharpness": 0.298,
+   "exposure_dark": 0.045,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 37.8
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 149,
+   "sharpness": 0.273,
+   "exposure_dark": 0.738,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.6
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2906,
+   "sharpness": 0.285,
+   "exposure_dark": 0.715,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6447
+  },
+  "method": "birefnet",
+  "secs": 41.1
+ },
+ {
+  "set": "training",
+  "name": "GLBR-0031-01@R-viwe4.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 3060,
+   "sharpness": 0.286,
+   "exposure_dark": 0.746,
+   "exposure_bright": 0.002,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.4
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 2600,
+   "sharpness": 0.329,
+   "exposure_dark": 0.812,
+   "exposure_bright": 0.093,
+   "single": 1,
+   "framing": 0.0098,
+   "framing_run": 0.0163,
+   "framing_cut": 0.632,
+   "visibility": 0.0001
+  },
+  "method": "alpha",
+  "secs": 3.1
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 370,
+   "sharpness": 0.495,
+   "exposure_dark": 0.987,
+   "exposure_bright": 0.967,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 34.4
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2600,
+   "sharpness": 3.632,
+   "exposure_dark": 0.912,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0351,
+   "framing_run": 0.0958,
+   "framing_cut": 1.649,
+   "visibility": 0.0151
+  },
+  "method": "birefnet",
+  "secs": 51.3
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1903,
+   "sharpness": 0.363,
+   "exposure_dark": 0.823,
+   "exposure_bright": 0.107,
+   "single": 1,
+   "framing": 0.0565,
+   "framing_run": 0.1724,
+   "framing_cut": 5.56,
+   "visibility": 0.0003
+  },
+  "method": "birefnet",
+  "secs": 38.0
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2600,
+   "sharpness": 0.318,
+   "exposure_dark": 0.049,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0145,
+   "framing_run": 0.0368,
+   "framing_cut": 1.418,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 47.9
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.317,
+   "exposure_dark": 0.777,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0212,
+   "framing_run": 0.0636,
+   "framing_cut": 1.581,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 42.2
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2600,
+   "sharpness": 0.587,
+   "exposure_dark": 0.708,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0147,
+   "framing_run": 0.0373,
+   "framing_cut": 0.08,
+   "visibility": 0.7584
+  },
+  "method": "birefnet",
+  "secs": 40.9
+ },
+ {
+  "set": "training",
+  "name": "GPD-0006@R-viwe1.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 2213,
+   "sharpness": 0.123,
+   "exposure_dark": 0.733,
+   "exposure_bright": 0.0,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 41.3
+ },
+ {
+  "set": "training",
+  "name": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 362,
+   "sharpness": 0.532,
+   "exposure_dark": 0.716,
+   "exposure_bright": 0.037,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 24.9
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 405,
+   "sharpness": 0.503,
+   "exposure_dark": 0.695,
+   "exposure_bright": 0.045,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.2461
+  },
+  "method": "birefnet",
+  "secs": 38.3
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 407,
+   "sharpness": 0.652,
+   "exposure_dark": 0.996,
+   "exposure_bright": 0.984,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.6
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 410,
+   "sharpness": 5.551,
+   "exposure_dark": 0.633,
+   "exposure_bright": 0.003,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.3033
+  },
+  "method": "birefnet",
+  "secs": 37.3
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 336,
+   "sharpness": 0.505,
+   "exposure_dark": 0.695,
+   "exposure_bright": 0.029,
+   "single": 1,
+   "framing": 0.1402,
+   "framing_run": 0.3125,
+   "framing_cut": 1.958,
+   "visibility": 0.2707
+  },
+  "method": "birefnet",
+  "secs": 37.7
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 405,
+   "sharpness": 0.505,
+   "exposure_dark": 0.042,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.9
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 151,
+   "sharpness": 0.623,
+   "exposure_dark": 0.701,
+   "exposure_bright": 0.019,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1079
+  },
+  "method": "birefnet",
+  "secs": 38.9
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 405,
+   "sharpness": 0.645,
+   "exposure_dark": 0.679,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.8047
+  },
+  "method": "birefnet",
+  "secs": 39.1
+ },
+ {
+  "set": "training",
+  "name": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1056,
+   "sharpness": 0.386,
+   "exposure_dark": 0.696,
+   "exposure_bright": 0.043,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0161
+  },
+  "method": "birefnet",
+  "secs": 41.1
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 570,
+   "sharpness": 0.397,
+   "exposure_dark": 0.569,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.137
+  },
+  "method": "birefnet",
+  "secs": 31.1
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 548,
+   "sharpness": 0.247,
+   "exposure_dark": 0.954,
+   "exposure_bright": 0.875,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 28.3
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 572,
+   "sharpness": 3.195,
+   "exposure_dark": 0.573,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4698
+  },
+  "method": "birefnet",
+  "secs": 28.8
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 545,
+   "sharpness": 0.365,
+   "exposure_dark": 0.553,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.2222,
+   "framing_run": 0.6367,
+   "framing_cut": 3.945,
+   "visibility": 0.27
+  },
+  "method": "birefnet",
+  "secs": 28.6
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 570,
+   "sharpness": 0.394,
+   "exposure_dark": 0.034,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.4
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.385,
+   "exposure_dark": 0.57,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1702
+  },
+  "method": "birefnet",
+  "secs": 29.9
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 570,
+   "sharpness": 0.346,
+   "exposure_dark": 0.67,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.7707
+  },
+  "method": "birefnet",
+  "secs": 27.8
+ },
+ {
+  "set": "training",
+  "name": "Rg112A.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1142,
+   "sharpness": 0.403,
+   "exposure_dark": 0.569,
+   "exposure_bright": 0.0,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.013
+  },
+  "method": "birefnet",
+  "secs": 27.0
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 522,
+   "sharpness": 0.353,
+   "exposure_dark": 0.609,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1369
+  },
+  "method": "birefnet",
+  "secs": 24.9
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 417,
+   "sharpness": 0.344,
+   "exposure_dark": 0.859,
+   "exposure_bright": 0.745,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0002
+  },
+  "method": "birefnet",
+  "secs": 24.9
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness",
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 517,
+   "sharpness": 3.326,
+   "exposure_dark": 0.651,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.5597
+  },
+  "method": "birefnet",
+  "secs": 23.6
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 354,
+   "sharpness": 0.389,
+   "exposure_dark": 0.586,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.2105,
+   "framing_run": 0.2966,
+   "framing_cut": 1.578,
+   "visibility": 0.1816
+  },
+  "method": "birefnet",
+  "secs": 31.7
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 522,
+   "sharpness": 0.352,
+   "exposure_dark": 0.037,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.4
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 142,
+   "sharpness": 0.356,
+   "exposure_dark": 0.606,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0225
+  },
+  "method": "birefnet",
+  "secs": 23.7
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 521,
+   "sharpness": 0.278,
+   "exposure_dark": 0.686,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.8233
+  },
+  "method": "birefnet",
+  "secs": 29.6
+ },
+ {
+  "set": "training",
+  "name": "Ring008A.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1045,
+   "sharpness": 0.371,
+   "exposure_dark": 0.636,
+   "exposure_bright": 0.005,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0002
+  },
+  "method": "birefnet",
+  "secs": 25.2
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 400,
+   "sharpness": 0.254,
+   "exposure_dark": 0.621,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1716
+  },
+  "method": "birefnet",
+  "secs": 34.9
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 379,
+   "sharpness": 0.191,
+   "exposure_dark": 0.862,
+   "exposure_bright": 0.635,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 29.0
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 395,
+   "sharpness": 4.614,
+   "exposure_dark": 0.636,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.4094
+  },
+  "method": "birefnet",
+  "secs": 44.9
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 426,
+   "sharpness": 0.242,
+   "exposure_dark": 0.614,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.1835,
+   "framing_run": 0.2559,
+   "framing_cut": 2.418,
+   "visibility": 0.2212
+  },
+  "method": "birefnet",
+  "secs": 33.9
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 399,
+   "sharpness": 0.251,
+   "exposure_dark": 0.037,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 37.0
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.456,
+   "exposure_dark": 0.621,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1392
+  },
+  "method": "birefnet",
+  "secs": 40.5
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 381,
+   "sharpness": 0.254,
+   "exposure_dark": 0.69,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.8519
+  },
+  "method": "birefnet",
+  "secs": 42.1
+ },
+ {
+  "set": "training",
+  "name": "Ring021.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1062,
+   "sharpness": 0.493,
+   "exposure_dark": 0.622,
+   "exposure_bright": 0.0,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0219
+  },
+  "method": "birefnet",
+  "secs": 41.4
+ },
+ {
+  "set": "training",
+  "name": "Ring083.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 629,
+   "sharpness": 0.328,
+   "exposure_dark": 0.555,
+   "exposure_bright": 0.009,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0975
+  },
+  "method": "birefnet",
+  "secs": 38.3
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 641,
+   "sharpness": 0.363,
+   "exposure_dark": 0.369,
+   "exposure_bright": 0.025,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 37.5
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 641,
+   "sharpness": 0.341,
+   "exposure_dark": 0.818,
+   "exposure_bright": 0.402,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 35.0
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 644,
+   "sharpness": 3.578,
+   "exposure_dark": 0.361,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.3
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 634,
+   "sharpness": 0.351,
+   "exposure_dark": 0.386,
+   "exposure_bright": 0.025,
+   "single": 1,
+   "framing": 0.2138,
+   "framing_run": 0.4669,
+   "framing_cut": 2.616,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 37.7
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 641,
+   "sharpness": 0.358,
+   "exposure_dark": 0.022,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.3
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.269,
+   "exposure_dark": 0.393,
+   "exposure_bright": 0.01,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 32.6
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 637,
+   "sharpness": 0.409,
+   "exposure_dark": 0.611,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6975
+  },
+  "method": "birefnet",
+  "secs": 39.0
+ },
+ {
+  "set": "training",
+  "name": "Stark_Ring.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1049,
+   "sharpness": 0.537,
+   "exposure_dark": 0.369,
+   "exposure_bright": 0.019,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 38.5
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 968,
+   "sharpness": 0.261,
+   "exposure_dark": 0.518,
+   "exposure_bright": 0.043,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 42.1
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 968,
+   "sharpness": 0.203,
+   "exposure_dark": 0.886,
+   "exposure_bright": 0.69,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 49.9
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 958,
+   "sharpness": 3.993,
+   "exposure_dark": 0.613,
+   "exposure_bright": 0.076,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.466
+  },
+  "method": "birefnet",
+  "secs": 44.4
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 957,
+   "sharpness": 0.265,
+   "exposure_dark": 0.506,
+   "exposure_bright": 0.038,
+   "single": 1,
+   "framing": 0.2014,
+   "framing_run": 0.4013,
+   "framing_cut": 2.978,
+   "visibility": 0.0004
+  },
+  "method": "birefnet",
+  "secs": 48.2
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 967,
+   "sharpness": 0.259,
+   "exposure_dark": 0.031,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 49.3
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.324,
+   "exposure_dark": 0.509,
+   "exposure_bright": 0.011,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0087
+  },
+  "method": "birefnet",
+  "secs": 44.0
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 967,
+   "sharpness": 0.265,
+   "exposure_dark": 0.65,
+   "exposure_bright": 0.001,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6549
+  },
+  "method": "birefnet",
+  "secs": 47.3
+ },
+ {
+  "set": "training",
+  "name": "f1.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1640,
+   "sharpness": 0.342,
+   "exposure_dark": 0.515,
+   "exposure_bright": 0.038,
+   "single": 6,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 40.4
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 601,
+   "sharpness": 0.35,
+   "exposure_dark": 0.426,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0259,
+   "framing_run": 0.0456,
+   "framing_cut": 0.809,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 41.7
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 601,
+   "sharpness": 0.312,
+   "exposure_dark": 0.837,
+   "exposure_bright": 0.496,
+   "single": 1,
+   "framing": 0.0285,
+   "framing_run": 0.0466,
+   "framing_cut": 0.792,
+   "visibility": 0.0025
+  },
+  "method": "birefnet",
+  "secs": 30.3
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness",
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 666,
+   "sharpness": 3.183,
+   "exposure_dark": 0.412,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0594,
+   "framing_run": 0.0772,
+   "framing_cut": 1.159,
+   "visibility": 0.2836
+  },
+  "method": "birefnet",
+  "secs": 35.2
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 575,
+   "sharpness": 0.37,
+   "exposure_dark": 0.435,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.142,
+   "framing_run": 0.2974,
+   "framing_cut": 7.931,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 33.0
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 600,
+   "sharpness": 0.341,
+   "exposure_dark": 0.025,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0191,
+   "framing_run": 0.0556,
+   "framing_cut": 0.655,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 31.3
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution",
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 168,
+   "sharpness": 0.301,
+   "exposure_dark": 0.419,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.0535,
+   "framing_run": 0.0867,
+   "framing_cut": 1.414,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 42.3
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 601,
+   "sharpness": 0.397,
+   "exposure_dark": 0.654,
+   "exposure_bright": 0.0,
+   "single": 1,
+   "framing": 0.017,
+   "framing_run": 0.0419,
+   "framing_cut": 0.187,
+   "visibility": 0.6601
+  },
+  "method": "birefnet",
+  "secs": 28.8
+ },
+ {
+  "set": "training",
+  "name": "present.png",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1094,
+   "sharpness": 0.365,
+   "exposure_dark": 0.421,
+   "exposure_bright": 0.0,
+   "single": 6,
+   "framing": 0.0048,
+   "framing_run": 0.0105,
+   "framing_cut": 0.707,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 30.7
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": null,
+  "expected": null,
+  "ok": true,
+  "reasons": [],
+  "right": true,
+  "values": {
+   "resolution": 678,
+   "sharpness": 0.438,
+   "exposure_dark": 0.654,
+   "exposure_bright": 0.057,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0167
+  },
+  "method": "birefnet",
+  "secs": 24.6
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "blown_out",
+  "expected": "exposure_bright",
+  "ok": false,
+  "reasons": [
+   "exposure_bright"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 680,
+   "sharpness": 0.438,
+   "exposure_dark": 0.964,
+   "exposure_bright": 0.914,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 23.1
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "blurred",
+  "expected": "sharpness",
+  "ok": false,
+  "reasons": [
+   "sharpness"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 674,
+   "sharpness": 3.451,
+   "exposure_dark": 0.67,
+   "exposure_bright": 0.0,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.1933
+  },
+  "method": "birefnet",
+  "secs": 24.4
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "cropped",
+  "expected": "framing",
+  "ok": false,
+  "reasons": [
+   "framing"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 569,
+   "sharpness": 0.459,
+   "exposure_dark": 0.64,
+   "exposure_bright": 0.048,
+   "single": 3,
+   "framing": 0.0866,
+   "framing_run": 0.1703,
+   "framing_cut": 1.886,
+   "visibility": 0.0422
+  },
+  "method": "birefnet",
+  "secs": 23.2
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "dark",
+  "expected": "exposure_dark",
+  "ok": false,
+  "reasons": [
+   "exposure_dark"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 677,
+   "sharpness": 0.436,
+   "exposure_dark": 0.039,
+   "exposure_bright": 0.0,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 22.9
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "downscaled",
+  "expected": "resolution",
+  "ok": false,
+  "reasons": [
+   "resolution"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 150,
+   "sharpness": 0.359,
+   "exposure_dark": 0.652,
+   "exposure_bright": 0.038,
+   "single": 3,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0011
+  },
+  "method": "birefnet",
+  "secs": 23.4
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "hand",
+  "expected": "visibility",
+  "ok": false,
+  "reasons": [
+   "visibility"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 677,
+   "sharpness": 0.43,
+   "exposure_dark": 0.69,
+   "exposure_bright": 0.002,
+   "single": 1,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.6571
+  },
+  "method": "birefnet",
+  "secs": 22.2
+ },
+ {
+  "set": "training",
+  "name": "لقطة-الشاشة-2023-11-17-191205.jpg",
+  "degradation": "six_items",
+  "expected": "single",
+  "ok": false,
+  "reasons": [
+   "single"
+  ],
+  "right": true,
+  "values": {
+   "resolution": 1035,
+   "sharpness": 0.296,
+   "exposure_dark": 0.68,
+   "exposure_bright": 0.04,
+   "single": 11,
+   "framing": 0.0,
+   "framing_run": 0.0,
+   "framing_cut": 0.0,
+   "visibility": 0.0
+  },
+  "method": "birefnet",
+  "secs": 23.2
+ }
+]

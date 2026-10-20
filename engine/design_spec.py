@@ -135,6 +135,9 @@ class StoneGroup:
     prongs: int | None = None  # prongs per stone for prong settings
     colour: str = "colourless"
     count_visible: int | None = None  # stones actually visible in the photo (count may extrapolate)
+    # pavé extent edge to edge of the outer stones, in size_ref units: [along] (row), [along, across] (field),
+    # optional 3rd value = fill fraction of that rectangle. The count is then derived (engine/stone_count.py)
+    field_rel: list[float] | None = None
 
 
 @dataclass
@@ -279,6 +282,9 @@ def validate(spec: DesignSpec) -> list[str]:
             e.append(f"{w}.count must be >= 1")
         if g.size_rel is not None and not 0 < g.size_rel < 2:
             e.append(f"{w}.size_rel {g.size_rel} outside (0, 2)")
+        if g.field_rel is not None and not (1 <= len(g.field_rel) <= 3 and all(x > 0 for x in g.field_rel)
+                                            and (len(g.field_rel) < 3 or g.field_rel[2] <= 1)):
+            e.append(f"{w}.field_rel {g.field_rel} must be [along], [along, across] or [along, across, fill<=1]")
         if g.setting == "prong" and g.prongs is not None and not 2 <= g.prongs <= 12:
             e.append(f"{w}.prongs {g.prongs} outside 2..12")
     if spec.shank:
@@ -387,7 +393,8 @@ def json_schema() -> dict:
         "size_rel": {"anyOf": [{"type": "number"}, {"type": "null"}]}, "size_ref": enum(SIZE_REFS),
         "size_mm_est": {"anyOf": [{"type": "number"}, {"type": "null"}]},
         "setting_detail": {"anyOf": [{"type": "string"}, {"type": "null"}]},
-        "prongs": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "colour": {"type": "string"}})
+        "prongs": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "colour": {"type": "string"},
+        "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]}})
     return obj({
         "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
                       "subtypes": {"type": "array", "items": {"type": "string"}}}),

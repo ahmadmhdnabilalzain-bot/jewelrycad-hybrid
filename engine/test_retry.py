@@ -269,11 +269,33 @@ def test_guarded_records_regression(tmp):
     assert 'regression_item' not in first, 'a first-pass job is not a regression item'
 
 
+def test_photo_declined(tmp):
+    """A photo the gate declines (ledger #50): no verify, no retry, no Tripo, no regression item; the customer is
+    asked for a better photo, and the callback is the no-charge state with that request as its message."""
+    photo, cache = setup(tmp)
+    ask = ['Please upload a sharper photo: this one is blurred, so the details of the piece can\'t be read.']
+
+    def declining(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
+                  glb=None, generate=None):
+        Path(job_dir).mkdir(parents=True, exist_ok=True)
+        (Path(job_dir) / 'job_report.json').write_text(json.dumps({'status': 'declined', 'requests': ask,
+                                                                  'steps': []}))
+
+    def never(*a, **k):
+        raise AssertionError('a declined photo must not be verified')
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'jd', runner=declining, cache=cache, verifier=never)
+    assert rep['status'] == 'declined' and rep['requests'] == ask and len(rep['attempts']) == 1, rep
+    assert not rep['charge'] and not rep['deliver'] and rep['tripo']['calls'] == 0 and 'regression_item' not in rep
+    cb = R.callback_body(rep, 'job-1')
+    assert cb['status'] == 'needs_attention' and cb['message'] == ask[0] and cb['result']['needs_attention']['photo']
+    print('declined photo: stopped at attempt 0, no retry, no charge, the request is the message')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
                   test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
-                  test_regression_loop, test_guarded_records_regression):
+                  test_regression_loop, test_guarded_records_regression, test_photo_declined):
             f(t)
     print('test_retry: OK')

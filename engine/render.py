@@ -68,10 +68,49 @@ METALS = {
                    "roughness": 0.06, "exposure": -1.0, "light_size": 0.3, "light_power": 0.2,
                    "world": {"white": 0.75}},
 }
-# export.py alloy keys → render metals
-METAL_ALIASES = {"gold_24k": "gold_yellow", "gold_18k_yellow": "gold_yellow", "gold_14k_yellow": "gold_yellow",
-                 "gold_10k": "gold_yellow", "yellow": "gold_yellow", "rose": "gold_rose", "white": "gold_white",
-                 "platinum_950": "platinum", "silver": "silver_925"}
+# Karat-aware gold (ledger #38/#40/#42: always gold, 18k/21k/22k, rarely 14k; the customer picks the karat).
+# The colour families above are tuned against the judge at 18k; a karat shifts the hue relative to its family's
+# 18k reference by the ratio of the alloys' mass-fraction F0 mixes (Au, Ag, Cu values above). So 22k yellow is
+# deeper and warmer than 18k, 14k yellow paler and greener, 14k rose redder. Typical casting compositions
+# (Au/Ag/Cu wt %, Zn-free; knowledge/expert/gold_production): white gold is rhodium plated as sold, so every
+# white karat renders as the plating.
+_F0 = {"au": (1.00, 0.77, 0.34), "ag": (0.97, 0.96, 0.92), "cu": (0.95, 0.64, 0.54)}
+GOLD_ALLOYS = {
+    "yellow": {"22k": (91.6, 5.0, 3.4), "21k": (87.5, 3.75, 8.75), "18k": (75.0, 12.5, 12.5),
+               "14k": (58.5, 25.0, 16.5)},
+    "rose": {"22k": (91.6, 1.0, 7.4), "21k": (87.5, 1.5, 11.0), "18k": (75.0, 3.0, 22.0),
+             "14k": (58.5, 7.0, 34.5)},
+}
+GOLD_KARATS = ("22k", "21k", "18k", "14k")
+
+
+def alloy_f0(au: float, ag: float, cu: float) -> np.ndarray:
+    w = np.array([au, ag, cu], float)
+    w /= w.sum()
+    return w @ np.array([_F0["au"], _F0["ag"], _F0["cu"]])
+
+
+def _karat_gold(colour: str, karat: str) -> dict:
+    fam = METALS[f"gold_{colour}"]
+    m = {**fam, "family": f"gold_{colour}", "karat": karat}
+    if colour in GOLD_ALLOYS:
+        ratio = alloy_f0(*GOLD_ALLOYS[colour][karat]) / alloy_f0(*GOLD_ALLOYS[colour]["18k"])
+        m["color"] = tuple(round(float(min(1.0, c * r)), 4) for c, r in zip(fam["color"], ratio))
+        m["tint"] = tuple(round(float(min(1.0, c * r)), 4) for c, r in zip(fam["tint"], ratio))
+        m["label"] = f"{karat} {colour} gold"
+    else:
+        m["label"] = f"{karat} white gold (rhodium plated)"
+    return m
+
+
+for _c in ("yellow", "rose", "white"):
+    for _k in GOLD_KARATS:
+        METALS[f"gold_{_k}_{_c}"] = _karat_gold(_c, _k)
+
+# export.py alloy keys and job.py colours → render metals
+METAL_ALIASES = {"gold_24k": "gold_22k_yellow", "gold_10k": "gold_14k_yellow", "yellow": "gold_yellow",
+                 "rose": "gold_rose", "white": "gold_white", "platinum_950": "platinum", "silver": "silver_925",
+                 **{f"gold_{k}_white_{a}": f"gold_{k}_white" for k in GOLD_KARATS for a in ("pd", "ni")}}
 
 # Gems: refractive index at the Fraunhofer C, D and F lines (656, 589, 486 nm). Rendering each colour channel
 # with its own IOR is the dispersion approximation ("fire"): Blender 5.1's Principled and Glass BSDFs have no
@@ -103,11 +142,17 @@ GEMS = {
 NEUTRAL_METALS = {"gold_white", "platinum", "silver_925"}
 
 
+def metal_family(metal: str) -> str:
+    """The tuned colour family of a metal: gold_22k_yellow → gold_yellow."""
+    k = metal_key(metal)
+    return METALS[k].get("family", k)
+
+
 def judge_ranges(metal: str) -> tuple[dict, list]:
     """The judge's calibrated ranges for this metal, and which bounds were dropped (see above)."""
     ranges = dict(J.RENDER_RANGES)
     lo, hi = ranges["saturation"]
-    k = metal_key(metal)
+    k = metal_family(metal)
     if k in NEUTRAL_METALS:
         ranges["saturation"] = (0.0, hi)
         return ranges, ["saturation floor"]
@@ -117,8 +162,11 @@ def judge_ranges(metal: str) -> tuple[dict, list]:
     return ranges, []
 
 
-def metal_key(metal: str) -> str:
+def metal_key(metal: str, karat: str | int | None = None) -> str:
+    """Render metal key. `karat` (18, "21k", …) with a bare colour or family gives the karat alloy."""
     k = METAL_ALIASES.get(metal, metal)
+    if karat is not None and k in ("gold_yellow", "gold_rose", "gold_white"):
+        k = f"gold_{int(str(karat).lower().rstrip('k'))}k_{k.split('_')[1]}"
     if k not in METALS:
         raise ValueError(f"unknown metal {metal!r}; one of {sorted(METALS)} or {sorted(METAL_ALIASES)}")
     return k
@@ -135,7 +183,7 @@ def gem_key(material: str) -> str:
 
 PRESETS = {
     # fast look-dev and approval drafts
-    "preview": {"size": 1024, "samples": 48, "adaptive_threshold": 0.03, "max_bounces": 8, "glossy": 4,
+    "preview": {"size": 1024, "samples": 48, "adaptive_threshold": 0.03, "max_bounces": 16, "glossy": 8,
                 "transmission": 8, "denoise": True},
     # catalogue deliverables: 2048 px, enough samples that the denoiser keeps the facet edges
     "final": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
@@ -153,11 +201,28 @@ VIEWS = {
     # bracelets lie flat, as the designers photograph them; low angles would show only the edge
     "bracelet": {"hero": (20, 38), "front": (0, 30), "three_quarter_left": (-30, 38), "side": (90, 32),
                  "high": (10, 60), "top": (0, 90), "back_three_quarter": (160, 40)},
-    # pendants and earrings stand facing the camera (bail up)
+    # pendants and earrings stand facing the camera (bail up). No straight-down "top": on an upright piece it
+    # shows only the top edge (sharpness 0.05-0.07 against the judge's 0.129 floor on the 12#10010P pendant and
+    # a drop earring); a low hero (20, -12) shows the face and its relief instead (0.15-0.17, catalogue).
     "pendant": {"front": (0, 4), "hero": (25, 12), "three_quarter_left": (-25, 12), "side": (75, 8),
-                "high": (0, 35), "top": (0, 90), "back": (180, 4)},
+                "high": (0, 35), "low_hero": (20, -12), "back": (180, 4)},
 }
 VIEWS["earring"] = VIEWS["pendant"]
+# Alternate angles for render_job: rendered only when the design has too few catalogue views, the way a
+# photographer re-shoots an angle that doesn't work (a smooth flank seen edge-on, a blown highlight). Each one is
+# still judged; only catalogue views are ever offered.
+ALT_VIEWS = {
+    "ring": {"three_quarter_high": (40, 38), "three_quarter_left_high": (-40, 38), "back_left": (-145, 28),
+             "front_high": (0, 32)},
+    "bracelet": {"hero_left": (-20, 50), "back": (180, 38), "low": (30, 22)},
+    "pendant": {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_three_quarter": (150, 10)},
+}
+ALT_VIEWS["earring"] = ALT_VIEWS["pendant"]
+# views that can open the approval page (render_01), in order of preference
+HERO_VIEWS = {"ring": ("hero", "low_hero", "three_quarter_left"), "bracelet": ("hero", "three_quarter_left", "front"),
+              "pendant": ("front", "hero", "three_quarter_left")}
+HERO_VIEWS["earring"] = HERO_VIEWS["pendant"]
+JOB_MIN_VIEWS, JOB_MAX_VIEWS = 6, 8  # web/ENGINE_CONTRACT.md build: 6-8 angles
 TURNTABLE_PERCENT = 40  # turntable frames only feed a 640 px GIF
 TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
 
@@ -166,6 +231,7 @@ TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
 VIEW_TRANSFORM = "Khronos PBR Neutral"
 
 FRAMING = {"area": 0.36, "max_side": 0.78, "lens_mm": 100.0, "sensor_mm": 36.0}
+REFRAME = {**FRAMING, "area": 0.30, "max_side": 0.70}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -604,6 +670,8 @@ class RenderJob:
     turntable: int = 0  # frames; 0 = none
     floor: bool | None = None  # soft contact shadow (None = rings and bracelets)
     name: str = "design"
+    exposure: float = 0.0  # stops added after metering (retry ladder: engine/retry.py plan_rerender)
+    reframe: bool = False  # frame the piece smaller (retry ladder, for fill / edge_touch / center_offset)
 
 
 def _rig_args(mk: str) -> dict:
@@ -634,13 +702,13 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
                         "material": {"type": "gem", **GEMS[g]}})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
-    views = VIEWS[kind]
-    names = job.views or list(views)
+    views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {})}
+    names = job.views or list(VIEWS[kind])
     cams = []
     for n in names:
         if n not in views:
             raise ValueError(f"view {n!r} not in {list(views)} for a {kind}")
-        c = frame_camera(hull, n, *views[n])
+        c = frame_camera(hull, n, *views[n], framing=REFRAME if job.reframe else FRAMING)
         cams.append({**c.to_json(), "out": str(out_dir / f"{n}.png"), "lights": rig_for(c, **_rig_args(mk)),
                      "world_rotation": world_rotation(c.rotation).tolist()})
     if job.turntable:
@@ -764,10 +832,10 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
     return (lo + hi) / 2
 
 
-def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True) -> float:
+def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0) -> float:
     from PIL import Image
     lin = np.load(npy)
-    e = meter(lin, base) if metering else base
+    e = (meter(lin, base) if metering else base) + offset
     out = develop(lin, e)
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -873,9 +941,9 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True)
             if c["name"].startswith("turn_"):  # one exposure for the whole turntable, metered on its first frame
                 if turn_e is None:
                     turn_e = meter(np.load(c["linear_out"]), base)
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn_e, metering=False)
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn_e + job.exposure, metering=False)
             else:
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base)
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure)
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
@@ -916,6 +984,73 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True)
             shutil.rmtree(work, ignore_errors=True)
 
 
+def job_renders(report: dict, out_dir) -> list[Path]:
+    """The web contract's names (web/ENGINE_CONTRACT.md `build`): render_01.png … render_NN.png, hero first.
+    When the design passes the gate only its passing views are offered (the customer never sees a rejected
+    image); when it fails, every view is offered so engine/verify.py sees the failures and the retry ladder
+    re-renders. Each file is a copy of the view PNG; render_report.json maps the names back to the views."""
+    out_dir = Path(out_dir)
+    gate = report.get("gate") or {}
+    by = {v["view"]: v for v in report["views"]}
+    if gate.get("verdict") == "catalogue":
+        views = [by[n] for n in gate["approval_views"]]
+    else:
+        views = list(report["views"])
+    first = gate.get("hero") or "hero"
+    hero = next((i for i, v in enumerate(views) if v["view"] == first), 0)
+    views = views[hero:hero + 1] + views[:hero] + views[hero + 1:]
+    files = []
+    for i, v in enumerate(views, 1):
+        f = out_dir / f"render_{i:02d}.png"
+        shutil.copyfile(out_dir / v["png"], f)
+        v["file"] = f.name
+        files.append(f)
+    report["renders"] = [f.name for f in files]
+    (out_dir / "render_report.json").write_text(json.dumps(report, indent=1))
+    return files
+
+
+def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
+               exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
+               kind: str | None = None) -> list[Path]:
+    """engine/job.py step 12: the cast mesh + its `export.Stone` gems → render_01.png … (hero first) in out_dir,
+    plus render_report.json with every view's judge verdict and the design gate. `metal` is a job.py gold
+    colour (yellow/rose/white), a render key or an export alloy key; `karat` picks the karat alloy. preset
+    defaults to $JOB_RENDER_PRESET or "final". `exposure` and `reframe` come from the retry ladder."""
+    job = RenderJob(mesh, list(gems or []), metal_key(metal, karat), kind=kind,
+                    preset=preset or os.environ.get("JOB_RENDER_PRESET", "final"), turntable=turntable,
+                    name=name, exposure=float(exposure), reframe=bool(reframe))
+    rep = render(job, out_dir)
+    kind = rep["kind"]
+    gate = job_gate(rep["views"], kind)
+    alts = list(ALT_VIEWS.get(kind, {}))
+    if gate["verdict"] != "catalogue" and gate["hero"] is not None and alts:
+        job.views, job.turntable = alts, 0  # re-shoot: the alternate angles, into the same folder, then judge the union
+        rep2 = render(job, out_dir)
+        rep["views"] += rep2["views"]
+        rep["render_s"] = round(rep["render_s"] + rep2["render_s"], 1)
+        rep["catalogue"] = sum(v["verdict"] == "catalogue" for v in rep["views"])
+        rep["alternates"] = alts
+        gate = job_gate(rep["views"], kind)
+        contact_sheet([Path(out_dir) / v["png"] for v in rep["views"]], Path(out_dir) / "sheet.jpg",
+                      labels=[v["view"] for v in rep["views"]])
+    rep["gate_views"] = rep.get("gate")  # design_verdict on the fixed views (analysis/render/examples.py's gate)
+    rep["gate"] = gate
+    return job_renders(rep, out_dir)
+
+
+def job_gate(views: list[dict], kind: str) -> dict:
+    """render_job's gate: a hero-class view (HERO_VIEWS) is catalogue and at least JOB_MIN_VIEWS views are, so the
+    approval page always has 6-8 catalogue images, hero first. approval_views: the hero, then the other catalogue
+    views in render order, at most JOB_MAX_VIEWS."""
+    ok = [v["view"] for v in views if v.get("verdict") == "catalogue"]
+    hero = next((h for h in HERO_VIEWS.get(kind, ("hero",)) if h in ok), None)
+    approval = ([hero] + [n for n in ok if n != hero])[:JOB_MAX_VIEWS] if hero else []
+    passed = hero is not None and len(ok) >= JOB_MIN_VIEWS
+    return {"verdict": "catalogue" if passed else "reject", "hero": hero, "approval_views": approval,
+            "catalogue_views": len(ok), "rule": f"a hero view and >= {JOB_MIN_VIEWS} catalogue views"}
+
+
 def load_job(path, metal: str, **kw) -> RenderJob:
     """A RenderJob from a mesh file (STL/GLB/OBJ/PLY), an export 3DM, or an export package folder
     (`*_metal.stl` + `*_manifest.json`)."""
@@ -941,6 +1076,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("input", help="mesh (STL/GLB/OBJ/PLY), export .3dm, or export package folder")
     ap.add_argument("--metal", default="gold_yellow", help=f"{sorted(METALS)} (or an export alloy key)")
+    ap.add_argument("--karat", help="14k/18k/21k/22k: the karat alloy of the --metal colour")
     ap.add_argument("--preset", default="final", choices=sorted(PRESETS))
     ap.add_argument("--kind", choices=sorted(VIEWS), help="default: detected from the geometry")
     ap.add_argument("--views", help="comma-separated view names (default: all for the kind)")
@@ -951,7 +1087,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--keep-work", action="store_true")
     a = ap.parse_args(argv)
-    job = load_job(a.input, a.metal, kind=a.kind, preset=a.preset, turntable=a.turntable, manifest=a.manifest,
+    job = load_job(a.input, metal_key(a.metal, a.karat), kind=a.kind, preset=a.preset, turntable=a.turntable, manifest=a.manifest,
                    views=a.views.split(",") if a.views else None, floor=False if a.no_floor else None, name=a.name)
     rep = render(job, a.out, keep_work=a.keep_work)
     for v in rep["views"]:

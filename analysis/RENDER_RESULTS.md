@@ -107,6 +107,96 @@ Pendant 12#10010P, yellow gold: 6/7.
   environment for transmission rays only is the next thing to try.
 
 
+## Karat gold through `render_job`: the complex designs (Ubicloud, `final`, run 39419913431 at 74e8448)
+
+The product is always gold: 18k, 21k and 22k, rarely 14k (ledger #38/#40). Complex designs are the bar, and
+the mermaid ring is the minimum (ledger #48). The set below (`analysis/render/gold_gate.py`, job **`gold`** in
+`render.yml` → release **`renders-gold-v1`**) is designer pieces at mermaid level or above, each in the karat a
+customer would order. Every one goes through **`render.render_job`**, the same call `engine/job.py` step 12
+makes, and comes out under the web contract's names (`render_01.png …`, hero first).
+
+**render_job's gate:**
+- A hero-class view must pass the judge: for rings, hero, low_hero or three_quarter_left; for pendants and
+  earrings, front, hero or three_quarter_left.
+- At least **6 views** must pass the judge, which is also the contract's minimum.
+- If too few views pass, `render_job` re-shoots alternate angles (`ALT_VIEWS`), as a photographer would.
+- The approval page shows only catalogue views: the passing hero first, then up to 8 in all. No judge range
+  was changed.
+
+| Design | Kind | Gold | Gate | Catalogue views | Offered | Render s | s / view |
+|---|---|---|---|---|---|---|---|
+| mermaid (goddess of the sea) | ring | 18k yellow | ✅ | 8/8 | 8 | 462 | 58 |
+| crouched panther (03) | ring | 22k yellow | ✅ | 8/12 (re-shot) | 8 | 861 | 72 |
+| dragon signet | ring | 21k yellow | ✅ | 7/8 | 7 | 425 | 53 |
+| pavé panther heads (20) | bracelet centre | 18k yellow | ✅ | 7/7 | 7 | 318 | 46 |
+| EE1+EE2 hinged braided bangle | bracelet | 22k yellow | ✅ | 7/7 | 7 | 753 | 108 |
+| 12#10010P | pendant | 21k yellow | ✅ | 7/7 | 7 | 167 | 24 |
+| 3alola drop earring | earring | 22k yellow | ✅ | 7/7 | 7 | 347 | 50 |
+| rg188 flower cluster | ring | 18k rose | ✅ | 8/8 (8/8 strict) | 8 | 344 | 43 |
+| rg154 geometric open ring | ring | 18k white | ✅ | 8/12 (re-shot; hero = low_hero) | 8 | 477 | 40 |
+| **all** | | | **9/9** | **67/76** | | | |
+
+Views that failed the judge and were therefore not offered:
+- **Smooth flank seen edge-on** (`sharpness` below the 0.129 floor): panther side and profile (0.07–0.08), the
+  panther's back three-quarter and three_quarter_high (0.124–0.127), the dragon's top (0.121), and rg154's
+  side (0.123).
+- **White gold:**
+  - rg154's top and three_quarter_high clip a softbox reflection (`clip_high` 0.05–0.08).
+  - Its hero lands exactly on the highlight floor (0.030).
+
+These are the same limits as in the table above. The judge's sharpness floor comes from detailed pieces, and the
+white-metal tuning is the edge case.
+
+**Before the fixes in this round, the same run gave 7/9:**
+- the panther at 5/8 and rg154 at 5/8 (fixed by the re-shoot);
+- in preview, the dragon at 2/8 and the pendant and earring at 5/7 (fixed by the two changes below).
+
+Changes:
+- **Glossy bounces in preview.** With 4 glossy bounces the dragon's scale crevices went black (`clip_low`
+  0.007–0.010 > 0.0058). With 8, as in `final`, they measured 0.0017–0.0025 at the same time per view, so
+  preview now uses 16 total and 8 glossy.
+- **No straight-down view of upright pieces.** Looking straight down on an upright pendant or earring shows only
+  its top edge (sharpness 0.05–0.07). Its replacement, `low_hero` (20°, −12°), measured 0.15–0.17 and passed on
+  both pieces.
+- **GLBR-0020 dropped from the set.** Like GLBR-0031 and GLBR-0013 above, it is a layout of cast links, not an
+  assembled bracelet (fill 0.08–0.10). The EE bangle and the panther bracelet centre stand in for bracelets.
+
+**Karat colour** (`render.GOLD_ALLOYS`):
+- The four karats in yellow, rose and white are separate materials.
+- A karat shifts the hue of its colour family's judge-tuned 18k F0 by the ratio of the alloys' Au/Ag/Cu
+  mass-fraction mixes:
+  - 22k yellow (91.6/5/3.4) is warmer and deeper than 18k;
+  - 14k yellow (58.5/25/16.5) is paler and greener;
+  - 14k rose (58.5/7/34.5) is redder.
+- White gold renders as its rhodium plate at every karat.
+- The "Strict" verdicts for yellow are 0/N only because of the rose-calibrated saturation ceiling (see "The
+  judge").
+
+**Time** (8 vCPU, CPU only): 24–108 s per 2048 px view, 3–14 min per design. A re-shoot adds 4 views. The
+approval-set and GPU options in "Next steps" apply.
+
+| | | |
+|---|---|---|
+| ![mermaid 18k](render/img/gold_mermaid_sheet.jpg) | ![panther 22k](render/img/gold_panther_ring_sheet.jpg) | ![dragon 21k](render/img/gold_dragon_sheet.jpg) |
+| mermaid, 18k yellow | crouched panther, 22k yellow (with re-shoots) | dragon signet, 21k yellow |
+| ![earring 22k](render/img/gold_earring_3alola_sheet.jpg) | | |
+| drop earring, 22k yellow | | |
+
+### Integration
+- **`engine/job.py` step 12** calls `render.render_job(mesh, gems, out_dir, metal=<gold colour>, karat=<order
+  karat>, **render_kwargs)`:
+  - The step verdict is the gate. When the gate passes, only the catalogue views are written as
+    `renders/render_01.png …`.
+  - When it fails, every view is written, so `engine/verify.py` `render_quality` sees the failures and the retry
+    ladder (`retry.plan_rerender`: `exposure`, `reframe`) renders again.
+  - Without Blender, job.py keeps its marked point-splat stub.
+  - The preset is `final` unless `JOB_RENDER_PRESET` says otherwise.
+- **`engine/verify.py`** judges Blender renders on `render.judge_ranges` for their metal, the same ranges the
+  gate uses.
+- **The web app** (`web/ENGINE_CONTRACT.md` `build`): `renders` = the `render_NN.png` names in order. They are
+  6–8 angles of 2048 px (the contract asks ≥ 1200), and the first is the hero. The engine's done callback lists
+  them in `files`.
+
 ## How a render is made
 
 ### Blender: the `bpy` wheel
@@ -134,7 +224,7 @@ Pendant 12#10010P, yellow gold: 6/7.
 
   | Ring | Bracelet | Pendant / earring |
   |---|---|---|
-  | hero (35, 22), front (0, 10), three_quarter_left (−35, 22), side (70, 15), profile (75, 5), top (0, 70), back_three_quarter (145, 28), low_hero (25, 6) | hero (20, 38), front (0, 30), three_quarter_left (−30, 38), side (90, 32), high (10, 60), top (0, 90), back_three_quarter (160, 40) | front (0, 4), hero (25, 12), three_quarter_left (−25, 12), side (75, 8), high (0, 35), top (0, 90), back (180, 4) |
+  | hero (35, 22), front (0, 10), three_quarter_left (−35, 22), side (70, 15), profile (75, 5), top (0, 70), back_three_quarter (145, 28), low_hero (25, 6) | hero (20, 38), front (0, 30), three_quarter_left (−30, 38), side (90, 32), high (10, 60), top (0, 90), back_three_quarter (160, 40) | front (0, 4), hero (25, 12), three_quarter_left (−25, 12), side (75, 8), high (0, 35), low_hero (20, −12), back (180, 4) (`top` (0, 90) until 74e8448) |
 
   The ring "side", "profile" and "top" views are turned 70–75° (not 90°) because an exact side or top view of
   a 2 mm band is a sliver: fill 0.09 against the judge's floor of 0.12. At 70–75° it is 0.22–0.36.
@@ -261,6 +351,8 @@ uv run python engine/test_render.py                    # offline checks + a 256 
 uv run python engine/render.py ring.stl --metal gold_rose --preset final --out out/ring
 uv run python engine/render.py job.3dm --metal platinum --views hero,top --turntable 36 --out out/job
 uv run python analysis/render/examples.py <training_originals dir> out --preset final --only rg188
+uv run python analysis/render/gold_gate.py <dir with the designer files> out --preset final --only mermaid
+uv run python engine/render.py ring.stl --metal yellow --karat 22k --out out/ring22
 ```
 
 On Ubicloud: run the **render** workflow. Use `mesh = examples` for this set (one `standard-8` runner per

@@ -64,7 +64,7 @@ SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # a big lump on a far thinner neck: repor
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 MIN_SOLID_MM3 = 0.01
 HOT_MIN = 0.5           # mm: only sections at least this thick count as masses needing their own feed
-UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → file is in cm
+UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → may be cm; engine/units.py decides (issue #89)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -185,11 +185,12 @@ def prepare(tris, scale=None):
     import trimesh
     t0 = time.time()
     tris = np.asarray(tris, np.float64)
-    ext = np.ptp(tris.reshape(-1, 3), axis=0)
     units = 'mm'
-    if scale is None and ext.max() < UNIT_CM_EXTENT:
-        scale, units = 10.0, 'cm→mm (max extent < 8)'
-    elif scale is not None:
+    if scale is None:   # unknown external file: mm or cm from extent + mean wall (engine/units.py)
+        from units import detect
+        scale, units = detect(tris)
+        scale = None if scale == 1.0 else scale
+    else:
         units = f'scaled ×{scale:g}'
     if scale:
         tris = tris * scale
