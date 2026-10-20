@@ -1,0 +1,823 @@
+{
+ "id": "CB05-single",
+ "cid": "CB05",
+ "route": "single",
+ "category": "ring_figurative",
+ "mesh": "bench-complex-v1 repaired",
+ "view_angle": "side",
+ "pose": {
+  "view": [
+   178.25,
+   -1.0,
+   92.0
+  ],
+  "sil_iou": 0.9414,
+  "photo_iou": 0.9505,
+  "edge": 0.019751020153634898,
+  "alternatives": [
+   {
+    "view": [
+     178.25,
+     -1.0,
+     92.0
+    ],
+    "photo_iou": 0.9505,
+    "edge": 0.0198
+   },
+   {
+    "view": [
+     188.5,
+     -1.5,
+     91.5
+    ],
+    "photo_iou": 0.9541,
+    "edge": -0.0015
+   },
+   {
+    "view": [
+     -8.25,
+     -13.0,
+     -89.0
+    ],
+    "photo_iou": 0.831,
+    "edge": -1.0
+   },
+   {
+    "view": [
+     178.25,
+     -1.0,
+     92.0
+    ],
+    "photo_iou": 0.9505,
+    "edge": 0.0198
+   }
+  ]
+ },
+ "before": {
+  "silhouette_iou": 0.632,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.414,
+     "p50_mm": 2.373,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 5,
+     "n_severe": 0,
+     "n_suggested_sprues": 8
+    },
+    "print": {
+     "reasons": [
+      "9 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 17.06
+   }
+  }
+ },
+ "hidden": {
+  "coverage": {
+   "view_angle": "side",
+   "pose": {
+    "view": [
+     178.25,
+     -1.0,
+     92.0
+    ],
+    "iou": 0.9414,
+    "photo_iou": 0.9505
+   },
+   "parts": {
+    "all": {
+     "visible": 0.236,
+     "foreshortened": 0.013,
+     "hidden": 0.764
+    },
+    "front": {
+     "visible": 0.429,
+     "foreshortened": 0.023,
+     "hidden": 0.571
+    },
+    "back": {
+     "visible": 0.029,
+     "foreshortened": 0.003,
+     "hidden": 0.971
+    }
+   },
+   "ring": {}
+  },
+  "inferred": [],
+  "changed": false
+ },
+ "regions": [
+  {
+   "kind": "stone",
+   "colour": "green",
+   "role": "centre",
+   "area_px": 9464,
+   "compact": 0.949
+  },
+  {
+   "kind": "stone",
+   "colour": "green",
+   "role": "eye",
+   "area_px": 526,
+   "compact": 0.788
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 1594,
+   "compact": 0.839
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 736,
+   "compact": 0.948
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 3358,
+   "compact": 0.963
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 705,
+   "compact": 0.963
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 1838,
+   "compact": 0.931
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2840,
+   "compact": 0.59
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 1383,
+   "compact": 0.937
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 708,
+   "compact": 0.704
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 904,
+   "compact": 0.797
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2710,
+   "compact": 0.819
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 1231,
+   "compact": 0.862
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2655,
+   "compact": 0.837
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 4390,
+   "compact": 0.658
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2437,
+   "compact": 0.53
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2350,
+   "compact": 0.83
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 3154,
+   "compact": 0.614
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 897,
+   "compact": 0.922
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 783,
+   "compact": 0.701
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 382,
+   "compact": 0.923
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 825,
+   "compact": 0.896
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2186,
+   "compact": 0.859
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 335,
+   "compact": 0.917
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 114,
+   "compact": 0.884
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 465,
+   "compact": 0.928
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 1500,
+   "compact": 0.867
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 396,
+   "compact": 0.962
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 917,
+   "compact": 0.952
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 434,
+   "compact": 0.944
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 955,
+   "compact": 0.978
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 522,
+   "compact": 0.976
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 434,
+   "compact": 0.923
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 592,
+   "compact": 0.953
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 142,
+   "compact": 0.82
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 237,
+   "compact": 0.872
+  }
+ ],
+ "inlays": {
+  "stones": [
+   {
+    "shape": "cabochon",
+    "size": [
+     3.0,
+     3.0
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "photo",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": -0.20000000000000007,
+    "wall": 0.517,
+    "inside": 0.4,
+    "hole_d": 1.35,
+    "role": "centre",
+    "colour": "green",
+    "measured": [
+     7.481,
+     7.481
+    ],
+    "centre": [
+     0.167,
+     9.806,
+     0.36
+    ],
+    "lump": 2.295
+   },
+   {
+    "shape": "round",
+    "size": [
+     3.6,
+     3.6
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "photo",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": -0.003579999999999972,
+    "wall": 0.517,
+    "inside": 0.204,
+    "hole_d": 1.62,
+    "role": "eye",
+    "colour": "green",
+    "measured": [
+     3.585,
+     3.585
+    ],
+    "centre": [
+     3.081,
+     7.29,
+     3.641
+    ],
+    "lump": 0.611
+   }
+  ],
+  "inlays": {
+   "enamel": {
+    "cells": 18,
+    "area_mm2": 16.172,
+    "volume_mm3": 7.9742,
+    "depth": 0.5,
+    "wall": 0.45
+   }
+  },
+  "missing": [],
+  "notes": [],
+  "chips_dropped": 1,
+  "cells": [
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.31960000000000005,
+    "keys": 0,
+    "region": 3,
+    "cell": 4,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.37360000000000015,
+    "keys": 0,
+    "region": 4,
+    "cell": 5,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.5136000000000001,
+    "keys": 0,
+    "region": 5,
+    "cell": 6,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.41520000000000007,
+    "keys": 0,
+    "region": 5,
+    "cell": 6,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.6144000000000002,
+    "keys": 0,
+    "region": 6,
+    "cell": 7,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.7312000000000002,
+    "keys": 0,
+    "region": 6,
+    "cell": 7,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.47240000000000004,
+    "keys": 0,
+    "region": 10,
+    "cell": 11,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.4716000000000001,
+    "keys": 0,
+    "region": 10,
+    "cell": 11,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 1.048,
+    "keys": 0,
+    "region": 11,
+    "cell": 12,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.8396000000000002,
+    "keys": 0,
+    "region": 11,
+    "cell": 12,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.43680000000000013,
+    "keys": 0,
+    "region": 12,
+    "cell": 13,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.3092,
+    "keys": 0,
+    "region": 12,
+    "cell": 13,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.744,
+    "keys": 0,
+    "region": 12,
+    "cell": 13,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.38800000000000007,
+    "keys": 0,
+    "region": 12,
+    "cell": 13,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.43039999999999995,
+    "keys": 0,
+    "region": 13,
+    "cell": 14,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.4952,
+    "keys": 0,
+    "region": 13,
+    "cell": 14,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.3824,
+    "keys": 0,
+    "region": 14,
+    "cell": 15,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.8032,
+    "keys": 0,
+    "region": 14,
+    "cell": 15,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.6100000000000001,
+    "keys": 0,
+    "region": 15,
+    "cell": 16,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.3156,
+    "keys": 0,
+    "region": 15,
+    "cell": 16,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.9352000000000001,
+    "keys": 0,
+    "region": 15,
+    "cell": 17,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.6904,
+    "keys": 0,
+    "region": 16,
+    "cell": 18,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.39120000000000005,
+    "keys": 0,
+    "region": 17,
+    "cell": 19,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.6388000000000001,
+    "keys": 0,
+    "region": 19,
+    "cell": 21,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.6952000000000002,
+    "keys": 0,
+    "region": 20,
+    "cell": 22,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.4892,
+    "keys": 0,
+    "region": 20,
+    "cell": 22,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.83,
+    "keys": 0,
+    "region": 24,
+    "cell": 26,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.42399999999999993,
+    "keys": 0,
+    "region": 29,
+    "cell": 31,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   },
+   {
+    "material": "enamel",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.362,
+    "keys": 0,
+    "region": 31,
+    "cell": 33,
+    "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+   }
+  ]
+ },
+ "expected": {
+  "stone_groups": [
+   [
+    "centre",
+    "cabochon",
+    1,
+    "green"
+   ],
+   [
+    "eye",
+    "round",
+    2,
+    "green"
+   ]
+  ],
+  "inlay_materials": {
+   "black": "enamel",
+   "blue": "enamel",
+   "green": "enamel",
+   "red": "enamel",
+   "pink": "enamel",
+   "purple": "enamel"
+  }
+ },
+ "after": {
+  "silhouette_iou": 0.627,
+  "watertight": true,
+  "volume_mm3": 1043.37,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.345,
+     "p50_mm": 1.848,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 16,
+     "n_severe": 1,
+     "n_suggested_sprues": 20
+    },
+    "print": {
+     "reasons": [
+      "125 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 16.17
+   }
+  }
+ },
+ "seconds": 45.3
+}

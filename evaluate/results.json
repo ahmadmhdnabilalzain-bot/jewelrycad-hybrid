@@ -1,0 +1,4707 @@
+[
+ {
+  "id": "CB01-single",
+  "cid": "CB01",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "three_quarter",
+  "pose": {
+   "view": [
+    164.0,
+    -55.5,
+    95.5
+   ],
+   "sil_iou": 0.9412,
+   "photo_iou": 0.9647,
+   "edge": -0.04306550723309935,
+   "alternatives": [
+    {
+     "view": [
+      196.5,
+      55.5,
+      96.25
+     ],
+     "photo_iou": 0.9674,
+     "edge": -0.0451
+    },
+    {
+     "view": [
+      164.0,
+      -55.5,
+      95.5
+     ],
+     "photo_iou": 0.9647,
+     "edge": -0.0431
+    },
+    {
+     "view": [
+      309.0,
+      41.5,
+      23.0
+     ],
+     "photo_iou": 0.766,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      51.25,
+      -42.0,
+      22.75
+     ],
+     "photo_iou": 0.766,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      323.0,
+      -47.5,
+      -64.0
+     ],
+     "photo_iou": 0.7809,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      31.5,
+      49.75,
+      -69.25
+     ],
+     "photo_iou": 0.7787,
+     "edge": -1.0
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.73,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 1.271,
+      "p50_mm": 1.879,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 4,
+      "n_severe": 0,
+      "n_suggested_sprues": 7
+     },
+     "print": {
+      "reasons": [
+       "16 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 13.8
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "three_quarter",
+    "pose": {
+     "view": [
+      164.0,
+      -55.5,
+      95.5
+     ],
+     "iou": 0.9412,
+     "photo_iou": 0.9647
+    },
+    "parts": {
+     "all": {
+      "visible": 0.201,
+      "foreshortened": 0.004,
+      "hidden": 0.799
+     },
+     "head": {
+      "visible": 0.202,
+      "foreshortened": 0.005,
+      "hidden": 0.798
+     },
+     "shank": {
+      "visible": 0.201,
+      "foreshortened": 0.003,
+      "hidden": 0.799
+     }
+    },
+    "ring": {
+     "id_mm": 15.71,
+     "head_deg": [
+      110.0,
+      110.0
+     ],
+     "bottom_thickness": 2.112,
+     "view_vs_head_deg": 100.3
+    }
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 2722,
+    "compact": 0.721
+   },
+   {
+    "kind": "stone",
+    "colour": "black",
+    "role": "accent",
+    "area_px": 983,
+    "compact": 0.813
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "marquise",
+     "size": [
+      4.0,
+      2.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.0935,
+     "wall": 0.517,
+     "inside": 0.107,
+     "hole_d": 0.9,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      1.632,
+      1.189
+     ],
+     "centre": [
+      -5.315,
+      7.396,
+      -3.094
+     ],
+     "lump": 0.163
+    },
+    {
+     "shape": "cabochon",
+     "size": [
+      3.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "onyx",
+     "source": "photo",
+     "notes": [
+      "dyed black chalcedony: the dye does not survive the flask (ENGINEERING); set after casting"
+     ],
+     "seat_z": -0.20000000000000007,
+     "wall": 0.5,
+     "inside": 0.4,
+     "hole_d": 1.35,
+     "role": "accent",
+     "colour": "black",
+     "measured": [
+      4.082,
+      4.082
+     ],
+     "centre": [
+      -0.365,
+      7.356,
+      -4.328
+     ],
+     "lump": 0.831
+    },
+    {
+     "shape": "marquise",
+     "size": [
+      4.0,
+      2.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "mirror",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.0935,
+     "wall": 0.517,
+     "inside": 0.107,
+     "hole_d": 0.9,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      1.632,
+      1.189
+     ],
+     "centre": [
+      -3.399,
+      -9.353,
+      -2.466
+     ],
+     "lump": 0.163
+    }
+   ],
+   "inlays": {},
+   "missing": [],
+   "notes": [
+    "eye 1: one stone not visible in the photo, mirrored from its partner"
+   ],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "marquise",
+     2,
+     "green"
+    ],
+    [
+     "accent",
+     "cabochon",
+     1,
+     "black"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.773,
+   "watertight": true,
+   "volume_mm3": 881.47,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.799,
+      "p50_mm": 1.849,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 2,
+      "n_severe": 0,
+      "n_suggested_sprues": 6
+     },
+     "print": {
+      "reasons": [
+       "features below 0.20 mm (tips/rims below 0.15 print short)",
+       "214 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 13.66
+    }
+   }
+  },
+  "seconds": 56.3
+ },
+ {
+  "id": "CB03-single",
+  "cid": "CB03",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "three_quarter",
+  "pose": {
+   "view": [
+    326.75,
+    12.25,
+    1.0
+   ],
+   "sil_iou": 0.922,
+   "photo_iou": 0.9325,
+   "edge": -0.012024385812160764,
+   "alternatives": [
+    {
+     "view": [
+      32.0,
+      -9.0,
+      3.25
+     ],
+     "photo_iou": 0.8946,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      147.0,
+      5.75,
+      -2.0
+     ],
+     "photo_iou": 0.8951,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      326.75,
+      12.25,
+      1.0
+     ],
+     "photo_iou": 0.9325,
+     "edge": -0.012
+    },
+    {
+     "view": [
+      214.0,
+      -8.5,
+      -3.0
+     ],
+     "photo_iou": 0.9247,
+     "edge": -0.0261
+    },
+    {
+     "view": [
+      326.75,
+      12.25,
+      1.0
+     ],
+     "photo_iou": 0.9325,
+     "edge": -0.012
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.86,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.879,
+      "p50_mm": 1.38,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 1,
+      "n_severe": 0,
+      "n_suggested_sprues": 4
+     },
+     "print": {
+      "reasons": [
+       "9 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 8.89
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "three_quarter",
+    "pose": {
+     "view": [
+      326.75,
+      12.25,
+      1.0
+     ],
+     "iou": 0.922,
+     "photo_iou": 0.9325
+    },
+    "parts": {
+     "all": {
+      "visible": 0.184,
+      "foreshortened": 0.012,
+      "hidden": 0.816
+     },
+     "head": {
+      "visible": 0.178,
+      "foreshortened": 0.012,
+      "hidden": 0.822
+     },
+     "shank": {
+      "visible": 0.21,
+      "foreshortened": 0.012,
+      "hidden": 0.79
+     }
+    },
+    "ring": {
+     "id_mm": 14.444,
+     "head_deg": [
+      86.0,
+      86.0
+     ],
+     "bottom_thickness": 1.563,
+     "view_vs_head_deg": 79.0
+    }
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "blue",
+    "role": "eye",
+    "area_px": 1649,
+    "compact": 0.628
+   },
+   {
+    "kind": "stone",
+    "colour": "blue",
+    "role": "eye",
+    "area_px": 165,
+    "compact": 0.764
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "round",
+     "size": [
+      3.85,
+      3.85
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "sapphire",
+     "source": "photo",
+     "notes": [
+      "bezel settings are not cast in place (CIP-037/CIP-031): set after casting",
+      "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.017717499999999997,
+     "wall": 0.5,
+     "inside": 0.218,
+     "hole_d": 1.733,
+     "role": "eye",
+     "colour": "blue",
+     "measured": [
+      3.845,
+      3.845
+     ],
+     "centre": [
+      5.487,
+      6.921,
+      0.847
+     ],
+     "lump": 0.647
+    },
+    {
+     "shape": "round",
+     "size": [
+      0.8,
+      0.8
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "sapphire",
+     "source": "photo",
+     "notes": [
+      "bezel settings are not cast in place (CIP-037/CIP-031): set after casting",
+      "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.15476,
+     "wall": 0.5,
+     "inside": 0.045,
+     "hole_d": 0.4,
+     "role": "eye",
+     "colour": "blue",
+     "measured": [
+      0.235,
+      0.235
+     ],
+     "centre": [
+      1.628,
+      4.413,
+      -7.078
+     ],
+     "lump": 0.03
+    }
+   ],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "round",
+     2,
+     "blue"
+    ],
+    [
+     "accent",
+     "round",
+     1,
+     "black"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.859,
+   "watertight": true,
+   "volume_mm3": 574.65,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.682,
+      "p50_mm": 1.349,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 1,
+      "n_severe": 0,
+      "n_suggested_sprues": 5
+     },
+     "print": {
+      "reasons": [
+       "179 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 8.91
+    }
+   }
+  },
+  "seconds": 86.6
+ },
+ {
+  "id": "CB04-single",
+  "cid": "CB04",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "CB04-single.glb repaired (182 \u2192 1 shells)",
+  "view_angle": "front",
+  "pose": {
+   "view": [
+    252.5,
+    45.0,
+    158.5
+   ],
+   "sil_iou": 0.9331,
+   "photo_iou": 0.9496,
+   "edge": -0.00949622423703789,
+   "alternatives": [
+    {
+     "view": [
+      277.5,
+      -21.5,
+      -8.0
+     ],
+     "photo_iou": 0.8259,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      252.5,
+      45.0,
+      158.5
+     ],
+     "photo_iou": 0.9496,
+     "edge": -0.0095
+    },
+    {
+     "view": [
+      45.0,
+      -53.5,
+      46.0
+     ],
+     "photo_iou": 0.715,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      80.5,
+      25.0,
+      -14.0
+     ],
+     "photo_iou": 0.7238,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      279.0,
+      31.0,
+      -1.5
+     ],
+     "photo_iou": 0.6969,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      98.0,
+      -31.0,
+      -13.5
+     ],
+     "photo_iou": 0.6981,
+     "edge": -1.0
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.801,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.671,
+      "p50_mm": 2.128,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 5,
+      "n_severe": 0,
+      "n_suggested_sprues": 6
+     },
+     "print": {
+      "reasons": [
+       "1 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 10.82
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "front",
+    "pose": {
+     "view": [
+      252.5,
+      45.0,
+      158.5
+     ],
+     "iou": 0.9331,
+     "photo_iou": 0.9496
+    },
+    "parts": {
+     "all": {
+      "visible": 0.147,
+      "foreshortened": 0.009,
+      "hidden": 0.853
+     },
+     "front": {
+      "visible": 0.244,
+      "foreshortened": 0.015,
+      "hidden": 0.756
+     },
+     "back": {
+      "visible": 0.034,
+      "foreshortened": 0.002,
+      "hidden": 0.966
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 668,
+    "compact": 0.766
+   },
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 1154,
+    "compact": 0.993
+   },
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 150,
+    "compact": 0.876
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "round",
+     "size": [
+      3.75,
+      3.75
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.012062499999999976,
+     "wall": 0.517,
+     "inside": 0.212,
+     "hole_d": 1.688,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      3.739,
+      3.739
+     ],
+     "centre": [
+      -5.338,
+      10.251,
+      1.402
+     ],
+     "lump": 1.23
+    },
+    {
+     "shape": "round",
+     "size": [
+      4.0,
+      4.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.026199999999999973,
+     "wall": 0.517,
+     "inside": 0.226,
+     "hole_d": 1.8,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      4.011,
+      4.011
+     ],
+     "centre": [
+      -4.911,
+      9.727,
+      -1.147
+     ],
+     "lump": 1.372
+    },
+    {
+     "shape": "round",
+     "size": [
+      0.8,
+      0.8
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.15476,
+     "wall": 0.517,
+     "inside": 0.045,
+     "hole_d": 0.4,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      0.57,
+      0.57
+     ],
+     "centre": [
+      4.087,
+      7.77,
+      -1.53
+     ],
+     "lump": 0.154
+    }
+   ],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "round",
+     4,
+     "green"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.78,
+   "watertight": true,
+   "volume_mm3": 678.39,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.602,
+      "p50_mm": 1.976,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 9,
+      "n_severe": 0,
+      "n_suggested_sprues": 11
+     },
+     "print": {
+      "reasons": [
+       "344 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 10.52
+    }
+   }
+  },
+  "seconds": 60.3
+ },
+ {
+  "id": "CB05-multiview",
+  "cid": "CB05",
+  "route": "multiview",
+  "category": "ring_figurative",
+  "mesh": "CB05-multiview.glb repaired (296 \u2192 1 shells)",
+  "view_angle": "side",
+  "pose": {
+   "view": [
+    181.5,
+    5.75,
+    91.25
+   ],
+   "sil_iou": 0.9153,
+   "photo_iou": 0.9464,
+   "edge": -0.0016392857147034126,
+   "alternatives": [
+    {
+     "view": [
+      181.5,
+      5.75,
+      91.25
+     ],
+     "photo_iou": 0.9464,
+     "edge": -0.0016
+    },
+    {
+     "view": [
+      181.5,
+      5.75,
+      91.25
+     ],
+     "photo_iou": 0.9464,
+     "edge": -0.0016
+    },
+    {
+     "view": [
+      -9.75,
+      -11.75,
+      -88.5
+     ],
+     "photo_iou": 0.8191,
+     "edge": -1.0
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.642,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.623,
+      "p50_mm": 1.995,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 3,
+      "n_severe": 0,
+      "n_suggested_sprues": 6
+     },
+     "print": {
+      "reasons": [
+       "10 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 18.28
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "side",
+    "pose": {
+     "view": [
+      181.5,
+      5.75,
+      91.25
+     ],
+     "iou": 0.9153,
+     "photo_iou": 0.9464
+    },
+    "parts": {
+     "all": {
+      "visible": 0.193,
+      "foreshortened": 0.009,
+      "hidden": 0.807
+     },
+     "front": {
+      "visible": 0.371,
+      "foreshortened": 0.016,
+      "hidden": 0.629
+     },
+     "back": {
+      "visible": 0.011,
+      "foreshortened": 0.001,
+      "hidden": 0.989
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "centre",
+    "area_px": 9464,
+    "compact": 0.949
+   },
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 526,
+    "compact": 0.788
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1594,
+    "compact": 0.839
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 736,
+    "compact": 0.948
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 3358,
+    "compact": 0.963
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 705,
+    "compact": 0.963
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1838,
+    "compact": 0.931
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2840,
+    "compact": 0.59
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1383,
+    "compact": 0.937
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 708,
+    "compact": 0.704
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 904,
+    "compact": 0.797
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2710,
+    "compact": 0.819
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1231,
+    "compact": 0.862
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2655,
+    "compact": 0.837
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 4390,
+    "compact": 0.658
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2437,
+    "compact": 0.53
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2350,
+    "compact": 0.83
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 3154,
+    "compact": 0.614
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 897,
+    "compact": 0.922
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 783,
+    "compact": 0.701
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 382,
+    "compact": 0.923
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 825,
+    "compact": 0.896
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2186,
+    "compact": 0.859
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 335,
+    "compact": 0.917
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 114,
+    "compact": 0.884
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 465,
+    "compact": 0.928
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1500,
+    "compact": 0.867
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 396,
+    "compact": 0.962
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 917,
+    "compact": 0.952
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 434,
+    "compact": 0.944
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 955,
+    "compact": 0.978
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 522,
+    "compact": 0.976
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 434,
+    "compact": 0.923
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 592,
+    "compact": 0.953
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 142,
+    "compact": 0.82
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 237,
+    "compact": 0.872
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "cabochon",
+     "size": [
+      3.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.20000000000000007,
+     "wall": 0.517,
+     "inside": 0.4,
+     "hole_d": 1.35,
+     "role": "centre",
+     "colour": "green",
+     "measured": [
+      7.827,
+      7.827
+     ],
+     "centre": [
+      0.334,
+      9.404,
+      0.421
+     ],
+     "lump": 2.653
+    },
+    {
+     "shape": "round",
+     "size": [
+      3.35,
+      3.35
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.010557500000000025,
+     "wall": 0.517,
+     "inside": 0.189,
+     "hole_d": 1.508,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      3.366,
+      3.366
+     ],
+     "centre": [
+      4.94,
+      6.984,
+      2.992
+     ],
+     "lump": 0.508
+    }
+   ],
+   "inlays": {
+    "enamel": {
+     "cells": 21,
+     "area_mm2": 20.455,
+     "volume_mm3": 9.9344,
+     "depth": 0.5,
+     "wall": 0.45
+    }
+   },
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 6,
+   "cells": [
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5212,
+     "keys": 0,
+     "region": 0,
+     "cell": 0,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 1.266,
+     "keys": 1,
+     "region": 2,
+     "cell": 2,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.324,
+     "keys": 0,
+     "region": 2,
+     "cell": 2,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.6556000000000001,
+     "keys": 0,
+     "region": 2,
+     "cell": 2,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3784,
+     "keys": 0,
+     "region": 3,
+     "cell": 3,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 1.1928000000000005,
+     "keys": 0,
+     "region": 4,
+     "cell": 4,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.8832000000000002,
+     "keys": 0,
+     "region": 5,
+     "cell": 5,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5095999999999999,
+     "keys": 0,
+     "region": 6,
+     "cell": 6,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5816,
+     "keys": 0,
+     "region": 6,
+     "cell": 6,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.34320000000000006,
+     "keys": 0,
+     "region": 7,
+     "cell": 7,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5592,
+     "keys": 0,
+     "region": 9,
+     "cell": 10,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.48160000000000003,
+     "keys": 0,
+     "region": 9,
+     "cell": 10,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.8987999999999999,
+     "keys": 0,
+     "region": 10,
+     "cell": 11,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3552000000000001,
+     "keys": 0,
+     "region": 11,
+     "cell": 12,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5208,
+     "keys": 0,
+     "region": 11,
+     "cell": 12,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 1.0236000000000003,
+     "keys": 0,
+     "region": 11,
+     "cell": 12,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.7348000000000001,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.4692000000000002,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3416,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3264000000000001,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.42239999999999994,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.7488,
+     "keys": 0,
+     "region": 13,
+     "cell": 14,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.768,
+     "keys": 0,
+     "region": 14,
+     "cell": 15,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.8312,
+     "keys": 0,
+     "region": 14,
+     "cell": 15,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.324,
+     "keys": 0,
+     "region": 15,
+     "cell": 16,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3104,
+     "keys": 0,
+     "region": 15,
+     "cell": 16,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3952000000000001,
+     "keys": 0,
+     "region": 15,
+     "cell": 17,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.33720000000000006,
+     "keys": 0,
+     "region": 15,
+     "cell": 17,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.7360000000000002,
+     "keys": 0,
+     "region": 16,
+     "cell": 18,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.37400000000000005,
+     "keys": 0,
+     "region": 20,
+     "cell": 23,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.7176000000000001,
+     "keys": 0,
+     "region": 20,
+     "cell": 23,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.42560000000000014,
+     "keys": 0,
+     "region": 24,
+     "cell": 27,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.47840000000000005,
+     "keys": 0,
+     "region": 24,
+     "cell": 27,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.43040000000000006,
+     "keys": 0,
+     "region": 28,
+     "cell": 31,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.42320000000000013,
+     "keys": 0,
+     "region": 29,
+     "cell": 32,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.36720000000000014,
+     "keys": 0,
+     "region": 31,
+     "cell": 34,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    }
+   ]
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "centre",
+     "cabochon",
+     1,
+     "green"
+    ],
+    [
+     "eye",
+     "round",
+     2,
+     "green"
+    ]
+   ],
+   "inlay_materials": {
+    "black": "enamel",
+    "blue": "enamel",
+    "green": "enamel",
+    "red": "enamel",
+    "pink": "enamel",
+    "purple": "enamel"
+   }
+  },
+  "after": {
+   "silhouette_iou": 0.633,
+   "watertight": true,
+   "volume_mm3": 1111.01,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.246,
+      "p50_mm": 1.221,
+      "area_below_fail_mm2": 3.1,
+      "tips_below_fail": 6
+     },
+     "flow": {
+      "n_porosity_risk": 9,
+      "n_severe": 0,
+      "n_suggested_sprues": 14
+     },
+     "print": {
+      "reasons": [
+       "features below 0.20 mm (tips/rims below 0.15 print short)",
+       "134 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 17.22
+    }
+   }
+  },
+  "seconds": 83.4
+ },
+ {
+  "id": "CB05-single",
+  "cid": "CB05",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "side",
+  "pose": {
+   "view": [
+    178.25,
+    -1.0,
+    92.0
+   ],
+   "sil_iou": 0.9414,
+   "photo_iou": 0.9505,
+   "edge": 0.019751020153634898,
+   "alternatives": [
+    {
+     "view": [
+      178.25,
+      -1.0,
+      92.0
+     ],
+     "photo_iou": 0.9505,
+     "edge": 0.0198
+    },
+    {
+     "view": [
+      188.5,
+      -1.5,
+      91.5
+     ],
+     "photo_iou": 0.9541,
+     "edge": -0.0015
+    },
+    {
+     "view": [
+      -8.25,
+      -13.0,
+      -89.0
+     ],
+     "photo_iou": 0.831,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      178.25,
+      -1.0,
+      92.0
+     ],
+     "photo_iou": 0.9505,
+     "edge": 0.0198
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.632,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.414,
+      "p50_mm": 2.373,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 5,
+      "n_severe": 0,
+      "n_suggested_sprues": 8
+     },
+     "print": {
+      "reasons": [
+       "9 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 17.06
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "side",
+    "pose": {
+     "view": [
+      178.25,
+      -1.0,
+      92.0
+     ],
+     "iou": 0.9414,
+     "photo_iou": 0.9505
+    },
+    "parts": {
+     "all": {
+      "visible": 0.236,
+      "foreshortened": 0.013,
+      "hidden": 0.764
+     },
+     "front": {
+      "visible": 0.429,
+      "foreshortened": 0.023,
+      "hidden": 0.571
+     },
+     "back": {
+      "visible": 0.029,
+      "foreshortened": 0.003,
+      "hidden": 0.971
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "centre",
+    "area_px": 9464,
+    "compact": 0.949
+   },
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 526,
+    "compact": 0.788
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1594,
+    "compact": 0.839
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 736,
+    "compact": 0.948
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 3358,
+    "compact": 0.963
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 705,
+    "compact": 0.963
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1838,
+    "compact": 0.931
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2840,
+    "compact": 0.59
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1383,
+    "compact": 0.937
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 708,
+    "compact": 0.704
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 904,
+    "compact": 0.797
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2710,
+    "compact": 0.819
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1231,
+    "compact": 0.862
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2655,
+    "compact": 0.837
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 4390,
+    "compact": 0.658
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2437,
+    "compact": 0.53
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2350,
+    "compact": 0.83
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 3154,
+    "compact": 0.614
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 897,
+    "compact": 0.922
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 783,
+    "compact": 0.701
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 382,
+    "compact": 0.923
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 825,
+    "compact": 0.896
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2186,
+    "compact": 0.859
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 335,
+    "compact": 0.917
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 114,
+    "compact": 0.884
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 465,
+    "compact": 0.928
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1500,
+    "compact": 0.867
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 396,
+    "compact": 0.962
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 917,
+    "compact": 0.952
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 434,
+    "compact": 0.944
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 955,
+    "compact": 0.978
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 522,
+    "compact": 0.976
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 434,
+    "compact": 0.923
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 592,
+    "compact": 0.953
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 142,
+    "compact": 0.82
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 237,
+    "compact": 0.872
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "cabochon",
+     "size": [
+      3.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.20000000000000007,
+     "wall": 0.517,
+     "inside": 0.4,
+     "hole_d": 1.35,
+     "role": "centre",
+     "colour": "green",
+     "measured": [
+      7.481,
+      7.481
+     ],
+     "centre": [
+      0.167,
+      9.806,
+      0.36
+     ],
+     "lump": 2.295
+    },
+    {
+     "shape": "round",
+     "size": [
+      3.6,
+      3.6
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.003579999999999972,
+     "wall": 0.517,
+     "inside": 0.204,
+     "hole_d": 1.62,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      3.585,
+      3.585
+     ],
+     "centre": [
+      3.081,
+      7.29,
+      3.641
+     ],
+     "lump": 0.611
+    }
+   ],
+   "inlays": {
+    "enamel": {
+     "cells": 18,
+     "area_mm2": 16.172,
+     "volume_mm3": 7.9742,
+     "depth": 0.5,
+     "wall": 0.45
+    }
+   },
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 1,
+   "cells": [
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.31960000000000005,
+     "keys": 0,
+     "region": 3,
+     "cell": 4,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.37360000000000015,
+     "keys": 0,
+     "region": 4,
+     "cell": 5,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5136000000000001,
+     "keys": 0,
+     "region": 5,
+     "cell": 6,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.41520000000000007,
+     "keys": 0,
+     "region": 5,
+     "cell": 6,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.6144000000000002,
+     "keys": 0,
+     "region": 6,
+     "cell": 7,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.7312000000000002,
+     "keys": 0,
+     "region": 6,
+     "cell": 7,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.47240000000000004,
+     "keys": 0,
+     "region": 10,
+     "cell": 11,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.4716000000000001,
+     "keys": 0,
+     "region": 10,
+     "cell": 11,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 1.048,
+     "keys": 0,
+     "region": 11,
+     "cell": 12,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.8396000000000002,
+     "keys": 0,
+     "region": 11,
+     "cell": 12,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.43680000000000013,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3092,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.744,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.38800000000000007,
+     "keys": 0,
+     "region": 12,
+     "cell": 13,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.43039999999999995,
+     "keys": 0,
+     "region": 13,
+     "cell": 14,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.4952,
+     "keys": 0,
+     "region": 13,
+     "cell": 14,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3824,
+     "keys": 0,
+     "region": 14,
+     "cell": 15,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.8032,
+     "keys": 0,
+     "region": 14,
+     "cell": 15,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.6100000000000001,
+     "keys": 0,
+     "region": 15,
+     "cell": 16,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.3156,
+     "keys": 0,
+     "region": 15,
+     "cell": 16,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.9352000000000001,
+     "keys": 0,
+     "region": 15,
+     "cell": 17,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.6904,
+     "keys": 0,
+     "region": 16,
+     "cell": 18,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.39120000000000005,
+     "keys": 0,
+     "region": 17,
+     "cell": 19,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.6388000000000001,
+     "keys": 0,
+     "region": 19,
+     "cell": 21,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.6952000000000002,
+     "keys": 0,
+     "region": 20,
+     "cell": 22,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.4892,
+     "keys": 0,
+     "region": 20,
+     "cell": 22,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.83,
+     "keys": 0,
+     "region": 24,
+     "cell": 26,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.42399999999999993,
+     "keys": 0,
+     "region": 29,
+     "cell": 31,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.362,
+     "keys": 0,
+     "region": 31,
+     "cell": 33,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    }
+   ]
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "centre",
+     "cabochon",
+     1,
+     "green"
+    ],
+    [
+     "eye",
+     "round",
+     2,
+     "green"
+    ]
+   ],
+   "inlay_materials": {
+    "black": "enamel",
+    "blue": "enamel",
+    "green": "enamel",
+    "red": "enamel",
+    "pink": "enamel",
+    "purple": "enamel"
+   }
+  },
+  "after": {
+   "silhouette_iou": 0.627,
+   "watertight": true,
+   "volume_mm3": 1043.37,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.345,
+      "p50_mm": 1.848,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 16,
+      "n_severe": 1,
+      "n_suggested_sprues": 20
+     },
+     "print": {
+      "reasons": [
+       "125 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 16.17
+    }
+   }
+  },
+  "seconds": 45.3
+ },
+ {
+  "id": "CB06-single",
+  "cid": "CB06",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "CB06-single.glb repaired (162 \u2192 1 shells)",
+  "view_angle": "top",
+  "pose": {
+   "view": [
+    64.5,
+    -75.0,
+    25.5
+   ],
+   "sil_iou": 0.9472,
+   "photo_iou": 0.9459,
+   "edge": 0.0008867155895387846,
+   "alternatives": [
+    {
+     "view": [
+      159.75,
+      -89.0,
+      -71.0
+     ],
+     "photo_iou": 0.9286,
+     "edge": 0.0007
+    },
+    {
+     "view": [
+      64.5,
+      -75.0,
+      25.5
+     ],
+     "photo_iou": 0.9459,
+     "edge": 0.0009
+    },
+    {
+     "view": [
+      194.0,
+      56.5,
+      -81.5
+     ],
+     "photo_iou": 0.8858,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      64.5,
+      -75.0,
+      25.5
+     ],
+     "photo_iou": 0.9459,
+     "edge": 0.0009
+    },
+    {
+     "view": [
+      -24.0,
+      53.0,
+      -108.5
+     ],
+     "photo_iou": 0.8351,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      176.25,
+      -59.25,
+      -88.0
+     ],
+     "photo_iou": 0.8783,
+     "edge": -1.0
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.856,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.49,
+      "p50_mm": 2.18,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 9,
+      "n_severe": 0,
+      "n_suggested_sprues": 10
+     },
+     "print": {
+      "reasons": [
+       "4 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 20.82
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "top",
+    "pose": {
+     "view": [
+      64.5,
+      -75.0,
+      25.5
+     ],
+     "iou": 0.9472,
+     "photo_iou": 0.9459
+    },
+    "parts": {
+     "all": {
+      "visible": 0.186,
+      "foreshortened": 0.011,
+      "hidden": 0.814
+     },
+     "front": {
+      "visible": 0.337,
+      "foreshortened": 0.021,
+      "hidden": 0.663
+     },
+     "back": {
+      "visible": 0.017,
+      "foreshortened": 0.0,
+      "hidden": 0.983
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [],
+  "inlays": {
+   "stones": [],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "accent",
+     "cabochon",
+     1,
+     "orange"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.856,
+   "watertight": true,
+   "volume_mm3": 1343.42,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.49,
+      "p50_mm": 2.18,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 9,
+      "n_severe": 0,
+      "n_suggested_sprues": 10
+     },
+     "print": {
+      "reasons": [
+       "4 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 20.82
+    }
+   }
+  },
+  "seconds": 66.9
+ },
+ {
+  "id": "CB08-single",
+  "cid": "CB08",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "top",
+  "pose": {
+   "view": [
+    181.0,
+    -0.75,
+    -0.5
+   ],
+   "sil_iou": 0.9443,
+   "photo_iou": 0.9449,
+   "edge": 0.01609381194316964,
+   "alternatives": [
+    {
+     "view": [
+      181.0,
+      -0.75,
+      -0.5
+     ],
+     "photo_iou": 0.9449,
+     "edge": 0.0161
+    },
+    {
+     "view": [
+      1.25,
+      0.0,
+      3.5
+     ],
+     "photo_iou": 0.8784,
+     "edge": -1.0
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.96,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.463,
+      "p50_mm": 1.819,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 7,
+      "n_severe": 0,
+      "n_suggested_sprues": 13
+     },
+     "print": {
+      "reasons": [
+       "12 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 13.88
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "top",
+    "pose": {
+     "view": [
+      181.0,
+      -0.75,
+      -0.5
+     ],
+     "iou": 0.9443,
+     "photo_iou": 0.9449
+    },
+    "parts": {
+     "all": {
+      "visible": 0.276,
+      "foreshortened": 0.025,
+      "hidden": 0.724
+     },
+     "front": {
+      "visible": 0.405,
+      "foreshortened": 0.034,
+      "hidden": 0.595
+     },
+     "back": {
+      "visible": 0.057,
+      "foreshortened": 0.01,
+      "hidden": 0.943
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [],
+  "inlays": {
+   "stones": [],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.96,
+   "watertight": true,
+   "volume_mm3": 895.31,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.463,
+      "p50_mm": 1.819,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 7,
+      "n_severe": 0,
+      "n_suggested_sprues": 13
+     },
+     "print": {
+      "reasons": [
+       "12 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 13.88
+    }
+   }
+  },
+  "seconds": 65.5
+ },
+ {
+  "id": "CB09-multiview",
+  "cid": "CB09",
+  "route": "multiview",
+  "category": "ring_floral_pave",
+  "mesh": "CB09-multiview.glb repaired (393 \u2192 2 shells)",
+  "view_angle": "front",
+  "pose": {
+   "view": [
+    342.5,
+    29.75,
+    -93.0
+   ],
+   "sil_iou": 0.9248,
+   "photo_iou": 0.9471,
+   "edge": 0.029837435313665114,
+   "alternatives": [
+    {
+     "view": [
+      342.5,
+      29.75,
+      -93.0
+     ],
+     "photo_iou": 0.9471,
+     "edge": 0.0298
+    },
+    {
+     "view": [
+      335.75,
+      1.0,
+      -92.5
+     ],
+     "photo_iou": 0.7742,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      342.5,
+      29.75,
+      -93.0
+     ],
+     "photo_iou": 0.9471,
+     "edge": 0.0298
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.69,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 2,
+     "thickness": {
+      "p5_mm": 0.155,
+      "p50_mm": 0.65,
+      "area_below_fail_mm2": 15.13,
+      "tips_below_fail": 5
+     },
+     "flow": {
+      "n_porosity_risk": 12,
+      "n_severe": 0,
+      "n_suggested_sprues": 19
+     },
+     "print": {
+      "reasons": [
+       "features below 0.20 mm (tips/rims below 0.15 print short)",
+       "11 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 1,
+      "min_gap_mm": 0.211
+     },
+     "grams_18k_yellow_nominal": 8.91
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "front",
+    "pose": {
+     "view": [
+      342.5,
+      29.75,
+      -93.0
+     ],
+     "iou": 0.9248,
+     "photo_iou": 0.9471
+    },
+    "parts": {
+     "all": {
+      "visible": 0.215,
+      "foreshortened": 0.018,
+      "hidden": 0.785
+     },
+     "front": {
+      "visible": 0.298,
+      "foreshortened": 0.025,
+      "hidden": 0.702
+     },
+     "back": {
+      "visible": 0.045,
+      "foreshortened": 0.002,
+      "hidden": 0.955
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [],
+  "inlays": {
+   "stones": [],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.69,
+   "watertight": true,
+   "volume_mm3": 575.01,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 2,
+     "thickness": {
+      "p5_mm": 0.155,
+      "p50_mm": 0.65,
+      "area_below_fail_mm2": 15.13,
+      "tips_below_fail": 5
+     },
+     "flow": {
+      "n_porosity_risk": 12,
+      "n_severe": 0,
+      "n_suggested_sprues": 19
+     },
+     "print": {
+      "reasons": [
+       "features below 0.20 mm (tips/rims below 0.15 print short)",
+       "11 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 1,
+      "min_gap_mm": 0.211
+     },
+     "grams_18k_yellow_nominal": 8.91
+    }
+   }
+  },
+  "seconds": 122.9
+ },
+ {
+  "id": "CB09-single",
+  "cid": "CB09",
+  "route": "single",
+  "category": "ring_floral_pave",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "front",
+  "pose": {
+   "view": [
+    234.75,
+    -48.75,
+    45.0
+   ],
+   "sil_iou": 0.9242,
+   "photo_iou": 0.9508,
+   "edge": 0.03468830287495558,
+   "alternatives": [
+    {
+     "view": [
+      234.75,
+      -48.75,
+      45.0
+     ],
+     "photo_iou": 0.9508,
+     "edge": 0.0347
+    },
+    {
+     "view": [
+      234.75,
+      -48.75,
+      45.0
+     ],
+     "photo_iou": 0.9508,
+     "edge": 0.0347
+    },
+    {
+     "view": [
+      234.75,
+      -48.75,
+      45.0
+     ],
+     "photo_iou": 0.9508,
+     "edge": 0.0347
+    },
+    {
+     "view": [
+      241.5,
+      88.0,
+      -16.0
+     ],
+     "photo_iou": 0.6785,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      234.75,
+      -48.75,
+      45.0
+     ],
+     "photo_iou": 0.9508,
+     "edge": 0.0347
+    },
+    {
+     "view": [
+      234.75,
+      -48.75,
+      45.0
+     ],
+     "photo_iou": 0.9508,
+     "edge": 0.0347
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.833,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.355,
+      "p50_mm": 1.478,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 10,
+      "n_severe": 0,
+      "n_suggested_sprues": 20
+     },
+     "print": {
+      "reasons": [
+       "1292 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 11.57
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "front",
+    "pose": {
+     "view": [
+      234.75,
+      -48.75,
+      45.0
+     ],
+     "iou": 0.9242,
+     "photo_iou": 0.9508
+    },
+    "parts": {
+     "all": {
+      "visible": 0.216,
+      "foreshortened": 0.02,
+      "hidden": 0.784
+     },
+     "head": {
+      "visible": 0.27,
+      "foreshortened": 0.025,
+      "hidden": 0.73
+     },
+     "shank": {
+      "visible": 0.022,
+      "foreshortened": 0.002,
+      "hidden": 0.978
+     }
+    },
+    "ring": {
+     "id_mm": 12.235,
+     "head_deg": [
+      44.0,
+      96.0
+     ],
+     "bottom_thickness": 2.105,
+     "view_vs_head_deg": 35.2
+    }
+   },
+   "inferred": [
+    {
+     "family": "classic",
+     "id_mm": 12.235,
+     "bottom_w_t": [
+      2.4,
+      1.8
+     ],
+     "top_w_t": [
+      3.55,
+      2.3
+     ],
+     "open_top_deg": 124.0,
+     "src": "CONVENTIONS \u00a72 classic shank bottom 2.0\u20133.4 \u00d7 1.7\u20132.1; shank.FAMILIES classic top 2.30",
+     "rule": "hidden shank \u2192 convention shank",
+     "shank_visible": 0.022,
+     "head_width": 16.546,
+     "dropped_bodies": 3
+    }
+   ],
+   "changed": true
+  },
+  "regions": [],
+  "inlays": {
+   "stones": [],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.789,
+   "watertight": true,
+   "volume_mm3": 716.82,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.345,
+      "p50_mm": 1.446,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 8,
+      "n_severe": 0,
+      "n_suggested_sprues": 22
+     },
+     "print": {
+      "reasons": [
+       "1142 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 11.11
+    }
+   }
+  },
+  "seconds": 190.2
+ },
+ {
+  "id": "CB13-single",
+  "cid": "CB13",
+  "route": "single",
+  "category": "ring_signet",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "three_quarter",
+  "pose": {
+   "view": [
+    79.25,
+    4.25,
+    -74.25
+   ],
+   "sil_iou": 0.9431,
+   "photo_iou": 0.9517,
+   "edge": -0.06381979767799029,
+   "alternatives": [
+    {
+     "view": [
+      79.25,
+      4.25,
+      -74.25
+     ],
+     "photo_iou": 0.9517,
+     "edge": -0.0638
+    },
+    {
+     "view": [
+      277.75,
+      -4.25,
+      -75.0
+     ],
+     "photo_iou": 0.9588,
+     "edge": -0.0793
+    },
+    {
+     "view": [
+      330.5,
+      77.5,
+      -22.5
+     ],
+     "photo_iou": 0.9232,
+     "edge": -1.0
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.925,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.893,
+      "p50_mm": 2.196,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 6,
+      "n_severe": 0,
+      "n_suggested_sprues": 7
+     },
+     "print": {
+      "reasons": [
+       "18 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 13.85
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "three_quarter",
+    "pose": {
+     "view": [
+      79.25,
+      4.25,
+      -74.25
+     ],
+     "iou": 0.9431,
+     "photo_iou": 0.9517
+    },
+    "parts": {
+     "all": {
+      "visible": 0.223,
+      "foreshortened": 0.007,
+      "hidden": 0.777
+     },
+     "head": {
+      "visible": 0.26,
+      "foreshortened": 0.009,
+      "hidden": 0.74
+     },
+     "shank": {
+      "visible": 0.074,
+      "foreshortened": 0.001,
+      "hidden": 0.926
+     }
+    },
+    "ring": {
+     "id_mm": 15.491,
+     "head_deg": [
+      108.0,
+      110.0
+     ],
+     "bottom_thickness": 1.878,
+     "view_vs_head_deg": 41.9
+    }
+   },
+   "inferred": [
+    {
+     "family": "wide",
+     "id_mm": 15.491,
+     "bottom_w_t": [
+      4.0,
+      1.6
+     ],
+     "top_w_t": [
+      9.0,
+      2.4
+     ],
+     "open_top_deg": 202.0,
+     "src": "CONVENTIONS \u00a72 wide band/signet 4.0\u20136.1 \u00d7 1.4\u20131.75; GROUP_figurative \u00a74 rule 1 (signet 2.4)",
+     "rule": "hidden shank \u2192 convention shank",
+     "shank_visible": 0.074,
+     "head_width": 13.935,
+     "dropped_bodies": 0
+    }
+   ],
+   "changed": true
+  },
+  "regions": [
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 87,
+    "compact": 0.717
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1308,
+    "compact": 0.279
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 485,
+    "compact": 0.778
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1614,
+    "compact": 0.69
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 38,
+    "compact": 0.806
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 45,
+    "compact": 0.81
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 40,
+    "compact": 0.808
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 115,
+    "compact": 0.708
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 41,
+    "compact": 0.536
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 55,
+    "compact": 0.697
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 97,
+    "compact": 0.84
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 38,
+    "compact": 0.799
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 64,
+    "compact": 0.825
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 40,
+    "compact": 0.787
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 41,
+    "compact": 0.867
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 39,
+    "compact": 0.72
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 47,
+    "compact": 0.804
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 391,
+    "compact": 0.631
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 185,
+    "compact": 0.894
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 237,
+    "compact": 0.704
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1245,
+    "compact": 0.432
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 41,
+    "compact": 0.775
+   }
+  ],
+  "inlays": {
+   "stones": [],
+   "inlays": {
+    "enamel": {
+     "cells": 2,
+     "area_mm2": 2.533,
+     "volume_mm3": 1.2323,
+     "depth": 0.5,
+     "wall": 0.45
+    }
+   },
+   "missing": [
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    }
+   ],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": [
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.482,
+     "keys": 0,
+     "region": 0,
+     "cell": 0,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.538,
+     "keys": 0,
+     "region": 2,
+     "cell": 3,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.5036,
+     "keys": 0,
+     "region": 2,
+     "cell": 3,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    },
+    {
+     "material": "enamel",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 1.0092,
+     "keys": 0,
+     "region": 2,
+     "cell": 3,
+     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
+    }
+   ]
+  },
+  "expected": {
+   "stone_groups": [],
+   "inlay_materials": {
+    "black": "enamel",
+    "blue": "enamel",
+    "green": "enamel",
+    "red": "enamel",
+    "pink": "enamel",
+    "purple": "enamel"
+   }
+  },
+  "after": {
+   "silhouette_iou": 0.885,
+   "watertight": true,
+   "volume_mm3": 1071.25,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.936,
+      "p50_mm": 2.243,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 4,
+      "n_severe": 0,
+      "n_suggested_sprues": 8
+     },
+     "print": {
+      "reasons": [
+       "15 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 16.6
+    }
+   }
+  },
+  "seconds": 102.3
+ },
+ {
+  "id": "CB16-single",
+  "cid": "CB16",
+  "route": "single",
+  "category": "pendant",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "front",
+  "pose": {
+   "view": [
+    307.25,
+    89.0,
+    36.5
+   ],
+   "sil_iou": 0.9286,
+   "photo_iou": 0.938,
+   "edge": null,
+   "alternatives": []
+  },
+  "before": {
+   "silhouette_iou": 0.887,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 3,
+     "thickness": {
+      "p5_mm": 0.58,
+      "p50_mm": 2.924,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 13,
+      "n_severe": 1,
+      "n_suggested_sprues": 18
+     },
+     "print": {
+      "reasons": [],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 1,
+      "min_gap_mm": 0.0368
+     },
+     "grams_18k_yellow_nominal": 62.33
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "front",
+    "pose": {
+     "view": [
+      307.25,
+      89.0,
+      36.5
+     ],
+     "iou": 0.9286,
+     "photo_iou": 0.938
+    },
+    "parts": {
+     "all": {
+      "visible": 0.191,
+      "foreshortened": 0.011,
+      "hidden": 0.809
+     },
+     "front": {
+      "visible": 0.349,
+      "foreshortened": 0.019,
+      "hidden": 0.651
+     },
+     "back": {
+      "visible": 0.037,
+      "foreshortened": 0.004,
+      "hidden": 0.963
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 3425,
+    "compact": 0.829
+   },
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 3640,
+    "compact": 0.804
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "pear",
+     "size": [
+      7.0,
+      5.0
+     ],
+     "setting": "prong",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 6 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 1.335,
+     "prong_d": 0.978,
+     "n_prongs": 3,
+     "prong_tip": 2.335,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      7.105,
+      5.382
+     ],
+     "centre": [
+      0.681,
+      1.754,
+      -5.031
+     ],
+     "lump": 1.898
+    },
+    {
+     "shape": "pear",
+     "size": [
+      7.0,
+      5.0
+     ],
+     "setting": "prong",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 6 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 1.335,
+     "prong_d": 0.978,
+     "n_prongs": 3,
+     "prong_tip": 2.335,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      6.23,
+      4.84
+     ],
+     "centre": [
+      1.049,
+      2.214,
+      -4.884
+     ],
+     "lump": 1.441
+    }
+   ],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "pear",
+     2,
+     "green"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.826,
+   "watertight": true,
+   "volume_mm3": 3982.37,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "warn",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 3,
+     "thickness": {
+      "p5_mm": 0.58,
+      "p50_mm": 2.813,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 12,
+      "n_severe": 1,
+      "n_suggested_sprues": 18
+     },
+     "print": {
+      "reasons": [],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 1,
+      "min_gap_mm": 0.0368
+     },
+     "grams_18k_yellow_nominal": 61.73
+    }
+   }
+  },
+  "seconds": 56.6
+ },
+ {
+  "id": "CB17-single",
+  "cid": "CB17",
+  "route": "single",
+  "category": "earrings",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "three_quarter",
+  "pose": {
+   "view": [
+    201.75,
+    -24.75,
+    -29.25
+   ],
+   "sil_iou": 0.4041,
+   "photo_iou": 0.411,
+   "edge": 0.06348962130014583,
+   "alternatives": [
+    {
+     "view": [
+      201.75,
+      -24.75,
+      -29.25
+     ],
+     "photo_iou": 0.411,
+     "edge": 0.0635
+    },
+    {
+     "view": [
+      127.25,
+      -33.75,
+      106.5
+     ],
+     "photo_iou": 0.4072,
+     "edge": -0.0312
+    },
+    {
+     "view": [
+      316.5,
+      30.5,
+      -91.0
+     ],
+     "photo_iou": 0.3894,
+     "edge": 0.0323
+    },
+    {
+     "view": [
+      10.0,
+      2.75,
+      -77.5
+     ],
+     "photo_iou": 0.3818,
+     "edge": -0.0324
+    },
+    {
+     "view": [
+      282.25,
+      5.25,
+      -34.5
+     ],
+     "photo_iou": 0.3901,
+     "edge": -0.0014
+    },
+    {
+     "view": [
+      206.25,
+      -43.0,
+      104.25
+     ],
+     "photo_iou": 0.4022,
+     "edge": -0.0408
+    }
+   ]
+  },
+  "before": {
+   "silhouette_iou": 0.429,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 2,
+     "thickness": {
+      "p5_mm": 0.26,
+      "p50_mm": 1.513,
+      "area_below_fail_mm2": 0.7,
+      "tips_below_fail": 1
+     },
+     "flow": {
+      "n_porosity_risk": 17,
+      "n_severe": 0,
+      "n_suggested_sprues": 25
+     },
+     "print": {
+      "reasons": [
+       "features below 0.20 mm (tips/rims below 0.15 print short)"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 18.64
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "three_quarter",
+    "pose": {
+     "view": [
+      201.75,
+      -24.75,
+      -29.25
+     ],
+     "iou": 0.4041,
+     "photo_iou": 0.411
+    },
+    "parts": {
+     "all": {
+      "visible": 0.203,
+      "foreshortened": 0.013,
+      "hidden": 0.797
+     },
+     "front": {
+      "visible": 0.297,
+      "foreshortened": 0.017,
+      "hidden": 0.703
+     },
+     "back": {
+      "visible": 0.072,
+      "foreshortened": 0.007,
+      "hidden": 0.928
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 457,
+    "compact": 0.974
+   },
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 435,
+    "compact": 0.935
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 39,
+    "compact": 0.748
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 42,
+    "compact": 0.887
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 44,
+    "compact": 0.792
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 330,
+    "compact": 0.715
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 55,
+    "compact": 0.754
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 82,
+    "compact": 0.873
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "pear",
+     "size": [
+      5.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.04025000000000001,
+     "wall": 0.517,
+     "inside": 0.16,
+     "hole_d": 1.35,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      0.665,
+      0.178
+     ],
+     "centre": [
+      4.561,
+      -10.219,
+      6.464
+     ],
+     "lump": 0.23
+    },
+    {
+     "shape": "pear",
+     "size": [
+      5.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "mirror",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.04025000000000001,
+     "wall": 0.517,
+     "inside": 0.16,
+     "hole_d": 1.35,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      0.665,
+      0.178
+     ],
+     "centre": [
+      -3.986,
+      -2.097,
+      -11.675
+     ],
+     "lump": 0.23
+    }
+   ],
+   "inlays": {},
+   "missing": [
+    {
+     "kind": "stone",
+     "role": "eye",
+     "colour": "green",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    },
+    {
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face"
+    }
+   ],
+   "notes": [
+    "eye 1: one stone not visible in the photo, mirrored from its partner"
+   ],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "pear",
+     2,
+     "green"
+    ]
+   ],
+   "inlay_materials": {
+    "black": "onyx"
+   }
+  },
+  "after": {
+   "silhouette_iou": 0.601,
+   "watertight": true,
+   "volume_mm3": 1231.75,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 2,
+     "thickness": {
+      "p5_mm": 0.257,
+      "p50_mm": 1.488,
+      "area_below_fail_mm2": 0.97,
+      "tips_below_fail": 2
+     },
+     "flow": {
+      "n_porosity_risk": 18,
+      "n_severe": 0,
+      "n_suggested_sprues": 25
+     },
+     "print": {
+      "reasons": [
+       "features below 0.20 mm (tips/rims below 0.15 print short)",
+       "144 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 19.09
+    }
+   }
+  },
+  "seconds": 50.4
+ },
+ {
+  "id": "CB21-single",
+  "cid": "CB21",
+  "route": "single",
+  "category": "bracelet",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "three_quarter",
+  "pose": {
+   "view": [
+    219.75,
+    -58.5,
+    80.75
+   ],
+   "sil_iou": 0.8783,
+   "photo_iou": 0.8778,
+   "edge": null,
+   "alternatives": []
+  },
+  "before": {
+   "silhouette_iou": 0.551,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 2.123,
+      "p50_mm": 2.776,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 6,
+      "n_severe": 0,
+      "n_suggested_sprues": 8
+     },
+     "print": {
+      "reasons": [
+       "1 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 57.81
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "three_quarter",
+    "pose": {
+     "view": [
+      219.75,
+      -58.5,
+      80.75
+     ],
+     "iou": 0.8783,
+     "photo_iou": 0.8778
+    },
+    "parts": {
+     "all": {
+      "visible": 0.255,
+      "foreshortened": 0.013,
+      "hidden": 0.745
+     },
+     "front": {
+      "visible": 0.266,
+      "foreshortened": 0.013,
+      "hidden": 0.734
+     },
+     "back": {
+      "visible": 0.242,
+      "foreshortened": 0.012,
+      "hidden": 0.758
+     }
+    },
+    "ring": {}
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "green",
+    "role": "eye",
+    "area_px": 63,
+    "compact": 0.818
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "pear",
+     "size": [
+      6.0,
+      4.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": -0.013000000000000012,
+     "wall": 0.517,
+     "inside": 0.213,
+     "hole_d": 1.8,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      4.39,
+      4.491
+     ],
+     "centre": [
+      2.358,
+      31.306,
+      1.896
+     ],
+     "lump": 0.896
+    }
+   ],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "pear",
+     2,
+     "green"
+    ],
+    [
+     "accent",
+     "cabochon",
+     1,
+     "black"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "silhouette_iou": 0.545,
+   "watertight": true,
+   "volume_mm3": 3705.24,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 2.05,
+      "p50_mm": 2.75,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 9,
+      "n_severe": 0,
+      "n_suggested_sprues": 11
+     },
+     "print": {
+      "reasons": [
+       "133 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 57.43
+    }
+   }
+  },
+  "seconds": 58.0
+ }
+]

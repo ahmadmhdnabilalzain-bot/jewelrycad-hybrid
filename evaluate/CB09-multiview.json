@@ -1,0 +1,177 @@
+{
+ "id": "CB09-multiview",
+ "cid": "CB09",
+ "route": "multiview",
+ "category": "ring_floral_pave",
+ "mesh": "CB09-multiview.glb repaired (393 \u2192 2 shells)",
+ "view_angle": "front",
+ "pose": {
+  "view": [
+   342.5,
+   29.75,
+   -93.0
+  ],
+  "sil_iou": 0.9248,
+  "photo_iou": 0.9471,
+  "edge": 0.029837435313665114,
+  "alternatives": [
+   {
+    "view": [
+     342.5,
+     29.75,
+     -93.0
+    ],
+    "photo_iou": 0.9471,
+    "edge": 0.0298
+   },
+   {
+    "view": [
+     335.75,
+     1.0,
+     -92.5
+    ],
+    "photo_iou": 0.7742,
+    "edge": -1.0
+   },
+   {
+    "view": [
+     342.5,
+     29.75,
+     -93.0
+    ],
+    "photo_iou": 0.9471,
+    "edge": 0.0298
+   }
+  ]
+ },
+ "before": {
+  "silhouette_iou": 0.69,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "warn",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 2,
+    "thickness": {
+     "p5_mm": 0.155,
+     "p50_mm": 0.65,
+     "area_below_fail_mm2": 15.13,
+     "tips_below_fail": 5
+    },
+    "flow": {
+     "n_porosity_risk": 12,
+     "n_severe": 0,
+     "n_suggested_sprues": 19
+    },
+    "print": {
+     "reasons": [
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "11 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 1,
+     "min_gap_mm": 0.211
+    },
+    "grams_18k_yellow_nominal": 8.91
+   }
+  }
+ },
+ "hidden": {
+  "coverage": {
+   "view_angle": "front",
+   "pose": {
+    "view": [
+     342.5,
+     29.75,
+     -93.0
+    ],
+    "iou": 0.9248,
+    "photo_iou": 0.9471
+   },
+   "parts": {
+    "all": {
+     "visible": 0.215,
+     "foreshortened": 0.018,
+     "hidden": 0.785
+    },
+    "front": {
+     "visible": 0.298,
+     "foreshortened": 0.025,
+     "hidden": 0.702
+    },
+    "back": {
+     "visible": 0.045,
+     "foreshortened": 0.002,
+     "hidden": 0.955
+    }
+   },
+   "ring": {}
+  },
+  "inferred": [],
+  "changed": false
+ },
+ "regions": [],
+ "inlays": {
+  "stones": [],
+  "inlays": {},
+  "missing": [],
+  "notes": [],
+  "chips_dropped": 0,
+  "cells": []
+ },
+ "expected": {
+  "stone_groups": [],
+  "inlay_materials": {}
+ },
+ "after": {
+  "silhouette_iou": 0.69,
+  "watertight": true,
+  "volume_mm3": 575.01,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "warn",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 2,
+    "thickness": {
+     "p5_mm": 0.155,
+     "p50_mm": 0.65,
+     "area_below_fail_mm2": 15.13,
+     "tips_below_fail": 5
+    },
+    "flow": {
+     "n_porosity_risk": 12,
+     "n_severe": 0,
+     "n_suggested_sprues": 19
+    },
+    "print": {
+     "reasons": [
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "11 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 1,
+     "min_gap_mm": 0.211
+    },
+    "grams_18k_yellow_nominal": 8.91
+   }
+  }
+ },
+ "seconds": 122.9
+}

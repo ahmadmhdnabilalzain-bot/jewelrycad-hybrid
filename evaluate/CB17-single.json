@@ -1,0 +1,360 @@
+{
+ "id": "CB17-single",
+ "cid": "CB17",
+ "route": "single",
+ "category": "earrings",
+ "mesh": "bench-complex-v1 repaired",
+ "view_angle": "three_quarter",
+ "pose": {
+  "view": [
+   201.75,
+   -24.75,
+   -29.25
+  ],
+  "sil_iou": 0.4041,
+  "photo_iou": 0.411,
+  "edge": 0.06348962130014583,
+  "alternatives": [
+   {
+    "view": [
+     201.75,
+     -24.75,
+     -29.25
+    ],
+    "photo_iou": 0.411,
+    "edge": 0.0635
+   },
+   {
+    "view": [
+     127.25,
+     -33.75,
+     106.5
+    ],
+    "photo_iou": 0.4072,
+    "edge": -0.0312
+   },
+   {
+    "view": [
+     316.5,
+     30.5,
+     -91.0
+    ],
+    "photo_iou": 0.3894,
+    "edge": 0.0323
+   },
+   {
+    "view": [
+     10.0,
+     2.75,
+     -77.5
+    ],
+    "photo_iou": 0.3818,
+    "edge": -0.0324
+   },
+   {
+    "view": [
+     282.25,
+     5.25,
+     -34.5
+    ],
+    "photo_iou": 0.3901,
+    "edge": -0.0014
+   },
+   {
+    "view": [
+     206.25,
+     -43.0,
+     104.25
+    ],
+    "photo_iou": 0.4022,
+    "edge": -0.0408
+   }
+  ]
+ },
+ "before": {
+  "silhouette_iou": 0.429,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 2,
+    "thickness": {
+     "p5_mm": 0.26,
+     "p50_mm": 1.513,
+     "area_below_fail_mm2": 0.7,
+     "tips_below_fail": 1
+    },
+    "flow": {
+     "n_porosity_risk": 17,
+     "n_severe": 0,
+     "n_suggested_sprues": 25
+    },
+    "print": {
+     "reasons": [
+      "features below 0.20 mm (tips/rims below 0.15 print short)"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 18.64
+   }
+  }
+ },
+ "hidden": {
+  "coverage": {
+   "view_angle": "three_quarter",
+   "pose": {
+    "view": [
+     201.75,
+     -24.75,
+     -29.25
+    ],
+    "iou": 0.4041,
+    "photo_iou": 0.411
+   },
+   "parts": {
+    "all": {
+     "visible": 0.203,
+     "foreshortened": 0.013,
+     "hidden": 0.797
+    },
+    "front": {
+     "visible": 0.297,
+     "foreshortened": 0.017,
+     "hidden": 0.703
+    },
+    "back": {
+     "visible": 0.072,
+     "foreshortened": 0.007,
+     "hidden": 0.928
+    }
+   },
+   "ring": {}
+  },
+  "inferred": [],
+  "changed": false
+ },
+ "regions": [
+  {
+   "kind": "stone",
+   "colour": "green",
+   "role": "eye",
+   "area_px": 457,
+   "compact": 0.974
+  },
+  {
+   "kind": "stone",
+   "colour": "green",
+   "role": "eye",
+   "area_px": 435,
+   "compact": 0.935
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 39,
+   "compact": 0.748
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 42,
+   "compact": 0.887
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 44,
+   "compact": 0.792
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 330,
+   "compact": 0.715
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 55,
+   "compact": 0.754
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 82,
+   "compact": 0.873
+  }
+ ],
+ "inlays": {
+  "stones": [
+   {
+    "shape": "pear",
+    "size": [
+     5.0,
+     3.0
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "photo",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": 0.04025000000000001,
+    "wall": 0.517,
+    "inside": 0.16,
+    "hole_d": 1.35,
+    "role": "eye",
+    "colour": "green",
+    "measured": [
+     0.665,
+     0.178
+    ],
+    "centre": [
+     4.561,
+     -10.219,
+     6.464
+    ],
+    "lump": 0.23
+   },
+   {
+    "shape": "pear",
+    "size": [
+     5.0,
+     3.0
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "mirror",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": 0.04025000000000001,
+    "wall": 0.517,
+    "inside": 0.16,
+    "hole_d": 1.35,
+    "role": "eye",
+    "colour": "green",
+    "measured": [
+     0.665,
+     0.178
+    ],
+    "centre": [
+     -3.986,
+     -2.097,
+     -11.675
+    ],
+    "lump": 0.23
+   }
+  ],
+  "inlays": {},
+  "missing": [
+   {
+    "kind": "stone",
+    "role": "eye",
+    "colour": "green",
+    "why": "not on a visible face"
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "why": "not on a visible face"
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "why": "not on a visible face"
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "why": "not on a visible face"
+   }
+  ],
+  "notes": [
+   "eye 1: one stone not visible in the photo, mirrored from its partner"
+  ],
+  "chips_dropped": 0,
+  "cells": []
+ },
+ "expected": {
+  "stone_groups": [
+   [
+    "eye",
+    "pear",
+    2,
+    "green"
+   ]
+  ],
+  "inlay_materials": {
+   "black": "onyx"
+  }
+ },
+ "after": {
+  "silhouette_iou": 0.601,
+  "watertight": true,
+  "volume_mm3": 1231.75,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 2,
+    "thickness": {
+     "p5_mm": 0.257,
+     "p50_mm": 1.488,
+     "area_below_fail_mm2": 0.97,
+     "tips_below_fail": 2
+    },
+    "flow": {
+     "n_porosity_risk": 18,
+     "n_severe": 0,
+     "n_suggested_sprues": 25
+    },
+    "print": {
+     "reasons": [
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "144 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 19.09
+   }
+  }
+ },
+ "seconds": 50.4
+}
