@@ -211,13 +211,20 @@ def _wedge(hole, half_left: float, half_right: float, reach: float = 60.0) -> m3
     return seats.place(w, T)
 
 
-def convention_shank(hole, head_deg: tuple, family: str, head_width: float) -> tuple[trimesh.Trimesh, dict]:
-    """The family's shank at the measured ID, open under the head sector (minus an overlap into it)."""
+# DesignSpec shank profile → shank.make_shank section (flat is every designer file's default)
+SECTION_OF = {"profile.d_shape": "d", "profile.court": "comfort", "profile.knife_edge": "knife", "profile.euro": "euro"}
+
+
+def convention_shank(hole, head_deg: tuple, family: str, head_width: float,
+                     section: str = "flat") -> tuple[trimesh.Trimesh, dict]:
+    """The family's shank at the measured ID, open under the head sector (minus an overlap into it), in the
+    DesignSpec's section profile."""
     rule = SHANK_RULES[family]
     wb, tb = rule["bottom"]
     wt = float(np.clip(head_width, wb, 9.0)) if family == "signet" else None
     open_deg = max(0.0, sum(head_deg) - 2 * HEAD_OVERLAP_DEG)
-    kw = dict(width_bottom=wb, thickness_bottom=tb, thickness_top=rule["top_t"], open_top_angle_deg=open_deg)
+    kw = dict(width_bottom=wb, thickness_bottom=tb, thickness_top=rule["top_t"], open_top_angle_deg=open_deg,
+              section=section)
     if wt is not None:
         kw["width_top"] = wt
     import warnings
@@ -235,7 +242,7 @@ def convention_shank(hole, head_deg: tuple, family: str, head_width: float) -> t
     sh.apply_transform(T @ R)
     return sh, {"family": rule["family"], "id_mm": round(hole.id_mm, 3), "bottom_w_t": (wb, tb),
                 "top_w_t": (round(wt, 3) if wt else S.FAMILIES[rule["family"]]["top"][0], rule["top_t"]),
-                "open_top_deg": round(open_deg, 1), "src": rule["src"]}
+                "open_top_deg": round(open_deg, 1), "section": section, "src": rule["src"]}
 
 
 def _head_width(mesh, hole, head_deg) -> float:
@@ -257,7 +264,8 @@ def complete_shank(mesh: trimesh.Trimesh, cov: dict, spec: dict) -> tuple[trimes
     head_deg = cov["ring"]["head_deg"]
     family = _family(spec)
     width = _head_width(mesh, hole, head_deg)
-    sh, info = convention_shank(hole, head_deg, family, width)
+    section = SECTION_OF.get((spec.get("shank") or {}).get("profile"), "flat")
+    sh, info = convention_shank(hole, head_deg, family, width, section)
     man = seats.trimesh_to_manifold(mesh)
     head = man ^ _wedge(hole, head_deg[0], head_deg[1])
     bore = m3d.Manifold.cylinder(80.0, hole.id_mm / 2, hole.id_mm / 2, 256).translate((0, 0, -40.0))

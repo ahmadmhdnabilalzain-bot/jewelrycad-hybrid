@@ -244,7 +244,7 @@ def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = 
     interior edges agree best with the photo's (`edge_score`)."""
     pts, nrm = J.sample_surface(mesh, 60_000, seed)
     feats_ring = J.find_bore(pts)
-    bore = feats_ring if feats_ring is not None and J._scale_free_ring(pts, feats_ring) else None
+    bore = feats_ring if J.classify_bore(pts, feats_ring).startswith("ring") else None
     F = J.canonical_frame(pts, bore)
     c = bore["center"] if bore is not None else pts.mean(0)
     pc = (pts - c) @ F.T
