@@ -198,42 +198,39 @@ blocks:
   head.channel:
     slot: head
     taxonomy: [shank.channel, ring.eternity.half, ring.band]
-    engine: "engine/seats.py seat_only (seats) + SurfacePatch.shell (rails); no channel builder"
-    status: composed
-    params: {stone_d: [1.5, 2.5], count: [3, 9], rail_w: 0.6, rail_h: "0.4 x stone", source: "taxonomy shank.channel (>= 2 mm wide)"}
+    engine: "engine/seats.py channel_head (rails + capped ends, girdle grooves, light holes)"
+    status: built
+    params: {stone_d: [1.5, 2.5], count: [3, 9], rail_w: "0.55 (< 2.5 mm stones), 0.8", opening: "0.93 x stone", gap: 0.15, source: "bench_setting engine_defaults channel (BZ-025/029/033-038); fivestone rails"}
     synth: head_channel
-    test_status: {self_check: null}
+    test_status: {self_check: engine/test_seats_rows.py}
     issues: ["#90"]
-    follow_up: "channel-setting builder (rails, seats, lips over the girdle)"
   head.bar:
     slot: head
     taxonomy: [head.bar, head.shared_prong, pendant.bar, ring.five_stone]
-    engine: "engine/seats.py pave_field(layout='rail') on a flat bar"
-    status: composed
-    params: {stone_d: [1.2, 2.5], count: [3, 7], bar_h: 1.2, source: "taxonomy head.bar; rg154 rail rule"}
+    engine: "engine/seats.py bar_head (pocket stone + 0.1, blind seats over 1.2, bead pairs)"
+    status: built
+    params: {stone_d: [1.2, 2.5], count: [3, 7], pocket: "stone + 0.1", rails: 0.55, floor: 1.2, gap: "bar_gap (0.4 at 1.5)", source: "analysis/pairs/fivestone.md; PV-010..012"}
     synth: head_bar
-    test_status: {self_check: engine/test_seats.py (rail layout)}
+    test_status: {self_check: engine/test_seats_rows.py}
     issues: ["#90"]
   head.tension:
     slot: head
     taxonomy: [head.tension, ring.tension]
-    engine: "engine/shank.py open_top_angle_deg + engine/seats.py seat_only notches; no tension builder"
-    status: composed
-    params: {stone_d: [3.5, 6.5], gap: "0.8 x stone", source: "taxonomy head.tension"}
+    engine: "engine/seats.py tension_head + tension_open_angle (shank ends notched by the stone body); refused in 21k/22k and below Mohs 9"
+    status: built
+    params: {stone_d: [3.5, 6.5], gap: "0.8 x stone", end_thickness: "max(2.2, 0.5 x stone + 0.6)", karat: "14k/18k only (gold_production tension_setting)", source: "taxonomy head.tension; ST-090..095"}
     synth: head_tension
-    test_status: {self_check: null}
+    test_status: {self_check: engine/test_seats_rows.py}
     issues: ["#87", "#90"]
-    follow_up: "tension head builder with spring-hardness rule per karat"
   head.signet:
     slot: head
     taxonomy: [head.signet_table, ring.signet, ring.signet.mens]
-    engine: null (synth uses a flat table box)
-    status: composed
-    params: {table_w: [8, 12], table_l: [9, 14], table_h: [1.2, 2.0]}
+    engine: "engine/seats.py signet_table (flat / cushion / oval, lofted into the shoulders, open hollow back)"
+    status: built
+    params: {table_w: [8, 12], table_l: [9, 14], table_h: [1.2, 2.0], plate: 1.4, wall: 0.8, source: "GROUP_classic §2 (rg112, stark)"}
     synth: head_signet
-    test_status: {self_check: null}
+    test_status: {self_check: engine/test_seats_rows.py}
     issues: ["#90"]
-    follow_up: "signet table builder (flat/cushion/oval tables blended into the shoulders)"
 
   # ---------------------------------------------------------------------------------------------- pave
   pave.flat:
