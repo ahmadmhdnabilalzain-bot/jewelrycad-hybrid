@@ -12,7 +12,7 @@ monoline engraving face on the layout the photo shows, and cuts it at the depths
 |---|---|---|
 | CB13 "Secret doors" intaglio signet | **2 → 3**, own call partial → **match**; lettering reads SECRET / DOORS off the mesh | WARN → WARN, every check unchanged, 1 body |
 | CB14 hand-engraved acanthus signet | 3 → 3 (crisper) | WARN → WARN, print check cleaner, 1 body |
-| CB08 mermaid signet, raised monogram | 3 → 3 (no rebuild applied; see §4) | WARN → WARN, 1 body |
+| CB08 mermaid signet, raised monogram | 3 → 3; the letters' walls measure as a step already (0.18–0.20 mm run), so they are kept (§7) | WARN → WARN, 1 body |
 
 Calibration on the designer files, where the answer is known: the head is melted the way image-to-3D melts it,
 then the detail is rebuilt from the designer's own photo.
@@ -199,3 +199,53 @@ two with a faint word.
 The limit of this reading: `read_text` compares each glyph slot of the fitted layout with the alphabet, so it
 checks that the cut letters are the right letters where the layout puts them. It is not free OCR of an unknown
 text. The understanding step supplies the text (§4).
+
+## 7. Part 2, item 1: CB08's raised monogram, measured before it is rebuilt
+
+The coordinator's item 1 asked for a crisp monogram. Runs 6–7 rebuilt the letters without first measuring
+whether they were soft. The engine now measures the walls first and rebuilds only the bars that need it
+(`engine/surface_detail.py`).
+
+| Step | What |
+|---|---|
+| `raised_strokes` | Bars standing proud of a sculpted field. The field is the heightmap opened with a 2.5 mm disc, which is wider than any bar but narrower than the sea's swell. Each bar is cut at half its own height, where image-to-3D leaves a melted wall. Thin ribs and texture are removed by a 0.25 mm opening, and pinholes in the heightmap are filled first. |
+| `wall_width` | How soft a bar is: the run of its wall from 90 % to 10 % of its height, taken from the median profile against the signed distance to its outline. A cast bar's wall is a step of one or two 0.025 cells. |
+| gate | `RULES["soft_wall_min"]` is the 0.25 stroke floor. Only a bar whose wall runs wider than that is rebuilt. |
+| `crisp_relief` | A soft bar plus a 0.35 mm halo is cleared. The field under it is a Laplace membrane over the kept surface round the halo, so there is no moat and no pad on a sculpt. The bar is re-set on its own outline (castable: strokes ≥ 0.25, webs ≥ 0.35) with straight walls and a 0.05 mm chamfer, at the height the AI gave it (p75 over its core, never under the 0.45 sigil height). Cutters and slabs are warped onto that field, not onto the face quadric. |
+
+**Known answer (`engine/test_crisp_relief.py`, CI).** The table top is curved (0.015 (x² + z²)). On it are an "H"
+1.0 mm proud with its walls melted over 0.45 mm, and a crisp "I".
+
+| | H (soft) | I (crisp) |
+|---|---|---|
+| found as raised strokes | 15.2 mm² (one monogram) | 4.9 mm² |
+| wall before | **0.50 mm** → rebuilt | **0.05 mm** → kept |
+| wall after | **0.025 mm**, height 1.003 → 1.003 | unchanged (0.05, 0.799) |
+| field in the halo vs the analytic curve | p95 error **0.001 mm** | – |
+| everything 1 mm or more from the H | unchanged (p99 < 0.03) | |
+
+The result is one watertight body.
+
+**CB08 (cached mesh, 0 credits).**
+- With the 2 mm band, the face cut off the lower letter, so the reading now sets the face band to 4 mm.
+- A polygon in the reading holds the three letters and leaves out the shell and the mermaid's arm.
+- `raised_strokes` finds exactly the three letters, 10.3, 12.2 and 12.8 mm². Checked against the rectified
+  photo, the outlines lie on the photo's bars.
+
+| letter | height above the sea | wall (90 → 10 %) | rebuilt? |
+|---|---|---|---|
+| lower | 1.47 | **0.175** | no |
+| middle | 1.51 | **0.20** | no |
+| upper | 1.70 | **0.20** | no |
+
+- The AI kept these letters as steps: 1.2 mm of height falls within 0.2 mm, which is under the casting floor. What
+  looks soft in the render is the rounding of the outlines and the top edges, not the walls.
+- The build keeps the AI's monogram. Castability is WARN → WARN, thickness p5 0.46 → 0.44, one body, volume change
+  0.001 mm³.
+- The judge's details stay at 3 (match), as in §2.
+- `out/CB08_crisp_forced.jpg` shows the rebuild with the gate bypassed. The letters become flat plates, less
+  legible than the AI's, which is why the gate exists.
+
+**Item 1 is closed on a measurement, not a rebuild:** CB08's monogram is already crisp where casting needs it.
+The tool stays in the engine for raised bars that are actually melted (a wall over 0.25 mm). It is opt-in through a
+`crisp` layer in a reading.
