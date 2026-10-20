@@ -50,29 +50,40 @@ the current one, so a re-run or a change request makes older runs harmless.
 ```json
 {
   "job_id": "…", "stage": "build", "attempt": 3,
-  "status": "running",                        // running | done | failed | needs_attention
+  "status": "running",                        // running | done | failed | finalizing | needs_attention
   "progress": 0.4,                            // 0..1, optional
   "step": "Adding stone holders",             // plain language, shown to the customer (≤ 140 chars)
-  "message": "…",                             // failed only: shown to the customer, keep it plain
+  "message": "…",                             // failed, finalizing, needs_attention: plain language
   "result": { … },                            // done only, per stage (§3)
   "files": [ {"name": "render_01.png", "url": "https://…"} ]   // done only
 }
 ```
 
-- Send `running` callbacks as often as useful (each pipeline step). Send exactly one `done`, `failed` or
-  `needs_attention`.
-- **`needs_attention`** (ledger #49, `engine/retry.py callback_body`): the engine verified its own result
-  (`engine/verify.py`: design match, castability, ring ID, weight, stone seats, watertight, render quality) and it
-  did not pass, even after its automatic retries. It carries no `files`; the app keeps no deliverables, never asks
-  for payment and shows `message` plus `result.needs_attention.reasons` (plain language). Shape:
-  `{"status": "needs_attention", "message": "…You haven't been charged.", "result": {"needs_attention":
-  {"reasons": ["the 3D model didn't match your photo closely enough"], "attempts": 4}}}`.
-  A `done` build whose `checks.castable` is `false` is treated the same way.
-- **A photo too poor to use** (ledger #50, `engine/photo_gate.py`; this is the only reason a photo is declined) uses
-  the same no-charge `needs_attention` shape.
+- Send `running` callbacks as often as useful (each pipeline step). Send exactly one `done`, `failed`,
+  `finalizing` or `needs_attention`; after `finalizing`, a later `done` for the same attempt is expected.
+- **The customer never sees a failure** (ledger #50). When the engine's self-check (`engine/verify.py`: design
+  match, castability, ring ID, weight, stone seats, watertight, render quality) has not passed after its automatic
+  retries, the build becomes an internal escalation and the engine sends **`finalizing`**
+  (`engine/retry.py callback_body`):
+  `{"status": "finalizing", "message": "Your design is being finalized. …", "result": {"finalizing":
+  {"eta_minutes": 240, "attempts": 9}}}`.
+  - No `files`. The app shows "Your design is being finalized" with the expected time (`eta_minutes`, clamped to
+    1..10080, default 240), keeps no deliverables and never asks for payment.
+  - When the escalation delivers verified files, send the normal build `done` callback **for the same attempt**;
+    it is accepted while the job is `finalizing` and moves it to review as usual. `running` and `failed` for the
+    same attempt are accepted too.
+  - The customer cannot restart a finalizing build until a day after its expected time.
+  - A `done` build whose `checks.castable` is `false` is treated as `finalizing`, never offered for payment.
+  - A legacy `needs_attention` without `result.needs_attention.photo: true` is treated as `finalizing`.
+- **`needs_attention` is only the photo request**: a photo too poor to use (ledger #50, `engine/photo_gate.py`;
+  the only reason a photo is declined). No files, never charged.
   - `message` is the plain-language request, e.g. "Please upload a sharper photo…".
-  - `result.needs_attention.photo` is `true`, and its `reasons` are the requests.
-  - The app should offer to upload another photo (up to 3 per order).
+  - `result.needs_attention.photo` is `true`, and its `reasons` are the requests:
+    `{"status": "needs_attention", "message": "Please upload a sharper photo…", "result": {"needs_attention":
+    {"photo": true, "reasons": ["a sharper photo, in focus"]}}}`.
+  - The app asks for a clearer photo (up to 3 per order).
+- **Payment happens only after a verified `done`**: the customer reviews the renders, approves, then pays. Checkout
+  is refused in every other status, including `finalizing` and `needs_attention`.
 - `files[].name`: `[A-Za-z0-9._-]`, max 120 chars. Each file gives either `url` or `data_base64` (small files
   only; the callback body must stay under 4 MB).
 - `url`: any https URL the app can `GET`. For **release assets** of this (private) repo, use the API asset

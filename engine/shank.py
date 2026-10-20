@@ -88,6 +88,9 @@ FAMILIES = {
     'classic':  dict(w=(2.0, 3.4), t=(1.7, 2.1), bottom=(2.07, 1.76), top=(3.55, 2.30), edge=0.15),
     'wide':     dict(w=(4.0, 6.1), t=(1.4, 1.75), bottom=(5.0, 1.58), top=(5.0, 1.58), edge=0.25),
     'openwork': dict(w=(3.3, 4.0), t=(1.25, 1.6), bottom=(3.6, 1.4), top=(3.6, 1.4), edge=0.15),
+    # pavé shank under a solitaire/halo head: B C12 "pavé seats in band/plate 0.95-1.2 thick" (154/158/168),
+    # 168's halo on a 1.60 x 1.01 band; >= 2.0 wide to carry the melee row
+    'pave':     dict(w=(1.6, 3.4), t=(1.0, 1.2), bottom=(2.0, 1.2), top=(2.6, 1.56), edge=0.10),
 }
 OPENWORK_ARC_MM = 8.0  # solid sizing segment: 7-9 mm of arc (CONVENTIONS §2)
 MIN_T = 1.0            # designer floor for any shank
@@ -243,10 +246,35 @@ def union(meshes):
     return trimesh.Trimesh(res.vert_properties[:, :3], res.tri_verts, process=True)
 
 
-def solid_bodies(mesh, min_volume_mm3=1e-3):
+# Bodies closer than this print as one: half the finest XY pixel in printer_profiles.yaml (10 µm). Designer files
+# glue pads face to face on the solid (Ring_StarkHouse: 8-vertex pads within 0.002 mm), and whether manifold3d
+# unions such a zero-volume contact flips with float rounding, so the raw body count is not stable under resize.
+TOUCH_MM = 0.005
+
+
+def _touching(a, b, tol):
+    """True if trimesh bodies a and b come within tol: vertices of either near the other's surface (only the
+    vertices inside the other's tol-grown box are queried)."""
+    lo = np.maximum(a.bounds[0], b.bounds[0]) - tol
+    hi = np.minimum(a.bounds[1], b.bounds[1]) + tol
+    if np.any(lo > hi):
+        return False
+    for p, q in ((a, b), (b, a)):
+        v = np.asarray(p.vertices)
+        v = v[np.all((v >= lo) & (v <= hi), axis=1)]
+        # unsigned distance only: signed_distance ray-casts an inside test per vertex, which ran a 32 GB runner
+        # out of memory on 1 (193).stl. Separate bodies never overlap, so the unsigned distance is the gap.
+        for k in range(0, len(v), 4096):
+            if trimesh.proximity.closest_point(q, v[k:k + 4096])[1].min() <= tol:
+                return True
+    return False
+
+
+def solid_bodies(mesh, min_volume_mm3=1e-3, touch_mm=TOUCH_MM):
     """Volumes of the separate solid bodies (mm3, largest first). Overlapping shells count as ONE body (they are
-    unioned through manifold3d); a part that only touches another (contact area ~0) stays its own body, and so
-    does anything floating. A ring must be one body: a detached head is an uncastable part."""
+    unioned through manifold3d), and so do bodies within touch_mm of each other (they print fused); a part
+    standing clear of the rest (0.01 mm: synth C0028's sculpted top) stays its own body, and so does anything
+    floating. A ring must be one body: a detached head is an uncastable part."""
     import manifold3d as m3d
 
     shells = mesh.split(only_watertight=False) if len(mesh.faces) else []
@@ -260,7 +288,29 @@ def solid_bodies(mesh, min_volume_mm3=1e-3):
     if not mans:
         return []
     whole = m3d.Manifold.batch_boolean(mans, m3d.OpType.Add) if len(mans) > 1 else mans[0]
-    return sorted((b.volume() for b in whole.decompose() if b.volume() > min_volume_mm3), reverse=True)
+    parts = [b for b in whole.decompose() if b.volume() > min_volume_mm3]
+    vols = [b.volume() for b in parts]
+    if len(parts) < 2 or not touch_mm:
+        return sorted(vols, reverse=True)
+    tms = []
+    for b in parts:
+        m = b.to_mesh()
+        tms.append(trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=False))
+    group = list(range(len(parts)))  # union-find over touching pairs
+
+    def root(i):
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts)):
+            if root(i) != root(j) and _touching(tms[i], tms[j], touch_mm):
+                group[root(j)] = root(i)
+    merged = {}
+    for i, v in enumerate(vols):
+        merged[root(i)] = merged.get(root(i), 0.0) + v
+    return sorted(merged.values(), reverse=True)
 
 
 class DetachedError(ValueError):

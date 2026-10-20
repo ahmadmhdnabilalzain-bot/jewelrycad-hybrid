@@ -645,26 +645,55 @@ def thin_area(mesh):
 
 
 SEAT_FIT = (1.0, 0.9, 0.8, 0.7)  # centre stone tried at these fractions of the recommended size, snapped to standard
+RIM_LIP = 0.25  # mm: a re-walled opening's lip over the girdle top (rubbed over by the setter)
 
 
-def _snap(shape, d):
+def _snap_lw(shape, d):
+    """(length, width) of the nearest standard stone of this cut by width."""
     R = module('recommend')
     if R is not None and hasattr(R, 'snap_stone'):
-        return float(R.snap_stone(shape, d)['width'])
-    return float(module('seats').snap_stone(d))
+        s = R.snap_stone(shape, d)
+        return float(s['length']), float(s['width'])
+    d = float(module('seats').snap_stone(d))
+    return d, d
+
+
+def _length_axis(mesh, apex):
+    """The head's long direction (X or Y) in the canonical frame, from the top 30 % of the piece around the apex:
+    an elongated cut lies along the head the AI made (north-south along the finger is the trade default)."""
+    V = np.asarray(mesh.vertices)
+    z0, z1 = V[:, 2].min(), V[:, 2].max()
+    top = V[(V[:, 2] >= z1 - 0.3 * (z1 - z0)) & (np.abs(V[:, 0] - apex[0]) < 8) & (np.abs(V[:, 1] - apex[1]) < 8)]
+    ext = np.ptp(top[:, :2], axis=0) if len(top) else np.zeros(2)
+    return np.array([1.0, 0, 0]) if ext[0] > ext[1] else np.array([0, 1.0, 0])
+
+
+def _rim(seats, shape, L, W, seat, wall, pavilion_deg):
+    """The opening re-walled at the karat's bezel minimum: a collar of the stone's outline + wall, from 1 mm
+    below the seat plane to RIM_LIP over the girdle top. Used only when opening the AI's head to the
+    recommended stone would thin it; apply_settings unions it before the seat is cut, so ≥ wall is left."""
+    import manifold3d as m3
+    top = seats.fancy_girdle_height(shape, W, pavilion_deg) + seats.GEM['girdle'] * W + RIM_LIP
+    collar = m3.Manifold.extrude(seats._section(shape, L, W, wall), top + 1.0).translate((0, 0, -1.0))
+    return seats.Setting(kind='rim', stone_d=W, bases=[seats.place(collar, seat)], meta={'wall': wall, 'top': top})
 
 
 def step_seats(mesh, spec, rec, stones, stone_type, cut):
-    """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules
-    (seats.seat_only + stone_policy seats_kwargs), plus the gem solids for the 3DM and the spec sheet.
-    AI meshes model the stone as metal: the seat replaces that face with a real seat. The stone is fitted to the AI
-    head like a designer fits it to a bezel: the recommended size first, then the next standard sizes down, keeping
-    the first whose seat leaves no more metal below the casting floor than the AI form had (castability guard)."""
+    """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules, plus the
+    gem solids for the 3DM and the spec sheet. AI meshes model the stone as metal: the seat removes that body
+    for every cut (seats.fancy_seat; rounds keep seats.seat_only) and seats the stone in it.
+    The stone is fitted to the AI head like a designer fits it: the recommended size first, then the next
+    standard sizes down, keeping the first whose seat leaves no more metal below the casting floor than the AI
+    form had (castability guard). Where the AI opening is smaller than the stone, the opening is re-walled at the
+    karat's bezel minimum (a rim) before a smaller stone is tried (#81: H1 was cut at 6.45 against 8.13)."""
     seats, export, S = _need('seats', 'main'), _need('export', 'main'), _need('stone_policy', 'main')
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
-    gems, rows, out, guard = [], [], mesh, None
+    K = module('karat')
+    gems, rows, out, guard, centre = [], [], mesh, None, None
     karat = stones['input']['karat']
+    wall = float(K.part_minimum('bezel_wall', karat)) if K is not None else 0.45
+    fancy = getattr(seats, 'FANCY_SHAPES', ('round',))
     for i, (g, s) in enumerate(zip(spec.stones, rec.stones)):
         w, L = float(s['size']['width']), float(s['size']['length'])
         rules = stones['rules'][i]
@@ -672,41 +701,147 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                      'setting': rules['setting'], 'cast_in_place': rules['cast_in_place']})
         if g.role != 'centre' or g.count != 1:
             continue  # melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
-        d, seat = w, None
-        if cut and g.shape == 'round':
+        d, seat, u = w, None, np.array([1.0, 0, 0])
+        if cut and g.shape in fancy:
             before = thin_area(mesh)
             guard = {'thin_below_fail_mm2_before': before, 'tried': []}
+            u = _length_axis(mesh, head_apex(mesh, w)) if g.shape not in ('round', 'asscher') else u
             for f in SEAT_FIT:
-                d = _snap('round', w * f)
+                Lf, d = _snap_lw(g.shape, w * f)
                 if guard['tried'] and d >= guard['tried'][-1]['stone_mm']:
                     continue
-                r_d = S.construction_rules(stone_type, 'round', d, karat, g.setting)
+                r_d = S.construction_rules(stone_type, g.shape, d, karat, g.setting)
+                kw = r_d['seats_kwargs']['seat_only']
+                pav = kw.get('pavilion_deg', seats.GEM['pavilion_deg'])
                 apex = head_apex(mesh, d)
                 seat = seats.frame_at(apex - np.array([0, 0, S.crown_height(stone_type, d)]),
-                                      np.array([0.0, 0.0, 1.0]), np.array([1.0, 0, 0]))
-                cand = seats.apply_settings(mesh, [seats.seat_only(d, seat, seats.girdle_height(d),
-                                                                   **r_d['seats_kwargs']['seat_only'])])
-                after = thin_area(cand)
-                guard['tried'].append({'stone_mm': d, 'thin_below_fail_mm2': after})
-                if before is None or after <= before + 0.5:
-                    out, rules = cand, r_d
-                    rows[-1].update(seat='cut at the head centre', size_mm=[d, d], setting=r_d['setting'],
-                                    cast_in_place=r_d['cast_in_place'], fitted_from_mm=w if d != w else None)
-                    break
+                                      np.array([0.0, 0.0, 1.0]), u)
+                for rim in (False, True):
+                    if g.shape == 'round' and not rim:
+                        st = seats.seat_only(d, seat, seats.girdle_height(d), **kw)
+                    else:
+                        st = seats.fancy_seat(g.shape, Lf, d, seat, seats.girdle_height(d), **kw)
+                    sets = [_rim(seats, g.shape, Lf, d, seat, wall, pav), st] if rim else [st]
+                    cand = seats.apply_settings(mesh, sets)
+                    after = thin_area(cand)
+                    guard['tried'].append({'stone_mm': d, 'rim': rim, 'thin_below_fail_mm2': after})
+                    if before is None or after <= before + 0.5:
+                        break
+                else:
+                    continue
+                out, rules = cand, r_d
+                rows[-1].update(seat='cut at the head centre' + (', opening re-walled' if rim else ''),
+                                size_mm=[Lf, d], setting=r_d['setting'], cast_in_place=r_d['cast_in_place'],
+                                fitted_from_mm=w if d != w else None, rim_wall_mm=wall if rim else None)
+                L = Lf
+                centre = {'shape': g.shape, 'size_mm': (Lf, d), 'seat_frame': seat, 'stone': st,
+                          'setting': r_d['setting'], 'rim': rim}
+                break
             else:
                 d, rows[-1]['seat'] = w, 'placed only (no standard size seats without thinning the head)'
         else:
-            rows[-1]['seat'] = 'placed only (fancy shape: setter cuts the seat)' if cut else 'placed only'
+            rows[-1]['seat'] = 'placed only' + ('' if cut else ' (seats not cut)')
         if out is mesh or seat is None:
             apex = head_apex(mesh, d)
             seat = seats.frame_at(apex - np.array([0, 0, S.crown_height(stone_type, d)]),
-                                  np.array([0.0, 0.0, 1.0]), np.array([1.0, 0, 0]))
-        gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, w),
-                                 tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d)), (0.0, 0.0, 1.0),
-                                 rules['setting'], (1.0, 0.0, 0.0), **rules.get('export_stone', {})))
+                                  np.array([0.0, 0.0, 1.0]), u)
+        zg = seats.girdle_height(d) if g.shape == 'round' or not hasattr(seats, 'fancy_girdle_height') \
+            else seats.fancy_girdle_height(g.shape, d)
+        gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, d),
+                                 tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
+                                 rules['setting'], tuple(u), **rules.get('export_stone', {})))
     wt = solid_ok(out)
-    return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
-                               'verdict': 'pass' if wt else 'fail'}
+    return (out, gems, rows, centre), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
+                                       'verdict': 'pass' if wt else 'fail'}
+
+
+GALLERY_FLOOR = (1.0, 0.75, 0.5, 0.3)  # fractions of the seat → shank-top depth tried when a core would sever the head
+GALLERY_LADDER = ((0.0, 0.40, True), (0.0, 0.25, True), (0.0, None, True), (0.0, None, False),
+                  (0.25, None, True), (0.25, None, False))
+# (extra inset over the karat wall, window ratio or None for the core only, core follows the head), most metal saved
+# first; the first rung that keeps castability's thin area is kept. The head-following core
+# (seats._following_core) keeps the wall on baskets that narrow toward the shank, where a straight prism broke
+# through (blind v2 rev 6: H1's thin area grew 1.2 → 4.1 mm² as its prism got smaller); the prism stays as a
+# fallback, it passed on H6's straight basket (rev 6: −76.6 mm³) where the terraced core did not (rev 8, #81).
+
+
+def step_gallery(mesh, centre, rec, karat, target_id):
+    """Open the basket under the centre stone (#81): seats.open_gallery from the seat plane down to the shank top
+    (bore radius + the recommended top thickness, never under the karat's classic shank minimum), walls at the
+    karat's bezel minimum or thicker. Side windows only under an open prong basket. GALLERY_LADDER is tried in
+    order and the first rung is kept whose cut leaves
+    castability's area below the fail floor no larger than before (+0.5 mm², the same guard as the seat)."""
+    seats, K = _need('seats', 'main'), module('karat')
+    if centre is None or not hasattr(seats, 'open_gallery'):
+        raise Skip('skipped: no centre seat cut')
+    wall = float(K.part_minimum('bezel_wall', karat)) if K is not None else 0.45
+    t_min = float(K.part_minimum('shank_classic', karat)) if K is not None else 1.7
+    t_top = float((rec.shank if rec is not None else {}).get('thickness_top') or t_min)
+    floor_z = target_id / 2 + max(t_top, t_min)
+    seat = centre['seat_frame']
+    L, W = centre['size_mm']
+    depth = float(seat[2, 3] - floor_z)
+    man = _manifold(mesh)
+    before, v0 = thin_area(mesh), float(man.volume())
+    tried = []
+    open_basket = centre.get('setting') == 'prong' and not centre.get('rim')
+    n_bodies = len(man.decompose())
+    for extra, ratio, follow in GALLERY_LADDER:
+        if ratio is not None and not open_basket:
+            continue  # windows only under a prong basket: on a bezel or halo head they show as notches (rev 10 H1)
+        for k in GALLERY_FLOOR:  # the full depth first, then shallower: a core must never sever the head
+            gal = seats.open_gallery(centre['shape'], L, W, seat, depth * k, wall + extra, windows=ratio is not None,
+                                     window_ratio=ratio or 0.0, metal=man if follow else None)
+            row = {'wall_mm': wall + extra, 'windows': ratio, 'following': follow, 'depth_mm': round(depth * k, 3)}
+            if not gal.cutters:
+                tried.append(row | {'skipped': gal.meta.get('skipped')})
+                break
+            if ratio is not None and not gal.meta['windows']:
+                break  # too shallow for windows: the core-only rung follows
+            if follow and gal.cutters[0].volume() < 0.3 * seats._section(centre['shape'], L, W, -(wall + extra)).area() \
+                    * depth * k:
+                tried.append(row | {'skipped': 'following core under 30 % of the prism: the prism rung decides'})
+                break  # a sliver of a core (rev 10 H6: 2.3 mm³) would stop the ladder before the prism
+            cand_m = seats.apply_settings(man, [gal])
+            if len(cand_m.decompose()) != n_bodies:
+                tried.append(row | {'skipped': 'severs the head from the shank'})
+                continue  # rev 11 H6: the basket narrows to a bulb under the claws; a full-depth core cut it off
+            cand = _trimesh(cand_m)
+            after = thin_area(cand)
+            ok = solid_ok(cand) and (before is None or after <= before + 0.5)
+            tried.append(row | {'thin_below_fail_mm2': after, 'kept': ok})
+            if ok:
+                return cand, {'windows': ratio, 'following': follow, 'wall_mm': wall + extra,
+                              'floor_depth_mm': round(depth * k, 3), 'floor_z_mm': round(float(seat[2, 3]) - depth * k, 3),
+                              'removed_mm3': round(v0 - float(cand_m.volume()), 2),
+                              'thin_below_fail_mm2_before': before, 'tried': tried, 'verdict': 'pass'}
+            break
+    return mesh, {'kept': False, 'floor_depth_mm': round(depth, 3), 'tried': tried,
+                  'thin_below_fail_mm2_before': before, 'verdict': 'pass'}
+
+
+def step_recipe(spec, recipe):
+    E = _need('escalate', '#57')
+    out = E.apply_recipe(spec, recipe)
+    return out, {'recipe': recipe, 'settings': [g.setting for g in out.stones]}
+
+
+def step_repair_parts(mesh, floor):
+    E = _need('escalate', '#57')
+    out, rep = E.repair_by_parts(mesh, floor)
+    rep['verdict'] = 'pass' if rep.get('watertight') else 'fail'
+    return out, rep
+
+
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
+    """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM."""
+    E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
+    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
+    gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
+                         tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+    rep.update(gems_added=len(gems), solid=solid_ok(out))
+    rep['verdict'] = 'pass' if rep['solid'] else 'fail'
+    return (out, gems), rep
 
 
 # ---------------------------------------------------------------- 10-14: weight, checks, renders, files
@@ -776,12 +911,15 @@ def step_judge(mesh, mask):
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
     founder #35); else understand_provider, else the Anthropic reader. extra_photos: the customer's 2nd and 3rd
-    photos; views: the understanding step's view reading per photo (photo_gate keys), when known."""
+    photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
+    Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
+    (surface_pave, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
+    parts = repair the Tripo mesh part by part."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -827,6 +965,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          required=False, module_name='understand')
         if spec is not None and spec.piece.category != 'ring':
             raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
+        if recipe and spec is not None:
+            spec = steps.run('recipe', step_recipe, spec, recipe, required=False, module_name='escalate') or spec
         rec = steps.run('recommend', step_recommend, spec, ring_size, karat, required=False, module_name='recommend') \
             if spec is not None else None
         stones = steps.run('stone_options', step_stone_options, spec, rec, karat, stone_type,
@@ -836,18 +976,31 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                          module_name='tripo_generate')
-        mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
+        mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
+                               else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
                                           module_name='symmetry') or mesh)
+        regions = list(regions or [])
+        if 'shank' in regions:
+            shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                           module_name='shank') or mesh)
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
                            required=False, module_name='seats')
-        gems, stone_rows = [], []
+        gems, stone_rows, centre = [], [], None
         if seated is not None:
-            mesh, gems, stone_rows = seated
+            mesh, gems, stone_rows, centre = seated
             keep('seats', mesh)
+        mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
+                                         required=False, module_name='seats') or mesh)
+        if [r for r in regions if r != 'shank']:
+            rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
+                                required=False, module_name='escalate')
+            if rebuilt is not None:
+                mesh, more = rebuilt
+                gems = gems + more
+                keep('regions', mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None

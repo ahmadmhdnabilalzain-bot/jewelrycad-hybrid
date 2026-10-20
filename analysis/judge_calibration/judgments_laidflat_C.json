@@ -1,0 +1,1051 @@
+{
+ "note": "Blind round on complex pieces, rubric v3: scores recorded per anonymised sheet before the Y->C mapping or any key was opened. Rubric: engine/judge.RUBRIC (RUBRIC_VERSION 3).",
+ "rubric_version": 3,
+ "sealed_mapping_sha256": "342c60406509711a39a2a9cec8cf555547c321a1acacba383859f6f6e7d76f3d",
+ "judgments": {
+  "Y001": {
+   "verdict": "different",
+   "reason": "Reference is a domed signet ring with swirl engraving; candidate is laid-flat ladder strips of square box seats with pegs plus box clasp parts.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 0,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "B",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "C",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "D",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    }
+   ],
+   "piece_type": 0.0,
+   "silhouette": 0.0,
+   "motif": 0.0,
+   "stone_layout": 0.0,
+   "proportions": 0.0,
+   "details": 0.0
+  },
+  "Y002": {
+   "verdict": "different",
+   "reason": "Reference is a four-prong princess solitaire pendant with a V bail; candidate is laid-flat ladder strips of square box seats and clasp parts.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 0,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "B",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "C",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "D",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    }
+   ],
+   "piece_type": 0.0,
+   "silhouette": 0.0,
+   "motif": 0.0,
+   "stone_layout": 0.0,
+   "proportions": 0.0,
+   "details": 0.0
+  },
+  "Y003": {
+   "verdict": "partial",
+   "reason": "Same hook-heart-flower drop with lace-filigree petals and a solid outer petal layer, but the raised inner filigree flower at the centre is replaced by an open ring with cross wires.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 3,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 3.0,
+   "motif": 3.5,
+   "stone_layout": 4.0,
+   "proportions": 3.0,
+   "details": 3.0
+  },
+  "Y004": {
+   "verdict": "match",
+   "reason": "Mixed-shape bar-link tennis bracelet with oval, emerald, heart, pear and round prong seats each on a bar link plus box clasp, matching the reference's alternating fancy shapes.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 4,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "C",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "D",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "E",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "F",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "G",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 3.0,
+   "motif": 3.714,
+   "stone_layout": 4.0,
+   "proportions": 3.0,
+   "details": 3.0
+  },
+  "Y005": {
+   "verdict": "different",
+   "reason": "Reference is a ring with a seven-stone flower cluster and pear cutouts in the band; candidate is laid-flat bracelet segments of marquise, oval, pear and emerald seats.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 0,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "B",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "C",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "D",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "E",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    }
+   ],
+   "piece_type": 0.0,
+   "silhouette": 0.0,
+   "motif": 0.0,
+   "stone_layout": 0.0,
+   "proportions": 0.0,
+   "details": 0.0
+  },
+  "Y006": {
+   "verdict": "different",
+   "reason": "Reference is a princess-cut box-link tennis bracelet; candidate is short segments of tilted marquise, oval, pear and emerald seats with jump rings.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 0,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "C",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "D",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "E",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 1
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 1.0,
+   "motif": 1.0,
+   "stone_layout": 0.0,
+   "proportions": 1.0,
+   "details": 1.0
+  },
+  "Y007": {
+   "verdict": "different",
+   "reason": "Reference is a split-shank ring with a geometric kite-cross motif and pave bar; candidate is a mixed-shape bar-link bracelet.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 0,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "B",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "C",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "D",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "E",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "F",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    },
+    {
+     "part": "G",
+     "piece_type": 0,
+     "silhouette": 0,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 0,
+     "details": 0
+    }
+   ],
+   "piece_type": 0.0,
+   "silhouette": 0.0,
+   "motif": 0.0,
+   "stone_layout": 0.0,
+   "proportions": 0.0,
+   "details": 0.0
+  },
+  "Y008": {
+   "verdict": "different",
+   "reason": "Reference is a dense marquise/pear/round cluster bracelet; candidate is ladder strips of square box seats with clasp parts.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 0,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 0
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 0,
+     "stone_layout": 0,
+     "proportions": 1,
+     "details": 0
+    },
+    {
+     "part": "C",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 0,
+     "stone_layout": 1,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "D",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 0,
+     "stone_layout": 1,
+     "proportions": 1,
+     "details": 1
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 1.0,
+   "motif": 0.0,
+   "stone_layout": 0.5,
+   "proportions": 1.0,
+   "details": 0.5
+  },
+  "Y009": {
+   "verdict": "different",
+   "reason": "Reference is a double-chain bracelet with a compact central row of tilted mixed-shape stones; candidate is a full bar-link tennis bracelet of spaced seats including hearts.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 1,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 2,
+     "stone_layout": 2,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 2,
+     "stone_layout": 2,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "C",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 0,
+     "stone_layout": 1,
+     "proportions": 1,
+     "details": 0
+    },
+    {
+     "part": "D",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 2,
+     "stone_layout": 2,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "E",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 2,
+     "stone_layout": 2,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "F",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 3,
+     "proportions": 1,
+     "details": 1
+    },
+    {
+     "part": "G",
+     "piece_type": 4,
+     "silhouette": 1,
+     "motif": 1,
+     "stone_layout": 3,
+     "proportions": 1,
+     "details": 1
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 1.0,
+   "motif": 1.429,
+   "stone_layout": 2.143,
+   "proportions": 1.0,
+   "details": 0.857
+  },
+  "Y010": {
+   "verdict": "match",
+   "reason": "Segments of tilted marquise, oval, pear and emerald prong seats with end jump rings reproduce the reference's central mixed-shape row on chain, count close.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 3,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "C",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "D",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "E",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 3.0,
+   "motif": 4.0,
+   "stone_layout": 3.0,
+   "proportions": 3.0,
+   "details": 3.0
+  },
+  "Y011": {
+   "verdict": "partial",
+   "reason": "Square box-seat links with side windows and a box clasp match the princess box-link tennis bracelet, but every seat carries a long sideways peg not seen in the reference.",
+   "extraneous_geometry": false,
+   "legibility": 4,
+   "signature": 3,
+   "parts": [
+    {
+     "part": "A",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "B",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "C",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "D",
+     "piece_type": 4,
+     "silhouette": 2,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 2
+    }
+   ],
+   "piece_type": 4.0,
+   "silhouette": 2.75,
+   "motif": 3.5,
+   "stone_layout": 4.0,
+   "proportions": 3.0,
+   "details": 2.75
+  }
+ },
+ "unblinded": {
+  "seed": 2088350646,
+  "y_to_c": {
+   "Y001": "C134",
+   "Y002": "C124",
+   "Y003": "C073",
+   "Y004": "C081",
+   "Y005": "C027",
+   "Y006": "C018",
+   "Y007": "C013",
+   "Y008": "C008",
+   "Y009": "C028",
+   "Y010": "C123",
+   "Y011": "C020"
+  },
+  "rows": [
+   {
+    "y": "Y008",
+    "id": "C008",
+    "label": "hard_negative_complex",
+    "stl": "glbr0031",
+    "photo": "CB23",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 0.55,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 0
+    },
+    "extraneous_geometry": false,
+    "parts": 4,
+    "seats": {
+     "verdict": "partial",
+     "stone_count": 0.0
+    },
+    "rules": [],
+    "silhouette": 0.6612,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 1.0,
+     "motif": 0.0,
+     "stone_layout": 0.5,
+     "proportions": 1.0,
+     "details": 0.5
+    },
+    "reason": "Reference is a dense marquise/pear/round cluster bracelet; candidate is ladder strips of square box seats with clasp parts."
+   },
+   {
+    "y": "Y007",
+    "id": "C013",
+    "label": "cross_negative",
+    "stl": "glbr0013",
+    "photo": "rg154",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 0.0,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 0
+    },
+    "extraneous_geometry": false,
+    "parts": 7,
+    "seats": {
+     "verdict": "different",
+     "stone_count": 0.0,
+     "seat_shape": 0.0
+    },
+    "rules": [],
+    "silhouette": 0.4549,
+    "scores": {
+     "piece_type": 0.0,
+     "silhouette": 0.0,
+     "motif": 0.0,
+     "stone_layout": 0.0,
+     "proportions": 0.0,
+     "details": 0.0
+    },
+    "reason": "Reference is a split-shank ring with a geometric kite-cross motif and pave bar; candidate is a mixed-shape bar-link bracelet."
+   },
+   {
+    "y": "Y006",
+    "id": "C018",
+    "label": "hard_negative",
+    "stl": "glbr0020",
+    "photo": "glbr0031",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 0.8,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 0
+    },
+    "extraneous_geometry": false,
+    "parts": 5,
+    "seats": {
+     "verdict": "different",
+     "stone_count": 0.0,
+     "seat_shape": 0.0
+    },
+    "rules": [],
+    "silhouette": 0.4191,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 1.0,
+     "motif": 1.0,
+     "stone_layout": 0.0,
+     "proportions": 1.0,
+     "details": 1.0
+    },
+    "reason": "Reference is a princess-cut box-link tennis bracelet; candidate is short segments of tilted marquise, oval, pear and emerald seats with jump rings."
+   },
+   {
+    "y": "Y011",
+    "id": "C020",
+    "label": "matched",
+    "stl": "glbr0031",
+    "photo": "glbr0031",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 3.263,
+    "rubric_verdict": "match",
+    "verdict": "match",
+    "judge_verdict": "partial",
+    "gates": {
+     "legibility": 4,
+     "signature": 3
+    },
+    "extraneous_geometry": false,
+    "parts": 4,
+    "seats": {
+     "verdict": "match",
+     "stone_count": 1.0,
+     "seat_shape": 1.0
+    },
+    "rules": [],
+    "silhouette": 0.4981,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 2.75,
+     "motif": 3.5,
+     "stone_layout": 4.0,
+     "proportions": 3.0,
+     "details": 2.75
+    },
+    "reason": "Square box-seat links with side windows and a box clasp match the princess box-link tennis bracelet, but every seat carries a long sideways peg not seen in the reference."
+   },
+   {
+    "y": "Y005",
+    "id": "C027",
+    "label": "cross_negative",
+    "stl": "glbr0020",
+    "photo": "rg180",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 0.0,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 0
+    },
+    "extraneous_geometry": false,
+    "parts": 5,
+    "seats": {
+     "verdict": "different",
+     "stone_count": 0.0,
+     "seat_shape": 0.0
+    },
+    "rules": [],
+    "silhouette": 0.4199,
+    "scores": {
+     "piece_type": 0.0,
+     "silhouette": 0.0,
+     "motif": 0.0,
+     "stone_layout": 0.0,
+     "proportions": 0.0,
+     "details": 0.0
+    },
+    "reason": "Reference is a ring with a seven-stone flower cluster and pear cutouts in the band; candidate is laid-flat bracelet segments of marquise, oval, pear and emerald seats."
+   },
+   {
+    "y": "Y009",
+    "id": "C028",
+    "label": "hard_negative",
+    "stl": "glbr0013",
+    "photo": "glbr0020",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 1.343,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 1
+    },
+    "extraneous_geometry": false,
+    "parts": 7,
+    "seats": {
+     "verdict": "partial",
+     "stone_count": 0.0
+    },
+    "rules": [],
+    "silhouette": 0.1619,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 1.0,
+     "motif": 1.429,
+     "stone_layout": 2.143,
+     "proportions": 1.0,
+     "details": 0.857
+    },
+    "reason": "Reference is a double-chain bracelet with a compact central row of tilted mixed-shape stones; candidate is a full bar-link tennis bracelet of spaced seats including hearts."
+   },
+   {
+    "y": "Y003",
+    "id": "C073",
+    "label": "tripo",
+    "stl": "H7",
+    "photo": "H7",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 3.35,
+    "rubric_verdict": "match",
+    "verdict": "partial",
+    "judge_verdict": "partial",
+    "gates": {
+     "legibility": 4,
+     "signature": 3
+    },
+    "extraneous_geometry": false,
+    "parts": 2,
+    "seats": null,
+    "rules": [
+     "laid-flat: vision MATCH without geometry agreement"
+    ],
+    "silhouette": 0.3647,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 3.0,
+     "motif": 3.5,
+     "stone_layout": 4.0,
+     "proportions": 3.0,
+     "details": 3.0
+    },
+    "reason": "Same hook-heart-flower drop with lace-filigree petals and a solid outer petal layer, but the raised inner filigree flower at the centre is replaced by an open ring with cross wires."
+   },
+   {
+    "y": "Y004",
+    "id": "C081",
+    "label": "matched",
+    "stl": "glbr0013",
+    "photo": "glbr0013",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 3.414,
+    "rubric_verdict": "match",
+    "verdict": "match",
+    "judge_verdict": "match",
+    "gates": {
+     "legibility": 4,
+     "signature": 4
+    },
+    "extraneous_geometry": false,
+    "parts": 7,
+    "seats": {
+     "verdict": "match",
+     "stone_count": 1.0
+    },
+    "rules": [],
+    "silhouette": 0.2577,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 3.0,
+     "motif": 3.714,
+     "stone_layout": 4.0,
+     "proportions": 3.0,
+     "details": 3.0
+    },
+    "reason": "Mixed-shape bar-link tennis bracelet with oval, emerald, heart, pear and round prong seats each on a bar link plus box clasp, matching the reference's alternating fancy shapes."
+   },
+   {
+    "y": "Y010",
+    "id": "C123",
+    "label": "matched",
+    "stl": "glbr0020",
+    "photo": "glbr0020",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 3.3,
+    "rubric_verdict": "match",
+    "verdict": "match",
+    "judge_verdict": "match",
+    "gates": {
+     "legibility": 4,
+     "signature": 3
+    },
+    "extraneous_geometry": false,
+    "parts": 5,
+    "seats": {
+     "verdict": "match",
+     "stone_count": 1.0
+    },
+    "rules": [],
+    "silhouette": 0.2087,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 3.0,
+     "motif": 4.0,
+     "stone_layout": 3.0,
+     "proportions": 3.0,
+     "details": 3.0
+    },
+    "reason": "Segments of tilted marquise, oval, pear and emerald prong seats with end jump rings reproduce the reference's central mixed-shape row on chain, count close."
+   },
+   {
+    "y": "Y002",
+    "id": "C124",
+    "label": "hard_negative",
+    "stl": "glbr0031",
+    "photo": "gpd0006",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 0.0,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 0
+    },
+    "extraneous_geometry": false,
+    "parts": 4,
+    "seats": {
+     "verdict": "partial",
+     "stone_count": 0.0,
+     "seat_shape": 1.0
+    },
+    "rules": [],
+    "silhouette": 0.0921,
+    "scores": {
+     "piece_type": 0.0,
+     "silhouette": 0.0,
+     "motif": 0.0,
+     "stone_layout": 0.0,
+     "proportions": 0.0,
+     "details": 0.0
+    },
+    "reason": "Reference is a four-prong princess solitaire pendant with a V bail; candidate is laid-flat ladder strips of square box seats and clasp parts."
+   },
+   {
+    "y": "Y001",
+    "id": "C134",
+    "label": "cross_negative",
+    "stl": "glbr0031",
+    "photo": "rg112",
+    "laid_flat": true,
+    "photo_cropped": false,
+    "weighted": 0.0,
+    "rubric_verdict": "different",
+    "verdict": "different",
+    "judge_verdict": "different",
+    "gates": {
+     "legibility": 4,
+     "signature": 0
+    },
+    "extraneous_geometry": false,
+    "parts": 4,
+    "seats": null,
+    "rules": [],
+    "silhouette": 0.0814,
+    "scores": {
+     "piece_type": 0.0,
+     "silhouette": 0.0,
+     "motif": 0.0,
+     "stone_layout": 0.0,
+     "proportions": 0.0,
+     "details": 0.0
+    },
+    "reason": "Reference is a domed signet ring with swirl engraving; candidate is laid-flat ladder strips of square box seats with pegs plus box clasp parts."
+   }
+  ]
+ }
+}
