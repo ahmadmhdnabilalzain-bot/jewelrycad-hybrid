@@ -147,7 +147,9 @@ Root causes found by look-dev with Blender 5.1.2:
 
 Round 2 used the alloy F0 itself (0.99, 0.78, 0.44). It fixed the smooth forms, but the textured 18k mermaid turned
 peach-pink, because deep texture compounds the low green/red over several bounces. That is a wrong metal for the
-order, so round 2 was not scored, and the colour moved to the value above.
+order, and the colour moved to the value above. A second Claude session judged round 2 blind on its own
+(`E2_xx`, `exit2_key.json`). Its score was 3/5: the mermaid ACCEPTABLE for the rose cast, the panther hero
+ACCEPTABLE, the other three CATALOGUE.
 
 **Round 3** (render.yml run 39468403912, `renders-gold-v1`). The 20 views were judged blind with shuffled ids
 (`calibrate.py exit --round 3`, keys `E3_xx`, `exit3_key.json`):
