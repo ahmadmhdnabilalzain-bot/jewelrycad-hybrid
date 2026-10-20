@@ -927,16 +927,20 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
 
     reg = SP.SurfaceRegion(tm, region, spacing=0.08, smooth=1.0, outward=outward)
     st = SP.surface_pave(reg, stone_d, skin=skin, back="keep")
+    tri = {k: sum(m.num_tri() for m in getattr(st, k)) for k in ("bases", "cutters", "retainers", "post_cutters")}
+    print(f"pave_sculpted: {len(st.stones)} stones on {man.num_tri()} faces; setting faces {tri}", flush=True)
     paved, chips = SP.apply(man, [st])
+    print(f"pave_sculpted: applied → {paved.num_tri()} faces", flush=True)
     paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
     dec = {}
-    if paved.num_tri() > PAVED_FACES:  # hundreds of seats and beads: millions of faces (a pair's flat layout hit
-        import repair as R             # 6 M and took the runner down, #68 run 10); 2 % volume is the seats' facets
-        paved, dec = R.decimate_clean(paved, PAVED_FACES, max_volume_change=0.02)
-        tol = 0.002
-        while paved.num_tri() > PAVED_FACES and tol <= 0.02:  # still over: manifold3d's own simplify, ≤ 0.02 mm
-            paved, dec = paved.simplify(tol), {"decimated": f"manifold-simplify {tol} mm"}
+    if paved.num_tri() > PAVED_FACES:  # hundreds of seats and beads: up to 11 M faces (a pair's flat layout took
+        tol = 0.002                    # the runner down, #68 runs 7-10). manifold3d's own simplify first (in place,
+        while paved.num_tri() > PAVED_FACES and tol <= 0.05:  # always manifold), ≤ 0.05 mm (printer scale): under a seat's
+            paved, dec = paved.simplify(tol), {"decimated": f"manifold-simplify {tol} mm"}  # 0.45 × D hole
             tol *= 2
+        if paved.num_tri() > PAVED_FACES:
+            import repair as R
+            paved, dec = R.decimate_clean(paved, PAVED_FACES, max_volume_change=0.02)
     stones = []
     for d, fr, kind in st.stones:
         n = fr[:3, 2]
