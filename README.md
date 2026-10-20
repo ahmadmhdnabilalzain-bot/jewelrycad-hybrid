@@ -89,6 +89,11 @@ live here. Nothing important exists only on someone's laptop.
   `pendant.py`, `earring.py` (bails, jump rings, posts, hooks, hinges, box clasps, line bracelets, station bars,
   bangles, pairs). Blind H4/H5/H7 on cast parts: shape score 0.65–0.85 (small H5 butterflies 0.97), H5 has exactly
   the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
+- 🔄 **Multi-part, articulated and paired pieces** (#68, `engine/parts.py`, `analysis/MULTIPART.md`): copies found
+  and split (one generation per pair), the AI mesh segmented at its necks, `DesignSpec.parts`, engineered links,
+  drops and hinged cluster links on real findings (every joint ≥ 0.3), the parts laid out flat, pairs mirrored. All 5
+  multi-part bench pieces: separate castings, castability WARN (never FAIL), 0 fusing pairs. Judge: CB18 MATCH;
+  CB16/CB17 (were DIFFERENT) and CB10/CB23 PARTIAL, held back by the sculpted faces and openwork.
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):

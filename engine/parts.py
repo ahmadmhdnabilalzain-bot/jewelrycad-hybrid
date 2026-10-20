@@ -783,7 +783,7 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18, head_stones
         rings += rs
         joints += js
     jr = F.jump_ring(joint_sizes(karat)["ring_id"], joint_sizes(karat)["ring_wire"], karat).bought
-    bought = [dict(jr, qty=len(rings))] + [b for b in bought if b.get("item") != "jump ring"]
+    bought = ([dict(jr, qty=len(rings))] if rings else []) + [b for b in bought if b.get("item") != "jump ring"]
     asm = Assembly([head_part] + extra + hanging, rings, joints, finds, bought, notes)
     asm.missing = [p["id"] for p in parts if p.get("build") == "engineered" and p["id"] not in
                    {q.name for q in asm.parts}]

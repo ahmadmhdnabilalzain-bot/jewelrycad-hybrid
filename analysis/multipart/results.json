@@ -1,7 +1,23 @@
 {
  "CB16": {
   "verdict": {
-   "verdict": "not judged",
+   "verdict": "partial",
+   "assembled": {
+    "verdict": "partial",
+    "weighted": 2.9
+   },
+   "parts": {
+    "verdict": "match",
+    "weighted": 3.367,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 3.67,
+     "motif": 3.33,
+     "stone_layout": 3.67,
+     "proportions": 3.0,
+     "details": 2.67
+    }
+   },
    "agreement": {
     "all_parts_built": true,
     "every_casting_watertight": true,
@@ -10,7 +26,8 @@
     "castable_flat": true,
     "clearance_cast_in_place": false,
     "silhouette": true
-   }
+   },
+   "geometry_agrees": false
   },
   "castability_flat": "warn",
   "clearance_cast_in_place": "pass",
@@ -109,7 +126,23 @@
  },
  "CB10": {
   "verdict": {
-   "verdict": "not judged",
+   "verdict": "partial",
+   "assembled": {
+    "verdict": "partial",
+    "weighted": 2.5
+   },
+   "parts": {
+    "verdict": "partial",
+    "weighted": 2.5,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 3.0,
+     "motif": 3.0,
+     "stone_layout": 1.0,
+     "proportions": 3.0,
+     "details": 2.0
+    }
+   },
    "agreement": {
     "all_parts_built": true,
     "every_casting_watertight": true,
@@ -118,7 +151,8 @@
     "castable_flat": true,
     "clearance_cast_in_place": true,
     "silhouette": false
-   }
+   },
+   "geometry_agrees": false
   },
   "castability_flat": "warn",
   "clearance_cast_in_place": "pass",
@@ -131,7 +165,23 @@
  },
  "CB23": {
   "verdict": {
-   "verdict": "not judged",
+   "verdict": "partial",
+   "assembled": {
+    "verdict": "partial",
+    "weighted": 2.9
+   },
+   "parts": {
+    "verdict": "match",
+    "weighted": 3.0,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 3.0,
+     "motif": 3.0,
+     "stone_layout": 3.0,
+     "proportions": 3.0,
+     "details": 3.0
+    }
+   },
    "agreement": {
     "all_parts_built": true,
     "every_casting_watertight": true,
@@ -140,7 +190,8 @@
     "castable_flat": true,
     "clearance_cast_in_place": true,
     "silhouette": true
-   }
+   },
+   "geometry_agrees": true
   },
   "castability_flat": "warn",
   "clearance_cast_in_place": "warn",

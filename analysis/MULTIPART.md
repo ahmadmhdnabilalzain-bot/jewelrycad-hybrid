@@ -6,7 +6,18 @@ a 0.037 mm fusing gap). This report covers `engine/parts.py`, the bench run `too
 workflow `multipart` (Ubicloud).
 
 **Answer in one paragraph.**
-RESULT_PARAGRAPH
+- **Construction: done.** Every multi-part bench piece (CB10, CB16, CB17, CB18, CB23) now comes out as separate,
+  watertight castings laid out flat, joined by real findings (jump rings, interlocked eyes, hinge knuckles, posts,
+  a bail, box clasp). Every joint clears by ≥ 0.3. Castability is never FAIL: WARN on all 5 pieces, flat and cast
+  in place, with 0 fusing pairs. Before this, CB16 FAILed on a 0.037 mm fusing gap and CB17's pair came back as
+  one object. A pair costs ONE generation (CB17, CB18).
+- **Judge: the issue's bar is met (≥ PARTIAL, target MATCH); the MATCH target is not, except CB18.** Both former
+  DIFFERENT verdicts are now PARTIAL: CB17 went from 1.30 to 2.6, CB16 from 1.90 to 2.9. CB16 and CB23 are MATCH
+  per part (3.37 and 3.0) but PARTIAL on the assembled view. What still holds the MATCH back is the sculpt, not the
+  parts:
+  - the panther faces under rebuilt pavé (eyes and nose have no settings);
+  - CB10's openwork comes back as relief;
+  - CB23's hinge posts show between the links.
 
 ## 1. What the engine does now (`engine/parts.py`)
 
@@ -41,9 +52,53 @@ The multi-part readings of the complex benchmark are CB10, CB16, CB17, CB18 and 
 (`analysis/bench_complex/readings.json`). The part graph of each is recorded as data in
 `analysis/multipart/part_readings.json` (read from the photos in `analysis/multipart/probe/`).
 
-RESULTS_TABLE
+Run `multipart` 39481118689 (CB16) and 39479258106 / 39477445422 / 39463490117 (the others), Ubicloud. The judge is
+this Claude session scoring the sheets with the calibrated rubric v2 (`analysis/multipart/judgments.json`, ledger
+#35). The verdict is `parts.judge_piece`: the lower of the assembled and the per-part rubric verdicts, a MATCH only
+with geometry agreement.
 
-PIECE_NOTES
+| id | parts | castability (flat) | clearance cast in place | judge assembled / per part | geometry agrees | verdict |
+|---|---|---|---|---|---|---|
+| CB16 | 9 castings, 8 joints (min gap 0.349 mm) | WARN | pass (0 fusing) | 2.9 / 3.367 | no | **PARTIAL** |
+| CB17 | 8 castings, 10 joints (min gap 0.349 mm) | WARN | pass (0 fusing) | 2.6 / 2.858 | no | **PARTIAL** |
+| CB18 | 2 castings, 0 joints (min gap None mm) | WARN | pass (0 fusing) | 3.9 / 3.9 | yes | **MATCH** |
+| CB10 | 1 castings, 0 joints (min gap None mm) | WARN | pass (0 fusing) | 2.5 / 2.5 | no | **PARTIAL** |
+| CB23 | 21 castings, 18 joints (min gap 0.35 mm) | WARN | warn (0 fusing) | 2.9 / 3.0 | yes | **PARTIAL** |
+
+"judge assembled / per part" is the rubric's weighted score (MATCH ≥ 3.0 with motif ≥ 3).
+
+"geometry agrees: no" means one #96 signal failed:
+- CB10, CB17: the assembled silhouette is under 0.49. The photo shows a chain (CB10) or a 3/4 pose with splayed
+  tassels (CB17).
+- CB16: castability reads part of the paved shell as open (see §5).
+
+None of these changes a verdict here: the vision verdicts are already PARTIAL.
+
+| id | before (bench-complex-v1) | now |
+|---|---|---|
+| **CB16** Panthère pendant | DIFFERENT 1.90; drops fused into cups; ring bail; **FAIL**: a 0.037 mm fusing gap | The Tripo head is cut at its necks and the collar: the bail ring (151 mm³) segmented off, the cups cut below the collar. The head is hollowed from the back (1.5 mm wall; 18k weight 69.8 → 27.9 g), with 414 rules-built pavé seats. 7 graduated collet drops (1.5–2.4) hang on jump rings from eyes around the collar arc, and an engineered clip bail hangs on a ring. 9 castings, 8 jump rings bought. Castability WARN, 0 fusing. **PARTIAL** (2.9; per part 3.37) |
+| **CB17** Panthère tassel pair | DIFFERENT 1.30; pair fused; tassels rigid bars; no links or findings | Split into 2 copies, one kept, its head cut from the fused tassels, hollowed (1.2 mm) and paved (140 seats). It carries a post seat + bought post and clip, and 3 tassels on jump rings. Each tassel is cast in place as interlocked eyes (0.399): lacquer / onyx inlay bars, pavé lozenge links, pavé pear drops. The second earring is a copy (mirror score 0.014). 8 castings (22 bodies), 18k pair 16.4 g. WARN, 0 fusing. **PARTIAL** (2.6) |
+| **CB18** Hawaii chandeliers | MATCH 3.40; omega clip absent | The welded original stays one casting (no segmentation). One copy is kept and scaled to 42 mm, with a post seat on the top circle; the post and omega clip are bought. The pair is a copy. WARN, 0 fusing. **MATCH** (3.9) |
+| **CB10** Ramage medallion | not generated | One generation of the photo cropped to the cast part, then a multiview generation: both stopped at the medallion's diameter (half medallions). It was completed by mirroring the symmetric half (`mirror_complete`), kept as one welded casting with Tripo's own bail; the chain is bought. WARN. **PARTIAL** (2.5) |
+| **CB23** floral cluster line | not generated | Nothing to sculpt. One engineered '>' chevron spray link (round centre, 2 marquise + 2 pear petals, 4 round accents, each stone in a GLBR-0020 basket) is hinged to the next by bracelet-scale rivet knuckles (pin 0.8) under the gallery. It is repeated 19× to 175.7 mm for the 177.8 mm order (never scaled), plus a box clasp. 21 castings, 18 hinge pins bought, hinges 0.35. WARN, 0 fusing. **PARTIAL** (2.9; per part 3.0) |
+
+Sheets per piece: `analysis/multipart/<id>/segmentation.jpg` (the Tripo mesh, its copies and segments),
+`sheet_assembled.jpg` (photo vs the assembled hang), `sheet_parts.jpg` (#96: one close-up per part type + the flat
+casting layout), `report.json`, `castability_*.json`.
+
+### What the bench runs taught (fixed here)
+
+- `surface_pave` tessellated beads and seat cutters at the fine default. A paved Tripo head reached 3–11 M faces and
+  took a 32 GB runner down. It now uses `seats.MELEE_TESS`, as `seats.pave_field` does since #85: retainer faces
+  3.37 M → 0.17 M, memory 5.7 → 1.0 GB.
+- `export.metal_report`'s ray wall estimate exhausts memory on a large round part. The bench now passes the wall
+  castability measured (`min_wall_mm`); `export.py` itself is a follow-up.
+- A solid paved head FAILs the flow check (41 hot spots, more than any proven file). Cast heads are shells:
+  `open_back`.
+- The bench's PCA frame lays a tassel sideways and turns a chandelier upside down. Multi-part sheets are drawn in
+  the hang frame.
+- Openwork wires are necks too. Segmenting CB10 cut it into five pieces; welded designs skip segmentation
+  (`weld`).
 
 ## 3. Cost
 
@@ -65,4 +120,19 @@ PIECE_NOTES
 
 ## 5. What is not solved here
 
-RESIDUALS
+- **The judge's MATCH on figurative heads** (CB16, CB17). The parts are right; the face is the problem.
+  - Rebuilt pavé covers the eyes and nose. The reading needs eye and nose settings (pear emerald eyes in prongs, an
+    onyx nose inlay) that the pavé region avoids.
+  - Tripo's CB17 head is soft.
+  - Both belong with the freeform-pavé and figurative-identity work (#69 / #95 follow-ups), not with parts.
+- **CB10's openwork** is relief, not pierced. Lattice regeneration on a sphere is #73's domain. Both of CB10's
+  generations stopped at the diameter: the crop (`analysis/multipart/CB10/tripo_input.jpg`) should be checked
+  before any new spend. 90 of the 120 credits are used.
+- **CB16's paved shell** reads to castability as partly open (4,135 mm², 3 touching micro-bodies after its
+  5-decimal vertex weld), although manifold3d reports it valid. The verdict is WARN, not FAIL, but it should be
+  made clean.
+- **CB23's hinges** show between the links from the top; an articulated hidden-hinge link (the designers' GLBR
+  tab and eye) would hide them.
+- **`export.min_wall_estimate`** needs an embree or bounded ray query (it runs out of memory on round parts).
+- **Jump-ring size.** Two in-plane eyes need a ring ID of 2.25 at 18k, 0.15 above the designer 2.1. An eye turned
+  90° (as the interlock does) would allow the designer ring.
