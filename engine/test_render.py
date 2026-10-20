@@ -210,6 +210,17 @@ assert R.design_verdict(V("reject", *["catalogue"] * 7))["verdict"] == "reject",
 assert R.design_verdict(V("catalogue", "reject"))["approval_views"] == ["v0"]
 assert R.design_verdict([])["verdict"] == "reject"
 
+# --- render_job's per-view verdict: a render_judge REJECT is never offered; with vision only CATALOGUE is ----
+_rv = lambda v: R.RJ.RenderVerdict(v, [], {})
+assert R.view_verdict("catalogue", _rv(R.RJ.REJECT), False) == "reject"
+assert R.view_verdict("catalogue", _rv(R.RJ.ACCEPTABLE), False) == "catalogue", "no vision: the metrics decide"
+assert R.view_verdict("reject", _rv(R.RJ.ACCEPTABLE), False) == "reject"
+assert R.view_verdict("catalogue", _rv(R.RJ.ACCEPTABLE), True) == "reject"
+assert R.view_verdict("catalogue", _rv(R.RJ.CATALOGUE), True) == "catalogue"
+assert R.vision_provider("") is None
+rec = R.RJ.RecordedRenderProvider({"judgments": {}})
+assert R.vision_provider(rec) is rec
+
 # --- the full scene config ---------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -233,6 +244,19 @@ with tempfile.TemporaryDirectory() as tmp:
     assert d["V"][:, 2].min() > 0, "stones sit above the floor"
     assert cfg["floor"] is not None and cfg["world"]["strength"] > 0
     assert all(Path(c["out"]).suffix == ".png" for c in cfg["cameras"])
+
+    # gem / metal silhouettes for render_judge's containment pre-check (#162)
+    hero = cfg["cameras"][0]
+    gm, mm = R.object_masks(cfg, hero, 256)
+    assert gm.shape == mm.shape == (256, 256) and gm.any() and mm.any()
+    assert R.RJ.gem_containment(gm, mm) >= R.RJ.MIN_GEM_CONTAINED, "seated stones sit on the metal"
+    share = mm.mean()
+    assert 0.05 < share < 0.6, share  # framed at FRAMING["area"] of the bounding box, the ring fills less
+    ys, xs = np.nonzero(mm)
+    assert abs((xs.mean() + 0.5) / 256 - 0.5) < 0.15 and abs((ys.mean() + 0.5) / 256 - 0.5) < 0.15, "centred by the shift"
+    fg = R.silhouette_mask(d["V"] + 16 * np.asarray(hero["rotation"])[:, 0], d["F"], hero, 256)  # 16 mm to the right
+    assert R.RJ.gem_containment(fg, mm) < 0.5, "a gem moved off the piece floats"
+    assert R.object_masks({"objects": [o for o in cfg["objects"] if o["name"] == "metal"]}, hero, 64) == (None, None)
 
     # export package / manifest input
     man = tmp / "x_manifest.json"

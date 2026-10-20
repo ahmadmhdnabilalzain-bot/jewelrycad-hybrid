@@ -37,6 +37,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
+import render_judge as RJ  # noqa: E402
 from export import CUTS, Stone, _frame, _outline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -741,6 +742,62 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     }
 
 
+def silhouette_mask(V: np.ndarray, F: np.ndarray, cam: dict, size: int) -> np.ndarray:
+    """Boolean silhouette (size x size, rows top to bottom) of a posed mesh seen by a scene.json camera: every
+    triangle projected with the camera's lens and shift and filled. Not occlusion-aware, which is what the gem
+    containment check needs (a gem behind a prong is still inside the piece)."""
+    from PIL import Image, ImageDraw
+    uv = project(np.asarray(V, float), np.asarray(cam["location"]), np.asarray(cam["rotation"]), cam["lens_mm"],
+                 cam["sensor_mm"])
+    sx, sy = cam["shift"]
+    xy = np.c_[(uv[:, 0] - sx + 0.5) * size, (0.5 - (uv[:, 1] - sy)) * size]
+    im = Image.new("1", (size, size), 0)
+    dr = ImageDraw.Draw(im)
+    for tri in xy[np.asarray(F)]:
+        dr.polygon([tuple(p) for p in tri], fill=1)
+    return np.array(im, bool)
+
+
+def object_masks(cfg: dict, cam: dict, size: int) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """(gem mask, metal mask) for one view, from the meshes build_scene wrote; (None, None) without gems."""
+    gems = [o for o in cfg["objects"] if o["material"]["type"] == "gem"]
+    if not gems:
+        return None, None
+    metal = [o for o in cfg["objects"] if o["material"]["type"] == "metal"]
+
+    def union(objs):
+        m = np.zeros((size, size), bool)
+        for o in objs:
+            d = np.load(o["mesh"])
+            m |= silhouette_mask(d["V"], d["F"], cam, size)
+        return m
+    return union(gems), union(metal)
+
+
+def vision_provider(spec=None):
+    """The render judge's vision provider: an RenderVisionProvider, a recorded-judgments JSON path, "anthropic"
+    (launch, ledger #35), or None/"" (development default: $JOB_RENDER_VISION, else no vision)."""
+    spec = os.environ.get("JOB_RENDER_VISION", "") if spec is None else spec
+    if not spec:
+        return None
+    if not isinstance(spec, str):
+        return spec
+    if spec == "anthropic":
+        return RJ.AnthropicRenderProvider()
+    return RJ.RecordedRenderProvider(spec)
+
+
+def view_verdict(metric_verdict: str, judged: RJ.RenderVerdict, has_vision: bool) -> str:
+    """The gate's per-view verdict. A render_judge REJECT (failed pre-check, or vision) is never offered. With
+    vision, only a render_judge CATALOGUE is catalogue; without it (development) the calibrated metrics decide,
+    as before #162."""
+    if judged.verdict == RJ.REJECT:
+        return "reject"
+    if has_vision:
+        return "catalogue" if judged.verdict == RJ.CATALOGUE else "reject"
+    return metric_verdict
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Running Blender
 # ---------------------------------------------------------------------------------------------------------
@@ -919,9 +976,10 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
-def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True) -> dict:
+def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
-    also written to out_dir/render_report.json."""
+    also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
+    from the posed meshes, the vision rubric when `vision` is a provider); see `view_verdict`."""
     out_dir = Path(out_dir)
     cmd = find_blender()
     if cmd is None:
@@ -960,8 +1018,20 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True)
                 ranges, exempt = judge_ranges(cfg["metal"])
                 q = J.judge_render_quality(png, ranges)
                 strict = J.judge_render_quality(png)
-                row.update(verdict=q.verdict, failures=q.failures, metrics=q.metrics, exempt=exempt,
-                           verdict_strict=strict.verdict)
+                gm, mm = object_masks(cfg, c, cfg["render"]["size"] * c.get("percent", 100) // 100)
+                vj = None
+                if vision is not None:
+                    from PIL import Image
+                    vj = vision.judge_render(Image.open(png), METALS[cfg["metal"]]["label"], bool(job.stones),
+                                             key=f"{job.name}/{c['name']}")
+                rj = RJ.judge_render(png, vj, ranges=ranges, gem_mask=gm, metal_mask=mm)
+                row.update(verdict=view_verdict(q.verdict, rj, vj is not None), metric_verdict=q.verdict,
+                           failures=q.failures + [f for f in rj.reasons if f not in q.failures],
+                           metrics=q.metrics, exempt=exempt, verdict_strict=strict.verdict,
+                           render_judge={"verdict": rj.verdict, "reasons": rj.reasons,
+                                         "precheck": rj.signals["precheck"]["values"] | {
+                                             "failures": rj.signals["precheck"]["failures"]}})
+                row["render_judge"]["precheck"].pop("metrics", None)
             report["views"].append(row)
         frames = [Path(c["out"]) for c in cfg["cameras"] if c["name"].startswith("turn_")]
         if frames:
@@ -1012,21 +1082,23 @@ def job_renders(report: dict, out_dir) -> list[Path]:
 
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
-               kind: str | None = None) -> list[Path]:
+               kind: str | None = None, vision=None) -> list[Path]:
     """engine/job.py step 12: the cast mesh + its `export.Stone` gems → render_01.png … (hero first) in out_dir,
     plus render_report.json with every view's judge verdict and the design gate. `metal` is a job.py gold
     colour (yellow/rose/white), a render key or an export alloy key; `karat` picks the karat alloy. preset
-    defaults to $JOB_RENDER_PRESET or "final". `exposure` and `reframe` come from the retry ladder."""
+    defaults to $JOB_RENDER_PRESET or "final". `exposure` and `reframe` come from the retry ladder. `vision`: see
+    `vision_provider` (default $JOB_RENDER_VISION); a view the render judge REJECTs is never offered."""
     job = RenderJob(mesh, list(gems or []), metal_key(metal, karat), kind=kind,
                     preset=preset or os.environ.get("JOB_RENDER_PRESET", "final"), turntable=turntable,
                     name=name, exposure=float(exposure), reframe=bool(reframe))
-    rep = render(job, out_dir)
+    vision = vision_provider(vision)
+    rep = render(job, out_dir, vision=vision)
     kind = rep["kind"]
     gate = job_gate(rep["views"], kind)
     alts = list(ALT_VIEWS.get(kind, {}))
     if gate["verdict"] != "catalogue" and gate["hero"] is not None and alts:
         job.views, job.turntable = alts, 0  # re-shoot: the alternate angles, into the same folder, then judge the union
-        rep2 = render(job, out_dir)
+        rep2 = render(job, out_dir, vision=vision)
         rep["views"] += rep2["views"]
         rep["render_s"] = round(rep["render_s"] + rep2["render_s"], 1)
         rep["catalogue"] = sum(v["verdict"] == "catalogue" for v in rep["views"])
