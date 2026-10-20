@@ -23,7 +23,7 @@ import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL whose max extent is under 8 is in cm
+CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL under 8 may be in cm; engine/units.py decides (issue #89)
 EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 
 
@@ -32,15 +32,19 @@ EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 def load_mesh(path, units='auto'):
     """Load any mesh file as one Trimesh, unprocessed (vertices not merged yet; `weld` does that).
 
-    units: 'auto' (STL with max extent < 8 → cm → ×10), 'mm', 'cm', or 'none' (keep file units, e.g. Tripo GLB).
+    units: 'auto' (STL under 8 → engine/units.py: cm ×10 unless its walls read as a mm stud), 'mm', 'cm', or
+    'none' (keep file units, e.g. Tripo GLB).
     The scale applied is stored in mesh.metadata['unit_scale'].
     """
     path = Path(path)
     loaded = trimesh.load(path, force='mesh', process=False)
     mesh = trimesh.Trimesh(loaded.vertices, loaded.faces, process=False)  # drop UV/visuals
     scale = 1.0
-    if units == 'cm' or (units == 'auto' and path.suffix.lower() == '.stl' and mesh.extents.max() < CM_MAX_EXTENT):
+    if units == 'cm':
         scale = 10.0
+    elif units == 'auto' and path.suffix.lower() == '.stl' and mesh.extents.max() < CM_MAX_EXTENT:
+        from units import detect  # extent + mean wall: a genuine mm stud under 8 mm stays mm (issue #89)
+        scale = detect(mesh.triangles)[0]
     if scale != 1.0:
         mesh.apply_scale(scale)
     mesh.metadata['unit_scale'] = scale

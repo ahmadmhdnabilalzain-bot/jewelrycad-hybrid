@@ -591,7 +591,7 @@ def thin_area(mesh):
     C = module('castability')
     if C is None:
         return None
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
     return float(((rep.get('checks') or {}).get('thickness') or {}).get('thin_area_mm2', {}).get('below_fail', 0.0))
 
 
@@ -674,7 +674,7 @@ def step_lighten(mesh, karat, version, spec):
 
 def step_castability(mesh):
     C = _need('castability', 'PR #36')
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
     return rep, rep
 
 
