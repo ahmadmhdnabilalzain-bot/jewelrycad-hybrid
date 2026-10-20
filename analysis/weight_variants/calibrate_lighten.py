@@ -22,6 +22,8 @@ import lighten as L  # noqa: E402
 
 # the 197 mm link bracelet d_91 needs ~14 GB at the default 30 M voxels: MAX_VOXELS=12e6 runs it in 15 GB
 L.RULES["max_voxels"] = float(os.environ.get("MAX_VOXELS", L.RULES["max_voxels"]))
+# KARATS=18k runs one karat per process: the sunflower peaks at ~9 GB per karat, and four in one process exceed 15 GB
+KARATS = os.environ["KARATS"].split(",") if os.environ.get("KARATS") else list(L.KARATS)
 
 # key → (category for the frame, piece type: the blind photo reading's type; designer-only files by analyst notes)
 FILES = {
@@ -55,7 +57,7 @@ def run(args):
         f = L.prepare(mesh, cat)
         openwork = L.has_openwork(None, ptype)
         rows = []
-        for karat in L.KARATS:
+        for karat in KARATS:
             v = L.versions(None, karat, cat, ptype, field_=f, openwork=openwork)
             rec, light = v["recommended"], v["lightest"]
             if karat == "18k":
@@ -77,11 +79,11 @@ def main():
     rep, out = sys.argv[1], sys.argv[2]
     keys = sys.argv[3:] or [k for k in FILES if os.path.exists(os.path.join(rep, k + ".stl"))]
     os.makedirs(out, exist_ok=True)
-    done = set()
+    done = set()  # (key, karat) already in the results: a re-run resumes per karat
     res = os.path.join(out, "lighten_results.jsonl")
     if os.path.exists(res):
-        done = {json.loads(x)["key"] for x in open(res) if '"error"' not in x}
-    jobs = [(k, os.path.join(rep, k + ".stl"), out) for k in keys if k not in done]
+        done = {(r["key"], r["karat"]) for r in map(json.loads, open(res)) if "error" not in r}
+    jobs = [(k, os.path.join(rep, k + ".stl"), out) for k in keys if any((k, c) not in done for c in KARATS)]
     with Pool(int(os.environ.get("WORKERS", "3")), maxtasksperchild=1) as pool, open(res, "a") as fh:
         for rows in pool.imap_unordered(run, jobs):
             for r in rows:
