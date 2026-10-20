@@ -312,3 +312,41 @@ Phase 2 exit. This session did not open the targets, as instructed.
    a fallback.
 3. Widen the shank archetypes with out-of-sample files: a thin wire under a cocktail-style head (ring008), a
    heavy figurative signet (dragon 2.4 T), and an all-openwork band (sunflower).
+
+## 10. Pavé counts measured, not counted (#91, rubric v3)
+
+The first synthetic readings (PR #61, `analysis/synth/readings.json`) missed **every** pavé field count, by
+−33 % to +54 %; §6 found the same on the complex photos (CB09 207 vs 127). Counting 20–400 melee from a photo does
+not work. A reader can instead measure two things reliably: the field's extent and the melee size.
+
+**Rubric v3, rule 12** (`engine/understand.py`): the reader gives `field_rel`, the extent of the field edge to edge
+of its outermost stones in `size_ref` units (`[along]` for a row, `[along, across]` for a field, plus an optional
+fill fraction for a non-rectangular outline). `engine/stone_count.py` then derives the count from the pitch rule
+`seats.pave_field` builds with (stone + 0.05, hex packing), and `understand.parse_spec` replaces the eye count and
+says so in `notes`. Readings without `field_rel` (all recorded ones so far) are unchanged.
+
+**Check on the 4 failed synthetic cases** (`uv run python analysis/understanding/pave_counts.py`). The true field is
+laid with `seats.py`'s own layout; "exact" measures it edge to edge; "±5 %" is the worst of the four sign
+combinations of a 5 % error on each extent; "reader's size" keeps exact extents but uses the melee size the
+recorded reading gave.
+
+| case | true | eye | eye err | exact | ±5 % extents (worst) | reader's melee size |
+|---|---|---|---|---|---|---|
+| C0015 cyl 19.5×2.7 mm, 1.4 mm | 26 | 40 | +54% | 26 (+0%) ✓ | 24 (-8%) ✓ | 28 (+8%) ✓ |
+| C0076 flat 10.2×7.4 mm, 1.15 mm | 56 | 80 | +43% | 56 (+0%) ✓ | 56 (+0%) ✓ | — |
+| C0120 flat 11.0×8.3 mm, 1.0 mm | 90 | 60 | -33% | 90 (+0%) ✓ | 81 (-10%) ✓ | 90 (+0%) ✓ |
+| C0162 cyl 10.1×3.6 mm, 1.3 mm | 21 | 30 | +43% | 21 (+0%) ✓ | 21 (+0%) ✓ | 36 (+71%) ✗ |
+
+- Measured extents give the count within ±10 % in 4 of 4 cases, against 0 of 4 by eye.
+- **The remaining error is the melee size.** C0162's reading gave 0.07 × ID where the truth is 0.092, a 24 % size
+  error, and the count goes with the inverse square of the pitch. Rule 12 therefore asks for the melee size
+  carefully; melee snap to the calibrated sizes in `recommend.py` afterwards.
+- `engine/test_stone_count.py` checks that measuring a built field and deriving gives back exactly the built count
+  (96 fields), and that a 5 % misread of either extent stays within the tolerance on fields of 20+ stones.
+- **Halos stay counted.** `stone_count.halo_count` gives the ring `seats.halo_head` would lay, but on the recorded
+  training readings it would have turned rg168's correct 10 into 9 and H4's 42 (three halo stations) into 15.
+
+**Caveat.** These are the extents of known synthetic fields, not new blind readings. The rule is calibrated only
+when a fresh blind reading with `field_rel` is scored. Once PR #61 merges, add those readings to
+`analysis/synth/readings.json` (at least 3 per pavé block) and score them with
+`uv run python engine/synth.py rescore-understand`.

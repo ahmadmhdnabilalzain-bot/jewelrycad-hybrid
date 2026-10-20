@@ -22,13 +22,15 @@ from typing import Protocol
 from PIL import Image
 
 import design_spec as D
+import stone_count
 
 READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 
 # v1 = the procedure the blind readings in readings.json were made with (written down right after them).
 # v2 = v1 + the lessons of analysis/UNDERSTANDING_CALIBRATION.md §4 (rule 11). v2 has not yet been tested on a
 # blind set; the next blind readings must use it and be scored before it is called calibrated.
-RUBRIC_VERSION = 2
+# v3 = v2 + rule 12: pavé and halo melee are measured, not counted (#91, engine/stone_count.py).
+RUBRIC_VERSION = 3
 
 READING_RUBRIC = """\
 You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
@@ -93,6 +95,17 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
     - Repeats around a band: count them from the visible angular spacing (120 deg apart = 3), never assume 4.
     - Size stones from their WIDTH across the finger; an east-west stone's long side is along the band only if
       it reads so in the photo.
+12. PAVE MELEE IS MEASURED, NOT COUNTED (v3; issue #91: eye counts of fields missed by 30-55 %).
+    - For a pave field or bead-set row give field_rel: its extent edge to edge of the outermost stones, in the
+      same units as size_rel (rings: / finger ID): [along] for one row, [along, across] for a field, plus a
+      third value, the fill fraction of that rectangle, when the outline is not rectangular (ellipse 0.785).
+      Along a curved band, `along` is the arc length on the outer surface (fraction of the circumference x
+      pi x (ID + 2 x band thickness)). Give the melee size_rel carefully: the count follows from both. Non-rings:
+      give size_rel against the same size_ref as field_rel, besides size_mm_est, so the field can be scaled.
+    - Put your eye estimate in count; the engine replaces it by the count of the pitch rule (stone + 0.05,
+      hex packing), the way the field is built. Separate fields (two pave shoulders) are separate groups,
+      each with its own field_rel.
+    - Halos stay counted (they are few): count the visible half one by one and mirror it.
 """
 
 
@@ -103,11 +116,13 @@ class UnderstandProvider(Protocol):
 
 
 def parse_spec(data: dict) -> D.DesignSpec:
-    """dict → validated, finalized DesignSpec (raises ValueError listing every problem)."""
+    """dict → validated, finalized DesignSpec (raises ValueError listing every problem). Pavé counts the
+    reader measured instead of counting (`field_rel`) are derived here (#91)."""
     spec = D.finalize(D.from_dict(data))
     errors = D.validate(spec)
     if errors:
         raise ValueError("invalid DesignSpec: " + "; ".join(errors))
+    stone_count.apply(spec)
     return spec
 
 
