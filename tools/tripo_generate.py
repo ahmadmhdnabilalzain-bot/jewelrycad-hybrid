@@ -189,7 +189,7 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=
 #    geometry options}: the server reuses step 1's four views; the source task must be `success`.
 # The docs publish no per-task price (they say: read credits_consumed); costs are measured from the balance.
 VIEWS = ('front', 'left', 'back', 'right')
-CREDITS_MULTIVIEW = 80  # planning estimate for both steps, until observed (see analysis/multiview/)
+CREDITS_MULTIVIEW = 50  # observed 2026-10-20: image-to-multiview 10 + multiview-to-model 40 (analysis/multiview/)
 
 
 def multiview_body(file_token):

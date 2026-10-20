@@ -1,7 +1,7 @@
 # Complex designs, hidden sides: single-image vs Tripo multiview (image-to-multiview → multiview-to-model) on
 # 3 FIGURATIVE TRAINING pairs (mermaid, panther, dragon from release training-data-v1). Never touches the blind
 # holdout: only the 3 named training photos and STLs are extracted.
-# Stages (analysis/multiview/request.json "stages", or the workflow_dispatch input), in this order:
+# Stages (the workflow_dispatch input, else analysis/multiview/request.json "stages"), in this order:
 #   docs:     save the Tripo V3 API docs pages the multiview code relies on (no key, no credits)
 #   probe:    balance vs the credits the plan still needs (no credits; fails if short)
 #   generate: paid; resumable (task.json written before polling, existing outputs fetched from the release first)
@@ -16,9 +16,8 @@ on:
         description: comma-separated stages (docs, probe, generate, score)
         required: false
         default: probe
-  push:
-    branches: [claude/wonderful-cerf-8zpzp2]
-    paths: [analysis/multiview/request.json]
+  # The push trigger used for the 2026-10-20 runs (branch claude/wonderful-cerf-8zpzp2, path
+  # analysis/multiview/request.json) is removed, so merging cannot spend credits; dispatch by hand only.
 
 permissions:
   contents: write
