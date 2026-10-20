@@ -101,9 +101,33 @@ The calibration ran on Ubicloud, in 6 shards with BiRefNet masks, and needed no 
 - **Workflow fix:** the report commit is now rebased onto the branch before pushing. In run 2 the branch had
   moved while the shards ran, so the commit was rejected; this table is taken from the job log.
 
-### Run 3 (area-weighted crop + `framing_cut`; `analysis/photo_gate/report.md`)
+### Run 3 (area-weighted crop + `framing_cut`; workflow run 39416503946, `analysis/photo_gate/report.md`): **PASS**
+- **Real photos:** **43/43 pass** (36 training images and the 7 holdout photos).
+- **Degradations:** **252/252 caught with the right reason.** Every one of the 7 degradations scores 36/36.
+- **Margins** (worst real photo vs the least damaged copy that check alone catches; every crop is caught by at
+  least one of the three framing measures):
 
-RUN3_RESULTS
+  | check | limit | worst real photo | least damaged copy |
+  |---|---|---|---|
+  | resolution (px) | ≥ 240 | 362 | 175 |
+  | blur σ (px) | ≤ 2.6 | 0.53 | 2.86 |
+  | mean lum | ≥ 0.10 | 0.35 | 0.049 |
+  | white share | ≤ 0.30 | 0.157 | 0.402 |
+  | skin over hull | ≤ 0.50 | 0.246 | 0.587 |
+  | objects | ≤ 4 | 3 | 6 |
+  | edge share | ≤ 0.04 | 0.026 | 0.034 |
+  | widest edge run | ≤ 0.20 | 0.046 | 0.060 |
+  | framing_cut (strokes) | ≤ 1.8 | 0.81 | 1.26 |
+
+- **Known limits:**
+  - **Framing:** the thinnest margins are in the framing measures, since a chain leaving the frame and a cut
+    through a thin piece look alike at the edge.
+  - **Skin:** detection reads up to 0.25 on yellow gold. A hand that covers part of a ring, rather than most of
+    it, therefore relies on the understanding step's `occluded_fraction`.
+  - **Separate items:** pixels cannot tell several views of one piece from several different items, so
+    `distinct_items` from the view reading decides that.
+  - **Next:** fresh real customer photos, especially worn and occluded ones, become regression cases as they
+    arrive (ledger #49).
 
 ## Integration
 
