@@ -18,6 +18,7 @@ live here. Nothing important exists only on someone's laptop.
 | Proof those rules were independently re-measured | [`analysis/audit/AUDIT.md`](analysis/audit/AUDIT.md) |
 | How a designer got from a specific photo to a specific STL (the engine's playbook) | [`analysis/pairs/`](analysis/pairs/) (`GROUP_*.md` first) |
 | Phase 0: how good Tripo really is (scored blind) | [`analysis/PHASE0_RESULTS.md`](analysis/PHASE0_RESULTS.md) |
+| Phase 3: the end-to-end ring job and its blind test | [`analysis/PHASE3_RESULTS.md`](analysis/PHASE3_RESULTS.md) |
 | Phase 4: pendants, earrings, bracelets, bangles (calibration + H4/H5/H7 blind) | [`analysis/PHASE4_RESULTS.md`](analysis/PHASE4_RESULTS.md) |
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
@@ -50,6 +51,10 @@ live here. Nothing important exists only on someone's laptop.
   (`analysis/PHASE0_RESULTS.md`).
 - ✅ **Phase 0b: clean Tripo input.** Preprocessing + `enable_image_autofix` removed the floor sheets: ring
   chamfer 0.60 → 0.39 mm, judge 4/4 rings MATCH (`analysis/PHASE0B_RESULTS.md`).
+- 🔄 **Phase 3: end-to-end ring job** (`engine/job.py`, Actions → `job`): photo + size + karat + weight version +
+  stone type → STL, 3DM, spec sheet, renders, `job_report.json`. Blind test on H1/H2/H3/H6: ID exact 4/4, castable
+  4/4, design MATCH 3/4, but weight within ±20 % only 2/4 (stones modelled as metal, heavy shank sections), so the
+  exit is **not met** yet. Renders are a stub until Phase 3b lands.
 - 🔄 **Phase 1: deterministic core.** Modules merged; the integration and exit test are in PR #39.
   - ✅ `engine/repair.py`: all 7 raw Tripo meshes → watertight (`analysis/REPAIR_RESULTS.md`).
   - ✅ `engine/shank.py`: Ring021, ADCAD-323 and rg154 resized to US 5/7/9/12; ID error ≤ +0.010 mm
