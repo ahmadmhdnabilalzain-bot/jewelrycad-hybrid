@@ -944,7 +944,8 @@ def deepen(linear: np.ndarray, color, t: float, mask: np.ndarray | None = None) 
     return out
 
 
-def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, mask: np.ndarray | None = None) -> float:
+def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, mask: np.ndarray | None = None,
+                 meter_target: float = METER_TARGET) -> float:
     """Extra bounces t in [0, DEEPEN_MAX] at which the metered view's mid-tone metal saturation reaches `target`."""
     step = max(1, linear.shape[0] // 512)
     sub = linear[::step, ::step]
@@ -956,7 +957,7 @@ def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, ma
 
     def sat(t):
         d = deepen(sub, color, t)
-        return midtone_saturation(develop(d[m][None], meter(d, base))[0, :, :3])
+        return midtone_saturation(develop(d[m][None], meter(d, base, meter_target))[0, :, :3])
 
     if sat(0.0) >= target:
         return 0.0
@@ -970,13 +971,13 @@ def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, ma
 
 
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
-                depth: tuple | None = None) -> float:
+                target: float = METER_TARGET, depth: tuple | None = None) -> float:
     """`depth` = (color, t, mask): `deepen` the linear image first (t from `deepen_meter`)."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
-    e = (meter(lin, base) if metering else base) + offset
+    e = (meter(lin, base, target) if metering else base) + offset
     out = develop(lin, e)
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1079,14 +1080,17 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         timings = json.loads((work / "timings.json").read_text())
         exposures, depths, turn = {}, {}, None
         mt = METALS[cfg["metal"]]
+        target = mt.get("meter", METER_TARGET)
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
             depth = None
             if c["name"].startswith("turn_"):  # one exposure and depth for the whole turntable, from its first frame
                 if turn is None:
                     lin = np.load(c["linear_out"])
-                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base) if mt.get("deepen_sat") else 0.0
-                    turn = (meter(deepen(lin, mt["color"], t), base), t)
+                    t = 0.0
+                    if mt.get("deepen_sat"):
+                        t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, None, target)
+                    turn = (meter(deepen(lin, mt["color"], t), base, target), t)
                 depth = (mt["color"], turn[1], None) if turn[1] else None
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
                                 depth=depth)
@@ -1094,10 +1098,11 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                 if mt.get("deepen_sat"):
                     lin = np.load(c["linear_out"])
                     mm = object_masks(cfg, c, lin.shape[0])[1]  # metal only: stones keep their colour
-                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, mm)
+                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, mm, target)
                     depth = (mt["color"], t, mm) if t else None
                     depths[c["name"]] = t
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, depth=depth)
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
+                                depth=depth)
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
