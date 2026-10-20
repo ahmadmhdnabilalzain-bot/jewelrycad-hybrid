@@ -1,0 +1,32 @@
+{
+ "file": "release:tripo/H6.glb",
+ "units": "scaled \u00d727.0334",
+ "input_faces": 1988185,
+ "degenerate_faces": 0,
+ "verdict": "fail",
+ "reason": "no closed solid shell",
+ "open_surfaces": [
+  {
+   "faces": 1980104,
+   "area_mm2": 839.35,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 2,
+   "extent_mm": 26.492,
+   "centre": [
+    -0.012,
+    2.725,
+    -0.018
+   ]
+  }
+ ],
+ "debris_dropped": 58,
+ "checks": {
+  "print": {
+   "verdict": "fail",
+   "reasons": [
+    "no closed solid: zero-thickness surfaces only"
+   ],
+   "open_surface_area_mm2": 839.35
+  }
+ }
+}
