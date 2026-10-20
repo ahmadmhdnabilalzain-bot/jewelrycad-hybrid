@@ -1,0 +1,449 @@
+# Pro CAD tool / operation  ->  parameters (with defaults and sources)  ->  how our engine implements it.
+#
+# Each entry under `ops` is one canonical operation id used by recipes.yaml.
+#   pro_tools : the command that does it in each package (MG = MatrixGold, RG = RhinoGold 6,
+#               RA = RhinoArtisan (RhinoGold's successor), RH = plain Rhino, GH = Grasshopper/Peacock)
+#   params    : name -> {value, unit, src, basis, note}
+#       basis = doc_default       the vendor documents this as the tool's default
+#               tutorial_example  value used in an official tutorial/exercise (not a default)
+#               standard          a manufacturing / setting standard (casting house, Stuller, bench)
+#               measured          measured on our designer STLs (analysis/), founder ground truth
+#               engine            our choice where sources are silent or conflict (see README §6)
+#       Where `measured` and a pro `standard` disagree, the engine default is the measured value
+#       (founder decision 2026-10-20: designer files are production-proven floors); the pro value is
+#       kept under `pro:` for reference.
+#   impl      : library + calls we use (CadQuery = cq, manifold3d = m3d, trimesh = tm, rhino3dm = r3)
+#   module    : engine module that owns it (engine/*.py; owned by other sessions, named here as the contract)
+#
+# Units: mm, degrees, fractions (0-1) unless stated. ID = ring inner diameter.
+
+ops:
+
+  # ===================================================================== RING RAIL / SHANK
+  ring_rail:
+    what: The finger-size circle that everything else hangs on (the "rail"). Every ring build starts here.
+    pro_tools:
+      MG: gvRingRail (Finger Size + Region; regions US, UK, CH, DE, EU, FI, FR, HK, JP, PT, TW, mm/in diameter or circumference)
+      MG_variants: gvBypassRingRail (X/Y Bend), gvCathedralRingRail (Bridge, Top Thickness), gvOutsideRingRail (Top/Side/Bottom Thickness at 12/3-9/6 o'clock), gvSplitShank, Matching Band Rail (3.11)
+      RG: Gauge / Ring Size Creator (size by diameter or circumference; Cylinder; Angle = open circle; Gem Plane at a distance above the circle); Advanced Ring Curve
+      RH: Circle (diameter = ID) in the Front (XZ) plane
+    params:
+      size_system: {value: US, src: [MG19, RG6], basis: tutorial_example, note: "RG6 ships 4 regions (EU, UK, USA, JP); users add size->diameter tables"}
+      id_from_us: {value: "ID = 11.63 + 0.8128 * US", unit: mm, src: [G_CLASSIC], basis: standard}
+      default_size: {value: null, src: [MGQS, G_FIG], basis: engine, note: "MG default not documented (Quick Start later sets size 9). Engine never defaults: size is a required input"}
+    impl: "math only: circle radius ID/2 in the XZ plane, finger axis = Y (PLAN.md canonical frame). cq.Workplane('XZ').circle(ID/2) when a wire is needed"
+    module: engine/shank.py
+
+  profile_place:
+    what: Place cross-section profiles on the rail at chosen positions (12 o'clock top, 6 o'clock bottom, shoulders).
+    pro_tools:
+      MG: gvProfilePlacer (Profile Position 0-100 % of rail, Width, Height, Mirror, Placement Method, library profile, Activate Auto Sweep)
+      RG: "Ring Wizard (up to 38 profiles: Position, Rotation, Vertical Rotation, Height, Width, Solid/Thickness), Shank (3 profiles top/middle/bottom), Dynamic Profile (+ caps none/flat/rounded)"
+      RA: Classic shank (top/middle/bottom width x height)
+    params:
+      position_top: {value: 0.0, unit: fraction, src: [MGQS], basis: tutorial_example, note: "0/1 = 12 o'clock (under the head), 0.5 = 6 o'clock (bottom)"}
+      position_bottom: {value: 0.5, unit: fraction, src: [MGQS], basis: tutorial_example}
+      profile_count: {value: 3, src: [RG6, RA_SHANK], basis: doc_default, note: "top / middle(shoulder) / bottom; MG Quick Start uses 2 (top mirrored + bottom)"}
+      top_height_example: {value: 2.4, unit: mm, src: [MGQS], basis: tutorial_example}
+      bottom_height_example: {value: 1.7, unit: mm, src: [MGQS], basis: tutorial_example, note: "'to give our ring a taper'"}
+      inside_shape: {value: flat, src: [CONV, G_CLASSIC], basis: measured, pro: "RG6/RA offer Solid | Comfort | Heavy Comfort", note: "flat in 7/7 classic + 9/9 rose-gold; comfort crown ~0.5 only on the 9 mm scroll band (G_FIG)"}
+      bottom_w_by_archetype:
+        value: {wire: 1.0, fashion_thin: 1.43, solitaire_classic: 2.8, row_band: 2.07, signet_women: 1.66, signet_men: 5.0, wide_band: 9.0}
+        unit: mm
+        src: [G_CLASSIC, G_ROSE, G_FIG, CONV]
+        basis: measured
+      bottom_t:
+        value: {fashion_thin: 1.0, classic: 1.7, wire: 1.1}
+        unit: mm
+        src: [CONV, G_CLASSIC, G_ROSE]
+        basis: measured
+        pro: "Stuller: shank profile height >= 1.7 (older guide), production may remove up to 0.2 (STULLER_STD, STULLER_OLD); Materialise band >= 1.0"
+      taper_to_head:
+        value: {w_factor: [1.0, 2.3], t_factor: [1.0, 1.6]}
+        src: [G_CLASSIC, G_ROSE]
+        basis: measured
+        note: "constant (Ring021, Five-Stone) or lofted wider/thicker to the head (ADCAD 1.7x, R46 1.45x, Stark 2.3x)"
+      edge_round: {value: 0.1, unit: mm, src: [G_ROSE], basis: measured}
+    impl: "cq: build each profile as a 2D wire (rect w x t with edge fillet, D-shape, or library polyline) on a Plane whose normal is the rail tangent and whose x-axis is the finger axis Y, origin at radius ID/2 (inner face on the rail)"
+    module: engine/shank.py
+
+  shank_sweep:
+    what: Sweep the placed profiles along the rail into the shank solid (the 'shank builder').
+    pro_tools:
+      MG: gvProfileSweep1 ('Profile Sweep 1 with End Caps'), gvProfileSweep2
+      RG: Ring Wizard / Shank / Ring by Curve (Top, Bottom, Side, Side-top, Side-bottom)
+      RH: Sweep1 / Sweep2 (cross-sections must be ordered from rail start; MCNEEL_SWEEP2), Cap
+    params:
+      sweep_arc_open_under_head: {value: [60, 100], unit: deg, src: [G_CLASSIC], basis: measured, note: "shoulders leave the bore at about +-30..50 deg; the head sits in the gap"}
+      sections_min: {value: 3, src: [RG6], basis: doc_default}
+    impl: "cq.Solid.sweep_multi(section_wires, path, makeSolid=True, isFrenet=False) (= Workplane.sweep(path, multisection=True)) over 3-7 section wires (bottom, both shoulders, both head ends); fall back to cq loft of evenly spaced sections (every 15 deg) built by interpolating w,t with a cosine law when the multisection sweep fails. Mirror one half-shank about the YZ plane (designers ship mirrored halves: G_ROSE) and fuse. Export via cq tessellate(tolerance=0.005, angularTolerance=0.1) -> WELD vertices (trimesh merge_vertices) -> m3d.Manifold; unwelded tessellation is rejected as NotManifold (verified: probes/shank_sweep_probe.py)"
+    module: engine/shank.py
+
+  sizing_segment:
+    what: Solid bottom segment kept on openwork / lattice shanks so a jeweller can size the ring.
+    pro_tools: {MG: "manual (Profile Placer + boolean)", RH: manual}
+    params:
+      width: {value: [3.3, 4.0], unit: mm, src: [CONV], basis: measured}
+      thickness: {value: [1.25, 1.6], unit: mm, src: [CONV], basis: measured}
+      arc_length: {value: [7, 9], unit: mm, src: [CONV], basis: measured}
+    impl: "cq: short multisection sweep centred at 6 o'clock, unioned into the shank with m3d"
+    module: engine/shank.py
+
+  # ===================================================================== GEM PLACEMENT
+  gem_object:
+    what: A parametric gem body (never cast; delivered in the 3DM only).
+    pro_tools:
+      MG: "gvGem (Cut: Cabochon/Diamond/Gem/Pearl; Shape: Round, Princess, Oval, Cushion, Pear, Marquise, Emerald, Radiant, Heart, Trillion, Baguette...; L (Y), W (X), D (Z), depth % = D/W; ct estimated; preset size list)"
+      RG: Gem Studio
+      RA: "Gem Studio (round ct from commercial chart, others volume x density: RA_GEMLIST)"
+    params:
+      round_proportions: {value: {table: 0.56, crown_h: 0.162, girdle_h: 0.03, pavilion_d: 0.431, pavilion_angle_deg: 40.75, crown_angle_deg: 34.5}, unit: fraction of diameter, src: [BRILLIANT], basis: standard}
+      frame: {value: "origin at girdle centre, +Z = table normal", src: [MG19], basis: doc_default, note: "MG: L along Y, W along X, D along Z"}
+    impl: "faceted brilliant mesh generated from proportions (57 facets) as tm.Trimesh; carried as a GemSpec record {cut, L, W, D, ct, frame}; the knowledge/gems session owns the catalogue"
+    module: engine/seats.py
+
+  gem_on_rail:
+    what: Put the centre/row gems on top of the ring rail.
+    pro_tools:
+      MG: gvGemOnRingRail (Count, Spacing, Z Offset, Y Offset, Tilt, Angle, Rotation/mirror, Placement Method)
+      RG: Gem Plane (Gauge tool) + Gem Studio
+    params:
+      z_offset_example: {value: 1.5, unit: mm, src: [MGQS], basis: tutorial_example, note: "6 mm round, culet 1.5 above the rail; the head is then stretched down to the rail"}
+      culet_clearance_above_finger: {value: 0.8, unit: mm, src: [G_CLASSIC], basis: measured, note: "ADCAD: culet >= 0.8 above the finger"}
+    impl: "transform the GemSpec frame: girdle centre at r = ID/2 + culet_clearance + pavilion_depth on the +Z axis (12 o'clock)"
+    module: engine/seats.py
+
+  gem_on_curve:
+    what: A row of gems along a curve (eternity, half-eternity, shoulders, tennis line, halo).
+    pro_tools:
+      MG: gvGemsOnCurve (Start/End Position, Count, Start Size, Taper Middle/End, Spacing + Spacing Method Minimum | Minimum Scaled | Fixed, Placement offset, Orientation Origin/Y-axis/Down, Start Type Center/Edge, Roll, Tilt, Flip, Mirror)
+      RG: Gems by Curve / Gems by 2 Curves (sizes list, count, distance, flip)
+      RA: Gems on Curve (gap, diameter, alignment table|girdle, Gem Inside)
+      GH: Peacock Gems by Curve
+    params:
+      gap: {value: 0.2, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default, note: "RG6 tutorial uses 0.50; Stuller min girdle-girdle 0.15; measured pave pitch = stone + 0.05 (gap 0.05!)"}
+      gap_measured_pave: {value: 0.05, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "designer pave rows; tighter than every pro guideline -> engine uses max(0.05, 0.10) = 0.10 for new layouts; see README conflicts"}
+      diameter: {value: 1.5, unit: mm, src: [RA_GEMS_CURVE], basis: doc_default}
+      spacing_method: {value: minimum_scaled, src: [MG19], basis: engine, note: "MG Fixed 'will not line up with the end point'; for closed loops use count rounding (eternity_count)"}
+      eternity_count: {value: "N = floor(pi * D_girdle / (stone + gap)); actual gap = pi*D_girdle/N - stone", src: [ETERNITY_CALC, ORCHID_ETERNITY], basis: standard, note: "D_girdle = diameter of the girdle circle, NOT the outer surface (overcounts)"}
+      girdle_depth_below_surface: {value: 0.1, unit: mm, src: [RA_PAVE_SURF], basis: engine, note: "RA 'Gem Inside' / MG Placement; table sits ~flush to 0.1 below the metal top"}
+    impl: "numpy: arc-length parametrise the curve (polyline from cq or analytic circle), place N frames with T,N,B; orientation 'Origin' = Z towards the ring centre axis. Pure python, unit-tested against N formula"
+    module: engine/seats.py
+
+  gem_on_surface:
+    what: Single gems or a pave field on a free-form surface, oriented to the surface normal.
+    pro_tools:
+      MG: gvGemOnSurface (U/V, Placement height from table|girdle|culet, Roll, Flip, Offset Distance = half the spacing, culets toward an object), Pave Builder / Gem Springs (3.x)
+      RG: Pave Automatic (gem diameter, distance between gems, distance to borders, start from borders, mirror planes; tab 2 min/max size + spacing range; tab 3 prongs), Pave UV
+      RA: PaveApi.OnSurface (gemDiameter, prongDiameter, distanceToBorder, variableSize, fillMode FROM_BORDER | FROM_CENTER, prongs, cutters)
+      GH: Peacock Pave Random (Kangaroo)
+    params:
+      gem_diameter: {value: 1.3, unit: mm, src: [RA_PAVE_SURF], basis: doc_default, note: "RG6 tutorial 2.0; pave melee 1.5-2.0, micro 1.0-1.5 (PAVE_SIZES); measured designer melee 0.9-1.5"}
+      gap: {value: 0.10, unit: mm, src: [RG6], basis: tutorial_example, note: "RG6 Pave Automatic exercise: 0.10 gap and 0.10 border; RA blog wants >= 0.25 so prongs stay >= 0.45"}
+      border_distance: {value: 0.1, unit: mm, src: [RA_PAVE_SURF, RG6], basis: doc_default}
+      min_size_variable: {value: 0.9, unit: mm, src: [RA_PAVE_SURF], basis: doc_default, note: "RG6 tutorial range 1.20-2.0"}
+      fill_mode: {value: from_border, src: [RA_PAVE_SURF], basis: doc_default, note: "RA blog: start from centre for mixed sizes, from edge for one size on curved surface"}
+      hex_pitch: {value: "stone + 0.05", unit: mm, src: [G_ROSE, CONV], basis: measured}
+    impl: "sample the target surface (cq face or tm mesh) on a UV grid -> Poisson-disc / hex packing with min distance = stone + gap, border inset; each frame Z = surface normal (tm.Trimesh.face_normals / cq Face.normalAt). Mesh surfaces: tm.proximity.closest_point"
+    module: engine/seats.py
+
+  # ===================================================================== HEADS, PRONGS, GALLERY, BEZEL
+  head_prong:
+    what: Prong (claw) head / basket for a centre stone ('head builder').
+    pro_tools:
+      MG: gvHead (L1 Prong Layout, Height Above Girdle, Overall Height, X Angle lean, Prong Bend, Head Size, Prong Type Profile|Offset Lookup|Force(V/bar), Base Style ProngHead|Point|CutToPoint, Rail Count; L2 Prong Width/Thickness top and base, Nudge, Dome Height/Rotation, V-Prong angles, Rail Width/Height/Offset; L3/L4 per prong / per rail)
+      RG: "Head Studio (prongs tab, rails tab: count, measurements, orientation), Basket (Height, copies, Distance, Bulge, Offset; rails Height, Width, Offset, Rotation), Prong Studio, Dynamic Prong"
+      MG_new: mini head builder for custom stones (3.10), Smart Prong (3.11)
+    params:
+      prong_count: {value: 4, src: [MGQS, G_NONRING], basis: tutorial_example, note: "4 for round/princess/cushion; 6 for large rounds; 5 for pear (3+V tip) (engine)"}
+      prong_diameter:
+        value: {"<=1.6": "0.37*stone", "<=3": 0.60, "3-5": 0.70, "5-7": 0.85, ">=7": 1.0}
+        unit: mm
+        src: [CONV, G_NONRING]
+        basis: measured
+        pro: "Stuller min 0.45; Ganoksin forum min 0.5; Formlabs >= 0.5; Honho 0.6-0.7; RA course 0.6-0.65"
+      prong_waist: {value: 0.85, unit: fraction of tip diameter, src: [CONV], basis: measured, note: "prongs are waisted (mid 0.51-0.55 for 0.6 tips)"}
+      height_above_girdle:
+        value: "max(0.6, 0.8 * crown_height)"
+        unit: mm
+        src: [JCK_PRONG, GANOKSIN_GUIDE, CONV]
+        basis: engine
+        note: "JCK: tip ~80 % of crown height; Ganoksin: ~1 mm above girdle for 2-4 mm stones; measured 0.6-1.0 above the cup rim; RA course: over girdle 0.2-0.3 for pave prongs"
+      under_girdle: {value: 0.3, unit: mm, src: [RA_PRONG_COURSE], basis: tutorial_example}
+      nudge_into_stone: {value: 0.1, unit: mm, src: [MG19], basis: engine, note: "MG 'Prong Nudge' (overlap with the stone) has no published default; 0.1 = seat notch depth"}
+      tip_shape: {value: ball, src: [G_CLASSIC, G_NONRING], basis: measured, note: "ball tip ~1.1 x wire; claw/V from profile choice (MG Force type for V)"}
+      base_style: {value: point, src: [MG19], basis: engine, note: "prong bases converge under the culet (HeadBuilderProngHeadPoint)"}
+      lean_x_angle: {value: 8, unit: deg, src: [G_CLASSIC], basis: engine, note: "R46 collet splay 10 deg; MG X Angle default undocumented"}
+    impl: "cq: each prong = sweep of a circle (diameter tapering base->waist->tip) along a 3-point spline from base (below culet) through the girdle contact point (girdle radius + prong_r - nudge) to the tip; ball tip = cq sphere at the end. Seat notch = subtract the gem's girdle cylinder (+0.02) from each prong. Union with m3d"
+    module: engine/seats.py
+
+  gallery_rail:
+    what: Horizontal wire(s) ringing the prongs under the stone (basket/gallery), plus the bridge to the shank.
+    pro_tools:
+      MG: gvGalleryRail (Girdle Offset, Position, Angle, Height, Thickness, Profile); rails inside gvHead (Rail Count, Rail Width/Height/Offset)
+      RG: Head Studio rails tab, Basket rails
+    params:
+      rail_count: {value: 2, src: [CONV, G_NONRING], basis: measured, note: "two frames 0.8-1.3 thick under halo/centre; solitaire pendant head: upper + lower gallery 1.0 apart"}
+      rail_thickness: {value: [0.8, 1.3], unit: mm, src: [CONV, G_NONRING], basis: measured, note: "Ganoksin rule of thirds: thickness >= one third of girdle-to-culet"}
+      rail_position: {value: "middle third of girdle-to-culet", src: [GANOKSIN_PRONG], basis: standard}
+      clearance_under_pavilion: {value: {diamond: [0.2, 0.3], coloured: [0.3, 0.5]}, unit: mm, src: [GANOKSIN_PRONG], basis: standard}
+      solitaire_gallery_wire: {value: {thickness: 1.1, above_finger: 0.55}, unit: mm, src: [CONV, G_CLASSIC], basis: measured}
+      bridge_min_height: {value: 1.2, unit: mm, src: [STULLER_OLD], basis: standard}
+    impl: "cq: offset the gem girdle outline at the rail height by clearance + rail_w/2, sweep a rect/round section around it (closed sweep); bridge = short sweep from the lower rail to the shank top"
+    module: engine/seats.py
+
+  bezel:
+    what: Bezel / collet / tube setting.
+    pro_tools:
+      MG: gvBezel (Girdle Offset, Position, Angle, Top/Bottom Thickness, Seat Angle, Dome, Profile), gvUnderBezel (+Height)
+      RG: Bezel Studio
+    params:
+      wall_lip: {value: 0.25, unit: mm, src: [CONV], basis: measured, note: "0.4-0.5 at base -> 0.25 at lip (5 (7)); Stuller min 0.45; Honho 0.8-1.0 (conflict)"}
+      wall_base: {value: [0.4, 0.5], unit: mm, src: [CONV], basis: measured}
+      od: {value: "stone + 0.8..1.0", unit: mm, src: [CONV], basis: measured, note: "melee bezel OD ~1.55 x stone (G_NONRING)"}
+      height: {value: 1.8, unit: mm, src: [CONV], basis: measured}
+      stock_tube: {value: {od: 2.0, bore: 1.2, height: 2.153}, unit: mm, src: [G_ROSE], basis: measured}
+      seat_below_lip: {value: 0.15, unit: mm, src: [G_ROSE], basis: measured}
+      light_hole: {value: "0.55 * stone", unit: mm, src: [G_NONRING], basis: measured}
+    impl: "cq: revolve the bezel cross-section (polyline: base wall, lip taper, seat ledge) about the gem Z axis -> solid; fancy shapes: offset the gem outline and loft between base and lip outlines"
+    module: engine/seats.py
+
+  halo:
+    what: Ring of melee around a centre stone, with its own metal frame and prongs/beads.
+    pro_tools:
+      MG: gvHalo (Spacing From Center, Gem Height Offset, Halo Placement, Gem Spacing, Spacing Tolerance, Halo Angle, Gem Rotation/Position, Corner Style, Even Toggle; Metal/Channel toggles, Profile, Height, Inner/Outer Blend Radius, Channel Spacing; prong block as Prong Placer). Round + princess centres only (2019). Cluster = a mode of the same command
+      RG: Halo Studio (any closed curve or gem), Cluster Studio
+    params:
+      spacing_from_center: {value: 0.2, unit: mm, src: [STULLER_STD], basis: engine, note: "inner wall to centre girdle; halo frame must clear the centre prongs"}
+      halo_disc_thickness: {value: 0.95, unit: mm, src: [G_ROSE], basis: measured}
+      halo_od: {value: "centre + 2*halo_stone + 0.2", unit: mm, src: [G_ROSE], basis: measured}
+      halo_stone_ring_radius: {value: "(centre + halo_stone)/2 + 0.05", unit: mm, src: [G_ROSE], basis: measured}
+      beads_per_gap: {value: 1, src: [G_ROSE], basis: measured}
+      even_count: {value: true, src: [MG19], basis: engine, note: "Even Toggle keeps the count even so the halo is mirror-symmetric"}
+    impl: "gem_on_curve on the offset curve of the centre girdle (offset = spacing_from_center + wall + halo_stone/2), count by eternity_count rounded to even; frame = cq extrude of the annulus between two offsets; seats by gem_cutter; beads by prong_placer layout 'single_shared'"
+    module: engine/seats.py
+
+  prong_placer:
+    what: Shared prongs / beads between gems in rows and pave fields.
+    pro_tools:
+      MG: gvProngPlacer (Setting Style Prong|Bar|Auto; Prong Layout 1 shared, 2 single shared, 3 pair per stone, 4 four per stone, 5-6 staggered; Height Offset above table, Dome Amount, Taper, Prong Diameter or Prong Percent, Nudge, Lower Prong Depth, Corner Prong Angle, End Prong Style/Spread/Diameter; mesh vs NURBS toggle), gvProngOnSurface
+      RG: Pave Automatic tab 3 (height, depth, overlap, diameter), Prongs in Line
+      RA: Pave prongs (diameter 0.8 default in API)
+    params:
+      bead_diameter:
+        value: {melee: [0.45, 0.60], figurative: [0.35, 0.45], rule: "0.37 * stone (rows)"}
+        unit: mm
+        src: [CONV, G_ROSE, G_CLASSIC]
+        basis: measured
+        pro: "RA API default 0.8; RA blog: >= 0.40 holds, 0.8 excessive; forum >= 0.4 wide; Stuller pinpoint 0.45"
+      bead_height: {value: [0.65, 0.86], unit: mm, src: [CONV], basis: measured, note: "forum: >= 0.6 tall (unverified)"}
+      beads_per_stone: {value: [3, 4], src: [CONV], basis: measured, note: "shared; = MG layout 1; pave bands use 2 per gap at +-0.28 (G_ROSE)"}
+      layout_default: {value: shared, src: [MG19, CONV], basis: measured}
+      height_offset_above_table: {value: 0.1, unit: mm, src: [MG19], basis: engine, note: "MG documents the parameter, not a value"}
+    impl: "for each Delaunay edge / triangle of the gem centres (scipy.spatial.Delaunay on the UV layout) put a bead at the triangle's circumcentre-in-gap; bead = cq cylinder pin (diameter, height + depth below seat) with spherical cap; m3d batch union"
+    module: engine/seats.py
+
+  # ===================================================================== CUTTERS
+  gem_cutter:
+    what: The seat cutter subtracted from the metal for each stone (crown cylinder, girdle band, pavilion cone, through-hole).
+    pro_tools:
+      MG: gvGemCutter (Placement, Top Length above table, Table X Offset = girdle clearance, Girdle Thickness, Seat Length, Bottom Length = hole)
+      RG: Cutter Studio (tab 1 top/crown, tab 2 lower hole profile, presets), Cutters in Line
+      RA: Cutter (Height Top/Crown/Girdle/Pavilion/Drill as % of stone; Size Top/Drill/Bottom %; Gem Inside mm; drill shape gem|round|square|hex; 4 presets)
+      GH: Peacock Cutter (TopH, BotH, GrdlH, depth 0-1, scale, elevation)
+    params:
+      girdle_clearance: {value: 0.0, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "designer cups have OD = stone (setter opens the seat); no source verified the often-quoted 0.05; MG 'Table X Offset' undocumented. Engine: 0.0 radial for pave, +0.02 for prong heads (notch)"}
+      girdle_band_height: {value: 0.03, unit: fraction of stone, src: [RA_CUTTER, BRILLIANT], basis: doc_default, note: "RA Height Girdle reported 3 %; tutorial example 4 %"}
+      top_extension: {value: 1.0, unit: fraction of stone (Size Top 100 %), src: [RA_CUTTER], basis: tutorial_example, note: "crown cylinder straight up to clear the metal above the table"}
+      pavilion_angle: {value: "follow stone (40.75 deg round)", src: [RA_CUTTER, BRILLIANT, PATENT_SEAT], basis: standard, note: "no CAD tool uses a fixed 41-42 deg; bench seat burs run 5-10 deg steeper than the pavilion"}
+      seat_cone_measured: {value: {depth: 0.2, rim_dia: "0.74 * stone"}, unit: mm, src: [CONV, G_ROSE], basis: measured, note: "small-round cups: shallow cone; setter finishes the seat"}
+      hole_ratio:
+        value: [0.40, 0.50]
+        unit: fraction of stone diameter
+        src: [CONV, G_FIG, RA_CUTTER]
+        basis: measured
+        pro: "RA Size Drill reported 40 % (unverified default); JCK bench drilling ~75 % of stone (conflict); Stuller openings >= 0.4"
+      hole_min_dia: {value: 0.4, unit: mm, src: [STULLER_STD, MORRIS_WATSON], basis: standard, note: "Morris & Watson holes > 0.20; Cooksons fills holes < 0.5"}
+      through: {value: true, src: [CONV], basis: measured, note: "except blind seats (Five-Stone 1.2 floor; pave plates 50/51)"}
+    impl: "cq.Workplane revolve of the cutter half-profile polyline [(0,top),(R,top),(R,girdle_top),(R,girdle_bot),(hole_r, girdle_bot - pav_depth*...),(hole_r,-bottom)] about the gem Z axis -> solid; fancy cuts: loft between offset girdle outline and hole outline. All cutters of one piece batched: m3d.Manifold.batch_boolean([...], OpType.Add) then metal - cutters"
+    module: engine/seats.py
+
+  channel_cutter:
+    what: Continuous groove for channel-set rows.
+    pro_tools:
+      MG: gvChannelCutter (Width % of girdle, Height % of gem depth, Placement, Cap Length, Taper, End Type Capped|Round|Flat|Sharp)
+      GH: Peacock Channel on Surface, Cutters in Line
+    params:
+      channel_width: {value: "stone + 0.1", unit: mm, src: [G_CLASSIC], basis: measured}
+      rail_wall: {value: 0.55, unit: mm, src: [G_CLASSIC], basis: measured, note: "Stuller melee channel wall 0.4 min; Honho 0.7-1.0"}
+    impl: "cq sweep of the channel section along the gem-centre curve, minus per-stone gem_cutters for seats"
+    module: engine/seats.py
+
+  decorative_cutters:
+    what: Micro-prong (bright-cut) and scallop cutters that shape the metal between pave stones.
+    pro_tools:
+      MG: gvMicroProngCutter (profile, % length overlap, position, bend, width/height % start-mid-end, Between Gems, Auto Taper), gvScallopCutter (count, inside/outside width/height, length, angle, offsets), Azure Cutters (3.10)
+    params:
+      enabled_default: {value: false, src: [ENGINE], basis: engine, note: "visual detail; not seen in our designer files; Phase 4+"}
+    impl: "cq extruded/swept prisms between gem frames; m3d subtract"
+    module: engine/seats.py
+
+  # ===================================================================== PATTERN / ARRAY / FLOW
+  object_on_curve:
+    what: Array a unit (link, motif, setting) along a curve with orientation.
+    pro_tools:
+      MG: gvObjectOnCurve, gvPolarArray
+      RH: ArrayCrv, ArrayPolar, ArraySrf
+    params:
+      repeat_not_scale: {value: true, src: [CONV, G_NONRING], basis: measured, note: "line bracelets repeat identical links, never scale"}
+      polar_fold_doubling: {value: "2:1 (12 -> 24)", src: [G_FIG], basis: measured}
+    impl: "numpy frames along the curve -> m3d.Manifold.transform(affine 3x4) per copy -> batch union (or keep as separate bodies for multi-part pieces)"
+    module: engine/layout.py
+
+  flow_along_surface:
+    what: Wrap a flat-designed pattern (engraving, pave field, lattice, text) around a shank.
+    pro_tools:
+      MG: gvSmartFlow, gvTextOnCurve
+      RH: FlowAlongSrf (base = unrolled target, Rigid option), Flow (along curve), Bend, UnrollSrf; ShrinkWrap to merge (Rhino 8)
+      GH: Surface Morph (not Box Morph on curved shanks)
+    params:
+      base_surface: {value: "flat rectangle = unrolled shank (arc length x width)", src: [RHINO_FLOW_TIP, MCNEEL_FLOW_RING], basis: standard}
+      rigid_for_settings: {value: true, src: [MCNEEL_FLOW_RIGID], basis: standard, note: "stones / prongs / seats must be placed rigidly (orient), never flowed (they would distort)"}
+      push_into_base: {value: 0.05, unit: mm, src: [MCNEEL_FLOW_GAPS], basis: engine, note: "embed flowed parts slightly so the union does not fail on tangent gaps"}
+    impl: "m3d: build pattern flat in (u along arc, v along finger axis, w = height) -> Manifold.refine_to_length(0.2) -> Manifold.warp(f) with f(u,v,w) = ((R+w)*sin(u/R), v, (R+w)*cos(u/R)) for a cylinder of radius R = ID/2 + t; for a lofted shank use the shank's section law R(u), t(u). Rigid parts: place by frame only"
+    module: engine/layout.py
+
+  # ===================================================================== SIGNET / SPECIAL
+  signet_builder:
+    what: Signet head (table) lofted from the shank, hollowed from the back.
+    pro_tools:
+      MG: Advanced Signet Ring (auto + manual; Profile Editor), gvPullPush (recess face)
+      RG: Signet Ring (top profile; front/side measurements; top/side/bottom thicknesses)
+    params:
+      table_width: {value: "0.55-0.60 * ID", src: [G_CLASSIC], basis: measured}
+      table_height_above_finger: {value: "0.15-0.17 * ID", src: [G_CLASSIC], basis: measured}
+      top_plate: {value: [1.25, 1.4], unit: mm, src: [G_CLASSIC, CONV], basis: measured}
+      back_cavity_depth: {value: 1.6, unit: mm, src: [G_CLASSIC, CONV], basis: measured}
+      engraving_depth_max: {value: 0.5, unit: mm, src: [G_CLASSIC, COOKSON_GUIDE], basis: measured, note: "Cooksons: recessed text <= 0.5 deep, raised <= 0.6, line >= 0.3"}
+    impl: "cq: loft from the shank top section to the table outline (oval/octagon wire) on both sides; cut the back cavity (offset of the table outline, depth 1.6, open toward the finger); engraving = 2D text/vector -> extrude -> subtract"
+    module: engine/shank.py
+
+  # ===================================================================== FINDINGS
+  bail:
+    what: Pendant bail (+ jump ring).
+    pro_tools:
+      MG: gvBail (Select Rail; Internal Width (Y), Internal Height (Z); Top/Bottom Profile + Width/Height; Jump Ring toggle, Jump Ring Internal Diameter, Jump Ring (wire) Diameter)
+    params:
+      types_measured: {value: [v_bail, ring_bail_on_lugs, wire_ring_on_post], src: [G_NONRING], basis: measured}
+      v_bail: {value: {wire: [1.1, 0.91], splay: [0.8, 1.75], loop_void: [2.8, 3.6], fuse_block: [2.0, 1.0, 1.2]}, unit: mm, src: [G_NONRING], basis: measured}
+      ring_bail: {value: {od: 2.2, id: 1.0, t: 0.7}, unit: mm, src: [G_NONRING], basis: measured}
+      jump_ring: {value: {wire: [0.6, 1.0], id: [1.0, 2.1], od: [2.2, 4.0]}, unit: mm, src: [CONV], basis: measured, note: "retail chart: 4 mm ID 22 ga, 5 mm ID 20 ga, 6 mm ID 18 ga (JUMPRING); jump rings between parts are bought, not modelled"}
+      chain_clearance: {value: "bail inner opening >= chain thickness + 0.3", src: [CONV], basis: engine}
+    impl: "cq sweep of the bail profile along a U/V spline (top/bottom profile loft) or torus (cq.Solid.makeTorus) for a ring bail; fuse to the head back with a block"
+    module: engine/findings.py
+
+  ear_post:
+    what: Stud earring post seat. Posts and backs are bought and soldered after casting.
+    pro_tools:
+      MG: gvPearlCup 'Add Post'
+    params:
+      post_cast: {value: false, src: [COOKSON_GUIDE], basis: standard, note: "Cooksons does not print posts; soldered after casting"}
+      post_diameter: {value: [0.76, 0.90], unit: mm, src: [OTTOFREI_POST, STULLER_POST], basis: standard, note: "Stuller #1800 = 0.84"}
+      post_length: {value: [9, 11.1], unit: mm, src: [STULLER_POST, OTTOFREI_POST], basis: standard}
+      solder_pad: {value: {dia: 2.0, depth: 0.3, socket_dia: "post + 0.05"}, unit: mm, src: [ENGINE], basis: engine, note: "no source found for pad size"}
+      back_pad: {value: 8, unit: mm, src: [STULLER_POST], basis: standard, note: "bought friction back; reserve clearance only"}
+    impl: "cq: shallow socket (cylinder) cut in the back plate at the stud's centre of mass + optional pad; the post itself goes in the 3DM 'Findings_bought' layer as reference only (not in the metal STL)"
+    module: engine/findings.py
+
+  hinge_link:
+    what: Line-bracelet link with hinge (tennis).
+    pro_tools: {MG: "manual link + gvObjectOnCurve (no dedicated tennis builder confirmed)", RH: manual + ArrayCrv}
+    params:
+      bar_link: {value: {block: [2.6, 2.3, 1.2], block_offset: 1.70, bar: [0.70, 0.65]}, unit: mm, src: [G_NONRING], basis: measured}
+      tab_hinge: {value: {block: [2.13, 2.03, 0.96], block_offset: 2.03, tab: [1.0, 0.8, 6.93]}, unit: mm, src: [G_NONRING], basis: measured}
+      rivet_pivot: {value: {eye_od: 2.5, eye_t: 0.9, hole_waist: 0.9, pin: 0.8}, unit: mm, src: [G_NONRING], basis: measured}
+      clearance: {value: 0.3, unit: mm, src: [CONV], basis: measured, note: "designers ship 0 and fit at the bench; we add >= 0.3 for anything cast in place"}
+      pitch_example: {value: 6.51, unit: mm, src: [TENNIS_EXAMPLE], basis: tutorial_example, note: "measured 5.3 (heavy princess) / 6.0 / 6.5-7.3 (bar-link)"}
+    impl: "cq unit link (setting + hinge) -> repeat N = round((L - clasp_len)/pitch) with object_on_curve on a straight line (production layout = exploded grid)"
+    module: engine/findings.py
+
+  # ===================================================================== WEIGHT / HOLLOW / FINISH
+  hollow_scoop:
+    what: Weight reduction by open backs (never sealed hollows).
+    pro_tools:
+      MG: Scoop (4.0), Azure Cutters (3.10)
+      RG: Hollow Ring, Curve Shell (RG4)
+      3Design: ring scooping
+    params:
+      strategy: {value: open_back_channel, src: [CONV, G_FIG], basis: measured}
+      channel_depth: {value: [1.5, 2.0], unit: mm, src: [G_FIG], basis: measured}
+      wall_min: {value: [1.0, 1.2], unit: mm, src: [CONV], basis: measured, note: "hollowing below 0.9 warps (weak source); Formlabs hollow shells 0.7"}
+      sealed_hollow: {value: forbidden, src: [CONV, FORMLABS_CAST], basis: measured}
+    impl: "m3d: inner offset of the head region (Manifold.minkowski_difference with a sphere of r = wall, or Manifold.level_set on the head's signed distance for speed) intersected with a slab open toward the finger; subtract"
+    module: engine/repair.py
+
+  boolean_union:
+    what: Join every metal part into one closed solid per cast body.
+    pro_tools:
+      MG: gvBoolean (switch prongs from mesh to NURBS first)
+      RH: BooleanUnion, BooleanDifference; ShrinkWrap (Rhino 8) when booleans fail
+    params:
+      one_shell_per_part: {value: true, src: [MATERIALISE_GOLD, CONV], basis: standard}
+      keep_separate_cast_parts: {value: true, src: [CONV], basis: measured, note: "bangle halves, links, stations stay separate bodies"}
+    impl: "m3d.Manifold.batch_boolean(parts, OpType.Add); metal - batch_boolean(cutters, Add). Inputs tessellated from cq at tol 0.005 mm and vertex-welded first (probes/shank_sweep_probe.py)"
+    module: engine/repair.py
+
+  ring_resize:
+    what: Change the finger size while the head stays rigid.
+    pro_tools:
+      MG: Edit the Ring Rail's Finger Size in the Dynamic Commands panel; history moves the gem/head up and rebuilds profiles+sweep (save a Master Job Bag before history-breaking commands; global parametric toggle 3.11)
+      RG: Scale Ring (region + target size; gumball angle between the non-scaled grey zone and the scaled zone; Multiple Sizes to layers/STL), Adapt to Ring Size, Resize Ring
+      RA: Ring Resizer (protected zone gumball + Angle)
+      RH: uniform Scale (plain bands only, COOKSON_RESIZE); cut + re-sweep (no source)
+    params:
+      protected_angle: {value: 90, unit: deg, src: [RG6, RA_RESIZER], basis: engine, note: "RG/RA expose the angle; no default published. Engine: head envelope arc from layout + 10 deg margin each side"}
+      method_stone_set: {value: regenerate_shank, src: [G_CLASSIC, CONV], basis: measured}
+      method_plain_signet: {value: "uniform scale allowed within +-2 sizes", src: [G_CLASSIC, COOKSON_RESIZE], basis: measured}
+      id_tolerance: {value: 0.05, unit: mm, src: [ENGINE], basis: engine}
+      head_hausdorff_max: {value: 0.01, unit: mm, src: [ENGINE], basis: engine, note: "PLAN.md Phase 1 exit test"}
+    impl: "see production.yaml#resize"
+    module: engine/shank.py
+
+  check_geometry:
+    what: Validity and printability checks before export.
+    pro_tools:
+      RH: SelBadObjects, Check, ShowEdges (naked / non-manifold), What (closed?), Distance; MeshRepair
+      MG: Metal weight readout (g / dwt), Tech Report
+    params:
+      wall_min_structural: {value: 1.0, unit: mm, src: [CONV], basis: measured, pro: "Cooksons/Materialise 0.8; Stuller metal 0.5 thick"}
+      wall_min_lattice: {value: 0.25, unit: mm, src: [CONV], basis: measured, pro: "Formlabs wax 0.3 limit; Morris & Watson 0.40"}
+      prong_min: {value: 0.45, unit: mm, src: [STULLER_STD, CONV], basis: standard, note: "smallest measured 0.51 waist"}
+      gap_min: {value: 0.3, unit: mm, src: [CONV], basis: measured, pro: "Morris & Watson 0.20; Stuller openings 0.4"}
+      finishing_allowance: {value: [0.1, 0.2], unit: mm, src: [STULLER_STD, GANOKSIN_GUIDE], basis: standard, note: "flag features within this of the floor"}
+    impl: "m3d: Manifold status/genus/volume, Manifold.min_gap(other, 0.3) for interlock/hinge clearance; tm: is_watertight, ray-cast thickness (tm.proximity / signed distance) sampled on <=150k faces; sizes via max inscribed circle (repo tool)"
+    module: engine/repair.py
+
+  mesh_export:
+    what: Metal STL for printing/casting.
+    pro_tools:
+      RH: Export STL (Max distance edge-to-surface = 'Tolerance' slider; binary)
+    params:
+      chord_tolerance: {value: 0.005, unit: mm, src: [MCNEEL_STL, ENGINE], basis: engine, note: "McNeel starts at 0.125 and says 'near machine resolution'; Fathom: < half printer resolution (~0.01). Jewelry printers ~0.025-0.05 -> 0.005-0.01"}
+      angular_tolerance: {value: 0.1, unit: rad, src: [ENGINE], basis: engine}
+      format: {value: binary, src: [MCNEEL_STL], basis: standard}
+      max_faces: {value: 500000, src: [CONV], basis: measured}
+    impl: "cq tessellate(0.005, 0.1) -> m3d union -> tm.Trimesh.export('metal.stl') (binary)"
+    module: engine/export.py
+
+  export_3dm:
+    what: Rhino delivery file (metal + gems + reference findings on layers).
+    pro_tools:
+      MG: dynamic commands write to fixed layers; gems are block instances (RA_RECOVER); Tech Report / Gem Report (sortable, gem map, metal weight g/dwt) in 4.0
+      RG: parametric objects carry plugin data, gem is the root of a dependency graph; Gem Info, Gems Map; GemsRecovery
+      RA: Gem Tags, gem weight table (Shape, Size X, Size Y, Material, Origin, Weight ct)
+    params:
+      units: {value: mm, src: [MCNEEL_UNITS], basis: standard}
+      abs_tolerance: {value: 0.001, unit: mm, src: [OPENNURBS_TOL, MCNEEL_UNITS], basis: doc_default, note: "Rhino help default 0.01, openNURBS 0.001; both acceptable"}
+      layers: {value: see production.yaml#deliver_3dm, src: [ENGINE], basis: engine}
+    impl: "see production.yaml#deliver_3dm"
+    module: engine/export.py
