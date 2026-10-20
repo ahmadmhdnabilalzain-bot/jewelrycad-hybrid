@@ -246,7 +246,7 @@ def _castability(mesh):
     castability = module('castability')
     if castability is None:
         raise Skip('skipped: module not merged (engine/castability.py)')
-    rep = castability.analyze(mesh)
+    rep = castability.analyse(mesh.triangles, kind='ring')  # analyse() takes a path or (n,3,3) triangles
     return rep, rep
 
 
@@ -255,7 +255,7 @@ def _export(job_dir, mesh, stones, meta):
     return out, {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
 
 
-def build_ring(head_mesh_or_stl, target_size, metal='gold_14k_yellow', settings_spec=None, job_dir=None,
+def build_ring(head_mesh_or_stl, target_size, metal='gold_18k_yellow', settings_spec=None, job_dir=None,
                design=None, floor=False, deliver=True):
     """Run the Phase 1 steps. target_size: US number or {'us'|'eu'|'uk'|'id_mm': v}; None keeps the size.
     floor: remove photo-floor sheets in repair (on for Tripo meshes, off for designer STLs).
