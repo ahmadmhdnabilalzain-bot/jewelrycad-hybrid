@@ -25,6 +25,9 @@ live here. Nothing important exists only on someone's laptop.
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
 | Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
 | Self-verification: every job checks itself, retries, or stops as `needs_attention`; the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
+| **What the engine can and cannot build, per building block** (ledger #49) | [`analysis/COVERAGE.md`](analysis/COVERAGE.md), blocks in [`knowledge/coverage/building_blocks.yaml`](knowledge/coverage/building_blocks.yaml) |
+| Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py`, workflow `synth` |
+| The fixed hard benchmark and its one-time Tripo budget; the Tripo cache | [`analysis/BENCHMARK_POLICY.md`](analysis/BENCHMARK_POLICY.md), `engine/tripo_cache.py` (release `tripo-cache`) |
 | The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
@@ -85,6 +88,15 @@ live here. Nothing important exists only on someone's laptop.
   the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
+- ✅ **Generalisation without Tripo spend** (ledger #49):
+  - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
+  - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
+    build 286/320, recommend 293/293, repair 320/320, castability 319/320 with 0 planted defects missed,
+    judge 259/320 (`analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`).
+  - Tripo cache: 15 paid outputs backfilled (`engine/tripo_cache.py`, release `tripo-cache`).
+  - Fixed 49-design benchmark: 1,800 credits once (`analysis/BENCHMARK_POLICY.md`).
+  - Gaps found, each a follow-up issue: halo #84, bangle sizing #86, judge #87, resize on thin shanks #88,
+    builders #90, pavé counting #91.
 - ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
   harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
@@ -128,6 +140,7 @@ live here. Nothing important exists only on someone's laptop.
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
 | Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples; karat-gold gate on complex designs (9/9) | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, `analysis/render/gold_gate.py`, workflow `render.yml`, releases **`renders-examples-v1`**, **`renders-gold-v1`** |
+| Every paid Tripo output, content-addressed (sha256 of photo + model + settings): never paid twice | release **`tripo-cache`** (`engine/tripo_cache.py`) |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
 Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
