@@ -228,6 +228,8 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     names = argv[3:] or list(BENCH) + ['H7'] + list(TRAIN)
     for n in names:
+        if (out / f'{n}.json').exists():  # resumable: a finished piece is not redone
+            continue
         t = time.time()
         if n in BENCH:
             res = run_bench(n, data, out)
