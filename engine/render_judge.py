@@ -77,11 +77,16 @@ def object_noise(rgb: np.ndarray, mask: np.ndarray) -> float:
 
 
 def gem_containment(gem_mask: np.ndarray, metal_mask: np.ndarray, contact_px: float | None = None) -> float:
+<<<<<<< HEAD
     """Share of gem pixels that belong to a seated gem: inside the filled metal silhouette, or part of a gem
     (connected gem region) that touches the metal within `contact_px`. A gem floating outside the piece (lost
     seat, wrong pose) lowers it; set gems in their seats and claws stay at ~1. "Touches" matters for crowns that
     stand above the claws: between two prongs the stone is open to the top, so it is never inside the filled
     silhouette, yet it is held (#162)."""
+=======
+    """Share of gem pixels on, or within `contact_px` of, the metal silhouette. A gem floating outside the piece
+    (lost seat, wrong pose) lowers it; set gems in their seats and claws stay at ~1."""
+>>>>>>> origin/main
     gem_mask, metal_mask = gem_mask.astype(bool), metal_mask.astype(bool)
     if gem_mask.sum() == 0:
         return 1.0
@@ -90,10 +95,14 @@ def gem_containment(gem_mask: np.ndarray, metal_mask: np.ndarray, contact_px: fl
     # the metal silhouette filled (a gem sits inside a ring of claws or a bezel), then grown by the contact gap
     filled = ndimage.binary_fill_holes(metal_mask)
     near = ndimage.binary_dilation(filled, iterations=max(1, int(round(contact_px))))
+<<<<<<< HEAD
     lab, n = ndimage.label(gem_mask)
     touching = np.unique(lab[near & gem_mask])
     seated = np.isin(lab, touching[touching > 0])
     return float((gem_mask & (near | seated)).sum() / gem_mask.sum())
+=======
+    return float((gem_mask & near).sum() / gem_mask.sum())
+>>>>>>> origin/main
 
 
 @dataclass

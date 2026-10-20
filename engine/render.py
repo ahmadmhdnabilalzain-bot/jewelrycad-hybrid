@@ -54,9 +54,12 @@ SCENE_SCRIPT = ROOT / "render" / "scene.py"
 # (18k yellow 75 Au/12.5 Ag/12.5 Cu, 18k rose 75 Au/22 Cu/3 Ag) and white gold is rhodium plated, as sold.
 # Roughness 0.05–0.08 is a mirror polish with the slight bloom of a buffed surface.
 METALS = {
-    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.94, 0.81, 0.57), "tint": (1.0, 0.88, 0.62),
+    # yellow gold: the 18k alloy's own F0 mix (alloy_f0 of 75/12.5/12.5, below), not a paler hand-tuned cream.
+    # The cream (0.94, 0.81, 0.57) only looked like gold where interreflection deepened it (textured pieces);
+    # smooth polished forms showed it as one bounce and read khaki/beige (#162, render_judge exit round 1)
+    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.99, 0.7775, 0.4375), "tint": (1.0, 0.8164, 0.4594),
                     "roughness": 0.07, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
-                    "world": {"white": 0.55}},
+                    "world": {"white": 0.4}},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
@@ -582,13 +585,22 @@ LIGHT_RIG = [
     {"name": "top", "pos": (0.0, 1.0, -0.25), "size": (1.0, 1.0), "power": 0.8},
     {"name": "front_fill", "pos": (0.0, 0.15, 1.0), "size": (1.4, 0.9), "power": 0.6},
     # black cards (flags): seen only in reflections and through the gems, never by the camera or in shadows.
-    # They draw the crisp dark lines that make polished metal and diamonds read as polished.
-    {"name": "card_left", "pos": (-0.45, 0.05, 0.85), "size": (0.10, 1.4), "card": True},
-    {"name": "card_right", "pos": (0.40, 0.10, 0.90), "size": (0.06, 1.4), "card": True},
-    {"name": "card_low", "pos": (0.0, -0.45, 0.80), "size": (1.6, 0.08), "card": True},
+    # They draw the dark bands that make polished metal and diamonds read as polished. Wide and soft-edged
+    # (`soft`: fade over that fraction of the half-size, per axis): a hard card edge mirrored by a tessellated
+    # band showed the facets as a jagged dark mark (#162).
+    {"name": "card_left", "pos": (-0.45, 0.05, 0.85), "size": (0.25, 1.4), "card": True, "soft": (0.5, 0.2)},
+    {"name": "card_right", "pos": (0.40, 0.10, 0.90), "size": (0.15, 1.4), "card": True, "soft": (0.5, 0.2)},
+    # the low card is a mid grey: large flat faces turned slightly down towards the camera mirror it whole, and at
+    # the dark level they rendered as black slabs (the pendant's bit end-faces, #162)
+    {"name": "card_low", "pos": (0.0, -0.45, 0.80), "size": (1.6, 0.2), "card": True, "soft": (0.2, 0.6),
+     "level": 0.15},
+    # bright card around the camera: a flat face turned to the camera mirrors the space behind it, which was the
+    # dark side of the studio (the pendant's bit end-faces rendered near-black, #162)
+    {"name": "card_camera", "pos": (0.0, 0.0, 1.15), "size": (0.7, 0.7), "card": True, "soft": (0.6, 0.6),
+     "level": 0.9},
 ]
 WORLD = {"strength": 1.0, "white": 0.3}
-CARD_LEVEL = 0.04  # card radiance: dark grey, not black, so a large flat face mirroring a card is not crushed
+CARD_LEVEL = 0.02  # dark card radiance: dark grey, not black, so a large flat face mirroring a card is not crushed
 WORLD_REF_VIEW = (0.0, 22.0)  # the HDRI is seen from every camera as from this view: the lighting turns with it
 
 
@@ -616,7 +628,8 @@ def rig_for(cam: Camera, rig=None, power_scale: float | None = None, size_scale:
         d = float(np.linalg.norm(p - cam.target))
         if L.get("card"):
             out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(), "card": True,
-                        "size": [s * cam.distance for s in L["size"]], "power": 0.0, "level": CARD_LEVEL})
+                        "size": [s * cam.distance for s in L["size"]], "power": 0.0,
+                        "level": L.get("level", CARD_LEVEL), "soft": list(L.get("soft", (0.0, 0.0)))})
             continue
         out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(),
                     "size": [s * size_scale * cam.distance for s in L["size"]],

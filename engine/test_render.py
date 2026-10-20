@@ -168,6 +168,7 @@ for name, (az, el) in R.VIEWS["ring"].items():
         assert np.isclose(np.linalg.det(Lr), 1)
         if spec.get("card"):
             assert L["card"] and L["power"] == 0
+            assert L["level"] == spec.get("level", R.CARD_LEVEL) and all(0 <= f <= 1 for f in L["soft"])
         else:
             assert np.isclose(L["power"], spec["power"] * R.LIGHT_POWER * np.dot(to_target, to_target))
     # world rotation maps this camera's view direction onto the reference view's
@@ -179,6 +180,11 @@ c1 = R.frame_camera(pts, "t", 0, 20, distance=200.0, center=False)
 assert np.isclose(np.linalg.norm(c1.location - c1.target), 200.0) and c1.shift == (0.0, 0.0)
 
 # --- materials ----------------------------------------------------------------------------------------
+# yellow gold is the 18k alloy's own F0 mix (#162: the paler cream read khaki on smooth polished forms)
+assert np.allclose(R.METALS["gold_yellow"]["color"], R.alloy_f0(*R.GOLD_ALLOYS["yellow"]["18k"]), atol=1e-3)
+cards = {L["name"]: L for L in R.LIGHT_RIG if L.get("card")}
+assert cards["card_camera"]["level"] > 10 * R.CARD_LEVEL, "faces turned to the camera mirror a bright card"
+assert cards["card_low"]["level"] > R.CARD_LEVEL, "flat faces mirroring the low card are dark gold, not black"
 assert {k for k in R.METALS if "family" not in R.METALS[k]} == {"gold_yellow", "gold_rose", "gold_white", "platinum",
                                                                  "silver_925"}
 for k in ("gold_14k_yellow", "gold_18k_yellow", "platinum_950", "silver_925", "rose", "white"):

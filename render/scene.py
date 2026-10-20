@@ -195,8 +195,10 @@ def dump_linear(exr: str, npy: str):
     Path(exr).unlink()
 
 
-def add_card(name: str, level: float):
-    """A dark flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level`."""
+def add_card(name: str, level: float, soft=(0.0, 0.0)):
+    """A flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level` (dark flags and the
+    bright camera card). `soft` (per local axis, a fraction of the half-size) fades the card out towards its
+    edges, so a tessellated polished surface mirrors a soft band instead of a jagged hard edge (#162)."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
     ob = bpy.data.objects.new(name, me)
@@ -208,7 +210,39 @@ def add_card(name: str, level: float):
     em = N.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (1, 1, 1, 1)
     em.inputs["Strength"].default_value = level
-    L.new(em.outputs["Emission"], out.inputs["Surface"])
+    if max(soft) > 0:
+        # opacity = fx * fy, each falling from 1 to 0 over the outer `soft` of its half-axis (smoothstep)
+        coord = N.new("ShaderNodeTexCoord")
+        sep = N.new("ShaderNodeSeparateXYZ")
+        L.new(coord.outputs["Object"], sep.inputs["Vector"])
+        fac = None
+        for axis, sf in zip(("X", "Y"), soft):
+            ab = N.new("ShaderNodeMath")
+            ab.operation = "ABSOLUTE"
+            L.new(sep.outputs[axis], ab.inputs[0])
+            mr = N.new("ShaderNodeMapRange")
+            mr.interpolation_type = "SMOOTHSTEP"
+            mr.inputs["From Min"].default_value = 1.0 - max(sf, 1e-3)
+            mr.inputs["From Max"].default_value = 1.0
+            mr.inputs["To Min"].default_value = 1.0
+            mr.inputs["To Max"].default_value = 0.0
+            L.new(ab.outputs["Value"], mr.inputs["Value"])
+            if fac is None:
+                fac = mr.outputs["Result"]
+            else:
+                mul = N.new("ShaderNodeMath")
+                mul.operation = "MULTIPLY"
+                L.new(fac, mul.inputs[0])
+                L.new(mr.outputs["Result"], mul.inputs[1])
+                fac = mul.outputs["Value"]
+        mix = N.new("ShaderNodeMixShader")
+        tr = N.new("ShaderNodeBsdfTransparent")
+        L.new(fac, mix.inputs["Fac"])
+        L.new(tr.outputs["BSDF"], mix.inputs[1])
+        L.new(em.outputs["Emission"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    else:
+        L.new(em.outputs["Emission"], out.inputs["Surface"])
     me.materials.append(mat)
     ob.visible_camera = False
     ob.visible_shadow = False
@@ -278,7 +312,7 @@ def main():
             ob = lights.get(lj["name"])
             if lj.get("card"):
                 if ob is None:
-                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0))
+                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0), lj.get("soft", (0.0, 0.0)))
                 ob.matrix_world = (Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
                                    @ Matrix.Diagonal((lj["size"][0] / 2, lj["size"][1] / 2, 1, 1)))
                 continue

@@ -51,8 +51,9 @@ GOLD_COLOURS = ("yellow", "rose", "white")  # the product is always gold (founde
 GENERIC_PRIORITY = ("stone_colour", "pattern_swap", "stone_shape", "engraving", "shank_style", "setting_style",
                     "texture_finish", "milgrain_edges", "proportions", "stone_size", "stone_count")
 # Free-text tokens in the grammar's `families.*.surface` lists that are not attribute names.
+# "pave on/off" is not a setting-style swap (pave <-> channel on a figure changes how it reads): no alias.
 SURFACE_ALIASES = {"centre shape": "stone_shape", "halo stone colour": "stone_colour", "head elements": "stone_shape",
-                   "stone eyes/colour": "stone_colour", "pave on/off": "setting_style", "petal count": "stone_count",
+                   "stone eyes/colour": "stone_colour", "petal count": "stone_count",
                    "stone size": "stone_size", "wire gauge": "proportions", "profile": "proportions",
                    "stone_count in the band": "stone_count", "pattern_swap of the table": "pattern_swap"}
 CONCEPT_PIECE_WORDS = ("ring", "pendant", "necklace", "earring", "bracelet", "bangle", "brooch")
@@ -85,14 +86,42 @@ def family(piece_type: str) -> str | None:
     return None
 
 
+def is_figurative(spec: dict) -> bool:
+    """A figure (animal, mermaid, panther...) is the concept whatever the category (grammar ring.figurative:
+    "the figure (species/character, pose)"): a figurative cuff or pendant follows the same lock."""
+    head = (spec.get("head") or {}).get("style") or ""
+    return (spec["piece"]["type"].startswith("ring.figurative") or head == "head.figurative"
+            or any(str(x).startswith("style.figurative") for x in spec.get("styles") or []))
+
+
+def spec_family(spec: dict) -> str | None:
+    """The grammar family for a spec: its piece type's family, else ring.figurative for any figurative piece."""
+    return family(spec["piece"]["type"]) or ("ring.figurative" if is_figurative(spec) else None)
+
+
+def family_surface(fam: str | None) -> list[str]:
+    """The attribute names of a family's `surface` list, in its order (free-text tokens via SURFACE_ALIASES;
+    a token that names no attribute, such as "pave on/off", is skipped)."""
+    out: list[str] = []
+    for tok in (grammar()["families"].get(fam, {}).get("surface", []) if fam else []):
+        tok = str(tok).strip()
+        name = next((a for a in grammar()["attributes"] if tok.startswith(a)), None)
+        name = name or next((v for k, v in SURFACE_ALIASES.items() if tok.startswith(k)), None)
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
 def classify(spec: dict) -> tuple[list[str], list[str]]:
-    """(concept, variable) attribute names. A spec that already carries them (design_spec.finalize) is
-    trusted; otherwise the same rules as design_spec.classify_fields are applied."""
-    if spec.get("concept") or spec.get("variable"):
-        return list(spec.get("concept", [])), [v for v in spec.get("variable", []) if v != "size"]
+    """(concept, variable) attribute names. A spec that already carries them (design_spec.finalize) starts from
+    them, otherwise from the grammar classes; the grammar's locks are then applied either way."""
     attrs = grammar()["attributes"]
-    concept = [k for k, a in attrs.items() if a["class"] == "concept"]
-    variable = [k for k, a in attrs.items() if a["class"] in ("free", "bounded") and k != "size"]
+    if spec.get("concept") or spec.get("variable"):
+        concept = list(spec.get("concept", []))
+        variable = [v for v in spec.get("variable", []) if v != "size"]
+    else:
+        concept = [k for k, a in attrs.items() if a["class"] == "concept"]
+        variable = [k for k, a in attrs.items() if a["class"] in ("free", "bounded") and k != "size"]
 
     def lock(k):
         if k in variable:
@@ -107,6 +136,13 @@ def classify(spec: dict) -> tuple[list[str], list[str]]:
         lock("shank_style")
     if head.get("style") == "head.prong_6" and ptype.startswith("ring.solitaire"):
         lock("setting_style")
+    # grammar step 1 ("mark concept attributes for the family; lock them"): where the family lists its own
+    # surface, a BOUNDED attribute outside that list is concept for it (a figurative eye stone keeps its shape,
+    # a signet keeps its shank). FREE attributes (colours, engraving, finish, milgrain) stay variable.
+    fam_surface = family_surface(spec_family(spec))
+    if fam_surface:
+        for k in [k for k in variable if attrs.get(k, {}).get("class") == "bounded" and k not in fam_surface]:
+            lock(k)
     if not spec.get("stones"):
         variable = [k for k in variable if not (k.startswith("stone_") or k == "setting_style")]
     if spec["piece"]["category"] != "ring":
@@ -118,14 +154,7 @@ def surface_order(spec: dict) -> list[str]:
     """Variable attributes in the order this family's designers vary them (grammar `families.*.surface`),
     then GENERIC_PRIORITY. Only attributes that are variable for this spec are returned."""
     _, variable = classify(spec)
-    fam = family(spec["piece"]["type"])
-    order: list[str] = []
-    for tok in (grammar()["families"].get(fam, {}).get("surface", []) if fam else []):
-        tok = str(tok).strip()
-        name = next((a for a in grammar()["attributes"] if tok.startswith(a)), None)
-        name = name or next((v for k, v in SURFACE_ALIASES.items() if tok.startswith(k)), None)
-        if name and name not in order:
-            order.append(name)
+    order = family_surface(spec_family(spec))
     order += [a for a in GENERIC_PRIORITY if a not in order]
     return [a for a in order if a in variable and a != "metal_colour"]
 
@@ -275,8 +304,10 @@ def _cand_stone_colour(spec):
     others = [h for j, h in enumerate(spec["stones"]) if j != i]
     keep = "".join(f"; the {h['count']} {h['role']} stone{'s' if h['count'] > 1 else ''} stay exactly as they are, "
                    f"{h.get('colour', 'colourless')} and in place" for h in others)
+    cur = str(g.get("colour", "")).lower()
     for col in ("emerald green", "ruby red", "sapphire blue", "pink sapphire"):
-        if col.split()[0] not in str(g.get("colour", "")).lower():
+        # skip a colour the stones already have (green eyes -> "emerald green" would be no visible change)
+        if not any(w in cur for w in col.split()):
             many = g["count"] > 1
             who = f"the {g['role']} stone{'s' if many else ''}"
             out.append((f"{col.split()[0].capitalize()} {g['role']} stone{'s' if many else ''}",
@@ -529,26 +560,97 @@ def parse_request(text: str, spec: dict) -> tuple[list[str], list[dict]]:
     return attrs, declined
 
 
-def image_prompt(spec: dict, change: str) -> str:
-    """Instruction for the image-edit model: keep the concept, change one thing."""
+# Tripo V3 image-to-image models (the `model` field of /generation/image-to-image). Each takes the same
+# input image + prompt; they differ in how they read the prompt:
+#   banana       Gemini image editing: follows a written instruction ("change only X, keep Y") well; the default.
+#   chat_image   GPT image editing: strongest at local geometric edits (a new stone outline on small stones),
+#                but re-renders the whole picture, so the keep-list must be explicit.
+#   seedream_v5  Seedream: reads the prompt as a description of the TARGET image; best for surface edits
+#                (pattern, finish, colour) when phrased as "the same photo of ..., with ...".
+# The API's own ids (HTTP 400 code 1004 lists them: banana, banana2, banana_pro, chat_image_1, chat_image_1.5,
+# chat_image_2, chat_image_2.5_*, seedream...); the bare name "chat_image" is rejected (round 2, issue #121).
+CHAT_IMAGE = "chat_image_2"
+IMAGE_MODELS = ("banana", CHAT_IMAGE, "seedream_v5")
+DEFAULT_MODEL = "banana"
+# candidate order per attribute when the judge rejects a candidate (the next one tries another model)
+MODEL_LADDER = {"stone_shape": ("banana", CHAT_IMAGE, "seedream_v5"),
+                "stone_size": ("banana", CHAT_IMAGE), "stone_count": ("banana", CHAT_IMAGE),
+                "setting_style": ("banana", CHAT_IMAGE)}
+DEFAULT_LADDER = ("banana", "seedream_v5", CHAT_IMAGE)
+
+
+def model_ladder(attribute: str, first: str | None = None) -> tuple[str, ...]:
+    lad = MODEL_LADDER.get(attribute, DEFAULT_LADDER)
+    if first and first in IMAGE_MODELS:
+        lad = (first,) + tuple(m for m in lad if m != first)
+    return lad
+
+
+def keep_list(spec: dict, attribute: str | None = None) -> list[str]:
+    """Every concept element named one by one (calibration: an element that is not named can be dropped, as
+    the halo was in round 1). The edited attribute's own element is described by the change, not here."""
+    out = [f"the piece itself: {describe(spec)}"]
+    for g in spec.get("stones") or []:
+        n, many = g["count"], g["count"] > 1
+        col = g.get("colour") or "colourless"
+        what = (f"the {n} {g['role']} stones" if many else f"the {g['role']} stone")
+        if attribute == "stone_colour" or attribute in STONE_EDITS:
+            out.append(f"{what}: same number and same positions")
+        else:
+            out.append(f"{what}: {col}, {g['shape']} cut, {g['setting']} set, same number and positions")
+    for m in spec.get("motifs") or []:
+        if attribute != "pattern_swap":
+            out.append(f"the {m.split(':' if m.startswith('custom:') else '.', 1)[-1].replace('_', ' ')} motif")
+    if attribute != "metal_colour":
+        out.append(f"the {(spec.get('metal') or {}).get('colour', 'yellow')} gold colour of the metal")
+    out += ["the outline and silhouette of the piece", "the proportions and the thickness of every part",
+            "the camera angle, framing, lighting and the plain background"]
+    return out
+
+
+def image_prompt(spec: dict, change: str, attribute: str | None = None, model: str = DEFAULT_MODEL,
+                 hint: str = "") -> str:
+    """Instruction for the image-edit model: keep the concept, change one thing. `hint` carries the judge's
+    reason when an earlier candidate was rejected (so the retry is told what went wrong)."""
     stone_edit = bool(spec.get("stones")) and ("stone" in change)
+    groups = spec.get("stones") or []
+    small = stone_edit and any(g["count"] > 1 or (g.get("size_rel") or 1) < 0.3 for g in groups)
+    metal = (spec.get("metal") or {}).get("colour", "yellow")
+    must = "; ".join(keep_list(spec, attribute))
+    extra = ""
+    if small:
+        extra += ("The stones are small in this image: apply the change to EVERY affected stone and make the "
+                  "new look obvious at this image size. ")
+    if attribute == "metal_colour":
+        extra += "Only the metal changes colour: every gemstone keeps its exact colour. "
+    if hint:
+        extra += f"A previous attempt was rejected because: {hint}. Avoid that. "
+    if model == "seedream_v5":  # describes the target picture
+        return (f"The same studio product photo of this {metal} gold jewelry piece, identical in every way except: "
+                f"{change}. {EMPTY_SETTING if stone_edit else ''}{extra}Identical: {must}. Photorealistic, "
+                f"no hands, no text, no extra objects.")
+    if model.startswith("chat_image"):  # a full re-render: the keep-list goes first and is explicit
+        return (f"Edit this jewelry product image. Keep EXACTLY as in the image: {must}. "
+                f"Make only this one change: {change}. {EMPTY_SETTING if stone_edit else ''}{extra}"
+                f"Photorealistic studio product render, same composition. No hands, no text, no extra objects.")
     return (f"Edit this jewelry product image. Change ONLY this: {change}. {EMPTY_SETTING if stone_edit else ''}"
-            f"Keep everything else exactly as it is in the image: the same piece ({describe(spec)}), the same "
-            f"outline and silhouette, the same number, size and arrangement of every element, the same proportions, "
-            f"the same camera angle, lighting and plain background. Photorealistic studio product render of solid "
-            f"{(spec.get('metal') or {}).get('colour', 'yellow')} gold jewelry. No hands, no text, no extra objects.")
+            f"{extra}Keep everything else exactly as it is in the image: {must}. Photorealistic studio product "
+            f"render of solid {metal} gold jewelry. No hands, no text, no extra objects.")
 
 
-def plan_variations(spec, n: int = 4, request: str | dict | list | None = None) -> VariationPlan:
+def plan_variations(spec, n: int = 4, request: str | dict | list | None = None,
+                    exclude: list[str] | tuple = ()) -> VariationPlan:
     """3-6 concept-preserving variations, one variable attribute each.
 
     `request`: free text ("emerald stones and a hammered finish"), or {"attribute": ..., "value": ...}, or a
     list of either. Requested attributes come first; the rest follow the family's own variation order. One
-    metal-colour variation (a local recolour) is always included when the source is gold."""
+    metal-colour variation (a local recolour) is always included when the source is gold.
+    `exclude`: attributes whose candidates the judge rejected; they are skipped so the next attribute in the
+    family's order takes the slot (`run_job` back-fill). n may exceed MAX_VARIATIONS by len(exclude)."""
     src = as_dict(spec)
-    n = max(MIN_VARIATIONS, min(MAX_VARIATIONS, int(n)))
+    n = max(MIN_VARIATIONS, min(MAX_VARIATIONS + len(exclude), int(n)))
     concept, variable = classify(src)
-    fam = family(src["piece"]["type"])
+    fam = spec_family(src)
 
     asked, declined, values = [], [], {}
     for r in (request if isinstance(request, list) else [request] if request else []):
@@ -587,7 +689,7 @@ def plan_variations(spec, n: int = 4, request: str | dict | list | None = None) 
         assert_concept_kept(src, v, attr)
         vid = f"v{len(out) + 1}"
         out.append(Variation(vid, attr, title, change, edits, v, method,
-                             prompt="" if method == "recolour" else image_prompt(src, change), recolour=recolour,
+                             prompt="" if method == "recolour" else image_prompt(src, change, attr), recolour=recolour,
                              flags=list(flags)))
 
     if "metal_colour" in variable:
@@ -607,6 +709,8 @@ def plan_variations(spec, n: int = 4, request: str | dict | list | None = None) 
     for attr in order:
         if len(out) >= n:
             break
+        if attr in exclude:
+            continue
         cands = CANDIDATES[attr](src)
         if attr in values:  # a requested value overrides the default pick when it applies cleanly
             for c in cands:
@@ -701,12 +805,32 @@ class CreditBudget:
     def estimate(self) -> float:
         return float(self.data["price_per_image"] or self.default_estimate)
 
-    def reserve(self, what: str) -> None:
-        if self.spent + self.estimate > float(self.data["cap"]) + 1e-9:
-            raise BudgetExceeded(f"{what}: {self.spent} spent + ~{self.estimate} would pass the cap "
+    def estimate_for(self, model: str | None = None) -> float:
+        """Measured price of this model (`prices`), else the first measured image price for the default model,
+        else the default estimate. Unmeasured models are never assumed cheaper than the estimate."""
+        prices = self.data.get("prices") or {}
+        if model in prices:
+            return float(prices[model])
+        if model in (None, DEFAULT_MODEL) and self.data.get("price_per_image"):
+            return float(self.data["price_per_image"])
+        return max(float(self.default_estimate), float(self.data.get("price_per_image") or 0))
+
+    def reserve(self, what: str, model: str | None = None, cost: float | None = None) -> None:
+        est = float(cost) if cost is not None else self.estimate_for(model)
+        if self.spent + est > float(self.data["cap"]) + 1e-9:
+            raise BudgetExceeded(f"{what}: {self.spent} spent + ~{est} would pass the cap "
                                  f"{self.data['cap']} credits")
 
+    def measured(self, model: str, credits: float | None) -> None:
+        if credits is None:
+            return
+        self.data.setdefault("prices", {}).setdefault(model, credits)
+        if model == DEFAULT_MODEL and not self.data.get("price_per_image"):
+            self.data["price_per_image"] = credits
+
     def record(self, **call) -> None:
+        if call.get("task_id") and any(c.get("task_id") == call["task_id"] for c in self.data["calls"]):
+            return  # a resumed task is booked once (round 2: a resumed image-to-3D was booked twice)
         self.data["calls"].append({**call, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         self.data["spent"] = round(self.spent + float(call.get("credits") or 0), 3)
         self.save()
@@ -825,71 +949,234 @@ class TripoImageClient:
         return None
 
 
-DEFAULT_MODEL = "banana"  # Tripo V3 image-to-image model (Gemini image editing); seedream_v5 is the fallback
+def _paid_edit(client, budget, src_png: Path, prompt: str, model: str, meta: Path, key: str) -> Image.Image:
+    """One paid image-to-image task, resumable from `meta` (a started task is never paid twice)."""
+    tid = None
+    try:
+        if meta.exists():
+            tid = json.loads(meta.read_text())["task_id"]
+        else:
+            (budget or CreditBudget()).reserve(key, model)
+            tid = client.image_to_image(client.upload(src_png), prompt, model)
+            meta.write_text(json.dumps({"task_id": tid, "model": model, "prompt": prompt}))
+        task = client.wait(tid)
+        img = Image.open(io.BytesIO(client.download(client.image_url(task)))).convert("RGB")
+        credits = client.credits_of(tid, task)
+        if budget is not None:
+            budget.measured(model, credits)
+            budget.record(task_id=tid, key=key, model=model,
+                          credits=credits if credits is not None else budget.estimate_for(model),
+                          measured=credits is not None)
+        return img
+    except TripoError:
+        if tid is not None:  # a submitted task may still be charged: book it, and let a rerun start afresh
+            credits = client.credits_of(tid)
+            if budget is not None:
+                budget.record(task_id=tid, key=key, model=model, failed=True,
+                              credits=credits if credits is not None else budget.estimate_for(model),
+                              measured=credits is not None)
+            meta.unlink(missing_ok=True)
+        raise
 
 
 def generate_concept_images(plan: VariationPlan, photo, out_dir, client: TripoImageClient | None = None,
                             budget: CreditBudget | None = None, model: str = DEFAULT_MODEL,
-                            only: list[str] | None = None, max_side: int = 1024) -> list[dict]:
-    """One image per variation into `out_dir/<id>.png`. Existing images are kept (reruns never pay twice); a
-    started paid task is resumed from `<id>.task.json`. Without a client, image_edit variations are skipped
-    and reported as such. Returns one record per variation."""
+                            only: list[str] | None = None, max_side: int = 1024, judge=None,
+                            max_candidates: int = 1) -> list[dict]:
+    """Concept images, filtered by the judge BEFORE anything is presented.
+
+    For each variation, candidates `out_dir/<id>.c<k>.png` are made one at a time (k = 1..max_candidates; the
+    local recolour is one exact candidate). Each candidate goes through the free `screen_candidate` checks, then
+    `judge(variation, source_image, candidate_image, key)` (a dict from `variation_verdict`, or None when the
+    judge has no opinion). The first candidate that passes is copied to `out_dir/<id>.png` and presented; a
+    rejected candidate's reason is passed to the next attempt's prompt, which uses the next model of
+    `model_ladder`. A candidate the judge has no verdict for yet (None) is held back as `pending` and stops the
+    loop (a recorded judge fills it in on the next run). When no candidate passes, the variation is `withheld`: it has no image and is never shown
+    (`run_job` fills the slot with the next attribute). Without a judge, the first screened candidate is shown
+    with `judged: false`. Existing files are reused: reruns never pay twice."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     src = Image.open(photo).convert("RGB")
+    up = out / "_input.png"
     results = []
     for v in plan.variations:
         if only and v.id not in only:
             continue
         dst = out / f"{v.id}.png"
-        rec = {"id": v.id, "attribute": v.attribute, "method": v.method, "image": str(dst), "credits": 0.0}
+        rec = {"id": v.id, "attribute": v.attribute, "method": v.method, "image": str(dst), "credits": 0.0,
+               "route": build_route(v), "candidates": []}
         if dst.exists():
             results.append({**rec, "status": "exists"})
             continue
-        if v.method == "recolour":
-            recolour_metal(src, v.recolour["to"]).save(dst)
-            results.append({**rec, "status": "ok"})
-            continue
-        if client is None:
-            results.append({**rec, "image": None, "status": "skipped: no image client"})
-            continue
-        meta = out / f"{v.id}.task.json"
-        tid = None
-        try:
-            if meta.exists():
-                tid = json.loads(meta.read_text())["task_id"]
-            else:
-                (budget or CreditBudget()).reserve(v.id)
-                up = out / "_input.png"
-                if not up.exists():
-                    im = src.copy()
-                    im.thumbnail((max_side, max_side))
-                    im.save(up)
-                tid = client.image_to_image(client.upload(up), v.prompt, model)
-                meta.write_text(json.dumps({"task_id": tid, "model": model, "prompt": v.prompt}))
-            task = client.wait(tid)
-            img = Image.open(io.BytesIO(client.download(client.image_url(task)))).convert("RGB")
-            img.save(dst)
-            credits = client.credits_of(tid, task)
-            if budget is not None:
-                if credits is not None and not budget.data.get("price_per_image"):
-                    budget.data["price_per_image"] = credits
-                budget.record(task_id=tid, key=f"{out.name}/{v.id}", model=model,
-                              credits=credits if credits is not None else budget.estimate,
-                              measured=credits is not None)
-            results.append({**rec, "status": "ok", "task_id": tid, "credits": credits, "model": model})
-        except BudgetExceeded as e:
-            results.append({**rec, "image": None, "status": f"budget: {e}"})
-        except TripoError as e:
-            if tid is not None:  # a submitted task may still be charged: book it, and let a rerun start afresh
-                credits = client.credits_of(tid)
-                if budget is not None:
-                    budget.record(task_id=tid, key=f"{out.name}/{v.id}", model=model, failed=str(e)[:200],
-                                  credits=credits if credits is not None else budget.estimate,
-                                  measured=credits is not None)
-                meta.unlink(missing_ok=True)
-            results.append({**rec, "image": None, "status": f"error: {e}"})
+        ladder = model_ladder(v.attribute, model)
+        n_cand = 1 if v.method == "recolour" else max(1, int(max_candidates))
+        hint, status = "", "withheld: no candidate passed the judge"
+        for k in range(1, n_cand + 1):
+            cpath = out / f"{v.id}.c{k}.png"
+            m = "local" if v.method == "recolour" else ladder[(k - 1) % len(ladder)]
+            prompt = "" if v.method == "recolour" else image_prompt(plan_source(v), v.change, v.attribute, m, hint)
+            crec = {"k": k, "model": m, "image": str(cpath), "prompt": prompt}
+            try:
+                if not cpath.exists():
+                    if v.method == "recolour":
+                        recolour_metal(src, v.recolour["to"]).save(cpath)
+                    elif client is None:
+                        status = "skipped: no image client"
+                        break
+                    else:
+                        if not up.exists():
+                            im = src.copy()
+                            im.thumbnail((max_side, max_side))
+                            im.save(up)
+                        _paid_edit(client, budget, up, prompt, m, out / f"{v.id}.c{k}.task.json",
+                                   f"{out.name}/{v.id}.c{k}").save(cpath)
+            except BudgetExceeded as e:
+                # after a rejected candidate the variation cannot be shown within budget: withheld (back-filled)
+                rejected = any(c.get("verdict") or (c.get("screen") or {}).get("ok") is False
+                               for c in rec["candidates"])
+                status = f"withheld: budget reached after a rejected candidate ({e})" if rejected else f"budget: {e}"
+                break
+            except TripoError as e:
+                crec["error"] = str(e)[:200]
+                rec["candidates"].append(crec)
+                hint = ""
+                continue
+            cand = Image.open(cpath).convert("RGB")
+            crec["screen"] = screen_candidate(src, cand, v.attribute)
+            if not crec["screen"]["ok"]:
+                hint = crec["screen"]["reason"]
+                rec["candidates"].append(crec)
+                continue
+            verdict = judge(v, src, cand, f"{out.name}/{v.id}.c{k}") if judge is not None else None
+            crec["verdict"] = verdict
+            rec["candidates"].append(crec)
+            if judge is not None and verdict is None:  # not judged yet: held back, no further candidate
+                status = "pending: awaiting the judge"
+                break
+            if verdict is None or verdict.get("passed"):
+                cand.save(dst)
+                status, rec["judged"] = "ok", verdict is not None
+                break
+            hint = verdict.get("reason") or "the edit was not visible or the design changed"
+        if not dst.exists():
+            rec["image"] = None
+        results.append({**rec, "status": status})
     return results
+
+
+def plan_source(v: Variation) -> dict:
+    """The source spec of a variation (its edits undone), for prompts: the keep-list describes the SOURCE."""
+    src = copy.deepcopy(v.spec)
+    for e in v.edits:
+        _set(src, e.path, copy.deepcopy(e.old))
+    return src
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Free screening of a candidate (no vision call): silhouette drift and "nothing changed"
+# ---------------------------------------------------------------------------------------------------------
+
+def foreground_mask(img: Image.Image, side: int = 384) -> np.ndarray:
+    """Object mask on a plain studio background: distance from the border's median colour, with thin lines
+    (a patterned backdrop, a watermark) opened away."""
+    im = img.convert("RGB")
+    im.thumbnail((side, side))
+    a = np.asarray(im, float)
+    border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    m = np.linalg.norm(a - np.median(border, axis=0), axis=-1) > 40
+    mi = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    return np.asarray(mi) > 127
+
+
+def plain_backdrop(img: Image.Image) -> bool:
+    """True when the image border is one even colour (the silhouette check is only meaningful then)."""
+    a = np.asarray(img.convert("L").resize((256, 256)), float)
+    border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1], a[3], a[-4], a[:, 3], a[:, -4]])
+    return float(np.percentile(np.abs(border - np.median(border)), 90)) < 12
+
+
+def _framed(img: Image.Image, mask: np.ndarray, side: int = 160) -> tuple[np.ndarray, np.ndarray]:
+    """The object cropped to its mask's box and centred in a square: image models re-frame (a 16:9 input
+    comes back square and zoomed), so outlines are compared in the object's own frame."""
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return np.zeros((side, side), bool), np.zeros((side, side, 3))
+    im = img.convert("RGB").resize(mask.shape[::-1])
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    L = max(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    box = (int(cx - L / 2), int(cy - L / 2), int(cx - L / 2) + L, int(cy - L / 2) + L)
+    mk = Image.fromarray((mask * 255).astype(np.uint8)).crop(box).resize((side, side))
+    return np.asarray(mk) > 127, np.asarray(im.crop(box).resize((side, side)), float)
+
+
+def screen_candidate(src: Image.Image, cand: Image.Image, attribute: str) -> dict:
+    """Cheap checks before the vision judge: the outline must stay (silhouette IoU of the object masks, each in
+    its own frame) and the picture must actually change. Thresholds are loose on purpose: they only stop clear
+    failures (a redrawn piece, an unchanged image) from costing a vision call or reaching the customer."""
+    ms, a = _framed(src, foreground_mask(src))
+    mc, b = _framed(cand, foreground_mask(cand))
+    inter, union = float((ms & mc).sum()), float((ms | mc).sum())
+    iou = inter / union if union else 1.0
+    if not plain_backdrop(src):  # a patterned backdrop (round 2: ring021) is not in the mask the model returns
+        iou = max(iou, 1.0)
+    changed = float((np.abs(a - b).max(-1) > 12).mean())
+    # calibrated on the 30 judged round-1 images: re-framing and patterned backdrops put correct edits as low
+    # as 0.33 IoU, so only a clear redraw is stopped here; an unchanged picture (the small pendant stone of
+    # round 1) changes < 0.1% of the object's pixels, a correct subtle edit >= 0.2%.
+    min_iou = 0.25
+    res = {"iou": round(iou, 3), "changed": round(changed, 4)}
+    if iou < min_iou:
+        return {"ok": False, **res, "reason": f"the outline of the piece moved or was redrawn (silhouette overlap {iou:.2f})"}
+    if changed < 0.001:
+        return {"ok": False, **res, "reason": "the image did not change: the requested edit is not visible"}
+    return {"ok": True, **res, "reason": ""}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Build route: which 3D the chosen variation is built from (castability is measured on that geometry)
+# ---------------------------------------------------------------------------------------------------------
+
+@lru_cache(maxsize=None)
+def _techniques() -> dict:
+    with open(ROOT / "knowledge" / "expert" / "design_vocabulary" / "techniques.yaml", encoding="utf-8") as f:
+        return yaml.safe_load(f)["techniques"]
+
+
+def _technique_build(t: str) -> str | None:
+    """techniques.yaml `build` of a technique id (post_cast | texture | modelled), None if unknown."""
+    return (_techniques().get(t) or {}).get("build")
+
+
+BOUNDED_GEOMETRY = ("stone_shape", "stone_size", "stone_count", "setting_style", "shank_style", "proportions")
+
+
+def build_route(v: Variation | dict) -> str:
+    """Which 3D the chosen variation is built from (techniques.yaml `build`, grammar limits):
+    `source_3d`   the cast geometry is the SOURCE's: a material change, a post-cast technique, or a texture the
+                  construction applies. No new image-to-3D is paid; castability is the source's.
+    `bounded_3d`  a bounded geometric edit inside the grammar limits (stone outline in the same seat footprint
+                  class, setting, band style, +/-20% proportions). The concept image goes through image-to-3D
+                  again, but the parts that change are the ENGINEERED ones (seats, prongs, shank: built to the
+                  designer floors by code), so castability follows the source's.
+    `sculpt_3d`   new sculpted metal (a motif/pattern swap, cast relief, modelled milgrain): image-to-3D again,
+                  and castability can only be known from that new mesh."""
+    attr = v["attribute"] if isinstance(v, dict) else v.attribute
+    edits = v["edits"] if isinstance(v, dict) else [asdict(e) for e in v.edits]
+    if attr in ("metal_colour", "stone_colour"):
+        return "source_3d"
+    if attr in BOUNDED_GEOMETRY:
+        return "bounded_3d"
+    if attr == "texture_finish":
+        new = (edits[0]["new"] or [""])[0]
+        b = _technique_build(f"texture.{'satin_brushed' if new in ('satin', 'brushed') else new}")
+        return "source_3d" if b in ("post_cast", "texture") else "sculpt_3d"
+    e = edits[0]
+    if e["path"] == "techniques":
+        added = [t for t in e["new"] if t not in (e["old"] or [])]
+        return "source_3d" if added and {_technique_build(t) for t in added} <= {"post_cast", "texture"} \
+            else "sculpt_3d"
+    return "sculpt_3d"  # a motif swap re-sculpts the ornament
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -937,6 +1224,70 @@ def set_verdict(verdicts: list[dict]) -> bool:
     return bool(verdicts) and all(v["passed"] for v in verdicts)
 
 
+def set_castable(castability: list[str | None]) -> bool:
+    """A set is castable when the geometry of every variation (its build route's 3D) is PASS or WARN under
+    engine/castability.py (FAIL only beyond every production-proven designer file, founder rule #23)."""
+    return bool(castability) and all(str(c).lower() in ("pass", "warn") for c in castability)
+
+
+VARIATION_JSON_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {**{k: {"type": "integer"} for k in VARIATION_CRITERIA + ("edit_visible",)},
+                   "unrequested": {"type": "array", "items": {"type": "string"}},
+                   "unrequested_major": {"type": "boolean"}, "reason": {"type": "string"}},
+    "required": list(VARIATION_CRITERIA) + ["edit_visible", "unrequested", "unrequested_major", "reason"],
+}
+
+
+class RecordedVariationJudge:
+    """Replays recorded variation judgments ({key: {criteria..., edit_visible, unrequested_major, reason}}),
+    keyed `<set>/<vid>.c<k>`. Calibration and tests; the development judge is a Claude session (ledger #35).
+    A key without a recording returns None: the candidate is held back until it is judged."""
+
+    def __init__(self, path_or_dict):
+        d = path_or_dict if isinstance(path_or_dict, dict) else json.loads(Path(path_or_dict).read_text("utf-8"))
+        self.data = d.get("judgments", d)
+
+    def __call__(self, variation, src_img, cand_img, key):
+        j = self.data.get(key)
+        if j is None:
+            return None
+        attr = variation["attribute"] if isinstance(variation, dict) else variation.attribute
+        return {**variation_verdict(j, attr), "reason": j.get("reason", ""), "key": key}
+
+
+class AnthropicVariationJudge:
+    """Production judge (at launch, ledger #35): Claude through the Anthropic API with VARIATION_RUBRIC and a
+    JSON schema. `anthropic` is imported lazily so the offline engine does not depend on it."""
+
+    def __init__(self, model: str = "claude-opus-5-5", client=None):
+        self.model, self._client = model, client
+
+    def request(self, variation, src_img, cand_img) -> dict:
+        from judge import _png_b64
+        attr = variation["attribute"] if isinstance(variation, dict) else variation.attribute
+        change = variation["change"] if isinstance(variation, dict) else variation.change
+        img = lambda im: {"type": "image", "source": {"type": "base64", "media_type": "image/png",  # noqa: E731
+                                                       "data": _png_b64(im)}}
+        return {"model": self.model, "max_tokens": 8000, "system": VARIATION_RUBRIC,
+                "thinking": {"type": "adaptive"},
+                "output_config": {"format": {"type": "json_schema", "schema": VARIATION_JSON_SCHEMA}},
+                "messages": [{"role": "user", "content": [
+                    {"type": "text", "text": "SOURCE:"}, img(src_img), {"type": "text", "text": "VARIATION:"},
+                    img(cand_img), {"type": "text", "text": f"EDIT ({attr}): {change}"}]}]}
+
+    def __call__(self, variation, src_img, cand_img, key):
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        resp = self._client.messages.create(**self.request(variation, src_img, cand_img))
+        if resp.stop_reason == "refusal":
+            return None
+        j = json.loads(next(b.text for b in resp.content if b.type == "text"))
+        attr = variation["attribute"] if isinstance(variation, dict) else variation.attribute
+        return {**variation_verdict(j, attr), "reason": j.get("reason", ""), "key": key, "judgment": j}
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Hand-off and job entry point
 # ---------------------------------------------------------------------------------------------------------
@@ -946,35 +1297,85 @@ def to_image_to_3d(variation: dict | Variation, image: str | None) -> dict:
     v = asdict(variation) if isinstance(variation, Variation) else variation
     if not image:
         raise ValueError(f"variation {v['id']} has no concept image yet")
-    return {"stage": "image_to_3d", "image": image, "spec": v["spec"],
+    route = build_route(v)
+    return {"stage": "image_to_3d", "image": image, "spec": v["spec"], "route": route,
+            "reuse_source_3d": route == "source_3d",  # no new image-to-3D: build from the source's 3D
             "variation": {"id": v["id"], "attribute": v["attribute"], "title": v["title"],
                           "edits": v["edits"], "method": v["method"]},
             "flags": v.get("flags", [])}
 
 
-def run_job(job: dict, client: TripoImageClient | None = None, budget: CreditBudget | None = None) -> dict:
+def run_job(job: dict, client: TripoImageClient | None = None, budget: CreditBudget | None = None,
+            judge=None) -> dict:
     """Variation job for engine/job.py and the web app.
 
     job = {"spec": DesignSpec dict, "photo": path, "out_dir": path,
            "n": 4, "request": "emerald stones and a hammered finish" (optional),
-           "generate": true, "model": "banana", "budget_path": path (optional), "budget_cap": 100 (optional)}
-    Returns a JSON-serialisable result: the plan (concept, variable, declined, flags) and one entry per variation
-    with its title, edits, edited spec and concept image (or why there is none)."""
-    plan = plan_variations(job["spec"], job.get("n", 4), job.get("request"))
-    images = {}
+           "generate": true, "model": "banana", "max_candidates": 2,
+           "budget_path": path (optional), "budget_cap": 100 (optional)}
+    `judge` (e.g. AnthropicVariationJudge at launch) filters candidates before they are presented; a variation
+    with no passing candidate is withheld and the slot goes to the next attribute in the family's order (at
+    most MAX_VARIATIONS - n extra tries). Returns a JSON-serialisable result: the plan (concept, variable,
+    declined, flags) and one entry per variation with its title, edits, edited spec, build route and concept
+    image (or why there is none)."""
+    n, req = job.get("n", 4), job.get("request")
+    plan = plan_variations(job["spec"], n, req)
+    images: dict = {}
+    withheld: list[str] = []
     if job.get("generate", True) and job.get("photo"):
         if budget is None and (job.get("budget_path") or job.get("budget_cap")):
             budget = CreditBudget(job.get("budget_path"), job.get("budget_cap", 100.0))
         if client is None and any(v.method == "image_edit" for v in plan.variations) and os.environ.get("TRIPO_API_KEY"):
             client = TripoImageClient()
             client.connect()
-        recs = generate_concept_images(plan, job["photo"], job["out_dir"], client, budget, job.get("model", DEFAULT_MODEL))
-        images = {r["id"]: r for r in recs}
+        gen = dict(client=client, budget=budget, model=job.get("model", DEFAULT_MODEL), judge=judge,
+                   max_candidates=job.get("max_candidates", 2 if judge is not None else 1))
+        for r in generate_concept_images(plan, job["photo"], job["out_dir"], **gen):
+            images[r["id"]] = r
+        # back-fill: a withheld variation's slot goes to the next attribute (new ids, never re-used)
+        while True:
+            withheld = [r["attribute"] for r in images.values() if r.get("status", "").startswith("withheld")]
+            # a slot is filled by a shown variation AND by one still awaiting the judge (round 2: counting only
+            # shown ones made the back-fill pay for a new variation every pass while judgments were pending)
+            filled = sum(1 for r in images.values() if r.get("image") or r.get("status", "").startswith("pending"))
+            if not withheld or filled >= n or len(plan.variations) >= n + MAX_VARIATIONS:
+                break
+            bigger = plan_variations(job["spec"], len(plan.variations) + 1, req, exclude=withheld)
+            # a variation is identified by its attribute AND value, so a second gold colour can fill a slot
+            # once every other attribute was withheld (grammar: metal colour is free; the houses offer all three)
+            used = {(x.attribute, str(x.edits[0].new)) for x in plan.variations}
+            extra = [v for v in bigger.variations if (v.attribute, str(v.edits[0].new)) not in used
+                     and v.attribute not in withheld]
+            # the slot of a rejected variation goes first to a FREE exact one (another gold colour, local
+            # recolour): it cannot fail the judge and costs nothing; only then to the next paid image edit
+            src = as_dict(job["spec"])
+            if "metal_colour" not in withheld and can_recolour(src):
+                cur = (src.get("metal") or {}).get("colour", "yellow")
+                for title, change, edits in _metal_candidates(src, avoid=[x.spec["metal"]["colour"]
+                                                                          for x in plan.variations
+                                                                          if x.attribute == "metal_colour"]):
+                    v = copy.deepcopy(src)
+                    for e in edits:
+                        _set(v, e.path, copy.deepcopy(e.new))
+                    v["concept"], v["variable"] = plan.concept, plan.variable
+                    extra.insert(0, Variation("", "metal_colour", title, change, edits, v, "recolour",
+                                              recolour={"from": cur, "to": edits[0].new}, flags=list(plan.flags)))
+                    break
+            if not extra:
+                break
+            v = extra[0]
+            # a stable id from what it is, not its position: reruns with other judgments never mix up images
+            v.id = f"x_{v.attribute}" + (f"_{v.edits[0].new}" if v.attribute == "metal_colour" else "")
+            plan.variations.append(v)
+            for r in generate_concept_images(plan, job["photo"], job["out_dir"], only=[v.id], **gen):
+                images[r["id"]] = r
     pd = plan.to_dict()
     for v in pd["variations"]:
         r = images.get(v["id"], {})
         v["image"], v["image_status"] = r.get("image"), r.get("status", "not generated")
-    return {"stage": "variations", **pd, "credits_spent": budget.spent if budget else None}
+        v["route"], v["candidates"] = build_route(v), r.get("candidates", [])
+    return {"stage": "variations", **pd, "withheld": withheld,
+            "credits_spent": budget.spent if budget else None}
 
 
 CONTRACT_MAX = 4  # web/ENGINE_CONTRACT.md §3 `variations`: 2-4 variations
