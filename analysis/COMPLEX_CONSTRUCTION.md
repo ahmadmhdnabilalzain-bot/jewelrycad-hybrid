@@ -150,7 +150,34 @@ Rule check: infill 0.26–0.29 on every file (rule 0.25–0.30), outlines 0.59�
 
 `analysis/complex/calibrate_lattice.py`. Data: `analysis/complex/results/lattice_*.json`.
 
-LATTICE_RESULTS
+**TAKIM 6 R, the flower-of-life plate.**
+- The region is the flat plate between the centre flower and the rim: r 9.2–11.3 mm, z 10.5–11.4. Its
+  section shows flat strips 0.28 thick, 0.3–0.5 wide.
+- The designer's form was melted to a sheet (closing 0.6, then smoothing), then rebuilt with
+  `lattice(..., 'flower_of_life', cell=2.16, profile='strip', strip_width=0.4)`.
+- The cell is the designer's own repeat, read by autocorrelation (2.16 mm). Gauges are the rule.
+
+| | Open area along +Z | Metal (mm³ per mm² of face) | Wire gauge peaks | Bodies |
+|---|---|---|---|---|
+| designer | 0.545 | 0.134 | **0.287** (strips) | 1 |
+| melted (image-to-3D proxy) | 0.441 | 0.169 | 0.287 (plate class 97 %) | 1 |
+| **ours** | 0.63 | 0.158 | **0.31** (strips), 1.26 (the rim kept from the host) | **1** |
+
+![TAKIM 6 R: designer, melted, ours](complex/img/takim6r_designer_melted_ours.jpg)
+*TAKIM 6 R plate, seen from above: the designer (left), melted (middle), rebuilt (right). The vesica
+petals come back as crisp 0.28 × 0.4 strips.*
+
+Reading:
+- The rebuilt lattice is one body, with its strips on the designer's gauge (0.31 vs 0.29).
+- It is a little more open (0.63 vs 0.55) and 18 % heavier than the designer's per unit of face. The
+  heavier part is our 0.4 strip width against the designer's 0.3–0.5 strips, which overlap at the nodes.
+- The chart came out in 7 pieces, and 186 of its faces are flipped: the narrow annulus is torn where the
+  centre flower's petals melted onto it. So the pattern is continuous within each piece, not across the
+  tears. Fixing that is a region-extraction issue, as for pavé.
+- The first try, on an unsmoothed voxel melt, gave twisted strips. Smoothing the melt and smoothing the
+  normals along each wire fixed it.
+
+MERMAID_TAIL
 
 ### Self-check (`engine/test_lattice.py`, 22 s)
 
