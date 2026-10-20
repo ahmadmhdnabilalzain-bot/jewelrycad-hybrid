@@ -93,64 +93,86 @@ HEAD_RATIOS = {"signet": (1.0, 0.25), "classic": (0.7, 0.40)}
 ID_CLAMP = (14.0, 20.0)  # US 3–10.5: a size the order then sets exactly (shank.resize_exact)
 
 
-def estimate_hole(mesh: trimesh.Trimesh, pose, spec: dict) -> S.FingerHole | None:
-    """A finger hole for a ring whose AI mesh has no closed one (a face over an open scoop, a C-shaped stub):
-    the circle the concave inner surface the AI did make lies on. Every surface point votes for the centres along
-    its normal over the plausible radii (Hough), about each principal axis; the peak must cover ≥ 60° of arc.
-    None when no arc fits."""
-    pts, nrm = J.sample_surface(mesh, 60_000, 29)
-    c0 = pts.mean(0)
-    _, _, vt = np.linalg.svd(pts[::4] - c0, full_matrices=False)
+def _hough_hole(pts, nrm, a, c0):
+    """The circle about axis `a` that the inward-facing surfaces lie on (Hough over centres along the normals and
+    the plausible radii), or None when it covers < 60° of arc. Returns (centre, radius, arc_deg, votes)."""
     radii = np.arange((ID_CLAMP[0] - 3) / 2, (ID_CLAMP[1] + 3) / 2 + 1e-9, 0.1)
     cell = 0.25
-    best = None
-    for a in vt:
-        u = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0])
-        u /= np.linalg.norm(u)
-        v = np.cross(a, u)
-        side = np.abs(nrm @ a) < 0.3
-        if side.sum() < 200:
-            continue
-        p2 = np.c_[(pts - c0) @ u, (pts - c0) @ v][side]
-        n2 = np.c_[nrm @ u, nrm @ v][side]
-        n2 /= np.linalg.norm(n2, axis=1, keepdims=True)
-        cen = p2[:, None, :] + radii[None, :, None] * n2[:, None, :]
-        ij = np.floor(cen / cell).astype(np.int64)
-        key = (ij[..., 0] * 100_003 + ij[..., 1]) * 1000 + np.arange(len(radii))[None, :]
-        vals, counts = np.unique(key.ravel(), return_counts=True)
-        k = int(np.argmax(counts))
-        ri = int(vals[k] % 1000)
-        r = float(radii[ri])
-        sel = (key[:, ri] == vals[k])
-        cc = cen[sel, ri].mean(0)
-        d = cc - p2
-        dn = np.linalg.norm(d, axis=1)
-        on = (np.abs(dn - r) < 0.3) & ((n2 * d).sum(1) / (dn + 1e-9) > 0.8)
-        if on.sum() < 50:
-            continue
-        ang = np.degrees(np.arctan2(-d[on, 1], -d[on, 0]))
-        arc = 5.0 * len(np.unique(np.floor(ang / 5)))
-        if arc < 60:
-            continue
-        score = arc * on.sum()
-        if best is None or score > best[0]:
-            centre = c0 + cc[0] * u + cc[1] * v + a * (0.5 * ((pts - c0) @ a).max() + 0.5 * ((pts - c0) @ a).min())
-            best = (score, a, centre, r, arc)
-    if best is None:
+    u = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    side = np.abs(nrm @ a) < 0.3
+    if side.sum() < 200:
         return None
-    _, a, centre, r, arc = best
-    q = pts - centre
-    q -= np.outer(q @ a, a)
-    rad = np.linalg.norm(q, axis=1)
-    top = rad > np.percentile(rad, 97)
-    h = (q[top] / rad[top, None]).mean(0)
-    h -= a * (a @ h)
-    hole = S.FingerHole(float(np.clip(2 * r, *ID_CLAMP)), a, centre, h / np.linalg.norm(h))
-    hole.arc_deg = arc  # how much of the circle the AI mesh made
-    return hole
+    p2 = np.c_[(pts - c0) @ u, (pts - c0) @ v][side]
+    n2 = np.c_[nrm @ u, nrm @ v][side]
+    n2 /= np.linalg.norm(n2, axis=1, keepdims=True)
+    cen = p2[:, None, :] + radii[None, :, None] * n2[:, None, :]
+    ij = np.floor(cen / cell).astype(np.int64)
+    key = (ij[..., 0] * 100_003 + ij[..., 1]) * 1000 + np.arange(len(radii))[None, :]
+    vals, counts = np.unique(key.ravel(), return_counts=True)
+    k = int(np.argmax(counts))
+    ri = int(vals[k] % 1000)
+    r = float(radii[ri])
+    cc = cen[key[:, ri] == vals[k], ri].mean(0)
+    d = cc - p2
+    dn = np.linalg.norm(d, axis=1)
+    on = (np.abs(dn - r) < 0.3) & ((n2 * d).sum(1) / (dn + 1e-9) > 0.8)
+    if on.sum() < 50:
+        return None
+    ang = np.degrees(np.arctan2(-d[on, 1], -d[on, 0]))
+    arc = 5.0 * len(np.unique(np.floor(ang / 5)))
+    if arc < 60:
+        return None
+    centre = c0 + cc[0] * u + cc[1] * v + a * (0.5 * ((pts - c0) @ a).max() + 0.5 * ((pts - c0) @ a).min())
+    return centre, r, arc, int(on.sum())
 
 
-def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=None) -> dict:
+def estimate_holes(mesh: trimesh.Trimesh, pose, spec: dict) -> list:
+    """Candidate finger holes for a ring whose AI mesh has no closed one (a face over an open scoop, a C-shaped
+    stub). The head points to the camera for top and front views (else along the mean visible normal); the finger
+    axis is one of the two principal directions across it. For each: the circle the concave inner surface the
+    AI did make lies on (Hough), or else the family's head proportions (head width ≈ 1.0 × ID for a signet face,
+    0.7 × ID for a figure; head height 0.25 / 0.40 × ID above the ID top: GROUP_figurative §4 rules 2–3). The
+    photo then decides between them (`complete`): a top view hides the shank only one way round."""
+    pts, nrm = J.sample_surface(mesh, 60_000, 29)
+    c0 = pts.mean(0)
+    ref, _ = J.sample_surface(mesh, 250_000, 5)
+    vis = (nrm @ pose.view_dir > 0.05) & pose.visible(pts, ref=ref)
+    angle = (spec.get("view") or {}).get("angle")
+    h = pose.view_dir if angle in ("top", "front") or vis.sum() < 100 else nrm[vis].mean(0)
+    h = h / np.linalg.norm(h)
+    q = pts - c0
+    qp = q - np.outer(q @ h, h)
+    _, _, vt = np.linalg.svd(qp[::4], full_matrices=False)
+    e1 = vt[0] - h * (vt[0] @ h)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(h, e1)
+    wr, hr = HEAD_RATIOS[_family(spec)]
+    out = []
+    for a, across in ((e1, e2), (e2, e1)):
+        hh = _hough_hole(pts, nrm, a, c0)
+        if hh is not None:
+            centre, r, arc, _ = hh
+            id_mm, how = float(np.clip(2 * r, *ID_CLAMP)), f"circle on the AI's inner arc ({arc:.0f}°)"
+        else:
+            id_mm = float(np.clip(np.ptp(q @ across) / wr, *ID_CLAMP))
+            top = float(((pts - c0) @ h).max())
+            centre = c0 + h * (top - id_mm / 2 - hr * id_mm)
+            how = "head proportions"
+        hole = S.FingerHole(id_mm, a, centre, h)
+        hole.how = how
+        out.append(hole)
+    return out
+
+
+def estimate_hole(mesh: trimesh.Trimesh, pose, spec: dict) -> S.FingerHole | None:
+    """The first candidate of `estimate_holes` (the photo chooses among them in `complete`)."""
+    c = estimate_holes(mesh, pose, spec)
+    return c[0] if c else None
+
+
+def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=None, estimated: bool = False) -> dict:
     """Visible / foreshortened / hidden share of each part, from the photo-matched pose. `hole`: a finger hole
     already measured on this ring (the convention shank keeps the axis, centre and ID)."""
     pts, nrm = J.sample_surface(mesh, n, 13)
@@ -159,7 +181,6 @@ def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=Non
     vis = (facing > 0.02) & pose.visible(pts, ref=ref)
     fore = vis & (facing < FORESHORTENED)
     parts = {"all": np.ones(len(pts), bool)}
-    estimated = False
     if hole is None and _is_ring(spec):
         hole = _hole(mesh)
         if hole is None and not _is_open(spec):
@@ -168,13 +189,17 @@ def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=Non
     info = {}
     if hole is not None:
         left, right, tb, head = S.detect_head(mesh, hole)
+        how = getattr(hole, "how", None)
         hole = S.FingerHole(hole.id_mm, hole.axis, hole.center, head)
+        if how:
+            hole.how = how
         phi, r, z, s = S._polar(pts, hole)
         deg = np.degrees(phi)
         head_zone = (deg <= left) & (deg >= -right)
         parts |= {"head": head_zone, "shank": ~head_zone}
         info = {"id_mm": round(hole.id_mm, 3), "head_deg": (round(left, 1), round(right, 1)),
-                "hole": "estimated from the head (no finger hole in the AI mesh)" if estimated else "measured",
+                "hole": (f"estimated ({getattr(hole, 'how', 'head')}; no finger hole in the AI mesh)" if estimated
+                         else "measured"),
                 "bottom_thickness": round(tb, 3), "view_vs_head_deg": round(math.degrees(math.acos(
                     max(-1.0, min(1.0, float(pose.view_dir @ head))))), 1)}
     else:
@@ -415,17 +440,31 @@ def fuse_views(base: trimesh.Trimesh, other: trimesh.Trimesh, pose, hole=None) -
 def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimesh.Trimesh, dict]:
     """Coverage, then every convention that applies; returns the completed mesh and the report.
     hole: the finger hole when it is already measured (shank.find_finger_hole), else it is measured here."""
+    import photo_map
     cov = coverage(mesh, pose, spec, hole=hole)
     report = {"coverage": {k: v for k, v in cov.items() if not k.startswith("_")}, "inferred": []}
     out = mesh
-    r = complete_shank(out, cov, spec) if _is_ring(spec) else None
-    if r is not None:  # a convention completes what the photo does not show; it may not contradict what it shows
-        import photo_map
-        before, after = photo_map.mesh_iou(pose, out), photo_map.mesh_iou(pose, r[0])
-        r[1]["photo_iou"] = (round(before, 4), round(after, 4))
-        if after < before - PHOTO_TOL:
-            report["rejected"] = [r[1]]
-            r = None
+    r = None
+    if _is_ring(spec):
+        covs = [cov]
+        if cov.get("ring", {}).get("hole", "measured") != "measured":  # an estimated hole: every candidate
+            covs = [coverage(mesh, pose, spec, hole=c, estimated=True) for c in estimate_holes(mesh, pose, spec)]
+        before = photo_map.mesh_iou(pose, out)
+        tried = []
+        for c in covs:
+            rc = complete_shank(out, c, spec)
+            if rc is None:
+                continue
+            after = photo_map.mesh_iou(pose, rc[0])
+            rc[1]["photo_iou"] = (round(before, 4), round(after, 4))
+            tried.append((after, rc, c))
+        # a convention completes what the photo does not show; it may not contradict what it shows
+        ok = [t for t in tried if t[0] >= before - PHOTO_TOL]
+        if ok:
+            _, r, cov = max(ok, key=lambda t: t[0])
+            report["coverage"] = {k: v for k, v in cov.items() if not k.startswith("_")}
+        if len(tried) > len(ok) or len(tried) > 1:
+            report["rejected"] = [t[1][1] for t in tried if r is None or t[1] is not r]
     if r is not None:
         out, info = r
         report["inferred"].append(info)
