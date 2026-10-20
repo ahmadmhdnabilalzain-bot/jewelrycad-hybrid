@@ -131,7 +131,7 @@
   "pending": null
  },
  "head.channel": {
-  "builder": "composed",
+  "builder": "built",
   "stages": {
    "judge": {
     "state": "partial",
@@ -146,7 +146,7 @@
     "C0090 (piece.ring+shank.wide): foil_ok"
    ]
   },
-  "follow_up": "channel-setting builder (rails, seats, lips over the girdle)",
+  "follow_up": null,
   "pending": null
  },
  "head.halo": {
@@ -225,7 +225,7 @@
   "pending": null
  },
  "head.signet": {
-  "builder": "composed",
+  "builder": "built",
   "stages": {
    "understand": {
     "state": "fail",
@@ -252,11 +252,11 @@
     "C0184 (piece.ring+shank.tapered+shank.resize): foil_ok"
    ]
   },
-  "follow_up": "signet table builder (flat/cushion/oval tables blended into the shoulders)",
+  "follow_up": null,
   "pending": null
  },
  "head.tension": {
-  "builder": "composed",
+  "builder": "built",
   "stages": {
    "judge": {
     "state": "fail",
@@ -273,7 +273,7 @@
     "C0012 (piece.ring+shank.classic): piece_ok"
    ]
   },
-  "follow_up": "tension head builder with spring-hardness rule per karat",
+  "follow_up": null,
   "pending": null
  },
  "lattice.grid": {
@@ -341,6 +341,13 @@
     "fail": 2,
     "error": 0
    },
+   "repair": {
+    "state": "partial",
+    "rate": 0.913,
+    "n": 23,
+    "fail": 2,
+    "error": 0
+   },
    "judge": {
     "state": "partial",
     "rate": 0.609,
@@ -358,6 +365,10 @@
     "C0065 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0256 (piece.ring+shank.wide+head.halo): gems_seated_ok"
+   ],
+   "repair": [
+    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
+    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
    ],
    "repair": [
     "C0256 (piece.ring+shank.wide+head.halo): id_ok",
@@ -589,13 +600,6 @@
    ]
   },
   "follow_up": null,
-  "pending": null
- },
- "shank.euro_knife": {
-  "builder": "missing",
-  "stages": {},
-  "examples": {},
-  "follow_up": "section profiles beyond flat/D: knife edge, euro square bottom, comfort fit",
   "pending": null
  },
  "shank.openwork": {
