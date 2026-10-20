@@ -62,7 +62,8 @@ def test_run_and_report(tmp):
     res = G.report(G.plan(), tmp / 'out', tmp / 'rep')
     a = res['parts']['A']
     assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['escalated'] == 1 and a['failures'] == 48, a
-    assert a['crashed'] == 17 - 3 and a['not_runnable'] == 49 - 17, a  # runnable designs without a result crashed
+    # 17 runnable: CB01 escalated, CB02 passed, H1 ran with no files (not_runnable); the other 14 left no result
+    assert a['crashed'] == 14 and a['not_runnable'] == 49 - 17 + 1, a
     lost = next(r for r in res['results'] if r['id'] == 'CB03')  # runnable, but its job left no result
     assert lost['outcome'] == 'crashed' and 'died' in lost['reason'], lost
     assert next(r for r in res['results'] if r['id'] == 'N1')['outcome'] == 'not_runnable'
