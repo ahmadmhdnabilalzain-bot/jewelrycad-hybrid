@@ -9,6 +9,8 @@ import inspect
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stone_policy as P
 
@@ -160,6 +162,61 @@ def check_seats_api():
     assert head.meta["n_prongs"] == r["holder_params"]["prong_count"]
 
 
+def check_seats_modes():
+    """Issue #37: every setting mode is built from seats_kwargs alone, with no remaining seats_gaps
+    for faceted stones, and comes out watertight; cast-in-place stones are clear of metal."""
+    import manifold3d as m3d
+    import seats as S
+
+    def frame(x, y):
+        return S.frame_at([x, y, 0.0], [0, 0, 1], [1, 0, 0])
+
+    built = []
+    for st, size, karat, setting, fn in (
+            ("cz", 3.0, 18, "prong", "prong_head"),             # cast in place
+            ("diamond_natural", 3.0, 22, "prong", "prong_head"),  # cast in place, soft-gold prongs
+            ("emerald", 3.0, 22, "prong", "prong_head"),         # setter-set, fragile, low-RI cone
+            ("sapphire", 2.0, 18, "cluster", "cluster_head"),
+            ("cz", 1.0, 18, "pave", "pave_field"),               # cast-in-place hex pitch D + 0.10
+            ("moissanite", 1.5, 21, "channel", "seat_only"),
+            ("emerald", 7.0, 22, "bezel", "collet_setting")):  # thickened collet walls
+        r = P.construction_rules(st, "round", size, karat, setting)
+        assert r["seats_gaps"] == [], f"{st} {setting}: {r['seats_gaps']}"
+        kw = r["seats_kwargs"][fn]
+        x = 10.0 * len(built)
+        if fn == "prong_head":
+            s = S.prong_head(size, frame(x, 0), **kw)
+            assert abs(s.meta["prong_d"] - r["holder_params"]["prong_d"]) < 1e-9
+        elif fn == "cluster_head":
+            s = S.cluster_head([(size, S.offset_frame(frame(x, 0), dz=1.0)),
+                                (size, S.offset_frame(frame(x + size + 0.3, 0), dz=1.0)),
+                                (size, S.offset_frame(frame(x + (size + 0.3) / 2, 0.87 * (size + 0.3)), dz=1.0))],
+                               **kw)
+        elif fn == "pave_field":
+            patch = S.SurfacePatch("plane", frame(x, 0), 3.5, 3.5)
+            s = S.pave_field(patch, size, layout="hex", **kw)
+            p = s.meta["seat_frames"]
+            assert abs(np.linalg.norm(p[1][:3, 3] - p[0][:3, 3]) - (size + 0.10)) < 1e-6
+        elif fn == "seat_only":
+            s = S.seat_only(size, S.offset_frame(frame(x, 0), dz=-0.3), 1.2, **kw)
+        else:
+            s = S.collet_setting(size, frame(x, 0), host_depth=2.0, **kw)
+            assert s.meta["base_wall"] > 0.5 and s.meta["lip_wall"] > 0.25
+        assert s.meta.get("cast_in_place", False) == r["cast_in_place"], (st, setting)
+        built.append(s)
+    assert sum(bool(s.meta.get("cast_in_place")) for s in built) >= 3
+    plate = m3d.Manifold.cube([10.0 * len(built) + 4, 14, 1.5]).translate([-7, -7, -1.5])
+    out = S.apply_settings(plate, built)
+    tm = S.manifold_to_trimesh(out)
+    assert out.status() == m3d.Error.NoError and tm.is_watertight
+    for s in built:
+        gems = S.stone_solids([s])
+        assert all(g.metadata["stone_type"] == s.stones[0].stone_type for g in gems)
+        if s.meta.get("cast_in_place"):
+            clash = sum((out ^ S.trimesh_to_manifold(g)).volume() for g in gems)
+            assert clash < 1e-4, f"{s.kind}: cast-in-place stone overlaps metal by {clash} mm³"
+
+
 def main():
     n = check_knowledge_table()
     check_founder_verdicts()
@@ -167,6 +224,7 @@ def main():
     check_karat()
     check_options()
     check_seats_api()
+    check_seats_modes()
     print(f"stone_policy self-check OK: {len(P.STONE_TYPES)} stone types, {n} cited knowledge rows, "
           f"karats {P.KARATS}")
 

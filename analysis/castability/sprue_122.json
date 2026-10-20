@@ -1,0 +1,274 @@
+{
+ "designer_feeders": [
+  {
+   "contact": [
+    4.43,
+    -8.22,
+    17.06
+   ],
+   "volume_mm3": 18.0,
+   "contact_extent_mm": 0.86,
+   "local_T_p50_mm": 0.479,
+   "T_percentile": 77.0,
+   "nearest_suggested_mm": 3.16
+  },
+  {
+   "contact": [
+    1.32,
+    4.9,
+    21.82
+   ],
+   "volume_mm3": 21.5,
+   "contact_extent_mm": 1.09,
+   "local_T_p50_mm": 0.559,
+   "T_percentile": 90.0,
+   "nearest_suggested_mm": 2.06
+  },
+  {
+   "contact": [
+    1.33,
+    9.17,
+    15.94
+   ],
+   "volume_mm3": 15.7,
+   "contact_extent_mm": 0.95,
+   "local_T_p50_mm": 0.552,
+   "T_percentile": 87.0,
+   "nearest_suggested_mm": 1.63
+  },
+  {
+   "contact": [
+    2.55,
+    -3.47,
+    14.97
+   ],
+   "volume_mm3": 14.6,
+   "contact_extent_mm": 1.11,
+   "local_T_p50_mm": 0.474,
+   "T_percentile": 71.0,
+   "nearest_suggested_mm": 3.65
+  },
+  {
+   "contact": [
+    1.27,
+    -2.15,
+    22.91
+   ],
+   "volume_mm3": 22.7,
+   "contact_extent_mm": 1.08,
+   "local_T_p50_mm": 0.556,
+   "T_percentile": 88.0,
+   "nearest_suggested_mm": 0.86
+  },
+  {
+   "contact": [
+    1.27,
+    8.0,
+    8.92
+   ],
+   "volume_mm3": 10.5,
+   "contact_extent_mm": 1.05,
+   "local_T_p50_mm": 0.556,
+   "T_percentile": 88.0,
+   "nearest_suggested_mm": 2.31
+  },
+  {
+   "contact": [
+    1.13,
+    2.26,
+    4.58
+   ],
+   "volume_mm3": 1.9,
+   "contact_extent_mm": 0.93,
+   "local_T_p50_mm": 0.552,
+   "T_percentile": 87.0,
+   "nearest_suggested_mm": 2.89
+  }
+ ],
+ "suggested": [
+  {
+   "point": [
+    -0.161,
+    -7.146,
+    21.544
+   ],
+   "thickness_mm": 0.574,
+   "reason": "hot spot",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    -1.255,
+    5.116,
+    5.389
+   ],
+   "thickness_mm": 0.594,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    0.253,
+    6.566,
+    21.246
+   ],
+   "thickness_mm": 0.591,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    -0.984,
+    -8.17,
+    7.725
+   ],
+   "thickness_mm": 0.589,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    0.289,
+    9.897,
+    14.922
+   ],
+   "thickness_mm": 0.582,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    -0.182,
+    0.112,
+    3.156
+   ],
+   "thickness_mm": 0.581,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    0.276,
+    -9.891,
+    12.425
+   ],
+   "thickness_mm": 0.58,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    0.536,
+    -1.97,
+    23.316
+   ],
+   "thickness_mm": 0.585,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    -0.029,
+    7.899,
+    7.008
+   ],
+   "thickness_mm": 0.579,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 0
+  },
+  {
+   "point": [
+    -0.478,
+    -1.607,
+    13.992
+   ],
+   "thickness_mm": 0.794,
+   "reason": "hot spot",
+   "concealed": false,
+   "body": 1
+  },
+  {
+   "point": [
+    -0.375,
+    -14.496,
+    14.518
+   ],
+   "thickness_mm": 0.571,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 1
+  },
+  {
+   "point": [
+    -3.609,
+    -10.248,
+    8.696
+   ],
+   "thickness_mm": 0.568,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 1
+  },
+  {
+   "point": [
+    3.272,
+    -5.425,
+    17.961
+   ],
+   "thickness_mm": 0.566,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 1
+  },
+  {
+   "point": [
+    2.825,
+    -13.018,
+    16.386
+   ],
+   "thickness_mm": 0.568,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 1
+  },
+  {
+   "point": [
+    -2.207,
+    -4.053,
+    10.276
+   ],
+   "thickness_mm": 0.574,
+   "reason": "fill length",
+   "concealed": false,
+   "body": 1
+  }
+ ],
+ "n_suggested": 15,
+ "model_T_p50": 0.27,
+ "suggested_T_percentile": [
+  98.0,
+  99.0,
+  99.0,
+  99.0,
+  99.0,
+  99.0,
+  99.0,
+  99.0,
+  99.0,
+  100.0,
+  97.0,
+  96.0,
+  94.0,
+  96.0,
+  98.0
+ ]
+}

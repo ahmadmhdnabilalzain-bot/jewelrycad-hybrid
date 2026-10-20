@@ -1,0 +1,216 @@
+{
+ "file": "release:originals/1 (168).stl",
+ "units": "mm",
+ "input_faces": 67088,
+ "degenerate_faces": 0,
+ "repair": {
+  "shells_in": 13,
+  "closed_shells": 13,
+  "holes_capped": 0,
+  "open_shells": 0,
+  "debris_dropped": 0,
+  "inverted_placeholders": 0,
+  "enclosed_inverted_shells": 0,
+  "bodies": 1,
+  "seconds": 0.5
+ },
+ "kind": "ring",
+ "bbox_mm": [
+  19.72,
+  5.56,
+  20.7
+ ],
+ "samples": 35284,
+ "checks": {
+  "thickness": {
+   "thickness_mm": {
+    "p1": 0.164,
+    "p5": 0.305,
+    "p50": 0.945,
+    "p95": 1.229,
+    "max": 1.318
+   },
+   "class_area_mm2": {
+    "wire": 334.4,
+    "plate": 32.7,
+    "shank": 46.6
+   },
+   "class_thickness_p5_p50": {
+    "wire": [
+     0.279,
+     0.945
+    ],
+    "plate": [
+     0.339,
+     0.634
+    ],
+    "shank": [
+     1.024,
+     1.036
+    ]
+   },
+   "thin_area_mm2": {
+    "below_fail": 0,
+    "below_warn": 0
+   },
+   "plate_below_pave_gauge_mm2": 1.3,
+   "tips_below_fail_floor": 0,
+   "shank": {
+    "axis": 1,
+    "bore_diameter_mm": 17.14,
+    "inner_coverage": 1.0,
+    "construction": "solid",
+    "bottom_direction_deg": 262.5,
+    "thickness_mm": 1.037,
+    "width_mm": 1.6,
+    "verdict": "pass"
+   },
+   "verdict": "pass",
+   "locations": [],
+   "n_locations": 0
+  },
+  "flow": {
+   "verdict": "warn",
+   "cells": 5246,
+   "cell_mm": 0.3,
+   "parts": 1,
+   "hot_spot_sprues_max_per_part": 3,
+   "isolated_masses": [
+    {
+     "centre": [
+      -4.23,
+      0.15,
+      7.54
+     ],
+     "mass_thickness_mm": 1.316,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.455,
+     "modulus_neck_mm": 0.277,
+     "mass_volume_mm3": 15.93,
+     "porosity_risk": true,
+     "severe": false
+    },
+    {
+     "centre": [
+      8.54,
+      0.48,
+      1.36
+     ],
+     "mass_thickness_mm": 1.205,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.391,
+     "modulus_neck_mm": 0.291,
+     "mass_volume_mm3": 4.2,
+     "porosity_risk": true,
+     "severe": false
+    }
+   ],
+   "n_isolated_masses": 2,
+   "n_porosity_risk": 2,
+   "n_severe": 0,
+   "transitions": {
+    "ratio_p99": 1.88,
+    "ratio_max": 4.84,
+    "gradient_p99": 0.98,
+    "abrupt_count": 0,
+    "abrupt_locations": []
+   },
+   "suggested_sprues": [
+    {
+     "point": [
+      4.235,
+      -0.127,
+      7.54
+     ],
+     "thickness_mm": 1.318,
+     "reason": "hot spot",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      -4.233,
+      0.145,
+      7.541
+     ],
+     "thickness_mm": 1.316,
+     "reason": "hot spot",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      8.541,
+      0.484,
+      1.356
+     ],
+     "thickness_mm": 1.205,
+     "reason": "hot spot",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      -1.958,
+      -1.25,
+      8.885
+     ],
+     "thickness_mm": 0.89,
+     "reason": "fill length",
+     "concealed": true,
+     "body": 0
+    }
+   ],
+   "n_suggested_sprues": 4
+  },
+  "print": {
+   "verdict": "pass",
+   "reasons": [],
+   "min_feature_locations": [],
+   "n_min_feature_locations": 0,
+   "sealed_cavities": [],
+   "n_sealed_cavities": 0,
+   "sealed_cavity_volume_mm3": 0,
+   "islands": [],
+   "n_islands": 0,
+   "nested_shells": [],
+   "open_surfaces": [],
+   "open_surface_area_mm2": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders_removed": []
+  },
+  "clearance": {
+   "verdict": "pass",
+   "fusing_pairs": [],
+   "n_fusing_pairs": 0,
+   "min_gap_mm": null,
+   "touching_pairs": 0,
+   "prongs": null,
+   "thin_prongs": [],
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 1.3 mm2 (only a problem where stones are set in it)"
+  },
+  "weight": {
+   "verdict": "pass",
+   "volume_mm3": 119.63,
+   "surface_mm2": 413.7,
+   "summed_shell_volume_mm3": 149.82,
+   "shell_overlap_pct": 25.2,
+   "bodies": 1,
+   "grams": {
+    "gold_24k": 2.31,
+    "gold_22k_yellow": 2.13,
+    "gold_18k_yellow": 1.85,
+    "gold_18k_white": 1.76,
+    "gold_14k_yellow": 1.57,
+    "gold_10k_yellow": 1.38,
+    "silver_925": 1.24,
+    "platinum_950": 2.48,
+    "palladium_950": 1.44,
+    "brass": 1.02
+   },
+   "note": "union volume; sacrificial sprues/supports in the file are included"
+  }
+ },
+ "verdict": "warn",
+ "seconds": 5.6
+}
