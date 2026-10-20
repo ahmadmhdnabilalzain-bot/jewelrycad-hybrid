@@ -1,0 +1,35 @@
+{
+ "piece": "CB03",
+ "id_bench": 14.444,
+ "sectors": [
+  [
+   290.0,
+   140.0
+  ]
+ ],
+ "ref_id": 16.913,
+ "sizes": [
+  {
+   "us": 7,
+   "target": 17.3196,
+   "bench_relief": 0.72,
+   "bench_err": -0.0017,
+   "predicted_bench": 0.587,
+   "scale_id_vertex": 16.9132,
+   "predicted": 0.3,
+   "predicted_vertex": 0.0,
+   "scale_id": 16.973,
+   "figure_vs_ref": 1.0035,
+   "figure_vs_scale_to_order": 0.98,
+   "relief": 0.299,
+   "err": 0.0014,
+   "bodies": [
+    1,
+    1
+   ],
+   "manifold": true,
+   "cast": "warn",
+   "seconds": 2244.7
+  }
+ ]
+}

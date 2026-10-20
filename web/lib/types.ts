@@ -54,7 +54,8 @@ export type JobStatus =
   | "review" // customer approves the renders or asks for changes
   | "approved" // waiting for payment
   | "paid" // files unlocked
-  | "needs_attention" // the engine's self-check failed after every retry: no files, never charged (ledger #49)
+  | "finalizing" // the engine is still finishing and verifying the design internally (ledger #50): no files yet, not charged
+  | "needs_attention" // the photo is too poor to use and the engine asks for a clearer one (ledger #50): never charged
   | "failed";
 
 export type Stage = "analyze" | "variations" | "build";
@@ -91,8 +92,10 @@ export type Job = {
   progress: number; // 0..1 for the current stage
   step: string; // plain-language current step
   error?: string;
-  /** needs_attention only: plain-language reasons from the engine's self-check. */
+  /** needs_attention (photo request) only: the plain-language requests from the engine's photo check. */
   attention?: { reasons: string[]; attempts?: number };
+  /** finalizing only: when the engine expects verified files (eta_at, ms) and since when it has been finalizing. */
+  finalizing?: { eta_minutes?: number; eta_at?: number; attempts?: number; since: number };
   analysis?: Analysis;
   choices?: Choices;
   variations?: Variation[];
