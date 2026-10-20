@@ -7,9 +7,9 @@ Run ONLY after all four jobs (H1, H2, H3, H6) exist and their vision judgments a
 Exit criteria, per design:
 - ID exact:   the delivered STL's ID (shank.measure_id) is the ordered ID within ±0.05 mm
 - castable:   engine/castability.py verdict pass (warn counts, with its reasons listed) on the delivered STL
-- weight:     within ±20 % of the designer's file. The job is ordered blind at US 7, so the delivered metal is
-              also resized to the designer's own ID (shank.resize_ring, the same deterministic step a customer
-              ordering that size gets) and that weight is compared. Both 18k.
+- weight:     within ±20 % of the designer's file. The job is ordered blind at US 7, so the delivered weight is
+              corrected to the designer's own ID by the delivered band's bottom cross-section A:
+              ΔV = A × π × (ID_designer − ID_ordered) (the band lengthens with the bore; the head does not). 18k.
 - design:     the automated design judge: the recorded vision rubric (photo vs delivered renders) combined with
               the geometry features (delivered vs target) by judge.judge_design_match; MATCH on ≥ 3/4
 Also: Chamfer / F-score after alignment (shape only, scale matched), as in Phase 0.
@@ -40,6 +40,18 @@ def volume(mesh):
     return weight.volume_mm3(mesh)
 
 
+def bottom_section_mm2(mesh):
+    """Area of the band's cross-section at the bottom of the ring (plane x = 0, z < 0; canonical frame: finger
+    axis Y, head +Z, as every job delivers)."""
+    sec = mesh.section(plane_origin=[0, 0, 0], plane_normal=[1, 0, 0])
+    if sec is None:
+        return 0.0
+    planar, T = sec.to_planar()
+    centre_z = np.asarray([trimesh.transformations.transform_points(np.c_[p.centroid.x, p.centroid.y, 0.0], T)[0, 2]
+                           for p in planar.polygons_full])
+    return float(sum(p.area for p, z in zip(planar.polygons_full, centre_z) if z < 0))
+
+
 def score_one(h, job_dir, vision):
     import shank
     rep = json.loads((job_dir / 'job_report.json').read_text())
@@ -48,8 +60,8 @@ def score_one(h, job_dir, vision):
     ordered = rep['order']['target_id_mm']
     id_ours, id_target = float(shank.measure_id(ours)), float(shank.measure_id(target))
     v_ours, v_target = volume(ours), volume(target)
-    sized = shank.resize_ring(ours, id_target)
-    v_sized = volume(sized)
+    a_bottom = bottom_section_mm2(ours)
+    v_sized = v_ours + a_bottom * np.pi * (id_target - id_ours)
     cast = next(s for s in rep['steps'] if s['step'] == 'castability')
     cast_v = cast['verdict'] if cast['status'] == 'ok' else 'not run'
     g = J.compare_features(J.geometry_features(ours), J.geometry_features(target))
@@ -69,6 +81,7 @@ def score_one(h, job_dir, vision):
         'castability': cast_v, 'castable': cast_v in ('pass', 'warn'),
         'castability_reasons': {k: v.get('reasons') for k, v in (cast['report'].get('checks') or {}).items()
                                 if isinstance(v, dict) and v.get('verdict') != 'pass'} if cast['status'] == 'ok' else None,
+        'band_bottom_section_mm2': round(a_bottom, 3),
         'weight_g_18k_delivered': w(v_ours), 'weight_g_18k_at_designer_id': w(v_sized),
         'weight_g_18k_designer': w(v_target), 'weight_ratio': round(ratio, 3),
         'weight_ok': abs(ratio - 1) <= WEIGHT_TOL,
