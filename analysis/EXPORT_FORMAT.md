@@ -148,6 +148,42 @@ The AI-made visible surfaces are mesh in every case (PLAN §2).
     volume.
   - Stones: 5 × round 1.50 mm, 0.065 ct.
 
+## Optional printer profile and STEP/IGES (issue #35)
+
+**The default does not change.** With no `meta['printer']` and no `meta['extra_formats']`, the metal STL, the light
+STL and the manifest are byte-identical to the export before this feature (verified on a synthetic US 7 band: the
+same SHA-256 before and after). The 3DM differs between any two runs anyway (object ids), as it did before.
+
+- **Profiles:** `knowledge/expert/gold_production/printer_profiles.yaml`, loaded by `engine/printers.py`. Each
+  profile has `xy_um`, `layer_um`, `formats`, `max_upload_mb` and the `printers.csv` rows it comes from:
+
+  | profile | XY µm | layer µm | a 2× pixel floor prints features down to |
+  |---|---|---|---|
+  | generic_dlp_50um (default) | 50 | 50 | 0.10 mm |
+  | asiga_max_x27 | 27 | 25 | 0.054 mm |
+  | asiga_pro4k | 62 | 50 | 0.124 mm |
+  | formlabs_form4 | 50 | 25 | 0.10 mm |
+  | formlabs_form3 | 85 | 25 | 0.17 mm |
+  | dws_xfab | 10 | 10 | 0.02 mm |
+  | phrozen_mini8k | 22 | 10 | 0.044 mm |
+  | solidscape_s300 | 5 | 6.35 | 0.01 mm |
+  | mjp_2500w | 21 | 16 | 0.042 mm |
+
+  All `printers.csv` values are search excerpts, so they are approximate.
+- **Pixel check:** the spec sheet always has a "Printer resolution" row: the finest feature (`meta['min_feature_mm']`,
+  else the minimum wall) and "needs a printer with XY ≤ feature/2". With a profile set, a feature under 2× that
+  printer's pixel adds a WARNING to the spec sheet and `manifest.printer.pixel_check`. It is never a failure: the
+  designer floors stand and no castability verdict changes.
+- **Light STL:** the ≤ 100k-face upload copy is always written (as before). With a profile, the manifest records the
+  main STL size and whether it is over the profile's `max_upload_mb` (default 5 MB, the S4 3D upload limit).
+- **STEP / IGES on request** (`meta['extra_formats'] = ['step', 'iges']`, for JewelCAD shops in Hong Kong, Panyu and
+  Surat, and CNC wax milling): `<stl name>.step` (AP214, mm) and `.iges` (5.3, mm, B-Rep faces) at the same scale as the
+  metal STL. They are **mesh-based solids**: one planar face per triangle with shared edges, so the solid is closed
+  exactly when the mesh is (volume equal to the mesh volume). AI-made areas stay faceted; they are not NURBS. To keep
+  the files usable, the mesh is decimated to ≤ 20k triangles first (about 2.5 kB of STEP per triangle: 20k ≈ 50 MB,
+  ~10 s). Exact CadQuery parts keep their own exact STEP sidecars (see "Exact (B-Rep) parts" above).
+- **No supports, orientation or sprues** for any printer: the factory's slicer does that (`export.supports_sprues`).
+
 ## Rhino3dm on Linux / Python 3.13
 `rhino3dm==8.35.0` ships a `cp313` manylinux x86_64 wheel. It installs with `uv add rhino3dm` and needs no
 build step. The PDF uses `reportlab` (pure Python).

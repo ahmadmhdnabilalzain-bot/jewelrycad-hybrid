@@ -10,8 +10,8 @@ Stages scored per case (each: pass / fail / error / not_covered / not_run):
   understand   a recorded reading of the case image (ledger #35: Claude sessions read, the engine replays) scored
                against the ground-truth DesignSpec: piece category, stone count, setting families, main stone size.
                not_run until `analysis/synth/readings.json` holds a reading for the case.
-  recommend    engine/recommend.py on the ground-truth spec: ID from the size, shank family, stone size, prongs.
-               not_run until engine/recommend.py is merged (PR #30).
+  recommend    engine/recommend.py on the ground-truth spec: ID from the size, stone sizes.
+               (not_run only if engine/recommend.py cannot be imported.)
   build        the construction itself: one watertight solid, ID ±0.05, bottom section W×T ±0.05, the intended
                stone count, every gem seated (≤ 10 % of its volume in metal, touching metal), gems not colliding.
                not_covered for a block with no engine builder (synth may still make test geometry for it, so the
@@ -19,8 +19,9 @@ Stages scored per case (each: pass / fail / error / not_covered / not_run):
   repair       engine/repair.py on a dirtied copy (overlapping shell, debris): watertight, volume and ID kept.
   castability  engine/castability.py verdict vs the expected answer. ~1 case in 8 carries a planted defect
                (a 0.12 mm fin, a sub-floor lattice wire, a 0.08 mm fusing gap) and must FAIL; the rest must not.
-  render       engine/render.py (Blender) when it is merged; until then the judge's preview renderer
-               (engine/judge.py render_points, marked `preview`): object present, framed, not clipped.
+  render       the judge's preview renderer (engine/judge.py render_points, marked `preview`): object present, framed,
+               not clipped. engine/render.py (Blender Cycles, its own bpy environment, minutes per view) is too slow
+               for hundreds of cases; it is exercised by its own render workflow and judge.
   judge        engine/judge.py geometry features: a jittered twin of the same design must MATCH, a different design
                must not; the geometry-derived piece type must be right.
 
@@ -663,12 +664,12 @@ class Builder:
                 self.cuts.append(patch.shell(u - wid / 2, u + wid / 2, -w / 2 - 1, w / 2 + 1, -dep, 0.5))
         self.truth["grooves"] = {"depth": dep, "width": wid}
 
-    # ---- findings (engine/findings.py, PR #51) -------------------------------------------------------
+    # ---- findings (engine/findings.py) ---------------------------------------------------------------
     def finding(self, kind, top_y, z_mid):
         F = self.findings
         if F is None:
             self.covered[kind] = "not_covered"
-            self.notes.append(f"{kind}: engine/findings.py not merged (PR #51)")
+            self.notes.append(f"{kind}: engine/findings.py could not be imported")
             return
         k = self.p.get("karat", 18)
         if kind in ("finding.bail", "finding.jump_ring"):
@@ -797,7 +798,7 @@ def build_case(case: dict, blocks_meta: dict | None = None, jitter: float = 0.0)
 
 
 # =============================================================================================================
-# 4. Ground-truth DesignSpec (the vocabulary of engine/design_spec.py, PR #30)
+# 4. Ground-truth DesignSpec (the vocabulary of engine/design_spec.py)
 # =============================================================================================================
 
 def ground_truth_spec(case: dict, p: dict, truth: dict, gems: list) -> dict:
@@ -1148,7 +1149,7 @@ def check_understand(case: dict, b: Built, readings: dict) -> dict:
 def check_recommend(case: dict, b: Built) -> dict:
     rec_mod, ds = _optional("recommend"), _optional("design_spec")
     if rec_mod is None or ds is None:
-        return {"status": "not_run", "checks": {"reason": "engine/recommend.py not merged (PR #30)"}}
+        return {"status": "not_run", "checks": {"reason": "engine/recommend.py could not be imported"}}
     spec = ds.finalize(ds.from_dict(b.spec))
     p = sample_params(case)
     kw = {"us_size": p["us"]} if "us" in p else {"id_mm": b.truth.get("id_mm")} if "id_mm" in b.truth else {}
@@ -1494,9 +1495,9 @@ def _write_coverage(summ, meta, out_root=ROOT):
               "- The Tripo step itself is not in this matrix: it is tested once per design on the fixed hard benchmark "
               "(`analysis/BENCHMARK_POLICY.md`), through the cache (`engine/tripo_cache.py`).",
               "- `understand` is scored from recorded readings of the synthetic renders (ledger #35); until those exist "
-              "it shows `·`. `recommend` waits for `engine/recommend.py` (PR #30).",
-              "- `render` uses the judge's preview renderer until `engine/render.py` (Blender) is merged; the column is "
-              "then re-measured with the photoreal renderer.", ""]
+              "it shows `·`. `recommend` runs `engine/recommend.py` on the ground-truth spec.",
+              "- `render` uses the judge's preview renderer: `engine/render.py` (Blender Cycles) takes minutes per view, so "
+              "it is measured by its own workflow (`analysis/RENDER_RESULTS.md`), not on hundreds of synthetic cases.", ""]
     (out_root / "analysis" / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

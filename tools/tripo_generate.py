@@ -121,27 +121,28 @@ def preprocess_photo(hid, photo, out):
     return png
 
 
-def request_body(file_token, model, autofix):
+def request_body(file_token, model, autofix, extra=None):
     # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail.
     # 'model' is the V3 native name of model_version (migration guide §3.1)
     body = {'input': file_token, 'model': model, 'texture': False, 'pbr': False, 'geometry_quality': 'detailed'}
     if autofix:
         body['enable_image_autofix'] = True
+    body.update(extra or {})  # e.g. {'model_seed': 7} from engine/retry.py's Tripo strategies
     return body
 
 
-def cache_key_for(photo, model, autofix):
-    """Content key of this exact request (engine/tripo_cache.py)."""
+def cache_key_for(photo, model, autofix, extra=None):
+    """Content key of this exact request (engine/tripo_cache.py); extra settings (a retry seed) are part of it."""
     import tripo_cache
     return tripo_cache.cache_key(photo.read_bytes(), model,
-                                 tripo_cache.settings_from_body(request_body('-', model, autofix)))
+                                 tripo_cache.settings_from_body(request_body('-', model, autofix, extra)))
 
 
-def from_cache(cache, hid, photo, model, out, autofix):
+def from_cache(cache, hid, photo, model, out, autofix, extra=None):
     """Copy a cached GLB + task record in place of a paid task. True on a hit."""
     if cache is None:
         return False
-    key = cache_key_for(photo, model, autofix)
+    key = cache_key_for(photo, model, autofix, extra)
     task = cache.get(key, out / f'{hid}.glb')
     if task is None:
         return False
@@ -153,7 +154,7 @@ def from_cache(cache, hid, photo, model, out, autofix):
 DEFAULT_CACHE = object()
 
 
-def generate(base, hid, photo, model, hdr, out=None, autofix=False, cache=DEFAULT_CACHE):
+def generate(base, hid, photo, model, hdr, out=None, autofix=False, extra=None, cache=DEFAULT_CACHE):
     """One design. cache: a tripo_cache store, None for no cache, or (default) tripo_cache.default_store(), so
     every caller (phase0, bench, jobs) looks the content key up before paying."""
     out = out or OUT
@@ -161,7 +162,7 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, cache=DEFAUL
         import tripo_cache
         cache = tripo_cache.default_store()
     meta = out / f'{hid}.task.json'
-    if not meta.exists() and from_cache(cache, hid, photo, model, out, autofix):
+    if not meta.exists() and from_cache(cache, hid, photo, model, out, autofix, extra):
         return
     if meta.exists():  # paid task from an earlier run: resume polling, don't pay again
         tid = json.loads(meta.read_text())['task_id']
@@ -170,7 +171,7 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, cache=DEFAUL
         # bytes, not a file handle, so a retried upload isn't empty
         up = call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})
         task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
-                    json=request_body(up['file_token'], model, autofix))
+                    json=request_body(up['file_token'], model, autofix, extra))
         tid = task['task_id']
         meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model, 'autofix': autofix}))
     t0 = time.time()
@@ -193,11 +194,11 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, cache=DEFAUL
     print(f'{hid}: ok in {time.time() - t0:.0f}s, credits {d.get("credits_consumed")}')
     if cache is not None:  # paid once: from now on every rerun of this exact request is free
         import tripo_cache
-        key = cache_key_for(photo, model, autofix)
+        key = cache_key_for(photo, model, autofix, extra)
         cache.put(key, out / f'{hid}.glb', rec, {'model': model, 'source': 'tools/tripo_generate.py',
                                                  'design': hid, 'photo': photo.name,
                                                  'settings': tripo_cache.settings_from_body(
-                                                     request_body('-', model, autofix))})
+                                                     request_body('-', model, autofix, extra))})
         print(f'{hid}: stored in the cache as {key[:12]}')
 
 
@@ -268,7 +269,7 @@ if __name__ == '__main__':
             if before < left or spent + per_run > budget:
                 sys.exit(f'stop before {hid}: balance {before}, remaining tasks need {left}, '
                          f'spent {spent:.0f} of {budget:.0f}')
-        generate(base, hid, photo, model, hdr, out, autofix, cache)
+        generate(base, hid, photo, model, hdr, out, autofix, cache=cache)
         if before is not None:
             cost = before - balance(base, hdr)
             spent, per_run = spent + cost, max(per_run, cost)

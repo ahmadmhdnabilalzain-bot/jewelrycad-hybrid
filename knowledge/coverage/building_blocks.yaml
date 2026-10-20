@@ -55,7 +55,7 @@ blocks:
     params: {body_mm: [8, 18], source: "GROUP_nonring §0"}
     synth: pendant
     test_status: {self_check: null}
-    pending: "PR #51 (engine/pendant.py)"
+    note: "engine/pendant.py merged (#51); synth composes its own pendant body"
   piece.earring_stud:
     slot: piece
     taxonomy: [earring.stud, earring.stud.martini, earring.stud.basket]
@@ -65,7 +65,7 @@ blocks:
     synth: stud
     test_status: {self_check: null}
     issues: ["#89"]
-    pending: "PR #51 (engine/earring.py)"
+    note: "engine/earring.py merged (#51); synth composes its own stud"
   piece.bangle:
     slot: piece
     taxonomy: [bracelet.bangle.slip_on, bracelet.cuff]
@@ -75,7 +75,7 @@ blocks:
     synth: bangle
     test_status: {self_check: null}
     issues: ["#86", "#87"]
-    pending: "PR #51 (engine/bracelet.py)"
+    note: "engine/bracelet.py merged (#51); synth uses make_shank at bangle size"
 
   # ---------------------------------------------------------------------------------------------- shanks
   shank.thin:
@@ -333,55 +333,54 @@ blocks:
     slot: finding
     taxonomy: [bail.fixed, bail.v_rabbit_ear, bail.hidden, bail.jump_ring_fixed]
     engine: engine/findings.py flat_ring_bail / rabbit_ear_bail / hidden_bail
-    status: missing
+    status: built
     params: {chain_width: [1.0, 2.5], source: "GROUP_nonring §3 ring/V bail"}
     synth: finding
     test_status: {self_check: null}
-    pending: "PR #51 (engine/findings.py)"
+
   finding.jump_ring:
     slot: finding
     taxonomy: [jump_ring, bail.jump_ring_fixed]
     engine: engine/findings.py jump_ring
-    status: missing
+    status: built
     params: {inner_d: [2.0, 4.0], wire: [0.7, 1.0]}
     synth: finding
     test_status: {self_check: null}
-    pending: "PR #51 (engine/findings.py)"
+
   finding.ear_post:
     slot: finding
     taxonomy: [finding.push_back, finding.screw_back, post]
     engine: engine/findings.py ear_post + post_seat
-    status: missing
+    status: built
     params: {post_d: "0.80 / 0.95 / 1.0 by karat", source: "gold_production engine_defaults"}
     synth: finding (post_seat on a stud)
     test_status: {self_check: null}
-    pending: "PR #51 (engine/findings.py)"
+
   finding.ear_hook:
     slot: finding
     taxonomy: [finding.french_hook, finding.kidney_wire, finding.lever_back, finding.omega]
     engine: engine/findings.py french_hook / lever_back
-    status: missing
+    status: built
     params: {}
     synth: null
     test_status: {self_check: null}
-    pending: "PR #51 (engine/findings.py)"
+
   link.hinge:
     slot: finding
     taxonomy: [bracelet.bangle.hinged, bracelet.tennis, bracelet.line.bar_link, earring.huggie]
     engine: engine/findings.py hinge_knuckles + engine/bracelet.py
-    status: missing
+    status: built
     params: {length: [3, 6], knuckles: [3, 5], axial_gap: ">= 0.3", source: "GROUP_nonring §3 hinges; CONVENTIONS §5"}
     synth: null
     test_status: {self_check: null}
     issues: ["#68"]
-    pending: "PR #51 (engine/findings.py, engine/bracelet.py)"
+
   link.chain_clasp:
     slot: finding
     taxonomy: [chain.*, clasp.lobster, clasp.box, bracelet.link, bracelet.station]
     engine: engine/findings.py box_clasp; chains are bought (spec sheet only)
-    status: missing
+    status: built
     params: {}
     synth: null
     test_status: {self_check: null}
     issues: ["#68"]
-    pending: "PR #51 (engine/findings.py box_clasp, engine/bracelet.py)"

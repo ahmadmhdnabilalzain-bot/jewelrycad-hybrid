@@ -1,0 +1,242 @@
+# Phase 3: the end-to-end ring job (engine/job.py) on Ubicloud.
+# probe:  Tripo balance and region (no credits)
+# job:    one job from inputs: a photo (holdout id, or a release asset "<tag>/<file>"), ring size, karat, weight
+#         version, stone type. Reuses a GLB when given (no credits); otherwise ONE Tripo generation (≈40 credits),
+#         refused when the balance or the budget is short. Outputs → release phase3-jobs.
+# blind:  the Phase 3 blind test: H1, H2, H3, H6 from blind-holdout-v1/holdout_photos.zip, reusing their Phase 0b
+#         GLBs (candidates: base, pre, pre-autofix; the job picks by silhouette vs the photo). Photos only.
+# A push that changes analysis/phase3/run.json runs the stage it names, on that branch (a dispatch needs the
+# workflow on main; this lets a PR branch run its blind test on Ubicloud). Same inputs, as JSON; bump "rev" to rerun.
+# score:  ONLY after all four blind jobs are on the release: reveals the sealed targets and compares
+#         (tools/score_phase3.py). The targets are downloaded nowhere else.
+name: job
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [probe, job, blind, score]
+        default: probe
+      photo:
+        description: "job: holdout id (H1) or release asset <tag>/<file>"
+        default: H1
+      us_size:
+        description: US ring size
+        default: '7'
+      karat:
+        type: choice
+        options: ['18', '21', '22', '14']
+        default: '18'
+      weight:
+        type: choice
+        options: [recommended, lightest]
+        default: recommended
+      stone:
+        description: stone type (cz, diamond_natural, diamond_lab, moissanite, sapphire, ...)
+        default: cz
+      glb:
+        description: "job: reuse a GLB, release asset <tag>/<file> (empty = generate with Tripo)"
+        default: ''
+      budget:
+        description: max Tripo credits for this run
+        default: '40'
+  push:
+    paths: [analysis/phase3/run.json]
+
+permissions:
+  contents: write
+
+env:
+  RESULTS: phase3-jobs
+  JEWELRY_MODELS: /tmp/models
+  # engine modules still in open PRs, merged into the runner checkout only (scripts/overlay_modules.sh)
+  OVERLAY: >-
+    claude/builder-a-phase1-pipeline claude/busy-tesla-k7xwtt
+    claude/busy-faraday-zzemms claude/friendly-hopper-wybevn claude/kind-mayer-w53mdq
+    claude/confident-goldberg-m0tnzr claude/builder-b-seats-policy-params
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  setup:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 5
+    outputs:
+      stage: ${{ steps.cfg.outputs.stage }}
+      ids: ${{ steps.cfg.outputs.ids }}
+      params: ${{ steps.cfg.outputs.params }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: cfg
+        env:
+          INPUTS: ${{ toJSON(inputs) }}  # passed via env, never interpolated into shell
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = {'stage': 'probe', 'photo': 'H1', 'us_size': '7', 'karat': '18', 'weight': 'recommended',
+               'stone': 'cz', 'glb': '', 'budget': '40'}
+          src = json.load(open('analysis/phase3/run.json')) if os.environ['EVENT'] == 'push' else json.loads(os.environ['INPUTS'] or '{}')
+          d.update({k: str(v) for k, v in (src or {}).items() if v is not None and k in d})
+          assert d['stage'] in ('probe', 'job', 'blind', 'score'), d['stage']
+          ids = ['H1', 'H2', 'H3', 'H6'] if d['stage'] == 'blind' else ['single']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"stage={d['stage']}\nids={json.dumps(ids)}\nparams={json.dumps(d)}\n")
+          print(d)
+          PY
+
+  probe:
+    needs: setup
+    if: needs.setup.outputs.stage == 'probe'
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Tripo balance (no credits)
+        env:
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+          BUDGET: ${{ fromJSON(needs.setup.outputs.params).budget }}
+        run: |
+          uv run python - <<'PY'
+          import os, sys
+          sys.path.insert(0, 'tools')
+          import tripo_generate as t
+          hdr = {'Authorization': 'Bearer ' + t.api_key()}
+          base = t.pick_base(hdr)
+          bal = t.balance(base, hdr) if hasattr(t, 'balance') else None
+          need = float(os.environ.get('BUDGET') or 40)
+          print(f'balance {bal}, one generation ≈ 40 credits, run budget {need}')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f'Tripo {base}: balance **{bal}** credits (one generation ≈ 40)\n')
+          PY
+
+  job:
+    needs: setup
+    if: needs.setup.outputs.stage == 'job' || needs.setup.outputs.stage == 'blind'
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.setup.outputs.ids) }}
+    env:
+      ID: ${{ matrix.id }}
+      # passed via env, never interpolated into shell
+      PHOTO: ${{ fromJSON(needs.setup.outputs.params).photo }}
+      US: ${{ fromJSON(needs.setup.outputs.params).us_size }}
+      KARAT: ${{ fromJSON(needs.setup.outputs.params).karat }}
+      WEIGHT: ${{ fromJSON(needs.setup.outputs.params).weight }}
+      STONE: ${{ fromJSON(needs.setup.outputs.params).stone }}
+      GLB: ${{ fromJSON(needs.setup.outputs.params).glb }}
+      BUDGET: ${{ fromJSON(needs.setup.outputs.params).budget }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Overlay unmerged engine modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          bash scripts/overlay_modules.sh $OVERLAY
+          uv sync
+      - name: Self-check (offline)
+        run: cd engine && uv run python test_job.py
+
+      - name: Inputs (photos only; never the targets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p in
+          asset() { gh release download "${1%%/*}" -p "${1#*/}" -D "$2" --clobber; }
+          H="$ID"; [ "$ID" = single ] && H="$PHOTO"
+          ARGS=(--us "$US" --karat "$KARAT" --weight "$WEIGHT" --stone "$STONE" --budget "$BUDGET")
+          if [[ "$H" =~ ^H[1-7]$ ]]; then
+            gh release download blind-holdout-v1 -p holdout_photos.zip -D /tmp --clobber
+            unzip -q -o /tmp/holdout_photos.zip -d in/photos
+            photo=$(uv run python -c "import sys; sys.path.insert(0,'tools'); import tripo_generate as t; print(t.HOLDOUT['$H'])")
+            ARGS+=(in/photos/"$photo" --spec-key "$H" --design "$H")
+            if [ "$ID" != single ]; then  # blind: reuse the paid Phase 0 / 0b GLBs as candidates (no credits)
+              for v in phase0-tripo phase0b-tripo-pre phase0b-tripo-pre-autofix; do
+                gh release download "$v" -p "$H.glb" -D "in/$v" --clobber && ARGS+=(--glb "in/$v/$H.glb")
+              done
+            fi
+          else
+            asset "$PHOTO" in && ARGS+=("in/${PHOTO#*/}" --design "$(basename "${PHOTO%.*}")")
+          fi
+          if [ -n "$GLB" ] && [ "$ID" = single ]; then asset "$GLB" in/glb && ARGS+=(--glb "in/glb/${GLB#*/}"); fi
+          printf '%s\n' "${ARGS[@]}" > in/args.txt
+          echo "OUT=jobs/${H}" >> "$GITHUB_ENV"; echo "NAME=${H}" >> "$GITHUB_ENV"
+
+      - name: Run the job
+        env:
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          mapfile -t ARGS < in/args.txt
+          uv run python engine/job.py "${ARGS[@]}" --out "$OUT"
+
+      - name: Upload the job (also after a failure, so a paid GLB is kept)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d "$OUT" ] || exit 0
+          gh release view "$RESULTS" >/dev/null 2>&1 || gh release create "$RESULTS" --title "Phase 3: end-to-end ring jobs" --notes "Generated by .github/workflows/job.yml"
+          (cd "$OUT" && zip -qr "$GITHUB_WORKSPACE/${NAME}_job.zip" .)
+          cp "$OUT/job_report.json" "${NAME}.job_report.json"
+          gh release upload "$RESULTS" "${NAME}_job.zip" "${NAME}.job_report.json" --clobber
+          uv run python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          r = json.load(open(os.path.join(os.environ['OUT'], 'job_report.json')))
+          print(f"### {r['design']}: {r.get('status')} {r.get('error') or ''}\n\n| step | status | verdict | s |\n|---|---|---|---|")
+          for s in r['steps']:
+              print(f"| {s['step']} | {s['status']} | {s['verdict']} | {s['seconds']} |")
+          PY
+
+  score:
+    needs: setup
+    if: needs.setup.outputs.stage == 'score'
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Overlay unmerged engine modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          bash scripts/overlay_modules.sh $OVERLAY
+          uv sync
+      - name: Score (reveals the sealed targets, only after all four jobs)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p phase3/jobs
+          for h in H1 H2 H3 H6; do
+            gh release download "$RESULTS" -p "${h}_job.zip" -D /tmp --clobber || { echo "blind protocol: $h job missing"; exit 1; }
+            mkdir -p "phase3/jobs/$h" && unzip -q -o "/tmp/${h}_job.zip" -d "phase3/jobs/$h"
+            test -f "phase3/jobs/$h/job_report.json" || { echo "blind protocol: $h job incomplete"; exit 1; }
+          done
+          test -f analysis/phase3/judgments.json || { echo "blind protocol: record the vision judgments first"; exit 1; }
+          gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp --clobber
+          mkdir -p data/holdout/targets && unzip -q -o /tmp/holdout_targets.zip -d data/holdout/targets
+          (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
+          uv run python tools/score_phase3.py phase3/jobs --out phase3/score
+          gh release upload "$RESULTS" phase3/score/* --clobber
+          cat phase3/score/PHASE3_TABLE.md >> "$GITHUB_STEP_SUMMARY"
