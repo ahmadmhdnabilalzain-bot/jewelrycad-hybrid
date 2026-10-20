@@ -319,9 +319,64 @@ def region_faces(region: SurfaceRegion, outward=None) -> np.ndarray:
     return np.where(sel)[0]
 
 
-def _shell_patch(region: SurfaceRegion, faces=None):
-    """The region's faces projected onto S: (points, normals, local faces), or None. Cached on the
-    region, since the skin and the clearance shell share it."""
+def _border_loops(F):
+    """Border loops of a triangle patch as vertex index lists, oriented with the faces."""
+    Eo = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    key = np.sort(Eo, axis=1)
+    _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    nxt = {}
+    for a, b in Eo[cnt[inv.ravel()] == 1]:
+        nxt.setdefault(int(a), int(b))
+    loops, seen = [], set()
+    for s0 in list(nxt):
+        if s0 in seen:
+            continue
+        loop, v = [], s0
+        while v not in seen and v in nxt:
+            seen.add(v)
+            loop.append(v)
+            v = nxt[v]
+        if len(loop) > 2 and v == s0:
+            loops.append(loop)
+    return loops
+
+
+def _fill_small_loops(region, P, Nn, F, max_hole: float):
+    """Close the patch's holes with a perimeter under `max_hole` (seat holes, openings of a lattice
+    the AI kept, sampling gaps) by a fan from the loop centroid projected onto S, so the region is
+    the envelope: one chart, one shell, a frame only on the true border. The longest loop of each
+    piece is its border and stays open."""
+    loops = _border_loops(F)
+    if not loops:
+        return P, Nn, F
+    per = [float(np.linalg.norm(P[l] - np.roll(P[l], -1, 0), axis=1).sum()) for l in loops]
+    # the border of a piece is its longest loop: never fill the longest loop overall, nor any loop
+    # longer than max_hole
+    order = np.argsort(per)[::-1]
+    newP, newN, newF = [P], [Nn], [F]
+    n = len(P)
+    for k in order[1:]:
+        if per[k] >= max_hole:
+            continue
+        lp = loops[k]
+        c = P[lp].mean(0)
+        nc = Nn[lp].sum(0)
+        nc /= max(np.linalg.norm(nc), 1e-12)
+        pr = region.project(c, nc)
+        if pr is not None:
+            c, nc = pr
+        newP.append(c[None])
+        newN.append(nc[None])
+        # border edges run a→b with the patch on their left; the fan b→a→centre closes the hole
+        newF.append(np.array([[b, a, n] for a, b in zip(lp, np.roll(lp, -1))]))
+        n += 1
+    return np.concatenate(newP), np.concatenate(newN), np.concatenate(newF)
+
+
+def _shell_patch(region: SurfaceRegion, faces=None, max_hole: float = 20.0):
+    """The region's faces projected onto S: (points, normals, local faces), or None, with holes
+    under `max_hole` perimeter closed (_fill_small_loops). Cached on the region, since the skin and
+    the clearance shell share it."""
     cache = faces is None
     if cache and getattr(region, "_patch", None) is not None:
         return region._patch
@@ -359,6 +414,7 @@ def _shell_patch(region: SurfaceRegion, faces=None):
     Fl = Fl.reshape(-1, 3)
     pos = np.searchsorted(used, keep_v)
     P, Nn = P[pos], Nn[pos]
+    P, Nn, Fl = _fill_small_loops(region, P, Nn, Fl, max_hole)
     out = (P, Nn, Fl)
     if cache:
         region._patch = out

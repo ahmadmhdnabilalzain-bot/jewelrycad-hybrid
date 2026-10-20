@@ -72,14 +72,34 @@ class Chart:
             raise ValueError("region has no clean patch to flatten")
         P, N, F = patch
         self.P, self.N, self.F = P, N, F
-        self.uv = _lscm(P, F)
-        a3 = _areas(P, F).sum()
-        a2 = np.abs(_signed_areas(self.uv, F)).sum()
-        self.uv *= math.sqrt(a3 / a2)
+        # one LSCM per connected piece of the patch (two pins only hold their own piece), laid side by
+        # side in the chart with a gap so one pattern covers them all
+        import scipy.sparse.csgraph as csg
+        E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+        g = sps.coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(len(P), len(P)))
+        ncomp, lab = csg.connected_components(g, directed=False)
+        self.uv = np.zeros((len(P), 2))
+        keep = np.zeros(len(F), bool)
+        x0 = 0.0
+        for k in range(ncomp):
+            fk = np.where(lab[F[:, 0]] == k)[0]
+            if len(fk) < 20:
+                continue
+            vk = np.unique(F[fk])
+            remap = -np.ones(len(P), int)
+            remap[vk] = np.arange(len(vk))
+            Fk = remap[F[fk]]
+            uv = _lscm(P[vk], Fk)
+            uv *= math.sqrt(_areas(P[vk], Fk).sum() / max(np.abs(_signed_areas(uv, Fk)).sum(), 1e-12))
+            if np.median(_signed_areas(uv, Fk)) < 0:  # keep each piece counter-clockwise
+                uv[:, 1] *= -1
+            uv += [x0 - uv[:, 0].min(), -uv[:, 1].min()]
+            x0 = uv[:, 0].max() + 5.0
+            self.uv[vk] = uv
+            keep[fk] = True
+        self.F = F = F[keep]
+        self.pieces = int(ncomp)
         s2 = _signed_areas(self.uv, F)
-        if np.median(s2) < 0:  # keep the chart counter-clockwise
-            self.uv[:, 1] *= -1
-            s2 = -s2
         self.flipped = int((s2 <= 0).sum())
         stretch = np.sqrt(np.abs(s2) / np.maximum(_areas(P, F), 1e-12))
         self.stretch_p10_p90 = np.percentile(stretch, [10, 90]).round(3).tolist()
@@ -112,23 +132,7 @@ class Chart:
 
     def boundary_loops(self):
         """Border loops of the patch as vertex index lists (longest first)."""
-        F = self.F
-        Eo = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
-        key = np.sort(Eo, axis=1)
-        _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
-        nxt = {int(a): int(b) for a, b in Eo[cnt[inv.ravel()] == 1]}
-        loops, seen = [], set()
-        for s in list(nxt):
-            if s in seen:
-                continue
-            loop, v = [], s
-            while v not in seen and v in nxt:
-                seen.add(v)
-                loop.append(v)
-                v = nxt[v]
-            if len(loop) > 3:
-                loops.append(loop)
-        return sorted(loops, key=len, reverse=True)
+        return sorted(sp._border_loops(self.F), key=len, reverse=True)
 
 
 def _areas(P, F):
@@ -313,6 +317,25 @@ def wire(points, diameter: float) -> m3d.Manifold:
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
 
 
+def strip(points, normals, width: float, thickness: float) -> m3d.Manifold:
+    """Flat filigree strip along a polyline on S: `width` across the surface, `thickness` along the
+    normal (TAKIM 6 / 6 R lattices are 0.25–0.3 strips, not round wire). Each segment is the hull of
+    its two end sections, stretched by half a width so the joints close."""
+    t = np.gradient(points, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-12)
+    n = normals - t * np.einsum("ij,ij->i", normals, t)[:, None]
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    b = np.cross(t, n)
+    parts = []
+    for i in range(len(points) - 1):
+        a, c = points[i] - t[i] * width / 2, points[i + 1] + t[i + 1] * width / 2
+        corners = [p + sb * width / 2 * bb + sn * thickness / 2 * nn
+                   for p, bb, nn in ((a, b[i], n[i]), (c, b[i + 1], n[i + 1]))
+                   for sb in (-1, 1) for sn in (-1, 1)]
+        parts.append(m3d.Manifold.hull_points(np.array(corners).tolist()))
+    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
+
+
 def rope(points, normals, diameter: float, strands: int = 2, twist: float | None = None) -> m3d.Manifold:
     """Twisted rope wire of overall Ø `diameter` along a polyline on S: `strands` round strands of
     Ø 0.55 × diameter turning once every `twist` (default 3 × diameter) about the path."""
@@ -367,7 +390,8 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
             mode: str = "openwork", depth: float | None = None, skin: float = 0.6,
             seat_depth: float = 0.0, clearance: float = 0.45, angle_deg: float = 0.0, offset=(0.0, 0.0),
             border: str = "frame", milgrain_d: float | None = None, rope_border: bool = False,
-            stone_d: float | None = None, hole_ratio: float = RULES["hole_ratio"], **pattern_kw) -> Setting:
+            stone_d: float | None = None, hole_ratio: float = RULES["hole_ratio"], profile: str = "round",
+            strip_width: float | None = None, **pattern_kw) -> Setting:
     """Rebuild the region as wire work. Returns a seats.Setting; meta['report'] has the numbers.
 
     pattern: flower_of_life | hex | diamond | scales | hatch; cell: its size (mm, on the surface).
@@ -377,7 +401,9 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
     lets the wires carry the region, outer faces flush with S; 'relief' keeps a `skin` and stands the
     wires proud on it.
     border: 'frame' (round wire), 'rope', 'milgrain' (a bead row on the frame) or 'none'.
-    stone_d: one seat per pattern cell (with two beads), e.g. the mermaid's scales."""
+    stone_d: one seat per pattern cell (with two beads), e.g. the mermaid's scales.
+    profile: 'round' wire (Ø = gauge) or 'strip' (thickness = gauge along the normal, width
+    `strip_width`, default 1.4 × gauge): the pattern wires only; the frame stays round."""
     if mode not in ("openwork", "relief"):
         raise ValueError("mode must be 'openwork' or 'relief'")
     if pattern not in PATTERNS:
@@ -419,10 +445,13 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
 
     parts, lengths = [], {"infill": 0.0, "outline": 0.0, "frame": 0.0}
     pat_g = outline if (pattern == "scales" and outline) else infill
+    sw = strip_width or 1.4 * pat_g
+    paths = []  # (centre line, normals, gauge) of every wire, for checks
     for q in curves:
         for X, Nn in _clip_lift(chart, q, keep3d):
             Xo = X + centre_off(pat_g) * Nn
-            parts.append(wire(Xo, pat_g))
+            parts.append(strip(Xo, Nn, sw, pat_g) if profile == "strip" else wire(Xo, pat_g))
+            paths.append((Xo, Nn, pat_g))
             lengths["outline" if pat_g == outline else "infill"] += float(np.linalg.norm(np.diff(X, axis=0), axis=1).sum())
     if outline and pattern != "scales":  # outlines over the infill pattern, at the outline gauge
         for q in PATTERNS[pattern](lo - c, hi - c, cell * 2, **pattern_kw)[0]:
@@ -436,6 +465,7 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
         off = centre_off(frame)
         if border in ("frame", "milgrain"):
             parts.append(wire(Xc + off * Nc, frame))
+            paths.append((Xc + off * Nc, Nc, frame))
         elif border == "rope":
             parts.append(rope(Xc + off * Nc, Nc, frame))
         if border == "milgrain" or milgrain_d:
@@ -475,9 +505,10 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
     report = {"pattern": pattern, "cell": cell, "mode": mode, "infill": infill, "outline": outline,
               "frame": frame, "border": border, "depth": None if depth is None else round(depth, 3),
               "wire_length_mm": {k: round(v, 1) for k, v in lengths.items()}, "curves": len(parts),
-              "stones": len(stones), "chart_flipped_faces": chart.flipped,
+              "stones": len(stones), "profile": profile, "chart_pieces": chart.pieces,
+              "chart_flipped_faces": chart.flipped,
               "chart_stretch_p10_p90": chart.stretch_p10_p90,
               "region_area_mm2": round(float(region.area), 2)}
     return Setting(kind="lattice", stone_d=float(stone_d or 0.0), bases=bases, cutters=cutters,
                    retainers=retainers, stones=stones,
-                   meta={"report": report, "chart": chart, "cells_uv": cells})
+                   meta={"report": report, "chart": chart, "cells_uv": cells, "paths": paths})
