@@ -193,3 +193,8 @@ finally:
 out = S.resize_exact(shells, S.ring_size_to_id(us=8))  # the real resize keeps the overlapping shells together
 assert out.metadata['resize']['bodies_after'] == 1
 print('test_shank OK')
+
+# the pave family (#81): designer pave band, exact ID, above the 1.0 floor
+pave = S.make_shank(d7, 'pave')
+assert abs(S.measure_id(pave) - d7) <= 0.05 and pave.is_watertight
+print('pave family ok', round(pave.volume, 1), 'mm3')
