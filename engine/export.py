@@ -9,7 +9,9 @@ usage (library):
 Conventions: millimetres, finger axis = Y, head towards +Z (as in the training STLs).
 `meta` keys (all optional): design, style, part, rev, metal (a METALS key; default gold_18k_yellow),
 ring_size_us or inner_diameter_mm, min_wall_mm (from the checks step; estimated here when absent), finish, stamp,
-destination, shrink_factor (on request, e.g. 1.02: metal STL only), warnings, notes.
+destination, shrink_factor (on request, e.g. 1.02: metal STL only), warnings, notes,
+printer (optional profile from engine/printers.py: pixel-check warning only), min_feature_mm (finest wire/wall; default
+min wall), extra_formats (on request: ['step', 'iges'] mesh-based solids for JewelCAD / CNC wax shops).
 Format description: analysis/EXPORT_FORMAT.md.
 """
 import json
@@ -24,6 +26,8 @@ import rhino3dm
 import trimesh
 import yaml
 from PIL import Image, ImageDraw
+
+import printers
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
 # (founder rule #38: always gold, mostly 18/21/22k, rarely 14k).
@@ -167,6 +171,12 @@ def spec_notes(meta):
     if metal == 'gold_18k_white_pd':
         notes.append('Pd white pours ~1250-1370 °C (about 300 °C hotter than yellow 18k)')
     return notes
+
+
+def printer_check(meta, report):
+    """Pixel check of the finest feature (meta['min_feature_mm'], else the minimum wall) against meta['printer']."""
+    feature = meta.get('min_feature_mm')
+    return printers.pixel_check(float(feature if feature is not None else report['min_wall_mm']), meta.get('printer'))
 
 
 def _manifold(mesh):
@@ -484,6 +494,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None)
     sizes = ring_sizes(meta)
     metal = metal_of(meta)
     m = METALS[metal]
+    check = printer_check(meta, report)
     white = '_white' in metal
     ex = report['extents_mm']
     summary = [['Item', 'Value'],
@@ -499,6 +510,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None)
                ['Overall size (X x Y x Z)', f'{ex[0]:.2f} x {ex[1]:.2f} x {ex[2]:.2f} mm'],
                ['Metal volume', f"{report['volume_mm3']:.1f} mm³"],
                ['Minimum wall', f"{report['min_wall_mm']:.2f} mm ({report['min_wall_source']})"],
+               ['Printer resolution', printers.pixel_note(check)],
                ['Watertight (manifold3d)', 'yes' if report['watertight'] else 'NO: repair before casting'],
                ['Bodies', str(report['bodies'])]]
     ws = report['weights_g']
@@ -529,7 +541,8 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None)
              table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
-    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + list(meta.get('warnings') or ())]
+    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + list(meta.get('warnings') or ())
+                                                      + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
     if meta.get('notes'):
         story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
     story += [Spacer(1, 3 * MM), Paragraph(
@@ -552,6 +565,9 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     job_dir = Path(job_dir)
     stem = stem or str(meta.get('design', 'design')).replace(' ', '_')
     report = metal_report(metal_mesh, meta)
+    extra = printers.extra_formats(meta)
+    if meta.get('printer') is not None:
+        printers.profile(meta['printer'])  # unknown names raise before anything is written
     if len(metal_mesh.faces) > MESH['face_cap']:  # hard cap 1M faces / 50 MB; bring it back to the target
         metal_mesh = metal_mesh.simplify_quadric_decimation(face_count=MESH['face_target'])
     f = shrink_factor(meta)
@@ -562,11 +578,16 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     stl, stl_light = job_dir / stl_name(meta, stem), job_dir / stl_name(meta, stem, 'light')
     parts = (f'{stl.name} (cast metal, {len(cast.faces):,} faces); {stl_light.name} (light upload copy, '
              f'{len(light.faces):,} faces); {stem}.3dm (metal + gem solids + findings on layers); stones not in STL')
+    if extra:
+        parts += (f"; {', '.join(Path(stl.with_suffix('.' + x)).name for x in extra)} (mesh-based solid, "
+                  f'<= {printers.STEP_FACES:,} faces, for JewelCAD / CNC wax)')
     previews = render_views(_preview_meshes(metal_mesh, stones, meta), job_dir / 'previews')
     out = {'stl': export_stl(cast, stl), 'stl_light': export_stl(light, stl_light),
            '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report),
            'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts),
            'previews': previews}
+    for x in extra:  # same scale as the metal STL
+        out[x] = (printers.export_step if x == 'step' else printers.export_iges)(cast, stl.with_suffix('.' + x))
     mb = Path(out['stl']).stat().st_size / 2**20
     assert mb <= MESH['file_size_cap_mb'], f'metal STL {mb:.1f} MB over the cap'
     manifest = {'meta': meta, 'ring_size': ring_sizes(meta), 'metal': report, 'scale_applied': round(f, 3),
@@ -577,6 +598,13 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'setting': s.setting} for s in stones],
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
                           for k, v in out.items()}}
+    if meta.get('printer') is not None:  # absent by default, so the default manifest is unchanged
+        p = printers.profile(meta['printer'])
+        manifest['printer'] = {'profile': p['name'], 'label': p['label'], 'xy_um': p['xy_um'],
+                               'layer_um': p['layer_um'], 'formats': p['formats'],
+                               'pixel_check': printer_check(meta, report), 'main_stl_mb': round(mb, 2),
+                               'over_upload_limit': printers.needs_light(out['stl'], p['name']),
+                               'light_stl': Path(out['stl_light']).name}
     out['manifest'] = job_dir / f'{stem}_manifest.json'
     out['manifest'].write_text(json.dumps(manifest, indent=1, default=str))
     return out
