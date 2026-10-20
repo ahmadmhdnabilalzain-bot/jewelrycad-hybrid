@@ -768,7 +768,9 @@
      "body": 27
     }
    ],
-   "n_suggested_sprues": 45
+   "n_suggested_sprues": 45,
+   "hot_feeder_limit": 19.549999999999997,
+   "reasons": []
   },
   "print": {
    "verdict": "warn",
@@ -1162,7 +1164,7 @@
    ]
   },
   "clearance": {
-   "verdict": "fail",
+   "verdict": "warn",
    "fusing_pairs": [
     {
      "bodies": [
@@ -1175,7 +1177,7 @@
       -14.13,
       3.485
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1188,7 +1190,7 @@
       -6.057,
       0.397
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1201,7 +1203,7 @@
       -2.02,
       1.0
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1214,7 +1216,7 @@
       -10.093,
       0.924
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1332,7 +1334,11 @@
     ]
    },
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 4.6 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 4.6 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314,
+   "reasons": [
+    "12 gaps, min 0.1209 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ]
   },
   "weight": {
    "verdict": "pass",
@@ -1356,7 +1362,7 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
+ "verdict": "warn",
  "karat": 22,
  "karat_warnings": [
   {

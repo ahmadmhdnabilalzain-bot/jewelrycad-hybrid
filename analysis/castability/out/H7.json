@@ -50,9 +50,9 @@
    },
    "plate_below_pave_gauge_mm2": 15.0,
    "tips_below_fail_floor": 0,
-   "verdict": "fail",
+   "verdict": "warn",
    "reasons": [
-    "1 plate webs fail, thinnest 0.15 mm: beyond every proven file (thinnest proven web: dragon 0.117)"
+    "1 plate webs below 0.18 (min 0.15 mm), within the proven range of dragon 0.117"
    ],
    "extremes": {
     "web_t.plate": 0.15,
@@ -76,7 +76,7 @@
       -2.39
      ],
      "area_mm2": 23.276,
-     "level": "fail",
+     "level": "warn",
      "class": "plate",
      "role": "tip",
      "kind": "web",

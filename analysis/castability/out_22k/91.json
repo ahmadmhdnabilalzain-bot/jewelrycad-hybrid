@@ -92,7 +92,9 @@
      "thickness_mm": 0.102,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1511,7 +1513,9 @@
      "body": 0
     }
    ],
-   "n_suggested_sprues": 39
+   "n_suggested_sprues": 39,
+   "hot_feeder_limit": 19.549999999999997,
+   "reasons": []
   },
   "print": {
    "verdict": "warn",
@@ -1622,7 +1626,8 @@
     ]
    },
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 2213.3 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 2213.3 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314
   },
   "weight": {
    "verdict": "pass",

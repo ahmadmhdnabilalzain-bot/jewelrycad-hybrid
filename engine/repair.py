@@ -54,10 +54,25 @@ def scale_to(mesh, max_extent_mm):
     return mesh
 
 
+def _even_edges(faces):
+    """Every edge used an even number of times (2, or 4 at a touching edge): the only input manifold3d is given,
+    because it segfaults on some open surfaces (training file 03; castability._closed has the same guard)."""
+    if len(faces) < 4:
+        return False
+    e = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1).astype(np.int64)
+    _, cnt = np.unique(e[:, 0] * (int(faces.max()) + 1) + e[:, 1], return_counts=True)
+    return bool(np.all(cnt % 2 == 0))
+
+
 def to_manifold(mesh):
-    """Trimesh → manifold3d.Manifold. Check `.status()`; manifold3d rejects non-2-manifold input."""
+    """Trimesh → manifold3d.Manifold. Check `.status()`/`_ok`; manifold3d rejects non-2-manifold input. An open
+    surface (an edge used an odd number of times) is not handed to manifold3d: it gets the NotManifold status of
+    a lone triangle, which manifold3d rejects safely."""
+    faces = np.asarray(mesh.faces)
+    if not _even_edges(faces):
+        return m3.Manifold(m3.Mesh(vert_properties=np.eye(3, dtype=np.float32), tri_verts=np.array([[0, 1, 2]], np.uint32)))
     return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
-                               tri_verts=np.asarray(mesh.faces, np.uint32)))
+                               tri_verts=np.asarray(faces, np.uint32)))
 
 
 def from_manifold(man):

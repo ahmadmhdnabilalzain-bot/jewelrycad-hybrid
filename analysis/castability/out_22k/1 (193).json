@@ -63,7 +63,9 @@
     "bottom_direction_deg": 262.5,
     "thickness_mm": 1.015,
     "width_mm": 1.33,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
    "locations": [],
@@ -121,7 +123,9 @@
      "body": 1
     }
    ],
-   "n_suggested_sprues": 3
+   "n_suggested_sprues": 3,
+   "hot_feeder_limit": 19.549999999999997,
+   "reasons": []
   },
   "print": {
    "verdict": "pass",
@@ -163,7 +167,8 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.7 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.7 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314
   },
   "weight": {
    "verdict": "pass",

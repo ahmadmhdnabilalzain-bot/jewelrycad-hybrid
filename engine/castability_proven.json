@@ -12,20 +12,20 @@
   "file": "dragon"
  },
  "print.web_area.any": {
-  "value": 6.531,
-  "file": "EE2"
+  "value": 6.943,
+  "file": "EE2 (repaired)"
  },
  "print.web_t.any": {
-  "value": 0.097,
-  "file": "EE2"
+  "value": 0.093,
+  "file": "EE1 (repaired)"
  },
  "thickness.shank_solid": {
   "value": 0.929,
   "file": "Ring008A1"
  },
  "thickness.web_area.plate": {
-  "value": 13.388,
-  "file": "EE1"
+  "value": 20.426,
+  "file": "EE2 (repaired)"
  },
  "thickness.web_area.wire": {
   "value": 9.569,

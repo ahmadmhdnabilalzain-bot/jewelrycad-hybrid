@@ -220,7 +220,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.069,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -243,7 +243,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.068,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     }
    ],
    "n_min_feature_locations": 2,

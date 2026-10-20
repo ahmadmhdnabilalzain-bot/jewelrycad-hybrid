@@ -1508,7 +1508,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.103,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1531,7 +1531,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.114,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1554,7 +1554,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.121,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1577,7 +1577,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.121,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1600,7 +1600,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.109,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1623,7 +1623,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.108,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1646,7 +1646,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.107,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1692,7 +1692,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.101,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1715,7 +1715,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.112,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1738,7 +1738,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.097,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1784,7 +1784,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.107,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     },
     {
      "centre": [
@@ -1830,7 +1830,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.117,
-     "proven_ref": "EE2 0.097"
+     "proven_ref": "EE1 (repaired) 0.093"
     }
    ],
    "n_min_feature_locations": 120,

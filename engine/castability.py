@@ -709,6 +709,31 @@ def thin_patches(F, g, thr, min_area=MIN_PATCH_AREA, core_width=0.15):
     return out
 
 
+def _patch_reasons(locs):
+    """One reason per class and kind of sub-floor web/bridge: failing, or within the proven range of a named file."""
+    out = []
+    for c in CLASS_NAMES:
+        for kind in ('web', 'bridge'):
+            ls = [l for l in locs if l.get('kind') == kind and l['class'] == c]
+            if not ls:
+                continue
+            bad = [l for l in ls if l['level'] == 'fail']
+            l0 = (bad or ls)[0]
+            if bad:
+                why = (f"beyond every proven file (thinnest proven {kind}: {l0['proven_ref']})" if l0['proven_ref']
+                       else f'no proven file has a {c} {kind} below {THRESHOLDS[c]["fail"]}')
+                out.append(f"{len(bad)} {c} {kind}s fail, thinnest {l0['thickness_mm']} mm: {why}")
+            else:
+                out.append(f"{len(ls)} {c} {kind}s below {THRESHOLDS[c]['fail']} (min {l0['thickness_mm']} mm), "
+                           f"within the proven range of {l0['proven_ref']}")
+    return out
+
+
+def _shank_grade(t):
+    floor, ref = proven_min('thickness.shank_solid', THRESHOLDS['shank']['fail'])
+    return ('fail' if t < floor else ('warn' if t < THRESHOLDS['shank']['warn'] else 'pass')), floor, ref
+
+
 def check_thickness(F, g, cls, prongs, shank):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -755,20 +780,7 @@ def check_thickness(F, g, cls, prongs, shank):
                                   'floor_mm': THRESHOLDS[c]['warn'], 'below': 'engine floor'}))
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
-    for c in CLASS_NAMES:
-        for kind in ('web', 'bridge'):
-            ls = [l for l in locs if l.get('kind') == kind and l['class'] == c]
-            if not ls:
-                continue
-            bad = [l for l in ls if l['level'] == 'fail']
-            l0 = (bad or ls)[0]
-            if bad:
-                why = (f"beyond every proven file (thinnest proven {kind}: {l0['proven_ref']})" if l0['proven_ref']
-                       else f'no proven file has a {c} {kind} below {THRESHOLDS[c]["fail"]}')
-                reasons.append(f"{len(bad)} {c} {kind}s fail, thinnest {l0['thickness_mm']} mm: {why}")
-            else:
-                reasons.append(f"{len(ls)} {c} {kind}s below {THRESHOLDS[c]['fail']} (min {l0['thickness_mm']} mm), "
-                               f"within the proven range of {l0['proven_ref']}")
+    reasons += _patch_reasons(locs)
     n_tips = sum(1 for l in locs if l.get('kind') == 'tip')
     if n_tips:
         reasons.append(f'{n_tips} small thin tips/rims (cosmetic)')
@@ -790,8 +802,7 @@ def check_thickness(F, g, cls, prongs, shank):
         if shank['construction'] == 'solid':
             t = shank['thickness_mm']
             _extreme(ext, 'shank_solid', t, 'min')
-            floor, ref = proven_min('thickness.shank_solid', THRESHOLDS['shank']['fail'])
-            sh['verdict'] = 'fail' if t < floor else ('warn' if t < THRESHOLDS['shank']['warn'] else 'pass')
+            sh['verdict'], floor, ref = _shank_grade(t)
             sh['fail_floor_mm'], sh['proven_ref'] = floor, _ref(ref)
             if sh['verdict'] != 'pass':
                 sel = np.flatnonzero(shank['_inner'])
@@ -873,6 +884,16 @@ def patch_role(F, sel, min_split_area=1.0):
     area = np.bincount(lab, weights=G['Ac'][rest])
     cut = float(area.sum() - area.max())
     return ('bridge' if np.sort(area)[-2] >= min_split_area else 'tip'), cut
+
+
+def _feeder_reasons(max_hot):
+    limit, ref = proven_max('flow.hot_feeders', MAX_FEEDERS)
+    if max_hot > limit:
+        return [f'one part needs {max_hot} hot-spot feeders, more than any proven file'
+                + (f' (most proven: {_ref(ref)})' if ref else '')]
+    if max_hot > MAX_FEEDERS:
+        return [f'{max_hot} hot-spot feeders on one part, within the proven range of {_ref(ref)}']
+    return []
 
 
 def check_flow(F, g, ring=None):
@@ -1007,15 +1028,26 @@ def check_flow(F, g, ring=None):
         reasons.append(f"{trans['abrupt_count']} abrupt thick-to-thin steps")
     if max_hot > limit:
         v = 'fail'
-        reasons.append(f'one part needs {max_hot} hot-spot feeders, more than any proven file'
-                       + (f' (most proven: {_ref(ref)})' if ref else ''))
-    elif max_hot > MAX_FEEDERS:
-        reasons.append(f'{max_hot} hot-spot feeders on one part, within the proven range of {_ref(ref)}')
+    reasons += _feeder_reasons(max_hot)
     return {'verdict': v, 'reasons': reasons, 'hot_feeder_limit': limit,
             'extremes': {'hot_feeders': int(max_hot)}, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),
             'hot_spot_sprues_max_per_part': int(max_hot), 'isolated_masses': masses[:25], 'n_isolated_masses': len(masses),
             'n_porosity_risk': len(risky), 'n_severe': len(severe), 'transitions': trans, 'suggested_sprues': sprues[:60],
             'n_suggested_sprues': len(sprues)}
+
+
+def _print_patch_reasons(locs):
+    sub = [l for l in locs if l.get('kind') in ('web', 'bridge')]
+    bad = [l for l in sub if l['level'] == 'fail']
+    floor = THRESHOLDS['print_min_feature']['fail']
+    if bad:
+        l0 = min(bad, key=lambda l: l['thickness_mm'])
+        return [f"{len(bad)} bridges/webs below {floor} mm (thinnest {l0['thickness_mm']}) beyond every proven file"
+                + (f" (proven: {l0['proven_ref']})" if l0['proven_ref'] else '')]
+    if sub:
+        return [f"{len(sub)} webs below {floor} mm (min {min(l['thickness_mm'] for l in sub)}), "
+                f"within the proven range of {sub[0]['proven_ref']}"]
+    return []
 
 
 def check_print(F, g, prep, bodies_info, U_mesh):
@@ -1061,15 +1093,9 @@ def check_print(F, g, prep, bodies_info, U_mesh):
                                                    "(even-odd slicers print them as sealed cavities)")
     if prep['debris']:
         reasons.append(f"{len(prep['debris'])} debris triangles/fragments dropped")
-    sub = [l for l in locs if l.get('kind') in ('web', 'bridge')]
     if n_fail:
-        l0 = next(l for l in locs if l['level'] == 'fail')
-        v, _ = 'fail', reasons.append(f"{n_fail} bridges/webs below {THRESHOLDS['print_min_feature']['fail']} mm "
-                                      f"(thinnest {l0['thickness_mm']}) beyond every proven file"
-                                      + (f" (proven: {l0['proven_ref']})" if l0['proven_ref'] else ''))
-    elif sub:
-        reasons.append(f"{len(sub)} webs below {THRESHOLDS['print_min_feature']['fail']} mm (min "
-                       f"{min(l['thickness_mm'] for l in sub)}), within the proven range of {sub[0]['proven_ref']}")
+        v = 'fail'
+    reasons += _print_patch_reasons(locs)
     if cav:
         ext['cavity_mm3'] = cav[0]['volume_mm3']
     if big_cav:
@@ -1111,6 +1137,20 @@ def body_pairs(bodies, F, clearance=THRESHOLDS['clearance']['warn']):
     return pairs
 
 
+def _gap_reasons(close):
+    if not close:
+        return []
+    floor, ref = proven_min('clearance.gap', THRESHOLDS['clearance']['fail'])
+    g = close[0]['gap_mm']
+    if g < floor:
+        return [f'gap {g} mm between separate parts, closer than any proven file'
+                + (f' (closest proven: {_ref(ref)})' if ref else '')]
+    if g < THRESHOLDS['clearance']['fail']:
+        return [f'{len(close)} gaps, min {g} mm: the parts fuse into one casting, as in the proven '
+                f'file {_ref(ref)}; open to >= 0.3 if they must move']
+    return [f'{len(close)} gaps, min {g} mm, under the 0.3 rule']
+
+
 def check_clearance(pairs, thickness):
     """Separate parts closer than 0.3 mm fuse in print/cast (CONVENTIONS §5). Parts that touch (gap < 0.005)
     are one casting. Seats/prongs that are too thin are reported from the thickness map."""
@@ -1119,17 +1159,7 @@ def check_clearance(pairs, thickness):
     for p in close:
         p['level'] = 'fail' if p['gap_mm'] < floor else 'warn'
     close.sort(key=lambda p: p['gap_mm'])
-    reasons = []
-    if close:
-        g = close[0]['gap_mm']
-        if g < floor:
-            reasons.append(f'gap {g} mm between separate parts, closer than any proven file'
-                           + (f' (closest proven: {_ref(ref)})' if ref else ''))
-        elif g < THRESHOLDS['clearance']['fail']:
-            reasons.append(f'{len(close)} gaps, min {g} mm: the parts fuse into one casting, as in the proven '
-                           f'file {_ref(ref)}; open to >= 0.3 if they must move')
-        else:
-            reasons.append(f'{len(close)} gaps, min {g} mm, under the 0.3 rule')
+    reasons = _gap_reasons(close)
     touching = [p for p in pairs if p['gap_mm'] < 0.005]
     pr = thickness.get('prongs')
     thin_prongs = [l for l in thickness['locations'] if l['class'] == 'prong']
@@ -1154,6 +1184,87 @@ def check_weight(U, prep, n_bodies):
             'shell_overlap_pct': round(100 * (prep['summed_shell_volume_mm3'] / vol - 1), 1) if vol else None,
             'bodies': n_bodies, 'grams': {k: round(vol * d / 1000, 2) for k, d in DENSITY.items()},
             'note': 'union volume; sacrificial sprues/supports in the file are included'}
+
+
+def regrade(rep):
+    """Re-apply the current PROVEN floors to a stored report, in place: the measurements stay, only the levels,
+    verdicts and reasons of the proven-graded features (sub-floor webs and bridges, solid shank, feeder count,
+    gaps) change. analysis/castability/proven_floors.py runs it after it regenerates PROVEN, so committed reports
+    never carry verdicts from an older table. A check whose levels do not change keeps its reasons (the stored
+    location lists are truncated, so counts rebuilt from them would be lower). Reports without checks (no closed
+    solid) stay as they are."""
+    c = rep.get('checks') or {}
+    if 'thickness' not in c:
+        return rep
+    th, pr, fl, cl = c['thickness'], c['print'], c['flow'], c['clearance']
+    graded = (' webs below ', ' bridges below ', ' webs fail', ' bridges fail', 'bridges/webs', 'solid shank',
+              'hot-spot feeders', 'gap', 'thin prongs')
+
+    def keep(ck):
+        return [r for r in ck.get('reasons', []) if not any(k in r for k in graded)]
+
+    for l in th['locations'] + pr.get('min_feature_locations', []):
+        if 'kind' not in l and 'role' in l:     # reports from before the proven floors: derive the kind
+            l['kind'] = 'bridge' if l['role'] == 'bridge' else ('web' if l['area_mm2'] >= LARGE_WEB_MM2 else 'tip')
+    # thickness
+    before = [l['level'] for l in th['locations']]
+    for l in th['locations']:
+        if l.get('below') == 'fail floor' and 'kind' in l:
+            l['level'], _, ref = grade_patch('thickness', l['class'], l['role'], l['thickness_mm'], l['area_mm2'])
+            l['proven_ref'] = _ref(ref)
+    sh = th.get('shank') or {}
+    shank_reason = []
+    if sh.get('construction') == 'solid':
+        sh['verdict'], sh['fail_floor_mm'], ref = _shank_grade(sh['thickness_mm'])
+        sh['proven_ref'] = _ref(ref)
+        for l in th['locations']:
+            if l['class'] == 'shank' and 'below' not in l:
+                l['level'] = 'warn' if sh['verdict'] == 'pass' else sh['verdict']
+        if sh['verdict'] != 'pass':
+            shank_reason = [f"solid shank {sh['thickness_mm']} mm < {THRESHOLDS['shank']['warn']}"
+                            + (f' (thinnest proven: {_ref(ref)})' if ref else '')]
+    if [l['level'] for l in th['locations']] != before:
+        th['reasons'] = shank_reason + _patch_reasons(th['locations']) + keep(th)
+    lv = [l['level'] for l in th['locations']]
+    th['verdict'] = 'fail' if 'fail' in lv else ('warn' if th.get('n_locations') or lv else 'pass')
+    # print
+    locs = pr.get('min_feature_locations', [])
+    before = [l['level'] for l in locs]
+    for l in locs:
+        if l.get('kind') in ('web', 'bridge'):
+            l['level'], _, ref = grade_patch('print', 'any', l['role'], l['thickness_mm'], l['area_mm2'])
+            l['proven_ref'] = _ref(ref)
+    if [l['level'] for l in locs] != before:
+        pr['reasons'] = keep(pr) + _print_patch_reasons(locs)
+    big_cav = any(cv['volume_mm3'] >= 0.01 for cv in pr.get('sealed_cavities', []))
+    if big_cav or any(l['level'] == 'fail' for l in locs):
+        pr['verdict'] = 'fail'
+    elif pr['verdict'] == 'fail':
+        pr['verdict'] = 'warn'
+    # flow
+    hot = fl.get('hot_spot_sprues_max_per_part', 0)
+    limit, _ = proven_max('flow.hot_feeders', MAX_FEEDERS)
+    if limit != fl.get('hot_feeder_limit'):
+        fl['hot_feeder_limit'] = limit
+        fl['reasons'] = keep(fl) + _feeder_reasons(hot)
+    if hot > limit:
+        fl['verdict'] = 'fail'
+    elif fl['verdict'] == 'fail':
+        fl['verdict'] = 'warn'
+    # clearance
+    floor, _ = proven_min('clearance.gap', THRESHOLDS['clearance']['fail'])
+    pairs = cl.get('fusing_pairs', [])
+    before = [p['level'] for p in pairs] + [l['level'] for l in cl.get('thin_prongs', [])]
+    for p in pairs:
+        p['level'] = 'fail' if p['gap_mm'] < floor else 'warn'
+    cl['fail_floor_mm'] = floor
+    prongs = [l for l in th['locations'] if l['class'] == 'prong'][:10]
+    if [p['level'] for p in pairs] + [l['level'] for l in prongs] != before:
+        cl['thin_prongs'] = prongs
+        cl['reasons'] = _gap_reasons(pairs) + ([f'{len(prongs)} thin prongs'] if prongs else [])
+    cl['verdict'] = _verdict('pass', *(p['level'] for p in pairs), *(l['level'] for l in cl.get('thin_prongs', [])))
+    rep['verdict'] = _verdict(*(v['verdict'] for v in c.values()))
+    return rep
 
 
 # ---------------------------------------------------------------------------------------------------------------

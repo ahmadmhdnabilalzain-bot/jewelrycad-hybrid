@@ -95,8 +95,11 @@ like, so they belong to the floor.
 
 - **`engine/castability_proven.json`** holds, per graded feature class, the most extreme value any proven file
   reaches and the file it comes from. `analysis/castability/proven_floors.py` generates it from each report's
-  `extremes`, which `castability.analyse` measures independently of the floors. Both `out/` (raw files) and
-  `out_repaired/` (the same files after `engine/repair.py`, as the Phase 1 pipeline sees them) count.
+  `extremes`, which `castability.analyse` measures independently of the floors. Both `out/` (the files as
+  shipped) and `out_repaired/` (the same files after `engine/repair.py`, as the Phase 1 pipeline sees them)
+  count: the repaired mesh of a proven file is the same proven metal. Repair merges neighbouring scallop webs
+  into larger patches (EE2: 13.4 → 20.4 mm² at 0.144), which under raw-only floors FAILed EE2 through the
+  pipeline: exactly the case issue #66 forbids.
   `proven_floors.py --check` fails when the committed table is stale.
 - **Feature classes:** thin **webs** (dead-end patches ≥ 2 mm² below the design fail floor) and **bridges**
   (patches the rest of the part feeds through) per medial class: wire = filigree strand, plate = hollow-link

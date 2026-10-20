@@ -7,8 +7,11 @@ independently of the floors) and the file it comes from. The reports of out/ (ra
 repaired mesh of a proven file is the same proven metal. castability.py then fails only beyond those values
 by PROVEN_MARGIN (thickness, gap, feeder count) or PROVEN_AREA_FACTOR (web area).
 
+After writing the table it re-grades every committed report against it (castability.regrade), so no report
+carries a verdict from an older table.
+
 usage: uv run python analysis/castability/proven_floors.py [--check]
-  --check: exit 1 if the committed JSON differs from what the reports give (run by the self-check)"""
+  --check: exit 1 if the committed JSON or any report differs from what the reports give (run by the self-check)"""
 import json
 import sys
 from pathlib import Path
@@ -53,14 +56,38 @@ def load():
     return reps
 
 
+def regrade_all(table):
+    """Re-grade every committed report (out/, out_repaired/, out_<K>k/) against `table`; returns the files whose
+    verdicts or reasons change. Extremes are measured independently of the floors, so this never changes the table."""
+    sys.path.insert(0, str(HERE.parents[1] / 'engine'))
+    import castability as C
+    C.PROVEN = table
+    changed = {}
+    for out in sorted(HERE.glob('out*')):
+        for f in sorted(out.glob('*.json')):
+            if f.name == 'summary.json':
+                continue
+            text = f.read_text()
+            new = json.dumps(C.regrade(json.loads(text)), indent=1, default=C._json_default)
+            if json.loads(new) != json.loads(text):
+                changed[f] = new
+    return changed
+
+
 def main():
     table = derive(load())
     text = json.dumps(table, indent=1) + '\n'
+    changed = regrade_all(table)
     if '--check' in sys.argv:
         ok = DEST.exists() and DEST.read_text() == text
         print('castability_proven.json', 'up to date' if ok else 'STALE: rerun proven_floors.py')
-        return 0 if ok else 1
+        if changed:
+            print('reports graded against an older table:', ', '.join(f'{f.parent.name}/{f.name}' for f in changed))
+        return 0 if ok and not changed else 1
     DEST.write_text(text)
+    for f, new in changed.items():
+        f.write_text(new)
+        print('regraded', f'{f.parent.name}/{f.name}')
     print(text)
     return 0
 
