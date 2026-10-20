@@ -1,0 +1,18 @@
+{
+ "rubric": "engine/judge.py RUBRIC (v1, as merged on main)",
+ "protocol": "4 sheets Q01-Q04 (the DELIVERED metal STL of each Phase 3 blind job vs its customer photo), shuffled with seed 20261022 by analysis/phase3/judge_phase3.py; scored from the sheet images only, before key.json was opened and before any target was revealed. Jobs: workflow job.yml run 39406244895 (rev 2), release phase3-jobs.",
+ "judgments": {
+  "Q01": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 3, "proportions": 3, "details": 3, "verdict": "match",
+          "reason": "round bezel centre in a beaded halo on a wide pave band with side holes, as photographed; head sits a little low and the band flanks are blocky",
+          "judge": "claude-session (Claude Code, Phase 3, rubric v1; key unopened while scoring)"},
+  "Q02": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 3, "proportions": 3, "details": 2, "verdict": "match",
+          "reason": "wave band whose two open strands frame an eye-shaped cluster of about 8 stones; band thinner than the photo, prongs and the strand gap softened",
+          "judge": "claude-session (Claude Code, Phase 3, rubric v1; key unopened while scoring)"},
+  "Q03": {"piece_type": 4, "silhouette": 4, "motif": 4, "stone_layout": 4, "proportions": 3, "details": 3, "verdict": "match",
+          "reason": "princess solitaire set on point in four claws over a pave shank on both sides, as photographed; basket slightly tall, pave beads soft",
+          "judge": "claude-session (Claude Code, Phase 3, rubric v1; key unopened while scoring)"},
+  "Q04": {"piece_type": 4, "silhouette": 4, "motif": 4, "stone_layout": 3, "proportions": 4, "details": 3, "verdict": "match",
+          "reason": "open bow of interlaced loops with pave on the loops on a thin plain shank, as photographed; pave distribution across the loops differs slightly",
+          "judge": "claude-session (Claude Code, Phase 3, rubric v1; key unopened while scoring)"}
+ }
+}
