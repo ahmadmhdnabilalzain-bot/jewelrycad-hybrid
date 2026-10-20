@@ -1,0 +1,76 @@
+{
+ "events": [
+  {
+   "hid": "CB04-single",
+   "step": "image-to-model",
+   "balance_before": 1400.0,
+   "spent_before": 0.0,
+   "tasks_before": 0,
+   "time": "2026-10-20T15:38:14Z"
+  },
+  {
+   "hid": "CB04-single",
+   "done": true,
+   "balance_after": 1360.0,
+   "spent_total": 40.0
+  },
+  {
+   "hid": "CB06-single",
+   "step": "image-to-model",
+   "balance_before": 1360.0,
+   "spent_before": 40.0,
+   "tasks_before": 1,
+   "time": "2026-10-20T15:41:17Z"
+  },
+  {
+   "hid": "CB06-single",
+   "done": true,
+   "balance_after": 1320.0,
+   "spent_total": 80.0
+  },
+  {
+   "hid": "CB05-multiview",
+   "step": "image-to-multiview",
+   "balance_before": 1320.0,
+   "spent_before": 80.0,
+   "tasks_before": 2,
+   "time": "2026-10-20T15:43:54Z"
+  },
+  {
+   "hid": "CB05-multiview",
+   "step": "multiview-to-model",
+   "balance_before": 1310.0,
+   "spent_before": 90.0,
+   "tasks_before": 3,
+   "time": "2026-10-20T15:44:23Z"
+  },
+  {
+   "hid": "CB05-multiview",
+   "done": true,
+   "balance_after": 1255.0,
+   "spent_total": 130.0
+  },
+  {
+   "hid": "CB09-multiview",
+   "step": "image-to-multiview",
+   "balance_before": 1255.0,
+   "spent_before": 130.0,
+   "tasks_before": 4,
+   "time": "2026-10-20T15:48:29Z"
+  },
+  {
+   "hid": "CB09-multiview",
+   "step": "multiview-to-model",
+   "balance_before": 1235.0,
+   "spent_before": 140.0,
+   "tasks_before": 5,
+   "time": "2026-10-20T15:49:38Z"
+  },
+  {
+   "hid": "CB09-multiview",
+   "done": true,
+   "balance_after": 1160.0,
+   "spent_total": 180.0
+  }
+ ]
+}

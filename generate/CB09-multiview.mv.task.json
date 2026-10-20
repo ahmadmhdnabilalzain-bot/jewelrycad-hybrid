@@ -1,0 +1,29 @@
+{
+ "photo": "CB09.input.png",
+ "seconds": 52,
+ "type": "image_to_multiview",
+ "status": "success",
+ "progress": 100,
+ "input": {
+  "file": {
+   "type": "jpeg",
+   "object": {
+    "key": "tcli_85aeac01176d4239a691a7738928baac/20261020/5952f440-c3d9-4d4f-84e7-d1dee162f669/file.png",
+    "bucket": "tripo-data"
+   }
+  },
+  "model_version": "default"
+ },
+ "output": {
+  "generate_multiview_image": {
+   "front_view_url": "https://tripo-data.rg1.data.tripo3d.com/tcli_85aeac01176d4239a691a7738928baac/20261020/a16467ee-7545-42cb-a787-535001db5ec0/multiview_0_a16467ee-7545-42cb-a787-535001db5ec0.jpeg?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly90cmlwby1kYXRhLnJnMS5kYXRhLnRyaXBvM2QuY29tL3RjbGlfODVhZWFjMDExNzZkNDIzOWE2OTFhNzczODkyOGJhYWMvMjAyNjEwMjAvYTE2NDY3ZWUtNzU0NS00MmNiLWE3ODctNTM1MDAxZGI1ZWMwL211bHRpdmlld18wX2ExNjQ2N2VlLTc1NDUtNDJjYi1hNzg3LTUzNTAwMWRiNWVjMC5qcGVnIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzkyNTk3Nzc0fX19XX0_&Signature=RnHzQ5vP29ZgsH~gGApHRaftEQq7Vd6NsgnTwWLyKHk1rRG~J9XAQCuEXlFFEE4Q9aW4CzpxBbx7Xt6VCNIKbPp3sCxeV7Vod-JYYjW9rsezDZuOBYrININNoW1~HkitlI~dvBTX8PXG~lSKL~eS2pauQh5w82kj04cxqZ-QP7igXOusd6Xo8~uGG-VzR08NTBSE7EOl1Rb4KztVfnOyYuadxFSW0xb-AGxp6~kfBIuhMU7k7PGOFE-PV5DZ9qFYjUBX9hiAtoTswSrPcT9nrtS7lRiTcp4CMfsla7u4n~-ZSE-WaToiS7pyzUzGwNYyxXUWA2942UlUiGZsjpgmCg__&Key-Pair-Id=K1676C64NMVM2J",
+   "left_view_url": "https://tripo-data.rg1.data.tripo3d.com/tcli_85aeac01176d4239a691a7738928baac/20261020/a16467ee-7545-42cb-a787-535001db5ec0/multiview_1_a16467ee-7545-42cb-a787-535001db5ec0.jpeg?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly90cmlwby1kYXRhLnJnMS5kYXRhLnRyaXBvM2QuY29tL3RjbGlfODVhZWFjMDExNzZkNDIzOWE2OTFhNzczODkyOGJhYWMvMjAyNjEwMjAvYTE2NDY3ZWUtNzU0NS00MmNiLWE3ODctNTM1MDAxZGI1ZWMwL211bHRpdmlld18xX2ExNjQ2N2VlLTc1NDUtNDJjYi1hNzg3LTUzNTAwMWRiNWVjMC5qcGVnIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzkyNTk3Nzc0fX19XX0_&Signature=dT3auGEDp-~CerMz5Aru3Y1azUZTlQ3Y0gD8nO4vlj8UqIESlf5ohk3vbzTo8ijNGsVrguwRlL2pm4HVIk9XQbJD21Dip0hO6eg9htHwQmkKk0fCzecFIH5bSns9Wo5jwkZXs0imhvglwO-urbRYhKJGcvUhl4sCJdCNaQxX9EgFBJ7TATZ1pRptRRcFrhDFfJSW1CdAbbf96T2ADeWTxBo1VmHSyFEt-lUzXU9XnNLrA1s19HVVkCt8hxMzU3hcGDgWt2xuytnA~MNG4GcvP2unO2YJNKa~EF-estFHhCq08kCepKcWD8PUk1eMz-HntupspmNjJw5pVw79qMHYOA__&Key-Pair-Id=K1676C64NMVM2J",
+   "back_view_url": "https://tripo-data.rg1.data.tripo3d.com/tcli_85aeac01176d4239a691a7738928baac/20261020/a16467ee-7545-42cb-a787-535001db5ec0/multiview_2_a16467ee-7545-42cb-a787-535001db5ec0.jpeg?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly90cmlwby1kYXRhLnJnMS5kYXRhLnRyaXBvM2QuY29tL3RjbGlfODVhZWFjMDExNzZkNDIzOWE2OTFhNzczODkyOGJhYWMvMjAyNjEwMjAvYTE2NDY3ZWUtNzU0NS00MmNiLWE3ODctNTM1MDAxZGI1ZWMwL211bHRpdmlld18yX2ExNjQ2N2VlLTc1NDUtNDJjYi1hNzg3LTUzNTAwMWRiNWVjMC5qcGVnIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzkyNTk3Nzc0fX19XX0_&Signature=wGW7c06fO9ENTLIcEJiWK19kHT8U1LPj~Q7FBmEHOEaEKuGRQvFZEiqzafQ9j022wClT6GGZZViu6apUpcSVxg9R~77AG-15umnM1W0Ib2pGDPVJwfxghUUnXsP727LjFPUqFeFOiEkWbpxJWM~M7Tu8SiM4~J8F3oPNPjHjF4LaNHl-Kiyy5mq6xEN6x4anboLaOZzwy4c7-zZCgErzXc1GzdLAkgMYnga1cLmIUsNi3vx6nfZeZrE3tj7EnfcBUfs9YAP7ICBp-b-ME0bbAX-X04QZjRWQtPQ19-Tc4UpC1L390dQ88RBngvfWhvIFiSmlm61n~p8Dga8XMGL5cA__&Key-Pair-Id=K1676C64NMVM2J",
+   "right_view_url": "https://tripo-data.rg1.data.tripo3d.com/tcli_85aeac01176d4239a691a7738928baac/20261020/a16467ee-7545-42cb-a787-535001db5ec0/multiview_3_a16467ee-7545-42cb-a787-535001db5ec0.jpeg?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly90cmlwby1kYXRhLnJnMS5kYXRhLnRyaXBvM2QuY29tL3RjbGlfODVhZWFjMDExNzZkNDIzOWE2OTFhNzczODkyOGJhYWMvMjAyNjEwMjAvYTE2NDY3ZWUtNzU0NS00MmNiLWE3ODctNTM1MDAxZGI1ZWMwL211bHRpdmlld18zX2ExNjQ2N2VlLTc1NDUtNDJjYi1hNzg3LTUzNTAwMWRiNWVjMC5qcGVnIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzkyNTk3Nzc0fX19XX0_&Signature=VxQTkSr6DkqJPDVFtmW0bbwgKaIsncsU5dkERCnNNhfQo0J8lnfYKNKOPiYEMh4YTLUfpMoRZ60dtVxhIheZGOiIPiNycrAsv3uaUvrrVRHZeEjtPgQRTH1HsVMl8nmrOC~f4295EOdvc-6gAvmZ31U2oqPM6sSBuI4hFS-MmmBWQ1ylVRBsKgkTcUf8uOJHel2h0VaiIWfrIF55OerK4yQX287KFMZc8chZZe4vO-W5oHxHBX028yfg5jBTmNjgqTEzW0lJP~67ulurwaWYJAoy7YhIGUMFkPat4nJ5VIatsgQbBtMVGH5OniDiZTdxNFcp93eExIL-742DnWqZwQ__&Key-Pair-Id=K1676C64NMVM2J"
+  }
+ },
+ "task_id": "a16467ee-7545-42cb-a787-535001db5ec0",
+ "created_at": "2026-10-20T15:48:42.261419Z",
+ "completed_at": "2026-10-20T15:49:33.232376Z",
+ "credits_consumed": 10.0
+}
