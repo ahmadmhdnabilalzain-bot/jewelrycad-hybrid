@@ -128,7 +128,7 @@ jobs:
             unzip -q -o "$WORK/bench_repaired_stl.zip" "${ID}_repaired.stl" -d "$WORK/eval" ;;
           esac
           if gh release view "$RESULTS" >/dev/null 2>&1; then
-            gh release download "$RESULTS" -p "${ID}.glb" -D "$WORK/tripo" 2>/dev/null || true
+            gh release download "$RESULTS" -p "${ID}*.glb" -D "$WORK/tripo" 2>/dev/null || true
           fi
           ls -la "$WORK"/eval "$WORK"/tripo
       - name: Probe

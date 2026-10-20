@@ -300,12 +300,14 @@
    "anchor": "medallion ≈ 14 mm wide, 20 mm with its bail (bench reading; photo ratio 0.7)",
    "generate": {
     "crop": [
-     0.385,
-     0.71,
-     0.62,
-     0.865
+     0.37,
+     0.69,
+     0.635,
+     0.875
     ],
-    "why": "the chain dominates the photo: only the cast openwork sphere goes to Tripo (one generation)"
+    "route": "multiview",
+    "name": "CB10mv",
+    "why": "the chain dominates the photo: only the cast medallion goes to Tripo. The first single-image generation (CB10, 40 credits) came back as a half dome (a bell), so the multiview route (front / left / back / right views, 50 credits) closes the round medallion"
    },
    "segment": {
     "front": "+x",
