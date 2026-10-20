@@ -102,6 +102,20 @@ already measured the designer sprue rules from file 122.
 
 ## 3. Phases, each with an exit test
 
+> **How the engine is trusted on ANY design (ledger #49):**
+> - **Building blocks:** the engine is built from a finite set of building blocks, and coverage is measured per block
+>   (`analysis/COVERAGE.md`).
+> - **Free synthetic tests** with known answers exercise every step except Tripo.
+> - **Tripo is paid once per design** (cache), plus a small stratified hard benchmark of about 40–50 designs.
+> - **Every customer job self-verifies before delivery** (judge, castability, size, weight); on failure it escalates
+>   through targeted strategies until it passes. It is never delivered broken and never shown to the customer as a
+>   failure (ledger #50).
+> - **The only allowed rejection is photo QUALITY** (photo gate: resolution, blur, occlusion, worn or partial views),
+>   with a precise request for a better or extra photo.
+> - **Launch gate:** zero failures on the stratified hard benchmark and on a fresh never-seen complex set. Launch is
+>   decided by this gate, not the calendar.
+> - **Hard real jobs become regression tests automatically.**
+>
 > **Difficulty bar (founder, ledger #48):** customer photos are complex designs from any brand. The training
 > mermaid ring is the MINIMUM difficulty. Every exit test must include the complex benchmark (`bench-complex-v1`):
 > figurative, freeform pavé, lattice/filigree, and brand-style pieces. Passing only simple solitaires does not
