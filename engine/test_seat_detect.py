@@ -33,8 +33,9 @@ def fib_sphere(n):
     return np.stack([np.cos(th) * np.sin(phi), np.sin(th) * np.sin(phi), np.cos(phi)], 1)
 
 
-def melted_sphere(R=6.0, pitch=1.15, cap_z=0.45, amp=0.12, subdiv=7):
-    """A sphere whose cap z > cap_z·R carries melted stones: Gaussian bumps on a near-hex lattice."""
+def melted_sphere(R=6.0, pitch=1.15, cap_z=0.45, amp=0.2, subdiv=7, wall=2.0):
+    """A sphere whose cap z > cap_z·R carries melted stones: Gaussian bumps on a near-hex lattice, 0.2 proud
+    (Tripo's melted pavé stands 0.1–0.3), as a shell with a `wall` mm wall."""
     m = trimesh.creation.icosphere(subdivisions=subdiv, radius=R)
     if pitch is None:
         return m
@@ -45,9 +46,13 @@ def melted_sphere(R=6.0, pitch=1.15, cap_z=0.45, amp=0.12, subdiv=7):
     u = v / np.linalg.norm(v, axis=1, keepdims=True)
     from scipy.spatial import cKDTree
     d, _ = cKDTree(C).query(v, k=3)
-    s = 0.28 * pitch
+    s = 0.25 * pitch
     bump = amp * np.exp(-(d / s) ** 2).sum(1)
     m.vertices = v + u * bump[:, None]
+    if wall:  # a hollow shell like a cast piece: the open back of the pavé reaches it
+        inner = trimesh.creation.icosphere(subdivisions=5, radius=R - wall)
+        inner.invert()
+        m = trimesh.util.concatenate([m, inner])
     return m
 
 
@@ -114,16 +119,16 @@ def photo_check(m, det):
     import judge
     R = judge.view_rotation(20, 35, 0)
     pts, nrm = judge.sample_surface(m, 400_000, 3)
-    img, mask = judge.render_points(pts, nrm, R, 900, metal=(0.55, 0.55, 0.55), outline=False)
+    img, mask = judge.render_points(pts, nrm, R, 500, metal=(0.55, 0.55, 0.55), outline=False)
     rng = np.random.default_rng(1)
     p = pts @ R.T
     lo, hi = p[:, :2].min(0), p[:, :2].max(0)
     cx, cy = (lo + hi) / 2
-    s = 900 * (1 - 0.16) / (2 * max(hi - lo) / 2)
+    s = 500 * (1 - 0.16) / (2 * max(hi - lo) / 2)
     on = pts[:, 2] > 0.5 * 6.0
-    sel = np.nonzero(on & (rng.random(len(pts)) < 0.004) & ((nrm @ R.T)[:, 2] > 0.2))[0]
-    u = np.floor((p[sel, 0] - cx) * s + 450).astype(int)
-    v = np.floor(450 - (p[sel, 1] - cy) * s).astype(int)
+    sel = np.nonzero(on & (rng.random(len(pts)) < 0.002) & ((nrm @ R.T)[:, 2] > 0.2))[0]
+    u = np.floor((p[sel, 0] - cx) * s + 250).astype(int)
+    v = np.floor(250 - (p[sel, 1] - cy) * s).astype(int)
     img = img.copy()
     for a, b in zip(u, v):
         img[max(0, b - 1):b + 2, max(0, a - 1):a + 2] = 255

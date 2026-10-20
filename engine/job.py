@@ -22,13 +22,16 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      6 repair        repair.repair (Tripo floor sheets on)                                  (PR #25)
      7 canonicalise  pipeline.canonicalise; scaled so the AI finger hole is the ordered ID   (PR #39 / #18)
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
-     9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
-    10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
-    11 castability   castability.analyse                                                    (PR #36)
-    12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
+     9 seat_detect   seat_detect.detect: the stones on the AI mesh (melted pavé fields, domes), measured; then
+                     recommend(seat_mm=…) and the stone rules again with the measured widths      (#113)
+    10 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42);
+                     detected pavé fields → complex_seats (surface_pave seats, beads, skin, open back) (#67)
+    11 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    12 castability   castability.analyse                                                    (PR #36)
+    13 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
                      (judge.render_mesh views) where Blender isn't installed
-    13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
-    14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
+    14 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
+    15 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
 
 A photo that fails the gate ends the job with status `declined` and `requests`: what to upload next, in plain
 language. That is the only decline; nothing later declines for design complexity. When several photos are given,
@@ -606,7 +609,38 @@ def _snap(shape, d):
     return float(module('seats').snap_stone(d))
 
 
-def step_seats(mesh, spec, rec, stones, stone_type, cut):
+def step_seat_detect(mesh, spec, rec, stones, ring_size, karat, stone_type, pre):
+    """The stones on the AI mesh (#113): seat_detect.detect with the preprocessed photo, then the recommendation
+    and the stone rules again with the measured widths (recommend keeps a width only within 0.5–2× the photo's).
+    Records what was measured against what was read."""
+    SD = _need('seat_detect', '#113')
+    if spec is None or rec is None or not spec.stones:
+        raise Skip('skipped: no stones in the design')
+    from PIL import Image
+    photo = None
+    if pre is not None and pre[0] is not None and Path(pre[0]).exists():
+        rgb = np.asarray(Image.open(pre[0]).convert('RGB'))
+        photo = np.dstack([rgb, np.where(np.asarray(pre[1], bool), 255, 0).astype(np.uint8)]) \
+            if pre[1] is not None and np.asarray(pre[1]).shape == rgb.shape[:2] else rgb
+    det = SD.detect(mesh, spec, photo=photo)
+    det.field = None
+    measured = SD.seat_mm(det)
+    R = _need('recommend', 'PR #30')
+    size = ring_size if isinstance(ring_size, dict) else {'us_size': ring_size}
+    size = {{'us': 'us_size', 'eu': 'eu_size'}.get(k, k): v for k, v in size.items()}
+    rec2 = R.recommend(spec, karat=int(karat.rstrip('k')), seat_mm=measured, **size)
+    stones2, _ = step_stone_options(spec, rec2, karat, stone_type)
+    rows = [{'group': i, 'role': g.role, 'read_mm': round(float(a['size']['width']), 2),
+             'measured_mm': measured.get(i), 'used_mm': round(float(b['size']['width']), 2)}
+            for i, (g, a, b) in enumerate(zip(spec.stones, rec.stones, rec2.stones))]
+    for g in det.groups:
+        if g.get('found') != 'none':
+            g['width_mm'] = rows[g['group']]['used_mm']
+    return (det, rec2, stones2), {'stone_sizes': rows, 'fields': det.report.get('fields'),
+                                  'label': det.report.get('label'), 'warnings': rec2.warnings}
+
+
+def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules
     (seats.seat_only + stone_policy seats_kwargs), plus the gem solids for the 3DM and the spec sheet.
     AI meshes model the stone as metal: the seat replaces that face with a real seat. The stone is fitted to the AI
@@ -656,6 +690,25 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, w),
                                  tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d)), (0.0, 0.0, 1.0),
                                  rules['setting'], (1.0, 0.0, 0.0), **rules.get('export_stone', {})))
+    pave = [g for g in (det.groups if det is not None else []) if g.get('found') == 'pave_fields' and g.get('width_mm')]
+    if pave and cut:  # detected pavé fields → freeform seats (#67)
+        CS, SP = _need('complex_seats', '#67'), _need('surface_pave', 'PR #95')
+        for g in pave:
+            sts, r = CS.pave_settings(out, det, g, stone_type, karat, spec=spec)
+            if not sts:
+                continue
+            out, _chips = SP.apply(out, sts)
+            row = next(x for x in rows if x['role'] == g['role'] and x['shape'] == 'round')
+            ms = [CS.measure(out, st) for st in sts]
+            row.update(count=int(sum(m['stones'] for m in ms)), size_mm=[g['width_mm']] * 2, setting=r['setting'],
+                       cast_in_place=r['cast_in_place'], seat=f'cut at {len(sts)} detected pavé fields (surface_pave)',
+                       measured={'fields': ms, 'ok': all(m['ok'] for m in ms),
+                                 'problems': [p for m in ms for p in m['problems']]})
+            for st in sts:
+                for d, f, _k in st.stones:
+                    gems.append(export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
+                                             tuple(f[:3, 2]), r['setting'], tuple(f[:3, 0]),
+                                             **r.get('export_stone', {})))
     wt = solid_ok(out)
     return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
                                'verdict': 'pass' if wt else 'fail'}
@@ -792,7 +845,12 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                           module_name='shank') or mesh)
-        seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
+        detected = steps.run('seat_detect', step_seat_detect, mesh, spec, rec, stones, ring_size, karat, stone_type,
+                             (pre, mask), required=False, module_name='seat_detect')
+        det = None
+        if detected is not None:
+            det, rec, stones = detected
+        seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats, det,
                            required=False, module_name='seats')
         gems, stone_rows = [], []
         if seated is not None:

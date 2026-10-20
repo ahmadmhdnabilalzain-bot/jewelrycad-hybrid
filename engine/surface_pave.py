@@ -882,11 +882,13 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             n_blind += int(depth < bdp)
         depth = math.ceil(depth * 20) / 20  # quantised so the cutter cache is shared
         holes_depth.append(depth)
+        # melee tessellation (#101): at the default every copy is a ~126-gon and a 150-stone field
+        # passes 4 M triangles
         cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, 1.0,
-                                                 cone_half_angle_deg), f))
+                                                 cone_half_angle_deg, tess=seats.MELEE_TESS), f))
 
     sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
-    bead = seats._cached("bead", bd, bead_height, RULES["bead_embed"])
+    bead = seats._cached("bead", bd, bead_height, RULES["bead_embed"], tess=seats.MELEE_TESS)
     bead_frames = [seats.frame_at(s, n) for s, n in zip(sites, snorm)]
     retainers = [m3d.Manifold.batch_boolean([seats.place(bead, f) for f in bead_frames], m3d.OpType.Add)] \
         if bead_frames else []
