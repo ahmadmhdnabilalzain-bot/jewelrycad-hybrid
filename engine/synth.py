@@ -90,7 +90,10 @@ def load_blocks(path=BLOCKS_YAML) -> dict:
 # 1. Case plan: valid block combinations, every block and every compatible pair covered
 # =============================================================================================================
 
-RING_SHANKS = ("shank.thin", "shank.classic", "shank.wide", "shank.openwork", "shank.tapered")
+RING_SHANKS = ("shank.thin", "shank.classic", "shank.wide", "shank.openwork", "shank.tapered", "shank.euro_knife")
+# shank.euro_knife: a classic-family band with a non-flat section (shank.SECTIONS); the profile string in the spec
+EURO_KNIFE_SECTIONS = {"d": "profile.d_shape", "knife": "profile.knife_edge", "euro": "profile.flat",
+                       "comfort": "profile.court"}
 RING_HEADS = (None, "head.prong", "head.bezel", "head.cluster", "head.halo", "head.channel", "head.bar",
               "head.tension", "head.signet")
 PAVES = (None, "pave.flat", "pave.cylindrical")
@@ -100,6 +103,8 @@ DEFECTS = ("thin_fin", "fused_gap", "thin_wire")
 
 
 def _ring_ok(sh, hd, pv, orn) -> bool:
+    if sh == "shank.euro_knife":  # the section is the feature: plain heads, nothing on the band
+        return hd in (None, "head.prong", "head.bezel", "head.bar") and pv is None and orn is None
     if sh == "shank.openwork":  # only the 8 mm sizing segment is solid: a sculpted wrap makes the rest
         return orn == "sculpted.organic" and hd in (None, "head.prong", "head.bezel") and pv is None
     if orn == "sculpted.organic":
@@ -242,13 +247,15 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
     if case["piece"] == "piece.ring":
         p["us"] = float(_pick(rng, [3, 4, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 11, 12, 13]))
         fam = sh.split(".")[1]
-        fam = "classic" if fam == "tapered" else fam
+        fam = "classic" if fam in ("tapered", "euro_knife") else fam
         F = SH.FAMILIES[fam]
         w = _u(rng, *F["w"]) if F["w"][0] != F["w"][1] else F["w"][0]
         t = _u(rng, *F["t"]) if F["t"][0] != F["t"][1] else F["t"][0]
         if sh == "shank.thin":
             w = max(w, 1.3)
         p["shank"] = {"family": fam, "width_bottom": w, "thickness_bottom": t, "width_top": w, "thickness_top": t}
+        if sh == "shank.euro_knife":
+            p["shank"]["section"] = str(_pick(rng, sorted(EURO_KNIFE_SECTIONS)))
         if sh in ("shank.tapered",):
             p["shank"]["width_top"] = round(w * _u(rng, 0.6, 1.8), 2)
             p["shank"]["thickness_top"] = round(t * _u(rng, 1.0, 1.3), 2)
@@ -397,7 +404,7 @@ class Builder:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             mesh = SH.make_shank(id_mm, s["family"], s["width_bottom"], s["thickness_bottom"], s["width_top"],
-                                 s["thickness_top"], open_top_angle_deg=open_deg)
+                                 s["thickness_top"], open_top_angle_deg=open_deg, section=s.get("section", "flat"))
         self.adds.append(S.trimesh_to_manifold(mesh))
         self.z_top = self.r_in + s["thickness_top"]
         self.floor = self.r_in            # culets stay ≥ 0.8 above the finger
@@ -859,7 +866,10 @@ def ground_truth_spec(case: dict, p: dict, truth: dict, gems: list) -> dict:
             style = "shank.pave"
         elif hd == "head.channel":
             style = "shank.channel"
-        spec["shank"] = {"style": style, "profile": "profile.flat", "width_class": wc,
+        if case.get("shank") == "shank.euro_knife" and s.get("section") == "euro":
+            style = "shank.euro"
+        spec["shank"] = {"style": style, "profile": EURO_KNIFE_SECTIONS.get(s.get("section"), "profile.flat"),
+                         "width_class": wc,
                          "taper": "tapered" if case.get("shank") == "shank.tapered" else "none",
                          "open": case.get("shank") == "shank.openwork" or hd == "head.tension"}
     if case.get("finding") == "finding.bail":

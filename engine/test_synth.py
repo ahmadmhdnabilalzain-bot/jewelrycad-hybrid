@@ -77,6 +77,16 @@ r = Y.check_build(c, b)
 assert r["status"] == "pass" and r["checks"]["stones_built"] == b.truth["intended_stones"], r
 assert b.spec["stones"][0]["setting"] == "channel"
 
+# shank.euro_knife: the section profile is sampled per case; ID and the bottom W x T still hold, spec names it
+c, b = build(["piece.ring", "shank.euro_knife"])
+sec = Y.sample_params(c)["shank"]["section"]
+r = Y.check_build(c, b)
+print("euro/knife shank:", sec, r["status"], {k: r["checks"].get(k) for k in ("id_error", "section")})
+assert sec in Y.EURO_KNIFE_SECTIONS and r["status"] == "pass" and r["checks"]["section_ok"], r
+assert b.spec["shank"]["profile"] == Y.EURO_KNIFE_SECTIONS[sec]
+assert {Y.sample_params(c)["shank"]["section"] for c in plan["cases"] if c["shank"] == "shank.euro_knife"} \
+    == set(Y.EURO_KNIFE_SECTIONS), "every section profile is exercised"
+
 c, b = build(["piece.earring_stud", "head.bezel", "finding.ear_post"])
 r = Y.check_build(c, b)
 assert r["status"] == "pass", r
