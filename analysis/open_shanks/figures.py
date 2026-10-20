@@ -87,8 +87,6 @@ def liner_piece(name, m):
         r['seconds'] = round(time.time() - t0, 1)
         row['sizes'].append(r)
         print(' ', r, flush=True)
-        if us == 7:
-            out.export(OUT / f'{name}_liner_us7.stl')
     return row
 
 
