@@ -86,7 +86,7 @@ def run_one(k, bench, out, render=True):
 
     before = cast(mesh, kind)
     built = complex_seats.build(mesh, det, spec, stone_type=STONE_TYPE, karat=KARAT,
-                                photo_mm={x['group']: x['photo_mm'] for x in sizes})
+                                photo_mm={x['group']: x['photo_mm'] for x in sizes}, cast_before=before)
     after = cast(built.metal, kind)
     built.metal.export(job / f'{k}_seated.stl')
     gems_meta = [{'shape': g.shape, 'size_mm': list(g.size_mm), 'position': list(map(float, g.position)),
@@ -138,7 +138,7 @@ def main(argv):
     ids = [a for a in argv[2:] if a.startswith('CB')] or STONE_PIECES
     render = '--no-render' not in argv
     out.mkdir(parents=True, exist_ok=True)
-    allp = out / 'results.json'
+    allp = out / (argv[argv.index('--results') + 1] if '--results' in argv else 'results.json')
     results = json.loads(allp.read_text()) if allp.exists() else {}
     for k in ids:
         try:

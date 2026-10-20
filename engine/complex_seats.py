@@ -398,7 +398,8 @@ def _fail_points(rep) -> list:
     return pts
 
 
-def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back, near=2.5):
+def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back, near=2.5,
+                       before=None):
     """The seats must not add a casting defect. A castability sub-check that FAILs on the seated piece but not
     on the AI form: every pavé field within `near` mm of a fail location is rebuilt with a closed back (the
     skin stays, nothing behind it is cut). Returns the castability report of the input, or None if nothing
@@ -406,7 +407,8 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
     import castability as C
     kind = "ring" if spec is not None and spec.piece.category == "ring" else None
     after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
-    before, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
+    if before is None:
+        before, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
     new_fail = [k for k, c in (after.get("checks") or {}).items()
                 if c.get("verdict") == "fail" and (before.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
     if not new_fail:
@@ -433,7 +435,7 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
 
 
 def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
-          skin: float = 0.8, photo_mm: dict | None = None, guard: bool = True) -> Built:
+          skin: float = 0.8, photo_mm: dict | None = None, guard: bool = True, cast_before=None) -> Built:
     """skin 0.8: the middle of the designers' 0.6 (pavedome) – 0.9 (mermaid) range, so the measured skin stays
     inside it where a curved skin sags."""
     import export
@@ -498,7 +500,8 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         metal, chips = sp.apply(mesh, settings)
     cast = None
     if guard and settings:
-        cast = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back)
+        cast = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back,
+                                  before=cast_before)
         if cast is not None:
             metal, chips = sp.apply(mesh, settings)
     metal, fin = finish(metal)
