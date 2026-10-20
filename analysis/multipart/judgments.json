@@ -92,6 +92,96 @@
      "details": 2
     }
    ]
+  },
+  "CB10": {
+   "sheets": "workflow run 39479258106",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 3,
+    "stone_layout": 1,
+    "proportions": 3,
+    "details": 2,
+    "verdict": "partial",
+    "reason": "A round Ramage medallion of leaf scrolls on its textured bail, the chain bought: the form and motif are right, but the leaves are relief instead of pierced openwork, the small bezel diamonds have no seats, and the lower half is the mirrored upper half (both Tripo sculpts stopped at the diameter)."
+   },
+   "parts": [
+    {
+     "part": "medallion",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 1,
+     "proportions": 3,
+     "details": 2
+    }
+   ]
+  },
+  "CB16": {
+   "sheets": "workflow run 39479258106",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 3,
+    "stone_layout": 3,
+    "proportions": 3,
+    "details": 2,
+    "verdict": "partial",
+    "reason": "Pavé panther head on its spiked collar, a fringe of seven graduated collet drops on jump rings and a tall clip bail on a ring: the construction of the photo. The pavé field covers the face, so the emerald eyes and onyx nose have no settings and the face reads less; the head is boxier than the photo's."
+   },
+   "parts": [
+    {
+     "part": "head",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 2
+    },
+    {
+     "part": "clip bail",
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "collet drop",
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    }
+   ]
+  },
+  "CB23": {
+   "sheets": "workflow run 39479258106",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 3,
+    "stone_layout": 3,
+    "proportions": 3,
+    "details": 2,
+    "verdict": "partial",
+    "reason": "A line of hinged chevron sprays of marquise, pear and round stones in baskets, as the photo; the hinge posts show between the links from the top and the sprays are sparser than the photo's overlapping field."
+   },
+   "parts": [
+    {
+     "part": "link",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    }
+   ]
   }
  }
 }
