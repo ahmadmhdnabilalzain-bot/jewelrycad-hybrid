@@ -88,7 +88,13 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Phase 4: non-ring categories** (#51, `analysis/PHASE4_RESULTS.md`): `engine/findings.py`, `bracelet.py`,
   `pendant.py`, `earring.py` (bails, jump rings, posts, hooks, hinges, box clasps, line bracelets, station bars,
   bangles, pairs). Blind H4/H5/H7 on cast parts: shape score 0.65–0.85 (small H5 butterflies 0.97), H5 has exactly
-  the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
+  the designer's 3 cast parts; H7's lattice came out 0.06–0.25 mm. Since #73 it is enforced to the designer gauges (below).
+- ✅ **Lattice, filigree and repeated segments castable at the designers' gauges** (#73,
+  `analysis/LATTICE_CASTABLE.md`): `engine/lattice.py` gauge enforcement on the AI's own skeleton (infill 0.28, outline
+  0.62), a thin-spot pad on castability's thickness field, body bridging and neck widening. On all 6 lattice/filigree/
+  repeated-segment pieces (H7, CB02, CB03, CB09, CB11, CB18): castable (PASS/WARN), thickness PASS, the judge verdict
+  unchanged, and the surface moves by a mean of 0.04–0.05 mm. H7 has 0 mm² under 0.18 (was 79.8); CB02 flow FAIL → WARN
+  (22 → 16 feeders). On the designers' own filigree, thinned to 0.12, the infill comes back at their 0.287 peak.
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
