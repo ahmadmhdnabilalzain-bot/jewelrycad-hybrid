@@ -1,0 +1,241 @@
+{
+ "piece": "011",
+ "source": "training-data-v1 011.stl (designer, production-proven)",
+ "crop": {
+  "centre": [
+   0.28,
+   -0.13,
+   2.73
+  ],
+  "size_mm": 12.0
+ },
+ "designer": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "19 small thin tips/rims (cosmetic)",
+    "60 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "5 masses need their own feeder (0 severe)"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "12 debris triangles/fragments dropped"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.099,
+   "p5": 0.239,
+   "p50": 0.245,
+   "p95": 0.494,
+   "max": 0.598
+  },
+  "thin_area_mm2": {
+   "below_fail": 9.55,
+   "below_warn": 695.04
+  },
+  "hot_feeders": 6,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 5,
+  "grams_18k": 2.09,
+  "bodies": 1,
+  "genus": 628,
+  "volume_mm3": 134.71
+ },
+ "census_designer": {
+  "samples": 740179,
+  "wire_area_frac": 0.198,
+  "plate_area_frac": 0.802,
+  "lump_area_frac": 0.0,
+  "wire_peaks": [
+   {
+    "gauge": 0.138,
+    "area_frac": 0.16
+   },
+   {
+    "gauge": 0.237,
+    "area_frac": 0.489
+   },
+   {
+    "gauge": 0.487,
+    "area_frac": 0.373
+   },
+   {
+    "gauge": 0.587,
+    "area_frac": 0.219
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.213,
+   0.253,
+   0.594
+  ]
+ },
+ "idempotence": {
+  "steps": {
+   "pitch": 0.03,
+   "tiles": 4,
+   "skeleton_nodes": 73872,
+   "classes": {
+    "infill": 22765
+   },
+   "wire_mm": {
+    "infill": 2067.1
+   },
+   "t_before_p5_p50": [
+    0.217,
+    0.243
+   ],
+   "wires_added": 12456
+  },
+  "volume_added_pct": 9.71
+ },
+ "thinned": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "4 plate webs fail, thinnest 0.092 mm: beyond every proven file (thinnest proven web: dragon 0.117)",
+    "3 plate bridges fail, thinnest 0.094 mm: no proven file has a plate bridge below 0.18",
+    "15 small thin tips/rims (cosmetic)"
+   ],
+   "flow": [
+    "1 masses need their own feeder (0 severe)",
+    "16 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "10 debris triangles/fragments dropped",
+    "1 bridges/webs below 0.15 mm (thinnest 0.093) beyond every proven file"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.084,
+   "p5": 0.088,
+   "p50": 0.115,
+   "p95": 0.352,
+   "max": 2.718
+  },
+  "thin_area_mm2": {
+   "below_fail": 537.33,
+   "below_warn": 573.72
+  },
+  "hot_feeders": 2,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 1,
+  "grams_18k": 0.83,
+  "bodies": 1,
+  "genus": 615,
+  "volume_mm3": 53.68
+ },
+ "census_thinned": {
+  "samples": 563914,
+  "wire_area_frac": 0.213,
+  "plate_area_frac": 0.786,
+  "lump_area_frac": 0.0,
+  "wire_peaks": [
+   {
+    "gauge": 0.337,
+    "area_frac": 0.555
+   },
+   {
+    "gauge": 0.437,
+    "area_frac": 0.342
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.093,
+   0.339,
+   0.447
+  ]
+ },
+ "steps": {
+  "enforce_gauges": {
+   "pitch": 0.03,
+   "tiles": 4,
+   "skeleton_nodes": 65902,
+   "classes": {
+    "infill": 5997
+   },
+   "wire_mm": {
+    "infill": 1981.0
+   },
+   "t_before_p5_p50": [
+    0.081,
+    0.096
+   ],
+   "wires_added": 5346,
+   "seconds": 141.1
+  },
+  "pad_thin": {
+   "thin_samples": 52216,
+   "thin_area_mm2": 67.45,
+   "balls": 10531
+  }
+ },
+ "restored": {
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {},
+  "thickness_mm": {
+   "p1": 0.269,
+   "p5": 0.271,
+   "p50": 0.276,
+   "p95": 0.349,
+   "max": 0.638
+  },
+  "thin_area_mm2": {
+   "below_fail": 0,
+   "below_warn": 0
+  },
+  "hot_feeders": 1,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 0,
+  "grams_18k": 1.91,
+  "bodies": 1,
+  "genus": 604,
+  "volume_mm3": 123.13
+ },
+ "census_restored": {
+  "samples": 756670,
+  "wire_area_frac": 0.197,
+  "plate_area_frac": 0.803,
+  "lump_area_frac": 0.0,
+  "wire_peaks": [
+   {
+    "gauge": 0.287,
+    "area_frac": 0.899
+   },
+   {
+    "gauge": 0.437,
+    "area_frac": 0.16
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.272,
+   0.284,
+   0.356
+  ]
+ },
+ "seconds": 823.5
+}
