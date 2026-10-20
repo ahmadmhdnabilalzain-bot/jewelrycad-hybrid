@@ -898,6 +898,7 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
 
 # --- 9. Pavé on the sculpted part (engine/surface_pave.py, #95) ---------------------------------------------
 
+PAVED_FACES = 400_000  # face budget of the paved part (a pair stays under export's 1 M cap)
 PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebuilt (the bumps are cleared anyway)
 
 
@@ -928,9 +929,18 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     st = SP.surface_pave(reg, stone_d, skin=skin, back="keep")
     paved, chips = SP.apply(man, [st])
     paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
+    dec = {}
+    if paved.num_tri() > PAVED_FACES:  # hundreds of seats and beads: millions of faces (a pair's flat layout hit
+        import repair as R             # 6 M and took the runner down, #68 run 10); 2 % volume is the seats' facets
+        paved, dec = R.decimate_clean(paved, PAVED_FACES, max_volume_change=0.02)
+        tol = 0.002
+        while paved.num_tri() > PAVED_FACES and tol <= 0.02:  # still over: manifold3d's own simplify, ≤ 0.02 mm
+            paved, dec = paved.simplify(tol), {"decimated": f"manifold-simplify {tol} mm"}
+            tol *= 2
     stones = []
     for d, fr, kind in st.stones:
         n = fr[:3, 2]
         stones.append(Stone("round", (float(d),), tuple(fr[:3, 3] + n * S.girdle_height(d, kind)), tuple(n), "pave"))
-    rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones))
+    rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones), faces=paved.num_tri(),
+               decimated=str(dec.get("decimated", False)))
     return paved, stones, rep

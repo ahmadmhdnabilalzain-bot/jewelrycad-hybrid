@@ -390,6 +390,7 @@ def run_one(cid, work, pr, out_dir):
         log['weights_g'] = json.loads(Path(files['manifest']).read_text())['metal'].get('weights_g')
     except Exception as e:  # noqa: BLE001 - the report shows it
         log['files_error'] = repr(e)[:300]
+    mark(cid, 'factory files')
     # judge sheets: the assembled hang (both copies for a pair) and the #96 per-part sheet
     hang = m3d.Manifold.batch_boolean([p.man for s in sides for p in s.parts] + [m for s in sides for _, m in s.rings]
                                       + [m for s in sides for _, m in s.findings], m3d.OpType.Add)
