@@ -707,6 +707,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                                        'verdict': 'pass' if wt else 'fail'}
 
 
+GALLERY_FLOOR = (1.0, 0.75, 0.5, 0.3)  # fractions of the seat → shank-top depth tried when a core would sever the head
 GALLERY_LADDER = ((0.0, 0.40, True), (0.0, 0.25, True), (0.0, None, True), (0.0, None, False),
                   (0.25, None, True), (0.25, None, False))
 # (extra inset over the karat wall, window ratio or None for the core only, core follows the head), most metal saved
@@ -736,31 +737,37 @@ def step_gallery(mesh, centre, rec, karat, target_id):
     before, v0 = thin_area(mesh), float(man.volume())
     tried = []
     open_basket = centre.get('setting') == 'prong' and not centre.get('rim')
+    n_bodies = len(man.decompose())
     for extra, ratio, follow in GALLERY_LADDER:
         if ratio is not None and not open_basket:
             continue  # windows only under a prong basket: on a bezel or halo head they show as notches (rev 10 H1)
-        gal = seats.open_gallery(centre['shape'], L, W, seat, depth, wall + extra, windows=ratio is not None,
-                                 window_ratio=ratio or 0.0, metal=man if follow else None)
-        if not gal.cutters:
-            tried.append({'wall_mm': wall + extra, 'windows': ratio, 'following': follow,
-                          'skipped': gal.meta.get('skipped')})
-            continue
-        if ratio is not None and not gal.meta['windows']:
-            continue  # too shallow for windows: the core-only rung follows
-        if follow and gal.cutters[0].volume() < 0.3 * seats._section(centre['shape'], L, W, -(wall + extra)).area() * depth:
-            tried.append({'wall_mm': wall + extra, 'windows': ratio, 'following': follow,
-                          'skipped': 'following core under 30 % of the prism: the prism rung decides'})
-            continue  # a sliver of a core (rev 10 H6: 2.3 mm³) would stop the ladder before the prism
-        cand = seats.apply_settings(mesh, [gal])
-        after = thin_area(cand)
-        ok = solid_ok(cand) and (before is None or after <= before + 0.5)
-        tried.append({'wall_mm': wall + extra, 'windows': ratio, 'following': follow, 'thin_below_fail_mm2': after,
-                      'kept': ok})
-        if ok:
-            v1 = float(_manifold(cand).volume())
-            return cand, {'windows': ratio, 'following': follow, 'wall_mm': wall + extra, 'floor_depth_mm': round(depth, 3),
-                          'floor_z_mm': round(floor_z, 3), 'removed_mm3': round(v0 - v1, 2),
-                          'thin_below_fail_mm2_before': before, 'tried': tried, 'verdict': 'pass'}
+        for k in GALLERY_FLOOR:  # the full depth first, then shallower: a core must never sever the head
+            gal = seats.open_gallery(centre['shape'], L, W, seat, depth * k, wall + extra, windows=ratio is not None,
+                                     window_ratio=ratio or 0.0, metal=man if follow else None)
+            row = {'wall_mm': wall + extra, 'windows': ratio, 'following': follow, 'depth_mm': round(depth * k, 3)}
+            if not gal.cutters:
+                tried.append(row | {'skipped': gal.meta.get('skipped')})
+                break
+            if ratio is not None and not gal.meta['windows']:
+                break  # too shallow for windows: the core-only rung follows
+            if follow and gal.cutters[0].volume() < 0.3 * seats._section(centre['shape'], L, W, -(wall + extra)).area() \
+                    * depth * k:
+                tried.append(row | {'skipped': 'following core under 30 % of the prism: the prism rung decides'})
+                break  # a sliver of a core (rev 10 H6: 2.3 mm³) would stop the ladder before the prism
+            cand_m = seats.apply_settings(man, [gal])
+            if len(cand_m.decompose()) != n_bodies:
+                tried.append(row | {'skipped': 'severs the head from the shank'})
+                continue  # rev 11 H6: the basket narrows to a bulb under the claws; a full-depth core cut it off
+            cand = _trimesh(cand_m)
+            after = thin_area(cand)
+            ok = solid_ok(cand) and (before is None or after <= before + 0.5)
+            tried.append(row | {'thin_below_fail_mm2': after, 'kept': ok})
+            if ok:
+                return cand, {'windows': ratio, 'following': follow, 'wall_mm': wall + extra,
+                              'floor_depth_mm': round(depth * k, 3), 'floor_z_mm': round(float(seat[2, 3]) - depth * k, 3),
+                              'removed_mm3': round(v0 - float(cand_m.volume()), 2),
+                              'thin_below_fail_mm2_before': before, 'tried': tried, 'verdict': 'pass'}
+            break
     return mesh, {'kept': False, 'floor_depth_mm': round(depth, 3), 'tried': tried,
                   'thin_below_fail_mm2_before': before, 'verdict': 'pass'}
 
