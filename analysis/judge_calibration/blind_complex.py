@@ -73,7 +73,6 @@ DESIGNER_VS_BENCH = [("mermaid", "CB08"), ("panther", "CB01"), ("dragon", "CB13"
 READINGS = os.path.join(ROOT, "analysis", "understanding", "readings_r2.json")  # blind reader 2: training + bench
 LABELS = ["matched", "hard_negative", "cross_negative", "tripo", "bench_own", "hard_negative_complex"]
 NEGATIVE = {"hard_negative", "cross_negative", "hard_negative_complex"}
-SEAT_POINTS = 2_000_000
 
 
 def readings():
@@ -110,7 +109,7 @@ def stage_render(a):
             mesh = J.load_mesh(os.path.join(a.data, "tripo", f"{k}.glb"))
         else:
             mesh = J.load_mesh(os.path.join(a.data, "bench_stl", f"{k}_repaired.stl"))
-        pts, _ = J.sample_surface(mesh, SEAT_POINTS, 2)
+        pts, _ = J.sample_surface(mesh, J.SEAT_POINTS, 2)
         seats = J.seat_layout(pts)
         z = np.load(os.path.join(out, f"{k}_pts.npz"))  # the sheet's own canonical points
         lay = J.part_layout(z["pts"].astype(float))

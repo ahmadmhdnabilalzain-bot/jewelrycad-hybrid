@@ -638,6 +638,7 @@ def part_layout(pts: np.ndarray) -> PartLayout:
 
 
 SEAT_PX_MM = 0.08  # top-view raster for seat openings: a 1 mm melee seat is 12 px across
+SEAT_POINTS = 2_000_000  # surface samples for the seat raster (a 105 mm bracelet at 0.08 mm stays closed)
 SEAT_D_RANGE_MM = (1.0, 10.0)  # equivalent diameter of a seat opening (melee to a large centre stone)
 SEAT_FLAT_RATIO = 0.35  # the seat check reads a top view: only for flat pieces (smallest / largest extent)
 SHAPE_CLASS = {"round": "round", "heart": "round", "trillion": "round", "princess": "square", "square": "square",
