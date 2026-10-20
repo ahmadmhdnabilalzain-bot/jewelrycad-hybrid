@@ -711,7 +711,7 @@ GALLERY = {
     "window_ratio": 0.40,
     "window_min_h": 0.5,  # mm: a lower window is a slot the investment does not fill reliably
     "seat_ledge": 0.5,    # mm of full ring kept under the seat plane (the bearing the setter cuts into)
-    "core_step": 0.25,    # mm between the levels a head-following core is sliced at
+    "core_step": 0.2,     # mm between the levels at which a head-following core is checked against the head
 }
 
 
@@ -843,24 +843,30 @@ def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: fl
 
 def _following_core(metal: m3d.Manifold, foot: m3d.CrossSection, seat_frame: np.ndarray, floor_depth: float,
                     wall: float, step: float = GALLERY["core_step"]) -> m3d.Manifold:
-    """Core that follows the head: at each level the metal's outer outline (holes such as the seat's bore filled,
-    so the core stays open to the seat) eroded by `wall`, within `foot`; each layer is the intersection of the
-    levels above and below it, so ≥ wall is left on the head's tapering underside as well."""
+    """Core that follows the head: one straight taper of `foot` from the seat plane (scale s_top) to the floor
+    (s_bot), kept inside the metal's outer outline eroded by `wall` at every level (holes such as the seat's bore
+    are filled, so the core stays open to the seat). A smooth frustum, not terraced layers: terrace edges read as
+    thin metal and float32 STL slivers. Empty when no taper fits."""
     local = metal.transform(np.linalg.inv(seat_frame)[:3])
-    n = max(1, math.ceil(floor_depth / step))
-    zs = np.linspace(-floor_depth, 0.0, n + 1)
-    secs = []
+    zs = np.linspace(-floor_depth, 0.0, max(2, math.ceil(floor_depth / step) + 1))
+    fit = []
     for z in np.clip(zs, -floor_depth + 1e-3, -1e-3):
         outer = [p for p in local.slice(float(z)).to_polygons() if len(p) > 2 and _area(np.asarray(p)) > 0]
-        filled = m3d.CrossSection(outer) if outer else m3d.CrossSection()
-        secs.append(filled.offset(-wall, m3d.JoinType.Round, 2.0, 48) ^ foot)
-    layers = []
-    for i in range(n):
-        cs = secs[i] ^ secs[i + 1]
-        if not cs.is_empty():
-            h = zs[i + 1] - zs[i]
-            layers.append(m3d.Manifold.extrude(cs, h + 2e-3).translate((0, 0, zs[i] - 1e-3)))
-    return m3d.Manifold.batch_boolean(layers, m3d.OpType.Add) if layers else m3d.Manifold()
+        room = m3d.CrossSection(outer).offset(-wall, m3d.JoinType.Round, 2.0, 48) if outer else m3d.CrossSection()
+        lo, hi = 0.0, 1.0
+        for _ in range(12):  # largest scale of the footprint that fits in the room at this level
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if (foot.scale((mid, mid)) - room).area() < 1e-4 else (lo, mid)
+        fit.append(lo)
+    fit = np.array(fit)
+    s_top = float(fit[-1])
+    t = -zs / floor_depth  # 0 at the seat plane, 1 at the floor
+    inner = t > 1e-9
+    s_bot = float(min(1.0, np.min(s_top + (fit[inner] - s_top) / t[inner]))) if inner.any() else s_top
+    if s_top < 0.05 or s_bot < 0.05:
+        return m3d.Manifold()
+    core = m3d.Manifold.extrude(foot.scale((s_bot, s_bot)), floor_depth, scale_top=(s_top / s_bot, s_top / s_bot))
+    return core.translate((0, 0, -floor_depth))
 
 
 def _area(p: np.ndarray) -> float:
