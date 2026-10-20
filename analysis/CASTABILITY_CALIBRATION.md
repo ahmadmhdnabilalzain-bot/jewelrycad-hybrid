@@ -154,12 +154,13 @@ adds to proven metal that the file as shipped does not have:
 
 | File | As shipped | After repair | What repair added |
 |---|---|---|---|
+| 011 | WARN, 1 body | **FAIL** clearance | voxel remesh: 1 shell → 67 shells, 2.28 M → 5.22 M faces (cap 500 k); 5 bodies left, 0.0194 mm apart |
 | EE1 | WARN, 1 body | **FAIL** clearance | the one connected bangle half comes out as 3 bodies, 0.0116 and 0.0164 mm apart |
 | dragon | WARN, largest micro-cavity 0.003 mm³ | **FAIL** print | a sealed resin pocket of 0.0105 mm³ (plus 0.0076, 0.0073) |
+| 91 | WARN | no result | `repair.repair` is killed for memory: alone in 15 GB (cloud session) and twice on a ubicloud-standard-4 runner. Before main's #93 repair change it repaired and read WARN |
 
-The other 37 repaired files measured so far are PASS or WARN. The 8 files of the shard whose runner was lost are
-re-measured in run 39431970517: 011, 3alola-earning1, 51, Ring_StarkHouse_205, 91, Ring008A1, 1 (188) and
-ADCAD-323.
+The other 43 repaired files are PASS or WARN (11 shards from Ubicloud run 39428179244; the lost shard's files
+re-measured in the cloud session).
 
 These are defects of `engine/repair.py`, not of castability: a proven connected piece must not come out of
 repair as separate bodies, and repair must not seal new resin pockets. They are tracked in the repair follow-up
