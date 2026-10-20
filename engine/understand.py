@@ -34,7 +34,9 @@ READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 # misses of UNDERSTANDING_CALIBRATION.md §4 and the secondary-group disagreements of §6). Scored blind in §11.
 # v5 = v4 + rule 12 for short rows: a single row of up to 20 stones keeps the eye count; only longer rows and 2-D
 # fields are derived (#98, the two count misses of blind round v4, §11.3). Scored blind in §12.
-RUBRIC_VERSION = 5
+# v6 = v5 + rule 12 grid: a pave field gives its counted grid, rows across x stones per row (#173: derived counts
+# of large fields overshot 1.6-4.7x because the melee size was read 25-45 % small; the pitch model was exact).
+RUBRIC_VERSION = 6
 
 READING_RUBRIC = """\
 You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
@@ -112,6 +114,12 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
       bead at each end has one bead more than stones) and still give field_rel edge to edge of the outer
       STONES, not of the plate or rail; the engine only cross-checks it. Separate fields (two pave shoulders) are separate groups,
       each with its own field_rel.
+    - GRID (v6, #173): for every pave field and bead-set row ALSO give rows (stone rows across the field: 1 for a
+      single row, 2-6 for a field; count them across the widest part) and per_row (stones in ONE full row along,
+      counted table by table on the clearest row, not beads; a row longer than ~25 stones: count the stones over
+      a part you can mark, e.g. a quarter of the shoulder, and scale, saying so in notes). The engine then counts
+      rows x per_row (x fill); field_rel and size_rel become a cross-check, so still give both. Check before you
+      write: along / per_row should be about one stone width; if it is twice your size_rel, one of them is wrong.
     - Halos stay counted (they are few): count the visible half one by one and mirror it.
 13. SETTING FAMILY: DECIDE BY WHAT HOLDS THE GIRDLE (v4; issue #98: setting type was the weakest field, 70-78 %).
     For each group look at the metal that touches the stone's girdle and take the FIRST rule that applies:

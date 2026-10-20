@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 19:10 UTC)
+## Status (2026-10-20, 20:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -57,8 +57,8 @@ live here. Nothing important exists only on someone's laptop.
   chamfer 0.60 → 0.39 mm, judge 4/4 rings MATCH (`analysis/PHASE0B_RESULTS.md`).
 - 🔄 **Phase 3: end-to-end ring job** (`engine/job.py`, Actions → `job`): photo + size + karat + weight version +
   stone type → STL, 3DM, spec sheet, renders, `job_report.json`. Blind test on H1/H2/H3/H6: ID exact 4/4, castable
-  4/4, design MATCH 3/4, but weight within ±20 % only 2/4 (stones modelled as metal, heavy shank sections), so the
-  exit is **not met** yet (#81). Step 12 calls `render.render_job` (Blender Cycles, karat gold) where Blender is
+  4/4, design MATCH 3/4. Weight within ±20 % is now **3/4** (was 2/4) after #127: a stone-body seat for every centre
+  cut and an open gallery under the head (#81's done-criteria met). The PLAN exit asks for 4/4, so it is **not met** yet. Step 12 calls `render.render_job` (Blender Cycles, karat gold) where Blender is
   installed (#83: 9/9 complex designs pass the render gate).
 - ✅ **Phase 1: deterministic core.** Modules and the integration are merged (#39, #112). Exit test
   (`analysis/PHASE1_EXIT.md`, 46 unique designer files, run 39477942940): **46/46 pass**, 0 crashes, 0 castability
@@ -160,7 +160,9 @@ live here. Nothing important exists only on someone's laptop.
   - Without vision, every feature signal must agree, and setting types, techniques and stone count are vetoes.
     Synth judge 259 → 320/320.
   - Open bores now classify tension, bypass and cuff shanks; bangles no longer read as rings.
-  - Still open: 2 laid-flat matched bracelets stay PARTIAL (mixed stone shapes are unresolved in point splats).
+  - Laid-flat pieces (#174, #96): part types also need the same top-view shape, and long parts get a tilted end
+    detail. Blind rounds: **3/3** laid-flat matched pairs MATCH, 0 laid-flat negatives MATCH; training matched pairs
+    29/29.
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -187,14 +189,13 @@ live here. Nothing important exists only on someone's laptop.
     type **24/24**, stone count **18/18**, setting type **23/23**. **The Phase 2 exit is met** on synthetic pieces
     (caveats in `UNDERSTANDING_CALIBRATION.md` §11.4/§12.4). Counts of large pavé fields still overshoot (#173).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** Phase 3 weight exit (PR #127, #81, ready, merge pending), no customer-facing failure + launch
-  gate (draft PR #120, #57), Phase 3b exit render fixes (draft PR #166, #162), Phase 1 exit re-run (draft PR #163, #27),
-  Phase 2 stone counts (draft PR #172, #98), laid-flat judge (draft PR #174, #96), seat detector (draft PR #124, #113,
-  #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116, #69, #75), weight variants
-  (draft PR #41, #72).
+- 🔄 **In progress:** no customer-facing failure + launch gate (PR #120, #57, ready, merge pending), weight variants
+  (PR #41, #72, ready, merge pending), Phase 3b exit render fixes (draft PR #166, #162), Phase 1 exit re-run (draft PR
+  #163, #27), large pavé field counts (draft PR #178, #173), open shanks part 2 (draft PR #176, #70), seat detector
+  (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116, #69, #75).
   Backlog: #73 items 3–4 (bombé envelope, stacked petal layers), #70 remainder (body-as-shank, two-bore
   between-the-finger, floating rigid figures), #76 remainder (CB08 monogram), #78 remainder (pavé seats judged from
-  renders), pavé count overshoot on curved fields (#173), launch-gate designs without a cached Tripo mesh (#131), the
+  renders), generating the 32 missing launch-gate benchmark meshes (#177, top priority), launch-gate designs without a cached Tripo mesh (#131), the
   engine side of the web contract (#132), factory casting reports → rules + regression cases (#133). The 27
   launch-gate block issues (#135–#161) came from one run whose designs crashed (runner memory); the fix is on PR #120,
   so they are re-judged when the gate re-runs.

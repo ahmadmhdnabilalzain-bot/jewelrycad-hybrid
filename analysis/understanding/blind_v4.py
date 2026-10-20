@@ -18,6 +18,8 @@ Protocol (the reader never sees a case's blocks, parameters or truth before its 
 usage (from the repo root):
   uv run python analysis/understanding/blind_v4.py prepare --n 24 --seed 98 --out <scratch dir>
   uv run python analysis/understanding/blind_v4.py score --cases <scratch dir>/sealed/cases.json
+Round v6 (rubric v6, #173) draws only pieces with a pavé field (`--round 6`, ids X01 …) and adds count_gt20 to
+the summary: fields above 20 within ±20 %.
 Round v5 (rubric v5) adds `--round 5` to both stages: files readings_v5.json, results_v5.json, blind_v5_cases.json,
 case ids W01 …, and a fresh seed. `score --round 4 --dry` re-scores v4 under the current rules without writing.
 """
@@ -37,7 +39,8 @@ sys.path.insert(0, str(HERE))
 import synth  # noqa: E402
 import understand as U  # noqa: E402
 
-ROUND = {4: "V", 5: "W"}  # case-id prefix per round, so ids of different rounds never collide
+ROUND = {4: "V", 5: "W", 6: "X"}
+PAVE_ONLY = {6}  # round v6 (#173) scores the counted pavé grid: only pieces with a pavé field are drawn  # case-id prefix per round, so ids of different rounds never collide
 
 
 def paths(rnd: int) -> tuple[Path, Path, Path]:
@@ -62,12 +65,14 @@ def draw_cases(n: int, seed: int, prefix: str = "V") -> list[dict]:
     for r in ROUND:  # nor a case of an earlier blind round
         if paths(r)[2].exists():
             used |= {c["seed"] for c in json.loads(paths(r)[2].read_text())["cases"]}
-    space = [c for c in synth.valid_configs() if c.get("head") or c.get("pave")]
-    strata = sorted({c.get("head") or c.get("pave") for c in space})
+    pave_only = prefix in {ROUND[r] for r in PAVE_ONLY}
+    space = [c for c in synth.valid_configs() if (c.get("pave") if pave_only else c.get("head") or c.get("pave"))]
+    key_of = (lambda c: (c["piece"], c.get("head"), c["pave"])) if pave_only else (lambda c: c.get("head") or c.get("pave"))
+    strata = sorted({key_of(c) for c in space}, key=str)
     cases, i = [], 0
     while len(cases) < n:
         key = strata[i % len(strata)]
-        cands = [c for c in space if (c.get("head") or c.get("pave")) == key]
+        cands = [c for c in space if key_of(c) == key]
         cfg = cands[int(rng.integers(len(cands)))]
         s = int(rng.integers(2**31))
         if s in used:
@@ -143,7 +148,8 @@ def score(cases_path: Path | None = None, rnd: int = 4, dry: bool = False) -> di
         return {"ok": sum(r[k] for r in rs), "n": len(rs)}
     summary = {"piece": pct("piece_ok"),
                "count_le20": pct("count_ok", lambda r: r["count_scored"]),
-               "setting": pct("setting_ok", lambda r: r["has_stones"])}
+               "setting": pct("setting_ok", lambda r: r["has_stones"]),
+               "count_gt20": pct("count_ok", lambda r: not r["count_scored"])}  # ±20 % (count_tol), #173
     out = {"protocol": __doc__.split("\n\n")[1], "rubric": U.RUBRIC_VERSION, "summary": summary, "rows": rows}
     if dry:
         return {"summary": summary, "misses": {k: {f: r[f] for f in ("blocks", "stones", "eye_count", "settings")}

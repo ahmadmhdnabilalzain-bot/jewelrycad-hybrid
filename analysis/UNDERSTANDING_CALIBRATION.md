@@ -529,3 +529,93 @@ understanding reports, so the error matters later.
 label conventions. That reader had also seen round v4's cases and truth. The exit is met on the engine's own
 building blocks. A customer-photo score still needs the sealed holdout `score` stage, or a new training batch with
 designer STLs.
+
+## 13. Large pavé fields: counted grid, rubric v6 (#173)
+
+### 13.1 Root cause: the reading, not the model
+
+`analysis/understanding/pave_errors.py` rebuilds every large-field miss of rounds v4/v5 from its sealed seed. It
+lays the true field with `seats.py`'s own layout and derives the count four ways. Counts are per field; a ring with
+pavé shoulders has two identical fields.
+
+| case | layout | melee true / read (mm) | true grid | true | exact extents + size | read extents only | read size only | as scored |
+|---|---|---|---|---|---|---|---|---|
+| V24 | rail | 1.40 / 0.87 | 1 × 15 | 15 | 15 | 34 | 46 | 84 |
+| V13 | hex | 1.50 / 1.04 | 3 × 17 | 51 | 51 | 48 | 96 | 92 |
+| V20 | hex | 1.15 / 1.00 | 4 × 19 | 76 | 76 | 100 | 110 | 138 |
+| W04 | hex | 1.30 / 0.95 | 4 × 17 | 68 | 68 | 64 | 115 | 110 |
+| W09 | hex | 1.40 / 0.95 | 2 × 13 | 26 | 26 | 39 | 57 | 76 |
+| W14 | hex | 1.00 / 1.00 | 10 × 8 | 80 | 80 | 224 | 80 | 224 |
+| W17 | rail | 1.50 / 0.87 | 1 × 13 | 13 | 13 | 28 | 44 | 72 |
+| W24 | hex | 1.10 / 1.21 | 4 × 8 | 32 | 32 | 50 | 28 | 36 |
+
+- **The pitch model (`field_count`) is exact:** true extents and the true melee size give the true count in 8 of 8
+  cases. Cause 2 of the issue, a wrong field model, is ruled out.
+- **The melee size was read 25–45 % small against the field** (cause 3). The count goes with 1/d², so this alone
+  overshoots 1.7–3.4×.
+- **Single bead-set shoulder rows were read as 2-row fields** (V24, W17): the reader's "across" took in the bead
+  pairs.
+- **W14's scale reference was inconsistent with its own size estimate:** 0.9 × 16.7 mm on an 11 mm plate.
+- The arc length (cause 1) was close on hex shoulders (within ±5 %) but long on the rails.
+
+### 13.2 The fix: rubric v6, rule 12 grid
+
+A reader cannot measure a melee size to 10 % from a photo. It can count small integers.
+
+- **What the reader gives:** `rows` (stone rows across the field, 1–12) and `per_row` (stones in ONE full row,
+  counted table by table, or over a marked part and scaled).
+- **What the engine derives:** the count is rows × per_row × fill (`stone_count.counted`), because `seats._hex_layout`
+  lays every row with the same count.
+- **Cross-checks:**
+  - `field_rel` and `size_rel` are still asked for. When the two counts disagree by more than 20 %, `notes` says so.
+  - The counted row also implies the melee size (`stone_count.implied_stone_mm`, exact on every built field). A
+    misread size is noted, so the size error that caused the overshoot is visible in the spec.
+- **Unchanged:** groups without a grid keep the v5 behaviour, so every recorded reading parses as before.
+
+### 13.3 Round v6, blind, pavé-only
+
+**Protocol:**
+- Cases: `blind_v4.py prepare --round 6 --n 16 --seed 6601`. Only pieces with a pavé field are drawn, stratified over
+  piece × head × pavé. Ids are X01…X16, and seeds of v4/v5 are excluded.
+- Reading: this session read the 16 PNGs plus enlarged crops into `readings_v6.json` and committed it (`fc00f41`)
+  before the sealed list was opened.
+- Scoring: `score --round 6` writes `results_v6.json` and `blind_v6_cases.json`.
+- A first draw with seed 6173 was discarded unread, because a dry run of the draw printed its blocks.
+
+**How the grid was counted in these preview renders:**
+- Stones render in the metal colour, so the beads are the clearest cue.
+- Stone rows = bead rows − 1, and stones per row = beads per row − 1.
+- On shoulders, bead bumps in the front-view profile sit half a pitch apart.
+
+| | Target | Round v6 (16 fresh pieces) |
+|---|---|---|
+| **Fields above 20 within ±20 %** | ≥ 80 % | **100 % (15/15)**; 12 of 16 pieces exact |
+| Same readings under the v5 rule (grid stripped) | — | 67 % (10/15): X04 +41 %, X06 +47 %, X08 +31 %, X15 +49 %, X16 +41 % |
+| Piece type | 100 % | 100 % (16/16) |
+| Counts ≤ 20 within ±10 % | all | 1/1 |
+| Setting type | ≥ 90 % | 100 % (16/16) |
+
+**What the set contained:**
+- pavé shoulders under halos, clusters, claw and bezel solitaires: 9 pieces, with 1–5 rows of 9–18 stones
+- pavé signet tables: 2
+- pavé pendant plates: 3, with 7 × 7 up to 12 × 12 stones
+- pavé bangle panels: 2
+- a pavé band: 1
+
+**The misses within tolerance:**
+- X04: 188 vs 218. 5 rows were counted where there are probably 6, and the field runs almost to the bottom of the
+  band.
+- X06: 72 vs 75. X15: 48 vs 51.
+- X14: 56 vs 52.
+
+All four come from counting a long row one stone short or long, or rows ±1. These errors are linear, not quadratic.
+
+### 13.4 Caveats
+
+- §11.4 applies: synthetic pieces, a preview renderer, one reader.
+- **The reader knew more than in earlier rounds.** It wrote the v6 rule and had seen the true grids of the 8
+  rebuilt v4/v5 cases. It never saw a v6 case's blocks, seed or parameters.
+- **The `field_rel` and `size_rel` cross-check values in v6 are rough,** so the v5-rule comparison row is indicative
+  only.
+- **Counting relies on clean renders.** Bead rows read cleanly on these renders. On customer photos, reflections
+  and wear will make rows harder to count, which is still to be proven on real photos.
