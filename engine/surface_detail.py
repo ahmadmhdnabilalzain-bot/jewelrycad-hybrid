@@ -906,12 +906,13 @@ def _dice(a, b):
 
 def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centre=None, font=None,
              sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2,
-             direction_deg: float | None = None) -> TextLayout:
+             direction_deg: float | None = None, height: float | None = None) -> TextLayout:
     """Lay `text` so its raster best matches the photo stroke mask `target` (Dice). Arc: centre, baseline
     radius, mid angle, cap height, side and tracking; line: centre, direction and cap height.
     stroke: monoline stroke width in mm (default letter_stroke of the cap height).
     direction_deg: line layouts only, the reading direction in uv (0 = along +u, −90 = along −v), when the
     reading recorded it; otherwise both directions of the strokes' main axis are tried.
+    height: pin the cap height (mm) instead of fitting it: the shared cap of the words on one face (fit_words).
     A coarse search on a blurred target, then Nelder–Mead on the exact target from the best `n_refine`
     starts of EACH orientation (side / direction): text and its upside-down, reversed twin can score alike
     on the blurred target (S, O, D are near-symmetric); the refined score decides. The fit compares the
@@ -929,6 +930,8 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     if centre is None:
         centre = (float(U[tgt].mean()), float(V[tgt].mean()))
     blur = ndi.gaussian_filter(tgt.astype(float), 2.0) > 0.15  # tolerant target for the coarse search
+    if height is not None:
+        heights = [float(height)]
 
     def score(lay, t=blur):
         return _dice(_raster(lay.rings(), grid), t)
@@ -947,7 +950,7 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
                     lay = TextLayout(text, "arc", cx, cy, float(r0), float(th), float(h), side, 0.12, font)
                     coarse.setdefault(side, []).append((score(lay), lay))
         names = ("cx", "cy", "r", "theta", "height", "tracking")
-        steps = np.array([0.2, 0.2, 0.2, math.radians(4), 0.1, 0.05])
+        steps = [0.2, 0.2, 0.2, math.radians(4), 0.1, 0.05]
     else:
         pts = np.stack([U[tgt], V[tgt]], 1)
         evals, evecs = np.linalg.eigh(np.cov((pts - pts.mean(0)).T))
@@ -961,11 +964,15 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
                 lay = TextLayout(text, "line", cx, cy, 0.0, th0, float(h), "outer", 0.12, font)
                 coarse.setdefault(k, []).append((score(lay), lay))
         names = ("cx", "cy", "theta", "height", "tracking")
-        steps = np.array([0.2, 0.2, math.radians(3), 0.1, 0.05])
+        steps = [0.2, 0.2, math.radians(3), 0.1, 0.05]
+    if height is not None:  # pinned: the simplex leaves the cap height out
+        steps = [st for k, st in zip(names, steps) if k != "height"]
+        names = tuple(k for k in names if k != "height")
+    steps = np.array(steps)
 
     def make(x, x0):
         kw = {k: float(v) for k, v in zip(names, x)}
-        h = max(0.3, kw["height"])
+        h = float(height) if height is not None else max(0.3, kw["height"])
         return TextLayout(text, kind, kw.get("cx", x0.cx), kw.get("cy", x0.cy), kw.get("r", x0.r), kw["theta"],
                           h, x0.side, min(0.6, max(-0.1, kw["tracking"])), font)
 
@@ -1003,6 +1010,38 @@ def _refine_glyphs(lay: TextLayout, score, span: float = 0.35, steps: int = 7, p
                     best, base = sc, base + d
             lay.offsets[k] = base
     return best
+
+
+def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[TextLayout], dict]:
+    """Fit the words that share one face with ONE cap height, the way a designer sets an inscription.
+    words: per word the fit_text arguments (text, target, kind, centre, sides, direction_deg, font, exclude).
+    Each word is first fitted freely. A word whose strokes are faint after melting fits too small (Stark's FELL,
+    0.66 against 1.0) and a word whose band reaches a motif fits too big (CB13's SECRET into the crown), so
+    each free cap height, and their glyph-weighted mean, is tried as the shared cap: every word is refitted
+    with the cap pinned, and the candidate with the best Σ glyphs × Dice wins. shared=False keeps the free fits.
+    Returns (layouts, report)."""
+    def fit(w, **kw):
+        args = {k: w[k] for k in ("kind", "centre", "sides", "direction_deg", "font", "exclude") if k in w}
+        return fit_text(w["text"], w["target"], grid, **args, **kw)
+
+    def n_glyphs(t):
+        return max(1, len(t.replace(" ", "")))
+
+    free = [fit(w) for w in words]
+    rep = {"free_heights": [round(la.height, 3) for la in free], "free_scores": [round(la.score, 3) for la in free]}
+    if not shared or len(words) < 2:
+        rep["shared_height"] = None
+        return free, rep
+    weight = np.array([n_glyphs(w["text"]) for w in words], float)
+    cands = [la.height for la in free] + [float(weight @ [la.height for la in free] / weight.sum())]
+    trials = []
+    for h in cands:
+        lays = [la if la.height == h else fit(w, height=h) for w, la in zip(words, free)]
+        trials.append((float(weight @ [la.score for la in lays]), h, lays))
+    _, h, lays = max(trials, key=lambda t: t[0])
+    rep.update({"shared_height": round(h, 3), "candidates": {f"{c:.3f}": round(t, 3) for t, c, _ in trials},
+                "scores": [round(la.score, 3) for la in lays]})
+    return lays, rep
 
 
 def _alphabet(text: str) -> str:

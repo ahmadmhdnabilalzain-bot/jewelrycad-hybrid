@@ -201,17 +201,25 @@ def build_one(mesh, A, rd):
         if L["kind"] != "lettering":
             continue
         src = masks[L.get("from", "both")]
+        words = []
         for seg in L.get("segments", [L]):
             sm = src & segment_mask(A, centre, seg)
             if sm.sum() * g.pitch ** 2 < 0.2:
                 print(f"lettering {seg['text']!r}: no strokes in its band", flush=True)
                 continue
             # an arc is fitted about the face centre; a line about its own strokes
-            c0 = seg.get("centre", centre if seg.get("layout", "arc") == "arc" else None)
-            lay = SD.fit_text(seg["text"], sm, g, seg.get("layout", "arc"), centre=c0,
-                              font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))),
-                              direction_deg=seg.get("direction_deg"))
-            taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | sm, iterations=int(round(0.25 / g.pitch)))
+            words.append({"text": seg["text"], "target": sm, "kind": seg.get("layout", "arc"),
+                          "centre": seg.get("centre", centre if seg.get("layout", "arc") == "arc" else None),
+                          "font": L.get("font"), "sides": tuple(seg.get("sides", ("outer", "inner"))),
+                          "direction_deg": seg.get("direction_deg")})
+        if not words:
+            continue
+        # one cap height for all the words of a reading (#76: SECRET ran into CB13's crown, Stark's FELL shrank)
+        lays, fit_rep = SD.fit_words(words, g, shared=L.get("shared_cap", True))
+        A.setdefault("fit_words", []).append(fit_rep)
+        print("lettering fit", fit_rep, flush=True)
+        for w, lay in zip(words, lays):
+            taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | w["target"], iterations=int(round(0.25 / g.pitch)))
             if "around_mm" in L:  # rebuild only a halo round the letters; the emblem beside them stays
                 import manifold3d as m3d
                 lay.space(min(SD.RULES["web_min"], 0.3))  # final spacing before the halo is drawn
@@ -250,6 +258,7 @@ def build_one(mesh, A, rd):
             layers.append(dict(L))
     setting, rep = SD.build_detail(mesh, face, layers, flatten_face=A.get("flatten_rings") or False)
     rep["layouts"] = [lay.to_json() for lay in layouts]
+    rep["fit_words"] = A.get("fit_words", [])
     st = masks["both"] | masks["relief"]
     return setting, rep, layouts, (st, taken, masks)
 
