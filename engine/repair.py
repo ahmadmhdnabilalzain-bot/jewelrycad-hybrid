@@ -59,16 +59,19 @@ def scale_to(mesh, max_extent_mm):
 
 
 def is_closed_2manifold(faces, n_vertices=None):
-    """Every directed edge used once and paired with its reverse, no collapsed triangles: what
-    manifold3d accepts. Checked in numpy first, because manifold3d 3.5.4 can segfault while rejecting
-    some open shells (03.stl panther: a 61-face open debris shell, issue #93)."""
+    """Every edge has as many halfedges one way as the other (manifold3d pairs them, so shells touching
+    along an edge are fine) and no triangle is collapsed: what manifold3d accepts. Checked in numpy first,
+    because manifold3d 3.5.4 can segfault while rejecting some open shells (03.stl panther: a 61-face
+    open debris shell, issue #93)."""
     f = np.asarray(faces, np.int64)
     if not len(f) or ((f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 2] == f[:, 0])).any():
         return False
     n = int(f.max()) + 1 if n_vertices is None else int(n_vertices)
     d = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
-    key = d[:, 0] * n + d[:, 1]
-    return len(np.unique(key)) == len(key) and bool(np.isin(d[:, 1] * n + d[:, 0], key).all())
+    key, count = np.unique(d[:, 0] * n + d[:, 1], return_counts=True)
+    rkey = (key % n) * n + key // n  # the reverse halfedge
+    i = np.searchsorted(key, rkey).clip(max=len(key) - 1)
+    return bool(((key[i] == rkey) & (count[i] == count)).all())
 
 
 def to_manifold(mesh):
