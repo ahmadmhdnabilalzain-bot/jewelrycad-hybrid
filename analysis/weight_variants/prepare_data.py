@@ -57,6 +57,24 @@ print(json.dumps(rep, default=str))
 """
 
 
+# Fallback when engine/repair.py crashes on a file (manifold3d segfaults on some open inputs, e.g. the panther 03):
+# castability.py's repair-lite (seam welding at 0.1/1/5 µm, hole capping, union), as in CASTABILITY_CALIBRATION.
+CODE_LITE = """
+import sys, json, numpy as np, trimesh
+sys.path.insert(0, {engine!r})
+import castability as C
+tris = np.concatenate([C.read_triangles(p) for p in {paths!r}])
+prep = C.prepare(tris)
+if not prep['ok']:
+    raise SystemExit(prep['reason'])
+U = prep['solid']
+m = U.to_mesh()
+trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=False).export({out!r})
+print(json.dumps({{'path': 'castability repair-lite (repair.py crashed)', 'volume_mm3': round(U.volume(), 3),
+                  'shells_out': len(U.decompose()), 'seconds': prep.get('prepare_s'), 'units': prep['units']}}))
+"""
+
+
 def resolve(data, pats):
     out = []
     for p in pats:
@@ -79,6 +97,9 @@ def main():
         paths = resolve(data, SOURCES[key])
         code = CODE.format(engine=os.path.abspath(ENGINE), paths=paths, out=dst)
         r = subprocess.run([sys.executable, "-I", "-W", "ignore", "-c", code], capture_output=True, text=True)
+        if r.returncode:
+            code = CODE_LITE.format(engine=os.path.abspath(ENGINE), paths=paths, out=dst)
+            r = subprocess.run([sys.executable, "-I", "-W", "ignore", "-c", code], capture_output=True, text=True)
         if r.returncode:
             rep = {"error": (r.stderr.strip().splitlines() or [f"rc={r.returncode}"])[-1]}
         else:

@@ -1,8 +1,9 @@
 """Calibration of engine/lighten.py on the training designer STLs (release training-data-v1).
 
-Input: STLs already cleaned by engine/repair.py (draft, PR "engine/repair.py") into <repaired>/<key>.stl.
-For every file: the frame, then the recommended and lightest versions for 18k / 21k / 22k / 14k.
-All strategies run at 18k; the other karats re-run the recommended scoop and the strategy that won at 18k.
+Input: the STLs cleaned by analysis/weight_variants/prepare_data.py (engine/repair.py) into <repaired>/<key>.stl.
+For every file and karat (18k / 21k / 22k / 14k): `lighten.versions()`, i.e. the recommended and lightest
+versions, each gated by engine/castability.py (a version castability rates worse than the input is never
+delivered). Openwork windows only for designs that already have openwork (`lighten.has_openwork` on the type).
 Writes <out>/lighten_results.jsonl and, for 18k, <out>/stl/<key>_{rec,light}.stl (for the images).
 
     uv run python analysis/weight_variants/calibrate_lighten.py <repaired_dir> <out_dir> [keys...]
@@ -29,7 +30,7 @@ FILES = {
     "adcad323": ("ring", "ring.eternity.half"), "stark": ("ring", "ring.signet.mens"), "r46": ("ring", "ring.cocktail"),
     "dragon": ("ring", "ring.signet"), "panther": ("ring", "ring.figurative"),
     "pavedome": ("ring", "ring.cocktail.dome"), "scrollband": ("ring", "ring.band.wide"),
-    "sunflower": ("ring", "ring.figurative"), "crossrod": ("pendant", "pendant.geometric"),
+    "sunflower": ("ring", "ring.figurative"), "mermaid": ("ring", "ring.figurative"), "crossrod": ("pendant", "pendant.geometric"),
     "earring122": ("earring", "earring.drop"), "glbr0013": ("bracelet", "bracelet.line.bar_link"),
     "glbr0020": ("bracelet", "bracelet.station"), "glbr0031": ("bracelet", "bracelet.tennis"),
     "gpd0006": ("pendant", "pendant.solitaire"), "neck10010": ("pendant", "pendant.charm.key"),
@@ -49,29 +50,19 @@ def run(args):
     try:
         mesh = trimesh.load(src, force="mesh", process=False)
         f = L.prepare(mesh, cat)
+        openwork = L.has_openwork(None, ptype)
         rows = []
-        strategies = L.default_strategies(f, cat, ptype)
-        best18 = None
         for karat in L.KARATS:
-            rec = L.lighten(f, "open_back", karat, "recommended")
-            cands = []
-            for s in (strategies if karat == "18k" else [best18] if best18 else []):
-                r = L.lighten(f, s, karat, "lightest")
-                cands.append(r)
-            ok = [r for r in cands if r.checks["passed"]]
-            light = min(ok, key=lambda r: r.volume_mm3) if ok else rec
-            if light.volume_mm3 > rec.volume_mm3:
-                light = rec
+            v = L.versions(None, karat, cat, ptype, field_=f, openwork=openwork)
+            rec, light = v["recommended"], v["lightest"]
             if karat == "18k":
-                best18 = light.strategy if ok else None
                 os.makedirs(os.path.join(out, "stl"), exist_ok=True)
                 L.to_trimesh(rec.manifold).export(os.path.join(out, "stl", f"{key}_rec.stl"))
                 L.to_trimesh(light.manifold).export(os.path.join(out, "stl", f"{key}_light.stl"))
             rows.append({"key": key, "karat": karat, "category": cat, "piece_type": ptype, "frame": f.frame.kind,
-                         "bore_r": round(f.frame.radius, 3), "pitch": round(f.pitch, 3),
-                         "designer_mm3": round(f.man.volume(), 2),
-                         "recommended": rec.summary(), "lightest": light.summary(),
-                         "candidates": [c.summary() for c in cands]})
+                         "openwork": openwork, "bore_r": round(f.frame.radius, 3), "pitch": round(f.pitch, 3),
+                         "designer_mm3": round(f.man.volume(), 2), "castability_in": f.verdict_in,
+                         "recommended": rec.summary(), "lightest": light.summary()})
         for r in rows:
             r["seconds"] = round(time.time() - t0, 1)
         return rows
@@ -95,7 +86,8 @@ def main():
             fh.flush()
             r = rows[0]
             print(r["key"], r.get("error") or f'{r["designer_mm3"]} → rec {r["recommended"]["volume_mm3"]} '
-                  f'light {r["lightest"]["volume_mm3"]} ({r["lightest"]["strategy"]}) {r["seconds"]}s', flush=True)
+                  f'light {r["lightest"]["volume_mm3"]} ({r["lightest"]["strategy"]}, '
+                  f'{r["lightest"]["checks"].get("castability", {}).get("verdict")}) {r["seconds"]}s', flush=True)
 
 
 if __name__ == "__main__":

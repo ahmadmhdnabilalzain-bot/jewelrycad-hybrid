@@ -227,7 +227,7 @@ class Field:
     allowed: np.ndarray  # voxels a cavity may occupy (sizing segment excluded)
     concealed: np.ndarray = field(repr=False, default=None)
     visible_pts: np.ndarray = field(repr=False, default=None)
-    verdict_in: dict | None = None  # castability of the input, per karat (lightening must not make it worse)
+    verdict_in: dict | None = None  # castability of the input (lightening must not make it worse)
 
     @property
     def cast_kind(self) -> str:
@@ -579,25 +579,32 @@ def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail
         ch["visible_unchanged"] = bool(dist.min() >= min(wall, rail) - f.pitch * 0.5)
     ch["bodies_in"] = n_solids(f.man)
     ch["bodies_out"] = n_solids(out)
-    sealed_in = sum(1 for p in f.man.decompose() if p.volume() < 0)
-    ch["sealed_voids"] = sum(1 for p in out.decompose() if p.volume() < 0) - sealed_in
+    ch["sealed_voids"] = n_voids(out) - n_voids(f.man)
     ch["passed"] = bool(ch["manifold"] and ch["visible_unchanged"] and ch["bodies_out"] <= ch["bodies_in"]
                         and ch["sealed_voids"] <= 0)
     return ch
 
 
+SPECK_MM3 = 1e-3  # a part this small (either sign) is a zero-volume sliver of the boolean, not a body or a void
+
+
 def n_solids(man: m3d.Manifold) -> int:
-    """Separate metal bodies (inner void shells, which have negative volume, are not bodies)."""
-    return sum(1 for p in man.decompose() if p.volume() >= 0)
+    """Separate metal bodies (inner void shells, which have negative volume, and slivers are not bodies)."""
+    return sum(1 for p in man.decompose() if p.volume() >= SPECK_MM3)
+
+
+def n_voids(man: m3d.Manifold) -> int:
+    return sum(1 for p in man.decompose() if p.volume() <= -SPECK_MM3)
 
 
 def _drop_specks(man: m3d.Manifold, n_bodies: int) -> tuple[m3d.Manifold, float]:
-    """The voxel staircase can leave loose specks (≪ 0.01 mm³) where a cavity mouth meets a curved face: keep the
-    `n_bodies` largest bodies (the input's count) and report the volume dropped."""
+    """The voxel staircase can leave loose specks (≪ 0.01 mm³) where a cavity mouth meets a curved face, and the
+    boolean / simplify zero-volume slivers: keep the `n_bodies` largest bodies (the input's count) and the real
+    voids (the checks judge them), and report the volume dropped."""
     parts = man.decompose()
-    voids = [p for p in parts if p.volume() < 0]  # inner shells of a void: never a speck (the checks judge them)
-    solids = sorted((p for p in parts if p.volume() >= 0), key=lambda p: -p.volume())
-    if len(solids) <= n_bodies:
+    voids = [p for p in parts if p.volume() <= -SPECK_MM3]
+    solids = sorted((p for p in parts if p.volume() > -SPECK_MM3), key=lambda p: -p.volume())
+    if len(solids) <= n_bodies and len(solids) + len(voids) == len(parts):
         return man, 0.0
     dropped = sum(p.volume() for p in solids[n_bodies:])
     keep = solids[:n_bodies] + voids
@@ -680,16 +687,16 @@ def default_strategies(f: Field, category: str | None = None, piece_type: str | 
     return out + (["openwork_back"] if openwork else [])
 
 
-def input_verdict(f: Field, karat: str) -> dict:
-    f.verdict_in = f.verdict_in or {}
-    if karat not in f.verdict_in:
-        f.verdict_in[karat] = castability_verdict(f.man, f.cast_kind, karat)
-    return f.verdict_in[karat]
+def input_verdict(f: Field) -> dict:
+    """Castability of the input, once per Field (the karat only adds warnings, never changes a verdict)."""
+    if f.verdict_in is None:
+        f.verdict_in = castability_verdict(f.man, f.cast_kind)
+    return f.verdict_in
 
 
 def _cast_ok(f: Field, r: LightenResult) -> bool:
     """Run engine/castability.py on a version (unchanged metal reuses the input's verdict) and record it."""
-    vin = input_verdict(f, r.karat)
+    vin = input_verdict(f)
     v = dict(vin) if r.manifold is f.man else castability_verdict(r.manifold, f.cast_kind, r.karat)
     v["verdict_in"] = vin["verdict"]
     v["regression"] = castability_regression(vin, v)

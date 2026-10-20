@@ -25,7 +25,8 @@ import weight as W  # noqa: E402
 PAIRS_DIR = os.path.join(HERE, "..", "pairs")
 RIDGES = (0.1, 0.3, 1.0, 3.0, 10.0)
 # analysis/pairs/GROUP_figurative.md §1 (bore-centred probe; the inscribed circle is fooled by scale skirts)
-FIG_ID = {"panther": 18.97, "dragon": 17.32, "scrollband": 18.94, "pavedome": 16.56, "sunflower": 18.93}
+FIG_ID = {"panther": 18.97, "dragon": 17.32, "scrollband": 18.94, "pavedome": 16.56, "sunflower": 18.93,
+          "mermaid": 16.56}  # mermaid: pairs/mermaid.json primary_anchor
 # The bracelet STLs are laid out flat (links in a grid), so their extent is not the wrist length, and no pair file
 # records it: line/tennis bracelets are taken at the standard 180 mm a customer orders (CONVENTIONS §5 91 = 197.6).
 BRACELET_MM = 180.0

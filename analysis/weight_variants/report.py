@@ -23,7 +23,8 @@ DESIGNER_BUILD = {
     "stark": ("light", "signet, hollow back 1.65"), "r46": ("solid", "solid tapered shank 5.8 wide"),
     "dragon": ("solid", "solid core 4–5 mm (not hollowed)"), "panther": ("light", "open back channel 1.5–2.0"),
     "pavedome": ("light", "hollow tile boxes on a 0.6 liner"), "scrollband": ("solid", "solid wall 0.75–1.4"),
-    "sunflower": ("light", "openwork filigree"), "crossrod": ("solid", "solid Ø2 rods"),
+    "sunflower": ("light", "openwork filigree"),
+    "mermaid": ("light", "open back under the pavé, rails, solid sizing segment"), "crossrod": ("solid", "solid Ø2 rods"),
     "earring122": ("light", "filigree lace"), "glbr0013": ("light", "open-gallery line links"),
     "glbr0020": ("light", "open frames"), "glbr0031": ("light", "open-seat tennis links"),
     "gpd0006": ("light", "openwork head, open back"), "neck10010": ("light", "open back"),
@@ -35,6 +36,19 @@ DESIGNER_BUILD = {
 }
 
 
+COMPLEX = ("mermaid", "panther", "dragon", "sunflower")  # ledger #48: the difficulty bar
+
+
+def cast(c: dict | None) -> str:
+    """castability verdict of a version, with the SOFT_KARAT-style warnings it got for that karat."""
+    if not c:
+        return "–"
+    v = c.get("verdict", "?")
+    if c.get("karat_warnings"):
+        v += " (" + ", ".join(sorted(set(c["karat_warnings"]))) + ")"
+    return v
+
+
 def main():
     cal = sys.argv[1]
     res = {}
@@ -42,51 +56,44 @@ def main():
         r = json.loads(line)
         res.setdefault(r["key"], {})[r.get("karat", "err")] = r
     order = list(DESIGNER_BUILD)
-    print("### Per file: grams per karat (recommended → lightest), 18k saving, strategy, checks\n")
-    print("| file | designer build | designer 18k g | 18k rec → light | 21k rec → light | 22k rec → light | "
-          "14k rec → light | saved (18k) | lightest by | checks | verdict |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
-    stats = {"light": [], "solid": []}
-    for key in order:
-        if key not in res or "18k" not in res[key]:
-            err = res.get(key, {}).get("err", {}).get("error", "not run")
-            print(f"| {key} | {DESIGNER_BUILD[key][1]} | – | – | – | – | – | – | – | error: {err} | – |")
-            continue
-        r18 = res[key]["18k"]
-        g = []
-        for k in ("18k", "21k", "22k", "14k"):
-            r = res[key][k]
-            g.append(f'{W.weight_g(r["recommended"]["volume_mm3"], k):.2f} → '
-                     f'{W.weight_g(r["lightest"]["volume_mm3"], k):.2f}')
-        des = W.weight_g(r18["designer_mm3"], "18k")
-        rec, light = r18["recommended"], r18["lightest"]
-        saved_rl = 1 - light["volume_mm3"] / rec["volume_mm3"]
-        saved_dl = 1 - light["volume_mm3"] / r18["designer_mm3"]
-        rec_vs_des = 1 - rec["volume_mm3"] / r18["designer_mm3"]
-        ok = all(res[key][k]["lightest"]["checks"]["passed"] and res[key][k]["recommended"]["checks"]["passed"]
-                 for k in res[key] if k in W.KARATS)
-        cv = light["checks"]["castability"]
-        note = "pass" if ok else "FAIL"
-        if "verdict" in cv:  # engine/castability.py: designer file → lightest (18k), new warnings named
-            note += f' · cast {cv.get("verdict_in")} → {cv["verdict"]}'
-            if cv.get("new_warn"):
-                note += f' (+warn {", ".join(cv["new_warn"])})'
-        elif not cv.get("passed_in", True):
-            note += " (input already fails stub)"
-        build, desc = DESIGNER_BUILD[key]
-        if build == "light":
-            verdict = "≈ lightest ✓" if saved_dl < 0.10 else f"designer {100 * saved_dl:.0f}% above lightest"
-        else:
-            verdict = ("= recommended ✓" if rec_vs_des < 0.02 else
-                       f"recommended scoops {100 * rec_vs_des:.0f}% (designer left solid)")
-        stats[build].append((key, saved_dl, rec_vs_des))
-        print(f"| {key} | {desc} | {des:.2f} | {g[0]} | {g[1]} | {g[2]} | {g[3]} | "
-              f"{100 * saved_rl:.1f}% | {light['strategy']} | {note} | {verdict} |")
+    summary = {k: {"n": 0, "saved": [], "regressions": 0, "fail_in": 0} for k in W.KARATS}
+    for karat in W.KARATS:
+        print(f"### {karat}: grams per file, % saved, castability verdicts\n")
+        print("| file | designer build | designer g | recommended g | lightest g | saved rec → light | "
+              "saved vs designer file | lightest by | castability: designer → rec → lightest |")
+        print("|---|---|---|---|---|---|---|---|---|")
+        for key in order:
+            r = res.get(key, {}).get(karat)
+            name = f"**{key}**" if key in COMPLEX else key
+            if r is None:
+                err = res.get(key, {}).get("err", {}).get("error", "not run")
+                print(f"| {name} | {DESIGNER_BUILD[key][1]} | – | – | – | – | – | – | error: {err} |")
+                continue
+            rec, light = r["recommended"], r["lightest"]
+            des = W.weight_g(r["designer_mm3"], karat)
+            g_rec, g_light = W.weight_g(rec["volume_mm3"], karat), W.weight_g(light["volume_mm3"], karat)
+            s_rl = 1 - light["volume_mm3"] / rec["volume_mm3"]
+            s_dl = 1 - light["volume_mm3"] / r["designer_mm3"]
+            cr, cl = rec["checks"].get("castability"), light["checks"].get("castability")
+            sm = summary[karat]
+            sm["n"] += 1
+            sm["saved"].append(s_dl)
+            sm["regressions"] += bool((cr or {}).get("regression")) + bool((cl or {}).get("regression"))
+            sm["fail_in"] += (r.get("castability_in") or {}).get("verdict") == "fail"
+            strat = light["strategy"] if s_rl > 0 or s_dl > 0 else "— (already light)"
+            print(f"| {name} | {DESIGNER_BUILD[key][1]} | {des:.2f} | {g_rec:.2f} | {g_light:.2f} | "
+                  f"{100 * s_rl:.1f}% | {100 * s_dl:.1f}% | {strat} | "
+                  f"{cast(r.get('castability_in'))} → {cast(cr)} → {cast(cl)} |")
+        print()
+    print("### Summary per karat\n")
+    print("| karat | files | mean saved vs designer file | max saved | castability regressions delivered | "
+          "designer files that already fail castability |")
+    print("|---|---|---|---|---|---|")
+    for k, sm in summary.items():
+        if sm["n"]:
+            print(f"| {k} | {sm['n']} | {100 * sum(sm['saved']) / sm['n']:.1f}% | {100 * max(sm['saved']):.1f}% | "
+                  f"{sm['regressions']} | {sm['fail_in']} |")
     print()
-    for b, rows in stats.items():
-        if rows:
-            close = sum(1 for _, s, _ in rows if s < 0.10)
-            print(f"- designer-{b} files: {len(rows)}; lightest within 10% of the designer file: {close}")
     est = os.path.join(HERE, "estimate_calibration.json")
     if os.path.exists(est):
         e = json.load(open(est))
