@@ -21,32 +21,32 @@
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.637,
-     "web_inside_letters_mm": 0.269,
-     "spacing_shift_mm": 0.757,
+     "plate_under_strokes_p10_mm": 2.634,
+     "web_inside_letters_mm": 0.302,
+     "spacing_shift_mm": 1.1,
      "mode": "intaglio",
-     "depth_mm": 0.269,
+     "depth_mm": 0.302,
      "rings": 7
     },
     {
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.672,
-     "web_inside_letters_mm": 0.234,
-     "spacing_shift_mm": 0.36,
+     "plate_under_strokes_p10_mm": 2.773,
+     "web_inside_letters_mm": 0.215,
+     "spacing_shift_mm": 0.5,
      "mode": "intaglio",
-     "depth_mm": 0.234,
+     "depth_mm": 0.215,
      "rings": 9
     },
     {
      "kind": "motif",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.571,
+     "plate_under_strokes_p10_mm": 2.574,
      "mode": "intaglio",
      "depth_mm": 0.45,
-     "rings": 10
+     "rings": 9
     }
    ],
    "plate_p5_mm": 2.079,
@@ -55,74 +55,74 @@
     {
      "text": "SECRET",
      "kind": "arc",
-     "cx": 0.122,
-     "cy": 0.029,
-     "r": 3.228,
-     "theta_deg": 175.46,
-     "height": 1.347,
+     "cx": 0.036,
+     "cy": 0.089,
+     "r": 3.267,
+     "theta_deg": 171.52,
+     "height": 1.51,
      "side": "outer",
-     "tracking": 0.151,
+     "tracking": 0.133,
      "font": {
       "family": "DejaVu Serif",
       "weight": "bold"
      },
-     "stroke": 0.26943807378463286,
-     "score": 0.35,
+     "stroke": 0.3019442155260107,
+     "score": 0.256,
      "offsets": [
-      -0.258,
-      -0.1,
-      -0.118,
-      -0.303,
-      0.325,
-      0.454
+      -0.366,
+      -0.266,
+      -0.266,
+      -0.042,
+      0.206,
+      0.734
      ]
     },
     {
      "text": "DOORS",
      "kind": "arc",
-     "cx": 0.149,
-     "cy": 0.067,
-     "r": 3.11,
-     "theta_deg": 18.13,
-     "height": 1.218,
+     "cx": -0.03,
+     "cy": 0.058,
+     "r": 3.315,
+     "theta_deg": 353.89,
+     "height": 1.179,
      "side": "outer",
-     "tracking": 0.112,
+     "tracking": 0.135,
      "font": {
       "family": "DejaVu Serif",
       "weight": "bold"
      },
      "stroke": 0.25,
-     "score": 0.42,
+     "score": 0.404,
      "offsets": [
-      -0.128,
-      -0.128,
-      0.014,
-      0.01,
-      0.232
+      0.099,
+      0.021,
+      -0.056,
+      0.219,
+      -0.282
      ]
     }
    ]
   },
   "watertight": true,
   "bodies": 1,
-  "faces": 377350,
-  "volume_change_mm3": 2.844,
+  "faces": 396256,
+  "volume_change_mm3": -0.451,
   "measured": {
    "stroke": {
-    "area_mm2": 91.459,
-    "components": 21,
+    "area_mm2": 100.668,
+    "components": 13,
     "stroke_width_mm": {
      "p5": 0.231,
-     "p50": 0.28
+     "p50": 0.345
     },
-    "thin_fraction_below_0.25": 0.005,
-    "web_area_below_0.35_mm2": 2.726
+    "thin_fraction_below_0.25": 0.0051,
+    "web_area_below_0.35_mm2": 2.629
    },
    "mode": "intaglio",
    "depth_mm": {
-    "p10": 0.234,
-    "p50": 0.338,
-    "max": 1.08
+    "p10": 0.215,
+    "p50": 0.302,
+    "max": 1.081
    }
   },
   "read_back": [
@@ -131,12 +131,12 @@
     "expected": "SECRET",
     "ok": true,
     "glyph_iou": [
-     0.745,
-     0.828,
-     0.68,
-     0.749,
-     0.817,
-     0.471
+     0.66,
+     0.85,
+     0.778,
+     0.877,
+     0.741,
+     0.571
     ]
    },
    {
@@ -144,11 +144,11 @@
     "expected": "DOORS",
     "ok": true,
     "glyph_iou": [
-     0.818,
-     0.873,
-     0.828,
-     0.867,
-     0.825
+     0.849,
+     0.829,
+     0.847,
+     0.577,
+     0.546
     ]
    }
   ],
@@ -193,27 +193,26 @@
    "checks": {
     "thickness": "warn",
     "flow": "warn",
-    "print": "warn",
+    "print": "pass",
     "clearance": "pass",
     "weight": "pass"
    },
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.719,
-     "p50_mm": 2.255,
+     "p5_mm": 0.587,
+     "p50_mm": 2.208,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 1,
+     "n_porosity_risk": 3,
      "n_severe": 0,
-     "n_suggested_sprues": 3
+     "n_suggested_sprues": 5
     },
     "print": {
      "reasons": [
-      "features below 0.20 mm (tips/rims below 0.15 print short)",
-      "65 debris triangles/fragments dropped"
+      "70 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -222,10 +221,10 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 13.9
+    "grams_18k_yellow_nominal": 13.84
    }
   },
-  "seconds": 91.6
+  "seconds": 107.1
  },
  "CB08": {
   "id": "CB08",
@@ -250,34 +249,34 @@
      "technique": "engraving.relief_cast",
      "build": "modelled",
      "mode": "relief",
-     "depth_mm": 0.45,
-     "rings": 8
+     "depth_mm": 0.8,
+     "rings": 5
     }
    ],
-   "plate_p5_mm": 1.328,
+   "plate_p5_mm": 1.38,
    "notes": [],
    "layouts": []
   },
   "watertight": true,
   "bodies": 1,
-  "faces": 440316,
-  "volume_change_mm3": 0.304,
+  "faces": 453662,
+  "volume_change_mm3": -22.449,
   "measured": {
    "stroke": {
-    "area_mm2": 3.171,
-    "components": 10,
+    "area_mm2": 12.844,
+    "components": 12,
     "stroke_width_mm": {
      "p5": 0.075,
-     "p50": 0.137
+     "p50": 0.425
     },
-    "thin_fraction_below_0.25": 0.1437,
-    "web_area_below_0.35_mm2": 0.056
+    "thin_fraction_below_0.25": 0.0354,
+    "web_area_below_0.35_mm2": 0.176
    },
    "mode": "intaglio",
    "depth_mm": {
-    "p10": 0.107,
-    "p50": 0.178,
-    "max": 0.366
+    "p10": 0.093,
+    "p50": 0.212,
+    "max": 0.859
    }
   },
   "read_back": [],
@@ -320,28 +319,29 @@
   "castability_after": {
    "verdict": "warn",
    "checks": {
-    "thickness": "pass",
+    "thickness": "warn",
     "flow": "warn",
-    "print": "pass",
+    "print": "warn",
     "clearance": "pass",
     "weight": "pass"
    },
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.474,
-     "p50_mm": 1.821,
-     "area_below_fail_mm2": 0,
-     "tips_below_fail": 0
+     "p5_mm": 0.139,
+     "p50_mm": 1.734,
+     "area_below_fail_mm2": 6.82,
+     "tips_below_fail": 10
     },
     "flow": {
-     "n_porosity_risk": 7,
+     "n_porosity_risk": 6,
      "n_severe": 0,
-     "n_suggested_sprues": 14
+     "n_suggested_sprues": 12
     },
     "print": {
      "reasons": [
-      "13 debris triangles/fragments dropped"
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "33 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -350,10 +350,10 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 13.88
+    "grams_18k_yellow_nominal": 13.53
    }
   },
-  "seconds": 89.4
+  "seconds": 110.4
  },
  "CB14": {
   "id": "CB14",
@@ -377,13 +377,13 @@
      "kind": "motif",
      "technique": "engraving.hand",
      "build": "post_cast",
-     "plate_under_strokes_p10_mm": 1.532,
+     "plate_under_strokes_p10_mm": 1.645,
      "mode": "intaglio",
      "depth_mm": 0.3,
-     "rings": 9
+     "rings": 8
     }
    ],
-   "plate_p5_mm": 1.541,
+   "plate_p5_mm": 1.526,
    "notes": [
     "engraving.hand: cast-in guide 0.30 mm deep; finish by hand after casting"
    ],
@@ -391,24 +391,24 @@
   },
   "watertight": true,
   "bodies": 1,
-  "faces": 342288,
-  "volume_change_mm3": 0.003,
+  "faces": 362338,
+  "volume_change_mm3": -2.759,
   "measured": {
    "stroke": {
-    "area_mm2": 109.193,
-    "components": 1,
+    "area_mm2": 33.479,
+    "components": 19,
     "stroke_width_mm": {
-     "p5": 0.075,
-     "p50": 0.428
+     "p5": 0.096,
+     "p50": 0.317
     },
-    "thin_fraction_below_0.25": 0.0072,
-    "web_area_below_0.35_mm2": 0.835
+    "thin_fraction_below_0.25": 0.0982,
+    "web_area_below_0.35_mm2": 3.031
    },
    "mode": "intaglio",
    "depth_mm": {
-    "p10": 0.959,
-    "p50": 0.959,
-    "max": 0.959
+    "p10": 0.068,
+    "p50": 0.099,
+    "max": 0.522
    }
   },
   "read_back": [],
@@ -460,13 +460,13 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 1.54,
-     "p50_mm": 2.169,
+     "p5_mm": 1.525,
+     "p50_mm": 2.163,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 2,
+     "n_porosity_risk": 1,
      "n_severe": 0,
      "n_suggested_sprues": 3
     },
@@ -479,9 +479,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 24.19
+    "grams_18k_yellow_nominal": 24.15
    }
   },
-  "seconds": 78.6
+  "seconds": 98.4
  }
 }
