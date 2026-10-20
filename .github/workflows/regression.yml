@@ -1,0 +1,181 @@
+# The regression suite (founder ledger #49): every customer job that needed a retry or ended needs_attention is an
+# item on the release `regression-suite` (engine/regression.py). This re-runs every item through the guarded job
+# (engine/retry.py: job → verify → retry → needs_attention) on its CACHED Tripo mesh: 0 Tripo calls, 0 credits.
+# It runs on every engine change on main, and on demand. Items that still fail, or that regressed, open a
+# `follow-up` issue (one per item; an open duplicate is never re-opened).
+#
+# demo stage (analysis/self_verification/run.json, or dispatch stage=demo): the Phase 0b cached meshes
+# (release phase0b-tripo-pre-autofix: H1, H2, H3, H6 GLBs and their uploaded inputs) through the guarded job with
+# the recorded Phase 0b vision judgments, max 0 Tripo calls. Results → release `self-verification-demo`; hard jobs
+# are added to `regression-suite`. Photos only: the sealed targets are never downloaded here.
+name: regression
+
+on:
+  push:
+    branches: [main]
+    paths: [engine/**, tools/**, pyproject.toml, uv.lock]
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [suite, demo]
+        default: suite
+  pull_request:
+    paths: [analysis/self_verification/run.json]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SUITE_RELEASE: regression-suite
+  DEMO_RELEASE: self-verification-demo
+  JEWELRY_MODELS: /tmp/models
+  TRIPO_CACHE_DIR: /tmp/tripo-cache
+  # engine modules still in open PRs, merged into the runner checkout only (scripts/overlay_modules.sh, PR #46);
+  # a merged or deleted branch is a no-op
+  OVERLAY: >-
+    claude/exciting-fermi-unyny6 claude/builder-a-phase1-pipeline claude/busy-faraday-zzemms
+    claude/kind-mayer-w53mdq claude/confident-goldberg-m0tnzr
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  run:
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Stage
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_STAGE: ${{ inputs.stage }}
+        run: |
+          s="${IN_STAGE:-suite}"
+          if [ "$EVENT" = pull_request ]; then s=$(jq -r '.stage // "demo"' analysis/self_verification/run.json); fi
+          case "$s" in suite|demo) ;; *) echo "::error::unknown stage $s"; exit 1;; esac
+          echo "STAGE=$s" >> "$GITHUB_ENV"; echo "stage: $s"
+      - name: Overlay unmerged engine modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          if [ ! -f scripts/overlay_modules.sh ]; then  # the script itself lands with PR #46
+            git fetch -q origin claude/exciting-fermi-unyny6 && git show FETCH_HEAD:scripts/overlay_modules.sh > /tmp/overlay.sh \
+              || echo 'echo "overlay: nothing to do"' > /tmp/overlay.sh
+          else
+            cp scripts/overlay_modules.sh /tmp/overlay.sh
+          fi
+          bash /tmp/overlay.sh $OVERLAY
+          uv sync
+      - name: Self-checks (offline)
+        run: cd engine && uv run python test_verify.py && uv run python test_retry.py
+
+      - name: Suite items
+        if: env.STAGE == 'suite'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p reg/release reg/items
+          if ! gh release view "$SUITE_RELEASE" >/dev/null 2>&1; then
+            echo "no $SUITE_RELEASE release yet: nothing to re-run" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          gh release download "$SUITE_RELEASE" -p '*.zip' -D reg/release --clobber || true
+          uv run python engine/regression.py unpack --release-dir reg/release --suite reg/items
+      - name: Re-run the suite (cached meshes, 0 Tripo calls)
+        if: env.STAGE == 'suite'
+        run: |
+          [ -n "$(ls reg/items 2>/dev/null)" ] || exit 0
+          uv run python engine/regression.py run --suite reg/items --out reg/results --vision recorded || echo "REGRESSED=1" >> "$GITHUB_ENV"
+          cat reg/results/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Follow-up issues for failing items
+        if: env.STAGE == 'suite'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f reg/results/issues.json ] || exit 0
+          gh label create follow-up --color FBCA04 --description "Engine follow-up" 2>/dev/null || true
+          gh label create regression --color B60205 --description "Regression-suite item failing" 2>/dev/null || true
+          n=$(jq length reg/results/issues.json)
+          for i in $(seq 0 $((n - 1))); do
+            title=$(jq -r ".[$i].title" reg/results/issues.json)
+            jq -r ".[$i].body" reg/results/issues.json > /tmp/body.md
+            if gh issue list --state open --label regression --limit 200 --json title --jq '.[].title' | grep -Fxq "$title"; then
+              echo "open already: $title"; continue
+            fi
+            gh issue create --title "$title" --body-file /tmp/body.md --label follow-up --label regression
+          done
+          gh release upload "$SUITE_RELEASE" reg/results/results.json reg/results/RESULTS.md --clobber
+          [ -z "${REGRESSED:-}" ] || { echo "::error::a regression-suite item that was delivered now fails"; exit 1; }
+
+      - name: Demo inputs (Phase 0b cached meshes; photos only)
+        if: env.STAGE == 'demo'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p demo/in
+          for h in H1 H2 H3 H6; do
+            gh release download phase0b-tripo-pre-autofix -p "$h.glb" -p "$h.input.png" -D demo/in --clobber
+          done
+          uv run python - <<'PY'
+          import json
+          key = json.load(open('analysis/phase0b/judge_key.json'))
+          j = json.load(open('analysis/phase0b/judgments.json'))
+          j = j.get('judgments', j)
+          out = {e['holdout']: j[e['id']] for e in key if e['variant'] == 'pre-autofix'}
+          json.dump({'judgments': out}, open('demo/in/judgments.json', 'w'), indent=1)
+          print(sorted(out))
+          PY
+      - name: Demo guarded jobs
+        if: env.STAGE == 'demo'
+        env:
+          REGRESSION_SUITE_DIR: ${{ github.workspace }}/demo/regression_items
+        run: |
+          for h in H1 H2 H3 H6; do
+            uv run python engine/retry.py "demo/in/$h.input.png" --us 7 --karat 18 --stone cz --glb "demo/in/$h.glb" \
+              --spec-key "$h" --design "$h" --judgments demo/in/judgments.json --key "$h" --max-tripo 0 \
+              --out "demo/jobs/$h" || true
+          done
+          uv run python analysis/self_verification/demo_table.py demo/jobs > demo/DEMO.md
+          cat demo/DEMO.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the demo and the new suite items
+        if: env.STAGE == 'demo'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$DEMO_RELEASE" >/dev/null 2>&1 || gh release create "$DEMO_RELEASE" \
+            --title "Self-verification demo (ledger #49)" --notes "Generated by .github/workflows/regression.yml (stage demo)"
+          for h in H1 H2 H3 H6; do
+            [ -f "demo/jobs/$h/job_report.json" ] || continue
+            cp "demo/jobs/$h/job_report.json" "demo/$h.job_report.json"
+            (cd "demo/jobs/$h" && zip -qr "$GITHUB_WORKSPACE/demo/${h}_guarded.zip" . -x 'attempts/*/work/*')
+            gh release upload "$DEMO_RELEASE" "demo/$h.job_report.json" "demo/${h}_guarded.zip" --clobber
+          done
+          gh release upload "$DEMO_RELEASE" demo/DEMO.md --clobber
+          if [ -n "$(ls demo/regression_items 2>/dev/null)" ]; then
+            gh release view "$SUITE_RELEASE" >/dev/null 2>&1 || gh release create "$SUITE_RELEASE" \
+              --title "Regression suite (ledger #49)" --notes "Hard customer jobs; re-run by .github/workflows/regression.yml"
+            uv run python engine/regression.py pack --suite demo/regression_items --out demo/suite_release
+            gh release upload "$SUITE_RELEASE" demo/suite_release/*.zip --clobber
+            # suite.json is the index of ALL items: merge with the one on the release
+            gh release download "$SUITE_RELEASE" -p suite.json -D demo/old --clobber 2>/dev/null || true
+            uv run python - <<'PY'
+          import json, os
+          new = json.load(open('demo/suite_release/suite.json'))
+          old = json.load(open('demo/old/suite.json')) if os.path.exists('demo/old/suite.json') else {'items': []}
+          ids = {i['id'] for i in new['items']}
+          new['items'] = [i for i in old['items'] if i['id'] not in ids] + new['items']
+          json.dump(new, open('demo/suite_release/suite.json', 'w'), indent=1)
+          PY
+            gh release upload "$SUITE_RELEASE" demo/suite_release/suite.json --clobber
+          fi

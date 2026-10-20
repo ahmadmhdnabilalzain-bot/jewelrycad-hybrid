@@ -1,0 +1,140 @@
+# Complex-design benchmark (founder ledger #48, analysis/COMPLEX_BENCHMARK.md): the standard regression set.
+# Every stage works on release bench-complex-v1 and re-runs on demand (Actions → bench → Run workflow).
+# fetch:    resolve the candidate product pages to photos, duplicate-check them against the training photos,
+#           publish bench_complex_v1.zip + manifest.csv (no credits)
+# probe:    Tripo balance vs what the selected designs still need (no credits)
+# generate: Tripo v3.1 Ultra on the selected photos; hard cap 12 generations / 480 credits; existing GLBs and
+#           paid task ids are never paid again
+# evaluate: repair → castability → judge sheets on every GLB (no credits)
+# Besides workflow_dispatch, a push that changes analysis/bench_complex/run.json on a branch runs the stage it
+# names ({"stage": "...", "only": "..."}), so a branch can run the benchmark before this file is on main.
+# Never touches the blind holdout.
+name: bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: fetch, probe, generate or evaluate
+        type: choice
+        options: [fetch, probe, generate, evaluate]
+        default: probe
+      only:
+        description: optional ids, comma-separated, e.g. CB01,CB02
+        required: false
+        default: ''
+  push:
+    branches-ignore: [main]
+    paths:
+      - analysis/bench_complex/run.json
+
+permissions:
+  contents: write
+
+env:
+  RELEASE: bench-complex-v1
+  WORK: bench
+  JEWELRY_MODELS: /tmp/models
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: bench  # one benchmark run at a time: two generate runs must never pay for the same design
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+
+      - name: Stage
+        env:
+          IN_STAGE: ${{ inputs.stage }}  # passed via env, never interpolated into shell
+          IN_ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$IN_STAGE" ]; then stage="$IN_STAGE"; only="$IN_ONLY"; else
+            stage=$(jq -r '.stage' analysis/bench_complex/run.json); only=$(jq -r '.only // ""' analysis/bench_complex/run.json); fi
+          case "$stage" in fetch|probe|generate|evaluate) ;; *) echo "unknown stage $stage"; exit 1 ;; esac
+          [[ "$only" =~ ^[A-Z0-9,]*$ ]] || { echo "bad only"; exit 1; }
+          echo "STAGE=$stage" >> "$GITHUB_ENV"; echo "ONLY=$only" >> "$GITHUB_ENV"
+          echo "stage $stage, only '$only'"
+
+      - name: Self-check (offline, no credits)
+        run: cd tools && uv run python test_bench_complex.py
+
+      - name: Fetch existing results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release view "$RELEASE" >/dev/null 2>&1 || gh release create "$RELEASE" --target "$SHA" \
+            --title "bench-complex-v1: complex-design benchmark" \
+            --notes "Complex-design benchmark (ledger #48). Photos from public pages, for internal evaluation only; do not redistribute. See analysis/COMPLEX_BENCHMARK.md."
+          mkdir -p "$WORK/photos" "$WORK/tripo" "$WORK/eval"
+          assets=$(gh release view "$RELEASE" --json assets -q '.assets[].name')
+          if [ "$STAGE" != fetch ] || { [ -n "$ONLY" ] && echo "$assets" | grep -q '^manifest\.csv$'; }; then
+            gh release download "$RELEASE" -p bench_complex_v1.zip -p manifest.csv -D "$WORK"
+            unzip -q -o "$WORK/bench_complex_v1.zip" -d "$WORK/photos"
+          fi
+          # paid outputs: a real download error must fail, or generate would pay again for existing GLBs
+          if echo "$assets" | grep -q '^CB.*\.\(glb\|task\.json\|input\.png\|preprocess\.json\|error\.txt\)$'; then
+            gh release download "$RELEASE" -p 'CB*.glb' -p 'CB*.task.json' -p 'CB*.input.png' -p 'CB*.preprocess.json' -p 'CB*.error.txt' -D "$WORK/tripo"
+          fi
+          if [ "$STAGE" = evaluate ] && echo "$assets" | grep -q '^bench_eval\.zip$'; then  # keep earlier designs on --only runs
+            gh release download "$RELEASE" -p bench_eval.zip -D /tmp && unzip -q -o /tmp/bench_eval.zip -d "$WORK/eval"
+          fi
+
+      - name: Fetch photos (no credits)
+        if: env.STAGE == 'fetch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download training-data-v1 -p training_originals.zip -p training.sha256 -D /tmp/td
+          (cd /tmp/td && grep training_originals.zip training.sha256 | sha256sum -c -)
+          mkdir -p /tmp/td/orig && unzip -q /tmp/td/training_originals.zip -d /tmp/td/orig
+          find /tmp/td/orig -name '*.zip' -print0 | while IFS= read -r -d '' z; do unzip -qo "$z" -d "${z%.zip}" || true; done
+          uv run python tools/bench_complex.py fetch --work "$WORK" --training /tmp/td/orig ${ONLY:+--only "$ONLY"}
+          rm -f "$WORK/bench_complex_v1.zip" && (cd "$WORK/photos" && zip -q ../bench_complex_v1.zip *)
+          gh release upload "$RELEASE" "$WORK/bench_complex_v1.zip" "$WORK/manifest.csv" "$WORK/fetch_log.json" --clobber
+          { echo '| id | category | status | image |'; echo '|---|---|---|---|'
+            tail -n +2 "$WORK/manifest.csv" | uv run python -c "import csv,sys; [print(f'| {r[0]} | {r[1]} | {r[-1]} | {r[5][:90]} |') for r in csv.reader(sys.stdin)]"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Probe (balance vs need, no credits)
+        if: env.STAGE == 'probe'
+        env:
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+        run: uv run python tools/bench_complex.py probe --work "$WORK" ${ONLY:+--only "$ONLY"} | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate (Tripo, capped at 12 generations / 480 credits)
+        if: env.STAGE == 'generate'
+        env:
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+        run: uv run python tools/bench_complex.py generate --work "$WORK" --budget 480 ${ONLY:+--only "$ONLY"} | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Tripo outputs (also after a failure, so paid outputs are kept)
+        if: always() && env.STAGE == 'generate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ls "$WORK"/tripo/CB* >/dev/null 2>&1; then gh release upload "$RELEASE" "$WORK"/tripo/CB* --clobber; fi
+
+      - name: Evaluate (repair → castability → judge sheets, no credits)
+        if: env.STAGE == 'evaluate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv run python tools/bench_complex.py evaluate --work "$WORK" ${ONLY:+--only "$ONLY"}
+          (cd "$WORK/eval" && zip -q ../bench_eval.zip *.json *.png *.jpg)
+          # the repaired STLs of a full run only (an --only run does not have the earlier ones)
+          if [ -z "$ONLY" ]; then (cd "$WORK/eval" && zip -q ../bench_repaired_stl.zip *_repaired.stl) || true; fi
+          gh release upload "$RELEASE" "$WORK/bench_eval.zip" "$WORK/eval/results.json" --clobber
+          if [ -f "$WORK/bench_repaired_stl.zip" ]; then gh release upload "$RELEASE" "$WORK/bench_repaired_stl.zip" --clobber; fi
+          uv run python tools/bench_complex.py report --work "$WORK" >> "$GITHUB_STEP_SUMMARY"
