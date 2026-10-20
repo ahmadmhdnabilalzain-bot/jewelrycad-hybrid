@@ -230,9 +230,9 @@ def replace_head(ai: trimesh.Trimesh, dome: trimesh.Trimesh, env: CapEnvelope, m
                  ) -> tuple[trimesh.Trimesh, dict]:
     """Cut the AI head away inside the footprint and fuse the rebuilt dome at the base plane.
 
-    Cut 1: inside the footprint (grown by `margin`, relative) above y0 − 0.2, so the dome's rim wire
-    lands on fresh shank metal. Cut 2: the AI's tilted rim that sags below y0 at the ends, i.e. inside
-    the footprint, outside the shank bands (|z − z0| > band half-width + band_pad, the width measured on
+    Cut 1: over the footprint's box (grown by `margin`, relative) above y0 − 0.2, so the dome's rim wire
+    lands on fresh shank metal. Cut 2: the AI's tilted rim that sags below y0 at the ends, i.e. over
+    the footprint's box, outside the shank bands (|z − z0| > band half-width + band_pad, the width measured on
     the ring's sides, |y| < R/2, where there is nothing but shank), down to the top of the bore. With
     env.clip_r and band_under (the reading: the shank runs on under the head), the band within that
     half-width and the shank's outer cylinder is spared from both cuts; a split shank that ends on the
@@ -244,20 +244,17 @@ def replace_head(ai: trimesh.Trimesh, dome: trimesh.Trimesh, env: CapEnvelope, m
     man = seats.trimesh_to_manifold(ai)
     sx, sz = env.a * (1 + margin), env.c * (1 + margin)
     tall = 4 * env.h + 40
-    cyl = m3d.Manifold.cylinder(tall, 1.0, 1.0, 128).scale([sx, sz, 1.0])  # along +z → turn onto +y
-    cyl = cyl.rotate([-90, 0, 0]).translate([env.x0, env.y0 - 0.2, env.z0])
+    # boxes, not the footprint ellipse: an AI head is often squarer than its fitted oval, and its corners
+    # (CB11's skirt at x ≈ 8, z ≈ 2–8) would stay as spurs outside an elliptic cut
+    cut = m3d.Manifold.cube([2 * sx, tall, 2 * sz]).translate([env.x0 - sx, env.y0 - 0.2, env.z0 - sz])
     pts = np.asarray(ai.sample(200_000, return_index=False))
     r_side = env.clip_r or float(np.percentile(np.hypot(pts[:, 0], pts[:, 1]), 5))
     sh = pts[np.abs(pts[:, 1]) < r_side / 2]
     half = float(np.percentile(np.abs(sh[:, 2] - env.z0), 99.5)) + band_pad if len(sh) else env.c
     report = {"band_half_width_mm": round(half, 3), "band_under": band_under}
-    cut = cyl
     if half < env.c * 0.8:
-        low = m3d.Manifold.cylinder(tall, 1.0, 1.0, 128).scale([sx, sz, 1.0]).rotate([-90, 0, 0])
-        low = low.translate([env.x0, env.y0 - 6.0, env.z0])
-        slab = m3d.Manifold.cube([4 * sx, 4 * env.h + 46, 2 * sz]).translate([-2 * sx, env.y0 - 6.0, half])
-        ends = (slab + slab.mirror([0, 0, 1])).translate([env.x0, 0, env.z0])
-        cut = cut + (low ^ ends)
+        slab = m3d.Manifold.cube([2 * sx, tall, sz]).translate([env.x0 - sx, env.y0 - 6.0, env.z0 + half])
+        cut = cut + slab + slab.mirror([0, 0, 1]).translate([0, 0, 2 * env.z0])
     if env.clip_r > 0 and band_under:
         cut = cut - m3d.Manifold.cylinder(2 * half, env.clip_r, env.clip_r, 192).translate([0, 0, env.z0 - half])
     body = man - cut

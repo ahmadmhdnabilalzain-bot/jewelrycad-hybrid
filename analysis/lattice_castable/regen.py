@@ -16,6 +16,7 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +47,15 @@ def canonical(mesh):
     out = mesh.copy()
     out.apply_transform(T)
     return out, info
+
+
+def overhang(ring, env, band_half, grow=0.5, below=2.5, n=400_000):
+    """Leftover AI head (spurs, skirt corners): surface samples more than `grow` mm outside the new cap,
+    above y0 − `below`, outside the shank bands (|z| > band half-width). 0 means the head is all rebuilt."""
+    v = np.asarray(ring.sample(n))
+    ell = (v[:, 0] / (env.a + grow)) ** 2 + ((v[:, 1] - env.y0) / (env.h + grow)) ** 2 + (v[:, 2] / (env.c + grow)) ** 2
+    hit = (v[:, 1] > env.y0 - below) & (ell > 1.0) & (np.abs(v[:, 2] - env.z0) > band_half)
+    return {'samples': int(hit.sum()), 'area_mm2': round(float(hit.mean() * ring.area), 2)}
 
 
 def run(cid, data, out):
@@ -84,6 +94,7 @@ def run(cid, data, out):
     ring.export(path)
     res['after'].update(shape(man))
     res['census_after'] = census(man)
+    res['overhang'] = overhang(ring, E.CapEnvelope(**res['dome']['envelope']), res['fuse']['band_half_width_mm'])
     compare_sheet(ai, ring, out / f'{cid}_regen_compare.jpg', cid)
     info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (dome regenerated)')
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
@@ -99,7 +110,7 @@ def main():
     for cid in sys.argv[3:] or list(READINGS):
         res = run(cid, data, out)
         (out / f'{cid}_regen.json').write_text(json.dumps(res, indent=1, default=str))
-        print(json.dumps({k: res[k] for k in ('piece', 'chosen_h_mm', 'height_sweep', 'silhouette_iou',
+        print(json.dumps({k: res[k] for k in ('piece', 'chosen_h_mm', 'height_sweep', 'silhouette_iou', 'overhang',
                                               'silhouette_iou_ai', 'fuse', 'before', 'after', 'seconds')},
                          default=str))
 
