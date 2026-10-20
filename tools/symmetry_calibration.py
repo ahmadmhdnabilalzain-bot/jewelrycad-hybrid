@@ -144,6 +144,14 @@ PAIR_OF = {'Ring021.stl': 'ring021', 'ADCAD-323.stl': 'adcad323', 'Ring008A1.stl
            **{f'1 ({n}).stl': f'rg{n}' for n in (154, 158, 168, 173, 180, 188, 190, 193, 230)}}
 
 
+def _norm(name):
+    """File names as the workflow flattens them ('parent__1_(154).stl') and as PAIR_OF spells them ('1 (154).stl')."""
+    return name.split('__')[-1].replace('_', ' ').lower()
+
+
+PAIR_NORM = {_norm(k): v for k, v in PAIR_OF.items()}
+
+
 def readings():
     path = ROOT / 'analysis' / 'understanding' / 'readings_r2.json'
     return {k: v.get('spec', v).get('symmetry') for k, v in json.loads(path.read_text())['readings'].items()}
@@ -164,7 +172,7 @@ def summarise(paths):
         if r.get('error'):
             out.append(f"| {name} | | | | | | | error: {r['error'][:60]} | | | |")
             continue
-        reading = r.get('reading') or rd.get(PAIR_OF.get(name, ''))
+        reading = r.get('reading') or rd.get(PAIR_NORM.get(_norm(name), ''))
         plane = r['planes'].get('x') or max(r['planes'].values(), key=lambda q: q['match'])
         s_, k = r.get('self') or {}, (r.get('known_answer') or {}).get('lopsided', {})
         h = s_.get('harm') or r.get('harm') or {}
