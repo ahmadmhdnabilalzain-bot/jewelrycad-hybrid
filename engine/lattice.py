@@ -593,7 +593,7 @@ def _surface_samples(man: m3d.Manifold, spacing: float):
     return np.concatenate([V, A + u[:, None] * (B - A) + v[:, None] * (C - A)])
 
 
-def skeleton_graph(occ, pitch: float, origin, man: m3d.Manifold | None = None):
+def skeleton_graph(occ, pitch: float, origin, man: m3d.Manifold | None = None, tree=None):
     """Curve skeleton of a voxel solid as a graph. Returns positions (n, 3), local gauge t (n,) = the
     Ø of the largest inscribed ball there, and the 26-neighbour edges (m, 2). With `man`, the ball is
     measured to the true surface (dense samples), taken as the largest within one voxel of the skeleton
@@ -603,8 +603,8 @@ def skeleton_graph(occ, pitch: float, origin, man: m3d.Manifold | None = None):
     from skimage.morphology import skeletonize
     sk = skeletonize(occ)
     ijk = np.argwhere(sk)
-    if man is not None and len(ijk):
-        tree = cKDTree(_surface_samples(man, pitch / 2))
+    if (man is not None or tree is not None) and len(ijk):
+        tree = tree if tree is not None else cKDTree(_surface_samples(man, pitch / 2))
         near = np.argwhere(ndimage.binary_dilation(sk, np.ones((3, 3, 3), bool)) & occ)
         d, _ = tree.query(origin + near * pitch)
         grid = np.zeros(occ.shape, np.float32)
@@ -700,31 +700,65 @@ def _resample(X, step: float):
 
 
 def enforce_gauges(man: m3d.Manifold, pitch: float = 0.04, region=None, max_class: str = "outline",
-                   min_len: float = 0.0, box=None):
+                   min_len: float = 0.0, box=None, max_voxels: float = 30e6, overlap: float = 1.0):
     """Raise every lattice/filigree bar of `man` to its designer gauge class, keeping the AI's pattern.
 
     pitch: voxel size (≤ 1/5 of the thinnest bar that must survive, 0.03–0.05 on filigree).
     region: optional predicate on points (n, 3) → bool; only branches whose centre line is inside count.
     max_class: 'infill' (only raise sub-floor wire to 0.28), 'outline' (also 0.42–0.88 bars → 0.62) or
     'frame' (also 0.88–1.2 rails → 1.2). box: (lo, hi) to voxelise only part of the piece.
-    Returns (manifold, report). Bars already at or above their class are untouched (union)."""
+    A piece over `max_voxels` is done in tiles that overlap by `overlap` mm: each tile reads whole
+    branches (their class) but lays wire only on the part inside its own core.
+    Returns (manifold, report). Bars already on their class (within 5 %) are untouched (union)."""
     classes = ["infill", "outline", "frame"][: ["infill", "outline", "frame"].index(max_class) + 1]
-    lo, hi = (None, None) if box is None else box
-    occ, origin = voxelize(man, pitch, lo, hi)
-    P, t, E = skeleton_graph(occ, pitch, origin, man)
-    rep = {"pitch": pitch, "skeleton_nodes": len(P), "classes": {}, "wire_mm": {},
-           "t_before_p5_p50": [round(float(x), 3) for x in np.percentile(t, [5, 50])] if len(t) else None}
-    if not len(P):
+    bb = np.array(man.bounding_box())
+    lo = bb[:3] if box is None else np.maximum(np.asarray(box[0], float), bb[:3])
+    hi = bb[3:] if box is None else np.minimum(np.asarray(box[1], float), bb[3:])
+    n_tiles = np.ones(3, int)
+    while np.prod((hi - lo) / n_tiles / pitch + 2 * overlap / pitch) > max_voxels:
+        n_tiles[np.argmax((hi - lo) / n_tiles)] += 1
+    tree = cKDTree(_surface_samples(man, pitch / 2))
+    rep = {"pitch": pitch, "tiles": int(np.prod(n_tiles)), "skeleton_nodes": 0, "classes": {}, "wire_mm": {}}
+    wires, t_all = [], []
+    edges = [np.linspace(lo[k], hi[k], n_tiles[k] + 1) for k in range(3)]
+    for ix in range(n_tiles[0]):
+        for iy in range(n_tiles[1]):
+            for iz in range(n_tiles[2]):
+                c_lo = np.array([edges[0][ix], edges[1][iy], edges[2][iz]])
+                c_hi = np.array([edges[0][ix + 1], edges[1][iy + 1], edges[2][iz + 1]])
+                last = np.array([ix, iy, iz]) == n_tiles - 1
+                occ, origin = voxelize(man, pitch, c_lo - overlap, c_hi + overlap)
+                P, t, E = skeleton_graph(occ, pitch, origin, tree=tree)
+                del occ
+                if not len(P):
+                    continue
+                rep["skeleton_nodes"] += len(P)
+                in_core = np.all((P >= c_lo) & ((P < c_hi) | last), axis=1)
+                t_all.append(t[in_core])
+                inside = in_core if region is None else in_core & np.asarray(region(P), bool)
+                wires += _class_wires(P, t, E, inside, classes, min_len, pitch, rep)
+    t_all = np.concatenate(t_all) if t_all else np.zeros(0)
+    rep["t_before_p5_p50"] = [round(float(x), 3) for x in np.percentile(t_all, [5, 50])] if len(t_all) else None
+    rep["wires_added"] = len(wires)
+    if not wires:
         return man, rep
-    inside = np.ones(len(P), bool) if region is None else np.asarray(region(P), bool)
-    wires = []
+    return m3d.Manifold.batch_boolean([man] + wires, m3d.OpType.Add), rep
+
+
+CLASS_LO = {"infill": GAUGES["floor"], "outline": GAUGES["outline_range"][0], "frame": GAUGES["frame_range"][0]}
+
+
+def _class_wires(P, t, E, inside, classes, min_len, pitch, rep):
+    """The wires of one skeleton (tile): each branch is classed on its whole length and gets its class
+    wire on the runs of nodes that are `inside` and under the class (5 % tolerance above the infill
+    floor)."""
+    out = []
     for br in skeleton_branches(len(P), E):
         br = np.asarray(br)
         core = br[1:-1] if len(br) > 2 else br  # the junction ends read the node's other branches too
         if not inside[core].any():
             continue
-        tm = float(np.median(t[core]))
-        name, g = gauge_class(tm)
+        name, g = gauge_class(float(np.median(t[core])))
         if name not in classes:
             continue
         X = P[br]
@@ -732,19 +766,23 @@ def enforce_gauges(man: m3d.Manifold, pitch: float = 0.04, region=None, max_clas
         if length < min_len:
             continue
         rep["classes"][name] = rep["classes"].get(name, 0) + 1
-        if t[br].min() >= g - 1e-6:
-            continue  # already at its gauge everywhere along the branch
+        lo_ok = CLASS_LO[name] * (1.0 if name == "infill" else 0.95)
+        if t[core].min() >= lo_ok - 1e-6:
+            continue  # already on its class everywhere along the branch
         if len(X) > 3:  # take the voxel staircase out of the centre line, ends kept
             X = np.vstack([X[:1], np.stack([np.convolve(X[:, k], np.ones(3) / 3, "valid") for k in range(3)], 1),
                            X[-1:]])
-        X = _resample(X, max(0.5 * g, 1.5 * pitch))
-        wires.append(wire(X, g / _SPHERE_INSCRIBED))  # the gauge is the inscribed Ø of the 12-gon section
+        # only the part inside this tile (one node of margin so neighbouring tiles' wires overlap)
+        keep = inside[br].copy()
+        keep |= np.roll(keep, 1) | np.roll(keep, -1)
+        idx = np.flatnonzero(keep)
+        for run in np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1):
+            if not len(run):
+                continue
+            Xr = _resample(X[run], max(0.5 * g, 1.5 * pitch)) if len(run) > 1 else X[run]
+            out.append(wire(Xr, g / _SPHERE_INSCRIBED))  # the gauge is the inscribed Ø of the 12-gon section
         rep["wire_mm"][name] = round(rep["wire_mm"].get(name, 0.0) + length, 1)
-    rep["wires_added"] = len(wires)
-    if not wires:
-        return man, rep
-    out = m3d.Manifold.batch_boolean([man] + wires, m3d.OpType.Add)
-    return out, rep
+    return out
 
 
 def widen_necks(man: m3d.Manifold, pitch: float = 0.08, ratio: float = FEED_RATIO, margin: float = 1.05,

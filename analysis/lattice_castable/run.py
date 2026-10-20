@@ -91,7 +91,7 @@ def fix(man, cfg, out_dir, name, kind):
     path = out_dir / f'{name}_fixed.stl'
     seats.manifold_to_trimesh(man).export(path)
     after = cast(path, kind)
-    if after['checks'].get('flow') == 'fail':
+    if after['checks'].get('flow') == 'fail' or (after['hot_feeders'] or 0) > CA.MAX_FEEDERS:
         t = time.time()
         man, steps['widen_necks'] = L.widen_necks(man, pitch=cfg.get('neck_pitch', 0.08))
         steps['widen_necks']['seconds'] = round(time.time() - t, 1)
@@ -172,16 +172,32 @@ def thin(man, r, pitch=0.03):
     return max(m.decompose(), key=lambda b: b.volume()) if len(m.decompose()) > 1 else m
 
 
+CROP = 12.0  # mm: the training pieces are cut to a cube around their finest filigree (memory, issue #73)
+
+
+def filigree_crop(man):
+    """A CROP-mm cube around the designer's finest filigree: the median of the castability samples whose
+    thickness is on the infill class (0.22–0.32)."""
+    import manifold3d as m3d
+    F = CA.thickness_field([b for b in man.decompose() if b.volume() > 1e-3], max_points=600_000)
+    fine = (F['T'] > 0.22) & (F['T'] < 0.32)
+    c = np.median(F['P'][fine], axis=0) if fine.sum() > 100 else np.array(man.bounding_box()).reshape(2, 3).mean(0)
+    box = m3d.Manifold.cube([CROP] * 3, True).translate(list(c))
+    parts = sorted((man ^ box).decompose(), key=lambda b: -b.volume())
+    return parts[0], [round(float(x), 2) for x in c]
+
+
 def run_train(name, data, out):
     import repair
     src = data / 'train' / TRAIN[name]
     host, _ = repair.repair(repair.load_mesh(src), floor=False)
-    man0 = seats.trimesh_to_manifold(host)
+    man0, centre = filigree_crop(seats.trimesh_to_manifold(host))
+    del host
     cfg = {'pitch': 0.03, 'max_class': 'infill', 'bridge': False}
     p = out / f'{name}_designer.stl'
-    host.export(p)
+    seats.manifold_to_trimesh(man0).export(p)
     res = {'piece': name, 'source': f'training-data-v1 {TRAIN[name]} (designer, production-proven)',
-           'designer': cast(p, 'ring' if name.startswith('takim6r') else None)}
+           'crop': {'centre': centre, 'size_mm': CROP}, 'designer': cast(p, None)}
     res['designer'].update(shape(man0))
     res['census_designer'] = census(man0)
     # 1. idempotence: the designer's own bars are on gauge, so little or nothing is added
@@ -197,6 +213,8 @@ def run_train(name, data, out):
     man, res['steps'], res['restored'] = fix(thin_m, cfg, out, name, None)
     res['restored'].update(shape(man))
     res['census_restored'] = census(man)
+    compare_sheet(seats.manifold_to_trimesh(man0), seats.manifold_to_trimesh(man), out / f'{name}_compare.jpg',
+                  f'{name}: designer crop vs thinned-then-restored')
     return res
 
 

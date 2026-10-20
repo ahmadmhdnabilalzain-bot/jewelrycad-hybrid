@@ -3,7 +3,7 @@
 1. A planted 0.14 lattice (the castability defect of PR #61's synth cases) inside a 1.0 frame:
    enforce_gauges raises every wire to the infill class (0.25–0.30, read back by castability's own
    thickness field), the cells stay open (genus and cell count unchanged), one body, and castability
-   goes from thin wire to PASS on thickness.
+   goes from thin wire to PASS on thickness. The same holds when the grid is split into tiles.
 2. A 0.48 bar (CB11's p50) is an outline-class bar: with max_class='outline' it comes back at 0.6–0.65.
 3. Two 2.2 mm tiles on a 0.5 neck (CB02's scale tiles): widen_necks feeds the far tile through its
    neighbour (neck ≥ tile / 1.3), so castability's flow check no longer asks for a feeder per tile.
@@ -63,6 +63,13 @@ def main():
     assert 0.25 <= np.percentile(t, 5) and np.median(t) <= 0.30, np.percentile(t, [5, 50])
     assert rep1["checks"]["thickness"]["verdict"] == "pass", rep1["checks"]["thickness"]
     assert rep["classes"].get("infill", 0) >= 4 and rep["wires_added"] >= 4, rep
+
+    # 1b. the same in tiles (a bracelet or a big pendant does not fit one voxel grid): same gauge, same genus
+    outt, rept = L.enforce_gauges(man, pitch=0.03, max_class="infill", max_voxels=2e6)
+    _, Ft = cast(outt)
+    tt = wire_t(Ft, 0.0, 0.5)
+    assert rept["tiles"] > 1 and outt.genus() == g0 and len(outt.decompose()) == 1, (rept["tiles"], outt.genus())
+    assert 0.25 <= np.percentile(tt, 5) and np.median(tt) <= 0.30, np.percentile(tt, [5, 50])
 
     # 2. a 0.48 bar is outline class
     bar = grid(0.48, n=2)
