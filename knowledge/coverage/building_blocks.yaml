@@ -188,13 +188,12 @@ blocks:
   head.halo:
     slot: head
     taxonomy: [head.halo, ring.halo, ring.halo.double, ring.halo.hidden, gallery.hidden_halo]
-    engine: "engine/seats.py cluster_head (centre + melee ring); no dedicated halo builder"
-    status: composed
-    params: {centre_d: [4.0, 7.0], halo_d: "0.15-0.20 x centre", halo_od: "centre + 2 x halo + 0.2", source: "taxonomy head.halo; proportions.yaml"}
+    engine: "engine/seats.py halo_head (centre in its own raised 4/6-prong head over a 0.95 beaded halo plate, nothing shared; rg168)"
+    status: built
+    params: {centre_d: [4.0, 7.0], halo_d: "0.15-0.20 x centre", halo_od: "centre + 2 x halo + 0.2", plate: 0.95, bead_overlap: "0.2 x bead", source: "taxonomy head.halo; proportions.yaml; analysis/pairs/rg168.md"}
     synth: head_halo
-    test_status: {self_check: null}
-    issues: ["#84"]
-    follow_up: "dedicated halo builder: lower melee ring with micro-prongs, 4 prongs on the centre"
+    test_status: {self_check: engine/test_seats.py}
+    issues: ["#84", "#100"]
   head.channel:
     slot: head
     taxonomy: [shank.channel, ring.eternity.half, ring.band]
