@@ -1,0 +1,462 @@
+[
+ {
+  "file": "1 (168).stl",
+  "ring": true,
+  "extents_mm": [
+   19.72,
+   5.56,
+   20.71
+  ],
+  "planes": {
+   "x": {
+    "normal": [
+     1.0,
+     0.0,
+     -0.00192
+    ],
+    "offset": 0.0,
+    "score": 1.0,
+    "rms_mm": 0.0058,
+    "tol_mm": 0.2071,
+    "match": 1.0,
+    "coarse_mm": 0.8283
+   },
+   "y": {
+    "normal": [
+     7e-05,
+     1.0,
+     1e-05
+    ],
+    "offset": 0.0064,
+    "score": 0.9629,
+    "rms_mm": 0.0661,
+    "tol_mm": 0.2071,
+    "match": 1.0,
+    "coarse_mm": 0.8283
+   }
+  },
+  "score": 1.0,
+  "self": {
+   "moved_mm": 0.0152,
+   "volume_change": -0.00424,
+   "watertight": true,
+   "faces": 423328,
+   "harm": {
+    "volume_change": -0.00424,
+    "lost_frac": 0.0,
+    "bodies": [
+     1,
+     1
+    ],
+    "ok": true
+   }
+  },
+  "known_answer": {
+   "lopsided": {
+    "score_distorted": 0.6674,
+    "before_mean_mm": 0.1088,
+    "before_rms_mm": 0.1271,
+    "after_mean_mm": 0.0305,
+    "after_rms_mm": 0.0491,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.04297,
+     "lost_frac": 0.00035,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": false
+    }
+   },
+   "bumps": {
+    "score_distorted": 1.0,
+    "before_mean_mm": 0.0725,
+    "before_rms_mm": 0.0933,
+    "after_mean_mm": 0.0667,
+    "after_rms_mm": 0.0814,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.01485,
+     "lost_frac": 0.0,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": true
+    }
+   }
+  },
+  "seconds": 82.2
+ },
+ {
+  "file": "1 (173).stl",
+  "ring": true,
+  "extents_mm": [
+   19.31,
+   6.92,
+   21.56
+  ],
+  "planes": {
+   "x": {
+    "normal": [
+     0.99999,
+     0.0,
+     -0.00531
+    ],
+    "offset": 0.0,
+    "score": 0.8435,
+    "rms_mm": 0.1535,
+    "tol_mm": 0.2156,
+    "match": 1.0,
+    "coarse_mm": 0.8626
+   },
+   "y": {
+    "normal": [
+     -0.00657,
+     0.99984,
+     -0.01676
+    ],
+    "offset": -1.0517,
+    "score": 0.5126,
+    "rms_mm": 0.8784,
+    "tol_mm": 0.2156,
+    "match": 0.7224,
+    "coarse_mm": 0.8626
+   }
+  },
+  "score": 0.8435,
+  "self": {
+   "moved_mm": 0.0801,
+   "volume_change": -0.09726,
+   "watertight": true,
+   "faces": 315596,
+   "harm": {
+    "volume_change": -0.09726,
+    "lost_frac": 0.0759,
+    "bodies": [
+     25,
+     2
+    ],
+    "ok": false
+   }
+  },
+  "known_answer": {
+   "lopsided": {
+    "score_distorted": 0.8158,
+    "before_mean_mm": 0.1186,
+    "before_rms_mm": 0.1356,
+    "after_mean_mm": 0.1018,
+    "after_rms_mm": 0.2334,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.13587,
+     "lost_frac": 0.06735,
+     "bodies": [
+      25,
+      2
+     ],
+     "ok": false
+    }
+   },
+   "bumps": {
+    "score_distorted": 0.7939,
+    "before_mean_mm": 0.0619,
+    "before_rms_mm": 0.0982,
+    "after_mean_mm": 0.1336,
+    "after_rms_mm": 0.2574,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.08232,
+     "lost_frac": 0.0728,
+     "bodies": [
+      25,
+      2
+     ],
+     "ok": false
+    }
+   }
+  },
+  "seconds": 134.5
+ },
+ {
+  "file": "1 (180).stl",
+  "ring": true,
+  "extents_mm": [
+   19.68,
+   5.24,
+   21.76
+  ],
+  "planes": {
+   "x": {
+    "normal": [
+     1.0,
+     0.0,
+     0.00163
+    ],
+    "offset": 0.0,
+    "score": 1.0,
+    "rms_mm": 0.0061,
+    "tol_mm": 0.2176,
+    "match": 1.0,
+    "coarse_mm": 0.8704
+   },
+   "y": {
+    "normal": [
+     6e-05,
+     1.0,
+     0.00052
+    ],
+    "offset": 0.0166,
+    "score": 1.0,
+    "rms_mm": 0.0125,
+    "tol_mm": 0.2176,
+    "match": 1.0,
+    "coarse_mm": 0.8704
+   }
+  },
+  "score": 1.0,
+  "self": {
+   "moved_mm": 0.0039,
+   "volume_change": -0.00056,
+   "watertight": true,
+   "faces": 421872,
+   "harm": {
+    "volume_change": -0.00056,
+    "lost_frac": 0.0,
+    "bodies": [
+     1,
+     1
+    ],
+    "ok": true
+   }
+  },
+  "known_answer": {
+   "lopsided": {
+    "score_distorted": 0.8253,
+    "before_mean_mm": 0.1122,
+    "before_rms_mm": 0.1285,
+    "after_mean_mm": 0.0431,
+    "after_rms_mm": 0.0776,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.02188,
+     "lost_frac": 0.0,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": false
+    }
+   },
+   "bumps": {
+    "score_distorted": 1.0,
+    "before_mean_mm": 0.0794,
+    "before_rms_mm": 0.0965,
+    "after_mean_mm": 0.0727,
+    "after_rms_mm": 0.0852,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.0061,
+     "lost_frac": 0.0002,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": true
+    }
+   }
+  },
+  "seconds": 119.7
+ },
+ {
+  "file": "1 (193).stl",
+  "ring": true,
+  "extents_mm": [
+   19.3,
+   11.68,
+   23.06
+  ],
+  "planes": {
+   "y": {
+    "normal": [
+     -0.01882,
+     0.99965,
+     0.01866
+    ],
+    "offset": 0.0328,
+    "score": 0.8403,
+    "rms_mm": 0.3007,
+    "tol_mm": 0.2306,
+    "match": 0.9671,
+    "coarse_mm": 0.9223
+   },
+   "x": {
+    "normal": [
+     1.0,
+     0.0,
+     0.00082
+    ],
+    "offset": 0.0,
+    "score": 0.6908,
+    "rms_mm": 0.4173,
+    "tol_mm": 0.2306,
+    "match": 0.9363,
+    "coarse_mm": 0.9223
+   }
+  },
+  "score": 0.6908,
+  "self": {
+   "moved_mm": 0.0939,
+   "volume_change": -0.13428,
+   "watertight": true,
+   "faces": 435460,
+   "harm": {
+    "volume_change": -0.13428,
+    "lost_frac": 0.0777,
+    "bodies": [
+     2,
+     6
+    ],
+    "ok": false
+   }
+  },
+  "known_answer": {
+   "lopsided": {
+    "score_distorted": 0.6391,
+    "before_mean_mm": 0.1164,
+    "before_rms_mm": 0.136,
+    "after_mean_mm": 0.1319,
+    "after_rms_mm": 0.2342,
+    "watertight": true,
+    "match_distorted": 0.9328,
+    "harm": {
+     "volume_change": -0.17276,
+     "lost_frac": 0.07865,
+     "bodies": [
+      2,
+      4
+     ],
+     "ok": false
+    }
+   },
+   "bumps": {
+    "score_distorted": 0.6783,
+    "before_mean_mm": 0.0495,
+    "before_rms_mm": 0.0906,
+    "after_mean_mm": 0.1185,
+    "after_rms_mm": 0.222,
+    "watertight": true,
+    "match_distorted": 0.933,
+    "harm": {
+     "volume_change": -0.11544,
+     "lost_frac": 0.0664,
+     "bodies": [
+      2,
+      6
+     ],
+     "ok": false
+    }
+   }
+  },
+  "seconds": 233.4
+ },
+ {
+  "file": "Ring021.stl",
+  "ring": true,
+  "extents_mm": [
+   23.99,
+   8.56,
+   30.1
+  ],
+  "planes": {
+   "x": {
+    "normal": [
+     1.0,
+     0.0,
+     -0.00027
+    ],
+    "offset": 0.0,
+    "score": 1.0,
+    "rms_mm": 0.0318,
+    "tol_mm": 0.301,
+    "match": 1.0,
+    "coarse_mm": 1.2041
+   },
+   "y": {
+    "normal": [
+     0.00012,
+     1.0,
+     0.00155
+    ],
+    "offset": 0.0116,
+    "score": 1.0,
+    "rms_mm": 0.0302,
+    "tol_mm": 0.301,
+    "match": 1.0,
+    "coarse_mm": 1.2041
+   }
+  },
+  "score": 1.0,
+  "self": {
+   "moved_mm": 0.0057,
+   "volume_change": -0.00031,
+   "watertight": true,
+   "faces": 928560,
+   "harm": {
+    "volume_change": -0.00031,
+    "lost_frac": 0.0,
+    "bodies": [
+     1,
+     1
+    ],
+    "ok": true
+   }
+  },
+  "known_answer": {
+   "lopsided": {
+    "score_distorted": 0.9215,
+    "before_mean_mm": 0.1206,
+    "before_rms_mm": 0.139,
+    "after_mean_mm": 0.0504,
+    "after_rms_mm": 0.0936,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.01001,
+     "lost_frac": 0.0,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": true
+    }
+   },
+   "bumps": {
+    "score_distorted": 1.0,
+    "before_mean_mm": 0.0632,
+    "before_rms_mm": 0.091,
+    "after_mean_mm": 0.0652,
+    "after_rms_mm": 0.0818,
+    "watertight": true,
+    "match_distorted": 1.0,
+    "harm": {
+     "volume_change": -0.00104,
+     "lost_frac": 0.0,
+     "bodies": [
+      1,
+      1
+     ],
+     "ok": true
+    }
+   }
+  },
+  "seconds": 221.0
+ }
+]

@@ -21,6 +21,8 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
                      candidates the one whose silhouettes best match the photo wins (judge.silhouette_match)
      6 repair        repair.repair (Tripo floor sheets on)                                  (PR #25)
      7 canonicalise  pipeline.canonicalise; scaled so the AI finger hole is the ordered ID   (PR #39 / #18)
+     7b symmetry     symmetry.symmetrize: mirror-average the left/right halves when the photo reads `mirror` and
+                     the AI mesh has the same motifs on both sides (#129)
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
@@ -338,6 +340,18 @@ def step_canonicalise(mesh, target_id):
     rep.update(scale=round(k, 5), id_after_scale_mm=round(rep['id_mm'] * k, 4),
                extents_mm=np.round(out.extents, 3).tolist())
     return out, rep
+
+
+def step_symmetry(mesh, spec):
+    """Tripo makes a symmetric ring lopsided; the designer builds it symmetric. Gated by the photo reading and the
+    measured mirror match (symmetry.should_symmetrize); a result that is not watertight is not used."""
+    S = _need('symmetry', '#129')
+    out, rep = S.symmetrize(mesh, getattr(spec, 'symmetry', None), ring=True)
+    if not rep.get('applied'):
+        return mesh, rep | {'verdict': 'n/a'}
+    if not rep.get('watertight'):
+        return mesh, rep | {'verdict': 'warn', 'kept': 'input (the averaged mesh is not watertight)'}
+    return out, rep | {'verdict': 'pass'}
 
 
 def _manifold(mesh):
@@ -799,6 +813,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          module_name='tripo_generate')
         mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
+        mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
+                                          module_name='symmetry') or mesh)
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                           module_name='shank') or mesh)
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
