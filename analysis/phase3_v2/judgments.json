@@ -1,0 +1,18 @@
+{
+ "rubric": "engine/judge.py RUBRIC (v1, as merged on main)",
+ "protocol": "4 sheets Q01-Q04 (the DELIVERED metal STL of each Phase 3 blind re-run job vs its customer photo, issue #81), shuffled with seed 20261022 by analysis/phase3/judge_phase3.py; scored from the sheet images before the v2 score stage. Jobs: workflow job.yml run 39468553084 (rev 12, commit e19593f), release phase3-jobs-v2. NOTE: not blind in the strict sense — the holdout was revealed in the first Phase 3 round, the shuffle seed is the same as round 1 (so the Q → ring mapping is the same), and the judge built these jobs. The sheets are committed next to this file so the scores can be audited.",
+ "judgments": {
+  "Q01": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 3, "proportions": 3, "details": 3, "verdict": "match",
+          "reason": "round bezel centre (seat now opened to the full stone, a clean cone) in a beaded halo on a pave band with side holes, as photographed; the band is narrower than the photo's and its flanks are still blocky",
+          "judge": "claude-session (Claude Code, Phase 3 re-run, rubric v1)"},
+  "Q02": {"piece_type": 4, "silhouette": 3, "motif": 4, "stone_layout": 3, "proportions": 3, "details": 2, "verdict": "match",
+          "reason": "wave band whose two open strands frame an eye-shaped cluster of about 8 stones (unchanged from round 1); band thinner than the photo, prongs and the strand gap softened",
+          "judge": "claude-session (Claude Code, Phase 3 re-run, rubric v1)"},
+  "Q03": {"piece_type": 4, "silhouette": 4, "motif": 4, "stone_layout": 4, "proportions": 3, "details": 3, "verdict": "match",
+          "reason": "princess set on point in four claws over a thin pave shank, as photographed; the basket is now open under the stone like the photo's; the photo-matched view is a low angle, the other views agree; basket slightly tall",
+          "judge": "claude-session (Claude Code, Phase 3 re-run, rubric v1)"},
+  "Q04": {"piece_type": 4, "silhouette": 4, "motif": 4, "stone_layout": 3, "proportions": 4, "details": 3, "verdict": "match",
+          "reason": "open bow of interlaced loops with pave on the loops on a thin plain shank (unchanged from round 1); pave distribution across the loops differs slightly",
+          "judge": "claude-session (Claude Code, Phase 3 re-run, rubric v1)"}
+ }
+}

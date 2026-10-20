@@ -221,6 +221,14 @@ one reproducible miss, and it is again a laid-flat bracelet.
 4. **Thresholds stay** at MATCH ≥ 3.0 and DIFFERENT < 2.0. In 3b, 3.0 already gives 0 false MATCH, and
    lowering the bar to 2.9 would only recover C30.
 
+## Follow-up: the laid-flat gap (#96)
+
+The per-part close-up sheets, the assembled strip and the geometry-agreement rule are in rubric v3, re-scored blind
+twice on all 138 training and complex sheets: [`JUDGE_COMPLEX.md`](JUDGE_COMPLEX.md) §3.
+- The C13 false MATCH is now DIFFERENT (0.40 / 0.60), and the seats measured on the STL disagree with the reading too.
+- 0 laid-flat negatives are MATCH; glbr0031 matched is MATCH.
+- glbr0013 and glbr0020 matched stay PARTIAL.
+
 ## Decision
 
 - **Keep rubric v2 and the thresholds unchanged.** The extraneous-geometry cap, per-part aggregation and the
