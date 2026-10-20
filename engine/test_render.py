@@ -180,8 +180,12 @@ c1 = R.frame_camera(pts, "t", 0, 20, distance=200.0, center=False)
 assert np.isclose(np.linalg.norm(c1.location - c1.target), 200.0) and c1.shift == (0.0, 0.0)
 
 # --- materials ----------------------------------------------------------------------------------------
-# yellow gold is the 18k alloy's own F0 mix (#162: the paler cream read khaki on smooth polished forms)
-assert np.allclose(R.METALS["gold_yellow"]["color"], R.alloy_f0(*R.GOLD_ALLOYS["yellow"]["18k"]), atol=1e-3)
+# yellow gold (#162): as saturated as the 18k alloy's F0 (the paler cream read khaki on smooth polished forms), but
+# with more green than it, so deep texture does not compound towards pink over several bounces
+yr, yg, yb = R.METALS["gold_yellow"]["color"]
+f0 = R.alloy_f0(*R.GOLD_ALLOYS["yellow"]["18k"])
+assert yb / yr <= f0[2] / f0[0] + 0.03 and yb / yr < 0.57 / 0.94, "not the pale cream"
+assert f0[1] / f0[0] < yg / yr < 0.81 / 0.94, "between the alloy's green/red and the cream's"
 cards = {L["name"]: L for L in R.LIGHT_RIG if L.get("card")}
 assert cards["card_camera"]["level"] > 10 * R.CARD_LEVEL, "faces turned to the camera mirror a bright card"
 assert cards["card_low"]["level"] > R.CARD_LEVEL, "flat faces mirroring the low card are dark gold, not black"

@@ -54,10 +54,11 @@ SCENE_SCRIPT = ROOT / "render" / "scene.py"
 # (18k yellow 75 Au/12.5 Ag/12.5 Cu, 18k rose 75 Au/22 Cu/3 Ag) and white gold is rhodium plated, as sold.
 # Roughness 0.05–0.08 is a mirror polish with the slight bloom of a buffed surface.
 METALS = {
-    # yellow gold: the 18k alloy's own F0 mix (alloy_f0 of 75/12.5/12.5, below), not a paler hand-tuned cream.
-    # The cream (0.94, 0.81, 0.57) only looked like gold where interreflection deepened it (textured pieces);
-    # smooth polished forms showed it as one bounce and read khaki/beige (#162, render_judge exit round 1)
-    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.99, 0.7775, 0.4375), "tint": (1.0, 0.8164, 0.4594),
+    # yellow gold (#162, render_judge exit rounds 1-2): the old cream (0.94, 0.81, 0.57) read khaki/beige on smooth
+    # polished forms, where one bounce shows the base colour as it is. The 18k alloy's own F0 mix (0.99, 0.78, 0.44,
+    # alloy_f0 below) fixed those, but deep texture compounds its low green/red over several bounces and the mermaid
+    # turned peach-pink. Between the two: the alloy's saturation (blue/red 0.46) with green/red 0.835
+    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
                     "roughness": 0.07, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
                     "world": {"white": 0.4}},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
