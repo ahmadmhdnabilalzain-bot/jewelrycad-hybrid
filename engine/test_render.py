@@ -115,6 +115,14 @@ _m[:, :48] = True  # metal on the left, a stone on the right keeps its colour
 _dm = R.deepen(smooth, _y, t, _m)
 assert np.allclose(_dm[:, 48:], smooth[:, 48:]) and not np.allclose(_dm[:, :48], smooth[:, :48])
 assert R.deepen_meter(np.zeros((64, 64, 4)), _y, 0.48) == 0.0  # empty view
+# highlight protection: at the view's exposure a bright highlight keeps its colour, a mid-tone is deepened
+_px = np.zeros((1, 2, 4))
+_px[0, :, 3] = 1.0
+_px[0, 0, :3] = 2.0 * np.array(_y)  # highlight (display luma well over DEEPEN_KNEE at exposure 0)
+_px[0, 1, :3] = 0.3 * np.array(_y)  # mid-tone
+_k = R.deepen(_px, _y, 1.0, exposure=0.0)
+assert np.allclose(_k[0, 0], _px[0, 0]) and not np.allclose(_k[0, 1], _px[0, 1])
+assert np.allclose(R.deepen(_px, _y, 1.0)[0, 0, :3], _px[0, 0, :3] * np.array(_y) / max(_y))  # no exposure: all
 
 # --- web contract names and the design gate (render_job's output) --------------------------------------
 with tempfile.TemporaryDirectory() as d:

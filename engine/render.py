@@ -919,8 +919,12 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
 # olive/khaki or cream (panther flank, earring bars). `deepen` adds the missing bounces in development, as a
 # filter (F0 / max F0) ** t on the metal pixels, with t metered per view (like the exposure) so the median
 # mid-tone saturation reaches the metal's `deepen_sat`. Pieces already that deep get t = 0 and are unchanged;
-# stones keep their own colour (metal mask); neutral metals have no `deepen_sat`.
+# stones keep their own colour (metal mask); neutral metals have no `deepen_sat`. Specular highlights are kept: the
+# filter fades out between display luma DEEPEN_KNEE / 2 and DEEPEN_KNEE (at the view's undeepened exposure), as the
+# white lights' cores stay near-white on real gold. Deepening them too cost the smooth panther 0.006-0.010 of
+# highlight-edge sharpness and dropped its hero under the calibrated floor (exit round 6: 0.120 < 0.1287).
 DEEPEN_MAX = 3.0  # at most three extra bounces
+DEEPEN_KNEE = 0.8
 MIDTONES = (0.5, 0.9)  # display value (max channel) of the pixels whose saturation is metered
 
 
@@ -933,19 +937,25 @@ def midtone_saturation(display_rgb: np.ndarray) -> float:
     return float(np.median(1 - display_rgb[mid].min(-1) / v[mid]))
 
 
-def deepen(linear: np.ndarray, color, t: float, mask: np.ndarray | None = None) -> np.ndarray:
-    """`t` extra bounces of the metal `color` on premultiplied linear RGBA (only where `mask`, if given)."""
+def deepen(linear: np.ndarray, color, t: float, mask: np.ndarray | None = None,
+           exposure: float | None = None) -> np.ndarray:
+    """`t` extra bounces of the metal `color` on premultiplied linear RGBA (only where `mask`, if given). With
+    `exposure` (the view's undeepened metered exposure) highlights brighter than DEEPEN_KNEE are left as they are."""
     if t <= 0:
         return linear
-    f = (np.asarray(color, np.float64) / max(color)) ** t
     out = linear.astype(np.float64, copy=True)
-    sel = (Ellipsis,) if mask is None else (mask,)
-    out[sel + (slice(0, 3),)] *= f
+    tt = np.full(out.shape[:-1], float(t))
+    if exposure is not None:
+        y = (out[..., :3] / np.maximum(out[..., 3:4], 1e-6)) @ LUMA * 2.0 ** exposure
+        tt *= np.clip((DEEPEN_KNEE - y) / (0.5 * DEEPEN_KNEE), 0.0, 1.0)
+    if mask is not None:
+        tt = np.where(mask, tt, 0.0)
+    out[..., :3] *= (np.asarray(color, np.float64) / max(color)) ** tt[..., None]
     return out
 
 
 def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, mask: np.ndarray | None = None,
-                 meter_target: float = METER_TARGET) -> float:
+                 meter_target: float = METER_TARGET, exposure: float | None = None) -> float:
     """Extra bounces t in [0, DEEPEN_MAX] at which the metered view's mid-tone metal saturation reaches `target`."""
     step = max(1, linear.shape[0] // 512)
     sub = linear[::step, ::step]
@@ -956,7 +966,7 @@ def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, ma
         return 0.0
 
     def sat(t):
-        d = deepen(sub, color, t)
+        d = deepen(sub, color, t, exposure=exposure)
         return midtone_saturation(develop(d[m][None], meter(d, base, meter_target))[0, :, :3])
 
     if sat(0.0) >= target:
@@ -972,7 +982,7 @@ def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, ma
 
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
                 target: float = METER_TARGET, depth: tuple | None = None) -> float:
-    """`depth` = (color, t, mask): `deepen` the linear image first (t from `deepen_meter`)."""
+    """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`)."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
@@ -1088,18 +1098,20 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                 if turn is None:
                     lin = np.load(c["linear_out"])
                     t = 0.0
+                    e0 = meter(lin, base, target)
                     if mt.get("deepen_sat"):
-                        t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, None, target)
-                    turn = (meter(deepen(lin, mt["color"], t), base, target), t)
-                depth = (mt["color"], turn[1], None) if turn[1] else None
+                        t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, None, target, e0)
+                    turn = (meter(deepen(lin, mt["color"], t, exposure=e0), base, target), t, e0)
+                depth = (mt["color"], turn[1], None, turn[2]) if turn[1] else None
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
                                 depth=depth)
             else:
                 if mt.get("deepen_sat"):
                     lin = np.load(c["linear_out"])
                     mm = object_masks(cfg, c, lin.shape[0])[1]  # metal only: stones keep their colour
-                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, mm, target)
-                    depth = (mt["color"], t, mm) if t else None
+                    e0 = meter(lin, base, target)
+                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, mm, target, e0)
+                    depth = (mt["color"], t, mm, e0) if t else None
                     depths[c["name"]] = t
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
                                 depth=depth)

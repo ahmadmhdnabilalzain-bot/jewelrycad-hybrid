@@ -234,6 +234,32 @@ kinds of piece: a warmer world barely reaches a flank that mostly mirrors the wh
 - Only the metal mask is changed, so stones keep their colour. Neutral metals have no `deepen_sat`.
 - The studio is back at the round-4 setting (white 0.4, light power 0.4, no world tint).
 
+**Round 6, scored blind** (render.yml run 39508453626, colour depth on the round-4 studio; `E6_xx`, `exit6_key.json`).
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | deep bead cavities lean slightly rose |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | vision passes all 4 views (the flank reads polished yellow gold), but on-white sharpness is 0.120 (hero) and 0.117 (top), under the 0.1287 floor |
+| dragon signet | 21k yellow | C C C C | **CATALOGUE** | none |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | side: bit end faces slightly dull |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | a touch lemon |
+
+**Round 6: 4/5, with 18/20 views CATALOGUE, and all 20 pass vision.** The colour fault is gone; the panther's
+sharpness is the last blocker.
+
+**After round 6: highlight protection** (`DEEPEN_KNEE`). Deepening also tinted the specular cores, and at the
+same metered luma a saturated colour has less display contrast, so the highlight edges softened. The filter now
+fades out between display luma 0.4 and 0.8, measured at the view's undeepened exposure, so the white lights' cores
+stay near-white, as on real gold. Look-dev on a local render of the panther 22k (bpy 5.1.2, final preset, on-white,
+as `calibrate.py` measures it):
+
+| variant | hero sharpness | top sharpness | mid-tone saturation |
+|---|---|---|---|
+| no deepen | 0.1339 | 0.1329 | 0.38 |
+| deepen everywhere (round 6) | 0.1278 | 0.1262 | 0.48 |
+| deepen at constant luminance | 0.1282 | 0.1268 | 0.48 |
+| **deepen with highlight knee (pushed)** | **0.1339** | **0.1335** | **0.48** |
+
 ## How the engine should use it
 
 ```python
