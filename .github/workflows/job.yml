@@ -239,10 +239,12 @@ jobs:
             mkdir -p "phase3/jobs/$h" && unzip -q -o "/tmp/${h}_job.zip" -d "phase3/jobs/$h"
             test -f "phase3/jobs/$h/job_report.json" || { echo "blind protocol: $h job incomplete"; exit 1; }
           done
-          test -f analysis/phase3/judgments.json || { echo "blind protocol: record the vision judgments first"; exit 1; }
+          # the judgments of THESE jobs: analysis/phase3 for phase3-jobs, analysis/phase3_v2 for phase3-jobs-v2
+          JUDGED=analysis/phase3; [ "$RESULTS" = phase3-jobs ] || JUDGED="analysis/phase3_${RESULTS#phase3-jobs-}"
+          test -f "$JUDGED/judgments.json" -a -f "$JUDGED/key.json" || { echo "blind protocol: record the vision judgments in $JUDGED first"; exit 1; }
           gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp --clobber
           mkdir -p data/holdout/targets && unzip -q -o /tmp/holdout_targets.zip -d data/holdout/targets
           (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
-          uv run python tools/score_phase3.py phase3/jobs --out phase3/score
+          uv run python tools/score_phase3.py phase3/jobs --out phase3/score --judged "$JUDGED"
           gh release upload "$RESULTS" phase3/score/* --clobber
           cat phase3/score/PHASE3_TABLE.md >> "$GITHUB_STEP_SUMMARY"

@@ -706,9 +706,11 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                                        'verdict': 'pass' if wt else 'fail'}
 
 
-GALLERY_LADDER = ((0.0, 0.40), (0.0, 0.25), (0.0, None), (0.25, None), (0.5, None), (1.0, None))
-# (extra inset over the karat wall, window ratio or None for the core only), most metal saved first. AI heads have
-# thin rims and prongs, so the first rung that keeps castability's thin area is kept (H1/H6, #81).
+GALLERY_LADDER = ((0.0, 0.40), (0.0, 0.25), (0.0, None), (0.25, None))
+# (extra inset over the karat wall, window ratio or None for the core only), most metal saved first. The core
+# follows the head's own outline (seats._following_core): a straight prism broke through the narrowing AI baskets
+# and left slivers (blind v2 rev 6: H1's thin area grew 1.2 → 4.1 mm² as its prism got smaller). AI heads also
+# have thin rims and prongs, so the first rung that keeps castability's thin area is kept (H1/H6, #81).
 
 
 def step_gallery(mesh, centre, rec, karat, target_id):
@@ -726,11 +728,12 @@ def step_gallery(mesh, centre, rec, karat, target_id):
     seat = centre['seat_frame']
     L, W = centre['size_mm']
     depth = float(seat[2, 3] - floor_z)
-    before, v0 = thin_area(mesh), float(_manifold(mesh).volume())
+    man = _manifold(mesh)
+    before, v0 = thin_area(mesh), float(man.volume())
     tried = []
     for extra, ratio in GALLERY_LADDER:
         gal = seats.open_gallery(centre['shape'], L, W, seat, depth, wall + extra, windows=ratio is not None,
-                                 window_ratio=ratio or 0.0)
+                                 window_ratio=ratio or 0.0, metal=man)
         if not gal.cutters:
             return mesh, {'skipped': gal.meta.get('skipped'), 'floor_depth_mm': round(depth, 3), 'verdict': 'pass'}
         if ratio is not None and not gal.meta['windows']:

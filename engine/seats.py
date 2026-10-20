@@ -711,6 +711,7 @@ GALLERY = {
     "window_ratio": 0.40,
     "window_min_h": 0.5,  # mm: a lower window is a slot the investment does not fill reliably
     "seat_ledge": 0.5,    # mm of full ring kept under the seat plane (the bearing the setter cuts into)
+    "core_step": 0.25,    # mm between the levels a head-following core is sliced at
 }
 
 
@@ -840,13 +841,41 @@ def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: fl
                          **_gem(stone_type, pavilion_deg, crown_deg)})
 
 
+def _following_core(metal: m3d.Manifold, foot: m3d.CrossSection, seat_frame: np.ndarray, floor_depth: float,
+                    wall: float, step: float = GALLERY["core_step"]) -> m3d.Manifold:
+    """Core that follows the head: at each level the metal's outer outline (holes such as the seat's bore filled,
+    so the core stays open to the seat) eroded by `wall`, within `foot`; each layer is the intersection of the
+    levels above and below it, so ≥ wall is left on the head's tapering underside as well."""
+    local = metal.transform(np.linalg.inv(seat_frame)[:3])
+    n = max(1, math.ceil(floor_depth / step))
+    zs = np.linspace(-floor_depth, 0.0, n + 1)
+    secs = []
+    for z in np.clip(zs, -floor_depth + 1e-3, -1e-3):
+        outer = [p for p in local.slice(float(z)).to_polygons() if len(p) > 2 and _area(np.asarray(p)) > 0]
+        filled = m3d.CrossSection(outer) if outer else m3d.CrossSection()
+        secs.append(filled.offset(-wall, m3d.JoinType.Round, 2.0, 48) ^ foot)
+    layers = []
+    for i in range(n):
+        cs = secs[i] ^ secs[i + 1]
+        if not cs.is_empty():
+            h = zs[i + 1] - zs[i]
+            layers.append(m3d.Manifold.extrude(cs, h + 2e-3).translate((0, 0, zs[i] - 1e-3)))
+    return m3d.Manifold.batch_boolean(layers, m3d.OpType.Add) if layers else m3d.Manifold()
+
+
+def _area(p: np.ndarray) -> float:
+    return 0.5 * float(np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]))
+
+
 def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_depth: float, wall: float,
                  windows: bool = True, window_ratio: float = GALLERY["window_ratio"],
-                 ledge: float = GALLERY["seat_ledge"]) -> Setting:
+                 ledge: float = GALLERY["seat_ledge"], metal=None) -> Setting:
     """Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above
     z = −floor_depth (the shank top, which stays whole):
     - the core: the girdle outline inset by `wall` (the karat's wall minimum), so the metal left around the
-      stone is the AI's head wall plus `wall` under the girdle;
+      stone is the AI's head wall plus `wall` under the girdle; given the piece (`metal`, a trimesh or
+      Manifold), the core also keeps `wall` inside the head's own outline at every level (_following_core),
+      so it never breaks through a head that narrows toward the shank;
     - windows (optional): slots of window_ratio × W through the basket along x and y, from the floor up to
       `ledge` under the seat plane, leaving four corner posts and a full ring under the bearing.
     Returns a cutter-only Setting (apply it after the seat). A floor_depth too shallow for a core returns
@@ -857,7 +886,15 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
     meta = {"shape": shape, "size_mm": (L, W), "wall": wall, "floor_depth": floor_depth, "windows": False}
     if floor_depth <= 0.2 or core_cs.is_empty():
         return Setting(kind="gallery", stone_d=W, meta=meta | {"skipped": "no room between the seat and the shank"})
-    cutters = [place(m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth)), seat_frame)]
+    if metal is not None:
+        man = trimesh_to_manifold(metal) if isinstance(metal, trimesh.Trimesh) else metal
+        core = _following_core(man, core_cs, seat_frame, floor_depth, wall)
+        if core.is_empty():
+            return Setting(kind="gallery", stone_d=W, meta=meta | {"skipped": "no room inside the head"})
+        meta["following"] = True
+    else:
+        core = m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth))
+    cutters = [place(core, seat_frame)]
     h = floor_depth - ledge
     if windows and h >= GALLERY["window_min_h"]:
         w = window_ratio * W

@@ -296,6 +296,29 @@ def centre_stones():
     assert len(done.decompose()) == 1 and tm.is_watertight
     rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind="pendant", scale=1.0)
     assert rep["verdict"] != "fail", (rep["verdict"], {k: v.get("reasons") for k, v in rep["checks"].items()})
+    # A head that narrows toward the shank (Tripo's baskets do, H1/H6): the plain prism core breaks through its
+    # flank, the head-following core keeps ≥ wall at every level and stays open to the seat.
+    d, r_top, r_bot, hb = 6.5, 4.25, 2.6, 3.0
+    taper = m3d.Manifold.cylinder(hb, r_bot, r_top, 720)  # local z 0 … hb, seat plane at hb
+    seat = np.eye(4)
+    seat[2, 3] = hb
+    metal = taper + m3d.Manifold.cylinder(1.0, 6.0, 6.0, 720).translate([0, 0, -1.0])  # the shank top
+    st = S.fancy_seat("round", d, d, seat, hb, hole_ratio=0.45)
+    seated = S.apply_settings(metal, [st])
+    prism = S.open_gallery("round", d, d, seat, hb, wall, windows=False)
+    follow = S.open_gallery("round", d, d, seat, hb, wall, windows=False, metal=seated)
+    assert follow.meta.get("following")
+    out_p, out_f = S.apply_settings(seated, [prism]), S.apply_settings(seated, [follow])
+    for z in np.linspace(0.1, hb - 0.1, 12):
+        r_out = r_bot + (r_top - r_bot) * z / hb
+        core = np.asarray(follow.cutters[0].slice(float(z)).to_polygons()[0])
+        assert np.linalg.norm(core, axis=1).max() <= r_out - wall + 0.02, (z, np.linalg.norm(core, axis=1).max())
+    assert len(out_f.decompose()) == 1 and S.manifold_to_trimesh(out_f).is_watertight
+    assert (out_f ^ m3d.Manifold.cylinder(0.5, 0.3, 0.3, 32).translate([0, 0, 0.5])).volume() < 1e-6  # open core
+    assert out_p.volume() < out_f.volume() < seated.volume()
+    broke = (seated ^ prism.cutters[0]).volume() - (seated ^ follow.cutters[0]).volume()
+    print(f"  tapered head: following core −{seated.volume() - out_f.volume():.1f} mm³, ≥ {wall} wall at 12 levels "
+          f"(the prism would cut {broke:.1f} mm³ more, through the flank)")
     shallow = S.open_gallery("oval", 7.0, 5.0, np.eye(4), 0.1, wall)
     assert not shallow.cutters and "skipped" in shallow.meta
     print(f"centre stones OK: {len(S.FANCY_SHAPES)} cuts seated and galleried, {ai.volume() - done.volume():.0f} mm³ "
