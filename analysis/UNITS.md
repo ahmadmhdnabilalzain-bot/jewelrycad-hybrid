@@ -37,6 +37,9 @@ For an **unknown external file** (`castability.prepare(scale=None)`, `repair.loa
   - prong head, 0.37
   - 0.5 mm wire hoop, 0.25
   - solid charm, 1.33
+- Run 1 (workflow run 39422297287) used the first limit, 0.30. Run 2 (workflow run 39423576255) used the
+  calibrated 0.16 and gave the same 12 cm / 43 mm split. Mean walls in file units: cm files 0.091–0.139, mm files
+  0.180–1.211.
 - Full table: `analysis/units/report.md`.
 
 ## Known limit
