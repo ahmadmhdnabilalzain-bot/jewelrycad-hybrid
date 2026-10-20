@@ -60,5 +60,5 @@ jobs:
           gh release view "$RELEASE" >/dev/null 2>&1 || gh release create "$RELEASE" --target "$SHA" \
             --title "export-examples-v1: five-stone bar ring deliverables" --notes "$notes"
           gh release edit "$RELEASE" --notes "$notes"
-          gh release upload "$RELEASE" out/fivestone_metal.stl out/fivestone.3dm out/fivestone_spec.pdf \
+          gh release upload "$RELEASE" out/*_mm.stl out/fivestone.3dm out/fivestone_spec.pdf \
             out/fivestone_manifest.json out/previews_*.png fivestone_export_package.zip --clobber

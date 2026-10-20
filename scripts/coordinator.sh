@@ -2,7 +2,7 @@
 # Mechanical coordinator, run every 15 min by .github/workflows/coordinator.yml.
 # For every open, NON-DRAFT pull request (agents mark a PR ready when its work is done):
 #   - conflicts only in pyproject.toml dependency lists and/or uv.lock → merge main, keep both deps, re-lock, push, re-run CI
-#   - required check `self-checks` passed and the PR is mergeable → squash-merge and delete the branch
+#   - required check `self-checks` passed (and `web`, when present) and the PR is mergeable → squash-merge and delete the branch
 #   - any other conflict → label `needs-coordinator` and leave it for the hourly AI coordinator
 set -euo pipefail
 R="$GITHUB_REPOSITORY"
@@ -15,7 +15,9 @@ for n in $(gh pr list -R "$R" --state open --json number,isDraft --jq '.[] | sel
   mergeable=$(jq -r .mergeable <<<"$info")
   head=$(jq -r .headRefName <<<"$info")
   checks=$(jq -r '[.statusCheckRollup[]? | select(.name == "self-checks") | (.conclusion // .state)] | first // "NONE"' <<<"$info")
-  echo "PR #$n [$head] mergeable=$mergeable self-checks=$checks"
+  # the web app job (web/) must not be red either; NONE = no such check on this PR
+  web=$(jq -r '[.statusCheckRollup[]? | select(.name == "web") | (.conclusion // .state)] | first // "NONE"' <<<"$info")
+  echo "PR #$n [$head] mergeable=$mergeable self-checks=$checks web=$web"
 
   if [ "$mergeable" = "CONFLICTING" ]; then
     git fetch -q origin main "$head:refs/remotes/origin/$head"
@@ -56,7 +58,7 @@ PY
     continue
   fi
 
-  if [ "$checks" = "SUCCESS" ] && [ "$mergeable" = "MERGEABLE" ]; then
+  if [ "$checks" = "SUCCESS" ] && [ "$mergeable" = "MERGEABLE" ] && { [ "$web" = "SUCCESS" ] || [ "$web" = "NONE" ] || [ "$web" = "SKIPPED" ]; }; then
     gh pr merge "$n" -R "$R" --squash --delete-branch && echo "  merged #$n"
   fi
 done

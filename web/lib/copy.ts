@@ -1,0 +1,35 @@
+// Plain-language labels: customers are anyone, so no jewelry jargon without an explanation.
+import type { Karat, PieceType, WeightVersion } from "./types";
+
+export const PIECE_LABEL: Record<PieceType, string> = {
+  ring: "Ring",
+  bracelet: "Bracelet",
+  bangle: "Bangle",
+  necklace: "Necklace / chain",
+  pendant: "Pendant",
+  earrings: "Earrings",
+  auto: "Not sure",
+};
+
+export const KARAT_INFO: Record<Karat, { title: string; sub: string }> = {
+  "18k": { title: "18k gold", sub: "75% gold. Strong and bright: the most popular choice." },
+  "21k": { title: "21k gold", sub: "87.5% gold. Richer yellow, popular in the Gulf." },
+  "22k": { title: "22k gold", sub: "91.6% gold. Deep yellow and softer, popular in India and the Gulf." },
+  "14k": { title: "14k gold", sub: "58.5% gold. The hardest-wearing and lowest cost." },
+};
+
+export const WEIGHT_INFO: Record<WeightVersion, { title: string; sub: string }> = {
+  recommended: { title: "Recommended", sub: "Solid and comfortable, built the way professional designers do." },
+  lightest: { title: "Lightest possible", sub: "Hollowed where it can't be seen, to save gold. Same look." },
+};
+
+export const PRICE_TIER: Record<string, string> = { $: "Lowest cost", $$: "Mid price", $$$: "Higher price", $$$$: "Highest price" };
+
+export const FILE_INFO: Record<string, { title: string; sub: string }> = {
+  stl: { title: "3D print file (STL)", sub: "The metal part, ready for the factory's resin printer" },
+  "3dm": { title: "Rhino file (3DM)", sub: "For the factory's CAD designer: metal, stones and findings on layers" },
+  pdf: { title: "Spec sheet (PDF)", sub: "Size, gold, weight and the stone list on one page" },
+};
+
+export const formatGrams = (g?: { g: number; lo?: number; hi?: number }) =>
+  g ? (g.lo && g.hi ? `${g.lo}–${g.hi} g` : `≈ ${g.g} g`) : "—";

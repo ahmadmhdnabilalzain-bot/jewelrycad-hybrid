@@ -376,9 +376,9 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
     policy decide; False forces setter-set; True asks for it (refused, with the reason, when unsafe).
 
     Returns {cast_in_place, setting, seat_params, holder_params, seats_kwargs, seats_gaps, casting,
-    deliverables, export_stone, notes, src}. `seats_kwargs` holds only arguments engine/seats.py takes
-    today (keyed by its function); `seats_gaps` lists what the policy needs that seats.py cannot take
-    yet (follow-up issue; seats.py is not changed here).
+    deliverables, export_stone, notes, src}. `seats_kwargs` holds the engine/seats.py arguments for
+    each setting function (keyed by its function); `seats_gaps` lists what seats.py still cannot
+    build (only the cabochon gem body).
     """
     if stone_type not in STONE_TYPES:
         raise ValueError(f"unknown stone type {stone_type!r}; known: {sorted(STONE_TYPES)}")
@@ -469,50 +469,41 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
         seat["prong_overhang_mm"] = SEAT["cip_prong_overhang_mm"]
     if pav is not None and abs(cone_half - 50.0) > 1.0:
         notes.append(f"{st['name']} pavilion {pav}° → seat cone {cone_half}° from the axis "
-                     "(seats.py fixes 50° for a diamond)")
+                     "(the diamond seat is 50°)")
     if st["family"] in ("corundum", "garnet", "beryl") and stone_type != "lab_corundum":
         notes.append("natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): "
                      "measure the actual stone and recut the seat (ST-015/016)")
 
-    # 4. seats.py arguments it accepts today.
+    # 4. seats.py arguments (issue #37 added prong Ø, cone angle, cast in place, hex pitch, collet
+    # walls and gem proportions).
     # Prong tip above the seat plane: the girdle sits ≈ 0.37 D × tan(pavilion) above the rim; the
     # tip must clear the girdle by the crown contact (setter-set: left long, 0.6–1.0 range of
-    # seats.py) or by girdle + overhang (cast in place). Clamped to seats.py's measured range.
+    # seats.py) or by girdle + overhang (cast in place; seats.py raises the tip to its own girdle
+    # top + overhang when that is higher). Clamped to seats.py's measured range.
     tip = (seat["girdle_mm"] + SEAT["cip_prong_overhang_mm"] + 0.3) if cip else (0.6 * seat["crown_height_mm"] + 0.3)
     prong_height = round(max(0.6, min(1.0, tip)), 3)
     pitch = round(d + seat["girdle_gap_mm"], 3)
+    gem = {"stone_type": stone_type}
+    if pav is not None:
+        gem |= {"pavilion_deg": pav, "crown_deg": st["crown_deg"]}
+    mode = {"cone_half_angle_deg": cone_half, "cast_in_place": cip, "seat_fit": seat["fit_mm"]}
+    retain = {"prong_overhang": SEAT["cip_prong_overhang_mm"]}
     seats_kwargs = {
         "prong_head": {"n_prongs": n_prongs, "style": "waisted", "hole_ratio": seat["hole_ratio"],
-                       "prong_height": prong_height},
-        "cluster_head": {"hole_ratio": seat["hole_ratio"], "prong_height": prong_height},
-        "seat_only": {"hole_ratio": seat["hole_ratio"]},
-        "collet_setting": {},
-        "pave_field": {"hole_ratio": seat["hole_ratio"], "pitch": pitch},
+                       "prong_height": prong_height, "prong_d": holder["prong_d"], **mode, **retain, **gem},
+        "cluster_head": {"hole_ratio": seat["hole_ratio"], "prong_height": prong_height,
+                         "prong_d": holder["prong_d"], **mode, **retain, **gem},
+        "seat_only": {"hole_ratio": seat["hole_ratio"], **mode, **gem},
+        # seats.py's 0.5 → 0.25 collet is the designer default; only ever thickened (CONVENTIONS §3).
+        "collet_setting": {"base_wall": max(0.5, holder["bezel_wall_base"]),
+                           "lip_wall": max(0.25, holder["bezel_wall_lip"]), **gem},
+        "pave_field": {"hole_ratio": seat["hole_ratio"], "pitch": pitch, **mode, **retain, **gem},
     }
-    # 5. What seats.py cannot take yet → follow-up issue.
+    # 5. What seats.py still cannot build.
     gaps = []
-    if holder["prong_d"] > holder["prong_d_designer"] + 1e-9:
-        gaps.append({"param": "prong_d", "value": holder["prong_d"],
-                     "why": "prong Ø scaled for karat/stone; prong_head/cluster_head take no prong Ø"})
-    if abs(cone_half - 50.0) > 1.0:
-        gaps.append({"param": "cone_half_angle_deg", "value": cone_half,
-                     "why": "seat cone must match the stone's pavilion; RULES fixes 50°"})
-    if cip:
-        gaps.append({"param": "cast_in_place", "value": {"fit_mm": SEAT["cip_fit_mm"],
-                                                         "overhang_mm": SEAT["cip_prong_overhang_mm"]},
-                     "why": "subtract the stone cutter (girdle + fit) after the prongs so they are notched and "
-                            "tips close over the crown; apply_settings unions retainers last"})
-        if abs(pitch - (d + 0.05)) > 1e-9:
-            gaps.append({"param": "pave_field hex pitch", "value": pitch,
-                         "why": "girdle gap 0.10 needs a hex-layout pitch; `pitch` applies to rail rows only"})
-    if holder["bezel_wall_base"] > 0.5 + 1e-9 or holder["bezel_wall_lip"] > 0.25 + 1e-9:
-        gaps.append({"param": "collet walls", "value": (holder["bezel_wall_base"], holder["bezel_wall_lip"]),
-                     "why": "collet_setting fixes walls 0.5 → 0.25"})
-    if pav is not None and (pav, st["crown_deg"]) != (40.75, 34.5):
-        gaps.append({"param": "gem proportions", "value": {"pavilion_deg": pav, "crown_deg": st["crown_deg"],
-                                                          "depth_pct": st["depth_pct"]},
-                     "why": "round_brilliant()/girdle_height() assume diamond (GEM); the 3DM gem and girdle "
-                            "height differ"})
+    if pav is None:
+        gaps.append({"param": "cabochon gem body", "value": {"depth_pct": st["depth_pct"]},
+                     "why": "round_brilliant() models faceted stones only; the 3DM cabochon dome is not built"})
 
     # 6. Casting schedule for the factory.
     casting = {"process": "stone-in-place" if cip else "standard", "pour_c": GOLD[karat]["pour_c"],

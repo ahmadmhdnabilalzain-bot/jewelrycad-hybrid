@@ -1,0 +1,179 @@
+{
+ "cap": 100.0,
+ "spent": 100.0,
+ "price_per_image": 5.0,
+ "calls": [
+  {
+   "task_id": "57aab35a-c051-4b1e-b272-1345b4f45907",
+   "key": "ring021/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:08:22Z"
+  },
+  {
+   "task_id": "ada33430-b281-4868-ae9d-f8718144de87",
+   "key": "ring021/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:08:48Z"
+  },
+  {
+   "task_id": "8356f344-bd10-4eb4-b432-2daeca84dd57",
+   "key": "glbr0031/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:09:16Z"
+  },
+  {
+   "task_id": "706d838e-0efb-475b-a661-7adecffd4de6",
+   "key": "glbr0031/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:09:41Z"
+  },
+  {
+   "task_id": "74348429-7b18-4ef7-9683-c4fd52fcdbf9",
+   "key": "love_bangle/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:10:06Z"
+  },
+  {
+   "task_id": "5d7af739-0434-4939-9432-f9dc4894304c",
+   "key": "love_bangle/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:10:31Z"
+  },
+  {
+   "task_id": "dc4eecfd-2fd6-4691-820d-351ed4137e3b",
+   "key": "quatrefoil/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:10:57Z"
+  },
+  {
+   "task_id": "a6af041d-6ff9-414b-adf1-299cf0f636ac",
+   "key": "quatrefoil/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:11:21Z"
+  },
+  {
+   "task_id": "45d79e80-bf7b-468b-a586-692f21ff99a6",
+   "key": "rg168/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:11:49Z"
+  },
+  {
+   "task_id": "d05cfb80-883b-43bf-9130-4c8ff105fae9",
+   "key": "rg168/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:12:14Z"
+  },
+  {
+   "task_id": "1f860d71-c1b8-48b0-86fd-766c69323234",
+   "key": "adcad323/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:12:39Z"
+  },
+  {
+   "task_id": "418a2c4f-fcce-4d76-876a-2e7f5a5e64c5",
+   "key": "adcad323/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:12:51Z"
+  },
+  {
+   "task_id": "d75def37-ce5d-48b1-b622-a3d7b58e9f40",
+   "key": "gpd0006/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:13:17Z"
+  },
+  {
+   "task_id": "92112381-3be6-4569-a717-30f291dc4014",
+   "key": "gpd0006/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:13:37Z"
+  },
+  {
+   "task_id": "5a6d8227-cd31-4768-9604-f182c22747cc",
+   "key": "r46/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:14:05Z"
+  },
+  {
+   "task_id": "8f83fe7d-29a1-404c-8aa3-e4baa67f0228",
+   "key": "r46/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:14:22Z"
+  },
+  {
+   "task_id": "fe1eccbb-bbf5-4a3b-ad6e-1643376c2f3a",
+   "key": "rg112/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:14:48Z"
+  },
+  {
+   "task_id": "e545f522-254b-45bd-af94-6fe307e0438e",
+   "key": "rg112/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:15:14Z"
+  },
+  {
+   "task_id": "6a49b439-3db2-4d47-bbcd-b85d38846330",
+   "key": "scrollband/v2",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:15:42Z"
+  },
+  {
+   "task_id": "69b3a100-e9e5-4daf-b020-da0df78b122d",
+   "key": "scrollband/v3",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T09:16:07Z"
+  }
+ ],
+ "balance_log": [
+  {
+   "when": "start",
+   "base": "https://openapi.tripo3d.ai/v3",
+   "balance": 200.0,
+   "frozen": 0.0
+  },
+  {
+   "when": "end",
+   "balance": 100.0
+  }
+ ]
+}

@@ -7,8 +7,9 @@ usage (library):
     spec_sheet(meta, mesh, stones, path)
 
 Conventions: millimetres, finger axis = Y, head towards +Z (as in the training STLs).
-`meta` keys (all optional): design, metal (a DENSITY key), ring_size_us or inner_diameter_mm, min_wall_mm
-(from the checks step; estimated here when absent), notes.
+`meta` keys (all optional): design, style, part, rev, metal (a METALS key; default gold_18k_yellow),
+ring_size_us or inner_diameter_mm, min_wall_mm (from the checks step; estimated here when absent), finish, stamp,
+destination, shrink_factor (on request, e.g. 1.02: metal STL only), warnings, notes.
 Format description: analysis/EXPORT_FORMAT.md.
 """
 import json
@@ -21,12 +22,31 @@ import manifold3d
 import numpy as np
 import rhino3dm
 import trimesh
+import yaml
 from PIL import Image, ImageDraw
 
-DENSITY = {'gold_24k': 19.32, 'gold_18k_yellow': 15.5, 'gold_14k_yellow': 13.1,
-           'gold_10k': 11.5, 'silver_925': 10.36, 'platinum_950': 20.7}  # g/cm3
-METAL_LABEL = {'gold_24k': '24k gold', 'gold_18k_yellow': '18k yellow gold', 'gold_14k_yellow': '14k yellow gold',
-               'gold_10k': '10k gold', 'silver_925': 'Silver 925', 'platinum_950': 'Platinum 950'}
+# Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
+# (founder rule #38: always gold, mostly 18/21/22k, rarely 14k).
+DEFAULTS_YAML = Path(__file__).resolve().parent.parent / 'knowledge/expert/gold_production/engine_defaults.yaml'
+DEFAULTS = yaml.safe_load(DEFAULTS_YAML.read_text(encoding='utf-8'))
+METALS = {k: {'density': float(m['density_g_cm3']), 'karat': m['karat'], 'fineness': m['fineness'],
+              'stamp': m['stamp'], 'label': f"{m['karat']}k gold, {m['colour']}"}
+          for k, m in DEFAULTS['metals'].items()}
+# on request only (knowledge/expert/metals_casting/alloys.csv: alloy.ag925.density.*, alloy.pt950ru.density)
+METALS.update({'silver_925': {'density': 10.36, 'karat': None, 'fineness': 925, 'stamp': '925',
+                              'label': 'Silver 925 (on request)'},
+               'platinum_950': {'density': 20.7, 'karat': None, 'fineness': 950, 'stamp': 'PT950',
+                                'label': 'Platinum 950 (on request)'}})
+DENSITY = {k: m['density'] for k, m in METALS.items()}  # g/cm3
+METAL_LABEL = {k: m['label'] for k, m in METALS.items()}
+DEFAULT_METAL = DEFAULTS['default_metal']
+COMPARE_METALS = ['gold_22k_yellow', 'gold_21k_yellow', 'gold_18k_yellow', 'gold_14k_yellow']  # weight.spec_sheet_shows
+MESH = DEFAULTS['export']['mesh']
+LIGHT_FACES = 100_000  # export.mesh note: light STL for ~5 MB upload forms
+SHRINK = DEFAULTS['export']['shrinkage']
+TRUE_SIZE_TEXT = 'True size, no shrink compensation applied (scale 1.000)'
+SOLDER_TEXT = 'All findings and solder at the ordered karat; alloy at or above the mark (no negative tolerance)'
+NO_875 = {'eu', 'uk', 'gb', 'india', 'in'}  # Vienna Convention / UK / BIS have no 875 grade
 DIAMOND_DENSITY = 3.52  # g/cm3; carat estimates assume diamond
 
 # gem proportions as a fraction of the girdle width: table, crown height, girdle thickness, pavilion depth
@@ -79,6 +99,76 @@ def ring_sizes(meta):
     return {'us': round((d - 11.63) / 0.8128, 2), 'eu': round(math.pi * d, 1), 'inner_diameter_mm': round(d, 2)}
 
 
+def metal_of(meta):
+    """The ordered metal key: meta['metal'], else the default (18k yellow). Unknown keys raise."""
+    metal = (meta or {}).get('metal') or DEFAULT_METAL
+    if metal not in METALS:
+        raise ValueError(f'unknown metal {metal!r}; use one of {sorted(METALS)}')
+    return metal
+
+
+def shown_metals(metal):
+    """Weight-table metals: the ordered one, then 22k/21k/18k/14k yellow for comparison."""
+    return [metal] + [k for k in COMPARE_METALS if k != metal]
+
+
+def karat_code(metal):
+    """'22Y', '18R', '18W', '14W'; 'AG925' / 'PT950' for on-request metals."""
+    m = METALS[metal]
+    if m['karat'] is None:
+        return metal.split('_')[0][:2].upper() + str(m['fineness'])
+    return f"{m['karat']}{metal.split('_')[2][0].upper()}"
+
+
+def shrink_factor(meta):
+    """1.0 unless meta['shrink_factor'] is given (export.shrinkage.on_request: 1.015-1.02 for gold)."""
+    f = float((meta or {}).get('shrink_factor') or 1.0)
+    if not 1.0 <= f <= 1.05:
+        raise ValueError(f'shrink_factor {f} outside 1.000-1.050')
+    return f
+
+
+def stl_name(meta, stem, variant=''):
+    """export.naming: <style>_<part>_<sizesystem><size>_<karat><colour>_v<rev>[_shrink1.020][_light]_mm.stl"""
+    sizes = ring_sizes(meta)
+    part = meta.get('part') or ('ring' if sizes else 'piece')
+    bits = [str(meta.get('style') or stem).replace(' ', '_'), part]
+    if sizes:
+        bits.append(f"US{sizes['us']:g}")
+    elif meta.get('length_mm') is not None:
+        bits.append(f"L{float(meta['length_mm']):g}")
+    bits += [karat_code(metal_of(meta)), f"v{meta.get('rev', 1)}"]
+    f = shrink_factor(meta)
+    if f != 1.0:
+        bits.append(f'shrink{f:.3f}')
+    if variant:
+        bits.append(variant)
+    return '_'.join(bits) + '_mm.stl'
+
+
+def light_mesh(mesh, faces=LIGHT_FACES):
+    """A <= `faces` copy for upload forms (quadric decimation); the mesh itself when already small enough."""
+    if len(mesh.faces) <= faces:
+        return mesh
+    return mesh.simplify_quadric_decimation(face_count=faces)
+
+
+def spec_notes(meta):
+    """Hallmark / alloy / scale lines for the spec sheet (hallmarking.spec_sheet_warns, export.shrinkage)."""
+    metal = metal_of(meta)
+    f = shrink_factor(meta)
+    notes = [TRUE_SIZE_TEXT if f == 1.0 else
+             f'Shrink compensation applied on request: scale {f:.3f} on the metal STL only (do not add your own)',
+             SOLDER_TEXT]
+    dest = str(meta.get('destination') or '').strip().lower()
+    if METALS[metal]['karat'] == 21 and dest in NO_875:
+        warn = next(w['text'] for w in DEFAULTS['hallmarking']['spec_sheet_warns'] if 'karat 21' in w['when'])
+        notes.append(f"WARNING: {warn} ({meta['destination']}); choose 22k (916) or 18k (750)")
+    if metal == 'gold_18k_white_pd':
+        notes.append('Pd white pours ~1250-1370 °C (about 300 °C hotter than yellow 18k)')
+    return notes
+
+
 def _manifold(mesh):
     return manifold3d.Manifold(manifold3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
@@ -98,14 +188,16 @@ def min_wall_estimate(mesh, samples=3000, seed=0):
 
 
 def metal_report(mesh, meta=None):
-    """Volume (manifold3d), watertight status, weight per alloy, overall size and minimum wall."""
+    """Volume (manifold3d, true size), watertight status, weight for the ordered metal and the comparison
+    karats, overall size and minimum wall."""
     meta = meta or {}
     man = _manifold(mesh)
     watertight = man.status() == manifold3d.Error.NoError and bool(mesh.is_watertight)
     vol = float(man.volume()) if watertight else float(abs(mesh.volume))
     wall = meta.get('min_wall_mm')
     return {'volume_mm3': round(vol, 3), 'watertight': watertight, 'bodies': int(mesh.body_count),
-            'weights_g': {k: round(vol * rho / 1000, 2) for k, rho in DENSITY.items()},
+            'metal': metal_of(meta),
+            'weights_g': {k: round(vol * DENSITY[k] / 1000, 2) for k in shown_metals(metal_of(meta))},
             'extents_mm': [round(float(e), 2) for e in mesh.extents],
             'min_wall_mm': round(float(wall if wall is not None else min_wall_estimate(mesh) or 0), 2),
             'min_wall_source': 'checks' if wall is not None else 'estimated: 1st pct of opposing-wall rays'}
@@ -190,9 +282,10 @@ def stone_table(stones):
     """Stones grouped by (shape, size, setting): rows of dicts with count and carat estimates."""
     rows = {}
     for s in stones:
-        k = (s.shape, s.size_label, s.setting, s.material)
+        k = (s.shape, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
         r = rows.setdefault(k, {'shape': s.shape, 'size_mm': s.size_label, 'setting': s.setting,
-                                'material': s.material, 'count': 0, 'ct_each': round(carat(s), 3)})
+                                'material': s.material, 'count': 0, 'ct_each': round(carat(s), 3),
+                                'set_in_wax': 'yes' if s.extra.get('cast_in_place') else 'no'})
         r['count'] += 1
     for r in rows.values():
         r['ct_total'] = round(r['ct_each'] * r['count'], 3)
@@ -241,7 +334,9 @@ def _attr(layer, name, text):
 
 def _meta_text(meta, report):
     sizes = ring_sizes(meta) or {}
-    t = {'design': meta.get('design', ''), 'units': 'mm', 'metal': meta.get('metal', ''),
+    metal = metal_of(meta)
+    t = {'design': meta.get('design', ''), 'units': 'mm', 'metal': metal, 'stamp': METALS[metal]['stamp'],
+         'scale_applied': f'{shrink_factor(meta):.3f}', 'scale_note': spec_notes(meta)[0],
          'volume_mm3': report['volume_mm3'], 'watertight': report['watertight']}
     t.update({f'ring_size_{k}': v for k, v in sizes.items()})
     t.update({f'weight_g_{k}': v for k, v in report['weights_g'].items()})
@@ -269,7 +364,7 @@ def export_3dm(metal_mesh, stones, findings, meta, path, brep_parts=(), report=N
         lay.Color = (*col, 255)
         idx[name] = f.Layers.Add(lay)
 
-    f.Objects.AddMesh(_rhino_mesh(metal_mesh), _attr(idx['Metal'], f"metal {meta.get('metal', '')}".strip(), text))
+    f.Objects.AddMesh(_rhino_mesh(metal_mesh), _attr(idx['Metal'], f'metal {metal_of(meta)}', text))
 
     for i, s in enumerate(stones, 1):
         st = {'shape': s.shape, 'size_mm': s.size_label, 'setting': s.setting, 'material': s.material,
@@ -308,7 +403,8 @@ def export_3dm(metal_mesh, stones, findings, meta, path, brep_parts=(), report=N
 
 VIEWS = {'top': ((0, 0, 1), (0, 1, 0)), 'front': ((0, -1, 0.0), (0, 0, 1)),
          'side': ((1, 0, 0), (0, 0, 1)), 'iso': ((0.55, -0.6, 0.6), (0, 0, 1))}
-METAL_RGB = {'silver_925': (205, 208, 212), 'platinum_950': (215, 215, 218)}
+METAL_RGB = {'silver_925': (205, 208, 212), 'platinum_950': (215, 215, 218),
+             **{k: (222, 222, 216) for k in METALS if '_white' in k}}
 
 
 def render_views(meshes, out_dir, size=600, names=VIEWS):
@@ -351,13 +447,14 @@ def render_views(meshes, out_dir, size=600, names=VIEWS):
 
 def _preview_meshes(mesh, stones, meta):
     m = mesh if len(mesh.faces) <= 300_000 else mesh.simplify_quadric_decimation(face_count=300_000)
-    out = [(m, METAL_RGB.get(meta.get('metal'), (222, 184, 92)))]
+    out = [(m, METAL_RGB.get(metal_of(meta), (232, 168, 140) if 'rose' in metal_of(meta) else (222, 184, 92)))]
     out += [(gem_mesh(s), (190, 225, 250)) for s in stones]
     return out
 
 
-def spec_sheet(meta, mesh, stones, path, previews=None, report=None):
-    """One-page A4 PDF: size, metal, weights per alloy, stone list, dimensions, wall, watertight, previews."""
+def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None):
+    """One-page A4 PDF (fields from engine_defaults.yaml spec_sheet_fields): style, size, karat + stamp, finish,
+    units/scale, part list, weights per karat, stone list, dimensions, wall, watertight, hallmark notes, previews."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet
@@ -385,27 +482,37 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None):
         return t
 
     sizes = ring_sizes(meta)
-    metal = meta.get('metal')
+    metal = metal_of(meta)
+    m = METALS[metal]
+    white = '_white' in metal
     ex = report['extents_mm']
     summary = [['Item', 'Value'],
-               ['Ring size', f"US {sizes['us']:g} / EU {sizes['eu']:g} / ID {sizes['inner_diameter_mm']:.2f} mm"
-                if sizes else 'n/a'],
-               ['Metal', METAL_LABEL.get(metal, metal or 'not specified')],
+               ['Style / revision', f"{meta.get('style') or meta.get('design', 'design')} / v{meta.get('rev', 1)}"],
+               ['Ring size', f"US {sizes['us']:g} (US/Canada scale) / EU {sizes['eu']:g} (ISO 8653 circumference) / "
+                             f"inner diameter {sizes['inner_diameter_mm']:.2f} mm" if sizes else 'n/a'],
+               ['Metal', f"<b>{m['label']}</b> · fineness {m['fineness']}"],
+               ['Finish', meta.get('finish') or ('high polish, rhodium plated' if white else 'high polish')],
+               ['Stamp request', f"{meta.get('stamp') or m['stamp']} · "
+                                 f"{DEFAULTS['hallmarking']['mark_area']['value']}"],
+               ['Units / scale', f'mm · {spec_notes(meta)[0]}'],
+               ['Parts', parts or 'metal STL (cast); 3DM (metal + gem solids on layers)'],
                ['Overall size (X x Y x Z)', f'{ex[0]:.2f} x {ex[1]:.2f} x {ex[2]:.2f} mm'],
                ['Metal volume', f"{report['volume_mm3']:.1f} mm³"],
                ['Minimum wall', f"{report['min_wall_mm']:.2f} mm ({report['min_wall_source']})"],
                ['Watertight (manifold3d)', 'yes' if report['watertight'] else 'NO: repair before casting'],
                ['Bodies', str(report['bodies'])]]
     ws = report['weights_g']
-    weights = [['Alloy'] + [f'<b>{METAL_LABEL[k]}</b>' if k == metal else METAL_LABEL[k] for k in ws],
+    weights = [['Alloy'] + [f"<b>{METALS[k]['stamp']}</b>" if k == metal else METALS[k]['stamp'] for k in ws],
+               ['Metal'] + [f'<b>{METAL_LABEL[k]}</b>' if k == metal else METAL_LABEL[k] for k in ws],
                ['Density g/cm³'] + [f'{DENSITY[k]:.2f}' for k in ws],
                ['Est. weight g'] + [f'<b>{w:.2f}</b>' if k == metal else f'{w:.2f}' for k, w in ws.items()]]
     rows = stone_table(stones)
-    stones_t = [['Shape', 'Size mm', 'Count', 'Setting', 'Material', 'Est. ct each', 'Est. ct total']] + [
-        [r['shape'], r['size_mm'], r['count'], r['setting'], r['material'], f"{r['ct_each']:.3f}",
+    stones_t = [['Shape', 'Size mm', 'Count', 'Setting', 'Material', 'Set in wax', 'Est. ct each',
+                 'Est. ct total']] + [
+        [r['shape'], r['size_mm'], r['count'], r['setting'], r['material'], r['set_in_wax'], f"{r['ct_each']:.3f}",
          f"{r['ct_total']:.3f}"] for r in rows] + (
-        [['Total', '', sum(r['count'] for r in rows), '', '', '', f"{sum(r['ct_total'] for r in rows):.3f}"]]
-        if rows else [['(no stones)', '', '', '', '', '', '']])
+        [['Total', '', sum(r['count'] for r in rows), '', '', '', '', f"{sum(r['ct_total'] for r in rows):.3f}"]]
+        if rows else [['(no stones)', '', '', '', '', '', '', '']])
 
     w_img = 43
     imgs = [RLImage(str(p), width=w_img * MM, height=w_img * MM) for p in previews[:4]]
@@ -416,11 +523,13 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None):
                        'cast STL.', st['Normal']),
              Spacer(1, 4 * MM),
              table(summary, [50, 130]), Spacer(1, 3 * MM),
-             Paragraph('<b>Estimated metal weight per alloy</b> (ordered metal in bold)', st['Normal']),
+             Paragraph('<b>Estimated metal weight per karat</b> (ordered metal in bold, g to 0.01)', st['Normal']),
              Spacer(1, 1.5 * MM), table(weights, [24] + [26] * len(ws)),
              Spacer(1, 4 * MM), Paragraph('<b>Stones to buy and set</b>', st['Normal']), Spacer(1, 1.5 * MM),
-             table(stones_t, [20, 18, 13, 49, 20, 30, 30]), Spacer(1, 4 * MM),
+             table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
+    story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
+    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + list(meta.get('warnings') or ())]
     if meta.get('notes'):
         story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
     story += [Spacer(1, 3 * MM), Paragraph(
@@ -443,12 +552,25 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     job_dir = Path(job_dir)
     stem = stem or str(meta.get('design', 'design')).replace(' ', '_')
     report = metal_report(metal_mesh, meta)
+    if len(metal_mesh.faces) > MESH['face_cap']:  # hard cap 1M faces / 50 MB; bring it back to the target
+        metal_mesh = metal_mesh.simplify_quadric_decimation(face_count=MESH['face_target'])
+    f = shrink_factor(meta)
+    cast = metal_mesh.copy()
+    if f != 1.0:  # on request only, metal STL only: the 3DM, weights and spec sheet stay true size
+        cast.apply_scale(f)
+    light = light_mesh(cast)
+    stl, stl_light = job_dir / stl_name(meta, stem), job_dir / stl_name(meta, stem, 'light')
+    parts = (f'{stl.name} (cast metal, {len(cast.faces):,} faces); {stl_light.name} (light upload copy, '
+             f'{len(light.faces):,} faces); {stem}.3dm (metal + gem solids + findings on layers); stones not in STL')
     previews = render_views(_preview_meshes(metal_mesh, stones, meta), job_dir / 'previews')
-    out = {'stl': export_stl(metal_mesh, job_dir / f'{stem}_metal.stl'),
+    out = {'stl': export_stl(cast, stl), 'stl_light': export_stl(light, stl_light),
            '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report),
-           'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report),
+           'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts),
            'previews': previews}
-    manifest = {'meta': meta, 'ring_size': ring_sizes(meta), 'metal': report, 'stones': stone_table(stones),
+    mb = Path(out['stl']).stat().st_size / 2**20
+    assert mb <= MESH['file_size_cap_mb'], f'metal STL {mb:.1f} MB over the cap'
+    manifest = {'meta': meta, 'ring_size': ring_sizes(meta), 'metal': report, 'scale_applied': round(f, 3),
+                'spec_notes': spec_notes(meta), 'stones': stone_table(stones),
                 'stone_placements': [{'name': s.name, 'shape': s.shape, 'size_mm': list(s.dims),
                                       'position': [round(float(v), 4) for v in s.position],
                                       'direction': [round(float(v), 4) for v in s.direction],
