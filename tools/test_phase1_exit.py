@@ -1,0 +1,36 @@
+"""Run: uv run python tools/test_phase1_exit.py (offline; synthetic ring STL through the exit runner)"""
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).parent))
+from phase1_exit import check_file, table, verdict
+
+ok = {'file': 'a.stl', 'watertight': True, 'castability': 'PASS', 'cast_reason': '', 'ring': True, 'id_mm': 17.3,
+      'resize': {us: {'id_error_mm': 0.01, 'head_max_dev_mm': 1e-12} for us in (5, 7, 9, 12)}}
+assert verdict(ok)
+assert not verdict(ok | {'watertight': False})
+assert not verdict(ok | {'castability': 'FAIL'})
+assert not verdict(ok | {'castability': 'WARN'}) and verdict(ok | {'castability': 'WARN', 'cast_reason': 'thick mass'})
+assert not verdict(ok | {'castability': 'skipped'})  # a missing module never counts as a pass
+assert not verdict(ok | {'resize': {5: {'id_error_mm': 0.06, 'head_max_dev_mm': 0}}})
+assert not verdict(ok | {'resize': {5: {'id_error_mm': 0.0, 'head_max_dev_mm': 0.02}}})
+assert not verdict(ok | {'resize': {5: {'status': 'skipped'}}})
+assert not verdict(ok | {'error': 'boom'})
+
+r_in = 17.32 / 2
+band = trimesh.creation.annulus(r_min=r_in, r_max=r_in + 1.7, height=2.8, sections=128)
+band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+with tempfile.TemporaryDirectory() as d:
+    p = Path(d, 'band.stl')
+    band.export(p)
+    row = check_file(p, Path(d, 'jobs'))
+    assert 'error' not in row, row.get('traceback')
+    assert row['watertight'] and abs(row['id_mm'] - 17.32) < 0.05, row
+    assert Path(d, 'jobs', 'band', 'as_is', 'job_report.json').exists()
+    md = table([row, ok | {'pass': True}])
+    assert md.count('\n') == 4 and '| band.stl |' in md and '+0.010 / 1.0e-12' in md, md
+print('phase1_exit self-check OK')

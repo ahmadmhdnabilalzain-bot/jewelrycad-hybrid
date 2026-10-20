@@ -1,0 +1,99 @@
+"""Run: uv run python engine/test_pipeline.py (offline; synthetic ring, real seats + export, fake late modules)"""
+import json
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).parent))
+import pipeline
+from pipeline import build_ring, canonicalise, module, target_id_mm
+
+# US 7 band (ID 17.32), 2.8 W x 1.7 T, finger axis Y, with a 6 x 4 x 1.6 head block on top (+Z)
+r_in = 17.32 / 2
+band = trimesh.creation.annulus(r_min=r_in, r_max=r_in + 1.7, height=2.8, sections=256)
+band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+block = trimesh.creation.box([6.0, 4.0, 1.6])
+block.apply_translation([0, 0, r_in + 1.7 + 0.6])
+ring = trimesh.boolean.union([band, block], engine='manifold')
+assert ring.is_watertight
+top = r_in + 1.7 + 1.4  # block top face
+
+# the same ring, moved and turned arbitrarily: canonicalise must bring it back (axis Y, head +Z, centre 0)
+R = trimesh.transformations.rotation_matrix(0.7, [0.3, 0.5, 0.8])
+R[:3, 3] = [5.0, -3.0, 12.0]
+moved = ring.copy()
+moved.apply_transform(R)
+canon, rep = canonicalise(moved)
+assert np.allclose(canon.extents, ring.extents, atol=0.05), (canon.extents, ring.extents)
+assert np.allclose(canon.bounds, ring.bounds, atol=0.1), (canon.bounds, ring.bounds)
+assert abs(rep['id_mm'] - 17.32) < 0.05, rep
+
+# sizes
+assert abs(target_id_mm(7) - 17.3196) < 1e-3 and abs(target_id_mm({'id_mm': 18.1}) - 18.1) < 1e-9
+assert abs(target_id_mm({'eu': 54.4}) - 54.4 / np.pi) < 0.01
+
+# full run on the moved ring with one prong head on the block; target size = the ring's own size
+spec = [{'kind': 'prong', 'stone_d': 3.0, 'point': [0, 0, top], 'normal': [0, 0, 1], 'n_prongs': 4}]
+with tempfile.TemporaryDirectory() as d:
+    out = build_ring(moved, 7, 'gold_14k_yellow', spec, job_dir=d, design='synthetic block ring')
+    rep = json.loads(Path(d, 'job_report.json').read_text())
+    steps = {s['step']: s for s in rep['steps']}
+    assert list(steps) == [s for s in pipeline.STEPS], list(steps)
+    for name, mod in (('repair', 'repair'), ('resize', 'shank'), ('castability', 'castability')):
+        want = 'ok' if module(mod) else 'skipped'
+        assert steps[name]['status'] == want, (name, steps[name])
+        if want == 'skipped':
+            assert 'not merged' in steps[name]['report']
+    assert steps['canonicalise']['status'] == steps['seats']['status'] == steps['export']['status'] == 'ok'
+    assert rep['status'] == ('ok' if all(module(m) for m in ('repair', 'shank', 'castability')) else 'partial')
+
+    m = out['mesh']
+    assert m.is_watertight and m.volume > ring.volume, (m.volume, ring.volume)  # cup + prongs added
+    assert m.bounds[1][2] > top + 1.0  # prongs stand above the block
+    assert len(out['stones']) == 1 and abs(out['stones'][0].dims[0] - 3.0) < 1e-9
+    s = out['stones'][0]
+    assert np.allclose(s.direction, [0, 0, 1], atol=1e-6) and s.position[2] > top, s.position
+    for k in ('stl', '3dm', 'pdf', 'manifest'):
+        assert Path(out['files'][k]).exists(), k
+    assert trimesh.load(out['files']['stl']).is_watertight
+    man = json.loads(Path(out['files']['manifest']).read_text())
+    assert abs(man['ring_size']['inner_diameter_mm'] - 17.32) < 0.01 and len(man['stones']) == 1
+
+# late modules: fakes injected the way the real ones will be found, so the wiring is exercised now
+calls = []
+fake_repair = types.ModuleType('repair')
+fake_repair.repair = lambda mesh, floor: (calls.append(('repair', floor)) or mesh, {'watertight': True})
+fake_repair.load_mesh = lambda p: trimesh.load(p, force='mesh')
+fake_cast = types.ModuleType('castability')
+fake_cast.analyze = lambda mesh: calls.append('cast') or {'verdict': 'PASS', 'min_wall_mm': 1.23}
+real = {k: sys.modules.get(k) for k in ('repair', 'castability')}
+sys.modules.update(repair=fake_repair, castability=fake_cast)
+try:
+    with tempfile.TemporaryDirectory() as d:
+        out = build_ring(ring, None, 'silver_925', spec, job_dir=d, floor=True)
+        st = {s['step']: s['status'] for s in out['report']['steps']}
+        assert calls == [('repair', True), ('repair', False), 'cast'], calls  # repair, repair on the union, cast
+        assert st['repair'] == st['repair_union'] == st['castability'] == 'ok' and 'resize' not in st, st
+        man = json.loads(Path(out['files']['manifest']).read_text())
+        assert man['metal']['min_wall_mm'] == 1.23  # castability's wall reaches the spec sheet
+
+    # a failing step is recorded in job_report.json and re-raised
+    fake_cast.analyze = lambda mesh: 1 / 0
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            build_ring(ring, None, settings_spec=None, job_dir=d)
+            raise AssertionError('expected ZeroDivisionError')
+        except ZeroDivisionError:
+            pass
+        rep = json.loads(Path(d, 'job_report.json').read_text())
+        assert rep['status'] == 'failed' and rep['steps'][-1]['step'] == 'castability'
+        assert rep['steps'][-1]['status'] == 'failed' and 'ZeroDivisionError' in rep['steps'][-1]['report']
+finally:
+    for k, v in real.items():
+        sys.modules.pop(k, None) if v is None else sys.modules.__setitem__(k, v)
+
+print('pipeline self-check OK')

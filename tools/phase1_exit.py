@@ -1,0 +1,110 @@
+"""Phase 1 exit test (PLAN.md Phase 1, issue #27): designer STLs stand in for the AI mesh.
+
+For every STL under DATA_DIR:
+  - the pipeline (engine/pipeline.py, target size kept) must give a watertight mesh that passes castability
+    (PASS, or WARN with a documented reason)
+  - rings (finger hole 13–24 mm) are resized to US 5, 7, 9 and 12: ID error ≤ 0.05 mm and the head unchanged
+    outside the blend zone (max deviation from a rigid translation ≤ 0.01 mm)
+
+usage: uv run python tools/phase1_exit.py DATA_DIR [--out analysis/phase1] [--only NAME]
+Writes OUT/results.json and OUT/PHASE1_EXIT_TABLE.md; exit code 1 when any check fails.
+"""
+import argparse
+import json
+import sys
+import time
+import traceback
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'engine'))
+import pipeline  # noqa: E402
+
+SIZES_US = (5, 7, 9, 12)
+ID_TOL_MM = 0.05
+HEAD_TOL_MM = 0.01
+RING_ID_MM = (13.0, 24.0)
+
+
+def _step(report, name):
+    return next((s for s in report['steps'] if s['step'] == name), None)
+
+
+def check_file(path, job_root):
+    row = {'file': path.name}
+    t = time.time()
+    try:
+        out = pipeline.build_ring(path, None, job_dir=job_root / path.stem / 'as_is', design=path.stem)
+        rep = out['report']
+        row['watertight'] = rep['output']['watertight']
+        cast = _step(rep, 'castability')
+        row['castability'] = cast['report'].get('verdict') if cast['status'] == 'ok' else cast['status']
+        row['cast_reason'] = cast['report'].get('reason', '') if cast['status'] == 'ok' else cast['report']
+        canon = _step(rep, 'canonicalise')['report']
+        row['id_mm'] = canon['id_mm']
+        row['ring'] = canon['source'] == 'shank' and RING_ID_MM[0] <= canon['id_mm'] <= RING_ID_MM[1]
+        row['resize'] = {}
+        if row['ring']:
+            for us in SIZES_US:
+                r = pipeline.build_ring(path, us, deliver=False, design=path.stem)['report']
+                s = _step(r, 'resize')
+                row['resize'][us] = s['report'] if s['status'] == 'ok' else {'status': s['status'], 'why': s['report']}
+    except Exception as e:
+        row['error'] = f'{type(e).__name__}: {e}'
+        row['traceback'] = traceback.format_exc(limit=6)
+    row['seconds'] = round(time.time() - t, 1)
+    row['pass'] = verdict(row)
+    return row
+
+
+def verdict(row):
+    if 'error' in row or not row.get('watertight'):
+        return False
+    if row.get('castability') not in ('PASS', 'WARN') or (row['castability'] == 'WARN' and not row['cast_reason']):
+        return False
+    for r in row.get('resize', {}).values():
+        if 'id_error_mm' not in r or abs(r['id_error_mm']) > ID_TOL_MM or r['head_max_dev_mm'] > HEAD_TOL_MM:
+            return False
+    return True
+
+
+def table(rows):
+    head = '| File | Watertight | Castability | Ring ID (mm) | ' + ' | '.join(f'US {s} ID err / head dev' for s in SIZES_US) \
+        + ' | Pass |'
+    lines = [head, '|' + '---|' * (5 + len(SIZES_US))]
+    for r in rows:
+        cells = [r['file'], str(r.get('watertight', '—')),
+                 f"{r.get('castability', '—')}{(': ' + str(r['cast_reason'])[:60]) if r.get('cast_reason') else ''}",
+                 f"{r['id_mm']:.2f}" if r.get('ring') else 'not a ring']
+        for s in SIZES_US:
+            z = r.get('resize', {}).get(s)
+            cells.append('—' if z is None else f"{z['id_error_mm']:+.3f} / {z['head_max_dev_mm']:.1e}"
+                         if 'id_error_mm' in z else z['status'])
+        cells.append('✅' if r['pass'] else '❌ ' + r.get('error', '')[:60])
+        lines.append('| ' + ' | '.join(cells) + ' |')
+    return '\n'.join(lines) + '\n'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('data_dir')
+    ap.add_argument('--out', default='analysis/phase1')
+    ap.add_argument('--only')
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    paths = sorted(p for p in Path(a.data_dir).rglob('*') if p.suffix.lower() == '.stl')
+    if a.only:
+        paths = [p for p in paths if a.only in p.name]
+    rows = []
+    for p in paths:
+        rows.append(check_file(p, out / 'jobs'))
+        print(json.dumps({k: v for k, v in rows[-1].items() if k != 'traceback'}, default=str), flush=True)
+    (out / 'results.json').write_text(json.dumps(rows, indent=1, default=str))
+    (out / 'PHASE1_EXIT_TABLE.md').write_text(table(rows))
+    n = sum(r['pass'] for r in rows)
+    print(f'{n}/{len(rows)} files pass')
+    return 0 if rows and n == len(rows) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
