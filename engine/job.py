@@ -661,6 +661,30 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                                'verdict': 'pass' if wt else 'fail'}
 
 
+def step_recipe(spec, recipe):
+    E = _need('escalate', '#57')
+    out = E.apply_recipe(spec, recipe)
+    return out, {'recipe': recipe, 'settings': [g.setting for g in out.stones]}
+
+
+def step_repair_parts(mesh, floor):
+    E = _need('escalate', '#57')
+    out, rep = E.repair_by_parts(mesh, floor)
+    rep['verdict'] = 'pass' if rep.get('watertight') else 'fail'
+    return out, rep
+
+
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
+    """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM."""
+    E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
+    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
+    gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
+                         tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+    rep.update(gems_added=len(gems), solid=solid_ok(out))
+    rep['verdict'] = 'pass' if rep['solid'] else 'fail'
+    return (out, gems), rep
+
+
 # ---------------------------------------------------------------- 10-14: weight, checks, renders, files
 
 def step_lighten(mesh, karat, version, spec):
@@ -728,12 +752,15 @@ def step_judge(mesh, mask):
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
     founder #35); else understand_provider, else the Anthropic reader. extra_photos: the customer's 2nd and 3rd
-    photos; views: the understanding step's view reading per photo (photo_gate keys), when known."""
+    photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
+    Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
+    (surface_pave, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
+    parts = repair the Tripo mesh part by part."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -779,6 +806,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          required=False, module_name='understand')
         if spec is not None and spec.piece.category != 'ring':
             raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
+        if recipe and spec is not None:
+            spec = steps.run('recipe', step_recipe, spec, recipe, required=False, module_name='escalate') or spec
         rec = steps.run('recommend', step_recommend, spec, ring_size, karat, required=False, module_name='recommend') \
             if spec is not None else None
         stones = steps.run('stone_options', step_stone_options, spec, rec, karat, stone_type,
@@ -788,8 +817,12 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                          module_name='tripo_generate')
-        mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
+        mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
+                               else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
+        regions = list(regions or [])
+        if 'shank' in regions:
+            shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                           module_name='shank') or mesh)
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
@@ -798,6 +831,13 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if seated is not None:
             mesh, gems, stone_rows = seated
             keep('seats', mesh)
+        if [r for r in regions if r != 'shank']:
+            rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
+                                required=False, module_name='escalate')
+            if rebuilt is not None:
+                mesh, more = rebuilt
+                gems = gems + more
+                keep('regions', mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None

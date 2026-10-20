@@ -33,3 +33,8 @@ export const FILE_INFO: Record<string, { title: string; sub: string }> = {
 
 export const formatGrams = (g?: { g: number; lo?: number; hi?: number }) =>
   g ? (g.lo && g.hi ? `${g.lo}–${g.hi} g` : `≈ ${g.g} g`) : "—";
+
+/** Shown while the engine is still finishing a design internally (ledger #50): never a failure. */
+export const FINALIZING_MESSAGE =
+  "Your design is being finalized. Our engine is still perfecting and checking it; we'll have your renders ready soon. " +
+  "You won't be charged until your verified files are ready.";
