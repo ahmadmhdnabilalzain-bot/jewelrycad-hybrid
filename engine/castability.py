@@ -59,6 +59,7 @@ LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends 
 SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lump
 CLASS_SHAPE = np.array([0, 1, 2, 0, 1])   # wire→rod, plate, structural→lump, prong→rod, shank→plate
 MASS_MIN_MM3 = 0.5      # a starved mass smaller than this is a bead/tip, not a porosity risk
+SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # flow fails only for a big lump hanging on a far thinner neck
 HOT_MIN = 0.5           # mm: only sections at least this thick count as masses needing their own feed
 UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → file is in cm
 
@@ -408,9 +409,10 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
     rng = np.random.default_rng(seed)
     n = len(P)
     out = np.zeros(n, np.int8)
+    kf = np.full(n, 0.25)
     good = np.flatnonzero(2 * R >= 0.85 * T)
     if len(good) < 8:
-        return out
+        return out, kf
     _, first = np.unique(np.floor(C[good] / 0.08).astype(np.int64), axis=0, return_index=True)
     cen = C[good[first]]
     ct = cKDTree(cen)
@@ -418,12 +420,14 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
     win = np.clip(1.2 * T[sub], 0.75, 2.0)
     qc = C[owner[sub]] if owner is not None else C[sub]   # centre of the ball that sets the sample's thickness
     cls_sub = np.zeros(len(sub), np.int8)
+    k_sub = np.full(len(sub), 0.25)
     for a in range(0, len(sub), 4000):
         nb = ct.query_ball_point(qc[a:a + 4000], win[a:a + 4000], workers=-1)
         for i, js in enumerate(nb):
             t = T[sub[a + i]]
             if len(js) < 3:
                 cls_sub[a + i] = 2
+                k_sub[a + i] = 1 / 6
                 continue
             if len(js) > 600:
                 js = rng.choice(js, 600, replace=False)
@@ -431,12 +435,16 @@ def medial_class(P, C, R, T, owner=None, n_sub=40_000, seed=1):
             X = X - X.mean(0)
             w = np.linalg.eigvalsh(X.T @ X / len(js))[::-1]
             e1, e2 = math.sqrt(12 * max(w[0], 0)), math.sqrt(12 * max(w[1], 0))
+            # section modulus factor of a t × w bar, w = medial width + t: wire t/4 ... wide sheet t/2
+            w_ = e2 + t
+            k_sub[a + i] = w_ / (2 * (t + w_))
             if e1 < max(0.5, t):
                 cls_sub[a + i] = 2
+                k_sub[a + i] = 1 / 6
             elif e2 >= max(0.9, 1.5 * t):
                 cls_sub[a + i] = 1
     _, j = cKDTree(P[sub]).query(P, workers=-1)
-    return cls_sub[j]
+    return cls_sub[j], k_sub[j]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -527,7 +535,8 @@ CLASS_NAMES = ['wire', 'plate', 'structural', 'prong', 'shank']   # 'structural'
 def classify_regions(F, g, ring):
     """Region class per sample: filigree wire / plate / structural from the medial structure; prongs = short,
     one-ended wire features; shank = the bottom sector of a ring band."""
-    cls = medial_class(F['P'], F['C'], F['R'], F['T'], F.get('owner')).astype(np.int8)
+    cls, F['K'] = medial_class(F['P'], F['C'], F['R'], F['T'], F.get('owner'))
+    cls = cls.astype(np.int8)
     T, P = F['T'], F['P']
     # prongs: wire components 0.3-1.2 thick, ≤ 2.5 mm long, attached to the rest at one end only
     cand = ((cls == 0) | (cls == 2)) & (T >= 0.3) & (T <= 1.2)
@@ -708,7 +717,7 @@ def cell_graph(F, g, cell=0.3):
     starts = np.r_[0, np.cumsum(counts)[:-1]]
     Tc = T[order][starts + counts // 2]
     # section modulus V/A per sample from its shape class (rod t/4, plate t/2, lump t/6), median per cell
-    Mi = T * SHAPE_K[CLASS_SHAPE[F['cls']]]
+    Mi = T * F['K']
     o2 = np.lexsort((Mi, cid))
     Mc = Mi[o2][starts + counts // 2]
     Kc = CLASS_SHAPE[F['cls']][o2][starts + counts // 2]
@@ -754,7 +763,7 @@ def patch_role(F, sel, min_split_area=1.0):
     return ('bridge' if np.sort(area)[-2] >= min_split_area else 'tip'), cut
 
 
-def check_flow(F, g, ring=None, max_hot_sprues=12):
+def check_flow(F, g, ring=None):
     """Metal flow on a coarse cell graph of the surface (cells ≈ 0.3 mm, value = median local thickness).
     - feed paths: widest-path bottleneck B(v) from a sprue (maximum spanning tree); v is fed if T(v) ≤ 1.3 B(v)
     - isolated thick masses: greedy sprues at the thickest unfed cell until every cell is fed; each extra
@@ -872,11 +881,15 @@ def check_flow(F, g, ring=None, max_hot_sprues=12):
     v = 'pass'
     if risky or trans['abrupt_count']:
         v = 'warn'
-    if len(risky) > max_hot_sprues:
+    severe = [m_ for m_ in risky if m_['modulus_mass_mm'] >= SEVERE_RATIO * m_['modulus_neck_mm']
+              and m_['mass_volume_mm3'] >= SEVERE_MM3]
+    for m_ in masses:
+        m_['severe'] = m_ in severe
+    if severe:
         v = 'fail'
     return {'verdict': v, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),
             'hot_spot_sprues_max_per_part': int(max_hot), 'isolated_masses': masses[:25], 'n_isolated_masses': len(masses),
-            'n_porosity_risk': len(risky), 'transitions': trans, 'suggested_sprues': sprues[:60],
+            'n_porosity_risk': len(risky), 'n_severe': len(severe), 'transitions': trans, 'suggested_sprues': sprues[:60],
             'n_suggested_sprues': len(sprues)}
 
 
