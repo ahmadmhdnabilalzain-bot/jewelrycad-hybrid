@@ -38,8 +38,8 @@ import surface_pave as sp
 # Acceptance numbers of #67 (measured on the result, not reported by the builder)
 CHECK = {
     "skin_range": (0.55, 0.95),     # median skin under the pavé: 0.6–0.9 (CONVENTIONS §3), ±0.05 measuring slack
-    "plate_min": 0.40,              # #67 acceptance: plate ≥ 0.40 under every seat …
-    "plate_share_min": 0.90,        # … measured between neighbouring seats; 10 % slack for seams and grooves
+    "plate_min": 0.40,              # #67 acceptance: plate ≥ 0.40 under every seat (plate_under) …
+    "plate_share_min": 0.95,        # … 5 % slack for seats at a field's ragged border
     "bead_min": 0.33,               # a bead under 0.33 is castability's thin-prong fail
     "pitch_slack": (0.05, 0.25),    # pitch p50 within stone + 0.05 … stone + 0.25
     "girdle_gap_min": 0.0,          # girdles never overlap
@@ -106,6 +106,9 @@ def hidden_exit(mesh, det=None):
         cut = np.percentile(depth, 45)
         return lambda p: np.asarray(p) @ v <= cut
     return None
+
+
+DRAIN_R = 0.35
 
 
 def ring_bore(mesh):
@@ -178,7 +181,9 @@ def bore_drains(mesh, st, bore, skin, back_max=sp.SURFACE_RULES["back_max"], avo
             continue  # a defect was found along this drain on an earlier build
         st.meta["drains"].append((start.tolist(), (start + L * dirn).tolist()))
         st.cutters.append(sp._prism(rc, -top - 0.6, -top, f))
-        st.cutters.append(sp._prism(min(0.6 * rc, 0.6), 0.0, L, seats.frame_at(start, dirn)))
+        # a light-hole-sized drain (Ø 0.7): neighbouring tubes keep ≈ pitch − 0.7 of metal between them (Ø 1.2
+        # tubes at a 1.7 pitch left a 0.08 web on CB05); the pockets under the skin merge into one cavity
+        st.cutters.append(sp._prism(DRAIN_R, 0.0, L, seats.frame_at(start, dirn)))
         n_done += 1
     if n_done:
         rep = st.meta["report"]
@@ -276,6 +281,28 @@ def skin_between(metal, st) -> np.ndarray:
     return out
 
 
+def plate_under(metal, st, n_dir: int = 6) -> np.ndarray:
+    """Metal under each seat (#67: plate ≥ 0.40 under every seat): along the seat axis at n_dir points just
+    outside the through-hole, from the seat cone down to the first air; the minimum per stone."""
+    fr = st.meta["seat_frames"]
+    hole = st.meta.get("hole_d") or 0.45 * st.stone_d
+    sizes = st.meta.get("sizes") or [st.stone_d] * len(fr)
+    o, d, own = [], [], []
+    for i, (f, D) in enumerate(zip(fr, sizes)):
+        r = hole / 2 + 0.12 * D
+        for a in np.linspace(0, 2 * math.pi, n_dir, endpoint=False):
+            o.append(f[:3, 3] + r * (math.cos(a) * f[:3, 0] + math.sin(a) * f[:3, 1]) + 0.05 * f[:3, 2])
+            d.append(-f[:3, 2])
+            own.append(i)
+    out = np.full(len(fr), np.nan)
+    for k, iv in enumerate(sp.metal_intervals(metal, np.array(o), np.array(d), reach=4.0)):
+        if iv:
+            t = iv[0][1] - iv[0][0]
+            i = own[k]
+            out[i] = t if np.isnan(out[i]) else min(out[i], t)
+    return out
+
+
 def measure(metal, st) -> dict:
     """The #67 acceptance numbers on the built metal for one surface_pave setting."""
     rep = st.meta["report"]
@@ -283,14 +310,16 @@ def measure(metal, st) -> dict:
     fin = skin[np.isfinite(skin)]
     lo, hi = CHECK["skin_range"]
     share = float(np.mean((fin >= 0.6) & (fin <= 0.9))) if len(fin) else 0.0
-    plate = float(np.mean(fin >= CHECK["plate_min"])) if len(fin) else 0.0
+    pu = plate_under(metal, st)
+    pu = pu[np.isfinite(pu)]
+    plate = float(np.mean(pu >= CHECK["plate_min"])) if len(pu) else 0.0
     med = float(np.median(fin)) if len(fin) else float("nan")
     D = rep["stone_d"]
     pitch50 = rep["pitch_nn_p10_p50_p90"][1]
     overl = _girdle_overlaps(st)
     problems = []
     if plate < CHECK["plate_share_min"]:
-        problems.append(f"plate ≥ {CHECK['plate_min']} under only {plate:.0%} of the stones")
+        problems.append(f"plate ≥ {CHECK['plate_min']} under only {plate:.0%} of the seats")
     if not lo <= med <= hi:
         problems.append(f"median skin {med:.2f} outside {lo}-{hi}")
     if rep["bead_d"] < CHECK["bead_min"]:
@@ -307,6 +336,7 @@ def measure(metal, st) -> dict:
             "hole_d": rep["hole_d"], "through_or_open": rep["open_back_or_through"], "blind": rep["blind_holes"],
             "skin_p10_p50_p90": np.percentile(fin, [10, 50, 90]).round(3).tolist() if len(fin) else None,
             "skin_share_in_range": round(share, 3), "plate_share_ge_0.40": round(plate, 3),
+            "plate_under_seat_p5_p50": np.percentile(pu, [5, 50]).round(3).tolist() if len(pu) else None,
             "skin_median": None if not np.isfinite(med) else round(med, 3), "girdle_overlaps": overl,
             "ok": not problems, "problems": problems}
 
