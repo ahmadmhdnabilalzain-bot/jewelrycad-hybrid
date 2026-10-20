@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/originals/1.stl",
+ "file": "release:originals/1.stl",
  "units": "mm",
  "input_faces": 2378586,
  "degenerate_faces": 0,

@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/extracted/3alola-earning1/3alola-earning1.stl",
+ "file": "release:extracted/3alola-earning1/3alola-earning1.stl",
  "units": "cm\u2192mm (max extent < 8)",
  "input_faces": 995980,
  "degenerate_faces": 0,

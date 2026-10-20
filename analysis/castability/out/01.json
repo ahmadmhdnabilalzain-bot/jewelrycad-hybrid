@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/extracted/R46/01.stl",
+ "file": "release:extracted/R46/01.stl",
  "units": "mm",
  "input_faces": 47648,
  "degenerate_faces": 0,

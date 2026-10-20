@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/designer/EE1.stl",
+ "file": "release:designer/EE1.stl",
  "units": "mm",
  "input_faces": 1650130,
  "degenerate_faces": 21,

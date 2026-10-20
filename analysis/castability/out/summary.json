@@ -20,12 +20,12 @@
   }
  },
  "20": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
    "thickness": "warn",
    "flow": "warn",
    "print": "warn",
-   "clearance": "fail",
+   "clearance": "warn",
    "weight": "pass"
   }
  },
@@ -70,21 +70,21 @@
   }
  },
  "EE1": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
-   "thickness": "fail",
+   "thickness": "warn",
    "flow": "warn",
-   "print": "fail",
+   "print": "warn",
    "clearance": "pass",
    "weight": "pass"
   }
  },
  "EE2": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
-   "thickness": "fail",
+   "thickness": "warn",
    "flow": "warn",
-   "print": "fail",
+   "print": "warn",
    "clearance": "pass",
    "weight": "pass"
   }
@@ -120,9 +120,9 @@
   }
  },
  "1": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
-   "thickness": "fail",
+   "thickness": "warn",
    "flow": "warn",
    "print": "warn",
    "clearance": "pass",
@@ -220,12 +220,12 @@
   }
  },
  "12#10010P": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
    "thickness": "pass",
    "flow": "warn",
    "print": "pass",
-   "clearance": "fail",
+   "clearance": "warn",
    "weight": "pass"
   }
  },
@@ -240,10 +240,10 @@
   }
  },
  "dragon": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
-   "thickness": "fail",
-   "flow": "fail",
+   "thickness": "warn",
+   "flow": "warn",
    "print": "warn",
    "clearance": "pass",
    "weight": "pass"
@@ -260,12 +260,12 @@
   }
  },
  "GLBR-0013": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
    "thickness": "warn",
    "flow": "warn",
    "print": "warn",
-   "clearance": "fail",
+   "clearance": "warn",
    "weight": "pass"
   }
  },

@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/extracted/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl",
+ "file": "release:extracted/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_205.stl",
  "units": "cm\u2192mm (max extent < 8)",
  "input_faces": 386420,
  "degenerate_faces": 8,
