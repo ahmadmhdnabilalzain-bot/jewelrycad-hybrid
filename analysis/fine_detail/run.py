@@ -102,6 +102,12 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
         face, pose, cands = SD.find_face(mesh, pts, pmask, **kw)
     grid = SD.Grid(face.lo, face.hi, pitch)
     hm = SD.heightmap(mesh, face, grid)
+    # the reference surface h over the region that is rebuilt: the top a cut goes into ('upper', intaglio)
+    # or the field a relief stands on ('lower')
+    fl_rings = flatten_rings(face, rd)
+    region = SD._raster(fl_rings, grid) if fl_rings else face.footprint_mask(grid)
+    env = rd.get("envelope", "upper" if rd.get("polarity", "dark") == "dark" else "lower")
+    face, hm = face.refit(grid, hm, region, env)
     gray = gray_of(rgb)
     tex, valid, ppm = SD.rectify(gray, pose, face, grid, hm, mesh_pts=pts)
     sig = rd.get("hp_sigma_mm", 0.8) / pitch
@@ -117,41 +123,108 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
     fp_valid = face.footprint_mask(grid) & np.isfinite(hm)
     return {"face": face, "grid": grid, "hm": hm, "pose": pose, "tex": tex, "valid": valid, "ppm": ppm,
             "hp": hp, "pts": pts, "shift": shift, "shift_z": z, "gray": gray, "pmask": pmask, "fp_valid": fp_valid,
-            "face_candidates": cands}
+            "face_candidates": cands, "flatten_rings": fl_rings}
+
+
+def region_rings(face, frac):
+    """uv rings of a box given as fractions of the face extent, as seen in the sheets (x right, y down)."""
+    x0, y0, x1, y1 = frac
+    u0, u1 = face.lo[0] + x0 * (face.hi[0] - face.lo[0]), face.lo[0] + x1 * (face.hi[0] - face.lo[0])
+    v1, v0 = face.hi[1] - y0 * (face.hi[1] - face.lo[1]), face.hi[1] - y1 * (face.hi[1] - face.lo[1])
+    return [np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]])]
+
+
+def flatten_rings(face, rd):
+    """The region rebuilt to h (readings 'flatten'): True → the footprint, {'inset_mm'} → the footprint
+    shrunk (a table inside its bezel), {'region_frac'} → a box on the face (a patch on a sculpt)."""
+    import manifold3d as m3d
+    fl = rd.get("flatten", True)
+    if fl is True:
+        return face.footprint
+    if not fl:
+        return None
+    cs = SD.cross_section(face.footprint)
+    if "inset_mm" in fl:
+        cs = cs.offset(-fl["inset_mm"], m3d.JoinType.Round)
+    if "region_frac" in fl:
+        cs = cs ^ SD.cross_section(region_rings(face, fl["region_frac"]))
+    return [np.asarray(p) for p in cs.to_polygons()]
 
 
 def split_strokes(A, rd):
-    """Photo strokes → (letters mask, motif mask) per the reading: letters in the band [r0, r1] mm about
-    the face centre (or everything for a line layout), the motif inside/outside per the reading."""
+    """Stroke masks: from the AI mesh's soft relief, from the photo, and their combination (the relief says
+    where, the photo sharpens it near there). Returns {'relief', 'photo', 'both'} and the face centre."""
     g, face = A["grid"], A["face"]
-    src = rd.get("strokes_from", "relief")
     mode = "intaglio" if rd.get("polarity", "dark") == "dark" else "relief"
-    rel = SD.relief_strokes(A["hm"], A["fp_valid"], g.pitch, mode, thr_mm=rd.get("relief_thr_mm", 0.06),
-                            edge=rd.get("edge", 0.25))
+    fpv = A["fp_valid"]
+    if A.get("flatten_rings"):
+        fpv = fpv & SD._raster(A["flatten_rings"], g)
+    rel = SD.relief_strokes(A["hm"], fpv, g.pitch, mode, thr_mm=rd.get("relief_thr_mm", 0.06),
+                            edge=rd.get("edge", 0.25), absolute=rd.get("relief_absolute", False))
     pho = SD.strokes(A["hp"], A["valid"], rd.get("polarity", "dark"), thr=rd.get("thr", 1.0), pitch=g.pitch,
                      min_area=rd.get("min_area", 0.03), edge=rd.get("edge", 0.25))
-    if src == "relief":
-        st = rel
-    elif src == "photo":
-        st = pho
-    else:  # the relief says where, the photo sharpens it near there
-        st = rel | (pho & ndi.binary_dilation(rel, iterations=int(round(0.3 / g.pitch))))
-    A["relief_strokes"], A["photo_strokes"] = rel, pho
+    both = rel | (pho & ndi.binary_dilation(rel, iterations=int(round(0.3 / g.pitch))))
     U, V = g.centres()
     fp = face.footprint_mask(g)
-    cu, cv = rd.get("centre", (float(U[fp].mean()), float(V[fp].mean())))
-    rr = np.hypot(U - cu, V - cv)
-    letters = np.zeros_like(st)
-    band = None
+    centre = rd.get("centre", (float(U[fp].mean()), float(V[fp].mean())))
+    A["relief_strokes"], A["photo_strokes"] = rel, pho
+    return {"relief": rel, "photo": pho, "both": both}, centre
+
+
+def segment_mask(A, centre, seg):
+    """A word's strokes: the radial band [r0, r1] mm and the angular sector [a0, a1]° about the centre."""
+    g = A["grid"]
+    U, V = g.centres()
+    rr = np.hypot(U - centre[0], V - centre[1])
+    m = np.ones(g.shape, bool)
+    if "band_mm" in seg:
+        m &= (rr >= seg["band_mm"][0]) & (rr <= seg["band_mm"][1])
+    if "sector_deg" in seg:
+        a = np.degrees(np.arctan2(V - centre[1], U - centre[0]))
+        a0, a1 = seg["sector_deg"]
+        m &= ((a - a0) % 360) <= ((a1 - a0) % 360)
+    if "region_frac" in seg:
+        m &= SD._raster(region_rings(A["face"], seg["region_frac"]), g)
+    return m
+
+
+def build_one(mesh, A, rd):
+    """readings layers → (Setting, report, layouts, masks)."""
+    masks, centre = split_strokes(A, rd)
+    g, face = A["grid"], A["face"]
+    layers, layouts, taken = [], [], np.zeros(g.shape, bool)
     for L in rd.get("layers", []):
-        if L["kind"] == "lettering" and "band_mm" in L:
-            band = L["band_mm"]
-    if band:
-        letters = st & (rr >= band[0]) & (rr <= band[1])
-    motif = st & ~ndi.binary_dilation(letters, iterations=4)
-    if band and rd.get("motif_inside_band", True):
-        motif &= rr < band[0]
-    return st, letters, motif, (cu, cv)
+        if L["kind"] != "lettering":
+            continue
+        src = masks[L.get("from", "both")]
+        for seg in L.get("segments", [L]):
+            sm = src & segment_mask(A, centre, seg)
+            if sm.sum() * g.pitch ** 2 < 0.2:
+                print(f"lettering {seg['text']!r}: no strokes in its band", flush=True)
+                continue
+            lay = SD.fit_text(seg["text"], sm, g, seg.get("layout", "arc"), centre=seg.get("centre", centre),
+                              font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))))
+            taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | sm, iterations=int(round(0.25 / g.pitch)))
+            layouts.append(lay)
+            layers.append({"kind": "lettering", "layout": lay, "mode": L.get("mode", "intaglio"),
+                           **({"depth": L["depth"]} if "depth" in L else {})})
+    for L in rd.get("layers", []):
+        kind = L["kind"]
+        if kind == "lettering":
+            continue
+        if kind == "motif":
+            m = masks[L.get("from", "relief")] & ~taken
+            if "region_frac" in L:
+                m &= SD._raster(region_rings(face, L["region_frac"]), g)
+            m = SD.castable_mask(m, g.pitch)
+            layers.append({"kind": "motif", "rings": SD.mask_to_rings(m, g), "mode": L.get("mode", "intaglio"),
+                           **{k: L[k] for k in ("depth", "technique") if k in L}})
+        else:
+            layers.append(dict(L))
+    setting, rep = SD.build_detail(mesh, face, layers, flatten_face=A.get("flatten_rings") or False)
+    rep["layouts"] = [lay.to_json() for lay in layouts]
+    st = masks["both"] | masks["relief"]
+    return setting, rep, layouts, (st, taken, masks)
 
 
 # --- pictures ------------------------------------------------------------------------------------
@@ -216,8 +289,14 @@ def sheet(panels, labels, path, cell=480, cols=3, title=""):
 def stage_inspect(data, pid):
     mesh, rgb, alpha, rd = load_piece(data, pid)
     A = analyse(mesh, rgb, alpha, rd)
-    st, letters, motif, centre = split_strokes(A, rd)
+    masks, centre = split_strokes(A, rd)
+    st = masks["both"]
     g = A["grid"]
+    letters = np.zeros_like(st)
+    for L in rd.get("layers", []):
+        for seg in (L.get("segments", [L]) if L["kind"] == "lettering" else []):
+            letters |= st & segment_mask(A, centre, seg)
+    motif = st & ~letters
     hs = SD.hillshade(A["hm"], g.pitch)
     rgbm = np.stack([st * 255, letters * 255, motif * 255], -1)[::-1]
     full = Image.fromarray((rgb * 255).astype(np.uint8))
@@ -244,37 +323,6 @@ def stage_inspect(data, pid):
     return info
 
 
-def build_one(mesh, A, rd, centre_letters=None):
-    """readings layers → (Setting, report, layouts)."""
-    st, letters, motif, centre = split_strokes(A, rd)
-    g, face = A["grid"], A["face"]
-    layers, layouts = [], []
-    for L in rd.get("layers", []):
-        kind = L["kind"]
-        if kind == "lettering":
-            excl = np.zeros_like(letters)
-            for seg in L.get("segments", [L]):
-                # each word is fitted to the letter strokes the words before it did not take
-                lay = SD.fit_text(seg["text"], letters, g, seg.get("layout", "arc"), centre=centre,
-                                  font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))),
-                                  exclude=excl)
-                excl |= ndi.binary_dilation(SD._raster(lay.rings(), g), iterations=int(round(0.2 / g.pitch)))
-                layouts.append(lay)
-                layers.append({"kind": "lettering", "layout": lay, "mode": L.get("mode", "intaglio"),
-                               **({"depth": L["depth"]} if "depth" in L else {})})
-        elif kind == "motif":
-            m = SD.castable_mask(motif, g.pitch) if L.get("mode", "intaglio") == "intaglio" else \
-                SD.castable_mask(motif, g.pitch, web_min=SD.RULES["web_min"])
-            layers.append({"kind": "motif", "rings": SD.mask_to_rings(m, g), "mode": L.get("mode", "intaglio"),
-                           **({"depth": L["depth"]} if "depth" in L else {}),
-                           **({"technique": L["technique"]} if "technique" in L else {})})
-        else:
-            layers.append(dict(L))
-    setting, rep = SD.build_detail(mesh, face, layers, flatten_face=rd.get("flatten", True))
-    rep["layouts"] = [lay.to_json() for lay in layouts]
-    return setting, rep, layouts, (st, letters, motif)
-
-
 def cast_summary(mesh, path, kind="ring"):
     import castability as CA
     mesh.export(path)
@@ -285,11 +333,10 @@ def cast_summary(mesh, path, kind="ring"):
 
 
 def stage_build(data, pid):
-    import seats
     t0 = time.time()
     mesh, rgb, alpha, rd = load_piece(data, pid)
     A = analyse(mesh, rgb, alpha, rd)
-    setting, rep, layouts, (st, letters, motif) = build_one(mesh, A, rd)
+    setting, rep, layouts, (st, letters, masks) = build_one(mesh, A, rd)
     out = SD.apply(mesh, [setting])
     face, g = A["face"], A["grid"]
     res = {"id": pid, "pose": A["pose"].to_json(), "photo_px_per_mm": round(A["ppm"], 2), "build": rep,
@@ -334,7 +381,6 @@ def stage_build(data, pid):
 
 def stage_calibrate(data, pid):
     """Known answer: the designer's own detail vs the detail rebuilt on its melted head from its photo."""
-    import seats
     from melt import melt
     t0 = time.time()
     mesh, rgb, alpha, rd = load_piece(data, pid)
@@ -359,10 +405,11 @@ def stage_calibrate(data, pid):
     A["face"], A["grid"] = face, g  # same face frame: the comparison is cell by cell
     A["hm"] = SD.heightmap(melted, face, g)
     A["fp_valid"] = face.footprint_mask(g) & np.isfinite(A["hm"])
+    A["flatten_rings"] = A0["flatten_rings"]
     tex, valid, ppm = SD.rectify(A["gray"], A["pose"], face, g, A["hm"], mesh_pts=A["pts"])
     sig = rd.get("hp_sigma_mm", 0.8) / g.pitch
     A["hp"], A["valid"] = SD.highpass(tex, valid, sig), valid
-    setting, rep, layouts, (st, letters, motif) = build_one(melted, A, rd)
+    setting, rep, layouts, (st, letters, masks) = build_one(melted, A, rd)
     rebuilt = SD.apply(melted, [setting])
     depth = max([L.get("depth_mm", 0) for L in rep["layers"]] + [0.15])
     meas, smask, hm2 = SD.measure(rebuilt, face, g, min(depth, 0.3), mode=mode)

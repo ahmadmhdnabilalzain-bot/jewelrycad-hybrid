@@ -1,1 +1,1 @@
-{"stages": ["generate", "inspect", "calibrate"], "only": "", "note": "run 3: face search over directions, per-stroke plate cap; CB14 generated once (40 credits, cached)"}
+{"stages": ["generate", "inspect", "build", "calibrate"], "only": "CB13,CB14,CB08,rg112,stark", "note": "run 4: readings with lettering, flatten regions, refit surface (CB14 from the Tripo cache, 0 credits)"}

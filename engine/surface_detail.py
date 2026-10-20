@@ -141,6 +141,28 @@ class Face:
     def footprint_mask(self, grid) -> np.ndarray:
         return _raster(self.footprint, grid)
 
+    def refit(self, grid: "Grid", hm: np.ndarray, mask: np.ndarray, envelope: str = "upper",
+              thr: float = 0.05) -> tuple["Face", np.ndarray]:
+        """The reference surface h refitted to the heightmap cells in `mask` (a quadric added to h):
+        'upper' = the surface the cuts go into (an engraved table: cells under it are cuts), 'lower' = the
+        field a relief stands on, 'median' = robust middle. Returns (new face, heightmap over the new h)."""
+        U, V = grid.centres()
+        ok = mask & np.isfinite(hm)
+        u, v, w = U[ok], V[ok], hm[ok]
+        A = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v], 1)
+        coef, s = _robust_quadric(u, v, w)
+        if envelope in ("upper", "lower"):
+            sgn = 1.0 if envelope == "upper" else -1.0
+            for _ in range(4):
+                keep = sgn * (w - A @ coef) > -thr
+                if keep.sum() < 50:
+                    break
+                coef = np.linalg.lstsq(A[keep], w[keep], rcond=None)[0]
+        f = Face(self.c, self.n, self.e1, self.e2, self.coef + coef, self.footprint, self.lo, self.hi,
+                 float(s), self.face_mask)
+        dh = coef[0] + coef[1] * U + coef[2] * V + coef[3] * U * U + coef[4] * U * V + coef[5] * V * V
+        return f, hm - dh
+
     def to_json(self) -> dict:
         return {"c": self.c.round(4).tolist(), "n": self.n.round(4).tolist(), "e1": self.e1.round(4).tolist(),
                 "coef": self.coef.round(5).tolist(), "lo": self.lo.round(3).tolist(), "hi": self.hi.round(3).tolist(),
@@ -560,7 +582,8 @@ def rectify(gray: np.ndarray, pose: Pose, face: Face, grid: Grid, hmap: np.ndarr
 
 
 def relief_strokes(hm: np.ndarray, valid: np.ndarray, pitch: float, mode: str = "intaglio", sigma_mm: float = 1.0,
-                   thr_mm: float = 0.06, min_area: float = 0.05, edge: float = 0.25) -> np.ndarray:
+                   thr_mm: float = 0.06, min_area: float = 0.05, edge: float = 0.25,
+                   absolute: bool = False) -> np.ndarray:
     """Where the motif is, from the AI mesh's own soft relief: image-to-3D melts a 0.5 cut into a ≈ 0.1–0.3
     soft depression of the same layout (CB13's emblem and letters, a melted Rg112). Cells deeper (intaglio)
     or prouder (relief) than `thr_mm` against the local face (a blur that leaves the motif out)."""
@@ -573,6 +596,8 @@ def relief_strokes(hm: np.ndarray, valid: np.ndarray, pitch: float, mode: str = 
         mu = ndi.gaussian_filter(np.where(use, h, 0.0), sig) / den
         d = np.where(valid, h - mu, 0.0)
         use = valid & (np.abs(d) < thr_mm)
+    if absolute:  # h is already the surface the cuts go into (Face.refit 'upper') or the relief's field
+        d = np.where(valid, h, 0.0)
     m = (d < -thr_mm) if mode == "intaglio" else (d > thr_mm)
     m &= ndi.distance_transform_edt(valid) * pitch > edge
     m = ndi.binary_opening(m, structure=_disk(1))
@@ -1172,7 +1197,9 @@ def plate_thickness(mesh: trimesh.Trimesh, face: Face, uv, reach: float = 6.0) -
     out = np.full(len(uv), np.nan)
     for k, iv in enumerate(ivs):
         if iv:
-            out[k] = iv[0][1] - max(iv[0][0], 0.5)
+            # from h: the face is rebuilt to h (flatten), so a soft AI pit above the cut does not count
+            t_in = iv[0][0] if iv[0][0] > 0.5 + 0.6 else 0.5
+            out[k] = iv[0][1] - t_in
     return out
 
 
@@ -1205,8 +1232,10 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
     # order (seats.apply_settings): clear the soft face (cutters) → exact slab, reliefs, beads (retainers)
     # → engraving (post_cutters), so the cuts go into the new face and nothing fills them back
     bases, cutters, retainers, post, notes, rep = [], [], [], [], [], {"layers": []}
-    if flatten_face:
-        c, slab = flatten(face)
+    if flatten_face is not False and flatten_face is not None:
+        # True: the whole footprint; a list of uv rings: only there (a table inside its bezel, a monogram
+        # patch on a sculpted face that must keep its sculpt)
+        c, slab = flatten(face, None if flatten_face is True else flatten_face)
         cutters += c
         retainers += slab
     # metal under the face: caps the cut depth (D C12: ≥ 0.9 under the engraving)
