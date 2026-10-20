@@ -36,8 +36,11 @@ ID_TOL, WEIGHT_TOL = 0.05, 0.20
 
 
 def volume(mesh):
-    import weight
-    return weight.volume_mm3(mesh)
+    """Union volume (mm³) by engine/castability.py's repair-lite + manifold3d union, the same path for the designer
+    file (often several overlapping shells, CONVENTIONS §7) and ours; sprues/supports are not removed."""
+    import castability
+    rep, _ = castability.analyse(np.asarray(mesh.triangles, np.float64))
+    return float(rep['checks']['weight']['volume_mm3'])
 
 
 def bottom_section_mm2(mesh):

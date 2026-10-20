@@ -56,7 +56,7 @@ def stage_sheets(a):
         bank = z["descs"], [tuple(int(x) for x in p) for p in z["params"]]
         c["silhouette"] = J.silhouette_match(bank, mask)
         C.PAIRS.setdefault(c["stl"], ("rosegold" if c["metal"] == "rose" else "", "ring", [], c["photo"], 1))
-        C.sheet(Args, c, os.path.join(a.out, "sheets", f"{c['id']}.jpg"), c["silhouette"])
+        C.sheet(Args, {**c, "photo": c["stl"]}, os.path.join(a.out, "sheets", f"{c['id']}.jpg"), c["silhouette"])
     with open(os.path.join(a.out, "key.json"), "w") as f:
         json.dump(comps, f, indent=1)
     print(len(comps), "sheets in", os.path.join(a.out, "sheets"))
