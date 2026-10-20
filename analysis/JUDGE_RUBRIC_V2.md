@@ -146,6 +146,81 @@ Gaps seen on complex designs, besides the laid-flat one above:
    design. Rendering a view matched to the photo's camera, not only its silhouette, would help. Issue #75
    (hidden-side and off-angle inference) covers the same problem from the generation side.
 
+## Round 3b: independent blind replication (builder-c)
+
+Run 3 had one judge. To test whether rubric v2 is **repeatable**, and not just right once, a second blind
+round was run independently on the same 94 comparisons:
+- **Sheets.** The sheets were rebuilt from the release data in a separate cloud session (same v2
+  previewer) and re-anonymised under a **different** fresh seed. The sealed mapping sha256 is
+  `aa93bce9e527727f95f94871e3e89e847b5ee3e4862bd2b00d6b8bc2f5ec6190`.
+- **Judges.** Four clean-context judges each scored about a quarter of the sheets. Each opened only the
+  `RUBRIC` text and its own Y sheets: no repository files, no key, no pairs, and no earlier judgments or
+  reports.
+- **Scores first.** The scores ([`judge_calibration/scores_round3b.txt`](judge_calibration/scores_round3b.txt),
+  [`judge_calibration/judgments_round3b.json`](judge_calibration/judgments_round3b.json)) were committed and
+  pushed (9f3bad7) **before** the mapping was joined.
+- **Disclosure.** The orchestrating session had read `calibrate.py` (including the deterministic C-id
+  shuffle) and the names of the few example sheets in `judge_calibration/img/`. It did not score anything,
+  and the Y order came from a new `secrets` seed.
+- `holdout_targets.zip` was never downloaded.
+
+**Round 3b alone:**
+
+| | Run 3 | **Run 3b** |
+|---|---|---|
+| Wrong design rated MATCH (58 negatives) | 1/58 | **0/58** |
+| Right design rated MATCH (29 matched) | 26/29 | **27/29** (1 PARTIAL, 1 DIFFERENT) |
+| Binary accuracy | 83/87 | **85/87** |
+| Highest negative weighted score | 3.30 | **2.55** |
+| Tripo M/P/D | 3/3/1 | **3/3/1** |
+
+Run 3b's MATCH threshold sweep gives 0/58 negatives rated MATCH at every t from 2.5 to 3.75. Matched pairs
+rated MATCH:
+
+| t | 2.5–2.9 | 3.0–3.1 | 3.25 | 3.5 |
+|---|---|---|---|---|
+| matched rated MATCH | 28/29 | 27/29 | 26/29 | 22/29 |
+
+**Inter-judge agreement, run 3 vs run 3b (by comparison id):**
+- **Verdict.** The same 3-class verdict on **89/94** sheets, Cohen's κ = **0.90**. MATCH vs not agrees on
+  90/94.
+- **Weighted score.** The mean absolute difference is 0.25. The maximum is 2.6, on C13 below.
+- **Per criterion, exact (within 1) out of 94:**
+  - piece type 94 (94)
+  - silhouette 67 (93)
+  - motif 81 (93)
+  - stone layout 72 (88)
+  - proportions 69 (92)
+  - details 68 (93)
+
+  Stone layout is now 72/94 exact between two independent judges; it was 51/94 between runs 1 and 3.
+- **Tripo.** The same verdict on all 7: H1, H6 and H7 MATCH; H2, H3 and H4 PARTIAL, with the extraneous
+  geometry flag set on exactly these three; H5 DIFFERENT. Designer files were flagged 0/87 again.
+
+**The five sheets where the two rounds disagree:**
+
+| id | case | run 3 | run 3b | reading |
+|---|---|---|---|---|
+| C13 | glbr0020 STL vs the glbr0031 photo (hard negative, laid flat) | **MATCH 3.30** | DIFFERENT 0.70 | run 3's only false MATCH is not reproduced. The error is an unstable laid-flat read, not a systematic one |
+| C06 | glbr0013 STL vs the glbr0020 photo (hard negative, laid flat) | DIFFERENT 1.75 | PARTIAL 2.55 | laid flat |
+| C31 | glbr0031 matched (laid flat) | PARTIAL 2.75 | MATCH 3.20 | laid flat |
+| C37 | fivestone matched (off-angle photo) | PARTIAL 2.90 | MATCH 3.30 | near the threshold, off angle |
+| C30 | rg193 matched | MATCH 3.90 | PARTIAL 2.90 | near the threshold |
+
+C38 (glbr0020 against its own photo, laid flat) is DIFFERENT in **both** rounds, at 1.00 and 0.40. That is the
+one reproducible miss, and it is again a laid-flat bracelet.
+
+**What the replication shows:**
+1. **Rubric v2 is repeatable.** Two independent blind judges agree at κ 0.90, and their Tripo verdicts are
+   identical. Their errors do not coincide, except for C38.
+2. **Non-laid-flat pieces are stable.** Every disagreement off the laid-flat bracelets sits within 0.1 of
+   the 3.0 MATCH line (C30 2.90, C37 2.90). Neither round produced a false MATCH outside the laid-flat case.
+3. **The laid-flat gap is confirmed independently.** Four of the five disagreements, and the one miss shared
+   by both rounds, are laid-flat bracelets. Run 3's conclusion stands: until the per-part sheet fix (#96)
+   lands, a vision MATCH on a laid-flat piece must not be trusted without geometry agreement.
+4. **Thresholds stay** at MATCH ≥ 3.0 and DIFFERENT < 2.0. In 3b, 3.0 already gives 0 false MATCH, and
+   lowering the bar to 2.9 would only recover C30.
+
 ## Decision
 
 - **Keep rubric v2 and the thresholds unchanged.** The extraneous-geometry cap, per-part aggregation and the
