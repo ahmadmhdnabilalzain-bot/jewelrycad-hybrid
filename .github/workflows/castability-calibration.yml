@@ -2,6 +2,7 @@
 # STL (release training-data-v1) and the 7 raw Tripo GLBs (release phase0-tripo), as shipped (out/) and after
 # engine/repair.py as the Phase 1 pipeline sees them (out_repaired/). Sharded over Ubicloud runners; each shard
 # uploads its reports as an artifact. Training data only: never touches the blind holdout. No paid APIs.
+# A push that changes this file runs it on that branch (workflow_dispatch only reaches it once it is on main).
 name: castability-calibration
 
 on:
