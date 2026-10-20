@@ -7,11 +7,10 @@ usage: uv run python tools/score_multiview.py <ai.glb> <target.stl> <input.png> 
 2. Align each: tools/score_phase0.align (PCA frames × 24 axis flips, then ICP), on 100k surface samples; the
    candidate with the lowest chamfer is kept (all are reported in scale_tried).
 3. Metrics (tools/score_phase0.score): chamfer mm, Hausdorff-95, F@0.2/0.5/1.0, all points.
-4. Photo direction: Tripo puts the input view on one axis of the GLB. The axis is found from the mesh alone:
-   the ±X/±Y/±Z orthographic silhouette that best matches the preprocessed input's mask (IoU; handedness
-   kept, so front and back differ; ties → +Z, glTF's front). With --view-from, the direction found on another
+4. Photo direction: the direction (400 on a sphere × camera rolls of ±30°) whose orthographic silhouette of
+   the AI mesh best matches the preprocessed input's mask (IoU; never mirrored, so front and back differ). With --view-from, the direction found on another
    GLB of the same photo is used (both routes of one photo then share one split). The direction is carried
-   into the target frame by the alignment. An axis is an approximation of a 3/4 product shot.
+   into the target frame by the alignment. Orthographic: the photo's perspective is ignored.
 5. Hidden side: target surface samples that are not visible from the photo direction (back-facing, or
    occluded in a z-buffer of the target seen from that direction) → recall@0.5/1.0 and mean target→AI distance there,
    next to the same numbers on the visible part. Also the far half (behind the centre along the view).
@@ -57,46 +56,81 @@ def hole(mesh):
         return None
 
 
-def mask_of(png, size=128):
+SIZE = 96
+
+
+def _square(a, size=SIZE):
+    """Crop a boolean image to its content, pad to a square (aspect kept), resize."""
+    ys, xs = np.nonzero(a)
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    h, w = a.shape
+    n = max(h, w)
+    sq = np.zeros((n, n), bool)
+    sq[(n - h) // 2:(n - h) // 2 + h, (n - w) // 2:(n - w) // 2 + w] = a
+    return np.asarray(Image.fromarray(sq.astype(np.uint8) * 255).resize((size, size), Image.BILINEAR)) > 127
+
+
+def mask_of(png):
     im = Image.open(png)
     a = np.asarray(im.convert('RGBA'))[..., 3] > 127 if im.mode in ('RGBA', 'LA', 'P') else \
         np.asarray(im.convert('L')) < 245
-    ys, xs = np.nonzero(a)
-    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    return np.asarray(Image.fromarray(a.astype(np.uint8) * 255).resize((size, size))) > 127
+    return _square(a)
 
 
-# view from +axis toward the object: (right, up) image axes as (axis index, sign); glTF is Y-up
-VIEWS = {'+z': ((0, 1), (1, 1)), '-z': ((0, -1), (1, 1)), '+x': ((2, -1), (1, 1)), '-x': ((2, 1), (1, 1)),
-         '+y': ((0, 1), (2, -1)), '-y': ((0, 1), (2, 1))}
+def screen(d, angle=0.0):
+    """(right, up) of an orthographic camera at +d looking at the object, up = the mesh's +Y (glTF up)
+    projected on the image plane (or -Z when looking straight down/up), rolled by angle (rad)."""
+    up = np.array([0.0, 1.0, 0.0]) if abs(d[1]) < 0.95 else np.array([0.0, 0.0, -np.sign(d[1])])
+    up = up - d * (up @ d)
+    up /= np.linalg.norm(up)
+    right = np.cross(up, d)  # right × up = d (toward the camera): a right-handed screen, never mirrored
+    c, s_ = np.cos(angle), np.sin(angle)
+    return c * right + s_ * up, -s_ * right + c * up
 
 
-def silhouette(pts, view, size=128):
-    """Orthographic silhouette of surface samples seen from the named direction, cropped to its bbox."""
+def silhouette(pts, d, angle=0.0, size=SIZE):
     from scipy import ndimage
-    (ri, rs), (ui, us) = VIEWS[view]
-    u, v = pts[:, ri] * rs, pts[:, ui] * us
-    u = (u - u.min()) / (np.ptp(u) + 1e-9)
-    v = (v - v.min()) / (np.ptp(v) + 1e-9)
-    img = np.zeros((size, size), bool)
-    img[((1 - v) * (size - 1)).astype(int), (u * (size - 1)).astype(int)] = True
+    r, u = screen(d, angle)
+    x, y = pts @ r, pts @ u
+    n = max(np.ptp(x), np.ptp(y)) + 1e-9
+    big = size * 2
+    img = np.zeros((big, big), bool)
+    img[((y.max() - y) / n * (big - 1)).astype(int), ((x - x.min()) / n * (big - 1)).astype(int)] = True
     img = ndimage.binary_closing(ndimage.binary_dilation(img, iterations=2), iterations=3)
-    return img
+    return _square(img, size)
 
 
-def view_axis(ai_mesh, input_png):
-    """The GLB axis (unit vector, AI frame) the photo was taken from, by silhouette IoU with the input mask."""
+def iou(a, b):
+    return float((a & b).sum() / max(1, (a | b).sum()))
+
+
+def sphere(n):
+    i = np.arange(n) + 0.5
+    phi, th = np.arccos(1 - 2 * i / n), np.pi * (1 + 5 ** 0.5) * i
+    return np.c_[np.cos(th) * np.sin(phi), np.cos(phi), np.sin(th) * np.sin(phi)]
+
+
+def view_axis(ai_mesh, input_png, n_dirs=400, rolls=np.radians(np.arange(-30, 31, 10))):
+    """The direction (unit vector, AI frame) the photo was taken from: the orthographic silhouette of the AI
+    mesh that best matches the input's mask (IoU) over n_dirs directions × small camera rolls (product shots
+    are upright; Tripo meshes are Y-up). The silhouette is never mirrored, so a direction and its opposite
+    differ unless the piece is mirror-symmetric; the IoU of the opposite direction is reported as a check."""
     m = mask_of(input_png)
-    pts = trimesh.sample.sample_surface(ai_mesh, 60_000, seed=1)[0]
-    best = {}
-    for name in VIEWS:
-        sil = silhouette(pts, name)
-        # no mirroring: opposite views are mirror images, so the handedness is what tells front from back
-        best[name] = round(float((sil & m).sum() / max(1, (sil | m).sum())), 3)
-    name = max(best, key=lambda k: (best[k], k == '+z'))  # ties → +z, glTF's front
-    d = np.zeros(3)
-    d[AXES[name][0]] = AXES[name][1]
-    return d, name, best
+    pts = trimesh.sample.sample_surface(ai_mesh, 30_000, seed=1)[0]
+    pts = pts - pts.mean(0)
+    best = (-1, None, 0.0)
+    for d in sphere(n_dirs):
+        for a in rolls:
+            v = iou(silhouette(pts, d, a), m)
+            if v > best[0]:
+                best = (v, d, a)
+    v, d, a = best
+    opp = max(iou(silhouette(pts, -d, r), m) for r in rolls)
+    axes = {k: round(max(iou(silhouette(pts, np.eye(3)[i] * sg, r), m) for r in rolls), 3)
+            for k, (i, sg) in AXES.items()}
+    info = {'view_dir_ai': np.round(d, 3).tolist(), 'view_roll_deg': round(float(np.degrees(a))),
+            'view_iou': round(v, 3), 'view_iou_opposite': round(opp, 3), 'axis_iou': axes}
+    return d, info
 
 
 def visible(pts, normals, d, buf, px=0.1, tol=0.15):
@@ -173,15 +207,17 @@ def score(ai_path, target_path, input_png, view_from=None, overlay=None, seed=0)
     # photo direction in the AI frame (this mesh, or the reference GLB of the same photo), then in the target frame
     if view_from:
         ref = load(view_from)
-        d_ai, name, ious = view_axis(ref, input_png)
+        d_ai, vinfo = view_axis(ref, input_png)
         ra = trimesh.sample.sample_surface(ref, N, seed=seed)[0]
         R = fit(ref, ra, b, h_t)[1][:3, :3]
     else:
-        d_ai, name, ious = view_axis(ai, input_png)
+        d_ai, vinfo = view_axis(ai, input_png)
         R = T[:3, :3]
     d = R @ d_ai
     d /= np.linalg.norm(d)
-    res.update({'view_axis': name, 'view_iou': ious, 'view_dir_target': np.round(d, 3).tolist()})
+    # check, independent of the AI mesh: the designer piece seen from that direction vs the photo's mask
+    t_iou = max(iou(silhouette(b[::3] - b.mean(0), d, r), mask_of(input_png)) for r in np.radians(np.arange(-180, 180, 10)))
+    res.update({**vinfo, 'view_dir_target': np.round(d, 3).tolist(), 'target_view_iou': round(t_iou, 3)})
     db = cKDTree(moved).query(b)[0]  # target → AI distance at each target sample
     vis = visible(b, bn, d, trimesh.sample.sample_surface(tg, 600_000, seed=seed + 7)[0])
     far = (b - b.mean(0)) @ d < 0
