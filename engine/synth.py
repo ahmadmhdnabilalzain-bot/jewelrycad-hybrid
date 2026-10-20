@@ -675,7 +675,9 @@ class Builder:
         if kind in ("finding.bail", "finding.jump_ring"):
             parts = F.flat_ring_bail(self.p["finding"]["chain_width"], karat=k,
                                      with_jump_ring=kind == "finding.jump_ring")
-            frame = S.frame_at([0, top_y - 0.3, z_mid], [0, 0, 1], [1, 0, 0])
+            v = S.manifold_to_trimesh(_union(self.adds)).vertices  # attach at the body's real top point
+            top = v[np.argmax(v[:, 1])]
+            frame = S.frame_at([float(top[0]), float(top[1]) - 0.3, float(top[2])], [0, 0, 1], [1, 0, 0])
         else:
             parts = [F.post_seat(karat=k)]
             frame = S.frame_at([0, 0, 0.0], [0, 0, 1], [1, 0, 0])
@@ -1152,11 +1154,12 @@ def check_recommend(case: dict, b: Built) -> dict:
         return {"status": "not_run", "checks": {"reason": "engine/recommend.py could not be imported"}}
     spec = ds.finalize(ds.from_dict(b.spec))
     p = sample_params(case)
-    kw = {"us_size": p["us"]} if "us" in p else {"id_mm": b.truth.get("id_mm")} if "id_mm" in b.truth else {}
+    us = p.get("us_to", p.get("us"))  # the ordered size: a resized ring is ordered at its new size
+    kw = {"us_size": us} if us is not None else {"id_mm": b.truth.get("id_mm")} if "id_mm" in b.truth else {}
     rec = rec_mod.recommend(spec, karat=p.get("karat", 18), **kw)
     checks = {}
     if case["piece"] == "piece.ring":
-        want = SH.ring_size_to_id(us=p["us"])
+        want = SH.ring_size_to_id(us=us)
         got = float(rec.size["id_mm"])
         checks["id_ok"] = abs(got - want) <= 0.01
         checks["id"] = [round(got, 3), round(want, 3)]
