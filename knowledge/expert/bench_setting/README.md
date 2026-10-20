@@ -219,11 +219,11 @@ What each rule was compared with (`compared_with` column):
 | Abbreviation | What it is |
 |---|---|
 | **D** | the designer files: `analysis/CONVENTIONS.md` §3–4 and `analysis/pairs/GROUP_*.md` |
-| **GS** | `knowledge/expert/gems_settings/` (PR #16, open) |
-| **MC** | `knowledge/expert/metals_casting/` (PR #13, open) |
-| **OR** | the old-repo pointers in `analysis/OLD_REPO_ASSESSMENT.md` §A7–A13 and §B (PR #4, open), re-read at the source (GIA, Stuller, Formlabs) rather than from the old repo's copies |
+| **GS** | `knowledge/expert/gems_settings/` (PR #16) |
+| **MC** | `knowledge/expert/metals_casting/` (PR #13) |
+| **OR** | the old-repo pointers in `analysis/OLD_REPO_ASSESSMENT.md` §A7–A13 and §B (PR #4), re-read at the source (GIA, Stuller, Formlabs) rather than from the old repo's copies |
 
-GS and MC were not yet merged; they were read from their PR branches.
+GS and MC were compared on their PR branches. Both have since merged; the merge changed none of the rows cited here (metals_casting only reworded its README and its vent row).
 
 | File | AGREES | CONFLICTS | NEW |
 |---|---|---|---|
