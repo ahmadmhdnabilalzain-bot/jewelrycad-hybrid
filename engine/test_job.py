@@ -118,7 +118,7 @@ def install_fakes():
         def summary(self):
             return {'saved_pct': 100 * self.frac}
 
-    def versions(mesh, karat='18k', category=None, piece_type=None):
+    def versions(mesh, karat='18k', category=None, piece_type=None, spec=None):
         CALLS.append(('lighten', karat))
         light = mesh.copy()
         return {'recommended': Res(mesh, 0.0), 'lightest': Res(light, 0.3)}
