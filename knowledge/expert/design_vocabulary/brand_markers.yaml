@@ -1,0 +1,397 @@
+# Branded / iconic design markers: FLAG ONLY, NEVER REFUSE (founder decision 2026-10-20).
+# The engine raises a resemblance flag + logs the user's acknowledgment; it never blocks a design.
+#
+# How to flag: no single generic element is distinctive (courts agree: Yurman v. PAJ 2001; China's 2020
+# invalidation of VCA's 3D clover mark). Flag on a COMBINATION: count how many `distinctive` elements the
+# DesignSpec matches. all matched -> confidence = ceiling; partial -> one step lower; only `generic`
+# elements -> no flag. Word marks (engraved brand text) are flagged on OCR text alone.
+# confidence ladder: info < low < medium < high.
+#
+# Legal facts below are search-snippet level and NOT legal advice; legal work is deferred (README).
+schema_version: 1
+
+sources:    # brand-specific sources (merged with sources.yaml by check_vocabulary.py)
+  sothebys.love: {title: "Sotheby's: The Cartier LOVE bracelet: everything you need to know", url: "https://www.sothebys.com/en/articles/the-cartier-love-bracelet-everything-you-need-to-know", tier: A, access: snippet}
+  tfl.love_protection: {title: "The Fashion Law: The enduring appeal of the Cartier Love bracelet and the legal protections behind it", url: "https://www.thefashionlaw.com/the-enduring-appeal-of-the-cartier-love-bracelet-and-the-legal-protections-behind-it/", tier: B, access: snippet}
+  tfl.cartier_marseille: {title: "The Fashion Law: Cartier prevails in fight over rights in its Love, Nail jewelry", url: "https://www.thefashionlaw.com/cartier-lands-win-in-lawsuit-over-its-rights-in-coveted-love-nail-jewelry", tier: B, access: snippet}
+  knobbe.cartier_wholesale: {title: "Knobbe: Cartier v. Wholesale Jewelry (SDNY 18-cv-6499)", url: "https://www.knobbe.com/blog/loves-me-not-wholesale-jewelry-inc-hit-infringement-cartier-trademarks-and-love/", tier: A, access: snippet}
+  opulent.love_fit: {title: "Opulent Jewelers: How a Cartier Love bracelet should fit", url: "https://www.opulentjewelers.com/blog/how-a-cartier-love-bracelet-should-fit/", tier: C, access: snippet}
+  cartier.jul: {title: "Cartier: Juste un Clou jewellery", url: "https://www.cartier.com/en-ae/juste-un-clou.html", tier: A, access: snippet}
+  twoluxury.jul: {title: "2luxury2: New Juste un Clou, Cartier & Aldo Cipullo", url: "https://www.2luxury2.com/new-juste-un-clou-for-cartier-aldo-cipullo-new-york-city-in-the-70s/", tier: B, access: snippet}
+  jck.trinity: {title: "JCK: Cartier Trinity Miami pop-up", url: "https://www.jckonline.com/editorial-article/cartier-trinity-miami-pop-up/", tier: B, access: snippet}
+  bazaar.trinity100: {title: "Harper's Bazaar SG: 100 years of Trinity", url: "https://www.harpersbazaar.com.sg/jewels-watches/jewellery/deep-dive-100-years-trinity-cartier", tier: B, access: snippet}
+  wiki.russian_ring: {title: "Wikipedia: Russian wedding ring", url: "https://en.wikipedia.org/wiki/Russian_wedding_ring", tier: B, access: snippet}
+  sothebys.cartier_icons: {title: "Sotheby's: Icons of design: Cartier jewelry", url: "https://www.sothebys.com/en/articles/icons-of-design-cartier-jewelry", tier: A, access: snippet}
+  quillpad.panthere: {title: "Quill & Pad: Why is the panther Cartier's pet animal", url: "https://quillandpad.com/2015/08/04/why-is-the-panther-cartiers-pet-animal-thank-jeanne-toussaint/", tier: B, access: snippet}
+  peak.clash: {title: "The Peak SG: Clash de Cartier", url: "https://www.thepeakmagazine.com.sg/watch-jewellery/cartier-clash-de-cartier-volume", tier: B, access: snippet}
+  jurist.tiffany_costco: {title: "Jurist: Appeals court overturns $21M judgment against Costco (Tiffany)", url: "https://www.jurist.org/news/2020/08/federal-appeals-court-overturns-21-million-judgment-against-costco-in-tiffany-trademark-infringement-case/", tier: A, access: snippet}
+  nj.tiffany_costco_settle: {title: "National Jeweler: Tiffany, Costco settle long-standing lawsuit", url: "https://www.nationaljeweler.com/articles/10007-tiffany-costco-settle-long-standing-lawsuit", tier: B, access: snippet}
+  tushnet.tiffany: {title: "Tushnet: Tiffany's blues: Costco gets a trial", url: "https://tushnet.com/2020/08/21/tiffanys-blues-costco-gets-a-trial-on-sales-of-tiffany-rings-with-tiffany-setting/", tier: A, access: snippet}
+  je.tiffany_t: {title: "The Jewellery Editor: New Tiffany T collection", url: "https://www.thejewelleryeditor.com/2014/09/new-tiffany-t-jewellery-collection-rings-bracelets-cuffs/", tier: B, access: snippet}
+  tiffany.hardwear: {title: "Tiffany: HardWear link bracelet", url: "https://www.tiffany.com/jewelry/bracelets/tiffany-hardwear-link-bracelet-GRP11085", tier: A, access: snippet}
+  tiffany.rtt_press: {title: "Tiffany press: Return to Tiffany", url: "https://press.tiffany.com/the-collections/return-to-tiffany/", tier: A, access: snippet}
+  galerie.bone_cuff: {title: "Galerie: Elsa Peretti Bone Cuff history", url: "https://galeriemagazine.com/tiffany-elsa-peretti-bone-cuff-anniversary-history/", tier: B, access: snippet}
+  mfa.open_heart: {title: "MFA Boston: Open Heart (Peretti)", url: "https://www.mfa.org/node/118886", tier: A, access: snippet}
+  timetide.serpenti: {title: "Time+Tide: The long and winding history of the Bulgari Serpenti", url: "https://timeandtidewatches.com/?p=5927", tier: B, access: snippet}
+  bulgari.serpenti: {title: "Bulgari heritage: Serpenti", url: "https://www.bulgari.com/en-gb/bvlgari-heritage/serpenti", tier: A, access: snippet}
+  chinaip.serpenti: {title: "China IP Law Update: Bulgari invalidates hijacker's Serpenti snake-head mark", url: "https://www.chinaiplawupdate.com/2021/04/bulgari-wins-at-beijings-intellectual-property-court-invalidating-hijackers-serpenti-snake-head-trademark/", tier: A, access: snippet}
+  marks.serpenti_jp: {title: "Marks IP Law: BVLGARI defeated in TM opposition (Serpent Eternel)", url: "https://blog.marks-iplaw.jp/2024/10/05/bvlgari-serpenti-vs-serpent-eternel/", tier: A, access: snippet}
+  bulgari.bzero1: {title: "Bulgari: B.zero1 ring", url: "https://www.bulgari.com/en-us/356348.html", tier: A, access: snippet}
+  jna.divas: {title: "JNA: Bulgari reinvents Divas' Dream line", url: "https://news.jewellerynet.com/en/jnanews/news/23352/081219-Bulgari-reinvents-Divas-Dream-line", tier: B, access: snippet}
+  vca.alhambra_history: {title: "Van Cleef & Arpels: History of the Alhambra collection", url: "https://www.vancleefarpels.com/mc/en/the-maison/articles/history-of-the-alhambra-collection.html", tier: A, access: snippet}
+  sothebys.alhambra: {title: "Sotheby's: The history of the iconic Van Cleef Alhambra", url: "https://www.sothebys.com/en/articles/the-history-of-the-iconic-van-cleef-alhambra", tier: A, access: snippet}
+  knobbe.vca_niceice: {title: "Knobbe: Van Cleef & Arpels v. Nice Ice Fine Jewelers", url: "https://www.knobbe.com/blog/van-cleef-arpels-v-nice-ice-fine-jewelers/", tier: A, access: snippet}
+  tfl.richemont_silversmiths: {title: "The Fashion Law: Richemont sues Silversmiths amid surge in VCA fakes", url: "https://www.thefashionlaw.com/richemont-sues-silversmiths-amid-surge-in-van-cleef-arpels-fakes/", tier: B, access: snippet}
+  chinaip.vca_clover: {title: "China IP Law Update: Beijing IP Court affirms invalidation of VCA 3D mark", url: "https://www.chinaiplawupdate.com/2020/07/beijing-intellectual-property-court-affirms-invalidation-of-van-cleef-arpels-chinese-3d-jewelry-trademark/", tier: A, access: snippet}
+  vca.timeline_2000s: {title: "Van Cleef & Arpels timeline: 2000s", url: "https://www.vancleefarpels.com/us/en/the-maison/timeline/2000s.html", tier: A, access: snippet}
+  opulent.vca: {title: "Opulent Jewelers: Van Cleef & Arpels collections", url: "https://www.opulentjewelers.com/pages/van-cleef-arpels-collections", tier: C, access: snippet}
+  phaidon.yurman: {title: "Phaidon: The story behind David Yurman's Cable bracelet", url: "https://www.phaidon.com/blogs/stories/the-story-behind-david-yurmans-cable-bracelet", tier: B, access: snippet}
+  case.yurman_paj: {title: "Yurman Design v. PAJ, 262 F.3d 101 (2d Cir. 2001)", url: "https://case-law.vlex.com/vid/262-f-3d-101-594919890", tier: A, access: snippet}
+  rapaport.yurman_mejuri: {title: "Rapaport: David Yurman, Mejuri settle copyright lawsuits", url: "https://rapaport.com/news/david-yurman-mejuri-settle-copyright-lawsuits/", tier: B, access: snippet}
+  worldtempus.happy: {title: "WorldTempus: The origins of Happy Diamonds by Chopard", url: "https://en.worldtempus.com/article/watch-knowledge/origins-happy-diamonds-chopard-chopard-79696.html", tier: B, access: snippet}
+  messika.move: {title: "Messika: Iconic Move", url: "https://www.messika.com/en/iconic-move", tier: A, access: snippet}
+  boucheron.quatre: {title: "Boucheron: The Quatre icon", url: "https://www.boucheron.com/gb/our-maison/the-sense-of-style/the-quatre-icon", tier: A, access: snippet}
+  je.coco_crush: {title: "The Jewellery Editor: Chanel Coco Crush rings and cuffs", url: "https://www.thejewelleryeditor.com/2015/04/chanel-jewellery-new-coco-crush-rings-cuffs-gold/", tier: B, access: snippet}
+  jdl.chaine_ancre: {title: "Journal du Luxe: Chaine d'Ancre, une success story Hermes", url: "https://www.journalduluxe.fr/fr/hbjo/chaine-d-ancre-une-success-story-hermes", tier: B, access: snippet}
+  pandora.history: {title: "Pandora: History", url: "https://au.pandora.net/en/discover/pandora-world/about-pandora/history/", tier: A, access: snippet}
+  nj.john_hardy_naga: {title: "National Jeweler: John Hardy's reimagined dragon", url: "https://www.nationaljeweler.com/articles/12649-piece-of-the-week-john-hardy-s-reimagined-dragon", tier: B, access: snippet}
+  robb.winston_cluster: {title: "Robb Report SG: Harry Winston Winston Cluster wreath", url: "https://robbreport.com.sg/harry-winston-xlarge-winston-cluster-wreath/", tier: B, access: snippet}
+  graff.butterfly: {title: "Graff: Butterfly", url: "https://www.graff.com/uk-en/Graff-Butterfly.html", tier: A, access: snippet}
+  wmag.debeers_lotus: {title: "W Magazine: De Beers Enchanted Lotus", url: "https://wmagazine.com/fashion/de-beers-enchanted-lotus-collection", tier: B, access: snippet}
+  piaget.possession: {title: "Piaget: Possession collection", url: "https://www.piaget.com/hk-en/possession-collection", tier: A, access: snippet}
+  aeworld.nudo: {title: "AE World: Pomellato Nudo 20th anniversary", url: "https://aeworld.com/watches-jewellery/jewellery/a-modern-icon-pomellatos-nudo-collection-celebrates-its-20th-anniversary/", tier: B, access: snippet}
+  mikimoto.story: {title: "Mikimoto: Brand story", url: "https://www.mikimoto.com/jp_en/brand-story", tier: A, access: snippet}
+  museum_ie.claddagh: {title: "National Museum of Ireland: Claddagh rings", url: "https://www.museum.ie/en-IE/Collections-Research/Folklife-Collections/Folklife-Collections-List-(1)/Other/Curators-Choice/Claddagh-Rings", tier: A, access: snippet}
+  britishmuseum.fede: {title: "British Museum: fede/gimmel ring H_1959-0209-40", url: "https://www.britishmuseum.org/collection/object/H_1959-0209-40", tier: A, access: snippet}
+  je.napoleon_ring: {title: "The Jewellery Editor: Napoleon and Josephine's engagement ring sells for almost US$1m", url: "https://www.thejewelleryeditor.com/whats-on/auctions/napoleons-engagement-ring-goes-under-the-hammer-2/", tier: B, access: snippet}
+  mentalfloss.tennis: {title: "Mental Floss: Why is it called a tennis bracelet", url: "https://www.mentalfloss.com/culture/fashion-beauty/tennis-bracelet-origins", tier: B, access: snippet}
+  jck.evert: {title: "JCK: Chris Evert / Monica Rich Kosann", url: "https://www.jckonline.com/editorial-article/chris-evert-monica-rich-kosann/", tier: B, access: snippet}
+  berganza.eternity: {title: "Berganza: Eternity rings, a brief history", url: "https://www.berganza.com/feature-eternity_rings__a_brief_history.html", tier: B, access: snippet}
+  lang.signet: {title: "Lang Antiques: Signet rings", url: "https://www.langantiques.com/university/signet-rings/", tier: B, access: snippet}
+
+markers:
+  cartier.love:
+    brand: Cartier
+    design: LOVE (bracelet, ring)
+    introduced: {year: 1969, designer: Aldo Cipullo}
+    piece_types: [bracelet.bangle.hinged, ring.band]
+    distinctive: ["flat-profile rigid OVAL band with low raised rims", "row of evenly spaced flat slotted screw-head motifs on the outer face", "two functional screw closures at diametrically opposed points (Classic, ~6.1 wide; Small ~3.65 with 1 screw + hinge)"]
+    generic: ["plain oval bangle", "flat band", "a single screw motif", "hinged bangle"]
+    ceiling: high
+    legal: "US registrations (1977, renewed 2007; 1985) cover 'a bracelet with simulated screws around it and two real screws at the opening'; Marseille court (reported Jan 2025) held LOVE and Juste un Clou original and protectable."
+    sources: [sothebys.love, tfl.love_protection, tfl.cartier_marseille, knobbe.cartier_wholesale, opulent.love_fit]
+    conflicts: "Screw-motif count 6+2 vs 10; Cipullo death year 1974 vs 1984."
+  cartier.juste_un_clou:
+    brand: Cartier
+    design: Juste un Clou
+    introduced: {year: 1971, designer: Aldo Cipullo, relaunch: 2012}
+    piece_types: [bracelet.cuff, ring.bypass]
+    distinctive: ["a construction NAIL bent into a near-circle", "flat round nail-head disc at one end", "faceted pyramidal point at the other", "head and point pass each other side by side"]
+    generic: ["open cuff", "bypass ring", "wire with a ball end"]
+    ceiling: high
+    legal: "Covered by the 2025 Marseille ruling (originality upheld)."
+    sources: [cartier.jul, twoluxury.jul, tfl.cartier_marseille]
+    conflicts: "Rename to 'Juste un Clou' dated 2012 vs '2000s'."
+  cartier.trinity:
+    brand: Cartier
+    design: Trinity
+    introduced: {year: 1924, designer: Louis Cartier}
+    piece_types: [ring.band, bracelet.bangle.slip_on]
+    distinctive: ["exactly three interlocked freely rolling bands", "tri-colour white/yellow/rose", "equal-width rounded section", "2024 cushion-profile variant"]
+    generic: ["Russian wedding ring / rolling ring (generic 3-band interlock)"]
+    ceiling: low
+    sources: [jck.trinity, bazaar.trinity100, wiki.russian_ring]
+    conflicts: "Original third band platinum vs white gold; Cocteau attribution disputed."
+  cartier.panthere:
+    brand: Cartier
+    design: Panthere
+    introduced: {year: 1914, note: "spotting on a 1914 watch; first 3D panther brooch 1948 (Toussaint)"}
+    piece_types: [ring.figurative, bracelet.bangle.slip_on]
+    distinctive: ["naturalistic 3D panther head", "pear/marquise emerald (or peridot) eyes", "black onyx nose", "black spots on yellow gold or onyx/diamond pave spots", "articulated sinuous body wrapping the finger/wrist"]
+    generic: ["big-cat or animal rings in general", "leopard-print enamel"]
+    ceiling: medium
+    sources: [sothebys.cartier_icons, quillpad.panthere]
+    conflicts: "1948 brooch emerald 116.74 ct vs 90 ct."
+    repo_note: "Training pair 'panther' is a crouching panther ring: matches the generic figure; flag only if eyes/nose/spots combination appears (none modelled)."
+  cartier.clash:
+    brand: Cartier
+    design: Clash de Cartier
+    introduced: {year: 2019}
+    piece_types: [ring.band, bracelet.bangle.hinged]
+    distinctive: ["pyramidal 'picot' studs", "square 'clous carres'", "round beads", "on a ribbed/fluted band; studs may move"]
+    generic: ["pyramid-stud punk bands", "beaded bands"]
+    ceiling: medium
+    sources: [peak.clash]
+  tiffany.setting:
+    brand: Tiffany & Co.
+    design: The Tiffany Setting
+    introduced: {year: 1886, designer: Charles Lewis Tiffany}
+    piece_types: [ring.solitaire]
+    distinctive: []   # the FORM is generic; only the WORD is protected
+    generic: ["six slender prongs lifting a round brilliant high on a narrow open head", "thin (often knife-edge) shank"]
+    ceiling: info
+    word_mark: "Tiffany"
+    engine_action: "Info note only: 'classic six-prong solitaire (a generic style); avoid the word Tiffany in names/marketing'."
+    legal: "Tiffany v. Costco: 2017 ~$21M judgment vacated by 2d Cir. Aug 2020 (jury could find descriptive fair use for a six-prong style); settled July 2021. The term was NOT held generic."
+    sources: [jurist.tiffany_costco, tushnet.tiffany, nj.tiffany_costco_settle]
+    conflicts: "Some coverage wrongly says the court found 'Tiffany setting' generic."
+  tiffany.t:
+    brand: Tiffany & Co.
+    design: Tiffany T
+    introduced: {year: 2014, designer: Francesca Amfitheatrof}
+    piece_types: [bracelet.cuff, ring.bypass]
+    distinctive: ["two opposing T-bar terminals across a gap", "square wire section, crisp flat faces"]
+    generic: ["open cuff", "bar terminals"]
+    ceiling: medium
+    sources: [je.tiffany_t]
+    conflicts: "Exact T-wire construction not confirmed (general knowledge)."
+  tiffany.hardwear:
+    brand: Tiffany & Co.
+    design: HardWear
+    introduced: {year: 2017, note: "from a 1962 archive bracelet; launch year unconfirmed"}
+    piece_types: [bracelet.link]
+    distinctive: ["puffy rounded-rectangle 'gauge' links", "ball-and-lock / padlock clasp motif"]
+    generic: ["chunky oval or paperclip links"]
+    ceiling: low
+    sources: [tiffany.hardwear]
+  tiffany.return_to_tiffany:
+    brand: Tiffany & Co.
+    design: Return to Tiffany
+    introduced: {year: 1969, note: "key tags 1966; jewelry 1980; heart tag reimagined 1997"}
+    piece_types: [pendant.charm, bracelet.charm]
+    distinctive: []
+    generic: ["blank heart or oval tag on a chain"]
+    word_mark: "PLEASE RETURN TO TIFFANY & CO. NEW YORK"
+    ceiling: high      # on OCR text only; a blank tag is not flagged
+    sources: [tiffany.rtt_press]
+    conflicts: "Start 1966 (press) vs 1969 (product copy)."
+  tiffany.peretti:
+    brand: Tiffany & Co. (Elsa Peretti)
+    design: Bone Cuff / Open Heart / Bean
+    introduced: {year: 1970, designer: Elsa Peretti, note: "Open Heart 1974, Bean c.1977"}
+    piece_types: [bracelet.cuff, pendant.drop]
+    distinctive: ["anatomical asymmetric bone cuff made in left and right versions", "asymmetric hollow heart with the chain threaded through the void", "smooth 3D kidney bean"]
+    generic: ["open hearts", "bean/seed pendants", "organic cuffs"]
+    ceiling: low
+    sources: [galerie.bone_cuff, mfa.open_heart]
+  bulgari.serpenti:
+    brand: Bulgari
+    design: Serpenti
+    introduced: {year: 1948}
+    piece_types: [bracelet.bangle.slip_on, ring.figurative]
+    distinctive: ["snake coiled multiple times around wrist/finger", "stylised triangular head with gem eyes", "hexagonal scale grid (Viper) or Tubogas spiral coil body"]
+    generic: ["snake rings and coiled snake bangles (Roman, Victorian)"]
+    ceiling: medium
+    legal: "China 2021: snake-head squatter mark invalidated on Bulgari's head copyright; Japan 2024: opposition vs 'Serpent Eternel' dismissed."
+    sources: [timetide.serpenti, bulgari.serpenti, chinaip.serpenti, marks.serpenti_jp]
+  bulgari.bzero1:
+    brand: Bulgari
+    design: B.zero1
+    introduced: {year: 1999}
+    piece_types: [ring.band.wide]
+    distinctive: ["spiral (Tubogas-like) core of 2-5 coils between two raised flat rims"]
+    generic: ["spring-coil or spiral bands"]
+    word_mark: "BVLGARI BVLGARI"
+    ceiling: medium   # high on OCR of the rim text
+    sources: [bulgari.bzero1]
+  bulgari.divas_dream:
+    brand: Bulgari
+    design: Divas' Dream
+    introduced: {year: 2016}
+    piece_types: [pendant.drop, earring.drop, ring.fashion.motif]
+    distinctive: ["fan (scalloped semicircle) with radiating split", "outlined by gold beads or diamonds", "hard-stone inlay"]
+    generic: ["fan, shell or ginkgo motifs"]
+    ceiling: medium
+    sources: [jna.divas]
+    conflicts: "Launch 2016 per sources vs 2015 in the brief."
+    repo_note: "rg193 ginkgo-leaf lattice cluster ring shares only the generic fan."
+  vca.alhambra:
+    brand: Van Cleef & Arpels
+    design: Alhambra
+    introduced: {year: 1968}
+    piece_types: [necklace.lariat, bracelet.station, earring.stud, pendant.charm, ring.fashion.motif]
+    distinctive: ["quatrefoil (four rounded lobes)", "continuous border of fine gold beads", "flat inlaid hard-stone/MOP/onyx centre", "motifs spaced along a fine chain, double-sided"]
+    generic: ["four-leaf clover / Gothic quatrefoil", "beaded borders"]
+    sizes: {vintage_motif_mm: 15}
+    ceiling: high
+    legal: "US trade dress regs 4,326,883 and 4,763,030 ('3D quatrefoil with beaded edges, flat inner portion, solid center'); China invalidated the 3D clover mark in 2020."
+    sources: [vca.alhambra_history, sothebys.alhambra, knobbe.vca_niceice, tfl.richemont_silversmiths, chinaip.vca_clover]
+    conflicts: "First clovers in VCA archive 1906 vs 1920s."
+  vca.perlee:
+    brand: Van Cleef & Arpels
+    design: Perlee
+    introduced: {year: 2008}
+    piece_types: [bracelet.bangle.slip_on, ring.band]
+    distinctive: ["rows of polished gold beads as the main structure", "combined with clover motifs"]
+    generic: ["beaded bangles", "milgrain borders"]
+    ceiling: low
+    sources: [vca.timeline_2000s]
+  vca.frivole:
+    brand: Van Cleef & Arpels
+    design: Frivole
+    introduced: {year: 2003}
+    piece_types: [earring.stud, pendant.charm, ring.fashion.motif]
+    distinctive: ["flower of usually 5 heart-shaped petals", "petals concave and mirror-polished like spoons", "single diamond centre"]
+    generic: ["five-petal flowers"]
+    ceiling: medium
+    sources: [vca.timeline_2000s]
+    conflicts: "2003 per VCA timeline vs 2002 elsewhere."
+  vca.mystery_set:
+    brand: Van Cleef & Arpels
+    design: Mystery Set (Serti Mysterieux)
+    introduced: {year: 1933, note: "patent flat 1933, curved 1938"}
+    piece_types: [ring.cocktail]
+    distinctive: ["VCA motifs (peony, holly) in invisible-set calibre ruby/sapphire mosaic"]
+    generic: ["invisible setting itself (princess bands)"]
+    ceiling: low
+    sources: [opulent.vca]
+  yurman.cable:
+    brand: David Yurman
+    design: Cable (and Albion)
+    introduced: {year: 1983, designer: David Yurman}
+    piece_types: [bracelet.cuff, ring.cocktail]
+    distinctive: ["silver multi-strand helix cable cuff with gold or gemstone end caps (finials)", "Albion: faceted cushion coloured stone in a bezel framed by cable"]
+    generic: ["cable / twisted rope wire on its own (court-confirmed generic)"]
+    ceiling: low
+    legal: "Yurman v. PAJ (2d Cir. 2001): trade dress claim too broad (cable + other elements); copyright upheld for 4 specific pieces."
+    sources: [phaidon.yurman, case.yurman_paj, rapaport.yurman_mejuri]
+    conflicts: "Cable launch 1982 vs 1983."
+  chopard.happy_diamonds:
+    brand: Chopard
+    design: Happy Diamonds
+    introduced: {year: 1976, designer: Ronald Kurowski}
+    piece_types: [pendant.drop, earring.stud]
+    distinctive: ["loose collet-set diamonds moving between two sapphire crystals in a closed (often heart) frame"]
+    generic: ["shaker charms with loose stones"]
+    ceiling: medium
+    sources: [worldtempus.happy]
+  messika.move:
+    brand: Messika
+    design: Move
+    introduced: {year: 2007, designer: Valerie Messika}
+    piece_types: [ring.fashion.motif, pendant.bar, bracelet.link]
+    distinctive: ["three graduated bezel-set diamonds sliding on a rail", "inside an elongated open rounded-rectangle cage"]
+    generic: ["sliding/shaker stones", "bar pendants"]
+    ceiling: medium
+    sources: [messika.move]
+  boucheron.quatre:
+    brand: Boucheron
+    design: Quatre
+    introduced: {year: 2004}
+    piece_types: [ring.band.wide]
+    distinctive: ["four stacked bands each with a different motif: double godron (gadroon), clou de Paris hobnail, diamond row, grosgrain ribbing", "mixed yellow/rose/white gold + brown PVD"]
+    generic: ["clou de Paris or gadroon texture alone"]
+    ceiling: high
+    sources: [boucheron.quatre]
+  chanel.coco_crush:
+    brand: Chanel
+    design: Coco Crush
+    introduced: {year: 2015}
+    piece_types: [ring.band, bracelet.cuff]
+    distinctive: ["matelasse quilted lozenge grid with pillowed relief on a band or open cuff"]
+    generic: ["cross-hatch / diamond-grid engraving"]
+    ceiling: low
+    sources: [je.coco_crush]
+  hermes.chaine_d_ancre:
+    brand: Hermes
+    design: Chaine d'Ancre
+    introduced: {year: 1938, designer: Robert Dumas}
+    piece_types: [bracelet.link]
+    distinctive: ["anchor-chain oval links (alternating orientation)", "integral toggle (T-bar) clasp"]
+    generic: ["mariner/anchor chain"]
+    ceiling: low
+    sources: [jdl.chaine_ancre]
+    conflicts: "Central cross-bar per link not confirmed (general knowledge)."
+  pandora.moments:
+    brand: Pandora
+    design: Moments charm bracelet
+    introduced: {year: 2000}
+    piece_types: [bracelet.charm]
+    distinctive: ["snake chain with threaded sections + clips dividing it in 3", "barrel clasp", "large-hole slide-on charms"]
+    generic: ["European-style bead bracelets", "snake chain"]
+    ceiling: low
+    sources: [pandora.history]
+  johnhardy.naga:
+    brand: John Hardy
+    design: Naga / Classic Chain
+    introduced: {year: 2007}
+    piece_types: [bracelet.link]
+    distinctive: ["sculpted dragon head on a woven chain imitating scales"]
+    generic: ["woven/rope chains", "dragon motifs"]
+    ceiling: medium
+    sources: [nj.john_hardy_naga]
+  winston.cluster:
+    brand: Harry Winston
+    design: Winston Cluster
+    introduced: {year: 1944}
+    piece_types: [ring.cluster, earring.drop]
+    distinctive: ["pear + marquise + round diamonds at varied heights and angles", "wreath layout, metal nearly invisible"]
+    generic: ["cluster settings"]
+    ceiling: low
+    sources: [robb.winston_cluster]
+  graff.butterfly:
+    brand: Graff
+    design: Butterfly
+    introduced: {year: 1975}
+    piece_types: [pendant.charm, earring.stud, ring.fashion.motif]
+    distinctive: ["butterfly in openwork outline or full pave, pear/marquise wings"]
+    generic: ["butterflies"]
+    ceiling: low
+    sources: [graff.butterfly]
+  debeers.enchanted_lotus:
+    brand: De Beers
+    design: Enchanted Lotus
+    introduced: {year: 2009}
+    piece_types: [ring.cluster, pendant.charm]
+    distinctive: ["round centre with pear-diamond petals in a lotus silhouette", "MOP or enamel discs with micro-pave outline"]
+    generic: ["pear-petal flower clusters"]
+    ceiling: low
+    sources: [wmag.debeers_lotus]
+  piaget.possession:
+    brand: Piaget
+    design: Possession
+    introduced: {year: 1990}
+    piece_types: [ring.band]
+    distinctive: ["slim outer band rotating freely between two rims, often diamond-set"]
+    generic: ["spinner / worry rings"]
+    ceiling: low
+    sources: [piaget.possession]
+  pomellato.nudo:
+    brand: Pomellato
+    design: Nudo
+    introduced: {year: 2001}
+    piece_types: [ring.cocktail]
+    distinctive: ["large coloured stone with soft irregular faceting", "prong-less collet gripping from below", "chunky rounded gold band"]
+    generic: ["coloured-stone bezel cocktail ring"]
+    ceiling: medium
+    sources: [aeworld.nudo]
+  mikimoto.pearls:
+    brand: Mikimoto
+    design: Akoya strand / clasp
+    introduced: {year: 1893}
+    piece_types: [necklace.lariat]
+    distinctive: []
+    generic: ["pearl strands of any graduation"]
+    word_mark: "M-in-shell clasp logo"
+    ceiling: info
+    sources: [mikimoto.story]
+  ip.franchise_heraldry:
+    brand: "Film/TV/game franchises (licensed merchandise)"
+    design: "House sigils, crests, logos (e.g. wolf, three-headed dragon)"
+    piece_types: [ring.signet, pendant.medallion]
+    distinctive: ["a franchise's named sigil plus its text (e.g. 'Winter Fell') or exact emblem layout"]
+    generic: ["wolves, dragons, crowns, crenellation, sunbursts"]
+    ceiling: medium
+    sources: [repo.group_classic, repo.group_figurative, gk]
+    repo_note: "Training pairs stark (wolf + 'WINTER FELL' cartouches) and dragon (three-headed dragon sigil) carry this flag."
+
+generic_forms:      # never branded; style tag only
+  generic.claddagh: {name: Claddagh, signature: "two hands holding a crowned heart (fede lineage)", since: "c.1700", sources: [museum_ie.claddagh]}
+  generic.russian_rolling: {name: Russian / rolling ring, signature: "three interlocked bands, often tri-colour", note: "overlaps cartier.trinity -> low flag only", sources: [wiki.russian_ring]}
+  generic.puzzle: {name: Puzzle ring, signature: "4-8 interlocking bands folding into a woven crown", sources: [britishmuseum.fede, gk]}
+  generic.gimmel: {name: Gimmel ring, signature: "two or three hoops interlocking/swivelling into one ring, hidden inscriptions", since: "16th-17th c.", sources: [britishmuseum.fede]}
+  generic.posy: {name: Posy ring, signature: "plain band with a short motto, usually inside", sources: [gk]}
+  generic.toi_et_moi: {name: Toi-et-moi, signature: "two principal stones side by side; Napoleon to Josephine 1796: two pears (sapphire + diamond), sold 2013 ~$1.17M", sources: [je.napoleon_ring, borsheims.toi_et_moi]}
+  generic.eternity: {name: Eternity band, signature: "continuous row of identical stones", since: "18th c. keeper rings", sources: [berganza.eternity, ritani.eternity]}
+  generic.tennis: {name: Tennis bracelet, signature: "flexible line of uniform round diamonds in boxes/cups, box clasp", note: "named after Chris Evert, 1978 US Open (often misdated 1987)", sources: [mentalfloss.tennis, jck.evert]}
+  generic.signet: {name: Signet, signature: "flat table on tapering shank, intaglio or plain", note: "the engraved crest/monogram may itself be someone's IP", sources: [lang.signet]}

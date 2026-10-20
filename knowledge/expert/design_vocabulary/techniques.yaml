@@ -1,0 +1,345 @@
+# Decorative techniques, motifs and period style markers, with dimensions (mm unless stated).
+# Per technique:
+#   build: how the engine realises it
+#     modelled    - real cast geometry (CadQuery/procedural or AI mesh)
+#     texture     - below cast resolution: render/normal map only, applied as a finish note
+#     post_cast   - done at the bench/machine after casting (spec-sheet instruction, not geometry)
+#   dims: measured/quoted ranges; cad_default: what the engine emits when the photo gives no number
+#   designer_measured: our own measurement on the training STLs (strongest evidence)
+#   sources: ids in sources.yaml; conflicts: where sources disagree
+#
+# FLOOR POLICY (founder decision 2026-10-20, README "Founder decisions"): the designer training files are
+# production-proven, so THEIR minimum gauges are the engine floors. Web casting-service limits (0.35-0.8)
+# are stricter and are kept below only as reference / a warning tier, never to thicken a design.
+schema_version: 1
+
+castability:
+  engine_floors:            # from the designer files: these win
+    filigree_lattice_wire: 0.25
+    pave_plate: 0.40
+    shank_thickness: 1.0
+    hollow_shell_wall: 0.45
+    pave_bead_d: [0.43, 0.65]
+    sources: [repo.conventions]
+  web_reference_limits:     # casting/printing service guides (search-snippet level), warning tier only
+    raised_detail: {shapeways: 0.40, sculpteo_silver: 0.50, cooksongold_text_stroke: 0.30, cooksongold_text_max_height: 0.60}
+    recessed_detail: {shapeways: 0.35, materialise: 0.35, sculpteo_silver: 0.40}
+    relief_aspect_max_depth_over_width: 1.0
+    polishing_loss: [0.10, 0.15]
+    wall: 0.8
+    ring_band_min: 1.0
+    wire_supported: 0.8
+    wire_unsupported: [0.8, 1.0]
+    prong_bezel_min: 0.5
+    hole_min: 0.5
+    clearance: 0.3
+    stuller_finishing_allowance: 0.2
+    stuller_minimums: {design_element: 0.5, opening: 0.4, bezel_wall: 0.45, pinpoint_prong: 0.45}
+    cast_hinge: {tube_wall: 0.5, pin: 1.0}
+    resin_print_only: {raised: 0.1, recessed: 0.15, castable_wax_shell_wall: 0.7, note: "printer limits, not metal"}
+    sources: [cadjs.hinges, formlabs.jewelry_2017, formlabs.casting, shapeways.gold, shapeways.brass, sculpteo.silver, materialise.gold, materialise.silver, cooksongold.print_pdf, cooksongold.casting, stuller.cadcam]
+    conflicts: >
+      Unsupported wire 0.8 vs 1.0 between two Shapeways pages; raised minimum 0.30/0.40/0.50 across
+      Cooksongold/Shapeways/Sculpteo. All are far above the 0.22-0.30 filigree the designers ship
+      (CONVENTIONS s4); resin-print limits (Formlabs 0.1-0.15) are finer still and do not apply to metal.
+
+techniques:
+  milgrain:
+    name: Milgrain
+    definition: "Row of tiny beads along an edge, rolled with a knurled wheel over a raised ridge; vintage marker."
+    build: modelled   # if bead >= 0.4, else texture
+    dims:
+      hand_wheel_bead: [0.30, 0.65]          # wheels #1-#15, roughly +0.02 per number
+      cad_vendor_default_bead: 0.8           # RhinoArtisan script default, overlap 0.1
+    cad_default: {bead_d: 0.5, pitch_over_bead: 1.0, overlap: 0.05, ridge_height_over_bead: 0.5}
+    rule: "bead < 0.4 -> do not model; emit 'hand milgrain #N after casting' on the spec sheet."
+    sources: [gia.shapes_rings, ottofrei.milgrain, jets.milgrain, ganoksin.milgrain_size, ganoksin.milgrain_tools, rhinoartisan.milgrain]
+    conflicts: "Ganoksin: one catalogue says #12 = 1.2 mm; a member measured wheels and found number != tenths of mm. Hand beads 0.30-0.65 vs CAD default 0.8."
+  filigree:
+    name: Filigree
+    definition: "Fine twisted (often flattened) wire scrolls and infill held in a heavier frame."
+    build: modelled
+    dims:
+      traditional_infill_wire: [0.24, 0.5]
+      frame_wire_example: [0.68, 2.06]       # flat 0.68 x 2.06
+    designer_measured:
+      infill: [0.22, 0.30]
+      gauge_hierarchy: "infill 0.25-0.30 -> outline 0.6-0.65 -> frame 1.2-1.7 -> rails 2.0"
+      scroll_wire_rosegold: [0.57, 0.67]
+    cad_default: {infill: 0.27, outline: 0.62, frame: 1.3}
+    sources: [repo.conventions, repo.group_rosegold, ganoksin.filigree, ganoksin.filigree_frame, greenlake.filigree, staffordshire.filigree]
+    conflicts: "Web cast limits say wire >= 0.8; designers ship 0.22-0.30 cast filigree. Designer floor wins (founder rule)."
+  granulation:
+    name: Granulation
+    definition: "Tiny metal spheres fused on a surface in patterns or fields (Etruscan revival)."
+    build: modelled
+    dims:
+      etruscan_finest: [0.14, 0.25]
+      commercial_in: {large: 0.032, medium: 0.024}   # ~0.8 / 0.6 mm
+    designer_measured: {granule_d: 0.6}
+    cad_default: {granule_d: 0.6, pitch_over_d: 1.05}
+    sources: [repo.group_figurative, lang.granulation, adin.granulation, ganoksin.granulation]
+    conflicts: "Fused granulation < 0.4 is not castable; designers cast 0.6 granules as geometry (sunflower)."
+  engraving.hand:
+    name: Hand engraving
+    definition: "Graver-cut lines (script, scroll, monogram) after casting."
+    build: post_cast
+    dims: {graver_face_angle_deg: {shallow_bright: 35, deep: [50, 55]}, inside_band_min_width: 2.0, inside_band_ideal_width: [4, 6]}
+    cad_default: {texture_depth: [0.1, 0.3]}
+    sources: [gk]
+    conflicts: "No authoritative depth found; 0.1-0.3 is a CAD default only."
+  engraving.bright_cut:
+    name: Bright-cut
+    definition: "Short faceted graver cuts that flash; mainly silver, England late 18th-early 19th c."
+    build: post_cast
+    dims: {angle_of_attack_deg: [15, 30]}
+    sources: [britannica.bright_cut, skyjems.bright_cut]
+    conflicts: "35 deg is the graver face angle, not the cut angle; Skyjems is low tier."
+  engraving.laser:
+    name: Laser engraving / marking
+    definition: "Fibre-laser marking of text or patterns."
+    build: post_cast
+    dims: {min_line_width: 0.02, min_letter_height: [0.15, 0.25]}
+    cad_default: {marking_depth: [0.01, 0.05], deep_engrave: [0.1, 0.2]}
+    sources: [boley.jewelliner]
+    conflicts: "No depth figure found; '0-3 mm' in Boley specs is focus range."
+  engraving.machine:
+    name: Machine / CNC engraving
+    definition: "Pantograph or CNC engraving (inside-ring text, patterns)."
+    build: post_cast
+    dims: {precision: 0.05, inside_ring_width: [1.5, 8], inside_ring_diameter: [12, 25]}
+    sources: [boley.m10]
+  engraving.relief_cast:
+    name: Cast engraving / recessed relief
+    definition: "Engraving-look recesses modelled into the casting (signet tables)."
+    build: modelled
+    dims: {web_min_width_depth: [0.35, 0.40], aspect_max: 1.0}
+    designer_measured: {rg112_recess_depth: 0.5}
+    cad_default: {depth: 0.5, min_width: 0.4}
+    sources: [repo.group_classic, shapeways.gold, sculpteo.silver, materialise.silver]
+  relief.repousse_style:
+    name: Raised relief (repousse/chased look)
+    definition: "Ornament raised above a field (scrolls, acanthus) on a band or table."
+    build: modelled
+    designer_measured: {relief_height: [0.4, 0.65], field_wall: 1.0}
+    cad_default: {height: 0.5, min_feature_width: 0.4, polish_allowance: 0.1}
+    sources: [repo.group_figurative, shapeways.gold, cooksongold.print_pdf]
+  relief.sigil:
+    name: Sigil / emblem relief
+    definition: "2D emblem extruded proud of a table."
+    build: modelled
+    designer_measured: {height: 0.45, rim_lip: [0.4, 0.5]}
+    sources: [repo.group_figurative]
+  relief.figurative:
+    name: Full-round figure
+    definition: "Sculpted animal or human body (the only layer sent to image-to-3D)."
+    build: modelled
+    designer_measured: {hollow_shell_wall: [0.45, 0.6]}
+    sources: [repo.group_figurative, repo.conventions]
+  guilloche:
+    name: Guilloche (engine turning)
+    definition: "Machine-cut repeating grooves from a rose engine or straight-line engine, often under translucent enamel."
+    build: texture
+    dims: {hobbyist_recipe: {depth: 0.075, pawl_step: 0.5, cutter_included_angle_deg: 20}}
+    cad_default: {pitch: [0.2, 0.5], depth: [0.05, 0.1]}
+    sources: [horopedia.rose_engine, rose_engine.forum, skyjems.guilloche_enamel]
+  enamel.champleve:
+    name: Champleve enamel
+    definition: "Enamel fired into cells cut/cast into the base metal."
+    build: modelled   # the cell is geometry; the enamel is a material
+    dims: {cell_depth: [0.5, 0.7]}
+    cad_default: {cell_depth: 0.5, cell_wall: 0.45}
+    sources: [ganoksin.champleve]
+  enamel.cloisonne:
+    name: Cloisonne enamel
+    definition: "Enamel between flat wire walls (cloisons) fixed on a base."
+    build: modelled
+    dims: {wire_thickness: [0.2, 0.5]}
+    cad_default: {wall_thickness_cast: 0.4, wall_height: 1.0}
+    sources: [patek.enamel, oremetals.cloisonne, ganoksin.cloisonne_wire]
+    conflicts: "Wall height (~1.0) is unsourced practice."
+  enamel.plique_a_jour:
+    name: Plique-a-jour
+    definition: "Backless openwork cells filled with translucent enamel (stained-glass look)."
+    build: modelled
+    dims: {max_cell_span: [3, 10]}
+    cad_default: {max_cell_span: 4, warn_above: 6}
+    sources: [met.plique, ganoksin.plique, guild_enamellers.plique]
+    conflicts: "Max cell quoted 3-4 mm, 4.8 mm, 6.35 mm and ~10 mm."
+  enamel.basse_taille:
+    name: Basse-taille
+    definition: "Translucent enamel over a low-relief engraved ground; depth variation gives shading."
+    build: texture
+    dims: {relief_quoted: [1, 2]}
+    cad_default: {relief: [0.1, 0.3]}
+    sources: [skyjems.basse_taille]
+    conflicts: "Single low-tier source gives 1-2 mm, which is implausibly deep; default uses 0.1-0.3."
+  openwork.lattice:
+    name: Openwork / lattice / pierced
+    definition: "Metal grid, mesh or pierced pattern with see-through openings."
+    build: modelled
+    designer_measured:
+      rails: "0.6 x 0.9-1.1 rails + 0.25 cross-wires"
+      sizing_segment: "solid 3.3-4.0 wide x 1.25-1.6 thick, 7-9 mm arc at the bottom of openwork shanks"
+    dims: {web_bridge_proxy: [0.5, 0.8], web_hole_min: 0.5}
+    cad_default: {bridge: 0.6, cross_wire: 0.25, hole_min: 0.4}
+    sources: [repo.conventions, repo.group_classic, cooksongold.casting, stuller.cadcam]
+  openwork.motif_frame:
+    name: Open motif frame
+    definition: "A motif (leaf, rhombus, heart) drawn as an outline wire with an open centre."
+    build: modelled
+    designer_measured: {wire_over_band_w: [0.49, 0.65]}
+    sources: [repo.group_rosegold]
+  twisted_wire.rope:
+    name: Twisted wire / rope
+    definition: "Two or more strands twisted into a helix (rope) or a cable."
+    build: modelled
+    dims: {commercial_16ga_twisted_overall: 1.5}
+    designer_measured: {sunflower_rope_wire: [0.25, 0.6]}
+    cad_default: {strands: 2, strand_d: [0.5, 0.8], helix_pitch_over_strand_d: [3, 4], fuse_overlap: [0.10, 0.15]}
+    sources: [halstead.twisted, patent.rope_chain, repo.group_figurative]
+    conflicts: "No sourced pitch; default is unsourced practice."
+  twisted_wire.round_wire_loop:
+    name: Round-wire loops / interlace
+    definition: "Plain round wire swept along a decorative path (loops, hearts, interlaced rings)."
+    build: modelled
+    designer_measured: {lace_scroll: [0.57, 0.67], ribbon: [0.71, 0.79], statement_loop: 1.07}
+    sources: [repo.group_rosegold]
+  pave.bead_set:
+    name: Pave (bead-set surface)
+    definition: "Surface covered with small stones held by raised beads (design vocabulary; seat rules live in the gems & settings KB)."
+    build: modelled
+    designer_measured: {stone_over_band_w: 0.75, pitch: "stone + 0.05", bead_d: [0.43, 0.65], skin_on_curved: [0.6, 0.9]}
+    dims: {micro_pave_cutoff: [1.0, 1.3], bead_set_max_stone: 2.0}
+    sources: [repo.conventions, repo.group_rosegold, ganoksin.pave_sizes, cullen.micropave]
+  setting.bezel_tube:
+    name: Bezel tube (stock)
+    definition: "Stock round tube used as a bezel or hidden post."
+    build: modelled
+    designer_measured: {od: 2.0, bore: 1.2, height: 2.153, stone_over_od: [0.6, 0.78]}
+    sources: [repo.group_rosegold]
+  blind_pocket.cutout:
+    name: Blind pocket cut-out
+    definition: "Teardrop/eye shape that reads as a hole in a photo but is a blind pocket in the casting."
+    build: modelled
+    designer_measured: {depth: "shoulder_t - 1.0", floor: 1.04}
+    sources: [repo.group_rosegold]
+  texture.hammered:
+    name: Hammered
+    definition: "Dimpled facets over the surface."
+    build: texture
+    cad_default: {dimple_d: [1.5, 4], depth: [0.05, 0.15]}
+    sources: [gk]
+  texture.satin_brushed:
+    name: Satin / brushed
+    definition: "Fine parallel or random micro-scratches, matte sheen."
+    build: post_cast
+    dims: {finish_microns: [3, 5], groove_depth_microns: [1.5, 4]}
+    sources: [wiki.brushed_metal]
+  texture.sandblasted:
+    name: Sandblasted / bead-blasted
+    definition: "Uniform matte frosted finish; glass bead is finer than sand."
+    build: post_cast
+    sources: [gk]
+  texture.florentine:
+    name: Florentine
+    definition: "Two or more sets of fine parallel graver lines crossed at 45-90 deg; matte; Buccellati, 1970s."
+    build: post_cast
+    dims: {cross_angle_deg: [45, 90]}
+    sources: [sothebys.florentine, skyjems.florentine]
+  texture.oxidised:
+    name: Oxidised / blackened
+    definition: "Darkened recesses to bring up relief (mostly silver)."
+    build: post_cast
+    sources: [repo.group_classic]
+  texture.scale:
+    name: Scale skin
+    definition: "Tiled overlapping scale texture (dragon, snake, fish tail)."
+    build: modelled
+    designer_measured: {skin: 0.3, proud: 0.37, pitch: [2, 3]}
+    sources: [repo.group_figurative]
+
+motifs:
+  motif.scroll: {name: Scroll, definition: "C/S curls, often ball-ended; drawn as 2D curves then embossed or swept as wire.", sources: [repo.group_classic, repo.group_rosegold, met.ornament_scroll]}
+  motif.acanthus: {name: Acanthus, definition: "Deeply lobed leaf scroll; essential goldsmith ornament mid-17th to late 18th c., revived 19th c.", sources: [vam.acanthus_cossin, cooperhewitt.acanthus, skyjems.acanthus, repo.group_figurative]}
+  motif.fleur_de_lis: {name: Fleur-de-lis, definition: "Stylised three-petal lily, heraldic.", sources: [repo.group_figurative]}
+  motif.sunburst: {name: Sunburst, definition: "Radiating rays from a centre; Art Deco and mid-century.", sources: [gia.art_deco, berganza.1950, repo.group_classic]}
+  motif.swirl: {name: Swirl / crescent, definition: "Curved ledge wrapping a cluster.", sources: [repo.group_rosegold]}
+  motif.ginkgo: {name: Ginkgo / fan, definition: "Fan leaf with radiating ribs; Art Nouveau; note Bulgari Divas' Dream uses a fan.", sources: [repo.group_rosegold, gia.art_nouveau]}
+  motif.wing: {name: Wing, definition: "Ribbed wing, modelled once and mirrored.", sources: [repo.group_figurative]}
+  motif.star_rosette: {name: Star rosette, definition: "8-point star lattice in a round frame.", sources: [repo.group_nonring]}
+  motif.quatrefoil: {name: Quatrefoil / clover, definition: "Four rounded lobes; Gothic/Moorish generic motif (see brand marker vca.alhambra).", sources: [gk]}
+  motif.serpent: {name: Serpent, definition: "Coiled snake; Victorian peak c.1840-1880s; generic (see bulgari.serpenti).", sources: [rapaport.snakes]}
+  motif.garland: {name: Garland / bow, definition: "Wreaths, swags, bows, laurel; Edwardian garland style.", sources: [adin.garland, gia.edwardian]}
+  motif.whiplash: {name: Whiplash line, definition: "Long asymmetric S-curve; Art Nouveau.", sources: [vam.art_nouveau, britannica.art_nouveau]}
+
+styles:
+  # period markers: what to look for in a photo and what the engine emits
+  style.georgian:
+    name: Georgian (1714-1837)
+    markers: ["rose-cut and old-mine-cut stones", "closed-back foiled collets", "silver-topped gold", "cluster rosettes", "ribbon bows", "girandole drops", "cannetille coiled-wire filigree (c.1820-30)"]
+    sources: [mozeris.georgian, gia.georgian_fake, gia.old_mine, sothebys.girandole, sothebys.cannetille]
+  style.victorian:
+    name: Victorian (1837-1901)
+    phases: {romantic: [1837, 1861], grand_mourning: [1861, 1880], aesthetic: [1880, 1901]}
+    markers: ["serpents", "hearts and hands", "lockets", "star/gypsy-set stones", "Etruscan-revival granulation", "black enamel, jet, onyx (mourning)", "scroll engraving", "bright-cut bangles"]
+    sources: [gia.historic_design, gia.mourning, lang.romantic, rapaport.snakes]
+  style.art_nouveau:
+    name: Art Nouveau (c.1890-1910/1914)
+    markers: ["whiplash line", "nature: dragonflies, peacocks, orchids, ginkgo", "female form", "plique-a-jour", "enamel, horn, glass alongside gold"]
+    sources: [vam.art_nouveau, gia.art_nouveau, gia.gg_art_nouveau_1986, britannica.art_nouveau]
+    conflicts: "End date 1910 vs 1914."
+  style.edwardian:
+    name: Edwardian / Belle Epoque (c.1895/1901-1915)
+    markers: ["platinum lace openwork", "milgrain edges", "knife-edge bars", "pierced galleries", "old European cuts, pearls", "garland motifs"]
+    sources: [gia.edwardian, gia.antique_vintage, lang.edwardian, adin.garland]
+    conflicts: "GIA pages give 1890s-1915 and 1900-1915."
+  style.art_deco:
+    name: Art Deco (c.1920-1939)
+    markers: ["geometry and strict symmetry", "stepped settings", "calibre rails", "baguettes, step and emerald cuts", "black onyx with diamond", "sunburst/fan plaques", "milgrain on geometric edges", "platinum / white gold"]
+    sources: [gia.art_deco, adin.art_deco, christies.deco_lot]
+  style.retro:
+    name: Retro (c.1935-1950)
+    markers: ["rose/red and yellow gold", "bold sculptural curves, scrolls, bows, buckles", "tank rings", "large synthetic ruby, citrine, aquamarine", "illusion-set small diamonds"]
+    sources: [gia.retro, gia.retro_to_abstract, sothebys.retro]
+    conflicts: "Start mid-1930s vs 1935; dealers say 1940s."
+  style.mid_century:
+    name: Mid-century (c.1945/50-1965)
+    markers: ["textured yellow gold (Florentine, bark, hammered, braided, mesh)", "free-form asymmetric shapes", "starbursts", "high cocktail rings"]
+    sources: [berganza.1950, beladora.midcentury]
+  style.contemporary:
+    name: Contemporary
+    markers: ["clean lines", "negative space", "mixed fashion motifs on thin shanks", "pave accents"]
+    sources: [gia.negative_space, jewelleryeditor.negative_space]
+  style.minimal:
+    name: Minimal
+    markers: ["thin bands 1.2-2.0 (respect 1.0 floor)", "bezel, flush or tension settings", "polish/satin contrast", "no milgrain", "open asymmetric forms"]
+    sources: [gia.negative_space, jewelleryeditor.negative_space]
+  style.classic:
+    name: Classic bridal / fine
+    markers: ["solitaire, three-stone, eternity, tennis", "prong or shared-prong", "polished plain metal"]
+    sources: [gia.settings_vs_styles]
+  style.heraldic:
+    name: Heraldic / crest
+    markers: ["signet table", "crest, sigil, shield, crenellation", "relief over a field"]
+    sources: [repo.group_classic, repo.group_figurative]
+  style.botanical:
+    name: Botanical
+    markers: ["leaves, petals, flowers", "polar-arrayed repeated motif"]
+    sources: [repo.group_rosegold]
+  style.baroque_revival:
+    name: Baroque / acanthus revival
+    markers: ["acanthus scroll panels", "fleur-de-lis", "plain rims around a relief field"]
+    sources: [vam.acanthus_cossin, cooperhewitt.acanthus, repo.group_figurative]
+  style.ethnic_filigree:
+    name: Regional filigree (Turkish, Middle-Eastern, Indian)
+    markers: ["dense constant-gauge lattice tubes and sheets", "granulation", "rope wire"]
+    sources: [repo.group_nonring, repo.conventions]
+  style.figurative_animal:
+    name: Figurative animal
+    markers: ["animal body or head over the head of the ring"]
+    sources: [repo.group_figurative]
+  style.figurative_human:
+    name: Figurative human / mythological
+    markers: ["human figure, mermaid, deity"]
+    sources: [repo.group_figurative]
