@@ -21,6 +21,7 @@ permissions:
 
 env:
   RESULTS: phase0-tripo
+  ONLY: ${{ inputs.only }}  # passed via env, never interpolated into shell
 
 jobs:
   run:
@@ -47,7 +48,7 @@ jobs:
         run: |
           gh release download blind-holdout-v1 -p holdout_photos.zip -D /tmp
           mkdir -p data/holdout/photos && unzip -q /tmp/holdout_photos.zip -d data/holdout/photos
-          uv run python tools/tripo_generate.py ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+          uv run python tools/tripo_generate.py ${ONLY:+--only "$ONLY"}
           gh release upload "$RESULTS" phase0/tripo/* --clobber
 
       - name: Score (reveals sealed targets)
@@ -58,7 +59,7 @@ jobs:
           gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp
           mkdir -p data/holdout/targets && unzip -q /tmp/holdout_targets.zip -d data/holdout/targets
           (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
-          uv run python tools/score_phase0.py ${{ inputs.only && format('--only {0}', inputs.only) || '' }} | tee /tmp/scores.jsonl
+          uv run python tools/score_phase0.py ${ONLY:+--only "$ONLY"} | tee /tmp/scores.jsonl
           gh release upload "$RESULTS" phase0/scores_tripo/* --clobber
           uv run python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
           import json
