@@ -1,6 +1,6 @@
 {
  "file": "release:originals/GLBR-0031.stl",
- "units": "mm",
+ "units": "mm (max extent 76.5 \u2265 8)",
  "input_faces": 87764,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 33,
-  "seconds": 1.2
+  "seconds": 0.4
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -93,7 +93,7 @@
     "8 masses need their own feeder (0 severe)",
     "3 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 2
    },
@@ -101,6 +101,22 @@
    "cell_mm": 0.3,
    "parts": 33,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 3,
+    "counts": [
+     2,
+     3,
+     2,
+     2,
+     2,
+     2,
+     3,
+     3,
+     2
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1501,5 +1517,5 @@
   "flow.hot_feeders": 2,
   "clearance.gap": 0.2422
  },
- "seconds": 84.5
+ "seconds": 49.3
 }

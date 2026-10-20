@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.4
+  "seconds": 0.2
  },
  "kind": "ring",
  "bbox_mm": [
@@ -80,7 +80,7 @@
    "reasons": [
     "2 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 3
    },
@@ -88,6 +88,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 3,
+   "hot_spot_grid": {
+    "median": 3.0,
+    "min": 3,
+    "max": 3,
+    "counts": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -235,5 +251,5 @@
   "thickness.shank_solid": 1.034,
   "flow.hot_feeders": 3
  },
- "seconds": 7.8
+ "seconds": 3.3
 }

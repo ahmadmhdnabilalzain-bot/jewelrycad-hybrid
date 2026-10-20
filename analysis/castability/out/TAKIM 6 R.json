@@ -1,6 +1,6 @@
 {
  "file": "release:designer/TAKIM 6 R.stl",
- "units": "mm",
+ "units": "mm (max extent 30.8 \u2265 8)",
  "input_faces": 314884,
  "degenerate_faces": 16,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 3.7
+  "seconds": 1.0
  },
  "kind": "ring",
  "bbox_mm": [
@@ -653,7 +653,7 @@
    "reasons": [
     "3 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 4
    },
@@ -661,6 +661,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 4,
+   "hot_spot_grid": {
+    "median": 4.0,
+    "min": 4,
+    "max": 4,
+    "counts": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1151,5 +1167,5 @@
  "extremes": {
   "flow.hot_feeders": 4
  },
- "seconds": 394.8
+ "seconds": 207.6
 }

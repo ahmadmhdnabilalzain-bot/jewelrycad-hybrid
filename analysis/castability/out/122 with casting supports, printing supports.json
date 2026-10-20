@@ -1,6 +1,6 @@
 {
  "file": "release:extracted/turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al/alareefi3d/turkish-earring-exclusive-for-the-first-time/122 with casting supports, printing supports.stl",
- "units": "mm",
+ "units": "mm (max extent 26.7 \u2265 8)",
  "input_faces": 104906,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 1.0
+  "seconds": 0.4
  },
  "kind": "earring + sprue tree",
  "bbox_mm": [
@@ -67,7 +67,7 @@
     "11 masses need their own feeder (0 severe)",
     "2 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 12
    },
@@ -75,6 +75,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 12,
+   "hot_spot_grid": {
+    "median": 12.0,
+    "min": 11,
+    "max": 12,
+    "counts": [
+     12,
+     12,
+     12,
+     12,
+     11,
+     11,
+     12,
+     12,
+     11
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -675,5 +691,5 @@
  "extremes": {
   "flow.hot_feeders": 12
  },
- "seconds": 94.2
+ "seconds": 43.0
 }

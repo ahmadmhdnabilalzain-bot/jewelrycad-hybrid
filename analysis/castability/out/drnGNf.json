@@ -1,6 +1,6 @@
 {
  "file": "release:originals/drnGNf.stl",
- "units": "mm",
+ "units": "mm (max extent 22 \u2265 8)",
  "input_faces": 771392,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 9.1
+  "seconds": 3.4
  },
  "kind": "ring",
  "bbox_mm": [
@@ -178,7 +178,7 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 1
    },
@@ -186,6 +186,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -472,5 +488,5 @@
   "flow.hot_feeders": 1,
   "print.cavity_mm3": 0.0
  },
- "seconds": 46.0
+ "seconds": 20.0
 }

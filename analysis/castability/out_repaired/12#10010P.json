@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/originals/12#10010P.stl",
+ "file": "release:originals/12#10010P.stl",
  "units": "scaled \u00d71",
  "input_faces": 68962,
  "degenerate_faces": 5,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 2,
-  "seconds": 0.4
+  "seconds": 0.2
  },
  "kind": "auto",
  "bbox_mm": [
@@ -67,7 +67,7 @@
     "1 masses need their own feeder (0 severe)",
     "20 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 2
    },
@@ -75,6 +75,22 @@
    "cell_mm": 0.3,
    "parts": 2,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 3,
+    "counts": [
+     2,
+     2,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     3
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -437,5 +453,5 @@
   "flow.hot_feeders": 2,
   "clearance.gap": 0.0382
  },
- "seconds": 9.4
+ "seconds": 5.8
 }

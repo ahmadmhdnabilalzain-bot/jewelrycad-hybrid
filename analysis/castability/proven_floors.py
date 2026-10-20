@@ -5,7 +5,7 @@ the most extreme value any designer file reaches (each report's 'extremes', meas
 independently of the floors) and the file it comes from. The reports of out/ (raw files) and of out_repaired/
 (calibrate.py --repaired: the same files after engine/repair.py, as the pipeline sees them) both count: the
 repaired mesh of a proven file is the same proven metal. castability.py then fails only beyond those values
-by PROVEN_MARGIN (thickness, gap, feeder count) or PROVEN_AREA_FACTOR (web area).
+by PROVEN_MARGIN (thickness, gap, feeder count).
 
 After writing the table it re-grades every committed report against it (castability.regrade), so no report
 carries a verdict from an older table.
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUTS = (HERE / 'out', HERE / 'out_repaired')
+OUTS = (HERE / 'out',)   # out_repaired/ verifies the floors, it does not define them
 DEST = HERE.parents[1] / 'engine' / 'castability_proven.json'
 
 
@@ -34,6 +34,8 @@ def derive(reports):
     best = {}
     for name, r in sorted(reports.items()):
         for k, v in r.get('extremes', {}).items():
+            if '_area.' in k:   # reports from before area was dropped from grading (castability.grade_patch)
+                continue
             if mode(k) == 'max':
                 better = k not in best or v > best[k]['value']
             else:

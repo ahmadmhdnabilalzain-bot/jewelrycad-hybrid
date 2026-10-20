@@ -1,6 +1,6 @@
 {
  "file": "release:extracted/goddess-of-the-sea/CreatorWorld/jcr-1009-goddess-of-the-sea-sterling-mermaid-ring/STL....stl",
- "units": "mm",
+ "units": "mm (max extent 29.8 \u2265 8)",
  "input_faces": 447628,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 7.6
+  "seconds": 2.4
  },
  "kind": "ring",
  "bbox_mm": [
@@ -98,7 +98,7 @@
     "11 masses need their own feeder (0 severe)",
     "665 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 12
    },
@@ -106,6 +106,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 12,
+   "hot_spot_grid": {
+    "median": 12.0,
+    "min": 11,
+    "max": 15,
+    "counts": [
+     12,
+     14,
+     15,
+     12,
+     13,
+     14,
+     12,
+     12,
+     11
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -775,5 +791,5 @@
   "thickness.shank_solid": 1.399,
   "flow.hot_feeders": 12
  },
- "seconds": 58.8
+ "seconds": 24.2
 }

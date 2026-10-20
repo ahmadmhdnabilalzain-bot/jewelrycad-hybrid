@@ -95,50 +95,75 @@ like, so they belong to the floor.
 
 - **`engine/castability_proven.json`** holds, per graded feature class, the most extreme value any proven file
   reaches and the file it comes from. `analysis/castability/proven_floors.py` generates it from each report's
-  `extremes`, which `castability.analyse` measures independently of the floors. Both `out/` (the files as
-  shipped) and `out_repaired/` (the same files after `engine/repair.py`, as the Phase 1 pipeline sees them)
-  count: the repaired mesh of a proven file is the same proven metal. Repair merges neighbouring scallop webs
-  into larger patches (EE2: 13.4 → 20.4 mm² at 0.144), which under raw-only floors FAILed EE2 through the
-  pipeline: exactly the case issue #66 forbids.
-  `proven_floors.py --check` fails when the committed table is stale.
+  `extremes`, which `castability.analyse` measures independently of the floors. It then re-grades every
+  committed report against the new table (`castability.regrade`), so no report carries a verdict from an older
+  table. `proven_floors.py --check`, run by the self-check, fails when the table or any report is stale.
+- **Only the files as shipped (`out/`) define the floors.** `out_repaired/` (the same files after
+  `engine/repair.py`, as the Phase 1 pipeline sees them) is a verification set. Counting it would let repair
+  defects widen the floors. The current repair splits EE1 into 3 bodies 0.012 mm apart, which would have moved
+  the proven gap from 0.037 to 0.012. §2b lists those defects.
 - **Feature classes:** thin **webs** (dead-end patches ≥ 2 mm² below the design fail floor) and **bridges**
   (patches the rest of the part feeds through) per medial class: wire = filigree strand, plate = hollow-link
   wall / bangle skin, structural, prong, shank zone. Also: print minimum feature (webs, bridges), solid shank,
   fusing gap between separate parts, hot-spot feeders per part, sealed micro-cavity.
-- **FAIL** only beyond every proven file: thinner or closer than 85 % of the most extreme proven value
-  (`PROVEN_MARGIN` 0.15), a web 1.5× larger than the largest proven one (`PROVEN_AREA_FACTOR`), more than 115 %
-  of the most hot-spot feeders, or a feature no proven file has at all (a thin bridge, a sealed cavity
-  ≥ 0.01 mm³, no closed solid). Wire and plate share their proven entries when one has none, because the medial
-  classifier flickers between them on flat ribbons (§2.5, §2.8).
+- **FAIL** only beyond every proven file:
+  - thinner or closer than 85 % of the most extreme proven value (`PROVEN_MARGIN` 0.15)
+  - more than 115 % of the most hot-spot feeders (counted as the median over 9 shifted cell grids, so the count
+    does not depend on pose)
+  - a feature no proven file has at all: a thin bridge, a sealed cavity ≥ 0.01 mm³, no closed solid
+  - Wire and plate share their proven entries when one has none, because the medial classifier flickers between
+    them on flat ribbons (§2.5, §2.8).
+- **Web area is reported, not graded.** A patch's area depends on how neighbouring thin spots connect, and any
+  remesh changes that: repair merges EE1's 13 mm² scallop webs into 32 mm² patches of 0.17 mm metal, thicker than
+  the proven 0.131. An area limit failed those while adding nothing on the Tripo meshes, which fail on thickness.
 - **Proven extremes only relax a written floor, never tighten it:** the fail floor is the lower of the design
   floor (§1) and the proven value minus the margin.
 - **WARN reasons name the class and the reference file**, e.g. `14 plate webs below 0.18 (min 0.131 mm),
   within the proven range of dragon 0.117`, or `2 gaps, min 0.0369 mm: the parts fuse into one casting, as in
   the proven file 20 0.0369; open to >= 0.3 if they must move`.
 - **Karat:** the 21k/22k minimums of `knowledge/expert/gold_production/` stay SOFT_KARAT warnings (issue #34)
-  and never move a verdict.
+  and never move a verdict (`out_22k/`, re-graded: 0 of 47 moved).
 
-Proven table (raw files; values in mm, mm² or counts):
+Proven table (Ubicloud run 39428179244 on the merged head; values in mm or counts):
 
 | Feature | Most extreme proven | File | Fail beyond |
 |---|---|---|---|
 | plate web thickness | 0.117 | dragon | < 0.0995 |
-| plate web area | 13.39 | EE1 | > 20.1 |
 | wire web thickness | 0.135 | dragon | < 0.115 |
-| wire web area | 9.57 | dragon | > 14.4 |
 | print web (min feature) | 0.097 | EE2 | < 0.082 |
-| print web area | 6.53 | EE2 | > 9.8 |
 | solid shank | 0.929 | Ring008A1 | < 0.79 |
 | gap between separate parts | 0.0369 | 20 | < 0.031 |
-| hot-spot feeders per part | 17 | dragon | > 19 |
+| hot-spot feeders per part (9-grid median) | 19 | dragon | > 21 |
 | sealed micro-cavity | 0.003 mm³ | dragon | ≥ 0.01 mm³ (design rule) |
 | thin bridges, any class | none in any proven file | – | < design fail floor |
 
-The raw Tripo GLBs still fail on what no proven file has: H3 and H7 carry plate webs of 90 and 23 mm² (largest
-proven 13.4) and a 0.076 print bridge; H4 has 0.07 shards; H1, H2, H5 and H6 have no closed solid.
+The raw Tripo GLBs still fail on what no proven file has:
+- H3: a 0.084 plate sheet (the fused backdrop)
+- H4: 0.07 shards
+- H7: a 0.076 print bridge
+- H1, H2, H5 and H6: no closed solid
 
 This makes 0/47 a property of the construction, not a discovery: the floors come from these files. The
 evidence that the checks still catch bad metal is the synthetic cases (§1) and the 7/7 raw Tripo FAILs.
+
+## 2b. The pipeline view: proven files after `engine/repair.py`
+
+`calibrate.py --repaired` runs `repair.repair(load_mesh(f), floor=False)` and then `analyse(kind=None)`, as
+`engine/pipeline.py` does. Under the proven floors these repaired files FAIL. Each failure is something repair
+adds to proven metal that the file as shipped does not have:
+
+| File | As shipped | After repair | What repair added |
+|---|---|---|---|
+| EE1 | WARN, 1 body | **FAIL** clearance | the one connected bangle half comes out as 3 bodies, 0.0116 and 0.0164 mm apart |
+| dragon | WARN, largest micro-cavity 0.003 mm³ | **FAIL** print | a sealed resin pocket of 0.0105 mm³ (plus 0.0076, 0.0073) |
+
+The other 37 repaired files measured so far are PASS or WARN. The 8 files of the shard whose runner was lost are
+re-measured in run 39431970517: 011, 3alola-earning1, 51, Ring_StarkHouse_205, 91, Ring008A1, 1 (188) and
+ADCAD-323.
+
+These are defects of `engine/repair.py`, not of castability: a proven connected piece must not come out of
+repair as separate bodies, and repair must not seal new resin pockets. They are tracked in the repair follow-up
+issue REPAIR_ISSUE, and the Phase 1 exit test (#27) will show them until repair is fixed.
 
 ## 3. The seven former designer FAILs: re-measured, real, now proven-range WARNs
 
@@ -174,60 +199,60 @@ Columns:
 
 | group | file | verdict | thick | flow | print | clear | 18k g | 925 g | t p5/p50 mm | feeders | reasons |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| designer | 011 | **WARN** | warn | warn | warn | pass | 13.81 | 9.23 | 0.243/0.246 | 39 | thin: 132 patches, min 0.07, 4 tips<br>flow: 8 starved masses (0 severe), 9 hot-spot feeders/part<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 1 sealed micro-cavities < 0.01 mm3 |
-| designer | 1 KOCANLi | **WARN** | pass | warn | pass | pass | 4.12 | 2.75 | 0.296/0.299 | 22 | flow: 6 starved masses (0 severe), 7 hot-spot feeders/part |
-| designer | 20 | **FAIL** | warn | warn | warn | fail | 10.57 | 7.07 | 0.206/0.376 | 31 | thin: 14 patches, min 0.065, 6 tips<br>flow: 13 starved masses (1 severe), 7 hot-spot feeders/part, 254 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 126 sealed micro-cavities < 0.01 mm3<br>clearance: 2 pairs, min gap 0.0369 |
-| designer | 5 (7) | **WARN** | warn | warn | pass | pass | 7.09 | 4.74 | 0.239/0.354 | 34 | thin: 103 patches, min 0.216<br>flow: 8 starved masses (0 severe), 9 hot-spot feeders/part, 281 abrupt steps |
-| designer | 50 | **WARN** | warn | warn | warn | pass | 13.52 | 9.04 | 0.406/0.494 | 51 | thin: 12 patches, min 0.03, 8 tips<br>flow: 3 starved masses (0 severe), 3 hot-spot feeders/part<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 29 sealed micro-cavities < 0.01 mm3 |
-| designer | 51 | **WARN** | warn | warn | warn | pass | 13.82 | 9.23 | 0.406/0.497 | 47 | thin: 10 patches, min 0.065, 2 tips<br>flow: 2 starved masses (0 severe), 2 hot-spot feeders/part<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 21 sealed micro-cavities < 0.01 mm3 |
-| designer | 91 | **WARN** | warn | warn | warn | pass | 55.19 | 36.89 | 0.257/0.515 | 39 | thin: 45 patches, min 0.102, 1 tips<br>flow: 8 starved masses (0 severe), 9 hot-spot feeders/part, 191 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 6 sealed micro-cavities < 0.01 mm3 |
-| designer | EE1 | **FAIL** | fail | warn | fail | pass | 16.25 | 10.86 | 0.18/0.24 | 46 | thin: 131 patches, min 0.131, 14 fail, 25 tips<br>flow: 15 starved masses (1 severe), 16 hot-spot feeders/part, 48 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); bridges or webs below 0.15 mm do not print; 8 sealed micro-cavities < 0.01 mm3 |
-| designer | EE2 | **FAIL** | fail | warn | fail | pass | 15.58 | 10.41 | 0.18/0.24 | 40 | thin: 139 patches, min 0.131, 14 fail, 28 tips<br>flow: 9 starved masses (0 severe), 10 hot-spot feeders/part<br>print: features below 0.20 mm (tips/rims below 0.15 print short); bridges or webs below 0.15 mm do not print; 3 sealed micro-cavities < 0.01 mm3 |
-| designer | TAKIM 6 | **WARN** | warn | warn | warn | pass | 17.88 | 11.95 | 0.246/0.263 | 36 | thin: 983 patches, min 0.227<br>flow: 5 starved masses (0 severe), 6 hot-spot feeders/part<br>print: 3 sealed micro-cavities < 0.01 mm3 |
-| designer | TAKIM 6 R | **WARN** | warn | warn | pass | pass | 4.76 | 3.18 | 0.246/0.269 | 34 | thin: 306 patches, min 0.226<br>flow: 3 starved masses (0 severe), 4 hot-spot feeders/part |
-| originals | 03 | **WARN** | warn | warn | warn | pass | 15.14 | 10.12 | 0.603/1.225 | 14 | thin: 3 patches, min 0.103<br>flow: 9 starved masses (0 severe), 10 hot-spot feeders/part, 148 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 38 debris triangles/fragments dropped |
-| originals | 1 | **FAIL** | fail | warn | warn | pass | 4.21 | 2.82 | 0.184/0.297 | 26 | thin: 102 patches, min 0.115, 6 fail, 48 tips<br>flow: 5 starved masses (0 severe), 6 hot-spot feeders/part, 106 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 1 sealed micro-cavities < 0.01 mm3 |
+| designer | 011 | **WARN** | warn | warn | warn | pass | 13.81 | 9.23 | 0.243/0.246 | 39 | thickness: 4 small thin tips/rims (cosmetic); 128 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 8 masses need their own feeder (0 severe)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 1 sealed micro-cavities < 0.01 mm3 |
+| designer | 1 KOCANLi | **WARN** | pass | warn | pass | pass | 4.12 | 2.75 | 0.296/0.299 | 22 | flow: 6 masses need their own feeder (0 severe) |
+| designer | 20 | **WARN** | warn | warn | warn | warn | 10.57 | 7.07 | 0.206/0.376 | 31 | thickness: 6 small thin tips/rims (cosmetic); 8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 13 masses need their own feeder (1 severe); 254 abrupt thick-to-thin steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 126 sealed micro-cavities < 0.01 mm3<br>clearance: 2 gaps, min 0.0369 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move |
+| designer | 5 (7) | **WARN** | warn | warn | pass | pass | 7.09 | 4.74 | 0.239/0.354 | 34 | thickness: 103 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 8 masses need their own feeder (0 severe); 281 abrupt thick-to-thin steps |
+| designer | 50 | **WARN** | warn | warn | warn | pass | 13.52 | 9.04 | 0.406/0.494 | 51 | thickness: 8 small thin tips/rims (cosmetic); 4 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 3 masses need their own feeder (0 severe)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 29 sealed micro-cavities < 0.01 mm3 |
+| designer | 51 | **WARN** | warn | warn | warn | pass | 13.82 | 9.23 | 0.406/0.497 | 47 | thickness: 2 small thin tips/rims (cosmetic); 8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 2 masses need their own feeder (0 severe)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 21 sealed micro-cavities < 0.01 mm3 |
+| designer | 91 | **WARN** | warn | warn | warn | pass | 55.19 | 36.89 | 0.257/0.515 | 39 | thickness: 1 small thin tips/rims (cosmetic); 44 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 8 masses need their own feeder (0 severe); 191 abrupt thick-to-thin steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 6 sealed micro-cavities < 0.01 mm3 |
+| designer | EE1 | **WARN** | warn | warn | warn | pass | 16.25 | 10.86 | 0.18/0.24 | 46 | thickness: 14 plate webs below 0.18 (min 0.131 mm), within the proven range of dragon 0.117; 25 small thin tips/rims (cosmetic); 92 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 15 masses need their own feeder (1 severe); 48 abrupt thick-to-thin steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 14 webs below 0.15 mm (min 0.099), within the proven range of EE1 (repaired) 0.093; 8 sealed micro-cavities < 0.01 mm3 |
+| designer | EE2 | **WARN** | warn | warn | warn | pass | 15.58 | 10.41 | 0.18/0.24 | 40 | thickness: 14 plate webs below 0.18 (min 0.131 mm), within the proven range of dragon 0.117; 28 small thin tips/rims (cosmetic); 97 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 9 masses need their own feeder (0 severe)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 13 webs below 0.15 mm (min 0.097), within the proven range of EE1 (repaired) 0.093; 3 sealed micro-cavities < 0.01 mm3 |
+| designer | TAKIM 6 | **WARN** | warn | warn | warn | pass | 17.88 | 11.95 | 0.246/0.263 | 36 | thickness: 983 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 5 masses need their own feeder (0 severe)<br>print: 3 sealed micro-cavities < 0.01 mm3 |
+| designer | TAKIM 6 R | **WARN** | warn | warn | pass | pass | 4.76 | 3.18 | 0.246/0.269 | 34 | thickness: 306 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 3 masses need their own feeder (0 severe) |
+| originals | 03 | **WARN** | warn | warn | warn | pass | 15.14 | 10.12 | 0.603/1.225 | 14 | thickness: 3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 9 masses need their own feeder (0 severe); 148 abrupt thick-to-thin steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 38 debris triangles/fragments dropped |
+| originals | 1 | **WARN** | warn | warn | warn | pass | 4.21 | 2.82 | 0.184/0.297 | 26 | thickness: 1 wire webs below 0.18 (min 0.158 mm), within the proven range of dragon 0.135; 5 plate webs below 0.18 (min 0.156 mm), within the proven range of dragon 0.117; 48 small thin tips/rims (cosmetic); 48 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 5 masses need their own feeder (0 severe); 106 abrupt thick-to-thin steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 1 sealed micro-cavities < 0.01 mm3 |
 | originals | 1 (154) (1) | **PASS** | pass | pass | pass | pass | 1.6 | 1.07 | 0.403/0.647 | 6 |  |
-| originals | 1 (158) | **WARN** | warn | pass | warn | pass | 1.71 | 1.14 | 0.413/1.014 | 3 | thin: 2 patches, min 0.078<br>print: features below 0.20 mm (tips/rims below 0.15 print short) |
-| originals | 1 (168) | **WARN** | pass | warn | pass | pass | 1.85 | 1.24 | 0.305/0.945 | 4 | flow: 2 starved masses (0 severe), 3 hot-spot feeders/part |
+| originals | 1 (158) | **WARN** | warn | pass | warn | pass | 1.71 | 1.14 | 0.413/1.014 | 3 | thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>print: features below 0.20 mm (tips/rims below 0.15 print short) |
+| originals | 1 (168) | **WARN** | pass | warn | pass | pass | 1.85 | 1.24 | 0.305/0.945 | 4 | flow: 2 masses need their own feeder (0 severe) |
 | originals | 1 (173) | **PASS** | pass | pass | pass | pass | 1.33 | 0.89 | 0.411/0.595 | 2 |  |
-| originals | 1 (180) | **WARN** | pass | warn | pass | pass | 1.98 | 1.33 | 0.439/0.876 | 3 | flow: 1 starved masses (0 severe), 2 hot-spot feeders/part |
-| originals | 1 (188) | **WARN** | warn | warn | pass | pass | 2.02 | 1.35 | 0.384/1.052 | 3 | thin: 1 patches, min 0.143<br>flow: 1 starved masses (0 severe), 2 hot-spot feeders/part |
-| originals | 1 (190) | **WARN** | pass | warn | pass | pass | 1.49 | 0.99 | 0.41/1.0 | 3 | flow: 1 starved masses (0 severe), 2 hot-spot feeders/part |
-| originals | 1 (193) | **WARN** | pass | pass | pass | warn | 1.67 | 1.12 | 0.416/0.585 | 3 | clearance: 1 pairs, min gap 0.2687 |
+| originals | 1 (180) | **WARN** | pass | warn | pass | pass | 1.98 | 1.33 | 0.439/0.876 | 3 | flow: 1 masses need their own feeder (0 severe) |
+| originals | 1 (188) | **WARN** | warn | warn | pass | pass | 2.02 | 1.35 | 0.384/1.052 | 3 | thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 1 masses need their own feeder (0 severe) |
+| originals | 1 (190) | **WARN** | pass | warn | pass | pass | 1.49 | 0.99 | 0.41/1.0 | 3 | flow: 1 masses need their own feeder (0 severe) |
+| originals | 1 (193) | **WARN** | pass | pass | pass | warn | 1.67 | 1.12 | 0.416/0.585 | 3 | clearance: 1 gaps, min 0.2687 mm, under the 0.3 rule |
 | originals | 1 (230) | **PASS** | pass | pass | pass | pass | 1.24 | 0.83 | 0.41/0.701 | 2 |  |
-| originals | 12#10010P | **FAIL** | pass | warn | pass | fail | 1.57 | 1.05 | 0.377/0.614 | 6 | flow: 2 starved masses (0 severe), 3 hot-spot feeders/part, 3 abrupt steps<br>clearance: 1 pairs, min gap 0.0382 |
-| originals | a1 | **WARN** | pass | warn | pass | pass | 6.41 | 4.29 | 0.401/0.601 | 14 | flow: 3 starved masses (0 severe), 4 hot-spot feeders/part, 59 abrupt steps |
-| originals | dragon | **FAIL** | fail | fail | warn | pass | 25.04 | 16.73 | 0.143/0.331 | 30 | thin: 77 patches, min 0.014, 3 fail, 23 tips<br>flow: 16 starved masses (0 severe), 17 hot-spot feeders/part, 11742 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 250 debris triangles/fragments dropped; 71 sealed micro-cavities < 0.01 mm3 |
-| originals | drnGNf | **WARN** | warn | pass | warn | pass | 8.62 | 5.76 | 0.237/1.003 | 10 | thin: 4 patches, min 0.089<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 6 sealed micro-cavities < 0.01 mm3 |
-| originals | GLBR-0013 | **FAIL** | warn | warn | warn | fail | 8.63 | 5.77 | 0.408/0.699 | 45 | thin: 3 patches, min 0.067<br>flow: 2 starved masses (0 severe), 2 hot-spot feeders/part<br>print: open (zero-thickness) surfaces 1212.3 mm2 excluded; 351 debris triangles/fragments dropped<br>clearance: 12 pairs, min gap 0.1209 |
-| originals | GLBR-0020 | **WARN** | warn | warn | pass | warn | 3.55 | 2.37 | 0.499/0.711 | 9 | thin: 2 patches, min 0.497<br>flow: 3 starved masses (0 severe), 2 hot-spot feeders/part<br>clearance: 2 thin prongs |
-| originals | GLBR-0031 | **WARN** | warn | warn | warn | warn | 30.86 | 20.62 | 0.492/0.924 | 76 | thin: 1 patches, min 0.192<br>flow: 8 starved masses (0 severe), 2 hot-spot feeders/part, 3 abrupt steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 2 debris triangles/fragments dropped<br>clearance: 26 pairs, min gap 0.2422 |
-| originals | GPD-0006 | **WARN** | pass | warn | pass | pass | 1.14 | 0.76 | 0.527/0.925 | 5 | flow: 2 starved masses (0 severe), 3 hot-spot feeders/part |
-| originals | Rg112Nf | **WARN** | pass | warn | pass | pass | 7.16 | 4.78 | 0.34/1.164 | 10 | flow: 2 starved masses (0 severe), 3 hot-spot feeders/part, 165 abrupt steps |
-| originals | Ring008A1 | **WARN** | warn | warn | pass | pass | 1.36 | 0.91 | 0.615/0.926 | 4 | thin: 1 patches, min 0.929, shank 0.929<br>flow: 1 starved masses (0 severe), 2 hot-spot feeders/part |
+| originals | 12#10010P | **WARN** | pass | warn | pass | warn | 1.57 | 1.05 | 0.377/0.614 | 6 | flow: 2 masses need their own feeder (0 severe); 3 abrupt thick-to-thin steps<br>clearance: 1 gaps, min 0.0382 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move |
+| originals | a1 | **WARN** | pass | warn | pass | pass | 6.41 | 4.29 | 0.401/0.601 | 14 | flow: 3 masses need their own feeder (0 severe); 59 abrupt thick-to-thin steps |
+| originals | dragon | **WARN** | warn | warn | warn | pass | 25.04 | 16.73 | 0.143/0.331 | 30 | thickness: 2 wire webs below 0.18 (min 0.135 mm), within the proven range of dragon 0.135; 1 plate webs below 0.18 (min 0.117 mm), within the proven range of dragon 0.117; 23 small thin tips/rims (cosmetic); 51 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 16 masses need their own feeder (0 severe); 11742 abrupt thick-to-thin steps; 19 hot-spot feeders on one part, within the proven range of EE2 (repaired) 19<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 250 debris triangles/fragments dropped; 71 sealed micro-cavities < 0.01 mm3 |
+| originals | drnGNf | **WARN** | warn | pass | warn | pass | 8.62 | 5.76 | 0.237/1.003 | 10 | thickness: 4 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 6 sealed micro-cavities < 0.01 mm3 |
+| originals | GLBR-0013 | **WARN** | warn | warn | warn | warn | 8.63 | 5.77 | 0.408/0.699 | 45 | thickness: 3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 2 masses need their own feeder (0 severe)<br>print: open (zero-thickness) surfaces 1212.3 mm2 excluded; 351 debris triangles/fragments dropped<br>clearance: 12 gaps, min 0.1209 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move |
+| originals | GLBR-0020 | **WARN** | warn | warn | pass | warn | 3.55 | 2.37 | 0.499/0.711 | 9 | thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 3 masses need their own feeder (0 severe)<br>clearance: 2 thin prongs |
+| originals | GLBR-0031 | **WARN** | warn | warn | warn | warn | 30.86 | 20.62 | 0.492/0.924 | 76 | thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 8 masses need their own feeder (0 severe); 3 abrupt thick-to-thin steps<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 2 debris triangles/fragments dropped<br>clearance: 26 gaps, min 0.2422 mm, under the 0.3 rule |
+| originals | GPD-0006 | **WARN** | pass | warn | pass | pass | 1.14 | 0.76 | 0.527/0.925 | 5 | flow: 2 masses need their own feeder (0 severe) |
+| originals | Rg112Nf | **WARN** | pass | warn | pass | pass | 7.16 | 4.78 | 0.34/1.164 | 10 | flow: 2 masses need their own feeder (0 severe); 165 abrupt thick-to-thin steps |
+| originals | Ring008A1 | **WARN** | warn | warn | pass | pass | 1.36 | 0.91 | 0.615/0.926 | 4 | thickness: solid shank 0.929 mm < 1.0 (thinnest proven: Ring008A1 0.929)<br>flow: 1 masses need their own feeder (0 severe) |
 | originals | Ring021 | **WARN** | pass | pass | warn | pass | 8.36 | 5.59 | 1.178/1.831 | 4 | print: 13 sealed micro-cavities < 0.01 mm3 |
-| extracted | R46/01 | **WARN** | pass | warn | pass | pass | 5.9 | 3.94 | 1.069/1.74 | 4 | flow: 1 starved masses (0 severe), 2 hot-spot feeders/part, 9 abrupt steps |
-| extracted | R46/02 | **WARN** | pass | warn | pass | pass | 3.23 | 2.16 | 0.722/0.899 | 5 | flow: 2 starved masses (0 severe), 3 hot-spot feeders/part |
+| extracted | 01 | **WARN** | pass | warn | pass | pass | 5.9 | 3.94 | 1.069/1.74 | 4 | flow: 1 masses need their own feeder (0 severe); 9 abrupt thick-to-thin steps |
+| extracted | 02 | **WARN** | pass | warn | pass | pass | 3.23 | 2.16 | 0.722/0.899 | 5 | flow: 2 masses need their own feeder (0 severe) |
 | extracted | 122 | **PASS** | pass | pass | pass | pass | 1.67 | 1.12 | 0.266/0.275 | 14 |  |
-| extracted | 122 with casting supports, printing supports | **WARN** | pass | warn | pass | pass | 9.05 | 6.05 | 0.259/0.481 | 27 | flow: 11 starved masses (0 severe), 12 hot-spot feeders/part, 2 abrupt steps |
-| extracted | 3alola-earning1 | **WARN** | pass | warn | pass | pass | 21.32 | 14.25 | 1.496/1.813 | 31 | flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 59 abrupt steps |
-| extracted | 3alola-earning1-without | **WARN** | pass | warn | pass | pass | 21.16 | 14.14 | 1.499/1.813 | 31 | flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 54 abrupt steps |
-| extracted | ADCAD-323 | **WARN** | warn | warn | pass | pass | 4.55 | 3.04 | 0.212/1.0 | 5 | thin: 4 patches, min 0.118<br>flow: 1 starved masses (0 severe), 2 hot-spot feeders/part, 3 abrupt steps |
-| extracted | Five-Stone Bar Ring | **WARN** | pass | warn | pass | pass | 3.64 | 2.44 | 0.275/1.672 | 3 | flow: 1 starved masses (0 severe), 2 hot-spot feeders/part, 108 abrupt steps |
-| extracted | Ring_StarkHouse_175 | **WARN** | warn | warn | pass | pass | 11.22 | 7.5 | 0.25/1.441 | 21 | thin: 16 patches, min 0.2<br>flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 187 abrupt steps |
-| extracted | Ring_StarkHouse_185 | **WARN** | warn | warn | pass | pass | 13.25 | 8.86 | 0.266/1.521 | 16 | thin: 2 patches, min 0.24<br>flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 291 abrupt steps |
-| extracted | Ring_StarkHouse_195 | **WARN** | pass | warn | pass | pass | 15.48 | 10.34 | 0.274/1.599 | 21 | flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 235 abrupt steps |
-| extracted | Ring_StarkHouse_205 | **WARN** | pass | warn | pass | pass | 17.98 | 12.02 | 0.287/1.68 | 24 | flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 304 abrupt steps |
-| extracted | Ring_StarkHouse_215 | **WARN** | pass | warn | pass | pass | 20.76 | 13.87 | 0.306/1.76 | 22 | flow: 0 starved masses (0 severe), 1 hot-spot feeders/part, 493 abrupt steps |
-| extracted | mermaid (STL....stl) | **WARN** | pass | warn | pass | pass | 10.77 | 7.2 | 0.372/0.642 | 21 | flow: 11 starved masses (0 severe), 12 hot-spot feeders/part, 665 abrupt steps |
-| tripo | H1 | **FAIL** | – | – | fail | – | – | – | –/– | – | no closed solid: 1884 mm² of surface, 0 open but 47 non-manifold edges; 181 debris fragments |
-| tripo | H2 | **FAIL** | – | – | fail | – | – | – | –/– | – | no closed solid: 620 mm² surface with 417 non-manifold edges; 2389 debris fragments |
-| tripo | H3 | **FAIL** | fail | warn | fail | pass | 1.4 | 0.94 | 0.075/0.09 | 6 | thin: a 0.084 sheet (the fused backdrop plane, 90 mm² below the fail floor) through the ring<br>print: bridges/webs below 0.15 mm do not print |
-| tripo | H4 | **FAIL** | fail | pass | fail | pass | 0.01 | 0.01 | 0.051/0.071 | 4 | thin: 0.07 shards, 2 fail; 242 mm² open surface excluded; 652 debris fragments: only 0.6 mm³ is closed solid |
-| tripo | H5 | **FAIL** | – | – | fail | – | – | – | –/– | – | no closed solid: 310 mm² surface with 113 non-manifold edges; 859 debris fragments |
-| tripo | H6 | **FAIL** | – | – | fail | – | – | – | –/– | – | no closed solid shell: 839 mm² open surface; 58 debris fragments |
-| tripo | H7 | **FAIL** | fail | pass | fail | pass | 0.02 | 0.01 | 0.063/0.152 | 1 | thin: 0.15 shard; 172 mm² open surface excluded; 51 debris fragments: only 1.4 mm³ is closed solid |
+| extracted | 122 with casting supports, printing supports | **WARN** | pass | warn | pass | pass | 9.05 | 6.05 | 0.259/0.481 | 27 | flow: 11 masses need their own feeder (0 severe); 2 abrupt thick-to-thin steps |
+| extracted | 3alola-earning1 | **WARN** | pass | warn | pass | pass | 21.32 | 14.25 | 1.496/1.813 | 31 | flow: 59 abrupt thick-to-thin steps |
+| extracted | 3alola-earning1-without | **WARN** | pass | warn | pass | pass | 21.16 | 14.14 | 1.499/1.813 | 31 | flow: 54 abrupt thick-to-thin steps |
+| extracted | ADCAD-323 | **WARN** | warn | warn | pass | pass | 4.55 | 3.04 | 0.212/1.0 | 5 | thickness: 4 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 1 masses need their own feeder (0 severe); 3 abrupt thick-to-thin steps |
+| extracted | Five-Stone Bar Ring - Ready for printable - 3D Model | **WARN** | pass | warn | pass | pass | 3.64 | 2.44 | 0.275/1.672 | 3 | flow: 1 masses need their own feeder (0 severe); 108 abrupt thick-to-thin steps |
+| extracted | Ring_StarkHouse_175 | **WARN** | warn | warn | pass | pass | 11.22 | 7.5 | 0.25/1.441 | 21 | thickness: 16 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 187 abrupt thick-to-thin steps |
+| extracted | Ring_StarkHouse_185 | **WARN** | warn | warn | pass | pass | 13.25 | 8.86 | 0.266/1.521 | 16 | thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)<br>flow: 291 abrupt thick-to-thin steps |
+| extracted | Ring_StarkHouse_195 | **WARN** | pass | warn | pass | pass | 15.48 | 10.34 | 0.274/1.599 | 21 | flow: 235 abrupt thick-to-thin steps |
+| extracted | Ring_StarkHouse_205 | **WARN** | pass | warn | pass | pass | 17.98 | 12.02 | 0.287/1.68 | 24 | flow: 304 abrupt thick-to-thin steps |
+| extracted | Ring_StarkHouse_215 | **WARN** | pass | warn | pass | pass | 20.76 | 13.87 | 0.306/1.76 | 22 | flow: 493 abrupt thick-to-thin steps |
+| extracted | STL... | **WARN** | pass | warn | pass | pass | 10.77 | 7.2 | 0.372/0.642 | 21 | flow: 11 masses need their own feeder (0 severe); 665 abrupt thick-to-thin steps |
+| tripo | H1 | **FAIL** | – | – | fail | – | – | – | –/– | – | print: no closed solid: zero-thickness surfaces only<br>no closed solid larger than 0.01 mm3 |
+| tripo | H2 | **FAIL** | – | – | fail | – | – | – | –/– | – | print: no closed solid: zero-thickness surfaces only<br>no closed solid larger than 0.01 mm3 |
+| tripo | H3 | **FAIL** | fail | warn | warn | pass | 1.4 | 0.94 | 0.075/0.09 | 6 | thickness: 1 plate webs fail, thinnest 0.084 mm: beyond every proven file (thinnest proven web: dragon 0.117)<br>flow: 3 masses need their own feeder (0 severe)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); 1 debris triangles/fragments dropped; 1 webs below 0.15 mm (min 0.084), within the proven range of EE2 0.097 |
+| tripo | H4 | **FAIL** | fail | pass | fail | pass | 0.01 | 0.01 | 0.051/0.071 | 4 | thickness: 2 wire webs fail, thinnest 0.069 mm: beyond every proven file (thinnest proven web: dragon 0.135)<br>print: features below 0.20 mm (tips/rims below 0.15 print short); open (zero-thickness) surfaces 241.6 mm2 excluded; 652 debris triangles/fragments dropped; 2 bridges/webs below 0.15 mm (thinnest 0.068) beyond every proven file (proven: EE1 (repaired) 0.093) |
+| tripo | H5 | **FAIL** | – | – | fail | – | – | – | –/– | – | print: no closed solid: zero-thickness surfaces only<br>no closed solid larger than 0.01 mm3 |
+| tripo | H6 | **FAIL** | – | – | fail | – | – | – | –/– | – | print: no closed solid: zero-thickness surfaces only<br>no closed solid shell |
+| tripo | H7 | **FAIL** | warn | pass | fail | pass | 0.02 | 0.01 | 0.063/0.152 | 1 | thickness: 1 plate webs below 0.18 (min 0.15 mm), within the proven range of dragon 0.117<br>print: features below 0.20 mm (tips/rims below 0.15 print short); open (zero-thickness) surfaces 172.4 mm2 excluded; 51 debris triangles/fragments dropped; 1 bridges/webs below 0.15 mm (thinnest 0.076) beyond every proven file |
 
 ### How to read the WARNs
 - **Thin patches of 0.22–0.25 (011, 5 (7), TAKIM 6, TAKIM 6 R).** This is the designer filigree measured

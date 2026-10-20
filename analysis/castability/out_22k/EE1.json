@@ -1622,7 +1622,7 @@
     }
    ],
    "n_suggested_sprues": 46,
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "reasons": []
   },
   "print": {
@@ -1654,7 +1654,7 @@
      "role": "tip",
      "thickness_mm": 0.112,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1677,7 +1677,7 @@
      "role": "tip",
      "thickness_mm": 0.103,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1700,7 +1700,7 @@
      "role": "tip",
      "thickness_mm": 0.108,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1723,7 +1723,7 @@
      "role": "tip",
      "thickness_mm": 0.122,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1746,7 +1746,7 @@
      "role": "tip",
      "thickness_mm": 0.105,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1769,7 +1769,7 @@
      "role": "tip",
      "thickness_mm": 0.099,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1792,7 +1792,7 @@
      "role": "tip",
      "thickness_mm": 0.119,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1815,7 +1815,7 @@
      "role": "tip",
      "thickness_mm": 0.128,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1838,7 +1838,7 @@
      "role": "tip",
      "thickness_mm": 0.112,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1861,7 +1861,7 @@
      "role": "tip",
      "thickness_mm": 0.109,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1884,7 +1884,7 @@
      "role": "tip",
      "thickness_mm": 0.105,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1907,7 +1907,7 @@
      "role": "tip",
      "thickness_mm": 0.126,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1930,7 +1930,7 @@
      "role": "tip",
      "thickness_mm": 0.127,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1953,7 +1953,7 @@
      "role": "tip",
      "thickness_mm": 0.109,
      "kind": "web",
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [

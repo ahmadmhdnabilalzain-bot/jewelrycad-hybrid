@@ -4,32 +4,20 @@
   "file": "20"
  },
  "flow.hot_feeders": {
-  "value": 17,
+  "value": 19,
   "file": "dragon"
  },
  "print.cavity_mm3": {
   "value": 0.003,
   "file": "dragon"
  },
- "print.web_area.any": {
-  "value": 6.943,
-  "file": "EE2 (repaired)"
- },
  "print.web_t.any": {
-  "value": 0.093,
-  "file": "EE1 (repaired)"
+  "value": 0.097,
+  "file": "EE2"
  },
  "thickness.shank_solid": {
   "value": 0.929,
   "file": "Ring008A1"
- },
- "thickness.web_area.plate": {
-  "value": 20.426,
-  "file": "EE2 (repaired)"
- },
- "thickness.web_area.wire": {
-  "value": 9.569,
-  "file": "dragon"
  },
  "thickness.web_t.plate": {
   "value": 0.117,

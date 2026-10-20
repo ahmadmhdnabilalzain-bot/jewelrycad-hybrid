@@ -1,6 +1,6 @@
 {
  "file": "release:originals/03.stl",
- "units": "mm",
+ "units": "mm (max extent 28.2 \u2265 8)",
  "input_faces": 106920,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 1,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 4.7
+  "seconds": 1.5
  },
  "kind": "ring",
  "bbox_mm": [
@@ -170,14 +170,30 @@
     "9 masses need their own feeder (0 severe)",
     "148 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
-    "hot_feeders": 10
+    "hot_feeders": 9
    },
    "cells": 24920,
    "cell_mm": 0.3,
    "parts": 1,
-   "hot_spot_sprues_max_per_part": 10,
+   "hot_spot_sprues_max_per_part": 9,
+   "hot_spot_grid": {
+    "median": 9.0,
+    "min": 8,
+    "max": 10,
+    "counts": [
+     10,
+     9,
+     8,
+     9,
+     9,
+     9,
+     9,
+     10,
+     10
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -701,7 +717,7 @@
  "verdict": "warn",
  "extremes": {
   "thickness.shank_solid": 1.694,
-  "flow.hot_feeders": 10
+  "flow.hot_feeders": 9
  },
- "seconds": 36.7
+ "seconds": 19.6
 }

@@ -1,6 +1,6 @@
 {
  "file": "release:designer/5 (7).stl",
- "units": "mm",
+ "units": "mm (max extent 27.7 \u2265 8)",
  "input_faces": 1629982,
  "degenerate_faces": 31,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 26.3
+  "seconds": 8.6
  },
  "kind": "auto",
  "bbox_mm": [
@@ -645,7 +645,7 @@
     "8 masses need their own feeder (0 severe)",
     "281 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 9
    },
@@ -653,6 +653,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 9,
+   "hot_spot_grid": {
+    "median": 9.0,
+    "min": 8,
+    "max": 9,
+    "counts": [
+     9,
+     9,
+     9,
+     8,
+     8,
+     9,
+     9,
+     9,
+     8
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1402,5 +1418,5 @@
  "extremes": {
   "flow.hot_feeders": 9
  },
- "seconds": 237.0
+ "seconds": 99.4
 }

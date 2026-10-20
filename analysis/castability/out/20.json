@@ -1,6 +1,6 @@
 {
  "file": "release:designer/20.stl",
- "units": "mm",
+ "units": "mm (max extent 54.3 \u2265 8)",
  "input_faces": 966830,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 3,
-  "seconds": 21.4
+  "seconds": 3.7
  },
  "kind": "figurative parts",
  "bbox_mm": [
@@ -417,7 +417,7 @@
     "13 masses need their own feeder (1 severe)",
     "254 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 7
    },
@@ -425,6 +425,22 @@
    "cell_mm": 0.3,
    "parts": 3,
    "hot_spot_sprues_max_per_part": 7,
+   "hot_spot_grid": {
+    "median": 7.0,
+    "min": 6,
+    "max": 7,
+    "counts": [
+     7,
+     6,
+     7,
+     7,
+     7,
+     6,
+     7,
+     6,
+     7
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1548,5 +1564,5 @@
   "print.cavity_mm3": 0.0,
   "clearance.gap": 0.0369
  },
- "seconds": 286.0
+ "seconds": 76.2
 }

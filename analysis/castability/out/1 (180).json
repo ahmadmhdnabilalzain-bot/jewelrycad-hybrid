@@ -1,6 +1,6 @@
 {
  "file": "release:originals/1 (180).stl",
- "units": "mm",
+ "units": "mm (max extent 21.8 \u2265 8)",
  "input_faces": 59182,
  "degenerate_faces": 0,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.6
+  "seconds": 0.2
  },
  "kind": "ring",
  "bbox_mm": [
@@ -92,7 +92,7 @@
    "reasons": [
     "1 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 2
    },
@@ -100,6 +100,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 2,
+    "counts": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -258,5 +274,5 @@
   "thickness.shank_solid": 1.042,
   "flow.hot_feeders": 2
  },
- "seconds": 10.1
+ "seconds": 4.4
 }

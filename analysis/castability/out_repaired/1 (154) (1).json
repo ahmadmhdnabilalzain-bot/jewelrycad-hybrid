@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 1.7
+  "seconds": 0.5
  },
  "kind": "ring",
  "bbox_mm": [
@@ -78,7 +78,7 @@
   "flow": {
    "verdict": "pass",
    "reasons": [],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 1
    },
@@ -86,6 +86,22 @@
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -228,5 +244,5 @@
   "thickness.shank_solid": 1.023,
   "flow.hot_feeders": 1
  },
- "seconds": 11.5
+ "seconds": 4.0
 }

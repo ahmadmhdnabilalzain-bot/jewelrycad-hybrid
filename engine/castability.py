@@ -74,7 +74,6 @@ MIN_SOLID_MM3 = 0.01
 # below a THRESHOLDS 'fail' floor but within PROVEN_MARGIN of a proven file only WARNs, naming that file; FAIL
 # is kept for what no proven file has. Proven extremes only ever relax a floor, never tighten it.
 PROVEN_MARGIN = 0.15        # thickness / gap: fail below 85 % of the thinnest proven value; counts: above 115 %
-PROVEN_AREA_FACTOR = 1.5    # a sub-floor web fails if it is 1.5x larger than the largest proven one of its class
 THIN_SECTION = ('wire', 'plate', 'structural')   # filigree strands, link walls, bangle skins, lumps' rims
 PROVEN_FILE = Path(__file__).with_name('castability_proven.json')
 PROVEN = json.loads(PROVEN_FILE.read_text()) if PROVEN_FILE.exists() else {}
@@ -553,19 +552,18 @@ def grade_patch(check, cls_name, role, t, area):
     else:
         return 'warn', 'tip', None          # a small dead end only risks its own last fraction of a mm
     e_t = PROVEN.get(f'{check}.{kind}_t.{cls_name}')
-    e_a = PROVEN.get(f'{check}.{kind}_area.{cls_name}')
     if not e_t and cls_name in THIN_SECTION:
         # the medial classifier flickers between wire and plate on thin flat ribbons (calibration §2.5, §2.8),
         # so a thin section without its own proven entry is held to the closest proven thin-section class
         alt = [c for c in THIN_SECTION if PROVEN.get(f'{check}.{kind}_t.{c}')]
         if alt:
             c = min(alt, key=lambda c: PROVEN[f'{check}.{kind}_t.{c}']['value'])
-            e_t, e_a = PROVEN[f'{check}.{kind}_t.{c}'], PROVEN.get(f'{check}.{kind}_area.{c}')
+            e_t = PROVEN[f'{check}.{kind}_t.{c}']
     if not e_t:
         return 'fail', kind, None           # no proven file has this feature below the design floor
-    ok_t = t >= e_t['value'] * (1 - PROVEN_MARGIN)
-    ok_a = not e_a or area <= e_a['value'] * PROVEN_AREA_FACTOR
-    return ('warn' if ok_t and ok_a else 'fail'), kind, e_t
+    # thickness only: a patch's area depends on how neighbouring thin spots connect, which any remesh changes
+    # (repair merges EE's 13 mm2 scallop webs into 32 mm2 patches), so it is reported, not graded
+    return ('warn' if t >= e_t['value'] * (1 - PROVEN_MARGIN) else 'fail'), kind, e_t
 
 
 def _extreme(d, key, value, mode):
@@ -770,7 +768,6 @@ def check_thickness(F, g, cls, prongs, shank):
         level, kind, ref = grade_patch('thickness', c, role, v_, area)
         if kind != 'tip':
             _extreme(ext, f'{kind}_t.{c}', round(v_, 3), 'min')
-            _extreme(ext, f'{kind}_area.{c}', round(area, 3), 'max')
         n_fail += level == 'fail'
         in_fail[sel] = True
         locs.append(_loc(F, sel, {'level': level, 'class': c, 'role': role, 'kind': kind,
@@ -1080,7 +1077,6 @@ def check_print(F, g, prep, bodies_info, U_mesh):
         level, kind, ref = grade_patch('print', 'any', role, v_, area)
         if kind != 'tip':
             _extreme(ext, f'{kind}_t.any', round(v_, 3), 'min')
-            _extreme(ext, f'{kind}_area.any', round(area, 3), 'max')
         n_fail += level == 'fail'
         in_fail[sel] = True
         locs.append(_loc(F, sel, {'level': level, 'role': role, 'kind': kind, 'thickness_mm': round(v_, 3),

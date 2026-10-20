@@ -1,6 +1,6 @@
 {
  "file": "release:designer/50.stl",
- "units": "mm",
+ "units": "mm (max extent 136 \u2265 8)",
  "input_faces": 647500,
  "degenerate_faces": 661,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 6,
-  "seconds": 6.9
+  "seconds": 2.0
  },
  "kind": "necklace",
  "bbox_mm": [
@@ -378,7 +378,7 @@
    "reasons": [
     "3 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 3
    },
@@ -386,6 +386,22 @@
    "cell_mm": 0.3,
    "parts": 6,
    "hot_spot_sprues_max_per_part": 3,
+   "hot_spot_grid": {
+    "median": 3.0,
+    "min": 3,
+    "max": 3,
+    "counts": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1468,5 +1484,5 @@
   "flow.hot_feeders": 3,
   "print.cavity_mm3": 0.0
  },
- "seconds": 134.2
+ "seconds": 61.0
 }

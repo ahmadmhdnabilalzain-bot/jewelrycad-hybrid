@@ -1,6 +1,6 @@
 {
  "file": "release:designer/TAKIM 6.stl",
- "units": "mm",
+ "units": "mm (max extent 62.5 \u2265 8)",
  "input_faces": 1536484,
  "degenerate_faces": 63,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 23.2
+  "seconds": 8.3
  },
  "kind": "bangle",
  "bbox_mm": [
@@ -639,7 +639,7 @@
    "reasons": [
     "5 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 6
    },
@@ -647,6 +647,22 @@
    "cell_mm": 0.3,
    "parts": 2,
    "hot_spot_sprues_max_per_part": 6,
+   "hot_spot_grid": {
+    "median": 6.0,
+    "min": 6,
+    "max": 6,
+    "counts": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1220,5 +1236,5 @@
   "flow.hot_feeders": 6,
   "print.cavity_mm3": 0.0
  },
- "seconds": 842.6
+ "seconds": 450.9
 }

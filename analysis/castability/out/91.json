@@ -1,6 +1,6 @@
 {
  "file": "release:designer/91.stl",
- "units": "mm",
+ "units": "mm (max extent 198 \u2265 8)",
  "input_faces": 200004,
  "degenerate_faces": 3,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 2.2
+  "seconds": 0.6
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -662,14 +662,30 @@
     "8 masses need their own feeder (0 severe)",
     "191 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
-    "hot_feeders": 9
+    "hot_feeders": 10
    },
    "cells": 170476,
    "cell_mm": 0.3,
    "parts": 3,
-   "hot_spot_sprues_max_per_part": 9,
+   "hot_spot_sprues_max_per_part": 10,
+   "hot_spot_grid": {
+    "median": 10.0,
+    "min": 9,
+    "max": 18,
+    "counts": [
+     9,
+     9,
+     10,
+     10,
+     11,
+     18,
+     11,
+     11,
+     10
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1671,8 +1687,8 @@
  },
  "verdict": "warn",
  "extremes": {
-  "flow.hot_feeders": 9,
+  "flow.hot_feeders": 10,
   "print.cavity_mm3": 0.0
  },
- "seconds": 551.2
+ "seconds": 277.3
 }

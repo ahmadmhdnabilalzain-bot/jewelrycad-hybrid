@@ -1,6 +1,6 @@
 {
  "file": "release:extracted/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_195.stl",
- "units": "cm\u2192mm (max extent < 8)",
+ "units": "cm\u2192mm (max extent 2.44 < 2.5: too small for mm)",
  "input_faces": 386420,
  "degenerate_faces": 3,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 14,
-  "seconds": 3.9
+  "seconds": 1.6
  },
  "kind": "ring",
  "bbox_mm": [
@@ -85,7 +85,7 @@
    "reasons": [
     "235 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 1
    },
@@ -93,6 +93,22 @@
    "cell_mm": 0.3,
    "parts": 14,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -491,5 +507,5 @@
   "thickness.shank_solid": 1.593,
   "flow.hot_feeders": 1
  },
- "seconds": 34.8
+ "seconds": 15.5
 }

@@ -1,6 +1,6 @@
 {
  "file": "release:designer/EE2.stl",
- "units": "mm",
+ "units": "mm (max extent 74.1 \u2265 8)",
  "input_faces": 1636788,
  "degenerate_faces": 4,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 28.1
+  "seconds": 7.8
  },
  "kind": "bangle",
  "bbox_mm": [
@@ -744,14 +744,30 @@
    "reasons": [
     "9 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
-    "hot_feeders": 10
+    "hot_feeders": 9
    },
    "cells": 84336,
    "cell_mm": 0.3,
    "parts": 1,
-   "hot_spot_sprues_max_per_part": 10,
+   "hot_spot_sprues_max_per_part": 9,
+   "hot_spot_grid": {
+    "median": 9.0,
+    "min": 8,
+    "max": 11,
+    "counts": [
+     10,
+     9,
+     10,
+     11,
+     8,
+     9,
+     8,
+     11,
+     8
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -1478,7 +1494,7 @@
    "verdict": "warn",
    "reasons": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "13 webs below 0.15 mm (min 0.097), within the proven range of EE2 0.097",
+    "13 webs below 0.15 mm (min 0.097), within the proven range of EE1 (repaired) 0.093",
     "3 sealed micro-cavities < 0.01 mm3"
    ],
    "extremes": {
@@ -1508,7 +1524,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.103,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1531,7 +1547,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.114,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1554,7 +1570,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.121,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1577,7 +1593,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.121,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1600,7 +1616,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.109,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1623,7 +1639,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.108,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1646,7 +1662,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.107,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1692,7 +1708,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.101,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1715,7 +1731,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.112,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1738,7 +1754,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.097,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1784,7 +1800,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.107,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     },
     {
      "centre": [
@@ -1830,7 +1846,7 @@
      "role": "tip",
      "kind": "web",
      "thickness_mm": 0.117,
-     "proven_ref": "EE1 (repaired) 0.093"
+     "proven_ref": "EE2 0.097"
     }
    ],
    "n_min_feature_locations": 120,
@@ -1914,10 +1930,10 @@
  "extremes": {
   "thickness.web_t.plate": 0.131,
   "thickness.web_area.plate": 12.863,
-  "flow.hot_feeders": 10,
+  "flow.hot_feeders": 9,
   "print.web_t.any": 0.097,
   "print.web_area.any": 6.531,
   "print.cavity_mm3": 0.0
  },
- "seconds": 809.4
+ "seconds": 342.8
 }

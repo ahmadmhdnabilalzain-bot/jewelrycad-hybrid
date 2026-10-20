@@ -486,7 +486,7 @@
   "checks": {
    "thickness": "fail",
    "flow": "warn",
-   "print": "fail",
+   "print": "warn",
    "clearance": "pass",
    "weight": "pass"
   }
@@ -516,7 +516,7 @@
  "H7": {
   "verdict": "fail",
   "checks": {
-   "thickness": "fail",
+   "thickness": "warn",
    "flow": "pass",
    "print": "fail",
    "clearance": "pass",

@@ -1,18 +1,18 @@
 {
  "file": "release:originals/1 (180).stl",
  "units": "scaled \u00d71",
- "input_faces": 499998,
- "degenerate_faces": 0,
+ "input_faces": 174736,
+ "degenerate_faces": 4,
  "repair": {
-  "shells_in": 5,
+  "shells_in": 86,
   "closed_shells": 1,
   "holes_capped": 0,
   "open_shells": 0,
-  "debris_dropped": 4,
+  "debris_dropped": 84,
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 7.5
+  "seconds": 0.4
  },
  "kind": "ring",
  "bbox_mm": [
@@ -20,60 +20,48 @@
   5.24,
   21.75
  ],
- "samples": 42550,
+ "samples": 42648,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 0.348,
-    "p5": 0.439,
-    "p50": 0.871,
-    "p95": 1.39,
-    "max": 1.454
+    "p1": 0.37,
+    "p5": 0.44,
+    "p50": 0.89,
+    "p95": 1.393,
+    "max": 1.464
    },
    "class_area_mm2": {
-    "wire": 324.1,
-    "plate": 61.0,
-    "prong": 3.4,
-    "shank": 44.6
+    "wire": 331.4,
+    "plate": 58.0,
+    "shank": 43.6
    },
    "class_thickness_p5_p50": {
     "wire": [
-     0.438,
-     1.108
+     0.439,
+     1.103
     ],
     "plate": [
-     0.439,
-     0.476
-    ],
-    "prong": [
-     0.514,
-     0.528
+     0.44,
+     0.465
     ],
     "shank": [
-     1.015,
-     1.051
+     1.013,
+     1.044
     ]
    },
    "thin_area_mm2": {
     "below_fail": 0,
     "below_warn": 0
    },
-   "plate_below_pave_gauge_mm2": 0.3,
+   "plate_below_pave_gauge_mm2": 0.2,
    "tips_below_fail_floor": 0,
-   "prongs": {
-    "count": 2,
-    "thickness_min_p50": [
-     0.522,
-     0.525
-    ]
-   },
    "shank": {
     "axis": 1,
     "bore_diameter_mm": 17.14,
     "inner_coverage": 1.0,
     "construction": "solid",
     "bottom_direction_deg": 267.5,
-    "thickness_mm": 1.051,
+    "thickness_mm": 1.046,
     "width_mm": 1.31,
     "verdict": "pass",
     "fail_floor_mm": 0.7897,
@@ -82,7 +70,7 @@
    "verdict": "pass",
    "reasons": [],
    "extremes": {
-    "shank_solid": 1.051
+    "shank_solid": 1.046
    },
    "locations": [],
    "n_locations": 0
@@ -92,54 +80,70 @@
    "reasons": [
     "1 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 2
    },
-   "cells": 5325,
+   "cells": 5318,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 2,
+    "counts": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
-      5.16,
-      0.05,
-      6.94
+      5.14,
+      0.16,
+      6.96
      ],
-     "mass_thickness_mm": 1.45,
+     "mass_thickness_mm": 1.464,
      "mass_shape": "rod",
-     "modulus_mass_mm": 0.474,
-     "modulus_neck_mm": 0.3,
-     "mass_volume_mm3": 16.32,
+     "modulus_mass_mm": 0.478,
+     "modulus_neck_mm": 0.304,
+     "mass_volume_mm3": 14.68,
      "porosity_risk": true,
      "severe": false
     },
     {
      "centre": [
-      2.4,
-      -0.05,
-      9.06
+      -2.39,
+      0.02,
+      9.03
      ],
-     "mass_thickness_mm": 1.058,
+     "mass_thickness_mm": 1.038,
      "mass_shape": "plate",
-     "modulus_mass_mm": 0.371,
-     "modulus_neck_mm": 0.285,
-     "mass_volume_mm3": 0.02,
+     "modulus_mass_mm": 0.36,
+     "modulus_neck_mm": 0.276,
+     "mass_volume_mm3": 0.01,
      "porosity_risk": false,
      "severe": false
     },
     {
      "centre": [
+      -0.07,
       -0.31,
-      0.03,
-      10.32
+      10.42
      ],
-     "mass_thickness_mm": 0.824,
+     "mass_thickness_mm": 0.771,
      "mass_shape": "plate",
-     "modulus_mass_mm": 0.281,
-     "modulus_neck_mm": 0.203,
-     "mass_volume_mm3": 0.47,
+     "modulus_mass_mm": 0.279,
+     "modulus_neck_mm": 0.206,
+     "mass_volume_mm3": 0.17,
      "porosity_risk": false,
      "severe": false
     }
@@ -148,8 +152,8 @@
    "n_porosity_risk": 1,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.87,
-    "ratio_max": 3.96,
+    "ratio_p99": 1.94,
+    "ratio_max": 3.99,
     "gradient_p99": 1.3,
     "abrupt_count": 0,
     "abrupt_locations": []
@@ -157,33 +161,33 @@
    "suggested_sprues": [
     {
      "point": [
-      -5.142,
-      -0.263,
-      6.955
+      -5.155,
+      0.134,
+      6.946
      ],
-     "thickness_mm": 1.454,
+     "thickness_mm": 1.448,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      5.158,
-      0.053,
-      6.941
+      5.138,
+      0.162,
+      6.959
      ],
-     "thickness_mm": 1.45,
+     "thickness_mm": 1.464,
      "reason": "hot spot",
      "concealed": true,
      "body": 0
     },
     {
      "point": [
-      1.719,
-      -0.096,
-      -8.478
+      -2.251,
+      -0.631,
+      -8.839
      ],
-     "thickness_mm": 1.052,
+     "thickness_mm": 1.051,
      "reason": "fill length",
      "concealed": true,
      "body": 0
@@ -194,7 +198,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [
-    "4 debris triangles/fragments dropped"
+    "84 debris triangles/fragments dropped"
    ],
    "extremes": {},
    "min_feature_locations": [],
@@ -207,7 +211,7 @@
    "nested_shells": [],
    "open_surfaces": [],
    "open_surface_area_mm2": 0,
-   "debris_dropped": 4,
+   "debris_dropped": 84,
    "inverted_placeholders_removed": []
   },
   "clearance": {
@@ -221,25 +225,19 @@
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
    "touching_pairs": 0,
-   "prongs": {
-    "count": 2,
-    "thickness_min_p50": [
-     0.522,
-     0.525
-    ]
-   },
+   "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.3 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.2 mm2 (only a problem where stones are set in it)"
   },
   "weight": {
    "verdict": "pass",
-   "volume_mm3": 127.6,
+   "volume_mm3": 127.58,
    "surface_mm2": 433.0,
-   "summed_shell_volume_mm3": 127.6,
+   "summed_shell_volume_mm3": 127.58,
    "shell_overlap_pct": 0.0,
    "bodies": 1,
    "grams": {
-    "gold_24k": 2.47,
+    "gold_24k": 2.46,
     "gold_22k_yellow": 2.27,
     "gold_18k_yellow": 1.98,
     "gold_18k_white": 1.88,
@@ -255,8 +253,8 @@
  },
  "verdict": "warn",
  "extremes": {
-  "thickness.shank_solid": 1.051,
+  "thickness.shank_solid": 1.046,
   "flow.hot_feeders": 2
  },
- "seconds": 21.4
+ "seconds": 4.0
 }
