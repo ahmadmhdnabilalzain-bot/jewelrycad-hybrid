@@ -12,6 +12,7 @@ job_dir gets the metal STL, the 3DM, the spec sheet PDF, the renders, and `job_r
     verdict  pass | warn | fail | n/a       (the step's own judgement of its result)
 
 Steps (PLAN.md §2), each calling the module that owns it; nothing here re-implements another module:
+     0 photo_gate    photo_gate.check_many            photo QUALITY, the only allowed decline (ledger #50) (PR #65)
      1 preprocess    preprocess.preprocess            background, floor and shadow removal   (PR #31)
      2 understand    understand.understand            photo → DesignSpec                    (PR #30)
      3 recommend     recommend.recommend              every hidden dimension, stone sizes    (PR #30)
@@ -24,9 +25,15 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
     11 castability   castability.analyse                                                    (PR #36)
-    12 render        render (Blender, Phase 3b) when merged; until then a STUB: judge.render_mesh views
+    12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
+                     (judge.render_mesh views) where Blender isn't installed
     13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
     14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
+
+A photo that fails the gate ends the job with status `declined` and `requests`: what to upload next, in plain
+language. That is the only decline; nothing later declines for design complexity. When several photos are given,
+the job goes ahead if any one passes: the best passing photo is the main input and the others are recorded as
+extra views for the Tripo multi-view route.
 
 Modules that are not merged yet are looked up at call time. A missing module makes its step `skipped` (or a
 marked `stub`), the mesh passes through, and the job's status becomes `partial`, never `ok`.
@@ -180,9 +187,22 @@ def target_id_mm(size) -> float:
 
 # ---------------------------------------------------------------- 1-4: photo → spec → dimensions → stones
 
-def step_preprocess(photo, job_dir):
+def step_photo_gate(photos, views):
+    """Photo quality, the only allowed reason to decline (ledger #50). → (MultiGate, report)."""
+    G = module('photo_gate')
+    if G is None:
+        raise Skip('engine/photo_gate.py (PR #65) not merged: photos not gated')
+    g = G.check_many(photos, views)
+    return g, {**g.to_json(), 'verdict': 'pass' if g.ok else 'fail'}
+
+
+def step_preprocess(photo, job_dir, pre=None):
+    """pre: the photo gate's own preprocessing of this photo (one mask per photo), else preprocess runs here."""
     out = job_dir / 'input' / 'preprocessed.png'
     out.parent.mkdir(parents=True, exist_ok=True)
+    if pre is not None:
+        pre.image.save(out)
+        return (out, pre.mask), {**pre.info, 'file': 'input/preprocessed.png', 'from': 'photo_gate'}
     P = module('preprocess')
     if P is None:  # STUB until PR #31 merges: the photo goes on as it is, and the mask is "not background-white"
         from PIL import Image
@@ -572,7 +592,7 @@ def thin_area(mesh):
     C = module('castability')
     if C is None:
         return None
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
     return float(((rep.get('checks') or {}).get('thickness') or {}).get('thin_area_mm2', {}).get('below_fail', 0.0))
 
 
@@ -655,7 +675,7 @@ def step_lighten(mesh, karat, version, spec):
 
 def step_castability(mesh):
     C = _need('castability', 'PR #36')
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
     return rep, rep
 
 
@@ -663,13 +683,19 @@ RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0
                 'back': (180, 15, 0), 'low': (20, -20, 0)}
 
 
-def step_render(mesh, gems, job_dir, gold_colour):
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
     out_dir = job_dir / 'renders'
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
-    if R is not None and hasattr(R, 'render_job'):  # Phase 3b Blender renders (PR from p3b-renders)
-        files = R.render_job(mesh, gems, out_dir, metal=gold_colour)
-        return files, {'renderer': 'blender', 'files': [Path(f).name for f in files]}
+    if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
+        files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
+                             **(render_kwargs or {}))
+        rep = json.loads((out_dir / 'render_report.json').read_text())
+        gate = rep.get('gate') or {}
+        return files, {'renderer': 'blender', 'metal': rep['metal'], 'preset': rep['preset'],
+                       'render_s': rep['render_s'], 'gate': gate,
+                       'files': [f'renders/{Path(f).name}' for f in files],
+                       'verdict': 'pass' if gate.get('verdict') == 'catalogue' else 'fail'}
     J = _need('judge', 'main')
     from PIL import Image
     imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, n_points=1_500_000, metal=gold_colour)
@@ -701,12 +727,15 @@ def step_judge(mesh, mask):
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
-            design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit'):
+            design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
+            render_kwargs=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
-    founder #35); else understand_provider, else the Anthropic reader."""
-    photo = Path(photo)
+    founder #35); else understand_provider, else the Anthropic reader. extra_photos: the customer's 2nd and 3rd
+    photos; views: the understanding step's view reading per photo (photo_gate keys), when known."""
+    photos = [Path(photo)] + [Path(p) for p in extra_photos]
+    photo = photos[0]
     karat = karat_key(karat)
     if weight_version not in WEIGHT_VERSIONS:
         raise ValueError(f'weight_version {weight_version!r}: one of {WEIGHT_VERSIONS}')
@@ -732,8 +761,20 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     t0 = time.time()
     try:
         (job_dir / 'input').mkdir(exist_ok=True)
-        shutil.copy(photo, job_dir / 'input' / photo.name)
-        pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, module_name='preprocess')
+        for p in photos:
+            shutil.copy(p, job_dir / 'input' / p.name)
+        gate = steps.run('photo_gate', step_photo_gate, photos, views, module_name='photo_gate')
+        gated = None
+        if gate is not None:
+            if not gate.ok:  # the only decline: ask for a better photo, never a failure shown to the customer
+                report['status'] = 'declined'
+                report['requests'] = gate.requests
+                return job_dir
+            photo = photos[gate.primary]
+            gated = gate.results[gate.primary].pre
+            report['photo'] = photo.name
+            report['extra_views'] = [photos[i].name for i in gate.extra_views]
+        pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
         if spec is not None and spec.piece.category != 'ring':
@@ -764,7 +805,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh, grams = light
             keep('lighten', mesh)
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
-        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, required=False, module_name='render')
+        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
+                            required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
@@ -812,6 +854,7 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description='Run one end-to-end ring job (PLAN Phase 3).')
     ap.add_argument('photo')
+    ap.add_argument('extra_photos', nargs='*', help="the customer's 2nd and 3rd photos (extra views)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--us', type=float)
     g.add_argument('--eu', type=float)
@@ -830,12 +873,13 @@ def main(argv=None):
     size = {'us': a.us} if a.us is not None else {'eu': a.eu} if a.eu is not None else {'id_mm': a.id_mm}
     try:
         run_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, spec_key=a.spec_key, design=a.design,
-                tripo_budget=a.budget, cut_seats=not a.no_seats, shank_mode=a.shank_mode)
+                tripo_budget=a.budget, cut_seats=not a.no_seats, shank_mode=a.shank_mode,
+                extra_photos=a.extra_photos)
     finally:
         rp = Path(a.out) / 'job_report.json'
         if rp.exists():
             r = json.loads(rp.read_text())
-            print(json.dumps({'status': r.get('status'), 'error': r.get('error'),
+            print(json.dumps({'status': r.get('status'), 'error': r.get('error'), 'requests': r.get('requests'),
                               'steps': [(s['step'], s['status'], s['verdict'], s['seconds']) for s in r['steps']],
                               'output': r.get('output')}, indent=1, default=str))
 

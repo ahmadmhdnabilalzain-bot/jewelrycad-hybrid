@@ -163,6 +163,11 @@ AI quality:
   - piece type 100%
   - stone count within ±10% for counts ≤ 20
   - setting type ≥ 90%
+- **Status (2026-10-20):** built (`engine/design_spec.py`, `understand.py`, `recommend.py`). The blind readings of
+  the 29 training photos score piece type 100 %, stone count 80 % and setting type 78 %, so the **exit is not met**.
+  The four reading mistakes are now rubric v2, which still needs a fresh blind round. Recommended shank W×T and
+  prong Ø match the designer STLs (median 0.03 / 0.05 / 0.03 mm, in-sample). See
+  `analysis/UNDERSTANDING_CALIBRATION.md`.
 
 ### Phase 3: end-to-end MVP on rings (≈2–3 weeks)
 - Wire steps 1–7 for rings first: most of the data and most of the demand.
@@ -187,6 +192,9 @@ AI quality:
 - **Status (2026-10-20):** `engine/render.py` works. 6 designer designs (4 rings, a bangle, a pendant; rose and
   yellow gold, silver, platinum) pass the render-quality gate on Ubicloud at 22–139 s per 2048 px view (CPU). The
   judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
+  Karat gold (14/18/21/22k) and `render_job` (job.py step 12, web contract names): **9/9 complex designs pass** in
+  karat gold on Ubicloud: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
+  a drop earring, and two rings (release `renders-gold-v1`). Exit met.
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
 - DesignSpec fields are split into "concept" fields (locked) and "variable" fields: pattern, engraving,

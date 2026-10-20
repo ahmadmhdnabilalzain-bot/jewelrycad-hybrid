@@ -23,7 +23,7 @@ import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL whose max extent is under 8 is in cm
+CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL under 8 may be in cm; engine/units.py decides (issue #89)
 EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 
 
@@ -32,15 +32,19 @@ EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 def load_mesh(path, units='auto'):
     """Load any mesh file as one Trimesh, unprocessed (vertices not merged yet; `weld` does that).
 
-    units: 'auto' (STL with max extent < 8 → cm → ×10), 'mm', 'cm', or 'none' (keep file units, e.g. Tripo GLB).
+    units: 'auto' (STL under 8 → engine/units.py: cm ×10 unless its walls read as a mm stud), 'mm', 'cm', or
+    'none' (keep file units, e.g. Tripo GLB).
     The scale applied is stored in mesh.metadata['unit_scale'].
     """
     path = Path(path)
     loaded = trimesh.load(path, force='mesh', process=False)
     mesh = trimesh.Trimesh(loaded.vertices, loaded.faces, process=False)  # drop UV/visuals
     scale = 1.0
-    if units == 'cm' or (units == 'auto' and path.suffix.lower() == '.stl' and mesh.extents.max() < CM_MAX_EXTENT):
+    if units == 'cm':
         scale = 10.0
+    elif units == 'auto' and path.suffix.lower() == '.stl' and mesh.extents.max() < CM_MAX_EXTENT:
+        from units import detect  # extent + mean wall: a genuine mm stud under 8 mm stays mm (issue #89)
+        scale = detect(mesh.triangles)[0]
     if scale != 1.0:
         mesh.apply_scale(scale)
     mesh.metadata['unit_scale'] = scale
@@ -54,25 +58,26 @@ def scale_to(mesh, max_extent_mm):
     return mesh
 
 
-def _even_edges(faces):
-    """Every edge used an even number of times (2, or 4 at a touching edge): the only input manifold3d is given,
-    because it segfaults on some open surfaces (training file 03; castability._closed has the same guard)."""
-    if len(faces) < 4:
+def is_closed_2manifold(faces, n_vertices=None):
+    """Every directed edge used once and paired with its reverse, no collapsed triangles: what
+    manifold3d accepts. Checked in numpy first, because manifold3d 3.5.4 can segfault while rejecting
+    some open shells (03.stl panther: a 61-face open debris shell, issue #93)."""
+    f = np.asarray(faces, np.int64)
+    if not len(f) or ((f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 2] == f[:, 0])).any():
         return False
-    e = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1).astype(np.int64)
-    _, cnt = np.unique(e[:, 0] * (int(faces.max()) + 1) + e[:, 1], return_counts=True)
-    return bool(np.all(cnt % 2 == 0))
+    n = int(f.max()) + 1 if n_vertices is None else int(n_vertices)
+    d = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    key = d[:, 0] * n + d[:, 1]
+    return len(np.unique(key)) == len(key) and bool(np.isin(d[:, 1] * n + d[:, 0], key).all())
 
 
 def to_manifold(mesh):
-    """Trimesh → manifold3d.Manifold. Check `.status()`/`_ok`; manifold3d rejects non-2-manifold input. An open
-    surface (an edge used an odd number of times) is not handed to manifold3d: it gets the NotManifold status of
-    a lone triangle, which manifold3d rejects safely."""
-    faces = np.asarray(mesh.faces)
-    if not _even_edges(faces):
-        return m3.Manifold(m3.Mesh(vert_properties=np.eye(3, dtype=np.float32), tri_verts=np.array([[0, 1, 2]], np.uint32)))
+    """Trimesh → manifold3d.Manifold; an empty Manifold (not `_ok`) when the input is not a closed 2-manifold,
+    which is never handed to manifold3d."""
+    if not is_closed_2manifold(mesh.faces, len(mesh.vertices)):
+        return m3.Manifold()
     return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
-                               tri_verts=np.asarray(faces, np.uint32)))
+                               tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
 def from_manifold(man):

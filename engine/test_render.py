@@ -57,6 +57,58 @@ assert np.allclose(Mp[:3, :3] @ [0, 0, 1], [0, -1, 0]), "file +Z (face) → came
 for m in (M, Mb, Mp):
     assert np.isclose(np.linalg.det(m[:3, :3]), 1), "never mirror the piece"
 
+# --- karat-aware gold (ledger #38/#40/#42) ------------------------------------------------------------
+for c in ("yellow", "rose", "white"):
+    for k in R.GOLD_KARATS:
+        key = R.metal_key(c, k)
+        assert key == f"gold_{k}_{c}" and R.metal_family(key) == f"gold_{c}", (key, R.metal_family(key))
+        assert R.metal_key(f"gold_{c}", int(k[:-1])) == key and R.METALS[key]["label"].startswith(k)
+assert np.allclose(R.METALS["gold_18k_yellow"]["color"], R.METALS["gold_yellow"]["color"], atol=1e-3)
+assert np.allclose(R.METALS["gold_18k_rose"]["color"], R.METALS["gold_rose"]["color"], atol=1e-3)
+y22, y14 = (np.array(R.METALS[f"gold_{k}_yellow"]["color"]) for k in ("22k", "14k"))
+assert y22[2] / y22[0] < R.METALS["gold_yellow"]["color"][2] / R.METALS["gold_yellow"]["color"][0] < y14[2] / y14[0], \
+    "higher karat = warmer yellow (less blue)"
+r14 = np.array(R.METALS["gold_14k_rose"]["color"])
+assert r14[1] / r14[0] < R.METALS["gold_rose"]["color"][1] / R.METALS["gold_rose"]["color"][0], "14k rose redder than 18k"
+assert R.METALS["gold_22k_white"]["color"] == R.METALS["gold_white"]["color"], "white gold renders as the rhodium plate"
+assert R.metal_key("gold_18k_white_pd") == "gold_18k_white" and R.metal_key("gold_14k_white_ni") == "gold_14k_white"
+assert R.judge_ranges("gold_22k_yellow") == R.judge_ranges("gold_yellow")
+assert R.judge_ranges("gold_21k_white")[1] == ["saturation floor"]
+for k in [k for k in R.METALS if k.startswith("gold_")]:
+    assert all(0 < v <= 1 for v in R.METALS[k]["color"] + R.METALS[k]["tint"]), k
+
+# --- web contract names and the design gate (render_job's output) --------------------------------------
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    from PIL import Image
+    names = ["front", "hero", "side", "top", "back"]
+    for n in names:
+        Image.new("RGBA", (8, 8), (200, 150, 90, 255)).save(d / f"{n}.png")
+    views = [{"view": n, "png": f"{n}.png", "verdict": "catalogue" if n != "back" else "reject"} for n in names]
+    rep = {"views": views, "gate": R.design_verdict(views)}
+    files = R.job_renders(rep, d)
+    assert [f.name for f in files] == [f"render_0{i}.png" for i in range(1, 5)], files  # rejected view not offered
+    saved = json.loads((d / "render_report.json").read_text())
+    assert saved["renders"][0] == "render_01.png" and saved["views"][1]["file"] == "render_01.png", "hero first"
+    rep = {"views": [dict(v, verdict="reject") for v in views], "gate": {"verdict": "reject", "approval_views": []}}
+    assert len(R.job_renders(rep, d)) == 5, "a failed gate offers every view, so verify sees the failures"
+
+# render_job's gate: a hero-class view and >= 6 catalogue views; the first passing hero-class view opens the page
+def _v(name, ok):
+    return {"view": name, "png": f"{name}.png", "verdict": "catalogue" if ok else "reject"}
+ring8 = list(R.VIEWS["ring"])
+g = R.job_gate([_v(n, n not in ("hero", "side")) for n in ring8], "ring")
+assert g["verdict"] == "catalogue" and g["hero"] == "low_hero" and g["approval_views"][0] == "low_hero", g
+assert len(g["approval_views"]) == 6 and "hero" not in g["approval_views"]
+g = R.job_gate([_v(n, n in ("hero", "front", "top", "low_hero", "profile")) for n in ring8], "ring")
+assert g["verdict"] == "reject" and g["hero"] == "hero", "5 catalogue views are not enough"
+alts = [_v(n, True) for n in R.ALT_VIEWS["ring"]]
+g = R.job_gate([_v(n, n in ("hero", "front", "top", "low_hero", "profile")) for n in ring8] + alts, "ring")
+assert g["verdict"] == "catalogue" and len(g["approval_views"]) == R.JOB_MAX_VIEWS, g
+assert R.job_gate([_v(n, n not in R.HERO_VIEWS["ring"]) for n in ring8], "ring")["hero"] is None
+for kind in R.ALT_VIEWS:
+    assert not set(R.ALT_VIEWS[kind]) & set(R.VIEWS[kind]) and set(R.HERO_VIEWS[kind]) <= set(R.VIEWS[kind]), kind
+
 # --- gem facet meshes --------------------------------------------------------------------------------
 b = R.brilliant_mesh(1.5)
 assert b.is_watertight and b.is_volume, "brilliant must be a closed solid"
@@ -127,7 +179,8 @@ c1 = R.frame_camera(pts, "t", 0, 20, distance=200.0, center=False)
 assert np.isclose(np.linalg.norm(c1.location - c1.target), 200.0) and c1.shift == (0.0, 0.0)
 
 # --- materials ----------------------------------------------------------------------------------------
-assert set(R.METALS) == {"gold_yellow", "gold_rose", "gold_white", "platinum", "silver_925"}
+assert {k for k in R.METALS if "family" not in R.METALS[k]} == {"gold_yellow", "gold_rose", "gold_white", "platinum",
+                                                                 "silver_925"}
 for k in ("gold_14k_yellow", "gold_18k_yellow", "platinum_950", "silver_925", "rose", "white"):
     assert R.metal_key(k) in R.METALS
 try:
@@ -163,7 +216,7 @@ with tempfile.TemporaryDirectory() as tmp:
     job = R.RenderJob(ring, stones, "gold_14k_yellow", preset="final", turntable=6, name="synthetic")
     cfg = R.build_scene(job, tmp / "work", tmp / "out")
     json.dumps(cfg)  # serialisable
-    assert cfg["kind"] == "ring" and cfg["metal"] == "gold_yellow"
+    assert cfg["kind"] == "ring" and cfg["metal"] == "gold_14k_yellow"
     names = [c["name"] for c in cfg["cameras"]]
     assert names[:8] == list(R.VIEWS["ring"]) and 6 <= len(R.VIEWS["ring"]) <= 8
     assert sum(n.startswith("turn_") for n in names) == 6
@@ -217,5 +270,9 @@ with tempfile.TemporaryDirectory() as tmp:
             a = np.asarray(im)[..., 3]
             assert a.max() == 255 and a.min() < 255, "piece opaque, background transparent"
         print("smoke render:", [(v["view"], v["seconds"], v["verdict"]) for v in rep["views"]])
+        files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke")
+        jr = json.loads((tmp / "job" / "render_report.json").read_text())
+        assert jr["metal"] == "gold_22k_yellow" and files and files[0].name == "render_01.png", jr
+        print("render_job:", [f.name for f in files], jr["gate"])
 
 print("test_render: OK")
