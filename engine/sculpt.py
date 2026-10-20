@@ -68,6 +68,7 @@ RULES = {
     "bore_r": {"ring": (4.0, 13.0), "bracelet": (18.0, 45.0)},  # rings from 4: bench meshes sit at nominal size
     "bore_cover": 0.55,         # metal must surround at least this fraction of the bore's circle
     "bore_cover_hull": 0.75,    # ... when closed by the convex hull (a shank-less head's seat is no bore)
+    "texture_mm2": 1.0,         # a side-facing patch smaller than this is sculpt texture, not a rail edge
     "bridge_r": 1.5,            # feeder bridge: cavity pulled back this far around a starved neck
     "max_bridge_rounds": 2,
     "flow_points": 1_500_000,
@@ -279,6 +280,46 @@ def _concealed_by_sight(f: L.Field, max_mm: float = 25.0) -> np.ndarray:
     return seen, cand
 
 
+def _absorb_texture(f: L.Field, con: np.ndarray, side: np.ndarray, reach: float = 0.4, passes: int = 2
+                    ) -> np.ndarray:
+    """A sculpted inner surface is bumpy: the far slopes of its bumps tilt away from the finger and the bumps shade
+    their neighbours, so single faces inside the concealed side read as visible and each would protect a full
+    wall around itself (a cuff's channel breaks into specks). Faces within `reach` of the concealed surface join
+    it unless they are side faces (rails keep their floor; a side patch under `texture_mm2` is a bump, not an edge)
+    or face straight out (n·d < -0.5)."""
+    tm, fr = f.mesh, f.frame
+    c, n = tm.triangles_center, tm.face_normals
+    if fr.kind == "ring":
+        q = c - fr.center
+        rad = q - np.outer(q @ fr.axis, fr.axis)
+        d = -rad / np.maximum(np.linalg.norm(rad, axis=1), 1e-9)[:, None]
+    else:
+        d = np.broadcast_to(fr.axis, c.shape)
+    # side texture: small patches of axial-facing faces (bumps) are no rail edge; the edges are long strips
+    side_tex = np.zeros(len(n), bool)
+    adj = tm.face_adjacency
+    both = side[adj[:, 0]] & side[adj[:, 1]]
+    comps = trimesh.graph.connected_components(adj[both], nodes=np.flatnonzero(side), min_len=1)
+    area = tm.area_faces
+    for comp in comps:
+        if area[comp].sum() < RULES["texture_mm2"]:
+            side_tex[comp] = True
+    ok = (~side | side_tex) & (np.einsum("ij,ij->i", n, d) > -0.5)
+    con = con.copy()
+    for _ in range(passes):
+        if not con.any():
+            break
+        cand = np.flatnonzero(ok & ~con)
+        if not len(cand):
+            break
+        dist, _ = cKDTree(c[con]).query(c[cand], k=1, distance_upper_bound=reach)
+        new = cand[np.isfinite(dist)]
+        if not len(new):
+            break
+        con[new] = True
+    return con
+
+
 def figure_field(mesh, category: str | None = None, back=None, frame: L.Frame | None = None) -> L.Field:
     """lighten.prepare with the figure frame and line-of-sight concealed faces (distances recomputed)."""
     man = L.as_manifold(mesh)
@@ -288,6 +329,7 @@ def figure_field(mesh, category: str | None = None, back=None, frame: L.Frame | 
     n = f.mesh.face_normals
     side = (np.abs(n @ f.frame.axis) > L.RULES["side_dot"]) if f.frame.kind == "ring" else \
         (np.abs(n @ f.frame.axis) < 1 - L.RULES["side_dot"])
+    con = _absorb_texture(f, con, side)
     side &= ~con
     tri, sp = f.mesh.triangles, f.pitch * 0.5
     p_top = L._surface_points(tri[~con & ~side], sp)
