@@ -274,6 +274,26 @@ bright (the view judged cream above). It measures a little paler than full deepe
 local look-dev.
 
 
+**Round 7, scored blind** (render.yml run 39513769609, af6c87a: highlight knee). Sheets from `calibrate.py exit
+--round 7` (`E7_xx`, `exit7_key.json`); the assets' timestamps all fall inside that run, so no other branch raced
+it. All 20 views were judged before the key was opened; the panther views were also inspected at full resolution,
+still blind.
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | hero (01): the big upper flank's mid-tones and dark reflections read olive/khaki (metal realism 3); its on-white sharpness now passes. Top (04): vision CATALOGUE, but on-white sharpness 0.125 < 0.1287 |
+| dragon signet | 21k yellow | C C C C | **CATALOGUE** | small stair-stepped silhouette edges (artefacts 4) |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | profile: bit end faces a little dark olive (artefacts 4) |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | none |
+
+**Round 7: 4/5, with 18/20 views CATALOGUE.** The knee gave the hero back its sharpness, but it also left the
+bright half of the flank less deepened, and the hero's olive cast returned (round 6, deepened everywhere, passed
+vision). The top view still misses the floor on the published PNG (shadow included), as predicted in the round-6
+notes. Mid-tone statistics (median hue 45–46°, saturation 0.48 in display value 0.65–0.85) are the same on every
+design: what separates the panther is how much of its area sits in that band (9–13 % against 0.6 % for the
+earring), a broad mustard field instead of a gradient from bright highlights into rich recesses.
+
 ## How the engine should use it
 
 ```python
