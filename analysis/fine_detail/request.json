@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 9 (#76 item 2): shared cap from the anchor word (best glyphs x Dice); CB13 spacing capped at 0.3 mm so SECRET stays in its sector"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 10 (#76): shared cap opt-in again (runs 8-9 made both real pieces worse); must reproduce run 7 on CB13 and Stark"}

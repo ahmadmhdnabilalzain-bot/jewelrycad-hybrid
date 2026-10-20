@@ -144,18 +144,26 @@ cap height. Fitting the words one by one broke that both ways:
 
 `fit_words` first fits each word freely. The shared cap is the free cap of the **anchor**, the word whose fit
 is best supported (glyphs × Dice), and every other word is refitted with that cap pinned (`fit_text(height=)`).
-A reading can opt out with `"shared_cap": false`.
 
-The first version (run 8) chose the cap that maximised Σ glyphs × Dice over all words refitted at it. It went the
-wrong way on both real pieces:
-- **Stark:** it chose FELL's 0.66 for both words. Dice on soft strokes barely drops for undersized letters (WINTER
-  0.474 at 1.13, 0.435 at 0.66), while the faint FELL refitted at 1.13 drops far more.
-- **CB13:** it chose DOORS' 1.18, which is also the anchor. At 1.18 on a 3.19 mm arc, SECRET's letter feet crowd,
-  and the 0.3 web spacing pass then lengthened the word by 1.29 mm, over the top crown and onto the lower crown.
-  That is worse than run 7's T in the crown. Run 9 caps the spacing pass at 0.3 mm for this reading
-  (`space_max_mm`); the build's aspect rule still sets the cut depth from the narrowest web.
-- From the photo, CB13's letters look larger than both free fits (≈ 1.4–1.5). Dice on blurred strokes is biased
-  toward small letters in general; a size-unbiased fit score is the open item.
+**On the real pieces it does not help yet, so it is opt-in** (`"shared_cap": true` in a reading; the default
+build is run 7's free fit per word, as in §2–3). Two rules were tried on the cached meshes (0 credits):
+
+| run | rule | CB13 | Stark |
+|---|---|---|---|
+| 7 (free fits, §2–3) | – | SECRET 1.51 / DOORS 1.18; the T of SECRET in the upper crown | WINTER 1.13 / FELL 0.66; P 0.83 / R 0.78; both read back |
+| 8 | the cap with the best Σ glyphs × Dice over all words refitted at it | both 1.18; the spacing pass lengthened SECRET by 1.29 mm, over both crowns: worse | both **0.66**, the wrong way; P 0.87 / R 0.77 |
+| 9 | the anchor's cap (best glyphs × Dice); CB13 spacing capped | both 1.18 (anchor DOORS); SECRET still lengthened 1.13 mm | both 1.13 (anchor WINTER), but FELL refits at Dice 0.17 and reads back **EELL**; P 0.78 / R 0.77 |
+
+What this shows:
+- Dice on soft, blurred strokes is biased toward undersized letters. WINTER scores 0.474 at 1.13 and still 0.435
+  at 0.66, and CB13's photo letters look larger (≈ 1.4–1.5) than both free fits. The two words of a real piece
+  then disagree for a reason the shared cap cannot fix.
+- A faint word at the right cap is not placed right by the same score (Stark FELL, run 9).
+- On an arc of r ≈ 3.2 mm, letters at 1.18 crowd at their feet, and the 0.3 web spacing pass grows the word past
+  its sector. It needs a sector bound on the layout, not a cap on the shift.
+- **Next:** a size-unbiased fit score (e.g. min(precision, recall) of the outline raster against the strokes, or
+  a chamfer distance), with the word's sector as a hard bound on the layout. Then re-run CB13 and Stark with
+  `shared_cap`.
 
 Known answer (`engine/test_fit_words.py`, CI): WINTER over FELL on the flat signet, both cut at cap 1.10; FELL is
 drawn faint (strokes thinned, half the contrast).
