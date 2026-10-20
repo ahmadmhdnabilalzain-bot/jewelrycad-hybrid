@@ -194,7 +194,11 @@ AI quality:
   judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
   Karat gold (14/18/21/22k) and `render_job` (job.py step 12, web contract names): **9/9 complex designs pass** in
   karat gold on Ubicloud: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
-  a drop earring, and two rings (release `renders-gold-v1`). Exit met.
+  a drop earring, and two rings (release `renders-gold-v1`). That gate is metric-only.
+  **Calibrated render judge (#63, `analysis/RENDER_JUDGE_CALIBRATION.md`):** `engine/render_judge.py` (pre-checks
+  + a 1–5 vision rubric) rates 18/18 designer studio renders CATALOGUE and 0/36 degraded copies CATALOGUE. On 5
+  complex gold designs it scores **2/5 at catalogue quality** (mermaid, dragon; the other 3 are ACCEPTABLE), so the
+  exit is **not met**: flat light on smooth forms, dark mirror faces and tessellation in reflections are the fixes.
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
 - DesignSpec fields are split into "concept" fields (locked) and "variable" fields: pattern, engraving,
@@ -204,10 +208,14 @@ AI quality:
 - The chosen variation re-enters the pipeline at step 3.
 - **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
-- **Status (2026-10-20):** `engine/variations.py` built (plan → concept images → image-to-3D hand-off,
-  `run_job`/`choose`). First calibration: **5/10 sets** (25/30 variations) with Tripo `banana` at 5 credits
-  per image (100 credits spent). The 4 failure causes are fixed in code and await a ≈ 25-credit re-run;
-  castability after the 3D steps is not measured yet. See `analysis/VARIATIONS_RESULTS.md`.
+- **Status (2026-10-20, round 2, #121): exit met.**
+  - 9/10 test designs keep the concept and are castable (round 1: 5/10); 11/13 with 3 complex/brand designs.
+  - Only judge-passed concept images are ever shown. Grammar family locks, per-model prompts
+    (`banana` / `chat_image_2` / `seedream_v5`) and build routes are in place.
+  - Castability is measured per build route: the source geometry, or the variation's own new Tripo mesh for
+    sculpted edits (scrollband: WARN).
+  - Open: stone-shape edits on small stones are withheld every time.
+  - 150 credits. See `analysis/VARIATIONS_RESULTS.md`.
 
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.

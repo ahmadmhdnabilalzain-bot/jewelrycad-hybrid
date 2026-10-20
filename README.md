@@ -116,7 +116,10 @@ live here. Nothing important exists only on someone's laptop.
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
-  6/11 designer designs pass at catalogue quality (exit "5/5" met), 48/83 views; release `renders-examples-v1`.
+  6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
+  Calibrated render judge (#63, `engine/render_judge.py`, `analysis/RENDER_JUDGE_CALIBRATION.md`): 18/18 designer
+  renders CATALOGUE, 0/36 degraded copies CATALOGUE. On 5 complex gold designs: 2/5 at catalogue quality, so the
+  Phase 3b exit is not met yet (lighting and shading fixes listed there).
 - ✅ **Complex construction** (ledger #48, #95, `analysis/COMPLEX_CONSTRUCTION.md`): `engine/surface_pave.py` (pavé
   on any sculpted region; on the melted a1 dome, 60 stones against the designer's 55–60, hole 0.45, skin 0.6),
   `engine/lattice.py` (openwork, lattice and filigree at the CONVENTIONS gauges; TAKIM 6 R strips 0.31 against the
@@ -132,8 +135,11 @@ live here. Nothing important exists only on someone's laptop.
   (`analysis/STONE_TYPES.md`).
 - ✅ **Expert knowledge:** sizing/findings, metals/casting, gems/settings, bench setting, CAD workflow, design
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
-- ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
-  failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
+- ✅ **Phase 3c variations: exit met** (`engine/variations.py`, #47, #121).
+  - 9/10 test designs keep the concept and are castable (round 1: 5/10); 11/13 with 3 complex/brand designs.
+  - A vision judge filters every concept image before it is shown.
+  - Grammar family locks, a model choice per edit, and build routes (colour edits reuse the source's 3D).
+  - Details: `analysis/VARIATIONS_RESULTS.md`.
 - ✅ **Weight versions** (`engine/lighten.py`, `engine/weight.py`, #41): "recommended" and "lightest possible" per
   karat (18/21/22/14k), every version gated by castability. On 40 designer files × 4 karats there are 0
   castability regressions. Solid builds save 12–18 % in 18k, and the dragon 41 %. The photo estimate is ±36 %

@@ -1,0 +1,459 @@
+{
+ "summary": {
+  "sets_passed": 11,
+  "sets": 13,
+  "original10_passed": 9,
+  "original10": 10,
+  "complex_passed": 2,
+  "complex": 3,
+  "exit_bar": ">= 8/10 (and >= 80% of all sets)",
+  "exit_met": true,
+  "concept_ok": 12,
+  "castable": 12,
+  "paid_candidates": 30,
+  "paid_candidates_judged": 29,
+  "paid_candidates_passed": 22,
+  "screen_rejected": 1,
+  "withheld": {
+   "ring021": [
+    "stone_shape"
+   ],
+   "glbr0031": [
+    "stone_shape"
+   ],
+   "rg168": [
+    "stone_colour"
+   ],
+   "gpd0006": [
+    "stone_shape"
+   ],
+   "cb08": [
+    "metal_colour",
+    "engraving"
+   ],
+   "cb21": [
+    "engraving"
+   ]
+  },
+  "pending": {}
+ },
+ "sets": {
+  "ring021": true,
+  "glbr0031": true,
+  "love_bangle": true,
+  "quatrefoil": true,
+  "rg168": true,
+  "adcad323": true,
+  "gpd0006": true,
+  "r46": false,
+  "rg112": true,
+  "scrollband": true,
+  "mermaid": true,
+  "cb08": false,
+  "cb21": true
+ },
+ "rows": {
+  "ring021": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "stone_shape"
+   ],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "glbr0031": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "stone_shape"
+   ],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "love_bangle": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "engraving",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "texture_finish",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "quatrefoil": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "pass",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "pass",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "engraving",
+     "route": "source_3d",
+     "castability": "pass",
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "pass",
+   "complex": false,
+   "pending": []
+  },
+  "rg168": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_shape",
+     "route": "bounded_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "stone_colour"
+   ],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "adcad323": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_shape",
+     "route": "bounded_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "gpd0006": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "stone_shape"
+   ],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "r46": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 2
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "pattern_swap",
+     "route": "sculpt_3d",
+     "castability": null,
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": false,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "rg112": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "pattern_swap",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "texture_finish",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "scrollband": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "pattern_swap",
+     "route": "sculpt_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "texture_finish",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": false,
+   "pending": []
+  },
+  "mermaid": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "shank_style",
+     "route": "bounded_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": true,
+   "pending": []
+  },
+  "cb08": {
+   "shown": [
+    {
+     "id": "v3",
+     "attribute": "pattern_swap",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "metal_colour",
+    "engraving"
+   ],
+   "concept_ok": false,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": true,
+   "pending": []
+  },
+  "cb21": {
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "engraving"
+   ],
+   "concept_ok": true,
+   "castable": true,
+   "source_castability": "warn",
+   "complex": true,
+   "pending": []
+  }
+ }
+}
