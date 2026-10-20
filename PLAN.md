@@ -185,7 +185,7 @@ AI quality:
 - **Exit:** the automated render judge scores 5/5 test designs at "catalogue quality", calibrated against the designers' own studio renders, and the renders match
   the cast geometry (they are made from the same mesh, by construction).
 - **Status (2026-10-20):** `engine/render.py` works. 6 designer designs (4 rings, a bangle, a pendant; rose and
-  yellow gold, silver, platinum) pass the render-quality gate on Ubicloud at 26–84 s per 2048 px view. The
+  yellow gold, silver, platinum) pass the render-quality gate on Ubicloud at 22–139 s per 2048 px view (CPU). The
   judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
