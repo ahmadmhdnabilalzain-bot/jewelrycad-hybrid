@@ -44,6 +44,15 @@ assert not B.budget_check(13, 10_000)[0]
 assert not B.budget_check(5, 480, already_generated=8)[0]
 assert not B.budget_check(3, 80)[0]
 
+# budget across runs: each task's own credits_consumed, else the nominal 40
+import tempfile
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    (d / 'CB01.task.json').write_text(json.dumps({'task_id': 'x', 'credits_consumed': 40.0}))
+    (d / 'CB02.task.json').write_text(json.dumps({'task_id': 'y'}))  # paid, still polling
+    assert B.task_cost(d / 'CB01.task.json') == 40.0 and B.task_cost(d / 'CB02.task.json') is None
+    assert B.spent_so_far(d) == 80
+
 # page parsing
 page = '''<html><head><meta property="og:image" content="/media/ring-front.jpg?w=1200&amp;h=1200">
 <meta name="twitter:image" content="https://cdn.example.com/ring-tw.jpg"><link rel="image_src" href="https://x.y/logo.png">

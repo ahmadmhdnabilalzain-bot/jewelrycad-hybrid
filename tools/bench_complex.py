@@ -262,6 +262,22 @@ def budget_check(n_new, budget, already_generated=0):
     return True, need, ''
 
 
+def task_cost(path):
+    """Credits one finished task consumed, from its own record (None if unknown)."""
+    try:
+        c = json.loads(Path(path).read_text()).get('credits_consumed')
+        return float(c) if c is not None else None
+    except (OSError, ValueError):
+        return None
+
+
+def spent_so_far(out):
+    """Credits already paid for this benchmark (all runs): each task's own credits_consumed, else the nominal
+    price. The account balance is shared with other workflows (PR #46 job runs used the same key during the
+    first run), so balance deltas over-count and are not used for the budget."""
+    return sum(task_cost(p) or CREDITS_PER_RUN for p in out.glob('*.task.json'))
+
+
 def stage_tripo(a, probe_only):
     import tripo_generate as T
     work = Path(a.work)
@@ -269,44 +285,45 @@ def stage_tripo(a, probe_only):
     out.mkdir(parents=True, exist_ok=True)
     ids, todo, new = plan(work, a.only)
     paid_before = len(list(out.glob('*.task.json')))
-    ok, need, why = budget_check(len(new), a.budget, paid_before)
+    spent_before = spent_so_far(out)
+    left_budget = a.budget - spent_before  # --budget is the whole benchmark's budget, across runs
+    ok, need, why = budget_check(len(new), left_budget, paid_before)
     hdr = {'Authorization': f'Bearer {T.api_key()}'}
     base = T.pick_base(hdr)
     bal = T.balance(base, hdr)
-    affordable = int(min(bal, a.budget) // CREDITS_PER_RUN)
     print(f'{len(ids)} selected, {len(todo)} without a GLB, {len(new)} new tasks ≈ {need} credits; '
-          f'budget {a.budget:.0f}; balance {bal}; affordable now {affordable}')
+          f'already paid {paid_before} tasks / {spent_before:.0f} credits; budget left {left_budget:.0f} of '
+          f'{a.budget:.0f}; balance {bal}')
     if probe_only:
         print(f'probe: {"OK" if ok and bal >= need else "SHORT"}' + (f' ({why})' if why else ''))
         sys.exit(0 if ok and bal >= need else 1)
     if not ok:  # run the first designs that fit, in priority order, and report the rest
-        keep = max(0, min(MAX_GENERATIONS - paid_before, int(a.budget // CREDITS_PER_RUN)))
+        keep = max(0, min(MAX_GENERATIONS - paid_before, int(left_budget // CREDITS_PER_RUN)))
         print(f'cap: {why}; generating only the first {keep} new tasks; skipped: {new[keep:]}')
         todo = [i for i in todo if i not in new[keep:]]
         new = new[:keep]
     spent, per_run = 0.0, float(CREDITS_PER_RUN)
     for cid in todo:
         photo = T.preprocess_photo(cid, photo_of(work, cid), out)
-        before = None
-        if not (out / f'{cid}.task.json').exists():
-            left = per_run * len([i for i in new if not (out / f'{i}.task.json').exists()])
+        paid = not (out / f'{cid}.task.json').exists()
+        if paid:
             before = T.balance(base, hdr)
-            if before < per_run or spent + per_run > a.budget:
-                print(f'stop before {cid}: balance {before}, spent {spent:.0f} of {a.budget:.0f}; '
+            if before < per_run or spent + per_run > left_budget:
+                print(f'stop before {cid}: balance {before}, spent {spent:.0f} of {left_budget:.0f} left; '
                       f'not generated: {[i for i in todo if not (out / f"{i}.glb").exists()]}')
                 break
-            if before < left:
-                print(f'note: balance {before} < {left} for all remaining tasks; continuing in priority order')
         try:
             T.generate(base, cid, photo, MODEL, hdr, out, autofix=True)
         except T.TripoError as e:  # moderation or a failed task: record it, keep going with the next design
             (out / f'{cid}.error.txt').write_text(str(e))
             print(f'{cid}: FAILED {e}')
-        if before is not None:
-            cost = before - T.balance(base, hdr)
+        if paid:
+            cost = task_cost(out / f'{cid}.task.json')
+            if cost is None:  # no record of the task's own cost: the balance drop is the safe upper bound
+                cost = before - T.balance(base, hdr)
             spent, per_run = spent + cost, max(per_run, cost)
-            print(f'{cid}: cost {cost:.0f}, spent {spent:.0f}')
-    print(f'spent this run: {spent:.0f} credits')
+            print(f'{cid}: cost {cost:.0f}, spent this run {spent:.0f}')
+    print(f'spent this run: {spent:.0f} credits; benchmark total {spent_so_far(out):.0f} of {a.budget:.0f}')
 
 
 # ---------------------------------------------------------------------------------------------------------
