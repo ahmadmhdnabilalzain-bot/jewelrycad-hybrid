@@ -35,8 +35,8 @@ assert len(sel) == len(set(sel)) and set(sel) <= set(cands), 'selection ids must
 if (B.BENCH / 'selection.json').exists():
     assert len(sel) >= 12, 'the benchmark needs at least 12 photos'
     assert REQUIRED <= {cands[i]['category'] for i in sel}, 'selection misses a category'
-    gen = B.load_json('selection.json').get('generate', sel)
-    assert len(gen) <= B.MAX_GENERATIONS and set(gen) <= set(sel)
+    gen = B.generation_order()
+    assert len(gen) <= B.MAX_GENERATIONS and len(set(gen)) == len(gen) and set(gen) <= set(sel), gen
 
 # budget cap
 assert B.budget_check(12, 480) == (True, 480, '')

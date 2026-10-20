@@ -67,6 +67,12 @@ def selection():
     return load_json('selection.json')['ids'] if p.exists() else list(candidates())
 
 
+def generation_order():
+    """The ids Tripo runs on, most important first (at most MAX_GENERATIONS)."""
+    p = BENCH / 'selection.json'
+    return (load_json('selection.json').get('generate') if p.exists() else None) or selection()[:MAX_GENERATIONS]
+
+
 # ---------------------------------------------------------------------------------------------------------
 # fetch
 
@@ -239,7 +245,7 @@ def photo_of(work, cid):
 def plan(work, only=None):
     """The designs this run may generate, in priority order, and the ones that still cost credits."""
     man = manifest(work)
-    ids = [i for i in selection() if i in man and man[i]['status'] == 'ok' and (not only or i in only)]
+    ids = [i for i in generation_order() if i in man and man[i]['status'] == 'ok' and (not only or i in only)]
     out = Path(work) / 'tripo'
     todo = [i for i in ids if not (out / f'{i}.glb').exists()]
     new = [i for i in todo if not (out / f'{i}.task.json').exists()]
