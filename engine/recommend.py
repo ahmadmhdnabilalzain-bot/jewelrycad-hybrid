@@ -33,7 +33,6 @@ PROP = "knowledge/expert/design_vocabulary/proportions.yaml"
 BENCH = "knowledge/expert/bench_setting/engine_defaults.yaml"
 CAL = "knowledge/expert/gems_settings/calibrated_sizes.csv"
 FIND = "knowledge/expert/sizing_findings/findings.csv"
-ALLOYS = "knowledge/expert/metals_casting/alloys.csv"
 TAX = "knowledge/expert/design_vocabulary/taxonomy.yaml"
 SEATS = "engine/seats.py"
 LEDGER = "FOUNDER_INSTRUCTIONS.md"
@@ -73,34 +72,46 @@ def ring_id(us_size=None, id_mm=None, eu_size=None) -> Value:
     return V(US_ID0 + US_STEP * us, "mm", rule, PROP + " ring_size.id_from_us; " + CONV + " §2")
 
 
-# 18k densities (g/cm3) by colour, from alloys.csv ids; 21k/22k yellow likewise. Founder #40: always gold,
-# mostly 18k/21k/22k, rarely 14k.
-DENSITY = {
-    (18, "yellow"): (15.5, "alloy.au18y.density.* (Legor 15.1, Umicore 15.32, Stuller 15.58): mid value"),
-    (18, "rose"): (15.3, "alloy.au18r.density"),
-    (18, "white"): (16.0, "alloy.au18wpd.density.nf (Pd white, the safe white for heads per " + BENCH + ")"),
-    (22, "yellow"): (17.9, "alloy.au22y.density.cookson 17.8 / argen 18.0: mid value"),
-    (14, "yellow"): (13.07, "alloy.au14y.density.stuller"),
-    (14, "rose"): (13.26, "alloy.au14r.density.stuller"),
-    (14, "white"): (12.61, "alloy.au14w.density.stuller"),
-}
+GOLD = "knowledge/expert/gold_production/engine_defaults.yaml"
 
 
 def metal(spec: D.DesignSpec, karat: int | None) -> dict:
+    """Karat and colour (founder #40: always gold, mostly 18k/21k/22k, rarely 14k) and the alloy density, read
+    from the gold production knowledge base (`metals:` rows, each citing its alloys.csv density row)."""
+    import karat as K
+
     k = 18 if karat is None else int(karat)
+    K._karat(k)  # raises on a karat outside allowed_karats
     colour = spec.metal.colour if spec.metal.colour in ("yellow", "rose", "white") else (
         "white" if spec.metal.colour in ("platinum", "silver", "black_rhodium") else "yellow")
     out = {"karat": V(k, "k", "always gold; 18k unless the customer orders 21k/22k/14k" if karat is None
                       else "ordered karat", LEDGER + " #40"),
            "colour": V(colour, "", "colour read from the photo (silver/platinum photos are offered in white gold)",
                        LEDGER + " #40; design_spec metal.colour")}
-    if (k, colour) in DENSITY:
-        d, src = DENSITY[(k, colour)]
-        out["density"] = V(d, "g/cm3", "alloy density for weight estimates", ALLOYS + " " + src)
-    elif k == 21:
-        out["density"] = V(16.9, "g/cm3", "21k (87.5 %) interpolated between 18k 15.5 and 22k 17.9 by fineness",
-                           ALLOYS + " alloy.au18y/au22y (no 21k row yet: flagged)")
+    metals = K.defaults()["metals"]
+    rows = [(n, m) for n, m in metals.items() if m.get("karat") == k and str(m.get("colour", "")).startswith(colour)]
+    note = ""
+    if not rows:  # 21k/22k are yellow only in the table: other colours fall back to that karat's yellow
+        rows = [(n, m) for n, m in metals.items() if m.get("karat") == k]
+        note = f" ({colour} {k}k has no row: {rows[0][0]} used)" if rows else ""
+    if rows:
+        name, m = rows[0]  # white: Pd white first (safe for heads, bench_setting nickel_white_gold_heads)
+        out["alloy"] = V(name, "", "alloy row for this karat and colour" + note, GOLD + " metals")
+        out["density"] = V(float(m["density_g_cm3"]), "g/cm3", "alloy density for weight estimates",
+                           f"{GOLD} metals.{name} ({m.get('density_row')})")
     return out
+
+
+def karat_scaled(part: str, v: Value, karat: int) -> Value:
+    """21k/22k: structural parts become max(designer value, karat minimum, value x multiplier) (engine/karat.py,
+    gold_production engine_defaults); 18k/14k and not-scaled parts keep the designer value."""
+    import karat as K
+
+    new = K.scale_part(part, float(v.value), karat)
+    if abs(new - float(v.value)) < 1e-9:
+        return v
+    return V(new, v.unit, f"{v.rule}; scaled for soft {karat}k ({part})",
+             f"{v.source}; engine/karat.py scale_part; {GOLD} karat_multipliers")
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -317,12 +328,17 @@ def head_params(spec: D.DesignSpec, id_mm: float, centre: dict | None) -> dict:
 # Settings per stone group
 # ---------------------------------------------------------------------------------------------------------
 
-def prong_d(stone_w: float) -> Value:
+def prong_d(stone_w: float, shape: str = "round") -> Value:
+    """Prong Ø for a stone of WIDTH stone_w (fancy shapes are measured across, not along)."""
     import seats
 
     if stone_w > 8.0:
-        return V(0.15 * stone_w, "mm", "prong Ø = 0.15 x stone above 8 mm (>= 1.2 for ~2 ct)",
-                 BENCH + " prong_head.prong_diameter (PR-069)")
+        return V(max(1.2, 0.13 * stone_w), "mm", "large stones: prong Ø = 0.13 x stone width, never below 1.2",
+                 CONV + " §3 (designer r46 pear 1.5 on 11.3 wide, mermaid 1.0-1.4 on ~10); " + BENCH +
+                 " prong_head.prong_diameter PR-069 (>= 1.2 for ~2 ct)")
+    if shape in ("princess", "asscher", "radiant", "cushion") and stone_w >= 5.0:
+        return V(1.07, "mm", "cornered stones >= 5 mm: corner prong 1.07 (top of the 0.85-1.08 princess range)",
+                 CONV + " §3 claw/prong row; " + BENCH + " prong_diameter note 'designer 1.07 at 5 mm princess'")
     return V(seats.prong_diameter(stone_w), "mm", "prong Ø: <=1.6 → 0.37 x stone (floor 0.53); <=3 → 0.60; "
              "<5 → 0.70; >=5 → 0.17 x stone in 0.85-1.08", SEATS + " prong_diameter; " + CONV + " §3")
 
@@ -353,7 +369,7 @@ def setting_params(spec: D.DesignSpec, g: D.StoneGroup, size: dict, figurative: 
         out["builder"] = V("cluster_head" if cluster else "prong_head", "", "cluster → shared prongs at triangle "
                            "centroids; single → cup + prongs" if cluster else "cup + seat + prongs on the surface",
                            SEATS)
-        out["prong_d"] = prong_d(d)
+        out["prong_d"] = prong_d(d, g.shape)
         if not cluster:
             out["n_prongs"] = default_prongs(g, size)
         out["prong_height"] = V(R["prong_height"], "mm", "prong tip 0.6-1.0 above the seat (left long, setter trims)",
@@ -574,6 +590,27 @@ def recommend(spec: D.DesignSpec, us_size=None, id_mm=None, eu_size=None, karat:
     rec.construction["floors"] = V({"shank": 1.0, "pave_plate": 0.40, "filigree": 0.25, "hollow_wall": 0.45},
                                    "mm", "engine floors = designer minimums; never thicken beyond them",
                                    CONV + " §4; knowledge/expert/design_vocabulary/techniques.yaml engine_floors")
+    k = int(rec.metal["karat"].value)
+    if k in (21, 22):
+        import karat as K
+
+        if rec.shank:
+            part = "shank_fashion" if rec.shank["family"].value == "thin" else "shank_classic"
+            for key in ("thickness_bottom", "thickness_top"):
+                rec.shank[key] = karat_scaled(part, rec.shank[key], k)
+        for g, entry in zip(spec.stones, rec.stones):
+            s = entry["setting"]
+            for key, part in (("prong_d", "prong"), ("bead_d", "pave_bead"), ("wall_base", "bezel_wall")):
+                if key in s:
+                    s[key] = karat_scaled(part, s[key], k)
+            ok, note = K.setting_allowed(g.setting, k)
+            if not ok:
+                rec.warnings.append(note)
+            pr = K.pave_rules(k, entry["size"]["width"])
+            if g.setting == "pave" and not pr["micro_pave_allowed"]:
+                rec.warnings.append(f"{k}k: no micro-pave below 1.0 mm stones; use >= 1.0 mm melee ({GOLD})")
+        if "jump_ring_wire" in rec.construction:
+            rec.construction["jump_ring_wire"] = karat_scaled("jump_ring_wire", rec.construction["jump_ring_wire"], k)
     if any(g.colour not in ("colourless", "white") for g in spec.stones):
         rec.warnings.append("coloured stone: check hardness before prong/tension (" + BENCH + " soft_gems)")
     return rec

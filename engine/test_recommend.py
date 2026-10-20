@@ -135,6 +135,32 @@ def test_halo_rule():
     assert abs(rec.construction["halo_od"].value - (c + 2 * h + 0.2)) < 1e-6
 
 
+def test_karat_and_metal():
+    rec18 = R.recommend(spec(SOLITAIRE), us_size=7)
+    assert rec18.metal["density"].value == 15.5 and "gold_production" in rec18.metal["density"].source
+    rec22 = R.recommend(spec(SOLITAIRE), us_size=7, karat=22)
+    assert rec22.metal["density"].value > 17
+    # soft 22k: structural parts never get thinner, and at least one grows
+    p18, p22 = rec18.stones[0]["setting"]["prong_d"].value, rec22.stones[0]["setting"]["prong_d"].value
+    t18, t22 = float(rec18.shank["thickness_bottom"]), float(rec22.shank["thickness_bottom"])
+    assert p22 >= p18 and t22 >= t18 and (p22 > p18 or t22 > t18)
+    assert "karat.py" in rec22.stones[0]["setting"]["prong_d"].source or p22 == p18
+    try:
+        R.recommend(spec(SOLITAIRE), karat=9)
+        raise AssertionError("9k must be refused (always gold 18/21/22/14)")
+    except ValueError:
+        pass
+
+
+def test_shank_kwargs_build_a_real_shank():
+    import shank
+
+    rec = R.recommend(spec(SOLITAIRE), us_size=6)
+    mesh = shank.make_shank(**rec.shank_kwargs())
+    assert mesh.is_watertight
+    assert abs(shank.measure_id(mesh) - float(rec.size["id_mm"])) <= 0.05  # PLAN Phase 1: ID ±0.05
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

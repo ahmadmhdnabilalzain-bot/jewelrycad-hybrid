@@ -2,7 +2,7 @@
  "meta": {
   "reader": "Claude session (vision provider during development, founder instruction #35)",
   "date": "2026-10-20",
-  "rubric": "engine/understand.py READING_RUBRIC",
+  "rubric": "engine/understand.py READING_RUBRIC rules 1-10 (v1). The rubric text was written down right after these readings, codifying the procedure used; rule 11 (v2) was added after calibration and was NOT used here.",
   "protocol": "Read blind: photos only. analysis/pairs/*, the designer STLs, CONVENTIONS.md and the holdout targets were NOT opened before these readings were committed. The photo->pair file map was taken from analysis/judge_calibration/calibrate.py (it also lists each pair's family/category).",
   "photos": "release training-data-v1 / training_originals.zip; H1-H7 are the holdout photos (no STL seen)"
  },

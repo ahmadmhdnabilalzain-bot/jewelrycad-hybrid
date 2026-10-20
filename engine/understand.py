@@ -25,6 +25,11 @@ import design_spec as D
 
 READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 
+# v1 = the procedure the blind readings in readings.json were made with (written down right after them).
+# v2 = v1 + the lessons of analysis/UNDERSTANDING_CALIBRATION.md §4 (rule 11). v2 has not yet been tested on a
+# blind set; the next blind readings must use it and be scored before it is called calibrated.
+RUBRIC_VERSION = 2
+
 READING_RUBRIC = """\
 You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
 a DesignSpec: what the piece IS, never how it should be built. Never invent dimensions; the engine recommends
@@ -74,6 +79,20 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
 9. BRAND MARKERS: name any recognisable brand, franchise or iconic design (flag only; never refuse).
 10. confidence 0-1 for the reading as a whole, and notes: one or two sentences on what is uncertain (hidden
     side, counts estimated, ambiguous setting).
+11. LESSONS FROM CALIBRATION (v2; analysis/UNDERSTANDING_CALIBRATION.md §4):
+    - Count SEATS, not visible stones: designers fill a pave row along its whole arc, also under an overlapping
+      leaf or motif. Extend a row to where its rail or band visibly ends.
+    - In a CAD render without stones, only a cup, a bore, a collet or claws around an empty stone-shaped space is
+      a stone. A grid of solid pins whose dark circles are the GAPS between pins is a decorative lattice: 0 stones.
+    - A tall claw head with nothing in it and inner posts that would block a pavilion may be a stoneless
+      decorative crown: read it as a stone only if a seat ledge or bearing is visible; say so in notes.
+    - A single row of melee held by shared beads or shared prong tips between neighbours (inside rails or on a
+      shank) is ONE family: pave (a bead-set row). prong is for stones with their own claws, or clusters whose
+      claws stand between stones.
+    - Illusion halo / cluster disc: the centre held by the halo's beads is pave, not prong.
+    - Repeats around a band: count them from the visible angular spacing (120 deg apart = 3), never assume 4.
+    - Size stones from their WIDTH across the finger; an east-west stone's long side is along the band only if
+      it reads so in the photo.
 """
 
 

@@ -1,0 +1,1158 @@
+{
+ "summary": {
+  "piece_type": [
+   100.0,
+   29,
+   29
+  ],
+  "stone_count_le20": [
+   80.0,
+   20,
+   25
+  ],
+  "stone_count_gt20": [
+   100.0,
+   2,
+   2
+  ],
+  "stone_count_unresolved_truth": [
+   "mermaid",
+   "pavedome"
+  ],
+  "setting_type_pieces_with_stones": [
+   78.3,
+   18,
+   23
+  ],
+  "setting_type_all": [
+   82.8,
+   24,
+   29
+  ],
+  "shank_w_abs_err_median": 0.026,
+  "shank_w_rel_err_median": 0.009,
+  "shank_t_abs_err_median": 0.05,
+  "prong_abs_err_median": 0.03,
+  "n_shank": 22,
+  "n_prong": 17
+ },
+ "rows": [
+  {
+   "pair": "adcad323",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 6,
+   "count_truth": 6,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     2.487,
+     2.07
+    ],
+    "shank_t": [
+     1.76,
+     1.76
+    ],
+    "family": "classic",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     5.0,
+     2.6
+    ]
+   },
+   "id_truth": 18.15
+  },
+  {
+   "pair": "crossrod",
+   "piece_read": "pendant",
+   "piece_truth": "pendant",
+   "piece_ok": true,
+   "count_read": 0,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [],
+   "settings_truth": [],
+   "settings_ok": true,
+   "settings_any_stones": false,
+   "dims": {
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "dragon",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 0,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [],
+   "settings_truth": [],
+   "settings_ok": true,
+   "settings_any_stones": false,
+   "dims": {
+    "shank_w": [
+     4.451,
+     4.0
+    ],
+    "shank_t": [
+     1.75,
+     2.44
+    ],
+    "family": "wide",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": 17.32
+  },
+  {
+   "pair": "earring122",
+   "piece_read": "earring",
+   "piece_truth": "earring",
+   "piece_ok": true,
+   "count_read": 0,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [],
+   "settings_truth": [],
+   "settings_ok": true,
+   "settings_any_stones": false,
+   "dims": {
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "fivestone",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 5,
+   "count_truth": 5,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "pave"
+   ],
+   "settings_ok": false,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     2.374,
+     2.8
+    ],
+    "shank_t": [
+     1.76,
+     1.7
+    ],
+    "family": "classic",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": [
+     {
+      "stone": 1.5,
+      "truth": 0.55,
+      "rule": 0.65
+     }
+    ],
+    "main_stone": [
+     2.1,
+     1.5
+    ]
+   },
+   "id_truth": 17.33
+  },
+  {
+   "pair": "glbr0013",
+   "piece_read": "bracelet",
+   "piece_truth": "bracelet",
+   "piece_ok": true,
+   "count_read": 26,
+   "count_truth": 27,
+   "count_tol": 5,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "prong": [
+     {
+      "stone": 4.0,
+      "shape": "round",
+      "truth": 0.84,
+      "rule": 0.7
+     },
+     {
+      "stone": 3.5,
+      "shape": "oval",
+      "truth": 0.7,
+      "rule": 0.7
+     },
+     {
+      "stone": 3.5,
+      "shape": "pear",
+      "truth": 0.7,
+      "rule": 0.7
+     },
+     {
+      "stone": 3.0,
+      "shape": "emerald",
+      "truth": 0.6,
+      "rule": 0.6
+     },
+     {
+      "stone": 4.0,
+      "shape": "heart",
+      "truth": 0.6,
+      "rule": 0.7
+     }
+    ],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     4.0,
+     3.0
+    ]
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "glbr0020",
+   "piece_read": "bracelet",
+   "piece_truth": "bracelet",
+   "piece_ok": true,
+   "count_read": 15,
+   "count_truth": 15,
+   "count_tol": 2,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "glbr0031",
+   "piece_read": "bracelet",
+   "piece_truth": "bracelet",
+   "piece_ok": true,
+   "count_read": 28,
+   "count_truth": 31,
+   "count_tol": 6,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "prong": [
+     {
+      "stone": 5.0,
+      "shape": "princess",
+      "truth": 1.07,
+      "rule": 1.07
+     }
+    ],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     5.0,
+     5.0
+    ]
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "gpd0006",
+   "piece_read": "pendant",
+   "piece_truth": "pendant",
+   "piece_ok": true,
+   "count_read": 1,
+   "count_truth": 1,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "prong": [
+     {
+      "stone": 5.0,
+      "shape": "princess",
+      "truth": 1.07,
+      "rule": 1.07
+     }
+    ],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     5.0,
+     5.0
+    ]
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "mermaid",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 151,
+   "count_truth": null,
+   "settings_read": [
+    "pave",
+    "prong"
+   ],
+   "settings_truth": [
+    "pave",
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     3.312,
+     4.0
+    ],
+    "shank_t": [
+     1.76,
+     1.6
+    ],
+    "family": "classic",
+    "prong": [
+     {
+      "stone": 10.0,
+      "shape": "round",
+      "truth": 1.2,
+      "rule": 1.3
+     }
+    ],
+    "hole_ratio_truth": [
+     0.45
+    ],
+    "bead": [
+     {
+      "stone": 1.15,
+      "truth": 0.4,
+      "rule": 0.575
+     }
+    ],
+    "main_stone": [
+     9.0,
+     10.0
+    ]
+   },
+   "id_truth": 16.56
+  },
+  {
+   "pair": "neck10010",
+   "piece_read": "pendant",
+   "piece_truth": "pendant",
+   "piece_ok": true,
+   "count_read": 1,
+   "count_truth": 1,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [
+    "bezel"
+   ],
+   "settings_truth": [
+    "bezel"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "prong": [],
+    "hole_ratio_truth": [
+     0.54
+    ],
+    "bead": [],
+    "main_stone": [
+     1.3,
+     1.2
+    ]
+   },
+   "id_truth": null
+  },
+  {
+   "pair": "panther",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 6,
+   "count_truth": 5,
+   "count_tol": 0,
+   "count_ok": false,
+   "settings_read": [
+    "pave"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": false,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     3.794,
+     4.2
+    ],
+    "shank_t": [
+     1.76,
+     1.7
+    ],
+    "family": "classic",
+    "prong": [
+     {
+      "stone": 1.8,
+      "shape": "round",
+      "truth": 1.33,
+      "rule": 0.6
+     }
+    ],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     1.7,
+     1.8
+    ]
+   },
+   "id_truth": 18.97
+  },
+  {
+   "pair": "pavedome",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 200,
+   "count_truth": null,
+   "settings_read": [
+    "pave"
+   ],
+   "settings_truth": [
+    "pave"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     2.832,
+     3.2
+    ],
+    "shank_t": [
+     1.76,
+     1.8
+    ],
+    "family": "classic",
+    "prong": [],
+    "hole_ratio_truth": [
+     0.45
+    ],
+    "bead": [
+     {
+      "stone": 0.9,
+      "truth": 0.4,
+      "rule": 0.45
+     }
+    ],
+    "main_stone": [
+     1.0,
+     0.9
+    ]
+   },
+   "id_truth": 16.56
+  },
+  {
+   "pair": "r46",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 1,
+   "count_truth": 1,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     3.958,
+     4.0
+    ],
+    "shank_t": [
+     1.9,
+     1.74
+    ],
+    "family": "classic",
+    "prong": [
+     {
+      "stone": 11.3,
+      "shape": "pear",
+      "truth": 1.5,
+      "rule": 1.469
+     }
+    ],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     13.0,
+     11.3
+    ]
+   },
+   "id_truth": 17.99
+  },
+  {
+   "pair": "rg112",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 0,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [],
+   "settings_truth": [],
+   "settings_ok": true,
+   "settings_any_stones": false,
+   "dims": {
+    "shank_w": [
+     1.671,
+     1.66
+    ],
+    "shank_t": [
+     1.76,
+     1.7
+    ],
+    "family": "classic",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": 18.16
+  },
+  {
+   "pair": "rg154",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 12,
+   "count_truth": 14,
+   "count_tol": 1,
+   "count_ok": false,
+   "settings_read": [
+    "pave",
+    "prong"
+   ],
+   "settings_truth": [
+    "pave",
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.43,
+     1.2
+    ],
+    "shank_t": [
+     1.0,
+     1.0
+    ],
+    "family": "thin",
+    "prong": [
+     {
+      "stone": 1.75,
+      "shape": "round",
+      "truth": 0.645,
+      "rule": 0.6
+     }
+    ],
+    "hole_ratio_truth": [
+     0.44
+    ],
+    "bead": [
+     {
+      "stone": 0.9,
+      "truth": 0.45,
+      "rule": 0.45
+     }
+    ],
+    "main_stone": [
+     2.1,
+     1.75
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg158",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 6,
+   "count_truth": 6,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "pave"
+   ],
+   "settings_truth": [
+    "pave"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.6,
+     1.61
+    ],
+    "shank_t": [
+     1.0,
+     1.0
+    ],
+    "family": "thin",
+    "prong": [],
+    "hole_ratio_truth": [
+     0.5
+    ],
+    "bead": [
+     {
+      "stone": 1.1,
+      "truth": 0.5,
+      "rule": 0.55
+     }
+    ],
+    "main_stone": [
+     1.4,
+     1.1
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg168",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 11,
+   "count_truth": 11,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "pave",
+    "prong"
+   ],
+   "settings_truth": [
+    "pave"
+   ],
+   "settings_ok": false,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.6,
+     1.6
+    ],
+    "shank_t": [
+     1.0,
+     1.01
+    ],
+    "family": "thin",
+    "prong": [],
+    "hole_ratio_truth": [
+     0.91,
+     0.45
+    ],
+    "bead": [],
+    "main_stone": [
+     2.1,
+     2.0
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg173",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 8,
+   "count_truth": 8,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "bezel",
+    "prong"
+   ],
+   "settings_truth": [
+    "bezel",
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.43,
+     1.433
+    ],
+    "shank_t": [
+     1.0,
+     1.0
+    ],
+    "family": "thin",
+    "prong": [
+     {
+      "stone": 1.0,
+      "shape": "round",
+      "truth": 0.56,
+      "rule": 0.53
+     }
+    ],
+    "hole_ratio_truth": [
+     0.55
+    ],
+    "bead": [],
+    "main_stone": [
+     1.1,
+     1.4
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg180",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 7,
+   "count_truth": 7,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.6,
+     1.28
+    ],
+    "shank_t": [
+     1.0,
+     1.01
+    ],
+    "family": "thin",
+    "prong": [
+     {
+      "stone": 1.6,
+      "shape": "round",
+      "truth": 0.585,
+      "rule": 0.592
+     },
+     {
+      "stone": 1.5,
+      "shape": "round",
+      "truth": 0.585,
+      "rule": 0.555
+     }
+    ],
+    "hole_ratio_truth": [
+     0.39,
+     0.41
+    ],
+    "bead": [],
+    "main_stone": [
+     1.6,
+     1.6
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg188",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 7,
+   "count_truth": 7,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.43,
+     1.44
+    ],
+    "shank_t": [
+     1.0,
+     1.02
+    ],
+    "family": "thin",
+    "prong": [
+     {
+      "stone": 1.68,
+      "shape": "round",
+      "truth": 0.62,
+      "rule": 0.6
+     },
+     {
+      "stone": 1.47,
+      "shape": "round",
+      "truth": 0.62,
+      "rule": 0.544
+     }
+    ],
+    "hole_ratio_truth": [
+     0.49,
+     0.41
+    ],
+    "bead": [],
+    "main_stone": [
+     1.2,
+     1.68
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg190",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 1,
+   "count_truth": 1,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [
+    "bezel"
+   ],
+   "settings_truth": [
+    "bezel"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.43,
+     1.433
+    ],
+    "shank_t": [
+     1.0,
+     1.0
+    ],
+    "family": "thin",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     1.0,
+     1.5
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg193",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 7,
+   "count_truth": 7,
+   "count_tol": 1,
+   "count_ok": true,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.43,
+     1.433
+    ],
+    "shank_t": [
+     1.0,
+     1.0
+    ],
+    "family": "thin",
+    "prong": [
+     {
+      "stone": 1.6,
+      "shape": "round",
+      "truth": 0.56,
+      "rule": 0.592
+     }
+    ],
+    "hole_ratio_truth": [
+     0.31
+    ],
+    "bead": [],
+    "main_stone": [
+     1.3,
+     1.6
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "rg230",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 1,
+   "count_truth": 1,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [
+    "bezel"
+   ],
+   "settings_truth": [
+    "bezel"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     1.43,
+     1.433
+    ],
+    "shank_t": [
+     1.0,
+     1.0
+    ],
+    "family": "thin",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": [],
+    "main_stone": [
+     1.2,
+     1.2
+    ]
+   },
+   "id_truth": 17.3
+  },
+  {
+   "pair": "ring008",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 16,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": false,
+   "settings_read": [
+    "pave"
+   ],
+   "settings_truth": [],
+   "settings_ok": false,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     3.169,
+     1.0
+    ],
+    "shank_t": [
+     1.76,
+     1.1
+    ],
+    "family": "classic",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": 18.53
+  },
+  {
+   "pair": "ring021",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 1,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": false,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [],
+   "settings_ok": false,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     3.388,
+     3.39
+    ],
+    "shank_t": [
+     1.76,
+     2.09
+    ],
+    "family": "classic",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": 19.81
+  },
+  {
+   "pair": "scrollband",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 4,
+   "count_truth": 3,
+   "count_tol": 0,
+   "count_ok": false,
+   "settings_read": [
+    "prong"
+   ],
+   "settings_truth": [
+    "prong"
+   ],
+   "settings_ok": true,
+   "settings_any_stones": true,
+   "dims": {
+    "shank_w": [
+     8.997,
+     9.0
+    ],
+    "shank_t": [
+     1.58,
+     1.4
+    ],
+    "family": "wide",
+    "prong": [],
+    "hole_ratio_truth": [
+     0.4
+    ],
+    "bead": [],
+    "main_stone": [
+     2.7,
+     2.0
+    ]
+   },
+   "id_truth": 18.94
+  },
+  {
+   "pair": "stark",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 0,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [],
+   "settings_truth": [],
+   "settings_ok": true,
+   "settings_any_stones": false,
+   "dims": {
+    "shank_w": [
+     5.004,
+     5.01
+    ],
+    "shank_t": [
+     1.75,
+     1.58
+    ],
+    "family": "wide",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": 19.47
+  },
+  {
+   "pair": "sunflower",
+   "piece_read": "ring",
+   "piece_truth": "ring",
+   "piece_ok": true,
+   "count_read": 0,
+   "count_truth": 0,
+   "count_tol": 0,
+   "count_ok": true,
+   "settings_read": [],
+   "settings_truth": [],
+   "settings_ok": true,
+   "settings_any_stones": false,
+   "dims": {
+    "shank_w": [
+     3.6,
+     3.05
+    ],
+    "shank_t": [
+     1.4,
+     1.06
+    ],
+    "family": "openwork",
+    "prong": [],
+    "hole_ratio_truth": [],
+    "bead": []
+   },
+   "id_truth": 18.93
+  }
+ ]
+}
