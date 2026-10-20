@@ -16,8 +16,8 @@
    "not_covered": 0
   },
   "build": {
-   "pass": 300,
-   "fail": 19,
+   "pass": 286,
+   "fail": 33,
    "error": 1,
    "not_run": 0,
    "not_covered": 0
@@ -356,7 +356,7 @@
   },
   "head.bar": {
    "cases": 27,
-   "builder": "composed",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "pass",
@@ -466,7 +466,7 @@
   },
   "head.channel": {
    "cases": 11,
-   "builder": "composed",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "not_run",
@@ -686,7 +686,7 @@
   },
   "head.signet": {
    "cases": 37,
-   "builder": "composed",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "fail",
@@ -741,7 +741,7 @@
   },
   "head.tension": {
    "cases": 14,
-   "builder": "composed",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "not_run",
@@ -1005,10 +1005,10 @@
      "error": 0
     },
     "build": {
-     "state": "partial",
-     "rate": 0.783,
+     "state": "fail",
+     "rate": 0.565,
      "n": 23,
-     "fail": 5,
+     "fail": 10,
      "error": 0
     },
     "repair": {
@@ -1156,10 +1156,10 @@
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "fail",
+     "rate": 0.0,
      "n": 14,
-     "fail": 0,
+     "fail": 14,
      "error": 0
     },
     "repair": {
@@ -1469,7 +1469,7 @@
   },
   "shank.euro_knife": {
    "cases": 0,
-   "builder": "missing",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "not_covered",
