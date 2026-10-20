@@ -224,7 +224,7 @@
     "grams_18k_yellow_nominal": 13.85
    }
   },
-  "seconds": 132.3
+  "seconds": 88.8
  },
  "CB08": {
   "id": "CB08",
@@ -343,7 +343,7 @@
     "grams_18k_yellow_nominal": 13.88
    }
   },
-  "seconds": 108.5
+  "seconds": 90.0
  },
  "CB14": {
   "id": "CB14",
@@ -472,6 +472,6 @@
     "grams_18k_yellow_nominal": 24.15
    }
   },
-  "seconds": 98.4
+  "seconds": 76.6
  }
 }
