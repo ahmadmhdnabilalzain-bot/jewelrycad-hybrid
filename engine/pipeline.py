@@ -241,6 +241,7 @@ def resize(mesh, target_id):
                  'lift_mm': round(r['lift'], 4), 'head_deg': r['head_deg'], 'blend_deg': r['blend_deg'],
                  'mode': r.get('mode', 'rigid_head'), 'stretch': round(r.get('stretch', 1.0), 4),
                  'iterations': r.get('iterations'),
+                 'bodies_before': r.get('bodies_before'), 'bodies_after': r.get('bodies_after'),
                  'head_vertices': int(head.sum()),
                  'head_max_dev_mm': head_dev}  # head vertices vs a pure translation by lift (rigid head)
 
