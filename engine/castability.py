@@ -59,7 +59,8 @@ LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends 
 SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lump
 CLASS_SHAPE = np.array([0, 1, 2, 0, 1])   # wire→rod, plate, structural→lump, prong→rod, shank→plate
 MASS_MIN_MM3 = 0.5      # a starved mass smaller than this is a bead/tip, not a porosity risk
-SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # flow fails only for a big lump hanging on a far thinner neck
+SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # a big lump on a far thinner neck: reported as severe (needs a feeder)
+MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 HOT_MIN = 0.5           # mm: only sections at least this thick count as masses needing their own feed
 UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → file is in cm
 
@@ -881,11 +882,13 @@ def check_flow(F, g, ring=None):
     v = 'pass'
     if risky or trans['abrupt_count']:
         v = 'warn'
+    # a starved mass is castable with its own feeder (warn, with the feeder point); a part that needs more
+    # hot-spot feeders than a sprue tree carries is not (designer 122: 7-8 feeders per piece; limit 2x)
     severe = [m_ for m_ in risky if m_['modulus_mass_mm'] >= SEVERE_RATIO * m_['modulus_neck_mm']
               and m_['mass_volume_mm3'] >= SEVERE_MM3]
     for m_ in masses:
         m_['severe'] = m_ in severe
-    if severe:
+    if max_hot > MAX_FEEDERS:
         v = 'fail'
     return {'verdict': v, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),
             'hot_spot_sprues_max_per_part': int(max_hot), 'isolated_masses': masses[:25], 'n_isolated_masses': len(masses),
