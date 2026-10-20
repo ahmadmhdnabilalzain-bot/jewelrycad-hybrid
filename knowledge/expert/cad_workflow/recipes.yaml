@@ -1,0 +1,224 @@
+# Build recipes per piece type: the ordered steps a professional CAD jeweller follows, written so code can
+# follow them. Each step names an `op` from tools.yaml (its parameters/defaults/sources live there); a step
+# may override parameters under `set:` with its own src/basis.
+#
+#   pro_sequence : the command order as taught in the vendor material (MG = MatrixGold, RG = RhinoGold)
+#   inputs       : what the engine must know before step 1 (from the DesignSpec / photo understanding)
+#   steps        : ordered; `after` lists step ids that must exist first (a DAG; default = previous step)
+#   hidden       : construction the photo cannot show but the designer always adds
+#   deliver      : what goes in the metal STL vs the 3DM only
+#   pairs        : our decoded designer pairs that exemplify the recipe (analysis/pairs/<id>.md)
+#
+# Rules shared by every recipe (from CONVENTIONS.md and every vendor guide):
+#   R1 stones are never in the cast STL; they are delivered as gem objects in the 3DM only
+#   R2 settings (heads, seats, prongs) are placed rigidly by frame, never flowed/scaled
+#   R3 boolean order: union all metal additive parts -> subtract all cutters -> union cleanup
+#   R4 bought findings (chains, ear posts/backs/hooks, jump rings between parts, lobster clasps) are not cast
+#   R5 the size is an input; there is no default size
+
+recipes:
+
+  solitaire:
+    piece: ring
+    pro_sequence:
+      MG: [gvRingRail, gvGemOnRingRail (Z offset ~1.5), gvHead (drag Overall Height to the rail), gvProfilePlacer top (mirrored, between the prongs), gvProfilePlacer bottom (0.5, thinner = taper), gvProfileSweep1 with end caps, save Master Job Bag, gvBoolean]
+      RG: [Gauge / Ring Wizard, Gem Studio on Gem Plane, Head Studio (prongs + rails), Shank with 3 profiles, boolean]
+      src: [MGQS, MG19, RG6, CADJS]
+    inputs: [ring_size, centre_gem (cut L W D), prong_count, shank_style, metal]
+    steps:
+      - {id: rail, op: ring_rail}
+      - {id: gem, op: gem_on_rail, set: {culet_clearance_above_finger: {value: 0.8, unit: mm, src: [G_CLASSIC], basis: measured}}}
+      - {id: head, op: head_prong, after: [gem]}
+      - {id: gallery, op: gallery_rail, after: [head], note: "rails tie the prongs; lower rail doubles as the bridge seat"}
+      - {id: profiles, op: profile_place, after: [rail], set: {bottom: {value: "2.8 x 1.7 (classic)", src: [G_CLASSIC], basis: measured}}}
+      - {id: shank, op: shank_sweep, after: [profiles, head], note: "top profiles sit between the prongs, under the gallery; shoulders leave the bore at +-30 deg (Ring021)"}
+      - {id: seat, op: gem_cutter, after: [head], note: "prong notches only; no plate under a solitaire"}
+      - {id: union, op: boolean_union, after: [shank, gallery, seat]}
+      - {id: check, op: check_geometry}
+    hidden:
+      - "gallery wire ~1.1 thick, 0.55 above the finger (Ring021)"
+      - "open under the stone; culet >= 0.8 above the finger"
+    deliver: {stl: [shank, head, gallery], 3dm_only: [gem]}
+    pairs: [ring021, r46]
+
+  halo:
+    piece: ring
+    pro_sequence:
+      MG: [gvRingRail, gvGemOnRingRail, gvHead, gvHalo (on the centre gem; round/princess), Prong Placer inside Halo, gvGalleryRail / Under Bezel, Profile Placer + Sweep, gvGemCutter on halo stones, gvBoolean]
+      RG: [Ring Wizard, Gem Studio, Head Studio, Halo Studio, Cutter Studio, boolean]
+      src: [MG19, RG6]
+    inputs: [ring_size, centre_gem, halo_gem_size, metal]
+    steps:
+      - {id: rail, op: ring_rail}
+      - {id: gem, op: gem_on_rail}
+      - {id: head, op: head_prong, after: [gem]}
+      - {id: halo, op: halo, after: [gem], note: "melee on the centre girdle offset; even count"}
+      - {id: halo_frame, op: gallery_rail, after: [halo], set: {rail_count: {value: 2, src: [CONV], basis: measured}, rail_thickness: {value: [0.8, 1.3], unit: mm, src: [CONV], basis: measured}}, note: "halo disc 0.95 + under-gallery frame"}
+      - {id: halo_beads, op: prong_placer, after: [halo], set: {layout_default: {value: single_shared, src: [G_ROSE], basis: measured}}}
+      - {id: profiles, op: profile_place, after: [rail]}
+      - {id: shank, op: shank_sweep, after: [profiles, halo_frame]}
+      - {id: cutters, op: gem_cutter, after: [halo, head]}
+      - {id: union, op: boolean_union, after: [shank, head, halo_frame, halo_beads, cutters]}
+      - {id: check, op: check_geometry}
+    hidden: ["through-hole under each halo stone 0.40-0.50 x stone", "halo frame clears the centre prongs"]
+    deliver: {stl: [shank, head, halo_frame, halo_beads], 3dm_only: [gem, halo]}
+    pairs: [rg168]
+
+  eternity_band:
+    piece: ring
+    pro_sequence:
+      MG: [gvRingRail, gvOutsideRingRail / Profile Placer + Sweep (band), gvGemsOnCurve on the girdle curve (Count, Spacing Method Minimum Scaled), gvProngPlacer (shared) or Smart Prong, gvGemCutter, gvBoolean]
+      RG: [Eternity Ring (gem cut, size, prongs, optional plain bottom by angle)]
+      RA: [Eternity (gem 2.0, band 2.25 x 1.5 defaults)]
+      src: [MG19, RG6, RA_ETERNITY]
+    inputs: [ring_size, gem_size, coverage (full | half | three_quarter), setting (shared_prong | channel | bead), metal]
+    steps:
+      - {id: rail, op: ring_rail}
+      - {id: profiles, op: profile_place, after: [rail], set: {section: {value: "2.25 x 1.5 (stone 2.0)", unit: mm, src: [RA_ETERNITY], basis: doc_default}, section_measured: {value: "2.07 x 1.76 bottom -> 3.55 head (half-eternity)", unit: mm, src: [G_CLASSIC], basis: measured}}}
+      - {id: band, op: shank_sweep, after: [profiles], note: "constant section for full eternity (it cannot be resized: list sizes); half-eternity widens toward the stones"}
+      - {id: gems, op: gem_on_curve, after: [rail], set: {count_rule: {value: "eternity_count on the girdle circle; half = round(N*0.5)", src: [ETERNITY_CALC], basis: standard}}}
+      - {id: prongs, op: prong_placer, after: [gems], note: "shared prongs, one U bar per joint; for half-eternity the open C ends act as end prongs (ADCAD-323)"}
+      - {id: cutters, op: gem_cutter, after: [gems], note: "window under each stone"}
+      - {id: union, op: boolean_union, after: [band, prongs, cutters]}
+      - {id: check, op: check_geometry}
+    hidden: ["window under each stone", "full eternity is not resizable: deliver per size (RG Multiple Sizes)"]
+    deliver: {stl: [band, prongs], 3dm_only: [gems]}
+    pairs: [adcad323, fivestone]
+
+  pave_band:
+    piece: ring
+    pro_sequence:
+      MG: [gvRingRail, Profile Placer + Sweep (band), gvGemOnSurface / Pave Builder (Offset Distance = half the spacing), gvProngPlacer, gvMicroProngCutter / gvGemCutter, gvBoolean]
+      RG: [Ring Wizard, Pave Automatic (2.0 gem, 0.10 gap, 0.10 border; sizes 1.2-2.0), prongs tab, Cutters in Line, boolean]
+      RA: [PaveApi.OnSurface (1.3 gem, 0.8 prong, 0.1 border, from_border)]
+      src: [MG19, RG6, RA_PAVE_SURF]
+    inputs: [ring_size, rows, melee_size, coverage_arc, metal]
+    steps:
+      - {id: rail, op: ring_rail}
+      - {id: profiles, op: profile_place, after: [rail], set: {width_rule: {value: "rows * (stone + 0.05) + 2 * 0.3 rim", src: [G_ROSE, G_FIG], basis: measured}}}
+      - {id: band, op: shank_sweep, after: [profiles]}
+      - {id: pave, op: gem_on_surface, after: [band], note: "layout on the band's top face; or flat layout + flow_along_surface (rigid frames)"}
+      - {id: beads, op: prong_placer, after: [pave], set: {beads_per_gap: {value: 2, note: "at +-0.28 across the row", src: [G_ROSE], basis: measured}}}
+      - {id: cutters, op: gem_cutter, after: [pave], set: {hole_ratio: {value: 0.44, src: [G_ROSE], basis: measured}}}
+      - {id: union, op: boolean_union, after: [band, beads, cutters]}
+      - {id: check, op: check_geometry}
+    hidden: ["pave plate/skin 0.40-0.9 under the melee", "through-hole per stone (except blind-plate collections)", "sizing segment at the bottom if the pave goes all round"]
+    deliver: {stl: [band, beads], 3dm_only: [pave]}
+    pairs: [pavedome, rg154, rg158, mermaid]
+
+  signet:
+    piece: ring
+    pro_sequence:
+      MG: [Advanced Signet Ring (auto/manual Profile Editor) or gvRingRail + Profile Placer + Sweep + loft to table, gvPullPush (recess), gvTextObjects / engraving, gvBoolean]
+      RG: [Signet Ring (top profile, front/side measurements, top/side/bottom thickness)]
+      src: [MG3_SIGNET, MG19, RG6]
+    inputs: [ring_size, table_shape (oval | octagon | cushion | round), face (plain | engraved | relief | stone), metal]
+    steps:
+      - {id: rail, op: ring_rail}
+      - {id: profiles, op: profile_place, after: [rail], set: {bottom_w: {value: "0.09-0.26 * ID", src: [G_CLASSIC], basis: measured}, bottom_t: {value: "0.09 * ID (~1.6)", src: [G_CLASSIC], basis: measured}}}
+      - {id: shank, op: shank_sweep, after: [profiles]}
+      - {id: table, op: signet_builder, after: [shank]}
+      - {id: face, op: flow_along_surface, after: [table], note: "engraving/relief drawn flat then placed on the table (planar table: plain projection)"}
+      - {id: union, op: boolean_union, after: [table, face]}
+      - {id: check, op: check_geometry}
+    hidden: ["back cavity ~1.6 deep, top plate 1.25-1.4, >= 0.9 under engraving", "bore relief channel optional"]
+    deliver: {stl: [shank, table], 3dm_only: []}
+    resize: "uniform scale allowed within +-2 sizes (Stark series); re-quote weight (~k^3)"
+    pairs: [rg112, stark]
+
+  cluster:
+    piece: ring
+    pro_sequence:
+      MG: [gvRingRail, gvGemOnRingRail (centre), gvHalo in Cluster mode / gvGemOnSurface on a dome, gvProngPlacer (shared), gvGemCutter, Profile Placer + Sweep, gvBoolean]
+      RG: [Cluster Studio (gem size, inclination, distance to main gem, inner/outer prongs), Shank, boolean]
+      src: [MG19, RG6]
+    inputs: [ring_size, cluster_pattern (hex7 | flower | dome), stone_sizes, metal]
+    steps:
+      - {id: rail, op: ring_rail}
+      - {id: plate, op: bezel, after: [rail], note: "cluster plate / cups: cup OD = stone, sunk 0.06-0.21 into the shank top"}
+      - {id: gems, op: gem_on_surface, after: [plate], set: {pattern: {value: "hex, pitch = stone + 0.05..0.07", src: [G_ROSE], basis: measured}}}
+      - {id: prongs, op: prong_placer, after: [gems], set: {prong_d: {value: "0.38 * stone", src: [G_ROSE], basis: measured}, outer_ring_r: {value: "1.56 * stone", src: [G_ROSE], basis: measured}}}
+      - {id: cutters, op: gem_cutter, after: [gems]}
+      - {id: profiles, op: profile_place, after: [rail]}
+      - {id: shank, op: shank_sweep, after: [profiles, plate]}
+      - {id: union, op: boolean_union, after: [shank, plate, prongs, cutters]}
+      - {id: check, op: check_geometry}
+    hidden: ["bore under each stone 0.41-0.5 x stone", "cone to 0.74 x stone over 0.19"]
+    deliver: {stl: [shank, plate, prongs], 3dm_only: [gems]}
+    pairs: [rg180, rg188, rg193, rg173]
+
+  tennis_bracelet:
+    piece: bracelet
+    pro_sequence:
+      MG: [model one link (gvGem + gvHead/basket + hinge parts), gvObjectOnCurve along the wrist curve or linear array, box clasp modelled from a link, gvBoolean per link]
+      RH: [one link, ArrayCrv]
+      src: [TENNIS_VIDEO, MG19]
+    inputs: [length_mm, stone_size, cut, joint_type (bar_link | tab_hinge | rivet), metal]
+    steps:
+      - {id: gem, op: gem_object}
+      - {id: basket, op: head_prong, after: [gem], set: {box_link: {value: "top frame = stone outline 1.2 thick; 4 posts 1.07 x 0.92 rising 2.8; bottom frame 2.5 below", src: [G_NONRING], basis: measured}}}
+      - {id: hinge, op: hinge_link, after: [basket]}
+      - {id: cutter, op: gem_cutter, after: [gem]}
+      - {id: link, op: boolean_union, after: [basket, hinge, cutter]}
+      - {id: clasp, op: hinge_link, after: [link], note: "box clasp carries 2-3 stations; stone row continues through it"}
+      - {id: repeat, op: object_on_curve, after: [link, clasp], set: {count: {value: "N = round((L - clasp_len) / pitch)", src: [G_NONRING], basis: measured}}}
+      - {id: check, op: check_geometry, set: {gap_min: {value: 0.3, src: [CONV], basis: measured}}}
+    hidden: ["light hole 0.35-0.5 x stone", "tab/bar stock length cut at the bench", ">= 0.3 clearance if cast assembled"]
+    deliver: {stl: "links + clasp as separate bodies in an exploded grid", 3dm_only: [gems, assembled_preview]}
+    pairs: [glbr0031, glbr0013, glbr0020]
+
+  pendant_with_bail:
+    piece: pendant
+    pro_sequence:
+      MG: [gvGem, gvHead or gvBezel (+ gvGalleryRail), gvBail (rail, internal W/H, top/bottom profiles, jump ring ID + wire), gvBoolean]
+      RG: [Gem Studio, Head Studio / Bezel Studio, sweep bail, boolean]
+      src: [MG19, RG6]
+    inputs: [gem, setting, bail_type, chain_thickness_hint, metal]
+    steps:
+      - {id: gem, op: gem_object}
+      - {id: head, op: head_prong, after: [gem], set: {pendant_head: {value: "upper square gallery 1.13 s / 0.65 s x 1.2; lower 1.08 s / 0.68 s x 1.0, 1.0 below; 4 corner prongs 0.21 s", src: [G_NONRING], basis: measured}}}
+      - {id: gallery, op: gallery_rail, after: [head]}
+      - {id: cutter, op: gem_cutter, after: [gem]}
+      - {id: bail, op: bail, after: [head], note: "V bail fused to the gallery back, or ring bail in the face plane on drops"}
+      - {id: union, op: boolean_union, after: [head, gallery, cutter, bail]}
+      - {id: check, op: check_geometry}
+    hidden: ["chain is metadata, never geometry", "bail opening >= chain + 0.3"]
+    deliver: {stl: [head, gallery, bail], 3dm_only: [gem], findings_reference: [chain]}
+    pairs: [gpd0006, neck10010, crossrod]
+
+  stud_earring:
+    piece: earring_pair
+    pro_sequence:
+      MG: [gvGem, gvHead / gvBezel / gvPearlCup (Add Post), gvBoolean, mirror for the pair]
+      src: [MG19, COOKSON_GUIDE]
+    inputs: [gem, setting, metal]
+    steps:
+      - {id: gem, op: gem_object}
+      - {id: head, op: head_prong, after: [gem], note: "basket with two galleries; prong rules as rings"}
+      - {id: gallery, op: gallery_rail, after: [head]}
+      - {id: post_seat, op: ear_post, after: [gallery], note: "socket on the lower gallery's centre for a bought 0.8-0.9 post"}
+      - {id: cutter, op: gem_cutter, after: [gem]}
+      - {id: union, op: boolean_union, after: [head, gallery, post_seat, cutter]}
+      - {id: pair, op: object_on_curve, after: [union], note: "duplicate (identical, or mirrored when asymmetric) laid flat side by side"}
+      - {id: check, op: check_geometry}
+    hidden: ["posts + backs bought and soldered after casting"]
+    deliver: {stl: "two bodies", 3dm_only: [gems], findings_reference: [post, back]}
+    pairs: []
+
+  drop_earring:
+    piece: earring_pair
+    pro_sequence:
+      MG: [gvGem / motif, gvHead / gvBezel, gvBail-like loop or jump-ring eye, gvBoolean, mirror for the pair]
+      src: [MG19]
+    inputs: [drop_motif, gems, hook_type (french | lever | stud_top), metal]
+    steps:
+      - {id: motif, op: object_on_curve, note: "the visible drop: AI mesh (figure) or parametric frame/lattice/hoop"}
+      - {id: settings, op: head_prong, after: [motif], note: "or bezel / pave on the motif"}
+      - {id: cutters, op: gem_cutter, after: [settings]}
+      - {id: eye, op: bail, after: [motif], set: {eye: {value: "flat loop in the piece plane, wire 0.6-1.0, ID 1.0-2.1 (top eye ID 1.6, wire 0.8 on lattice hoops)", src: [CONV, G_NONRING], basis: measured}}}
+      - {id: union, op: boolean_union, after: [motif, settings, cutters, eye]}
+      - {id: pair, op: object_on_curve, after: [union], note: "mirrored pair laid flat"}
+      - {id: check, op: check_geometry, set: {gap_min: {value: 0.3, note: "interlocked hoops cast in place: >= 0.3 (designer shipped 0.62)", src: [CONV, G_NONRING], basis: measured}}}
+    hidden: ["hook, jump ring between parts and beads are bought"]
+    deliver: {stl: "two bodies", 3dm_only: [gems], findings_reference: [hook, jump_ring]}
+    pairs: [earring122]
