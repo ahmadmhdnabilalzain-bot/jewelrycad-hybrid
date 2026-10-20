@@ -234,18 +234,27 @@ kinds of piece: a warmer world barely reaches a flank that mostly mirrors the wh
 - Only the metal mask is changed, so stones keep their colour. Neutral metals have no `deepen_sat`.
 - The studio is back at the round-4 setting (white 0.4, light power 0.4, no world tint).
 
-**Round 6, scored blind** (render.yml run 39508453626, colour depth on the round-4 studio; `E6_xx`, `exit6_key.json`).
+**Round 6, scored blind** (render.yml run 39508453626, ebc0e3a: colour depth). Sheets from `calibrate.py exit
+--round 6` (`E6_xx`, `exit6_key.json`). All 20 views were judged before the key was opened; the smooth-flank views
+were also inspected at full resolution, still blind. The calibration re-ran unchanged: 18/18 positives
+CATALOGUE, 0/36 negatives.
 
 | Design | Gold | Views 01–04 | Design verdict | Remaining faults |
 |---|---|---|---|---|
-| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | deep bead cavities lean slightly rose |
-| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | vision passes all 4 views (the flank reads polished yellow gold), but on-white sharpness is 0.120 (hero) and 0.117 (top), under the 0.1287 floor |
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | hero (01): vision CATALOGUE (the flank now reads yellow gold), but on-white sharpness 0.120 < 0.1287 (round 4: 0.130; the gate's RGBA measure is 0.143). Top (04): the wide flat flank is still pale cream/khaki (metal realism 3) |
 | dragon signet | 21k yellow | C C C C | **CATALOGUE** | none |
-| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | side: bit end faces slightly dull |
-| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | a touch lemon |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | luma back in range |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | the bars now read yellow gold, not cream |
 
-**Round 6: 4/5, with 18/20 views CATALOGUE, and all 20 pass vision.** The colour fault is gone; the panther's
-sharpness is the last blocker.
+**Round 6: 4/5, with 18/20 views CATALOGUE.** Colour depth fixed the earring and the panther's olive cast, and every
+view's mid-tone saturation measures 0.47–0.49. Deepening multiplies the highlights by F0^t too, so the metered
+exposure compresses the luma gradients, and the panther hero lost sharpness on white.
+
+A second builder-b session judged the same sheets blind and independently, and also found 4/5: all 20 views
+passed vision, the panther failed only on sharpness, and the earring was "a touch lemon". The two judges disagreed
+on one view, the panther top (04): metal realism 4 there, 3 here. `judgments.json` keeps the judgments above,
+which were pushed first.
 
 **After round 6: highlight protection** (`DEEPEN_KNEE`). Deepening also tinted the specular cores, and at the
 same metered luma a saturated colour has less display contrast, so the highlight edges softened. The filter now
@@ -259,6 +268,11 @@ as `calibrate.py` measures it):
 | deepen everywhere (round 6) | 0.1278 | 0.1262 | 0.48 |
 | deepen at constant luminance | 0.1282 | 0.1268 | 0.48 |
 | **deepen with highlight knee (pushed)** | **0.1339** | **0.1335** | **0.48** |
+
+Risk for round 7: the knee also leaves the wide flat flank of the panther top view less deepened where it is
+bright (the view judged cream above). It measures a little paler than full deepening, but still yellow, in the
+local look-dev.
+
 
 ## How the engine should use it
 

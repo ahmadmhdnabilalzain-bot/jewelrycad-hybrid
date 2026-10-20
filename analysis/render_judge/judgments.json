@@ -2191,7 +2191,7 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "beaded figure ring, hero: warm yellow gold, crisp beads and scales",
+   "reason": "beaded figure ring, three-quarter: rich warm yellow gold, crisp beads and scales",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2204,12 +2204,12 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "beaded figure ring, front: warm yellow gold, crisp",
+   "reason": "beaded figure ring, front: rich yellow gold, even light",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
   "E6_03": {
-   "metal_realism": 5,
+   "metal_realism": 4,
    "gem_realism": null,
    "lighting": 5,
    "background": 5,
@@ -2217,7 +2217,7 @@
    "sharpness": 5,
    "artefacts": 4,
    "verdict": "CATALOGUE",
-   "reason": "animal ring, textured side: yellow gold, crisp sculpt; rose glow in one cavity",
+   "reason": "smooth animal ring, three-quarter: the flank now reads yellow gold, warm recesses",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2230,7 +2230,7 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "beaded figure ring, other side: warm gold, crisp",
+   "reason": "beaded figure ring, other side: rich gold, crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2241,9 +2241,9 @@
    "background": 5,
    "framing": 5,
    "sharpness": 5,
-   "artefacts": 4,
+   "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "textured signet: rich yellow gold, crisp scales",
+   "reason": "textured signet three-quarter: rich gold, crisp scale texture",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2252,14 +2252,12 @@
    "gem_realism": null,
    "lighting": 5,
    "background": 5,
-   "framing": 4,
+   "framing": 5,
    "sharpness": 5,
-   "artefacts": 4,
+   "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "key pendant side: polished yellow gold; bit end faces slightly dull",
-   "defects": [
-    "bit end faces dull"
-   ],
+   "reason": "key pendant, side: clean yellow gold, crisp",
+   "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
   "E6_07": {
@@ -2271,9 +2269,9 @@
    "sharpness": 5,
    "artefacts": 4,
    "verdict": "CATALOGUE",
-   "reason": "smooth animal ring three-quarter: the flank now reads polished yellow gold; dark reflections slightly mustard",
+   "reason": "smooth animal ring, other side: flank yellow gold; the dark reflections are olive-black",
    "defects": [
-    "mustard cast in the darkest reflections"
+    "dark mirror reflections on the flank lean olive"
    ],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2284,24 +2282,24 @@
    "background": 5,
    "framing": 5,
    "sharpness": 5,
-   "artefacts": 4,
+   "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "crossed-bar piece: clear yellow gold, a touch lemon",
+   "reason": "bar earring: polished bars read yellow gold (slightly lemon), crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
   "E6_09": {
-   "metal_realism": 4,
+   "metal_realism": 3,
    "gem_realism": null,
    "lighting": 4,
    "background": 5,
    "framing": 5,
    "sharpness": 5,
    "artefacts": 4,
-   "verdict": "CATALOGUE",
-   "reason": "smooth animal ring top: yellow gold, large bright highlights, slightly hot",
+   "verdict": "ACCEPTABLE",
+   "reason": "smooth animal ring, top: the wide flat flank reads pale cream/khaki with olive-black reflections",
    "defects": [
-    "large near-white highlight areas"
+    "large smooth flank pale cream/khaki between highlights"
    ],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2312,9 +2310,9 @@
    "background": 5,
    "framing": 5,
    "sharpness": 5,
-   "artefacts": 4,
+   "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "textured signet side: rich gold, crisp wing and scales",
+   "reason": "textured signet side: rich gold, crisp scales and wing",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2327,7 +2325,7 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "key pendant three-quarter: polished yellow gold, crisp openwork",
+   "reason": "key pendant three-quarter: clean yellow gold, crisp openwork",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2340,7 +2338,7 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "crossed-bar piece with loop: yellow gold, a touch lemon",
+   "reason": "bar earring, angle: yellow gold bars, crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2353,7 +2351,7 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "key pendant: polished yellow gold, crisp",
+   "reason": "key pendant, other angle: clean yellow gold",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2364,22 +2362,22 @@
    "background": 5,
    "framing": 5,
    "sharpness": 5,
-   "artefacts": 4,
+   "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "textured signet top three-quarter: rich gold, crisp",
+   "reason": "textured signet three-quarter: rich gold, crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
   "E6_15": {
    "metal_realism": 4,
    "gem_realism": null,
-   "lighting": 4,
+   "lighting": 5,
    "background": 5,
    "framing": 5,
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "crossed-bar piece, front: yellow gold, slightly flat light on the broad bars",
+   "reason": "bar earring, front: yellow gold bars, crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2390,9 +2388,9 @@
    "background": 5,
    "framing": 5,
    "sharpness": 5,
-   "artefacts": 5,
+   "artefacts": 4,
    "verdict": "CATALOGUE",
-   "reason": "smooth animal ring front: yellow gold flank, crisp head",
+   "reason": "smooth animal ring, front: warm yellow gold, no olive cast",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2405,7 +2403,7 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "key pendant front: polished yellow gold, crisp openwork",
+   "reason": "key pendant, front: clean yellow gold, crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
@@ -2416,7 +2414,7 @@
    "background": 5,
    "framing": 5,
    "sharpness": 5,
-   "artefacts": 4,
+   "artefacts": 5,
    "verdict": "CATALOGUE",
    "reason": "textured signet side: rich gold, crisp",
    "defects": [],
@@ -2431,12 +2429,12 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "crossed-bar piece with loop: yellow gold, a touch lemon",
+   "reason": "bar earring, other side: yellow gold bars, crisp",
    "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   },
   "E6_20": {
-   "metal_realism": 4,
+   "metal_realism": 5,
    "gem_realism": null,
    "lighting": 5,
    "background": 5,
@@ -2444,10 +2442,8 @@
    "sharpness": 5,
    "artefacts": 5,
    "verdict": "CATALOGUE",
-   "reason": "beaded figure ring three-quarter: warm gold; deep bead cavities lean rose",
-   "defects": [
-    "rose cast in deep cavities"
-   ],
+   "reason": "beaded figure ring, side: rich warm gold, crisp",
+   "defects": [],
    "judge": "claude-session (blind, recorded, round 6)"
   }
  },
@@ -6284,7 +6280,7 @@
    "stones": false,
    "verdict": "CATALOGUE",
    "scores": {
-    "metal_realism": 4,
+    "metal_realism": 5,
     "gem_realism": null,
     "lighting": 5,
     "background": 5,
@@ -6292,9 +6288,7 @@
     "sharpness": 5,
     "artefacts": 5
    },
-   "reasons": [
-    "rose cast in deep cavities"
-   ],
+   "reasons": [],
    "precheck": []
   },
   {
@@ -6314,7 +6308,7 @@
     "artefacts": 4
    },
    "reasons": [
-    "mustard cast in the darkest reflections",
+    "dark mirror reflections on the flank lean olive",
     "sharpness=0.120 outside [0.1287, 0.2944]"
    ],
    "precheck": []
@@ -6333,7 +6327,7 @@
     "background": 5,
     "framing": 5,
     "sharpness": 5,
-    "artefacts": 5
+    "artefacts": 4
    },
    "reasons": [],
    "precheck": []
@@ -6346,7 +6340,7 @@
    "stones": false,
    "verdict": "CATALOGUE",
    "scores": {
-    "metal_realism": 5,
+    "metal_realism": 4,
     "gem_realism": null,
     "lighting": 5,
     "background": 5,
@@ -6365,7 +6359,7 @@
    "stones": false,
    "verdict": "ACCEPTABLE",
    "scores": {
-    "metal_realism": 4,
+    "metal_realism": 3,
     "gem_realism": null,
     "lighting": 4,
     "background": 5,
@@ -6374,8 +6368,8 @@
     "artefacts": 4
    },
    "reasons": [
-    "large near-white highlight areas",
-    "sharpness=0.117 outside [0.1287, 0.2944]"
+    "metal_realism=3",
+    "large smooth flank pale cream/khaki between highlights"
    ],
    "precheck": []
   },
@@ -6393,7 +6387,7 @@
     "background": 5,
     "framing": 5,
     "sharpness": 5,
-    "artefacts": 4
+    "artefacts": 5
    },
    "reasons": [],
    "precheck": []
@@ -6412,7 +6406,7 @@
     "background": 5,
     "framing": 5,
     "sharpness": 5,
-    "artefacts": 4
+    "artefacts": 5
    },
    "reasons": [],
    "precheck": []
@@ -6431,7 +6425,7 @@
     "background": 5,
     "framing": 5,
     "sharpness": 5,
-    "artefacts": 4
+    "artefacts": 5
    },
    "reasons": [],
    "precheck": []
@@ -6450,7 +6444,7 @@
     "background": 5,
     "framing": 5,
     "sharpness": 5,
-    "artefacts": 4
+    "artefacts": 5
    },
    "reasons": [],
    "precheck": []
@@ -6524,13 +6518,11 @@
     "gem_realism": null,
     "lighting": 5,
     "background": 5,
-    "framing": 4,
+    "framing": 5,
     "sharpness": 5,
-    "artefacts": 4
+    "artefacts": 5
    },
-   "reasons": [
-    "bit end faces dull"
-   ],
+   "reasons": [],
    "precheck": []
   },
   {
@@ -6566,7 +6558,7 @@
     "background": 5,
     "framing": 5,
     "sharpness": 5,
-    "artefacts": 4
+    "artefacts": 5
    },
    "reasons": [],
    "precheck": []
@@ -6600,7 +6592,7 @@
    "scores": {
     "metal_realism": 4,
     "gem_realism": null,
-    "lighting": 4,
+    "lighting": 5,
     "background": 5,
     "framing": 5,
     "sharpness": 5,
