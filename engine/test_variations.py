@@ -200,7 +200,7 @@ class FakeTripo:
     """Fake Tripo V3: the first region rejects the key; image-to-image takes one poll; usage reports 5 credits."""
 
     def __init__(self):
-        self.calls, self.polls, self.n = [], {}, 0
+        self.calls, self.polls, self.n, self.models = [], {}, 0, []
         buf = io.BytesIO()
         gold_image((90, 160, 90)).save(buf, "PNG")
         self.png = buf.getvalue()
@@ -217,7 +217,8 @@ class FakeTripo:
             return ok({"file_token": "ft-1"})
         if url.endswith("/generation/image-to-image"):
             body = kw["json"]
-            assert body["input"] == "ft-1" and body["model"] == "banana" and "Change ONLY" in body["prompt"]
+            assert body["input"] == "ft-1" and body["model"] in V.IMAGE_MODELS and body["prompt"]
+            self.models.append(body["model"])
             self.n += 1
             return ok({"task_id": f"task-{self.n}"})
         if "/tasks/" in url:
@@ -287,6 +288,98 @@ def test_variation_verdict():
     assert V.variation_verdict({**base, "proportions": 0}, "proportions")["passed"]
     assert not V.variation_verdict({**base, "unrequested_major": True}, "metal_colour")["passed"]
     assert V.set_verdict([{"passed": True}] * 3) and not V.set_verdict([{"passed": True}, {"passed": False}])
+
+
+def test_grammar_family_locks():
+    # a figurative piece (any category) keeps its eye stones' shape: stone_shape is bounded and not in the
+    # ring.figurative surface list; colour (free) stays variable; "pave on/off" is not a setting-style swap
+    cuff = solitaire(piece={"category": "bracelet", "type": "bracelet.cuff", "subtypes": []},
+                     styles=["style.figurative_animal"], shank={})
+    cuff["stones"][0].update(role="eye", count=2, arrangement="pair")
+    concept, variable = V.classify(cuff)
+    assert V.spec_family(cuff) == "ring.figurative"
+    assert "stone_shape" in concept and "setting_style" in concept and "stone_colour" in variable
+    assert all(v.attribute not in ("stone_shape", "setting_style") for v in V.plan_variations(cuff, 6).variations)
+    # a solitaire's own surface list keeps stone_shape variable
+    assert "stone_shape" in V.classify(solitaire())[1]
+    # tennis bracelets may not change their link (shank) style: bounded, not in the family surface
+    tennis = solitaire(piece={"category": "bracelet", "type": "bracelet.tennis", "subtypes": []})
+    assert "proportions" in V.classify(tennis)[0]
+    # the lock also applies to a spec that carries its own concept/variable lists (design_spec.finalize)
+    trusted = {**cuff, "variable": ["stone_shape", "stone_colour", "metal_colour"], "concept": ["piece_type"]}
+    assert V.classify(trusted)[1] == ["stone_colour", "metal_colour"]
+    # a colour the stones already have is not offered (green eyes -> not "emerald green")
+    cuff["stones"][0]["colour"] = "green"
+    sc = next(v for v in V.plan_variations(cuff, 3).variations if v.attribute == "stone_colour")
+    assert sc.edits[0].new == "ruby red"
+
+
+def test_prompts_per_model():
+    halo = solitaire(piece={"category": "ring", "type": "ring.halo", "subtypes": []})
+    halo["stones"].append({"role": "halo", "shape": "round", "count": 10, "arrangement": "halo", "setting": "pave",
+                           "colour": "colourless"})
+    ch = "make the centre stone an emerald green gemstone"
+    b, c, sd = (V.image_prompt(halo, ch, "stone_colour", m) for m in V.IMAGE_MODELS)
+    assert b.startswith("Edit this") and "Change ONLY" in b
+    assert c.index("Keep EXACTLY") < c.index("Make only")  # chat_image: keep-list first
+    assert sd.startswith("The same studio product photo")  # seedream: describes the target
+    assert all("the 10 halo stones" in p for p in (b, c, sd))  # every stone group is named
+    assert "rejected because: halo removed" in V.image_prompt(halo, ch, "stone_colour", hint="halo removed")
+    assert "keeps its exact colour" in V.image_prompt(halo, "make the metal rose gold", "metal_colour")
+    assert V.model_ladder("stone_shape")[1] == "chat_image" and V.model_ladder("engraving", "seedream_v5")[0] == "seedream_v5"
+
+
+def test_screen_candidate():
+    src = gold_image()
+    assert not V.screen_candidate(src, src.copy(), "stone_colour")["ok"]  # nothing changed
+    assert V.screen_candidate(src, gold_image((90, 160, 90)), "metal_colour")["ok"]
+    moved = Image.new("RGB", (200, 200), "white")
+    ImageDraw.Draw(moved).rectangle((0, 120, 200, 200), fill=(212, 168, 74))
+    r = V.screen_candidate(src, moved, "stone_colour")
+    assert not r["ok"] and "outline" in r["reason"]
+
+
+def test_build_route():
+    p = V.plan_variations(solitaire(), 6)
+    route = {v.attribute: V.build_route(v) for v in p.variations}
+    assert route["metal_colour"] == "source_3d" and route["stone_colour"] == "source_3d"
+    assert route["stone_shape"] == "bounded_3d" and route["milgrain_edges"] == "sculpt_3d"
+    assert route.get("engraving", "source_3d") == "source_3d"  # hand engraving is post-cast
+    band = solitaire(piece={"category": "ring", "type": "ring.band.wide", "subtypes": []}, stones=[],
+                     motifs=["motif.scroll"])
+    rb = {v.attribute: V.build_route(v) for v in V.plan_variations(band, 6).variations}
+    assert rb["pattern_swap"] == "sculpt_3d" and rb["texture_finish"] == "source_3d"  # sculpted motif vs texture
+    assert V.set_castable(["WARN", "pass"]) and not V.set_castable(["PASS", "FAIL"]) and not V.set_castable([None])
+
+
+def test_judge_filter_and_backfill():
+    with tempfile.TemporaryDirectory() as d:
+        photo = os.path.join(d, "src.png")
+        gold_image().save(photo)
+        fake = FakeTripo()
+        client = V.TripoImageClient("k", session=fake, sleep=lambda s: None)
+        client.connect()
+        budget = V.CreditBudget(os.path.join(d, "credits.json"), cap=100)
+        out = os.path.join(d, "out")
+        ok = {k: 4 for k in V.VARIATION_CRITERIA + ("edit_visible",)}
+        # v2 (stone shape): c1 rejected, c2 rejected -> withheld; v3 passes; the back-fill v4 passes
+        rec = {"out/v1.c1": ok, "out/v2.c1": {**ok, "edit_visible": 1, "reason": "outline unchanged"},
+               "out/v2.c2": {**ok, "edit_visible": 2}, "out/v3.c1": ok, "out/v4.c1": ok}
+        res = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": out, "n": 3, "max_candidates": 2},
+                        client, budget, judge=V.RecordedVariationJudge(rec))
+        st = {v["id"]: (v["attribute"], v["image_status"]) for v in res["variations"]}
+        assert st["v2"][0] == "stone_shape" and st["v2"][1].startswith("withheld"), st
+        assert res["withheld"] == ["stone_shape"] and st["v4"][1] == "ok", st
+        assert fake.models[:2] == ["banana", "chat_image"]  # the retry used the next model of the ladder
+        cand2 = res["variations"][1]["candidates"][1]
+        assert "outline unchanged" in cand2["prompt"]  # the judge's reason reached the retry prompt
+        shown = [v["id"] for v in V.to_contract(res)[0]["variations"]]
+        assert shown == ["v1", "v3", "v4"]  # the rejected variation is never presented
+        assert budget.data["prices"]["banana"] == 5
+        # an unjudged candidate (no recording yet) is held back, never shown
+        res2 = V.run_job({"spec": solitaire(), "photo": photo, "out_dir": os.path.join(d, "o2"), "n": 3},
+                         client, budget, judge=V.RecordedVariationJudge({}))
+        assert all(v["image"] is None for v in res2["variations"][1:])
 
 
 if __name__ == "__main__":
