@@ -59,6 +59,8 @@ SURFACE_RULES = {
     # Cell radius of the skin pucks and clearance caps: covers the hex Voronoi cell (p/√3 = 0.577 p)
     # with overlap, so no melted metal survives between stones.
     "cell_ratio": 0.70,
+    # Cavity radius behind the skin (per stone, open back): see surface_pave.
+    "cavity_ratio": 0.60,
     # CONVENTIONS §3 "Pavé on figurative/curved surfaces": beads Ø0.35–0.45 (a1, mermaid), smaller
     # than the 0.43–0.65 of flat pavé plates; 0.4 × D clamped to that range.
     "bead_ratio": 0.40,
@@ -895,7 +897,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     # plane sits more than 0.2 off its own, it shrinks to half a pitch and never eats that stone's skin
     cav = np.array([back == "open" and not shut and skin + 0.05 < bdp and (bdp <= back_max or ok_deep)
                     for bdp, ok_deep, shut in zip(back_depth, deep_ok, closed)], bool)
-    cav_r = np.array([SURFACE_RULES["cell_ratio"] * (d + p - D) for d in sizes])
+    # 0.6 pitch: covers the triangle centroid (0.577 p, no needle of metal left under a bead) without reaching
+    # under the neighbouring seats, whose plate a 0.7 p disc thinned on curved forms (CB01)
+    cav_r = np.array([SURFACE_RULES["cavity_ratio"] * (d + p - D) for d in sizes])
     if len(frames) > 1:
         tree_s = cKDTree(seats_pts)
         for i, nb in enumerate(tree_s.query_ball_point(seats_pts, 1.3 * p)):
