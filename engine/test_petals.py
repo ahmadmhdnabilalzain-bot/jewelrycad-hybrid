@@ -71,7 +71,7 @@ def main():
         pass
     print("test_petals OK", {"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
                              "volume_mm3": rep["volume_mm3"], "genus": rep["genus"],
-                             "blade_mm3": round(blade.volume(), 2), "field_mm2": round(area, 2)})
+                             "blade_mm3": round(blade.volume(), 2), "field_mm2": round(float(area), 2)})
 
 
 if __name__ == "__main__":

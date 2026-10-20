@@ -60,6 +60,22 @@
    "verdict": "partial",
    "reason": "Lotus with pavé petals, the right leaf and the segmented two-finger shank, unchanged to the eye (89 short outline wires raised petal rims and shank seams to 0.62). Still PARTIAL for the benchmark's reasons: the lower-left leaf is lost, the back petal layer is flat plates, pavé is dots. The stacked petal layers are issue #73 item 4, not a gauge fix.",
    "judge": "claude-session (gap-lattice)"
+  },
+  "CB11_regen": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "Same piece: an oval bombé openwork dome on a split shank. The dome is now level and domed (it was a flat plate leaning 12° along the finger), cut by the band's cylinder so its ends ride over the finger, with a plain round rim, holes in aligned rows and columns (13 across, 11 along) and bright-cut faceted bars. One motif element differs: the photo's openings read as twisted, arrow-like cells, the rebuild's as clean rectangles between faceted bars (motif 3). The dome is a touch lower and less bulbous than the photo (silhouette 3, proportions 3). The shank tops stand under the rim at the shoulders as on the AI mesh; no stray metal (overhang 0 mm²). Judged on the calibrated sheet CB11_regen_sheet.jpg with the compare sheet beside it.",
+   "judge": "claude-session (builder-a)",
+   "rubric_version": 3
   }
- }
+ },
+ "note_regen": "CB11_regen: rubric v3 scores for the dome rebuilt by engine/envelope.py (issue #73 item 3, analysis/lattice_castable/regen.py), judged by the building session (builder-a) on the calibrated judge sheet of the rebuilt ring vs the bench-complex-v1 input photo. The engine verdict is judge.rubric_verdict(scores)."
 }

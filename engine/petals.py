@@ -100,9 +100,14 @@ def _outside(man: m3d.Manifold, r: float) -> m3d.Manifold:
     return man - m3d.Manifold.cylinder(200, r, r, 96).translate([0, 0, -100])
 
 
-def ring_gap(lower: m3d.Manifold, upper: m3d.Manifold, hub_r: float, reach: float = 2.0) -> float:
-    """Clear gap between two rings outside the hub (+ 0.3, where the rings run into the hub and join)."""
-    return float(_outside(lower, hub_r + 0.3).min_gap(_outside(upper, hub_r + 0.3), reach))
+def ring_gap(lower: m3d.Manifold, upper: m3d.Manifold, hub_r: float, reach: float = 1.0) -> float:
+    """Clear gap between two rings outside the hub (+ 0.3, where the rings run into the hub and join), up to
+    `reach` (farther reads as reach). Overlapping rings read 0 from a quick intersection: min_gap is slow
+    while two meshes interpenetrate (every close pair is within reach)."""
+    lo, up = _outside(lower, hub_r + 0.3), _outside(upper, hub_r + 0.3)
+    if not (lo ^ up).is_empty():
+        return 0.0
+    return float(lo.min_gap(up, reach))
 
 
 def stack_layers(rings: list[Ring], hub_r: float, gap: float = GAP_MIN, step: float = 0.05,
@@ -117,7 +122,7 @@ def stack_layers(rings: list[Ring], hub_r: float, gap: float = GAP_MIN, step: fl
             g = min([ring_gap(b, s, hub_r) for b in solids], default=math.inf)
             if g >= gap - 1e-6 or lift >= max_lift:
                 break
-            d = max(step, gap - g)
+            d = max(step, gap - g) if g > 0 else 2 * step  # overlapping: climb until apart, then close in
             ring.z += d
             lift += d
         solids.append(s)
