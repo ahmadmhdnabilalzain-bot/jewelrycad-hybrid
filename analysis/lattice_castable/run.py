@@ -100,6 +100,24 @@ def fix(man, cfg, out_dir, name, kind):
     return man, steps, after
 
 
+def compare_sheet(before, after, path, label, views=((0, 0, 0), (35, 25, 0), (0, 80, 0)), px=420):
+    """Before (top row) and after (bottom row) point-splat renders, same frame and views (judge.py)."""
+    from PIL import Image, ImageDraw
+    import judge as J
+    imgs = []
+    pts0, _ = J.sample_surface(before, int(6 * px * px), 0)
+    c = pts0.mean(0)
+    for mesh in (before, after):
+        pts, nrm = J.sample_surface(mesh, int(6 * px * px), 0)
+        imgs.append([Image.fromarray(J.render_points(pts - c, nrm, J.view_rotation(*v), px)[0]) for v in views])
+    canvas = Image.new('RGB', (px * len(views), 2 * px + 24), 'white')
+    for r, row in enumerate(imgs):
+        for i, im in enumerate(row):
+            canvas.paste(im, (i * px, 24 + r * px))
+    ImageDraw.Draw(canvas).text((6, 6), f'{label}: top = before, bottom = after (front, 3/4, top)', fill='black')
+    canvas.save(path, quality=90)
+
+
 def run_bench(cid, data, out):
     import bench_complex as B
     cfg = BENCH[cid]
@@ -203,20 +221,3 @@ def main(argv):
 if __name__ == '__main__':
     main(sys.argv)
 
-
-def compare_sheet(before, after, path, label, views=((0, 0, 0), (35, 25, 0), (0, 80, 0)), px=420):
-    """Before (top row) and after (bottom row) point-splat renders, same frame and views (judge.py)."""
-    from PIL import Image, ImageDraw
-    import judge as J
-    imgs = []
-    pts0, _ = J.sample_surface(before, int(6 * px * px), 0)
-    c = pts0.mean(0)
-    for mesh in (before, after):
-        pts, nrm = J.sample_surface(mesh, int(6 * px * px), 0)
-        imgs.append([Image.fromarray(J.render_points(pts - c, nrm, J.view_rotation(*v), px)[0]) for v in views])
-    canvas = Image.new('RGB', (px * len(views), 2 * px + 24), 'white')
-    for r, row in enumerate(imgs):
-        for i, im in enumerate(row):
-            canvas.paste(im, (i * px, 24 + r * px))
-    ImageDraw.Draw(canvas).text((6, 6), f'{label}: top = before, bottom = after (front, 3/4, top)', fill='black')
-    canvas.save(path, quality=90)
