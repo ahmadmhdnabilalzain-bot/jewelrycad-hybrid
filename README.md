@@ -116,8 +116,11 @@ live here. Nothing important exists only on someone's laptop.
   (`analysis/STONE_TYPES.md`).
 - ✅ **Expert knowledge:** sizing/findings, metals/casting, gems/settings, bench setting, CAD workflow, design
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
-- ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
-  failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
+- ✅ **Phase 3c variations: exit met** (`engine/variations.py`, #47, #121).
+  - 9/10 test designs keep the concept and are castable (round 1: 5/10); 11/13 with 3 complex/brand designs.
+  - A vision judge filters every concept image before it is shown.
+  - Grammar family locks, a model choice per edit, and build routes (colour edits reuse the source's 3D).
+  - Details: `analysis/VARIATIONS_RESULTS.md`.
 - 🔄 **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %). The exit is **not met**; scoring the v2 readings blind is #98.

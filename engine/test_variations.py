@@ -165,6 +165,13 @@ def test_recolour_metal():
         pass
 
 
+def test_budget_books_a_task_once():
+    b = V.CreditBudget(None, cap=100)
+    b.record(task_id="t1", credits=40)
+    b.record(task_id="t1", credits=40)  # a resumed task
+    assert b.spent == 40 and len(b.data["calls"]) == 1
+
+
 def test_budget():
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "credits.json")

@@ -204,10 +204,14 @@ AI quality:
 - The chosen variation re-enters the pipeline at step 3.
 - **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
-- **Status (2026-10-20):** `engine/variations.py` built (plan → concept images → image-to-3D hand-off,
-  `run_job`/`choose`). First calibration: **5/10 sets** (25/30 variations) with Tripo `banana` at 5 credits
-  per image (100 credits spent). The 4 failure causes are fixed in code and await a ≈ 25-credit re-run;
-  castability after the 3D steps is not measured yet. See `analysis/VARIATIONS_RESULTS.md`.
+- **Status (2026-10-20, round 2, #121): exit met.**
+  - 9/10 test designs keep the concept and are castable (round 1: 5/10); 11/13 with 3 complex/brand designs.
+  - Only judge-passed concept images are ever shown. Grammar family locks, per-model prompts
+    (`banana` / `chat_image_2` / `seedream_v5`) and build routes are in place.
+  - Castability is measured per build route: the source geometry, or the variation's own new Tripo mesh for
+    sculpted edits (scrollband: WARN).
+  - Open: stone-shape edits on small stones are withheld every time.
+  - 150 credits. See `analysis/VARIATIONS_RESULTS.md`.
 
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.

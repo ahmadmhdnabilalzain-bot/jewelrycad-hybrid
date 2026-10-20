@@ -829,6 +829,8 @@ class CreditBudget:
             self.data["price_per_image"] = credits
 
     def record(self, **call) -> None:
+        if call.get("task_id") and any(c.get("task_id") == call["task_id"] for c in self.data["calls"]):
+            return  # a resumed task is booked once (round 2: a resumed image-to-3D was booked twice)
         self.data["calls"].append({**call, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         self.data["spent"] = round(self.spent + float(call.get("credits") or 0), 3)
         self.save()
