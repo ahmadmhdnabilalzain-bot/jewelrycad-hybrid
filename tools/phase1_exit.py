@@ -3,7 +3,7 @@
 For every STL under DATA_DIR:
   - the pipeline (engine/pipeline.py, target size kept) must give a watertight mesh that passes castability
     (PASS, or WARN with a documented reason)
-  - rings (finger hole 13–24 mm) are resized to US 5, 7, 9 and 12: ID error ≤ 0.05 mm and the head unchanged
+  - rings (finger hole 13–24 mm, and not a decoded non-ring pair in analysis/pairs) are resized to US 5, 7, 9 and 12: ID error ≤ 0.05 mm and the head unchanged
     outside the blend zone (max deviation from a rigid translation ≤ 0.01 mm)
 
 usage:
@@ -15,6 +15,7 @@ is done. Writes OUT/results.json and OUT/PHASE1_EXIT_TABLE.md; exit code 1 when 
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
@@ -29,6 +30,21 @@ SIZES_US = (5, 7, 9, 12)
 ID_TOL_MM = 0.05
 HEAD_TOL_MM = 0.01
 RING_ID_MM = (13.0, 24.0)
+PAIRS = Path(__file__).resolve().parent.parent / 'analysis' / 'pairs'
+NON_RING = re.compile(r'\b(pendant|earring|bracelet|necklace|bangle|brooch|chain)s?\b', re.I)
+
+
+def known_non_rings():
+    """STL name -> category for decoded pairs (analysis/pairs) that are not rings. In the product the
+    category comes from photo understanding; a hole of finger size alone is not a ring (122: an earring's
+    14 mm hoop)."""
+    out = {}
+    for f in PAIRS.glob('*.json'):
+        d = json.loads(f.read_text(encoding='utf-8'))
+        cat, stl = d.get('category'), d.get('stl_file')
+        if isinstance(cat, str) and isinstance(stl, str) and NON_RING.search(cat):
+            out[Path(stl.replace('\\', '/')).name] = cat
+    return out
 
 
 def _step(report, name):
@@ -48,7 +64,11 @@ def check_file(path, job_root, cast_points=3_000_000):
         row['cast_reason'] = cast['report'].get('reason', '') if cast['status'] == 'ok' else cast['report']
         canon = _step(rep, 'canonicalise')['report']
         row['id_mm'] = canon['id_mm']
-        row['ring'] = canon['source'] == 'shank' and RING_ID_MM[0] <= canon['id_mm'] <= RING_ID_MM[1]
+        category = known_non_rings().get(path.name)
+        if category:
+            row['category'] = category
+        row['ring'] = (canon['source'] == 'shank' and RING_ID_MM[0] <= canon['id_mm'] <= RING_ID_MM[1]
+                       and not category)
         row['resize'] = {}
         if row['ring']:  # the repaired, canonical mesh of this run; only the resize step repeats per size
             for us in SIZES_US:

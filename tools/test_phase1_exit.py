@@ -7,7 +7,7 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
-from phase1_exit import check_file, table, verdict
+from phase1_exit import check_file, known_non_rings, table, verdict
 
 ok = {'file': 'a.stl', 'watertight': True, 'castability': 'PASS', 'cast_reason': '', 'ring': True, 'id_mm': 17.3,
       'resize': {us: {'id_error_mm': 0.01, 'head_max_dev_mm': 1e-12} for us in (5, 7, 9, 12)}}
@@ -20,6 +20,11 @@ assert not verdict(ok | {'resize': {5: {'id_error_mm': 0.06, 'head_max_dev_mm': 
 assert not verdict(ok | {'resize': {5: {'id_error_mm': 0.0, 'head_max_dev_mm': 0.02}}})
 assert not verdict(ok | {'resize': {5: {'status': 'skipped'}}})
 assert not verdict(ok | {'error': 'boom'})
+
+# decoded non-ring pairs are never resized: 122 is a drop earring whose hoop is finger-sized (14.1 mm)
+nr = known_non_rings()
+assert 'earring' in nr['122.stl'] and 'GPD-0006.stl' in nr, nr
+assert not {'1 (158).stl', 'a1.stl', 'Ring021.stl'} & set(nr), nr
 
 r_in = 17.32 / 2
 band = trimesh.creation.annulus(r_min=r_in, r_max=r_in + 1.7, height=2.8, sections=128)

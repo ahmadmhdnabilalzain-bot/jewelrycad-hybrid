@@ -221,19 +221,26 @@ def _repair(mesh, floor):
 
 
 def resize(mesh, target_id):
-    """The resize step on a canonical mesh: shank.resize_ring, then the measured ID and the head rigidity."""
+    """The resize step on a canonical mesh: shank.resize_exact (resize_ring + measured correction), the ID and the head rigidity."""
     shank = module('shank')
     if shank is None:
         raise Skip('skipped: module not merged (engine/shank.py, PR #18)')
-    out = shank.resize_ring(mesh, target_id)
-    r = out.metadata['resize']
-    measured = shank.measure_id(out)
+    if hasattr(shank, 'resize_exact'):  # measured and corrected toward the target
+        out = shank.resize_exact(mesh, target_id)
+        r = out.metadata['resize']
+        measured = r['id_measured']
+    else:
+        out = shank.resize_ring(mesh, target_id)
+        r = out.metadata['resize']
+        measured = shank.measure_id(out)
     head = r['head_vertex_mask']
     moved = np.asarray(out.vertices)[head] - np.asarray(mesh.vertices)[head]
     head_dev = float(np.linalg.norm(moved - r['lift'] * np.asarray(r['head_dir']), axis=1).max()) if head.any() else 0.0
     return out, {'id_before_mm': round(r['id_before'], 4), 'id_target_mm': round(target_id, 4),
                  'id_measured_mm': round(measured, 4), 'id_error_mm': round(measured - target_id, 4),
                  'lift_mm': round(r['lift'], 4), 'head_deg': r['head_deg'], 'blend_deg': r['blend_deg'],
+                 'mode': r.get('mode', 'rigid_head'), 'stretch': round(r.get('stretch', 1.0), 4),
+                 'iterations': r.get('iterations'),
                  'head_vertices': int(head.sum()),
                  'head_max_dev_mm': head_dev}  # head vertices vs a pure translation by lift (rigid head)
 
