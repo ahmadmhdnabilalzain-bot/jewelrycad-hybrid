@@ -1,0 +1,112 @@
+{
+ "id": "H7",
+ "class": "drop earrings, pair",
+ "parts": [
+  "earring_1",
+  "earring_2"
+ ],
+ "part_extents_mm": {
+  "earring_1": [
+   14.36,
+   17.18,
+   8.74
+  ],
+  "earring_2": [
+   14.36,
+   17.18,
+   8.74
+  ]
+ },
+ "part_volumes_mm3": {
+  "earring_1": 61.93,
+  "earring_2": 61.93
+ },
+ "volume_mm3": 123.85,
+ "weight_g": {
+  "22": 2.2,
+  "21": 2.11,
+  "18": 1.92,
+  "14": 1.62
+ },
+ "scale_mm_per_unit": 37.094,
+ "anchor": "flower width 14.4 mm (20 mm French hook)",
+ "repair": {
+  "faces_in": 1885142,
+  "shells_in": 1461,
+  "shells_out": 124,
+  "watertight": true,
+  "volume_mm3": 214.47,
+  "path": "voxel-remesh (4 of 5 components)",
+  "floor_removed": false,
+  "seconds": 36.2,
+  "pitch_mm": 0.092
+ },
+ "bought": [
+  {
+   "item": "French ear wire",
+   "spec": "0.76 mm wire (21 ga), \u2248 20 mm tall",
+   "karat": 18,
+   "qty": 2
+  },
+  {
+   "item": "heart bead",
+   "spec": "as photographed, on the hook",
+   "qty": 2
+  },
+  {
+   "item": "jump ring",
+   "spec": "ID 1.6 \u00d7 0.7",
+   "qty": 2
+  }
+ ],
+ "dims": {
+  "drop_eye": {
+   "id": 1.6,
+   "wire": 0.8,
+   "od": 3.2
+  },
+  "french_hook": {
+   "wire": 0.76,
+   "loop_id": 2.0,
+   "height": 20.37
+  },
+  "finding": "french_hook",
+  "pair": "mirror",
+  "mirror_score": 0.0496,
+  "karat": 18,
+  "volume_mm3_each": 61.93,
+  "volume_mm3": 123.85,
+  "weight_g_pair": 1.92,
+  "pair_gap": 3.0
+ },
+ "castability": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "thickness_mm": {
+   "p1": 0.063,
+   "p5": 0.106,
+   "p50": 0.253,
+   "p95": 0.651,
+   "max": 0.803
+  },
+  "n_thin_locations": 153,
+  "seconds": 18.5
+ },
+ "stl_sha256": "314579e1e8f9a83a0517d5cc1c01c77231a9b27a503f18d02a6eb8cd36694e93",
+ "package": {
+  "stl": "H7_piece_18Y_v1_mm.stl",
+  "stl_light": "H7_piece_18Y_v1_light_mm.stl",
+  "3dm": "H7.3dm",
+  "pdf": "H7_spec.pdf",
+  "previews": 4,
+  "manifest": "H7_manifest.json"
+ },
+ "seconds": 67.0,
+ "generated_utc": "2026-10-20T10:25:15Z"
+}
