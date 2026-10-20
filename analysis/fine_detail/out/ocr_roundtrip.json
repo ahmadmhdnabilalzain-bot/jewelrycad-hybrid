@@ -34,7 +34,7 @@
    "glyphs": 4,
    "glyph_iou_min": 0.836,
    "stroke_p5_mm": 0.275,
-   "seconds": 18.4
+   "seconds": 17.9
   },
   {
    "lines": [
@@ -62,7 +62,7 @@
    "glyphs": 4,
    "glyph_iou_min": 0.798,
    "stroke_p5_mm": 0.225,
-   "seconds": 17.9
+   "seconds": 16.9
   },
   {
    "lines": [
@@ -90,7 +90,7 @@
    "glyphs": 7,
    "glyph_iou_min": 0.799,
    "stroke_p5_mm": 0.225,
-   "seconds": 19.0
+   "seconds": 18.7
   },
   {
    "lines": [
@@ -118,7 +118,7 @@
    "glyphs": 5,
    "glyph_iou_min": 0.812,
    "stroke_p5_mm": 0.225,
-   "seconds": 18.3
+   "seconds": 17.8
   },
   {
    "lines": [
@@ -146,7 +146,7 @@
    "glyphs": 7,
    "glyph_iou_min": 0.807,
    "stroke_p5_mm": 0.225,
-   "seconds": 19.2
+   "seconds": 20.1
   },
   {
    "lines": [
@@ -174,7 +174,7 @@
    "glyphs": 3,
    "glyph_iou_min": 0.845,
    "stroke_p5_mm": 0.275,
-   "seconds": 17.5
+   "seconds": 17.4
   },
   {
    "lines": [
@@ -197,11 +197,11 @@
      0.652
     ],
     "shared_height": 1.12,
-    "candidates": {
-     "1.120": 6.055,
-     "1.195": 5.695,
-     "1.150": 5.831
-    },
+    "anchor": "ALWAYS",
+    "support": [
+     3.553,
+     2.607
+    ],
     "scores": [
      0.592,
      0.625
@@ -216,7 +216,7 @@
    "glyphs": 10,
    "glyph_iou_min": 0.757,
    "stroke_p5_mm": 0.225,
-   "seconds": 24.8
+   "seconds": 21.3
   },
   {
    "lines": [
@@ -241,11 +241,11 @@
      0.439
     ],
     "shared_height": 1.086,
-    "candidates": {
-     "1.147": 5.283,
-     "1.086": 5.402,
-     "1.108": 5.362
-    },
+    "anchor": "FRIENDS",
+    "support": [
+     2.413,
+     3.075
+    ],
     "scores": [
      0.582,
      0.439
@@ -260,7 +260,7 @@
    "glyphs": 11,
    "glyph_iou_min": 0.801,
    "stroke_p5_mm": 0.225,
-   "seconds": 23.1
+   "seconds": 21.3
   },
   {
    "lines": [
@@ -285,11 +285,11 @@
      0.651
     ],
     "shared_height": 1.225,
-    "candidates": {
-     "1.440": 4.597,
-     "1.225": 6.107,
-     "1.333": 5.571
-    },
+    "anchor": "STARK",
+    "support": [
+     1.593,
+     3.253
+    ],
     "scores": [
      0.571,
      0.651
@@ -304,7 +304,7 @@
    "glyphs": 10,
    "glyph_iou_min": 0.786,
    "stroke_p5_mm": 0.225,
-   "seconds": 23.5
+   "seconds": 21.3
   }
  ]
 }

@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 8 (#76 item 2): one shared cap height per reading (surface_detail.fit_words): CB13 SECRET vs its crown, Stark FELL fitted too small"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 9 (#76 item 2): shared cap from the anchor word (best glyphs x Dice); CB13 spacing capped at 0.3 mm so SECRET stays in its sector"}

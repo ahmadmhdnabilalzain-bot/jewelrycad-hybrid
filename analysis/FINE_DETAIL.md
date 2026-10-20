@@ -142,9 +142,20 @@ cap height. Fitting the words one by one broke that both ways:
 - a word whose band reaches a motif fits too big (CB13's SECRET at 1.51, Dice 0.26, into the crown; DOORS fitted
   1.18 at Dice 0.40).
 
-`fit_words` first fits each word freely. It then tries each free cap, and their glyph-weighted mean, as the shared
-cap: every word is refitted with the cap pinned (`fit_text(height=)`), and the candidate with the best
-Σ glyphs × Dice wins. A reading can opt out with `"shared_cap": false`.
+`fit_words` first fits each word freely. The shared cap is the free cap of the **anchor**, the word whose fit
+is best supported (glyphs × Dice), and every other word is refitted with that cap pinned (`fit_text(height=)`).
+A reading can opt out with `"shared_cap": false`.
+
+The first version (run 8) chose the cap that maximised Σ glyphs × Dice over all words refitted at it. It went the
+wrong way on both real pieces:
+- **Stark:** it chose FELL's 0.66 for both words. Dice on soft strokes barely drops for undersized letters (WINTER
+  0.474 at 1.13, 0.435 at 0.66), while the faint FELL refitted at 1.13 drops far more.
+- **CB13:** it chose DOORS' 1.18, which is also the anchor. At 1.18 on a 3.19 mm arc, SECRET's letter feet crowd,
+  and the 0.3 web spacing pass then lengthened the word by 1.29 mm, over the top crown and onto the lower crown.
+  That is worse than run 7's T in the crown. Run 9 caps the spacing pass at 0.3 mm for this reading
+  (`space_max_mm`); the build's aspect rule still sets the cut depth from the narrowest web.
+- From the photo, CB13's letters look larger than both free fits (≈ 1.4–1.5). Dice on blurred strokes is biased
+  toward small letters in general; a size-unbiased fit score is the open item.
 
 Known answer (`engine/test_fit_words.py`, CI): WINTER over FELL on the flat signet, both cut at cap 1.10; FELL is
 drawn faint (strokes thinned, half the contrast).

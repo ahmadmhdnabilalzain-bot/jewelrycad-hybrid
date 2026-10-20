@@ -43,7 +43,7 @@ def photo(mesh, lines, cap=CAP, seed=0):
     img = Image.fromarray(np.where(mask, metal, 255).astype(np.uint8)).convert("L")
     path = findfont(FontProperties(family="DejaVu Serif", weight="bold"))
     b = ImageFont.truetype(path, 100).getbbox("H", anchor="ls")
-    font = ImageFont.truetype(path, int(round(cap * S_PX * 100 / (b[3] - b[1]))))
+    font = ImageFont.truetype(path, round(cap * S_PX * 100 / (b[3] - b[1])))
     for text, zc, ink, faint in lines:
         lay = Image.new("L", (W, W), 0)
         ImageDraw.Draw(lay).text((W / 2, W / 2 + S_PX * (zc + cap / 2)), text, font=font, fill=255, anchor="ms")
@@ -86,7 +86,7 @@ def split_lines(face, grid, st, lines):
 
 def round_trip(mesh, face, grid, lays):
     """Engrave the layouts, measure the built mesh and read every word back off it."""
-    setting, rep = SD.build_detail(mesh, face, [{"kind": "lettering", "layout": la, "mode": "intaglio"} for la in lays])
+    setting, _ = SD.build_detail(mesh, face, [{"kind": "lettering", "layout": la, "mode": "intaglio"} for la in lays])
     out = SD.apply(mesh, [setting])
     assert out.is_watertight and out.body_count == 1, (out.is_watertight, out.body_count)
     m, smask, _ = SD.measure(out, face, grid, 0.3)
@@ -115,7 +115,7 @@ def main():
     lines2 = [("WINTER", -1.6, INK, False), ("FELL", 1.6, INK, False)]
     gray2, pmask2 = photo(mesh, lines2, seed=1)
     face2, grid2, st2 = setup(mesh, gray2, pmask2)
-    lays2, rep2 = SD.fit_words(split_lines(face2, grid2, st2, lines2), grid2)
+    _, rep2 = SD.fit_words(split_lines(face2, grid2, st2, lines2), grid2)
     print("both strong", rep2)
     assert abs(rep2["shared_height"] - CAP) <= 0.12 and all(abs(h - CAP) <= 0.12 for h in rep2["free_heights"]), rep2
     print("ok")

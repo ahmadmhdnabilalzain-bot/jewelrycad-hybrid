@@ -222,7 +222,8 @@ def build_one(mesh, A, rd):
             taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | w["target"], iterations=int(round(0.25 / g.pitch)))
             if "around_mm" in L:  # rebuild only a halo round the letters; the emblem beside them stays
                 import manifold3d as m3d
-                lay.space(min(SD.RULES["web_min"], 0.3))  # final spacing before the halo is drawn
+                # final spacing before the halo is drawn; space_max_mm keeps a crowded arc word inside its sector
+                lay.space(min(SD.RULES["web_min"], 0.3), max_shift=L.get("space_max_mm", 0.6))
                 halo = SD.cross_section(lay.rings()).offset(L["around_mm"], m3d.JoinType.Round)
                 A["flatten_rings"] = (A.get("flatten_rings") or []) + [np.asarray(q) for q in halo.to_polygons()]
             layouts.append(lay)

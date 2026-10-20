@@ -1016,31 +1016,26 @@ def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[
     """Fit the words that share one face with ONE cap height, the way a designer sets an inscription.
     words: per word the fit_text arguments (text, target, kind, centre, sides, direction_deg, font, exclude).
     Each word is first fitted freely. A word whose strokes are faint after melting fits too small (Stark's FELL,
-    0.66 against 1.0) and a word whose band reaches a motif fits too big (CB13's SECRET into the crown), so
-    each free cap height, and their glyph-weighted mean, is tried as the shared cap: every word is refitted
-    with the cap pinned, and the candidate with the best Σ glyphs × Dice wins. shared=False keeps the free fits.
-    Returns (layouts, report)."""
+    0.66 against 1.0) or wanders to any size (a faint synthetic FELL: 4.1 against 1.1), so the cap comes from the
+    ANCHOR, the word whose free fit is best supported (glyphs × Dice), and every other word is refitted with that
+    cap pinned. Summing Dice over a common cap instead picks the faint word's small cap on real pieces: Dice on
+    soft strokes barely drops for undersized letters (Stark: WINTER 0.474 at 1.13, 0.435 at 0.66).
+    shared=False keeps the free fits. Returns (layouts, report)."""
     def fit(w, **kw):
         args = {k: w[k] for k in ("kind", "centre", "sides", "direction_deg", "font", "exclude") if k in w}
         return fit_text(w["text"], w["target"], grid, **args, **kw)
-
-    def n_glyphs(t):
-        return max(1, len(t.replace(" ", "")))
 
     free = [fit(w) for w in words]
     rep = {"free_heights": [round(la.height, 3) for la in free], "free_scores": [round(la.score, 3) for la in free]}
     if not shared or len(words) < 2:
         rep["shared_height"] = None
         return free, rep
-    weight = np.array([n_glyphs(w["text"]) for w in words], float)
-    cands = [la.height for la in free] + [float(weight @ [la.height for la in free] / weight.sum())]
-    trials = []
-    for h in cands:
-        lays = [la if la.height == h else fit(w, height=h) for w, la in zip(words, free)]
-        trials.append((float(weight @ [la.score for la in lays]), h, lays))
-    _, h, lays = max(trials, key=lambda t: t[0])
-    rep.update({"shared_height": round(h, 3), "candidates": {f"{c:.3f}": round(t, 3) for t, c, _ in trials},
-                "scores": [round(la.score, 3) for la in lays]})
+    support = [max(1, len(w["text"].replace(" ", ""))) * la.score for w, la in zip(words, free)]
+    k = int(np.argmax(support))
+    h = free[k].height
+    lays = [la if i == k else fit(w, height=h) for i, (w, la) in enumerate(zip(words, free))]
+    rep.update({"shared_height": round(h, 3), "anchor": words[k]["text"],
+                "support": [round(x, 3) for x in support], "scores": [round(la.score, 3) for la in lays]})
     return lays, rep
 
 
