@@ -32,7 +32,9 @@ READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 # v3 = v2 + rule 12: pavé and halo melee are measured, not counted (#91, engine/stone_count.py).
 # v4 = v3 + rule 13: the setting family is decided by what holds the girdle, in a fixed order (#98; the setting
 # misses of UNDERSTANDING_CALIBRATION.md §4 and the secondary-group disagreements of §6). Scored blind in §11.
-RUBRIC_VERSION = 4
+# v5 = v4 + rule 12 for short rows: a single row of up to 20 stones keeps the eye count; only longer rows and 2-D
+# fields are derived (#98, the two count misses of blind round v4, §11.3). Scored blind in §12.
+RUBRIC_VERSION = 5
 
 READING_RUBRIC = """\
 You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
@@ -105,7 +107,10 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
       pi x (ID + 2 x band thickness)). Give the melee size_rel carefully: the count follows from both. Non-rings:
       give size_rel against the same size_ref as field_rel, besides size_mm_est, so the field can be scaled.
     - Put your eye estimate in count; the engine replaces it by the count of the pitch rule (stone + 0.05,
-      hex packing), the way the field is built. Separate fields (two pave shoulders) are separate groups,
+      hex packing), the way the field is built. EXCEPTION (v5): a single row of up to 20 stones keeps your
+      count, so count such a row stone by stone (every table, not the beads or bars between them; a row with a
+      bead at each end has one bead more than stones) and still give field_rel edge to edge of the outer
+      STONES, not of the plate or rail; the engine only cross-checks it. Separate fields (two pave shoulders) are separate groups,
       each with its own field_rel.
     - Halos stay counted (they are few): count the visible half one by one and mirror it.
 13. SETTING FAMILY: DECIDE BY WHAT HOLDS THE GIRDLE (v4; issue #98: setting type was the weakest field, 70-78 %).
