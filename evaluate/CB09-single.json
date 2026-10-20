@@ -7,72 +7,17 @@
  "view_angle": "front",
  "pose": {
   "view": [
-   234.75,
-   -48.75,
-   45.0
+   243.0,
+   32.5,
+   2.0
   ],
-  "sil_iou": 0.9242,
-  "photo_iou": 0.9508,
-  "edge": 0.03468830287495558,
-  "alternatives": [
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     241.5,
-     88.0,
-     -16.0
-    ],
-    "photo_iou": 0.6785,
-    "edge": -1.0
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   }
-  ]
+  "sil_iou": 0.9183,
+  "photo_iou": 0.9505,
+  "edge": null,
+  "alternatives": []
  },
  "before": {
-  "photo_iou": 0.9518,
+  "photo_iou": 0.9526,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -115,12 +60,12 @@
    "view_angle": "front",
    "pose": {
     "view": [
-     234.75,
-     -48.75,
-     45.0
+     243.0,
+     32.5,
+     2.0
     ],
-    "iou": 0.9242,
-    "photo_iou": 0.9508
+    "iou": 0.9183,
+    "photo_iou": 0.9505
    },
    "parts": {
     "all": {
@@ -137,7 +82,7 @@
      "visible": 0.022,
      "foreshortened": 0.002,
      "hidden": 0.978,
-     "arc_seen": 0.244
+     "arc_seen": 0.267
     }
    },
    "ring": {
@@ -148,7 +93,7 @@
     ],
     "hole": "measured",
     "bottom_thickness": 2.105,
-    "view_vs_head_deg": 35.2
+    "view_vs_head_deg": 35.0
    }
   },
   "inferred": [],
@@ -168,7 +113,7 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9518,
+  "photo_iou": 0.9526,
   "watertight": true,
   "volume_mm3": 746.48,
   "castability": {
@@ -208,5 +153,5 @@
    }
   }
  },
- "seconds": 199.4
+ "seconds": 121.5
 }

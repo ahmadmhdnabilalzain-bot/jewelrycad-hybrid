@@ -7,72 +7,17 @@
  "view_angle": "front",
  "pose": {
   "view": [
-   234.75,
-   -48.75,
-   45.0
+   243.0,
+   32.5,
+   2.0
   ],
-  "sil_iou": 0.9242,
-  "photo_iou": 0.9508,
-  "edge": 0.03468830287495558,
-  "alternatives": [
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     241.5,
-     88.0,
-     -16.0
-    ],
-    "photo_iou": 0.6785,
-    "edge": -1.0
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   },
-   {
-    "view": [
-     234.75,
-     -48.75,
-     45.0
-    ],
-    "photo_iou": 0.9508,
-    "edge": 0.0347
-   }
-  ]
+  "sil_iou": 0.9183,
+  "photo_iou": 0.9505,
+  "edge": null,
+  "alternatives": []
  },
  "before": {
-  "photo_iou": 0.9518,
+  "photo_iou": 0.9526,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -116,7 +61,7 @@
    {
     "volume_mm3": 261.0,
     "reach_mm": 1.78,
-    "photo_iou": 0.9389,
+    "photo_iou": 0.9406,
     "kept": false
    },
    {
@@ -125,8 +70,8 @@
     "kept": false
    }
   ],
-  "photo_iou_before": 0.9518,
-  "photo_iou_after": 0.9518,
+  "photo_iou_before": 0.9526,
+  "photo_iou_after": 0.9526,
   "kept": 0
  },
  "hidden": {
@@ -134,18 +79,18 @@
    "view_angle": "front",
    "pose": {
     "view": [
-     234.75,
-     -48.75,
-     45.0
+     243.0,
+     32.5,
+     2.0
     ],
-    "iou": 0.9242,
-    "photo_iou": 0.9508
+    "iou": 0.9183,
+    "photo_iou": 0.9505
    },
    "parts": {
     "all": {
-     "visible": 0.215,
+     "visible": 0.216,
      "foreshortened": 0.02,
-     "hidden": 0.785
+     "hidden": 0.784
     },
     "head": {
      "visible": 0.27,
@@ -153,10 +98,10 @@
      "hidden": 0.73
     },
     "shank": {
-     "visible": 0.021,
+     "visible": 0.022,
      "foreshortened": 0.002,
-     "hidden": 0.979,
-     "arc_seen": 0.244
+     "hidden": 0.978,
+     "arc_seen": 0.267
     }
    },
    "ring": {
@@ -167,7 +112,7 @@
     ],
     "hole": "measured",
     "bottom_thickness": 2.108,
-    "view_vs_head_deg": 35.2
+    "view_vs_head_deg": 35.1
    }
   },
   "inferred": [],
@@ -187,7 +132,7 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9517,
+  "photo_iou": 0.9527,
   "watertight": true,
   "volume_mm3": 746.48,
   "castability": {
@@ -227,5 +172,5 @@
    }
   }
  },
- "seconds": 220.8
+ "seconds": 148.9
 }

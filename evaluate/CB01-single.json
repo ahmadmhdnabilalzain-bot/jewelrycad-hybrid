@@ -7,72 +7,72 @@
  "view_angle": "three_quarter",
  "pose": {
   "view": [
-   164.0,
-   -55.5,
-   95.5
+   55.0,
+   -17.25,
+   -1.75
   ],
-  "sil_iou": 0.9412,
-  "photo_iou": 0.9647,
-  "edge": -0.04306550723309935,
+  "sil_iou": 0.9434,
+  "photo_iou": 0.9649,
+  "edge": -0.04855028841056518,
   "alternatives": [
    {
     "view": [
-     196.5,
-     55.5,
-     96.25
+     304.75,
+     17.5,
+     -2.0
     ],
-    "photo_iou": 0.9674,
-    "edge": -0.0451
+    "photo_iou": 0.9675,
+    "edge": -0.0534
    },
    {
     "view": [
-     164.0,
-     -55.5,
-     95.5
+     55.0,
+     -17.25,
+     -1.75
     ],
-    "photo_iou": 0.9647,
-    "edge": -0.0431
+    "photo_iou": 0.9649,
+    "edge": -0.0486
    },
    {
     "view": [
-     309.0,
-     41.5,
-     23.0
-    ],
-    "photo_iou": 0.766,
-    "edge": -1.0
-   },
-   {
-    "view": [
-     51.25,
-     -42.0,
-     22.75
-    ],
-    "photo_iou": 0.766,
-    "edge": -1.0
-   },
-   {
-    "view": [
-     323.0,
-     -47.5,
-     -64.0
+     124.0,
+     14.5,
+     -10.0
     ],
     "photo_iou": 0.7809,
     "edge": -1.0
    },
    {
     "view": [
-     31.5,
-     49.75,
-     -69.25
+     235.75,
+     -16.25,
+     -9.5
     ],
-    "photo_iou": 0.7787,
+    "photo_iou": 0.7802,
     "edge": -1.0
+   },
+   {
+    "view": [
+     55.0,
+     -17.25,
+     -1.75
+    ],
+    "photo_iou": 0.9649,
+    "edge": -0.0486
+   },
+   {
+    "view": [
+     304.75,
+     17.5,
+     -2.0
+    ],
+    "photo_iou": 0.9675,
+    "edge": -0.0534
    }
   ]
  },
  "before": {
-  "photo_iou": 0.9748,
+  "photo_iou": 0.9749,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -115,12 +115,12 @@
    "view_angle": "three_quarter",
    "pose": {
     "view": [
-     164.0,
-     -55.5,
-     95.5
+     55.0,
+     -17.25,
+     -1.75
     ],
-    "iou": 0.9412,
-    "photo_iou": 0.9647
+    "iou": 0.9434,
+    "photo_iou": 0.9649
    },
    "parts": {
     "all": {
@@ -129,9 +129,9 @@
      "hidden": 0.799
     },
     "head": {
-     "visible": 0.202,
+     "visible": 0.201,
      "foreshortened": 0.005,
-     "hidden": 0.798
+     "hidden": 0.799
     },
     "shank": {
      "visible": 0.201,
@@ -196,15 +196,15 @@
     "role": "eye",
     "colour": "green",
     "measured": [
-     1.62,
-     1.188
+     1.596,
+     1.254
     ],
     "centre": [
-     -5.308,
-     7.389,
-     -3.092
+     -5.328,
+     7.359,
+     -3.085
     ],
-    "lump": 0.164
+    "lump": 0.17
    },
    {
     "shape": "cabochon",
@@ -226,15 +226,15 @@
     "role": "accent",
     "colour": "black",
     "measured": [
-     6.435,
-     0.851
+     3.934,
+     0.722
     ],
     "centre": [
-     0.442,
-     7.149,
-     -3.157
+     -0.262,
+     6.943,
+     -3.598
     ],
-    "lump": 1.81
+    "lump": 1.312
    },
    {
     "shape": "marquise",
@@ -259,15 +259,15 @@
     "role": "eye",
     "colour": "green",
     "measured": [
-     1.62,
-     1.188
+     1.596,
+     1.254
     ],
     "centre": [
-     2.061,
-     9.138,
-     -3.419
+     2.058,
+     9.139,
+     -3.29
     ],
-    "lump": 0.164
+    "lump": 0.17
    }
   ],
   "inlays": {},
@@ -275,7 +275,7 @@
   "notes": [
    "eye 1: one stone not visible in the photo, mirrored from its partner"
   ],
-  "chips_dropped": 0,
+  "chips_dropped": 1,
   "cells": []
  },
  "expected": {
@@ -296,35 +296,34 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9538,
+  "photo_iou": 0.9722,
   "watertight": true,
-  "volume_mm3": 875.13,
+  "volume_mm3": 873.23,
   "castability": {
    "verdict": "warn",
    "checks": {
     "thickness": "warn",
     "flow": "warn",
-    "print": "warn",
+    "print": "pass",
     "clearance": "pass",
     "weight": "pass"
    },
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.531,
-     "p50_mm": 1.836,
-     "area_below_fail_mm2": 0.67,
-     "tips_below_fail": 1
+     "p5_mm": 0.807,
+     "p50_mm": 1.849,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 4,
+     "n_porosity_risk": 2,
      "n_severe": 0,
-     "n_suggested_sprues": 6
+     "n_suggested_sprues": 5
     },
     "print": {
      "reasons": [
-      "features below 0.20 mm (tips/rims below 0.15 print short)",
-      "214 debris triangles/fragments dropped"
+      "191 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -333,9 +332,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 13.56
+    "grams_18k_yellow_nominal": 13.54
    }
   }
  },
- "seconds": 94.1
+ "seconds": 64.5
 }

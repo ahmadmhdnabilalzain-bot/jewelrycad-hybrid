@@ -129,26 +129,26 @@
      "hidden": 0.814
     },
     "head": {
-     "visible": 0.188,
-     "foreshortened": 0.012,
-     "hidden": 0.812
+     "visible": 0.056,
+     "foreshortened": 0.0,
+     "hidden": 0.944
     },
     "shank": {
-     "visible": 0.147,
-     "foreshortened": 0.004,
-     "hidden": 0.853,
-     "arc_seen": 1.0
+     "visible": 0.186,
+     "foreshortened": 0.011,
+     "hidden": 0.814,
+     "arc_seen": 0.708
     }
    },
    "ring": {
-    "id_mm": 16.4,
+    "id_mm": 14.0,
     "head_deg": [
-     114.0,
-     150.0
+     102.0,
+     144.0
     ],
-    "hole": "estimated from the head (no finger hole in the AI mesh)",
-    "bottom_thickness": 1.0,
-    "view_vs_head_deg": 60.7
+    "hole": "estimated (circle on the AI's inner arc (90\u00b0); no finger hole in the AI mesh)",
+    "bottom_thickness": 6.747,
+    "view_vs_head_deg": 47.0
    }
   },
   "inferred": [],
@@ -215,5 +215,5 @@
    }
   }
  },
- "seconds": 110.6
+ "seconds": 80.5
 }

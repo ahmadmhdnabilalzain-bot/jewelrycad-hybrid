@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 1.0
+  "seconds": 0.9
  },
  "kind": "ring",
  "bbox_mm": [
@@ -350,5 +350,5 @@
   "thickness.shank_solid": 1.06,
   "flow.hot_feeders": 2
  },
- "seconds": 9.7
+ "seconds": 7.8
 }

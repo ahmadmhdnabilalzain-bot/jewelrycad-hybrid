@@ -107,12 +107,12 @@
    "ring": {
     "id_mm": 20.0,
     "head_deg": [
-     130.0,
-     150.0
+     150.0,
+     114.0
     ],
-    "hole": "estimated from the head (no finger hole in the AI mesh)",
+    "hole": "estimated (circle on the AI's inner arc (110\u00b0); no finger hole in the AI mesh)",
     "bottom_thickness": 1.0,
-    "view_vs_head_deg": 52.3
+    "view_vs_head_deg": 36.0
    }
   },
   "inferred": [
@@ -127,17 +127,18 @@
      9.0,
      2.4
     ],
-    "open_top_deg": 264.0,
+    "open_top_deg": 248.0,
+    "section": "d",
     "src": "CONVENTIONS \u00a72 wide band/signet 4.0\u20136.1 \u00d7 1.4\u20131.75; GROUP_figurative \u00a74 rule 1 (signet 2.4)",
     "rule": "hidden shank \u2192 convention shank",
     "shank_visible": 0.0,
     "shank_arc_seen": 0.0,
-    "hole": "estimated from the head (no finger hole in the AI mesh)",
-    "head_width": 16.673,
+    "hole": "estimated (circle on the AI's inner arc (110\u00b0); no finger hole in the AI mesh)",
+    "head_width": 16.678,
     "dropped_bodies": 0,
     "photo_iou": [
      0.9418,
-     0.9087
+     0.9151
     ]
    }
   ],
@@ -157,9 +158,9 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9087,
+  "photo_iou": 0.9151,
   "watertight": true,
-  "volume_mm3": 1128.8,
+  "volume_mm3": 1130.71,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -172,15 +173,15 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.536,
-     "p50_mm": 1.85,
+     "p5_mm": 0.553,
+     "p50_mm": 1.828,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 10,
+     "n_porosity_risk": 9,
      "n_severe": 0,
-     "n_suggested_sprues": 15
+     "n_suggested_sprues": 12
     },
     "print": {
      "reasons": [
@@ -193,9 +194,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 17.5
+    "grams_18k_yellow_nominal": 17.53
    }
   }
  },
- "seconds": 134.1
+ "seconds": 125.4
 }
