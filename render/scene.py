@@ -1,0 +1,328 @@
+"""Blender (Cycles) side of engine/render.py: build the studio scene from a JSON config and render each camera.
+
+Run by engine/render.py, never by hand:
+    <python with the bpy wheel> render/scene.py scene.json
+    blender -b --factory-startup -P render/scene.py -- scene.json
+
+All decisions (pose, materials, framing, light placement) are made in engine/render.py, where they are tested
+without Blender; this file only turns the config into Blender data. Units: 1 Blender unit = 1 mm.
+"""
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+
+def config_path() -> str:
+    argv = sys.argv
+    return argv[argv.index("--") + 1] if "--" in argv else argv[-1]
+
+
+def add_mesh(name: str, npz: str, smooth_angle: float):
+    d = np.load(npz)
+    V, F = d["V"].astype(np.float32), d["F"].astype(np.int32)
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(V))
+    me.vertices.foreach_set("co", V.ravel())
+    me.loops.add(F.size)
+    me.loops.foreach_set("vertex_index", F.ravel())
+    me.polygons.add(len(F))
+    me.polygons.foreach_set("loop_start", np.arange(0, F.size, 3, dtype=np.int32))
+    me.update(calc_edges=True)
+    me.validate(clean_customdata=False)
+    if smooth_angle > 0:
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(smooth_angle))
+    else:
+        me.shade_flat()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def _nodes(mat):
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    return nt, nt.nodes, nt.links
+
+
+def metal_material(name: str, m: dict):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    p = N.new("ShaderNodeBsdfPrincipled")
+    p.inputs["Base Color"].default_value = (*m["color"], 1.0)
+    p.inputs["Metallic"].default_value = 1.0
+    p.inputs["Roughness"].default_value = m["roughness"]
+    p.inputs["Specular Tint"].default_value = (*m["tint"], 1.0)  # F82 edge tint for metals
+    L.new(p.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def gem_material(name: str, g: dict):
+    """Dispersion approximation: one glass lobe per colour channel with that channel's IOR, summed
+    (R + G + B = white, so energy is kept). Colour by Beer–Lambert volume absorption."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    prev = None
+    for ch, ior in enumerate(g["ior"]):
+        glass = N.new("ShaderNodeBsdfGlass")
+        glass.distribution = "MULTI_GGX"
+        col = [0.0, 0.0, 0.0, 1.0]
+        col[ch] = 1.0
+        glass.inputs["Color"].default_value = col
+        glass.inputs["Roughness"].default_value = 0.0
+        glass.inputs["IOR"].default_value = ior
+        if prev is None:
+            prev = glass.outputs["BSDF"]
+        else:
+            add = N.new("ShaderNodeAddShader")
+            L.new(prev, add.inputs[0])
+            L.new(glass.outputs["BSDF"], add.inputs[1])
+            prev = add.outputs["Shader"]
+    L.new(prev, out.inputs["Surface"])
+    if g.get("density", 0) > 0:
+        absorb = N.new("ShaderNodeVolumeAbsorption")
+        # absorption colour such that `absorb` survives 1 mm: sigma = -ln(absorb); Blender takes colour and density
+        sig = [-math.log(max(c, 1e-3)) for c in g["absorb"]]
+        smax = max(sig) or 1.0
+        absorb.inputs["Color"].default_value = (*[1.0 - s / smax for s in sig], 1.0)
+        absorb.inputs["Density"].default_value = smax * g["density"]
+        L.new(absorb.outputs["Volume"], out.inputs["Volume"])
+    return mat
+
+
+def setup_world(w: dict):
+    world = bpy.data.worlds.new("studio")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    nt, N, L = _nodes(world)
+    out = N.new("ShaderNodeOutputWorld")
+    white = N.new("ShaderNodeBackground")
+    white.inputs["Color"].default_value = (1, 1, 1, 1)
+    white.inputs["Strength"].default_value = w["white"]
+    mapping = None
+    if w.get("hdri"):
+        tex = N.new("ShaderNodeTexEnvironment")
+        tex.image = bpy.data.images.load(w["hdri"])
+        coord = N.new("ShaderNodeTexCoord")
+        mapping = N.new("ShaderNodeMapping")
+        L.new(coord.outputs["Generated"], mapping.inputs["Vector"])
+        L.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+        env = N.new("ShaderNodeBackground")
+        env.inputs["Strength"].default_value = w["strength"]
+        if w.get("clamp"):
+            # cap the bare bulbs in the HDRI: they only make pinpoint blow-outs and fireflies on polished metal
+            cl = N.new("ShaderNodeVectorMath")
+            cl.operation = "MINIMUM"
+            cl.inputs[1].default_value = (w["clamp"],) * 3
+            L.new(tex.outputs["Color"], cl.inputs[0])
+            L.new(cl.outputs["Vector"], env.inputs["Color"])
+        else:
+            L.new(tex.outputs["Color"], env.inputs["Color"])
+        add = N.new("ShaderNodeAddShader")
+        L.new(env.outputs["Background"], add.inputs[0])
+        L.new(white.outputs["Background"], add.inputs[1])
+        L.new(add.outputs["Shader"], out.inputs["Surface"])
+    else:
+        L.new(white.outputs["Background"], out.inputs["Surface"])
+    return mapping
+
+
+def setup_render(r: dict):
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    c = sc.cycles
+    c.device = "CPU"
+    c.samples = r["samples"]
+    c.use_adaptive_sampling = True
+    c.adaptive_threshold = r["adaptive_threshold"]
+    c.use_denoising = r["denoise"]
+    if r["denoise"]:
+        c.denoiser = "OPENIMAGEDENOISE"
+    c.max_bounces = r["max_bounces"]
+    c.glossy_bounces = r["glossy"]
+    c.transmission_bounces = r["transmission"]
+    c.transparent_max_bounces = 8
+    c.diffuse_bounces = 2
+    c.caustics_reflective = True
+    c.caustics_refractive = True
+    c.seed = r["seed"]
+    c.film_exposure = 1.0
+    sc.render.film_transparent = True
+    sc.render.resolution_x = sc.render.resolution_y = r["size"]
+    sc.render.resolution_percentage = 100
+    sc.render.use_persistent_data = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.image_settings.color_depth = "8"
+    sc.view_settings.view_transform = r["view_transform"]
+    try:
+        sc.view_settings.look = r["look"]
+    except TypeError:
+        pass
+    sc.view_settings.exposure = r["exposure"]
+
+
+def set_format(sc, fmt: str):
+    st = sc.render.image_settings
+    st.file_format = fmt
+    st.color_mode = "RGBA"
+    if fmt == "OPEN_EXR":
+        st.color_depth = "32"
+        st.exr_codec = "ZIP"
+    else:
+        st.color_depth = "8"
+
+
+def dump_linear(exr: str, npy: str):
+    """EXR (linear Rec.709, premultiplied RGBA) → .npy, rows top to bottom."""
+    img = bpy.data.images.load(exr)
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    np.save(npy, px.reshape(h, w, 4)[::-1])
+    bpy.data.images.remove(img)
+    Path(exr).unlink()
+
+
+def add_card(name: str, level: float):
+    """A dark flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level`."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    em = N.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1, 1, 1, 1)
+    em.inputs["Strength"].default_value = level
+    L.new(em.outputs["Emission"], out.inputs["Surface"])
+    me.materials.append(mat)
+    ob.visible_camera = False
+    ob.visible_shadow = False
+    ob.visible_diffuse = False
+    ob.visible_volume_scatter = False
+    return ob
+
+
+def add_floor(f: dict):
+    """A white studio table. In the main pass the camera does not see it (the background stays transparent
+    and costs nothing) but the metal reflects it and gets its bounce light; in the shadow pass it becomes a
+    shadow catcher and the piece turns invisible to the camera."""
+    bpy.ops.mesh.primitive_plane_add(size=f["size"], location=(0, 0, f["z"]))
+    ob = bpy.context.active_object
+    ob.name = "floor"
+    mat = bpy.data.materials.new("floor")
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    p = N.new("ShaderNodeBsdfPrincipled")
+    p.inputs["Base Color"].default_value = (*([f.get("albedo", 0.8)] * 3), 1.0)
+    p.inputs["Roughness"].default_value = 0.6
+    L.new(p.outputs["BSDF"], out.inputs["Surface"])
+    ob.data.materials.append(mat)
+    return ob
+
+
+def shadow_mode(floor, pieces, on: bool):
+    floor.is_shadow_catcher = on
+    floor.visible_camera = on
+    for ob in pieces:
+        ob.visible_camera = not on
+
+
+def main():
+    cfg = json.loads(Path(config_path()).read_text())
+    t0 = time.time()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    setup_render(cfg["render"])
+    mapping = setup_world(cfg["world"])
+    pieces = []
+    for o in cfg["objects"]:
+        ob = add_mesh(o["name"], o["mesh"], o["smooth_angle"])
+        pieces.append(ob)
+        m = o["material"]
+        mat = metal_material(o["name"], m) if m["type"] == "metal" else gem_material(o["name"], m)
+        ob.data.materials.append(mat)
+    floor = add_floor(cfg["floor"]) if cfg.get("floor") else None
+    sc = bpy.context.scene
+    r = cfg["render"]
+    cam_data = bpy.data.cameras.new("cam")
+    cam = bpy.data.objects.new("cam", cam_data)
+    bpy.context.scene.collection.objects.link(cam)
+    bpy.context.scene.camera = cam
+    cam_data.clip_start = cfg["render"]["clip_start"]
+    cam_data.clip_end = cfg["render"]["clip_end"]
+    cam_data.sensor_fit = "HORIZONTAL"
+    lights = {}
+    timings = {"build_s": round(time.time() - t0, 2), "views": {}}
+    for c in cfg["cameras"]:
+        t = time.time()
+        cam_data.lens = c["lens_mm"]
+        cam_data.sensor_width = c["sensor_mm"]
+        cam_data.shift_x, cam_data.shift_y = c["shift"]
+        cam.matrix_world = Matrix.Translation(Vector(c["location"])) @ Matrix(c["rotation"]).to_4x4()
+        for lj in c["lights"]:
+            ob = lights.get(lj["name"])
+            if lj.get("card"):
+                if ob is None:
+                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0))
+                ob.matrix_world = (Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
+                                   @ Matrix.Diagonal((lj["size"][0] / 2, lj["size"][1] / 2, 1, 1)))
+                continue
+            if ob is None:
+                ld = bpy.data.lights.new(lj["name"], "AREA")
+                ld.shape = "RECTANGLE"
+                ob = bpy.data.objects.new(lj["name"], ld)
+                bpy.context.scene.collection.objects.link(ob)
+                lights[lj["name"]] = ob
+            ob.data.size, ob.data.size_y = lj["size"]
+            ob.data.energy = lj["power"]
+            ob.matrix_world = Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
+        if mapping is not None:
+            mapping.inputs["Rotation"].default_value = Matrix(c["world_rotation"]).to_euler("XYZ")
+        Path(c["out"]).parent.mkdir(parents=True, exist_ok=True)
+        pct = c.get("percent", 100)
+        sc.render.resolution_percentage = pct
+        if floor is not None:
+            shadow_mode(floor, pieces, False)
+        if c.get("linear_out"):
+            # scene-referred pixels: render.py meters the exposure and applies the view transform itself
+            exr = str(Path(c["linear_out"]).with_suffix(".exr"))
+            set_format(sc, "OPEN_EXR")
+            sc.render.filepath = exr
+            bpy.ops.render.render(write_still=True)
+            dump_linear(exr, c["linear_out"])
+        else:
+            set_format(sc, "PNG")
+            sc.render.filepath = c["out"]
+            bpy.ops.render.render(write_still=True)
+        if floor is not None and c.get("shadow_out"):
+            # soft contact shadow: low frequency, so a small, quick render is enough (upscaled in render.py)
+            shadow_mode(floor, pieces, True)
+            sc.render.resolution_percentage = max(1, round(cfg["floor"]["shadow_percent"] * pct / 100))
+            sc.cycles.samples = cfg["floor"]["shadow_samples"]
+            set_format(sc, "PNG")
+            sc.render.filepath = c["shadow_out"]
+            bpy.ops.render.render(write_still=True)
+            sc.render.resolution_percentage = 100
+            sc.cycles.samples = r["samples"]
+        timings["views"][c["name"]] = round(time.time() - t, 2)
+        print(f"[scene] {c['name']}: {timings['views'][c['name']]} s", flush=True)
+    Path(cfg["timings_out"]).write_text(json.dumps(timings))
+
+
+if __name__ == "__main__":
+    main()
