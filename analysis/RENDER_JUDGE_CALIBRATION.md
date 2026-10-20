@@ -197,10 +197,42 @@ renders were downloaded from `renders-gold-v1` and turned into shuffled sheets w
 **Round 4: 4/5, with 18/20 views CATALOGUE.** The blind verdict agrees with the look-dev note above: the panther's
 olive flank is the only blocker left.
 
-**Open for the exit (5/5):** the panther's smooth flank, which needs warm mid-tones and sharp highlight edges at the
-same time. Candidates:
-- the tint together with a smaller, brighter key light;
-- a darker, warmer fill in place of the neutral uniform white.
+**Round 5, scored blind** (render.yml run 39501210013, 64daceb: a warm, darker studio for yellow gold, world tint
+(1.0, 0.82, 0.55) at white 0.2, light power 0.22). Sheets from `calibrate.py exit --round 5` (`E5_xx`,
+`exit5_key.json`); all 20 views were judged before the key was opened.
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A A C A | ACCEPTABLE | the smooth flank is still olive/khaki (metal realism 3) |
+| dragon signet | 21k yellow | C A C C | **CATALOGUE** | front: clip_low 0.006 (limit 0.0058) |
+| key pendant 12#10010P | 21k yellow | A A A A | ACCEPTABLE | object_luma 0.59–0.62, under the 0.707 floor: the darker studio needs more than the meter's ±2 stops |
+| 3alola drop earring | 22k yellow | A A A A | ACCEPTABLE | the smooth bars read pale cream/khaki (metal realism 3) |
+
+**Round 5: 2/5, a regression from round 4.** The darker studio is reverted.
+
+**The measured cause of the olive/khaki flank** is display saturation. These are the median HSV saturations of the
+mid-tones (value 0.5–0.9) of each round-5 hero view:
+
+| design | mid-tone saturation | hue | judged |
+|---|---|---|---|
+| panther (smooth) | 0.29 | 44° | olive/khaki |
+| earring (smooth bars) | 0.28 | 45° | cream/khaki |
+| mermaid (beads, scales) | 0.54 | 41° | catalogue |
+| dragon (scales) | 0.59 | 42° | catalogue |
+| pendant (openwork) | 0.59 | 42° | catalogue gold (luma too low) |
+
+0.28 is exactly one bounce of the base colour (0.97, 0.81, 0.45) off a white studio. Smooth surfaces show one
+bounce, while texture compounds the alloy's F0 over several and reads as rich gold. No studio setting fixes both
+kinds of piece: a warmer world barely reaches a flank that mostly mirrors the white area lights.
+
+**Fix (after round 5): colour depth in development** (`render.deepen`, `deepen_meter`, the metal's `deepen_sat`).
+- The fix adds the missing bounces: the linear metal pixels are multiplied by (F0 / max F0) ** t.
+- t is metered per view, in the same way as the exposure, so the median mid-tone saturation reaches 0.48. That is
+  under the textured pieces' 0.54–0.59, which are left alone (t = 0).
+- Extra bounces move the hue towards orange gold (41°), like real texture does, not towards lemon.
+- Only the metal mask is changed, so stones keep their colour. Neutral metals have no `deepen_sat`.
+- The studio is back at the round-4 setting (white 0.4, light power 0.4, no world tint).
 
 ## How the engine should use it
 

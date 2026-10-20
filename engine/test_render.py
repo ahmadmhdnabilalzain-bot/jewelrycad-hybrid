@@ -76,12 +76,45 @@ assert R.judge_ranges("gold_22k_yellow") == R.judge_ranges("gold_yellow")
 assert R.judge_ranges("gold_21k_white")[1] == ["saturation floor"]
 for k in [k for k in R.METALS if k.startswith("gold_")]:
     assert all(0 < v <= 1 for v in R.METALS[k]["color"] + R.METALS[k]["tint"]), k
-# warm studio for yellow gold only (#162, exit round 5): every yellow karat inherits it; neutral metals stay grey
+# colour depth (#162, exit round 5): every yellow karat inherits deepen_sat; neutral metals never deepen
 for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
-    t = R.METALS[k]["world"]["tint"]
-    assert t[0] >= t[1] > t[2] > 0, k
+    assert 0.4 <= R.METALS[k]["deepen_sat"] <= 0.6, k
 for k in R.NEUTRAL_METALS:
-    assert "tint" not in R.METALS[k].get("world", {}), k
+    assert "deepen_sat" not in R.METALS[k], k
+_y = R.METALS["gold_yellow"]["color"]
+_rng = np.random.default_rng(162)
+
+
+def _piece(bounces: float, n: int = 96) -> np.ndarray:
+    """A synthetic metal view: a white studio seen through `bounces` reflections of yellow gold, with a spread of
+    brightness (highlights to shadows), on a transparent background."""
+    img = np.zeros((n, n, 4))
+    lum = _rng.uniform(0.15, 1.6, (n // 2, n // 2, 1))
+    img[n // 4: 3 * n // 4, n // 4: 3 * n // 4, :3] = lum * np.array(_y) ** bounces
+    img[n // 4: 3 * n // 4, n // 4: 3 * n // 4, 3] = 1.0
+    return img
+
+
+def _sat(img, t=0.0, mask=None):
+    d = R.deepen(img, _y, t, mask)
+    m = d[..., 3] > 0.5
+    return R.midtone_saturation(R.develop(d[m][None], R.meter(d, -0.6))[0, :, :3])
+
+
+smooth, textured = _piece(1.0), _piece(2.6)
+assert _sat(smooth) < 0.4 and _sat(textured) > 0.48, (_sat(smooth), _sat(textured))  # olive flank vs rich texture
+t = R.deepen_meter(smooth, _y, 0.48, -0.6)
+assert 0.5 < t < R.DEEPEN_MAX and abs(_sat(smooth, t) - 0.48) < 0.02, t  # metered to the target
+assert R.deepen_meter(textured, _y, 0.48, -0.6) == 0.0  # already deep: unchanged
+assert R.deepen(textured, _y, 0.0) is textured
+hue = lambda c: np.degrees(np.arctan2(np.sqrt(3) * (c[1] - c[2]), 2 * c[0] - c[1] - c[2]))  # noqa: E731
+_d = R.deepen(smooth, _y, t)[48, 48, :3]
+assert hue(_d) < hue(smooth[48, 48, :3]), "extra bounces move yellow towards orange gold, not lemon"
+_m = np.zeros(smooth.shape[:2], bool)
+_m[:, :48] = True  # metal on the left, a stone on the right keeps its colour
+_dm = R.deepen(smooth, _y, t, _m)
+assert np.allclose(_dm[:, 48:], smooth[:, 48:]) and not np.allclose(_dm[:, :48], smooth[:, :48])
+assert R.deepen_meter(np.zeros((64, 64, 4)), _y, 0.48) == 0.0  # empty view
 
 # --- web contract names and the design gate (render_job's output) --------------------------------------
 with tempfile.TemporaryDirectory() as d:

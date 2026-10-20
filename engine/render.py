@@ -61,14 +61,14 @@ METALS = {
     # roughness 0.04 (was 0.07): crisper highlight edges, so smooth sculpture keeps the calibrated sharpness (panther
     # hero 0.123 -> 0.130 on white; floor 0.1287, exit round 3). At 0.03 the textured dragon's inner shank mirrors
     # its own contact shadow on the table as crushed black (clip_low 0.006-0.011 > 0.0058, round 4)
-    # warm, darker studio (exit round 5): a large smooth flank mirrors the grey studio, and yellow gold times mid
-    # grey read olive/khaki (panther hero, metal realism 3 in rounds 3-4). A warm world (white 0.2, tint below; the
-    # area lights stay white, so highlights stay neutral) turns those mid-tones amber, and the darker surround
-    # raises the highlight-edge contrast (panther hero sharpness on white 0.130 -> 0.143). Light power 0.22 keeps
-    # the metered highlights under the clip limit (0.4: clip_high 0.063 > 0.0427)
+    # colour depth (exit round 5): a warm, darker studio (world tint, white 0.2, power 0.22) did not fix the smooth
+    # panther flank and pushed the pendant under the luma floor and the earring to cream (2/5). The measured cause:
+    # a smooth surface shows ONE bounce of `color`, display saturation ~0.28 (olive/khaki, cream), while textured
+    # pieces compound bounces to ~0.55 (catalogue). Development now adds the missing bounces (`deepen_sat`,
+    # see `deepen`); the studio is back at the round-4 setting (4/5)
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
-                    "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.22,
-                    "world": {"white": 0.2, "tint": (1.0, 0.82, 0.55)}},
+                    "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
+                    "world": {"white": 0.4}, "deepen_sat": 0.48},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
@@ -913,9 +913,69 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
     return (lo + hi) / 2
 
 
-def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0) -> float:
+# Colour depth of coloured gold (#162, exit round 5). Every glossy bounce multiplies by the alloy's F0, so deep
+# texture (beads, scales) compounds to a rich gold (display saturation 0.54-0.59 on the catalogue mermaid, dragon
+# and pendant), while a large smooth surface shows a single bounce of the white studio: saturation ~0.28, judged
+# olive/khaki or cream (panther flank, earring bars). `deepen` adds the missing bounces in development, as a
+# filter (F0 / max F0) ** t on the metal pixels, with t metered per view (like the exposure) so the median
+# mid-tone saturation reaches the metal's `deepen_sat`. Pieces already that deep get t = 0 and are unchanged;
+# stones keep their own colour (metal mask); neutral metals have no `deepen_sat`.
+DEEPEN_MAX = 3.0  # at most three extra bounces
+MIDTONES = (0.5, 0.9)  # display value (max channel) of the pixels whose saturation is metered
+
+
+def midtone_saturation(display_rgb: np.ndarray) -> float:
+    """Median HSV saturation of the mid-tone pixels (N x 3 display RGB); 1.0 when there are none."""
+    v = display_rgb.max(-1)
+    mid = (v > MIDTONES[0]) & (v < MIDTONES[1])
+    if mid.sum() < 20:
+        return 1.0
+    return float(np.median(1 - display_rgb[mid].min(-1) / v[mid]))
+
+
+def deepen(linear: np.ndarray, color, t: float, mask: np.ndarray | None = None) -> np.ndarray:
+    """`t` extra bounces of the metal `color` on premultiplied linear RGBA (only where `mask`, if given)."""
+    if t <= 0:
+        return linear
+    f = (np.asarray(color, np.float64) / max(color)) ** t
+    out = linear.astype(np.float64, copy=True)
+    sel = (Ellipsis,) if mask is None else (mask,)
+    out[sel + (slice(0, 3),)] *= f
+    return out
+
+
+def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, mask: np.ndarray | None = None) -> float:
+    """Extra bounces t in [0, DEEPEN_MAX] at which the metered view's mid-tone metal saturation reaches `target`."""
+    step = max(1, linear.shape[0] // 512)
+    sub = linear[::step, ::step]
+    m = sub[..., 3] > 0.5
+    if mask is not None:
+        m &= mask[::step, ::step]
+    if m.sum() < 20:
+        return 0.0
+
+    def sat(t):
+        d = deepen(sub, color, t)
+        return midtone_saturation(develop(d[m][None], meter(d, base))[0, :, :3])
+
+    if sat(0.0) >= target:
+        return 0.0
+    if sat(DEEPEN_MAX) <= target:
+        return DEEPEN_MAX
+    lo, hi = 0.0, DEEPEN_MAX
+    for _ in range(12):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if sat(mid) < target else (lo, mid)
+    return round((lo + hi) / 2, 3)
+
+
+def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
+                depth: tuple | None = None) -> float:
+    """`depth` = (color, t, mask): `deepen` the linear image first (t from `deepen_meter`)."""
     from PIL import Image
     lin = np.load(npy)
+    if depth is not None:
+        lin = deepen(lin, *depth)
     e = (meter(lin, base) if metering else base) + offset
     out = develop(lin, e)
     png.parent.mkdir(parents=True, exist_ok=True)
@@ -1017,15 +1077,27 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         t1 = time.time()
         subprocess.run(cmd + [str(work / "scene.json")], check=True)
         timings = json.loads((work / "timings.json").read_text())
-        exposures, turn_e = {}, None
+        exposures, depths, turn = {}, {}, None
+        mt = METALS[cfg["metal"]]
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
-            if c["name"].startswith("turn_"):  # one exposure for the whole turntable, metered on its first frame
-                if turn_e is None:
-                    turn_e = meter(np.load(c["linear_out"]), base)
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn_e + job.exposure, metering=False)
+            depth = None
+            if c["name"].startswith("turn_"):  # one exposure and depth for the whole turntable, from its first frame
+                if turn is None:
+                    lin = np.load(c["linear_out"])
+                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base) if mt.get("deepen_sat") else 0.0
+                    turn = (meter(deepen(lin, mt["color"], t), base), t)
+                depth = (mt["color"], turn[1], None) if turn[1] else None
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
+                                depth=depth)
             else:
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure)
+                if mt.get("deepen_sat"):
+                    lin = np.load(c["linear_out"])
+                    mm = object_masks(cfg, c, lin.shape[0])[1]  # metal only: stones keep their colour
+                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, mm)
+                    depth = (mt["color"], t, mm) if t else None
+                    depths[c["name"]] = t
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, depth=depth)
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
@@ -1037,7 +1109,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                 continue
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
-                   "exposure": exposures[c["name"]]}
+                   "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge:
                 ranges, exempt = judge_ranges(cfg["metal"])
                 q = J.judge_render_quality(png, ranges)
