@@ -103,8 +103,8 @@
    {
     "shape": "pear",
     "size": [
-     5.0,
-     3.0
+     1.0,
+     1.0
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -116,10 +116,10 @@
      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": 0.04025000000000001,
+    "seat_z": 0.14675,
     "wall": 0.517,
-    "inside": 0.16,
-    "hole_d": 1.35,
+    "inside": 0.053,
+    "hole_d": 0.45,
     "role": "eye",
     "colour": "green",
     "measured": [
@@ -158,34 +158,35 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.8984,
+  "photo_iou": 0.8985,
   "watertight": true,
-  "volume_mm3": 3720.64,
+  "volume_mm3": 3728.89,
   "castability": {
    "verdict": "warn",
    "checks": {
-    "thickness": "pass",
+    "thickness": "warn",
     "flow": "warn",
-    "print": "pass",
+    "print": "warn",
     "clearance": "pass",
     "weight": "pass"
    },
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 2.089,
-     "p50_mm": 2.767,
+     "p5_mm": 2.103,
+     "p50_mm": 2.772,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
      "n_porosity_risk": 7,
      "n_severe": 0,
-     "n_suggested_sprues": 10
+     "n_suggested_sprues": 9
     },
     "print": {
      "reasons": [
-      "73 debris triangles/fragments dropped"
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "87 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -194,9 +195,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 57.67
+    "grams_18k_yellow_nominal": 57.8
    }
   }
  },
- "seconds": 68.4
+ "seconds": 63.5
 }

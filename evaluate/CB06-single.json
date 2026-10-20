@@ -151,57 +151,8 @@
     "view_vs_head_deg": 47.0
    }
   },
-  "inferred": [
-   {
-    "family": "classic",
-    "id_mm": 20.0,
-    "bottom_w_t": [
-     2.4,
-     1.8
-    ],
-    "top_w_t": [
-     3.55,
-     2.3
-    ],
-    "open_top_deg": 0.0,
-    "section": "comfort",
-    "src": "CONVENTIONS \u00a72 classic shank bottom 2.0\u20133.4 \u00d7 1.7\u20132.1; shank.FAMILIES classic top 2.30",
-    "rule": "face without a shank \u2192 convention shank under it",
-    "head_width": 12.535,
-    "trimmed_below_face_mm3": 587.79,
-    "hole": "from the head proportions (no finger hole in the AI mesh)",
-    "photo_iou": [
-     0.9476,
-     0.927
-    ]
-   }
-  ],
-  "rejected": [
-   {
-    "family": "classic",
-    "id_mm": 17.908,
-    "bottom_w_t": [
-     2.4,
-     1.8
-    ],
-    "top_w_t": [
-     3.55,
-     2.3
-    ],
-    "open_top_deg": 0.0,
-    "section": "comfort",
-    "src": "CONVENTIONS \u00a72 classic shank bottom 2.0\u20133.4 \u00d7 1.7\u20132.1; shank.FAMILIES classic top 2.30",
-    "rule": "face without a shank \u2192 convention shank under it",
-    "head_width": 23.92,
-    "trimmed_below_face_mm3": 723.71,
-    "hole": "from the head proportions (no finger hole in the AI mesh)",
-    "photo_iou": [
-     0.9476,
-     0.8063
-    ]
-   }
-  ],
-  "changed": true
+  "inferred": [],
+  "changed": false
  },
  "regions": [],
  "inlays": {
@@ -224,9 +175,9 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9269,
+  "photo_iou": 0.9476,
   "watertight": true,
-  "volume_mm3": 977.54,
+  "volume_mm3": 1343.42,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -239,19 +190,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.549,
-     "p50_mm": 2.014,
+     "p5_mm": 0.49,
+     "p50_mm": 2.18,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 11,
+     "n_porosity_risk": 9,
      "n_severe": 0,
-     "n_suggested_sprues": 15
+     "n_suggested_sprues": 10
     },
     "print": {
      "reasons": [
-      "13 debris triangles/fragments dropped"
+      "4 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -260,9 +211,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 15.15
+    "grams_18k_yellow_nominal": 20.82
    }
   }
  },
- "seconds": 110.1
+ "seconds": 83.5
 }

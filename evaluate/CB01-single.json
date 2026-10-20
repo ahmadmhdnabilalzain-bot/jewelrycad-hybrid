@@ -176,8 +176,8 @@
    {
     "shape": "marquise",
     "size": [
-     4.0,
-     2.0
+     1.6,
+     1.3
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -189,10 +189,10 @@
      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": 0.0935,
+    "seat_z": 0.130775,
     "wall": 0.517,
-    "inside": 0.107,
-    "hole_d": 0.9,
+    "inside": 0.069,
+    "hole_d": 0.585,
     "role": "eye",
     "colour": "green",
     "measured": [
@@ -239,8 +239,8 @@
    {
     "shape": "marquise",
     "size": [
-     4.0,
-     2.0
+     1.6,
+     1.3
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -252,10 +252,10 @@
      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": 0.0935,
+    "seat_z": 0.130775,
     "wall": 0.517,
-    "inside": 0.107,
-    "hole_d": 0.9,
+    "inside": 0.069,
+    "hole_d": 0.585,
     "role": "eye",
     "colour": "green",
     "measured": [
@@ -275,7 +275,7 @@
   "notes": [
    "eye 1: one stone not visible in the photo, mirrored from its partner"
   ],
-  "chips_dropped": 1,
+  "chips_dropped": 0,
   "cells": []
  },
  "expected": {
@@ -296,34 +296,35 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9722,
+  "photo_iou": 0.9749,
   "watertight": true,
-  "volume_mm3": 873.23,
+  "volume_mm3": 877.21,
   "castability": {
    "verdict": "warn",
    "checks": {
     "thickness": "warn",
     "flow": "warn",
-    "print": "pass",
+    "print": "warn",
     "clearance": "pass",
     "weight": "pass"
    },
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.807,
-     "p50_mm": 1.849,
+     "p5_mm": 0.858,
+     "p50_mm": 1.853,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 2,
+     "n_porosity_risk": 3,
      "n_severe": 0,
-     "n_suggested_sprues": 5
+     "n_suggested_sprues": 8
     },
     "print": {
      "reasons": [
-      "191 debris triangles/fragments dropped"
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "205 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -332,9 +333,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 13.54
+    "grams_18k_yellow_nominal": 13.6
    }
   }
  },
- "seconds": 64.5
+ "seconds": 78.9
 }
