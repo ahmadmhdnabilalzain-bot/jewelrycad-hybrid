@@ -11,7 +11,7 @@ ORDER = ['designer', 'originals', 'extracted', 'tripo']
 def group(r):
     f = r.get('file', '')
     for g in ORDER:
-        if f'/{g}/' in f:
+        if f'{g}/' in f:
             return g
     return 'other'
 
