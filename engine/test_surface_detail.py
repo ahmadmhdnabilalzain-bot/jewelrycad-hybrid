@@ -78,11 +78,11 @@ def main():
     mesh = slab()
     gray, pmask = photo(mesh)
     pts, nrm = J.sample_surface(mesh, 120_000, 1)
-    pose = SD.register(pts, pmask)
+    face = SD.fit_face(mesh, up=(0, 1, 0))
+    pose = SD.register(pts, pmask, facing=face.n)
     print("pose", pose.to_json())
     assert pose.iou >= 0.9, pose.iou
 
-    face = SD.fit_face(mesh, up=(0, 1, 0))
     assert abs(face.n @ [0, 1, 0]) > 0.999 and face.residual_mm < 0.03, face.to_json()
     grid = SD.Grid(face.lo, face.hi, 0.025)
     hm = SD.heightmap(mesh, face, grid)
@@ -110,7 +110,7 @@ def main():
     setting, rep = SD.build_detail(mesh, face, layers)
     print("build", rep)
     assert any("hand milgrain" in n for n in rep["notes"])
-    out = seats.apply_settings(mesh, [setting])
+    out = SD.apply(mesh, [setting])
     assert out.is_watertight and out.body_count == 1, (out.is_watertight, out.body_count)
     assert out.volume < mesh.volume - 1.0, (out.volume, mesh.volume)
 

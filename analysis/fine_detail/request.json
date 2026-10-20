@@ -1,0 +1,1 @@
+{"stages": ["inspect", "calibrate"], "only": "", "note": "a push that changes this file runs the fine-detail workflow on its branch"}

@@ -1,0 +1,15 @@
+{
+ "note": "Fine-detail readings (issue #76), recorded by the vision reader (ledger #35: this Claude session) from the inspect sheets in out/, the way judge and understanding readings are recorded. Per piece: where the face is, stroke polarity, and the detail layers (lettering text and layout, motif mode, grooves, milgrain, textures). Numbers not given here come from surface_detail.RULES (techniques.yaml).",
+ "pieces": {
+  "CB13": {"source": "bench", "category": "ring_signet", "metal": "rose", "polarity": "dark", "stages": ["inspect", "build"],
+           "layers": [{"kind": "motif", "mode": "intaglio"}]},
+  "CB08": {"source": "bench", "category": "ring_signet", "metal": "rose", "polarity": "dark", "stages": ["inspect", "build"],
+           "layers": [{"kind": "motif", "mode": "intaglio"}]},
+  "CB11": {"source": "bench", "category": "ring_openwork", "metal": "yellow", "polarity": "dark", "stages": ["inspect"],
+           "layers": []},
+  "rg112": {"source": "train", "stl": "Rg112Nf.stl", "photo": "Rg112A.png", "polarity": "dark", "calib_mode": "intaglio",
+            "stages": ["inspect", "calibrate"], "layers": [{"kind": "motif", "mode": "intaglio"}]},
+  "stark": {"source": "train", "stl": "Ring_StarkHouse_195.stl", "photo": "Stark_Ring.jpg", "polarity": "bright", "calib_mode": "relief",
+            "stages": ["inspect", "calibrate"], "layers": [{"kind": "motif", "mode": "relief", "depth": 0.3}]}
+ }
+}
