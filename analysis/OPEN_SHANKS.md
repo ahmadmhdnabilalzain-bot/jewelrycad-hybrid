@@ -277,27 +277,27 @@ open, bypass or split piece to `nominal_scale_id`:
 - otherwise, toward the order only until the predicted relief reaches **0.3 mm**. That is the gap rule: repair
   closes gaps under 0.3, so a stand-off below it reads as contact.
 
-`step_shank`'s `resize_shank` then takes the bore to the order with the figure rigid. The prediction is
-`figure_relief_fn`: it replays `resize_open`'s lift on the piece's own sector vertices, with no resize. On the
-synthetic between-the-finger ring it predicted 0.300 against 0.308 measured. The worst-case `sector_relief` is
-the fallback; on CB01 it pulled the figure nearly to the order (21.13 mm for US 12).
+`step_shank`'s `resize_shank` then takes the bore to the order with the figure rigid. The prediction the job uses
+is the worst-case `sector_relief` of the widest rigid sector, which is an upper bound. `figure_relief_fn` (it
+replays `resize_open`'s lift on the piece's own sector vertices) is kept only as a diagnostic: it was close on the
+synthetic between-the-finger ring (0.300 predicted, 0.308 measured), but on CB03 it predicted 0.30 where the resize
+left 1.0–1.3 mm, so it is not safe to scale by.
 
 **CB01 (panther, 148° sector, benchmark hole 15.71 mm).** *Relief* is the stand-off a resize adds where the
 figure touched the finger (`measured_relief`).
 
 | order | resized from the benchmark scale (#119) | scale ID (policy) | figure vs ref | relief | ID error | bodies | castability |
 |---|---|---|---|---|---|---|---|
-| US 5 (15.69) | 0.005 | 16.519 | 0.977 | 0.277 | +0.0006 | 1 → 1 | warn |
-| US 7 (17.32) | 0.033 | 16.913 | 1.000 | 0.007 | −0.0015 | 1 → 1 | warn |
-| US 9 (18.95) | **0.974** | 17.819 | 1.054 | 0.000 | +0.0005 | 1 → 1 | warn |
-| US 12 (21.38) | **1.837** | 20.153 | 1.192 | 0.000 | −0.0002 | 1 → 1 | warn |
+| US 5 (15.69) | 0.005 | 16.497 | 0.975 | 0.204 | +0.0005 | 1 → 1 | warn |
+| US 7 (17.32) | 0.033 | 17.064 | 1.009 | 0.009 | +0.0021 | 1 → 1 | warn |
+| US 9 (18.95) | **0.974** | 18.692 | 1.105 | 0.002 | 0.0000 | 1 → 1 | warn |
+| US 12 (21.38) | **1.837** | 21.134 | 1.250 | 0.003 | −0.0001 | 1 → 1 | warn |
 
-- Every size now sits on the finger (≤ 0.28 mm, inside the gap rule), and the ID stays exact.
-- The figure varies 0.98–1.19× across US 5–12, instead of 0.93–1.26× if scaled to the order. Of the 23 % the
-  order spans, the relief limit leaves 19 % on the figure. The prediction is still conservative, because the real
-  finger circle re-centres toward the figure (US 9 predicted 0.30, measured 0.00).
-- A tighter predictor (re-centring the MIC) would keep the figure closer to the reference. That is a follow-up,
-  not needed for the gap rule.
+- Every size now sits on the finger (≤ 0.21 mm, inside the gap rule), and the ID stays exact.
+- The cost of the safe bound: the figure varies 0.98–1.25× across US 5–12, nearly as much as scaled to the order
+  (0.93–1.26×). The worst case is conservative because the real finger circle re-centres toward the figure
+  (US 9: bound 0.30, measured 0.002). A tighter but still safe predictor (re-centring the MIC inside the resize)
+  would keep the figure closer to the reference; that is a follow-up, not needed for the gap rule.
 
 **CB03 (hedgehog, 140° sector, benchmark hole 14.44 mm = US 3.5):** the run is in progress; its rows follow in the next commit.
 
