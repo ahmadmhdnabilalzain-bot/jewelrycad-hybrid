@@ -904,11 +904,12 @@ PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebui
 
 
 def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, front_only: bool = False,
-                  skin: float = 0.9) -> tuple[m3d.Manifold, list, dict]:
+                  skin: float = 0.9, keepout: list | None = None) -> tuple[m3d.Manifold, list, dict]:
     """Rebuild the pavé Tripo melted on a sculpted head (surface_pave: rules-only packing on the curved surface,
     seats 0.33 × D under the melted stone tops, beads, skin): over every outward-facing surface above
     `above` × the part's height from its bottom (leaving the bottom band where the eyes go), the front half only
-    with `front_only`. Returns (paved manifold, export.Stone list, the surface_pave report)."""
+    with `front_only`, and outside every `keepout` disc ((centre, radius) from face_features: the eye and nose
+    settings). Returns (paved manifold, export.Stone list, the surface_pave report)."""
     import surface_pave as SP
     if man.num_tri() > PAVE_FACES:  # a 500 k-face Tripo head ran a 32 GB runner out of memory (#68 run 7)
         import repair as R
@@ -919,7 +920,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     y0 = lo[1] + above * (hi[1] - lo[1])
 
     def region(p):
-        ok = p[:, 1] > y0
+        ok = (p[:, 1] > y0) & clear_of(p, keepout)
         return ok & (p[:, 2] > c[2]) if front_only else ok
 
     def outward(p):
@@ -947,6 +948,137 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones), faces=paved.num_tri(),
                decimated=str(dec.get("decimated", False)))
     return paved, stones, rep
+
+
+def clear_of(p: np.ndarray, keepout: list | None) -> np.ndarray:
+    """Mask of the points (n, 3) outside every keepout disc (centre, radius)."""
+    ok = np.ones(len(p), bool)
+    for centre, r in keepout or []:
+        ok &= np.linalg.norm(p - np.asarray(centre, float), axis=1) > r
+    return ok
+
+
+# --- 9b. Face settings on a sculpted head (eyes, nose: #68 MULTIPART §5) -------------------------------------
+# A figurative head reads by its face: CB16/CB17's panthers have pear emerald eyes in closed bezels and an onyx
+# nose in an inlay cell. Rebuilt pavé over the whole face erased them (judge details 2). The reading places each
+# feature on the photo; face_features finds it on the sculpt, cuts its seat or cell, adds the rim around it, and
+# hands surface_pave the keepout discs so no melee lands on the face.
+
+FACE = {
+    "bezel_wall": 0.4,  # closed bezel rim (flat, karat-scaled): above the 0.25 collet lip floor, as a 1.5 mm collet
+    "bezel_rise": 0.15,  # rim top above the sculpt surface; the table sits `table_drop` below it
+    "table_drop": 0.05,
+    "cell_wall": 0.5,  # inlay cell rim (flat, karat-scaled): bar_link's onyx / lacquer cells
+    "cell_depth": 0.8,  # bar_link's cell depth
+    "keepout_gap": 0.3,  # pavé girdles stay this far outside a rim
+    "probe": 0.5,  # rays this far apart (× the feature's half size) give the surface normal
+}
+
+
+def feature_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
+    """Outline (n, 2) of a face feature, length along +x, centred: any seats.FANCY_SHAPES cut, or a 'triangle'
+    (an inlay cell, its point at +x, corners rounded 0.15)."""
+    if shape != "triangle":
+        return S.stone_outline(shape, L, W, n)
+    from shapely.geometry import Polygon
+    r = 0.15
+    poly = Polygon([(L / 2, 0), (-L / 2, W / 2), (-L / 2, -W / 2)]).buffer(-r).buffer(r, quad_segs=8)
+    o = np.asarray(poly.exterior.coords)[:-1]
+    o = (o - (o.min(0) + o.max(0)) / 2) / np.ptp(o, 0) * [L, W]  # the rounded corners back to L × W
+    return S._ccw(o)
+
+
+def _prism(outline, grow: float, z0: float, z1: float) -> m3d.Manifold:
+    cs = m3d.CrossSection([np.asarray(outline, float).tolist()])
+    if grow:
+        cs = cs.offset(grow, m3d.JoinType.Round, 2.0, 48)
+    return m3d.Manifold.extrude(cs, z1 - z0).translate([0, 0, z0])
+
+
+def face_point(tm, u: float, v: float, size: float):
+    """The sculpt's front surface (+Z) at (u, v) of its bounding box (u −1 … 1 left → right, v 0 … 1 top → bottom,
+    as read on the photo): the first hit of a ray from the front, the normal fitted on a ring of probe rays
+    `FACE['probe']` × size around it. None when the ray misses."""
+    lo, hi = tm.bounds
+    x = (lo[0] + hi[0]) / 2 + u * (hi[0] - lo[0]) / 2
+    y = hi[1] - v * (hi[1] - lo[1])
+    r = FACE["probe"] * size
+    ang = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    xy = np.r_[[[x, y]], np.c_[x + r * np.cos(ang), y + r * np.sin(ang)]]
+    org = np.c_[xy, np.full(len(xy), hi[2] + 5.0)]
+    loc, idx, _ = tm.ray.intersects_location(org, np.tile([0, 0, -1.0], (len(org), 1)), multiple_hits=False)
+    if not len(idx) or 0 not in idx:
+        return None
+    centre = loc[list(idx).index(0)]
+    if len(loc) >= 4:  # plane through the hits: its normal, turned to the front
+        q = loc - loc.mean(0)
+        n = np.linalg.svd(q)[2][2]
+        n = n if n[2] > 0 else -n
+    else:
+        n = np.array([0, 0, 1.0])
+    return centre, n / np.linalg.norm(n)
+
+
+def face_features(man: m3d.Manifold, features: list, karat: int = 18, pave_stone: float = 1.0) -> dict:
+    """Locate the face features of a sculpted head and build their settings. Each feature (a dict from the
+    reading): kind 'stone' (a cut in a closed bezel: shape, L, W, stone_type) or 'inlay' (a cell: shape, L, W,
+    material), at (u, v) on the photo's head box, its length axis turned `angle_deg` in the face plane (0 = +x).
+    Returns {'bases', 'cutters', 'stones' (export.Stone), 'keepout' [(centre, r)], 'report'}; apply_face adds the
+    bases then cuts the cutters, after the pavé."""
+    tm = S.manifold_to_trimesh(man)
+    out = {"bases": [], "cutters": [], "stones": [], "keepout": [], "report": []}
+    for f in features:
+        L, W = float(f["L"]), float(f["W"])
+        hit = face_point(tm, f["u"], f["v"], max(L, W) / 2)
+        if hit is None:
+            out["report"].append({"id": f.get("id"), "placed": False})
+            continue
+        p, n = hit
+        a = math.radians(f.get("angle_deg", 0.0))
+        frame = S.frame_at(p, n, [math.cos(a), math.sin(a), 0.0])
+        outline = feature_outline(f["shape"], L, W)
+        if f["kind"] == "stone":
+            wall = F.karat_value(FACE["bezel_wall"], "flat", karat)
+            shape = f["shape"]
+            zg = S.fancy_girdle_height(shape, W)
+            crown = W / 2 * (1 - S.GEM["table"]) * math.tan(math.radians(S.GEM["crown_deg"]))
+            above = zg + S.GEM["girdle"] * W + crown  # table over the seat plane
+            seat = S.offset_frame(frame, dz=-above - FACE["table_drop"])
+            pav = S.pavilion_depth(shape, W)
+            rim = _prism(outline, wall, -pav - 0.3, above + FACE["table_drop"] + FACE["bezel_rise"])
+            out["bases"].append(S.place(rim, seat))
+            out["cutters"].append(S.place(S.fancy_seat_cutter(shape, L, W, pav + 0.5, S.RULES["hole_ratio"],
+                                                             clearance=2.0), seat))
+            girdle = seat[:3, 3] + n * zg
+            out["stones"].append(Stone(shape, (L, W), tuple(girdle), tuple(n), "bezel", tuple(frame[:3, 0]),
+                                       f.get("stone_type", "diamond")))
+        elif f["kind"] == "inlay":
+            wall = F.karat_value(FACE["cell_wall"], "flat", karat)
+            depth = f.get("depth", FACE["cell_depth"])
+            out["bases"].append(S.place(_prism(outline, wall, -depth - 0.3, FACE["bezel_rise"]), frame))
+            out["cutters"].append(S.place(_prism(outline, 0.0, -depth, 3.0), frame))
+            floor = p - n * depth
+            out["stones"].append(Stone(f["shape"], (L, W), tuple(floor), tuple(n), "inlay", tuple(frame[:3, 0]),
+                                       f.get("material", "onyx")))
+        else:
+            raise ValueError(f"face feature kind {f['kind']!r}: 'stone' or 'inlay'")
+        r = max(L, W) / 2 + wall + FACE["keepout_gap"] + pave_stone / 2
+        out["keepout"].append((tuple(p), r))
+        out["report"].append({"id": f.get("id"), "placed": True, "kind": f["kind"], "shape": f["shape"],
+                              "size_mm": [L, W], "wall": wall, "at": np.round(p, 2).tolist(),
+                              "normal": np.round(n, 3).tolist()})
+    return out
+
+
+def apply_face(man: m3d.Manifold, face: dict) -> m3d.Manifold:
+    """The feature rims added, then their seats and cells cut; the largest body kept (a rim never floats)."""
+    if face["bases"]:
+        man = m3d.Manifold.batch_boolean([man, *face["bases"]], m3d.OpType.Add)
+    if face["cutters"]:
+        man = m3d.Manifold.batch_boolean([man, *face["cutters"]], m3d.OpType.Subtract)
+    man = man.simplify(SLIVER_MM)
+    bodies = man.decompose()
+    return max(bodies, key=lambda b: b.volume()) if len(bodies) > 1 else man
 
 
 # --- 10. Open back (cast heads are shells, not blocks) ---------------------------------------------------

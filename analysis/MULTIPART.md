@@ -125,6 +125,15 @@ casting layout), `report.json`, `castability_*.json`.
     onyx nose inlay) that the pavé region avoids.
   - Tripo's CB17 head is soft.
   - Both belong with the freeform-pavé and figurative-identity work (#69 / #95 follow-ups), not with parts.
+  - **In progress (builder-d):** `parts.face_features` / `apply_face`. Each eye or nose the reading places on the photo
+    (`features` on the sculpted root in `part_readings.json`: kind, cut, L × W, (u, v) on the head box, angle) is
+    found on the sculpt by a front ray. Then:
+    - an eye gets a pear seat in a closed bezel (0.4 flat rim, karat-scaled);
+    - the nose gets an onyx inlay cell (0.5 rim, 0.8 deep, as `bar_link`);
+    - `pave_sculpted(keepout=)` keeps the melee out of each feature plus its rim.
+
+    Self-check: `engine/test_face_features.py`. CB16 is read and re-running (run 17); its judge numbers are not in
+    yet. CB17's three-quarter heads still need a reading.
 - **CB10's openwork** is relief, not pierced. Lattice regeneration on a sphere is #73's domain. Both of CB10's
   generations stopped at the diameter: the crop (`analysis/multipart/CB10/tripo_input.jpg`) should be checked
   before any new spend. 90 of the 120 credits are used.

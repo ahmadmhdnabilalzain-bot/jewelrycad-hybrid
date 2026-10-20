@@ -208,12 +208,20 @@ def sculpted_part(cid, work, pr, log):
         log['open_back'] = hb
         mark(cid, f"open back {hb.get('volume_before')} → {hb.get('volume_after')} mm3")
     stones = []
+    face = None
+    if root.get('features'):  # eyes / nose found on the sculpt before the pavé, so the pavé keeps clear of them
+        face = PT.face_features(head, root['features'], KARAT, root.get('pave', {}).get('stone_mm', 1.0))
+        log['face'] = face['report']
+        mark(cid, f"face features {sum(r['placed'] for r in face['report'])}/{len(face['report'])} placed")
     if root.get('pave'):  # the melted pavé rebuilt by the rules (engine/surface_pave.py)
         pv = root['pave']
         mark(cid, f'pavé on {head.num_tri()} faces')
         head, stones, rep = PT.pave_sculpted(head, pv.get('stone_mm', 1.0), pv.get('above', 0.0),
-                                             pv.get('front_only', False))
+                                             pv.get('front_only', False), keepout=face and face['keepout'])
         log['pave'] = {k: v for k, v in rep.items() if isinstance(v, (int, float, str))}
+    if face:
+        head = PT.apply_face(head, face)
+        stones = list(stones) + face['stones']
     return head, copies, segs, stones
 
 
