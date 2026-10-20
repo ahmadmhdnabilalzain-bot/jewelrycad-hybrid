@@ -55,6 +55,7 @@ def install_fakes():
     stones = [NS(role='centre', shape='round', count=1, setting='prong', colour='colourless', prongs=4),
               NS(role='accent', shape='round', count=12, setting='pave', colour='colourless', prongs=None)]
     spec = NS(piece=NS(category='ring', type='ring.solitaire'), stones=stones, metal=NS(colour='yellow'),
+              shank=NS(style='shank.plain', open=False), concept=['piece_type'],
               to_dict=lambda: {'piece': {'type': 'ring.solitaire'}})
 
     def understand(photo, key=None, provider=None):
@@ -63,10 +64,15 @@ def install_fakes():
 
     def recommend(spec, us_size=None, id_mm=None, eu_size=None, karat=None):
         CALLS.append(('recommend', us_size, karat))
-        rec = NS(piece=spec.piece.type, size={'id_mm': ID7}, warnings=[],
-                 stones=[{'size': {'width': 6.5, 'length': 6.5}}, {'size': {'width': 1.3, 'length': 1.3}}])
+        rec = NS(piece=spec.piece.type, size={'id_mm': ID7}, warnings=[], construction={},
+                 shank={'family': 'classic'}, head={'width': 7.5, 'height_above_finger': 5.0},
+                 stones=[{'size': {'width': 6.5, 'length': 6.5}, 'group': NS(value='centre round single'),
+                          'count': NS(value=1)},
+                         {'size': {'width': 1.3, 'length': 1.3}, 'group': NS(value='accent round row'),
+                          'count': NS(value=12)}])
         rec.settings = lambda: [{'builder': 'prong_head', 'stone_d': 6.5}]
-        rec.shank_kwargs = lambda: {'id_mm': ID7}
+        rec.shank_kwargs = lambda: {'id_mm': ID7, 'profile_family': 'classic', 'width_bottom': 2.4,
+                                    'thickness_bottom': 1.6, 'width_top': 2.4, 'thickness_top': 1.6, 'edge_round': 0.1}
         return rec
 
     def scale_to(m, mm):
@@ -80,6 +86,13 @@ def install_fakes():
 
     def canonicalise(mesh):
         return mesh.copy(), {'source': 'fake', 'id_mm': bore_id(mesh)}
+
+    def make_shank(id_mm, profile_family, width_bottom, thickness_bottom, width_top, thickness_top, edge_round):
+        CALLS.append(('make_shank', round(id_mm, 3), thickness_bottom))
+        b = trimesh.creation.annulus(r_min=id_mm / 2, r_max=id_mm / 2 + thickness_bottom, height=width_bottom,
+                                     sections=192)
+        b.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        return b
 
     def resize_ring(mesh, target):
         out = mesh.copy()
@@ -107,7 +120,7 @@ def install_fakes():
 
     def analyse(tris, kind=None):
         CALLS.append(('castability', kind, len(tris)))
-        return {'verdict': 'pass', 'checks': {'thickness': {'min_mm': 0.9}}}, None
+        return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
 
     sys.modules.update({
         'preprocess': fake('preprocess', preprocess=preprocess),
@@ -117,7 +130,7 @@ def install_fakes():
                        repair=repair),
         'pipeline': fake('pipeline', canonicalise=canonicalise),
         'shank': fake('shank', ring_size_to_id=lambda us=None, eu=None, uk=None, id_mm=None: id_mm or 11.63 + 0.8128 * us,
-                      resize_ring=resize_ring, measure_id=bore_id),
+                      resize_ring=resize_ring, measure_id=bore_id, make_shank=make_shank),
         'lighten': fake('lighten', versions=versions, to_trimesh=lambda m: m),
         'weight': fake('weight', exact=exact),
         'castability': fake('castability', analyse=analyse),
@@ -168,7 +181,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert r['status'] == 'partial', r['status']  # the render step is a marked stub
     assert s['render']['status'] == 'stub' and 'STUB' in s['render']['report']['stub']
     assert all(s[k]['status'] == 'ok' for k in s if k != 'render'), {k: (v['status'], v['report']) for k, v in s.items()}
-    assert abs(s['shank']['report']['id_measured_mm'] - ID7) < 0.05 and s['shank']['verdict'] == 'pass'
+    sh = s['shank']['report']
+    assert abs(sh['id_measured_mm'] - ID7) < 0.05 and s['shank']['verdict'] == 'pass' and sh['mode'] == 'rebuild'
+    assert sh['head_measure'] == 'width' and 0.7 <= sh['head_scale'] <= 1.15 and sh['bodies'] == 1, sh
+    assert ('make_shank', round(ID7, 3), 1.6) in CALLS
     assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['watertight']
@@ -185,7 +201,8 @@ with tempfile.TemporaryDirectory() as tmp:
     stl = trimesh.load(d / out['files']['stl'])
     assert stl.is_watertight and abs(bore_id(stl) - ID7) < 0.05
     man = json.loads((d / out['files']['manifest']).read_text())
-    assert man['meta']['metal'] == 'gold_18k_yellow' and 'lightest' in man['meta']['notes'] and 'cz' in man['meta']['notes']
+    assert man['meta']['metal'] == 'gold_18k_yellow' and man['metal']['min_wall_mm'] == 0.9
+    assert 'lightest' in man['meta']['notes'] and 'cz' in man['meta']['notes']
 
     # 2. no GLB: one (mocked) Tripo generation from the preprocessed photo, budget passed through; 22k
     CALLS.clear()

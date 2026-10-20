@@ -307,22 +307,119 @@ def step_canonicalise(mesh, target_id):
     return out, rep
 
 
-def step_shank(mesh, target_id):
+def _manifold(mesh):
+    import manifold3d as m3
+    return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                               tri_verts=np.asarray(mesh.faces, np.uint32)))
+
+
+def _trimesh(man):
+    o = man.to_mesh()
+    return trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=True)
+
+
+HEAD_SCALE_LIMITS = (0.7, 1.15)  # the AI head is resized at most this much towards the recommended size
+
+
+def head_target(rec):
+    """Recommended head size: ('width', mm) along the finger axis when there is a centre stone (halo OD + rims or
+    stone + 2 x 0.5 metal, recommend.head_params), else ('height', mm above the finger)."""
+    c = rec.construction.get('halo_od')
+    if c is not None:
+        return 'width', float(c) + 1.0  # + 2 x 0.5 outer rim (bench prong_head metal around the stone)
+    if rec.head.get('width') is not None and any(g['group'].value.startswith('centre') and g['count'].value == 1
+                                                 for g in rec.stones):
+        return 'width', float(rec.head['width'])
+    return 'height', float(rec.head['height_above_finger'])
+
+
+def rebuild_shank(mesh, rec, target_id):
+    """PLAN §2 step 5 for rings: the AI shank is replaced by the exact shank at the ordered ID with the recommended
+    section (shank.make_shank), and the AI head is kept from the top of that shank up, resized towards the
+    recommended head size about the point where it sits on the shank, with the bore cut exact. AI meshes fill the
+    shoulders solid and get the shank section wrong; the head is the design. mesh: canonical, bore at the origin,
+    finger axis Y, head +Z, scaled so its finger hole is target_id."""
+    import manifold3d as m3
+    S = module('shank')
+    kw = rec.shank_kwargs() | {'id_mm': target_id}
+    band = S.make_shank(**kw)
+    R, tt = target_id / 2, kw['thickness_top']
+    V = np.asarray(mesh.vertices)
+    kind, want = head_target(rec)
+    upper = V[V[:, 2] > R + 0.6 * tt]
+    have = float(np.ptp(upper[:, 1])) if kind == 'width' else float(V[:, 2].max() - R)
+    k = float(np.clip(want / have, *HEAD_SCALE_LIMITS)) if have > 0 else 1.0
+    big = 400.0
+    cut = R + 0.6 * tt / k  # after scaling about (0, 0, R) the head's base sits 0.6 x T_top into the band
+    above = m3.Manifold.cube([big, big, big]).translate([-big / 2, -big / 2, cut])
+    head = (_manifold(mesh) ^ above).translate([0, 0, -R]).scale([k, k, k]).translate([0, 0, R])
+    bore = m3.Manifold.cylinder(big, R, R, 512).rotate([90, 0, 0]).translate([0, big / 2, 0])
+    out = (head - bore) + _manifold(band)
+    return _trimesh(out), {'mode': 'rebuild', 'shank': {k_: round(v, 3) if isinstance(v, float) else v
+                                                       for k_, v in kw.items()},
+                           'head_measure': kind, 'head_ai_mm': round(have, 3), 'head_recommended_mm': round(want, 3),
+                           'head_scale': round(k, 4), 'head_scale_clamped': not (want / have == k) if have else None,
+                           'cut_z_mm': round(cut, 3), 'volume_ai_mm3': round(_manifold(mesh).volume(), 1),
+                           'volume_mm3': round(out.volume(), 1), 'bodies': len(out.decompose())}
+
+
+# shank styles whose band is construction, not design: the exact shank replaces the AI band. Every other style
+# (split, bypass, crossover, twisted, wire bundle, shared prong, cathedral...) is part of the concept and is kept.
+REBUILD_SHANKS = {'shank.plain', 'shank.pave', 'shank.tapered', 'shank.reverse_tapered', 'shank.euro',
+                  'shank.knife_edge', 'shank.channel'}
+
+
+def shank_is_construction(spec):
+    sh = getattr(spec, 'shank', None)
+    return (sh is not None and sh.style in REBUILD_SHANKS and not sh.open
+            and 'shank_style' not in (getattr(spec, 'concept', None) or []))
+
+
+def step_shank(mesh, target_id, rec=None, mode='rebuild', spec=None):
+    """mode 'rebuild' (with a recommendation, for a shank that is construction): rebuild_shank. Otherwise
+    shank.resize_ring keeps the AI shank and bends it to the ID, run only when the scaled AI finger hole is not
+    already the ID."""
     S = _need('shank', 'PR #18')
-    out = S.resize_ring(mesh, target_id)
-    r = out.metadata['resize']
+    if mode == 'rebuild' and rec is not None and rec.shank and (spec is None or shank_is_construction(spec)):
+        out, rep = rebuild_shank(mesh, rec, target_id)
+    else:
+        before = float(S.measure_id(mesh))
+        rep = {'mode': 'resize', 'id_before_mm': round(before, 4),
+               'why': 'the shank is part of the design (DesignSpec shank style / concept)' if spec is not None
+               and mode == 'rebuild' else f'mode {mode}'}
+        out = mesh
+        if abs(before - target_id) > 0.02:
+            out = S.resize_ring(mesh, target_id)
+            r = out.metadata['resize']
+            rep.update(lift_mm=round(r['lift'], 4), head_deg=r['head_deg'])
+            if abs(float(S.measure_id(out)) - target_id) > abs(before - target_id):  # never make the ID worse
+                out, rep['resize'] = mesh, 'reverted: resize_ring moved the ID away from the target'
     measured = float(S.measure_id(out))
     err = measured - target_id
-    return out, {'id_before_mm': round(r['id_before'], 4), 'id_target_mm': round(target_id, 4),
-                 'id_measured_mm': round(measured, 4), 'id_error_mm': round(err, 4), 'lift_mm': round(r['lift'], 4),
-                 'head_deg': r['head_deg'], 'verdict': 'pass' if abs(err) <= 0.05 else 'fail'}
+    return out, rep | {'id_target_mm': round(target_id, 4), 'id_measured_mm': round(measured, 4),
+                       'id_error_mm': round(err, 4), 'watertight': bool(out.is_watertight),
+                       'verdict': 'pass' if abs(err) <= 0.05 and out.is_watertight else 'fail'}
 
 
-def head_apex(mesh, band=0.4):
-    """Top of the head in the canonical frame (+Z): the centroid of the vertices within `band` mm of the top."""
+def head_apex(mesh, stone_d):
+    """Where the centre stone's table is, in the canonical frame (head +Z): the head's centre in X/Y (bbox centre of
+    the top 30 % of the piece) and the highest metal within stone_d / 4 of it (AI meshes model the stone as a flat
+    metal face there)."""
     V = np.asarray(mesh.vertices)
-    top = V[V[:, 2] >= V[:, 2].max() - band]
-    return np.array([top[:, 0].mean(), top[:, 1].mean(), V[:, 2].max()])
+    z0, z1 = V[:, 2].min(), V[:, 2].max()
+    top = V[V[:, 2] >= z1 - 0.3 * (z1 - z0)]
+    c = (top[:, :2].min(0) + top[:, :2].max(0)) / 2
+    near = V[np.linalg.norm(V[:, :2] - c, axis=1) <= stone_d / 4]
+    return np.array([c[0], c[1], near[:, 2].max() if len(near) else z1])
+
+
+def thin_area(mesh):
+    """castability's area below the fail floor (mm²), or None when castability isn't merged."""
+    C = module('castability')
+    if C is None:
+        return None
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    return float(((rep.get('checks') or {}).get('thickness') or {}).get('thin_area_mm2', {}).get('below_fail', 0.0))
 
 
 def step_seats(mesh, spec, rec, stones, stone_type, cut):
@@ -340,7 +437,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                      'setting': rules['setting'], 'cast_in_place': rules['cast_in_place']})
         if g.role != 'centre' or g.count != 1:
             continue  # melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
-        apex = head_apex(mesh)
+        apex = head_apex(mesh, w)
         crown = S.crown_height(stone_type, w)
         seat = seats.frame_at(apex - np.array([0, 0, crown]), np.array([0.0, 0.0, 1.0]), np.array([1.0, 0, 0]))
         if cut and g.shape == 'round':
@@ -353,8 +450,17 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
         gems.append(export.Stone(g.shape, (w,) if g.shape == 'round' else (L, w),
                                  tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(w)), (0.0, 0.0, 1.0),
                                  rules['setting'], (1.0, 0.0, 0.0), **rules.get('export_stone', {})))
+    guard = None
+    if out is not mesh:  # a seat must not leave thinner metal than the AI form had (castability guard)
+        before, after = thin_area(mesh), thin_area(out)
+        guard = {'thin_below_fail_mm2_before': before, 'after': after}
+        if before is not None and after > before + 0.5:
+            out, guard['reverted'] = mesh, 'the seat cut thinned the head below the casting floor: kept uncut'
+            for r in rows:
+                if r.get('seat') == 'cut at the head apex':
+                    r['seat'] = 'placed only (cut reverted by the castability guard)'
     wt = bool(out.is_watertight)
-    return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'watertight': wt,
+    return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'watertight': wt, 'guard': guard,
                                'verdict': 'pass' if wt else 'fail'}
 
 
@@ -418,7 +524,7 @@ def step_judge(mesh, mask):
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
-            design=None, gold_colour=None, cut_seats=True, floor=True):
+            design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='rebuild'):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -466,7 +572,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          module_name='tripo_generate')
         mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
-        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, module_name='shank') or mesh)
+        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
+                                          module_name='shank') or mesh)
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
                            required=False, module_name='seats')
         gems, stone_rows = [], []
@@ -490,8 +597,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                           + ''.join(f"; {r['count']} x {r['role']} {r['shape']} {r['size_mm'][1]} mm {r['setting']}"
                                     f"{' cast in place' if r['cast_in_place'] else ' set after casting'}"
                                     for r in stone_rows))}
-        if cast and cast.get('checks', {}).get('thickness', {}).get('min_mm') is not None:
-            meta['min_wall_mm'] = cast['checks']['thickness']['min_mm']
+        # castability's measured wall (1st percentile of local thickness); export's own ray estimate is skipped,
+        # it needs > 14 GB on a 500k-face AI mesh
+        p1 = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {}).get('p1')
+        if p1 is not None:
+            meta['min_wall_mm'] = p1
         files = steps.run('export', step_export, job_dir, mesh, gems, meta, module_name='export')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
         report['output'] = {'watertight': bool(mesh.is_watertight),
