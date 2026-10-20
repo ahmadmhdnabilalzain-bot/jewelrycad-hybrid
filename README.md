@@ -166,6 +166,10 @@ live here. Nothing important exists only on someone's laptop.
   - A vision judge filters every concept image before it is shown.
   - Grammar family locks, a model choice per edit, and build routes (colour edits reuse the source's 3D).
   - Details: `analysis/VARIATIONS_RESULTS.md`.
+- ✅ **Weight versions** (`engine/lighten.py`, `engine/weight.py`, #41): "recommended" and "lightest possible" per
+  karat (18/21/22/14k), every version gated by castability. On 40 designer files × 4 karats there are 0
+  castability regressions. Solid builds save 12–18 % in 18k, and the dragon 41 %. The photo estimate is ±36 %
+  (median, rings); exact grams come from the mesh (`analysis/WEIGHT_VARIANTS.md`).
 - ✅ **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %).
