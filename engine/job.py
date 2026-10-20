@@ -693,11 +693,13 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     pave = [g for g in (det.groups if det is not None else []) if g.get('found') == 'pave_fields' and g.get('width_mm')]
     if pave and cut:  # detected pavé fields → freeform seats (#67)
         CS, SP = _need('complex_seats', '#67'), _need('surface_pave', 'PR #95')
+        exit_ok = CS.hidden_exit(out, det)
         for g in pave:
-            sts, r = CS.pave_settings(out, det, g, stone_type, karat, spec=spec)
+            sts, r = CS.pave_settings(out, det, g, stone_type, karat, spec=spec, exit_ok=exit_ok)
             if not sts:
                 continue
             out, _chips = SP.apply(out, sts)
+            out = CS.finish(out)
             row = next(x for x in rows if x['role'] == g['role'] and x['shape'] == 'round')
             ms = [CS.measure(out, st) for st in sts]
             row.update(count=int(sum(m['stones'] for m in ms)), size_mm=[g['width_mm']] * 2, setting=r['setting'],

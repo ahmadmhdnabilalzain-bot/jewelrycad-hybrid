@@ -110,6 +110,12 @@ def main():
     ok &= check(g[0]["domes"] == [1] and g[0]["width_mm"] == 6.0, "centre = the largest dome")
     ok &= check(g[1]["fields"] == [0] and g[1]["width_mm"] == 1.1, "pavé group takes the field")
     ok &= check(sd.seat_mm(type("D", (), {"groups": g})()) == {0: 6.0, 1: 1.1}, "seat_mm for recommend")
+    # count fit: a field holding 1.5× the read count steps up to D·√1.5; within ±15 % nothing changes
+    g = {"count": 100, "width_mm": 1.0}
+    fit = complex_seats.fit_count(g, 150, photo_mm=1.1)
+    ok &= check(fit is not None and abs(fit - ((1.05 * math.sqrt(1.5)) - 0.05)) <= 0.1, f"count fit 150/100 → {fit}")
+    ok &= check(complex_seats.fit_count(g, 110) is None, "count within 15 %: no refit")
+    ok &= check(complex_seats.fit_count(g, 40, photo_mm=1.0) >= 0.8, "refit never below the 0.8 melee floor")
     print(f"{'PASS' if ok else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if ok else 1
 
@@ -126,7 +132,8 @@ def photo_check(m, det):
     cx, cy = (lo + hi) / 2
     s = 500 * (1 - 0.16) / (2 * max(hi - lo) / 2)
     on = pts[:, 2] > 0.5 * 6.0
-    sel = np.nonzero(on & (rng.random(len(pts)) < 0.002) & ((nrm @ R.T)[:, 2] > 0.2))[0]
+    # ≈ 3.5 bright glints per mm² of pavé: the bench photos measure 2.7 (CB02) – 3.1 (CB09) at p50
+    sel = np.nonzero(on & (rng.random(len(pts)) < 0.004) & ((nrm @ R.T)[:, 2] > 0.2))[0]
     u = np.floor((p[sel, 0] - cx) * s + 250).astype(int)
     v = np.floor(250 - (p[sel, 1] - cy) * s).astype(int)
     img = img.copy()

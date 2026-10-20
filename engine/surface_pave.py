@@ -786,7 +786,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
-                 fill_sizes=None, conform: bool = True) -> Setting:
+                 fill_sizes=None, conform: bool = True, back_exit_ok=None,
+                 back_max_hidden: float = 12.0) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -798,7 +799,10 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     fill_sizes: smaller calibrated sizes for the curvature gaps. None → the calibrated melee
     from 0.8 × D up to D (seats.MELEE_MM); () → one size only.
     conform: skin and clearance as shells that follow S over the whole region (region_shell);
-    False, or a patch that is not a clean manifold, uses per-stone cells (flat discs)."""
+    False, or a patch that is not a clean manifold, uses per-stone cells (flat discs).
+    back_exit_ok: optional f(points (n, 3)) -> bool array: where the open back may exit the piece although
+    the back is deeper than back_max (up to back_max_hidden): a solid sculpted figure hollowed from a hidden
+    side (a ring's finger side, a pendant's back), never through the visible far side of the figure."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -846,13 +850,20 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
 
     # skin and back from the host along each normal: the metal interval holding the skin middle
     lift = 1.0 + sd
-    ivs = region.metal_intervals(P + lift * N, -N)
+    ivs = region.metal_intervals(P + lift * N, -N,
+                                 reach=max(8.0, back_max_hidden + lift + 1.0) if back_exit_ok is not None else 8.0)
     back_depth = []  # depth of the back face below the seat plane (inf: no back within reach)
     for iv in ivs:
         mid = lift + sd + skin / 2
         hit = [b for a, b in iv if a <= mid + 0.05 and b >= mid - skin / 2]
         back_depth.append(hit[0] - lift - sd if hit else np.inf)
     back_depth = np.array(back_depth)
+    deep_ok = np.zeros(len(back_depth), bool)
+    if back == "open" and back_exit_ok is not None:
+        far = (back_depth > back_max) & (back_depth <= back_max_hidden)
+        if far.any():
+            exits = seats_pts[far] - N[far] * back_depth[far][:, None]
+            deep_ok[np.nonzero(far)[0]] = np.asarray(back_exit_ok(exits), bool)
 
     bases, cutters, holes_depth, n_open, n_blind = [], [], [], 0, 0
     # skin and clearance follow S when both shells are sound; otherwise both are per-stone cells (a
@@ -863,12 +874,12 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     if shells:
         bases.append(skin_shell)
         cutters.append(clear_shell)
-    for f, bdp, d in zip(frames, back_depth, sizes):
+    for f, bdp, d, ok_deep in zip(frames, back_depth, sizes, deep_ok):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
             cutters.append(_prism(rc, 0.0, clearance + sd, f))
-        if back == "open" and skin + 0.05 < bdp <= back_max:
+        if back == "open" and skin + 0.05 < bdp and (bdp <= back_max or ok_deep):
             # flat cavity top under a curved skin: start it a little deeper so the skin between the
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
             cutters.append(_prism(rc, -bdp - 0.3, -skin - SURFACE_RULES["cavity_sag"], f))

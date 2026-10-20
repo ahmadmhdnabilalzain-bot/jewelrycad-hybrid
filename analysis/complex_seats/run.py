@@ -58,7 +58,7 @@ def run_one(k, bench, out, render=True):
     t0 = time.time()
     job = out / k
     (job / 'input').mkdir(parents=True, exist_ok=True)
-    mesh = trimesh.load(bench / 'rep' / f'{k}_repaired.stl')
+    mesh, budget = complex_seats.budget(trimesh.load(bench / 'rep' / f'{k}_repaired.stl'))
     photo = Image.open(bench / f'{k}.png')
     photo.save(job / 'input' / f'{k}.png')
     spec = D.from_dict(READINGS[k]['design_spec'])
@@ -85,7 +85,8 @@ def run_one(k, bench, out, render=True):
             g['width_mm'] = next(s['used_mm'] for s in sizes if s['group'] == g['group'])
 
     before = cast(mesh, kind)
-    built = complex_seats.build(mesh, det, spec, stone_type=STONE_TYPE, karat=KARAT)
+    built = complex_seats.build(mesh, det, spec, stone_type=STONE_TYPE, karat=KARAT,
+                                photo_mm={x['group']: x['photo_mm'] for x in sizes})
     after = cast(built.metal, kind)
     built.metal.export(job / f'{k}_seated.stl')
     gems_meta = [{'shape': g.shape, 'size_mm': list(g.size_mm), 'position': list(map(float, g.position)),
@@ -126,7 +127,7 @@ def run_one(k, bench, out, render=True):
         'castability_before': before['verdict'], 'castability_after': after['verdict'],
         'cast_sub_before': {n: c.get('verdict') for n, c in before.get('checks', {}).items()},
         'cast_sub_after': {n: c.get('verdict') for n, c in after.get('checks', {}).items()},
-        'verify': v.to_dict(), 'renders': renders,
+        'verify': v.to_dict(), 'renders': renders, 'input_budget': budget,
     }
     (job / 'result.json').write_text(json.dumps(res, indent=1, default=verify._plain))
     return res
