@@ -245,4 +245,14 @@ with tempfile.TemporaryDirectory() as tmp:
         raise AssertionError('unknown stone accepted')
     except ValueError as e:
         assert 'not offered' in str(e)
-print('ok: job orchestration, reuse/generate/budget, skipped modules, validation')
+# 6. attach_parts: a part floating 0.3 mm off the main body is moved onto it and unioned; a far one stays apart
+a = trimesh.creation.box([4, 4, 4])
+b = trimesh.creation.box([2, 2, 2])
+b.apply_translation([0, 0, 3.3])  # 0.3 mm above the top face
+c = trimesh.creation.box([1.5, 1.5, 1.5])
+c.apply_translation([0, 0, -6.0])  # 3.5 mm below: not attached
+man, rep = job.attach_parts(job._manifold(a) + job._manifold(b) + job._manifold(c))
+assert len(rep['attached']) == 1 and 0.25 < rep['attached'][0]['gap_mm'] < 0.35 and len(rep['left_apart']) == 1, rep
+assert len(man.decompose()) == 2 and abs(man.volume() - (64 + 8 - 4 * 0.15 + 1.5 ** 3)) < 0.05  # 0.15 overlap
+
+print('ok: job orchestration, reuse/generate/budget, skipped modules, validation, attach_parts')

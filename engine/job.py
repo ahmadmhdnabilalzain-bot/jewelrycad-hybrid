@@ -318,6 +318,34 @@ def _trimesh(man):
     return trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=True)
 
 
+def attach_parts(man, max_gap=1.0, overlap=0.15, min_mm3=1.0):
+    """A ring casts as one piece: an AI part floating within max_gap of the main body (e.g. a bezel disc Tripo made
+    as its own shell) is moved onto it along the closest approach, `overlap` deep, and unioned. Slivers below
+    min_mm3 are dropped; parts farther away are left as they are (and fail castability honestly)."""
+    from scipy.spatial import cKDTree
+    parts = sorted(man.decompose(), key=lambda p: -p.volume())
+    main, rep = parts[0], {'attached': [], 'dropped_mm3': 0.0, 'left_apart': []}
+    pts = lambda p, n: _trimesh(p).sample(n)  # noqa: E731
+    for p in parts[1:]:
+        if p.volume() < min_mm3:
+            rep['dropped_mm3'] += round(p.volume(), 4)
+            continue
+        a, b = pts(p, 20000), pts(main, 200000)
+        d, i = cKDTree(b).query(a)
+        j = int(np.argmin(d))
+        if d[j] > max_gap:
+            rep['left_apart'].append({'mm3': round(p.volume(), 2), 'gap_mm': round(float(d[j]), 3)})
+            main = main + p
+            continue
+        v = b[i[j]] - a[j]
+        n = np.linalg.norm(v)
+        move = v / n * (n + overlap) if n > 1e-9 else np.zeros(3)
+        main = main + p.translate(move.tolist())
+        rep['attached'].append({'mm3': round(p.volume(), 2), 'gap_mm': round(float(n), 3),
+                                'moved_mm': round(float(np.linalg.norm(move)), 3)})
+    return main, rep
+
+
 HEAD_SCALE_LIMITS = (0.7, 1.15)  # the AI head is resized at most this much towards the recommended size
 
 
@@ -354,8 +382,8 @@ def rebuild_shank(mesh, rec, target_id):
     above = m3.Manifold.cube([big, big, big]).translate([-big / 2, -big / 2, cut])
     head = (_manifold(mesh) ^ above).translate([0, 0, -R]).scale([k, k, k]).translate([0, 0, R])
     bore = m3.Manifold.cylinder(big, R, R, 512).rotate([90, 0, 0]).translate([0, big / 2, 0])
-    out = (head - bore) + _manifold(band)
-    return _trimesh(out), {'mode': 'rebuild', 'shank': {k_: round(v, 3) if isinstance(v, float) else v
+    out, parts = attach_parts((head - bore) + _manifold(band))
+    return _trimesh(out), {'mode': 'rebuild', 'parts': parts, 'shank': {k_: round(v, 3) if isinstance(v, float) else v
                                                        for k_, v in kw.items()},
                            'head_measure': kind, 'head_ai_mm': round(have, 3), 'head_recommended_mm': round(want, 3),
                            'head_scale': round(k, 4), 'head_scale_clamped': not (want / have == k) if have else None,
@@ -387,7 +415,8 @@ def step_shank(mesh, target_id, rec=None, mode='rebuild', spec=None):
         rep = {'mode': 'resize', 'id_before_mm': round(before, 4),
                'why': 'the shank is part of the design (DesignSpec shank style / concept)' if spec is not None
                and mode == 'rebuild' else f'mode {mode}'}
-        out = mesh
+        man, rep['parts'] = attach_parts(_manifold(mesh))
+        out = mesh = _trimesh(man)
         if abs(before - target_id) > 0.02:
             out = S.resize_ring(mesh, target_id)
             r = out.metadata['resize']
