@@ -1068,32 +1068,52 @@ def plan_source(v: Variation) -> dict:
 # Free screening of a candidate (no vision call): silhouette drift and "nothing changed"
 # ---------------------------------------------------------------------------------------------------------
 
-def foreground_mask(img: Image.Image, side: int = 256) -> np.ndarray:
-    """Object mask on a plain studio background: distance from the border's median colour."""
-    a = np.asarray(img.convert("RGB").resize((side, side)), float)
+def foreground_mask(img: Image.Image, side: int = 384) -> np.ndarray:
+    """Object mask on a plain studio background: distance from the border's median colour, with thin lines
+    (a patterned backdrop, a watermark) opened away."""
+    im = img.convert("RGB")
+    im.thumbnail((side, side))
+    a = np.asarray(im, float)
     border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
-    bg = np.median(border, axis=0)
-    return np.linalg.norm(a - bg, axis=-1) > 40
+    m = np.linalg.norm(a - np.median(border, axis=0), axis=-1) > 40
+    mi = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    return np.asarray(mi) > 127
+
+
+def _framed(img: Image.Image, mask: np.ndarray, side: int = 160) -> tuple[np.ndarray, np.ndarray]:
+    """The object cropped to its mask's box and centred in a square: image models re-frame (a 16:9 input
+    comes back square and zoomed), so outlines are compared in the object's own frame."""
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return np.zeros((side, side), bool), np.zeros((side, side, 3))
+    im = img.convert("RGB").resize(mask.shape[::-1])
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    L = max(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    box = (int(cx - L / 2), int(cy - L / 2), int(cx - L / 2) + L, int(cy - L / 2) + L)
+    mk = Image.fromarray((mask * 255).astype(np.uint8)).crop(box).resize((side, side))
+    return np.asarray(mk) > 127, np.asarray(im.crop(box).resize((side, side)), float)
 
 
 def screen_candidate(src: Image.Image, cand: Image.Image, attribute: str) -> dict:
-    """Cheap checks before the vision judge: the outline must stay (silhouette IoU of the object masks) and the
-    picture must actually change. Thresholds are loose on purpose: they only stop clear failures (a re-framed
-    or re-drawn piece, an unchanged image) from costing a vision call or reaching the customer."""
-    ms, mc = foreground_mask(src), foreground_mask(cand)
+    """Cheap checks before the vision judge: the outline must stay (silhouette IoU of the object masks, each in
+    its own frame) and the picture must actually change. Thresholds are loose on purpose: they only stop clear
+    failures (a redrawn piece, an unchanged image) from costing a vision call or reaching the customer."""
+    ms, a = _framed(src, foreground_mask(src))
+    mc, b = _framed(cand, foreground_mask(cand))
     inter, union = float((ms & mc).sum()), float((ms | mc).sum())
     iou = inter / union if union else 1.0
-    a = np.asarray(src.convert("RGB").resize((256, 256)), float)
-    b = np.asarray(cand.convert("RGB").resize((256, 256)), float)
-    changed = float((np.abs(a - b).max(-1) > 30).mean())
-    min_iou = 0.55 if attribute in ("proportions", "shank_style") else 0.70
+    changed = float((np.abs(a - b).max(-1) > 12).mean())
+    # calibrated on the 30 judged round-1 images: re-framing and patterned backdrops put correct edits as low
+    # as 0.33 IoU, so only a clear redraw is stopped here; an unchanged picture (the small pendant stone of
+    # round 1) changes < 0.1% of the object's pixels, a correct subtle edit >= 0.2%.
+    min_iou = 0.25
+    res = {"iou": round(iou, 3), "changed": round(changed, 4)}
     if iou < min_iou:
-        return {"ok": False, "iou": round(iou, 3), "changed": round(changed, 4),
-                "reason": f"the outline of the piece moved or was redrawn (silhouette overlap {iou:.2f})"}
-    if changed < 0.002:
-        return {"ok": False, "iou": round(iou, 3), "changed": round(changed, 4),
-                "reason": "the image did not change: the requested edit is not visible"}
-    return {"ok": True, "iou": round(iou, 3), "changed": round(changed, 4), "reason": ""}
+        return {"ok": False, **res, "reason": f"the outline of the piece moved or was redrawn (silhouette overlap {iou:.2f})"}
+    if changed < 0.001:
+        return {"ok": False, **res, "reason": "the image did not change: the requested edit is not visible"}
+    return {"ok": True, **res, "reason": ""}
 
 
 # ---------------------------------------------------------------------------------------------------------

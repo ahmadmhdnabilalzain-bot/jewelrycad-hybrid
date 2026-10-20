@@ -332,9 +332,12 @@ def test_prompts_per_model():
 def test_screen_candidate():
     src = gold_image()
     assert not V.screen_candidate(src, src.copy(), "stone_colour")["ok"]  # nothing changed
+    # re-framing alone is not a failure: the same object zoomed into a square comes back in its own frame
+    zoom = src.crop((20, 20, 180, 180)).resize((400, 400))
+    assert V.screen_candidate(src, zoom, "stone_colour")["iou"] > 0.9
     assert V.screen_candidate(src, gold_image((90, 160, 90)), "metal_colour")["ok"]
     moved = Image.new("RGB", (200, 200), "white")
-    ImageDraw.Draw(moved).rectangle((0, 120, 200, 200), fill=(212, 168, 74))
+    ImageDraw.Draw(moved).polygon([(10, 190), (25, 190), (190, 10), (175, 10)], fill=(212, 168, 74))  # redrawn
     r = V.screen_candidate(src, moved, "stone_colour")
     assert not r["ok"] and "outline" in r["reason"]
 
