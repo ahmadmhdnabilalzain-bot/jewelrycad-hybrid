@@ -175,6 +175,11 @@ Each grid is: source | v1 metal (local) | v2 (Tripo) | v3 (Tripo). The full over
    `{stage: "image_to_3d", image, spec, variation, flags}`. The chosen concept image goes to Tripo
    image-to-3D, and its edited DesignSpec goes on to recommend / construction.
 3. **Free-text requests** ("emerald stones and a hammered finish") are mapped to grammar attributes.
+4. **Web app contract** ([`web/ENGINE_CONTRACT.md`](../web/ENGINE_CONTRACT.md) §3):
+   - `to_contract(result)` gives the `variations` stage result (at most 4, named `variation_<id>.png`) and
+     the files to upload.
+   - In the `build` stage, `variation_spec(spec, id, n, request)` recovers the edited DesignSpec from the
+     variation id alone. Planning is deterministic, so the same inputs always give the same plan.
 
 **Limits that still apply:**
 - **Requested edits must be built downstream.** A concept image changes only the picture. A pattern swap or

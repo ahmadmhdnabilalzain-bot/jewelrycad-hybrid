@@ -252,6 +252,10 @@ def test_generate_and_handoff():
         res2 = V.run_job(job, client, budget)  # rerun: nothing is paid twice
         assert sum(1 for m, u in fake.calls if u.endswith("image-to-image")) == n_submit
         assert all(v["image_status"] == "exists" for v in res2["variations"])
+        cres, files = V.to_contract(res)
+        assert [x["image"] for x in cres["variations"]] == ["variation_v1.png", "variation_v2.png", "variation_v3.png"]
+        assert all(os.path.exists(f["path"]) and f["name"].startswith("variation_") for f in files)
+        assert V.variation_spec(job["spec"], "v2", 3) == res["variations"][1]["spec"]  # deterministic re-plan
         h = V.choose(res, "v2")
         assert h["stage"] == "image_to_3d" and h["image"].endswith("v2.png")
         assert h["spec"]["stones"][0]["shape"] == "oval" and h["variation"]["attribute"] == "stone_shape"

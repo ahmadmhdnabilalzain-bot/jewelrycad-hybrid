@@ -977,6 +977,34 @@ def run_job(job: dict, client: TripoImageClient | None = None, budget: CreditBud
     return {"stage": "variations", **pd, "credits_spent": budget.spent if budget else None}
 
 
+CONTRACT_MAX = 4  # web/ENGINE_CONTRACT.md §3 `variations`: 2-4 variations
+
+
+def to_contract(result: dict) -> tuple[dict, list[dict]]:
+    """`run_job` output -> the web app's `variations` stage callback (web/ENGINE_CONTRACT.md §3):
+    (result, files). `files` holds local paths under the contract file names; engine/job.py uploads them.
+    Variations without an image are left out."""
+    out, files = [], []
+    for v in result["variations"]:
+        if not v.get("image") or len(out) >= CONTRACT_MAX:
+            continue
+        name = f"variation_{v['id']}.png"
+        out.append({"id": v["id"], "title": v["title"], "description": v["change"][0].upper() + v["change"][1:] + "."})
+        out[-1]["image"] = name
+        files.append({"name": name, "path": v["image"]})
+    return {"variations": out}, files
+
+
+def variation_spec(spec, variation_id: str, n: int = 4, request=None) -> dict:
+    """The edited DesignSpec of a variation, for the `build` stage, which receives only the variation's id and
+    image (contract `params.variation`). Planning is deterministic, so the same (spec, n, request) gives the same
+    variations; pass the values the `variations` stage used."""
+    for v in plan_variations(spec, n, request).variations:
+        if v.id == variation_id:
+            return v.spec
+    raise KeyError(f"no variation {variation_id!r}")
+
+
 def choose(result: dict, variation_id: str) -> dict:
     """The customer picked one: hand its image and edited spec to the image-to-3D step."""
     for v in result["variations"]:
