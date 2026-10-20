@@ -96,4 +96,6 @@ jobs:
           git add analysis/photo_gate/report.md analysis/photo_gate/results.json
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "photo-gate: calibration report (workflow run $RUN_ID)"
-          git push
+          # the branch may have moved while the shards ran: replay this one commit on top of it
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

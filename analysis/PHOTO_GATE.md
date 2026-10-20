@@ -69,9 +69,31 @@ The calibration ran on Ubicloud, in 6 shards with BiRefNet masks, and needed no 
     tall. **Fix:** a second measure, the widest single cut on one edge relative to the piece's extent along it.
     A chain leaving the frame is a thin run; a cut through the piece is a wide one.
 
-### Run 2 (final thresholds; `analysis/photo_gate/report.md`)
+### Run 2 (final thresholds; workflow run 39410438053)
+- **Real photos:** 43/43 pass.
+- **Degradations:** 251/252 caught with the right reason. Every degradation is 36/36 except cropped, at 35/36.
+- **Margins:** each limit sits between the worst real photo and the least damaged copy.
 
-RUN2_RESULTS
+  | check | limit | worst real photo | least damaged copy |
+  |---|---|---|---|
+  | resolution (px) | ≥ 240 | 362 | 175 |
+  | blur σ (px) | ≤ 2.6 | 0.53 | 2.86 |
+  | mean lum | ≥ 0.10 | 0.35 | 0.049 |
+  | white share | ≤ 0.30 | 0.157 | 0.402 |
+  | skin over hull | ≤ 0.50 | 0.246 (yellow gold on black, `Inked{E9B2…}`) | 0.587 |
+  | objects | ≤ 4 | 3 (a screenshot showing several views) | 6 |
+  | edge share / widest cut | ≤ 0.04 / ≤ 0.20 | 0.026 / 0.046 (`present.png`: a chain leaving the frame) | caught 35/36 |
+
+- **The one miss:** the H5 necklace (`12-10013P`). The crop cut 45% of its bbox width, but the bbox is the chain
+  loop, so the cut went mainly through the thin chain (widest cut 0.043), and a chain leaving the frame is
+  allowed. **Fix (run 3):** the crop is area-weighted, cutting 45% of the piece's area, so on a necklace it goes
+  through the pendant.
+- **Workflow fix:** the report commit is now rebased onto the branch before pushing. In run 2 the branch had
+  moved while the shards ran, so the commit was rejected; this table is taken from the job log.
+
+### Run 3 (area-weighted crop; `analysis/photo_gate/report.md`)
+
+RUN3_RESULTS
 
 ## Integration
 
