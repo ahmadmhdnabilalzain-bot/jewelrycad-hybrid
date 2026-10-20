@@ -787,7 +787,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
                  fill_sizes=None, conform: bool = True, back_exit_ok=None,
-                 back_max_hidden: float = 16.0) -> Setting:
+                 back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -802,7 +802,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     False, or a patch that is not a clean manifold, uses per-stone cells (flat discs).
     back_exit_ok: optional f(points (n, 3)) -> bool array: where the open back may exit the piece although
     the back is deeper than back_max (up to back_max_hidden): a solid sculpted figure hollowed from a hidden
-    side (a ring's finger side, a pendant's back), never through the visible far side of the figure."""
+    side (a ring's finger side, a pendant's back), never through the visible far side of the figure.
+    closed_near: points (n, 3) where the back stays closed (no cavity) for stones within closed_r: a casting
+    defect found there on an earlier build (a thin web left between two cavities)."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -885,12 +887,15 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                    for a in range(1, dn.shape[1])
                    if (N[jn[i, a]] - N[i]) @ (P[jn[i, a]] - P[i]) > 0]
             R_loc[i] = float(min(r_i)) if r_i else np.inf
-    for f, bdp, d, ok_deep, R_i in zip(frames, back_depth, sizes, deep_ok, R_loc):
+    closed = np.zeros(len(frames), bool)
+    if closed_near is not None and len(closed_near):
+        closed = cKDTree(np.asarray(closed_near, float)).query(seats_pts)[0] <= closed_r
+    for f, bdp, d, ok_deep, R_i, shut in zip(frames, back_depth, sizes, deep_ok, R_loc, closed):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
             cutters.append(_prism(rc, 0.0, clearance + sd, f))
-        if back == "open" and skin + 0.05 < bdp and (bdp <= back_max or ok_deep):
+        if back == "open" and not shut and skin + 0.05 < bdp and (bdp <= back_max or ok_deep):
             # flat cavity top under a curved skin: start it a little deeper so the skin between the
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
             sag = max(SURFACE_RULES["cavity_sag"], rc * rc / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
@@ -936,7 +941,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                            for d, f in zip(sizes, frames)],
                    meta={"seat_frames": frames, "sizes": sizes.tolist(), "bead_frames": bead_frames, "bead_d": bd,
                          "bead_height": bead_height, "pitch": p, "skin": skin, "hole_d": hole_ratio * D,
-                         "hole_depths": holes_depth, "back_depth": back_depth.tolist(),
+                         "hole_depths": holes_depth, "back_depth": back_depth.tolist(), "closed": closed.tolist(),
                          "cone_half_angle_deg": cone_half_angle_deg, "beads_per_stone": per_stone.tolist(),
                          "stone_type": stone_type, "pavilion_deg": pavilion_deg, "crown_deg": crown_deg,
                          "report": report})
