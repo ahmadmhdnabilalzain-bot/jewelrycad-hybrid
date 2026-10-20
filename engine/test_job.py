@@ -1,0 +1,265 @@
+"""Run: uv run python engine/test_job.py (offline: Tripo, the photo reader, Blender and the unmerged modules are
+replaced by small fakes; seats, stone_policy and export run for real on a synthetic US 7 ring)."""
+import json
+import sys
+import tempfile
+import types
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import job  # noqa: E402
+
+ID7 = 11.63 + 0.8128 * 7  # 17.32
+
+
+def synthetic_ring(id_mm=ID7):
+    """US 7 band, finger axis Y, with a 6.5 mm dome (the AI's 'stone in metal') on a 7 x 3 x 1.4 plate on top."""
+    r = id_mm / 2
+    band = trimesh.creation.annulus(r_min=r, r_max=r + 1.7, height=2.6, sections=192)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    plate = trimesh.creation.box([7.0, 3.0, 1.4])
+    plate.apply_translation([0, 0, r + 2.0])
+    dome = trimesh.creation.icosphere(subdivisions=3, radius=3.25)
+    dome.apply_scale([1, 1, 0.5])
+    dome.apply_translation([0, 0, r + 2.7])
+    return trimesh.boolean.union([band, plate, dome], engine='manifold')
+
+
+def bore_id(mesh):
+    """Finger-hole diameter of a ring with axis Y centred at the origin: 2 x the nearest vertex in XZ."""
+    V = np.asarray(mesh.vertices)
+    return 2 * float(np.hypot(V[:, 0], V[:, 2]).min())
+
+
+def fake(name, **attrs):
+    m = types.ModuleType(name)
+    m.__dict__.update(attrs)
+    return m
+
+
+CALLS = []
+
+
+def install_fakes():
+    """Fakes for the modules still in open PRs, with the call signatures job.py uses."""
+    def preprocess(path):
+        im = Image.open(path).convert('RGBA')
+        a = np.asarray(im)[..., :3].min(2) < 200
+        return NS(image=im, mask=a, info={'method': 'fake', 'mask_fraction': float(a.mean())})
+
+    stones = [NS(role='centre', shape='round', count=1, setting='prong', colour='colourless', prongs=4),
+              NS(role='accent', shape='round', count=12, setting='pave', colour='colourless', prongs=None)]
+    spec = NS(piece=NS(category='ring', type='ring.solitaire'), stones=stones, metal=NS(colour='yellow'),
+              shank=NS(style='shank.plain', open=False), concept=['piece_type'],
+              to_dict=lambda: {'piece': {'type': 'ring.solitaire'}})
+
+    def understand(photo, key=None, provider=None):
+        CALLS.append(('understand', key))
+        return spec
+
+    def recommend(spec, us_size=None, id_mm=None, eu_size=None, karat=None):
+        CALLS.append(('recommend', us_size, karat))
+        rec = NS(piece=spec.piece.type, size={'id_mm': ID7}, warnings=[], construction={},
+                 shank={'family': 'classic'}, head={'width': 7.5, 'height_above_finger': 5.0},
+                 stones=[{'size': {'width': 6.5, 'length': 6.5}, 'group': NS(value='centre round single'),
+                          'count': NS(value=1)},
+                         {'size': {'width': 1.3, 'length': 1.3}, 'group': NS(value='accent round row'),
+                          'count': NS(value=12)}])
+        rec.settings = lambda: [{'builder': 'prong_head', 'stone_d': 6.5}]
+        rec.shank_kwargs = lambda: {'id_mm': ID7, 'profile_family': 'classic', 'width_bottom': 2.4,
+                                    'thickness_bottom': 1.6, 'width_top': 2.4, 'thickness_top': 1.6, 'edge_round': 0.1}
+        return rec
+
+    def scale_to(m, mm):
+        m = m.copy()
+        m.apply_scale(mm / float(m.extents.max()))
+        return m
+
+    def repair(mesh, floor=True):
+        CALLS.append(('repair', floor))
+        return mesh.copy(), {'watertight': bool(mesh.is_watertight), 'floor_sheets': []}
+
+    def canonicalise(mesh):
+        return mesh.copy(), {'source': 'fake', 'id_mm': bore_id(mesh)}
+
+    def make_shank(id_mm, profile_family, width_bottom, thickness_bottom, width_top, thickness_top, edge_round):
+        CALLS.append(('make_shank', round(id_mm, 3), thickness_bottom))
+        b = trimesh.creation.annulus(r_min=id_mm / 2, r_max=id_mm / 2 + thickness_bottom, height=width_bottom,
+                                     sections=192)
+        b.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        return b
+
+    def resize_ring(mesh, target):
+        out = mesh.copy()
+        out.apply_scale(target / bore_id(mesh))
+        out.metadata['resize'] = {'id_before': bore_id(mesh), 'lift': 0.0, 'head_deg': (40, 40)}
+        return out
+
+    class Res:
+        def __init__(self, mesh, frac):
+            self.mesh, self.frac = mesh, frac
+            self.manifold = mesh
+
+        def summary(self):
+            return {'saved_pct': 100 * self.frac}
+
+    def versions(mesh, karat='18k', category=None, piece_type=None):
+        CALLS.append(('lighten', karat))
+        light = mesh.copy()
+        return {'recommended': Res(mesh, 0.0), 'lightest': Res(light, 0.3)}
+
+    def exact(rec, light):
+        v = float(rec.volume)
+        return {k: {'recommended': round(v * d / 1000, 2), 'lightest': round(0.7 * v * d / 1000, 2)}
+                for k, d in (('18k', 15.5), ('21k', 16.9), ('22k', 17.8), ('14k', 13.1))}
+
+    def analyse(tris, kind=None):
+        CALLS.append(('castability', kind, len(tris)))
+        return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
+
+    sys.modules.update({
+        'preprocess': fake('preprocess', preprocess=preprocess),
+        'understand': fake('understand', understand=understand, AnthropicProvider=None),
+        'recommend': fake('recommend', recommend=recommend),
+        'repair': fake('repair', load_mesh=lambda p, units='auto': trimesh.load(p, force='mesh'), scale_to=scale_to,
+                       repair=repair),
+        'pipeline': fake('pipeline', canonicalise=canonicalise),
+        'shank': fake('shank', ring_size_to_id=lambda us=None, eu=None, uk=None, id_mm=None: id_mm or 11.63 + 0.8128 * us,
+                      resize_ring=resize_ring, measure_id=bore_id, make_shank=make_shank),
+        'lighten': fake('lighten', versions=versions, to_trimesh=lambda m: m),
+        'weight': fake('weight', exact=exact),
+        'castability': fake('castability', analyse=analyse),
+        'render': None,  # Blender renders not merged: the marked stub runs
+    })
+
+
+def fake_tripo(glb_mesh):
+    """Mock of job.tripo_generate: writes the GLB, reports a 40-credit spend, never touches the network."""
+    def gen(image, out_dir, budget):
+        CALLS.append(('tripo', Path(image).name, budget))
+        out_dir.mkdir(parents=True, exist_ok=True)
+        p = out_dir / 'tripo.glb'
+        glb_mesh.export(p)
+        return p, {'region': 'fake', 'credits': 40}
+    return gen
+
+
+def photo(path):
+    im = Image.new('RGB', (256, 256), 'white')
+    im.paste((200, 160, 60), (70, 60, 186, 200))
+    im.save(path)
+    return path
+
+
+def check_report(d):
+    r = json.loads((d / 'job_report.json').read_text())
+    names = [s['step'] for s in r['steps']]
+    assert names == ['preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
+                     'canonicalise', 'shank', 'seats', 'lighten', 'castability', 'render', 'export', 'judge'], names
+    assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
+    return r, {s['step']: s for s in r['steps']}
+
+
+install_fakes()
+tri = synthetic_ring()
+tri.apply_scale(0.05)  # "unitless" like a Tripo GLB
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    ph = photo(tmp / 'ring.png')
+    glb = tmp / 'cand.glb'
+    tri.export(glb)
+
+    # 1. a reused GLB, US 7, 18k, lightest, CZ: the full job, no credits
+    d = job.run_job(ph, 7, 18, 'lightest', 'cz', tmp / 'job1', glb=glb, spec_key='T1',
+                    generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
+    r, s = check_report(d)
+    assert r['status'] == 'partial', r['status']  # the render step is a marked stub
+    assert s['render']['status'] == 'stub' and 'STUB' in s['render']['report']['stub']
+    assert all(s[k]['status'] == 'ok' for k in s if k != 'render'), {k: (v['status'], v['report']) for k, v in s.items()}
+    sh = s['shank']['report']
+    assert abs(sh['id_measured_mm'] - ID7) < 0.05 and s['shank']['verdict'] == 'pass' and sh['mode'] == 'fit'
+    assert sh['volume_mm3'] < sh['volume_ai_mm3'] and 0.35 <= sh['kt_min'] < 1 and sh['width_fitted'], sh
+    assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
+    assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
+    assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['solid']
+    assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
+    assert s['lighten']['report']['version'] == 'lightest'
+    assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
+    assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]
+    assert ('recommend', 7, 18) in CALLS
+    out = r['output']
+    assert out['solid'] and out['castability'] == 'pass' and out['grams']['18k']['lightest'] > 0
+    for f in ('stl', '3dm', 'pdf', 'manifest'):
+        assert (d / out['files'][f]).exists(), f
+    assert len(out['renders']) == 6 and all((d / p).stat().st_size > 1000 for p in out['renders'])
+    stl = trimesh.load(d / out['files']['stl'])
+    assert stl.is_watertight and abs(bore_id(stl) - ID7) < 0.05
+    man = json.loads((d / out['files']['manifest']).read_text())
+    assert man['meta']['metal'] == 'gold_18k_yellow' and man['metal']['min_wall_mm'] == 0.9
+    assert 'lightest' in man['meta']['notes'] and 'cz' in man['meta']['notes']
+
+    # 2. no GLB: one (mocked) Tripo generation from the preprocessed photo, budget passed through; 22k
+    CALLS.clear()
+    d = job.run_job(ph, {'id_mm': 18.0}, '22k', 'recommended', 'diamond_lab', tmp / 'job2', spec_key='T1',
+                    generate=fake_tripo(tri), tripo_budget=40)
+    r, s = check_report(d)
+    assert ('tripo', 'preprocessed.png', 40) in CALLS and not s['image_to_3d']['report']['reused']
+    assert abs(s['shank']['report']['id_measured_mm'] - 18.0) < 0.05 and r['order']['karat'] == '22k'
+
+    # 2b. shank mode 'rebuild': an exact band (shank.make_shank) + the AI head, one body, exact ID
+    CALLS.clear()
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job2b', glb=glb, spec_key='T1', shank_mode='rebuild')
+    r, s = check_report(d)
+    sh = s['shank']['report']
+    assert sh['mode'] == 'rebuild' and sh['bodies'] == 1 and abs(sh['id_measured_mm'] - ID7) < 0.05, sh
+    assert sh['head_measure'] == 'width' and 0.7 <= sh['head_scale'] <= 1.15 and ('make_shank', round(ID7, 3), 1.6) in CALLS
+
+    # 3. the Tripo budget: a refused generation fails the job, and the report says why
+    def broke(*a):
+        raise RuntimeError('Tripo budget: balance 12.0, one generation needs 40')
+    try:
+        job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job3', spec_key='T1', generate=broke)
+        raise AssertionError('expected a failure')
+    except RuntimeError:
+        pass
+    r = json.loads((tmp / 'job3' / 'job_report.json').read_text())
+    assert r['status'] == 'failed' and 'budget' in r['error'] and r['steps'][-1]['step'] == 'image_to_3d'
+
+    # 4. modules not merged: their steps are skipped, the job still delivers, status partial
+    saved = {k: sys.modules[k] for k in ('lighten', 'weight')}
+    sys.modules.update(lighten=None, weight=None)
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job4', glb=[glb, glb], spec_key='T1')
+    r, s = check_report(d)
+    sys.modules.update(saved)
+    assert s['lighten']['status'] == 'skipped' and 'not merged' in s['lighten']['report'] and r['status'] == 'partial'
+    assert len(s['image_to_3d']['report']['candidates']) == 2 and s['image_to_3d']['report']['candidates'][0]['silhouette']
+
+    # 5. input validation: gold karats only, a known weight version, a stone type the design offers
+    for bad in (dict(karat=10), dict(weight_version='heavy')):
+        try:
+            job.run_job(ph, 7, **({'karat': 18, 'weight_version': 'recommended', 'stone_type': 'cz'} | bad),
+                        job_dir=tmp / 'bad', glb=glb, spec_key='T1')
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    try:
+        job.run_job(ph, 7, 18, 'recommended', 'opal_black', tmp / 'job5', glb=glb, spec_key='T1')
+        raise AssertionError('unknown stone accepted')
+    except ValueError as e:
+        assert 'not offered' in str(e)
+# 6. attach_parts: a part floating 0.3 mm off the main body is moved onto it and unioned; a far one stays apart
+a = trimesh.creation.box([4, 4, 4])
+b = trimesh.creation.box([2, 2, 2])
+b.apply_translation([0, 0, 3.3])  # 0.3 mm above the top face
+c = trimesh.creation.box([1.5, 1.5, 1.5])
+c.apply_translation([0, 0, -6.0])  # 3.5 mm below: not attached
+man, rep = job.attach_parts(job._manifold(a) + job._manifold(b) + job._manifold(c))
+assert len(rep['attached']) == 1 and 0.25 < rep['attached'][0]['gap_mm'] < 0.35 and len(rep['left_apart']) == 1, rep
+assert len(man.decompose()) == 2 and abs(man.volume() - (64 + 8 - 4 * 0.15 + 1.5 ** 3)) < 0.05  # 0.15 overlap
+
+print('ok: job orchestration, reuse/generate/budget, skipped modules, validation, attach_parts')

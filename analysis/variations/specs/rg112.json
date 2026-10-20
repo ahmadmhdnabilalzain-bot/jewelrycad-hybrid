@@ -1,0 +1,71 @@
+{
+ "source": "training",
+ "photo": "Rg112A.png",
+ "photo_sha256": "972cc243354c3a71c88557ec3239d79b5e3588d71db04810a31941d7acc890c8",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.signet",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "cad_render"
+  },
+  "styles": [
+   "style.heraldic"
+  ],
+  "motifs": [
+   "custom:calligraphy"
+  ],
+  "techniques": [
+   "engraving.relief_cast"
+  ],
+  "stones": [],
+  "shank": {
+   "style": "shank.reverse_tapered",
+   "profile": "profile.d_shape",
+   "width_class": "wide",
+   "taper": "reverse_tapered",
+   "open": false
+  },
+  "head": {
+   "style": "head.signet_table",
+   "gallery": null,
+   "height_class": "low"
+  },
+  "symmetry": "none",
+  "openwork": false,
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry",
+   "shank_style"
+  ],
+  "variable": [
+   "metal_colour",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "confidence": 0.8,
+  "notes": "Oval signet table with deep-cut calligraphic strokes; shank tapers to the back.",
+  "schema_version": 1
+ }
+}

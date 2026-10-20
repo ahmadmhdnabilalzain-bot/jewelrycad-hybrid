@@ -1,0 +1,199 @@
+{
+ "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis.",
+ "judgments": {
+  "CB01": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "Bypass shank with a panther head and plain polished terminal are right, but the head is softened and the pav\u00e9 is melted into scale-like bumps with no seats; eyes and nose are not distinct.",
+   "failure_modes": [
+    "pav\u00e9 melted into a bump texture",
+    "head features (ears, muzzle, eyes) softened",
+    "stone seats absent"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB09": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "Lotus with pav\u00e9 petals, the right leaf and the segmented two-finger shank all come through, but the lower-left leaf is missing, the back petal layer is flat plates and the pav\u00e9 is dots rather than seats.",
+   "failure_modes": [
+    "one leaf lost (occluded part)",
+    "overlapping petal layers flattened",
+    "pav\u00e9 as dot texture",
+    "hidden undersides solid"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB11": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "The pierced lattice dome on a split shank survives with open cells, but the dome is much flatter and smaller than the bomb\u00e9 in the photo, and the bright-cut V facets of the bars are gone.",
+   "failure_modes": [
+    "dome height lost (bomb\u00e9 flattened)",
+    "lattice bars uniform, facets lost",
+    "bars below the 0.25 wire floor (castability fail)"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB13": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "Signet body, oval table and the skull-and-crown emblem match closely, but the SECRET DOORS lettering is illegible and the engraving is soft low relief instead of crisp intaglio; the enamel groove is missing.",
+   "failure_modes": [
+    "lettering illegible",
+    "intaglio rendered as soft relief",
+    "enamel groove lost"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB16": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "An animal head with a bail and a row of drops is there, but it reads as a lumpy bulldog, the clip bail became an oversized ring, the pav\u00e9 is gone and the hanging drops fused into a row of cups.",
+   "failure_modes": [
+    "figure identity lost (panther reads as another animal)",
+    "articulated drops fused into the body",
+    "bail mis-sized",
+    "fusing gap at the bail (clearance fail)"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB17": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 2,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "Both earrings are fused into one mesh, the panther heads are spiky lumps, and the three articulated tassels became rigid flat bars splayed upwards; links, inlays and pear drops are not separate parts.",
+   "failure_modes": [
+    "pair fused into one object",
+    "articulated tassels become rigid bars at the wrong angle",
+    "inlay cells lost",
+    "findings absent"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB21": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "match",
+   "reason": "Open cuff with a panther head on one end and a pav\u00e9-covered tail on the other and a plain body between is the same piece; the head is a little small and soft, and the pav\u00e9 is a texture to be replaced by engineered seats.",
+   "failure_modes": [
+    "pav\u00e9 as texture",
+    "head detail soft",
+    "eyes not distinct"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB02": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "The two-turn Serpenti coil with tapering scale tiles, head and tail and open tile backs is the same piece; the pav\u00e9 inside each tile is a dot texture without seats.",
+   "failure_modes": [
+    "pav\u00e9 as dot texture inside the tiles",
+    "tiles joined by thin necks (24 feeders needed: flow fail)"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB03": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "Bomb\u00e9 hedgehog of staggered faceted pyramids over a bypass shank is the same design; the pav\u00e9 face, sapphire eyes and nose are melted, the paws are soft.",
+   "failure_modes": [
+    "pav\u00e9 face melted",
+    "eye/nose seats absent",
+    "solid dome (no lightening)"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB05": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "The tiger body wrapping the finger with its stripes and a stone on the head comes through, but seen from the photo's angle the head is a frontal rosette rather than the tiger's profile, and the stripes are raised ridges, not enamel recesses.",
+   "failure_modes": [
+    "head misread from a side view (frontal rosette)",
+    "enamel stripes as raised ridges",
+    "cabochon collet and halo merged"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB08": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "verdict": "match",
+   "reason": "The freeform mermaid face (figure, shell, sea texture, raised monogram) matches the top-view photo closely; the shank and the face's thickness are invented, since the photo never shows them, and the letters are soft.",
+   "failure_modes": [
+    "hidden shank invented (plausible but unverifiable)",
+    "monogram letters soft",
+    "face is a scooped plate with an open back"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB18": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "match",
+   "reason": "A pair of Hawaii chandeliers of interlocking textured circles, each earring a separate body; the circles are welded where they cross (as the hand-welded original), the omega clip is missing.",
+   "failure_modes": [
+    "omega clip / post absent",
+    "circle count per earring a few short",
+    "wire texture faint"
+   ],
+   "judge": "claude-session (bench-complex-v1)"
+  }
+ }
+}

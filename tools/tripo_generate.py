@@ -1,9 +1,16 @@
 """Phase 0: image-to-3D for the blind holdout photos via Tripo V3.
 
-usage: uv run python tools/tripo_generate.py [--only H1] [--model v3.1-20260211]
+usage: uv run python tools/tripo_generate.py [--variant pre] [--only H1,H2] [--model v3.1-20260211]
+                                             [--budget 320] [--probe | --preprocess-only]
+--probe: print the balance and the credits this run needs, exit 1 if the balance is short (spends nothing).
+--preprocess-only: write the preprocessed inputs of a variant and stop (no API call).
 API: https://developers.tripo3d.ai (V3; V2→V3 migration guide checked 2026-10-20)
-Reads TRIPO_API_KEY from the environment or .env (never printed). Writes phase0/tripo/<H>.glb + <H>.task.json.
-Skips designs whose GLB already exists, so reruns don't spend credits.
+Reads TRIPO_API_KEY from the environment or .env (never printed). Writes <out>/<H>.glb + <H>.task.json, where
+<out> is phase0/tripo for the Phase 0 baseline (--variant base) and phase0b/<variant> otherwise (VARIANTS below).
+The default variant is pre-autofix, the Phase 0b winner.
+Skips designs whose GLB already exists, so reruns don't spend credits. Before every paid task the balance is
+checked: the run stops if it is below what the remaining tasks need, or if this run would spend more than
+--budget credits.
 """
 import json
 import os
@@ -12,6 +19,8 @@ import time
 from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = ROOT / 'data' / 'holdout' / 'photos'  # from release blind-holdout-v1/holdout_photos.zip
@@ -24,6 +33,17 @@ HOLDOUT = {  # from analysis/BLIND_HOLDOUT.md
     'H4': 'GLBR-0023-01@R-viwe4.png', 'H5': '12-10013P-01@R-viwe1.png',
     'H6': 'Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg', 'H7': '001-3.jpg',
 }
+
+
+CREDITS_PER_RUN = 40  # v3.1, detailed geometry, no texture (Phase 0: 40 per design)
+# variant → (output folder, release tag, preprocess the photo, enable_image_autofix). Phase 0b (PLAN Phase 0
+# next experiment 1): the same model and settings as Phase 0, only the input changes.
+VARIANTS = {
+    'base': ('phase0/tripo', 'phase0-tripo', False, False),  # Phase 0: the raw photo
+    'pre': ('phase0b/pre', 'phase0b-tripo-pre', True, False),  # (a) engine/preprocess.py output
+    'pre-autofix': ('phase0b/pre-autofix', 'phase0b-tripo-pre-autofix', True, True),  # (b) (a) + autofix
+}
+DEFAULT_VARIANT = 'pre-autofix'  # Phase 0b winner (analysis/PHASE0B_RESULTS.md); 'base' reproduces Phase 0
 
 
 class TripoError(Exception):
@@ -80,8 +100,37 @@ def pick_base(hdr):
     sys.exit('key rejected by both regions')
 
 
-def generate(base, hid, photo, model, hdr):
-    meta = OUT / f'{hid}.task.json'
+def balance(base, hdr):
+    bal = call('GET', f'{base}/account/balance', hdr, tries=3)
+    return float(bal['balance'])
+
+
+def preprocess_photo(hid, photo, out):
+    """engine/preprocess.py: floor/background removed, cropped, square, transparent. Saved next to the GLB
+    (<H>.input.png + <H>.preprocess.json) so the exact upload is on the release."""
+    import preprocess
+    png, info = out / f'{hid}.input.png', out / f'{hid}.preprocess.json'
+    if not png.exists():
+        r = preprocess.preprocess(photo)
+        r.image.save(png)
+        info.write_text(json.dumps({'photo': photo.name, **r.info}, indent=1))
+        print(f'{hid}: preprocessed with {r.info["method"]}, {r.info["source_size"]} → {r.info["output_size"]}')
+    return png
+
+
+def request_body(file_token, model, autofix, extra=None):
+    # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail.
+    # 'model' is the V3 native name of model_version (migration guide §3.1)
+    body = {'input': file_token, 'model': model, 'texture': False, 'pbr': False, 'geometry_quality': 'detailed'}
+    if autofix:
+        body['enable_image_autofix'] = True
+    body.update(extra or {})  # e.g. {'model_seed': 7} from engine/retry.py's Tripo strategies
+    return body
+
+
+def generate(base, hid, photo, model, hdr, out=None, autofix=False, extra=None):
+    out = out or OUT
+    meta = out / f'{hid}.task.json'
     if meta.exists():  # paid task from an earlier run: resume polling, don't pay again
         tid = json.loads(meta.read_text())['task_id']
         print(f'{hid}: resuming task {tid}')
@@ -89,12 +138,9 @@ def generate(base, hid, photo, model, hdr):
         # bytes, not a file handle, so a retried upload isn't empty
         up = call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})
         task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
-                    # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail.
-                    # 'model' is the V3 native name of model_version (migration guide §3.1)
-                    json={'input': up['file_token'], 'model': model, 'texture': False,
-                          'pbr': False, 'geometry_quality': 'detailed'})
+                    json=request_body(up['file_token'], model, autofix, extra))
         tid = task['task_id']
-        meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model}))
+        meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model, 'autofix': autofix}))
     t0 = time.time()
     while True:
         d = call('GET', f'{base}/tasks/{tid}', hdr, timeout=60)
@@ -109,22 +155,65 @@ def generate(base, hid, photo, model, hdr):
     r.raise_for_status()
     if r.content[:4] != b'glTF':
         raise TripoError(f'{hid}: download is not a GLB ({r.content[:40]!r})')
-    (OUT / f'{hid}.glb').write_bytes(r.content)
-    meta.write_text(json.dumps({'photo': photo.name, 'model': model,
+    (out / f'{hid}.glb').write_bytes(r.content)
+    meta.write_text(json.dumps({'photo': photo.name, 'model': model, 'autofix': autofix,
                                 'seconds': round(time.time() - t0), **d}, indent=1))
     print(f'{hid}: ok in {time.time() - t0:.0f}s, credits {d.get("credits_consumed")}')
 
 
+def opt(args, name, default=None):
+    return args[args.index(name) + 1] if name in args else default
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
-    model = args[args.index('--model') + 1] if '--model' in args else 'v3.1-20260211'
-    only = args[args.index('--only') + 1] if '--only' in args else None
-    OUT.mkdir(parents=True, exist_ok=True)
+    model = opt(args, '--model', 'v3.1-20260211')
+    variant = opt(args, '--variant', DEFAULT_VARIANT)
+    if variant not in VARIANTS:
+        sys.exit(f'unknown variant {variant!r}; one of {list(VARIANTS)}')
+    folder, _, pre, autofix = VARIANTS[variant]
+    out = ROOT / folder
+    only = opt(args, '--only')
+    ids = [h for h in HOLDOUT if not only or h in only.split(',')]
+    if only and len(ids) != len(only.split(',')):
+        sys.exit(f'unknown id in --only {only!r}')
+    budget = float(opt(args, '--budget', CREDITS_PER_RUN * len(ids)))
+    out.mkdir(parents=True, exist_ok=True)
+    if '--preprocess-only' in args:
+        if not pre:
+            sys.exit(f'variant {variant} does not preprocess')
+        for hid in ids:
+            preprocess_photo(hid, PHOTOS / HOLDOUT[hid], out)
+        sys.exit(0)
     hdr = {'Authorization': f'Bearer {api_key()}'}
     base = pick_base(hdr)
-    for hid, name in HOLDOUT.items():
-        if only and hid != only:
-            continue
-        if (OUT / f'{hid}.glb').exists():
+    todo = [h for h in ids if not (out / f'{h}.glb').exists()]
+    new = [h for h in todo if not (out / f'{h}.task.json').exists()]  # tasks that still cost credits
+    need = CREDITS_PER_RUN * len(new)
+    print(f'variant {variant}: {len(ids)} designs, {len(todo)} to do, {len(new)} new tasks ≈ {need} credits, '
+          f'budget {budget:.0f}')
+    if need > budget:
+        sys.exit(f'stop: {need} credits needed > budget {budget:.0f}')
+    if '--probe' in args:
+        bal = balance(base, hdr)
+        print(f'probe: balance {bal}, this run needs {need}: {"OK" if bal >= need else "SHORT"}')
+        sys.exit(0 if bal >= need else 1)
+    spent, per_run = 0.0, float(CREDITS_PER_RUN)  # per_run: raised to the observed cost (autofix may cost more)
+    for hid in ids:
+        if hid not in todo:
             print(f'{hid}: exists, skipped'); continue
-        generate(base, hid, PHOTOS / name, model, hdr)
+        photo = PHOTOS / HOLDOUT[hid]
+        if pre:
+            photo = preprocess_photo(hid, photo, out)
+        before = None
+        if not (out / f'{hid}.task.json').exists():  # a paid task: check the balance first
+            left = per_run * len([h for h in new if not (out / f'{h}.task.json').exists()])
+            before = balance(base, hdr)
+            if before < left or spent + per_run > budget:
+                sys.exit(f'stop before {hid}: balance {before}, remaining tasks need {left}, '
+                         f'spent {spent:.0f} of {budget:.0f}')
+        generate(base, hid, photo, model, hdr, out, autofix)
+        if before is not None:
+            cost = before - balance(base, hdr)
+            spent, per_run = spent + cost, max(per_run, cost)
+            print(f'{hid}: cost {cost:.0f} credits, spent so far {spent:.0f}')
