@@ -141,7 +141,7 @@ def single_copy(rgb: np.ndarray, mask: np.ndarray, copies: int) -> tuple[np.ndar
     if sizes[order[1]] < 0.3 * sizes[order[0]]:
         return rgb, mask, False
     ys, xs = np.nonzero(lab == order[0] + 1)
-    pad = int(0.06 * max(ys.ptp(), xs.ptp()))
+    pad = int(0.06 * max(np.ptp(ys), np.ptp(xs)))
     y0, y1 = max(0, ys.min() - pad), min(mask.shape[0], ys.max() + pad + 1)
     x0, x1 = max(0, xs.min() - pad), min(mask.shape[1], xs.max() + pad + 1)
     keep = (lab == order[0] + 1)[y0:y1, x0:x1]
@@ -165,9 +165,10 @@ def sheet(a, c, path, banks, rd):
     metal = C.METAL.get(fam, "yellow")
     rgb, alpha = J.load_rgb(photo_path(a, c["photo"]))
     mask = J.object_mask(rgb, alpha)
-    copies = int(((rd.get(c["photo"]) or {}).get("spec", {}).get("view") or {}).get("copies") or 1)
+    view = (rd.get(c["photo"]) or {}).get("spec", {}).get("view") or {}
+    copies = int(view.get("copies") or 1)
     cropped = False
-    if lay["n_parts"] <= 1:
+    if lay["n_parts"] <= 1 and view.get("angle") != "multi":  # several copies, not several views of one piece
         rgb, mask, cropped = single_copy(rgb, mask, copies)
     c["photo_cropped"] = cropped
     c["laid_flat"] = lay["laid_flat"]
