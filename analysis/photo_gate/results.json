@@ -19,7 +19,7 @@
    "visibility": 0.0001
   },
   "method": "birefnet",
-  "secs": 24.7
+  "secs": 34.6
  },
  {
   "set": "holdout",
@@ -43,7 +43,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.1
+  "secs": 27.6
  },
  {
   "set": "holdout",
@@ -67,7 +67,7 @@
    "visibility": 0.1376
   },
   "method": "birefnet",
-  "secs": 26.5
+  "secs": 24.0
  },
  {
   "set": "holdout",
@@ -91,7 +91,7 @@
    "visibility": 0.0002
   },
   "method": "birefnet",
-  "secs": 26.0
+  "secs": 29.9
  },
  {
   "set": "holdout",
@@ -115,7 +115,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 27.1
+  "secs": 23.6
  },
  {
   "set": "holdout",
@@ -139,7 +139,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 25.7
+  "secs": 24.7
  },
  {
   "set": "holdout",
@@ -163,7 +163,7 @@
    "visibility": 0.5911
   },
   "method": "birefnet",
-  "secs": 25.8
+  "secs": 28.9
  },
  {
   "set": "holdout",
@@ -187,7 +187,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 23.6
+  "secs": 23.9
  },
  {
   "set": "holdout",
@@ -209,7 +209,7 @@
    "visibility": 0.1325
   },
   "method": "alpha",
-  "secs": 4.5
+  "secs": 2.8
  },
  {
   "set": "holdout",
@@ -233,7 +233,7 @@
    "visibility": 0.0011
   },
   "method": "birefnet",
-  "secs": 31.2
+  "secs": 25.6
  },
  {
   "set": "holdout",
@@ -257,7 +257,7 @@
    "visibility": 0.4491
   },
   "method": "birefnet",
-  "secs": 44.7
+  "secs": 25.6
  },
  {
   "set": "holdout",
@@ -281,7 +281,7 @@
    "visibility": 0.1213
   },
   "method": "birefnet",
-  "secs": 35.5
+  "secs": 23.9
  },
  {
   "set": "holdout",
@@ -305,7 +305,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 35.8
+  "secs": 26.7
  },
  {
   "set": "holdout",
@@ -329,7 +329,7 @@
    "visibility": 0.0126
   },
   "method": "birefnet",
-  "secs": 40.4
+  "secs": 26.7
  },
  {
   "set": "holdout",
@@ -353,7 +353,7 @@
    "visibility": 0.7933
   },
   "method": "birefnet",
-  "secs": 38.5
+  "secs": 26.9
  },
  {
   "set": "holdout",
@@ -377,7 +377,7 @@
    "visibility": 0.0002
   },
   "method": "birefnet",
-  "secs": 36.5
+  "secs": 30.0
  },
  {
   "set": "holdout",
@@ -399,7 +399,7 @@
    "visibility": 0.0782
   },
   "method": "alpha",
-  "secs": 5.5
+  "secs": 4.0
  },
  {
   "set": "holdout",
@@ -423,7 +423,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.9
+  "secs": 26.7
  },
  {
   "set": "holdout",
@@ -447,7 +447,7 @@
    "visibility": 0.3985
   },
   "method": "birefnet",
-  "secs": 38.7
+  "secs": 30.9
  },
  {
   "set": "holdout",
@@ -471,7 +471,7 @@
    "visibility": 0.0674
   },
   "method": "birefnet",
-  "secs": 32.7
+  "secs": 23.3
  },
  {
   "set": "holdout",
@@ -495,7 +495,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 36.8
+  "secs": 30.2
  },
  {
   "set": "holdout",
@@ -519,7 +519,7 @@
    "visibility": 0.004
   },
   "method": "birefnet",
-  "secs": 34.0
+  "secs": 28.0
  },
  {
   "set": "holdout",
@@ -543,7 +543,7 @@
    "visibility": 0.7436
   },
   "method": "birefnet",
-  "secs": 39.3
+  "secs": 22.9
  },
  {
   "set": "holdout",
@@ -567,7 +567,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.5
+  "secs": 23.6
  },
  {
   "set": "holdout",
@@ -589,7 +589,7 @@
    "visibility": 0.0
   },
   "method": "alpha",
-  "secs": 3.1
+  "secs": 2.4
  },
  {
   "set": "holdout",
@@ -613,7 +613,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 36.5
+  "secs": 39.9
  },
  {
   "set": "holdout",
@@ -637,7 +637,7 @@
    "visibility": 0.034
   },
   "method": "birefnet",
-  "secs": 35.4
+  "secs": 33.6
  },
  {
   "set": "holdout",
@@ -661,7 +661,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 36.8
+  "secs": 38.0
  },
  {
   "set": "holdout",
@@ -685,7 +685,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 36.4
+  "secs": 38.6
  },
  {
   "set": "holdout",
@@ -709,7 +709,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.9
+  "secs": 31.5
  },
  {
   "set": "holdout",
@@ -733,7 +733,7 @@
    "visibility": 0.7579
   },
   "method": "birefnet",
-  "secs": 41.4
+  "secs": 38.4
  },
  {
   "set": "holdout",
@@ -757,7 +757,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 39.9
+  "secs": 43.9
  },
  {
   "set": "holdout",
@@ -779,7 +779,7 @@
    "visibility": 0.0
   },
   "method": "alpha",
-  "secs": 3.4
+  "secs": 3.8
  },
  {
   "set": "holdout",
@@ -803,7 +803,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.4
+  "secs": 39.7
  },
  {
   "set": "holdout",
@@ -827,7 +827,7 @@
    "visibility": 0.4273
   },
   "method": "birefnet",
-  "secs": 43.2
+  "secs": 51.9
  },
  {
   "set": "holdout",
@@ -851,7 +851,7 @@
    "visibility": 0.0001
   },
   "method": "birefnet",
-  "secs": 36.0
+  "secs": 37.7
  },
  {
   "set": "holdout",
@@ -875,7 +875,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 37.6
+  "secs": 36.0
  },
  {
   "set": "holdout",
@@ -899,7 +899,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 28.9
+  "secs": 43.9
  },
  {
   "set": "holdout",
@@ -923,7 +923,7 @@
    "visibility": 0.7247
   },
   "method": "birefnet",
-  "secs": 35.5
+  "secs": 33.3
  },
  {
   "set": "holdout",
@@ -947,7 +947,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 35.0
+  "secs": 28.2
  },
  {
   "set": "holdout",
@@ -969,7 +969,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 21.9
+  "secs": 31.2
  },
  {
   "set": "holdout",
@@ -993,7 +993,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.6
+  "secs": 31.2
  },
  {
   "set": "holdout",
@@ -1017,7 +1017,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.2
+  "secs": 30.7
  },
  {
   "set": "holdout",
@@ -1041,7 +1041,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 23.8
+  "secs": 30.3
  },
  {
   "set": "holdout",
@@ -1065,7 +1065,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.0
+  "secs": 32.1
  },
  {
   "set": "holdout",
@@ -1089,7 +1089,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.5
+  "secs": 32.3
  },
  {
   "set": "holdout",
@@ -1113,7 +1113,7 @@
    "visibility": 0.7215
   },
   "method": "birefnet",
-  "secs": 29.5
+  "secs": 28.9
  },
  {
   "set": "holdout",
@@ -1137,7 +1137,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.2
+  "secs": 30.2
  },
  {
   "set": "holdout",
@@ -1159,7 +1159,7 @@
    "visibility": 0.0975
   },
   "method": "birefnet",
-  "secs": 29.1
+  "secs": 24.1
  },
  {
   "set": "holdout",
@@ -1183,7 +1183,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 25.5
+  "secs": 21.9
  },
  {
   "set": "holdout",
@@ -1207,7 +1207,7 @@
    "visibility": 0.4455
   },
   "method": "birefnet",
-  "secs": 29.0
+  "secs": 27.7
  },
  {
   "set": "holdout",
@@ -1231,7 +1231,7 @@
    "visibility": 0.1419
   },
   "method": "birefnet",
-  "secs": 28.0
+  "secs": 22.5
  },
  {
   "set": "holdout",
@@ -1255,7 +1255,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 28.4
+  "secs": 25.9
  },
  {
   "set": "holdout",
@@ -1279,7 +1279,7 @@
    "visibility": 0.103
   },
   "method": "birefnet",
-  "secs": 28.6
+  "secs": 26.8
  },
  {
   "set": "holdout",
@@ -1303,7 +1303,7 @@
    "visibility": 0.7662
   },
   "method": "birefnet",
-  "secs": 27.6
+  "secs": 28.1
  },
  {
   "set": "holdout",
@@ -1327,7 +1327,7 @@
    "visibility": 0.0105
   },
   "method": "birefnet",
-  "secs": 26.1
+  "secs": 28.2
  },
  {
   "set": "training",
@@ -1349,7 +1349,7 @@
    "visibility": 0.0001
   },
   "method": "birefnet",
-  "secs": 33.6
+  "secs": 24.0
  },
  {
   "set": "training",
@@ -1371,7 +1371,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 164.9
+  "secs": 93.3
  },
  {
   "set": "training",
@@ -1395,7 +1395,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.7
+  "secs": 35.2
  },
  {
   "set": "training",
@@ -1419,7 +1419,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.0
+  "secs": 28.4
  },
  {
   "set": "training",
@@ -1443,7 +1443,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.4
+  "secs": 34.0
  },
  {
   "set": "training",
@@ -1467,7 +1467,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.9
+  "secs": 28.8
  },
  {
   "set": "training",
@@ -1491,7 +1491,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.0
+  "secs": 27.0
  },
  {
   "set": "training",
@@ -1515,7 +1515,7 @@
    "visibility": 0.6421
   },
   "method": "birefnet",
-  "secs": 21.9
+  "secs": 39.3
  },
  {
   "set": "training",
@@ -1539,7 +1539,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 25.4
+  "secs": 44.0
  },
  {
   "set": "training",
@@ -1561,7 +1561,7 @@
    "visibility": 0.1656
   },
   "method": "birefnet",
-  "secs": 77.8
+  "secs": 80.9
  },
  {
   "set": "training",
@@ -1585,7 +1585,7 @@
    "visibility": 0.0135
   },
   "method": "birefnet",
-  "secs": 34.9
+  "secs": 28.0
  },
  {
   "set": "training",
@@ -1609,7 +1609,7 @@
    "visibility": 0.3356
   },
   "method": "birefnet",
-  "secs": 37.3
+  "secs": 29.7
  },
  {
   "set": "training",
@@ -1633,7 +1633,7 @@
    "visibility": 0.3103
   },
   "method": "birefnet",
-  "secs": 36.8
+  "secs": 24.7
  },
  {
   "set": "training",
@@ -1657,7 +1657,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.7
+  "secs": 28.0
  },
  {
   "set": "training",
@@ -1681,7 +1681,7 @@
    "visibility": 0.1348
   },
   "method": "birefnet",
-  "secs": 35.5
+  "secs": 27.4
  },
  {
   "set": "training",
@@ -1705,7 +1705,7 @@
    "visibility": 0.7264
   },
   "method": "birefnet",
-  "secs": 32.7
+  "secs": 25.9
  },
  {
   "set": "training",
@@ -1729,7 +1729,7 @@
    "visibility": 0.0118
   },
   "method": "birefnet",
-  "secs": 35.8
+  "secs": 24.4
  },
  {
   "set": "training",
@@ -1751,7 +1751,7 @@
    "visibility": 0.0268
   },
   "method": "birefnet",
-  "secs": 85.1
+  "secs": 86.7
  },
  {
   "set": "training",
@@ -1775,7 +1775,7 @@
    "visibility": 0.0102
   },
   "method": "birefnet",
-  "secs": 31.0
+  "secs": 40.7
  },
  {
   "set": "training",
@@ -1799,7 +1799,7 @@
    "visibility": 0.2459
   },
   "method": "birefnet",
-  "secs": 25.7
+  "secs": 38.2
  },
  {
   "set": "training",
@@ -1823,7 +1823,7 @@
    "visibility": 0.0553
   },
   "method": "birefnet",
-  "secs": 41.5
+  "secs": 44.3
  },
  {
   "set": "training",
@@ -1847,7 +1847,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.6
+  "secs": 40.5
  },
  {
   "set": "training",
@@ -1871,7 +1871,7 @@
    "visibility": 0.0243
   },
   "method": "birefnet",
-  "secs": 29.2
+  "secs": 35.1
  },
  {
   "set": "training",
@@ -1895,7 +1895,7 @@
    "visibility": 0.5868
   },
   "method": "birefnet",
-  "secs": 40.8
+  "secs": 40.1
  },
  {
   "set": "training",
@@ -1919,7 +1919,7 @@
    "visibility": 0.0029
   },
   "method": "birefnet",
-  "secs": 35.6
+  "secs": 44.6
  },
  {
   "set": "training",
@@ -1941,7 +1941,7 @@
    "visibility": 0.0791
   },
   "method": "alpha",
-  "secs": 2.4
+  "secs": 2.5
  },
  {
   "set": "training",
@@ -1965,7 +1965,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.6
+  "secs": 27.9
  },
  {
   "set": "training",
@@ -1989,7 +1989,7 @@
    "visibility": 0.4048
   },
   "method": "birefnet",
-  "secs": 35.0
+  "secs": 29.0
  },
  {
   "set": "training",
@@ -2013,7 +2013,7 @@
    "visibility": 0.0675
   },
   "method": "birefnet",
-  "secs": 30.4
+  "secs": 31.8
  },
  {
   "set": "training",
@@ -2037,7 +2037,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.9
+  "secs": 24.8
  },
  {
   "set": "training",
@@ -2061,7 +2061,7 @@
    "visibility": 0.0161
   },
   "method": "birefnet",
-  "secs": 43.4
+  "secs": 78.4
  },
  {
   "set": "training",
@@ -2085,7 +2085,7 @@
    "visibility": 0.7535
   },
   "method": "birefnet",
-  "secs": 35.7
+  "secs": 35.5
  },
  {
   "set": "training",
@@ -2109,7 +2109,7 @@
    "visibility": 0.0003
   },
   "method": "birefnet",
-  "secs": 31.5
+  "secs": 35.7
  },
  {
   "set": "training",
@@ -2131,7 +2131,7 @@
    "visibility": 0.1215
   },
   "method": "alpha",
-  "secs": 3.2
+  "secs": 4.1
  },
  {
   "set": "training",
@@ -2155,7 +2155,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.2
+  "secs": 23.3
  },
  {
   "set": "training",
@@ -2180,7 +2180,7 @@
    "visibility": 0.5004
   },
   "method": "birefnet",
-  "secs": 35.6
+  "secs": 26.0
  },
  {
   "set": "training",
@@ -2204,7 +2204,7 @@
    "visibility": 0.0918
   },
   "method": "birefnet",
-  "secs": 24.4
+  "secs": 25.2
  },
  {
   "set": "training",
@@ -2228,7 +2228,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.3
+  "secs": 24.8
  },
  {
   "set": "training",
@@ -2252,7 +2252,7 @@
    "visibility": 0.059
   },
   "method": "birefnet",
-  "secs": 87.0
+  "secs": 89.0
  },
  {
   "set": "training",
@@ -2276,7 +2276,7 @@
    "visibility": 0.7208
   },
   "method": "birefnet",
-  "secs": 24.3
+  "secs": 25.4
  },
  {
   "set": "training",
@@ -2300,7 +2300,7 @@
    "visibility": 0.0027
   },
   "method": "birefnet",
-  "secs": 24.9
+  "secs": 26.0
  },
  {
   "set": "training",
@@ -2344,7 +2344,7 @@
    "visibility": 0.1104
   },
   "method": "alpha",
-  "secs": 3.7
+  "secs": 3.4
  },
  {
   "set": "training",
@@ -2368,7 +2368,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.3
+  "secs": 30.5
  },
  {
   "set": "training",
@@ -2392,7 +2392,7 @@
    "visibility": 0.4579
   },
   "method": "birefnet",
-  "secs": 34.7
+  "secs": 33.9
  },
  {
   "set": "training",
@@ -2416,7 +2416,7 @@
    "visibility": 0.1174
   },
   "method": "birefnet",
-  "secs": 30.4
+  "secs": 24.3
  },
  {
   "set": "training",
@@ -2440,7 +2440,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.8
+  "secs": 34.2
  },
  {
   "set": "training",
@@ -2464,7 +2464,7 @@
    "visibility": 0.0597
   },
   "method": "birefnet",
-  "secs": 71.3
+  "secs": 147.7
  },
  {
   "set": "training",
@@ -2488,7 +2488,7 @@
    "visibility": 0.7559
   },
   "method": "birefnet",
-  "secs": 29.6
+  "secs": 27.8
  },
  {
   "set": "training",
@@ -2512,7 +2512,7 @@
    "visibility": 0.0031
   },
   "method": "birefnet",
-  "secs": 33.1
+  "secs": 27.0
  },
  {
   "set": "training",
@@ -2534,7 +2534,7 @@
    "visibility": 0.0502
   },
   "method": "alpha",
-  "secs": 3.2
+  "secs": 5.7
  },
  {
   "set": "training",
@@ -2558,7 +2558,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.9
+  "secs": 35.9
  },
  {
   "set": "training",
@@ -2582,7 +2582,7 @@
    "visibility": 0.4029
   },
   "method": "birefnet",
-  "secs": 34.9
+  "secs": 50.3
  },
  {
   "set": "training",
@@ -2606,7 +2606,7 @@
    "visibility": 0.0492
   },
   "method": "birefnet",
-  "secs": 30.2
+  "secs": 26.5
  },
  {
   "set": "training",
@@ -2630,7 +2630,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.7
+  "secs": 36.8
  },
  {
   "set": "training",
@@ -2654,7 +2654,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 27.7
+  "secs": 44.7
  },
  {
   "set": "training",
@@ -2678,7 +2678,7 @@
    "visibility": 0.7328
   },
   "method": "birefnet",
-  "secs": 30.2
+  "secs": 38.3
  },
  {
   "set": "training",
@@ -2702,7 +2702,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.1
+  "secs": 37.1
  },
  {
   "set": "training",
@@ -2724,7 +2724,7 @@
    "visibility": 0.135
   },
   "method": "alpha",
-  "secs": 3.0
+  "secs": 3.3
  },
  {
   "set": "training",
@@ -2748,7 +2748,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.7
+  "secs": 21.0
  },
  {
   "set": "training",
@@ -2772,7 +2772,7 @@
    "visibility": 0.359
   },
   "method": "birefnet",
-  "secs": 42.2
+  "secs": 24.9
  },
  {
   "set": "training",
@@ -2796,7 +2796,7 @@
    "visibility": 0.1282
   },
   "method": "birefnet",
-  "secs": 38.1
+  "secs": 23.3
  },
  {
   "set": "training",
@@ -2820,7 +2820,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.2
+  "secs": 21.2
  },
  {
   "set": "training",
@@ -2844,7 +2844,7 @@
    "visibility": 0.0601
   },
   "method": "birefnet",
-  "secs": 34.0
+  "secs": 24.0
  },
  {
   "set": "training",
@@ -2868,7 +2868,7 @@
    "visibility": 0.7399
   },
   "method": "birefnet",
-  "secs": 41.5
+  "secs": 22.6
  },
  {
   "set": "training",
@@ -2892,7 +2892,7 @@
    "visibility": 0.0035
   },
   "method": "birefnet",
-  "secs": 40.8
+  "secs": 21.4
  },
  {
   "set": "training",
@@ -2914,7 +2914,7 @@
    "visibility": 0.0944
   },
   "method": "alpha",
-  "secs": 5.6
+  "secs": 6.4
  },
  {
   "set": "training",
@@ -2938,7 +2938,7 @@
    "visibility": 0.0001
   },
   "method": "birefnet",
-  "secs": 45.2
+  "secs": 50.7
  },
  {
   "set": "training",
@@ -2962,7 +2962,7 @@
    "visibility": 0.3238
   },
   "method": "birefnet",
-  "secs": 47.8
+  "secs": 36.0
  },
  {
   "set": "training",
@@ -2986,7 +2986,7 @@
    "visibility": 0.087
   },
   "method": "birefnet",
-  "secs": 49.4
+  "secs": 46.1
  },
  {
   "set": "training",
@@ -3010,7 +3010,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.3
+  "secs": 38.5
  },
  {
   "set": "training",
@@ -3034,7 +3034,7 @@
    "visibility": 0.0212
   },
   "method": "birefnet",
-  "secs": 41.7
+  "secs": 34.0
  },
  {
   "set": "training",
@@ -3058,7 +3058,7 @@
    "visibility": 0.762
   },
   "method": "birefnet",
-  "secs": 50.2
+  "secs": 36.8
  },
  {
   "set": "training",
@@ -3082,7 +3082,7 @@
    "visibility": 0.0009
   },
   "method": "birefnet",
-  "secs": 49.6
+  "secs": 36.7
  },
  {
   "set": "training",
@@ -3104,7 +3104,7 @@
    "visibility": 0.0295
   },
   "method": "alpha",
-  "secs": 4.3
+  "secs": 4.2
  },
  {
   "set": "training",
@@ -3128,7 +3128,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.9
+  "secs": 43.9
  },
  {
   "set": "training",
@@ -3152,7 +3152,7 @@
    "visibility": 0.3348
   },
   "method": "birefnet",
-  "secs": 33.1
+  "secs": 42.0
  },
  {
   "set": "training",
@@ -3176,7 +3176,7 @@
    "visibility": 0.0213
   },
   "method": "birefnet",
-  "secs": 31.7
+  "secs": 44.9
  },
  {
   "set": "training",
@@ -3200,7 +3200,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.1
+  "secs": 42.9
  },
  {
   "set": "training",
@@ -3224,7 +3224,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 35.8
+  "secs": 30.4
  },
  {
   "set": "training",
@@ -3248,7 +3248,7 @@
    "visibility": 0.7438
   },
   "method": "birefnet",
-  "secs": 37.7
+  "secs": 49.8
  },
  {
   "set": "training",
@@ -3272,7 +3272,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 37.3
+  "secs": 51.0
  },
  {
   "set": "training",
@@ -3294,7 +3294,7 @@
    "visibility": 0.0273
   },
   "method": "alpha",
-  "secs": 3.8
+  "secs": 4.0
  },
  {
   "set": "training",
@@ -3318,7 +3318,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.0
+  "secs": 25.5
  },
  {
   "set": "training",
@@ -3342,7 +3342,7 @@
    "visibility": 0.3438
   },
   "method": "birefnet",
-  "secs": 32.3
+  "secs": 31.5
  },
  {
   "set": "training",
@@ -3366,7 +3366,7 @@
    "visibility": 0.024
   },
   "method": "birefnet",
-  "secs": 33.9
+  "secs": 25.2
  },
  {
   "set": "training",
@@ -3390,7 +3390,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.7
+  "secs": 25.8
  },
  {
   "set": "training",
@@ -3414,7 +3414,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 23.0
+  "secs": 28.3
  },
  {
   "set": "training",
@@ -3438,7 +3438,7 @@
    "visibility": 0.7236
   },
   "method": "birefnet",
-  "secs": 32.3
+  "secs": 26.1
  },
  {
   "set": "training",
@@ -3462,7 +3462,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.1
+  "secs": 24.9
  },
  {
   "set": "training",
@@ -3484,7 +3484,7 @@
    "visibility": 0.0459
   },
   "method": "alpha",
-  "secs": 3.6
+  "secs": 3.8
  },
  {
   "set": "training",
@@ -3508,7 +3508,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.7
+  "secs": 36.6
  },
  {
   "set": "training",
@@ -3532,7 +3532,7 @@
    "visibility": 0.3111
   },
   "method": "birefnet",
-  "secs": 33.1
+  "secs": 34.4
  },
  {
   "set": "training",
@@ -3556,7 +3556,7 @@
    "visibility": 0.0391
   },
   "method": "birefnet",
-  "secs": 26.1
+  "secs": 32.8
  },
  {
   "set": "training",
@@ -3580,7 +3580,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.7
+  "secs": 37.9
  },
  {
   "set": "training",
@@ -3604,7 +3604,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.1
+  "secs": 23.8
  },
  {
   "set": "training",
@@ -3628,7 +3628,7 @@
    "visibility": 0.7123
   },
   "method": "birefnet",
-  "secs": 27.8
+  "secs": 30.2
  },
  {
   "set": "training",
@@ -3652,7 +3652,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.5
+  "secs": 26.0
  },
  {
   "set": "training",
@@ -3674,7 +3674,7 @@
    "visibility": 0.0782
   },
   "method": "alpha",
-  "secs": 4.9
+  "secs": 4.6
  },
  {
   "set": "training",
@@ -3696,7 +3696,7 @@
    "visibility": 0.0597
   },
   "method": "birefnet",
-  "secs": 27.1
+  "secs": 27.2
  },
  {
   "set": "training",
@@ -3720,7 +3720,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 27.7
+  "secs": 27.9
  },
  {
   "set": "training",
@@ -3744,7 +3744,7 @@
    "visibility": 0.221
   },
   "method": "birefnet",
-  "secs": 30.2
+  "secs": 31.2
  },
  {
   "set": "training",
@@ -3768,7 +3768,7 @@
    "visibility": 0.1196
   },
   "method": "birefnet",
-  "secs": 27.7
+  "secs": 30.1
  },
  {
   "set": "training",
@@ -3792,7 +3792,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.9
+  "secs": 29.7
  },
  {
   "set": "training",
@@ -3816,7 +3816,7 @@
    "visibility": 0.0461
   },
   "method": "birefnet",
-  "secs": 30.1
+  "secs": 26.0
  },
  {
   "set": "training",
@@ -3840,7 +3840,7 @@
    "visibility": 0.7506
   },
   "method": "birefnet",
-  "secs": 37.1
+  "secs": 35.0
  },
  {
   "set": "training",
@@ -3864,7 +3864,7 @@
    "visibility": 0.0076
   },
   "method": "birefnet",
-  "secs": 33.6
+  "secs": 25.9
  },
  {
   "set": "training",
@@ -3886,7 +3886,7 @@
    "visibility": 0.0
   },
   "method": "alpha",
-  "secs": 2.7
+  "secs": 1.7
  },
  {
   "set": "training",
@@ -3910,7 +3910,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 36.5
+  "secs": 21.1
  },
  {
   "set": "training",
@@ -3934,7 +3934,7 @@
    "visibility": 0.0469
   },
   "method": "birefnet",
-  "secs": 40.9
+  "secs": 24.4
  },
  {
   "set": "training",
@@ -3958,7 +3958,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.1
+  "secs": 20.8
  },
  {
   "set": "training",
@@ -3982,7 +3982,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.1
+  "secs": 20.7
  },
  {
   "set": "training",
@@ -4006,7 +4006,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 35.0
+  "secs": 19.6
  },
  {
   "set": "training",
@@ -4030,7 +4030,7 @@
    "visibility": 0.732
   },
   "method": "birefnet",
-  "secs": 40.7
+  "secs": 25.8
  },
  {
   "set": "training",
@@ -4054,7 +4054,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 35.7
+  "secs": 28.6
  },
  {
   "set": "training",
@@ -4098,7 +4098,7 @@
    "visibility": 0.0045
   },
   "method": "birefnet",
-  "secs": 43.0
+  "secs": 37.2
  },
  {
   "set": "training",
@@ -4122,7 +4122,7 @@
    "visibility": 0.0021
   },
   "method": "birefnet",
-  "secs": 44.2
+  "secs": 31.2
  },
  {
   "set": "training",
@@ -4146,7 +4146,7 @@
    "visibility": 0.1775
   },
   "method": "birefnet",
-  "secs": 44.2
+  "secs": 41.3
  },
  {
   "set": "training",
@@ -4170,7 +4170,7 @@
    "visibility": 0.0043
   },
   "method": "birefnet",
-  "secs": 45.1
+  "secs": 34.6
  },
  {
   "set": "training",
@@ -4194,7 +4194,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 44.6
+  "secs": 41.3
  },
  {
   "set": "training",
@@ -4218,7 +4218,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 44.0
+  "secs": 33.2
  },
  {
   "set": "training",
@@ -4242,7 +4242,7 @@
    "visibility": 0.6716
   },
   "method": "birefnet",
-  "secs": 44.7
+  "secs": 26.3
  },
  {
   "set": "training",
@@ -4266,7 +4266,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 44.8
+  "secs": 39.5
  },
  {
   "set": "training",
@@ -4288,7 +4288,7 @@
    "visibility": 0.0492
   },
   "method": "birefnet",
-  "secs": 31.5
+  "secs": 43.3
  },
  {
   "set": "training",
@@ -4312,7 +4312,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 36.9
+  "secs": 41.2
  },
  {
   "set": "training",
@@ -4336,7 +4336,7 @@
    "visibility": 0.2189
   },
   "method": "birefnet",
-  "secs": 30.8
+  "secs": 42.2
  },
  {
   "set": "training",
@@ -4360,7 +4360,7 @@
    "visibility": 0.1139
   },
   "method": "birefnet",
-  "secs": 28.5
+  "secs": 38.8
  },
  {
   "set": "training",
@@ -4384,7 +4384,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.6
+  "secs": 41.5
  },
  {
   "set": "training",
@@ -4408,7 +4408,7 @@
    "visibility": 0.0351
   },
   "method": "birefnet",
-  "secs": 29.9
+  "secs": 40.7
  },
  {
   "set": "training",
@@ -4432,7 +4432,7 @@
    "visibility": 0.7701
   },
   "method": "birefnet",
-  "secs": 37.6
+  "secs": 40.2
  },
  {
   "set": "training",
@@ -4456,7 +4456,7 @@
    "visibility": 0.0026
   },
   "method": "birefnet",
-  "secs": 37.9
+  "secs": 34.2
  },
  {
   "set": "training",
@@ -4478,7 +4478,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.7
+  "secs": 22.8
  },
  {
   "set": "training",
@@ -4502,7 +4502,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 25.4
+  "secs": 32.0
  },
  {
   "set": "training",
@@ -4526,7 +4526,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 28.0
+  "secs": 24.5
  },
  {
   "set": "training",
@@ -4550,7 +4550,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.8
+  "secs": 30.6
  },
  {
   "set": "training",
@@ -4574,7 +4574,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 26.2
+  "secs": 28.0
  },
  {
   "set": "training",
@@ -4598,7 +4598,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 26.6
+  "secs": 25.3
  },
  {
   "set": "training",
@@ -4622,7 +4622,7 @@
    "visibility": 0.7087
   },
   "method": "birefnet",
-  "secs": 29.3
+  "secs": 26.8
  },
  {
   "set": "training",
@@ -4646,7 +4646,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.8
+  "secs": 24.0
  },
  {
   "set": "training",
@@ -4668,7 +4668,7 @@
    "visibility": 0.0019
   },
   "method": "alpha",
-  "secs": 2.9
+  "secs": 2.8
  },
  {
   "set": "training",
@@ -4692,7 +4692,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.7
+  "secs": 41.6
  },
  {
   "set": "training",
@@ -4716,7 +4716,7 @@
    "visibility": 0.3024
   },
   "method": "birefnet",
-  "secs": 35.5
+  "secs": 38.7
  },
  {
   "set": "training",
@@ -4740,7 +4740,7 @@
    "visibility": 0.0137
   },
   "method": "birefnet",
-  "secs": 27.0
+  "secs": 32.7
  },
  {
   "set": "training",
@@ -4764,7 +4764,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.7
+  "secs": 35.0
  },
  {
   "set": "training",
@@ -4788,7 +4788,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 27.8
+  "secs": 25.6
  },
  {
   "set": "training",
@@ -4812,7 +4812,7 @@
    "visibility": 0.6511
   },
   "method": "birefnet",
-  "secs": 31.5
+  "secs": 33.2
  },
  {
   "set": "training",
@@ -4836,7 +4836,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.1
+  "secs": 27.9
  },
  {
   "set": "training",
@@ -4858,7 +4858,7 @@
    "visibility": 0.0
   },
   "method": "alpha",
-  "secs": 3.7
+  "secs": 2.8
  },
  {
   "set": "training",
@@ -4882,7 +4882,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.6
+  "secs": 24.2
  },
  {
   "set": "training",
@@ -4906,7 +4906,7 @@
    "visibility": 0.2297
   },
   "method": "birefnet",
-  "secs": 44.4
+  "secs": 42.0
  },
  {
   "set": "training",
@@ -4930,7 +4930,7 @@
    "visibility": 0.0002
   },
   "method": "birefnet",
-  "secs": 26.7
+  "secs": 27.6
  },
  {
   "set": "training",
@@ -4954,7 +4954,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 28.3
+  "secs": 34.8
  },
  {
   "set": "training",
@@ -4978,7 +4978,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.5
+  "secs": 32.0
  },
  {
   "set": "training",
@@ -5002,7 +5002,7 @@
    "visibility": 0.6192
   },
   "method": "birefnet",
-  "secs": 30.8
+  "secs": 25.8
  },
  {
   "set": "training",
@@ -5026,7 +5026,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.7
+  "secs": 26.2
  },
  {
   "set": "training",
@@ -5048,7 +5048,7 @@
    "visibility": 0.0
   },
   "method": "alpha",
-  "secs": 2.8
+  "secs": 2.7
  },
  {
   "set": "training",
@@ -5070,7 +5070,7 @@
    "visibility": 0.009
   },
   "method": "alpha",
-  "secs": 3.7
+  "secs": 4.1
  },
  {
   "set": "training",
@@ -5094,7 +5094,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 41.3
+  "secs": 21.9
  },
  {
   "set": "training",
@@ -5118,7 +5118,7 @@
    "visibility": 0.4055
   },
   "method": "birefnet",
-  "secs": 43.2
+  "secs": 30.9
  },
  {
   "set": "training",
@@ -5142,7 +5142,7 @@
    "visibility": 0.0201
   },
   "method": "birefnet",
-  "secs": 39.6
+  "secs": 21.0
  },
  {
   "set": "training",
@@ -5166,7 +5166,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 37.8
+  "secs": 25.6
  },
  {
   "set": "training",
@@ -5190,7 +5190,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.6
+  "secs": 24.6
  },
  {
   "set": "training",
@@ -5214,7 +5214,7 @@
    "visibility": 0.6447
   },
   "method": "birefnet",
-  "secs": 41.1
+  "secs": 23.7
  },
  {
   "set": "training",
@@ -5238,7 +5238,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.4
+  "secs": 26.8
  },
  {
   "set": "training",
@@ -5284,7 +5284,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 34.4
+  "secs": 32.4
  },
  {
   "set": "training",
@@ -5308,7 +5308,7 @@
    "visibility": 0.0151
   },
   "method": "birefnet",
-  "secs": 51.3
+  "secs": 39.7
  },
  {
   "set": "training",
@@ -5332,7 +5332,7 @@
    "visibility": 0.0003
   },
   "method": "birefnet",
-  "secs": 38.0
+  "secs": 33.1
  },
  {
   "set": "training",
@@ -5356,7 +5356,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 47.9
+  "secs": 30.4
  },
  {
   "set": "training",
@@ -5380,7 +5380,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 42.2
+  "secs": 46.7
  },
  {
   "set": "training",
@@ -5404,7 +5404,7 @@
    "visibility": 0.7584
   },
   "method": "birefnet",
-  "secs": 40.9
+  "secs": 35.0
  },
  {
   "set": "training",
@@ -5428,7 +5428,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 41.3
+  "secs": 28.8
  },
  {
   "set": "training",
@@ -5450,7 +5450,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 24.9
+  "secs": 23.4
  },
  {
   "set": "training",
@@ -5472,7 +5472,7 @@
    "visibility": 0.2461
   },
   "method": "birefnet",
-  "secs": 38.3
+  "secs": 34.9
  },
  {
   "set": "training",
@@ -5496,7 +5496,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.6
+  "secs": 45.9
  },
  {
   "set": "training",
@@ -5520,7 +5520,7 @@
    "visibility": 0.3033
   },
   "method": "birefnet",
-  "secs": 37.3
+  "secs": 30.5
  },
  {
   "set": "training",
@@ -5544,7 +5544,7 @@
    "visibility": 0.2707
   },
   "method": "birefnet",
-  "secs": 37.7
+  "secs": 40.1
  },
  {
   "set": "training",
@@ -5568,7 +5568,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.9
+  "secs": 34.0
  },
  {
   "set": "training",
@@ -5592,7 +5592,7 @@
    "visibility": 0.1079
   },
   "method": "birefnet",
-  "secs": 38.9
+  "secs": 33.2
  },
  {
   "set": "training",
@@ -5616,7 +5616,7 @@
    "visibility": 0.8047
   },
   "method": "birefnet",
-  "secs": 39.1
+  "secs": 33.0
  },
  {
   "set": "training",
@@ -5640,7 +5640,7 @@
    "visibility": 0.0161
   },
   "method": "birefnet",
-  "secs": 41.1
+  "secs": 34.1
  },
  {
   "set": "training",
@@ -5662,7 +5662,7 @@
    "visibility": 0.137
   },
   "method": "birefnet",
-  "secs": 31.1
+  "secs": 23.7
  },
  {
   "set": "training",
@@ -5686,7 +5686,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 28.3
+  "secs": 24.1
  },
  {
   "set": "training",
@@ -5710,7 +5710,7 @@
    "visibility": 0.4698
   },
   "method": "birefnet",
-  "secs": 28.8
+  "secs": 22.9
  },
  {
   "set": "training",
@@ -5734,7 +5734,7 @@
    "visibility": 0.27
   },
   "method": "birefnet",
-  "secs": 28.6
+  "secs": 24.0
  },
  {
   "set": "training",
@@ -5758,7 +5758,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.4
+  "secs": 23.5
  },
  {
   "set": "training",
@@ -5782,7 +5782,7 @@
    "visibility": 0.1702
   },
   "method": "birefnet",
-  "secs": 29.9
+  "secs": 23.2
  },
  {
   "set": "training",
@@ -5806,7 +5806,7 @@
    "visibility": 0.7707
   },
   "method": "birefnet",
-  "secs": 27.8
+  "secs": 25.0
  },
  {
   "set": "training",
@@ -5830,7 +5830,7 @@
    "visibility": 0.013
   },
   "method": "birefnet",
-  "secs": 27.0
+  "secs": 22.8
  },
  {
   "set": "training",
@@ -5852,7 +5852,7 @@
    "visibility": 0.1369
   },
   "method": "birefnet",
-  "secs": 24.9
+  "secs": 27.1
  },
  {
   "set": "training",
@@ -5876,7 +5876,7 @@
    "visibility": 0.0002
   },
   "method": "birefnet",
-  "secs": 24.9
+  "secs": 30.5
  },
  {
   "set": "training",
@@ -5901,7 +5901,7 @@
    "visibility": 0.5597
   },
   "method": "birefnet",
-  "secs": 23.6
+  "secs": 31.5
  },
  {
   "set": "training",
@@ -5925,7 +5925,7 @@
    "visibility": 0.1816
   },
   "method": "birefnet",
-  "secs": 31.7
+  "secs": 30.5
  },
  {
   "set": "training",
@@ -5949,7 +5949,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.4
+  "secs": 31.8
  },
  {
   "set": "training",
@@ -5973,7 +5973,7 @@
    "visibility": 0.0225
   },
   "method": "birefnet",
-  "secs": 23.7
+  "secs": 26.4
  },
  {
   "set": "training",
@@ -5997,7 +5997,7 @@
    "visibility": 0.8233
   },
   "method": "birefnet",
-  "secs": 29.6
+  "secs": 26.7
  },
  {
   "set": "training",
@@ -6021,7 +6021,7 @@
    "visibility": 0.0002
   },
   "method": "birefnet",
-  "secs": 25.2
+  "secs": 24.6
  },
  {
   "set": "training",
@@ -6043,7 +6043,7 @@
    "visibility": 0.1716
   },
   "method": "birefnet",
-  "secs": 34.9
+  "secs": 21.6
  },
  {
   "set": "training",
@@ -6067,7 +6067,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 29.0
+  "secs": 23.2
  },
  {
   "set": "training",
@@ -6091,7 +6091,7 @@
    "visibility": 0.4094
   },
   "method": "birefnet",
-  "secs": 44.9
+  "secs": 26.0
  },
  {
   "set": "training",
@@ -6115,7 +6115,7 @@
    "visibility": 0.2212
   },
   "method": "birefnet",
-  "secs": 33.9
+  "secs": 27.2
  },
  {
   "set": "training",
@@ -6139,7 +6139,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 37.0
+  "secs": 24.5
  },
  {
   "set": "training",
@@ -6163,7 +6163,7 @@
    "visibility": 0.1392
   },
   "method": "birefnet",
-  "secs": 40.5
+  "secs": 24.5
  },
  {
   "set": "training",
@@ -6187,7 +6187,7 @@
    "visibility": 0.8519
   },
   "method": "birefnet",
-  "secs": 42.1
+  "secs": 24.1
  },
  {
   "set": "training",
@@ -6211,7 +6211,7 @@
    "visibility": 0.0219
   },
   "method": "birefnet",
-  "secs": 41.4
+  "secs": 24.3
  },
  {
   "set": "training",
@@ -6233,7 +6233,7 @@
    "visibility": 0.0975
   },
   "method": "birefnet",
-  "secs": 38.3
+  "secs": 26.6
  },
  {
   "set": "training",
@@ -6255,7 +6255,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 37.5
+  "secs": 20.5
  },
  {
   "set": "training",
@@ -6279,7 +6279,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 35.0
+  "secs": 19.2
  },
  {
   "set": "training",
@@ -6303,7 +6303,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.3
+  "secs": 21.0
  },
  {
   "set": "training",
@@ -6327,7 +6327,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 37.7
+  "secs": 20.0
  },
  {
   "set": "training",
@@ -6351,7 +6351,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.3
+  "secs": 20.5
  },
  {
   "set": "training",
@@ -6375,7 +6375,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 32.6
+  "secs": 20.1
  },
  {
   "set": "training",
@@ -6399,7 +6399,7 @@
    "visibility": 0.6975
   },
   "method": "birefnet",
-  "secs": 39.0
+  "secs": 20.1
  },
  {
   "set": "training",
@@ -6423,7 +6423,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 38.5
+  "secs": 22.3
  },
  {
   "set": "training",
@@ -6445,7 +6445,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 42.1
+  "secs": 36.0
  },
  {
   "set": "training",
@@ -6469,7 +6469,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 49.9
+  "secs": 25.1
  },
  {
   "set": "training",
@@ -6493,7 +6493,7 @@
    "visibility": 0.466
   },
   "method": "birefnet",
-  "secs": 44.4
+  "secs": 30.1
  },
  {
   "set": "training",
@@ -6517,7 +6517,7 @@
    "visibility": 0.0004
   },
   "method": "birefnet",
-  "secs": 48.2
+  "secs": 32.2
  },
  {
   "set": "training",
@@ -6541,7 +6541,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 49.3
+  "secs": 25.0
  },
  {
   "set": "training",
@@ -6565,7 +6565,7 @@
    "visibility": 0.0087
   },
   "method": "birefnet",
-  "secs": 44.0
+  "secs": 34.7
  },
  {
   "set": "training",
@@ -6589,7 +6589,7 @@
    "visibility": 0.6549
   },
   "method": "birefnet",
-  "secs": 47.3
+  "secs": 34.4
  },
  {
   "set": "training",
@@ -6613,7 +6613,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 40.4
+  "secs": 27.7
  },
  {
   "set": "training",
@@ -6635,7 +6635,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 41.7
+  "secs": 35.7
  },
  {
   "set": "training",
@@ -6659,7 +6659,7 @@
    "visibility": 0.0025
   },
   "method": "birefnet",
-  "secs": 30.3
+  "secs": 36.5
  },
  {
   "set": "training",
@@ -6684,7 +6684,7 @@
    "visibility": 0.2836
   },
   "method": "birefnet",
-  "secs": 35.2
+  "secs": 32.0
  },
  {
   "set": "training",
@@ -6708,7 +6708,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 33.0
+  "secs": 41.5
  },
  {
   "set": "training",
@@ -6732,7 +6732,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 31.3
+  "secs": 35.8
  },
  {
   "set": "training",
@@ -6757,7 +6757,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 42.3
+  "secs": 49.0
  },
  {
   "set": "training",
@@ -6781,7 +6781,7 @@
    "visibility": 0.6601
   },
   "method": "birefnet",
-  "secs": 28.8
+  "secs": 41.7
  },
  {
   "set": "training",
@@ -6805,7 +6805,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 30.7
+  "secs": 42.2
  },
  {
   "set": "training",
@@ -6827,7 +6827,7 @@
    "visibility": 0.0167
   },
   "method": "birefnet",
-  "secs": 24.6
+  "secs": 24.5
  },
  {
   "set": "training",
@@ -6851,7 +6851,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 23.1
+  "secs": 24.5
  },
  {
   "set": "training",
@@ -6875,7 +6875,7 @@
    "visibility": 0.1933
   },
   "method": "birefnet",
-  "secs": 24.4
+  "secs": 25.7
  },
  {
   "set": "training",
@@ -6899,7 +6899,7 @@
    "visibility": 0.0422
   },
   "method": "birefnet",
-  "secs": 23.2
+  "secs": 23.8
  },
  {
   "set": "training",
@@ -6923,7 +6923,7 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 22.9
+  "secs": 23.5
  },
  {
   "set": "training",
@@ -6947,7 +6947,7 @@
    "visibility": 0.0011
   },
   "method": "birefnet",
-  "secs": 23.4
+  "secs": 25.4
  },
  {
   "set": "training",
@@ -6971,7 +6971,7 @@
    "visibility": 0.6571
   },
   "method": "birefnet",
-  "secs": 22.2
+  "secs": 25.2
  },
  {
   "set": "training",
@@ -6995,6 +6995,6 @@
    "visibility": 0.0
   },
   "method": "birefnet",
-  "secs": 23.2
+  "secs": 28.4
  }
 ]
