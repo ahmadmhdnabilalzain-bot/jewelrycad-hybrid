@@ -16,7 +16,7 @@ Builder: **built** = an engine module builds it · **composed** = built from eng
 | `head.bezel` | head | built | engine/seats.py collet_setting (tube/collet; full bezel = collet with  | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #87 |
 | `head.channel` | head | built | engine/seats.py channel_head (rails + capped ends, girdle grooves, lig | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #90 |
 | `head.cluster` | head | built | engine/seats.py cluster_head (shared prongs by Delaunay) | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  |
-| `head.halo` | head | composed | engine/seats.py cluster_head (centre + melee ring); no dedicated halo  | · | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | #84 |
+| `head.halo` | head | built | engine/seats.py halo_head (centre in its own raised 4/6-prong head over | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #84 |
 | `head.prong` | head | built | engine/seats.py prong_head | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #87 |
 | `head.signet` | head | built | engine/seats.py signet_table (flat / cushion / oval, lofted into the s | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #90 |
 | `head.tension` | head | built | engine/seats.py tension_head + tension_open_angle (shank ends notched  | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #87 #90 |
