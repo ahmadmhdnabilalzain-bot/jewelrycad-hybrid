@@ -34,6 +34,7 @@ def relief_piece(name, m):
     hole = S.find_finger_hole(m)
     sectors, _ = S.detect_sectors(m, hole)
     widths = [w for _, w in sectors]
+    fn = S.figure_relief_fn(m, hole, sectors)
     row = {'piece': name, 'id_bench': round(hole.id_mm, 4), 'sectors': sectors, 'ref_id': round(S.REF_ID_MM, 3),
            'sizes': []}
     print(name, row, flush=True)
@@ -44,8 +45,10 @@ def relief_piece(name, m):
         old = S.resize_shank(m, tgt, style=style, open_=open_)  # the #119 run: from the benchmark scale
         r['bench_relief'] = round(S.measured_relief(m, old), 3)
         r['bench_err'] = round(old.metadata['resize']['id_measured'] - tgt, 4)
-        r['predicted_bench'] = round(S.sector_relief(hole.id_mm / 2, tgt / 2, max(widths, default=0)), 3)
-        s = S.nominal_scale_id(tgt, widths)
+        r['predicted_bench'] = round(fn(hole.id_mm, tgt), 3)
+        r['scale_id_worst_case'] = round(S.nominal_scale_id(tgt, widths), 4)  # sector_relief alone
+        s = S.nominal_scale_id(tgt, relief_fn=fn)
+        r['predicted'] = round(fn(s, tgt), 3)
         m1 = scaled(m, hole, s)
         r['scale_id'] = round(s, 4)
         r['figure_vs_ref'] = round(s / S.REF_ID_MM, 4)  # 1.0 = the figure at the reference size

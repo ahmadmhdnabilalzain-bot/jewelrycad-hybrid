@@ -2,7 +2,8 @@
 items 3, 2 and 1; offline, plain asserts). Run: uv run python engine/test_shank_figures.py
 
 1. Relief: sector_relief is 0 for no rigid sector and grows with the sector width and the size change;
-   nominal_scale_id keeps the reference size when the relief allows and otherwise lands exactly on the limit.
+   nominal_scale_id keeps the reference size when the relief allows and otherwise lands exactly on the limit;
+   figure_relief_fn (the piece's own sectors) bounds the relief an actual resize leaves.
 2. Two bores: a synthetic two-finger ring (two bands sharing a wall, one head across both) built at US 7 + US 7,
    scaled by two_bore_scale and resized to US 7.5 + US 6.5: each bore within +-0.05 mm (also re-measured from
    scratch), the band's seam with the head moved < 0.3 mm, one watertight body.
@@ -36,6 +37,25 @@ for tgt in (US[5], US[7], US[12]):
         assert abs(rel - S.RELIEF_MAX_MM) < 1e-3  # pulled toward the order only as far as needed
     print(f'relief: order {tgt:.2f} -> scale the figure to {s:.3f} (ref {S.REF_ID_MM:.2f}), relief {rel:.3f}')
 assert S.nominal_scale_id(US[12], []) == S.REF_ID_MM  # nothing rigid: the reference size
+
+# the piece's own prediction (figure_relief_fn): a between-the-finger ring with big terminals, built at the
+# reference size and ordered at US 12: the policy lands between the reference and the order, the predicted relief
+# is within the limit and bounds the relief the actual resize leaves (the finger circle re-centres toward the figure)
+t0 = time.time()
+fig = S.make_open_shank(S.REF_ID_MM, 'between', terminal_r=3.2)
+hole = S.find_finger_hole(fig)
+fn = S.figure_relief_fn(fig, hole)
+s = S.nominal_scale_id(US[12], relief_fn=fn)
+assert S.REF_ID_MM < s < US[12] and fn(s, US[12]) <= S.RELIEF_MAX_MM + 1e-6, s
+assert fn(S.REF_ID_MM, US[12]) > S.RELIEF_MAX_MM  # resized straight from the reference it would float
+big = fig.copy()
+big.apply_translation(-hole.center)
+big.apply_scale(s / hole.id_mm)
+out = S.resize_shank(big, US[12], open_=True)
+got = S.measured_relief(big, out)
+print(f'figure: scale to {s:.3f} for US 12, predicted relief {fn(s, US[12]):.3f}, measured {got:.3f}  '
+      f'{time.time() - t0:.0f} s')
+assert got <= fn(s, US[12]) + 0.05 and abs(out.metadata['resize']['id_measured'] - US[12]) <= 0.05
 
 # 2. two bores
 t0 = time.time()

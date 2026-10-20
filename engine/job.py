@@ -349,9 +349,10 @@ def step_canonicalise(mesh, target_id, spec=None):
         elif sh.open or sh.style in S.STYLE_FAMILY:
             try:
                 hole = S.find_finger_hole(out)
-                widths = [w for _, w in S.detect_sectors(out, hole)[0]]
-                goal, rep['scale_policy'] = S.nominal_scale_id(target_id, widths), 'nominal'
-                rep['rigid_widths_deg'] = widths
+                sectors = S.detect_sectors(out, hole)[0]
+                fn = S.figure_relief_fn(out, hole, sectors)
+                goal, rep['scale_policy'] = S.nominal_scale_id(target_id, relief_fn=fn), 'nominal'
+                rep.update(rigid_sectors=sectors, predicted_relief_mm=round(fn(goal, target_id), 3))
             except ValueError:
                 pass
     k = goal / rep['id_mm']

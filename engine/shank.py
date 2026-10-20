@@ -1240,13 +1240,16 @@ def sector_relief(r0, r1, width_deg, n=181):
     return float((np.hypot(qh + lift, qs) - r1).max())
 
 
-def nominal_scale_id(target_id_mm, widths_deg, ref_id_mm=REF_ID_MM, relief_max_mm=RELIEF_MAX_MM):
+def nominal_scale_id(target_id_mm, widths_deg=(), ref_id_mm=REF_ID_MM, relief_max_mm=RELIEF_MAX_MM, relief_fn=None):
     """The finger-hole ID to scale an AI piece to before the shank is resized to target_id_mm: as close to the
-    reference size as the widest rigid sector allows (its sector_relief at the target <= relief_max_mm).
-    No sectors (everything bends): the reference itself."""
+    reference size as the relief allows (<= relief_max_mm). relief_fn (figure_relief_fn of the actual piece) gives
+    the relief its sectors would really get; without it, the worst case of the widest rigid sector (sector_relief:
+    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself."""
     w = max(widths_deg, default=0.0)
 
     def rel(s):
+        if relief_fn is not None:
+            return relief_fn(s, target_id_mm)
         return sector_relief(s / 2, target_id_mm / 2, w)
     if rel(ref_id_mm) <= relief_max_mm:
         return float(ref_id_mm)
@@ -1255,6 +1258,46 @@ def nominal_scale_id(target_id_mm, widths_deg, ref_id_mm=REF_ID_MM, relief_max_m
         mid = 0.5 * (ok + bad)
         ok, bad = (mid, bad) if rel(mid) <= relief_max_mm else (ok, mid)
     return ok
+
+
+def figure_relief_fn(mesh, hole=None, sectors=None, touch_mm=0.3, bin_deg=2.0, cap=60_000):
+    """relief(scale_id, target_id): the relief resize_open would add (measured_relief's definition) if the piece
+    were scaled about its bore centre to finger ID scale_id and then resized to target_id, predicted from the rigid
+    sectors' own vertices (resize_open's lift, then the touching bins' innermost metal). Cheap: no resize is run."""
+    hole = hole or find_finger_hole(mesh)
+    if sectors is None:
+        sectors, _ = detect_sectors(mesh, hole)
+    V = np.asarray(mesh.vertices, float)
+    phi, r, _, _ = _polar(V, hole)
+    theta = np.degrees(phi) % 360
+    sec = _locate(theta, sectors)
+    r0 = hole.id_mm / 2
+    data = []
+    rng = np.random.default_rng(0)
+    for i, (a, w) in enumerate(sectors):
+        idx = np.flatnonzero(sec == i)
+        if len(idx) > cap:
+            idx = rng.choice(idx, cap, replace=False)
+        c = math.radians(a + w / 2)
+        rel = phi[idx] - c
+        k = ((theta[idx] / bin_deg).astype(int))
+        data.append((r[idx] * np.cos(rel), r[idx] * np.sin(rel), r[idx], k, a + w / 2))
+
+    def relief(scale_id, target_id):
+        f = scale_id / (2 * r0)
+        rs0, r1 = r0 * f, target_id / 2
+        worst = 0.0
+        for qh, qs, rr, k, mid in data:
+            qh, qs, rr = qh * f, qs * f, rr * f
+            hp = np.abs(qs) < r1
+            need = float((np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp]).max()) if hp.any() else -np.inf
+            L = max(r1 - rs0, need)
+            r_out = np.hypot(qh + L, qs)
+            for b in np.unique(k[rr < rs0 + touch_mm]):
+                sel = k == b
+                worst = max(worst, float((r_out[sel].min() - r1) - (rr[sel].min() - rs0)))
+        return worst
+    return relief
 
 
 def measured_relief(src, out, hole1=None, touch_mm=0.3, bin_deg=2.0):
@@ -1459,6 +1502,7 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
     u, v = _plane_frame(a, hole.head)
     rt, rf = target_id_mm / 2, hole.id_mm / 2
     t_eff = max(thick, rf - rt + bite)
+    t_eff = thick if t_eff < thick + 0.01 else t_eff  # within 0.01: the figure is where liner_scale_id put it
     P = _surface_points(mesh, spacing=0.1, cap=300_000)
     q = P - hole.center
     z = q @ a
@@ -1497,6 +1541,6 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
         trimmed = float(mesh.volume - fig.volume)
     out = union([fig, liner])
     rep = dict(figure_id_mm=round(2 * rf, 4), target_id_mm=target_id_mm, liner_t=round(t_eff, 3),
-               thickened=bool(t_eff > thick + 1e-9), liner_w=round(w, 3), trimmed_mm3=round(trimmed, 3),
+               thickened=bool(t_eff > thick), liner_w=round(w, 3), trimmed_mm3=round(trimmed, 3),
                liner_mm3=round(float(liner.volume), 3))
     return out, rep
