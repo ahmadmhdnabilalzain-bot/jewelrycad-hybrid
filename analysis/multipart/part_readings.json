@@ -140,7 +140,8 @@
      "detail": "pavé panther head with the pavé ribbon collar; the rigid fused tassel bars are cut away",
      "pave": {
       "stone_mm": 1.1,
-      "above": 0.15
+      "above": 0.15,
+      "front_only": true
      }
     },
     {

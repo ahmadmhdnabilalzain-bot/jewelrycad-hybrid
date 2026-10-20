@@ -898,6 +898,9 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
 
 # --- 9. Pavé on the sculpted part (engine/surface_pave.py, #95) ---------------------------------------------
 
+PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebuilt (the bumps are cleared anyway)
+
+
 def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, front_only: bool = False,
                   skin: float = 0.9) -> tuple[m3d.Manifold, list, dict]:
     """Rebuild the pavé Tripo melted on a sculpted head (surface_pave: rules-only packing on the curved surface,
@@ -905,6 +908,9 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     `above` × the part's height from its bottom (leaving the bottom band where the eyes go), the front half only
     with `front_only`. Returns (paved manifold, export.Stone list, the surface_pave report)."""
     import surface_pave as SP
+    if man.num_tri() > PAVE_FACES:  # a 500 k-face Tripo head ran a 32 GB runner out of memory (#68 run 7)
+        import repair as R
+        man, _ = R.decimate_clean(man, PAVE_FACES)
     tm = S.manifold_to_trimesh(man)
     lo, hi = tm.bounds
     c = (lo + hi) / 2
