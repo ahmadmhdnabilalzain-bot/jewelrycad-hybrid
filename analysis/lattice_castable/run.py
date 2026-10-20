@@ -16,8 +16,10 @@ of the result next to the photo. Results: <out>/<piece>.json, <out>/<piece>_fixe
 Fix chain (engine/lattice.py):
 1. enforce_gauges: the skeleton of the AI's own lattice, every bar raised to its class (infill 0.28,
    outline 0.62); the pattern, the cells and the silhouette are the AI's.
-2. bridge_bodies: parts of one design cut apart (H7's inner flower) re-joined by infill wire.
-3. widen_necks, only when castability's flow check fails: repeated masses on thin necks (CB02's tiles)
+2. pad_thin: fins, tips and rims still under the floor on castability's own thickness field get a
+   floor-gauge ball on their medial centre.
+3. bridge_bodies: parts of one design cut apart (H7's inner flower) re-joined by infill wire.
+4. widen_necks, only when castability's flow check fails: repeated masses on thin necks (CB02's tiles)
    get a continuous inner spine along the skeleton.
 
 Training references (designer files, production-proven):
@@ -83,6 +85,7 @@ def fix(man, cfg, out_dir, name, kind):
     t = time.time()
     man, steps['enforce_gauges'] = L.enforce_gauges(man, pitch=cfg['pitch'], max_class=cfg['max_class'])
     steps['enforce_gauges']['seconds'] = round(time.time() - t, 1)
+    man, steps['pad_thin'] = L.pad_thin(man)
     if len(man.decompose()) > 1 and cfg.get('bridge', True):
         man, steps['bridge_bodies'] = L.bridge_bodies(man, max_gap=cfg.get('max_gap', 1.0))
     path = out_dir / f'{name}_fixed.stl'
@@ -109,6 +112,7 @@ def run_bench(cid, data, out):
     res['after'].update(shape(man))
     res['census_after'] = census(man)
     tm = seats.manifold_to_trimesh(man)
+    compare_sheet(seats.manifold_to_trimesh(man0), tm, out / f'{cid}_compare.jpg', cid)
     info = B.judge_sheet(tm, B.photo_of(data, cid), out / f'{cid}_sheet.jpg', f'{cid} (gauges enforced)')
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
     return res
@@ -130,6 +134,7 @@ def run_h7(data, out):
     man, res['steps'], res['after'] = fix(one, H7, out, 'H7', H7['kind'])
     res['after'].update(shape(man))
     res['census_after'] = census(man)
+    compare_sheet(seats.manifold_to_trimesh(one), seats.manifold_to_trimesh(man), out / 'H7_compare.jpg', 'H7 drop')
     return res
 
 
@@ -197,3 +202,21 @@ def main(argv):
 
 if __name__ == '__main__':
     main(sys.argv)
+
+
+def compare_sheet(before, after, path, label, views=((0, 0, 0), (35, 25, 0), (0, 80, 0)), px=420):
+    """Before (top row) and after (bottom row) point-splat renders, same frame and views (judge.py)."""
+    from PIL import Image, ImageDraw
+    import judge as J
+    imgs = []
+    pts0, _ = J.sample_surface(before, int(6 * px * px), 0)
+    c = pts0.mean(0)
+    for mesh in (before, after):
+        pts, nrm = J.sample_surface(mesh, int(6 * px * px), 0)
+        imgs.append([Image.fromarray(J.render_points(pts - c, nrm, J.view_rotation(*v), px)[0]) for v in views])
+    canvas = Image.new('RGB', (px * len(views), 2 * px + 24), 'white')
+    for r, row in enumerate(imgs):
+        for i, im in enumerate(row):
+            canvas.paste(im, (i * px, 24 + r * px))
+    ImageDraw.Draw(canvas).text((6, 6), f'{label}: top = before, bottom = after (front, 3/4, top)', fill='black')
+    canvas.save(path, quality=90)

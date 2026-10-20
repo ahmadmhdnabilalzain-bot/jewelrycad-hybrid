@@ -8,6 +8,7 @@
 3. Two 2.2 mm tiles on a 0.5 neck (CB02's scale tiles): widen_necks feeds the far tile through its
    neighbour (neck ≥ tile / 1.3), so castability's flow check no longer asks for a feeder per tile.
 4. A part cut off by a 0.4 gap (H7's inner flower) is re-joined by bridge_bodies at the infill gauge.
+5. A 0.1 fin the voxel skeleton cannot see is padded to the floor by pad_thin (castability's own field).
 """
 
 import sys
@@ -90,10 +91,17 @@ def main():
     _, rep4 = L.bridge_bodies(a + b, max_gap=1.0)
     assert rep4["bodies_before"] == 2 and rep4["bodies_after"] == 1 and rep4["links"] >= 1, rep4
 
+    # 5. a 0.1 fin on a block (a rim the skeleton cannot see): pad_thin brings it to the floor
+    fin = m3d.Manifold.cube([4, 4, 2], True) + m3d.Manifold.cube([3, 0.1, 1.5], True).translate([0, 0, 1.6])
+    out5, rep5 = L.pad_thin(fin)
+    r5, _ = cast(out5)
+    assert rep5["balls"] > 0 and r5["checks"]["thickness"]["thin_area_mm2"]["below_warn"] == 0, (rep5, r5["checks"]["thickness"])
+    assert len(out5.decompose()) == 1
+
     print(f"lattice gauge OK: planted 0.14 → p5 {np.percentile(t, 5):.3f} / p50 {np.median(t):.3f} "
           f"(genus {g0} kept, thickness {rep0['checks']['thickness']['verdict']} → pass); 0.48 bar → "
           f"{np.median(t2):.3f}; tiles on a 0.5 neck: feeders {f3['extremes']['hot_feeders']} → "
-          f"{f4['extremes']['hot_feeders']}, porosity risks {f3['n_porosity_risk']} → 0; bridged {rep4['links']} links")
+          f"{f4['extremes']['hot_feeders']}, porosity risks {f3['n_porosity_risk']} → 0; bridged {rep4['links']} links; 0.1 fin padded with {rep5['balls']} balls")
 
 
 if __name__ == "__main__":

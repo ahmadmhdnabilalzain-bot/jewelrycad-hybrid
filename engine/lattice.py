@@ -325,6 +325,8 @@ def wire(points, diameter: float) -> m3d.Manifold:
         return m3d.Manifold.hull_points((points[0] + S).tolist())
     parts = [m3d.Manifold.hull_points(np.concatenate([a + S, b + S]).tolist())
              for a, b in zip(points[:-1], points[1:]) if np.linalg.norm(b - a) > 1e-6]
+    if not parts:
+        return m3d.Manifold.hull_points((points[0] + S).tolist())
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
 
 
@@ -843,3 +845,31 @@ def bridge_bodies(man: m3d.Manifold, max_gap: float = 1.0, gauge: float = GAUGES
     out = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
     rep["bodies_after"] = len([b for b in out.decompose() if b.volume() > 1e-3])
     return out, rep
+
+
+
+def pad_thin(man: m3d.Manifold, gauge: float = GAUGES["infill"], below: float = GAUGES["floor"],
+             max_points: int = 1_500_000):
+    """Second pass after enforce_gauges, on castability's own thickness field: wherever a surface sample
+    is still under `below` (fins, tips and rims the voxel skeleton is too coarse to see), a ball of Ø
+    `gauge` goes on its medial centre (the inscribed ball's centre, castability.thickness_field), so the
+    section there reads at least `gauge`. Returns (manifold, report)."""
+    import castability as CA
+    bodies = [b for b in man.decompose() if b.volume() > 1e-3]
+    F = CA.thickness_field(bodies, max_points=max_points)
+    thin = F["T"] < below
+    rep = {"thin_samples": int(thin.sum()), "thin_area_mm2": round(float(F["A"][thin].sum()), 2)}
+    if not thin.any():
+        rep["balls"] = 0
+        return man, rep
+    C = F["C"][thin]
+    # one ball per cell of a gauge / 4 grid: overlapping balls make a smooth ridge, not beads
+    key = np.floor(C / (gauge / 4)).astype(np.int64)
+    _, first = np.unique(key, axis=0, return_index=True)
+    r = gauge / 2 / math.cos(math.pi / 16)  # Manifold.sphere(r, 16): inscribed Ø = gauge
+    ball = m3d.Manifold.sphere(r, 16)
+    balls = [ball.translate(list(c)) for c in C[first]]
+    rep["balls"] = len(balls)
+    out = m3d.Manifold.batch_boolean([man] + balls, m3d.OpType.Add)
+    parts = [b for b in out.decompose() if b.volume() > 1e-3]  # zero-volume slivers of the union
+    return (m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]), rep
