@@ -11,6 +11,9 @@ Per file: repair + canonicalise (pipeline.build_ring, no resize), then
      side, so the mean stays and the RMS drops by about √2).
 
     uv run python tools/symmetry_calibration.py DIR_WITH_STLS --out analysis/symmetry/calibration.json [--cast]
+    uv run python tools/symmetry_calibration.py --glb H1.glb=mirror --glb H2.glb=none --out analysis/symmetry/tripo.json
+
+A Tripo GLB is given with the photo's symmetry reading; it is never compared with a holdout target.
 """
 import argparse
 import json
@@ -104,11 +107,33 @@ def check(path, cast=False):
     return row
 
 
+def check_glb(path, reading, us=7):
+    """A real Tripo GLB through the job's own steps (load, repair with floor removal, canonicalise at US `us`), then the
+    gate as the job runs it: the mirror match, and when it fires, how far averaging moves the mesh."""
+    import job
+    row = {'file': Path(path).name, 'tripo': True, 'reading': reading, 'ring': True}
+    t = time.time()
+    mesh, _ = job.step_repair(job.load_glb(path), True)
+    mesh, canon = job.step_canonicalise(mesh, job.target_id_mm(us))
+    p = symmetry.find_plane(mesh, (1.0, 0, 0), axis=(0, 1.0, 0))
+    row['planes'] = {'x': p.dict()}
+    row['score'] = p.score
+    out, rep = symmetry.symmetrize(mesh, reading, ring=True)
+    row['gate'] = rep
+    if not rep['applied']:  # what averaging would have done, for the record
+        out = symmetry.mirror_average(mesh, p)
+        row['would_move_mm'] = round(symmetry.surface_distance(mesh, out), 4)
+    row['volume_change'] = round(float(out.volume / mesh.volume - 1), 5)
+    row['seconds'] = round(time.time() - t, 1)
+    return row
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('dirs', nargs='+')
+    ap.add_argument('dirs', nargs='*')
     ap.add_argument('--out', default=str(ROOT / 'analysis' / 'symmetry' / 'calibration.json'))
     ap.add_argument('--cast', action='store_true')
+    ap.add_argument('--glb', action='append', default=[], help='NAME.glb=READING (mirror|none|polar): a Tripo mesh')
     ap.add_argument('--shard', type=int, default=0)
     ap.add_argument('--shards', type=int, default=1)
     a = ap.parse_args(argv)
@@ -118,16 +143,17 @@ def main(argv=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     rows = json.loads(out.read_text()) if out.exists() else []
     done = {r['file'] for r in rows}
-    for p in files:
+    jobs = [(p, None) for p in files] + [(Path(g.split('=')[0]), g.split('=')[1]) for g in a.glb]
+    for p, reading in jobs:
         if p.name in done:
             continue
         try:
-            row = check(p, a.cast)
+            row = check_glb(p, reading) if reading else check(p, a.cast)
         except Exception as e:  # one bad file never stops the sweep
             row = {'file': p.name, 'error': f'{type(e).__name__}: {e}'}
         rows.append(row)
         out.write_text(json.dumps(rows, indent=1))
-        print(json.dumps({k: row.get(k) for k in ('file', 'ring', 'score', 'self', 'known_answer', 'error')}),
+        print(json.dumps({k: row.get(k) for k in ('file', 'ring', 'score', 'self', 'known_answer', 'gate', 'error')}),
               flush=True)
 
 
