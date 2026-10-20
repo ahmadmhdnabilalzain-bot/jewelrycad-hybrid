@@ -409,6 +409,18 @@ def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0):
     near[k[order]] = order  # the last write per sector is its nearest point
     near = near[near >= 0]
     c, ax1, ax2, th = _fit_ellipse(x[near], y[near])
+    for _ in range(4):  # drop sectors whose nearest metal is not the inner wall (a cuff's terminals seen
+        # through its gap sit well outside the oval) and refit
+        ct, st = math.cos(th), math.sin(th)
+        dx, dy = x[near] - c[0], y[near] - c[1]
+        u_, v_ = dx * ct + dy * st, -dx * st + dy * ct
+        rad = np.hypot(u_, v_)
+        r_fit = 1 / np.sqrt((u_ / np.maximum(rad, 1e-9) / ax1) ** 2 + (v_ / np.maximum(rad, 1e-9) / ax2) ** 2)
+        keep = rad - r_fit < 0.3
+        if keep.all() or keep.sum() < 20:
+            break
+        near = near[keep]
+        c, ax1, ax2, th = _fit_ellipse(x[near], y[near])
     major_dir = math.cos(th) * u + math.sin(th) * v
     return {'id_mm': hole.id_mm, 'major_mm': 2 * ax1, 'minor_mm': 2 * ax2, 'major_dir': major_dir,
             'gap_deg': float((nb - len(near)) * bin_deg), 'axis': a,
@@ -779,11 +791,13 @@ def _locate(theta, sectors):
 
 
 def resize_open(mesh, target_id_mm, hole=None, sectors=None, mode='offset', blend_deg=35.0, prof=None,
-                id_range=RING_ID_RANGE):
+                id_range=RING_ID_RANGE, size_mm=None):
     """Resize an open or non-circular shank to target_id_mm with every sector RIGID (translated only).
 
     mode 'offset' (rings): the bore stays round, every shank point moves out by dr = r1 - r0 at its height.
     mode 'scale' (bangles, cuffs): the inner profile rho(phi) scales by r1 / r0 (an oval keeps its aspect).
+    size_mm: the piece's current size that target_id_mm replaces (default the inscribed ID; cuffs and bangles
+    pass the inner oval's minor axis, see piece_size).
     Sectors: from detect_sectors unless given as [(start_deg, width_deg)] (angle 0 = hole.head).
     Each sector moves along its bisector by its lift (>= the local radial move, raised further so that none of
     its metal sits inside the new finger circle). Free arcs between sectors: heights above the bore, axial
@@ -795,8 +809,10 @@ def resize_open(mesh, target_id_mm, hole=None, sectors=None, mode='offset', blen
     if sectors is None:
         sectors, _ = detect_sectors(mesh, hole, prof)
     sectors = sorted(((a % 360, w) for a, w in sectors), key=lambda x: x[0])
-    r0, r1 = hole.id_mm / 2, target_id_mm / 2
-    dr, kscale = r1 - r0, r1 / r0
+    size_mm = hole.id_mm if size_mm is None else size_mm
+    dr, kscale = (target_id_mm - size_mm) / 2, target_id_mm / size_mm
+    r0 = hole.id_mm / 2
+    r1 = r0 + dr if mode == 'offset' else r0 * kscale  # the new inscribed circle: no metal may sit inside it
     bd, nb = prof['bin_deg'], len(prof['rho'])
     rho_b = prof['rho']
 
@@ -884,11 +900,11 @@ def resize_open(mesh, target_id_mm, hole=None, sectors=None, mode='offset', blen
         out[m_] = V[m_] + lifts[i] * dirs[i]  # exact rigid translation
         rigid_masks.append(m_)
     res = trimesh.Trimesh(out, np.asarray(mesh.faces), process=False)
-    res.metadata['resize'] = dict(id_before=hole.id_mm, id_target=target_id_mm, dr=dr, mode=mode,
+    res.metadata['resize'] = dict(id_before=size_mm, id_target=target_id_mm, dr=dr, mode=mode,
                                   sectors=[(round(a, 2), round(w, 2)) for a, w in sectors],
                                   lifts=lifts, sector_dirs=[d.tolist() for d in dirs],
                                   rigid_masks=rigid_masks, axis=a_ax, center=hole.center, head_dir=h_ax,
-                                  blend_deg=blend_deg, stretch=r1 / r0)
+                                  blend_deg=blend_deg, stretch=kscale if mode == 'scale' else r1 / r0)
     return res
 
 
@@ -919,8 +935,17 @@ def end_gap(mesh, hole, prof=None):
     return float(prof['z_gap'][multi].max())
 
 
+def piece_size(mesh, category='ring'):
+    """The size a piece is ordered by (mm): rings, the inscribed finger ID (measure_id); bangles and cuffs, the
+    inner oval's minor axis read across any gap (measure_inner), which a cuff's gap would otherwise enlarge."""
+    rng = id_range_for(category)
+    if category in ('bangle', 'cuff', 'bracelet'):
+        return measure_inner(mesh, id_range=rng)['minor_mm']
+    return measure_id(mesh, id_range=rng)
+
+
 def cuff_target_id(wrist_mm, aspect=1.0, ease_mm=CUFF_EASE_MM):
-    """Inscribed (minor) inner diameter of a cuff or bangle for a wrist: inner perimeter = wrist + ease, at the
+    """Inner minor axis of a cuff or bangle for a wrist (the size piece_size measures): inner perimeter = wrist + ease, at the
     piece's own aspect major / minor (the designer medium oval 60.3 x 50.8 fits a 165 mm wrist)."""
     from scipy.optimize import brentq
 
@@ -933,8 +958,8 @@ def cuff_target_id(wrist_mm, aspect=1.0, ease_mm=CUFF_EASE_MM):
 
 def resize_shank(mesh, target_id_mm, category='ring', style=None, open_=None, tol_mm=0.005, max_iter=6,
                  blend_deg=35.0):
-    """Exact head-rigid resize of any shank family (rings: target = finger ID; bangles/cuffs: the inscribed
-    inner diameter, see cuff_target_id). A closed one-strand ring goes through resize_exact unchanged; every
+    """Exact head-rigid resize of any shank family (rings: target = finger ID; bangles/cuffs: the inner oval's
+    minor axis, see piece_size and cuff_target_id). A closed one-strand ring goes through resize_exact unchanged; every
     other family through resize_open, refined on the measured ID like resize_exact. The open gap
     (end_gap) is measured before and after; the number of solid bodies must not grow (DetachedError)."""
     id_range = id_range_for(category)
@@ -950,11 +975,12 @@ def resize_shank(mesh, target_id_mm, category='ring', style=None, open_=None, to
     before = solid_bodies(mesh)
     sectors, tb = detect_sectors(mesh, hole, prof)
     gap0 = end_gap(mesh, hole, prof)
+    size0 = piece_size(mesh, category)
     aim, trace = target_id_mm, []
     for _ in range(max_iter):
         out = resize_open(mesh, aim, hole=hole, sectors=sectors, mode=mode, blend_deg=blend_deg, prof=prof,
-                          id_range=id_range)
-        got = measure_id(out, id_range=id_range)
+                          id_range=id_range, size_mm=size0)
+        got = piece_size(out, category)
         trace.append((round(aim, 4), round(got, 4)))
         if abs(got - target_id_mm) <= tol_mm:
             break

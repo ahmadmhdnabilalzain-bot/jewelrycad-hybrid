@@ -6,7 +6,7 @@ usage: uv run python analysis/open_shanks/run.py <data_dir> [piece ...]
                     training_originals.zip; R46 is the R46.zip inside it)
   <data_dir>/bench: CB01/CB02/CB03/CB09/CB21_repaired.stl (release bench-complex-v1, bench_repaired_stl.zip;
                     the cached Tripo meshes at their nominal benchmark size: no new Tripo credits)
-  pieces: any of PIECES and 'synth' (default: all). Each piece writes analysis/open_shanks/results/<piece>.json
+  pieces: any of PIECES, 'synth' (every family) or 'synth_<family>' (default: all). Each piece writes analysis/open_shanks/results/<piece>.json
   and <piece>_overlay.png. Run in the cloud, not on a laptop.
 
 Per piece and size (rings US 5/7/9/12; the cuff: wrists 150/165/180 mm):
@@ -126,7 +126,7 @@ def run_piece(name, m, category, style, open_, kind):
     sectors, tb = S.detect_sectors(m, hole, prof)
     ins = S.measure_inner(m, id_range=rng) if category == 'cuff' else None
     aspect = ins['major_mm'] / ins['minor_mm'] if ins else 1.0
-    row = {'piece': name, 'category': category, 'faces': len(m.faces), 'id_mm': round(hole.id_mm, 4),
+    row = {'piece': name, 'category': category, 'faces': len(m.faces), 'id_mm': round(S.piece_size(m, category), 4),
            'us': round(S.id_to_us(hole.id_mm), 2) if category == 'ring' else None, 'family': cls['family'],
            'gap_deg': cls['gap_deg'], 'overlap_deg': cls['overlap_deg'], 'sectors': sectors, 'section_t': round(tb, 3),
            'gap_mm': S.end_gap(m, hole, prof), 'manifold_in': manifold_ok(m), 'bodies_in': len(S.solid_bodies(m)),
@@ -168,8 +168,8 @@ def main(argv):
     want = argv[1:] or list(PIECES) + ['synth']
     OUT.mkdir(parents=True, exist_ok=True)
     for name in want:
-        if name == 'synth':
-            for fam in SYNTH:
+        if name.startswith('synth'):
+            for fam in (SYNTH if name == 'synth' else [name.split('_', 1)[1]]):
                 cat = 'cuff' if fam == 'cuff' else 'ring'
                 d = S.cuff_target_id(165, 1.2) if cat == 'cuff' else S.ring_size_to_id(us=7)
                 kw = dict(width=8.0, thick=2.0, terminal_r=5.0) if cat == 'cuff' else {}

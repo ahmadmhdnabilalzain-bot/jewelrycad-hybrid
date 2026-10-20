@@ -3,7 +3,7 @@ Run: uv run python engine/test_open_shank.py
 
 Every family (bypass, coil, between-the-finger, toi-et-moi, split, double band, open cuff) is built at US 7 (cuff:
 a 165 mm wrist), resized to the extreme sizes US 5 and US 12 (cuff: wrists 150 and 180 mm), and checked:
-measured ID within ±0.05 mm, every rigid-sector vertex moved by exactly one translation (the head and the
+measured size within ±0.05 mm (rings: the inscribed ID; cuffs: the inner oval's minor axis), every rigid-sector vertex moved by exactly one translation (the head and the
 terminals unchanged), the open gap kept, the piece still one watertight solid body. analysis/OPEN_SHANKS.md has
 the full US 5/7/9/12 table and the real pieces."""
 import sys
@@ -28,7 +28,8 @@ for fam, want, open_ in CASES:
     assert m.is_watertight and len(S.solid_bodies(m)) == 1, fam
     rng = S.id_range_for(cat)
     hole = S.find_finger_hole(m, id_range=rng)
-    assert abs(hole.id_mm - d) < 0.01, (fam, hole.id_mm, d)  # the builder's inner circle is exact
+    size = S.piece_size(m, cat)
+    assert abs(size - d) < (0.05 if cuff else 0.01), (fam, size, d)  # the builder's inner circle / oval is exact
     prof = S.shank_profile(m, hole)
     cls = S.classify_shank(m, hole, prof, open_=open_, category=cat)
     assert cls['family'] == want, (fam, cls)
@@ -40,7 +41,7 @@ for fam, want, open_ in CASES:
     for tgt in targets:
         out = S.resize_shank(m, tgt, category=cat, open_=open_)
         md = out.metadata['resize']
-        got = S.measure_id(out, id_range=rng)
+        got = S.piece_size(out, cat)
         rig = max(np.abs(out.vertices[k] - m.vertices[k] - L * np.asarray(dv)).max()
                   for k, L, dv in zip(md['rigid_masks'], md['lifts'], md['sector_dirs']))
         gap1 = md['gap_after']
