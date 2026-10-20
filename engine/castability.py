@@ -62,6 +62,10 @@ CLASS_SHAPE = np.array([0, 1, 2, 0, 1])   # wire→rod, plate, structural→lump
 MASS_MIN_MM3 = 0.5      # a starved mass smaller than this is a bead/tip, not a porosity risk
 SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # a big lump on a far thinner neck: reported as severe (needs a feeder)
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
+# the greedy hot-spot count depends on where the 0.3 mm cell grid falls (91.stl: 9-18 for one mesh, issue #66), so
+# it is counted on grids shifted by these offsets (mm) and judged on the median, independent of pose
+FLOW_GRID_OFFSETS = ((0, 0, 0), (0.1, 0, 0), (0, 0.1, 0), (0, 0, 0.1), (0.2, 0.2, 0), (0.2, 0, 0.2),
+                     (0, 0.2, 0.2), (0.1, 0.1, 0.1), (0.2, 0.2, 0.2))
 MIN_SOLID_MM3 = 0.01
 
 # Founder rule #23 (CONVENTIONS §4): the designer training files are production-proven, so their extremes are
@@ -816,12 +820,13 @@ def fill_length(t):
     return np.maximum(6.0, 22.0 * t)
 
 
-def cell_graph(F, g, cell=0.3):
-    """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness."""
+def cell_graph(F, g, cell=0.3, offset=(0, 0, 0)):
+    """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
+    shifts the cell grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     P, T, A, L = F['P'], F['T'], F['A'], F['L']
-    key = np.column_stack([L, np.floor(P / cell).astype(np.int64)])
+    key = np.column_stack([L, np.floor((P + np.asarray(offset, float)) / cell).astype(np.int64)])
     _, cid, counts = np.unique(key, axis=0, return_inverse=True, return_counts=True)
     cid = cid.ravel()
     nc = len(counts)
@@ -875,16 +880,18 @@ def patch_role(F, sel, min_split_area=1.0):
     return ('bridge' if np.sort(area)[-2] >= min_split_area else 'tip'), cut
 
 
-def check_flow(F, g, ring=None):
+def check_flow(F, g, ring=None, G=None, hot_only=False):
     """Metal flow on a coarse cell graph of the surface (cells ≈ 0.3 mm, value = median local thickness).
     - feed paths: widest-path bottleneck B(v) from a sprue (maximum spanning tree); v is fed if T(v) ≤ 1.3 B(v)
     - isolated thick masses: greedy sprues at the thickest unfed cell until every cell is fed; each extra
       sprue marks a mass fed only through a thinner neck, with a modulus (V/A) comparison against the neck
     - thick-to-thin transitions: ratio and gradient across adjacent cells
-    - sprue suggestions: hot-spot sprues plus fill-length coverage (designer study 122)."""
+    - sprue suggestions: hot-spot sprues plus fill-length coverage (designer study 122).
+    The hot-spot count is judged on its median over FLOW_GRID_OFFSETS; G (a cell graph) with hot_only=True
+    returns just that count for one grid."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components, dijkstra
-    G = F['cells']
+    G = F['cells'] if G is None else G
     cid, Tc, Pc, Ac, Vc, ci, cj, length, G_len, comp, ncomp = (G[k] for k in (
         'cid', 'Tc', 'Pc', 'Ac', 'Vc', 'ci', 'cj', 'length', 'G_len', 'comp', 'ncomp'))
     L = F['L']
@@ -966,6 +973,8 @@ def check_flow(F, g, ring=None):
             if len(hot) > 40:
                 break
         max_hot = max(max_hot, len(hot))
+        if hot_only:
+            continue
         # fill-length coverage from the hot-spot sprues
         srcs = list(hot)
         dist = dijkstra(G_len, indices=srcs, min_only=True)
@@ -989,6 +998,13 @@ def check_flow(F, g, ring=None):
         for s in extra:
             sprues.append({'point': np.round(Pc[s], 3).tolist(), 'thickness_mm': round(float(Tc[s]), 3),
                            'reason': 'fill length', 'concealed': bool(concealed[s]), 'body': int(G['Lc'][s])})
+    if hot_only:
+        return max_hot
+    counts = [max_hot] + [check_flow(F, g, ring, cell_graph(F, g, G['cell'], o), hot_only=True)
+                          for o in FLOW_GRID_OFFSETS[1:]]
+    hot_grid = {'median': float(np.median(counts)), 'min': int(min(counts)), 'max': int(max(counts)),
+                'counts': [int(c) for c in counts]}
+    max_hot = int(np.ceil(np.median(counts)))
     risky = [m_ for m_ in masses if m_['porosity_risk']]
     v = 'pass'
     if risky or trans['abrupt_count']:
@@ -1013,7 +1029,7 @@ def check_flow(F, g, ring=None):
         reasons.append(f'{max_hot} hot-spot feeders on one part, within the proven range of {_ref(ref)}')
     return {'verdict': v, 'reasons': reasons, 'hot_feeder_limit': limit,
             'extremes': {'hot_feeders': int(max_hot)}, 'cells': int(nc), 'cell_mm': G['cell'], 'parts': int(ncomp),
-            'hot_spot_sprues_max_per_part': int(max_hot), 'isolated_masses': masses[:25], 'n_isolated_masses': len(masses),
+            'hot_spot_sprues_max_per_part': int(max_hot), 'hot_spot_grid': hot_grid, 'isolated_masses': masses[:25], 'n_isolated_masses': len(masses),
             'n_porosity_risk': len(risky), 'n_severe': len(severe), 'transitions': trans, 'suggested_sprues': sprues[:60],
             'n_suggested_sprues': len(sprues)}
 
