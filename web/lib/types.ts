@@ -54,6 +54,7 @@ export type JobStatus =
   | "review" // customer approves the renders or asks for changes
   | "approved" // waiting for payment
   | "paid" // files unlocked
+  | "needs_attention" // the engine's self-check failed after every retry: no files, never charged (ledger #49)
   | "failed";
 
 export type Stage = "analyze" | "variations" | "build";
@@ -90,6 +91,8 @@ export type Job = {
   progress: number; // 0..1 for the current stage
   step: string; // plain-language current step
   error?: string;
+  /** needs_attention only: plain-language reasons from the engine's self-check. */
+  attention?: { reasons: string[]; attempts?: number };
   analysis?: Analysis;
   choices?: Choices;
   variations?: Variation[];

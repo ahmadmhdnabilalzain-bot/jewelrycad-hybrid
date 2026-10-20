@@ -1,0 +1,279 @@
+"""Run: uv run python engine/test_retry.py (offline: run_job, Tripo, the photo preprocessor and the gate are mocks;
+the ladder, budgets, cache, fallback, callback and regression suite run for real)."""
+import inspect
+import json
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import regression  # noqa: E402
+import retry as R  # noqa: E402
+import verify as V  # noqa: E402
+
+TRIPO = []  # every PAID Tripo call (cache misses)
+
+
+def fake_tripo(image, out_dir, options):
+    TRIPO.append(options)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    g = out_dir / 'tripo.glb'
+    g.write_bytes(b'glTF' + json.dumps(options, sort_keys=True).encode())
+    return g, {'credits': 40}
+
+
+def write_job(job_dir, photo, glb, generate, **kw):
+    job_dir = Path(job_dir)
+    job_dir.mkdir(parents=True, exist_ok=True)
+    rep = {}
+    if glb is None:
+        glb, rep = generate(photo, job_dir / 'tripo', 40)
+    opts = json.loads(Path(glb).read_bytes()[4:] or b'{}') if Path(glb).exists() else {}
+    report = {'status': 'ok', 'kw': {k: v for k, v in kw.items() if isinstance(v, (str, int, float, bool, list))},
+              'photo_used': str(photo), 'tripo_options': opts,
+              'steps': [{'step': 'image_to_3d', 'status': 'ok', 'report': {'chosen': str(glb), **rep}}]}
+    (job_dir / 'job_report.json').write_text(json.dumps(report, default=str))
+
+
+def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *, glb=None,
+            generate=None, cut_seats=True, floor=True, spec_key=None, design=None):
+    """The current engine/job.py signature (PR #46)."""
+    write_job(job_dir, photo, glb, generate, weight_version=weight_version, cut_seats=cut_seats)
+
+
+def run_job_next(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
+                 glb=None, generate=None, cut_seats=True, regions=None, lighten_walls=None, holder=None,
+                 render_kwargs=None):
+    """A run_job that also takes the knobs the ladder can use (regions, walls, holder, render)."""
+    write_job(job_dir, photo, glb, generate, weight_version=weight_version, cut_seats=cut_seats,
+              regions=regions or [], lighten_walls=lighten_walls or '', holder=holder or '',
+              render=json.dumps(render_kwargs or {}))
+
+
+def gate(rule):
+    """A verifier whose failing checks are rule(job_report) (a list of names)."""
+    def verifier(adir, photo=None, vision=None, vision_key=None):
+        rep = json.loads((Path(adir) / 'job_report.json').read_text())
+        failing, data = rule(rep)
+        return V.Verdict([V.Check(n, 'fail' if n in failing else 'pass', f'{n} (mock)', data.get(n, {}))
+                          for n in V.CHECKS])
+    return verifier
+
+
+def fake_preprocess(path, **kw):
+    return NS(image=Image.new('RGB', (32, 32), (200, int(10 + kw.get('margin', 0) * 100), 10)), info=kw)
+
+
+def setup(tmp):
+    TRIPO.clear()
+    photo = tmp / 'photo.png'
+    if not photo.exists():
+        Image.new('RGB', (32, 32), 'white').save(photo)
+    real = R.module
+    R.module = lambda n: NS(preprocess=fake_preprocess) if n == 'preprocess' else (None if n == 'regression'
+                                                                                    else real(n))
+    R.tripo_call = fake_tripo
+    setup.n = getattr(setup, 'n', 0) + 1
+    return photo, R.LocalTripoCache(tmp / f'cache{setup.n}')  # a fresh cache per test
+
+
+def test_first_pass(tmp):
+    photo, cache = setup(tmp)
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j1', runner=run_job, cache=cache, verifier=gate(lambda r: ([], {})))
+    assert rep['status'] == 'delivered' and len(rep['attempts']) == 1, rep
+    assert len(TRIPO) == 1 and rep['tripo']['calls'] == 1
+    assert (tmp / 'j1' / 'delivery' / 'job_report.json').exists()
+    on_disk = json.loads((tmp / 'j1' / 'job_report.json').read_text())
+    assert on_disk['status'] == 'delivered' and on_disk['attempts'][0]['verify']['passed']
+    # the same order again: the Tripo mesh comes from the cache, nothing is paid
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j1b', runner=run_job, cache=cache,
+                        verifier=gate(lambda r: ([], {})))
+    assert len(TRIPO) == 1 and rep['tripo']['calls'] == 0 and rep['tripo']['log'][0]['cache'] == 'hit'
+    print('first-pass job: delivered, 1 Tripo call; same job again: cache hit, 0 calls')
+
+
+def test_design_retry(tmp):
+    """design_match fails until Tripo runs without autofix: reprocess → autofix flip → pass."""
+    photo, cache = setup(tmp)
+    rule = lambda r: (['design_match'] if r['tripo_options'].get('autofix', True) else [], {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j2', runner=run_job, cache=cache, verifier=gate(rule))
+    names = [a['strategy'] for a in rep['attempts']]
+    assert names == ['initial', 'reprocess_photo', 'tripo_autofix'], names
+    assert rep['status'] == 'delivered' and rep['delivered_attempt'] == 2
+    assert rep['tripo']['calls'] == 3 and len(TRIPO) == 3
+    assert 'reprocessed_0.png' in json.loads((tmp / 'j2/attempts/01/job_report.json').read_text())['photo_used']
+    print('design_match retry:', ' → '.join(f"{a['strategy']}({a['status']})" for a in rep['attempts']))
+
+
+def test_budget_and_fallback(tmp):
+    """Everything keeps failing with a Tripo budget of 1: Tripo strategies are skipped, the free ones run (or are
+    logged unavailable), then needs_attention: no delivery, no charge, a plain message."""
+    photo, cache = setup(tmp)
+    rule = lambda r: (['design_match', 'castability'], {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j3', runner=run_job, cache=cache, verifier=gate(rule),
+                        max_tripo_calls=1)
+    names = [(a['strategy'], a['status']) for a in rep['attempts']]
+    assert rep['tripo']['calls'] == 1 and len(TRIPO) == 1, rep['tripo']
+    assert not any(n.startswith(('reprocess', 'tripo_')) for n, _ in names), names
+    assert ('rebuild_region', 'unavailable') in names            # run_job has no `regions` yet
+    assert ('switch_holder', 'failed') in names                  # cut_seats=False exists today
+    un = next(a for a in rep['attempts'] if a['strategy'] == 'rebuild_region')
+    assert 'regions' in un['reason'] and un['tripo_calls'] == 0
+    assert rep['status'] == 'needs_attention' and rep['deliver'] is False and rep['charge'] is False
+    assert not (tmp / 'j3' / 'delivery').exists()
+    assert set(rep['failing']) == {'design_match', 'castability'} and rep['customer_message']
+    cb = R.callback_body(rep, 'job-1', attempt=3)
+    assert cb['status'] == 'needs_attention' and 'charged' in cb['message'] and 'files' not in cb
+    assert cb['result']['needs_attention']['reasons']
+    print('fallback:', names, '→', rep['status'])
+
+
+def test_ladder_targets(tmp):
+    """With a run_job that takes every knob: ring_id → rebuild_region(shank); weight under (lightest order) →
+    conservative walls; stone_seats → rebuild pavé field, then holder switch."""
+    photo, cache = setup(tmp)
+    rule = lambda r: (['ring_id'] if 'shank' not in r['kw']['regions'] else [], {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j4', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rebuild_region'] and rep['status'] == 'delivered'
+    assert rep['tripo']['calls'] == 1, 'region rebuilds reuse the Tripo mesh'
+
+    rule = lambda r: ((['weight'], {'weight': {'side': 'under'}}) if not r['kw']['lighten_walls']  # noqa: E731
+                      else ([], {}))
+    rep = R.guarded_job(photo, 7, weight_version='lightest', job_dir=tmp / 'j5', runner=run_job_next, cache=cache,
+                        verifier=gate(rule))
+    assert [a['strategy'] for a in rep['attempts']] == ['initial', 'conservative_walls'], rep['attempts']
+    assert rep['status'] == 'delivered'
+
+    # weight OVER the range is not a walls problem: conservative walls is never tried
+    rule = lambda r: (['weight'], {'weight': {'side': 'over'}})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j6', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert 'conservative_walls' not in [a['strategy'] for a in rep['attempts']]
+    assert rep['status'] == 'needs_attention'
+
+    # castability fails and the weight is over: walls are still tried, for castability (the H3/H6 demo case)
+    rule = lambda r: ((['castability', 'weight'], {'weight': {'side': 'over'}})  # noqa: E731
+                      if not r['kw']['lighten_walls'] else (['weight'], {'weight': {'side': 'over'}}))
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j6b', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert 'conservative_walls' in [a['strategy'] for a in rep['attempts']], rep['attempts']
+
+    # current run_job: a `lightest` order rebuilt with the recommended walls
+    rule = lambda r: ((['castability'], {}) if r['kw']['weight_version'] == 'lightest' else ([], {}))  # noqa: E731
+    rep = R.guarded_job(photo, 7, weight_version='lightest', job_dir=tmp / 'j7', runner=run_job, cache=cache,
+                        verifier=gate(rule))
+    walls = next(a for a in rep['attempts'] if a['strategy'] == 'conservative_walls')
+    assert walls['status'] == 'passed' and 'recommended walls' in walls['note'], rep['attempts']
+
+    rule = lambda r: (['stone_seats'] if r['kw']['holder'] != 'next' else [], {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j8', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rebuild_region', 'switch_holder']
+    # render_quality: re-render with exposure fixed from the failed metric, same mesh, no Tripo call
+    renders = {'front.png': {'failures': ['object_luma=0.357 outside [0.7067, 0.8246]']}}
+    rule = lambda r: ((['render_quality'], {'render_quality': {'renders': renders}})  # noqa: E731
+                      if 'exposure' not in r['kw']['render'] else ([], {}))
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j8b', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rerender'] and rep['status'] == 'delivered'
+    assert rep['tripo']['calls'] == 0, 'cache hit from the earlier jobs of this test'
+    print('ladder targets: ring_id → shank region; weight under → walls; stone_seats → pavé field → holder; '
+          'render_quality → rerender')
+
+
+def test_attempt_cap(tmp):
+    photo, cache = setup(tmp)
+    rule = lambda r: (list(V.CHECKS), {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j9', runner=run_job_next, cache=cache, verifier=gate(rule),
+                        max_attempts=3, max_tripo_calls=10)
+    ran = [a for a in rep['attempts'] if a['status'] != 'unavailable']
+    assert len(ran) == 3 and rep['status'] == 'needs_attention'
+    print(f'attempt cap: {len(ran)} runs, then needs_attention')
+
+
+def test_crash_is_a_failed_attempt(tmp):
+    photo, cache = setup(tmp)
+
+    def boom(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *, glb=None,
+             generate=None, cut_seats=True):
+        raise RuntimeError('repair exploded')
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j10', runner=boom, cache=cache, max_tripo_calls=0,
+                        verifier=lambda d, **k: V.verify(d, write=False))
+    assert rep['status'] == 'needs_attention' and 'repair exploded' in rep['attempts'][0]['run']
+    print('a crashing run_job → needs_attention, never a delivery')
+
+
+def test_signature_matches_job(tmp):
+    """The knobs the ladder passes exist on engine/job.py's run_job (when it is in this checkout)."""
+    J = R.module('job')
+    if J is None:
+        print('engine/job.py not in this checkout: signature check skipped')
+        return
+    params = set(inspect.signature(J.run_job).parameters)
+    assert {'photo', 'ring_size', 'karat', 'weight_version', 'stone_type', 'job_dir', 'glb', 'generate',
+            'cut_seats'} <= params, params
+
+
+def test_regression_loop(tmp):
+    """record → pack → unpack → re-run (cached mesh, 0 Tripo) → outcomes → follow-up issues."""
+    photo, cache = setup(tmp)
+    rule = lambda r: (['design_match'], {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'r1', runner=run_job, cache=cache, verifier=gate(rule),
+                        max_tripo_calls=2)
+    suite = tmp / 'suite'
+    iid = regression.record(tmp / 'r1', rep, photo, glbs=R._all_glbs(tmp / 'r1', None),
+                            judgment={'piece_type': 4}, suite=suite)
+    item = json.loads((suite / iid / 'item.json').read_text())
+    assert item['status'] == 'needs_attention' and item['failing_first'] == ['design_match']
+    assert item['meshes'] and all((suite / iid / m).exists() for m in item['meshes'])
+    assert item['photo_sha256'] == R.sha256_file(photo) and item['judged_from_recording']
+    # the same photo + order again overwrites, never duplicates
+    assert regression.record(tmp / 'r1', rep, photo, suite=suite) == iid and len(list(suite.iterdir())) == 1
+
+    rel = tmp / 'release'
+    index = json.loads(regression.pack(suite, rel).read_text())
+    assert [i['id'] for i in index['items']] == [iid] and (rel / f'{iid}.zip').exists()
+    suite2 = tmp / 'suite2'
+    assert regression.unpack(rel, suite2) == 1 and (suite2 / iid / 'item.json').exists()
+
+    calls = []
+
+    def fixed_engine(photo, *a, **kw):
+        calls.append(kw)
+        assert kw['max_tripo_calls'] == 0 and kw['glb'] is not None and kw['record_regression'] is False
+        return {'status': 'delivered', 'attempts': [{}]}
+    res = regression.run_suite(suite2, tmp / 'res', vision_mode='none', guarded=fixed_engine)
+    assert res['summary']['fixed'] == 1 and regression.follow_up_issues(res) == []
+
+    def still_broken(photo, *a, **kw):
+        return {'status': 'needs_attention', 'failing': ['design_match'], 'attempts': [{}, {}]}
+    res = regression.run_suite(suite2, tmp / 'res2', vision_mode='none', guarded=still_broken)
+    issues = json.loads((tmp / 'res2' / 'issues.json').read_text())
+    assert res['summary']['still_failing'] == 1 and len(issues) == 1
+    assert 'follow-up' in issues[0]['labels'] and iid in issues[0]['title']
+    assert '| item |' in regression.suite_table(index)
+    print(f'regression loop: item {iid} recorded, packed, re-run (fixed / still failing → 1 follow-up issue)')
+
+
+def test_guarded_records_regression(tmp):
+    """guarded_job itself saves every retried job into the suite."""
+    photo, cache = setup(tmp)
+    R.module = lambda n, real=R.module: regression if n == 'regression' else real(n)
+    regression.SUITE = tmp / 'auto_suite'
+    rule = lambda r: (['design_match'] if r['tripo_options'].get('autofix', True) else [], {})  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'r2', runner=run_job, cache=cache, verifier=gate(rule))
+    assert rep['status'] == 'delivered' and isinstance(rep['regression_item'], str), rep.get('regression_item')
+    assert (tmp / 'auto_suite' / rep['regression_item'] / 'item.json').exists()
+    first = R.guarded_job(photo, 8, job_dir=tmp / 'r3', runner=run_job, cache=cache,
+                          verifier=gate(lambda r: ([], {})))
+    assert 'regression_item' not in first, 'a first-pass job is not a regression item'
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
+                  test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
+                  test_regression_loop, test_guarded_records_regression):
+            f(t)
+    print('test_retry: OK')

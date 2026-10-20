@@ -19,7 +19,7 @@ async function post(url: string, body: unknown) {
 
 const STEPS = ["Photo", "Choices", "Renders", "Pay", "Files"];
 function stepIndex(s: PublicJob["status"]) {
-  return { analyzing: 0, choose: 1, varying: 1, pick_variation: 1, building: 2, review: 2, approved: 3, paid: 4, failed: -1 }[s];
+  return { analyzing: 0, choose: 1, varying: 1, pick_variation: 1, building: 2, review: 2, approved: 3, paid: 4, needs_attention: -1, failed: -1 }[s];
 }
 
 export function DesignFlow({ id }: { id: string }) {
@@ -86,6 +86,8 @@ export function DesignFlow({ id }: { id: string }) {
       </ol>
       {job.status === "failed" ? (
         <Failed job={job} onJob={setJob} />
+      ) : job.status === "needs_attention" ? (
+        <NeedsAttention job={job} onJob={setJob} />
       ) : running ? (
         <Progress job={job} onJob={setJob} />
       ) : job.status === "choose" ? (
@@ -164,6 +166,36 @@ function Failed({ job, onJob }: Props) {
       <div className="actions">
         <button className="btn btn-primary" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Try again</button>
         <Link className="btn btn-ghost" href="/">Start over with another photo</Link>
+      </div>
+      {error && <div className="error" role="alert">{error}</div>}
+    </section>
+  );
+}
+
+/** The engine checked its own result and it did not pass, even after its automatic retries (ledger #49). */
+function NeedsAttention({ job, onJob }: Props) {
+  const { busy, error, run } = useAction(onJob);
+  const reasons = job.attention?.reasons ?? [];
+  return (
+    <section className="card" data-testid="needs-attention">
+      <h2>We couldn&apos;t finish this design automatically</h2>
+      <p className="lead">
+        {job.error || "Our quality check didn't pass, so we stopped before making any files."} You haven&apos;t been charged.
+      </p>
+      {reasons.length > 0 && (
+        <div className="section">
+          <span className="label">What our check found</span>
+          <ul>
+            {reasons.map((r) => (
+              <li key={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="sub">A sharp photo of the piece from the front, on a plain background, usually fixes this.</p>
+      <div className="actions">
+        <Link className="btn btn-primary" href="/">Try another photo</Link>
+        <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Try this photo again</button>
       </div>
       {error && <div className="error" role="alert">{error}</div>}
     </section>
