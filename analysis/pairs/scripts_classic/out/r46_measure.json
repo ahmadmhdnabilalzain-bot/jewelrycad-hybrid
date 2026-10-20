@@ -1,0 +1,299 @@
+{
+ "pair": "r46",
+ "files": [
+  "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\R46\\01.stl",
+  "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\R46\\02.stl"
+ ],
+ "faces_full": 253570,
+ "faces_used": 120000,
+ "volume_mm3_decimated": 588.4756301551084,
+ "ring": {
+  "axis": "y",
+  "inner_diameter_mm": 17.99,
+  "us_size": 7.82,
+  "hole_center": [
+   0.0,
+   0.0
+  ],
+  "head_angle_deg": 90.4,
+  "head_top_above_finger_mm": 9.639,
+  "profile_deg_from_bottom": {
+   "0": {
+    "inner_r": 9.0,
+    "outer_r": 10.745,
+    "radial_extent": 1.744,
+    "width": 4.001
+   },
+   "15": {
+    "inner_r": 9.001,
+    "outer_r": 10.747,
+    "radial_extent": 1.747,
+    "width": 4.041
+   },
+   "30": {
+    "inner_r": 9.0,
+    "outer_r": 10.754,
+    "radial_extent": 1.754,
+    "width": 4.147
+   },
+   "45": {
+    "inner_r": 9.0,
+    "outer_r": 10.765,
+    "radial_extent": 1.764,
+    "width": 4.301
+   },
+   "60": {
+    "inner_r": 9.0,
+    "outer_r": 10.779,
+    "radial_extent": 1.778,
+    "width": 4.505
+   },
+   "75": {
+    "inner_r": 9.0,
+    "outer_r": 10.794,
+    "radial_extent": 1.794,
+    "width": 4.724
+   },
+   "90": {
+    "inner_r": 9.0,
+    "outer_r": 10.81,
+    "radial_extent": 1.811,
+    "width": 4.994
+   },
+   "105": {
+    "inner_r": 9.0,
+    "outer_r": 10.828,
+    "radial_extent": 1.828,
+    "width": 5.232
+   },
+   "120": {
+    "inner_r": 9.0,
+    "outer_r": 10.843,
+    "radial_extent": 1.843,
+    "width": 5.466
+   },
+   "135": {
+    "inner_r": 8.999,
+    "outer_r": 10.856,
+    "radial_extent": 1.856,
+    "width": 5.662
+   },
+   "150": {
+    "inner_r": 8.999,
+    "outer_r": 13.596,
+    "radial_extent": 4.597,
+    "width": 7.926
+   },
+   "165": {
+    "inner_r": 8.999,
+    "outer_r": 15.585,
+    "radial_extent": 6.586,
+    "width": 15.696
+   },
+   "180": {
+    "inner_r": 8.999,
+    "outer_r": 16.955,
+    "radial_extent": 7.955,
+    "width": 20.786
+   },
+   "195": {
+    "inner_r": 9.0,
+    "outer_r": 15.758,
+    "radial_extent": 6.758,
+    "width": 15.536
+   },
+   "210": {
+    "inner_r": 8.999,
+    "outer_r": 11.098,
+    "radial_extent": 2.099,
+    "width": 7.89
+   },
+   "225": {
+    "inner_r": 9.0,
+    "outer_r": 10.854,
+    "radial_extent": 1.854,
+    "width": 5.658
+   },
+   "240": {
+    "inner_r": 9.0,
+    "outer_r": 10.842,
+    "radial_extent": 1.842,
+    "width": 5.457
+   },
+   "255": {
+    "inner_r": 9.0,
+    "outer_r": 10.827,
+    "radial_extent": 1.827,
+    "width": 5.234
+   },
+   "270": {
+    "inner_r": 9.001,
+    "outer_r": 10.81,
+    "radial_extent": 1.809,
+    "width": 4.973
+   },
+   "285": {
+    "inner_r": 9.0,
+    "outer_r": 10.793,
+    "radial_extent": 1.792,
+    "width": 4.729
+   },
+   "300": {
+    "inner_r": 9.001,
+    "outer_r": 10.778,
+    "radial_extent": 1.777,
+    "width": 4.499
+   },
+   "315": {
+    "inner_r": 9.001,
+    "outer_r": 10.765,
+    "radial_extent": 1.764,
+    "width": 4.296
+   },
+   "330": {
+    "inner_r": 9.001,
+    "outer_r": 10.754,
+    "radial_extent": 1.753,
+    "width": 4.146
+   },
+   "345": {
+    "inner_r": 9.001,
+    "outer_r": 10.747,
+    "radial_extent": 1.747,
+    "width": 4.04
+   }
+  },
+  "slice_axial_pos": 0.919,
+  "slice_ray_segments_radial": {
+   "0": [
+    [
+     9.0,
+     10.624
+    ]
+   ],
+   "45": [
+    [
+     9.0,
+     10.661
+    ]
+   ],
+   "90": [
+    [
+     9.001,
+     10.738
+    ]
+   ],
+   "135": [
+    [
+     9.001,
+     10.802
+    ]
+   ],
+   "180": [],
+   "225": [
+    [
+     9.0,
+     10.802
+    ]
+   ],
+   "270": [
+    [
+     9.001,
+     10.736
+    ]
+   ],
+   "315": [
+    [
+     9.001,
+     10.66
+    ]
+   ]
+  },
+  "comfort_inner_r_across_width": [
+   9.001,
+   9.0,
+   9.0,
+   9.0,
+   9.002
+  ],
+  "comfort_dome_mm": 0.002
+ },
+ "head": {
+  "n": 470703,
+  "len_s": 15.533,
+  "width_a": 20.77,
+  "top": 7.992
+ },
+ "see_through_holes_mm2": [
+  70.768,
+  1.348,
+  1.295,
+  1.185,
+  1.088,
+  0.583,
+  0.175,
+  0.15,
+  0.145,
+  0.118
+ ],
+ "n_holes": 10,
+ "peaks_s_a_height": [
+  [
+   -7.7,
+   -5.49,
+   7.99
+  ],
+  [
+   -6.6,
+   -4.19,
+   6.36
+  ],
+  [
+   -5.55,
+   2.26,
+   6.18
+  ],
+  [
+   -1.7,
+   7.41,
+   6.25
+  ],
+  [
+   -1.35,
+   8.76,
+   7.95
+  ],
+  [
+   0.15,
+   -9.94,
+   6.22
+  ],
+  [
+   1.85,
+   7.41,
+   6.23
+  ],
+  [
+   5.7,
+   2.26,
+   6.1
+  ],
+  [
+   5.95,
+   -5.39,
+   7.9
+  ],
+  [
+   6.75,
+   -4.24,
+   6.27
+  ]
+ ],
+ "n_peaks": 10,
+ "raster_extent": [
+  -9.398130120546485,
+  9.401869879453516,
+  -10.391404865184185,
+  10.408595134815815
+ ]
+}

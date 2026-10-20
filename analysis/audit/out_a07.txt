@@ -1,0 +1,54 @@
+shells 104 plate z 0.0
+model shells vol [np.float64(66.4), np.float64(64.55)]  lift above plate 0.0
+  flat plate on bed: [4.23 2.45 0.5 ]  thickness 0.500 vol 4.4
+  flat plate on bed: [3.64 3.25 0.5 ]  thickness 0.500 vol 4.0
+  flat plate on bed: [2.54 1.31 0.5 ]  thickness 0.500 vol 1.2
+  flat plate on bed: [2.11 1.28 0.5 ]  thickness 0.500 vol 1.1
+  button? extents [3.   3.   2.79]  Ø bottom 2.95 top 2.12 height 2.79 vol 14.2
+  feeder-like shells (median Ø>1.15, not on bed): 1; Ø median [np.float64(2.1)]; approx tilt [58]
+  pin-like shells: 91; body Ø classes {np.float64(0.6): np.int64(17), np.float64(0.7): np.int64(22), np.float64(0.8): np.int64(46), np.float64(0.9): np.int64(3), np.float64(1.0): np.int64(3)}; tip Ø p10/p50/p90 [0.17 0.2  0.23]
+  flat plate on bed: [2.11 1.28 0.5 ]  thickness 0.500 vol 1.1
+  button? extents [3.   3.   2.79]  Ø bottom 2.95 top 2.12 height 2.79 vol 14.2
+  feeder-like shells (median Ø>1.15, not on bed): 1; Ø median [np.float64(2.1)]; approx tilt [58]
+  pin-like shells: 91; body Ø classes {np.float64(0.6): np.int64(17), np.float64(0.7): np.int64(22), np.float64(0.8): np.int64(46), np.float64(0.9): np.int64(3), np.float64(1.0): np.int64(3)}; tip Ø p10/p50/p90 [0.17 0.2  0.23]
+--- largest shells by face count
+  faces  10102 vol   66.40 extents [ 3.01 21.2  21.21] z [ 3.13 24.34]
+  faces   7370 vol   41.39 extents [ 9.34 15.5  10.61] z [ 8.39 19.  ]
+  faces   3538 vol   64.55 extents [ 9.82 26.31  0.5 ] z [0.  0.5]
+  faces   1262 vol    6.69 extents [ 2.97  7.49 14.38] z [ 6.68 21.06]
+  faces   1254 vol    7.85 extents [ 0.8   0.8  18.09] z [ 0.   18.09]
+  faces   1254 vol    7.92 extents [ 0.8   0.8  18.24] z [ 0.   18.24]
+  faces   1254 vol    7.78 extents [ 0.8   0.8  17.92] z [ 0.   17.92]
+  faces   1222 vol    7.22 extents [ 0.8   0.8  16.64] z [ 0.   16.64]
+model volume 107.79  model lowest z above plate 3.131
+--- shells with volume > 5 mm3 excluding model/raft
+  vol  22.66 z [ 1.59 23.35] extents [ 3.32  4.78 21.76] Ø bot/mid/top 0.53/1.13/0.39 bbox-tilt 15
+  vol  21.50 z [ 1.58 22.26] extents [ 3.81  5.28 20.69] Ø bot/mid/top 0.46/1.12/0.35 bbox-tilt 17
+  vol  18.01 z [ 1.58 17.44] extents [ 2.38  9.5  15.86] Ø bot/mid/top 0.49/1.16/0.34 bbox-tilt 32
+  vol  15.72 z [ 1.58 16.35] extents [ 3.16  8.29 14.77] Ø bot/mid/top 0.50/1.10/0.32 bbox-tilt 31
+  vol  14.65 z [ 1.59 15.42] extents [ 2.66  5.52 13.83] Ø bot/mid/top 0.54/1.17/0.34 bbox-tilt 24
+  vol  14.17 z [0.   2.79] extents [3.   3.   2.79] Ø bot/mid/top 2.95/2.53/2.12 bbox-tilt 57
+  vol  11.98 z [ 0.   11.81] extents [ 1.95  1.95 11.81] Ø bot/mid/top 1.90/1.08/0.42 bbox-tilt 13
+  vol  10.48 z [1.58 9.38] extents [2.82 7.46 7.8 ] Ø bot/mid/top 0.46/1.33/0.35 bbox-tilt 46
+  vol   8.48 z [ 0.   12.17] extents [ 1.75  1.75 12.17] Ø bot/mid/top 1.70/0.88/0.36 bbox-tilt 11
+  vol   7.92 z [ 0.   18.24] extents [ 0.8   0.8  18.24] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.85 z [ 0.   18.09] extents [ 0.8   0.8  18.09] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.78 z [ 0.   17.92] extents [ 0.8   0.8  17.92] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.67 z [ 0.   17.68] extents [ 0.8   0.8  17.68] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.44 z [0.   6.79] extents [1.95 1.95 6.79] Ø bot/mid/top 1.90/1.09/0.42 bbox-tilt 22
+  vol   7.44 z [ 0.   17.15] extents [ 0.8   0.8  17.15] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.31 z [ 0.   10.22] extents [ 1.75  1.75 10.22] Ø bot/mid/top 1.70/0.88/0.36 bbox-tilt 14
+  vol   7.29 z [ 0.   16.81] extents [ 0.8   0.8  16.81] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.22 z [ 0.   16.64] extents [ 0.8   0.8  16.64] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.14 z [ 0.   16.47] extents [ 0.8   0.8  16.47] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   7.09 z [ 0.   16.37] extents [ 0.8   0.8  16.37] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   6.89 z [ 0.   15.91] extents [ 0.8   0.8  15.91] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   6.75 z [ 0.  15.6] extents [ 0.8  0.8 15.6] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   6.69 z [ 6.68 21.06] extents [ 2.97  7.49 14.38] Ø bot/mid/top 0.41/0.78/0.25 bbox-tilt 29
+  vol   6.40 z [ 0.   14.77] extents [ 0.8   0.8  14.77] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   6.34 z [ 0.   14.63] extents [ 0.8   0.8  14.63] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 4
+  vol   5.83 z [ 0.   13.46] extents [ 0.8   0.8  13.46] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 5
+  vol   5.57 z [ 0.   12.89] extents [ 0.8   0.8  12.89] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 5
+  vol   5.37 z [ 0.   12.43] extents [ 0.8   0.8  12.43] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 5
+  vol   5.26 z [ 0.   12.18] extents [ 0.8   0.8  12.18] Ø bot/mid/top 0.79/0.79/0.24 bbox-tilt 5
+  vol   5.01 z [10.46 20.32] extents [2.62 9.15 9.86] Ø bot/mid/top 0.20/0.80/0.26 bbox-tilt 44

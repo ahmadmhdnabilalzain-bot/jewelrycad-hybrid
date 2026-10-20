@@ -1,0 +1,266 @@
+{
+ "pair": "adcad323",
+ "files": [
+  "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\emerald-cut-diamond-eternity-band-ring20260910-1-e3ttin\\CADia\\emerald-cut-diamond-eternity-band-ring\\ADCAD-323.stl"
+ ],
+ "faces_full": 27598,
+ "faces_used": 27598,
+ "volume_mm3_decimated": 308.4415797906244,
+ "ring": {
+  "axis": "y",
+  "inner_diameter_mm": 18.152,
+  "us_size": 8.02,
+  "hole_center": [
+   -0.0,
+   -0.0
+  ],
+  "head_angle_deg": 89.7,
+  "head_top_above_finger_mm": 3.994,
+  "profile_deg_from_bottom": {
+   "0": {
+    "inner_r": 9.079,
+    "outer_r": 10.842,
+    "radial_extent": 1.762,
+    "width": 2.073
+   },
+   "15": {
+    "inner_r": 9.079,
+    "outer_r": 10.857,
+    "radial_extent": 1.778,
+    "width": 2.093
+   },
+   "30": {
+    "inner_r": 9.079,
+    "outer_r": 10.887,
+    "radial_extent": 1.808,
+    "width": 2.144
+   },
+   "45": {
+    "inner_r": 9.079,
+    "outer_r": 10.925,
+    "radial_extent": 1.846,
+    "width": 2.221
+   },
+   "60": {
+    "inner_r": 9.079,
+    "outer_r": 10.973,
+    "radial_extent": 1.894,
+    "width": 2.322
+   },
+   "75": {
+    "inner_r": 9.079,
+    "outer_r": 11.021,
+    "radial_extent": 1.942,
+    "width": 2.435
+   },
+   "90": {
+    "inner_r": 9.079,
+    "outer_r": 11.082,
+    "radial_extent": 2.003,
+    "width": 2.556
+   },
+   "105": {
+    "inner_r": 9.079,
+    "outer_r": 11.122,
+    "radial_extent": 2.043,
+    "width": 2.694
+   },
+   "120": {
+    "inner_r": 9.08,
+    "outer_r": 11.412,
+    "radial_extent": 2.333,
+    "width": 2.83
+   },
+   "135": {
+    "inner_r": 9.08,
+    "outer_r": 11.67,
+    "radial_extent": 2.591,
+    "width": 3.253
+   },
+   "150": {
+    "inner_r": 9.08,
+    "outer_r": 12.966,
+    "radial_extent": 3.887,
+    "width": 3.341
+   },
+   "165": {
+    "inner_r": 9.08,
+    "outer_r": 13.044,
+    "radial_extent": 3.964,
+    "width": 3.546
+   },
+   "180": {
+    "inner_r": 9.08,
+    "outer_r": 13.044,
+    "radial_extent": 3.964,
+    "width": 3.546
+   },
+   "195": {
+    "inner_r": 9.08,
+    "outer_r": 13.044,
+    "radial_extent": 3.964,
+    "width": 3.546
+   },
+   "210": {
+    "inner_r": 9.08,
+    "outer_r": 12.036,
+    "radial_extent": 2.956,
+    "width": 3.307
+   },
+   "225": {
+    "inner_r": 9.08,
+    "outer_r": 11.548,
+    "radial_extent": 2.468,
+    "width": 3.243
+   },
+   "240": {
+    "inner_r": 9.079,
+    "outer_r": 11.412,
+    "radial_extent": 2.333,
+    "width": 2.835
+   },
+   "255": {
+    "inner_r": 9.079,
+    "outer_r": 11.12,
+    "radial_extent": 2.041,
+    "width": 2.703
+   },
+   "270": {
+    "inner_r": 9.079,
+    "outer_r": 11.082,
+    "radial_extent": 2.003,
+    "width": 2.564
+   },
+   "285": {
+    "inner_r": 9.079,
+    "outer_r": 11.021,
+    "radial_extent": 1.942,
+    "width": 2.436
+   },
+   "300": {
+    "inner_r": 9.079,
+    "outer_r": 10.98,
+    "radial_extent": 1.901,
+    "width": 2.32
+   },
+   "315": {
+    "inner_r": 9.079,
+    "outer_r": 10.925,
+    "radial_extent": 1.846,
+    "width": 2.226
+   },
+   "330": {
+    "inner_r": 9.079,
+    "outer_r": 10.887,
+    "radial_extent": 1.807,
+    "width": 2.146
+   },
+   "345": {
+    "inner_r": 9.079,
+    "outer_r": 10.857,
+    "radial_extent": 1.777,
+    "width": 2.094
+   }
+  },
+  "slice_axial_pos": 0.0,
+  "slice_ray_segments_radial": {
+   "0": [
+    [
+     9.079,
+     10.841
+    ]
+   ],
+   "45": [
+    [
+     9.079,
+     10.92
+    ]
+   ],
+   "90": [
+    [
+     9.079,
+     11.071
+    ]
+   ],
+   "135": [],
+   "180": [
+    [
+     9.079,
+     10.878
+    ]
+   ],
+   "225": [],
+   "270": [
+    [
+     9.079,
+     11.074
+    ]
+   ],
+   "315": [
+    [
+     9.079,
+     10.922
+    ]
+   ]
+  },
+  "comfort_inner_r_across_width": [
+   9.085,
+   9.079,
+   9.079,
+   9.085
+  ],
+  "comfort_dome_mm": 0.006
+ },
+ "head": {
+  "n": 118432,
+  "len_s": 8.566,
+  "width_a": 3.543,
+  "top": 3.967
+ },
+ "see_through_holes_mm2": [
+  2.173,
+  2.133,
+  1.19,
+  1.135
+ ],
+ "n_holes": 4,
+ "peaks_s_a_height": [
+  [
+   -3.56,
+   -1.52,
+   3.43
+  ],
+  [
+   -3.56,
+   1.43,
+   3.43
+  ],
+  [
+   -0.16,
+   1.13,
+   3.97
+  ],
+  [
+   -0.01,
+   -1.17,
+   3.97
+  ],
+  [
+   3.39,
+   -1.52,
+   3.46
+  ],
+  [
+   3.39,
+   1.43,
+   3.46
+  ]
+ ],
+ "n_peaks": 6,
+ "raster_extent": [
+  -10.460481399836237,
+  10.389518600163765,
+  -1.7718382066585785,
+  1.7781617933414218
+ ]
+}

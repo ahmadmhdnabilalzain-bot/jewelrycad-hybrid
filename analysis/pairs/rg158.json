@@ -1,0 +1,85 @@
+{
+ "pair_id": "rg158",
+ "stl": "1 (158).stl",
+ "photo_file": "1-158-@R-viwe4.png",
+ "photo": {
+  "viewpoint": "viwe4 = top-front studio render: camera looks down onto the head, about 20 deg out of the ring plane (band ellipse minor/major ~0.35); head faces the camera; perspective, so head features in front of the ring mid-plane read up to ~1.12x larger than the OD-based scale",
+  "lighting": "CAD render (not a photograph) of this same model with stones added: rose-gold metal, high-key studio reflections, transparent background (alpha) with a soft ground shadow",
+  "visible": "flat band on both sides; a round-wire heart-like loop with a pointed V; a pave ribbon with 6 graduated stones that dives under the band",
+  "occluded_or_ambiguous": "where the ribbon tucks under the band; back of the shank; the bead count under the stones"
+ },
+ "scale_anchoring": {
+  "anchors": [
+   "band width 1.61 (bottom) is the anchor",
+   "graduated stones 0.9-1.3"
+  ],
+  "proportions": {
+   "band_w/ID": 0.093,
+   "loop_wire/band_w": 0.49,
+   "loop_span_X/ID": 0.53,
+   "ribbon_stone_max/band_w": 0.8,
+   "head_top_above_finger/ID": 0.131
+  },
+  "photo_check": "front view; no separate px check (no circular feature in the head plane)",
+  "mm_recovery": "ring size -> ID (here 17.3, US 7); OD = ID + 2 x 1.00; scale the photo by OD (or band width), then correct head features by 0.89-1.0 for perspective"
+ },
+ "visible_features": [
+  {
+   "photo": "flat band",
+   "stl": "two closed half-shanks, asymmetric (+X 9.9 x 7.85 incl. a ribbon, -X 9.65 x 5.09), 1.61 w x 1.00 t, rising to 1.37-2.0 t where the ribbons merge",
+   "dims_mm": {
+    "w": 1.61,
+    "t": 1.0
+   },
+   "count": 2
+  },
+  {
+   "photo": "thin round-wire loop with V point",
+   "stl": "closed swept round/ribbon wire, equivalent d 0.79",
+   "dims_mm": {
+    "ext": [
+     9.22,
+     8.24,
+     2.76
+    ],
+    "d_eq": 0.79
+   },
+   "count": 1
+  },
+  {
+   "photo": "pave ribbon, 6 graduated stones",
+   "stl": "closed swept ribbon (d_eq 0.71) with seat holes Ø0.44-0.65; 12 beads",
+   "dims_mm": {
+    "ext": [
+     6.59,
+     3.69,
+     3.32
+    ],
+    "hole": "0.44-0.65",
+    "bead": "Ø0.50 x 0.86"
+   },
+   "count": 1
+  }
+ ],
+ "hidden_construction": [
+  "all 16 shells are closed (the only fully closed file in the family)",
+  "12 beads = 2 x 5 inner gaps + 2 end beads",
+  "holes 0.44-0.65 scale with the graduated stones (~0.5 x D)"
+ ],
+ "photo_vs_stl_differences": [
+  "no stones",
+  "ribbon and band overlap as separate shells (no union)"
+ ],
+ "recipe": [
+  "Sweep 1.61 x 1.00 band on ID 17.30 as two halves",
+  "Sweep the round loop wire (Ø~0.8) along a 3D heart/V path that rides above the top of the band",
+  "Sweep a ribbon along an S path that passes over and under the band",
+  "Array graduated seat holes along the ribbon (Ø = 0.5 x stone), cut; add 2 beads per gap",
+  "Union"
+ ],
+ "generalisable_rules": [
+  "graduated pave: hole and pitch scale with each stone; beads constant Ø0.50",
+  "decorative wire over a plain band: 0.5 x band width"
+ ],
+ "confidence": "Medium: the ribbon and loop are freeform sweeps; the paths can only be approximated from one view"
+}

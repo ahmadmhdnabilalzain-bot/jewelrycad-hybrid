@@ -1,0 +1,29 @@
+== 180
+  cup-size shell [1.36 1.47 1.13] no bore
+  cup-size shell [1.35 1.47 1.13] no bore
+  cup OD 1.489  height 1.22  min bore 0.613  ratio 0.41  rim-cone Ø 0.973 (0.65xOD)
+  cup OD 1.489  height 1.22  min bore 0.613  ratio 0.41  rim-cone Ø 0.973 (0.65xOD)
+  cup OD 1.489  height 1.22  min bore 0.613  ratio 0.41  rim-cone Ø 0.973 (0.65xOD)
+  cup OD 1.489  height 1.22  min bore 0.613  ratio 0.41  rim-cone Ø 0.973 (0.65xOD)
+  cup OD 1.596  height 1.22  min bore 0.611  ratio 0.38  rim-cone Ø 1.017 (0.64xOD)
+  cup-size shell [1.35 1.47 1.13] no bore
+  cup-size shell [1.36 1.47 1.13] no bore
+  cup OD 1.489  height 1.22  min bore 0.613  ratio 0.41  rim-cone Ø 0.973 (0.65xOD)
+  cup OD 1.489  height 1.22  min bore 0.615  ratio 0.41  rim-cone Ø 0.973 (0.65xOD)
+== 188
+  cup OD 1.472  height 1.36  min bore 0.595  ratio 0.40  rim-cone Ø 0.961 (0.65xOD)
+  cup OD 1.472  height 1.36  min bore 0.595  ratio 0.40  rim-cone Ø 0.961 (0.65xOD)
+  cup OD 1.472  height 1.36  min bore 0.595  ratio 0.40  rim-cone Ø 0.961 (0.65xOD)
+  cup OD 1.472  height 1.36  min bore 0.595  ratio 0.40  rim-cone Ø 0.961 (0.65xOD)
+  cup OD 1.472  height 1.36  min bore 0.595  ratio 0.40  rim-cone Ø 0.961 (0.65xOD)
+  cup OD 1.472  height 1.36  min bore 0.595  ratio 0.40  rim-cone Ø 0.961 (0.65xOD)
+  cup OD 1.682  height 0.96  min bore 0.810  ratio 0.48  rim-cone Ø 1.174 (0.70xOD)
+  cup-size shell [1.2  1.42 1.37] no bore
+== 193
+  cup OD 1.637  height 1.20  min bore 0.475  ratio 0.29  rim-cone Ø nan (0.00xOD)
+  cup OD 1.634  height 1.20  min bore 0.475  ratio 0.29  rim-cone Ø nan (0.00xOD)
+  cup OD 1.634  height 1.20  min bore 0.475  ratio 0.29  rim-cone Ø nan (0.00xOD)
+  cup OD 1.637  height 1.20  min bore 0.475  ratio 0.29  rim-cone Ø nan (0.00xOD)
+  cup OD 1.637  height 1.20  min bore 0.475  ratio 0.29  rim-cone Ø nan (0.00xOD)
+  cup OD 1.633  height 1.01  min bore 0.472  ratio 0.29  rim-cone Ø 1.112 (0.68xOD)
+  cup OD 1.634  height 1.20  min bore 0.475  ratio 0.29  rim-cone Ø nan (0.00xOD)

@@ -172,7 +172,7 @@ AI quality:
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
 - Line bracelets: link repeat to length, hinge/tab clearance ≥ 0.3; H4 blind.
-- Filigree and lattice as procedural texture, with a gauge floor of 0.30.
+- Filigree and lattice as procedural texture, at the gauges designers ship (0.25–0.30; see CONVENTIONS §4).
 
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
@@ -201,7 +201,7 @@ AI quality:
 | Image-to-3D can't resolve pavé/filigree at 0.3–0.6 mm | Make those procedural (Phase 0 tells us where the line is); AI does the large forms |
 | One photo hides the back/side | Conventions supply hidden construction; symmetry assumptions; optional second photo |
 | The output "looks similar" but a jeweller rejects it | Blind tests judged by a jeweller, not by metrics alone; at launch, offer a paid human touch-up tier |
-| Thin walls fail in casting | Hard gauge floors from the data (filigree ≥ 0.30, structural ≥ 0.8, shank ≥ 1.0) plus factory feedback |
+| Thin walls fail in casting | Floors = the minimums the designers ship (filigree ≥ 0.25, pavé plate 0.40, shank ≥ 1.0), adjusted only by factory casting feedback |
 | The designer data is small and one-designer-heavy | Rules are ranges with confidence; widen them as factories send more files |
 | Laptop RAM (16 GB) | All heavy mesh work runs on the cloud worker; the laptop runs only tests and small files |
 | Repeating the old failure (process over output) | Each phase is accepted only by its numeric exit test on real files. No ledgers, no receipts |

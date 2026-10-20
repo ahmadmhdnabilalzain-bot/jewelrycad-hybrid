@@ -1,0 +1,47 @@
+ADCAD-323  shells    12 manifold-ok    12  summed    308.4  union    293.8  over   5.0%  18kY   4.55 g  bodies 1
+GLBR-0031  shells   289 manifold-ok   287  summed   2373.6  union   1990.7  over  19.2%  18kY  30.86 g  bodies 33
+GPD-0006   shells     9 manifold-ok     9  summed     80.2  union     73.8  over   8.8%  18kY   1.14 g  bodies 1
+GLBR-0020  shells     5 manifold-ok     5  summed    228.9  union    228.9  over   0.0%  18kY   3.55 g  bodies 5
+FiveStone  shells     1 manifold-ok     1  summed    235.1  union    235.1  over   0.0%  18kY   3.64 g  bodies 1
+drnGNf     shells     1 manifold-ok     1  summed    556.1  union    556.1  over   0.0%  18kY   8.62 g  bodies 12
+a1         shells     1 manifold-ok     1  summed    413.7  union    413.7  over   0.0%  18kY   6.41 g  bodies 1
+TAKIM6R    shells     1 manifold-ok     1  summed    306.9  union    306.9  over   0.0%  18kY   4.76 g  bodies 1
+50         shells     6 manifold-ok     6  summed    872.1  union    872.1  over   0.0%  18kY  13.52 g  bodies 62
+20         shells     3 manifold-ok     3  summed    682.2  union    682.2  over   0.0%  18kY  10.57 g  bodies 287
+12#: ring-sized shells [[2.2, 2.2, 0.7], [0.7, 2.2, 2.2], [1.94, 0.87, 1.94], [2.18, 0.49, 2.18], [2.17, 0.91, 2.19], [2.17, 0.91, 2.19], [2.3, 0.6, 2.18], [2.3, 0.6, 2.18], [2.24, 0.47, 2.17]]
+  pair 0-1: min surface gap ~ 0.038 mm (sample-based 0.039)
+  pair 0-2: min surface gap ~ 8.238 mm (sample-based 8.238)
+  pair 0-3: min surface gap ~ 9.002 mm (sample-based 9.002)
+  pair 0-4: min surface gap ~ 15.077 mm (sample-based 15.077)
+  pair 0-5: min surface gap ~ 14.255 mm (sample-based 14.255)
+  pair 0-6: min surface gap ~ 13.706 mm (sample-based 13.706)
+  pair 0-7: min surface gap ~ 15.956 mm (sample-based 15.956)
+  pair 0-8: min surface gap ~ 22.957 mm (sample-based 22.957)
+  pair 1-2: min surface gap ~ 8.977 mm (sample-based 8.977)
+  pair 1-3: min surface gap ~ 9.742 mm (sample-based 9.742)
+  pair 1-4: min surface gap ~ 15.817 mm (sample-based 15.817)
+  pair 1-5: min surface gap ~ 14.994 mm (sample-based 14.994)
+  pair 1-6: min surface gap ~ 14.446 mm (sample-based 14.446)
+  pair 1-7: min surface gap ~ 16.696 mm (sample-based 16.696)
+  pair 1-8: min surface gap ~ 23.696 mm (sample-based 23.696)
+  pair 2-3: min surface gap ~ 0.000 mm (sample-based 0.000)
+  pair 2-4: min surface gap ~ 5.968 mm (sample-based 5.968)
+  pair 2-5: min surface gap ~ 5.146 mm (sample-based 5.146)
+  pair 2-6: min surface gap ~ 4.597 mm (sample-based 4.597)
+  pair 2-7: min surface gap ~ 6.847 mm (sample-based 6.847)
+  pair 2-8: min surface gap ~ 13.839 mm (sample-based 13.839)
+  pair 3-4: min surface gap ~ 5.582 mm (sample-based 5.582)
+  pair 3-5: min surface gap ~ 4.759 mm (sample-based 4.759)
+  pair 3-6: min surface gap ~ 4.211 mm (sample-based 4.211)
+  pair 3-7: min surface gap ~ 6.460 mm (sample-based 6.460)
+  pair 3-8: min surface gap ~ 13.452 mm (sample-based 13.452)
+  pair 4-5: min surface gap ~ 0.000 mm (sample-based 0.001)
+  pair 4-6: min surface gap ~ 0.771 mm (sample-based 0.771)
+  pair 4-7: min surface gap ~ 0.000 mm (sample-based 0.000)
+  pair 4-8: min surface gap ~ 6.957 mm (sample-based 6.957)
+  pair 5-6: min surface gap ~ 0.000 mm (sample-based 0.000)
+  pair 5-7: min surface gap ~ 0.788 mm (sample-based 0.788)
+  pair 5-8: min surface gap ~ 7.780 mm (sample-based 7.780)
+  pair 6-7: min surface gap ~ 1.650 mm (sample-based 1.650)
+  pair 6-8: min surface gap ~ 8.641 mm (sample-based 8.641)
+  pair 7-8: min surface gap ~ 6.392 mm (sample-based 6.392)

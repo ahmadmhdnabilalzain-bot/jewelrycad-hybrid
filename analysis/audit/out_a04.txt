@@ -1,0 +1,64 @@
+TAKIM6R: bore fit D = 20.644  rms 0.227  n_bins 125  centre [0.001 0.713]
+  cut   0 deg: axial extent 3.98, radial -0.32..+0.92
+  cut  10 deg: axial extent 3.99, radial -0.33..+0.93
+  cut  20 deg: axial extent 4.03, radial -0.36..+0.88
+  cut  45 deg: axial extent 4.27, radial -0.52..+0.73
+  cut  90 deg: axial extent 5.20, radial -1.08..+0.16
+  bottom column not solid (coverage 0.10); band width 3.98
+   coverage at arc -6 mm: 0.46
+   coverage at arc -4 mm: 0.27
+   coverage at arc -3 mm: 0.09
+   coverage at arc -2 mm: 0.08
+   coverage at arc +0 mm: 0.10
+   coverage at arc +2 mm: 0.15
+   coverage at arc +3 mm: 0.14
+   coverage at arc +4 mm: 0.36
+   coverage at arc +6 mm: 0.35
+011: bore fit D = 20.785  rms 0.196  n_bins 172  centre [-5.000e-03 -7.624e+00]
+  cut   0 deg: axial extent 3.34, radial -0.17..+1.24
+  cut  10 deg: axial extent 3.35, radial -0.26..+1.18
+  cut  20 deg: axial extent 3.58, radial -0.53..+1.14
+  cut  45 deg: axial extent 3.74, radial -0.82..+0.96
+  cut  90 deg: axial extent 4.56, radial -1.45..+0.47
+  solid run at bottom: arc -2.07 .. +1.73  = 3.80 mm; band width 3.34
+   coverage at arc -6 mm: 0.46
+   coverage at arc -4 mm: 0.46
+   coverage at arc -3 mm: 0.16
+   coverage at arc -2 mm: 1.00
+   coverage at arc +0 mm: 1.00
+   coverage at arc +2 mm: 0.42
+   coverage at arc +3 mm: 0.16
+   coverage at arc +4 mm: 0.46
+   coverage at arc +6 mm: 0.46
+5(7): bore fit D = 18.510  rms 0.052  n_bins 180  centre [-0.003  0.011]
+  cut   0 deg: axial extent 3.40, radial -1.50..+1.58
+  cut  10 deg: axial extent 3.40, radial +0.01..+1.59
+  cut  20 deg: axial extent 3.44, radial +0.01..+1.62
+  cut  45 deg: axial extent 3.98, radial +0.01..+1.83
+  cut  90 deg: axial extent 6.95, radial -0.01..+3.00
+  bottom column not solid (coverage 0.65); band width 3.40
+   coverage at arc -6 mm: 1.00
+   coverage at arc -4 mm: 1.00
+   coverage at arc -3 mm: 1.00
+   coverage at arc -2 mm: 1.00
+   coverage at arc +0 mm: 0.65
+   coverage at arc +2 mm: 1.00
+   coverage at arc +3 mm: 0.88
+   coverage at arc +4 mm: 0.81
+   coverage at arc +6 mm: 0.91
+1.stl: bore fit D = 21.807  rms 0.128  n_bins 124  centre [0.    0.881]
+  cut   0 deg: axial extent 2.92, radial -0.53..+0.39
+  cut  10 deg: axial extent 3.31, radial -0.55..+0.43
+  cut  20 deg: axial extent 3.69, radial -0.59..+0.49
+  cut  45 deg: axial extent 4.64, radial -0.81..+0.67
+  cut  90 deg: axial extent 6.28, radial -1.45..+0.48
+  solid run at bottom: arc -0.14 .. +0.02  = 0.16 mm; band width 2.94
+   coverage at arc -6 mm: 1.00
+   coverage at arc -4 mm: 1.00
+   coverage at arc -3 mm: 1.00
+   coverage at arc -2 mm: 1.00
+   coverage at arc +0 mm: 0.99
+   coverage at arc +2 mm: 0.91
+   coverage at arc +3 mm: 1.00
+   coverage at arc +4 mm: 1.00
+   coverage at arc +6 mm: 1.00

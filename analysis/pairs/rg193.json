@@ -1,0 +1,112 @@
+{
+ "pair_id": "rg193",
+ "stl": "1 (193).stl",
+ "photo_file": "1-193-@R-viwe2.png",
+ "photo": {
+  "viewpoint": "viwe2 = 3/4 perspective render: ring standing, shank seen as a tall ellipse, head at the top seen from the front-left and above; the far side of the head is foreshortened",
+  "lighting": "CAD render (not a photograph) of this same model with stones added: rose-gold metal, high-key studio reflections, transparent background (alpha) with a soft ground shadow",
+  "visible": "thin shank; a fan/ginkgo-leaf frame with an open honeycomb lattice and a 7-stone hex cluster; a short post under the leaf",
+  "occluded_or_ambiguous": "the underside of the gallery; the post's full length"
+ },
+ "scale_anchoring": {
+  "anchors": [
+   "cluster stones 1.6 (cup OD); post Ø2.00 visible under the leaf",
+   "shank ellipse major axis ≈ OD 19.3"
+  ],
+  "proportions": {
+   "leaf_span_axis/ID": 0.67,
+   "leaf_span_X/ID": 0.56,
+   "cluster_stone/ID": 0.092,
+   "frame_wire/shank_w_head": 0.65,
+   "head_top_above_finger/ID": 0.275
+  },
+  "photo_check": "3/4 view; leaf spans about 0.6 of the shank ellipse width, consistent with 9.6-11.7 vs 19.3",
+  "mm_recovery": "ring size -> ID (here 17.3, US 7); OD = ID + 2 x 1.00; scale the photo by OD (or band width), then correct head features by 0.89-1.0 for perspective"
+ },
+ "visible_features": [
+  {
+   "photo": "thin plain shank, flat top, even width",
+   "stl": "standard stock half-shank mesh, mirrored (x>=0 / x<=0), open at x=0 (280 sliver end-cap shells); flat-flat section, 0.10-0.15 edge rounds",
+   "dims_mm": {
+    "ID": 17.3,
+    "OD": 19.3,
+    "t": 1.0,
+    "w_bottom": 1.433,
+    "w_under_head": "0.84-0.94"
+   },
+   "count": 2
+  },
+  {
+   "photo": "post under the leaf",
+   "stl": "stock tube shortened to 1.774 (top 10.385), hidden under the head",
+   "dims_mm": {
+    "OD": 2.0,
+    "bore": 1.2,
+    "h": 1.774
+   },
+   "count": 1
+  },
+  {
+   "photo": "leaf frame",
+   "stl": "closed swept outline wire, d_eq 0.57",
+   "dims_mm": {
+    "ext": [
+     9.63,
+     11.67,
+     2.39
+    ],
+    "d_eq": 0.57
+   },
+   "count": 1
+  },
+  {
+   "photo": "honeycomb lattice",
+   "stl": "closed hex-cell gallery about 1.0 thick, d_eq 0.64, plus 2 side links 2.11 x 3.21",
+   "dims_mm": {
+    "ext": [
+     7.71,
+     9.17,
+     2.9
+    ]
+   },
+   "count": 1
+  },
+  {
+   "photo": "7-stone cluster",
+   "stl": "7 cups OD 1.57-1.61, bores 0.49-0.52",
+   "dims_mm": {
+    "cup_OD": 1.6,
+    "bore": 0.5
+   },
+   "count": 7
+  },
+  {
+   "photo": "prongs",
+   "stl": "18 waisted pins Ø0.55-0.57 (0.72 at the ends), 1.90-1.94 tall",
+   "dims_mm": {
+    "d": 0.56,
+    "h": 1.92
+   },
+   "count": 18
+  }
+ ],
+ "hidden_construction": [
+  "the stock tube is reused as a hidden post (cut to 1.774)",
+  "lattice is the gallery under the cluster"
+ ],
+ "photo_vs_stl_differences": [
+  "no stones"
+ ],
+ "recipe": [
+  "Stock half-shank pair + stock tube cut to 1.774",
+  "Sweep the leaf outline wire Ø0.57 along a fan path curved to the finger",
+  "Build the hex lattice as swept wires inside the outline",
+  "Revolve cups; hex-array 7; place 18 prongs",
+  "Union"
+ ],
+ "generalisable_rules": [
+  "the head can be wider along the ring axis than the band (11.7 vs 1.43)",
+  "lattice wire 0.57-0.64 ≈ 0.4 x stone"
+ ],
+ "confidence": "Medium-high"
+}

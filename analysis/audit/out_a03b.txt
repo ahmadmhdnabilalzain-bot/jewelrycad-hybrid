@@ -1,0 +1,9 @@
+ring       ax  ID     bottom W x T     dome(+=comfort)  W@150deg(avg)
+Stark185   0   18.45 fit  18.50 rms 0.000   4.71 x 1.50   +0.000          10.95
+Stark195   0   19.41 fit  19.48 rms 0.000   4.95 x 1.58   -0.000          11.53
+Stark205   0   20.41 fit  20.48 rms 0.000   5.20 x 1.66   -0.000          12.12
+Stark215   0   21.42 fit  21.48 rms 0.000   5.46 x 1.74   +0.000          12.72
+R46/01 no bore found
+dragon     1   15.56 fit  16.69 rms 0.116   4.07 x 2.43   +0.000          15.23
+03         1   18.95 fit  19.02 rms 0.009   4.44 x 1.71   +0.061           9.91
+mermaid    1   16.52 fit  17.63 rms 0.019   3.99 x 1.73   +0.003           8.46

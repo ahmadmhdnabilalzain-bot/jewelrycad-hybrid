@@ -1,0 +1,52 @@
+file                                                                        tris    ext_x    ext_y    ext_z max<8 dup
+C:/Users/Opera/Downloads/Designer STL\011.stl                            2276534   41.375   41.974   33.860       
+C:/Users/Opera/Downloads/Designer STL\1 KOCANLı.stl                       192000   24.373   45.372    8.112       
+C:/Users/Opera/Downloads/Designer STL\20.stl                              966830   54.260   17.670    9.381       
+C:/Users/Opera/Downloads/Designer STL\5 (7).stl                          1629982   25.708   17.018   27.703       
+C:/Users/Opera/Downloads/Designer STL\50.stl                              647500  135.616   81.776    6.314       
+C:/Users/Opera/Downloads/Designer STL\51.stl                              647176  126.218   89.896    6.999       
+C:/Users/Opera/Downloads/Designer STL\91.stl                              200004  197.564   17.519    4.715       
+C:/Users/Opera/Downloads/Designer STL\EE1.stl                            1650130   74.147   11.217   34.290       
+C:/Users/Opera/Downloads/Designer STL\EE2.stl                            1636788   74.138   11.216   33.968       
+C:/Users/Opera/Downloads/Designer STL\TAKIM 6 R.stl                       314884   24.252   30.838   23.645       
+C:/Users/Opera/Downloads/Designer STL\TAKIM 6.stl                        1536484   62.535   39.583   51.834       
+e-3d-print-mo\Five-Stone Bar Ring - Ready for printable - 3D Model.stl     21780   20.940    2.800   21.188       
+ll in one_unz\Five-Stone Bar Ring - Ready for printable - 3D Model.stl     21780   20.940    2.800   21.188       Five-Stone Bar Ring - Ready for printable - 3D Model.stl
+ad-training-data/extracted\3alola-earning1\3alola-earning1-without.stl    990264    2.465    2.955    2.463 CM?   
+jewelrycad-training-data/extracted\3alola-earning1\3alola-earning1.stl    995980    2.465    2.955    2.463 CM?   
+C:/Users/Opera/jewelrycad-training-data/extracted\R46\01.stl               47648   21.617    5.813   20.573       
+C:/Users/Opera/jewelrycad-training-data/extracted\R46\02.stl              205922   15.537   20.786    9.333       
+-necklet20230301-31845-fk9jao\enbo\dog-necklet\Ring_StarkHouse_175.stl    386420    1.056    2.192    2.038 CM?   
+-necklet20230301-31845-fk9jao\enbo\dog-necklet\Ring_StarkHouse_185.stl    386420    1.116    2.318    2.154 CM?   
+-necklet20230301-31845-fk9jao\enbo\dog-necklet\Ring_StarkHouse_195.stl    386420    1.176    2.440    2.268 CM?   
+-necklet20230301-31845-fk9jao\enbo\dog-necklet\Ring_StarkHouse_205.stl    386420    1.236    2.565    2.385 CM?   
+-necklet20230301-31845-fk9jao\enbo\dog-necklet\Ring_StarkHouse_215.stl    386420    1.296    2.691    2.501 CM?   
+10-1-e3ttin\CADia\emerald-cut-diamond-eternity-band-ring\ADCAD-323.stl     27598   22.158    3.546   23.885       
+d\jcr-1009-goddess-of-the-sea-sterling-mermaid-ring\rar_out\STL....stl    447628   24.506   12.428   29.830       
+welry-jewelry-ring-light-weight-3d-print-model-3d-jewelmall-42af\1.stl   2378586   22.824   15.461   27.769       
+ve-for-the-first-time\122 with casting supports, printing supports.stl    104906   10.794   26.670   24.337       
+8gx3al\alareefi3d\turkish-earring-exclusive-for-the-first-time\122.stl     67752   20.667   31.217   11.517       
+C:/Users/Opera/jewelrycad-training-data/originals\03.stl                  106920   25.096   13.148   28.175       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (154) (1).stl          74786   19.300   10.716   21.559       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (154).stl              74786   19.300   10.716   21.559       1 (154) (1).stl
+C:/Users/Opera/jewelrycad-training-data/originals\1 (158).stl              39506   19.301    8.242   20.559       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (168).stl              67088   19.718    5.561   20.704       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (173).stl              42098   19.314    6.890   21.481       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (180).stl              59182   19.716    5.243   21.768       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (188).stl              54018   19.872    7.871   21.570       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (190).stl              22144   19.300    7.355   23.438       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (193).stl              61372   19.300   11.670   23.056       
+C:/Users/Opera/jewelrycad-training-data/originals\1 (230).stl              40130   19.300    7.089   20.406       
+C:/Users/Opera/jewelrycad-training-data/originals\1.stl                  2378586   22.824   15.461   27.769       1.stl
+C:/Users/Opera/jewelrycad-training-data/originals\12#10010P.stl            67594    9.119   27.486    4.084       
+C:/Users/Opera/jewelrycad-training-data/originals\GLBR-0013.stl           333202  104.688   31.267    5.052       
+C:/Users/Opera/jewelrycad-training-data/originals\GLBR-0020.stl            43330   60.208    9.466    4.148       
+C:/Users/Opera/jewelrycad-training-data/originals\GLBR-0031.stl            87764   76.458   63.217    8.438       
+C:/Users/Opera/jewelrycad-training-data/originals\GPD-0006.stl             15972    6.949   10.963    6.466       
+C:/Users/Opera/jewelrycad-training-data/originals\Rg112Nf.stl             879998   22.264   10.000   22.890       
+C:/Users/Opera/jewelrycad-training-data/originals\Ring008A1.stl            73404   20.754    8.828   20.976       
+C:/Users/Opera/jewelrycad-training-data/originals\Ring021.stl             200428   23.988    8.558   30.100       
+C:/Users/Opera/jewelrycad-training-data/originals\a1.stl                  482472    7.382   25.202   25.323       
+C:/Users/Opera/jewelrycad-training-data/originals\dragon.stl             1099629   22.728   18.820   23.585       
+C:/Users/Opera/jewelrycad-training-data/originals\drnGNf.stl              771392   21.968    9.002   22.014       
+total STL files: 50  unique by md5: 47

@@ -1,7 +1,10 @@
 # Designer construction conventions (merged, 2026-10-20)
 
 Sources:
-- 44 training STLs: 11 designer files plus 33 photo-paired originals.
+- 50 training STL files (47 unique): 11 designer files plus the photo-paired originals. Some were downloaded
+  from designers online. The founder treats all of them as valid, production-proven designer evidence.
+- Independent re-measurement audit: `audit/AUDIT.md` (25 claims: 13 confirmed, 9 range-corrected, 3 wrong;
+  all corrections applied below, 2026-10-20).
 - Six analyses: `A1_designer_large`, `A2_designer_sets`, `B_rosegold_rings`, `C_bracelets_pendants`,
   `D_classic_rings_sizing`, `E_earrings_figurative_casting`. Each has a `notes.md` with per-file numbers and scripts.
 - The 7 blind-holdout targets were not opened (`BLIND_HOLDOUT.md`).
@@ -13,10 +16,10 @@ All dimensions are in mm.
 
 | Rule | Value | Evidence | Conf |
 |---|---|---|---|
-| Stones are **never** modelled in the cast STL; each stone is represented by its seat and prongs | 0 gem bodies in 44 files | all | H |
+| Stones are **never** modelled in the cast STL; each stone is represented by its seat and prongs | 0 gem bodies in 47 files (03.stl has an inverted Ø1.9 placeholder disc, which is not a stone) | all | H |
 | Bought findings are not modelled: chains, clasps on chains, ear wires, jump rings between parts | GLBR-0020, GPD-0006, 12#10010P, 122, KOCANLı | C, E, A2 | H |
 | Multi-part pieces are shipped as separate bodies laid flat (links in a grid, stations in wearing order, mirrored pairs) | GLBR-0013/31, 50/51, 20, EE1/EE2 | A1, A2, C | H |
-| Units: mm normally; **some files are in cm** (Stark, 3alola) → detect from size (max extent < 8 → ×10) | 2 of 44 in cm | D, E | H |
+| Units: mm normally; **some files are in cm** → detect from size (max extent < 8 → ×10). Caution: this would misread a genuine mm stud or charm under 8 mm | 7 of 50 in cm (Stark ×5, 3alola ×2) | D, E, audit | H |
 | Weight is reduced with **open backs (U-channels) or openwork**, never with sealed hollows; hollow links/bands are vented | 7/7 figurative; 91, 20, EE | E, A1, A2 | H |
 | Large solid figurative rings (panther, dragon, about 20 g in 18k) are left solid by designers. Our policy: open-back scoop with a 1.0–1.2 wall | 03, dragon | E | L |
 
@@ -24,15 +27,15 @@ All dimensions are in mm.
 
 | Rule | Value | Evidence | Conf |
 |---|---|---|---|
-| Size label = inner Ø in 0.1 mm (e.g. "175" = 17.5) | Stark ×5, within ±0.03 | D | H |
+| Size label = inner Ø in 0.1 mm (e.g. "175" = 17.5) | Stark ×5, within ±0.02 (one design) | D, audit | M |
 | Measure size as the **max inscribed circle over the full shank width** (mid-slice fails on relieved bores, openwork and struts) | Rg112, TAKIM 6 R, 5 (7) | D, A2, A1 | H |
-| Designers resize by **uniform scale** (Stark). **Do not copy this for stone-set rings**: regenerate the shank and keep the head rigid | Stark (×1.2275 scales the head, seats and relief) | D | H |
+| Designers resize by **uniform scale** (Stark). **Do not copy this for stone-set rings**: regenerate the shank and keep the head rigid | Stark (×1.2275 scales the head, seats and relief), one design | D, audit | M |
 | Default model size ≈ US 7 (ID 17.3) for fashion lines | B family (9 rings), Five-Stone | B, D | M |
-| Inside profile: **flat** (no comfort fit) is the norm; comfort dome only on some filigree | 11/11 classic flat; TAKIM 6 R 0.6 dome | D, A2 | H |
-| Thin fashion shank | 1.00 thick × 1.43 wide at the bottom, narrowing to 0.9 under the head; 0.1 edge rounds; built as mirrored half-shanks | B (9 rings) | H |
+| Inside profile: **flat** (no comfort fit) on every measured ring. TAKIM 6 R is flat at the bottom and relieved at the sides, not domed | max dome 0.13 (drnGNf) | D, audit | H |
+| Thin fashion shank | 1.00 thick × **1.28–1.62** wide at the bottom (1.43 is one reused half-shank), narrowing to 0.9 under the head; 0.1 edge rounds; mirrored half-shanks | B (9 rings, one designer), audit | M |
 | Classic/solitaire shank | bottom 1.7–2.1 thick × 2.0–3.4 wide | Five-Stone 2.80×1.70, ADCAD 2.07×1.76, Ring021 3.39×2.09 | H |
 | Wide band/signet | 4.0–6.1 wide × 1.4–1.75 thick; signets **hollowed from the back** (back depth ≈ 1.6, top plate 1.4) | Stark, Rg112, R46 | M |
-| Openwork/lattice shank → **solid sizing segment at the bottom** | 3.3–3.4 wide × 1.4–1.5 thick, 6–7 mm of arc | 011, 5 (7) | H |
+| Openwork/lattice shank → **solid sizing segment at the bottom** | **3.3–4.0 wide × 1.25–1.6 thick, 7–9 mm of arc**; present in 3 of 4 openwork rings (absent in 1.stl) | 011, 5 (7), TAKIM 6 R, audit | M |
 | Openwork shank elsewhere | rails 0.6 × 0.9–1.1 + 0.25 cross-wires, or a double wall (0.35–0.4 liner, 1.1 gap) | 011, 5 (7) | M |
 | Head height above the finger | low filigree 2.1; pavé dome 7.4; solitaire 3.8–8.5; cocktail 11.9 | A1, A2, D | M |
 | Gallery wire under a solitaire head | ≈ 1.1 thick, 0.55 above the finger | Ring021 | M |
@@ -43,11 +46,11 @@ All dimensions are in mm.
 | Rule | Value | Evidence | Conf |
 |---|---|---|---|
 | Seat cup (small round) | cup OD = stone Ø; cone ≈ 0.2 deep opening to 0.74 × stone at the rim | B | M |
-| Through-hole under each small stone | **0.4–0.7 × stone Ø** (≈ 0.4 for 0.9 melee; 0.7–0.9 for 1.2 stones) | B, A1 (20), E (a1, mermaid) | H |
+| Through-hole under each small stone | **0.3–0.5 × stone Ø measured** (ring 193 = 0.29); the 0.7 figure from 20.stl is inferred, not measured | B, E (a1, mermaid), audit | M |
 | Exceptions: blind seats | Five-Stone has 1.2 mm metal under the stones and no hole; 50/51 pavé plates have no holes | D, A2 | M |
-| Claw/prong Ø | ≈ 0.38 × stone; 0.55–0.62 for 1.5 stones; 0.60 for ≤ 3; 0.70 for 3–5; 0.85–1.08 for ≥ 5 (princess) | B, C | H |
+| Claw/prong Ø | stones ≤ 1.6: ≈ 0.35–0.38 × stone (0.55–0.62); stones up to 3: 0.60; 3–5: 0.70; ≥ 5 (princess): 0.85–1.08. Prongs are waisted (mid 0.51–0.55) | B, C, audit | H |
 | Prong height above the cup/seat | 0.6–1.0 | B, A2 | H |
-| Pavé plate (sheet under melee) | **0.40** constant | 50/51 (11 bodies) | H |
+| Pavé plate (sheet under melee) | **0.40** constant | 50/51 (11 bodies, one collection) | M |
 | Pavé beads | Ø0.43–0.65 domed pins, 0.65–0.86 tall; 3–4 shared beads per stone; stone pitch ≈ stone + 0.05 | B, A2, A1, E | H |
 | Pavé on figurative/curved surfaces | thin skin 0.6–0.9, a through-hole per stone, beads Ø0.35–0.45 | a1, mermaid | H |
 | Tube/collet setting | OD ≈ stone + 0.8–1.0; wall 0.4–0.5 at the base → 0.25 at the lip; height ≈ 1.8; open bottom | 5 (7) | M |
@@ -59,8 +62,8 @@ All dimensions are in mm.
 | Rule | Value | Evidence | Conf |
 |---|---|---|---|
 | Gauge hierarchy within a piece | infill 0.25–0.30 → outline 0.6–0.65 → frame/rim 1.2–1.7 → rails 2.0 | KOCANLı, 50/51, 91, 011 | H |
-| Filigree infill designers ship | 0.22–0.30 (constant per piece) | 011, TAKIM 6, EE, 122, 1.stl | H |
-| **Engine floor** | 0.30 lattice (warn below); 0.45 structural lace; ≥ 0.8 load-bearing; shank ≥ 1.0 | our policy from above | M |
+| Filigree infill designers ship | 0.22–0.30, constant per piece (011, TAKIM 6, KOCANLı, 122); EE strands down to 0.18; 1.stl is mixed 0.25–0.45 | A1, A2, E, audit | H |
+| **Engine floor = what designers ship** (founder: their files are production-proven) | lattice/filigree ≥ 0.25, pavé plate 0.40, shank ≥ 1.0; do **not** thicken to our own safer numbers. Revisit only on factory casting feedback | all files | M |
 | Hollow shells (figurative) | wall 0.45–0.6, never < 0.3, open or barred back | 20 | M |
 | Hollow links | 0.25–0.4 wall + vent holes (thicken to ≥ 0.4 with ≥ 0.8 vents for resin) | 91, 20 | M |
 
@@ -68,7 +71,7 @@ All dimensions are in mm.
 
 | Rule | Value | Evidence | Conf |
 |---|---|---|---|
-| Line bracelet length = **repeat identical links**, never scale | pitch 5.3–6.0 | GLBR-0031, 91 | H |
+| Line bracelet length = **repeat identical links**, never scale | pitch 6.0 measured (91); 5.3 inferred (GLBR-0031) | GLBR-0031, 91, audit | H |
 | Station bracelet: the cast part is fixed (≈ 60 mm); wrist size changes only the chain | GLBR-0020 | C | M |
 | Hinge tab through an eye | bar 0.7–1.0 × 0.65–0.8; **add ≥ 0.3 clearance** (designers ship 0 and fit at the bench) | GLBR-0013/31 | M |
 | Box clasp carries stones, so the stone row continues through it | GLBR | C | M |
@@ -93,13 +96,13 @@ All dimensions are in mm.
 1. **Volumes and booleans through manifold3d.** Most files have non-manifold edges with zero open edges.
    `trimesh.is_watertight` is then False and the volume reads 0, but manifold3d accepts the mesh and
    gives the correct volume.
-2. **Union overlapping shells** before weight: summing shells overcounts by 7–20 %. Affects prongs, beads,
+2. **Union overlapping shells** before weight: summing shells overcounts by 5–20 %. Affects prongs, beads,
    rods and scale skins.
 3. Drop degenerate faces (up to 44k in one file) and debris (single triangles, shells < 0.3 mm³). Keep
    real small closed parts such as beads under 0.8 mm.
 4. Stitch open seams: mirrored half-shanks, the panther body and shank with their shared 370-edge seam.
 5. Close gaps < 0.3 mm or open them to ≥ 0.3 mm.
-6. Flag or thicken walls < 0.30 mm. Do **not** blanket-thicken filigree to 0.5, because that destroys the design.
+6. Flag walls below the designer minimums (§4). Do **not** blanket-thicken filigree, because that destroys the design.
 7. Remove inverted placeholder discs; vent sealed cavities.
 8. Clean first, then decimate to ≤ 300–500k faces. Quadric decimation on dirty, sliver-filled meshes
    produces garbage.
@@ -110,7 +113,7 @@ All dimensions are in mm.
 | Piece type | g |
 |---|---|
 | Thin fashion rings (B) | 1.3–2.2 |
-| Five-stone bar | 3.5 |
+| Five-stone bar | 3.6 |
 | Filigree ring | 4.8–5.7 |
 | Pavé dome | 6.4 |
 | Scroll band | 8.6 |

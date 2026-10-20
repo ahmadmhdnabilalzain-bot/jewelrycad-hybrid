@@ -1,0 +1,15 @@
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\analysis\audit\a05_gauges.py:33: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  p2, T = s.to_planar()
+KOCANLI: 192000 faces (crop None)
+  n=454 polys; p10/p25/p50/p75/p90 = [0.297 0.298 0.3   0.498 0.647]
+  top 0.05-bins (lo, hi, count): [(np.float64(0.25), np.float64(0.3), 234), (np.float64(0.6), np.float64(0.65), 50), (np.float64(0.3), np.float64(0.35), 39), (np.float64(0.35), np.float64(0.4), 25)]
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\analysis\audit\a05_gauges.py:33: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  p2, T = s.to_planar()
+TAKIM6R: 314884 faces (crop None)
+  n=1080 polys; p10/p25/p50/p75/p90 = [0.251 0.261 0.272 0.284 0.458]
+  top 0.05-bins (lo, hi, count): [(np.float64(0.25), np.float64(0.3), 782), (np.float64(0.2), np.float64(0.25), 80), (np.float64(0.3), np.float64(0.35), 61), (np.float64(0.45), np.float64(0.5), 39)]
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\analysis\audit\a05_gauges.py:33: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  p2, T = s.to_planar()
+122: 67752 faces (crop None)
+  n=559 polys; p10/p25/p50/p75/p90 = [0.268 0.271 0.275 0.494 0.6  ]
+  top 0.05-bins (lo, hi, count): [(np.float64(0.25), np.float64(0.3), 336), (np.float64(0.45), np.float64(0.5), 95), (np.float64(0.55), np.float64(0.6), 40), (np.float64(0.6), np.float64(0.65), 24)]

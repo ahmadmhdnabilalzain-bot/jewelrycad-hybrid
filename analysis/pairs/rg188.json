@@ -1,0 +1,88 @@
+{
+ "pair_id": "rg188",
+ "stl": "1 (188).stl",
+ "photo_file": "1-188-@R-viwe2.png",
+ "photo": {
+  "viewpoint": "viwe2 = 3/4 perspective render: ring standing, shank seen as a tall ellipse, head at the top seen from the front-left and above; the far side of the head is foreshortened",
+  "lighting": "CAD render (not a photograph) of this same model with stones added: rose-gold metal, high-key studio reflections, transparent background (alpha) with a soft ground shadow",
+  "visible": "thin shank; a crescent/swirl ledge wrapping a 7-stone cluster with tall scalloped cup walls and prong tips",
+  "occluded_or_ambiguous": "the far half of the cluster; the inside of the swirl; how the shanks join under the head"
+ },
+ "scale_anchoring": {
+  "anchors": [
+   "cup diameter = stone diameter (1.47) seen side-on as scallops",
+   "shank ellipse major axis ≈ OD 19.3"
+  ],
+  "proportions": {
+   "cluster_span/ID": 0.26,
+   "stone/band_w": 1.02,
+   "swirl_height/ID": 0.18,
+   "head_top_above_finger/ID": 0.188
+  },
+  "photo_check": "3/4 view; no direct px check (perspective); scallop count 3-4 visible matches 6+1 cups",
+  "mm_recovery": "ring size -> ID (here 17.3, US 7); OD = ID + 2 x 1.00; scale the photo by OD (or band width), then correct head features by 0.89-1.0 for perspective"
+ },
+ "visible_features": [
+  {
+   "photo": "thin shank",
+   "stl": "two open half-shanks, asymmetric, 1.44 w x 1.02 t bottom -> 1.68 t at the shoulders",
+   "dims_mm": {
+    "w": 1.44,
+    "t": "1.02-1.68"
+   },
+   "count": 2
+  },
+  {
+   "photo": "crescent swirl ledge",
+   "stl": "closed swept ribbon 5.67 x 7.87 x 3.09, d_eq 1.26",
+   "dims_mm": {
+    "ext": [
+     5.67,
+     7.87,
+     3.09
+    ]
+   },
+   "count": 1
+  },
+  {
+   "photo": "7 stones",
+   "stl": "7 revolved cups: 6 OD 1.466 (bore 0.606, cone to 1.09) + centre OD 1.68 (bore 0.82, cone to 1.30); heights 1.36 / 0.96",
+   "dims_mm": {
+    "cup_OD": [
+     1.466,
+     1.68
+    ]
+   },
+   "count": 7
+  },
+  {
+   "photo": "prong tips",
+   "stl": "6 cylinders Ø0.62 x 2.31, 0.97 above the rims, shared between cups",
+   "dims_mm": {
+    "d": 0.62,
+    "h": 2.31
+   },
+   "count": 6
+  }
+ ],
+ "hidden_construction": [
+  "cup bases sink 0.06 into the shank",
+  "through-bores 0.41-0.49 x stone",
+  "132 sliver shells"
+ ],
+ "photo_vs_stl_differences": [
+  "no stones"
+ ],
+ "recipe": [
+  "Sweep the 1.44 x 1.02 shank, thickening to 1.68 under the head",
+  "Sweep a crescent ribbon around the head",
+  "Revolve cups; hex-place 6 around the centre; sink 0.06",
+  "Place 6 shared prongs",
+  "Union"
+ ],
+ "generalisable_rules": [
+  "tall cups (1.36) give the scalloped side wall seen in 3/4 views",
+  "centre stone 1.15 x petal stone"
+ ],
+ "confidence": "Medium: the swirl path is freeform and half hidden in this view"
+}

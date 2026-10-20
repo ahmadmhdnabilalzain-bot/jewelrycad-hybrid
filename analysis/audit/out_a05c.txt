@@ -1,0 +1,6 @@
+50: 647500 faces (crop None)
+  plate: modal vertical chord 0.42-0.44 (n=312 of 5934); p25/p50 [0.413 0.577]
+  pins: n=2738 round sections; modal Ø 0.58-0.60; p25/p50/p75 [0.534 0.583 0.599]
+51: 647176 faces (crop None)
+  plate: modal vertical chord 0.40-0.42 (n=394 of 6436); p25/p50 [0.347 0.527]
+  pins: n=2597 round sections; modal Ø 0.58-0.60; p25/p50/p75 [0.536 0.581 0.599]

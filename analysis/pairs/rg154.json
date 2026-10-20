@@ -1,0 +1,110 @@
+{
+ "pair_id": "rg154",
+ "stl": "1 (154).stl",
+ "photo_file": "1-154-@R-viwe4.png",
+ "photo": {
+  "viewpoint": "viwe4 = top-front studio render: camera looks down onto the head, about 20 deg out of the ring plane (band ellipse minor/major ~0.35); head faces the camera; perspective, so head features in front of the ring mid-plane read up to ~1.12x larger than the OD-based scale",
+  "lighting": "CAD render (not a photograph) of this same model with stones added: rose-gold metal, high-key studio reflections, transparent background (alpha) with a soft ground shadow",
+  "visible": "split shank (upper pave band + lower plain band), 3 open rhombus leaves, 1 centre stone with 3 prongs, 11 pave stones with bead grain",
+  "occluded_or_ambiguous": "back of the shank; 2 of 13 pave seats sit under the leaves; underside of the leaves; how band B joins band A"
+ },
+ "scale_anchoring": {
+  "anchors": [
+   "band A width (1.20) is the most reliable: it sits in the same plane as the OD row",
+   "pave stone ~0.9 (pitch 0.95) = 0.75 x band A width",
+   "OD row = 19.30 (bbox X)"
+  ],
+  "proportions": {
+   "band_A_w/ID": 0.069,
+   "band_B_max_w/ID": 0.174,
+   "pave_stone/bandA_w": 0.75,
+   "centre_stone/ID": 0.101,
+   "leaf_span_X/ID": 0.43,
+   "leaf_rhombus 4.1x4.8 / ID": "0.24 x 0.28",
+   "head_top_above_finger/ID": 0.188
+  },
+  "photo_check": "leaf span 8.27 vs 7.40 and centre stone 1.94 vs 1.75: both read 1.11-1.12x (the head is in front of the OD plane)",
+  "mm_recovery": "ring size -> ID (here 17.3, US 7); OD = ID + 2 x 1.00; scale the photo by OD (or band width), then correct head features by 0.89-1.0 for perspective"
+ },
+ "visible_features": [
+  {
+   "photo": "upper band with a row of small stones",
+   "stl": "band A: closed full ring sweep 1.20 w x 1.00 t (29,460 faces); 13 through-holes Ø0.40 on the centre line at 0.93-0.97 pitch",
+   "dims_mm": {
+    "w": 1.2,
+    "t": 1.0,
+    "hole": 0.4,
+    "pitch": 0.95
+   },
+   "count": 1
+  },
+  {
+   "photo": "grain beads around each pave stone",
+   "stl": "separate closed vertical pins in 2 rails ±0.27-0.29 off the stone line, 2 per gap (4 shared per stone), overlap the band, not unioned",
+   "dims_mm": {
+    "d": 0.45,
+    "h": 0.84
+   },
+   "count": 28
+  },
+  {
+   "photo": "lower plain band sweeping up to the motif",
+   "stl": "band B: open shell on -X side only, 1.6 -> 3.0 wide, 1.00 t, merges with band A at the bottom",
+   "dims_mm": {
+    "w": "1.6-3.0",
+    "t": 1.0
+   },
+   "count": 1
+  },
+  {
+   "photo": "3 rhombus leaves with rhombus windows",
+   "stl": "3 identical closed extrusions (4.1 x 4.8, 1.93 tall), rotated copies at 0/90/180 deg around the centre, centres 2.96 from it",
+   "dims_mm": {
+    "ext": [
+     4.1,
+     4.8,
+     1.93
+    ],
+    "offset": 2.96
+   },
+   "count": 3
+  },
+  {
+   "photo": "centre round stone, 3 prongs",
+   "stl": "seat cup OD 1.86 (bore Ø1.25, 1.6 tall, open mesh) + 3 prongs Ø0.645 x 2.63 at r 1.08, 120 deg",
+   "dims_mm": {
+    "stone": "~1.75",
+    "cup_OD": 1.86,
+    "prong_d": 0.645,
+    "prong_h": 2.63
+   },
+   "count": 1
+  }
+ ],
+ "hidden_construction": [
+  "13 pave seats (photo shows 11): rule = fill the whole band arc, even under overlays",
+  "seat through-holes Ø0.40 = 0.44 x stone",
+  "beads are pins 0.84 tall, sunk ~0.4 into a 1.0 band",
+  "band B is only a half ring (open shell); joint to band A is a plain overlap at the bottom",
+  "1051 zero-area sliver shells; prongs and cup are open meshes"
+ ],
+ "photo_vs_stl_differences": [
+  "stones not modelled (12 visible in photo)",
+  "2 pave seats hidden under leaves still exist",
+  "photo's polish/edge highlights come from 0.10 edge rounds, not extra geometry"
+ ],
+ "recipe": [
+  "Circle ID 17.30; sweep 1.20 x 1.00 rectangle (0.1 rounds) -> band A",
+  "Sweep a second profile 1.6->3.0 w along a half-circle path on -X -> band B, overlap at bottom",
+  "Draw a rhombus with an offset inner rhombus, extrude 1.93 -> leaf; polar-copy 3 (skip the 4th quadrant)",
+  "Centre: revolve the seat cup (OD = stone + 0.1) and add 3 cylinder prongs at r = 0.62 x stone",
+  "Array 13 hole cutters Ø0.40 along band A at pitch 0.95; boolean-subtract",
+  "Array 28 bead pins Ø0.45 x 0.84 in two rails ±0.28 off the line; union",
+  "Union all (designer did not; engine must)"
+ ],
+ "generalisable_rules": [
+  "pave band: stone ≈ 0.75 x band width, pitch = stone + 0.05, hole 0.44 x stone, beads 0.5 x stone at ±0.31 x stone",
+  "repeated motif = one modelled leaf + polar copies, centres at 0.17 x ID from the head centre"
+ ],
+ "confidence": "High for shank/pave numbers (measured, rms 0.000); medium for stone sizes (inferred from cups/holes, photo agrees within 11 %)"
+}

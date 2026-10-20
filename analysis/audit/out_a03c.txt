@@ -1,0 +1,4 @@
+ring       ax  ID     bottom W x T     dome(+=comfort)  W@150deg(avg)
+011        1   17.86 fit  17.86 rms 0.095   3.35 x 1.43   +0.001           6.63
+5(7) no bore found
+1.stl      1   18.86 fit  18.98 rms 0.001   3.14 x 0.39   -0.514          11.58

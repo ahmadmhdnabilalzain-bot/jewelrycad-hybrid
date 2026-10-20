@@ -1,0 +1,284 @@
+{
+ "file": "C:/Users/Opera/jewelrycad-training-data/originals/03.stl",
+ "faces": 106920,
+ "extents": [
+  25.1,
+  13.15,
+  28.17
+ ],
+ "axis": 1,
+ "hole_centre": [
+  0.387,
+  0.547
+ ],
+ "ID_inscribed": 18.97,
+ "US_size": 9.0,
+ "head_angle_deg": 95.0,
+ "head_top_above_ID_top": 7.56,
+ "axial_width_total": 13.14,
+ "polar_profile": [
+  {
+   "theta": -175,
+   "r_in": 9.49,
+   "r_out": 11.18,
+   "t_radial": 1.69,
+   "width": 4.14
+  },
+  {
+   "theta": -165,
+   "r_in": 9.49,
+   "r_out": 11.17,
+   "t_radial": 1.68,
+   "width": 4.1
+  },
+  {
+   "theta": -155,
+   "r_in": 9.49,
+   "r_out": 11.18,
+   "t_radial": 1.69,
+   "width": 4.24
+  },
+  {
+   "theta": -145,
+   "r_in": 9.48,
+   "r_out": 11.19,
+   "t_radial": 1.71,
+   "width": 4.47
+  },
+  {
+   "theta": -135,
+   "r_in": 9.48,
+   "r_out": 11.22,
+   "t_radial": 1.73,
+   "width": 4.79
+  },
+  {
+   "theta": -125,
+   "r_in": 9.48,
+   "r_out": 11.24,
+   "t_radial": 1.76,
+   "width": 5.18
+  },
+  {
+   "theta": -115,
+   "r_in": 9.48,
+   "r_out": 11.3,
+   "t_radial": 1.81,
+   "width": 5.66
+  },
+  {
+   "theta": -105,
+   "r_in": 9.49,
+   "r_out": 11.41,
+   "t_radial": 1.92,
+   "width": 6.08
+  },
+  {
+   "theta": -95,
+   "r_in": 9.52,
+   "r_out": 11.77,
+   "t_radial": 2.25,
+   "width": 6.62
+  },
+  {
+   "theta": -85,
+   "r_in": 9.48,
+   "r_out": 12.42,
+   "t_radial": 2.94,
+   "width": 7.72
+  },
+  {
+   "theta": -75,
+   "r_in": 9.49,
+   "r_out": 13.13,
+   "t_radial": 3.63,
+   "width": 8.36
+  },
+  {
+   "theta": -65,
+   "r_in": 9.51,
+   "r_out": 13.65,
+   "t_radial": 4.14,
+   "width": 8.81
+  },
+  {
+   "theta": -55,
+   "r_in": 9.52,
+   "r_out": 14.34,
+   "t_radial": 4.83,
+   "width": 9.19
+  },
+  {
+   "theta": -45,
+   "r_in": 9.53,
+   "r_out": 15.2,
+   "t_radial": 5.68,
+   "width": 9.55
+  },
+  {
+   "theta": -35,
+   "r_in": 9.53,
+   "r_out": 16.12,
+   "t_radial": 6.59,
+   "width": 9.79
+  },
+  {
+   "theta": -25,
+   "r_in": 9.54,
+   "r_out": 16.98,
+   "t_radial": 7.44,
+   "width": 10.03
+  },
+  {
+   "theta": -15,
+   "r_in": 9.55,
+   "r_out": 16.86,
+   "t_radial": 7.31,
+   "width": 10.97
+  },
+  {
+   "theta": -5,
+   "r_in": 9.55,
+   "r_out": 16.97,
+   "t_radial": 7.42,
+   "width": 12.75
+  },
+  {
+   "theta": 5,
+   "r_in": 9.56,
+   "r_out": 17.03,
+   "t_radial": 7.47,
+   "width": 12.93
+  },
+  {
+   "theta": 15,
+   "r_in": 9.56,
+   "r_out": 16.93,
+   "t_radial": 7.37,
+   "width": 12.49
+  },
+  {
+   "theta": 25,
+   "r_in": 9.56,
+   "r_out": 16.03,
+   "t_radial": 6.47,
+   "width": 10.97
+  },
+  {
+   "theta": 35,
+   "r_in": 9.55,
+   "r_out": 13.55,
+   "t_radial": 4.0,
+   "width": 9.9
+  },
+  {
+   "theta": 45,
+   "r_in": 9.55,
+   "r_out": 13.54,
+   "t_radial": 3.99,
+   "width": 9.27
+  },
+  {
+   "theta": 55,
+   "r_in": 9.54,
+   "r_out": 12.97,
+   "t_radial": 3.43,
+   "width": 9.33
+  },
+  {
+   "theta": 65,
+   "r_in": 9.53,
+   "r_out": 13.03,
+   "t_radial": 3.49,
+   "width": 9.3
+  },
+  {
+   "theta": 75,
+   "r_in": 9.52,
+   "r_out": 13.13,
+   "t_radial": 3.6,
+   "width": 9.82
+  },
+  {
+   "theta": 85,
+   "r_in": 9.51,
+   "r_out": 12.66,
+   "t_radial": 3.14,
+   "width": 8.46
+  },
+  {
+   "theta": 95,
+   "r_in": 9.5,
+   "r_out": 12.0,
+   "t_radial": 2.49,
+   "width": 7.95
+  },
+  {
+   "theta": 105,
+   "r_in": 9.51,
+   "r_out": 11.74,
+   "t_radial": 2.24,
+   "width": 7.46
+  },
+  {
+   "theta": 115,
+   "r_in": 9.51,
+   "r_out": 11.52,
+   "t_radial": 2.01,
+   "width": 6.9
+  },
+  {
+   "theta": 125,
+   "r_in": 9.51,
+   "r_out": 11.37,
+   "t_radial": 1.86,
+   "width": 6.32
+  },
+  {
+   "theta": 135,
+   "r_in": 9.51,
+   "r_out": 11.31,
+   "t_radial": 1.81,
+   "width": 5.81
+  },
+  {
+   "theta": 145,
+   "r_in": 9.5,
+   "r_out": 11.28,
+   "t_radial": 1.78,
+   "width": 5.35
+  },
+  {
+   "theta": 155,
+   "r_in": 9.5,
+   "r_out": 11.24,
+   "t_radial": 1.74,
+   "width": 4.94
+  },
+  {
+   "theta": 165,
+   "r_in": 9.49,
+   "r_out": 11.21,
+   "t_radial": 1.72,
+   "width": 4.58
+  },
+  {
+   "theta": 175,
+   "r_in": 9.49,
+   "r_out": 11.19,
+   "t_radial": 1.7,
+   "width": 4.33
+  }
+ ],
+ "ray_thickness": {
+  "p5": 0.59,
+  "p10": 0.73,
+  "p25": 0.91,
+  "p50": 1.18,
+  "p75": 1.64,
+  "p90": 2.39,
+  "p95": 3.33,
+  "frac_lt_0.4": 0.029,
+  "frac_lt_0.8": 0.174
+ }
+}

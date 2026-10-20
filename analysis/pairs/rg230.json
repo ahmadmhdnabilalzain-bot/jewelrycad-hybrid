@@ -1,0 +1,81 @@
+{
+ "pair_id": "rg230",
+ "stl": "1 (230).stl",
+ "photo_file": "1-230-@R-viwe2.png",
+ "photo": {
+  "viewpoint": "viwe2 = 3/4 perspective render: ring standing, shank seen as a tall ellipse, head at the top seen from the front-left and above; the far side of the head is foreshortened",
+  "lighting": "CAD render (not a photograph) of this same model with stones added: rose-gold metal, high-key studio reflections, transparent background (alpha) with a soft ground shadow",
+  "visible": "thin shank; flat filigree of 5 scroll curls with ball ends lying on top of the shank; one small bezel stone at the centre",
+  "occluded_or_ambiguous": "the scrolls behind the bezel; the contact points with the shank"
+ },
+ "scale_anchoring": {
+  "anchors": [
+   "bezel tube Ø2.00; stone ≈ 0.61 x tube",
+   "scroll wire ≈ 0.67"
+  ],
+  "proportions": {
+   "scroll_span_X/ID": 0.52,
+   "scroll_wire/shank_w_head": 0.71,
+   "stone/tube_OD": 0.61,
+   "head_top_above_finger/ID": 0.122
+  },
+  "photo_check": "stone/tube = 140/230 px = 0.61 -> stone ≈ 1.2",
+  "mm_recovery": "ring size -> ID (here 17.3, US 7); OD = ID + 2 x 1.00; scale the photo by OD (or band width), then correct head features by 0.89-1.0 for perspective"
+ },
+ "visible_features": [
+  {
+   "photo": "thin plain shank, flat top, even width",
+   "stl": "standard stock half-shank mesh, mirrored (x>=0 / x<=0), open at x=0 (280 sliver end-cap shells); flat-flat section, 0.10-0.15 edge rounds",
+   "dims_mm": {
+    "ID": 17.3,
+    "OD": 19.3,
+    "t": 1.0,
+    "w_bottom": 1.433,
+    "w_under_head": "0.84-0.94"
+   },
+   "count": 2
+  },
+  {
+   "photo": "bezel stone",
+   "stl": "stock tube, no seat cut; also the highest point of the ring",
+   "dims_mm": {
+    "OD": 2.0,
+    "bore": 1.2,
+    "height": 2.153,
+    "z": [
+     8.603,
+     10.756
+    ],
+    "top_above_OD": 1.1,
+    "lip": "full round, fillet ~0.12-0.15 each side, flat land r 0.75-0.85"
+   },
+   "count": 1
+  },
+  {
+   "photo": "5 scroll curls with ball ends",
+   "stl": "5 closed swept round wires d_eq 0.66-0.67, 1.2-1.5 tall, one drops 2.95 onto the shank side",
+   "dims_mm": {
+    "d": 0.67
+   },
+   "count": 5
+  }
+ ],
+ "hidden_construction": [
+  "tube bottom flush with the finger hole",
+  "scrolls only touch the shank and tube (overlap, no union)"
+ ],
+ "photo_vs_stl_differences": [
+  "no stone",
+  "no seat cut in the tube"
+ ],
+ "recipe": [
+  "Stock half-shank pair + stock tube",
+  "Sweep Ø0.67 wire along 5 spiral paths, add Ø~0.9 ball ends",
+  "Lay them on the shank top so they overlap ≥0.1",
+  "Union"
+ ],
+ "generalisable_rules": [
+  "filigree scrolls: wire 0.67, ball ends, overlap onto the shank"
+ ],
+ "confidence": "High for the tube/shank; medium for the scroll paths"
+}

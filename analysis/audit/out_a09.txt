@@ -1,0 +1,54 @@
+1 KOCANLı.stl                                 shells     1 gem-candidates   0 inverted 0
+20.stl                                        shells     3 gem-candidates   0 inverted 0
+50.stl                                        shells     6 gem-candidates   0 inverted 0
+51.stl                                        shells     5 gem-candidates   0 inverted 0
+91.stl                                        shells     1 gem-candidates   0 inverted 0
+TAKIM 6 R.stl                                 shells     1 gem-candidates   0 inverted 0
+Five-Stone Bar Ring - Ready for printable - 3 shells     1 gem-candidates   0 inverted 0
+Five-Stone Bar Ring - Ready for printable - 3 shells     1 gem-candidates   0 inverted 0
+3alola-earning1-without.stl                   shells    15 gem-candidates   0 inverted 0
+3alola-earning1.stl                           shells    16 gem-candidates   0 inverted 0
+01.stl                                        shells     1 gem-candidates   0 inverted 0
+02.stl                                        shells     1 gem-candidates   0 inverted 0
+Ring_StarkHouse_175.stl                       shells    31 gem-candidates   0 inverted 0
+Ring_StarkHouse_185.stl                       shells    31 gem-candidates   0 inverted 0
+Ring_StarkHouse_195.stl                       shells    31 gem-candidates   0 inverted 0
+Ring_StarkHouse_205.stl                       shells    31 gem-candidates   0 inverted 0
+Ring_StarkHouse_215.stl                       shells    31 gem-candidates   0 inverted 0
+ADCAD-323.stl                                 shells    12 gem-candidates   0 inverted 0
+STL....stl                                    shells     2 gem-candidates   0 inverted 0
+122 with casting supports, printing supports. shells   104 gem-candidates   2 inverted 0
+     cand normals/extents/faces (199, [0.8, 0.8, 3.34], 338)
+     cand normals/extents/faces (18, [3.0, 3.0, 2.79], 90)
+122.stl                                       shells     2 gem-candidates   0 inverted 0
+03.stl                                        shells  2135 gem-candidates   0 inverted 1
+     inverted vol/extents (np.float64(0.208), [1.9, 0.25, 1.9])
+1 (154).stl                                   shells  1097 gem-candidates   0 inverted 0
+1 (158).stl                                   shells    16 gem-candidates   0 inverted 0
+1 (168).stl                                   shells    13 gem-candidates   0 inverted 0
+1 (173).stl                                   shells   171 gem-candidates   0 inverted 0
+1 (180).stl                                   shells    51 gem-candidates   0 inverted 0
+1 (188).stl                                   shells   224 gem-candidates   0 inverted 0
+1 (190).stl                                   shells   284 gem-candidates   0 inverted 0
+1 (193).stl                                   shells   312 gem-candidates   0 inverted 0
+1 (230).stl                                   shells   288 gem-candidates   0 inverted 0
+12#10010P.stl                                 shells    45 gem-candidates   8 inverted 0
+     cand normals/extents/faces (38, [1.37, 0.82, 1.28], 52)
+     cand normals/extents/faces (38, [1.37, 0.82, 1.28], 52)
+     cand normals/extents/faces (43, [0.82, 1.37, 1.28], 92)
+     cand normals/extents/faces (43, [0.82, 1.37, 1.28], 92)
+GLBR-0013.stl                                 shells  6945 gem-candidates   1 inverted 0
+     cand normals/extents/faces (61, [0.99, 1.09, 2.05], 1288)
+GLBR-0020.stl                                 shells     5 gem-candidates   0 inverted 0
+GLBR-0031.stl                                 shells   289 gem-candidates 154 inverted 0
+     cand normals/extents/faces (22, [1.13, 1.01, 4.04], 70)
+     cand normals/extents/faces (22, [1.13, 1.01, 4.04], 70)
+     cand normals/extents/faces (22, [1.13, 1.01, 4.04], 70)
+     cand normals/extents/faces (22, [1.13, 1.01, 4.04], 70)
+GPD-0006.stl                                  shells     9 gem-candidates   1 inverted 0
+     cand normals/extents/faces (16, [1.95, 1.03, 1.22], 80)
+Rg112Nf.stl                                   shells     1 gem-candidates   0 inverted 0
+Ring008A1.stl                                 shells     1 gem-candidates   0 inverted 0
+Ring021.stl                                   shells     1 gem-candidates   0 inverted 0
+a1.stl                                        shells     1 gem-candidates   0 inverted 0
+drnGNf.stl                                    shells     1 gem-candidates   0 inverted 0

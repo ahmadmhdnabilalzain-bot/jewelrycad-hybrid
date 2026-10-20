@@ -1,0 +1,285 @@
+{
+ "pair": "fivestone",
+ "files": [
+  "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\14k-gold-five-stone-bar-ring-ready-for-printable-3d20260905-1-2h8fcr\\PhamHan\\14k-gold-five-stone-bar-ring-ready-for-printable-3d-model-free-3d-print-mo\\Five-Stone Bar Ring - Ready for printable - 3D Model.stl"
+ ],
+ "faces_full": 21780,
+ "faces_used": 21780,
+ "volume_mm3_decimated": 235.0670853193333,
+ "ring": {
+  "axis": "y",
+  "inner_diameter_mm": 17.328,
+  "us_size": 7.01,
+  "hole_center": [
+   0.001,
+   0.0
+  ],
+  "head_angle_deg": 86.9,
+  "head_top_above_finger_mm": 2.798,
+  "profile_deg_from_bottom": {
+   "0": {
+    "inner_r": 8.673,
+    "outer_r": 10.371,
+    "radial_extent": 1.698,
+    "width": 2.799
+   },
+   "15": {
+    "inner_r": 8.671,
+    "outer_r": 10.375,
+    "radial_extent": 1.703,
+    "width": 2.799
+   },
+   "30": {
+    "inner_r": 8.672,
+    "outer_r": 10.392,
+    "radial_extent": 1.72,
+    "width": 2.799
+   },
+   "45": {
+    "inner_r": 8.669,
+    "outer_r": 10.417,
+    "radial_extent": 1.748,
+    "width": 2.799
+   },
+   "60": {
+    "inner_r": 8.671,
+    "outer_r": 10.443,
+    "radial_extent": 1.772,
+    "width": 2.799
+   },
+   "75": {
+    "inner_r": 8.67,
+    "outer_r": 10.46,
+    "radial_extent": 1.789,
+    "width": 2.799
+   },
+   "90": {
+    "inner_r": 8.672,
+    "outer_r": 10.47,
+    "radial_extent": 1.798,
+    "width": 2.799
+   },
+   "105": {
+    "inner_r": 8.67,
+    "outer_r": 10.347,
+    "radial_extent": 1.677,
+    "width": 2.799
+   },
+   "120": {
+    "inner_r": 8.671,
+    "outer_r": 9.861,
+    "radial_extent": 1.19,
+    "width": 2.799
+   },
+   "135": {
+    "inner_r": 8.668,
+    "outer_r": 9.555,
+    "radial_extent": 0.887,
+    "width": 2.799
+   },
+   "150": {
+    "inner_r": 8.67,
+    "outer_r": 10.715,
+    "radial_extent": 2.044,
+    "width": 2.799
+   },
+   "165": {
+    "inner_r": 8.67,
+    "outer_r": 11.098,
+    "radial_extent": 2.428,
+    "width": 2.799
+   },
+   "180": {
+    "inner_r": 8.672,
+    "outer_r": 10.839,
+    "radial_extent": 2.167,
+    "width": 2.799
+   },
+   "195": {
+    "inner_r": 8.671,
+    "outer_r": 11.047,
+    "radial_extent": 2.377,
+    "width": 2.799
+   },
+   "210": {
+    "inner_r": 8.672,
+    "outer_r": 11.383,
+    "radial_extent": 2.712,
+    "width": 2.799
+   },
+   "225": {
+    "inner_r": 8.669,
+    "outer_r": 9.558,
+    "radial_extent": 0.889,
+    "width": 2.799
+   },
+   "240": {
+    "inner_r": 8.671,
+    "outer_r": 9.718,
+    "radial_extent": 1.047,
+    "width": 2.799
+   },
+   "255": {
+    "inner_r": 8.671,
+    "outer_r": 10.195,
+    "radial_extent": 1.524,
+    "width": 2.799
+   },
+   "270": {
+    "inner_r": 8.673,
+    "outer_r": 10.463,
+    "radial_extent": 1.789,
+    "width": 2.799
+   },
+   "285": {
+    "inner_r": 8.672,
+    "outer_r": 10.467,
+    "radial_extent": 1.796,
+    "width": 2.799
+   },
+   "300": {
+    "inner_r": 8.672,
+    "outer_r": 10.451,
+    "radial_extent": 1.779,
+    "width": 2.799
+   },
+   "315": {
+    "inner_r": 8.67,
+    "outer_r": 10.426,
+    "radial_extent": 1.756,
+    "width": 2.799
+   },
+   "330": {
+    "inner_r": 8.671,
+    "outer_r": 10.403,
+    "radial_extent": 1.732,
+    "width": 2.799
+   },
+   "345": {
+    "inner_r": 8.671,
+    "outer_r": 10.381,
+    "radial_extent": 1.71,
+    "width": 2.799
+   }
+  },
+  "slice_axial_pos": 0.0,
+  "slice_ray_segments_radial": {
+   "0": [
+    [
+     8.672,
+     10.369
+    ]
+   ],
+   "45": [
+    [
+     8.667,
+     10.412
+    ]
+   ],
+   "90": [
+    [
+     8.671,
+     10.468
+    ]
+   ],
+   "135": [
+    [
+     8.667,
+     9.545
+    ]
+   ],
+   "180": [
+    [
+     8.67,
+     9.885
+    ]
+   ],
+   "225": [
+    [
+     8.668,
+     9.533
+    ]
+   ],
+   "270": [
+    [
+     8.672,
+     10.461
+    ]
+   ],
+   "315": [
+    [
+     8.668,
+     10.425
+    ]
+   ]
+  },
+  "comfort_inner_r_across_width": [
+   8.744,
+   8.71,
+   8.679,
+   8.673,
+   8.674,
+   8.679,
+   8.71,
+   8.744
+  ],
+  "comfort_dome_mm": 0.071
+ },
+ "head": {
+  "n": 4849,
+  "len_s": 4.251,
+  "width_a": 1.251,
+  "top": 2.19
+ },
+ "see_through_holes_mm2": [],
+ "n_holes": 0,
+ "peaks_s_a_height": [
+  [
+   -1.42,
+   0.3,
+   2.09
+  ],
+  [
+   -1.37,
+   -0.35,
+   2.1
+  ],
+  [
+   0.48,
+   0.3,
+   2.19
+  ],
+  [
+   0.53,
+   -0.35,
+   2.19
+  ],
+  [
+   2.43,
+   0.25,
+   2.15
+  ],
+  [
+   2.48,
+   -0.35,
+   2.15
+  ],
+  [
+   4.23,
+   -0.35,
+   1.95
+  ],
+  [
+   4.23,
+   0.3,
+   1.96
+  ]
+ ],
+ "n_peaks": 8,
+ "raster_extent": [
+  -8.124366603933924,
+  8.325633396066076,
+  -1.3999917865244134,
+  1.400008213475587
+ ]
+}
