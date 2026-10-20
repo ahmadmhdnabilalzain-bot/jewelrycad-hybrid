@@ -649,12 +649,15 @@ def seat_layout(pts: np.ndarray, px: float = SEAT_PX_MM) -> dict:
     """Stone seats seen from the top of a flat piece (mm): the enclosed openings of seat size in the top-view
     occupancy, with a shape class per opening (round / square / elongated, from the opening's second moments
     and its fill of its own principal-axes box). On the 3 laid-flat training bracelets this finds 15/15, 30/31
-    and 26/27 of the designer's stones (analysis/JUDGE_COMPLEX.md §3). Rings and other non-flat pieces return
-    {"applicable": False}: their seats face many directions."""
+    and 26/27 of the designer's stones (analysis/JUDGE_COMPLEX.md §3). Rings, bangles and other non-flat pieces
+    return {"applicable": False}: their seats face many directions (a ring band is flat by its extents, so the
+    bore decides)."""
     c, vt = _pca_frame(pts)
     q = (pts - c) @ vt.T
     ext = np.ptp(q, axis=0)
-    if not (MM_SPAN_RANGE[0] <= ext[0] <= MM_SPAN_RANGE[1]) or ext[2] / ext[0] > SEAT_FLAT_RATIO:
+    sub = pts[:: max(1, len(pts) // 120_000)]
+    if not (MM_SPAN_RANGE[0] <= ext[0] <= MM_SPAN_RANGE[1]) or ext[2] / ext[0] > SEAT_FLAT_RATIO \
+            or classify_bore(sub, find_bore(sub)) != "other":
         return {"applicable": False, "count": 0, "shapes": {}}
     ij = np.floor((q[:, :2] - q[:, :2].min(0)) / px).astype(int) + 3
     occ = np.zeros(ij.max(0)[::-1] + 4, bool)
@@ -709,6 +712,24 @@ def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
     bad = s["stone_count"] == 0.0 and s.get("seat_shape", 0.0) == 0.0
     verdict = MATCH if ok else DIFFERENT if bad else PARTIAL
     return FeatureMatch(verdict, round(sum(s.values()) / len(s), 4), s, notes)
+
+
+def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: int = 384, metal: str = "yellow",
+                  copies: int = 3) -> tuple[Image.Image, list]:
+    """Judge-sheet panels for a laid-flat piece (#96), from canonical points (+z up, so the top view looks down
+    -z): an assembled strip of `copies` top views of the main part (the most repeated part type) in a row, and
+    one top-down close-up per distinct part type, each cropped to that part: [(caption, image)]."""
+    main = max(layout.types, key=lambda t: (t["count"], t["share"]))
+    top = view_rotation(0, 0, 0)
+
+    def one(t, px):
+        sel = layout.labels == t["members"][0]
+        return Image.fromarray(render_points(pts[sel], nrm[sel], top, px, metal=metal)[0])
+    tile = one(main, size * 3 // 4)
+    strip = Image.new("RGB", (tile.width * copies, tile.height), "white")
+    for i in range(copies):
+        strip.paste(tile, (i * tile.width, 0))
+    return strip, [(f"PART {t['type']}  x{t['count']}", one(t, size)) for t in layout.types]
 
 
 # ---------------------------------------------------------------------------------------------------------
