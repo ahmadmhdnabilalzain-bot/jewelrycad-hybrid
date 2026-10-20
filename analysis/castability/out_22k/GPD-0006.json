@@ -157,7 +157,9 @@
      "body": 0
     }
    ],
-   "n_suggested_sprues": 5
+   "n_suggested_sprues": 5,
+   "hot_feeder_limit": 21.849999999999998,
+   "reasons": []
   },
   "print": {
    "verdict": "pass",
@@ -183,7 +185,8 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.2 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.2 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314
   },
   "weight": {
    "verdict": "pass",

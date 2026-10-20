@@ -1,0 +1,88 @@
+# Castability calibration (analysis/CASTABILITY_CALIBRATION.md, issue #66): engine/castability.py on every training
+# STL (release training-data-v1) and the 7 raw Tripo GLBs (release phase0-tripo), as shipped (out/) and after
+# engine/repair.py as the Phase 1 pipeline sees them (out_repaired/). Sharded over Ubicloud runners; each shard
+# uploads its reports as an artifact. Training data only: never touches the blind holdout. No paid APIs.
+# A push that changes this file runs it on that branch (workflow_dispatch only reaches it once it is on main).
+name: castability-calibration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/builder-b-castability-proven-floors]
+    paths: [.github/workflows/castability-calibration.yml]
+
+permissions:
+  contents: write   # the publish job puts the reports on the release castability-calibration
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  shard:
+    runs-on: ubicloud-standard-4-ubuntu-2204
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [raw, repaired]
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      MODE: ${{ matrix.mode }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Fetch training STLs and the raw Tripo GLBs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q unar >/dev/null
+          gh release download training-data-v1 -R "$GITHUB_REPOSITORY" -p training_designer_stl.zip -p training_originals.zip -p training.sha256 -D /tmp/td
+          (cd /tmp/td && sha256sum -c --ignore-missing training.sha256)
+          D=/tmp/data
+          mkdir -p $D/designer $D/originals $D/extracted $D/tripo
+          unzip -q /tmp/td/training_designer_stl.zip -d $D/designer
+          unzip -q /tmp/td/training_originals.zip -d $D/originals
+          for z in $D/originals/*.zip; do unzip -qo "$z" -d "$D/extracted/$(basename "${z%.zip}")"; done
+          find $D/extracted -name '*.rar' -execdir unar -q -f {} \;
+          gh release download phase0-tripo -R "$GITHUB_REPOSITORY" -p 'H?.glb' -p 'H?.json' -D $D/tripo
+          find $D -iname '*.stl' | wc -l
+      - name: Calibrate
+        run: |
+          rm -f analysis/castability/out/*.json analysis/castability/out/*.png \
+                analysis/castability/out_repaired/*.json analysis/castability/out_repaired/*.png
+          flag=''; [ "$MODE" = repaired ] && flag=--repaired
+          uv run python analysis/castability/calibrate.py /tmp/data --jobs 1 --shard "$SHARD/6" $flag
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: castability-${{ matrix.mode }}-${{ matrix.shard }}
+          path: |
+            analysis/castability/out/*.json
+            analysis/castability/out_repaired/*.json
+            analysis/castability/out/*.png
+            analysis/castability/out_repaired/*.png
+          if-no-files-found: warn
+
+  publish:
+    needs: shard
+    if: always()
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    steps:
+      - name: Artifacts → release castability-calibration (reachable from cloud sessions)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -D art
+          (cd art && zip -qr "../castability-run-$RUN.zip" .)
+          gh release view castability-calibration -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create castability-calibration -R "$GITHUB_REPOSITORY" --title "Castability calibration reports" \
+              --notes "Shard reports of .github/workflows/castability-calibration.yml runs (issue #66)" --prerelease
+          gh release upload castability-calibration -R "$GITHUB_REPOSITORY" "castability-run-$RUN.zip" --clobber

@@ -1,0 +1,121 @@
+{
+ "case": "mermaid_tail",
+ "designer": {
+  "holes": {
+   "holes": 24,
+   "hole_d_p10_p50_p90": [
+    0.271,
+    0.564,
+    0.617
+   ],
+   "nn_p10_p50_p90": [
+    0.947,
+    1.302,
+    1.334
+   ],
+   "pitch_p50": 1.324
+  },
+  "gauges": {
+   "samples": 16849,
+   "wire_area_frac": 0.475,
+   "plate_area_frac": 0.525,
+   "lump_area_frac": 0.0,
+   "wire_peaks": [
+    {
+     "gauge": 0.487,
+     "area_frac": 0.294
+    },
+    {
+     "gauge": 0.712,
+     "area_frac": 0.239
+    },
+    {
+     "gauge": 0.812,
+     "area_frac": 0.437
+    }
+   ],
+   "wire_p10_p50_p90": [
+    0.48,
+    0.761,
+    0.894
+   ]
+  }
+ },
+ "ours": {
+  "holes": {
+   "holes": 20,
+   "hole_d_p10_p50_p90": [
+    0.265,
+    0.483,
+    0.528
+   ],
+   "nn_p10_p50_p90": [
+    0.873,
+    1.287,
+    1.38
+   ],
+   "pitch_p50": 1.297
+  },
+  "gauges": {
+   "samples": 14527,
+   "wire_area_frac": 0.366,
+   "plate_area_frac": 0.633,
+   "lump_area_frac": 0.001,
+   "wire_peaks": [
+    {
+     "gauge": 0.412,
+     "area_frac": 0.098
+    },
+    {
+     "gauge": 0.612,
+     "area_frac": 0.186
+    },
+    {
+     "gauge": 0.937,
+     "area_frac": 0.154
+    },
+    {
+     "gauge": 1.112,
+     "area_frac": 0.478
+    },
+    {
+     "gauge": 1.212,
+     "area_frac": 0.156
+    }
+   ],
+   "wire_p10_p50_p90": [
+    0.405,
+    1.027,
+    1.129
+   ]
+  },
+  "lattice_report": {
+   "pattern": "scales",
+   "cell": 2.25,
+   "mode": "relief",
+   "infill": 0.28,
+   "outline": 0.62,
+   "frame": 1.4,
+   "border": "none",
+   "depth": null,
+   "wire_length_mm": {
+    "infill": 0.0,
+    "outline": 42.5,
+    "frame": 10.6
+   },
+   "curves": 47,
+   "stones": 15,
+   "profile": "round",
+   "chart_pieces": 34,
+   "chart_flipped_faces": 241,
+   "chart_stretch_p10_p90": [
+    0.008,
+    1.421
+   ],
+   "region_area_mm2": 78.83
+  },
+  "bodies": 2,
+  "chips_dropped": 21
+ },
+ "seconds": 663.8
+}

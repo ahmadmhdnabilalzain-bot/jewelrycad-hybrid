@@ -1,0 +1,30 @@
+{
+ "clearance.gap": {
+  "value": 0.0369,
+  "file": "20"
+ },
+ "flow.hot_feeders": {
+  "value": 19,
+  "file": "dragon"
+ },
+ "print.cavity_mm3": {
+  "value": 0.003,
+  "file": "dragon"
+ },
+ "print.web_t.any": {
+  "value": 0.097,
+  "file": "EE2"
+ },
+ "thickness.shank_solid": {
+  "value": 0.929,
+  "file": "Ring008A1"
+ },
+ "thickness.web_t.plate": {
+  "value": 0.117,
+  "file": "dragon"
+ },
+ "thickness.web_t.wire": {
+  "value": 0.135,
+  "file": "dragon"
+ }
+}
