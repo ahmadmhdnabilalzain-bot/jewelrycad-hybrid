@@ -1,2 +1,2 @@
 recorded
-# run 2: 64 GB runners (run 1 lost CB08 and CB01 to the 32 GB runners)
+# run 3: export min-wall rays in chunks (run 2 lost CB01 in export), 52 GB address cap, provisional crash result

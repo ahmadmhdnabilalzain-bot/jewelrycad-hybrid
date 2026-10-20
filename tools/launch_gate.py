@@ -136,6 +136,10 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
         raise SystemExit(f'{design_id}: not in the gate')
     out_dir.mkdir(parents=True, exist_ok=True)
     res = {'id': design_id, 'part': p['part'], 'piece': p['piece'], 'blocks': p['blocks']}
+    # written first: if the process is killed (memory, time), the report still shows this design as crashed
+    (out_dir / 'result.json').write_text(json.dumps(res | {
+        'outcome': 'crashed', 'status': 'crashed', 'failing': [],
+        'reason': 'the run was killed before it finished (memory or time)'}, indent=1))
     t0 = time.time()
     try:
         s = p['source'] or {}

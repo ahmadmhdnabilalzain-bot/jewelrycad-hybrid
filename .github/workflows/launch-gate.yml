@@ -106,7 +106,11 @@ jobs:
       - name: Guarded job (0 Tripo calls)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: uv run python tools/launch_gate.py run --id "$ID" --dir "gate/in/$ID" --out "gate/out/$ID" --vision "$VISION"
+        run: |
+          # 52 GB address-space cap (64 GB runner): a runaway step raises MemoryError inside its attempt (a failed
+          # attempt, the ladder goes on) instead of taking the runner down with the whole design
+          ulimit -v 54000000
+          uv run python tools/launch_gate.py run --id "$ID" --dir "gate/in/$ID" --out "gate/out/$ID" --vision "$VISION"
       - name: Upload the result
         if: always()
         env:
