@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: [coordinator, ci]
+    types: [completed]
 
 permissions:
   contents: read

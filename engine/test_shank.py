@@ -1,0 +1,96 @@
+"""Self-check for engine/shank.py (offline, plain asserts). Run: uv run python engine/test_shank.py"""
+import math
+import sys
+import warnings
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shank as S  # noqa: E402
+
+
+def bottom_section(m, id_mm):
+    """W (along the finger axis Y) and T (radial) of the generated shank at the bottom (-Z)."""
+    V = m.vertices
+    sl = (np.abs(V[:, 0]) < 0.15) & (V[:, 2] < 0)
+    r = np.hypot(V[sl, 0], V[sl, 2])
+    return V[sl, 1].max() - V[sl, 1].min(), r.max() - id_mm / 2, r.min() - id_mm / 2
+
+
+# 1. size conversion (US formula, ISO 8653 circumference, UK BS 6820 letters)
+assert abs(S.ring_size_to_id(us=7) - 17.3196) < 1e-9
+assert abs(S.ring_size_to_id(eu=54) - 54 / math.pi) < 1e-9
+assert abs(S.ring_size_to_id(uk='N') - (37.8 + 13 * 1.25) / math.pi) < 1e-9
+assert abs(S.ring_size_to_id(uk='N½') - S.ring_size_to_id(uk='N 1/2')) < 1e-12
+assert S.ring_size_to_id(uk='Z+1') > S.ring_size_to_id(uk='Z')
+assert abs(S.ring_size_to_id(id_mm=18.0) - 18.0) < 1e-12
+assert abs(S.ring_size_to_id(uk='N') - S.ring_size_to_id(us=6.75)) < 0.15  # cross-check of the scales
+for bad in (dict(), dict(us=7, eu=54), dict(id_mm=40)):
+    try:
+        S.ring_size_to_id(**bad)
+        raise AssertionError(f'accepted {bad}')
+    except ValueError:
+        pass
+
+# 2. exact shanks at US 5, 7 and 10: ID +-0.05, bottom W/T +-0.02, watertight
+for us, fam, wb, tb, wt, tt, open_deg in ((5, 'classic', 2.5, 1.8, 3.4, 2.2, 0),
+                                          (7, 'thin', 1.43, 1.0, 0.9, 1.0, 0),
+                                          (10, 'wide', 5.0, 1.58, 9.0, 1.7, 0),
+                                          (7, 'classic', 2.07, 1.76, 3.55, 2.3, 104)):  # ADCAD-style open C
+    d = S.ring_size_to_id(us=us)
+    m = S.make_shank(d, fam, wb, tb, wt, tt, open_deg)
+    got = S.measure_id(m)
+    w, t, dome = bottom_section(m, d)
+    print(f'US{us} {fam:8s} open {open_deg:3d}: ID {got:.4f} (target {d:.4f}, err {got - d:+.4f})  '
+          f'W {w:.4f}/{wb}  T {t:.4f}/{tb}  faces {len(m.faces)}  watertight {m.is_watertight}')
+    assert abs(got - d) <= 0.05, 'ID'
+    assert abs(w - wb) <= 0.02 and abs(t - tb) <= 0.02, 'bottom section'
+    assert abs(dome) < 0.002, 'flat inside, starts at r = ID/2'
+    assert m.is_watertight and m.volume > 0
+
+# openwork: only the solid sizing segment (~8 mm of arc) at the bottom
+d = S.ring_size_to_id(us=7)
+m = S.make_shank(d, 'openwork')
+arc = np.degrees(np.ptp(np.arctan2(m.vertices[:, 0], -m.vertices[:, 2]))) * math.pi / 180 * d / 2
+assert abs(arc - S.OPENWORK_ARC_MM) < 0.1 and m.is_watertight, arc
+
+# designer floor: shank T >= 1.0
+try:
+    S.make_shank(17.3, 'thin', thickness_bottom=0.8)
+    raise AssertionError('accepted a 0.8 shank')
+except ValueError:
+    pass
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter('always')
+    S.make_shank_solid(17.3, 'classic', width_bottom=4.5)
+assert any('outside designer range' in str(c.message) for c in caught)
+
+# 3. resize a shank + rigid head (unioned with manifold3d): head moves rigidly, ID hits the target
+d7 = S.ring_size_to_id(us=7)
+band = S.make_shank(d7, 'classic', 2.5, 1.8, 2.5, 1.8, 0)
+collet = trimesh.creation.cylinder(radius=2.6, height=3.0, sections=64)
+collet.apply_translation([0, 0, d7 / 2 + 1.6])  # collet sunk into the band top (0.1 above the bore), axis +Z
+claw = trimesh.creation.box([1.0, 1.0, 2.0])
+claw.apply_translation([2.6, 0, d7 / 2 + 3.5])
+ring = S.union([band, collet, claw])
+assert ring.is_watertight
+head_before = ring.vertices[ring.vertices[:, 2] > d7 / 2 + 2.2]  # collet top + claw: well inside the head
+for us in (5, 12):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_ring(ring, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    mask = info['head_vertex_mask']
+    moved = out.vertices[mask] - ring.vertices[mask]
+    rigid = np.abs(moved - info['lift'] * info['head_dir']).max()
+    w, t, _ = bottom_section(out, d)
+    print(f'resize US7 -> US{us}: ID {got:.4f} (err {got - d:+.4f}), head sector ±{info["head_deg"][0]:.0f}°, '
+          f'lift {info["lift"]:.3f} (dr {info["dr"]:.3f}), head rigid dev {rigid:.2e}, W {w:.3f} T {t:.3f}')
+    assert abs(got - d) <= 0.05, 'resized ID'
+    assert rigid < 1e-9 and abs(info['head_dir'] @ [0, 0, 1]) > 0.999, 'head translated only, along the head axis'
+    assert np.isin(head_before.round(6), ring.vertices[mask].round(6)).all(), 'head region covers the collet'
+    assert abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02, 'shank section kept'
+    assert out.is_watertight and out.volume > 0
+print('test_shank OK')

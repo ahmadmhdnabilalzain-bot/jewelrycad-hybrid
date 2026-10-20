@@ -1,0 +1,93 @@
+{
+ "source": "training",
+ "photo": "08.png",
+ "photo_sha256": "7a1b2742a163a09e547635168778c016674589c7a4c8273fd839812b26dfed5d",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.cocktail",
+   "subtypes": [
+    "ring.solitaire"
+   ]
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "studio_render"
+  },
+  "styles": [
+   "style.classic"
+  ],
+  "motifs": [
+   "motif.scroll"
+  ],
+  "techniques": [
+   "filigree"
+  ],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "pear",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "prong",
+    "size_rel": 0.7,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "ball prongs; V at the tip",
+    "prongs": 5,
+    "colour": "orange",
+    "count_visible": null
+   }
+  ],
+  "shank": {
+   "style": "shank.plain",
+   "profile": "profile.d_shape",
+   "width_class": "wide",
+   "taper": "none",
+   "open": false
+  },
+  "head": {
+   "style": "head.basket",
+   "gallery": "gallery.filigree_scroll",
+   "height_class": "medium"
+  },
+  "symmetry": "mirror",
+  "openwork": false,
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "confidence": 0.8,
+  "notes": "Large pear citrine in a 5-prong basket; scroll wire gallery; wide plain band.",
+  "schema_version": 1
+ }
+}
