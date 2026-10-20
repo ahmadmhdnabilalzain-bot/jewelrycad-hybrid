@@ -1,9 +1,26 @@
-# Jewelry photo → castable STL: development plan
+# AI jewelry designer: photo → variations → photoreal renders → factory-ready STL + 3DM
 
-**Target:** a customer uploads one jewelry photo and gives the main size (ring size, or bracelet or chain
-length). Within about 30 minutes we deliver a watertight, castable resin STL that a factory can print,
-sprue and cast. It sells at **$20 per design**. The customer never enters dimensions: the engine picks
-stones, gauges and every hidden dimension from designer conventions.
+**Target product.** Anyone can use it: a factory, a wholesaler, or a private buyer with a screenshot of a
+ring they found online. The flow:
+
+1. **Input:** the user uploads one jewelry photo and the main size (ring size, or bracelet or chain length),
+   plus the metal.
+2. **Understand:** the engine works out what the piece is, as a structured design spec.
+3. **Variations (optional):** the user can ask for variations that keep the concept and change the
+   pattern, engraving, stones or details. Concept images are shown first.
+4. **Photoreal renders:** the chosen design is built in 3D and rendered photorealistically from several
+   angles. The user approves what will actually be cast.
+5. **Delivery:**
+   - a watertight, castable **metal STL**
+   - a **3DM** (Rhino) file: metal plus placed gem solids, on clean layers
+   - a factory spec sheet: size, metal, estimated weight, the stones to buy
+
+Any factory can print, sprue, cast and set from that package without asking questions. The user never
+enters dimensions: the engine recommends the stones, gauges and every hidden dimension from designer
+conventions. Price: **$20 per design** (variation and render packaging decided in Phase 5).
+
+**Legal note:** copying or varying branded designs (e.g. Cartier) can touch design rights and trademarks.
+This is handled in the terms of service (the user is responsible); it is not engineered around.
 
 Written 2026-10-20, after analysing 40+ designer STLs (`analysis/*/notes.md`, merged in
 `analysis/CONVENTIONS.md`).
@@ -54,9 +71,20 @@ photo + size + metal
   │     • line bracelets: repeat links to reach the ordered length (never scale them)
   ├─6 Repair: union all shells (manifold3d), weld seams, drop debris, close gaps under 0.3 mm or open them
   │     to ≥ 0.3, thicken structural parts to the minimum, open-back heavy pieces, decimate to ≤ 500k
-  └─7 Check + deliver: watertight/manifold, thickness map, ID ±0.05 mm, weight per alloy, seat/prong
-        sanity, before/after renders  →  STL + 1-page PDF report (sizes, weights, stone list)
+  ├─7 Check: watertight/manifold, thickness map, ID ±0.05 mm, weight per alloy, seat/prong sanity
+  ├─8 Photoreal renders of the ACTUAL model (Blender Cycles: metal + gem materials, 6–8 angles, studio
+  │     light) → the user approves or asks for changes (back to 2 or 5)
+  └─9 Deliver: metal STL + 3DM (rhino3dm: metal layer, gem solids in their seats, findings layer)
+        + factory spec sheet PDF (size, metal, weight per alloy, stone list with sizes)
+
+Variation loop (before step 3, optional):
+  DesignSpec → edit the concept-preserving fields (pattern, engraving, stone shape/count/colour, metal
+  colour, proportions within limits) → concept images from an image-editing model, several per request
+  → the user picks one → the edited spec plus the chosen image continue to step 3
 ```
+
+The 3DM limit: the AI-made visible surfaces are mesh in the 3DM, not editable NURBS. The exact parts
+(shank, seats, findings) can be NURBS, since they come from CadQuery solids.
 
 **Tooling:**
 - **CadQuery:** exact parametric parts (shank, seat cutters, prongs, bails), built as solids and exported
@@ -95,6 +123,8 @@ AI quality:
   - Example ratios: cup OD = stone, hole 0.4–0.5 × stone, prong Ø ≈ 0.38 × stone, plate 0.40,
     beads Ø0.60 at 0.65 tall.
 - `checks` + report.
+- `export_3dm`: metal + gem solids + findings on layers via rhino3dm.
+  - Exit: the file opens in Rhino with correct units (mm) and layers.
 - Every module ships with one runnable self-check (like `tools/test_measure_stl.py`).
 - **Exit:** all designer rings resize correctly, and every training STL comes out watertight and castable.
 
@@ -121,14 +151,31 @@ AI quality:
   - weight within ±20% of the designer's
   - a jeweller would accept 3/4 as "same design"
 
+### Phase 3b: photoreal renders + approval (≈1–2 weeks, alongside Phase 3)
+- Blender Cycles scene: studio HDRI; yellow, rose and white gold, platinum and silver materials;
+  diamond and colour gem materials on the placed gem solids; 6–8 fixed camera angles plus a turntable.
+- Runs headless on Ubicloud (CPU first; GPU runner if render time exceeds about 3 min per design).
+- **Exit:** a jeweller rates the renders "catalogue quality" on 5/5 test designs, and the renders match
+  the cast geometry (they are made from the same mesh, by construction).
+
+### Phase 3c: understanding-driven variations (≈2 weeks)
+- DesignSpec fields are split into "concept" fields (locked) and "variable" fields: pattern, engraving,
+  stone shape/count/colour, metal colour, proportions within limits.
+- Concept images come from an image-editing model. Several providers are evaluated the same way as
+  Phase 0.
+- The chosen variation re-enters the pipeline at step 3.
+- **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), a jeweller
+  agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
+
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
 - Line bracelets: link repeat to length, hinge/tab clearance ≥ 0.3; H4 blind.
 - Filigree and lattice as procedural texture, with a gauge floor of 0.30.
 
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
-- Web upload: photo, category, size, metal; Stripe at $20; a job queue to a GPU worker; email the STL
-  and report.
+- Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
+  variations; approve the renders; pay; download the STL, 3DM and spec sheet.
+- Stripe at $20 per design. Packaging of variations and renders to be decided: included vs add-on.
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
