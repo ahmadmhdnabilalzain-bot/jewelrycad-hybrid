@@ -62,6 +62,7 @@ CLASS_SHAPE = np.array([0, 1, 2, 0, 1])   # wire→rod, plate, structural→lump
 MASS_MIN_MM3 = 0.5      # a starved mass smaller than this is a bead/tip, not a porosity risk
 SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # a big lump on a far thinner neck: reported as severe (needs a feeder)
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
+MIN_SOLID_MM3 = 0.01
 HOT_MIN = 0.5           # mm: only sections at least this thick count as masses needing their own feed
 UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → file is in cm
 
@@ -244,7 +245,10 @@ def prepare(tris, scale=None):
                         sub_area += float(sub.area)
                 area = float(c.area) - sub_area
                 if area > 1e-6:
+                    e = np.sort(np.asarray(c.edges), axis=1).astype(np.int64)
+                    _, cnt = np.unique(e[:, 0] * (len(c.vertices) + 1) + e[:, 1], return_counts=True)
                     open_shells.append({'faces': len(c.faces), 'area_mm2': round(area, 3),
+                                        'boundary_edges': int((cnt == 1).sum()), 'nonmanifold_edges': int((cnt > 2).sum()),
                                         'extent_mm': round(float(np.ptp(c.vertices, 0).max()), 3),
                                         'centre': c.vertices.mean(0).round(3).tolist(), '_mesh': c})
     # tiny closed debris (CONVENTIONS §7.3) is kept: if it overlaps the body the union absorbs it; else it is an island
@@ -1025,8 +1029,12 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000):
     prep = prepare(tris, scale=scale)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
+    if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in prep['solid'].decompose()):
+        prep['ok'], prep['reason'] = False, 'no closed solid larger than 0.01 mm3'
     if not prep['ok']:
         rep.update({'verdict': 'fail', 'reason': prep['reason'],
+                    'open_surfaces': [{k: v for k, v in o.items() if k != '_mesh'} for o in prep['open_shells']][:10],
+                    'debris_dropped': len(prep['debris']),
                     'checks': {'print': {'verdict': 'fail', 'reasons': ['no closed solid: zero-thickness surfaces only'],
                                          'open_surface_area_mm2': round(sum(o['area_mm2'] for o in prep['open_shells']), 2)}}})
         return rep, None
