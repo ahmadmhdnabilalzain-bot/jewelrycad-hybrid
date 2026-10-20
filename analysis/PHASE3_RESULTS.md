@@ -1,6 +1,7 @@
 # Phase 3 results: end-to-end ring jobs, blind test on H1, H2, H3, H6
 
-**Verdict: exit NOT MET.**
+**Verdict: exit NOT MET.** The re-run for issue #81 (below, *Re-run v2*) brings weight to **3/4**. ID, castability and
+MATCH are unchanged (4/4, 4/4, 3/4). H6 is still +27 % and its geometry still vetoes it to PARTIAL.
 
 | Exit criterion (PLAN.md Phase 3) | Result | |
 |---|---|---|
@@ -109,6 +110,68 @@ Castability: all four come back `warn`, none `fail`:
 
 None of these needs more Tripo spend (founder #49). Points 1 and 2 are deterministic construction, testable on the
 29 training pairs.
+
+## Re-run v2 (issue #81): the stone body cut for every cut, an open gallery, a pavé shank
+
+Release **`phase3-jobs-v2`**. Same four photos, the same order (US 7, 18k, *recommended*, CZ) and the same cached
+Phase 0/0b GLBs: **0 Tripo credits**.
+- Final jobs: [run 39468553084](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39468553084)
+  (rev 12, e19593f).
+- Score: [run 39470111581](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39470111581).
+- Sheets, judgments, key and table: `analysis/phase3_v2/`.
+
+| id | 18k g at the designer's ID / designer: round 1 → v2 | ID | castability | design | what changed |
+|---|---|---|---|---|---|
+| H1 | 14.91 (1.28) ❌ → **13.27 (1.138)** ✅ | ✅ | warn ✅ | match ✅ | seat opened to the recommended 8.13 (was 6.45), re-walled at 0.45; pavé shank family |
+| H2 | 2.37 (1.11) ✅ → 2.37 (1.114) ✅ | ✅ | warn ✅ | match ✅ | none: no single centre stone |
+| H3 | 2.29 (1.16) ✅ → 2.29 (1.155) ✅ | ✅ | warn ✅ | match ✅ | none: no centre stone |
+| H6 | 8.25 (1.98) ❌ → **5.29 (1.266)** ❌ | ✅ | warn ✅ | partial ❌ | princess body cut (was left solid); gallery −53 mm³; pavé shank family |
+
+**Exit tally: weight 3/4 (was 2/4); ID 4/4, castable 4/4, MATCH 3/4, all unchanged.** Issue #81's done-criteria
+(weight ≥ 3/4 with no regression) are met. The PLAN exit asks for all four within ±20 % (the score tool's "NOT MET"
+line), so H6 remains open.
+
+**What was built** (`engine/seats.py`, `engine/job.py`, `engine/recommend.py`, `engine/shank.py`):
+- **`seats.fancy_seat`** handles round, oval, pear, marquise, cushion, princess, emerald, radiant, asscher and heart.
+  - It cuts the stone body the AI made in metal and seats the stone at its own L × W.
+  - Setter-set: the full outline is cleared above the girdle. Cast in place: the table only.
+  - When the AI opening is smaller than the stone, `job.step_seats` re-walls it at the karat's bezel minimum (a rim)
+    before trying a smaller stone. That fixed H1, which was cut at 6.45 mm against the recommended 8.13.
+- **`seats.open_gallery`** + job step **`gallery`**: a core under the seat, with walls at the karat minimum.
+  - Side windows are cut only under an open prong basket.
+  - The core follows the head where it fits (`_following_core`, one smooth taper inside the head's eroded outline),
+    and falls back to a straight prism.
+  - A rung is kept only if castability's thin area does not grow and the piece keeps its number of bodies.
+  - The floor rises (1.0 / 0.75 / 0.5 / 0.3 of the depth) rather than sever the head.
+- **Pavé shank family** (`recommend` / `shank`): solitaire and halo bands with pavé get T 1.2 (top × 1.3), not the plain
+  solitaire's 1.76 → 2.29. Designers set melee in a band 0.95–1.2 thick (B C12).
+
+**What the re-runs showed** (revs 5–12, all on `phase3-jobs-v2`, each at 0 credits):
+- **The cutters alone were not enough.** Rev 5: H1 14.77 g, H6 6.49 g. The pavé shank section was the larger part
+  of the excess.
+- **A straight prism core breaks through baskets that narrow toward the shank.** On H1, the thin area grew as the prism
+  got *smaller* (1.2 → 4.1 mm²). A first head-following core built from 0.25 mm layers left terrace edges, which read as
+  thin metal and as float32 STL slivers. The smooth taper replaced it.
+- **Windows cut through a bezel-halo head show as rectangular notches** (rev 10 H1 sheet), even though they removed
+  220 mm³ and passed castability. They are now limited to prong baskets. H1 passes weight without them.
+- **A full-depth core cut H6's head off its shank.** The AI basket narrows to a bulb under the four claws (rev 11:
+  two bodies, 4.99 g). Neither `solid_ok` nor castability flagged it: castability accepts several bodies, as proven
+  designer files have them. The gallery now checks the body count itself (`test_job`: a basket on a neck).
+
+**H6, still open:**
+- Its delivered weight is +27 %. The geometry veto is unchanged ("different": the designer's head is a lighter,
+  fully open basket).
+- The gallery can only go 75 % deep before the claws lose their bulb.
+- Next steps belong with the seat detector and claw rebuild work (#113, #90), not this cutter: rebuild the claws
+  procedurally (`seats.prong_head`) on the cut seat and drop the AI basket.
+
+**Protocol note.** The v2 judgments are not blind in the strict sense:
+- the holdout was revealed in round 1;
+- the shuffle seed is the same, so the Q → ring mapping matches round 1;
+- the judge also built these jobs.
+
+The sheets are committed with the judgments for audit. Every change above was motivated by a defect visible in the
+delivered meshes or job reports (body count, thin area, notches), not by the targets.
 
 ## Stubs and gaps, clearly marked
 
