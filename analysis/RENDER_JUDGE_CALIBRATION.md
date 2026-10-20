@@ -170,6 +170,23 @@ therefore slightly more lenient than the calibration on sharpness; that is a fol
 0.123 on white, so the shortfall predates the #162 changes. The calibration still holds after the judge changes: 18/18 positives
 CATALOGUE, 0/36 negatives at CATALOGUE.
 
+**After round 3** (roughness, not yet a scored round):
+- Yellow-gold roughness 0.07 → 0.04. This lifts the panther hero's on-white sharpness to 0.130, over the 0.1287
+  floor. At 0.03 the dragon's inner shank mirrored its own contact shadow as crushed black, and clip_low
+  (0.006–0.011) failed the metric gate.
+- Render run 39482255072 (roughness 0.04): every design passes the gate, with 6–8 catalogue views each.
+- A full-resolution check of the panther hero shows the same olive-tan mid-tones on the big upper flank as round 3.
+  At the production judge's size (1568 px) that is metal realism 3, so the panther stays ACCEPTABLE.
+- This review was not blind for the panther: its rows of `exit4_key` were opened mid-review. It is therefore
+  recorded here as look-dev, not as a scored round.
+- A warm-tinted studio (world × (1.0, 0.88, 0.68)) turns that flank amber-tan instead of olive. It costs sharpness,
+  though (0.1266, below the floor), so it was not adopted.
+
+**Open for the exit (5/5):** the panther's smooth flank, which needs warm mid-tones and sharp highlight edges at the
+same time. Candidates:
+- the tint together with a smaller, brighter key light;
+- a darker, warmer fill in place of the neutral uniform white.
+
 ## How the engine should use it
 
 ```python
