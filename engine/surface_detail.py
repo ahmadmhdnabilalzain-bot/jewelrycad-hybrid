@@ -83,6 +83,9 @@ RULES = {
     # a metal web between two cuts is no taller than it is wide (relief aspect ≤ 1.0): webs narrower than
     # web_min get a shallower cut, never under the shallowest engraving that stays legible (0.15).
     "depth_min": 0.15,
+    # the cap of a second word on one face, as a fraction of the best-supported word's (fit_words): the same size
+    # or a little smaller. Stark (designer file): FELL 0.84 × WINTER; CB13 and the bench signets: equal caps.
+    "secondary_cap": (0.8, 1.0),
     # engraving.hand: 0.1–0.3 (CAD default only); modelled as a cast-in guide cut, chased after casting.
     "hand_depth": float(max(TECHNIQUES["engraving.hand"]["cad_default"]["texture_depth"])),
     "polish_loss": float(max(_WEB["polishing_loss"])),
@@ -779,6 +782,12 @@ def glyph_monoline(ch: str, font=None, width: float = 0.26, res: int = 160):
     return out
 
 
+def _rings_closer(ra, rb, gap: float) -> bool:
+    """True when two glyphs' outlines come closer than `gap` (mm)."""
+    ca, cb = cross_section(ra), cross_section(rb)
+    return (ca.offset(gap / 2, m3d.JoinType.Round) ^ cb.offset(gap / 2, m3d.JoinType.Round)).area() > 1e-6
+
+
 @dataclass
 class TextLayout:
     """Text set on an arc around (cx, cy) (baseline radius r, centred at angle theta, glyph tops
@@ -797,6 +806,8 @@ class TextLayout:
     score: float = 0.0
     stroke: float | None = None
     offsets: list | None = None  # per-glyph shift along the path (mm): hand-spaced lettering
+    space_max: float | None = None  # cap on how much space() may lengthen the word in total (mm)
+    spaced: float = 0.0  # how much space() has lengthened it so far, over all its calls
 
     def _glyph(self, ch):
         if self.stroke:
@@ -861,26 +872,44 @@ class TextLayout:
             return [np.asarray(p) for p in cs.to_polygons()]
         return out
 
-    def space(self, gap: float, step: float = 0.02, max_shift: float = 0.6) -> float:
+    def space(self, gap: float, step: float = 0.02, max_shift: float | None = None) -> float:
         """Move glyphs apart along the path until every neighbouring pair is ≥ `gap` apart (a metal web
         between two cuts no narrower than they are deep). Letters on an arc crowd at their feet. Returns
-        the largest shift (mm); the text stays centred."""
+        the largest shift (mm); the text stays centred. With `max_shift` (or the layout's `space_max`) the
+        word is lengthened by at most that much in total, so a crowded arc word stays in its sector;
+        min_gap() then tells how wide the webs really are. Without either, each pass is capped at 0.6."""
         self.offsets = list(self.offsets or [0.0] * len(self.text))
         idx = [k for k, ch in enumerate(self.text) if ch != " "]
-        for _ in range(int(max_shift / step)):
+        total = max_shift if max_shift is not None else self.space_max
+        for _ in range(int(0.6 / step) if total is None else 100_000):
             gr = self.glyph_rings()
-            moved = False
-            for a, b in zip(idx[:-1], idx[1:]):
-                ca, cb = cross_section(gr[a]), cross_section(gr[b])
-                if (ca.offset(gap / 2, m3d.JoinType.Round) ^ cb.offset(gap / 2, m3d.JoinType.Round)).area() > 1e-6:
-                    for k in range(b, len(self.text)):
-                        self.offsets[k] += step
-                    moved = True
-            if not moved:
+            crowded = [b for a, b in zip(idx[:-1], idx[1:]) if _rings_closer(gr[a], gr[b], gap)]
+            if not crowded or (total is not None and self.spaced + step * len(crowded) > total + 1e-9):
                 break
+            for b in crowded:
+                for k in range(b, len(self.text)):
+                    self.offsets[k] += step
+            self.spaced += step * len(crowded)
         mean = float(np.mean(self.offsets))
         self.offsets = [o - mean for o in self.offsets]
         return float(np.ptp(self.offsets)) if self.offsets else 0.0
+
+    def min_gap(self, upto: float, tol: float = 0.01) -> float:
+        """The narrowest web between neighbouring glyphs (mm), searched up to `upto`."""
+        gr = self.glyph_rings()
+        idx = [k for k, ch in enumerate(self.text) if ch != " "]
+        pairs = list(zip(idx[:-1], idx[1:]))
+
+        def closer(g):
+            return any(_rings_closer(gr[a], gr[b], g) for a, b in pairs)
+
+        if not closer(upto):
+            return upto
+        lo, hi = 0.0, upto
+        while hi - lo > tol:
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if closer(mid) else (mid, hi)
+        return lo
 
     def to_json(self) -> dict:
         return {"text": self.text, "kind": self.kind, "cx": round(self.cx, 3), "cy": round(self.cy, 3),
@@ -1013,13 +1042,14 @@ def _refine_glyphs(lay: TextLayout, score, span: float = 0.35, steps: int = 7, p
 
 
 def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[TextLayout], dict]:
-    """Fit the words that share one face with ONE cap height, the way a designer sets an inscription.
+    """Fit the words that share one face with the cap heights a designer gives an inscription.
     words: per word the fit_text arguments (text, target, kind, centre, sides, direction_deg, font, exclude).
     Each word is first fitted freely. A word whose strokes are faint after melting fits too small (Stark's FELL,
-    0.66 against 1.0) or wanders to any size (a faint synthetic FELL: 4.1 against 1.1), so the cap comes from the
-    ANCHOR, the word whose free fit is best supported (glyphs × Dice), and every other word is refitted with that
-    cap pinned. Summing Dice over a common cap instead picks the faint word's small cap on real pieces: Dice on
-    soft strokes barely drops for undersized letters (Stark: WINTER 0.474 at 1.13, 0.435 at 0.66).
+    0.66 against 0.95) or wanders to any size (a faint synthetic FELL: 4.1 against 1.1), so the cap comes from the
+    ANCHOR, the word whose free fit is best supported (glyphs × Dice). Every other word keeps its free cap when
+    that lies within RULES["secondary_cap"] × the anchor's (a second line is set at the anchor's size or a little
+    smaller: Stark's FELL is 0.84 × WINTER on the designer file), and is otherwise refitted with its cap pinned to
+    the nearer end of that band. Pinning every word to the anchor's cap read FELL as EELL on Stark (run 9).
     shared=False keeps the free fits. Returns (layouts, report)."""
     def fit(w, **kw):
         args = {k: w[k] for k in ("kind", "centre", "sides", "direction_deg", "font", "exclude") if k in w}
@@ -1033,8 +1063,11 @@ def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[
     support = [max(1, len(w["text"].replace(" ", ""))) * la.score for w, la in zip(words, free)]
     k = int(np.argmax(support))
     h = free[k].height
-    lays = [la if i == k else fit(w, height=h) for i, (w, la) in enumerate(zip(words, free))]
-    rep.update({"shared_height": round(h, 3), "anchor": words[k]["text"],
+    lo, hi = (f * h for f in RULES["secondary_cap"])
+    lays = [la if i == k or lo - 1e-9 <= la.height <= hi + 1e-9 else fit(w, height=min(hi, max(lo, la.height)))
+            for i, (w, la) in enumerate(zip(words, free))]
+    rep.update({"shared_height": round(h, 3), "anchor": words[k]["text"], "band": [round(lo, 3), round(hi, 3)],
+                "heights": [round(la.height, 3) for la in lays],
                 "support": [round(x, 3) for x in support], "scores": [round(la.score, 3) for la in lays]})
     return lays, rep
 
@@ -1332,7 +1365,12 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
             if web < RULES["web_min"]:
                 depth = min(depth, max(RULES["depth_min"], web))
             depth = min(depth, RULES["aspect_max"] * L.stroke)
-            lr["spacing_shift_mm"] = round(L.space(min(depth, RULES["web_min"])), 3)
+            gap = min(depth, RULES["web_min"])
+            lr["spacing_shift_mm"] = round(L.space(gap), 3)
+            if L.space_max is not None:  # spacing capped: the cut is no deeper than the webs between letters are wide
+                web_between = L.min_gap(gap)
+                lr["web_between_letters_mm"] = round(web_between, 3)
+                depth = min(depth, max(RULES["depth_min"], web_between))
             rings = L.rings()
         if mode == "intaglio":
             d = min(depth, cap) if np.isfinite(cap) else depth

@@ -214,8 +214,8 @@ def build_one(mesh, A, rd):
                           "direction_deg": seg.get("direction_deg")})
         if not words:
             continue
-        # one cap height for all the words of a reading: opt-in ("shared_cap": true). Runs 8-9 (#76) made both real
-        # pieces worse (FELL at WINTER's cap reads EELL; SECRET spreads over CB13's crowns), FINE_DETAIL.md §6
+        # the caps of the words of a reading: opt-in ("shared_cap": true), the second word within 0.8-1.0 x the anchor's
+        # (fit_words). Runs 8-9 (#76) pinned every word to one cap and made both real pieces worse, FINE_DETAIL.md §6
         lays, fit_rep = SD.fit_words(words, g, shared=L.get("shared_cap", False))
         A.setdefault("fit_words", []).append(fit_rep)
         print("lettering fit", fit_rep, flush=True)
@@ -223,6 +223,7 @@ def build_one(mesh, A, rd):
             taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | w["target"], iterations=int(round(0.25 / g.pitch)))
             if "around_mm" in L:  # rebuild only a halo round the letters; the emblem beside them stays
                 import manifold3d as m3d
+                lay.space_max = L.get("space_max_mm")  # a crowded arc word stays in its sector; the build keeps to it too
                 lay.space(min(SD.RULES["web_min"], 0.3))  # final spacing before the halo is drawn
                 halo = SD.cross_section(lay.rings()).offset(L["around_mm"], m3d.JoinType.Round)
                 A["flatten_rings"] = (A.get("flatten_rings") or []) + [np.asarray(q) for q in halo.to_polygons()]

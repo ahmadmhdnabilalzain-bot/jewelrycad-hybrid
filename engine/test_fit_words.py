@@ -1,4 +1,4 @@
-"""Self-check for surface_detail.fit_words: one cap height for the words on one face (offline, synthetic,
+"""Self-check for surface_detail.fit_words: the cap heights of the words on one face (offline, synthetic,
 known answer; issue #76, coordinator item 2).
 
 The flat signet table of test_surface_detail.py carries a two-line inscription, WINTER over FELL, both set at
@@ -6,10 +6,13 @@ cap 1.10 mm. Its "photo" is drawn independently of the engine (PIL's TrueType ra
 lighting gradient). FELL is FAINT, the way a word comes back after image-to-3D melts it: thinner strokes and
 half the contrast (Stark's FELL fitted at 0.66 against ≈ 1.0 on the real piece). The engine must:
 
-1. fit both words at one shared cap height within 0.12 mm of 1.10, whatever the faint word's free fit says;
+1. fit both words within 0.12 mm of 1.10, whatever the faint word's free fit says (it is pulled into the band
+   0.8–1.0 × the anchor's cap);
 2. engrave both; one watertight body;
 3. read both words back glyph by glyph off the built mesh (the OCR round trip);
-4. with two equally strong words, the shared cap stays at the true size (it never drags a good fit).
+4. with two equally strong words, the shared cap stays at the true size (it never drags a good fit);
+5. a second line set smaller on purpose (0.85 × cap, Stark's FELL is 0.84 × WINTER) keeps its own size and
+   reads back: the band is not a single shared cap (run 9 pinned Stark's FELL to WINTER's cap and read EELL).
 """
 
 import sys
@@ -30,7 +33,7 @@ INK = 55  # a crisp cut word, as test_surface_detail draws it
 
 def photo(mesh, lines, cap=CAP, seed=0):
     """Top view (column = S·x + 500, row = S·z + 500). lines: (text, z of the line centre in mm, ink grey,
-    faint). A faint word is drawn with strokes thinned by a 5 px min filter as well as its own ink level."""
+    faint[, cap]). A faint word is drawn with strokes thinned by a 5 px min filter as well as its own ink level."""
     from matplotlib.font_manager import FontProperties, findfont
     W = 1000
     pts, _ = J.sample_surface(mesh, 300_000, 0)
@@ -43,10 +46,11 @@ def photo(mesh, lines, cap=CAP, seed=0):
     img = Image.fromarray(np.where(mask, metal, 255).astype(np.uint8)).convert("L")
     path = findfont(FontProperties(family="DejaVu Serif", weight="bold"))
     b = ImageFont.truetype(path, 100).getbbox("H", anchor="ls")
-    font = ImageFont.truetype(path, round(cap * S_PX * 100 / (b[3] - b[1])))
-    for text, zc, ink, faint in lines:
+    for text, zc, ink, faint, *own in lines:
+        c = own[0] if own else cap
+        font = ImageFont.truetype(path, round(c * S_PX * 100 / (b[3] - b[1])))
         lay = Image.new("L", (W, W), 0)
-        ImageDraw.Draw(lay).text((W / 2, W / 2 + S_PX * (zc + cap / 2)), text, font=font, fill=255, anchor="ms")
+        ImageDraw.Draw(lay).text((W / 2, W / 2 + S_PX * (zc + c / 2)), text, font=font, fill=255, anchor="ms")
         if faint:
             lay = lay.filter(ImageFilter.MinFilter(5))
         img.paste(Image.new("L", (W, W), ink), (0, 0), lay)
@@ -104,8 +108,8 @@ def main():
     print("free", rep0)
     print("shared", rep)
     assert rep0["shared_height"] is None
-    assert len({la.height for la in lays}) == 1, [la.height for la in lays]
     assert abs(rep["shared_height"] - CAP) <= 0.12, rep
+    assert all(abs(la.height - CAP) <= 0.12 for la in lays), rep  # the faint word is pulled into the band
     assert abs(free[0].height - CAP) <= 0.12, rep0  # the strong word was already right on its own
     reads, m = round_trip(mesh, face, grid, lays)
     print("read back", reads, m["stroke"])
@@ -118,6 +122,19 @@ def main():
     _, rep2 = SD.fit_words(split_lines(face2, grid2, st2, lines2), grid2)
     print("both strong", rep2)
     assert abs(rep2["shared_height"] - CAP) <= 0.12 and all(abs(h - CAP) <= 0.12 for h in rep2["free_heights"]), rep2
+
+    # a second line set smaller on purpose keeps its own size, and both still read back
+    small = 0.85 * CAP
+    lines3 = [("WINTER", -1.6, INK, False), ("FELL", 1.5, INK, False, small)]
+    gray3, pmask3 = photo(mesh, lines3, seed=2)
+    face3, grid3, st3 = setup(mesh, gray3, pmask3)
+    lays3, rep3 = SD.fit_words(split_lines(face3, grid3, st3, lines3), grid3)
+    print("smaller second line", rep3)
+    assert rep3["anchor"] == "WINTER" and abs(lays3[0].height - CAP) <= 0.12, rep3
+    assert abs(lays3[1].height - small) <= 0.1, rep3
+    reads3, _ = round_trip(mesh, face3, grid3, lays3)
+    print("read back", reads3)
+    assert all(r["ok"] for r in reads3), reads3
     print("ok")
 
 

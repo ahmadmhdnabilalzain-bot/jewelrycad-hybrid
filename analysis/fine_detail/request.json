@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 10 (#76): shared cap opt-in again (runs 8-9 made both real pieces worse); must reproduce run 7 on CB13 and Stark"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 11 (#76 item 2): CB13 and Stark opt in to the cap band (second word within 0.8-1.0 x the anchor's; Stark FELL is 0.84 x WINTER on the designer file); CB13 spacing capped at 0.3 mm in the build too"}
