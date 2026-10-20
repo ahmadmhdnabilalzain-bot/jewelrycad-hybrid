@@ -1,0 +1,169 @@
+"""Understand: one jewelry photo → DesignSpec (PLAN Phase 2, pipeline step 1).
+
+Provider-pluggable, like `engine/judge.py`:
+- `RecordedProvider` replays readings recorded as data (`analysis/understanding/readings.json`). During
+  development the vision work is done by Claude sessions and their outputs are recorded (founder instruction
+  #35, README decision log): this is the provider the engine uses until launch.
+- `AnthropicProvider` reads the photo through the Anthropic API with READING_RUBRIC and a JSON-schema output.
+  It is switched on only at launch (Phase 5); no key exists now, and nothing here calls it by default.
+
+Every provider returns a validated `DesignSpec` with its concept/variable split filled
+(`design_spec.finalize`). The recorded readings were made with exactly the rubric below, so a launch-time
+provider is held to the same instructions that were calibrated in `analysis/UNDERSTANDING_CALIBRATION.md`.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+from pathlib import Path
+from typing import Protocol
+
+from PIL import Image
+
+import design_spec as D
+
+READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
+
+READING_RUBRIC = """\
+You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
+a DesignSpec: what the piece IS, never how it should be built. Never invent dimensions; the engine recommends
+every dimension later from the spec and the ordered size.
+
+Work in this order and fill the JSON schema exactly (ids come from the controlled vocabularies in the schema):
+
+1. PIECE. category (ring / pendant / necklace / earring / bracelet) and the most specific taxonomy type
+   (e.g. ring.halo, ring.eternity.half, pendant.solitaire, bracelet.tennis). Style (layout of stones and metal)
+   and setting (how a stone is held) are separate axes: a halo is a style, pave is a setting. Add every other
+   type that also applies to `subtypes` (a bypass cluster ring: type ring.cluster, subtypes [ring.bypass]).
+   A pendant shown on a chain is a pendant; use necklace only when the chain itself is designed (drops,
+   stations, a Y shape).
+2. VIEW. angle (front / top / side / three_quarter / multi), how many copies of the piece are shown (a pair of
+   earrings = 2, several views of one ring = the number of views), and the photo kind (studio_render: plain
+   background product render; cad_render: CAD software render, often watermarked or empty seats; product_photo;
+   lifestyle). Watermarks, chains of a pendant, ear wires and reflections are not part of the design.
+3. STONES, one group per role. For each group:
+   - role: centre, side, station (repeated focal stones along a bracelet/necklace), halo, accent, melee, eye.
+   - shape: round, princess, cushion, oval, pear, marquise, emerald, asscher, radiant, heart, baguette,
+     trillion, cabochon; `mixed` when one group mixes shapes.
+   - count over the WHOLE piece (one earring of a pair). Count stones you can see one by one; for the hidden
+     side assume the visible symmetry (mirror shoulders double, a 360 deg band continues). Put the number you
+     actually saw in count_visible. Empty seats, cups and seat holes in a CAD render ARE stones.
+   - size_rel: stone width / ring inner diameter (rings; the finger hole is the scale bar, a US 7 hole is
+     17.3 mm). For other pieces give size_mm_est from the piece's own scale cues and size_ref piece_width or
+     link_width. Melee is about 0.06 x ID; a 1 ct round centre is about 0.37 x ID.
+   - arrangement: single, row, graduated_row, cluster_hex (1+6), cluster, halo, pave_field, line (a continuous
+     line of linked stones), eternity, scatter, outline (stones following an outline).
+   - setting family: prong (claws on a stone, incl. clusters with shared prongs, baskets, V-prongs, shared-prong
+     blocks), bezel (a metal rim, tube or collet), pave (melee held by beads/grains or micro-prongs raised from
+     the surface, incl. bead-set rows), channel (stones between two rails, no metal between stones), flush,
+     tension, bar, invisible. Use setting_detail for the head type or a short description, prongs for prongs
+     per stone.
+4. SHANK (rings): taxonomy shank style (plain, split, bypass, crossover, reverse_tapered, pave, wire_bundle...),
+   profile (flat, d_shape, court, flat_court, knife_edge; designer bores are flat inside), width class (thin:
+   wire-like fashion band ~1.2-1.6 mm; medium ~2-3.5; wide ~4-6; very_wide > 6), taper, open (ends do not
+   close into a plain band).
+5. HEAD and gallery from the taxonomy (head.prong_4, head.halo, head.cluster, head.bar, head.signet_table,
+   head.figurative, head.none_openwork...), and height class (flush / low / medium / high above the finger).
+6. ORNAMENT. motifs (vocabulary ids such as motif.scroll, motif.acanthus; `custom:<word>` for anything else,
+   e.g. custom:butterfly), decorative techniques (filigree, granulation, openwork.lattice, relief.figurative,
+   engraving.*, texture.*, pave.bead_set, setting.bezel_tube...), period/style markers, symmetry (mirror,
+   polar for repeats around a band, none), openwork (light passes through the design).
+7. METAL colour as seen (yellow, white, rose, two_tone with the second colour, silver...) and finish.
+8. FINDINGS: bails, jump rings, chains (type), clasps, ear wires. They are named for the spec sheet only.
+9. BRAND MARKERS: name any recognisable brand, franchise or iconic design (flag only; never refuse).
+10. confidence 0-1 for the reading as a whole, and notes: one or two sentences on what is uncertain (hidden
+    side, counts estimated, ambiguous setting).
+"""
+
+
+class UnderstandProvider(Protocol):
+    name: str
+
+    def read(self, image: Image.Image | None, key: str | None = None) -> D.DesignSpec: ...
+
+
+def parse_spec(data: dict) -> D.DesignSpec:
+    """dict → validated, finalized DesignSpec (raises ValueError listing every problem)."""
+    spec = D.finalize(D.from_dict(data))
+    errors = D.validate(spec)
+    if errors:
+        raise ValueError("invalid DesignSpec: " + "; ".join(errors))
+    return spec
+
+
+class RecordedProvider:
+    """Replays recorded readings: {"readings": {key: {"spec": {...}, "photo": ..., ...}}} or {key: spec}."""
+
+    def __init__(self, path_or_dict=READINGS, name: str = "recorded"):
+        self.name = name
+        if isinstance(path_or_dict, dict):
+            data = path_or_dict
+        else:
+            with open(path_or_dict, encoding="utf-8") as f:
+                data = json.load(f)
+        self.meta = data.get("meta", {})
+        self.data = data.get("readings", data)
+
+    def keys(self) -> list[str]:
+        return list(self.data)
+
+    def record(self, key: str) -> dict:
+        return self.data[key]
+
+    def read(self, image=None, key: str | None = None) -> D.DesignSpec:
+        if key not in self.data:
+            raise KeyError(f"no recorded reading for {key!r}")
+        rec = self.data[key]
+        return parse_spec(rec.get("spec", rec))
+
+
+def _png_b64(im: Image.Image, max_side: int = 1568) -> str:
+    im = im.convert("RGB")
+    im.thumbnail((max_side, max_side))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return base64.standard_b64encode(buf.getvalue()).decode()
+
+
+class AnthropicProvider:
+    """Launch-time provider: Claude through the Anthropic API with READING_RUBRIC as the system prompt and
+    `design_spec.json_schema()` as the structured output. Needs ANTHROPIC_API_KEY (a GitHub secret, only at
+    launch). The `anthropic` package is imported lazily so the offline engine never depends on it."""
+
+    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", client=None):
+        self.model, self.effort, self.name = model, effort, f"anthropic:{model}"
+        self._client = client
+
+    def _get_client(self):
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        return self._client
+
+    def build_request(self, image: Image.Image, order_note: str = "") -> dict:
+        content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                                "data": _png_b64(image)}},
+                   {"type": "text", "text": "Read this jewelry photo into a DesignSpec." +
+                    (f" Customer note: {order_note}" if order_note else "")}]
+        return {
+            "model": self.model, "max_tokens": 16000, "system": READING_RUBRIC,
+            "thinking": {"type": "adaptive"},
+            "output_config": {"effort": self.effort, "format": {"type": "json_schema", "schema": D.json_schema()}},
+            "messages": [{"role": "user", "content": content}],
+        }
+
+    def read(self, image: Image.Image, key: str | None = None) -> D.DesignSpec:
+        resp = self._get_client().messages.create(**self.build_request(image))
+        if resp.stop_reason == "refusal":
+            raise RuntimeError(f"vision reader refused: {getattr(resp, 'stop_details', None)}")
+        text = next(b.text for b in resp.content if b.type == "text")
+        return parse_spec(json.loads(text))
+
+
+def understand(image_path: str | Path | None = None, key: str | None = None,
+               provider: UnderstandProvider | None = None) -> D.DesignSpec:
+    """Photo → DesignSpec with the given provider (default: the recorded readings, by key)."""
+    provider = provider or RecordedProvider()
+    image = Image.open(image_path) if image_path else None
+    return provider.read(image, key=key)
