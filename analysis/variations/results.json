@@ -1,0 +1,597 @@
+{
+ "summary": {
+  "sets_passed": 5,
+  "sets": 10,
+  "exit_bar": "8/10",
+  "exit_met": false,
+  "variations_passed": 25,
+  "variations": 30,
+  "generated_passed": 16,
+  "generated": 20,
+  "concept_kept": 29,
+  "edit_visible": 27,
+  "clean": 28,
+  "by_attribute": {
+   "engraving": "2/2",
+   "metal_colour": "9/10",
+   "pattern_swap": "3/3",
+   "stone_colour": "6/7",
+   "stone_shape": "2/5",
+   "texture_finish": "3/3"
+  }
+ },
+ "sets": {
+  "ring021": false,
+  "glbr0031": false,
+  "love_bangle": true,
+  "quatrefoil": true,
+  "rg168": false,
+  "adcad323": true,
+  "gpd0006": false,
+  "r46": false,
+  "rg112": true,
+  "scrollband": true
+ },
+ "variations": {
+  "ring021": [
+   {
+    "key": "ring021/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "ring021/v2",
+    "attribute": "stone_shape",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": false,
+    "clean": true,
+    "passed": false,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 0
+   },
+   {
+    "key": "ring021/v3",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 2
+    },
+    "edit_score": 4
+   }
+  ],
+  "glbr0031": [
+   {
+    "key": "glbr0031/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "glbr0031/v2",
+    "attribute": "stone_shape",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": false,
+    "clean": true,
+    "passed": false,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 1
+   },
+   {
+    "key": "glbr0031/v3",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   }
+  ],
+  "love_bangle": [
+   {
+    "key": "love_bangle/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "love_bangle/v2",
+    "attribute": "engraving",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 2
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "love_bangle/v3",
+    "attribute": "texture_finish",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 3
+    },
+    "edit_score": 4
+   }
+  ],
+  "quatrefoil": [
+   {
+    "key": "quatrefoil/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "quatrefoil/v2",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "quatrefoil/v3",
+    "attribute": "engraving",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 2,
+     "details": 2
+    },
+    "edit_score": 4
+   }
+  ],
+  "rg168": [
+   {
+    "key": "rg168/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "rg168/v2",
+    "attribute": "stone_shape",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 4,
+     "details": 3
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "rg168/v3",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": false,
+    "edit_visible": true,
+    "clean": false,
+    "passed": false,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 2,
+     "stone_layout": 1,
+     "proportions": 4,
+     "details": 2
+    },
+    "edit_score": 4
+   }
+  ],
+  "adcad323": [
+   {
+    "key": "adcad323/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "adcad323/v2",
+    "attribute": "stone_shape",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "adcad323/v3",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   }
+  ],
+  "gpd0006": [
+   {
+    "key": "gpd0006/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "gpd0006/v2",
+    "attribute": "stone_shape",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": false,
+    "clean": true,
+    "passed": false,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 1
+   },
+   {
+    "key": "gpd0006/v3",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   }
+  ],
+  "r46": [
+   {
+    "key": "r46/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": false,
+    "passed": false,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "r46/v2",
+    "attribute": "stone_colour",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 3
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "r46/v3",
+    "attribute": "pattern_swap",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 2
+    },
+    "edit_score": 3
+   }
+  ],
+  "rg112": [
+   {
+    "key": "rg112/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "rg112/v2",
+    "attribute": "pattern_swap",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 2
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "rg112/v3",
+    "attribute": "texture_finish",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 3
+    },
+    "edit_score": 4
+   }
+  ],
+  "scrollband": [
+   {
+    "key": "scrollband/v1",
+    "attribute": "metal_colour",
+    "method": "recolour",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 4
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "scrollband/v2",
+    "attribute": "pattern_swap",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 4,
+     "details": 2
+    },
+    "edit_score": 4
+   },
+   {
+    "key": "scrollband/v3",
+    "attribute": "texture_finish",
+    "method": "image_edit",
+    "concept_kept": true,
+    "edit_visible": true,
+    "clean": true,
+    "passed": true,
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 3
+    },
+    "edit_score": 4
+   }
+  ]
+ }
+}

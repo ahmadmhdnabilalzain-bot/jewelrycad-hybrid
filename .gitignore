@@ -9,3 +9,6 @@ data/
 "data/"  
 /phase0b/
 /bench/
+jobs/
+regression/
+.cache/

@@ -118,16 +118,17 @@ def preprocess_photo(hid, photo, out):
     return png
 
 
-def request_body(file_token, model, autofix):
+def request_body(file_token, model, autofix, extra=None):
     # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail.
     # 'model' is the V3 native name of model_version (migration guide §3.1)
     body = {'input': file_token, 'model': model, 'texture': False, 'pbr': False, 'geometry_quality': 'detailed'}
     if autofix:
         body['enable_image_autofix'] = True
+    body.update(extra or {})  # e.g. {'model_seed': 7} from engine/retry.py's Tripo strategies
     return body
 
 
-def generate(base, hid, photo, model, hdr, out=None, autofix=False):
+def generate(base, hid, photo, model, hdr, out=None, autofix=False, extra=None):
     out = out or OUT
     meta = out / f'{hid}.task.json'
     if meta.exists():  # paid task from an earlier run: resume polling, don't pay again
@@ -137,7 +138,7 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False):
         # bytes, not a file handle, so a retried upload isn't empty
         up = call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})
         task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
-                    json=request_body(up['file_token'], model, autofix))
+                    json=request_body(up['file_token'], model, autofix, extra))
         tid = task['task_id']
         meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model, 'autofix': autofix}))
     t0 = time.time()
