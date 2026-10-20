@@ -93,6 +93,22 @@ with tempfile.TemporaryDirectory() as d:
     rep = {"views": [dict(v, verdict="reject") for v in views], "gate": {"verdict": "reject", "approval_views": []}}
     assert len(R.job_renders(rep, d)) == 5, "a failed gate offers every view, so verify sees the failures"
 
+# render_job's gate: a hero-class view and >= 6 catalogue views; the first passing hero-class view opens the page
+def _v(name, ok):
+    return {"view": name, "png": f"{name}.png", "verdict": "catalogue" if ok else "reject"}
+ring8 = list(R.VIEWS["ring"])
+g = R.job_gate([_v(n, n not in ("hero", "side")) for n in ring8], "ring")
+assert g["verdict"] == "catalogue" and g["hero"] == "low_hero" and g["approval_views"][0] == "low_hero", g
+assert len(g["approval_views"]) == 6 and "hero" not in g["approval_views"]
+g = R.job_gate([_v(n, n in ("hero", "front", "top", "low_hero", "profile")) for n in ring8], "ring")
+assert g["verdict"] == "reject" and g["hero"] == "hero", "5 catalogue views are not enough"
+alts = [_v(n, True) for n in R.ALT_VIEWS["ring"]]
+g = R.job_gate([_v(n, n in ("hero", "front", "top", "low_hero", "profile")) for n in ring8] + alts, "ring")
+assert g["verdict"] == "catalogue" and len(g["approval_views"]) == R.JOB_MAX_VIEWS, g
+assert R.job_gate([_v(n, n not in R.HERO_VIEWS["ring"]) for n in ring8], "ring")["hero"] is None
+for kind in R.ALT_VIEWS:
+    assert not set(R.ALT_VIEWS[kind]) & set(R.VIEWS[kind]) and set(R.HERO_VIEWS[kind]) <= set(R.VIEWS[kind]), kind
+
 # --- gem facet meshes --------------------------------------------------------------------------------
 b = R.brilliant_mesh(1.5)
 assert b.is_watertight and b.is_volume, "brilliant must be a closed solid"

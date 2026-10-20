@@ -208,6 +208,21 @@ VIEWS = {
                 "high": (0, 35), "low_hero": (20, -12), "back": (180, 4)},
 }
 VIEWS["earring"] = VIEWS["pendant"]
+# Alternate angles for render_job: rendered only when the design has too few catalogue views, the way a
+# photographer re-shoots an angle that doesn't work (a smooth flank seen edge-on, a blown highlight). Each one is
+# still judged; only catalogue views are ever offered.
+ALT_VIEWS = {
+    "ring": {"three_quarter_high": (40, 38), "three_quarter_left_high": (-40, 38), "back_left": (-145, 28),
+             "front_high": (0, 32)},
+    "bracelet": {"hero_left": (-20, 50), "back": (180, 38), "low": (30, 22)},
+    "pendant": {"three_quarter_high": (35, 25), "three_quarter_left_low": (-25, -10), "back_three_quarter": (150, 10)},
+}
+ALT_VIEWS["earring"] = ALT_VIEWS["pendant"]
+# views that can open the approval page (render_01), in order of preference
+HERO_VIEWS = {"ring": ("hero", "low_hero", "three_quarter_left"), "bracelet": ("hero", "three_quarter_left", "front"),
+              "pendant": ("front", "hero", "three_quarter_left")}
+HERO_VIEWS["earring"] = HERO_VIEWS["pendant"]
+JOB_MIN_VIEWS, JOB_MAX_VIEWS = 6, 8  # web/ENGINE_CONTRACT.md build: 6-8 angles
 TURNTABLE_PERCENT = 40  # turntable frames only feed a 640 px GIF
 TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
 
@@ -687,8 +702,8 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
                         "material": {"type": "gem", **GEMS[g]}})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
-    views = VIEWS[kind]
-    names = job.views or list(views)
+    views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {})}
+    names = job.views or list(VIEWS[kind])
     cams = []
     for n in names:
         if n not in views:
@@ -976,8 +991,13 @@ def job_renders(report: dict, out_dir) -> list[Path]:
     re-renders. Each file is a copy of the view PNG; render_report.json maps the names back to the views."""
     out_dir = Path(out_dir)
     gate = report.get("gate") or {}
-    views = [v for v in report["views"] if gate.get("verdict") != "catalogue" or v["view"] in gate["approval_views"]]
-    hero = next((i for i, v in enumerate(views) if v["view"] == "hero"), 0)
+    by = {v["view"]: v for v in report["views"]}
+    if gate.get("verdict") == "catalogue":
+        views = [by[n] for n in gate["approval_views"]]
+    else:
+        views = list(report["views"])
+    first = gate.get("hero") or "hero"
+    hero = next((i for i, v in enumerate(views) if v["view"] == first), 0)
     views = views[hero:hero + 1] + views[:hero] + views[hero + 1:]
     files = []
     for i, v in enumerate(views, 1):
@@ -1001,7 +1021,34 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
                     preset=preset or os.environ.get("JOB_RENDER_PRESET", "final"), turntable=turntable,
                     name=name, exposure=float(exposure), reframe=bool(reframe))
     rep = render(job, out_dir)
+    kind = rep["kind"]
+    gate = job_gate(rep["views"], kind)
+    alts = list(ALT_VIEWS.get(kind, {}))
+    if gate["verdict"] != "catalogue" and gate["hero"] is not None and alts:
+        job.views, job.turntable = alts, 0  # re-shoot: the alternate angles, into the same folder, then judge the union
+        rep2 = render(job, out_dir)
+        rep["views"] += rep2["views"]
+        rep["render_s"] = round(rep["render_s"] + rep2["render_s"], 1)
+        rep["catalogue"] = sum(v["verdict"] == "catalogue" for v in rep["views"])
+        rep["alternates"] = alts
+        gate = job_gate(rep["views"], kind)
+        contact_sheet([Path(out_dir) / v["png"] for v in rep["views"]], Path(out_dir) / "sheet.jpg",
+                      labels=[v["view"] for v in rep["views"]])
+    rep["gate_views"] = rep.get("gate")  # design_verdict on the fixed views (analysis/render/examples.py's gate)
+    rep["gate"] = gate
     return job_renders(rep, out_dir)
+
+
+def job_gate(views: list[dict], kind: str) -> dict:
+    """render_job's gate: a hero-class view (HERO_VIEWS) is catalogue and at least JOB_MIN_VIEWS views are, so the
+    approval page always has 6-8 catalogue images, hero first. approval_views: the hero, then the other catalogue
+    views in render order, at most JOB_MAX_VIEWS."""
+    ok = [v["view"] for v in views if v.get("verdict") == "catalogue"]
+    hero = next((h for h in HERO_VIEWS.get(kind, ("hero",)) if h in ok), None)
+    approval = ([hero] + [n for n in ok if n != hero])[:JOB_MAX_VIEWS] if hero else []
+    passed = hero is not None and len(ok) >= JOB_MIN_VIEWS
+    return {"verdict": "catalogue" if passed else "reject", "hero": hero, "approval_views": approval,
+            "catalogue_views": len(ok), "rule": f"a hero view and >= {JOB_MIN_VIEWS} catalogue views"}
 
 
 def load_job(path, metal: str, **kw) -> RenderJob:
