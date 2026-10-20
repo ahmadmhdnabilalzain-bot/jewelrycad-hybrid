@@ -880,9 +880,11 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     if len(P) > 2:
         dn, jn = cKDTree(P).query(P, k=min(4, len(P)))
         for i in range(len(P)):
+            # the tightest convex direction (a saddle is convex one way): normals diverging along P_j − P_i
             r_i = [dn[i, a] / max(math.acos(max(-1.0, min(1.0, float(N[i] @ N[jn[i, a]])))), 1e-6)
-                   for a in range(1, dn.shape[1])]
-            R_loc[i] = float(np.median(r_i))
+                   for a in range(1, dn.shape[1])
+                   if (N[jn[i, a]] - N[i]) @ (P[jn[i, a]] - P[i]) > 0]
+            R_loc[i] = float(min(r_i)) if r_i else np.inf
     for f, bdp, d, ok_deep, R_i in zip(frames, back_depth, sizes, deep_ok, R_loc):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
