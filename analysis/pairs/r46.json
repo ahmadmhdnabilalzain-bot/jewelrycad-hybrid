@@ -1,0 +1,45 @@
+{
+ "pair_id": "r46",
+ "stl": ["extracted/R46/01.stl (split shank)", "extracted/R46/02.stl (pear head)"],
+ "photo": "originals/08.png",
+ "measured_by": "scripts_classic/pair_measure.py r46 01.stl 02.stl (assembled; out/r46_*)",
+ "photo_analysis": {
+  "viewpoint": "3/4 view from the front-left and above; rose gold, large orange (citrine-like) pear stone",
+  "visible": ["a big pear stone, round end toward the back and tip toward the front", "ball-tipped round prongs at the shoulders and a flat V/tab at the tip", "filigree scroll loops under the stone", "a wide, slightly domed shank that ends in square tab blocks under the head"],
+  "occluded_or_ambiguous": ["the stone's size and depth", "the collet under the scrolls", "how the head attaches to the shank (in fact the head is a separate file)"]
+ },
+ "scale_anchoring": {
+  "anchor": "ID from ring size, then the stone. Here the stone is huge and not calibrated, so the photo ratio stone W / band W (~2.8 at the head) is the anchor",
+  "ID_mm": 17.99, "us_size": 7.8,
+  "proportions": {"head_axial_over_ID": 1.15, "head_circumf_over_ID": 0.86, "stone_W_over_band_W_bottom": 2.8, "stone_W_over_ID": 0.63, "prong_tip_height_over_ID": 0.44, "bottom_W_over_ID": 0.22},
+  "recovery": "Stone width ≈ 0.63 ID ≈ 2.8 x bottom band W; pear long axis ALONG the finger axis; head 20.8 x 15.5 including the scrolls"
+ },
+ "visible_features": [
+  {"photo": "pear stone", "stl": "NOT modelled. Inferred from the prongs: width ≈ 11.3 (round-prong inner faces at s = ±5.65), length ≈ 16-16.5 (tip prong inner face at a = +8.2, round end ≈ -8), girdle ≈ 5.5-6.5 above the finger", "mm": {"est_stone": "≈16 x 11.3 pear"}, "count": 1},
+  {"photo": "round shoulder prongs", "stl": "2 round prongs Ø ~1.4-1.6 at s = ±6.4, a = -5.4; tips 7.9 above the finger", "mm": {"d": 1.5, "tip_h": 7.95}, "count": 2},
+  {"photo": "V/tab prong at the tip", "stl": "a slanted flat plate ~1.6 thick rising from the collet at ~70 deg to a 1.6-wide V tip at a = +8.8, 7.95 above the finger", "mm": {"thickness": 1.6, "tip_h": 7.95}, "count": 1},
+  {"photo": "filigree scrolls", "stl": "round wire loops Ø ~0.8-1.0 in two tiers (≈2.5 and ≈5.8 above the finger): 4 C-scrolls each side plus a bottom loop at the round end", "mm": {"wire_d": 0.9}, "count": 9},
+  {"photo": "shank with tab ends", "stl": "01.stl split shank: flat inside, domed outside; widens to its open ends; flat radial end faces", "mm": {"W_bottom": 4.0, "T_bottom": 1.74, "W_135": 5.66, "T_135": 1.86, "end_W": 5.78, "gap_deg": 45, "gap_chord": 9.3}, "count": 1}
+ ],
+ "hidden_construction": [
+  {"what": "pear collet (02.stl): a wall ~0.8 thick, splayed ~10 deg, 1.7 tall, its bottom flush with the finger line (r 9.0); its opening (≈12.7 x 6.4 at the bottom, 70.8 mm2 see-through) lets light and the culet through", "rule": "a big-stone collet bottom can sit flush with the bore inside the shank gap"},
+  {"what": "the head is a separate body dropped into the 45-deg shank gap; the two files overlap at the saddle and are not unioned", "rule": "two-part build: the head is a casting or a union at assembly"},
+  {"what": "volumes: shank 380 + head 208 mm3 (sum 588; overlap small); 18k ≈ 9.1 g total", "rule": ""}
+ ],
+ "photo_vs_stl_differences": ["stone omitted", "the photo shows one piece; the STL is two parts", "the earlier note estimate (pear 9 x 13.5 from the collet opening) undersizes the stone: the prongs grip a girdle of ≈16 x 11.3"],
+ "recipe": [
+  "1. Bore Ø17.99; sweep the domed shank 4.0 x 1.74 → 5.78 x 1.87, leaving a 45-deg gap centred on the top; cut the ends radially",
+  "2. Pear outline (≈16 x 11.3) with its long axis along the finger axis, centred over the gap",
+  "3. Collet: offset the pear inward, a 0.8 wall, 1.7 tall, splayed 10 deg, bottom at r_in",
+  "4. Prongs: 2 round Ø1.5 at the widest point plus a 1.6 V-plate at the tip, to r_in + 7.95",
+  "5. Scrolls: sweep Ø0.9 wire C-loops in 2 tiers between the collet and the prongs",
+  "6. Export the head and shank separately or union them"
+ ],
+ "generalisable_rules": [
+  "Large fancy stone: long axis along the finger; head length ≈ 1.15 ID including the scrolls",
+  "3-prong pear: 2 round prongs at the widest point + a V prong at the tip; prong Ø ≈ 1.5 for a stone ≥ 10 mm",
+  "Split shank for a big head: gap ≈ 45 deg; ends widen 1.45x in W",
+  "Prong tips ≈ 0.44 ID above the finger for a ~8 ct stone"
+ ],
+ "confidence": {"shank/head dims": "H", "stone size": "L-M (inferred from the prongs; no PDF)", "photo↔STL identity": "M (the R46 files were matched to 08.png by the task; the features agree: 3 prongs, a V tip, scrolls, tab shank ends)"}
+}

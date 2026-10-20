@@ -1,0 +1,62 @@
+{
+  "pair_id": "glbr0020",
+  "stl": "originals/GLBR-0020.stl",
+  "photo": "originals/GLBR-0020-01@R-viwe4.png",
+  "category": "station bracelet: one row of 15 mixed fancy stones on a double cable chain",
+  "units": "mm",
+  "photo": {
+    "viewpoint": "3/4 front render, bracelet laid as an ellipse, stone bar at the front arc, clasp at the back",
+    "visible": ["15 fancy stones in one row, alternately tilted about +/-30-45 deg (pear, oval, marquise, emerald, round)", "3-4 prongs per stone with ball tips", "double cable chain on each side", "4 tube spacers joining the two chain strands", "lobster clasp and a jump ring at the back"],
+    "occluded_or_ambiguous": ["how the stones join each other (looks like one continuous row)", "the underside: baskets, light holes", "where the bar meets the chains", "exact cuts of the small rounds and ovals"]
+  },
+  "scale_anchoring": {
+    "anchors": ["stone pitch along the bar", "number of stones", "standard calibrated fancy sizes"],
+    "stl_proportions": {
+      "setting_pitch_mm": 3.99,
+      "setting_count": 15,
+      "bar_length_mm": 60.2,
+      "bar_over_pitch": 15.1,
+      "segment_pitch_mm": 11.9,
+      "stones_per_segment": 3,
+      "bar_height_mm": 4.15
+    },
+    "recovering_mm": "Count stones (15). Name each cut and pick calibrated sizes about 4-6 x 2.5-3.5 mm. The STL pitch is 3.99, about the mean stone length, because the stones are tilted. Bar = 15 x 3.99 + about 4.3 of end prongs = 60. The ordered bracelet length does not change the bar: chain length per side = (L - 60 - clasp) / 2. In the photo the bar fills about 1/3 of the visible ring, which agrees with 60 / about 175.",
+    "photo_check": "Front-centre stone pitch is about 105 px at 2000 px width, so about 26 px/mm. The ellipse major axis is about 1560 px, giving about 60 mm diameter and about 185 mm circumference."
+  },
+  "visible_features": [
+    {"photo": "pear stones", "stl": "basket: bottom frame z 0-0.8 (light hole 2.31x1.10), top frame z 1.8-2.6 (outer 4.35x3.36, opening 2.82x1.51), 3 round prongs with ball tips", "key_mm": {"prong_d": 0.70, "prong_top_z": 4.1}, "count": 3},
+    {"photo": "oval/round stones", "stl": "same basket; top frame 3.70x2.70, opening 2.50x1.50; light hole 2.10x1.10", "key_mm": {"prong_d": 0.60}, "count": 4},
+    {"photo": "marquise stones", "stl": "basket; top frame 6.02x2.70, opening 3.75x1.54; light hole 3.09x1.10; tip prongs", "key_mm": {"prong_d": 0.70}, "count": 4},
+    {"photo": "emerald stones", "stl": "basket; top frame 3.36x2.40, opening 2.40x1.40; light hole 1.80x0.80; 4 corner prongs", "key_mm": {"prong_d": 0.50, "prong_diag_cc": 3.44}, "count": 3},
+    {"photo": "alternating tilt of the stones", "stl": "each setting is rotated about +/-30-45 deg about Z in the bar plane; frames are fused by short bridges (1.2-1.3 eq. dia) at z about 1.2", "key_mm": {"bridge_eqd": 1.25}, "count": 15},
+    {"photo": "row looks continuous", "stl": "5 rigid segments of 3 settings joined by 4 pivot joints (see hidden_construction)", "key_mm": {"segment_len": "12.4-14.2"}, "count": 5}
+  ],
+  "hidden_construction": [
+    {"what": "segment pivot/rivet joint", "numbers": {"eye_disc_od": "2.5 x 3.1 (tab)", "eye_disc_thick": 0.9, "eye_z": "0.8-1.7", "eye_hole_waist_d": 0.90, "eye_hole_mouths_d": "1.16 bottom / 1.10 top (hourglass countersink)", "pin_d": 0.80, "pin_z": "0.8-1.8", "radial_clearance": 0.05}, "rule": "Segment i ends in a flat eye disc under its last stone; segment i+1 carries a vertical pin under its first stone at the same X. The pin length equals the eye thickness and the hole is countersunk on both faces, so the pin is peened into a rivet head after casting: a pivot about Z."},
+    {"what": "terminal pins", "numbers": {"pin_d": 0.80, "x": [-28.78, 29.35]}, "rule": "The first and last segments end in the same Ø0.80 pin with no partner. This is where the chain end is riveted or soldered, so the bought chain is fixed to the bar here."},
+    {"what": "open baskets / light holes", "numbers": {"bottom_frame_z": "0-0.8", "top_frame_z": "1.8-2.6", "light_hole_over_stone": "about 0.35-0.5"}, "rule": "Two frames, 1.0 gap between them, a light hole under every stone, no plate."},
+    {"what": "exploded layout preserves assembly X", "numbers": {"y_offset": 5.00, "joint_x": [-16.87, -5.03, 6.83, 18.77]}, "rule": "Segments sit at their true X; alternate segments are moved +5.00 in Y so the pin and the eye do not overlap. Each eye centre X equals its partner pin X exactly (to 0.01)."}
+  ],
+  "photo_vs_stl_differences": ["chain (2 strands each side), 4 tube spacers, lobster clasp and jump rings are absent: bought findings", "no stones", "the bar is split into 5 segments (photo hides the joints under the stones)", "segments staggered in 2 rows, 5.00 apart", "joints are uncaulked rivets: the pins still need peening at the bench"],
+  "recipe": [
+    "1. Read the stone sequence from the photo (15: P O M | E P O | M O P | E M O | P E M).",
+    "2. For each cut pick a calibrated size; build a basket = bottom frame (z 0-0.8) + top frame (z 1.8-2.6) + prongs (Ø0.5-0.7, 3 or 4, ball tips to z 4.1).",
+    "3. Place the settings on a straight line at a pitch of 3.99, alternately rotating them ±30-45° about Z.",
+    "4. Fuse neighbours with short bridges (about Ø1.25 at z 1.2) into rigid groups of 3.",
+    "5. At each group boundary add an eye disc (OD about 2.5, 0.9 thick, hourglass hole 0.90-1.16) on group i and a Ø0.80 × 1.0 pin on group i+1, both at the same X.",
+    "6. Add a terminal Ø0.80 pin at both bar ends for the chain.",
+    "7. Exploded layout: offset alternate groups by +5 mm in Y.",
+    "REPEAT/FIXED: everything is fixed for a given stone list. The ordered length changes only the chain (not modelled). More stones means more groups of 3 at the same pitch."
+  ],
+  "generalisable_rules": [
+    "station pitch ≈ mean stone length (3.99 for 4-6 × 2.5-3.5 fancies tilted ±30-45°)",
+    "group 3 stations per rigid segment; join segments with a Z-pivot rivet: pin Ø0.80, eye waist Ø0.90, countersink Ø1.10-1.16, eye 0.9 thick",
+    "terminal pin Ø0.80 at each bar end for chain attachment",
+    "prong Ø: 0.50 (about 3 mm stones), 0.60 (about 4 mm), 0.70 (5-6 mm long fancies); ball tip about 1.1 × wire",
+    "basket: frames 0.8 thick, gap 1.0, total height 4.15",
+    "exploded layout: true X, alternate segments +5.00 Y"
+  ],
+  "verified_conventions": {"C3 station bar fixed ~60 mm": "confirmed", "C1 no chain": "confirmed", "notes said segments joined by ring+loop or jump ring": "CORRECTED: they are pin-in-eye rivet pivots"},
+  "metal": {"union_volume_mm3": 228.9, "g_18k": 3.55},
+  "confidence": {"stone_sizes": "M (the frames give the seat; cuts are read from the photo)", "joint_mechanism": "H (4/4 joints match to 0.01 in X)", "rivet_peening_intent": "M (inferred from the hourglass countersink)", "chain_attachment_at_terminal_pins": "M"}
+}

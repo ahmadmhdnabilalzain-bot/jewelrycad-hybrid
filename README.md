@@ -16,6 +16,7 @@ live here. Nothing important exists only on someone's laptop.
 | How designers build castable jewelry (the engine's rules, with numbers) | [`analysis/CONVENTIONS.md`](analysis/CONVENTIONS.md) |
 | Proof those rules were independently re-measured | [`analysis/audit/AUDIT.md`](analysis/audit/AUDIT.md) |
 | How a designer got from a specific photo to a specific STL (the engine's playbook) | [`analysis/pairs/`](analysis/pairs/) (`GROUP_*.md` first) |
+| Phase 0: how good Tripo really is (scored blind) | [`analysis/PHASE0_RESULTS.md`](analysis/PHASE0_RESULTS.md) |
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
@@ -40,9 +41,9 @@ live here. Nothing important exists only on someone's laptop.
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
 - 🔄 **Photo→STL decoding.** 9 of about 30 training pairs decoded so far (rose-gold ring family); the other
   groups are in progress.
-- 🔄 **Phase 0: Tripo quality ceiling on the 7 sealed blind photos.**
+- ✅ **Phase 0: Tripo quality ceiling on the 7 sealed blind photos.** Rings: form right at ~1 mm, fine detail not.
   - Done: all 7 generated (v3.1, Ultra geometry, 40 credits each).
-  - In progress: scoring against the revealed designer STLs.
+  - Done: scored against the revealed designer STLs (see `analysis/PHASE0_RESULTS.md`).
 - ⏳ **Phase 1** (repair, exact shank, seats, 3DM export) has not started.
 
 ## Where everything is
