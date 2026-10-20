@@ -1,0 +1,187 @@
+"""Self-check for engine/seats.py (offline): a synthetic band with a 3-stone prong row, a 5×5 pavé
+patch over an open window, and a collet. Every dimension is measured back off the boolean result and
+compared with the CONVENTIONS rules (hard-coded here, not read from seats.py) within ±0.02 mm."""
+
+import math
+import sys
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seats as S
+
+TOL = 0.02
+R_IN, T, W = 8.65, 1.6, 8.0  # US 7 band, 1.6 thick, 8 wide
+R_OUT = R_IN + T
+
+
+def band() -> m3d.Manifold:
+    outer = m3d.Manifold.cylinder(W, R_OUT, R_OUT, 1440).translate([0, 0, -W / 2])
+    inner = m3d.Manifold.cylinder(W + 2, R_IN, R_IN, 1440).translate([0, 0, -W / 2 - 1])
+    return outer - inner
+
+
+def surface_frame(phi: float) -> np.ndarray:
+    n = [math.cos(phi), math.sin(phi), 0.0]
+    return S.frame_at(np.multiply(n, R_OUT), n, [-math.sin(phi), math.cos(phi), 0])
+
+
+def contours(man: m3d.Manifold, frame: np.ndarray, z: float):
+    local = man.transform(np.linalg.inv(frame)[:3])
+    return [np.asarray(p) for p in local.slice(z).to_polygons()]
+
+
+def loop_near(man, frame, z, xy, max_off=0.05):
+    """Area-equivalent Ø of the smallest contour centred on xy in the local slice at z."""
+    best = None
+    for p in contours(man, frame, z):
+        x, y = p[:, 0], p[:, 1]
+        a = 0.5 * (np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+        c = p.mean(0)
+        if np.linalg.norm(c - xy) < max_off and (best is None or abs(a) < best):
+            best = abs(a)
+    assert best is not None, f"no contour at z={z} near {xy}"
+    return 2 * math.sqrt(best / math.pi)
+
+
+def hits_along_normal(tm, frame, xy=(0.0, 0.0), start=3.0):
+    o = frame[:3, :3] @ [xy[0], xy[1], start] + frame[:3, 3]
+    d = -frame[:3, 2]
+    loc, _, _ = tm.ray.intersects_location([o], [d], multiple_hits=True)
+    return sorted(start - np.dot(p - o, d) for p in loc)[::-1]  # local z, top first
+
+
+def close(a, b, what):
+    assert abs(a - b) <= TOL, f"{what}: {a:.4f} vs rule {b:.4f}"
+
+
+def main():
+    metal = band()
+
+    # 3-stone prong row on top: 2.5 / 3.5 / 2.5, 4 waisted prongs each.
+    row = []
+    for d, arc in ((2.5, -4.3), (3.5, 0.0), (2.5, 4.3)):
+        sag = R_OUT - math.sqrt(R_OUT**2 - (d / 2) ** 2)
+        row.append(S.prong_head(d, surface_frame(arc / R_OUT), sink=sag + 0.1))
+
+    # 5×5 pavé of 1.0 stones at the bottom, over a window cut through the band (openwork).
+    pf = np.eye(4)
+    pf[:2, :2] = [[-1, 0], [0, -1]]
+    patch = S.SurfacePatch("cylinder", pf, size_u=6.0, size_v=5.0, radius=R_OUT)
+    metal = metal - patch.shell(-2.0, 2.0, -1.6, 1.6, -T - 0.5, 0.5)
+    pave = S.pave_field(patch, 1.0)
+
+    col = S.collet_setting(1.5, surface_frame(math.pi / 2), sink=0.2, host_depth=T + 0.5)
+    settings = [*row, pave, col]
+    out = S.apply_settings(metal, settings)
+    tm = S.manifold_to_trimesh(out)
+
+    # Watertight, one body, metal only.
+    assert out.status() == m3d.Error.NoError
+    assert tm.is_watertight and tm.is_winding_consistent, "result is not watertight"
+    assert len(out.decompose()) == 1, "settings must fuse with the band"
+
+    # Row: hole ratio, cone rim, prong Ø (CONVENTIONS §3: ≤3 → 0.60, 3–5 → 0.70), prong height.
+    for st, rule_pd in zip(row, (0.60, 0.70, 0.60)):
+        d, f = st.stone_d, st.meta["seat_frame"]
+        hole = loop_near(out, f, -st.meta["cup_height"] + 0.3, (0, 0))
+        assert 0.30 - 1e-9 <= hole / d <= 0.50 + 1e-9
+        close(hole, 0.45 * d, f"row hole Ø (D={d})")
+        close(loop_near(out, f, -0.003, (0, 0)), 0.74 * d, f"cone rim Ø (D={d})")
+        r = rule_pd / 2
+        for xy in st.meta["prong_xy"]:
+            close(loop_near(out, f, 0.8 - r + 0.001, xy), rule_pd, f"prong Ø (D={d})")
+            top = hits_along_normal(tm, f, xy)[0]
+            assert 0.6 - TOL <= top <= 1.0 + TOL, f"prong height {top}"
+            close(top, 0.8, f"prong tip height (D={d})")
+        # Waisted (mid 0.51–0.55 on 0.55–0.62 prongs): the waist sits inside the cup, so measure
+        # the prong solid on its own.
+        one = S.cq_to_manifold(S.prong(rule_pd, 0.8, 1.4))
+        waist = loop_near(one, np.eye(4), (0.8 - r - 1.4) / 2, (0, 0))
+        close(waist, 0.89 * rule_pd, f"prong waist (D={d})")
+
+    # Pavé: 5×5, 3 shared beads per stone, plate 0.40, holes 0.45 × D, beads Ø0.50 × 0.75 tall.
+    assert pave.meta["grid"] == (5, 5), pave.meta["grid"]
+    assert all(3 <= n <= 4 for n in pave.meta["beads_per_stone"]), pave.meta["beads_per_stone"]
+    assert len(pave.stones) == 25
+    p = pave.meta["seat_frames"]
+    close(np.linalg.norm(p[1][:3, 3] - p[0][:3, 3]), 1.0 + 0.05, "pavé pitch")
+    in_window = lambda f: abs(np.arctan2(f[1, 3], -f[0, 3])) * R_OUT < 1.8 and abs(f[2, 3]) < 1.4
+    probes = [f for f in pave.meta["plate_probe_frames"] if in_window(f)]
+    assert len(probes) >= 4
+    for f in probes:
+        h = hits_along_normal(tm, f)
+        assert len(h) >= 2 and all(z < -T for z in h[2:]), f"plate probe hits {h}"  # then the far band
+        close(h[0], 0.0, "plate top")
+        close(h[0] - h[1], 0.40, "pavé plate thickness")
+    for f in p:
+        if in_window(f):
+            hole = loop_near(out, f, -0.3, (0, 0))
+            close(hole, 0.45 * 1.0, "pavé hole Ø")
+    for f in pave.meta["bead_frames"]:
+        top = hits_along_normal(tm, f)[0]
+        assert 0.65 - TOL <= top <= 0.86 + TOL
+        close(top, 0.75, "bead height")
+        close(loop_near(out, f, 0.3, (0, 0)), 0.50, "bead Ø")
+
+    # Collet: OD = stone + 0.8 at the base, wall 0.5 → 0.25 at the lip, 1.8 tall, open bottom.
+    f = col.meta["seat_frame"]
+    bore = loop_near(out, f, -1.0, (0, 0))
+    close(bore, 1.5 + 0.8 - 2 * 0.5, "collet bore Ø")
+    near = [c for c in contours(out, f, 0.149) if np.linalg.norm(c.mean(0)) < 0.05]
+    radii = sorted(np.hypot(*c.T).mean() for c in near)
+    close(radii[-1] - radii[0], 0.25, "collet lip wall")
+    close(2 * radii[0], 1.5, "collet seat Ø")
+    # The base is sunk in the band: measure the outer taper above it and extrapolate to the base.
+    zs, outer = (-1.35, -0.5), []
+    for z in zs:
+        near = [c for c in contours(out, f, z) if np.linalg.norm(c.mean(0)) < 0.05]
+        outer.append(max(np.hypot(*c.T).mean() for c in near))
+    z_bot = 0.15 - 1.8
+    r_bot = outer[0] + (outer[1] - outer[0]) * (z_bot - zs[0]) / (zs[1] - zs[0])
+    close(2 * r_bot, 1.5 + 0.8, "collet base OD")
+    close(r_bot - 1.3 / 2, 0.50, "collet base wall")
+    first = hits_along_normal(tm, f, start=1.0)[0]
+    assert first < 1.0 - 0.15 - 1.8 - T, f"collet bore must be open through the band, hit {first}"
+
+    # Shared-prong cluster (rg180 flower): 7 stones at pitch 1.47, 12 prongs, 3 per petal, 6 on
+    # the centre; tapered style tip = 0.87 × base.
+    centre = S.frame_at([0, 0, 30.0], [0, 0, 1], [1, 0, 0])
+    flower = [(1.6, S.offset_frame(centre, dz=0.6))] + [
+        (1.5, S.offset_frame(centre, dx=1.47 * math.cos(a), dy=1.47 * math.sin(a)))
+        for a in np.radians(np.arange(30, 390, 60))]
+    cl = S.cluster_head(flower, style="tapered")
+    assert len(cl.meta["prongs"]) == 12, len(cl.meta["prongs"])
+    per = [sum(1 for p in cl.meta["prongs"] if i in p["holders"]) for i in range(7)]
+    assert per == [6] + [3] * 6, per
+    cl_man = S.apply_settings(m3d.Manifold(), [cl])
+    assert S.manifold_to_trimesh(cl_man).is_watertight
+    tip = cl.meta["prongs"][0]
+    tf = S.frame_at(tip["world"], [0, 0, 1], [1, 0, 0])
+    r0 = tip["d"] / 2
+    close(loop_near(cl_man, tf, 0.8 - 0.87 * r0 + 0.001, (0, 0)), 0.87 * tip["d"], "tapered tip Ø")
+    close(hits_along_normal(S.manifold_to_trimesh(cl_man), tf)[0], 0.8, "tapered tip height")
+    dists = [np.linalg.norm(np.array(p["world"][:2]) - [0, 0]) for p in cl.meta["prongs"]]
+    close(min(dists), 1.47 / math.sqrt(3), "shared prong at the triangle centroid")
+
+    # Gem bodies exist for the 3DM only, one per stone, and none is in the cast mesh.
+    gems = S.stone_solids(settings)
+    assert len(gems) == 3 + 25 + 1
+    assert all(g.is_watertight for g in gems)
+    assert abs(tm.volume - out.volume()) < 1e-3
+
+    # Rules not exercised above.
+    assert abs(S.prong_diameter(1.5) - 0.555) < 1e-9 and S.prong_diameter(1.0) == 0.53
+    assert 0.85 <= S.prong_diameter(5.0) <= S.prong_diameter(7.0) <= 1.08
+    close(S.cone_depth(1.5, 0.45), 0.2, "cone depth at 1.5")
+    tbl = S.stone_table()
+    assert tbl["melee_round_mm"][0] == 0.8 and tbl["melee_round_mm"][-1] == 3.0
+    assert dict(tbl["centre_round"])[1.0] == 6.45 and "0.0061" in tbl["centre_source"]
+    print(f"seats OK: {len(gems)} stones, {len(pave.meta['bead_frames'])} beads, "
+          f"volume {out.volume():.1f} mm³, watertight")
+
+
+if __name__ == "__main__":
+    main()

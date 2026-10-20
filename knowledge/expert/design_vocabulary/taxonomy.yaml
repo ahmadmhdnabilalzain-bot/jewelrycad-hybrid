@@ -1,0 +1,390 @@
+# Jewelry design taxonomy: what the "Understand" step names in a DesignSpec.
+# Each item: name, definition, photo_cues (what to look for), optional dims (mm unless stated),
+# sources (ids in sources.yaml), optional conflicts. ids are dotted and stable: code refers to them.
+# Setting mechanics (prong/bezel/pave seat geometry) are owned by the gems & settings knowledge base;
+# here they appear only as design vocabulary.
+schema_version: 1
+
+# GIA's top-level split, adopted as the DesignSpec structure: a STYLE (layout of stones and metal)
+# is independent of the SETTING (how each stone is held). piece_type below is the style.
+principle:
+  text: "Style (solitaire, three-stone, halo) and setting (prong, bezel, channel, pave, tension) are separate axes; a DesignSpec stores both."
+  sources: [gia.settings_vs_styles]
+
+piece_types:
+  # ------------------------------------------------------------- rings
+  ring.solitaire:
+    name: Solitaire
+    definition: "One centre stone with little or no added decoration."
+    photo_cues: ["one dominant stone", "plain or lightly decorated shank"]
+    sources: [gia.settings_vs_styles, repo.group_classic]
+  ring.solitaire.accented:
+    name: Accented solitaire
+    parent: ring.solitaire
+    definition: "Solitaire whose shank or gallery carries small accent stones (pave shoulders, hidden halo)."
+    sources: [gia.settings_vs_styles, gk]
+  ring.three_stone:
+    name: Three-stone (trilogy)
+    definition: "A centre stone flanked by two side stones in one row."
+    photo_cues: ["3 stones in a row", "centre largest or all equal"]
+    sources: [robinsons.three_stone, pricescope.three_stone]
+  ring.five_stone:
+    name: Five-stone
+    definition: "Five stones in a row across the top, graduated (centre largest) or equal."
+    photo_cues: ["5 stones in a row"]
+    sources: [repo.group_classic, gk]
+    conflicts: "No external definition found; repo pair fivestone is an equal-size bar."
+  ring.halo:
+    name: Halo
+    definition: "A ring of smaller stones framing the centre stone; makes the centre read larger."
+    photo_cues: ["continuous ring of melee around the centre"]
+    sources: [gia.settings_vs_styles, gia.melee, repo.group_rosegold]
+  ring.halo.double:
+    name: Double halo
+    parent: ring.halo
+    definition: "Two concentric halos around the centre."
+    sources: [gk]
+  ring.halo.hidden:
+    name: Hidden halo (under-halo)
+    parent: ring.solitaire.accented
+    definition: "Pave set on the gallery rail under the centre stone; seen from the side, not from above."
+    photo_cues: ["side view: row of melee below the girdle"]
+    sources: [liori.hidden_halo, bluenile.hidden_halo]
+  ring.eternity.full:
+    name: Full eternity
+    definition: "Identical stones all the way around the band. Effectively made for one size (not resizable)."
+    photo_cues: ["stones continue past the sides of the photo"]
+    sources: [ritani.eternity, liori.eternity]
+  ring.eternity.half:
+    name: Half eternity
+    definition: "Stones across the top part of the band (about 40-60% of the circumference); plain back allows resizing."
+    sources: [liori.eternity, repo.group_classic]
+    conflicts: "Resize range quoted as +/-1 size or +/-1-2 sizes."
+  ring.cluster:
+    name: Cluster
+    definition: "Many small stones grouped to read as one larger stone or a flower."
+    photo_cues: ["hex 7-stone or floral grouping", "no single dominant stone"]
+    sources: [repo.group_rosegold, gk]
+  ring.signet:
+    name: Signet
+    definition: "Flat or slightly domed table on top, often engraved with a crest or monogram; hollowed from the back."
+    photo_cues: ["flat table", "engraving or relief on the table", "shank tapers to the back"]
+    dims: {hollow_back_depth: [1.6, 1.65], plate_thickness: [1.25, 1.4]}
+    sources: [repo.group_classic, repo.conventions]
+  ring.signet.mens:
+    name: Men's signet
+    parent: ring.signet
+    definition: "Heavy signet; bottom width about 0.26 x ID in the decoded files."
+    sources: [repo.group_classic]
+  ring.band:
+    name: Plain band / wedding band
+    definition: "Band without a head, defined by its profile and width."
+    profiles: [profile.court, profile.d_shape, profile.flat_court, profile.flat, profile.knife_edge]
+    sources: [lilyarkwright.profiles, thbaker.profiles, whiteflash.comfort]
+  ring.band.wide:
+    name: Wide ornamental band
+    parent: ring.band
+    definition: "Band about 0.4-0.5 x ID wide carrying a 360 deg surface ornament (relief, engraving, pave)."
+    sources: [repo.group_figurative]
+  ring.band.chevron:
+    name: Chevron / wishbone / contour band
+    parent: ring.band
+    definition: "Band with an inverted-V point that nests against an engagement ring's head."
+    sources: [hellonoemie.chevron]
+  ring.cocktail:
+    name: Cocktail / statement
+    definition: "Bold ring, usually one large coloured stone or a large decorated head. No formal definition exists."
+    photo_cues: ["head width > ~0.6 x ID or a stone > ~10 mm"]
+    sources: [repo.group_classic, gk]
+  ring.cocktail.dome:
+    name: Dome ring
+    parent: ring.cocktail
+    definition: "Head is a dome of pave or tiles over the finger."
+    sources: [repo.group_figurative]
+  ring.stacking:
+    name: Stacking ring
+    definition: "Thin ring intended to be worn with others (1.0-2.0 wide)."
+    sources: [hellonoemie.chevron, gk]
+  ring.bypass:
+    name: Bypass / crossover / open
+    definition: "Shank ends pass each other beside the head without meeting (bypass), fully overlap (crossover) or leave a gap (open)."
+    sources: [acsilver.bypass, analuisa.shanks, repo.group_rosegold]
+    conflicts: "The three terms are often used interchangeably."
+  ring.toi_et_moi:
+    name: Toi-et-moi
+    definition: "'You and me': two stones side by side, traditionally matched; modern versions mix cut, size or colour."
+    photo_cues: ["two main stones of similar weight", "often on bypass ends"]
+    sources: [borsheims.toi_et_moi]
+  ring.east_west:
+    name: East-west solitaire
+    parent: ring.solitaire
+    definition: "Elongated stone set across the finger instead of along it."
+    sources: [gk]
+  ring.tension:
+    name: Tension
+    definition: "Stone held by compression between the shank ends; suits hard stones only."
+    sources: [wiki.tension_ring]
+  ring.fashion.wire:
+    name: Wire fashion ring
+    definition: "Light ring built from round/D wire; the motif is the wire path itself (loops, eyes, interlace)."
+    sources: [repo.group_rosegold, repo.group_classic]
+  ring.fashion.motif:
+    name: Motif fashion ring
+    definition: "Small decorative head (leaf, scroll, heart, flower) on a thin shank, with or without melee."
+    sources: [repo.group_rosegold]
+  ring.figurative:
+    name: Figurative ring
+    definition: "An animal or human figure sculpted over the head and shoulders."
+    photo_cues: ["recognisable animal/human form"]
+    engine_note: "Only the figure goes to image-to-3D; everything else is procedural (GROUP_figurative s2)."
+    sources: [repo.group_figurative]
+
+  # ------------------------------------------------------------- bracelets
+  bracelet.tennis:
+    name: Tennis / line bracelet
+    definition: "Continuous line of closely set, usually uniform stones on flexible links."
+    sources: [jewelersmutual.bracelets, repo.group_nonring]
+  bracelet.line.bar_link:
+    name: Bar-link line bracelet
+    parent: bracelet.tennis
+    definition: "Line bracelet whose stone links are joined by a visible flat bar."
+    sources: [repo.group_nonring]
+  bracelet.station:
+    name: Station bracelet
+    definition: "Stone or ornament elements spaced along a chain."
+    sources: [robinsons.lariat, repo.group_nonring]
+  bracelet.bangle.slip_on:
+    name: Slip-on bangle
+    definition: "Rigid closed round band without clasp; must pass the knuckles."
+    dims: {inner_diameter: [57, 70], womens_medium: 64}
+    sources: [perfectcorp.bangle, harperkendall.bangle]
+  bracelet.bangle.hinged:
+    name: Hinged / oval bangle
+    definition: "Rigid band that opens on a hinge; oval, sized closer to the wrist."
+    sources: [harperkendall.bangle, missoma.cuff]
+  bracelet.cuff:
+    name: Cuff
+    definition: "Open rigid band; gap about 25 mm (1 in) or 35/38/41 mm for S/M/L."
+    dims: {inner_length_in: [6.0, 6.5], gap: [25, 41]}
+    sources: [ganoksin.cuff, missoma.cuff]
+    conflicts: "Gap 1 in (Ganoksin) vs 35-41 mm by size (Missoma)."
+  bracelet.link:
+    name: Link bracelet
+    definition: "Chain of linked loops or plates."
+    sources: [jewelersmutual.bracelets]
+  bracelet.charm:
+    name: Charm bracelet
+    definition: "Link chain (usually rolo/cable) carrying dangling charms."
+    sources: [jewelersmutual.bracelets]
+  bracelet.bolo:
+    name: Bolo / slider
+    definition: "Adjustable by sliding a bead or clasp along the chain."
+    sources: [gk]
+
+  # ------------------------------------------------------------- pendants & necklaces
+  pendant.solitaire:
+    name: Solitaire pendant
+    definition: "One stone in a prong or bezel head with a bail."
+    sources: [repo.group_nonring, gk]
+  pendant.drop:
+    name: Drop pendant
+    definition: "Element hanging below a short link or bail."
+    sources: [gk]
+  pendant.locket:
+    name: Locket
+    definition: "Hinged case that opens."
+    sources: [gk]
+  pendant.medallion:
+    name: Medallion / coin
+    definition: "Large disc, engraved or in relief."
+    sources: [gk]
+  pendant.charm:
+    name: Charm
+    definition: "Small dangling figurative element."
+    sources: [gk]
+  pendant.charm.key:
+    name: Key charm
+    parent: pendant.charm
+    definition: "Key-shaped pendant: bow (head), shaft, bit."
+    sources: [repo.group_nonring]
+  pendant.bar:
+    name: Bar pendant
+    definition: "Horizontal or vertical bar, often engraved."
+    sources: [gk]
+  pendant.geometric:
+    name: Geometric pendant
+    definition: "Pendant whose form is a mathematical construction (ruled surface, polyhedron, rod bundle)."
+    sources: [repo.group_nonring]
+  necklace.lariat:
+    name: Lariat
+    definition: "Open-ended necklace without clasp, 30-50 in, looped or tied."
+    sources: [robinsons.lariat]
+    conflicts: "Y-necklace is called a lariat synonym by some sources and a clasped fixed drop by others."
+
+  # ------------------------------------------------------------- earrings
+  earring.stud:
+    name: Stud
+    definition: "Post with a decorative front on the lobe."
+    sources: [brilliantearth.earrings, gabrielny.earrings]
+  earring.stud.martini:
+    name: Martini stud
+    parent: earring.stud
+    definition: "3-prong conical head; sits closest to the lobe; recommended under about 1 ct."
+    sources: [ritani.studs]
+  earring.stud.basket:
+    name: Basket stud
+    parent: earring.stud
+    definition: "4- or 6-prong basket head; more secure, sits further from the lobe."
+    sources: [ritani.studs]
+    conflicts: "Sources disagree on whether martini or basket tilts more."
+  earring.drop:
+    name: Drop / dangle
+    definition: "Hangs below the lobe; comfortable drop 40-60 mm, 70-90 mm reaches the jaw."
+    sources: [jewelleryroom.earrings, repo.group_nonring]
+  earring.hoop:
+    name: Hoop
+    definition: "Circular or oval open loop. Store the numeric outer diameter, not small/medium/large."
+    dims: {outer_diameter_small: [12, 20], medium: [20, 40], large: [40, 60]}
+    sources: [frank.hoops, bluenile.hoops]
+    conflicts: "Size class cut-offs differ widely by brand (Frank, Finks, Jewellery Room)."
+  earring.huggie:
+    name: Huggie
+    parent: earring.hoop
+    definition: "Small thick hoop hugging the lobe; measured by INNER diameter."
+    dims: {inner_diameter: [6.5, 15], common: [8, 12]}
+    sources: [jewelleryroom.huggies, bluenile.hoops, oliverbonas.huggies]
+    conflicts: "Inner diameter quoted as 6.5-9, 8-12 or 10-15 mm."
+  earring.climber:
+    name: Climber / crawler
+    definition: "Runs up the ear edge from the lobe."
+    sources: [brilliantearth.earrings]
+  earring.threader:
+    name: Threader
+    definition: "Fine wire or chain pulled through the piercing."
+    sources: [brilliantearth.earrings]
+  earring.jacket:
+    name: Jacket
+    definition: "Front stud plus a decorative piece behind the lobe."
+    sources: [gabrielny.earrings]
+  earring.chandelier:
+    name: Chandelier
+    definition: "Elaborate tiered dangle; needs a lever-back or supported back."
+    sources: [gabrielny.earrings]
+  earring.cuff:
+    name: Ear cuff
+    definition: "Wraps the cartilage; no piercing."
+    sources: [brilliantearth.earrings]
+
+profiles:
+  profile.court: {name: "Court / comfort", definition: "Rounded inside and outside. Needs about 1.5+ mm depth for a comfort interior.", sources: [whiteflash.comfort, lilyarkwright.profiles]}
+  profile.d_shape: {name: "D-shape", definition: "Flat inside, domed outside (standard fit).", sources: [lilyarkwright.profiles]}
+  profile.flat_court: {name: "Flat court", definition: "Rounded inside, flat outside.", sources: [thbaker.profiles]}
+  profile.flat: {name: "Flat", definition: "Flat inside and outside, square edges.", sources: [lilyarkwright.profiles]}
+  profile.knife_edge: {name: "Knife-edge", definition: "Two faces rising to a central ridge along the band.", sources: [lilyarkwright.profiles, analuisa.shanks]}
+  measured_note:
+    text: "All 7 classic + 9 rose-gold designer files have a FLAT bore (comfort dome 0.00-0.11): the engine defaults to flat inside unless the photo clearly shows a court band."
+    sources: [repo.group_classic, repo.group_rosegold]
+
+shanks:
+  shank.plain: {name: Plain, definition: "Uniform width and depth, no ornament.", sources: [analuisa.shanks, cooksongold.shanks, taylorhart.shanks]}
+  shank.knife_edge: {name: Knife-edge, definition: "Faces meet in a raised ridge along the band.", sources: [analuisa.shanks, cooksongold.shanks]}
+  shank.split: {name: Split, definition: "Splits into two strands toward the head and rejoins lower down.", sources: [analuisa.shanks, repo.group_classic]}
+  shank.cathedral: {name: Cathedral, definition: "Arches rise from the shank to lift and support the head.", sources: [brilliantearth.cathedral]}
+  shank.tapered: {name: Tapered, definition: "Narrows toward the head (makes the centre look larger). In the designer files the most common form is the reverse: widening 1.45-6x toward the head.", sources: [analuisa.shanks, repo.group_classic]}
+  shank.reverse_tapered: {name: Reverse-tapered, definition: "Widens toward the head; top is the heaviest part.", sources: [analuisa.shanks, repo.group_rosegold]}
+  shank.twisted: {name: Twisted / rope, definition: "Two or more strands twisted together.", sources: [gk, repo.group_rosegold]}
+  shank.pave: {name: Pave, definition: "Shank top set with small bead-set stones; needs extra width (>= 2.0).", sources: [loveandpromise.band, repo.group_rosegold]}
+  shank.channel: {name: Channel, definition: "Stones between two rails; at least 2 mm wide.", sources: [loveandpromise.band, gia.settings_vs_styles]}
+  shank.euro: {name: Euro / square bottom, definition: "Squared underside to stop the ring spinning.", sources: [analuisa.shanks]}
+  shank.bypass: {name: Bypass, definition: "Ends pass each other beside the head.", sources: [acsilver.bypass, repo.group_rosegold]}
+  shank.crossover: {name: Crossover, definition: "Two bands cross over each other at or under the head.", sources: [acsilver.bypass, repo.group_rosegold]}
+  shank.shared_prong: {name: Shared-prong, definition: "Neighbouring stones share prongs along the band (eternity style).", sources: [repo.group_classic, gk]}
+  shank.wire_bundle: {name: Wire bundle, definition: "Several parallel (often rope) wires form the shank, with or without a liner.", sources: [repo.group_figurative]}
+
+heads:
+  head.prong_4: {name: 4-prong, definition: "Four prongs; makes a round look slightly squarer.", sources: [gia.settings_vs_styles]}
+  head.prong_6: {name: 6-prong, definition: "Six prongs; emphasises roundness, more secure. The classic 'Tiffany Setting' form.", sources: [gia.settings_vs_styles]}
+  head.prong_3: {name: 3-prong, definition: "Three prongs (martini studs, small accents).", sources: [ritani.studs, repo.group_rosegold]}
+  head.prong_4_claw: {name: Claw / Y-claw, definition: "Prongs shaped as pointed or forked claws.", sources: [gia.settings_vs_styles, repo.group_figurative]}
+  head.double_claw: {name: Double claw, definition: "Two thin prongs per position (8 tips on 4 positions); for large or cornered stones.", sources: [bluenile.prongs]}
+  head.v_prong: {name: V-prong, definition: "Chevron prong guarding a point (princess corner, pear tip, marquise tips, heart point).", sources: [pricescope.prong_styles, gia.settings_vs_styles]}
+  head.compass: {name: Compass (N-S-E-W), definition: "4 prongs rotated 45 deg to sit at 12/3/6/9 o'clock.", sources: [gk]}
+  head.basket: {name: Basket, definition: "Prongs joined by one or more horizontal rails forming an open cup; sits low.", sources: [mohlondon.heads]}
+  head.peg: {name: Peg head, definition: "Prefabricated head on a post soldered into the shank; sits high.", sources: [skyjems.peg_head]}
+  head.crown: {name: Crown / coronet, definition: "Many prongs (6-12) on a scalloped crown-like gallery.", sources: [gk]}
+  head.trellis: {name: Trellis / woven, definition: "Prongs cross each other in a lattice (X in side view).", sources: [withclarity.heads]}
+  head.tulip: {name: Tulip, definition: "Shoulders pull up into petal-like claws around the stone.", sources: [repo.group_classic]}
+  head.bezel: {name: Bezel (full/half), definition: "Continuous metal rim (full) or rim on two sides (half).", sources: [pricescope.bezel, repo.group_rosegold]}
+  head.tension: {name: Tension, definition: "No head; shank ends grip the stone.", sources: [wiki.tension_ring]}
+  head.illusion: {name: Illusion plate, definition: "Small stone in a bright-cut or engraved plate that reads larger.", sources: [gk]}
+  head.halo: {name: Halo head, definition: "Centre seat inside a disc or frame of melee. Designer rule: halo OD = centre + 2 x halo stone + 0.2.", sources: [repo.group_rosegold, gia.melee]}
+  head.cluster: {name: Cluster head, definition: "Hex (1+6) or other grouping, pitch = stone + 0.05-0.07, shared prongs.", sources: [repo.group_rosegold]}
+  head.flower_cluster: {name: Flower cluster, definition: "Cluster arranged as petals around a centre.", sources: [repo.group_rosegold, repo.group_figurative]}
+  head.shared_prong: {name: Shared-prong row, definition: "Row of stones with U-prong bars between neighbours.", sources: [repo.group_classic]}
+  head.bar: {name: Bar, definition: "Straight bar carrying a row of bead-set stones.", sources: [repo.group_classic]}
+  head.signet_table: {name: Signet table, definition: "Flat or domed plate for engraving/relief.", sources: [repo.group_classic]}
+  head.dome_pave: {name: Pave dome, definition: "Dome of pave tiles.", sources: [repo.group_figurative]}
+  head.figurative: {name: Figurative head, definition: "Sculpted figure replaces the head.", sources: [repo.group_figurative]}
+  head.none_band: {name: No head (band), definition: "Band ornament only.", sources: [repo.group_figurative]}
+  head.none_openwork: {name: No head (wire/openwork motif), definition: "The motif itself is the top; no stone seat or only a tiny one.", sources: [repo.group_classic, repo.group_rosegold]}
+
+galleries:
+  gallery.open: {name: Open gallery, definition: "Pavilion visible and open to light under the stone.", sources: [brilliantearth.anatomy]}
+  gallery.rail: {name: Gallery rail, definition: "Horizontal bar or ring linking the prongs below the girdle; where a hidden halo sits.", sources: [brilliantearth.anatomy, repo.group_classic]}
+  gallery.filigree_scroll: {name: Scroll / filigree gallery, definition: "Wire or scroll work under the stone.", sources: [brilliantearth.anatomy, repo.group_classic]}
+  gallery.cathedral_arch: {name: Cathedral arches, definition: "Shoulder arches visible in side view.", sources: [brilliantearth.cathedral]}
+  gallery.peekaboo_windows: {name: Peek-a-boo / windows, definition: "Openings or accent stones in the side of the gallery or under each row stone.", sources: [repo.group_classic, gk]}
+  gallery.bridge: {name: Bridge, definition: "Structure under the head toward the finger.", sources: [brilliantearth.anatomy], conflicts: "One source uses 'bridge' for the top section of the shank."}
+  gallery.hidden_halo: {name: Hidden halo, definition: "See ring.halo.hidden.", sources: [liori.hidden_halo]}
+
+chains:
+  # widths are typical retail ranges; gauges per chain type were not found (gap)
+  chain.cable: {name: Cable, definition: "Uniform oval/round links interlocked at 90 deg.", dims: {width: [0.8, 3.0]}, sources: [bluenile.chains, gk]}
+  chain.rolo: {name: Rolo / belcher, definition: "Round symmetric links, thicker than cable; good for charms.", dims: {width: [1.5, 5.0]}, sources: [bluenile.chains, gk]}
+  chain.curb: {name: Curb / Cuban, definition: "Twisted links that lie flat and interlock.", dims: {width: [3, 12]}, sources: [struga.chains, bluenile.chains]}
+  chain.figaro: {name: Figaro, definition: "Curb pattern of 3 short links then 1 long (variants 2:1).", sources: [bluenile.chains]}
+  chain.rope: {name: Rope, definition: "Links arranged to read as two twisted strands (double helix).", dims: {width: [1, 10]}, sources: [bluenile.chains, patent.rope_chain]}
+  chain.box: {name: Box, definition: "Square box-shaped links.", dims: {width: [1.5, 3]}, sources: [struga.chains]}
+  chain.snake: {name: Snake, definition: "Tight flexible tube of wavy plates.", dims: {width: [1.5, 3]}, sources: [struga.chains]}
+  chain.wheat: {name: Wheat / Spiga, definition: "Four strands of oval and twisted-oval links braided.", sources: [kay.chains]}
+  chain.singapore: {name: Singapore, definition: "Flat diamond-cut twisted curb links.", sources: [kay.chains]}
+  chain.herringbone: {name: Herringbone, definition: "Flat slanted links; lies flat; do not hang pendants (it kinks).", dims: {width: [3, 5]}, sources: [bluenile.chains]}
+  chain.mariner: {name: Mariner / anchor, definition: "Oval links with a centre bar.", sources: [bluenile.chains]}
+  chain.franco: {name: Franco, definition: "Tight V-links forming a square cross-section.", sources: [kay.chains]}
+  chain.byzantine: {name: Byzantine, definition: "Complex woven rope-like chain, heavy per length.", sources: [kay.chains]}
+  chain.ball: {name: Ball / bead, definition: "Spheres joined by short wires.", sources: [kay.chains]}
+  chain.popcorn: {name: Popcorn, definition: "Hollow stamped bubbled links.", sources: [kay.chains]}
+  chain.paperclip: {name: Paperclip, definition: "Elongated rectangular-oval links.", sources: [gk]}
+  lengths_in:
+    choker: [14, 16]
+    princess: 18          # most common
+    matinee: [20, 24]
+    opera: [28, 36]
+    lariat: [30, 50]
+    sources: [bluenile.necklace_length, robinsons.lariat]
+    conflicts: "24 in is matinee (Angara) or opera (Blue Nile, Halstead); opera lower bound 24 vs 28."
+  engine_note:
+    text: "Chains are findings, not modelled geometry, in all 7 decoded non-ring pairs; the engine names the chain for the spec sheet only."
+    sources: [repo.group_nonring]
+
+bails:
+  bail.fixed: {name: Fixed, definition: "Permanently attached loop.", sources: [skyjems.bail, usajewels.bails]}
+  bail.hinged: {name: Hinged / swivel, definition: "Pivots so the pendant faces forward.", sources: [skyjems.bail]}
+  bail.v_rabbit_ear: {name: V / rabbit-ear, definition: "Two prong-like ears from the top of the head form a V loop.", sources: [repo.group_nonring, gk]}
+  bail.hidden: {name: Hidden, definition: "Behind the pendant, invisible from the front.", sources: [skyjems.bail]}
+  bail.enhancer: {name: Enhancer, definition: "Hinged clip-on bail that opens to fit any chain.", sources: [skyjems.bail]}
+  bail.jump_ring_fixed: {name: Jump ring / tube, definition: "Simple ring or tube; for light pieces.", sources: [skyjems.bail, repo.group_nonring]}
+  sizing:
+    text: "Opening = widest chain hardware (the clasp) + 0.5-1.5 mm; small pendant 6-8 mm opening, chunky 15+."
+    sources: [usajewels.bails]
+
+findings:
+  finding.french_hook: {name: French / shepherd hook, definition: "Open curve held by shape and weight; wire about 0.6-0.8.", sources: [halstead.findings]}
+  finding.kidney_wire: {name: Kidney wire, definition: "Hook that closes into a notch.", sources: [halstead.findings]}
+  finding.lever_back: {name: Lever-back, definition: "Hinged back that snaps closed.", sources: [halstead.findings]}
+  finding.omega: {name: Omega clip, definition: "Hinged O-back over a post.", sources: [halstead.findings]}
+  finding.push_back: {name: Push-back, definition: "Friction clip on the post.", sources: [halstead.findings]}
+  finding.screw_back: {name: Screw-back, definition: "Threaded post and nut.", sources: [halstead.findings]}
+  owner_note:
+    text: "Finding dimensions (post diameter, jump ring gauges) are owned by the sizing & findings knowledge base."
+    sources: [gk]
