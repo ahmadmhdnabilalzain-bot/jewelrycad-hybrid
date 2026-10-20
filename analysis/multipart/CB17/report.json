@@ -88,15 +88,21 @@
   11.58,
   12.99
  ],
+ "open_back": {
+  "hollowed": true,
+  "wall": 1.2,
+  "volume_before": 676.7,
+  "volume_after": 394.3
+ },
  "pave": {
-  "stones": 114,
+  "stones": 140,
   "stone_d": 1.1,
   "pitch_rule": 1.15,
-  "front_stones": 82,
-  "gap_fill_stones": 16,
-  "smaller_fill_stones": 16,
+  "front_stones": 2,
+  "gap_fill_stones": 134,
+  "smaller_fill_stones": 4,
   "girdle_clash_dropped": 0,
-  "beads": 165,
+  "beads": 212,
   "bead_d": 0.44,
   "bead_height": 0.75,
   "hole_d": 0.495,
@@ -104,12 +110,12 @@
   "skin": 0.9,
   "seat_depth": 0.363,
   "conforming_shells": false,
-  "open_back_or_through": 4,
-  "blind_holes": 109,
-  "region_area_mm2": 186.52,
-  "density_stones_per_mm2": 0.611,
-  "chips_dropped": 16,
-  "faces": 246492,
+  "open_back_or_through": 63,
+  "blind_holes": 37,
+  "region_area_mm2": 203.74,
+  "density_stones_per_mm2": 0.687,
+  "chips_dropped": 23,
+  "faces": 350362,
   "decimated": "False"
  },
  "missing_parts": [],
@@ -230,14 +236,14 @@
  ],
  "pair": {
   "mode": "copy",
-  "mirror_score": 0.019,
+  "mirror_score": 0.0137,
   "tripo_generations": 1
  },
  "cast_parts": [
   {
    "name": "E1 head",
    "bodies": 1,
-   "volume_mm3": 629.21,
+   "volume_mm3": 354.76,
    "watertight": true
   },
   {
@@ -266,64 +272,60 @@
   "min_gap_mm": 2.132
  },
  "castability_flat": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
    "thickness": "warn",
-   "flow": "fail",
+   "flow": "warn",
    "print": "warn",
    "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.265,
+  "wall_p5_mm": 0.135,
   "bodies": 22,
   "fusing_pairs": 0,
   "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "15 small thin tips/rims (cosmetic)",
-    "11 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "56 small thin tips/rims (cosmetic)",
+    "53 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "84 masses need their own feeder (1 severe)",
-    "2822 abrupt thick-to-thin steps",
-    "one part needs 41 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+    "11 masses need their own feeder (0 severe)",
+    "7 abrupt thick-to-thin steps"
    ],
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "2 debris triangles/fragments dropped"
+    "14 debris triangles/fragments dropped"
    ]
   }
  },
  "castability_cast_in_place": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
    "thickness": "warn",
-   "flow": "fail",
+   "flow": "warn",
    "print": "warn",
-   "clearance": "warn",
+   "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.267,
+  "wall_p5_mm": 0.137,
   "bodies": 14,
   "fusing_pairs": 0,
   "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "7 small thin tips/rims (cosmetic)",
-    "7 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "35 small thin tips/rims (cosmetic)",
+    "28 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "44 masses need their own feeder (0 severe)",
-    "1382 abrupt thick-to-thin steps",
-    "one part needs 41 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+    "5 masses need their own feeder (0 severe)",
+    "2 abrupt thick-to-thin steps"
    ],
    "print": [
-    "features below 0.20 mm (tips/rims below 0.15 print short)"
-   ],
-   "clearance": [
-    "1 thin prongs"
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "5 debris triangles/fragments dropped"
    ]
   }
  },
@@ -335,12 +337,12 @@
   "manifest": "CB17_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 24.89,
-  "gold_22k_yellow": 28.58,
-  "gold_21k_yellow": 27.39,
-  "gold_14k_yellow": 20.99
+  "gold_18k_yellow": 16.38,
+  "gold_22k_yellow": 18.81,
+  "gold_21k_yellow": 18.03,
+  "gold_14k_yellow": 13.81
  },
- "silhouette_iou": 0.399,
+ "silhouette_iou": 0.394,
  "part_types": 6,
- "seconds": 172.1
+ "seconds": 212.6
 }
