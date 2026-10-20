@@ -62,7 +62,7 @@ jobs:
 
   report:
     needs: shard
-    if: always()
+    if: ${{ !cancelled() }}  # a failed shard still reports (its cases are missing); a cancelled run never does
     runs-on: ubicloud-standard-2-ubuntu-2204
     timeout-minutes: 20
     steps:
