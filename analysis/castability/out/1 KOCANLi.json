@@ -1,5 +1,5 @@
 {
- "file": "/tmp/claude-0/data/designer/1 KOCANLi.stl",
+ "file": "/tmp/claude-0/-home-user-jewelrycad-hybrid/f84b8268-ea01-51f8-a38c-5c8ef468c766/scratchpad/data/designer/1 KOCANLi.stl",
  "units": "mm",
  "input_faces": 192000,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 2.2
+  "seconds": 1.5
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -474,5 +474,5 @@
  "extremes": {
   "flow.hot_feeders": 7
  },
- "seconds": 72.2
+ "seconds": 38.8
 }
