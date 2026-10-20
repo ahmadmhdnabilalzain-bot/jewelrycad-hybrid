@@ -24,6 +24,11 @@ import weight as W  # noqa: E402
 
 PAIRS_DIR = os.path.join(HERE, "..", "pairs")
 RIDGES = (0.1, 0.3, 1.0, 3.0, 10.0)
+# analysis/pairs/GROUP_figurative.md §1 (bore-centred probe; the inscribed circle is fooled by scale skirts)
+FIG_ID = {"panther": 18.97, "dragon": 17.32, "scrollband": 18.94, "pavedome": 16.56, "sunflower": 18.93}
+# The bracelet STLs are laid out flat (links in a grid), so their extent is not the wrist length, and no pair file
+# records it: line/tennis bracelets are taken at the standard 180 mm a customer orders (CONVENTIONS §5 91 = 197.6).
+BRACELET_MM = 180.0
 
 
 def pair_id_mm(key):
@@ -53,7 +58,14 @@ def main():
         cat = spec["piece"]["category"]
         if cat == "ring":
             idm = pair_id_mm(key)
-            size, src = (idm, "pair json") if idm else (2 * r18["bore_r"], "inscribed bore")
+            if idm:
+                size, src = idm, "pair json"
+            elif key in FIG_ID:
+                size, src = FIG_ID[key], "GROUP_figurative"
+            else:
+                size, src = 2 * r18["bore_r"], "inscribed bore"
+        elif cat == "bracelet" and "station" not in spec["piece"]["type"]:
+            size, src = BRACELET_MM, "standard length (assumed)"
         else:
             ext = trimesh.load(os.path.join(rep, key + ".stl"), force="mesh").extents
             size, src = float(max(ext)), "largest dimension"
@@ -71,13 +83,7 @@ def main():
     coef = W.fit_log_linear(X, y, best)
     loo = W.loo_errors(X, y, best)
     # baseline: volume ∝ ID only (one constant), to show the photo features matter
-    Xb = X[:, :2].copy()
-    base = []
-    for i in range(len(y)):
-        m = np.arange(len(y)) != i
-        c0 = np.mean(y[m] - Xb[m, 1])
-        base.append(y[i] - (c0 + Xb[i, 1]))
-    base = np.array(base)
+    base = W.loo_errors(X[:, :2], y, 0.0)
     band = [float(np.quantile(loo, 0.1)), float(np.quantile(loo, 0.9))]
 
     # ---- non-rings: one constant per family, leave-one-out where n > 1 ----
@@ -100,13 +106,14 @@ def main():
     other["station_mm3"] = float(np.mean([r["rec"] for r in stn])) if stn else 230.0
     nonring_band = float(np.quantile(np.abs(np.concatenate([pend_loo, br_loo])), 0.9))
 
-    # ---- lightest saving per construction class and karat ----
+    # ---- lightest saving per construction class and karat: mean and largest ----
     saving = {}
-    for cls in ("solid", "other", "light"):
+    for cls in ("solid", "light"):
         sel = [r for r in rows if r["class"] == cls]
-        saving[cls] = {k: (round(float(np.median([1 - r["light"][k] / r["rec_k"][k] for r in sel])), 3)
-                           if sel else None) for k in W.KARATS}
-        saving[cls]["n"] = len(sel)
+        saving[cls] = {"n": len(sel)}
+        for k in W.KARATS:
+            sv = [1 - r["light"][k] / r["rec_k"][k] for r in sel]
+            saving[cls][k] = {"mean": round(float(np.mean(sv)), 3), "max": round(float(np.max(sv)), 3)}
 
     # ---- per-pair predictions (leave-one-out for rings) ----
     out = []
@@ -122,7 +129,7 @@ def main():
             pred = r["rec"] * math.exp(-br_loo[br.index(r)])
         else:
             pred = other["station_mm3"] if "station" in r["type"] else r["rec"]
-        s = saving[r["class"]]["18k"] or 0.0
+        s = saving[r["class"]]["18k"]["mean"]
         out.append({"key": r["key"], "type": r["type"], "class": r["class"], "size_mm": round(r["size"], 2),
                     "size_src": r["size_src"], "designer_mm3": r["designer"], "rec_mm3": r["rec"],
                     "pred_rec_mm3": round(pred, 1), "err_rec_pct": round(100 * (pred / r["rec"] - 1), 1),
@@ -132,7 +139,7 @@ def main():
                                    "light": round(W.weight_g(r["light"][k], k), 2)} for k in W.KARATS}})
     summary = {
         "rings": {"n": len(rings), "ridge": best, "coef": [round(float(c), 4) for c in coef],
-                  "features": ["1", "log_id", "width", "height", "openwork", "log1p_stone", "solid"],
+                  "features": W.RING_MODEL["features"],
                   "loo_median_abs_pct": round(100 * float(np.median(np.abs(np.expm1(loo)))), 1),
                   "loo_p90_abs_pct": round(100 * float(np.quantile(np.abs(np.expm1(loo)), 0.9)), 1),
                   "baseline_size_only_median_abs_pct": round(100 * float(np.median(np.abs(np.expm1(base)))), 1),

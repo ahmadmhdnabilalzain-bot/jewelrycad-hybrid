@@ -31,10 +31,10 @@ How (voxel distance field, then an exact boolean):
    with a ball of `min_depth / 2` drops slivers and gives the channel a rounded floor. Sizing segment excluded.
 4. Cavity → manifold (`Manifold.level_set`), then `metal − cavity`. The surface outside the cavity is the
    input's own triangles, so the visible design is bit-identical.
-5. Checks: no sealed void, every new wall ≥ the floor from visible faces, manifold, then `engine/castability.py`
-   when it exists (`castability_verdict`).
+5. Checks: no sealed void, every new wall ≥ the floor from visible faces, manifold, no new bodies, and
+   `engine/castability.analyse` may not gain a failing check (`castability_verdict`).
 
-Karat floors are PROVISIONAL (CONVENTIONS floors) until `knowledge/expert/gold_production/` lands.
+Karat floors: the 18k designer floors scaled for soft 21k/22k by engine/karat.py (gold-production knowledge).
 All lengths are in mm.
 
     res = versions(metal, karat="18k", category="ring")
@@ -55,30 +55,31 @@ from scipy.spatial import cKDTree
 
 try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
     import judge as _judge
+    import karat as _karat
 except ImportError:  # pragma: no cover
     from . import judge as _judge
+    from . import karat as _karat
 
 KARATS = ("18k", "21k", "22k", "14k")
 
 # --- Rules ----------------------------------------------------------------------------------------------------
-# PROVISIONAL karat floors for the lightest version (until knowledge/expert/gold_production/ lands).
-# wall = metal left under a visible face; rail = metal left behind a side face (the edges that hold the size).
-# Range from the brief and CONVENTIONS: open-back wall 0.6–1.2 (a1 tiles 0.6 in 18k; figurative scoop 1.0–1.2;
-# hollow figurative shells 0.45–0.6, never < 0.3), rails 1.0–1.6 (panther). Higher karat = softer gold = thicker.
-KARAT_FLOORS = {
-    "14k": {"wall": 0.6, "rail": 0.8},
-    "18k": {"wall": 0.7, "rail": 0.9},
-    "21k": {"wall": 0.85, "rail": 1.0},
-    "22k": {"wall": 1.0, "rail": 1.1},
-}
-# Recommended version = designer-standard durable build: only masses designers would hollow (signet plate 1.25–1.4
-# over a 1.55–1.65 deep back, CONVENTIONS §2 / D C12) are scooped, with durable walls; thinner metal stays solid.
-RECOMMENDED = {
-    "14k": {"wall": 1.2, "rail": 1.2},
-    "18k": {"wall": 1.25, "rail": 1.25},
-    "21k": {"wall": 1.35, "rail": 1.3},
-    "22k": {"wall": 1.4, "rail": 1.4},
-}
+# Walls at 18k (the designer floors). wall = metal left under a visible face; rail = metal left behind a side face
+# (the edges that hold the ring size). Lightest: open-back wall 0.7 (a1 tiles 0.6 in 18k; hollow figurative shells
+# 0.45–0.6; brief 0.6–1.2), rails 0.9 (panther 1.0–1.6). Recommended = designer-standard durable build: only masses
+# designers would hollow are scooped (signet plate 1.25–1.4 over a 1.55–1.65 deep back, CONVENTIONS §2 / D C12).
+BASE_FLOORS = {"lightest": {"wall": 0.7, "rail": 0.9}, "recommended": {"wall": 1.25, "rail": 1.25}}
+
+
+def floors(karat: str, version: str = "lightest") -> dict:
+    """Walls per karat: soft 21k/22k scale the 18k floor by the gold-production 'flat' multiplier for a structural
+    wall (engine/karat.py ← knowledge/expert/gold_production/engine_defaults.yaml: 21k ×1.24, 22k ×1.36, rounded
+    up to 0.05); 14k keeps the 18k floor (the designer floors stay the floors)."""
+    k = int(karat.rstrip("k"))
+    return {n: _karat.scale_part("structural_wall", v, k) for n, v in BASE_FLOORS[version].items()}
+
+
+KARAT_FLOORS = {k: floors(k, "lightest") for k in KARATS}
+RECOMMENDED = {k: floors(k, "recommended") for k in KARATS}
 RULES = {
     "min_depth_lightest": 0.5,   # never cut a channel shallower than this (it saves nothing, traps investment)
     "min_depth_recommended": 1.0,  # recommended scoops only real masses (designer cavities 1.55–1.65 deep)
@@ -219,6 +220,10 @@ class Field:
     concealed: np.ndarray = field(repr=False, default=None)
     visible_pts: np.ndarray = field(repr=False, default=None)
     verdict_in: dict | None = None  # castability of the input (lightening must not make it worse)
+
+    @property
+    def cast_kind(self) -> str:
+        return "ring" if self.frame.kind == "ring" else "pendant"
 
 
 def _surface_points(tri: np.ndarray, spacing: float) -> np.ndarray:
@@ -468,9 +473,10 @@ def _drill(f: Field, cav: np.ndarray, d: float, spacing: float | None, per_cavit
     holes = []
     opened = np.zeros_like(cav)
     need = d / 2 + 2 * f.pitch + _wall_of(f, cav)
-    lab, n = ndimage.label(cav)
-    for c in range(1, n + 1):
-        idx = np.argwhere(lab == c)
+    lab, _ = ndimage.label(cav)
+    for c, sl in enumerate(ndimage.find_objects(lab), 1):  # per cavity, inside its own bounding box
+        sub = lab[sl] == c
+        idx = np.argwhere(sub) + np.array([q.start for q in sl])
         pts = f.origin + idx * f.pitch
         # room for the hole: its rim stays outside the visible-face walls
         room = (f.d_top[tuple(idx.T)] > need) & (f.d_side[tuple(idx.T)] > need)
@@ -505,7 +511,7 @@ def _drill(f: Field, cav: np.ndarray, d: float, spacing: float | None, per_cavit
             if not spacing and len(chosen) >= per_cavity:
                 break
         if chosen:
-            opened |= lab == c
+            opened[sl] |= sub
     return holes, opened
 
 
@@ -524,26 +530,37 @@ def _align_z(d: np.ndarray, p: np.ndarray) -> np.ndarray:
 
 # --- Checks --------------------------------------------------------------------------------------------------
 
-def castability_verdict(man: m3d.Manifold) -> dict:
-    """engine/castability.py when it is merged; until then a stub that reports only what lighten guarantees."""
+def castability_verdict(man: m3d.Manifold, kind: str | None = None) -> dict:
+    """engine/castability.analyse (pass / warn / fail per check); a stub (manifold + sealed voids) if it is missing."""
     try:
-        import castability  # noqa: PLC0415  (owned by another agent; not merged yet)
-    except ImportError:
+        import castability  # noqa: PLC0415
+    except ImportError:  # pragma: no cover
         castability = None
-    if castability is not None and hasattr(castability, "check"):
-        r = castability.check(to_trimesh(man))
-        ok = getattr(r, "passed", None)
-        if ok is None and isinstance(r, dict):
-            ok = r.get("passed", r.get("pass", r.get("verdict") == "PASS"))
-        return {"source": "engine/castability.py", "passed": bool(ok)}
+    if castability is not None and hasattr(castability, "analyse"):
+        rep, _ = castability.analyse(np.asarray(to_trimesh(man).triangles), kind=kind)
+        return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",
+                "checks": {k: v["verdict"] for k, v in (rep.get("checks") or {}).items()},
+                **({"reason": rep["reason"]} if "reason" in rep else {})}
     parts = man.decompose()
     sealed = sum(1 for p in parts if p.volume() < 0)
-    return {"source": "stub (engine/castability.py not merged)", "passed": man.status() == m3d.Error.NoError
+    return {"source": "stub (engine/castability.py missing)", "passed": man.status() == m3d.Error.NoError
             and sealed == 0, "sealed_voids": sealed, "bodies": len(parts)}
 
 
+def _regression(vin: dict, vout: dict) -> tuple[bool, list, list]:
+    """Lightening must not make castability worse: no check may become 'fail' (new warnings are reported)."""
+    ci, co = vin.get("checks", {}), vout.get("checks", {})
+    new_fail = [c for c, v in co.items() if v == "fail" and ci.get(c) != "fail"]
+    new_warn = [c for c, v in co.items() if v == "warn" and ci.get(c) == "pass"]
+    worse = bool(new_fail) or (vin["passed"] and not vout["passed"])
+    if "sealed_voids" in vout:
+        worse |= vout["sealed_voids"] > vin.get("sealed_voids", 0)
+    return worse, new_fail, new_warn
+
+
 def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail: float) -> dict:
-    ch = {"manifold": out.status() == m3d.Error.NoError}
+    """The cheap geometric checks (the castability verdict is added by `cast_check`)."""
+    ch = {"manifold": out.status() == m3d.Error.NoError, "empty": cavity.is_empty()}
     if cavity.is_empty():
         ch.update(min_wall_mm=None, visible_unchanged=True)
     else:
@@ -554,18 +571,30 @@ def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail
         ch["visible_unchanged"] = bool(dist.min() >= min(wall, rail) - f.pitch * 0.5)
     ch["bodies_in"] = n_solids(f.man)
     ch["bodies_out"] = n_solids(out)
-    if f.verdict_in is None:
-        f.verdict_in = castability_verdict(f.man)
-    cv = castability_verdict(out) if not cavity.is_empty() else dict(f.verdict_in)
-    cv["passed_in"] = f.verdict_in["passed"]
-    # lightening must not make castability worse; an input that already fails is repair's job, reported here
-    cv["regression"] = bool(cv["passed_in"] and not cv["passed"])
-    if "sealed_voids" in cv:
-        cv["regression"] |= cv["sealed_voids"] > f.verdict_in.get("sealed_voids", 0)
-    ch["castability"] = cv
-    ch["passed"] = bool(ch["manifold"] and ch["visible_unchanged"] and ch["bodies_out"] <= ch["bodies_in"]
-                        and not cv["regression"])
+    ch["passed"] = bool(ch["manifold"] and ch["visible_unchanged"] and ch["bodies_out"] <= ch["bodies_in"])
     return ch
+
+
+def cast_check(f: Field, r: "LightenResult") -> "LightenResult":
+    """Add the castability verdict to a result; an unsafe one falls back to the unchanged metal."""
+    if f.verdict_in is None:
+        f.verdict_in = castability_verdict(f.man, f.cast_kind)
+    ch = r.checks
+    if ch.get("empty") or r.manifold is f.man:
+        cv = dict(f.verdict_in)
+        worse, new_fail, new_warn = False, [], []
+    else:
+        cv = castability_verdict(r.manifold, f.cast_kind)
+        worse, new_fail, new_warn = _regression(f.verdict_in, cv)
+    cv.update(passed_in=f.verdict_in["passed"], verdict_in=f.verdict_in.get("verdict"), regression=worse,
+              new_fail=new_fail, new_warn=new_warn)
+    ch["castability"] = cv
+    if worse and ch["passed"]:
+        ch["passed"] = False
+        ch["fallback"] = "unchanged (castability got worse)"
+        r.manifold = f.man
+        r.volume_mm3 = f.man.volume()
+    return r
 
 
 def n_solids(man: m3d.Manifold) -> int:
@@ -591,7 +620,10 @@ def _drop_specks(man: m3d.Manifold, n_bodies: int) -> tuple[m3d.Manifold, float]
 STRATEGIES = ("open_back", "hollow_vented", "openwork_back")
 
 
-def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest") -> LightenResult:
+def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest", cast: bool = True
+            ) -> LightenResult:
+    """One strategy at one karat. cast=False skips the (slow) castability verdict; `versions` adds it only to the
+    candidates it is about to choose."""
     floors = (KARAT_FLOORS if version == "lightest" else RECOMMENDED)[karat]
     wall, rail = floors["wall"], floors["rail"]
     min_depth = RULES["min_depth_lightest" if version == "lightest" else "min_depth_recommended"]
@@ -624,7 +656,8 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     if not ch["passed"]:  # never deliver an unsafe lightening: fall back to the unchanged metal
         ch["fallback"] = "unchanged (a check failed)"
         out = f.man
-    return LightenResult(strategy, karat, version, out, vin, out.volume(), params, ch)
+    r = LightenResult(strategy, karat, version, out, vin, out.volume(), params, ch)
+    return cast_check(f, r) if cast else r
 
 
 def default_strategies(f: Field, category: str | None = None, piece_type: str | None = None) -> list[str]:
@@ -646,11 +679,13 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     """
     f = field_ or prepare(mesh, category)
     rec = lighten(f, "open_back", karat, "recommended")
+    cands = [lighten(f, s, karat, "lightest", cast=False) for s in strategies or default_strategies(f, category,
+                                                                                                       piece_type)]
     best = None
-    for s in strategies or default_strategies(f, category, piece_type):
-        r = lighten(f, s, karat, "lightest")
-        if r.checks["passed"] and (best is None or r.volume_mm3 < best.volume_mm3):
+    for r in sorted((c for c in cands if c.checks["passed"]), key=lambda c: c.volume_mm3):
+        if cast_check(f, r).checks["passed"]:  # the lightest candidate that also casts
             best = r
+            break
     if best is None or best.volume_mm3 > rec.volume_mm3:
         best = LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
                              rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
@@ -658,8 +693,13 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
 
 
 def shank_floor(karat: str, style: str = "classic") -> dict:
-    """Minimum shank section for engine/shank.py's lightest version (CONVENTIONS §2, PROVISIONAL per karat):
-    thin fashion 1.0 thick × 1.28 wide; classic 1.7 × 2.0. Softer karats get +0.1 per step above 18k."""
-    base = {"fashion": (1.0, 1.28), "classic": (1.7, 2.0), "band": (1.4, 4.0)}[style]
-    bump = {"14k": 0.0, "18k": 0.0, "21k": 0.1, "22k": 0.2}[karat]
-    return {"thickness": round(base[0] + bump, 2), "width": base[1], "provisional": True}
+    """Minimum shank section for engine/shank.py's lightest version: thickness from engine/karat.py (CONVENTIONS §2
+    floors 1.0 fashion / 1.7 classic, scaled for 21k/22k); width = the designer minimum (1.28 fashion, 2.0
+    classic, 4.0 band)."""
+    k = int(karat.rstrip("k"))
+    part = {"fashion": "shank_fashion", "classic": "shank_classic", "band": "shank_fashion"}[style]
+    width = {"fashion": 1.28, "classic": 2.0, "band": 4.0}[style]
+    t = _karat.part_minimum(part, k)
+    if style == "band":
+        t = max(t, _karat.scale_part("structural_wall", 1.4, k))  # wide bands ship 1.4–1.75 thick
+    return {"thickness": t, "width": width}

@@ -19,16 +19,16 @@ def close(a, b, tol=1e-6):
 
 def test_densities():
     d = {k: W.density(k) for k in W.KARATS}
-    assert d == {"18k": 15.5, "21k": 17.1, "22k": 17.8, "14k": 13.0}, d
+    assert d == {"18k": 15.5, "21k": 17.06, "22k": 17.8, "14k": 13.07}, d  # gold_production/engine_defaults.yaml
     assert d["14k"] < d["18k"] < d["21k"] < d["22k"] < W.density("24k")
     assert 16.7 <= d["21k"] <= 17.3  # 875 yellow (brief: about 16.7–17.0; rule of mixtures 16.85–17.26)
-    assert W.density("18k", "rose") == 15.1 and W.density("14k", "white") == 12.6
-    assert W.density("22k", "rose") == 17.8  # no 22k rose row: falls back to yellow
+    assert W.density("18k", "rose") == 15.18 and W.density("14k", "white") == 14.5  # palladium white default
+    assert W.density("22k", "rose") == 17.8  # 22k is always yellow: falls back
 
 
 def test_exact():
     cube = m3d.Manifold.cube([10, 10, 10])  # 1000 mm³ = 1 cm³
-    assert close(W.weight_g(1000, "18k"), 15.5)
+    assert close(W.weight_g(1000, "18k"), 15.5) and close(W.weight_g(1000, "21k"), 17.06)
     # two overlapping cubes in one mesh: union volume, not the sum (CONVENTIONS §7)
     a = trimesh.creation.box([10, 10, 10])
     b = trimesh.creation.box([10, 10, 10])
@@ -82,15 +82,21 @@ def test_estimate():
 def test_fit():
     rng = np.random.default_rng(1)
     n = 40
-    X = np.column_stack([np.ones(n), np.log(rng.uniform(15, 21, n)), rng.integers(0, 4, n), rng.integers(0, 4, n),
-                         rng.integers(0, 2, n), np.log1p(rng.uniform(0, 8, n)), rng.integers(0, 2, n)])
-    beta = np.array([-1.0, 2.0, 0.3, 0.2, -0.4, 0.1, 0.5])
+    X = np.column_stack([np.ones(n), np.log(rng.uniform(15, 21, n)), rng.integers(0, 4, n), rng.integers(0, 2, n)])
+    beta = np.array([2.0, 1.0, 0.5, -0.5])  # volume ∝ ID (fixed exponent), wider +, openwork −
     y = X @ beta + rng.normal(0, 0.05, n)
     b = W.fit_log_linear(X, y, ridge=1e-6)
-    assert np.allclose(b, beta, atol=0.1), b
+    assert b[1] == 1.0 and np.allclose(b, beta, atol=0.1), b
     res = W.loo_errors(X, y, ridge=1e-6)
     assert np.abs(res).max() < 0.25 and len(res) == n
     assert len(W.RING_MODEL["coef"]) == len(W.RING_MODEL["features"]) == len(W.ring_features(ring_spec(), 17.3))
+    # the shipped model: wider shanks weigh more, openwork less; the range brackets the estimate
+    c = dict(zip(W.RING_MODEL["features"], W.RING_MODEL["coef"]))
+    assert c["log_id"] == 1.0 and c["width"] > 0 and c["openwork"] < 0
+    assert W.RING_MODEL["band"][0] < 0 < W.RING_MODEL["band"][1]
+    for cls in W.SAVING.values():
+        for k in W.KARATS:
+            assert 0 <= cls[k]["mean"] <= cls[k]["max"] < 0.5
 
 
 if __name__ == "__main__":
