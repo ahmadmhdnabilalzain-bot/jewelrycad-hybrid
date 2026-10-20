@@ -6,6 +6,12 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  # event-driven too, so finished work merges within minutes even if GitHub's scheduler lags
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  pull_request:
+    types: [ready_for_review]
 
 permissions:
   contents: write
@@ -33,3 +39,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/coordinator.sh
+      - name: Post 15-min update (notifies the founder)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/updates_digest.sh
