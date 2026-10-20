@@ -1,7 +1,7 @@
 """Phase 1 pipeline: head mesh + ring size + metal + settings → watertight metal STL, 3DM and spec sheet.
 
 usage (library):
-    out = build_ring('ring.stl', 7, 'gold_14k_yellow', settings_spec, job_dir='jobs/x')
+    out = build_ring('ring.stl', 7, 'gold_18k_yellow', settings_spec, job_dir='jobs/x')
     out['mesh'], out['stones'], out['report'], out['files']   # job_dir/job_report.json holds out['report']
 
 Steps (PLAN.md §2 steps 5–7, issue #27), each recorded in job_report.json as
@@ -246,8 +246,11 @@ def _castability(mesh):
     castability = module('castability')
     if castability is None:
         raise Skip('skipped: module not merged (engine/castability.py)')
-    rep = castability.analyse(mesh.triangles, kind='ring')  # analyse() takes a path or (n,3,3) triangles
-    return rep, rep
+    # analyse() takes a path or (n,3,3) triangles and returns (report, field)
+    rep, _field = castability.analyse(mesh.triangles, kind='ring')
+    thick = (rep.get('checks') or {}).get('thickness') or {}
+    rep['min_wall_mm'] = thick.get('p1') if isinstance(thick.get('p1'), (int, float)) else None
+    return rep, {k: rep.get(k) for k in ('verdict', 'min_wall_mm', 'kind', 'seconds')}
 
 
 def _export(job_dir, mesh, stones, meta):
@@ -312,7 +315,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description='Run the Phase 1 pipeline on one ring STL.')
     ap.add_argument('stl')
     ap.add_argument('--us', type=float, help='target US ring size (default: keep the size)')
-    ap.add_argument('--metal', default='gold_14k_yellow')
+    ap.add_argument('--metal', default='gold_18k_yellow')
     ap.add_argument('--floor', action='store_true', help='remove photo-floor sheets (Tripo meshes)')
     ap.add_argument('--out', default='job')
     a = ap.parse_args()
