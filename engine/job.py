@@ -547,7 +547,9 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
     mode 'fit' (default): attach near-touching parts, then fit_section (width too when the shank is construction,
     thickness only when the shank style is part of the design); 'rebuild': rebuild_shank (an exact make_shank band +
     the AI head; only for construction shanks); 'resize': keep the section. Then, only if the finger hole is not
-    already the ID, shank.resize_ring bends the shank to it (reverted if it made the ID worse)."""
+    already the ID, shank.resize_ring bends the shank to it (reverted if it made the ID worse); an open or
+    non-circular shank (DesignSpec shank.open, or a bypass/split/crossover/wire-bundle style) goes through
+    shank.resize_shank instead: every head and terminal rigid, the open gap kept (issue #70)."""
     S = _need('shank', 'PR #18')
     construction = spec is None or shank_is_construction(spec)
     if mode == 'rebuild' and rec is not None and rec.shank and construction:
@@ -563,9 +565,16 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
         before = float(S.measure_id(mesh))
         rep['id_before_mm'] = round(before, 4)
         if abs(before - target_id) > 0.02:
-            out = S.resize_ring(mesh, target_id)
-            r = out.metadata['resize']
-            rep.update(lift_mm=round(r['lift'], 4), head_deg=r['head_deg'])
+            sh = spec.shank if spec is not None else None
+            if sh is not None and (sh.open or sh.style in S.STYLE_FAMILY):  # bypass, coil, split, open... (#70)
+                out = S.resize_shank(mesh, target_id, style=sh.style, open_=sh.open)
+                r = out.metadata['resize']
+                rep.update(family=r['family'], lifts_mm=[round(x, 4) for x in r.get('lifts', [r.get('lift')])],
+                           sectors=r.get('sectors', r.get('head_deg')))
+            else:
+                out = S.resize_ring(mesh, target_id)
+                r = out.metadata['resize']
+                rep.update(lift_mm=round(r['lift'], 4), head_deg=r['head_deg'])
             if abs(float(S.measure_id(out)) - target_id) > abs(before - target_id):  # never make the ID worse
                 out, rep['resize'] = mesh, 'reverted: resize_ring moved the ID away from the target'
     measured = float(S.measure_id(out))

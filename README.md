@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 17:10 UTC)
+## Status (2026-10-20, 18:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -75,6 +75,10 @@ live here. Nothing important exists only on someone's laptop.
   - ✅ `engine/repair.py`: all 7 raw Tripo meshes → watertight (`analysis/REPAIR_RESULTS.md`).
   - ✅ `engine/shank.py`: Ring021, ADCAD-323 and rg154 resized to US 5/7/9/12; ID error ≤ +0.010 mm
     (target ±0.05), head unchanged (`analysis/SHANK_RESULTS.md`).
+  - ✅ Open and non-circular shanks (#70, `analysis/OPEN_SHANKS.md`): `shank.resize_shank` sizes bypass, coil,
+    between-the-finger, toi-et-moi, split, double band and open cuffs with every head and terminal rigid and the
+    gap kept. 62/62 resizes (B190/B193, R46, CB01/02/03/09/21, 7 synthetic families; US 5/7/9/12, cuffs by wrist)
+    within ±0.005 mm, 0 Tripo credits; wide rigid figures float up to 2.3 mm over a much bigger finger (limit 1).
   - ✅ `engine/seats.py` + stone-policy parameters: cups, cones, holes and prongs within 0.01–0.06 mm of the
     designer (`analysis/SEATS_RESULTS.md`).
   - ✅ `engine/castability.py`: 0 of 47 proven designer files fail because of a wrong check; 7/7 raw Tripo
@@ -171,8 +175,8 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress (draft PRs):** no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit
   (PR #127, #81), Phase 3b exit render fixes (PR #166, #162), Phase 1 exit re-run (PRs #163, #164, #27), mirror symmetry
   (PR #165, #129), seat detector (PR #124, #113, #67), judge on complex pieces (PR #125, #78, #96, #87), complex-bench
-  gaps (PRs #115, #116, #118, #119, #122, #123 for #68–#77), weight variants (PR #41). Also: halo synth hook-up (#84),
-  Phase 2 stone counts (#98).
+  gaps (PRs #116, #118, #119, #122, #123 for #68–#77), weight variants (PR #41). Released for any builder (claim stale > 3 h): halo synth hook-up (#84),
+  Phase 2 stone counts (#98), #73 items 3–4 (bombé envelope, stacked petal layers).
   Backlog: weight variants (#72), launch-gate designs without a cached Tripo mesh (#131) and the 27 failing
   launch-gate building blocks (#135–#161), the engine side of the web contract (#132), factory casting reports →
   rules + regression cases (#133).
