@@ -186,14 +186,14 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sh['volume_mm3'] < sh['volume_ai_mm3'] and 0.35 <= sh['kt_min'] < 1 and sh['width_fitted'], sh
     assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
-    assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['watertight']
+    assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['solid']
     assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
     assert s['lighten']['report']['version'] == 'lightest'
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
     assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]
     assert ('recommend', 7, 18) in CALLS
     out = r['output']
-    assert out['watertight'] and out['castability'] == 'pass' and out['grams']['18k']['lightest'] > 0
+    assert out['solid'] and out['castability'] == 'pass' and out['grams']['18k']['lightest'] > 0
     for f in ('stl', '3dm', 'pdf', 'manifest'):
         assert (d / out['files'][f]).exists(), f
     assert len(out['renders']) == 6 and all((d / p).stat().st_size > 1000 for p in out['renders'])

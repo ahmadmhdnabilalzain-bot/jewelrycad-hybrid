@@ -326,6 +326,14 @@ def _manifold(mesh):
                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
+def solid_ok(mesh) -> bool:
+    """A closed, valid solid by manifold3d (CONVENTIONS §7: never trimesh.is_watertight, which rejects a pinch
+    edge shared by four faces that manifold3d and every slicer accept)."""
+    import manifold3d as m3
+    man = _manifold(mesh)
+    return man.status() == m3.Error.NoError and man.volume() > 0
+
+
 def _trimesh(man):
     o = man.to_mesh()
     return trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=True)
@@ -419,6 +427,7 @@ def shank_is_construction(spec):
 FIT_T, FIT_W = (0.35, 1.0), (0.7, 1.0)  # section fit: thickness / width ratios allowed (thin only)
 FIT_SKIN = 0.8  # mm: the outer layer (beads, pavé, texture) moves rigidly; only the metal under it is compressed
 FIT_BLEND_DEG = 15.0
+SHANK_FLOOR, FLOOR_MARGIN = 1.0, 0.15  # CONVENTIONS §4 shank ≥ 1.0; the fit stays a margin above it
 
 
 def head_half_angle(mesh, rec, R):
@@ -473,6 +482,10 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
         else np.ones(nb)
     n = max(1, int(round(10 / bin_deg)))
     kt, kw = (uniform_filter1d(k, 2 * n + 1, mode='wrap') for k in (kt, kw))
+    # smoothing must not take a bin below the recommended section, nor near the casting floor (an AI band's peak
+    # thickness overstates its D-shaped section, so the floor gets a margin)
+    t_min = np.maximum(t_rec, SHANK_FLOOR + FLOOR_MARGIN)
+    kt = np.where(ok, np.clip(np.maximum(kt, t_min / np.where(ok, t_ai, 1)), None, 1.0), 1.0)
     yc = uniform_filter1d(np.where(ok, yc, np.nanmedian(yc[ok])), 2 * n + 1, mode='wrap')
     g = 1 - _smoothstep((np.abs(centers) - head) / FIT_BLEND_DEG)  # 1 in the head sector → 0 past the blend
     kt, kw = 1 + (kt - 1) * (1 - g), 1 + (kw - 1) * (1 - g)
@@ -538,8 +551,8 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
     measured = float(S.measure_id(out))
     err = measured - target_id
     return out, rep | {'id_target_mm': round(target_id, 4), 'id_measured_mm': round(measured, 4),
-                       'id_error_mm': round(err, 4), 'watertight': bool(out.is_watertight),
-                       'verdict': 'pass' if abs(err) <= 0.05 and out.is_watertight else 'fail'}
+                       'id_error_mm': round(err, 4), 'solid': solid_ok(out),
+                       'verdict': 'pass' if abs(err) <= 0.05 and solid_ok(out) else 'fail'}
 
 
 def head_apex(mesh, stone_d):
@@ -623,8 +636,8 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, w),
                                  tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d)), (0.0, 0.0, 1.0),
                                  rules['setting'], (1.0, 0.0, 0.0), **rules.get('export_stone', {})))
-    wt = bool(out.is_watertight)
-    return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'watertight': wt, 'guard': guard,
+    wt = solid_ok(out)
+    return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
                                'verdict': 'pass' if wt else 'fail'}
 
 
@@ -770,8 +783,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             meta['min_wall_mm'] = p1
         files = steps.run('export', step_export, job_dir, mesh, gems, meta, module_name='export')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
-        report['output'] = {'watertight': bool(mesh.is_watertight),
-                            'volume_mm3': round(float(mesh.volume), 3) if mesh.is_watertight else None,
+        solid = solid_ok(mesh)
+        report['output'] = {'solid': solid, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
                             'extents_mm': np.round(mesh.extents, 3).tolist(), 'faces': len(mesh.faces),
                             'grams': grams, 'castability': cast.get('verdict') if cast else None,
                             'renders': [str(Path(p).relative_to(job_dir)) for p in renders or []],

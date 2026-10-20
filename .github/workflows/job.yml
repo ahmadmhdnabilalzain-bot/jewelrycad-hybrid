@@ -6,7 +6,7 @@
 # blind:  the Phase 3 blind test: H1, H2, H3, H6 from blind-holdout-v1/holdout_photos.zip, reusing their Phase 0b
 #         GLBs (candidates: base, pre, pre-autofix; the job picks by silhouette vs the photo). Photos only.
 # A push that changes analysis/phase3/run.json runs the stage it names, on that branch (a dispatch needs the
-# workflow on main; this lets a PR branch run its blind test on Ubicloud). Same inputs, as JSON.
+# workflow on main; this lets a PR branch run its blind test on Ubicloud). Same inputs, as JSON; bump "rev" to rerun.
 # score:  ONLY after all four blind jobs are on the release: reveals the sealed targets and compares
 #         (tools/score_phase3.py). The targets are downloaded nowhere else.
 name: job
