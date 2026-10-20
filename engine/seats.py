@@ -711,6 +711,7 @@ GALLERY = {
     "window_ratio": 0.40,
     "window_min_h": 0.5,  # mm: a lower window is a slot the investment does not fill reliably
     "seat_ledge": 0.5,    # mm of full ring kept under the seat plane (the bearing the setter cuts into)
+    "core_min_scale": 0.2,  # a head-following core narrower than 0.2 × the footprint saves too little to cut
     "core_step": 0.2,     # mm between the levels at which a head-following core is checked against the head
 }
 
@@ -852,21 +853,29 @@ def _following_core(metal: m3d.Manifold, foot: m3d.CrossSection, seat_frame: np.
     fit = []
     for z in np.clip(zs, -floor_depth + 1e-3, -1e-3):
         outer = [p for p in local.slice(float(z)).to_polygons() if len(p) > 2 and _area(np.asarray(p)) > 0]
-        room = m3d.CrossSection(outer).offset(-wall, m3d.JoinType.Round, 2.0, 48) if outer else m3d.CrossSection()
+        if not outer or (foot ^ m3d.CrossSection(outer)).is_empty():
+            fit.append(np.nan)  # no metal under the stone at this level: nothing to keep a wall in
+            continue
+        room = m3d.CrossSection(outer).offset(-wall, m3d.JoinType.Round, 2.0, 48)
         lo, hi = 0.0, 1.0
         for _ in range(12):  # largest scale of the footprint that fits in the room at this level
             mid = (lo + hi) / 2
             lo, hi = (mid, hi) if (foot.scale((mid, mid)) - room).area() < 1e-4 else (lo, mid)
         fit.append(lo)
     fit = np.array(fit)
-    s_top = float(fit[-1])
-    t = -zs / floor_depth  # 0 at the seat plane, 1 at the floor
-    inner = t > 1e-9
-    s_bot = float(min(1.0, np.min(s_top + (fit[inner] - s_top) / t[inner]))) if inner.any() else s_top
-    if s_top < 0.05 or s_bot < 0.05:
+    s_top = float(np.nanmin(fit[-2:])) if not np.all(np.isnan(fit[-2:])) else 1.0
+    if s_top < GALLERY["core_min_scale"]:
         return m3d.Manifold()
-    core = m3d.Manifold.extrude(foot.scale((s_bot, s_bot)), floor_depth, scale_top=(s_top / s_bot, s_top / s_bot))
-    return core.translate((0, 0, -floor_depth))
+    for k in range(len(zs) - 1):  # raise the floor until a taper fits (a neck thinner than 2 walls stops it)
+        depth = -zs[k]
+        t = -zs[k:] / depth  # 1 at this floor, 0 at the seat plane
+        f = fit[k:]
+        use = (t > 1e-9) & ~np.isnan(f)
+        s_bot = float(min(1.0, np.min(s_top + (f[use] - s_top) / t[use]))) if use.any() else s_top
+        if s_bot >= GALLERY["core_min_scale"]:
+            core = m3d.Manifold.extrude(foot.scale((s_bot, s_bot)), depth, scale_top=(s_top / s_bot, s_top / s_bot))
+            return core.translate((0, 0, -depth))
+    return m3d.Manifold()
 
 
 def _area(p: np.ndarray) -> float:

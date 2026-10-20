@@ -737,7 +737,9 @@ def step_gallery(mesh, centre, rec, karat, target_id):
         gal = seats.open_gallery(centre['shape'], L, W, seat, depth, wall + extra, windows=ratio is not None,
                                  window_ratio=ratio or 0.0, metal=man if follow else None)
         if not gal.cutters:
-            return mesh, {'skipped': gal.meta.get('skipped'), 'floor_depth_mm': round(depth, 3), 'verdict': 'pass'}
+            tried.append({'wall_mm': wall + extra, 'windows': ratio, 'following': follow,
+                          'skipped': gal.meta.get('skipped')})
+            continue
         if ratio is not None and not gal.meta['windows']:
             continue  # too shallow for windows: the core-only rung follows
         cand = seats.apply_settings(mesh, [gal])
