@@ -185,10 +185,13 @@ def report(pl: dict, results_dir: Path, out: Path) -> dict:
     rows = []
     for d in pl['designs']:
         r = got.get(d['id'])
-        if r is None:
+        if r is None and d['runnable']:  # the design job died before writing its result (e.g. the runner was lost)
             r = {'id': d['id'], 'part': d['part'], 'piece': d['piece'], 'blocks': d['blocks'],
-                 'outcome': 'not_runnable', 'status': 'not_runnable', 'failing': [],
-                 'reason': d['reason'] or 'no result (the run did not finish)'}
+                 'outcome': 'crashed', 'status': 'crashed', 'failing': [],
+                 'reason': 'no result: the design job died (runner lost, out of memory or time)'}
+        elif r is None:
+            r = {'id': d['id'], 'part': d['part'], 'piece': d['piece'], 'blocks': d['blocks'],
+                 'outcome': 'not_runnable', 'status': 'not_runnable', 'failing': [], 'reason': d['reason']}
         rows.append(r | {'group': d['group'], 'desc': d.get('desc')})
     parts = {}
     for part in ('A', 'B'):

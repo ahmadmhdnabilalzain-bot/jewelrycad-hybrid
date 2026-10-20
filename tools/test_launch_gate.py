@@ -62,12 +62,16 @@ def test_run_and_report(tmp):
     res = G.report(G.plan(), tmp / 'out', tmp / 'rep')
     a = res['parts']['A']
     assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['escalated'] == 1 and a['failures'] == 48, a
+    assert a['crashed'] == 17 - 3 and a['not_runnable'] == 49 - 17, a  # runnable designs without a result crashed
+    lost = next(r for r in res['results'] if r['id'] == 'CB03')  # runnable, but its job left no result
+    assert lost['outcome'] == 'crashed' and 'died' in lost['reason'], lost
+    assert next(r for r in res['results'] if r['id'] == 'N1')['outcome'] == 'not_runnable'
     assert not res['parts']['B']['passed'] and res['parts']['B']['assembled'] == '0/15'
     assert 'pave.freeform' in res['failing_blocks'] and 'CB02' not in sum(res['failing_blocks'].values(), [])
     iss = json.loads((tmp / 'rep' / 'issues.json').read_text())
     assert all(i['labels'] == ['follow-up', 'launch-gate'] for i in iss) and len({i['title'] for i in iss}) == len(iss)
-    cb01 = next(d for d in G.plan()['designs'] if d['id'] == 'CB01')['blocks']
-    assert 'without a cached Tripo mesh' in iss[0]['title'] and len(iss) == 1 + len(cb01), [i['title'] for i in iss]
+    ran_fail = {b for r in res['results'] if r['outcome'] in ('escalated', 'crashed') for b in r['blocks']}
+    assert 'without a cached Tripo mesh' in iss[0]['title'] and len(iss) == 1 + len(ran_fail), [i['title'] for i in iss]
     md = (tmp / 'rep' / 'LAUNCH_GATE_REPORT.md').read_text()
     assert '**FAIL**' in md and '| CB02 |' in md
     print(f"report: {res['verdict']}, part A {a['pass']}/{a['designs']} pass, {len(iss)} follow-up issues")

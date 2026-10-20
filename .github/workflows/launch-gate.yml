@@ -78,11 +78,12 @@ jobs:
 
   design:
     needs: plan
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    # 64 GB: a 1.9 M-face Ultra mesh through repair → canonicalise → shank exhausted the 32 GB standard-8 (CB08)
+    runs-on: ubicloud-standard-16-ubuntu-2204
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 6
       matrix:
         id: ${{ fromJSON(needs.plan.outputs.ids) }}
     env:
