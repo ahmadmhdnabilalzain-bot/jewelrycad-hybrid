@@ -86,7 +86,12 @@ jobs:
         run: |
           gh release download "$RESULTS" -p "phase1_rows_${RUN}_*.zip" -D /tmp/rows --clobber
           for z in /tmp/rows/*.zip; do unzip -qo "$z" -d "/tmp/rows/$(basename "$z" .zip)"; done
-          rc=0; uv run python tools/phase1_exit.py --merge /tmp/rows --out phase1 || rc=$?
+          rc=0
+          # a shard whose runner died before its upload must not read as a smaller, all-green table
+          # (with an ONLY filter, shards with no matching file upload nothing, so the count is not checked)
+          n=$(ls /tmp/rows/*.zip | wc -l)
+          if [ -z "$ONLY" ] && [ "$n" -ne 8 ]; then echo "::error::only $n of 8 shards uploaded rows"; rc=1; fi
+          uv run python tools/phase1_exit.py --merge /tmp/rows --out phase1 || rc=$?
           cp phase1/results.json "phase1_results_$RUN.json" && cp phase1/PHASE1_EXIT_TABLE.md "PHASE1_EXIT_TABLE_$RUN.md"
           gh release upload "$RESULTS" "phase1_results_$RUN.json" "PHASE1_EXIT_TABLE_$RUN.md" --clobber
           cat phase1/PHASE1_EXIT_TABLE.md >> "$GITHUB_STEP_SUMMARY"
