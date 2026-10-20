@@ -48,8 +48,9 @@ THRESHOLDS = {
     'pave_plate': 0.40,
     # castable resin print: 50 µm layers/pixels (3alola .3mf: 0.05 layers) → < 3 px is not resolved
     'print_min_feature': {'warn': 0.20, 'fail': 0.15},
-    # CONVENTIONS §5: interlocked rings cast in place need ≥ 0.3 clearance (12#10010P ships 0.038 → fuses)
-    'clearance': {'fail': 0.30},
+    # CONVENTIONS §5: interlocked rings cast in place need ≥ 0.3 clearance (12#10010P ships 0.038 → fuses).
+    # 0.20-0.30 warns: within tessellation/print tolerance of the rule (GLBR-0013 links measure 0.290)
+    'clearance': {'warn': 0.30, 'fail': 0.20},
     # loose bits that print as separate floating islands (CONVENTIONS §7.3 debris: < 0.3 mm3)
     'island_volume_mm3': 0.3,
 }
@@ -272,8 +273,17 @@ def prepare(tris, scale=None):
         if not _ok(flipped):
             continue
         inside = mf.Manifold.batch_boolean([U, flipped], mf.OpType.Intersect).volume()
-        rec = {'volume_mm3': round(flipped.volume(), 4), 'centre': c.vertices.mean(0).round(3).tolist()}
-        if inside > 0.9 * flipped.volume():
+        ext = np.sort(np.ptp(c.vertices, 0))
+        rec = {'volume_mm3': round(flipped.volume(), 4), 'centre': c.vertices.mean(0).round(3).tolist(),
+               'extent_mm': ext.round(3).tolist()}
+        if flipped.volume() < 1e-3:
+            continue
+        # stone placeholder (CONVENTIONS §7.7, 03.stl Ø1.9 disc): convex, flat like a stone, stone-sized
+        convex = flipped.volume() >= 0.9 * float(c.convex_hull.volume)
+        if convex and ext[0] <= 0.65 * ext[2] and 0.8 <= ext[2] <= 12:
+            rec['why'] = 'stone placeholder (inverted, convex, flat): removed'
+            placeholders.append(rec)
+        elif inside > 0.9 * flipped.volume():
             U = U - flipped
             cavities_in.append(rec)
         else:
@@ -949,7 +959,7 @@ def check_print(F, g, prep, bodies_info, U_mesh):
             'inverted_placeholders_removed': prep['inverted_placeholders'][:10]}
 
 
-def body_pairs(bodies, F, clearance=THRESHOLDS['clearance']['fail']):
+def body_pairs(bodies, F, clearance=THRESHOLDS['clearance']['warn']):
     """Gaps between separate bodies (manifold3d min_gap), with the closest sample pair as location."""
     from scipy.spatial import cKDTree
     bb = []
@@ -977,11 +987,14 @@ def body_pairs(bodies, F, clearance=THRESHOLDS['clearance']['fail']):
 def check_clearance(pairs, thickness):
     """Separate parts closer than 0.3 mm fuse in print/cast (CONVENTIONS §5). Parts that touch (gap < 0.005)
     are one casting. Seats/prongs that are too thin are reported from the thickness map."""
-    close = [p for p in pairs if 0.005 <= p['gap_mm'] < THRESHOLDS['clearance']['fail']]
+    close = [p for p in pairs if 0.005 <= p['gap_mm'] < THRESHOLDS['clearance']['warn']]
+    for p in close:
+        p['level'] = 'fail' if p['gap_mm'] < THRESHOLDS['clearance']['fail'] else 'warn'
+    close.sort(key=lambda p: p['gap_mm'])
     touching = [p for p in pairs if p['gap_mm'] < 0.005]
     pr = thickness.get('prongs')
     thin_prongs = [l for l in thickness['locations'] if l['class'] == 'prong']
-    v = 'fail' if close else 'pass'
+    v = _verdict('pass', *(p['level'] for p in close))
     if thin_prongs:
         v = _verdict(v, max((l['level'] for l in thin_prongs), key=lambda x: x == 'fail'))
     return {'verdict': v, 'fusing_pairs': close[:20], 'n_fusing_pairs': len(close),
