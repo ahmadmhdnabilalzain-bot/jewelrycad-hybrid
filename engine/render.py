@@ -58,8 +58,10 @@ METALS = {
     # polished forms, where one bounce shows the base colour as it is. The 18k alloy's own F0 mix (0.99, 0.78, 0.44,
     # alloy_f0 below) fixed those, but deep texture compounds its low green/red over several bounces and the mermaid
     # turned peach-pink. Between the two: the alloy's saturation (blue/red 0.46) with green/red 0.835
+    # roughness 0.03 (was 0.07): crisper highlight edges, so smooth sculpture keeps the calibrated sharpness
+    # (panther hero 0.123 -> 0.131 on white; floor 0.1287, exit round 3)
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
-                    "roughness": 0.07, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
+                    "roughness": 0.03, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
                     "world": {"white": 0.4}},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
