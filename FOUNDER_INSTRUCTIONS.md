@@ -29,8 +29,8 @@ Status key: ✅ applied · 🔄 in progress · ⏳ planned (phase) · 🔁 stand
 | 15 | 2026-10-20 | Migrate the Tripo integration V2 → V3 using the supplied SKILL.md: show the changes first, wait for confirmation, then apply and run the checklist | ✅ | tools/tripo_generate.py, PR history |
 | 16 | 2026-10-20 | Verify the workflow, code and knowledge before generating (don't jump straight to spending) | ✅ | probe stage, code review, knowledge audit |
 | 17 | 2026-10-20 | **Don't rely on anything Codex made** | 🔁 | README decision log; old-repo assessment kept only verified facts |
-| 18 | 2026-10-20 | Use Blender and CadQuery in the pipeline | ⏳ Phase 1/3b | PLAN.md tooling |
-| 19 | 2026-10-20 | **Customers are anyone**; output = **metal STL + 3DM**; the engine creates **variations** keeping the concept; **photoreal renders** from several angles before the STL; customer approval, then STL | ⏳ | PLAN.md (3b, 3c, export) |
+| 18 | 2026-10-20 | Use Blender and CadQuery in the pipeline | 🔄 | CadQuery: engine/seats.py; Blender (Cycles, bpy wheel): engine/render.py + render/scene.py |
+| 19 | 2026-10-20 | **Customers are anyone**; output = **metal STL + 3DM**; the engine creates **variations** keeping the concept; **photoreal renders** from several angles before the STL; customer approval, then STL | 🔄 | PLAN.md (3c); export: engine/export.py; renders: engine/render.py, analysis/RENDER_RESULTS.md |
 | 20 | 2026-10-20 | We're design software: never refuse a request; flag branded designs, customer proceeds at own risk; ToS/privacy must protect us worldwide | ⏳ deferred (see #21) | PLAN.md Phase 5 |
 | 21 | 2026-10-20 | Don't spend time on legal now; make the engine work first | 🔁 | — |
 | 22 | 2026-10-20 | **Tripo is the 3D engine** (sharper than Replicate); Replicate only for GPU compute if needed | 🔁 | PLAN.md Phase 0 |
