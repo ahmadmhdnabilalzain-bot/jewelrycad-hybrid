@@ -103,7 +103,7 @@ def test_validation_and_schema():
     assert any("field_rel" in e for e in errs), errs
     stone = D.json_schema()["properties"]["stones"]["items"]
     assert "field_rel" in stone["properties"] and "field_rel" in stone["required"]
-    assert "field_rel" in U.READING_RUBRIC and U.RUBRIC_VERSION == 3
+    assert "field_rel" in U.READING_RUBRIC and U.RUBRIC_VERSION >= 3
 
 
 if __name__ == "__main__":

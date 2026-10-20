@@ -897,7 +897,7 @@ def check_build(case: dict, b: Built) -> dict:
     tm = S.manifold_to_trimesh(man)
     if "id_mm" in b.truth:
         try:
-            idm = SH.measure_id(tm)
+            idm = SH.measure_id(tm, SH.BANGLE_ID_RANGE if case["piece"] == "piece.bangle" else SH.RING_ID_RANGE)
             checks["id_measured"] = round(idm, 4)
             checks["id_error"] = round(idm - b.truth["id_mm"], 4)
             checks["id_ok"] = abs(idm - b.truth["id_mm"]) <= ID_TOL
