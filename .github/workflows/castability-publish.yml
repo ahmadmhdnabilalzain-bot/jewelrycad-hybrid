@@ -1,0 +1,33 @@
+# Copies the shard artifacts of a castability-calibration run into the release `castability-calibration`, where
+# a cloud session can download them (artifact blob storage is not reachable from there). SOURCE_RUN names the run.
+name: castability-publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/builder-b-castability-proven-floors]
+    paths: [.github/workflows/castability-publish.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  SOURCE_RUN: '39428179244'
+
+jobs:
+  publish:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    steps:
+      - name: Artifacts → release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$SOURCE_RUN" -R "$GITHUB_REPOSITORY" -D art
+          ls art
+          (cd art && zip -qr "../castability-run-$SOURCE_RUN.zip" .)
+          gh release view castability-calibration -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create castability-calibration -R "$GITHUB_REPOSITORY" --title "Castability calibration reports" \
+              --notes "Shard reports of .github/workflows/castability-calibration.yml runs (issue #66)" --prerelease
+          gh release upload castability-calibration -R "$GITHUB_REPOSITORY" "castability-run-$SOURCE_RUN.zip" --clobber

@@ -12,7 +12,8 @@ on:
     paths: [.github/workflows/castability-calibration.yml]
 
 permissions:
-  contents: read
+  contents: write   # the publish job puts the reports on the release castability-calibration
+  actions: read
 
 defaults:
   run:
@@ -67,3 +68,21 @@ jobs:
             analysis/castability/out/*.png
             analysis/castability/out_repaired/*.png
           if-no-files-found: warn
+
+  publish:
+    needs: shard
+    if: always()
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    steps:
+      - name: Artifacts → release castability-calibration (reachable from cloud sessions)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -D art
+          (cd art && zip -qr "../castability-run-$RUN.zip" .)
+          gh release view castability-calibration -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create castability-calibration -R "$GITHUB_REPOSITORY" --title "Castability calibration reports" \
+              --notes "Shard reports of .github/workflows/castability-calibration.yml runs (issue #66)" --prerelease
+          gh release upload castability-calibration -R "$GITHUB_REPOSITORY" "castability-run-$RUN.zip" --clobber
