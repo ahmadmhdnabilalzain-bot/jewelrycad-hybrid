@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 22:10 UTC)
+## Status (2026-10-20, 23:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -79,7 +79,9 @@ live here. Nothing important exists only on someone's laptop.
   - ✅ Open and non-circular shanks (#70, `analysis/OPEN_SHANKS.md`): `shank.resize_shank` sizes bypass, coil,
     between-the-finger, toi-et-moi, split, double band and open cuffs with every head and terminal rigid and the
     gap kept. 62/62 resizes (B190/B193, R46, CB01/02/03/09/21, 7 synthetic families; US 5/7/9/12, cuffs by wrist)
-    within ±0.005 mm, 0 Tripo credits; wide rigid figures float up to 2.3 mm over a much bigger finger (limit 1).
+    within ±0.005 mm, 0 Tripo credits. Part 2 (#176): wide rigid figures no longer float (CB01 at US 12: gap
+    1.837 → 0.003 mm; CB03 ≤ 0.31 mm at US 5–12, ID exact ≤ 0.0033 mm), a true two-bore resize (both bores within
+    0.0003 mm) and a 0.9 mm sizing liner for body-as-shank figures (CB05 tiger, new style `shank.figure`).
   - ✅ `engine/seats.py` + stone-policy parameters: cups, cones, holes and prongs within 0.01–0.06 mm of the
     designer (`analysis/SEATS_RESULTS.md`).
   - ✅ `engine/castability.py`: 0 of 47 proven designer files fail because of a wrong check; 7/7 raw Tripo
@@ -116,13 +118,13 @@ live here. Nothing important exists only on someone's laptop.
   (22 → 16 feeders). On the designers' own filigree, thinned to 0.12, the infill comes back at their 0.287 peak.
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, regression suite (`engine/regression.py`).
-- 🔄 **No customer-facing failure + LAUNCH GATE** (ledger #50, #57): `needs_attention` became an internal
+- 🔄 **No customer-facing failure + LAUNCH GATE** (ledger #50, #57, merged in #120): `needs_attention` became an internal
   escalation (Tripo multiview, region rebuilds, alternative recipes, split into parts: `engine/escalate.py`); the
   customer sees "your design is being finalized" plus an ETA and pays only for verified files. Launch gate
   (`analysis/LAUNCH_GATE.md`, workflow `launch-gate`). First run (`analysis/launch_gate/RESULTS.md`): **FAIL**.
   Part A has 0 of 49 passing: 17 ran and escalated, and 32 have no cached mesh yet. Part B is not assembled. The
   biggest blockers are the missing meshes, then weight (fails on all 10 rings that build, #81), then non-ring jobs
-  (#90).
+  (#90). A re-run with 38 runnable designs (21 newly generated meshes, draft PR #180, #177) is in progress.
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
   - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
@@ -200,17 +202,17 @@ live here. Nothing important exists only on someone's laptop.
     model. Rubric v6 counts the grid (rows × stones per row). Blind round v6 on 16 fresh pavé pieces: **15/15** large
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** no customer-facing failure + launch gate (PR #120, #57, ready, merge pending), Phase 3b exit
-  render fixes (draft PR #166, #162), launch-gate
-  meshes (draft PR #180, #177), fine detail part 2 (draft PR #182, #76), open shanks part 2 (draft PR #176, #70), seat
-  detector (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116,
-  #69, #75).
-  Backlog: #73 items 3–4 (bombé envelope, stacked petal layers), #70 remainder (body-as-shank, two-bore
-  between-the-finger, floating rigid figures), #76 remainder (CB08 monogram), #78 remainder (pavé seats judged from
-  renders), photos + readings for the 11 launch-gate designs that have none (#181), launch-gate designs without a cached Tripo mesh (#131), the
-  engine side of the web contract (#132), factory casting reports → rules + regression cases (#133). The 27
-  launch-gate block issues (#135–#161) came from one run whose designs crashed (runner memory); the fix is on PR #120,
-  so they are re-judged when the gate re-runs.
+- 🔄 **In progress:** Phase 3b exit render fixes (draft PR #166, #162; round 6: 4/5 CATALOGUE), launch-gate meshes
+  (draft PR #180, #177; gate re-run with 38 runnable designs in progress), castability on dense lighten manifolds +
+  full-res sunflower weight (PR #186, #185, ready), pavé seat-floor check in the judge (PR #188, #78, ready), openwork
+  dome regeneration + stacked petal layers (draft PR #187, #73 items 3–4), fine detail part 2 (draft PR #182, #76),
+  seat detector (draft PR #124, #113, #67).
+  Backlog (unclaimed): multi-part pieces (#68, draft PR #118 idle since 19:18), inlays + hidden sides (#69, #75, draft
+  PR #116 idle since 20:05), #76 remainder (CB08 monogram), photos + readings for the 11 launch-gate designs that
+  have none (#181), launch-gate designs without a cached Tripo mesh (#131), the engine side of the web contract
+  (#132), factory casting reports → rules + regression cases (#133). The 27 launch-gate block issues (#135–#161) came
+  from one run whose designs crashed (runner memory); the fix landed with #120, so they are re-judged by the gate
+  re-run.
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
