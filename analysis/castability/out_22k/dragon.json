@@ -1508,9 +1508,9 @@
     }
    ],
    "n_suggested_sprues": 30,
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "reasons": [
-    "17 hot-spot feeders on one part, within the proven range of dragon 17"
+    "17 hot-spot feeders on one part, within the proven range of dragon 19"
    ]
   },
   "print": {

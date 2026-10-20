@@ -1,5 +1,5 @@
 {
- "file": "release:designer/EE1.stl",
+ "file": "/tmp/claude-0/-home-user-jewelrycad-hybrid/ceff8e82-a918-59ee-ba2e-e264354301d3/scratchpad/data/designer/EE1.stl",
  "units": "mm",
  "input_faces": 1650130,
  "degenerate_faces": 21,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 31.8
+  "seconds": 20.8
  },
  "kind": "bangle",
  "bbox_mm": [
@@ -750,14 +750,30 @@
     "15 masses need their own feeder (1 severe)",
     "48 abrupt thick-to-thin steps"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
-    "hot_feeders": 16
+    "hot_feeders": 14
    },
    "cells": 84943,
    "cell_mm": 0.3,
    "parts": 2,
-   "hot_spot_sprues_max_per_part": 16,
+   "hot_spot_sprues_max_per_part": 14,
+   "hot_spot_grid": {
+    "median": 14.0,
+    "min": 12,
+    "max": 16,
+    "counts": [
+     16,
+     13,
+     14,
+     16,
+     15,
+     14,
+     12,
+     12,
+     15
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -2122,10 +2138,10 @@
  "extremes": {
   "thickness.web_t.plate": 0.131,
   "thickness.web_area.plate": 13.388,
-  "flow.hot_feeders": 16,
+  "flow.hot_feeders": 14,
   "print.web_t.any": 0.099,
   "print.web_area.any": 6.49,
   "print.cavity_mm3": 0.0
  },
- "seconds": 848.4
+ "seconds": 735.4
 }

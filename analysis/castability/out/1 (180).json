@@ -92,7 +92,7 @@
    "reasons": [
     "1 masses need their own feeder (0 severe)"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
     "hot_feeders": 2
    },

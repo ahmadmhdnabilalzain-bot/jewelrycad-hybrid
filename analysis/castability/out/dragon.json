@@ -1,5 +1,5 @@
 {
- "file": "release:originals/dragon.stl",
+ "file": "/tmp/claude-0/-home-user-jewelrycad-hybrid/ceff8e82-a918-59ee-ba2e-e264354301d3/scratchpad/data/originals/dragon.stl",
  "units": "mm",
  "input_faces": 1099629,
  "degenerate_faces": 0,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 19.5
+  "seconds": 13.1
  },
  "kind": "ring",
  "bbox_mm": [
@@ -726,16 +726,32 @@
    "reasons": [
     "16 masses need their own feeder (0 severe)",
     "11742 abrupt thick-to-thin steps",
-    "17 hot-spot feeders on one part, within the proven range of dragon 17"
+    "19 hot-spot feeders on one part, within the proven range of dragon 19"
    ],
-   "hot_feeder_limit": 19.549999999999997,
+   "hot_feeder_limit": 21.849999999999998,
    "extremes": {
-    "hot_feeders": 17
+    "hot_feeders": 19
    },
    "cells": 31351,
    "cell_mm": 0.3,
    "parts": 1,
-   "hot_spot_sprues_max_per_part": 17,
+   "hot_spot_sprues_max_per_part": 19,
+   "hot_spot_grid": {
+    "median": 19.0,
+    "min": 16,
+    "max": 22,
+    "counts": [
+     17,
+     19,
+     16,
+     20,
+     19,
+     22,
+     19,
+     19,
+     18
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -2117,8 +2133,8 @@
   "thickness.web_t.plate": 0.117,
   "thickness.web_area.plate": 3.705,
   "thickness.shank_solid": 1.508,
-  "flow.hot_feeders": 17,
+  "flow.hot_feeders": 19,
   "print.cavity_mm3": 0.003
  },
- "seconds": 170.7
+ "seconds": 200.3
 }
