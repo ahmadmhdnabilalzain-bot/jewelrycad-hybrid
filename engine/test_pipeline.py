@@ -39,7 +39,7 @@ assert abs(target_id_mm({'eu': 54.4}) - 54.4 / np.pi) < 0.01
 # full run on the moved ring with one prong head on the block; target size = the ring's own size
 spec = [{'kind': 'prong', 'stone_d': 3.0, 'point': [0, 0, top], 'normal': [0, 0, 1], 'n_prongs': 4}]
 with tempfile.TemporaryDirectory() as d:
-    out = build_ring(moved, 7, 'gold_14k_yellow', spec, job_dir=d, design='synthetic block ring',
+    out = build_ring(moved, 7, 'gold_18k_yellow', spec, job_dir=d, design='synthetic block ring',
                      cast_points=300_000)
     rep = json.loads(Path(d, 'job_report.json').read_text())
     steps = {s['step']: s for s in rep['steps']}

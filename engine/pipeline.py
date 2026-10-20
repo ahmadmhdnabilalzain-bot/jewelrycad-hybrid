@@ -1,7 +1,7 @@
 """Phase 1 pipeline: head mesh + ring size + metal + settings → watertight metal STL, 3DM and spec sheet.
 
 usage (library):
-    out = build_ring('ring.stl', 7, 'gold_14k_yellow', settings_spec, job_dir='jobs/x')
+    out = build_ring('ring.stl', 7, 'gold_18k_yellow', settings_spec, job_dir='jobs/x')
     out['mesh'], out['stones'], out['report'], out['files']   # job_dir/job_report.json holds out['report']
 
 Steps (PLAN.md §2 steps 5–7, issue #27), each recorded in job_report.json as
@@ -267,7 +267,7 @@ def _export(job_dir, mesh, stones, meta):
     return out, {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
 
 
-def build_ring(head_mesh_or_stl, target_size, metal='gold_14k_yellow', settings_spec=None, job_dir=None,
+def build_ring(head_mesh_or_stl, target_size, metal='gold_18k_yellow', settings_spec=None, job_dir=None,
                design=None, floor=False, deliver=True, cast_points=3_000_000,
                castability=True):
     """Run the Phase 1 steps. target_size: US number or {'us'|'eu'|'uk'|'id_mm': v}; None keeps the size.
@@ -327,7 +327,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description='Run the Phase 1 pipeline on one ring STL.')
     ap.add_argument('stl')
     ap.add_argument('--us', type=float, help='target US ring size (default: keep the size)')
-    ap.add_argument('--metal', default='gold_14k_yellow')
+    ap.add_argument('--metal', default='gold_18k_yellow')
     ap.add_argument('--floor', action='store_true', help='remove photo-floor sheets (Tripo meshes)')
     ap.add_argument('--out', default='job')
     a = ap.parse_args()
