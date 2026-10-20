@@ -192,43 +192,43 @@
   {
    "name": "drop 1",
    "bodies": 1,
-   "volume_mm3": 6.64,
+   "volume_mm3": 5.67,
    "watertight": true
   },
   {
    "name": "drop 2",
    "bodies": 1,
-   "volume_mm3": 7.56,
+   "volume_mm3": 6.83,
    "watertight": true
   },
   {
    "name": "drop 3",
    "bodies": 1,
-   "volume_mm3": 8.54,
+   "volume_mm3": 8.18,
    "watertight": true
   },
   {
    "name": "drop 4",
    "bodies": 1,
-   "volume_mm3": 9.56,
+   "volume_mm3": 9.68,
    "watertight": true
   },
   {
    "name": "drop 5",
    "bodies": 1,
-   "volume_mm3": 8.54,
+   "volume_mm3": 8.18,
    "watertight": true
   },
   {
    "name": "drop 6",
    "bodies": 1,
-   "volume_mm3": 7.56,
+   "volume_mm3": 6.83,
    "watertight": true
   },
   {
    "name": "drop 7",
    "bodies": 1,
-   "volume_mm3": 6.64,
+   "volume_mm3": 5.67,
    "watertight": true
   }
  ],
@@ -254,7 +254,7 @@
   "reasons": {
    "flow": [
     "3 masses need their own feeder (0 severe)",
-    "1310 abrupt thick-to-thin steps"
+    "1294 abrupt thick-to-thin steps"
    ]
   }
  },
@@ -274,7 +274,7 @@
   "reasons": {
    "flow": [
     "3 masses need their own feeder (0 severe)",
-    "1276 abrupt thick-to-thin steps"
+    "1258 abrupt thick-to-thin steps"
    ]
   }
  },
@@ -286,12 +286,12 @@
   "manifest": "CB16_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 73.02,
-  "gold_22k_yellow": 83.86,
-  "gold_21k_yellow": 80.37,
-  "gold_14k_yellow": 61.58
+  "gold_18k_yellow": 72.96,
+  "gold_22k_yellow": 83.79,
+  "gold_21k_yellow": 80.31,
+  "gold_14k_yellow": 61.52
  },
- "silhouette_iou": 0.593,
+ "silhouette_iou": 0.653,
  "part_types": 6,
- "seconds": 156.5
+ "seconds": 183.2
 }

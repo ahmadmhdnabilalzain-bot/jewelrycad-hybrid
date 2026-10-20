@@ -219,19 +219,19 @@
   {
    "name": "s1 lacquer bar \u2026 s1 pear drop (interlocked, cast in place)",
    "bodies": 3,
-   "volume_mm3": 53.2,
+   "volume_mm3": 53.22,
    "watertight": true
   },
   {
    "name": "s2 bar \u2026 s2 pear drop (interlocked, cast in place)",
    "bodies": 4,
-   "volume_mm3": 67.14,
+   "volume_mm3": 67.17,
    "watertight": true
   },
   {
    "name": "s3 bar \u2026 s3 pear drop (interlocked, cast in place)",
    "bodies": 3,
-   "volume_mm3": 53.28,
+   "volume_mm3": 53.3,
    "watertight": true
   }
  ],
@@ -256,12 +256,12 @@
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "4 small thin tips/rims (cosmetic)",
+    "5 small thin tips/rims (cosmetic)",
     "6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "7 masses need their own feeder (0 severe)",
-    "591 abrupt thick-to-thin steps"
+    "8 masses need their own feeder (0 severe)",
+    "556 abrupt thick-to-thin steps"
    ],
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)"
@@ -288,7 +288,7 @@
    ],
    "flow": [
     "4 masses need their own feeder (0 severe)",
-    "255 abrupt thick-to-thin steps"
+    "253 abrupt thick-to-thin steps"
    ],
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)"
@@ -308,7 +308,7 @@
   "gold_21k_yellow": 29.3,
   "gold_14k_yellow": 22.45
  },
- "silhouette_iou": 0.363,
+ "silhouette_iou": 0.393,
  "part_types": 6,
- "seconds": 135.7
+ "seconds": 147.0
 }

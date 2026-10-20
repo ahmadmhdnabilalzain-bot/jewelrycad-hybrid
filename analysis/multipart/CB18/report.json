@@ -88,7 +88,7 @@
   "min_gap_mm": null,
   "reasons": {
    "flow": [
-    "9 masses need their own feeder (0 severe)"
+    "8 masses need their own feeder (0 severe)"
    ]
   }
  },
@@ -124,7 +124,7 @@
   "gold_21k_yellow": 20.46,
   "gold_14k_yellow": 15.67
  },
- "silhouette_iou": 0.467,
+ "silhouette_iou": 0.567,
  "part_types": 1,
- "seconds": 111.2
+ "seconds": 129.9
 }
