@@ -33,9 +33,9 @@ production-proven files win**. Section 6 lists every comparison.
 | `cuts_mm_carat.csv` | 258 | mm ↔ carat for 12 cuts; weight-estimation factors (ct/mm³); girdle correction factors |
 | `cut_proportions.csv` | 184 | L:W, table %, depth %, crown/pavilion angles and depths, girdle and culet grades, coloured-gem pavilion angle by refractive index |
 | `calibrated_sizes.csv` | 168+ | melee sieve chart (sieve ↔ mm ↔ ct ↔ stones/ct), calibrated melee, tolerances; coloured calibrated sizes, specific gravities and lab-grown rows when present |
-| `settings_prong_bezel.csv` | 126+ | prong/claw, V-tip, basket, gallery, bezel, half-bezel, tube, cluster, halo, tension; allowances and shrinkage |
-| `settings_pave_channel.csv` | 136+ | bead/French/micro pavé, channel, bar, invisible, flush/gypsy, seat-cutter parameters, castability floors |
-| `vs_designer_files.csv` | 38 | research vs our measured designer files: AGREES / CONFLICTS / NEW, plus the rule the engine uses |
+| `settings_prong_bezel.csv` | 182 | prong/claw, V-tip, basket, gallery, bezel, half-bezel, tube, cluster, halo, tension; allowances and shrinkage |
+| `settings_pave_channel.csv` | 143 | bead/French/micro pavé, channel, bar, invisible, flush/gypsy, seat-cutter parameters, castability floors |
+| `vs_designer_files.csv` | 40 | research vs our measured designer files: AGREES / CONFLICTS / NEW, plus the rule the engine uses |
 | `check_tables.py` | | table self-check |
 
 The settings tables have a `cad_or_bench` column: **CAD** = the model must provide it; **BENCH** = the
@@ -143,15 +143,17 @@ number, the designer number is used and marked ⟵ designer (§6).
 | Item | Engine default | Rows |
 |---|---|---|
 | Prong Ø | ≤ 1.6 mm stones: 0.55–0.62 (waist ≥ 0.5) ⟵ designer · 3–6 mm: **0.2 × D** (bands 0.60 / 0.70 / 0.84 / 1.07) ⟵ designer · ≥ 10 mm centre: 0.13–0.15 × W | SPB-033…043, VS-05…07 |
-| Absolute floor | 0.5 mm anywhere (Formlabs, Orchid, 3DPrintMap) | SPB-040…042 |
+| Absolute floor | 0.5 mm at the waist (Formlabs, Orchid, 3DPrintMap); Stuller CAD standard 0.45 (H) | SPB-040…042, SPB-158 |
 | Position | round: prong centre **on the girdle outline**; princess: centre 0.6 out on the diagonal, tangent to the corner ⟵ designer | VS-08, VS-09 |
-| Bearing (seat) into the prong | 40–50 % of the prong thickness (GIA, H). Others cap it at ⅓ (Rio Grande, Ganoksin); 60 % for soft stones (forum). **Cut by the setter**, unless the head is pre-notched (Tru-Seat 40 %) | SPB-001…014 |
+| Bearing (seat) into the prong | 40–50 % of the prong thickness (GIA, H). Others cap it at ⅓ (Rio Grande, Ganoksin) or 25 % with a 0.15 girdle overlap (Stuller CAD standard); 60 % for soft stones (forum). Designers centre round prongs on the girdle (≈ 50 %). **Cut by the setter**, unless the head is pre-notched (Tru-Seat 40 %) | SPB-001…014 |
 | Bearing angle | 90° bur on rounds; 70° / 45° on fancies | SPB-015, SPB-016 |
 | Length (CAD) | small stones: 0.6–1.0 above the seat ⟵ designer · fancy: ≥ 1.5 above the bearing · princess pendant: 0.47 × D above the upper gallery. **Leave long** | SPB-029…031, VS-10, VS-11 |
 | Finished tip (BENCH) | 75–85 % of table height, covering 33–50 % of the crown (GIA); never above the table | SPB-022…027 |
 | Prong angle | 70–80° | SPB-022 |
 | Count | 4 or 6; marquise 2 V + 4 claws; pear 1 V at the point + 2–4; princess 4 corners (V optional) | SPB-062…067 |
-| Double prongs | each prong Ø ≤ ½ of the corner-facet length | SPB-044 |
+| Double prongs | each prong Ø ≤ ½ of the corner-facet length, ≥ 1.0 wide; 4 split prongs = 8 tines | SPB-044, SPB-169, SPB-170 |
+| 6 prongs | equal 60° spacing; used above 0.5–1 ct (conflict) | SPB-127…129 |
+| Pre-made heads (reference) | 4-prong 6.5 mm: 8.6 tall, top 6.6; 6-prong 4.1 mm: 6.66 tall, top 5.5 (Otto Frei, Stuller) | SPB-130…156 |
 
 ### 3.2 Basket, gallery, head
 
@@ -162,6 +164,9 @@ number, the designer number is used and marked ⟵ designer (§6).
 - **Light hole:** 0.35–0.5 × D in baskets (designer); no research number.
 - **Reference head:** a 1 ct (6.5 mm) round head is about 5.5 tall, 6.4 wide at the top and 4.7 at the
   bottom (Stuller, Otto Frei).
+- **Cathedral:** the arch rises 2.0–4.5 above the shank (2.5 for active wearers); the stone sits 4–8
+  above the finger. This agrees with our solitaire heads at 3.8–8.5 (L).
+- **Light holes:** ≥ 0.4 mm absolute (Stuller), so they don't fill in casting.
 
 ### 3.3 Bezel, half-bezel, tube
 
@@ -240,7 +245,7 @@ number, the designer number is used and marked ⟵ designer (§6).
 | Through-bores, light holes, gallery clearance, culet ≥ 0.8 above the finger | Opens the pavé holes to 0.75 D with a cone or Krause bur where needed |
 | Pavé bead pins (Ø0.45–0.60, tall); grain/bead layout and spacing | Raises, pushes and rounds the beads; French/bright cuts; burnishes flush and bezel settings |
 | Bezel and tube walls at full height; tube seat 0.15 below the lip | Pushes or burnishes the wall over ≥ 10 % of the crown |
-| Clean-up allowance: about +0.1 on finished faces (Orchid, L) | Polishing removes it |
+| Clean-up allowance: +0.1 (Orchid, L) to 0.2 (Stuller CAD standard); "1 mm becomes 0.7" (Stuller blog) | Polishing removes it |
 | **Nominal size, not pre-scaled for shrinkage** ⟵ designer | The factory sets the print/cast scale (+1.2–3 % direct resin; 6–12 % through rubber moulds) |
 | **No stones in the metal STL** (they go on their own 3DM layer) | Buys stones by mm; calibrated melee ±0.05; invisible ±0.02 |
 
@@ -248,7 +253,7 @@ number, the designer number is used and marked ⟵ designer (§6).
 
 - Factory defaults of the MatrixGold, RhinoGold and RhinoArtisan cutter and pavé tools. Their docs list
   parameter names only; the RhinoArtisan numbers in the CSV are tutorial values.
-- Bar-setting dimensions; invisible-setting groove depth; a published bead-size-by-stone-size table.
+- Bar-setting dimensions (only product-listing sizes and a 0.1–0.2 stone gap were found); invisible-setting groove depth; a published bead-size-by-stone-size table.
 - GIA % limits per girdle grade (the AGS bands are used); baguette and step-cut proportions; step counts.
 - Any source for "model the seat 0.05–0.1 under the stone". The only numeric source says **over**
   (+0.05–0.12, L). The designer files (0 / −0.05) decide it.
@@ -258,7 +263,7 @@ number, the designer number is used and marked ⟵ designer (§6).
 
 Compared with `analysis/CONVENTIONS.md` §3 and `analysis/pairs/GROUP_*.md`. Full rows, with research
 row ids and the engine rule for each, are in `vs_designer_files.csv`.
-**19 AGREES · 13 CONFLICTS · 6 NEW.** Every conflict is resolved for the designer files (founder rule).
+**20 AGREES · 15 CONFLICTS · 5 NEW.** Every conflict is resolved for the designer files (founder rule).
 
 | # | Rule | Designer files | Research | Verdict → engine |
 |---|---|---|---|---|
@@ -269,7 +274,7 @@ row ids and the engine rule for each, are in `vs_designer_files.csv`.
 | VS-05 | Prong, stones ≤ 1.6 | 0.55–0.62 | ≥ 0.5 | AGREES |
 | VS-06 | Prong, 3–6 mm | 0.17–0.21 × D | ≈ 0.15 × D (L) | **CONFLICTS** → 0.2 × D |
 | VS-07 | Prong, ≥ 10 mm centre | Ø1.5 | ≈ 1.2 | AGREES |
-| VS-08 | Round prong position | centres on the girdle | bearing 40–50 % | AGREES |
+| VS-08 | Round prong position | centres on the girdle | GIA 40–50 %; Stuller ≤ 25 % / 0.15 overlap | **CONFLICTS** → on the girdle (= GIA) |
 | VS-09 | Princess corner | round prong tangent 0.6 out | V-prong at corners | **CONFLICTS** → tangent round prong |
 | VS-10 | Prong above seat, melee | 0.6–1.0 | ≥ 1.0 above the girdle | **CONFLICTS** → 0.6–1.0 |
 | VS-11 | Prong rise, centre | 0.47 × D | finished 75–85 % of table | NEW (as-cast vs finished) |
@@ -277,9 +282,9 @@ row ids and the engine rule for each, are in `vs_designer_files.csv`.
 | VS-13 | Gallery rails | 0.8–1.3 | ≥ ⅓ pavilion depth, ≈ 1.0 | AGREES |
 | VS-14 | Top frame | D − 0.3 | 0.2–0.3 clear of the pavilion | AGREES |
 | VS-15 | Culet above finger | ≥ 0.8 | ≈ 1.0, min 0.5 | AGREES |
-| VS-16 | Basket light hole | 0.35–0.5 D | none | NEW |
+| VS-16 | Basket light hole | 0.35–0.5 D | 0.67–0.79 D (L); ≥ 0.4 mm (Stuller) | **CONFLICTS** → 0.35–0.5 D, ≥ 0.4 mm |
 | VS-17 | Tube wall | 0.4–0.5 → 0.25 | 0.3–0.5; OD ≥ D + 0.5 | AGREES |
-| VS-18 | Melee bezel wall | ≈ 0.33 | 0.5–0.8 (≥ 0.75 small cast) | **CONFLICTS** → 0.33 (flag for casting feedback) |
+| VS-18 | Melee bezel wall | ≈ 0.33 | ≥ 0.45 Stuller; 0.5–0.8 (≥ 0.75 small cast) | **CONFLICTS** → 0.33 (flag for casting feedback) |
 | VS-19 | Large collet wall | 0.8 | 0.5–0.8 | AGREES |
 | VS-20 | Pavé gap | 0.05 (0.05–0.15 curved) | ≥ 0.15; pitch D + 0.2 | **CONFLICTS** → D + 0.05 |
 | VS-21 | Pavé bead Ø | 0.43–0.65 | 0.40–0.50 | AGREES |
@@ -300,9 +305,11 @@ row ids and the engine rule for each, are in `vs_designer_files.csv`.
 | VS-36 | Shrinkage pre-scale | nominal size | +1.2–12 % | **CONFLICTS** → nominal; the factory scales |
 | VS-37 | Melee snap sizes | 0.9–2.0 | sieve list | AGREES |
 | VS-38 | Tube seat below the lip | 0.15 | bearing ≥ 50 % of crown | AGREES |
+| VS-39 | Head height above finger | 3.8–8.5 | stone 4–8 above the finger | AGREES |
+| VS-40 | Prong floor | waist ≥ 0.51 | 0.45 Stuller, 0.5 Formlabs | AGREES |
 
-**What the conflicts tell us.** Our designers build **heavier prongs** (0.2 × D, not 0.15) but
-**tighter, thinner pavé and melee bezels** than the setting literature recommends: gap 0.05, wall 0.33,
+**What the conflicts tell us.** Our designers build **heavier prongs** (0.2 × D, not 0.15) and **deeper bearings** (round prongs centred on the
+girdle, where Stuller caps the seat at 25 %), but **tighter, thinner pavé and melee bezels** than the setting literature recommends: gap 0.05, wall 0.33,
 bead 0.35, rail 0.2. Those small-feature numbers are at the edge of what casts (Formlabs' 0.3 "may
 fail" line). They stay as the engine's floors under the founder rule. They are the first thing to
 revisit if the factory reports casting or setting failures.
