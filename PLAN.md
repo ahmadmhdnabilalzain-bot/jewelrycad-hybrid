@@ -102,6 +102,25 @@ already measured the designer sprue rules from file 122.
 
 ## 3. Phases, each with an exit test
 
+> **How the engine is trusted on ANY design (ledger #49):**
+> - **Building blocks:** the engine is built from a finite set of building blocks, and coverage is measured per block
+>   (`analysis/COVERAGE.md`).
+> - **Free synthetic tests** with known answers exercise every step except Tripo.
+> - **Tripo is paid once per design** (cache), plus a small stratified hard benchmark of about 40–50 designs.
+> - **Every customer job self-verifies before delivery** (judge, castability, size, weight); on failure it escalates
+>   through targeted strategies until it passes. It is never delivered broken and never shown to the customer as a
+>   failure (ledger #50).
+> - **The only allowed rejection is photo QUALITY** (photo gate: resolution, blur, occlusion, worn or partial views),
+>   with a precise request for a better or extra photo.
+> - **Launch gate:** zero failures on the stratified hard benchmark and on a fresh never-seen complex set. Launch is
+>   decided by this gate, not the calendar.
+> - **Hard real jobs become regression tests automatically.**
+>
+> **Difficulty bar (founder, ledger #48):** customer photos are complex designs from any brand. The training
+> mermaid ring is the MINIMUM difficulty. Every exit test must include the complex benchmark (`bench-complex-v1`):
+> figurative, freeform pavé, lattice/filigree, and brand-style pieces. Passing only simple solitaires does not
+> pass a phase.
+
 ### Phase 0: quality ceiling of image-to-3D (≈1 week) **← do first, it is the riskiest assumption**
 - **Tripo is the image-to-3D engine** (founder decision: it is sharper than the Replicate-hosted models they
   tried). Replicate is only a GPU-compute option, e.g. for renders.
@@ -174,6 +193,10 @@ AI quality:
 - The chosen variation re-enters the pipeline at step 3.
 - **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
+- **Status (2026-10-20):** `engine/variations.py` built (plan → concept images → image-to-3D hand-off,
+  `run_job`/`choose`). First calibration: **5/10 sets** (25/30 variations) with Tripo `banana` at 5 credits
+  per image (100 credits spent). The 4 failure causes are fixed in code and await a ≈ 25-credit re-run;
+  castability after the 3D steps is not measured yet. See `analysis/VARIATIONS_RESULTS.md`.
 
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
@@ -195,6 +218,9 @@ AI quality:
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
+- **Status:** the app is in `web/` (flow, Stripe test mode, Vercel Blob, Playwright smoke tests in CI). It talks
+  to the engine through `web/ENGINE_CONTRACT.md` (`job.yml` inputs and callbacks) and runs a mock engine until then.
+  Deployment steps and secrets: `web/ENV.md`.
 - **Exit:** a stranger completes a paid order and receives files that pass every castability check.
 
 ### Phase 6: castability without a test factory (founder decision 2026-10-20: no test factory is available)
