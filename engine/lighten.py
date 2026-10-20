@@ -552,8 +552,8 @@ def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail
         ch["min_wall_mm"] = round(float(dist.min()), 3)
         # vertex spacing of the cavity is ≤ pitch, so the true surface clearance is ≥ dist − pitch
         ch["visible_unchanged"] = bool(dist.min() >= min(wall, rail) - f.pitch * 0.5)
-    ch["bodies_in"] = len(f.man.decompose())
-    ch["bodies_out"] = len(out.decompose())
+    ch["bodies_in"] = n_solids(f.man)
+    ch["bodies_out"] = n_solids(out)
     if f.verdict_in is None:
         f.verdict_in = castability_verdict(f.man)
     cv = castability_verdict(out) if not cavity.is_empty() else dict(f.verdict_in)
@@ -566,6 +566,11 @@ def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail
     ch["passed"] = bool(ch["manifold"] and ch["visible_unchanged"] and ch["bodies_out"] <= ch["bodies_in"]
                         and not cv["regression"])
     return ch
+
+
+def n_solids(man: m3d.Manifold) -> int:
+    """Separate metal bodies (inner void shells, which have negative volume, are not bodies)."""
+    return sum(1 for p in man.decompose() if p.volume() >= 0)
 
 
 def _drop_specks(man: m3d.Manifold, n_bodies: int) -> tuple[m3d.Manifold, float]:
@@ -610,7 +615,7 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     else:
         raise ValueError(f"unknown strategy {strategy!r}; use one of {STRATEGIES}")
     out = f.man - cavity if not cavity.is_empty() else f.man
-    out, specks = _drop_specks(out, len(f.man.decompose()))
+    out, specks = _drop_specks(out, n_solids(f.man))
     params["specks_dropped_mm3"] = round(specks, 4)
     vin = f.man.volume()
     ch = _checks(f, cavity, out, wall, rail)
