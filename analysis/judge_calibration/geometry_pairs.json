@@ -1,0 +1,8155 @@
+[
+{
+"a": "rg154~deg1.0",
+"b": "rg154",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.914,
+"scores": {
+"silhouette": 0.9179,
+"d2": 0.8798,
+"proportions": 0.8706,
+"symmetry": 0.8704,
+"openwork": 0.9334
+},
+"notes": []
+},
+{
+"a": "rg154~deg2.0",
+"b": "rg154",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.8092,
+"scores": {
+"silhouette": 0.8024,
+"d2": 0.82,
+"proportions": 0.7035,
+"symmetry": 0.8546,
+"openwork": 0.8521
+},
+"notes": []
+},
+{
+"a": "rg158~deg1.0",
+"b": "rg158",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9194,
+"scores": {
+"silhouette": 0.9213,
+"d2": 0.853,
+"proportions": 0.9493,
+"symmetry": 0.9954,
+"openwork": 0.9283
+},
+"notes": []
+},
+{
+"a": "rg158~deg2.0",
+"b": "rg158",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.859,
+"scores": {
+"silhouette": 0.9113,
+"d2": 0.7523,
+"proportions": 0.8547,
+"symmetry": 0.917,
+"openwork": 0.8089
+},
+"notes": []
+},
+{
+"a": "rg168~deg1.0",
+"b": "rg168",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9479,
+"scores": {
+"silhouette": 0.9581,
+"d2": 0.7917,
+"proportions": 0.8966,
+"symmetry": 0.976,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg168~deg2.0",
+"b": "rg168",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.8661,
+"scores": {
+"silhouette": 0.9066,
+"d2": 0.6025,
+"proportions": 0.815,
+"symmetry": 0.971,
+"openwork": 0.9034
+},
+"notes": []
+},
+{
+"a": "rg173~deg1.0",
+"b": "rg173",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9382,
+"scores": {
+"silhouette": 0.9415,
+"d2": 0.806,
+"proportions": 0.9174,
+"symmetry": 0.8842,
+"openwork": 0.9838
+},
+"notes": []
+},
+{
+"a": "rg173~deg2.0",
+"b": "rg173",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.8821,
+"scores": {
+"silhouette": 0.8896,
+"d2": 0.7117,
+"proportions": 0.7443,
+"symmetry": 0.9718,
+"openwork": 0.9724
+},
+"notes": []
+},
+{
+"a": "rg180~deg1.0",
+"b": "rg180",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9075,
+"scores": {
+"silhouette": 0.9293,
+"d2": 0.6311,
+"proportions": 0.8197,
+"symmetry": 0.9424,
+"openwork": 0.9925
+},
+"notes": []
+},
+{
+"a": "rg180~deg2.0",
+"b": "rg180",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.8061,
+"scores": {
+"silhouette": 0.8197,
+"d2": 0.5135,
+"proportions": 0.7314,
+"symmetry": 0.9398,
+"openwork": 0.9058
+},
+"notes": []
+},
+{
+"a": "rg188~deg1.0",
+"b": "rg188",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9033,
+"scores": {
+"silhouette": 0.8973,
+"d2": 0.8199,
+"proportions": 0.7935,
+"symmetry": 0.9994,
+"openwork": 0.9778
+},
+"notes": []
+},
+{
+"a": "rg188~deg2.0",
+"b": "rg188",
+"label": "same",
+"family": "rosegold",
+"verdict": "different",
+"score": 0.5997,
+"scores": {
+"silhouette": 0.6484,
+"d2": 0.7357,
+"proportions": 0.4166,
+"symmetry": 0.9184,
+"openwork": 0.5341
+},
+"notes": [
+"proportions differs (0.42)"
+]
+},
+{
+"a": "rg190~deg1.0",
+"b": "rg190",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9031,
+"scores": {
+"silhouette": 0.8873,
+"d2": 0.9636,
+"proportions": 0.8363,
+"symmetry": 0.8644,
+"openwork": 0.9316
+},
+"notes": []
+},
+{
+"a": "rg190~deg2.0",
+"b": "rg190",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.8037,
+"scores": {
+"silhouette": 0.826,
+"d2": 0.9567,
+"proportions": 0.6945,
+"symmetry": 0.5034,
+"openwork": 0.7519
+},
+"notes": []
+},
+{
+"a": "rg193~deg1.0",
+"b": "rg193",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.9316,
+"scores": {
+"silhouette": 0.9129,
+"d2": 0.955,
+"proportions": 0.8122,
+"symmetry": 0.8286,
+"openwork": 0.9949
+},
+"notes": []
+},
+{
+"a": "rg193~deg2.0",
+"b": "rg193",
+"label": "same",
+"family": "rosegold",
+"verdict": "match",
+"score": 0.8873,
+"scores": {
+"silhouette": 0.8701,
+"d2": 0.9324,
+"proportions": 0.6653,
+"symmetry": 0.9198,
+"openwork": 0.9751
+},
+"notes": []
+},
+{
+"a": "rg230~deg1.0",
+"b": "rg230",
+"label": "same",
+"family": "rosegold",
+"verdict": "partial",
+"score": 0.7325,
+"scores": {
+"silhouette": 0.7334,
+"d2": 0.8306,
+"proportions": 0.532,
+"symmetry": 0.1532,
+"openwork": 0.7651
+},
+"notes": [
+"symmetry differs (0.15)"
+]
+},
+{
+"a": "rg230~deg2.0",
+"b": "rg230",
+"label": "same",
+"family": "rosegold",
+"verdict": "partial",
+"score": 0.7207,
+"scores": {
+"silhouette": 0.7498,
+"d2": 0.7344,
+"proportions": 0.4285,
+"symmetry": 0.4866,
+"openwork": 0.7651
+},
+"notes": [
+"proportions differs (0.43)",
+"symmetry differs (0.49)"
+]
+},
+{
+"a": "ring008~deg1.0",
+"b": "ring008",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9123,
+"scores": {
+"silhouette": 0.9541,
+"d2": 0.8757,
+"proportions": 0.8216,
+"symmetry": 0.796,
+"openwork": 0.8851
+},
+"notes": []
+},
+{
+"a": "ring008~deg2.0",
+"b": "ring008",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.8216,
+"scores": {
+"silhouette": 0.9222,
+"d2": 0.8134,
+"proportions": 0.6041,
+"symmetry": 0.7338,
+"openwork": 0.7291
+},
+"notes": []
+},
+{
+"a": "ring021~deg1.0",
+"b": "ring021",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9142,
+"scores": {
+"silhouette": 0.9305,
+"d2": 0.6611,
+"proportions": 0.8666,
+"symmetry": 0.4758,
+"openwork": 0.9874
+},
+"notes": [
+"symmetry differs (0.48)"
+]
+},
+{
+"a": "ring021~deg2.0",
+"b": "ring021",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.8745,
+"scores": {
+"silhouette": 0.9042,
+"d2": 0.5389,
+"proportions": 0.7233,
+"symmetry": 0.508,
+"openwork": 0.9874
+},
+"notes": []
+},
+{
+"a": "rg112~deg1.0",
+"b": "rg112",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9406,
+"scores": {
+"silhouette": 0.9353,
+"d2": 0.7933,
+"proportions": 0.9361,
+"symmetry": 0.8984,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg112~deg2.0",
+"b": "rg112",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.8993,
+"scores": {
+"silhouette": 0.8737,
+"d2": 0.6787,
+"proportions": 0.9456,
+"symmetry": 0.8258,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "fivestone~deg1.0",
+"b": "fivestone",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9768,
+"scores": {
+"silhouette": 0.9768,
+"d2": 0.9619,
+"proportions": 0.9222,
+"symmetry": 0.9426,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "fivestone~deg2.0",
+"b": "fivestone",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9415,
+"scores": {
+"silhouette": 0.9365,
+"d2": 0.9051,
+"proportions": 0.827,
+"symmetry": 0.912,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "adcad323~deg1.0",
+"b": "adcad323",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9554,
+"scores": {
+"silhouette": 0.9706,
+"d2": 0.9683,
+"proportions": 0.9251,
+"symmetry": 0.9784,
+"openwork": 0.9358
+},
+"notes": []
+},
+{
+"a": "adcad323~deg2.0",
+"b": "adcad323",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9204,
+"scores": {
+"silhouette": 0.9398,
+"d2": 0.9459,
+"proportions": 0.828,
+"symmetry": 0.9402,
+"openwork": 0.9103
+},
+"notes": []
+},
+{
+"a": "stark~deg1.0",
+"b": "stark",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9559,
+"scores": {
+"silhouette": 0.9502,
+"d2": 0.9109,
+"proportions": 0.8974,
+"symmetry": 0.9594,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "stark~deg2.0",
+"b": "stark",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9253,
+"scores": {
+"silhouette": 0.9326,
+"d2": 0.776,
+"proportions": 0.8137,
+"symmetry": 0.9306,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "r46~deg1.0",
+"b": "r46",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.8421,
+"scores": {
+"silhouette": 0.7514,
+"d2": 0.8194,
+"proportions": 0.8509,
+"symmetry": 0.0,
+"openwork": 0.9979
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "r46~deg2.0",
+"b": "r46",
+"label": "same",
+"family": "classic",
+"verdict": "partial",
+"score": 0.7326,
+"scores": {
+"silhouette": 0.6008,
+"d2": 0.7677,
+"proportions": 0.6994,
+"symmetry": 0.0,
+"openwork": 0.9517
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "dragon~deg1.0",
+"b": "dragon",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9729,
+"scores": {
+"silhouette": 0.955,
+"d2": 0.9796,
+"proportions": 0.9745,
+"symmetry": 0.9168,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "dragon~deg2.0",
+"b": "dragon",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9664,
+"scores": {
+"silhouette": 0.9496,
+"d2": 0.9613,
+"proportions": 0.9542,
+"symmetry": 0.897,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "mermaid~deg1.0",
+"b": "mermaid",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9396,
+"scores": {
+"silhouette": 0.9433,
+"d2": 0.9796,
+"proportions": 0.946,
+"symmetry": 0.944,
+"openwork": 0.9181
+},
+"notes": []
+},
+{
+"a": "mermaid~deg2.0",
+"b": "mermaid",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9314,
+"scores": {
+"silhouette": 0.9319,
+"d2": 0.9835,
+"proportions": 0.8721,
+"symmetry": 0.9046,
+"openwork": 0.9331
+},
+"notes": []
+},
+{
+"a": "panther~deg1.0",
+"b": "panther",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9592,
+"scores": {
+"silhouette": 0.9497,
+"d2": 0.9469,
+"proportions": 0.8965,
+"symmetry": 0.8118,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "panther~deg2.0",
+"b": "panther",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9359,
+"scores": {
+"silhouette": 0.9308,
+"d2": 0.9172,
+"proportions": 0.7879,
+"symmetry": 0.5884,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "pavedome~deg1.0",
+"b": "pavedome",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9773,
+"scores": {
+"silhouette": 0.9627,
+"d2": 0.9764,
+"proportions": 0.9834,
+"symmetry": 0.9532,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "pavedome~deg2.0",
+"b": "pavedome",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9528,
+"scores": {
+"silhouette": 0.9277,
+"d2": 0.9571,
+"proportions": 0.9323,
+"symmetry": 0.9592,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "scrollband~deg1.0",
+"b": "scrollband",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9621,
+"scores": {
+"silhouette": 0.9576,
+"d2": 0.9806,
+"proportions": 0.8635,
+"symmetry": 0.9532,
+"openwork": 0.9964
+},
+"notes": []
+},
+{
+"a": "scrollband~deg2.0",
+"b": "scrollband",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9314,
+"scores": {
+"silhouette": 0.9388,
+"d2": 0.9621,
+"proportions": 0.669,
+"symmetry": 0.767,
+"openwork": 0.9964
+},
+"notes": []
+},
+{
+"a": "sunflower~deg1.0",
+"b": "sunflower",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9377,
+"scores": {
+"silhouette": 0.9193,
+"d2": 0.943,
+"proportions": 0.8373,
+"symmetry": 0.765,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "sunflower~deg2.0",
+"b": "sunflower",
+"label": "same",
+"family": "figurative",
+"verdict": "match",
+"score": 0.9194,
+"scores": {
+"silhouette": 0.9113,
+"d2": 0.9378,
+"proportions": 0.6993,
+"symmetry": 0.4954,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.50)"
+]
+},
+{
+"a": "crossrod~deg1.0",
+"b": "crossrod",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9453,
+"scores": {
+"silhouette": 0.9027,
+"d2": 0.985,
+"proportions": 0.9732,
+"symmetry": 0.9086,
+"openwork": 0.9937
+},
+"notes": []
+},
+{
+"a": "crossrod~deg2.0",
+"b": "crossrod",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9341,
+"scores": {
+"silhouette": 0.8898,
+"d2": 0.9816,
+"proportions": 0.9522,
+"symmetry": 0.9084,
+"openwork": 0.9862
+},
+"notes": []
+},
+{
+"a": "earring122~deg1.0",
+"b": "earring122",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.956,
+"scores": {
+"silhouette": 0.9253,
+"d2": 0.9863,
+"proportions": 0.9472,
+"symmetry": 0.9666,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "earring122~deg2.0",
+"b": "earring122",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9464,
+"scores": {
+"silhouette": 0.9215,
+"d2": 0.9871,
+"proportions": 0.8696,
+"symmetry": 0.9148,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "glbr0013~deg1.0",
+"b": "glbr0013",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.8838,
+"scores": {
+"silhouette": 0.7946,
+"d2": 0.8927,
+"proportions": 0.9748,
+"symmetry": 0.804,
+"openwork": 0.9991
+},
+"notes": []
+},
+{
+"a": "glbr0013~deg2.0",
+"b": "glbr0013",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.8381,
+"scores": {
+"silhouette": 0.7132,
+"d2": 0.9013,
+"proportions": 0.9207,
+"symmetry": 0.76,
+"openwork": 0.9976
+},
+"notes": []
+},
+{
+"a": "glbr0020~deg1.0",
+"b": "glbr0020",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9526,
+"scores": {
+"silhouette": 0.9167,
+"d2": 0.9747,
+"proportions": 0.9675,
+"symmetry": 0.5564,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "glbr0020~deg2.0",
+"b": "glbr0020",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.8896,
+"scores": {
+"silhouette": 0.8005,
+"d2": 0.9697,
+"proportions": 0.9234,
+"symmetry": 0.5692,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "glbr0031~deg1.0",
+"b": "glbr0031",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.929,
+"scores": {
+"silhouette": 0.8788,
+"d2": 0.96,
+"proportions": 0.9757,
+"symmetry": 0.6116,
+"openwork": 0.9868
+},
+"notes": []
+},
+{
+"a": "glbr0031~deg2.0",
+"b": "glbr0031",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9013,
+"scores": {
+"silhouette": 0.8705,
+"d2": 0.9441,
+"proportions": 0.9471,
+"symmetry": 0.4992,
+"openwork": 0.9232
+},
+"notes": [
+"symmetry differs (0.50)"
+]
+},
+{
+"a": "gpd0006~deg1.0",
+"b": "gpd0006",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9485,
+"scores": {
+"silhouette": 0.917,
+"d2": 0.9755,
+"proportions": 0.9943,
+"symmetry": 0.8392,
+"openwork": 0.9766
+},
+"notes": []
+},
+{
+"a": "gpd0006~deg2.0",
+"b": "gpd0006",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9089,
+"scores": {
+"silhouette": 0.8886,
+"d2": 0.9331,
+"proportions": 0.9726,
+"symmetry": 0.6626,
+"openwork": 0.9133
+},
+"notes": []
+},
+{
+"a": "neck10010~deg1.0",
+"b": "neck10010",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.9077,
+"scores": {
+"silhouette": 0.8978,
+"d2": 0.9414,
+"proportions": 0.9783,
+"symmetry": 0.9522,
+"openwork": 0.8896
+},
+"notes": []
+},
+{
+"a": "neck10010~deg2.0",
+"b": "neck10010",
+"label": "same",
+"family": "nonring",
+"verdict": "match",
+"score": 0.8851,
+"scores": {
+"silhouette": 0.8608,
+"d2": 0.9298,
+"proportions": 0.9484,
+"symmetry": 0.9788,
+"openwork": 0.8896
+},
+"notes": []
+},
+{
+"a": "stark175",
+"b": "stark",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9996,
+"scores": {
+"silhouette": 0.9995,
+"d2": 0.9986,
+"proportions": 0.9999,
+"symmetry": 0.9992,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "stark185",
+"b": "stark",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9988,
+"scores": {
+"silhouette": 0.9984,
+"d2": 0.9993,
+"proportions": 0.9964,
+"symmetry": 0.9978,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "stark205",
+"b": "stark",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9996,
+"scores": {
+"silhouette": 0.9995,
+"d2": 0.9983,
+"proportions": 0.9999,
+"symmetry": 0.999,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "stark215",
+"b": "stark",
+"label": "same",
+"family": "classic",
+"verdict": "match",
+"score": 0.9984,
+"scores": {
+"silhouette": 0.9979,
+"d2": 0.9982,
+"proportions": 0.9964,
+"symmetry": 0.9996,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg154",
+"b": "rg158",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6887,
+"scores": {
+"silhouette": 0.6005,
+"d2": 0.9356,
+"proportions": 0.8497,
+"symmetry": 0.4498,
+"openwork": 0.6997
+},
+"notes": [
+"symmetry differs (0.45)"
+]
+},
+{
+"a": "rg154",
+"b": "rg168",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.618,
+"scores": {
+"silhouette": 0.3296,
+"d2": 0.8641,
+"proportions": 0.8219,
+"symmetry": 0.7162,
+"openwork": 0.9487
+},
+"notes": [
+"silhouette differs (0.33)"
+]
+},
+{
+"a": "rg154",
+"b": "rg173",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6989,
+"scores": {
+"silhouette": 0.5399,
+"d2": 0.9337,
+"proportions": 0.9175,
+"symmetry": 0.9722,
+"openwork": 0.8128
+},
+"notes": []
+},
+{
+"a": "rg154",
+"b": "rg180",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.635,
+"scores": {
+"silhouette": 0.3729,
+"d2": 0.9527,
+"proportions": 0.8655,
+"symmetry": 0.7078,
+"openwork": 0.889
+},
+"notes": [
+"silhouette differs (0.37)"
+]
+},
+{
+"a": "rg154",
+"b": "rg188",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7202,
+"scores": {
+"silhouette": 0.6265,
+"d2": 0.9064,
+"proportions": 0.9161,
+"symmetry": 0.798,
+"openwork": 0.7489
+},
+"notes": []
+},
+{
+"a": "rg154",
+"b": "rg190",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6461,
+"scores": {
+"silhouette": 0.4735,
+"d2": 0.9265,
+"proportions": 0.8469,
+"symmetry": 0.6952,
+"openwork": 0.7735
+},
+"notes": [
+"silhouette differs (0.47)"
+]
+},
+{
+"a": "rg154",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7826,
+"scores": {
+"silhouette": 0.7222,
+"d2": 0.7434,
+"proportions": 0.9609,
+"symmetry": 0.9954,
+"openwork": 0.8368
+},
+"notes": []
+},
+{
+"a": "rg154",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.756,
+"scores": {
+"silhouette": 0.5673,
+"d2": 0.9402,
+"proportions": 0.844,
+"symmetry": 0.8924,
+"openwork": 0.9799
+},
+"notes": []
+},
+{
+"a": "rg154",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6831,
+"scores": {
+"silhouette": 0.474,
+"d2": 0.8999,
+"proportions": 0.7571,
+"symmetry": 0.7212,
+"openwork": 0.9346
+},
+"notes": [
+"silhouette differs (0.47)"
+]
+},
+{
+"a": "rg154",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5689,
+"scores": {
+"silhouette": 0.342,
+"d2": 0.8924,
+"proportions": 0.693,
+"symmetry": 0.7548,
+"openwork": 0.7978
+},
+"notes": [
+"silhouette differs (0.34)"
+]
+},
+{
+"a": "rg154",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7128,
+"scores": {
+"silhouette": 0.6056,
+"d2": 0.8905,
+"proportions": 0.8542,
+"symmetry": 0.2172,
+"openwork": 0.7852
+},
+"notes": [
+"symmetry differs (0.22)"
+]
+},
+{
+"a": "rg154",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.518,
+"scores": {
+"silhouette": 0.2687,
+"d2": 0.8558,
+"proportions": 0.6248,
+"symmetry": 0.8328,
+"openwork": 0.7852
+},
+"notes": [
+"silhouette differs (0.27)"
+]
+},
+{
+"a": "rg154",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5967,
+"scores": {
+"silhouette": 0.2858,
+"d2": 0.9359,
+"proportions": 0.7015,
+"symmetry": 0.9714,
+"openwork": 0.9667
+},
+"notes": [
+"silhouette differs (0.29)"
+]
+},
+{
+"a": "rg154",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6961,
+"scores": {
+"silhouette": 0.5953,
+"d2": 0.8454,
+"proportions": 0.7839,
+"symmetry": 0.4224,
+"openwork": 0.7852
+},
+"notes": [
+"symmetry differs (0.42)"
+]
+},
+{
+"a": "rg154",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4729,
+"scores": {
+"silhouette": 0.448,
+"d2": 0.7965,
+"proportions": 0.6052,
+"symmetry": 0.7138,
+"openwork": 0.3625
+},
+"notes": [
+"silhouette differs (0.45)",
+"openwork differs (0.36)"
+]
+},
+{
+"a": "rg154",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.603,
+"scores": {
+"silhouette": 0.4743,
+"d2": 0.7862,
+"proportions": 0.5172,
+"symmetry": 0.0,
+"openwork": 0.7852
+},
+"notes": [
+"silhouette differs (0.47)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg154",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6312,
+"scores": {
+"silhouette": 0.5373,
+"d2": 0.821,
+"proportions": 0.596,
+"symmetry": 0.0066,
+"openwork": 0.7363
+},
+"notes": [
+"symmetry differs (0.01)"
+]
+},
+{
+"a": "rg154",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6857,
+"scores": {
+"silhouette": 0.5864,
+"d2": 0.8705,
+"proportions": 0.6992,
+"symmetry": 0.47,
+"openwork": 0.7852
+},
+"notes": [
+"symmetry differs (0.47)"
+]
+},
+{
+"a": "rg154",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5738,
+"scores": {
+"silhouette": 0.3798,
+"d2": 0.8969,
+"proportions": 0.5869,
+"symmetry": 0.1352,
+"openwork": 0.7852
+},
+"notes": [
+"silhouette differs (0.38)",
+"symmetry differs (0.14)"
+]
+},
+{
+"a": "rg154",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.622,
+"scores": {
+"silhouette": 0.4868,
+"d2": 0.8024,
+"proportions": 0.6168,
+"symmetry": 0.7112,
+"openwork": 0.7888
+},
+"notes": [
+"silhouette differs (0.49)"
+]
+},
+{
+"a": "rg154",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6702,
+"scores": {
+"silhouette": 0.5479,
+"d2": 0.8469,
+"proportions": 0.7596,
+"symmetry": 0.7766,
+"openwork": 0.7852
+},
+"notes": []
+},
+{
+"a": "rg154",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg154",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5839,
+"scores": {
+"silhouette": 0.4297,
+"d2": 0.7913,
+"proportions": 0.5438,
+"symmetry": 0.0,
+"openwork": 0.7852
+},
+"notes": [
+"silhouette differs (0.43)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg154",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg154",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg154",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg154",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg154",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg158",
+"b": "rg168",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7503,
+"scores": {
+"silhouette": 0.756,
+"d2": 0.9084,
+"proportions": 0.8696,
+"symmetry": 0.166,
+"openwork": 0.6484
+},
+"notes": [
+"symmetry differs (0.17)"
+]
+},
+{
+"a": "rg158",
+"b": "rg173",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6838,
+"scores": {
+"silhouette": 0.7053,
+"d2": 0.8827,
+"proportions": 0.8916,
+"symmetry": 0.4776,
+"openwork": 0.5125
+},
+"notes": [
+"symmetry differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "rg180",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6938,
+"scores": {
+"silhouette": 0.6741,
+"d2": 0.9556,
+"proportions": 0.8459,
+"symmetry": 0.1576,
+"openwork": 0.5887
+},
+"notes": [
+"symmetry differs (0.16)"
+]
+},
+{
+"a": "rg158",
+"b": "rg188",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "match",
+"score": 0.8359,
+"scores": {
+"silhouette": 0.7491,
+"d2": 0.8482,
+"proportions": 0.9128,
+"symmetry": 0.6518,
+"openwork": 0.9508
+},
+"notes": []
+},
+{
+"a": "rg158",
+"b": "rg190",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7406,
+"scores": {
+"silhouette": 0.5757,
+"d2": 0.9157,
+"proportions": 0.8333,
+"symmetry": 0.7546,
+"openwork": 0.9262
+},
+"notes": []
+},
+{
+"a": "rg158",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.5386,
+"scores": {
+"silhouette": 0.4522,
+"d2": 0.6871,
+"proportions": 0.8288,
+"symmetry": 0.4452,
+"openwork": 0.5365
+},
+"notes": [
+"silhouette differs (0.45)",
+"symmetry differs (0.45)"
+]
+},
+{
+"a": "rg158",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7701,
+"scores": {
+"silhouette": 0.7382,
+"d2": 0.9734,
+"proportions": 0.8773,
+"symmetry": 0.3422,
+"openwork": 0.7198
+},
+"notes": [
+"symmetry differs (0.34)"
+]
+},
+{
+"a": "rg158",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7168,
+"scores": {
+"silhouette": 0.6508,
+"d2": 0.8606,
+"proportions": 0.7582,
+"symmetry": 0.7286,
+"openwork": 0.7651
+},
+"notes": []
+},
+{
+"a": "rg158",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6159,
+"scores": {
+"silhouette": 0.6059,
+"d2": 0.8785,
+"proportions": 0.7586,
+"symmetry": 0.2046,
+"openwork": 0.4975
+},
+"notes": [
+"symmetry differs (0.20)",
+"openwork differs (0.50)"
+]
+},
+{
+"a": "rg158",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6743,
+"scores": {
+"silhouette": 0.712,
+"d2": 0.8715,
+"proportions": 0.857,
+"symmetry": 0.7674,
+"openwork": 0.4849
+},
+"notes": [
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5919,
+"scores": {
+"silhouette": 0.562,
+"d2": 0.8983,
+"proportions": 0.7556,
+"symmetry": 0.2826,
+"openwork": 0.4849
+},
+"notes": [
+"symmetry differs (0.28)",
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6255,
+"scores": {
+"silhouette": 0.516,
+"d2": 0.9019,
+"proportions": 0.7736,
+"symmetry": 0.4784,
+"openwork": 0.6664
+},
+"notes": [
+"symmetry differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6181,
+"scores": {
+"silhouette": 0.6121,
+"d2": 0.877,
+"proportions": 0.7884,
+"symmetry": 0.9726,
+"openwork": 0.4849
+},
+"notes": [
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4973,
+"scores": {
+"silhouette": 0.3164,
+"d2": 0.7968,
+"proportions": 0.6058,
+"symmetry": 0.1636,
+"openwork": 0.6628
+},
+"notes": [
+"silhouette differs (0.32)",
+"symmetry differs (0.16)"
+]
+},
+{
+"a": "rg158",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.48,
+"scores": {
+"silhouette": 0.4036,
+"d2": 0.8172,
+"proportions": 0.5104,
+"symmetry": 0.4382,
+"openwork": 0.4849
+},
+"notes": [
+"silhouette differs (0.40)",
+"symmetry differs (0.44)",
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7091,
+"scores": {
+"silhouette": 0.5578,
+"d2": 0.8154,
+"proportions": 0.5962,
+"symmetry": 0.5568,
+"openwork": 0.9634
+},
+"notes": []
+},
+{
+"a": "rg158",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5903,
+"scores": {
+"silhouette": 0.5795,
+"d2": 0.8606,
+"proportions": 0.6904,
+"symmetry": 0.9798,
+"openwork": 0.4849
+},
+"notes": [
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6428,
+"scores": {
+"silhouette": 0.689,
+"d2": 0.8847,
+"proportions": 0.644,
+"symmetry": 0.6854,
+"openwork": 0.4849
+},
+"notes": [
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6256,
+"scores": {
+"silhouette": 0.6424,
+"d2": 0.8525,
+"proportions": 0.7259,
+"symmetry": 0.161,
+"openwork": 0.4885
+},
+"notes": [
+"symmetry differs (0.16)",
+"openwork differs (0.49)"
+]
+},
+{
+"a": "rg158",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5482,
+"scores": {
+"silhouette": 0.4863,
+"d2": 0.8435,
+"proportions": 0.7527,
+"symmetry": 0.2264,
+"openwork": 0.4849
+},
+"notes": [
+"silhouette differs (0.49)",
+"symmetry differs (0.23)",
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg158",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.521,
+"scores": {
+"silhouette": 0.4809,
+"d2": 0.798,
+"proportions": 0.5529,
+"symmetry": 0.4118,
+"openwork": 0.4849
+},
+"notes": [
+"silhouette differs (0.48)",
+"symmetry differs (0.41)",
+"openwork differs (0.48)"
+]
+},
+{
+"a": "rg158",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg158",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg158",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg158",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg158",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg168",
+"b": "rg173",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7654,
+"scores": {
+"silhouette": 0.6694,
+"d2": 0.8283,
+"proportions": 0.8868,
+"symmetry": 0.6884,
+"openwork": 0.8641
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "rg180",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "match",
+"score": 0.8835,
+"scores": {
+"silhouette": 0.842,
+"d2": 0.8904,
+"proportions": 0.9141,
+"symmetry": 0.9916,
+"openwork": 0.9403
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "rg188",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7723,
+"scores": {
+"silhouette": 0.7906,
+"d2": 0.7745,
+"proportions": 0.9026,
+"symmetry": 0.5142,
+"openwork": 0.6976
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "rg190",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6903,
+"scores": {
+"silhouette": 0.6067,
+"d2": 0.8799,
+"proportions": 0.8226,
+"symmetry": 0.4114,
+"openwork": 0.7222
+},
+"notes": [
+"symmetry differs (0.41)"
+]
+},
+{
+"a": "rg168",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.5793,
+"scores": {
+"silhouette": 0.3393,
+"d2": 0.6259,
+"proportions": 0.8062,
+"symmetry": 0.7208,
+"openwork": 0.8881
+},
+"notes": [
+"silhouette differs (0.34)"
+]
+},
+{
+"a": "rg168",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "match",
+"score": 0.8573,
+"scores": {
+"silhouette": 0.791,
+"d2": 0.8967,
+"proportions": 0.9354,
+"symmetry": 0.8238,
+"openwork": 0.9286
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6806,
+"scores": {
+"silhouette": 0.5164,
+"d2": 0.7809,
+"proportions": 0.7928,
+"symmetry": 0.4374,
+"openwork": 0.8833
+},
+"notes": [
+"symmetry differs (0.44)"
+]
+},
+{
+"a": "rg168",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7378,
+"scores": {
+"silhouette": 0.656,
+"d2": 0.8875,
+"proportions": 0.663,
+"symmetry": 0.9614,
+"openwork": 0.8491
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7084,
+"scores": {
+"silhouette": 0.5918,
+"d2": 0.8308,
+"proportions": 0.7851,
+"symmetry": 0.0,
+"openwork": 0.8365
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg168",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7546,
+"scores": {
+"silhouette": 0.6632,
+"d2": 0.9597,
+"proportions": 0.7609,
+"symmetry": 0.8834,
+"openwork": 0.8365
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7671,
+"scores": {
+"silhouette": 0.6233,
+"d2": 0.8551,
+"proportions": 0.7537,
+"symmetry": 0.6876,
+"openwork": 0.982
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6744,
+"scores": {
+"silhouette": 0.5346,
+"d2": 0.8926,
+"proportions": 0.6689,
+"symmetry": 0.1386,
+"openwork": 0.8365
+},
+"notes": [
+"symmetry differs (0.14)"
+]
+},
+{
+"a": "rg168",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.3432,
+"scores": {
+"silhouette": 0.2384,
+"d2": 0.8068,
+"proportions": 0.4996,
+"symmetry": 0.9976,
+"openwork": 0.3112
+},
+"notes": [
+"silhouette differs (0.24)",
+"proportions differs (0.50)",
+"openwork differs (0.31)"
+]
+},
+{
+"a": "rg168",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5431,
+"scores": {
+"silhouette": 0.3344,
+"d2": 0.8422,
+"proportions": 0.4071,
+"symmetry": 0.0,
+"openwork": 0.8365
+},
+"notes": [
+"silhouette differs (0.33)",
+"proportions differs (0.41)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg168",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5586,
+"scores": {
+"silhouette": 0.4501,
+"d2": 0.796,
+"proportions": 0.4844,
+"symmetry": 0.0,
+"openwork": 0.685
+},
+"notes": [
+"silhouette differs (0.45)",
+"proportions differs (0.48)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg168",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6384,
+"scores": {
+"silhouette": 0.494,
+"d2": 0.8306,
+"proportions": 0.5741,
+"symmetry": 0.1862,
+"openwork": 0.8365
+},
+"notes": [
+"silhouette differs (0.49)",
+"symmetry differs (0.19)"
+]
+},
+{
+"a": "rg168",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7308,
+"scores": {
+"silhouette": 0.6672,
+"d2": 0.8571,
+"proportions": 0.6059,
+"symmetry": 0.0,
+"openwork": 0.8365
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg168",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6833,
+"scores": {
+"silhouette": 0.5467,
+"d2": 0.916,
+"proportions": 0.6631,
+"symmetry": 0.995,
+"openwork": 0.8401
+},
+"notes": []
+},
+{
+"a": "rg168",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5987,
+"scores": {
+"silhouette": 0.403,
+"d2": 0.8223,
+"proportions": 0.6398,
+"symmetry": 0.9396,
+"openwork": 0.8365
+},
+"notes": [
+"silhouette differs (0.40)"
+]
+},
+{
+"a": "rg168",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg168",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5656,
+"scores": {
+"silhouette": 0.3771,
+"d2": 0.816,
+"proportions": 0.4455,
+"symmetry": 0.0,
+"openwork": 0.8365
+},
+"notes": [
+"silhouette differs (0.38)",
+"proportions differs (0.45)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg168",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg168",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg168",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg168",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg168",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg173",
+"b": "rg180",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7617,
+"scores": {
+"silhouette": 0.6043,
+"d2": 0.9238,
+"proportions": 0.8999,
+"symmetry": 0.68,
+"openwork": 0.9238
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "rg188",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6876,
+"scores": {
+"silhouette": 0.6693,
+"d2": 0.9051,
+"proportions": 0.9391,
+"symmetry": 0.8258,
+"openwork": 0.5617
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "rg190",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7264,
+"scores": {
+"silhouette": 0.742,
+"d2": 0.8757,
+"proportions": 0.9195,
+"symmetry": 0.723,
+"openwork": 0.5863
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7482,
+"scores": {
+"silhouette": 0.5811,
+"d2": 0.7513,
+"proportions": 0.8968,
+"symmetry": 0.9676,
+"openwork": 0.976
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7188,
+"scores": {
+"silhouette": 0.602,
+"d2": 0.8937,
+"proportions": 0.9064,
+"symmetry": 0.8646,
+"openwork": 0.7927
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6682,
+"scores": {
+"silhouette": 0.5553,
+"d2": 0.8822,
+"proportions": 0.7809,
+"symmetry": 0.749,
+"openwork": 0.7474
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7754,
+"scores": {
+"silhouette": 0.6417,
+"d2": 0.8343,
+"proportions": 0.7565,
+"symmetry": 0.727,
+"openwork": 0.985
+},
+"notes": []
+},
+{
+"a": "rg173",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7811,
+"scores": {
+"silhouette": 0.634,
+"d2": 0.8373,
+"proportions": 0.8866,
+"symmetry": 0.245,
+"openwork": 0.9724
+},
+"notes": [
+"symmetry differs (0.25)"
+]
+},
+{
+"a": "rg173",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.652,
+"scores": {
+"silhouette": 0.4189,
+"d2": 0.8166,
+"proportions": 0.6914,
+"symmetry": 0.805,
+"openwork": 0.9724
+},
+"notes": [
+"silhouette differs (0.42)"
+]
+},
+{
+"a": "rg173",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6335,
+"scores": {
+"silhouette": 0.4249,
+"d2": 0.8997,
+"proportions": 0.7729,
+"symmetry": 0.9992,
+"openwork": 0.8461
+},
+"notes": [
+"silhouette differs (0.42)"
+]
+},
+{
+"a": "rg173",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7202,
+"scores": {
+"silhouette": 0.5458,
+"d2": 0.7919,
+"proportions": 0.7636,
+"symmetry": 0.4502,
+"openwork": 0.9724
+},
+"notes": [
+"symmetry differs (0.45)"
+]
+},
+{
+"a": "rg173",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.3473,
+"scores": {
+"silhouette": 0.3252,
+"d2": 0.7415,
+"proportions": 0.5798,
+"symmetry": 0.686,
+"openwork": 0.1753
+},
+"notes": [
+"silhouette differs (0.33)",
+"openwork differs (0.18)"
+]
+},
+{
+"a": "rg173",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6013,
+"scores": {
+"silhouette": 0.3734,
+"d2": 0.7396,
+"proportions": 0.4891,
+"symmetry": 0.0,
+"openwork": 0.9724
+},
+"notes": [
+"silhouette differs (0.37)",
+"proportions differs (0.49)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg173",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5688,
+"scores": {
+"silhouette": 0.5437,
+"d2": 0.7583,
+"proportions": 0.5636,
+"symmetry": 0.0344,
+"openwork": 0.5491
+},
+"notes": [
+"symmetry differs (0.03)"
+]
+},
+{
+"a": "rg173",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.714,
+"scores": {
+"silhouette": 0.5502,
+"d2": 0.8056,
+"proportions": 0.6664,
+"symmetry": 0.4978,
+"openwork": 0.9724
+},
+"notes": [
+"symmetry differs (0.50)"
+]
+},
+{
+"a": "rg173",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.732,
+"scores": {
+"silhouette": 0.5817,
+"d2": 0.8368,
+"proportions": 0.6575,
+"symmetry": 0.163,
+"openwork": 0.9724
+},
+"notes": [
+"symmetry differs (0.16)"
+]
+},
+{
+"a": "rg173",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6624,
+"scores": {
+"silhouette": 0.4579,
+"d2": 0.7496,
+"proportions": 0.6567,
+"symmetry": 0.6834,
+"openwork": 0.976
+},
+"notes": [
+"silhouette differs (0.46)"
+]
+},
+{
+"a": "rg173",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.681,
+"scores": {
+"silhouette": 0.4733,
+"d2": 0.8025,
+"proportions": 0.7242,
+"symmetry": 0.7488,
+"openwork": 0.9724
+},
+"notes": [
+"silhouette differs (0.47)"
+]
+},
+{
+"a": "rg173",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg173",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6558,
+"scores": {
+"silhouette": 0.4789,
+"d2": 0.7327,
+"proportions": 0.5134,
+"symmetry": 0.0,
+"openwork": 0.9724
+},
+"notes": [
+"silhouette differs (0.48)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg173",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg173",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg173",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg173",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg173",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg180",
+"b": "rg188",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7734,
+"scores": {
+"silhouette": 0.8056,
+"d2": 0.8709,
+"proportions": 0.9219,
+"symmetry": 0.5058,
+"openwork": 0.6379
+},
+"notes": []
+},
+{
+"a": "rg180",
+"b": "rg190",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6903,
+"scores": {
+"silhouette": 0.6383,
+"d2": 0.8978,
+"proportions": 0.8259,
+"symmetry": 0.403,
+"openwork": 0.6625
+},
+"notes": [
+"symmetry differs (0.40)"
+]
+},
+{
+"a": "rg180",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6162,
+"scores": {
+"silhouette": 0.357,
+"d2": 0.7059,
+"proportions": 0.828,
+"symmetry": 0.7124,
+"openwork": 0.9478
+},
+"notes": [
+"silhouette differs (0.36)"
+]
+},
+{
+"a": "rg180",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7947,
+"scores": {
+"silhouette": 0.7039,
+"d2": 0.9534,
+"proportions": 0.8672,
+"symmetry": 0.8154,
+"openwork": 0.8689
+},
+"notes": []
+},
+{
+"a": "rg180",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6164,
+"scores": {
+"silhouette": 0.407,
+"d2": 0.8725,
+"proportions": 0.7855,
+"symmetry": 0.429,
+"openwork": 0.8236
+},
+"notes": [
+"silhouette differs (0.41)",
+"symmetry differs (0.43)"
+]
+},
+{
+"a": "rg180",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7405,
+"scores": {
+"silhouette": 0.6268,
+"d2": 0.8768,
+"proportions": 0.6674,
+"symmetry": 0.953,
+"openwork": 0.9088
+},
+"notes": []
+},
+{
+"a": "rg180",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7208,
+"scores": {
+"silhouette": 0.5722,
+"d2": 0.8658,
+"proportions": 0.7925,
+"symmetry": 0.0,
+"openwork": 0.8962
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg180",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7653,
+"scores": {
+"silhouette": 0.6717,
+"d2": 0.8821,
+"proportions": 0.7235,
+"symmetry": 0.875,
+"openwork": 0.8962
+},
+"notes": []
+},
+{
+"a": "rg180",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7783,
+"scores": {
+"silhouette": 0.6637,
+"d2": 0.92,
+"proportions": 0.7775,
+"symmetry": 0.6792,
+"openwork": 0.9223
+},
+"notes": []
+},
+{
+"a": "rg180",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6873,
+"scores": {
+"silhouette": 0.5283,
+"d2": 0.8567,
+"proportions": 0.6858,
+"symmetry": 0.1302,
+"openwork": 0.8962
+},
+"notes": [
+"symmetry differs (0.13)"
+]
+},
+{
+"a": "rg180",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.3282,
+"scores": {
+"silhouette": 0.2465,
+"d2": 0.7887,
+"proportions": 0.5063,
+"symmetry": 0.994,
+"openwork": 0.2515
+},
+"notes": [
+"silhouette differs (0.25)",
+"openwork differs (0.25)"
+]
+},
+{
+"a": "rg180",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5613,
+"scores": {
+"silhouette": 0.3409,
+"d2": 0.8032,
+"proportions": 0.4168,
+"symmetry": 0.0,
+"openwork": 0.8962
+},
+"notes": [
+"silhouette differs (0.34)",
+"proportions differs (0.42)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg180",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.542,
+"scores": {
+"silhouette": 0.4508,
+"d2": 0.8044,
+"proportions": 0.4856,
+"symmetry": 0.0,
+"openwork": 0.6253
+},
+"notes": [
+"silhouette differs (0.45)",
+"proportions differs (0.49)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg180",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6617,
+"scores": {
+"silhouette": 0.4984,
+"d2": 0.8517,
+"proportions": 0.5843,
+"symmetry": 0.1778,
+"openwork": 0.8962
+},
+"notes": [
+"silhouette differs (0.50)",
+"symmetry differs (0.18)"
+]
+},
+{
+"a": "rg180",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7335,
+"scores": {
+"silhouette": 0.6322,
+"d2": 0.8708,
+"proportions": 0.6144,
+"symmetry": 0.0,
+"openwork": 0.8962
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg180",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6401,
+"scores": {
+"silhouette": 0.4534,
+"d2": 0.8183,
+"proportions": 0.6161,
+"symmetry": 0.9966,
+"openwork": 0.8998
+},
+"notes": [
+"silhouette differs (0.45)"
+]
+},
+{
+"a": "rg180",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6242,
+"scores": {
+"silhouette": 0.4134,
+"d2": 0.839,
+"proportions": 0.6477,
+"symmetry": 0.9312,
+"openwork": 0.8962
+},
+"notes": [
+"silhouette differs (0.41)"
+]
+},
+{
+"a": "rg180",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg180",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5698,
+"scores": {
+"silhouette": 0.357,
+"d2": 0.7852,
+"proportions": 0.4393,
+"symmetry": 0.0,
+"openwork": 0.8962
+},
+"notes": [
+"silhouette differs (0.36)",
+"proportions differs (0.44)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg180",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg180",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg180",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg180",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg180",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg188",
+"b": "rg190",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7858,
+"scores": {
+"silhouette": 0.6398,
+"d2": 0.8602,
+"proportions": 0.8721,
+"symmetry": 0.8972,
+"openwork": 0.9754
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.5557,
+"scores": {
+"silhouette": 0.4205,
+"d2": 0.8024,
+"proportions": 0.8947,
+"symmetry": 0.7934,
+"openwork": 0.5857
+},
+"notes": [
+"silhouette differs (0.42)"
+]
+},
+{
+"a": "rg188",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7845,
+"scores": {
+"silhouette": 0.7539,
+"d2": 0.8538,
+"proportions": 0.9152,
+"symmetry": 0.6904,
+"openwork": 0.769
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6764,
+"scores": {
+"silhouette": 0.512,
+"d2": 0.9521,
+"proportions": 0.8093,
+"symmetry": 0.9232,
+"openwork": 0.8143
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.634,
+"scores": {
+"silhouette": 0.6317,
+"d2": 0.8231,
+"proportions": 0.7186,
+"symmetry": 0.5528,
+"openwork": 0.5467
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6606,
+"scores": {
+"silhouette": 0.6582,
+"d2": 0.857,
+"proportions": 0.8555,
+"symmetry": 0.4192,
+"openwork": 0.5341
+},
+"notes": [
+"symmetry differs (0.42)"
+]
+},
+{
+"a": "rg188",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6123,
+"scores": {
+"silhouette": 0.6126,
+"d2": 0.7662,
+"proportions": 0.6915,
+"symmetry": 0.6308,
+"openwork": 0.5341
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.681,
+"scores": {
+"silhouette": 0.6058,
+"d2": 0.894,
+"proportions": 0.7398,
+"symmetry": 0.8266,
+"openwork": 0.7156
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6034,
+"scores": {
+"silhouette": 0.5845,
+"d2": 0.7681,
+"proportions": 0.7415,
+"symmetry": 0.6244,
+"openwork": 0.5341
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4567,
+"scores": {
+"silhouette": 0.2883,
+"d2": 0.7317,
+"proportions": 0.5532,
+"symmetry": 0.5118,
+"openwork": 0.6136
+},
+"notes": [
+"silhouette differs (0.29)"
+]
+},
+{
+"a": "rg188",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.471,
+"scores": {
+"silhouette": 0.3843,
+"d2": 0.7229,
+"proportions": 0.4633,
+"symmetry": 0.09,
+"openwork": 0.5341
+},
+"notes": [
+"silhouette differs (0.38)",
+"proportions differs (0.46)",
+"symmetry differs (0.09)"
+]
+},
+{
+"a": "rg188",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6861,
+"scores": {
+"silhouette": 0.5179,
+"d2": 0.7673,
+"proportions": 0.5418,
+"symmetry": 0.2086,
+"openwork": 0.9874
+},
+"notes": [
+"symmetry differs (0.21)"
+]
+},
+{
+"a": "rg188",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5856,
+"scores": {
+"silhouette": 0.5596,
+"d2": 0.8161,
+"proportions": 0.6394,
+"symmetry": 0.672,
+"openwork": 0.5341
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6162,
+"scores": {
+"silhouette": 0.6208,
+"d2": 0.8462,
+"proportions": 0.6098,
+"symmetry": 0.3372,
+"openwork": 0.5341
+},
+"notes": [
+"symmetry differs (0.34)"
+]
+},
+{
+"a": "rg188",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5607,
+"scores": {
+"silhouette": 0.5208,
+"d2": 0.7172,
+"proportions": 0.6725,
+"symmetry": 0.5092,
+"openwork": 0.5377
+},
+"notes": []
+},
+{
+"a": "rg188",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5407,
+"scores": {
+"silhouette": 0.4598,
+"d2": 0.8042,
+"proportions": 0.7018,
+"symmetry": 0.5746,
+"openwork": 0.5341
+},
+"notes": [
+"silhouette differs (0.46)"
+]
+},
+{
+"a": "rg188",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg188",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4952,
+"scores": {
+"silhouette": 0.4256,
+"d2": 0.7268,
+"proportions": 0.4949,
+"symmetry": 0.0636,
+"openwork": 0.5341
+},
+"notes": [
+"silhouette differs (0.43)",
+"proportions differs (0.49)",
+"symmetry differs (0.06)"
+]
+},
+{
+"a": "rg188",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg188",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg188",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg188",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg188",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg190",
+"b": "rg193",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.5718,
+"scores": {
+"silhouette": 0.4578,
+"d2": 0.7406,
+"proportions": 0.8573,
+"symmetry": 0.6906,
+"openwork": 0.6103
+},
+"notes": [
+"silhouette differs (0.46)"
+]
+},
+{
+"a": "rg190",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "partial",
+"score": 0.7344,
+"scores": {
+"silhouette": 0.6433,
+"d2": 0.9118,
+"proportions": 0.8344,
+"symmetry": 0.5876,
+"openwork": 0.7936
+},
+"notes": []
+},
+{
+"a": "rg190",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6051,
+"scores": {
+"silhouette": 0.3898,
+"d2": 0.8604,
+"proportions": 0.7246,
+"symmetry": 0.974,
+"openwork": 0.8389
+},
+"notes": [
+"silhouette differs (0.39)"
+]
+},
+{
+"a": "rg190",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7122,
+"scores": {
+"silhouette": 0.7322,
+"d2": 0.9125,
+"proportions": 0.835,
+"symmetry": 0.45,
+"openwork": 0.5713
+},
+"notes": [
+"symmetry differs (0.45)"
+]
+},
+{
+"a": "rg190",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.605,
+"scores": {
+"silhouette": 0.53,
+"d2": 0.8675,
+"proportions": 0.8561,
+"symmetry": 0.522,
+"openwork": 0.5587
+},
+"notes": []
+},
+{
+"a": "rg190",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5687,
+"scores": {
+"silhouette": 0.4963,
+"d2": 0.8786,
+"proportions": 0.651,
+"symmetry": 0.528,
+"openwork": 0.5587
+},
+"notes": [
+"silhouette differs (0.50)"
+]
+},
+{
+"a": "rg190",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6319,
+"scores": {
+"silhouette": 0.4955,
+"d2": 0.8882,
+"proportions": 0.7327,
+"symmetry": 0.7238,
+"openwork": 0.7402
+},
+"notes": [
+"silhouette differs (0.50)"
+]
+},
+{
+"a": "rg190",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.566,
+"scores": {
+"silhouette": 0.4786,
+"d2": 0.8644,
+"proportions": 0.7267,
+"symmetry": 0.7272,
+"openwork": 0.5587
+},
+"notes": [
+"silhouette differs (0.48)"
+]
+},
+{
+"a": "rg190",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.497,
+"scores": {
+"silhouette": 0.3461,
+"d2": 0.8177,
+"proportions": 0.6551,
+"symmetry": 0.409,
+"openwork": 0.589
+},
+"notes": [
+"silhouette differs (0.35)",
+"symmetry differs (0.41)"
+]
+},
+{
+"a": "rg190",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4793,
+"scores": {
+"silhouette": 0.3488,
+"d2": 0.8086,
+"proportions": 0.5644,
+"symmetry": 0.1928,
+"openwork": 0.5587
+},
+"notes": [
+"silhouette differs (0.35)",
+"symmetry differs (0.19)"
+]
+},
+{
+"a": "rg190",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7172,
+"scores": {
+"silhouette": 0.5643,
+"d2": 0.8287,
+"proportions": 0.6334,
+"symmetry": 0.3114,
+"openwork": 0.9628
+},
+"notes": [
+"symmetry differs (0.31)"
+]
+},
+{
+"a": "rg190",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6108,
+"scores": {
+"silhouette": 0.5644,
+"d2": 0.8642,
+"proportions": 0.7455,
+"symmetry": 0.7748,
+"openwork": 0.5587
+},
+"notes": []
+},
+{
+"a": "rg190",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6373,
+"scores": {
+"silhouette": 0.6132,
+"d2": 0.8994,
+"proportions": 0.7319,
+"symmetry": 0.44,
+"openwork": 0.5587
+},
+"notes": [
+"symmetry differs (0.44)"
+]
+},
+{
+"a": "rg190",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5371,
+"scores": {
+"silhouette": 0.4441,
+"d2": 0.8367,
+"proportions": 0.6269,
+"symmetry": 0.4064,
+"openwork": 0.5623
+},
+"notes": [
+"silhouette differs (0.44)",
+"symmetry differs (0.41)"
+]
+},
+{
+"a": "rg190",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5654,
+"scores": {
+"silhouette": 0.4729,
+"d2": 0.8346,
+"proportions": 0.7786,
+"symmetry": 0.4718,
+"openwork": 0.5587
+},
+"notes": [
+"silhouette differs (0.47)",
+"symmetry differs (0.47)"
+]
+},
+{
+"a": "rg190",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg190",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5331,
+"scores": {
+"silhouette": 0.4519,
+"d2": 0.8209,
+"proportions": 0.5744,
+"symmetry": 0.1664,
+"openwork": 0.5587
+},
+"notes": [
+"silhouette differs (0.45)",
+"symmetry differs (0.17)"
+]
+},
+{
+"a": "rg190",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg190",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg190",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg190",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg190",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg193",
+"b": "rg230",
+"label": "different",
+"family": "rosegold",
+"hard": true,
+"verdict": "different",
+"score": 0.6842,
+"scores": {
+"silhouette": 0.5739,
+"d2": 0.6933,
+"proportions": 0.8294,
+"symmetry": 0.897,
+"openwork": 0.8167
+},
+"notes": []
+},
+{
+"a": "rg193",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6443,
+"scores": {
+"silhouette": 0.5256,
+"d2": 0.7768,
+"proportions": 0.7236,
+"symmetry": 0.7166,
+"openwork": 0.7714
+},
+"notes": []
+},
+{
+"a": "rg193",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6497,
+"scores": {
+"silhouette": 0.4403,
+"d2": 0.7101,
+"proportions": 0.702,
+"symmetry": 0.7594,
+"openwork": 0.961
+},
+"notes": [
+"silhouette differs (0.44)"
+]
+},
+{
+"a": "rg193",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7242,
+"scores": {
+"silhouette": 0.5705,
+"d2": 0.7108,
+"proportions": 0.8337,
+"symmetry": 0.2126,
+"openwork": 0.9484
+},
+"notes": [
+"symmetry differs (0.21)"
+]
+},
+{
+"a": "rg193",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5228,
+"scores": {
+"silhouette": 0.2293,
+"d2": 0.6284,
+"proportions": 0.6074,
+"symmetry": 0.8374,
+"openwork": 0.9484
+},
+"notes": [
+"silhouette differs (0.23)"
+]
+},
+{
+"a": "rg193",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5305,
+"scores": {
+"silhouette": 0.2549,
+"d2": 0.7369,
+"proportions": 0.6831,
+"symmetry": 0.9668,
+"openwork": 0.8701
+},
+"notes": [
+"silhouette differs (0.25)"
+]
+},
+{
+"a": "rg193",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6912,
+"scores": {
+"silhouette": 0.5368,
+"d2": 0.6227,
+"proportions": 0.76,
+"symmetry": 0.4178,
+"openwork": 0.9484
+},
+"notes": [
+"symmetry differs (0.42)"
+]
+},
+{
+"a": "rg193",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4061,
+"scores": {
+"silhouette": 0.4387,
+"d2": 0.6375,
+"proportions": 0.6319,
+"symmetry": 0.7184,
+"openwork": 0.1993
+},
+"notes": [
+"silhouette differs (0.44)",
+"openwork differs (0.20)"
+]
+},
+{
+"a": "rg193",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.625,
+"scores": {
+"silhouette": 0.4538,
+"d2": 0.5915,
+"proportions": 0.5442,
+"symmetry": 0.0,
+"openwork": 0.9484
+},
+"notes": [
+"silhouette differs (0.45)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg193",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5863,
+"scores": {
+"silhouette": 0.5717,
+"d2": 0.6631,
+"proportions": 0.6217,
+"symmetry": 0.002,
+"openwork": 0.5731
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg193",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.72,
+"scores": {
+"silhouette": 0.5894,
+"d2": 0.6806,
+"proportions": 0.7275,
+"symmetry": 0.4654,
+"openwork": 0.9484
+},
+"notes": [
+"symmetry differs (0.47)"
+]
+},
+{
+"a": "rg193",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6151,
+"scores": {
+"silhouette": 0.3998,
+"d2": 0.711,
+"proportions": 0.5957,
+"symmetry": 0.1306,
+"openwork": 0.9484
+},
+"notes": [
+"silhouette differs (0.40)",
+"symmetry differs (0.13)"
+]
+},
+{
+"a": "rg193",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6211,
+"scores": {
+"silhouette": 0.435,
+"d2": 0.5854,
+"proportions": 0.5951,
+"symmetry": 0.7158,
+"openwork": 0.952
+},
+"notes": [
+"silhouette differs (0.44)"
+]
+},
+{
+"a": "rg193",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.711,
+"scores": {
+"silhouette": 0.5626,
+"d2": 0.6632,
+"proportions": 0.7886,
+"symmetry": 0.7812,
+"openwork": 0.9484
+},
+"notes": []
+},
+{
+"a": "rg193",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg193",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6324,
+"scores": {
+"silhouette": 0.4503,
+"d2": 0.6594,
+"proportions": 0.5675,
+"symmetry": 0.0,
+"openwork": 0.9484
+},
+"notes": [
+"silhouette differs (0.45)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg193",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg193",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg193",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg193",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg193",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg230",
+"b": "ring008",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7253,
+"scores": {
+"silhouette": 0.5349,
+"d2": 0.8626,
+"proportions": 0.8519,
+"symmetry": 0.6136,
+"openwork": 0.9547
+},
+"notes": []
+},
+{
+"a": "rg230",
+"b": "ring021",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6751,
+"scores": {
+"silhouette": 0.5743,
+"d2": 0.8711,
+"proportions": 0.6756,
+"symmetry": 0.8624,
+"openwork": 0.7777
+},
+"notes": []
+},
+{
+"a": "rg230",
+"b": "rg112",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6908,
+"scores": {
+"silhouette": 0.5936,
+"d2": 0.851,
+"proportions": 0.7937,
+"symmetry": 0.1096,
+"openwork": 0.7651
+},
+"notes": [
+"symmetry differs (0.11)"
+]
+},
+{
+"a": "rg230",
+"b": "fivestone",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7381,
+"scores": {
+"silhouette": 0.6977,
+"d2": 0.8865,
+"proportions": 0.7112,
+"symmetry": 0.9404,
+"openwork": 0.7651
+},
+"notes": []
+},
+{
+"a": "rg230",
+"b": "adcad323",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.77,
+"scores": {
+"silhouette": 0.6532,
+"d2": 0.8931,
+"proportions": 0.7012,
+"symmetry": 0.8638,
+"openwork": 0.9466
+},
+"notes": []
+},
+{
+"a": "rg230",
+"b": "stark",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6582,
+"scores": {
+"silhouette": 0.5513,
+"d2": 0.8539,
+"proportions": 0.6767,
+"symmetry": 0.3148,
+"openwork": 0.7651
+},
+"notes": [
+"symmetry differs (0.31)"
+]
+},
+{
+"a": "rg230",
+"b": "r46",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.3637,
+"scores": {
+"silhouette": 0.2423,
+"d2": 0.7718,
+"proportions": 0.5058,
+"symmetry": 0.8214,
+"openwork": 0.3826
+},
+"notes": [
+"silhouette differs (0.24)",
+"openwork differs (0.38)"
+]
+},
+{
+"a": "rg230",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5192,
+"scores": {
+"silhouette": 0.3385,
+"d2": 0.7925,
+"proportions": 0.4121,
+"symmetry": 0.0,
+"openwork": 0.7651
+},
+"notes": [
+"silhouette differs (0.34)",
+"proportions differs (0.41)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg230",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5889,
+"scores": {
+"silhouette": 0.4658,
+"d2": 0.7925,
+"proportions": 0.4987,
+"symmetry": 0.0,
+"openwork": 0.7564
+},
+"notes": [
+"silhouette differs (0.47)",
+"proportions differs (0.50)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg230",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6271,
+"scores": {
+"silhouette": 0.5109,
+"d2": 0.8377,
+"proportions": 0.5839,
+"symmetry": 0.3624,
+"openwork": 0.7651
+},
+"notes": [
+"symmetry differs (0.36)"
+]
+},
+{
+"a": "rg230",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6985,
+"scores": {
+"silhouette": 0.6493,
+"d2": 0.8629,
+"proportions": 0.5798,
+"symmetry": 0.0276,
+"openwork": 0.7651
+},
+"notes": [
+"symmetry differs (0.03)"
+]
+},
+{
+"a": "rg230",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6895,
+"scores": {
+"silhouette": 0.6076,
+"d2": 0.8345,
+"proportions": 0.7161,
+"symmetry": 0.8188,
+"openwork": 0.7687
+},
+"notes": []
+},
+{
+"a": "rg230",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5791,
+"scores": {
+"silhouette": 0.4056,
+"d2": 0.8193,
+"proportions": 0.6481,
+"symmetry": 0.8842,
+"openwork": 0.7651
+},
+"notes": [
+"silhouette differs (0.41)"
+]
+},
+{
+"a": "rg230",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg230",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5488,
+"scores": {
+"silhouette": 0.3898,
+"d2": 0.7747,
+"proportions": 0.4692,
+"symmetry": 0.0,
+"openwork": 0.7651
+},
+"notes": [
+"silhouette differs (0.39)",
+"proportions differs (0.47)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg230",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg230",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg230",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg230",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg230",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring008",
+"b": "ring021",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6052,
+"scores": {
+"silhouette": 0.4894,
+"d2": 0.8235,
+"proportions": 0.5844,
+"symmetry": 0.476,
+"openwork": 0.7324
+},
+"notes": [
+"silhouette differs (0.49)",
+"symmetry differs (0.48)"
+]
+},
+{
+"a": "ring008",
+"b": "rg112",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6983,
+"scores": {
+"silhouette": 0.6566,
+"d2": 0.8624,
+"proportions": 0.6781,
+"symmetry": 0.496,
+"openwork": 0.7198
+},
+"notes": [
+"symmetry differs (0.50)"
+]
+},
+{
+"a": "ring008",
+"b": "fivestone",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.5457,
+"scores": {
+"silhouette": 0.3882,
+"d2": 0.7735,
+"proportions": 0.5833,
+"symmetry": 0.554,
+"openwork": 0.7198
+},
+"notes": [
+"silhouette differs (0.39)"
+]
+},
+{
+"a": "ring008",
+"b": "adcad323",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.5858,
+"scores": {
+"silhouette": 0.3375,
+"d2": 0.8925,
+"proportions": 0.5741,
+"symmetry": 0.7498,
+"openwork": 0.9013
+},
+"notes": [
+"silhouette differs (0.34)"
+]
+},
+{
+"a": "ring008",
+"b": "stark",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6176,
+"scores": {
+"silhouette": 0.5306,
+"d2": 0.7808,
+"proportions": 0.583,
+"symmetry": 0.7012,
+"openwork": 0.7198
+},
+"notes": []
+},
+{
+"a": "ring008",
+"b": "r46",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.4119,
+"scores": {
+"silhouette": 0.3338,
+"d2": 0.74,
+"proportions": 0.4265,
+"symmetry": 0.435,
+"openwork": 0.4279
+},
+"notes": [
+"silhouette differs (0.33)",
+"proportions differs (0.43)",
+"symmetry differs (0.44)",
+"openwork differs (0.43)"
+]
+},
+{
+"a": "ring008",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.516,
+"scores": {
+"silhouette": 0.3867,
+"d2": 0.7331,
+"proportions": 0.3335,
+"symmetry": 0.1668,
+"openwork": 0.7198
+},
+"notes": [
+"silhouette differs (0.39)",
+"proportions differs (0.33)",
+"symmetry differs (0.17)"
+]
+},
+{
+"a": "ring008",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6125,
+"scores": {
+"silhouette": 0.4997,
+"d2": 0.7766,
+"proportions": 0.4445,
+"symmetry": 0.2854,
+"openwork": 0.8017
+},
+"notes": [
+"silhouette differs (0.50)",
+"proportions differs (0.44)",
+"symmetry differs (0.29)"
+]
+},
+{
+"a": "ring008",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5903,
+"scores": {
+"silhouette": 0.4847,
+"d2": 0.82,
+"proportions": 0.5004,
+"symmetry": 0.7488,
+"openwork": 0.7198
+},
+"notes": [
+"silhouette differs (0.48)"
+]
+},
+{
+"a": "ring008",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6204,
+"scores": {
+"silhouette": 0.5426,
+"d2": 0.8492,
+"proportions": 0.4829,
+"symmetry": 0.414,
+"openwork": 0.7198
+},
+"notes": [
+"proportions differs (0.48)",
+"symmetry differs (0.41)"
+]
+},
+{
+"a": "ring008",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6806,
+"scores": {
+"silhouette": 0.6356,
+"d2": 0.7272,
+"proportions": 0.731,
+"symmetry": 0.4324,
+"openwork": 0.7234
+},
+"notes": [
+"symmetry differs (0.43)"
+]
+},
+{
+"a": "ring008",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5767,
+"scores": {
+"silhouette": 0.4469,
+"d2": 0.8162,
+"proportions": 0.5572,
+"symmetry": 0.4978,
+"openwork": 0.7198
+},
+"notes": [
+"silhouette differs (0.45)",
+"symmetry differs (0.50)"
+]
+},
+{
+"a": "ring008",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring008",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5587,
+"scores": {
+"silhouette": 0.4531,
+"d2": 0.7361,
+"proportions": 0.4265,
+"symmetry": 0.1404,
+"openwork": 0.7198
+},
+"notes": [
+"silhouette differs (0.45)",
+"proportions differs (0.43)",
+"symmetry differs (0.14)"
+]
+},
+{
+"a": "ring008",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring008",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring008",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring008",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring008",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring021",
+"b": "rg112",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "partial",
+"score": 0.7465,
+"scores": {
+"silhouette": 0.5646,
+"d2": 0.8714,
+"proportions": 0.8083,
+"symmetry": 0.0,
+"openwork": 0.9874
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "ring021",
+"b": "fivestone",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6835,
+"scores": {
+"silhouette": 0.4482,
+"d2": 0.9051,
+"proportions": 0.7269,
+"symmetry": 0.922,
+"openwork": 0.9874
+},
+"notes": [
+"silhouette differs (0.45)"
+]
+},
+{
+"a": "ring021",
+"b": "adcad323",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6387,
+"scores": {
+"silhouette": 0.4503,
+"d2": 0.9028,
+"proportions": 0.7398,
+"symmetry": 0.7262,
+"openwork": 0.8311
+},
+"notes": [
+"silhouette differs (0.45)"
+]
+},
+{
+"a": "ring021",
+"b": "stark",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6983,
+"scores": {
+"silhouette": 0.4741,
+"d2": 0.8852,
+"proportions": 0.7651,
+"symmetry": 0.1772,
+"openwork": 0.9874
+},
+"notes": [
+"silhouette differs (0.47)",
+"symmetry differs (0.18)"
+]
+},
+{
+"a": "ring021",
+"b": "r46",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.4044,
+"scores": {
+"silhouette": 0.3817,
+"d2": 0.8686,
+"proportions": 0.7858,
+"symmetry": 0.959,
+"openwork": 0.1603
+},
+"notes": [
+"silhouette differs (0.38)",
+"openwork differs (0.16)"
+]
+},
+{
+"a": "ring021",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6405,
+"scores": {
+"silhouette": 0.3725,
+"d2": 0.8648,
+"proportions": 0.7152,
+"symmetry": 0.0,
+"openwork": 0.9874
+},
+"notes": [
+"silhouette differs (0.37)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "ring021",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6287,
+"scores": {
+"silhouette": 0.6081,
+"d2": 0.8586,
+"proportions": 0.7858,
+"symmetry": 0.0,
+"openwork": 0.5341
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "ring021",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7593,
+"scores": {
+"silhouette": 0.584,
+"d2": 0.8745,
+"proportions": 0.8365,
+"symmetry": 0.2248,
+"openwork": 0.9874
+},
+"notes": [
+"symmetry differs (0.22)"
+]
+},
+{
+"a": "ring021",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7852,
+"scores": {
+"silhouette": 0.621,
+"d2": 0.9179,
+"proportions": 0.8666,
+"symmetry": 0.0,
+"openwork": 0.9874
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "ring021",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6697,
+"scores": {
+"silhouette": 0.4446,
+"d2": 0.8673,
+"proportions": 0.6336,
+"symmetry": 0.9564,
+"openwork": 0.991
+},
+"notes": [
+"silhouette differs (0.44)"
+]
+},
+{
+"a": "ring021",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6941,
+"scores": {
+"silhouette": 0.4614,
+"d2": 0.8572,
+"proportions": 0.8146,
+"symmetry": 0.9782,
+"openwork": 0.9874
+},
+"notes": [
+"silhouette differs (0.46)"
+]
+},
+{
+"a": "ring021",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring021",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7146,
+"scores": {
+"silhouette": 0.5171,
+"d2": 0.867,
+"proportions": 0.7313,
+"symmetry": 0.0,
+"openwork": 0.9874
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "ring021",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring021",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring021",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring021",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "ring021",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg112",
+"b": "fivestone",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6946,
+"scores": {
+"silhouette": 0.4803,
+"d2": 0.831,
+"proportions": 0.7137,
+"symmetry": 0.05,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.48)",
+"symmetry differs (0.05)"
+]
+},
+{
+"a": "rg112",
+"b": "adcad323",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6735,
+"scores": {
+"silhouette": 0.5014,
+"d2": 0.9335,
+"proportions": 0.8387,
+"symmetry": 0.2458,
+"openwork": 0.8185
+},
+"notes": [
+"symmetry differs (0.25)"
+]
+},
+{
+"a": "rg112",
+"b": "stark",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "match",
+"score": 0.8591,
+"scores": {
+"silhouette": 0.776,
+"d2": 0.8999,
+"proportions": 0.8115,
+"symmetry": 0.7948,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg112",
+"b": "r46",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.4321,
+"scores": {
+"silhouette": 0.4659,
+"d2": 0.8655,
+"proportions": 0.6827,
+"symmetry": 0.0,
+"openwork": 0.1477
+},
+"notes": [
+"silhouette differs (0.47)",
+"symmetry differs (0.00)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "rg112",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7223,
+"scores": {
+"silhouette": 0.558,
+"d2": 0.8437,
+"proportions": 0.5889,
+"symmetry": 0.6708,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg112",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6937,
+"scores": {
+"silhouette": 0.7592,
+"d2": 0.9047,
+"proportions": 0.6715,
+"symmetry": 0.7894,
+"openwork": 0.5215
+},
+"notes": []
+},
+{
+"a": "rg112",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "match",
+"score": 0.8556,
+"scores": {
+"silhouette": 0.7662,
+"d2": 0.9572,
+"proportions": 0.7677,
+"symmetry": 0.7472,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg112",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "match",
+"score": 0.806,
+"scores": {
+"silhouette": 0.6793,
+"d2": 0.9417,
+"proportions": 0.722,
+"symmetry": 0.918,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg112",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7933,
+"scores": {
+"silhouette": 0.6934,
+"d2": 0.8259,
+"proportions": 0.6512,
+"symmetry": 0.0,
+"openwork": 0.9964
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg112",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "match",
+"score": 0.8006,
+"scores": {
+"silhouette": 0.6663,
+"d2": 0.9382,
+"proportions": 0.7364,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "rg112",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg112",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7402,
+"scores": {
+"silhouette": 0.5853,
+"d2": 0.8556,
+"proportions": 0.6198,
+"symmetry": 0.6444,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "rg112",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg112",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg112",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg112",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "rg112",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "fivestone",
+"b": "adcad323",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "match",
+"score": 0.8694,
+"scores": {
+"silhouette": 0.9037,
+"d2": 0.8566,
+"proportions": 0.8632,
+"symmetry": 0.8042,
+"openwork": 0.8185
+},
+"notes": []
+},
+{
+"a": "fivestone",
+"b": "stark",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6997,
+"scores": {
+"silhouette": 0.4843,
+"d2": 0.9011,
+"proportions": 0.6748,
+"symmetry": 0.2552,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.48)",
+"symmetry differs (0.26)"
+]
+},
+{
+"a": "fivestone",
+"b": "r46",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.2857,
+"scores": {
+"silhouette": 0.201,
+"d2": 0.8236,
+"proportions": 0.5856,
+"symmetry": 0.881,
+"openwork": 0.1477
+},
+"notes": [
+"silhouette differs (0.20)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "fivestone",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5915,
+"scores": {
+"silhouette": 0.3113,
+"d2": 0.8709,
+"proportions": 0.4871,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.31)",
+"proportions differs (0.49)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "fivestone",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4774,
+"scores": {
+"silhouette": 0.3687,
+"d2": 0.8101,
+"proportions": 0.5556,
+"symmetry": 0.0,
+"openwork": 0.5215
+},
+"notes": [
+"silhouette differs (0.37)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "fivestone",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6556,
+"scores": {
+"silhouette": 0.4206,
+"d2": 0.8356,
+"proportions": 0.6172,
+"symmetry": 0.3028,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.42)",
+"symmetry differs (0.30)"
+]
+},
+{
+"a": "fivestone",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7647,
+"scores": {
+"silhouette": 0.6239,
+"d2": 0.8686,
+"proportions": 0.6586,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "fivestone",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7059,
+"scores": {
+"silhouette": 0.5022,
+"d2": 0.9292,
+"proportions": 0.6295,
+"symmetry": 0.8784,
+"openwork": 0.9964
+},
+"notes": []
+},
+{
+"a": "fivestone",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6108,
+"scores": {
+"silhouette": 0.3348,
+"d2": 0.8348,
+"proportions": 0.5989,
+"symmetry": 0.9438,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.33)"
+]
+},
+{
+"a": "fivestone",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "fivestone",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5724,
+"scores": {
+"silhouette": 0.2757,
+"d2": 0.8256,
+"proportions": 0.5199,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.28)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "fivestone",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "fivestone",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "fivestone",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "fivestone",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "fivestone",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "adcad323",
+"b": "stark",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.6541,
+"scores": {
+"silhouette": 0.5014,
+"d2": 0.8655,
+"proportions": 0.7129,
+"symmetry": 0.451,
+"openwork": 0.8185
+},
+"notes": [
+"symmetry differs (0.45)"
+]
+},
+{
+"a": "adcad323",
+"b": "r46",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.3575,
+"scores": {
+"silhouette": 0.228,
+"d2": 0.832,
+"proportions": 0.6157,
+"symmetry": 0.6852,
+"openwork": 0.3292
+},
+"notes": [
+"silhouette differs (0.23)",
+"openwork differs (0.33)"
+]
+},
+{
+"a": "adcad323",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5482,
+"scores": {
+"silhouette": 0.3362,
+"d2": 0.821,
+"proportions": 0.524,
+"symmetry": 0.0,
+"openwork": 0.8185
+},
+"notes": [
+"silhouette differs (0.34)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "adcad323",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5457,
+"scores": {
+"silhouette": 0.3815,
+"d2": 0.8529,
+"proportions": 0.5881,
+"symmetry": 0.0352,
+"openwork": 0.703
+},
+"notes": [
+"silhouette differs (0.38)",
+"symmetry differs (0.04)"
+]
+},
+{
+"a": "adcad323",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6023,
+"scores": {
+"silhouette": 0.3997,
+"d2": 0.9002,
+"proportions": 0.6685,
+"symmetry": 0.4986,
+"openwork": 0.8185
+},
+"notes": [
+"silhouette differs (0.40)",
+"symmetry differs (0.50)"
+]
+},
+{
+"a": "adcad323",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7267,
+"scores": {
+"silhouette": 0.6366,
+"d2": 0.9212,
+"proportions": 0.7071,
+"symmetry": 0.1638,
+"openwork": 0.8185
+},
+"notes": [
+"symmetry differs (0.16)"
+]
+},
+{
+"a": "adcad323",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6219,
+"scores": {
+"silhouette": 0.4764,
+"d2": 0.8099,
+"proportions": 0.5611,
+"symmetry": 0.6826,
+"openwork": 0.8221
+},
+"notes": [
+"silhouette differs (0.48)"
+]
+},
+{
+"a": "adcad323",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5644,
+"scores": {
+"silhouette": 0.3306,
+"d2": 0.8935,
+"proportions": 0.6416,
+"symmetry": 0.748,
+"openwork": 0.8185
+},
+"notes": [
+"silhouette differs (0.33)"
+]
+},
+{
+"a": "adcad323",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "adcad323",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5149,
+"scores": {
+"silhouette": 0.2652,
+"d2": 0.8238,
+"proportions": 0.5436,
+"symmetry": 0.0,
+"openwork": 0.8185
+},
+"notes": [
+"silhouette differs (0.27)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "adcad323",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "adcad323",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "adcad323",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "adcad323",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "adcad323",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "stark",
+"b": "r46",
+"label": "different",
+"family": "classic",
+"hard": true,
+"verdict": "different",
+"score": 0.4809,
+"scores": {
+"silhouette": 0.5449,
+"d2": 0.894,
+"proportions": 0.7476,
+"symmetry": 0.1362,
+"openwork": 0.1477
+},
+"notes": [
+"symmetry differs (0.14)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "stark",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7787,
+"scores": {
+"silhouette": 0.6339,
+"d2": 0.9196,
+"proportions": 0.6979,
+"symmetry": 0.4656,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.47)"
+]
+},
+{
+"a": "stark",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6581,
+"scores": {
+"silhouette": 0.6735,
+"d2": 0.8999,
+"proportions": 0.7487,
+"symmetry": 0.5842,
+"openwork": 0.5215
+},
+"notes": []
+},
+{
+"a": "stark",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "match",
+"score": 0.8907,
+"scores": {
+"silhouette": 0.8241,
+"d2": 0.9252,
+"proportions": 0.8613,
+"symmetry": 0.9524,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "stark",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7691,
+"scores": {
+"silhouette": 0.6058,
+"d2": 0.9117,
+"proportions": 0.7504,
+"symmetry": 0.7128,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "stark",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "match",
+"score": 0.8504,
+"scores": {
+"silhouette": 0.7674,
+"d2": 0.9137,
+"proportions": 0.7645,
+"symmetry": 0.1336,
+"openwork": 0.9964
+},
+"notes": [
+"symmetry differs (0.13)"
+]
+},
+{
+"a": "stark",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "match",
+"score": 0.8538,
+"scores": {
+"silhouette": 0.7648,
+"d2": 0.925,
+"proportions": 0.7891,
+"symmetry": 0.199,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.20)"
+]
+},
+{
+"a": "stark",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "stark",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6995,
+"scores": {
+"silhouette": 0.4899,
+"d2": 0.8761,
+"proportions": 0.6696,
+"symmetry": 0.4392,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.49)",
+"symmetry differs (0.44)"
+]
+},
+{
+"a": "stark",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "stark",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "stark",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "stark",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "stark",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "r46",
+"b": "dragon",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.525,
+"scores": {
+"silhouette": 0.6102,
+"d2": 0.8974,
+"proportions": 0.8581,
+"symmetry": 0.0,
+"openwork": 0.1477
+},
+"notes": [
+"symmetry differs (0.00)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "r46",
+"b": "mermaid",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.5974,
+"scores": {
+"silhouette": 0.4613,
+"d2": 0.9429,
+"proportions": 0.846,
+"symmetry": 0.0,
+"openwork": 0.6262
+},
+"notes": [
+"silhouette differs (0.46)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "r46",
+"b": "panther",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4566,
+"scores": {
+"silhouette": 0.4721,
+"d2": 0.8979,
+"proportions": 0.8649,
+"symmetry": 0.1838,
+"openwork": 0.1477
+},
+"notes": [
+"silhouette differs (0.47)",
+"symmetry differs (0.18)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "r46",
+"b": "pavedome",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.324,
+"scores": {
+"silhouette": 0.231,
+"d2": 0.8846,
+"proportions": 0.7568,
+"symmetry": 0.0,
+"openwork": 0.1477
+},
+"notes": [
+"silhouette differs (0.23)",
+"symmetry differs (0.00)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "r46",
+"b": "scrollband",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.3515,
+"scores": {
+"silhouette": 0.3336,
+"d2": 0.8413,
+"proportions": 0.5518,
+"symmetry": 0.9974,
+"openwork": 0.1513
+},
+"notes": [
+"silhouette differs (0.33)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "r46",
+"b": "sunflower",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.4928,
+"scores": {
+"silhouette": 0.5476,
+"d2": 0.9154,
+"proportions": 0.8311,
+"symmetry": 0.9372,
+"openwork": 0.1477
+},
+"notes": [
+"openwork differs (0.15)"
+]
+},
+{
+"a": "r46",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "r46",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.3898,
+"scores": {
+"silhouette": 0.3478,
+"d2": 0.9208,
+"proportions": 0.7947,
+"symmetry": 0.0,
+"openwork": 0.1477
+},
+"notes": [
+"silhouette differs (0.35)",
+"symmetry differs (0.00)",
+"openwork differs (0.15)"
+]
+},
+{
+"a": "r46",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "r46",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "r46",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "r46",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "r46",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "dragon",
+"b": "mermaid",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "different",
+"score": 0.5783,
+"scores": {
+"silhouette": 0.5086,
+"d2": 0.875,
+"proportions": 0.8001,
+"symmetry": 0.8814,
+"openwork": 0.5215
+},
+"notes": []
+},
+{
+"a": "dragon",
+"b": "panther",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.7919,
+"scores": {
+"silhouette": 0.6492,
+"d2": 0.8685,
+"proportions": 0.8046,
+"symmetry": 0.418,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.42)"
+]
+},
+{
+"a": "dragon",
+"b": "pavedome",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "different",
+"score": 0.6932,
+"scores": {
+"silhouette": 0.4552,
+"d2": 0.8728,
+"proportions": 0.7832,
+"symmetry": 0.7528,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.46)"
+]
+},
+{
+"a": "dragon",
+"b": "scrollband",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "different",
+"score": 0.6877,
+"scores": {
+"silhouette": 0.5015,
+"d2": 0.8868,
+"proportions": 0.4938,
+"symmetry": 0.0,
+"openwork": 0.9964
+},
+"notes": [
+"proportions differs (0.49)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "dragon",
+"b": "sunflower",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "match",
+"score": 0.8295,
+"scores": {
+"silhouette": 0.7326,
+"d2": 0.8903,
+"proportions": 0.7418,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "dragon",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "dragon",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6465,
+"scores": {
+"silhouette": 0.3697,
+"d2": 0.8504,
+"proportions": 0.7665,
+"symmetry": 0.9736,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.37)"
+]
+},
+{
+"a": "dragon",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "dragon",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "dragon",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "dragon",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "dragon",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "mermaid",
+"b": "panther",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.7309,
+"scores": {
+"silhouette": 0.7864,
+"d2": 0.9379,
+"proportions": 0.8743,
+"symmetry": 0.5366,
+"openwork": 0.5215
+},
+"notes": []
+},
+{
+"a": "mermaid",
+"b": "pavedome",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "different",
+"score": 0.6128,
+"scores": {
+"silhouette": 0.5687,
+"d2": 0.8988,
+"proportions": 0.8214,
+"symmetry": 0.8714,
+"openwork": 0.5215
+},
+"notes": []
+},
+{
+"a": "mermaid",
+"b": "scrollband",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "different",
+"score": 0.5998,
+"scores": {
+"silhouette": 0.6042,
+"d2": 0.8319,
+"proportions": 0.5699,
+"symmetry": 0.0,
+"openwork": 0.5251
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "mermaid",
+"b": "sunflower",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "different",
+"score": 0.6553,
+"scores": {
+"silhouette": 0.6529,
+"d2": 0.9511,
+"proportions": 0.7733,
+"symmetry": 0.0,
+"openwork": 0.5215
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "mermaid",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "mermaid",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6643,
+"scores": {
+"silhouette": 0.654,
+"d2": 0.9059,
+"proportions": 0.9031,
+"symmetry": 0.855,
+"openwork": 0.5215
+},
+"notes": []
+},
+{
+"a": "mermaid",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "mermaid",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "mermaid",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "mermaid",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "mermaid",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "panther",
+"b": "pavedome",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.7494,
+"scores": {
+"silhouette": 0.5411,
+"d2": 0.9371,
+"proportions": 0.8515,
+"symmetry": 0.6652,
+"openwork": 1.0
+},
+"notes": []
+},
+{
+"a": "panther",
+"b": "scrollband",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.7782,
+"scores": {
+"silhouette": 0.6602,
+"d2": 0.8443,
+"proportions": 0.6476,
+"symmetry": 0.1812,
+"openwork": 0.9964
+},
+"notes": [
+"symmetry differs (0.18)"
+]
+},
+{
+"a": "panther",
+"b": "sunflower",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "match",
+"score": 0.8882,
+"scores": {
+"silhouette": 0.8093,
+"d2": 0.9515,
+"proportions": 0.8844,
+"symmetry": 0.2466,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.25)"
+]
+},
+{
+"a": "panther",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "panther",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.734,
+"scores": {
+"silhouette": 0.5351,
+"d2": 0.8777,
+"proportions": 0.787,
+"symmetry": 0.3916,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.39)"
+]
+},
+{
+"a": "panther",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "panther",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "panther",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "panther",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "panther",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "pavedome",
+"b": "scrollband",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.7599,
+"scores": {
+"silhouette": 0.6296,
+"d2": 0.8615,
+"proportions": 0.6003,
+"symmetry": 0.0,
+"openwork": 0.9964
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "pavedome",
+"b": "sunflower",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.726,
+"scores": {
+"silhouette": 0.5174,
+"d2": 0.9276,
+"proportions": 0.7459,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "pavedome",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "pavedome",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "partial",
+"score": 0.7066,
+"scores": {
+"silhouette": 0.4884,
+"d2": 0.8659,
+"proportions": 0.7579,
+"symmetry": 0.7264,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.49)"
+]
+},
+{
+"a": "pavedome",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "pavedome",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "pavedome",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "pavedome",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "pavedome",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "scrollband",
+"b": "sunflower",
+"label": "different",
+"family": "figurative",
+"hard": true,
+"verdict": "partial",
+"score": 0.7524,
+"scores": {
+"silhouette": 0.6192,
+"d2": 0.8477,
+"proportions": 0.5907,
+"symmetry": 0.9346,
+"openwork": 0.9964
+},
+"notes": []
+},
+{
+"a": "scrollband",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "scrollband",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6716,
+"scores": {
+"silhouette": 0.4734,
+"d2": 0.8318,
+"proportions": 0.5279,
+"symmetry": 0.0,
+"openwork": 0.9964
+},
+"notes": [
+"silhouette differs (0.47)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "scrollband",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "scrollband",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "scrollband",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "scrollband",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "scrollband",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "sunflower",
+"b": "crossrod",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "sunflower",
+"b": "earring122",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.6912,
+"scores": {
+"silhouette": 0.4581,
+"d2": 0.8763,
+"proportions": 0.7455,
+"symmetry": 0.0,
+"openwork": 1.0
+},
+"notes": [
+"silhouette differs (0.46)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "sunflower",
+"b": "glbr0013",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "sunflower",
+"b": "glbr0020",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "sunflower",
+"b": "glbr0031",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "sunflower",
+"b": "gpd0006",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "sunflower",
+"b": "neck10010",
+"label": "different",
+"family": "cross",
+"hard": false,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "crossrod",
+"b": "earring122",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "crossrod",
+"b": "glbr0013",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.448,
+"scores": {
+"silhouette": 0.1485,
+"d2": 0.7406,
+"proportions": 0.0,
+"symmetry": 0.3052,
+"openwork": 0.9991
+},
+"notes": [
+"silhouette differs (0.15)",
+"proportions differs (0.00)",
+"symmetry differs (0.31)"
+]
+},
+{
+"a": "crossrod",
+"b": "glbr0020",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.4595,
+"scores": {
+"silhouette": 0.1752,
+"d2": 0.7607,
+"proportions": 0.0,
+"symmetry": 0.0442,
+"openwork": 0.9862
+},
+"notes": [
+"silhouette differs (0.18)",
+"proportions differs (0.00)",
+"symmetry differs (0.04)"
+]
+},
+{
+"a": "crossrod",
+"b": "glbr0031",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.4312,
+"scores": {
+"silhouette": 0.2564,
+"d2": 0.9006,
+"proportions": 0.234,
+"symmetry": 0.9484,
+"openwork": 0.6319
+},
+"notes": [
+"silhouette differs (0.26)",
+"proportions differs (0.23)"
+]
+},
+{
+"a": "crossrod",
+"b": "gpd0006",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.5997,
+"scores": {
+"silhouette": 0.6133,
+"d2": 0.9596,
+"proportions": 0.5184,
+"symmetry": 0.0616,
+"openwork": 0.484
+},
+"notes": [
+"symmetry differs (0.06)",
+"openwork differs (0.48)"
+]
+},
+{
+"a": "crossrod",
+"b": "neck10010",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.4807,
+"scores": {
+"silhouette": 0.2694,
+"d2": 0.7502,
+"proportions": 0.0,
+"symmetry": 0.257,
+"openwork": 0.9034
+},
+"notes": [
+"silhouette differs (0.27)",
+"proportions differs (0.00)",
+"symmetry differs (0.26)"
+]
+},
+{
+"a": "earring122",
+"b": "glbr0013",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "earring122",
+"b": "glbr0020",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "earring122",
+"b": "glbr0031",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "earring122",
+"b": "gpd0006",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "earring122",
+"b": "neck10010",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.0,
+"scores": {
+"piece_type": 0.0
+},
+"notes": [
+"one is a ring, the other is not"
+]
+},
+{
+"a": "glbr0013",
+"b": "glbr0020",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "partial",
+"score": 0.7912,
+"scores": {
+"silhouette": 0.6485,
+"d2": 0.8547,
+"proportions": 0.859,
+"symmetry": 0.739,
+"openwork": 0.9853
+},
+"notes": []
+},
+{
+"a": "glbr0013",
+"b": "glbr0031",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.5878,
+"scores": {
+"silhouette": 0.5479,
+"d2": 0.8081,
+"proportions": 0.4317,
+"symmetry": 0.2536,
+"openwork": 0.6328
+},
+"notes": [
+"proportions differs (0.43)",
+"symmetry differs (0.25)"
+]
+},
+{
+"a": "glbr0013",
+"b": "gpd0006",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.3556,
+"scores": {
+"silhouette": 0.2406,
+"d2": 0.7512,
+"proportions": 0.1473,
+"symmetry": 0.7564,
+"openwork": 0.4849
+},
+"notes": [
+"silhouette differs (0.24)",
+"proportions differs (0.15)",
+"openwork differs (0.48)"
+]
+},
+{
+"a": "glbr0013",
+"b": "neck10010",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.6763,
+"scores": {
+"silhouette": 0.4742,
+"d2": 0.8427,
+"proportions": 0.836,
+"symmetry": 0.9518,
+"openwork": 0.9043
+},
+"notes": [
+"silhouette differs (0.47)"
+]
+},
+{
+"a": "glbr0020",
+"b": "glbr0031",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.523,
+"scores": {
+"silhouette": 0.4427,
+"d2": 0.8275,
+"proportions": 0.3343,
+"symmetry": 0.0,
+"openwork": 0.6181
+},
+"notes": [
+"silhouette differs (0.44)",
+"proportions differs (0.33)",
+"symmetry differs (0.00)"
+]
+},
+{
+"a": "glbr0020",
+"b": "gpd0006",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.3942,
+"scores": {
+"silhouette": 0.3414,
+"d2": 0.7741,
+"proportions": 0.0499,
+"symmetry": 0.9826,
+"openwork": 0.4702
+},
+"notes": [
+"silhouette differs (0.34)",
+"proportions differs (0.05)",
+"openwork differs (0.47)"
+]
+},
+{
+"a": "glbr0020",
+"b": "neck10010",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "partial",
+"score": 0.7504,
+"scores": {
+"silhouette": 0.6403,
+"d2": 0.8949,
+"proportions": 0.7386,
+"symmetry": 0.7872,
+"openwork": 0.8896
+},
+"notes": []
+},
+{
+"a": "glbr0031",
+"b": "gpd0006",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.5524,
+"scores": {
+"silhouette": 0.3399,
+"d2": 0.8983,
+"proportions": 0.3704,
+"symmetry": 0.01,
+"openwork": 0.8521
+},
+"notes": [
+"silhouette differs (0.34)",
+"proportions differs (0.37)",
+"symmetry differs (0.01)"
+]
+},
+{
+"a": "glbr0031",
+"b": "neck10010",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.6015,
+"scores": {
+"silhouette": 0.5062,
+"d2": 0.8125,
+"proportions": 0.4859,
+"symmetry": 0.2054,
+"openwork": 0.7285
+},
+"notes": [
+"proportions differs (0.49)",
+"symmetry differs (0.21)"
+]
+},
+{
+"a": "gpd0006",
+"b": "neck10010",
+"label": "different",
+"family": "nonring",
+"hard": true,
+"verdict": "different",
+"score": 0.4278,
+"scores": {
+"silhouette": 0.2947,
+"d2": 0.7515,
+"proportions": 0.3113,
+"symmetry": 0.8046,
+"openwork": 0.5806
+},
+"notes": [
+"silhouette differs (0.29)",
+"proportions differs (0.31)"
+]
+}
+]

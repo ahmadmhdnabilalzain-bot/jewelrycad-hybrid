@@ -1,0 +1,124 @@
+# Production procedures shared by every piece: resize with a rigid head, casting prep, and the 3DM delivery.
+# Same conventions as tools.yaml (src keys in sources.yaml; basis = doc_default | tutorial_example | standard |
+# measured | engine).
+
+resize:
+  what: Change the ring size while the head, seats and prongs stay bit-identical.
+  how_pros_do_it:
+    - tool: MatrixGold Ring Rail history
+      steps: ["select the rail", "Dynamic Commands > Edit", "change Finger Size", "history re-places the gem at its Z offset, moves the head with it and re-sweeps the profiles"]
+      caveat: "history breaks after non-dynamic commands; Gemvision says to save a Master Job Bag before them"
+      src: [MGQS, MG19, MG311]
+    - tool: RhinoGold Scale Ring / RhinoArtisan Ring Resizer
+      steps: ["pick region + target size", "gumball-set the angle of the protected (grey) zone around the head", "only the rest of the shank is scaled", "optional Multiple Sizes to layers or STL"]
+      src: [RG6, RA_RESIZER]
+    - tool: plain Rhino uniform Scale
+      steps: ["Scale3D about the ring centre by ID_new / ID_old"]
+      caveat: "changes the stone seats and prongs, so only for plain bands and signets"
+      src: [COOKSON_RESIZE, MCNEEL_RESIZE]
+  engine_procedure:
+    - {n: 1, do: "ID_new = 11.63 + 0.8128 * US_new; dR = (ID_new - ID_old)/2", src: [G_CLASSIC]}
+    - {n: 2, do: "head envelope = everything above the shoulder planes (angle from layout: shoulders +-(head_arc/2 + 10 deg))", src: [RG6, RA_RESIZER], basis: engine}
+    - {n: 3, do: "translate the head (and gem frames) by +dR along +Z (radially up); do not scale it", src: [MGQS]}
+    - {n: 4, do: "rebuild the shank: same profile table (w,t per angle), rail radius ID_new/2, cq multisection sweep; trim it at the shoulder planes", src: [MG19]}
+    - {n: 5, do: "blend zone: loft the last 8-10 deg of shank into the head's shoulder section; union with m3d", basis: engine}
+    - {n: 6, do: "verify: max inscribed circle over the full shank width = ID_new +-0.05; Hausdorff(head_old + dR, head_new) <= 0.01 outside the blend zone", src: [CONV, ENGINE]}
+    - {n: 7, do: "signet/plain only and within +-2 sizes: uniform scale is acceptable; re-quote weight (k^3)", src: [G_CLASSIC]}
+    - {n: 8, do: "full eternity: re-run eternity_count at the new size (stone count changes); never stretch the gaps", src: [ETERNITY_CALC]}
+
+casting_prep:
+  shrink_compensation:
+    value: 1.00
+    basis: engine
+    note: "Do NOT pre-scale. Reported compensation ranges from ~1 % to 5 % (resin 2-5 %), and many casting houses compensate themselves. Ship at true size; record 'shrink factor applied: 1.00' in the spec sheet. A factory can request a factor (typically 1.02-1.05) as an export option"
+    src: [GANOKSIN_SHRINK, MATERIALISE_SHRINK, FORMLABS_SHRINK]
+  wall_checks:
+    structural: {value: 1.0, unit: mm, src: [CONV], basis: measured, pro: "Cooksons 0.8; Materialise walls 0.8, band 1.0; Formlabs 0.5"}
+    shank_bottom_t: {value: 1.0, unit: mm, src: [CONV], basis: measured, pro: "Stuller profile height >= 1.7 (classic); our fashion rings ship 1.0"}
+    prong_min: {value: 0.45, unit: mm, src: [STULLER_STD], basis: standard, pro: "Cooksons claws 0.5; Formlabs 0.5"}
+    bezel_wall_min: {value: 0.25, unit: mm, at: lip, src: [CONV], basis: measured, pro: "Stuller 0.45 (at base we use 0.4-0.5)"}
+    filigree_min: {value: 0.25, unit: mm, src: [CONV], basis: measured, pro: "Formlabs Castable Wax 0.3 (fragile); Morris & Watson 0.40"}
+    pave_plate: {value: 0.40, unit: mm, src: [CONV], basis: measured}
+    text_line_min: {value: 0.3, unit: mm, src: [COOKSON_GUIDE], basis: standard}
+    gap_min: {value: 0.3, unit: mm, src: [CONV], basis: measured, pro: "Morris & Watson 0.20; Stuller openings 0.4-0.5; Cooksons fills holes < 0.5"}
+    finishing_allowance: {value: [0.1, 0.2], unit: mm, src: [STULLER_STD, GANOKSIN_GUIDE], basis: standard, note: "warn when a feature is within this of its floor"}
+    policy: "floors = what designers ship (founder decision); flag, never blanket-thicken filigree"
+  union:
+    rule: "one closed manifold shell per cast part; separate parts (links, bangle halves, pair of earrings) stay separate"
+    src: [MATERIALISE_GOLD, MCNEEL_CLOSED, CONV]
+    impl: "m3d batch_boolean Add; check Manifold.status() == NoError and genus sane; tm.Trimesh(...).is_watertight"
+    fallback: "when booleans fail on dirty AI mesh: voxel/level-set remesh of the union (the Rhino 8 ShrinkWrap equivalent: m3d.Manifold.level_set on the signed distance) at 0.02 mm, then re-cut seats exactly"
+    fallback_src: [RHINO_SHRINKWRAP]
+  mesh_export:
+    format: binary STL, mm
+    chord_tolerance: {value: 0.005, unit: mm, src: [MCNEEL_STL], basis: engine}
+    max_faces: {value: 500000, src: [CONV], basis: measured}
+  orientation:
+    value: "as modelled: ring finger axis = Y, head +Z; multi-part pieces exploded flat on Z=0"
+    note: "print orientation, supports and sprues are the factory's job (PLAN.md 'what deliberately stays out'); vendor guidance (Formlabs) is to angle rings and keep supports off seats and prongs"
+    src: [FORMLABS_BASIC, FORMLABS_CAST, CONV]
+  sprues:
+    value: none
+    optional_rules: "CONVENTIONS §6 (button 3.0->2.2 x 2.8; feeders >= 2 per shell, contact 1.2-2.4, on concealed thick spots)"
+    src: [CONV, FORMLABS_CAST]
+  hollowing:
+    value: "open backs only, never sealed; hollow parts vented"
+    src: [CONV, FORMLABS_CAST]
+  weight:
+    formula: "g = union volume (mm3) * density (g/cm3) / 1000"
+    densities_g_cm3: {silver_925: 10.36, gold_14k_yellow: 13.07, gold_18k_yellow: 15.5, platinum_950: 21.4}
+    note: "density table is owned by the metals session (knowledge/reference/metal_densities.csv); the values here are only the cross-check from Ganoksin. Exclude sacrificial geometry (sprues, struts) from the volume"
+    src: [GANOKSIN_WEIGHT, CONV]
+
+deliver_3dm:
+  what: "The Rhino file a factory or designer opens: metal + gem solids + reference findings on clean layers."
+  how_pros_do_it:
+    notes:
+      - "MatrixGold dynamic commands write to fixed layers; each gem is a block instance; the Tech/Gem Report lists cut, size, count, ct and metal weight (g/dwt) with a gem map (MG 4.0)"
+      - "RhinoGold: parametric plugin data on each object, the gem is the root of a dependency graph; Gem Info / Gems Map; GemsRecovery rebuilds gems from meshes"
+      - "RhinoArtisan: Gem Tags and a weight table: Shape, Size X, Size Y, Material, Origin, Weight ct"
+      - "plugin data and UserText are lost when a file is saved without plugin data, and exploding blocks drops inner UserText; so metadata must also live in layers and names"
+    src: [MG19, MG4, RG6, RA_RECOVER, RA_GEMLIST, MCNEEL_USERTEXT]
+  file:
+    units: {value: millimeters, impl: "model.Settings.ModelUnitSystem = rhino3dm.UnitSystem.Millimeters"}
+    abs_tolerance: {value: 0.001, impl: "model.Settings.ModelAbsoluteTolerance = 0.001", src: [OPENNURBS_TOL, MCNEEL_UNITS]}
+    angle_tolerance_deg: {value: 1.0, basis: engine}
+  layers:   # full path, RGB colour, what goes there
+    list:
+      - {name: "Metal", color: [212, 175, 55], holds: "one object per cast body (the same meshes as the STL)", in_stl: true}
+      - {name: "Metal::Parametric", color: [212, 175, 55], holds: "exact engine parts (shank, heads, bails) as Brep where available; hidden by default", in_stl: false}
+      - {name: "Gems", color: [200, 220, 255], holds: "one solid per stone, sub-layer per cut+size", in_stl: false}
+      - {name: "Gems::<cut>_<size>", example: "Gems::round_1.30", holds: "stones of one cut and size (count by layer = gem report)"}
+      - {name: "Cutters", color: [255, 80, 80], holds: "seat cutters, hidden (for designers re-cutting seats)", in_stl: false}
+      - {name: "Findings_bought", color: [150, 150, 150], holds: "reference only: ear posts, backs, hooks, chain segment, jump rings between parts", in_stl: false}
+      - {name: "Construction", color: [120, 120, 120], holds: "rail, gem girdle curves, profile curves; hidden", in_stl: false}
+    src: [ENGINE]
+    note: "No vendor publishes its layer names; this is our convention, built so a MatrixGold/RhinoGold user recognises it (Metal / Gems / Cutters split is universal in the tutorials)"
+  gem_object:
+    geometry: "faceted mesh (or Brep from a revolved profile for rounds) with the girdle centre at the seat frame origin, table normal = frame +Z"
+    name: "gem_<cut>_<LxW>_<nnn>  e.g. gem_round_1.30_017"
+    user_text: [cut, shape, size_l_mm, size_w_mm, depth_mm, carat, material, colour, setting, seat_id, frame_origin, frame_z]
+    src: [MG19, RA_GEMLIST, MCNEEL_USERTEXT]
+  design_info_user_text: [ring_size_system, ring_size, inner_diameter_mm, metal, weight_g, shrink_factor_applied, engine_version, gem_count, total_ct]
+  impl: |   # verified against rhino3dm 8.35.0 (write + re-read round trip), 2026-10-20
+    import rhino3dm as r3
+    m = r3.File3dm()
+    m.Settings.ModelUnitSystem = r3.UnitSystem.Millimeters
+    m.Settings.ModelAbsoluteTolerance = 0.001
+    gems = m.Layers.AddLayer("Gems", (200, 220, 255, 255))           # returns the layer index
+    sub = r3.Layer(); sub.Name = "round_1.30"; sub.ParentLayerId = m.Layers[gems].Id
+    sub_i = m.Layers.Add(sub)                                         # full path "Gems::round_1.30"
+    mesh = r3.Mesh()
+    for v in V: mesh.Vertices.Add(*v)
+    for f in F: mesh.Faces.AddFace(*f)
+    mesh.Normals.ComputeNormals()
+    a = r3.ObjectAttributes(); a.LayerIndex = sub_i; a.Name = "gem_round_1.30_017"
+    a.SetUserString("carat", "0.010")
+    m.Objects.AddMesh(mesh, a)
+    # rhino3dm has no document-user-text setter: document metadata rides on a point named design_info
+    ia = r3.ObjectAttributes(); ia.LayerIndex = construction; ia.Name = "design_info"
+    ia.SetUserString("ring_size", "US 7")
+    m.Objects.AddPoint(r3.Point3d(0, 0, 0), ia)
+    m.Write("design.3dm", 7)                                          # Rhino 7 format opens in 7 and 8
+  check: "re-open with r3.File3dm.Read: units mm, layer FullPath names, gem count == spec, design_info present, each metal mesh closed (Mesh.IsClosed)"
+  note: "CadQuery B-reps do not transfer to rhino3dm directly (no STEP reader in rhino3dm); Metal::Parametric Breps are only for parts rebuilt natively (r3.Brep / RevSurface / Extrusion). Meshes are the delivery baseline (PLAN.md: AI surfaces are mesh in the 3DM)."

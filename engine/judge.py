@@ -1,0 +1,917 @@
+"""Automated judges that replace human review (PLAN Phases 3, 3b, 3c; README decision log 2026-10-20).
+
+Two judges:
+
+1. **Design match**: is a candidate piece "the same design" as a reference?
+   - `geometry_features` + `compare_features`: feature level, from geometry (mesh vs mesh). Ring detection,
+     ID-relative proportions (head height and width, shank width and thickness), mirror symmetry, openwork,
+     shape distribution and canonical-view silhouettes.
+   - `compare_spec`: feature level against a DesignSpec (stone count and pattern, setting types, motifs...).
+   - `silhouette_match`: automatic image-level check. It searches render views of the candidate for the one
+     whose outline best matches the object mask of the reference photo.
+   - Vision rubric (`RUBRIC`, `VisionJudgment`, `rubric_verdict`): renders of the candidate vs the reference
+     photo, scored per criterion by a pluggable `VisionProvider`. `AnthropicVisionProvider` is the
+     production provider; `RecordedVisionProvider` replays judgments recorded as data (calibration).
+   - `judge_design_match` combines whatever signals are available into match / partial / different.
+
+2. **Render quality** (`render_quality_metrics`, `judge_render_quality`): exposure, sharpness, background
+   cleanliness, framing and material cues, with acceptance ranges calibrated on the designers' own studio
+   renders (`analysis/JUDGE_CALIBRATION.md`).
+
+Every threshold below was chosen on the calibration set in `analysis/JUDGE_CALIBRATION.md`; change one only
+together with a re-run of `analysis/judge_calibration/calibrate.py`.
+
+Also here: `render_mesh`, a small numpy point-splat renderer (no OpenGL) used for the judge's own views
+until the Blender renders of Phase 3b exist.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import math
+import os
+from dataclasses import asdict, dataclass, field
+from typing import Protocol, Sequence
+
+import numpy as np
+import trimesh
+from PIL import Image
+from scipy import ndimage
+
+MATCH, PARTIAL, DIFFERENT = "match", "partial", "different"
+
+# ---------------------------------------------------------------------------------------------------------
+# Mesh loading and sampling
+# ---------------------------------------------------------------------------------------------------------
+
+
+def load_mesh(paths: str | Sequence[str], scale: float = 1.0) -> trimesh.Trimesh:
+    """Load one or more mesh files (STL/GLB/OBJ...) as one triangle soup, scaled to mm."""
+    if isinstance(paths, (str, os.PathLike)):
+        paths = [paths]
+    parts = []
+    for p in paths:
+        m = trimesh.load(p, force="mesh", process=False)
+        parts.append(m)
+    mesh = parts[0] if len(parts) == 1 else trimesh.util.concatenate(parts)
+    if scale != 1.0:
+        mesh.apply_scale(scale)
+    return mesh
+
+
+def sample_surface(mesh: trimesh.Trimesh, n: int, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Area-weighted surface points and shading normals (vertex normals, face normal on sharp edges)."""
+    rng = np.random.default_rng(seed)
+    tri = mesh.triangles
+    area = mesh.area_faces
+    fi = rng.choice(len(area), size=n, p=area / area.sum())
+    r1, r2 = rng.random(n), rng.random(n)
+    s = np.sqrt(r1)
+    w = np.stack([1 - s, s * (1 - r2), s * r2], 1)
+    t = tri[fi]
+    pts = np.einsum("ni,nij->nj", w, t)
+    fn = mesh.face_normals[fi]
+    try:
+        vn = mesh.vertex_normals[mesh.faces[fi]]
+        nn = np.einsum("ni,nij->nj", w, vn)
+        nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-12
+        sharp = np.einsum("ij,ij->i", nn, fn) < 0.8
+        nn[sharp] = fn[sharp]
+    except Exception:  # degenerate meshes: flat shading
+        nn = fn
+    return pts, nn
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Point-splat renderer (orthographic, z-buffered, studio metal shading)
+# ---------------------------------------------------------------------------------------------------------
+
+METALS = {
+    "yellow": (0.95, 0.74, 0.40),
+    "rose": (0.93, 0.62, 0.52),
+    "white": (0.86, 0.87, 0.89),
+}
+
+
+def view_rotation(azim_deg: float, elev_deg: float, roll_deg: float = 0.0) -> np.ndarray:
+    """World→camera rotation. The camera looks along -z of its frame; world +y is up at roll 0.
+    azim rotates about world +y, elev tilts the camera above the horizon."""
+    a, e, r = (math.radians(v) for v in (azim_deg, elev_deg, roll_deg))
+    ry = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]])
+    rx = np.array([[1, 0, 0], [0, math.cos(e), -math.sin(e)], [0, math.sin(e), math.cos(e)]])
+    rz = np.array([[math.cos(r), -math.sin(r), 0], [math.sin(r), math.cos(r), 0], [0, 0, 1]])
+    return rz @ rx @ ry
+
+
+def _zbuffer(u: np.ndarray, v: np.ndarray, z: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray]:
+    """Index of the nearest point per pixel (-1 where empty)."""
+    ok = (u >= 0) & (u < size) & (v >= 0) & (v < size)
+    idx = np.nonzero(ok)[0]
+    pix = v[idx] * size + u[idx]
+    order = np.lexsort((-z[idx], pix))
+    pix_s = pix[order]
+    first = np.ones(len(pix_s), bool)
+    first[1:] = pix_s[1:] != pix_s[:-1]
+    buf = np.full(size * size, -1, np.int64)
+    buf[pix_s[first]] = idx[order][first]
+    return buf.reshape(size, size), ok
+
+
+def render_points(pts: np.ndarray, nrm: np.ndarray, R: np.ndarray, size: int = 512, margin: float = 0.08,
+                  metal: str | tuple = "yellow", background: int = 255,
+                  frame: tuple[float, float, float] | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Render sampled points. Returns (RGB uint8 image, boolean object mask).
+    `frame` = (cx, cy, half_extent) in camera units fixes the framing; default fits the object."""
+    p = pts @ R.T
+    n = nrm @ R.T
+    if frame is None:
+        lo, hi = p[:, :2].min(0), p[:, :2].max(0)
+        cx, cy = (lo + hi) / 2
+        half = max(hi - lo) / 2 or 1.0
+    else:
+        cx, cy, half = frame
+    s = size * (1 - 2 * margin) / (2 * half)
+    u = np.floor((p[:, 0] - cx) * s + size / 2).astype(np.int64)
+    v = np.floor(size / 2 - (p[:, 1] - cy) * s).astype(np.int64)
+    buf, _ = _zbuffer(u, v, p[:, 2], size)
+    mask = buf >= 0
+    # close pinholes: empty pixels with >= 6 of 8 filled neighbours take the nearest neighbour's sample
+    for _ in range(2):
+        cnt = ndimage.convolve(mask.astype(np.int32), np.ones((3, 3), np.int32), mode="constant") - mask
+        holes = (~mask) & (cnt >= 6)
+        if not holes.any():
+            break
+        best = np.full(buf.shape, -1, np.int64)
+        bestz = np.full(buf.shape, -np.inf)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                sh = np.roll(np.roll(buf, dy, 0), dx, 1)
+                zz = np.where(sh >= 0, p[:, 2][np.maximum(sh, 0)], -np.inf)
+                better = zz > bestz
+                best[better], bestz[better] = sh[better], zz[better]
+        buf = np.where(holes, best, buf)
+        mask = buf >= 0
+    color = np.array(METALS.get(metal, metal) if isinstance(metal, str) else metal, float)
+    img = np.full((size, size, 3), float(background) / 255.0)
+    ii = buf[mask]
+    nn = n[ii]
+    nn = np.where(nn[:, 2:3] < 0, -nn, nn)  # two-sided: dirty meshes have flipped faces
+    view = np.array([0.0, 0.0, 1.0])
+    refl = 2 * nn[:, 2:3] * nn - view  # reflection of the view ray
+    # studio environment: bright softbox overhead and to the left, dark floor band, soft side fill
+    env = (0.25 + 0.95 * np.clip(refl[:, 1], 0, 1) ** 1.5 + 0.35 * np.clip(-refl[:, 0], 0, 1) ** 2
+           - 0.15 * np.clip(-refl[:, 1], 0, 1))
+    key = np.array([-0.45, 0.65, 0.62]); key /= np.linalg.norm(key)
+    diff = np.clip(nn @ key, 0, 1)
+    h = key + view; h /= np.linalg.norm(h)
+    spec = np.clip(nn @ h, 0, 1) ** 60
+    fres = 0.25 + 0.75 * (1 - np.clip(nn[:, 2], 0, 1)) ** 3
+    shade = color * (0.18 + 0.35 * diff[:, None] + 0.55 * env[:, None] * (0.7 + 0.3 * fres[:, None]))
+    shade += 0.9 * spec[:, None]
+    img[mask] = np.clip(shade, 0, 1)
+    return (img * 255 + 0.5).astype(np.uint8), mask
+
+
+def render_mesh(mesh: trimesh.Trimesh, views: Sequence[tuple[float, float, float]], size: int = 512,
+                n_points: int | None = None, metal: str = "yellow", frame_R: np.ndarray | None = None,
+                seed: int = 0) -> list[np.ndarray]:
+    """Render `views` (azim, elev, roll) of `mesh` in its current frame. Returns RGB arrays."""
+    n = n_points or int(min(6_000_000, max(400_000, 9 * size * size)))
+    pts, nrm = sample_surface(mesh, n, seed)
+    if frame_R is not None:
+        pts, nrm = pts @ frame_R.T, nrm @ frame_R.T
+    return [render_points(pts, nrm, view_rotation(*v), size, metal=metal)[0] for v in views]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Canonical frame and geometry features
+# ---------------------------------------------------------------------------------------------------------
+
+RING_ID_RANGE_MM = (12.0, 25.0)  # US 0..14 and a margin; bangles/bracelets are > 45
+
+
+def _occupancy(p2: np.ndarray, res: int) -> tuple[np.ndarray, float, np.ndarray]:
+    lo, hi = p2.min(0), p2.max(0)
+    span = max(hi - lo) or 1.0
+    px = span / (res - 4)
+    ij = np.floor((p2 - lo) / px).astype(int) + 2
+    occ = np.zeros((res, res), bool)
+    occ[np.clip(ij[:, 1], 0, res - 1), np.clip(ij[:, 0], 0, res - 1)] = True
+    occ = ndimage.binary_closing(occ, iterations=1)
+    return occ, px, lo - 2 * px
+
+
+def _enclosed_holes(occ: np.ndarray) -> tuple[np.ndarray, int]:
+    lab, k = ndimage.label(~occ)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
+    holes = np.isin(lab, [i for i in range(1, k + 1) if i not in border])
+    return holes, k
+
+
+def _pca_frame(pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    c = pts.mean(0)
+    _, _, vt = np.linalg.svd(pts[:: max(1, len(pts) // 50000)] - c, full_matrices=False)
+    if np.linalg.det(vt) < 0:
+        vt[2] *= -1
+    return c, vt  # rows: largest → smallest extent
+
+
+def find_bore(pts: np.ndarray, res: int = 160) -> dict | None:
+    """Detect a finger bore: the largest enclosed through-hole along one of the PCA axes that contains the
+    centroid's projection. Returns {axis, center, radius} in world units, or None."""
+    c, vt = _pca_frame(pts)
+    best = None
+    for k in range(3):
+        ax = vt[k]
+        e1, e2 = vt[(k + 1) % 3], vt[(k + 2) % 3]
+        q = pts - c
+        p2 = np.stack([q @ e1, q @ e2], 1)
+        occ, px, origin = _occupancy(p2, res)
+        holes, _ = _enclosed_holes(occ)
+        if not holes.any():
+            continue
+        lab, nh = ndimage.label(holes)
+        sizes = ndimage.sum(holes, lab, range(1, nh + 1))
+        j = int(np.argmax(sizes)) + 1
+        hole = lab == j
+        frac = hole.sum() / max(1, (occ | holes).sum())
+        if frac < 0.12:
+            continue
+        dt = ndimage.distance_transform_edt(hole)
+        yy, xx = np.unravel_index(np.argmax(dt), dt.shape)
+        r = (dt[yy, xx] + 0.5) * px
+        ctr2 = origin + (np.array([xx, yy]) + 0.5) * px
+        center = c + ctr2[0] * e1 + ctr2[1] * e2
+        # the bore must be near-circular: inscribed circle area vs hole area
+        circ = math.pi * (dt[yy, xx] + 0.5) ** 2 / hole.sum()
+        score = frac * circ
+        if circ > 0.45 and (best is None or score > best["score"]):
+            best = {"axis": ax, "center": center, "radius": r, "score": score, "circularity": circ}
+    return best
+
+
+def canonical_frame(pts: np.ndarray, bore: dict | None) -> np.ndarray:
+    """Rotation (rows = new axes) and implied translation for a canonical pose.
+    Rings: z = finger axis, +y = head direction (farthest metal from the bore axis), x completes.
+    Others: PCA (x largest extent, z smallest), signs fixed by third moments."""
+    if bore is not None:
+        z = bore["axis"] / np.linalg.norm(bore["axis"])
+        q = pts - bore["center"]
+        radial = q - np.outer(q @ z, z)
+        e1 = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(z, e1)
+        ang = np.arctan2(radial @ e2, radial @ e1)
+        rr = np.linalg.norm(radial, axis=1)
+        # head = direction of the tallest metal: 95th-percentile radius per 5° bin, smoothed over ±15°
+        bins = ((ang + np.pi) / (2 * np.pi) * 72).astype(int) % 72
+        prof = np.zeros(72)
+        for b in range(72):
+            sel = rr[bins == b]
+            prof[b] = np.quantile(sel, 0.95) if len(sel) else 0.0
+        prof = ndimage.uniform_filter1d(prof, 7, mode="wrap")
+        a = (np.argmax(prof) + 0.5) / 72 * 2 * np.pi - np.pi
+        y = np.cos(a) * e1 + np.sin(a) * e2
+        x = np.cross(y, z)
+        return np.stack([x, y, z])
+    c, vt = _pca_frame(pts)
+    q = pts - c
+    for k in range(2):
+        if np.mean((q @ vt[k]) ** 3) < 0:
+            vt[k] = -vt[k]
+    vt[2] = np.cross(vt[0], vt[1])
+    return vt
+
+
+@dataclass
+class GeometryFeatures:
+    is_ring: bool
+    scale_mm: float  # ring: ID; other: largest extent
+    extents_ratio: list  # canonical extents / largest
+    symmetry: float  # mirror symmetry 0..1 (rings: across the finger-axis/head plane)
+    openwork: float  # see-through fraction of the head/top silhouette
+    d2: list  # pairwise-distance histogram (scale-free)
+    points: list  # 2000 canonical surface points / scale (for pose-tolerant silhouette comparison)
+    ring: dict = field(default_factory=dict)  # ID-relative ring proportions
+
+    def to_json(self) -> dict:
+        return asdict(self)
+
+
+SIL_VIEWS_AXES = ((0, 1), (0, 2), (2, 1))  # front (along z), top (along y), side (along x)
+
+
+def _norm_mask(p2: np.ndarray, res: int = 40) -> np.ndarray:
+    """Occupancy of 2D points normalised to their own bounding box (scale- and translation-free)."""
+    lo = p2.min(0)
+    span = max(np.ptp(p2, axis=0)) or 1.0
+    ij = np.floor((p2 - lo) / span * (res - 1)).astype(int)
+    m = np.zeros((res, res), bool)
+    m[ij[:, 1], ij[:, 0]] = True
+    return ndimage.binary_dilation(m, iterations=1)
+
+
+def _sym_score(q: np.ndarray, axis: int, tol: float, spin_axis: int | None = None) -> float:
+    """Share of points whose mirror image (across the plane normal to `axis`) lies within `tol` of the piece.
+    With `spin_axis`, the mirror plane may also turn up to ±12° about that axis (pose noise)."""
+    from scipy.spatial import cKDTree
+    tree = cKDTree(q)
+    best = 0.0
+    for deg in ((0,) if spin_axis is None else range(-12, 13, 3)):
+        t = math.radians(deg)
+        R = np.eye(3)
+        i, j = [k for k in range(3) if k != spin_axis] if spin_axis is not None else (0, 1)
+        R[i, i], R[i, j], R[j, i], R[j, j] = math.cos(t), -math.sin(t), math.sin(t), math.cos(t)
+        r = q @ R.T
+        r[:, axis] *= -1
+        d, _ = tree.query(r @ R, k=1)
+        best = max(best, float(np.mean(d < tol)))
+    return best
+
+
+def geometry_features(mesh: trimesh.Trimesh, n: int = 120_000, seed: int = 0) -> GeometryFeatures:
+    """Feature-level description of a piece from its geometry (units: mm when the mesh is in mm)."""
+    pts, _ = sample_surface(mesh, n, seed)
+    bore = find_bore(pts)
+    if bore is not None:
+        idmm = 2 * bore["radius"]
+        is_ring = RING_ID_RANGE_MM[0] <= idmm <= RING_ID_RANGE_MM[1] or _scale_free_ring(pts, bore)
+    else:
+        is_ring = False
+    if not is_ring:
+        bore = None
+    F = canonical_frame(pts, bore)
+    origin = bore["center"] if bore is not None else pts.mean(0)
+    q = (pts - origin) @ F.T
+    ext = q.max(0) - q.min(0)
+    ring = {}
+    if bore is not None:
+        idmm = 2 * bore["radius"]
+        rr = np.hypot(q[:, 0], q[:, 1])
+        ang = np.degrees(np.arctan2(q[:, 0], q[:, 1]))  # 0 = head (+y), ±180 = bottom
+        head = np.abs(ang) < 15
+        bottom = np.abs(ang) > 165
+        ring = {
+            "head_height": float((rr[head].max() - idmm / 2) / idmm) if head.any() else 0.0,
+            "head_width": float(np.ptp(q[head, 2]) / idmm) if head.any() else 0.0,
+            "head_span": float(np.ptp(q[q[:, 1] > idmm / 2 * 0.6, 0]) / idmm) if (q[:, 1] > idmm * 0.3).any() else 0.0,
+            "bottom_width": float(np.ptp(q[bottom, 2]) / idmm) if bottom.any() else 0.0,
+            "bottom_thickness": float((rr[bottom].max() - idmm / 2) / idmm) if bottom.any() else 0.0,
+        }
+        scale = idmm
+        sym = _sym_score(q[:: max(1, len(q) // 20000)], 0, 0.02 * idmm, spin_axis=2)
+        top = q[q[:, 1] > 0.3 * idmm]
+        open_src = np.stack([top[:, 0], top[:, 2]], 1) if len(top) > 100 else q[:, [0, 2]]
+    else:
+        scale = float(ext.max())
+        sub = q[:: max(1, len(q) // 40000)]
+        sym = max(_sym_score(sub[::2], a, 0.01 * scale, spin_axis=2) for a in (0, 1))
+        open_src = q[:, :2]
+    occ, _, _ = _occupancy(open_src, 96)
+    holes, _ = _enclosed_holes(occ)
+    openwork = float(holes.sum() / max(1, (occ | holes).sum()))
+    rng = np.random.default_rng(seed)
+    a, b = rng.integers(0, len(q), (2, 60000))
+    d = np.linalg.norm(q[a] - q[b], axis=1)
+    rms = np.sqrt(np.mean(np.sum((q - q.mean(0)) ** 2, 1)))
+    hist, _ = np.histogram(d / (rms + 1e-12), bins=32, range=(0, 3.2))
+    d2 = hist / hist.sum()
+    pick = rng.choice(len(q), size=min(2000, len(q)), replace=False)
+    return GeometryFeatures(
+        is_ring=bool(is_ring), scale_mm=float(scale), extents_ratio=(ext / ext.max()).round(4).tolist(),
+        symmetry=round(sym, 4), openwork=round(openwork, 4), d2=d2.round(5).tolist(),
+        points=(q[pick] / scale).round(4).tolist(), ring={k: round(v, 4) for k, v in ring.items()})
+
+
+def _scale_free_ring(pts: np.ndarray, bore: dict) -> bool:
+    """For meshes in arbitrary units (AI output): ring if the bore is wide relative to the piece."""
+    span = np.ptp(pts, axis=0).max()
+    return 2 * bore["radius"] / span > 0.45
+
+
+def _iou(a: np.ndarray, b: np.ndarray) -> float:
+    u = (a | b).sum()
+    return float((a & b).sum() / u) if u else 1.0
+
+
+def _best_sil_iou(pa: list, pb: list) -> float:
+    """Mean IoU of the 3 canonical-view silhouettes, maximised over the frame's sign ambiguities (x and z
+    flips) and a ±20° spin about the main axis (pose error of the canonical frame)."""
+    a = np.asarray(pa, float)
+    b0 = np.asarray(pb, float)
+    A = [_norm_mask(a[:, list(ax)]) for ax in SIL_VIEWS_AXES]
+    best = 0.0
+    for deg in range(-20, 21, 5):
+        t = math.radians(deg)
+        rot = np.array([[math.cos(t), -math.sin(t), 0], [math.sin(t), math.cos(t), 0], [0, 0, 1]])
+        for fx in (1, -1):
+            for fz in (1, -1):
+                b = b0 @ rot.T * np.array([fx, 1, fz])
+                iou = np.mean([_iou(A[i], _norm_mask(b[:, list(ax)])) for i, ax in enumerate(SIL_VIEWS_AXES)])
+                best = max(best, float(iou))
+    return best
+
+
+# weights and thresholds: grid search for the best balanced accuracy on 62 same-design and 406 different-design
+# mesh pairs (analysis/JUDGE_CALIBRATION.md §2). Symmetry is measured and reported but earned no weight.
+GEOM_WEIGHTS = {"silhouette": 0.5, "d2": 0.1, "proportions": 0.1, "symmetry": 0.0, "openwork": 0.3}
+GEOM_MATCH = 0.80
+GEOM_PARTIAL = 0.70
+
+
+@dataclass
+class FeatureMatch:
+    verdict: str
+    score: float
+    scores: dict
+    notes: list = field(default_factory=list)
+
+
+def compare_features(cand: GeometryFeatures, ref: GeometryFeatures) -> FeatureMatch:
+    """Feature-level geometry comparison (scale-free). Score in [0, 1]."""
+    notes = []
+    if cand.is_ring != ref.is_ring:
+        return FeatureMatch(DIFFERENT, 0.0, {"piece_type": 0.0}, ["one is a ring, the other is not"])
+    s = {}
+    s["silhouette"] = _best_sil_iou(cand.points, ref.points)
+    s["d2"] = 1 - 0.5 * float(np.abs(np.array(cand.d2) - np.array(ref.d2)).sum())
+    if cand.is_ring:
+        keys = ["head_height", "head_width", "head_span", "bottom_width", "bottom_thickness"]
+        errs = []
+        for k in keys:
+            a, b = cand.ring.get(k, 0), ref.ring.get(k, 0)
+            errs.append(abs(a - b) / max(0.06, (a + b) / 2))  # relative, floor so tiny values don't explode
+        s["proportions"] = float(np.clip(1 - np.mean(np.minimum(errs, 1.5)) / 1.5, 0, 1))
+    else:
+        er = np.abs(np.array(cand.extents_ratio) - np.array(ref.extents_ratio))
+        s["proportions"] = float(np.clip(1 - er.sum(), 0, 1))
+    s["symmetry"] = 1 - min(1.0, abs(cand.symmetry - ref.symmetry) * 2)
+    s["openwork"] = 1 - min(1.0, abs(cand.openwork - ref.openwork) * 3)
+    score = sum(GEOM_WEIGHTS[k] * s[k] for k in GEOM_WEIGHTS)
+    verdict = MATCH if score >= GEOM_MATCH else PARTIAL if score >= GEOM_PARTIAL else DIFFERENT
+    for k, v in s.items():
+        if v < 0.5:
+            notes.append(f"{k} differs ({v:.2f})")
+    return FeatureMatch(verdict, round(score, 4), {k: round(v, 4) for k, v in s.items()}, notes)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# DesignSpec comparison (feature level, from the understanding step)
+# ---------------------------------------------------------------------------------------------------------
+
+SPEC_FIELDS = ("piece_type", "stone_count", "stone_pattern", "setting_types", "motifs", "symmetric",
+               "openwork", "shank_profile")
+
+
+def _jaccard(a, b) -> float:
+    a, b = set(a or []), set(b or [])
+    return 1.0 if not a and not b else len(a & b) / len(a | b)
+
+
+def compare_spec(cand: dict, ref: dict) -> FeatureMatch:
+    """Compare two DesignSpec-like dicts field by field. Only fields present in both are scored.
+    Stone count follows the PLAN Phase 2 tolerance: ±10% for counts ≤ 20 (at least ±1 above 5), ±20% above."""
+    s, notes = {}, []
+    if "piece_type" in cand and "piece_type" in ref:
+        s["piece_type"] = float(cand["piece_type"] == ref["piece_type"])
+    if "stone_count" in cand and "stone_count" in ref:
+        a, b = int(cand["stone_count"]), int(ref["stone_count"])
+        tol = 0 if b <= 5 else max(1, round(0.1 * b)) if b <= 20 else round(0.2 * b)
+        s["stone_count"] = 1.0 if abs(a - b) <= tol else 0.5 if abs(a - b) <= 2 * tol + 1 else 0.0
+    for k in ("stone_pattern", "shank_profile"):
+        if k in cand and k in ref:
+            s[k] = float(cand[k] == ref[k])
+    for k in ("setting_types", "motifs"):
+        if k in cand and k in ref:
+            s[k] = _jaccard(cand[k], ref[k])
+    for k in ("symmetric", "openwork"):
+        if k in cand and k in ref:
+            s[k] = float(bool(cand[k]) == bool(ref[k]))
+    if not s:
+        return FeatureMatch(PARTIAL, 0.5, {}, ["no comparable fields"])
+    if s.get("piece_type", 1.0) == 0.0:
+        return FeatureMatch(DIFFERENT, 0.0, s, ["different piece type"])
+    w = {"piece_type": 1, "stone_count": 2, "stone_pattern": 2, "setting_types": 1.5, "motifs": 2.5,
+         "symmetric": 0.5, "openwork": 1, "shank_profile": 1}
+    score = sum(w[k] * v for k, v in s.items()) / sum(w[k] for k in s)
+    critical = [k for k in ("motifs", "stone_pattern") if k in s and s[k] < 0.5]
+    notes += [f"{k} differs" for k in critical]
+    verdict = MATCH if score >= 0.8 and not critical else PARTIAL if score >= 0.5 else DIFFERENT
+    return FeatureMatch(verdict, round(score, 4), s, notes)
+
+
+def spec_from_features(f: GeometryFeatures) -> dict:
+    """The DesignSpec fields geometry can vouch for on its own."""
+    return {"piece_type": "ring" if f.is_ring else "other", "symmetric": f.symmetry >= 0.6,
+            "openwork": f.openwork >= 0.08}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Photo object mask and silhouette matching
+# ---------------------------------------------------------------------------------------------------------
+
+
+def load_rgb(path_or_img, background=(255, 255, 255)) -> tuple[np.ndarray, np.ndarray | None]:
+    """RGB float array in [0,1] composited on `background`, and the alpha channel when the image has a
+    meaningful one (otherwise None)."""
+    im = path_or_img if isinstance(path_or_img, Image.Image) else Image.open(path_or_img)
+    alpha = None
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        a = np.asarray(im)[..., 3] / 255.0
+        if a.min() < 0.5 and a.max() > 0.5:
+            alpha = a
+        bg = Image.new("RGBA", im.size, tuple(background) + (255,))
+        bg.alpha_composite(im)
+        im = bg
+    return np.asarray(im.convert("RGB"), float) / 255.0, alpha
+
+
+def object_mask(rgb: np.ndarray, alpha: np.ndarray | None = None) -> np.ndarray:
+    """Foreground mask. Alpha when present; otherwise distance from a smooth background model fitted to
+    the image border (handles gradients and vignetting), with a threshold set from the border's own spread."""
+    h, w = rgb.shape[:2]
+    if alpha is not None:
+        m = alpha > 0.5
+    else:
+        yy, xx = np.mgrid[0:h, 0:w]
+        yy, xx = yy / h - 0.5, xx / w - 0.5
+        b = max(2, min(h, w) // 40)
+        border = np.zeros((h, w), bool)
+        border[:b], border[-b:], border[:, :b], border[:, -b:] = True, True, True, True
+        A = np.stack([np.ones(h * w), xx.ravel(), yy.ravel(), xx.ravel() ** 2, yy.ravel() ** 2,
+                      (xx * yy).ravel()], 1)
+        Ab = A[border.ravel()]
+        bgm = np.empty((h * w, 3))
+        for c in range(3):
+            coef, *_ = np.linalg.lstsq(Ab, rgb[..., c].ravel()[border.ravel()], rcond=None)
+            bgm[:, c] = A @ coef
+        d = np.linalg.norm(rgb.reshape(-1, 3) - bgm, axis=1).reshape(h, w)
+        thr = max(0.08, 2.5 * np.quantile(d[border], 0.95))
+        m = d > thr
+        m = ndimage.binary_opening(m, iterations=1)
+    lab, k = ndimage.label(m)
+    if k:
+        sizes = ndimage.sum(m, lab, range(1, k + 1))
+        keep = np.nonzero(sizes >= max(30, 0.02 * sizes.max()))[0] + 1
+        m = np.isin(lab, keep)
+    return m
+
+
+def _mask_desc(mask: np.ndarray, res: int = 64) -> np.ndarray:
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        return np.zeros((res, res), bool)
+    crop = mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    h, w = crop.shape
+    s = (res - 2) / max(h, w)
+    im = Image.fromarray(crop.astype(np.uint8) * 255).resize((max(1, round(w * s)), max(1, round(h * s))),
+                                                              Image.BILINEAR)
+    out = np.zeros((res, res), bool)
+    a = np.asarray(im) > 127
+    oy, ox = (res - a.shape[0]) // 2, (res - a.shape[1]) // 2
+    out[oy:oy + a.shape[0], ox:ox + a.shape[1]] = a
+    return out
+
+
+SIL_VIEWS = [(az, el) for el in (-60, -30, 0, 30, 60, 85) for az in range(0, 360, 20)]
+SIL_ROLLS = list(range(-40, 41, 10))  # photos are near-upright; the canonical frame fixes the rest
+SIL_MATCH = 0.70  # best split on the 87 calibration pairs, only 70% accurate: informational, never a verdict
+
+
+def silhouette_bank(mesh_or_pts, frame: np.ndarray | None = None, res: int = 64) -> tuple[np.ndarray, list]:
+    """Normalised silhouettes of the candidate over the view sphere: (K x res x res bool, [(az, el, roll)])."""
+    if isinstance(mesh_or_pts, trimesh.Trimesh):
+        pts, _ = sample_surface(mesh_or_pts, 60000, 1)
+    else:
+        pts = mesh_or_pts
+    if frame is not None:
+        pts = pts @ frame.T
+    descs, params = [], []
+    k = 2 * res
+    for az, el in SIL_VIEWS:
+        p = pts @ view_rotation(az, el).T
+        for rl in SIL_ROLLS:
+            c, s_ = math.cos(math.radians(rl)), math.sin(math.radians(rl))
+            x = c * p[:, 0] - s_ * p[:, 1]
+            y = s_ * p[:, 0] + c * p[:, 1]
+            span = max(np.ptp(x), np.ptp(y)) or 1.0
+            ij = np.floor(np.stack([(x - x.min()) / span, (y.max() - y) / span], 1) * (k - 1)).astype(int)
+            m = np.zeros((k, k), bool)
+            m[ij[:, 1], ij[:, 0]] = True
+            m = ndimage.binary_closing(m, iterations=2)
+            descs.append(_mask_desc(m, res))
+            params.append((az, el, rl))
+    return np.stack(descs), params
+
+
+def silhouette_match(bank_or_mesh, photo_mask: np.ndarray, frame: np.ndarray | None = None,
+                     res: int = 64) -> dict:
+    """Best IoU between the photo's object outline and orthographic silhouettes of the candidate over a view
+    sphere. `bank_or_mesh` is a mesh, points, or a `silhouette_bank` result. Returns {iou, azim, elev, roll}."""
+    bank = bank_or_mesh if isinstance(bank_or_mesh, tuple) else silhouette_bank(bank_or_mesh, frame, res)
+    descs, params = bank
+    t = _mask_desc(photo_mask, descs.shape[1])
+    inter = (descs & t).sum((1, 2))
+    union = (descs | t).sum((1, 2))
+    iou = inter / np.maximum(union, 1)
+    i = int(np.argmax(iou))
+    az, el, rl = params[i]
+    return {"iou": round(float(iou[i]), 4), "azim": az, "elev": el, "roll": rl}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Vision rubric (provider-pluggable)
+# ---------------------------------------------------------------------------------------------------------
+
+RUBRIC_CRITERIA = ("piece_type", "silhouette", "motif", "stone_layout", "proportions", "details")
+RUBRIC_WEIGHTS = {"silhouette": 0.25, "motif": 0.30, "stone_layout": 0.20, "proportions": 0.15, "details": 0.10}
+
+RUBRIC = """\
+You judge whether a CANDIDATE jewelry model is the same design as a REFERENCE photo.
+The candidate is shown as plain metal renders from several angles (one angle chosen to match the photo).
+The reference is a product photo or a studio render.
+
+Judge DESIGN identity only. IGNORE all of these, because they never change the design:
+- metal colour, two-tone plating, render quality, lighting, background, reflections, watermarks
+- missing gemstones: candidate models carry no stones; empty seats, cups, prongs and holes stand for them
+- ring size and overall scale
+- chains, ear hooks and jump rings that appear only in the photo
+- cast parts laid out flat or apart in the candidate (bracelet links, earring parts)
+- a photo that shows several copies of the piece
+
+Score each criterion 0-4:
+- piece_type: 4 = same category (ring / pendant / earring / bracelet / necklace); 0 = different. Use only 0 or 4.
+- silhouette: overall outline and mass distribution from comparable angles.
+  4 = same; 3 = same with small deviations; 2 = similar family; 1 = loosely similar; 0 = unrelated.
+- motif: the principal motif (flower, figure, leaf, knot, signet emblem, halo, cluster...) and where it sits.
+  4 = same motif, same placement; 2 = related motif or a different placement; 0 = a different motif or none.
+- stone_layout: number, arrangement and shape of stone positions (seats count as stones).
+  4 = same count (±10%) and pattern; 2 = same pattern, different count or shape; 0 = a different layout.
+  When neither piece has stones, give 4.
+- proportions: head/top size relative to the band or body, band width and taper, height.
+  4 = same; 2 = noticeably different; 0 = very different.
+- details: secondary details (beads, scrolls, openwork, engraving, texture, wire curls, edges).
+  4 = all present; 2 = some missing or different; 0 = none match.
+
+Then give the overall verdict: "match" (a buyer would accept it as the same piece), "partial" (the same
+idea or family, but a buyer would notice that it is a different piece), or "different".
+Give a one-sentence reason.
+"""
+
+RUBRIC_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        **{k: {"type": "integer", "enum": [0, 1, 2, 3, 4]} for k in RUBRIC_CRITERIA},
+        "verdict": {"type": "string", "enum": [MATCH, PARTIAL, DIFFERENT]},
+        "reason": {"type": "string"},
+    },
+    "required": list(RUBRIC_CRITERIA) + ["verdict", "reason"],
+    "additionalProperties": False,
+}
+
+# calibrated in analysis/JUDGE_CALIBRATION.md §1 on the 29 training pairs (87 judgments)
+RUBRIC_MATCH = 3.0  # weighted mean score (0-4) at or above → match, if motif and stone layout hold
+RUBRIC_DIFFERENT = 2.0  # below → different
+
+
+@dataclass
+class VisionJudgment:
+    scores: dict  # criterion → 0..4
+    verdict: str  # the judge's own overall call
+    reason: str = ""
+    provider: str = ""
+
+    @property
+    def weighted(self) -> float:
+        return sum(RUBRIC_WEIGHTS[k] * self.scores[k] for k in RUBRIC_WEIGHTS)
+
+
+def rubric_verdict(j: VisionJudgment) -> str:
+    """Deterministic verdict from the per-criterion scores (the judge's own overall call is recorded, but the
+    engine decides by these calibrated rules so that every provider is held to the same standard)."""
+    if j.scores.get("piece_type", 4) == 0:
+        return DIFFERENT
+    w = j.weighted
+    if w >= RUBRIC_MATCH and j.scores["motif"] >= 3 and j.scores["stone_layout"] >= 2:
+        return MATCH
+    if w < RUBRIC_DIFFERENT:
+        return DIFFERENT
+    return PARTIAL
+
+
+class VisionProvider(Protocol):
+    name: str
+
+    def judge(self, candidate_images: Sequence[Image.Image], reference_image: Image.Image,
+              key: str | None = None) -> VisionJudgment: ...
+
+
+def parse_judgment(data: dict, provider: str = "") -> VisionJudgment:
+    scores = {k: int(data[k]) for k in RUBRIC_CRITERIA}
+    for k, v in scores.items():
+        if not 0 <= v <= 4:
+            raise ValueError(f"{k}={v} outside 0..4")
+    verdict = data.get("verdict", "")
+    if verdict not in (MATCH, PARTIAL, DIFFERENT):
+        raise ValueError(f"bad verdict {verdict!r}")
+    return VisionJudgment(scores, verdict, data.get("reason", ""), provider)
+
+
+class RecordedVisionProvider:
+    """Replays judgments recorded as data (JSON: {key: {criterion: score, ..., verdict, reason}}).
+    Used for calibration, offline tests and audits."""
+
+    def __init__(self, path_or_dict, name: str = "recorded"):
+        self.name = name
+        if isinstance(path_or_dict, dict):
+            self.data = path_or_dict
+        else:
+            with open(path_or_dict, encoding="utf-8") as f:
+                self.data = json.load(f)
+        self.data = self.data.get("judgments", self.data)
+
+    def judge(self, candidate_images, reference_image, key: str | None = None) -> VisionJudgment:
+        if key not in self.data:
+            raise KeyError(f"no recorded judgment for {key!r}")
+        rec = self.data[key]
+        return parse_judgment(rec, rec.get("judge", self.name))
+
+
+def _png_b64(im: Image.Image, max_side: int = 1024) -> str:
+    im = im.convert("RGB")
+    im.thumbnail((max_side, max_side))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return base64.standard_b64encode(buf.getvalue()).decode()
+
+
+class AnthropicVisionProvider:
+    """Production provider: Claude through the Anthropic API, following RUBRIC exactly with a JSON schema
+    output. Needs ANTHROPIC_API_KEY (a GitHub secret). The `anthropic` package is imported lazily so the
+    offline engine does not depend on it."""
+
+    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", client=None):
+        self.model, self.effort, self.name = model, effort, f"anthropic:{model}"
+        self._client = client
+
+    def _get_client(self):
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        return self._client
+
+    def build_request(self, candidate_images, reference_image) -> dict:
+        content = [{"type": "text", "text": "REFERENCE photo:"},
+                   {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                                "data": _png_b64(reference_image)}},
+                   {"type": "text", "text": f"CANDIDATE renders ({len(candidate_images)} views):"}]
+        for im in candidate_images:
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                                        "data": _png_b64(im, 768)}})
+        content.append({"type": "text", "text": "Score the candidate against the reference with the rubric."})
+        return {
+            "model": self.model, "max_tokens": 16000, "system": RUBRIC,
+            "thinking": {"type": "adaptive"}, "output_config": {
+                "effort": self.effort, "format": {"type": "json_schema", "schema": RUBRIC_JSON_SCHEMA}},
+            "messages": [{"role": "user", "content": content}],
+        }
+
+    def judge(self, candidate_images, reference_image, key: str | None = None) -> VisionJudgment:
+        resp = self._get_client().messages.create(**self.build_request(candidate_images, reference_image))
+        if resp.stop_reason == "refusal":
+            raise RuntimeError(f"vision judge refused: {getattr(resp, 'stop_details', None)}")
+        text = next(b.text for b in resp.content if b.type == "text")
+        return parse_judgment(json.loads(text), self.name)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Combined design-match verdict
+# ---------------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class DesignVerdict:
+    verdict: str
+    signals: dict
+
+
+def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMatch | None = None,
+                       spec: FeatureMatch | None = None, silhouette: dict | None = None) -> DesignVerdict:
+    """Combine the available signals. The vision rubric decides when present (it is the only signal
+    calibrated on photo-vs-model pairs). Geometry and spec act as vetoes: a piece-type mismatch or a
+    DIFFERENT geometry/spec verdict caps the result at PARTIAL/DIFFERENT. Without vision, geometry decides
+    (mesh vs mesh), then spec. The silhouette score never decides alone."""
+    sig = {}
+    if vision is not None:
+        sig["vision"] = {"verdict": rubric_verdict(vision), "weighted": round(vision.weighted, 3),
+                         "scores": vision.scores, "provider": vision.provider}
+    if geometry is not None:
+        sig["geometry"] = asdict(geometry)
+    if spec is not None:
+        sig["spec"] = asdict(spec)
+    if silhouette is not None:
+        sig["silhouette"] = silhouette
+    order = [x for x in (sig.get("vision"), sig.get("geometry"), sig.get("spec")) if x]
+    if not order:
+        raise ValueError("no signal to judge with")
+    v = order[0]["verdict"]
+    vetoes = [x for x in (geometry, spec) if x is not None]
+    if any(x.scores.get("piece_type", 1) == 0 for x in vetoes):
+        v = DIFFERENT
+    elif v == MATCH and any(x.verdict == DIFFERENT for x in vetoes):
+        v = PARTIAL
+    return DesignVerdict(v, sig)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Render quality
+# ---------------------------------------------------------------------------------------------------------
+
+# Acceptance ranges calibrated on the designers' 18 studio renders (analysis/JUDGE_CALIBRATION.md §4): each
+# range is the designer [min, max] widened by half its spread (one-sided metrics: [0, 2·max]); every designer
+# render passes by construction. Two floors were set by hand and are marked.
+RENDER_RANGES = {
+    "object_luma": (0.7067, 0.8246),  # mean luminance on the object (high-key studio look)
+    "clip_high": (0.0, 0.0427),  # share of object pixels blown out (> 0.98)
+    "clip_low": (0.0, 0.0058),  # share of object pixels crushed (< 0.02)
+    "dynamic_range": (0.1872, 0.9925),  # p98 - p2 luminance on the object: metal needs contrast
+    "sharpness": (0.1287, 0.2944),  # p95 gradient magnitude inside the object, at 1024 px
+    "bg_noise": (0.0, 0.0163),  # std of the background after removing a smooth trend
+    "bg_clutter": (0.0, 0.0038),  # share of background pixels off the trend by > 0.1
+    "fill": (0.12, 0.95),  # object bbox / frame (rule gives 0..1; floor 0.12 set by hand: no lost tiny piece)
+    "edge_touch": (0.0, 0.0196),  # share of the frame border covered by the object (cropping)
+    "center_offset": (0.0, 0.1566),  # bbox centre distance from the frame centre (fraction of side)
+    "highlight": (0.03, 0.4235),  # share of object pixels > 0.9 (rule gives 0; floor 0.03 by hand: matte ≠ metal)
+    "saturation": (0.0938, 0.289),  # mean colour saturation on the object (metal colour present)
+}
+
+
+def render_quality_metrics(img) -> dict:
+    """Measurable render-quality criteria on one image (path, PIL image or RGB array)."""
+    if isinstance(img, np.ndarray):
+        rgb, alpha = (img.astype(float) / 255.0 if img.dtype == np.uint8 else img), None
+    else:
+        rgb, alpha = load_rgb(img)
+    h, w = rgb.shape[:2]
+    if max(h, w) > 1024:  # metrics are defined at 1024 px on the long side
+        s = 1024 / max(h, w)
+        pil = Image.fromarray((rgb * 255).astype(np.uint8)).resize((round(w * s), round(h * s)), Image.LANCZOS)
+        rgb = np.asarray(pil, float) / 255.0
+        if alpha is not None:
+            alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).resize(pil.size), float) / 255
+        h, w = rgb.shape[:2]
+    luma = rgb @ np.array([0.2126, 0.7152, 0.0722])
+    m = object_mask(rgb, alpha)
+    if m.sum() < 50:
+        return {"empty": True}
+    obj = luma[m]
+    ys, xs = np.nonzero(m)
+    gy, gx = np.gradient(luma)
+    grad = np.hypot(gx, gy)
+    edge = m & ~ndimage.binary_erosion(m, iterations=2)
+    inner = ndimage.binary_erosion(m, iterations=2)
+    # sharpness: strongest local gradients inside the object (texture/edge crispness), robust to size
+    sharp = float(np.quantile(grad[inner], 0.95)) if inner.sum() > 50 else float(np.quantile(grad[edge], 0.9))
+    bgmask = ~ndimage.binary_dilation(m, iterations=max(3, min(h, w) // 100))
+    bg = luma[bgmask]
+    if bg.size > 100:
+        trend = ndimage.uniform_filter(np.where(bgmask, luma, np.median(bg)), size=max(15, min(h, w) // 12))
+        resid = (luma - trend)[bgmask]
+        bg_noise = float(np.std(resid))
+        bg_clutter = float(np.mean(np.abs(resid) > 0.1))
+    else:
+        bg_noise, bg_clutter = 0.0, 0.0
+    bw, bh = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
+    return {
+        "object_luma": float(obj.mean()),
+        "clip_high": float(np.mean(obj > 0.98)),
+        "clip_low": float(np.mean(obj < 0.02)),
+        "dynamic_range": float(np.quantile(obj, 0.98) - np.quantile(obj, 0.02)),
+        "sharpness": sharp,
+        "bg_noise": bg_noise,
+        "bg_clutter": bg_clutter,
+        "fill": float(bw * bh / (w * h)),
+        # share of the frame border covered by the object: a chain leaving the frame touches it at a few
+        # points, a cropped piece along a whole edge
+        "edge_touch": float(np.concatenate([m[0], m[-1], m[:, 0], m[:, -1]]).mean()),
+        "center_offset": float(math.hypot((xs.min() + xs.max()) / 2 / w - 0.5, (ys.min() + ys.max()) / 2 / h - 0.5)),
+        "highlight": float(np.mean(obj > 0.9)),  # polished-metal and gem highlights
+        "saturation": float(np.mean((rgb[m].max(1) - rgb[m].min(1)) / (rgb[m].max(1) + 1e-6))),  # metal colour
+    }
+
+
+@dataclass
+class RenderQuality:
+    verdict: str  # "catalogue" or "reject"
+    failures: list
+    metrics: dict
+
+
+def judge_render_quality(img, ranges: dict = RENDER_RANGES) -> RenderQuality:
+    m = render_quality_metrics(img)
+    if m.get("empty"):
+        return RenderQuality("reject", ["no object found"], m)
+    fails = [f"{k}={m[k]:.3f} outside [{lo}, {hi}]" for k, (lo, hi) in ranges.items() if not lo <= m[k] <= hi]
+    return RenderQuality("catalogue" if not fails else "reject", fails, {k: round(v, 4) for k, v in m.items()})
