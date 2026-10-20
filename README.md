@@ -57,6 +57,9 @@ live here. Nothing important exists only on someone's laptop.
     GLBs fail (`analysis/CASTABILITY_CALIBRATION.md`).
   - ✅ `engine/export.py`: metal STL + Rhino 3DM (mm, layers) + spec sheet (`analysis/EXPORT_FORMAT.md`).
   - 🔄 `engine/pipeline.py` + Phase 1 exit test: PR #39.
+- ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
+  harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
+  3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
 - ✅ **Judges:** `engine/judge.py` calibrated (blind re-run: 0/58 wrong designs accepted, 28/29 right designs
   MATCH, `analysis/JUDGE_BLIND_RERUN.md`). Rubric v2 in PR #29.
 - ✅ **Stone types** (ledger #43): `engine/stone_policy.py`, cast-in-place vs set after casting
