@@ -407,6 +407,7 @@ def _drop_slivers(man, min_mm3: float = 0.5):
 
 
 COUNT_TOL = 0.15  # #67: stone count within ±15 % of the designer reading
+FIT_WINDOW = (0.75, 1.35)  # the count fit's size range around the photo size (CB01 0.9 → 1.1 at 1.0)
 
 
 def fit_count(group, placed: int, photo_mm: float | None = None):
@@ -419,8 +420,8 @@ def fit_count(group, placed: int, photo_mm: float | None = None):
     d = float(group["width_mm"])
     want = (d + 0.05) * math.sqrt(placed / tgt) - 0.05
     lo, hi = 0.8, 2.0
-    if photo_mm:
-        lo, hi = max(lo, 0.5 * photo_mm), min(hi, 2.0 * photo_mm)
+    if photo_mm:  # a graduation, not a different stone: within 0.75–1.35× the photo's size
+        lo, hi = max(lo, FIT_WINDOW[0] * photo_mm), min(hi, FIT_WINDOW[1] * photo_mm)
     new = float(seats.snap_stone(min(hi, max(lo, want))))
     return None if abs(new - d) < 1e-6 else new
 
@@ -509,6 +510,9 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                     sts, r = sts2, r2
                     g["width_mm"] = fit
                 g["count_fit"] = tried
+                del sts2
+                import gc
+                gc.collect()
             settings += sts
             rows.append({"group": g["group"], "role": role, "shape": "round", "count_read": g.get("count"),
                          "count": int(sum(s.meta["report"]["stones"] for s in sts)), "size_mm": [g["width_mm"]] * 2,
