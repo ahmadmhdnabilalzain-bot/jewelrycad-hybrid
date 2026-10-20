@@ -52,8 +52,8 @@ env:
   JEWELRY_MODELS: /tmp/models
   # engine modules still in open PRs, merged into the runner checkout only (scripts/overlay_modules.sh)
   OVERLAY: >-
-    claude/builder-a-phase1-pipeline claude/gracious-thompson-4f7u6v claude/busy-tesla-k7xwtt
-    claude/busy-faraday-zzemms claude/zen-cray-sjadtu claude/friendly-hopper-wybevn claude/kind-mayer-w53mdq
+    claude/builder-a-phase1-pipeline claude/busy-tesla-k7xwtt
+    claude/busy-faraday-zzemms claude/friendly-hopper-wybevn claude/kind-mayer-w53mdq
     claude/confident-goldberg-m0tnzr claude/builder-b-seats-policy-params
 
 defaults:

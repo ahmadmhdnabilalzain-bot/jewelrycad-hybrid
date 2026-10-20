@@ -150,6 +150,19 @@ def karat_key(karat) -> str:
     return f'{k}k'
 
 
+def metal_key(karat: str, colour: str):
+    """export.METALS key for the karat and gold colour: (key, note). White gold is the palladium alloy (nickel-free,
+    sold worldwide); a colour the karat isn't made in falls back to yellow, and the note says so."""
+    E = module('export')
+    keys = list(getattr(E, 'METALS', None) or getattr(E, 'DENSITY', {}))
+    want = f'gold_{karat}_{colour}'
+    for k in (want, want + '_pd', want + '_ni'):
+        if k in keys:
+            return k, None
+    yellow = f'gold_{karat}_yellow'
+    return yellow, f'{karat} {colour} gold is not a standard alloy here: quoted as {karat} yellow'
+
+
 def target_id_mm(size) -> float:
     """US number or {'us'|'eu'|'uk'|'id_mm': v} → inner diameter mm (shank.ring_size_to_id when merged)."""
     spec = size if isinstance(size, dict) else {'us': size}
@@ -618,7 +631,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, required=False, module_name='render')
         weights = grams[karat] if grams else None
-        meta = {'design': design, 'metal': f'gold_{karat}_{colour}', 'inner_diameter_mm': target_id,
+        metal, metal_note = metal_key(karat, colour)
+        meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
+                'warnings': [metal_note] if metal_note else [],
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
                           + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"
                              if weights else '')
