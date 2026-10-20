@@ -1,0 +1,539 @@
+"""Phase 3: the end-to-end ring job. One photo + ring size + the customer's choices → a factory package.
+
+usage (library):
+    job_dir = run_job('photo.png', 7, karat=18, weight_version='recommended', stone_type='cz', job_dir='jobs/x')
+usage (CLI, what .github/workflows/job.yml runs):
+    uv run python engine/job.py photo.png --us 7 --karat 18 --weight recommended --stone cz --out jobs/x \
+        [--glb a.glb --glb b.glb] [--spec-key H1]
+
+job_dir gets the metal STL, the 3DM, the spec sheet PDF, the renders, and `job_report.json` with every step's
+{step, status, verdict, seconds, module, report}:
+    status   ok | skipped | failed | stub   (stub = a clearly marked adapter while the real module is not merged)
+    verdict  pass | warn | fail | n/a       (the step's own judgement of its result)
+
+Steps (PLAN.md §2), each calling the module that owns it; nothing here re-implements another module:
+     1 preprocess    preprocess.preprocess            background, floor and shadow removal   (PR #31)
+     2 understand    understand.understand            photo → DesignSpec                    (PR #30)
+     3 recommend     recommend.recommend              every hidden dimension, stone sizes    (PR #30)
+     4 stone_options stone_policy.options_for / construction_rules  for the chosen stone type (main)
+     5 image_to_3d   tools/tripo_generate.py (V3, international region first), or reused GLBs; with several
+                     candidates the one whose silhouettes best match the photo wins (judge.silhouette_match)
+     6 repair        repair.repair (Tripo floor sheets on)                                  (PR #25)
+     7 canonicalise  pipeline.canonicalise; scaled so the AI finger hole is the ordered ID   (PR #39 / #18)
+     8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
+     9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
+    10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    11 castability   castability.analyse                                                    (PR #36)
+    12 render        render (Blender, Phase 3b) when merged; until then a STUB: judge.render_mesh views
+    13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
+    14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
+
+Modules that are not merged yet are looked up at call time. A missing module makes its step `skipped` (or a
+marked `stub`), the mesh passes through, and the job's status becomes `partial`, never `ok`.
+"""
+from __future__ import annotations
+
+import importlib
+import json
+import math
+import shutil
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+ENGINE = Path(__file__).resolve().parent
+ROOT = ENGINE.parent
+sys.path.insert(0, str(ENGINE))
+sys.path.insert(0, str(ROOT / 'tools'))
+
+KARATS = (18, 21, 22, 14)
+WEIGHT_VERSIONS = ('recommended', 'lightest')
+NOMINAL_MM = 22.0       # a Tripo GLB is unitless (~1 across): scaled to this before repair, then to the ordered ID
+TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
+GOLD_COLOURS = ('yellow', 'rose', 'white')
+
+
+def module(name):
+    """engine/<name>.py (or tools/<name>.py), or None while it isn't merged. Errors inside a module still raise."""
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError as e:
+        if e.name == name:
+            return None
+        raise
+
+
+class Skip(Exception):
+    """The step cannot run (a missing module or nothing to do): the data passes through unchanged."""
+
+
+class Stub(Exception):
+    """The step ran a marked adapter stub instead of its module; carries (result, report)."""
+
+    def __init__(self, result, report):
+        super().__init__(report.get('stub', 'stub'))
+        self.result, self.report = result, report
+
+
+def _jsonable(o):
+    if isinstance(o, np.ndarray):
+        return o.tolist() if o.size <= 64 else f'<array {o.shape}>'
+    if isinstance(o, (np.floating, np.integer, np.bool_)):
+        return o.item()
+    if isinstance(o, Path):
+        return str(o)
+    if hasattr(o, 'to_dict'):
+        return o.to_dict()
+    return repr(o)
+
+
+class Steps:
+    """Runs the steps and records {step, status, verdict, seconds, module, report} for each."""
+
+    def __init__(self):
+        self.records = []
+
+    def run(self, name, fn, *args, required=True, module_name=None):
+        """fn(*args) → (result, report dict). required: a failure stops the job; otherwise it is recorded and
+        the job continues with None (the caller keeps its input)."""
+        t = time.time()
+        print(f'[job] {name} ...', file=sys.stderr, flush=True)
+        rec = {'step': name, 'module': module_name}
+        result = None
+        try:
+            result, rep = fn(*args)
+            rec.update(status='ok', verdict=_verdict_of(rep), report=rep)
+        except Skip as e:
+            rec.update(status='skipped', verdict='n/a', report=str(e))
+        except Stub as e:
+            result = e.result
+            rec.update(status='stub', verdict=_verdict_of(e.report), report=e.report)
+        except Exception as e:
+            rec.update(status='failed', verdict='fail', report=f'{type(e).__name__}: {e}',
+                       traceback=traceback.format_exc(limit=6))
+            rec['seconds'] = round(time.time() - t, 2)
+            self.records.append(rec)
+            if required:
+                raise
+            return None
+        rec['seconds'] = round(time.time() - t, 2)
+        self.records.append(rec)
+        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s", file=sys.stderr, flush=True)
+        return result
+
+
+def _verdict_of(rep):
+    if isinstance(rep, dict) and rep.get('verdict') in ('pass', 'warn', 'fail', 'n/a'):
+        return rep['verdict']
+    return 'pass'
+
+
+def _need(name, pr):
+    m = module(name)
+    if m is None:
+        raise Skip(f'skipped: module not merged (engine/{name}.py, {pr})')
+    return m
+
+
+def karat_key(karat) -> str:
+    k = int(str(karat).lower().rstrip('k'))
+    if k not in KARATS:
+        raise ValueError(f'karat {karat!r}: the product is gold 18k, 21k, 22k (rarely 14k)')
+    return f'{k}k'
+
+
+def target_id_mm(size) -> float:
+    """US number or {'us'|'eu'|'uk'|'id_mm': v} → inner diameter mm (shank.ring_size_to_id when merged)."""
+    spec = size if isinstance(size, dict) else {'us': size}
+    shank = module('shank')
+    if shank is not None:
+        return float(shank.ring_size_to_id(**spec))
+    if 'id_mm' in spec:
+        return float(spec['id_mm'])
+    if 'us' in spec:
+        return 11.63 + 0.8128 * float(spec['us'])  # the US formula every designer file agrees with
+    if 'eu' in spec:
+        return float(spec['eu']) / math.pi
+    raise ValueError(f'UK sizes need engine/shank.py: {spec}')
+
+
+# ---------------------------------------------------------------- 1-4: photo → spec → dimensions → stones
+
+def step_preprocess(photo, job_dir):
+    out = job_dir / 'input' / 'preprocessed.png'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    P = module('preprocess')
+    if P is None:  # STUB until PR #31 merges: the photo goes on as it is, and the mask is "not background-white"
+        from PIL import Image
+        im = Image.open(photo).convert('RGB')
+        im.save(out)
+        a = np.asarray(im, float) / 255
+        mask = a.min(2) < 0.92
+        raise Stub((out, mask), {'stub': 'STUB: engine/preprocess.py (PR #31) not merged; photo used unchanged',
+                                 'verdict': 'warn', 'mask_fraction': round(float(mask.mean()), 4)})
+    r = P.preprocess(photo)
+    r.image.save(out)
+    return (out, r.mask), {**r.info, 'file': 'input/preprocessed.png'}
+
+
+def step_understand(photo, spec_key, provider):
+    U = _need('understand', 'PR #30')
+    if provider is None and spec_key is None:
+        provider = U.AnthropicProvider()  # launch-time reader; needs ANTHROPIC_API_KEY
+    spec = U.understand(photo, key=spec_key, provider=provider)
+    return spec, {'provider': getattr(provider, 'name', 'recorded'), 'key': spec_key, 'piece': spec.piece.type,
+                  'stones': [{'role': g.role, 'shape': g.shape, 'count': g.count, 'setting': g.setting}
+                             for g in spec.stones], 'spec': spec.to_dict()}
+
+
+def step_recommend(spec, ring_size, karat):
+    R = _need('recommend', 'PR #30')
+    size = ring_size if isinstance(ring_size, dict) else {'us_size': ring_size}
+    size = {{'us': 'us_size', 'eu': 'eu_size'}.get(k, k): v for k, v in size.items()}
+    rec = R.recommend(spec, karat=int(karat.rstrip('k')), **size)
+    return rec, {'piece': rec.piece, 'id_mm': float(rec.size['id_mm']) if rec.size.get('id_mm') else None,
+                 'shank': rec.shank_kwargs(), 'settings': rec.settings(), 'warnings': rec.warnings}
+
+
+def policy_input(spec, rec, karat):
+    """DesignSpec + Recommendation → the stone_policy.options_for input."""
+    stones = []
+    for g, s in zip(spec.stones, rec.stones):
+        stones.append({'role': g.role, 'cut': g.shape if g.shape != 'mixed' else 'round',
+                       'size_mm': float(s['size']['width']), 'count': int(g.count), 'setting': g.setting,
+                       'colour': g.colour, 'prong_count': g.prongs})
+    return {'category': spec.piece.category, 'karat': int(karat.rstrip('k')), 'stones': stones}
+
+
+def step_stone_options(spec, rec, karat, stone_type):
+    S = _need('stone_policy', 'main')
+    if spec is None or rec is None:
+        raise Skip('skipped: no DesignSpec / recommendation to choose stones for')
+    pin = policy_input(spec, rec, karat)
+    if not pin['stones']:
+        raise Skip('skipped: no stones in the design')
+    opts = S.options_for(pin)
+    offered = [o['stone_type'] for o in opts]
+    if stone_type not in offered:
+        raise ValueError(f'stone type {stone_type!r} is not offered for this design; options: {offered}')
+    rules = [S.construction_rules(stone_type, s['cut'], s['size_mm'], pin['karat'], s['setting'])
+             for s in pin['stones']]
+    chosen = next(o for o in opts if o['stone_type'] == stone_type)
+    return ({'input': pin, 'rules': rules, 'option': chosen},
+            {'offered': offered, 'chosen': stone_type, 'cast_in_place': chosen['cast_in_place'],
+             'changes': chosen['changes'], 'per_stone': chosen['per_stone']})
+
+
+# ---------------------------------------------------------------- 5: image-to-3D
+
+def tripo_generate(image_path, out_dir, budget=TRIPO_CREDITS):
+    """One Tripo V3 image-to-model task with tools/tripo_generate.py (international region first). The balance
+    is probed first and the task is refused when it is below one generation. Returns (glb_path, report)."""
+    T = module('tripo_generate')
+    if T is None:
+        raise RuntimeError('tools/tripo_generate.py missing')
+    hdr = {'Authorization': f'Bearer {T.api_key()}'}
+    base = T.pick_base(hdr)
+    before = T.balance(base, hdr)
+    need = getattr(T, 'CREDITS_PER_RUN', TRIPO_CREDITS)
+    if before < need or need > budget:
+        raise RuntimeError(f'Tripo budget: balance {before}, one generation needs {need}, job budget {budget}')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    T.generate(base, 'tripo', Path(image_path), 'v3.1-20260211', hdr, out_dir)
+    after = T.balance(base, hdr)
+    return out_dir / 'tripo.glb', {'region': base, 'balance_before': before, 'balance_after': after,
+                                   'credits': round(before - after, 1)}
+
+
+def load_glb(path):
+    """Tripo GLB (unitless) → trimesh at the nominal size (repair.load_mesh/scale_to when merged)."""
+    repair = module('repair')
+    if repair is not None:
+        return repair.scale_to(repair.load_mesh(path, units='none'), NOMINAL_MM)
+    m = trimesh.load(path, force='mesh', process=False)
+    m.apply_scale(NOMINAL_MM / float(m.extents.max()))
+    return m
+
+
+def step_image_to_3d(glbs, preprocessed, mask, job_dir, generate, budget):
+    """Reuse the given GLB candidates, or generate one from the preprocessed photo. With several candidates the
+    one whose silhouettes best match the photo's object mask wins (PLAN §2 step 3)."""
+    rep = {}
+    if not glbs:
+        if generate is None:
+            raise RuntimeError('no GLB given and Tripo generation is disabled')
+        g, rep['tripo'] = generate(preprocessed, job_dir / 'tripo', budget)
+        glbs = [g]
+    J = module('judge')
+    cands = []
+    for g in glbs:
+        m = load_glb(g)
+        sil = J.silhouette_match(m, mask) if (J is not None and mask is not None and len(glbs) > 1) else None
+        cands.append({'glb': str(g), 'faces': len(m.faces), 'silhouette': sil, '_mesh': m})
+    best = max(cands, key=lambda c: c['silhouette']['iou'] if c['silhouette'] else 0)
+    rep['candidates'] = [{k: v for k, v in c.items() if k != '_mesh'} for c in cands]
+    rep['chosen'] = best['glb']
+    rep['reused'] = 'tripo' not in rep
+    return best['_mesh'], rep
+
+
+# ---------------------------------------------------------------- 6-9: repair, frame, shank, seats
+
+def step_repair(mesh, floor):
+    R = _need('repair', 'PR #25')
+    out, rep = R.repair(mesh, floor=floor)
+    rep = {k: v for k, v in rep.items() if k not in ('floor_sheets',)} | {'floor_sheets': len(rep.get('floor_sheets', []))}
+    rep['verdict'] = 'pass' if rep.get('watertight') else 'fail'
+    return out, rep
+
+
+def step_canonicalise(mesh, target_id):
+    """Finger axis → Y, head → +Z (pipeline.canonicalise), then a uniform scale about the bore centre so the AI
+    finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows."""
+    P = _need('pipeline', 'PR #39')
+    out, rep = P.canonicalise(mesh)
+    k = target_id / rep['id_mm']
+    out.apply_scale(k)
+    rep.update(scale=round(k, 5), id_after_scale_mm=round(rep['id_mm'] * k, 4),
+               extents_mm=np.round(out.extents, 3).tolist())
+    return out, rep
+
+
+def step_shank(mesh, target_id):
+    S = _need('shank', 'PR #18')
+    out = S.resize_ring(mesh, target_id)
+    r = out.metadata['resize']
+    measured = float(S.measure_id(out))
+    err = measured - target_id
+    return out, {'id_before_mm': round(r['id_before'], 4), 'id_target_mm': round(target_id, 4),
+                 'id_measured_mm': round(measured, 4), 'id_error_mm': round(err, 4), 'lift_mm': round(r['lift'], 4),
+                 'head_deg': r['head_deg'], 'verdict': 'pass' if abs(err) <= 0.05 else 'fail'}
+
+
+def head_apex(mesh, band=0.4):
+    """Top of the head in the canonical frame (+Z): the centroid of the vertices within `band` mm of the top."""
+    V = np.asarray(mesh.vertices)
+    top = V[V[:, 2] >= V[:, 2].max() - band]
+    return np.array([top[:, 0].mean(), top[:, 1].mean(), V[:, 2].max()])
+
+
+def step_seats(mesh, spec, rec, stones, stone_type, cut):
+    """The centre stone's seat, cut at the head apex with the chosen stone type's construction rules
+    (seats.seat_only + stone_policy seats_kwargs), plus the gem solids for the 3DM and the spec sheet.
+    AI meshes model the stone as metal: the seat replaces that dome with a real seat for the stone."""
+    seats, export, S = _need('seats', 'main'), _need('export', 'main'), _need('stone_policy', 'main')
+    if spec is None or rec is None or stones is None:
+        raise Skip('skipped: no stones chosen')
+    gems, rows, out = [], [], mesh
+    for i, (g, s) in enumerate(zip(spec.stones, rec.stones)):
+        w, L = float(s['size']['width']), float(s['size']['length'])
+        rules = stones['rules'][i]
+        rows.append({'role': g.role, 'shape': g.shape, 'count': int(g.count), 'size_mm': [L, w],
+                     'setting': rules['setting'], 'cast_in_place': rules['cast_in_place']})
+        if g.role != 'centre' or g.count != 1:
+            continue  # melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
+        apex = head_apex(mesh)
+        crown = S.crown_height(stone_type, w)
+        seat = seats.frame_at(apex - np.array([0, 0, crown]), np.array([0.0, 0.0, 1.0]), np.array([1.0, 0, 0]))
+        if cut and g.shape == 'round':
+            kw = dict(rules['seats_kwargs']['seat_only'])
+            setting = seats.seat_only(w, seat, seats.girdle_height(w), **kw)
+            out = seats.apply_settings(out, [setting])
+            rows[-1]['seat'] = 'cut at the head apex'
+        else:
+            rows[-1]['seat'] = 'placed only (fancy shape: setter cuts the seat)' if cut else 'placed only'
+        gems.append(export.Stone(g.shape, (w,) if g.shape == 'round' else (L, w),
+                                 tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(w)), (0.0, 0.0, 1.0),
+                                 rules['setting'], (1.0, 0.0, 0.0), **rules.get('export_stone', {})))
+    wt = bool(out.is_watertight)
+    return (out, gems, rows), {'stones': rows, 'gems_placed': len(gems), 'watertight': wt,
+                               'verdict': 'pass' if wt else 'fail'}
+
+
+# ---------------------------------------------------------------- 10-14: weight, checks, renders, files
+
+def step_lighten(mesh, karat, version, spec):
+    L, W = _need('lighten', 'PR #41'), _need('weight', 'PR #41')
+    v = L.versions(mesh, karat=karat, category='ring', piece_type=spec.piece.type if spec else None)
+    rec_m, light_m = L.to_trimesh(v['recommended'].manifold), L.to_trimesh(v['lightest'].manifold)
+    grams = W.exact(rec_m, light_m)
+    chosen = rec_m if version == 'recommended' else light_m
+    return (chosen, grams), {'version': version, 'karat': karat, 'grams': grams,
+                             'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
+
+
+def step_castability(mesh):
+    C = _need('castability', 'PR #36')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    return rep, rep
+
+
+RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0, 0), 'top': (0, 89, 0),
+                'back': (180, 15, 0), 'low': (20, -20, 0)}
+
+
+def step_render(mesh, gems, job_dir, gold_colour):
+    out_dir = job_dir / 'renders'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    R = module('render')
+    if R is not None and hasattr(R, 'render_job'):  # Phase 3b Blender renders (PR from p3b-renders)
+        files = R.render_job(mesh, gems, out_dir, metal=gold_colour)
+        return files, {'renderer': 'blender', 'files': [Path(f).name for f in files]}
+    J = _need('judge', 'main')
+    from PIL import Image
+    imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, metal=gold_colour)
+    files = []
+    for name, im in zip(RENDER_VIEWS, imgs):
+        p = out_dir / f'{name}.png'
+        Image.fromarray(im).save(p)
+        files.append(p)
+    raise Stub(files, {'stub': 'STUB: Blender renders (Phase 3b) not merged; judge.render_mesh point-splat views',
+                       'renderer': 'judge.render_mesh', 'files': [f'renders/{p.name}' for p in files],
+                       'verdict': 'warn'})
+
+
+def step_export(job_dir, mesh, gems, meta):
+    E = _need('export', 'main')
+    out = E.deliver(job_dir, mesh, gems, meta)
+    return out, {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
+
+
+def step_judge(mesh, mask):
+    J = _need('judge', 'main')
+    if mask is None:
+        raise Skip('skipped: no photo mask')
+    sil = J.silhouette_match(mesh, mask)
+    return sil, {'silhouette': sil, 'note': 'automatic signal only; the design verdict is the vision rubric'}
+
+
+# ---------------------------------------------------------------- the job
+
+def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
+            glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
+            design=None, gold_colour=None, cut_seats=True, floor=True):
+    """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
+    job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
+    generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
+    founder #35); else understand_provider, else the Anthropic reader."""
+    photo = Path(photo)
+    karat = karat_key(karat)
+    if weight_version not in WEIGHT_VERSIONS:
+        raise ValueError(f'weight_version {weight_version!r}: one of {WEIGHT_VERSIONS}')
+    design = design or photo.stem
+    job_dir = Path(job_dir or ROOT / 'jobs' / design)
+    job_dir.mkdir(parents=True, exist_ok=True)
+    target_id = target_id_mm(ring_size)
+    glbs = [glb] if isinstance(glb, (str, Path)) else list(glb or [])
+    steps = Steps()
+    report = {'design': design, 'photo': photo.name,
+              'order': {'ring_size': ring_size, 'target_id_mm': round(target_id, 4), 'karat': karat,
+                        'weight_version': weight_version, 'stone_type': stone_type},
+              'steps': steps.records}
+    t0 = time.time()
+    try:
+        (job_dir / 'input').mkdir(exist_ok=True)
+        shutil.copy(photo, job_dir / 'input' / photo.name)
+        pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, module_name='preprocess')
+        spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
+                         required=False, module_name='understand')
+        if spec is not None and spec.piece.category != 'ring':
+            raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
+        rec = steps.run('recommend', step_recommend, spec, ring_size, karat, required=False, module_name='recommend') \
+            if spec is not None else None
+        stones = steps.run('stone_options', step_stone_options, spec, rec, karat, stone_type,
+                           module_name='stone_policy')
+        colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
+                                 else 'yellow')
+        report['order']['gold_colour'] = colour
+        mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
+                         module_name='tripo_generate')
+        mesh = steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh
+        mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
+        mesh = steps.run('shank', step_shank, mesh, target_id, module_name='shank') or mesh
+        seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
+                           required=False, module_name='seats')
+        gems, stone_rows = [], []
+        if seated is not None:
+            mesh, gems, stone_rows = seated
+        light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
+                          required=False, module_name='lighten')
+        grams = None
+        if light is not None:
+            mesh, grams = light
+        cast = steps.run('castability', step_castability, mesh, module_name='castability')
+        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, required=False, module_name='render')
+        weights = grams[karat] if grams else None
+        meta = {'design': design, 'metal': f'gold_{karat}_{colour}', 'inner_diameter_mm': target_id,
+                'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
+                          + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"
+                             if weights else '')
+                          + f"; stones: {stone_type}"
+                          + ''.join(f"; {r['count']} x {r['role']} {r['shape']} {r['size_mm'][1]} mm {r['setting']}"
+                                    f"{' cast in place' if r['cast_in_place'] else ' set after casting'}"
+                                    for r in stone_rows))}
+        if cast and cast.get('checks', {}).get('thickness', {}).get('min_mm') is not None:
+            meta['min_wall_mm'] = cast['checks']['thickness']['min_mm']
+        files = steps.run('export', step_export, job_dir, mesh, gems, meta, module_name='export')
+        steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
+        report['output'] = {'watertight': bool(mesh.is_watertight),
+                            'volume_mm3': round(float(mesh.volume), 3) if mesh.is_watertight else None,
+                            'extents_mm': np.round(mesh.extents, 3).tolist(), 'faces': len(mesh.faces),
+                            'grams': grams, 'castability': cast.get('verdict') if cast else None,
+                            'renders': [str(Path(p).relative_to(job_dir)) for p in renders or []],
+                            'files': {k: [str(Path(p).relative_to(job_dir)) for p in v] if isinstance(v, list)
+                                      else Path(v).name for k, v in (files or {}).items()}}
+        report['status'] = summarise(steps.records)
+    except Exception as e:
+        report['status'] = 'failed'
+        report['error'] = f'{type(e).__name__}: {e}'
+        raise
+    finally:
+        report['seconds'] = round(time.time() - t0, 1)
+        (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))
+    return job_dir
+
+
+def summarise(records):
+    """ok: every step ran its real module and none failed; partial: a skip, stub or non-required failure."""
+    if any(r['status'] in ('skipped', 'stub', 'failed') for r in records):
+        return 'partial'
+    return 'ok'
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description='Run one end-to-end ring job (PLAN Phase 3).')
+    ap.add_argument('photo')
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument('--us', type=float)
+    g.add_argument('--eu', type=float)
+    g.add_argument('--id-mm', type=float)
+    ap.add_argument('--karat', default='18', help='18, 21, 22 (rarely 14)')
+    ap.add_argument('--weight', default='recommended', choices=WEIGHT_VERSIONS)
+    ap.add_argument('--stone', default='cz')
+    ap.add_argument('--glb', action='append', help='reuse a Tripo GLB (repeat for candidates); no credits')
+    ap.add_argument('--spec-key', help='replay a recorded DesignSpec reading (analysis/understanding/readings.json)')
+    ap.add_argument('--design')
+    ap.add_argument('--budget', type=float, default=TRIPO_CREDITS, help='max Tripo credits for this job')
+    ap.add_argument('--no-seats', action='store_true')
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args(argv)
+    size = {'us': a.us} if a.us is not None else {'eu': a.eu} if a.eu is not None else {'id_mm': a.id_mm}
+    try:
+        run_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, spec_key=a.spec_key, design=a.design,
+                tripo_budget=a.budget, cut_seats=not a.no_seats)
+    finally:
+        rp = Path(a.out) / 'job_report.json'
+        if rp.exists():
+            r = json.loads(rp.read_text())
+            print(json.dumps({'status': r.get('status'), 'error': r.get('error'),
+                              'steps': [(s['step'], s['status'], s['verdict'], s['seconds']) for s in r['steps']],
+                              'output': r.get('output')}, indent=1, default=str))
+
+
+if __name__ == '__main__':
+    main()
