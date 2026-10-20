@@ -47,7 +47,7 @@ def load_piece(data: Path, pid: str):
     import repair as R
     rd = READINGS["pieces"][pid]
     import trimesh
-    if rd["source"] == "bench":
+    if rd["source"] in ("bench", "bench_new"):
         mesh = R.load_mesh(data / "bench" / f"{pid}_repaired.stl", units="none")
         photo = data / "bench" / f"{pid}.input.png"
     else:
@@ -75,7 +75,7 @@ def photo_rgb(path: Path, rd: dict):
     preprocessed here the same way. Returns RGB float and alpha."""
     import preprocess as P
     im = Image.open(path)
-    if im.mode != "RGBA" or rd["source"] != "bench":
+    if im.mode != "RGBA" or rd["source"] not in ("bench", "bench_new"):
         pre = P.preprocess(path, background="transparent")
         im = pre.image
     a = np.asarray(im.convert("RGBA"), float) / 255
@@ -373,9 +373,56 @@ def stage_calibrate(data, pid):
     return res
 
 
+CREDIT_CAP = 80  # issue #76 budget for new Tripo generations (bench pieces never generated before)
+
+
+def stage_generate(data, pid):
+    """A bench signet/engraved piece the benchmark never generated (bench-complex-v1 stopped at 12): Tripo
+    v3.1 Ultra on the preprocessed photo, exactly the bench's request, through the Tripo cache (paid once;
+    every later run is a cache hit at 0 credits), then the bench's own evaluate path (nominal size →
+    engine/repair.py). Spend is capped at CREDIT_CAP over all runs (credits.json, each task's own
+    credits_consumed)."""
+    import repair as R
+    import tripo_generate as T
+    from bench_complex import MODEL, NOMINAL_MM
+    rd = READINGS["pieces"][pid]
+    ledger_p = HERE / "credits.json"
+    ledger = json.loads(ledger_p.read_text()) if ledger_p.exists() else {"cap": CREDIT_CAP, "tasks": {}}
+    spent = sum(float(v.get("credits") or 0) for v in ledger["tasks"].values())
+    tr = data / "tripo"
+    tr.mkdir(exist_ok=True)
+    from bench_complex import photo_of
+    photo = T.preprocess_photo(pid, photo_of(data, pid), tr)
+    hdr = {"Authorization": f"Bearer {T.api_key()}"}
+    base = T.pick_base(hdr)
+
+    def guard(step):
+        if spent + 40 > CREDIT_CAP:
+            raise RuntimeError(f"credit cap: {spent:.0f} spent + 40 > {CREDIT_CAP}")
+
+    T.generate(base, pid, photo, MODEL, hdr, tr, autofix=True, before_paid=guard)
+    task = json.loads((tr / f"{pid}.task.json").read_text())
+    hit = bool(task.get("cache_hit"))
+    if pid not in ledger["tasks"]:
+        ledger["tasks"][pid] = {"task_id": task.get("task_id"), "credits": 0 if hit else task.get("credits_consumed", 40),
+                                "cache_hit": hit}
+        ledger_p.write_text(json.dumps(ledger, indent=1))
+    raw = R.scale_to(R.load_mesh(tr / f"{pid}.glb", units="none"), NOMINAL_MM[rd["category"]])
+    fixed, rep = R.repair(raw)
+    (data / "bench").mkdir(exist_ok=True)
+    fixed.export(data / "bench" / f"{pid}_repaired.stl")
+    import shutil
+    shutil.copy(photo, data / "bench" / f"{pid}.input.png")
+    (data / "out").mkdir(exist_ok=True)
+    shutil.copy(tr / f"{pid}.glb", data / "out" / f"{pid}.glb")
+    return {"id": pid, "cache_hit": hit, "credits": ledger["tasks"][pid]["credits"],
+            "spent_total": sum(float(v.get("credits") or 0) for v in ledger["tasks"].values()),
+            "repair": {k: rep.get(k) for k in ("watertight", "shells_in", "shells_out", "faces_out")}}
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["inspect", "build", "calibrate"])
+    ap.add_argument("stage", choices=["generate", "inspect", "build", "calibrate"])
     ap.add_argument("data")
     ap.add_argument("--only", default="")
     a = ap.parse_args(argv)
@@ -383,7 +430,8 @@ def main(argv):
     data = Path(a.data)
     ids = [s for s in a.only.split(",") if s] or [k for k, v in READINGS["pieces"].items()
                                                    if a.stage in v.get("stages", ["inspect", "build"])]
-    fn = {"inspect": stage_inspect, "build": stage_build, "calibrate": stage_calibrate}[a.stage]
+    fn = {"generate": stage_generate, "inspect": stage_inspect, "build": stage_build,
+          "calibrate": stage_calibrate}[a.stage]
     path = OUT / f"{a.stage}.json"
     done = json.loads(path.read_text()) if path.exists() else {}
     for pid in ids:
