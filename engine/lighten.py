@@ -234,21 +234,40 @@ class Field:
         return "ring" if self.frame.kind == "ring" else "pendant"
 
 
-def _surface_points(tri: np.ndarray, spacing: float) -> np.ndarray:
-    """Points covering each triangle at ≤ spacing (barycentric grid per triangle, grouped by subdivision)."""
+def _surface_points(tri: np.ndarray, spacing: float, max_chunk: int = 2_000_000,
+                    max_points: int = 20_000_000) -> np.ndarray:
+    """Points covering each triangle at ≤ spacing (barycentric grid per triangle, grouped by subdivision).
+    Long thin triangles (the rails of the 197 mm bracelet 91: 183 M points, 10 GB) make k² grid points on little
+    area: above `max_points` the points are built in chunks and thinned to one sample per spacing/2 cell (actual
+    surface samples, so nothing moves)."""
     e = np.stack([np.linalg.norm(tri[:, 1] - tri[:, 0], axis=1), np.linalg.norm(tri[:, 2] - tri[:, 1], axis=1),
                   np.linalg.norm(tri[:, 0] - tri[:, 2], axis=1)], 1).max(1)
     k = np.maximum(1, np.ceil(e / spacing)).astype(int)
+    thin = int(((k + 1) * (k + 2) // 2).sum()) > max_points
     out = []
     for kk in np.unique(k):
-        t = tri[k == kk]
+        t_all = tri[k == kk]
         i, j = np.meshgrid(np.arange(kk + 1), np.arange(kk + 1), indexing="ij")
         sel = i + j <= kk
         w1, w2 = i[sel] / kk, j[sel] / kk
         w0 = 1 - w1 - w2
-        out.append((np.einsum("p,nj->npj", w0, t[:, 0]) + np.einsum("p,nj->npj", w1, t[:, 1])
-                    + np.einsum("p,nj->npj", w2, t[:, 2])).reshape(-1, 3))
-    return np.concatenate(out) if out else np.zeros((0, 3))
+        step = max(1, max_chunk // len(w0)) if thin else len(t_all)
+        for c in range(0, len(t_all), step):
+            t = t_all[c:c + step]
+            p = (np.einsum("p,nj->npj", w0, t[:, 0]) + np.einsum("p,nj->npj", w1, t[:, 1])
+                 + np.einsum("p,nj->npj", w2, t[:, 2])).reshape(-1, 3)
+            out.append(_thin(p, spacing / 2) if thin else p)
+    if not out:
+        return np.zeros((0, 3))
+    return _thin(np.concatenate(out), spacing / 2) if thin else np.concatenate(out)
+
+
+def _thin(p: np.ndarray, cell: float) -> np.ndarray:
+    """One point per cell (the first one in it)."""
+    if len(p) < 2:
+        return p
+    _, idx = np.unique(np.floor(p / cell).astype(np.int64), axis=0, return_index=True)
+    return p[np.sort(idx)]
 
 
 def _rasterize(man: m3d.Manifold, origin: np.ndarray, pitch: float, shape) -> np.ndarray:

@@ -192,6 +192,18 @@ def test_versions_castability():
           f" · lightest {out['lightest'].volume_mm3:.0f} ({out['lightest'].checks['castability']['verdict']})")
 
 
+def test_surface_points_thinning():
+    """A long thin triangle (the rails of a 197 mm bracelet) is thinned to one sample per spacing/2 cell, and the
+    thinned points still cover it at ≤ spacing."""
+    tri = np.array([[[0, 0, 0], [100, 0, 0], [0, 0.2, 0]]], float)
+    full = L._surface_points(tri, 0.05)
+    thin = L._surface_points(tri, 0.05, max_points=1000)
+    assert len(thin) < len(full) / 10, (len(full), len(thin))
+    from scipy.spatial import cKDTree
+    d, _ = cKDTree(thin).query(full)
+    assert d.max() <= 0.05, d.max()
+
+
 def test_rules():
     for k in L.KARATS:
         assert 0.6 <= L.KARAT_FLOORS[k]["wall"] <= 1.2  # brief: wall about 0.6–1.2 by karat
@@ -208,6 +220,7 @@ def test_rules():
 
 if __name__ == "__main__":
     test_rules()
+    test_surface_points_thinning()
     test_sealed_void_detected()
     test_signet()
     test_thin_band_stays_solid()
