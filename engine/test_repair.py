@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 import trimesh
 
-from repair import (drop_debris, drop_floor_sheets, find_floor_sheets, repair, to_manifold,
-                    voxel_or_manifold_remesh, weld)
+from repair import (_ok, drop_debris, drop_floor_sheets, find_floor_sheets, is_closed_2manifold, repair,
+                    to_manifold, voxel_or_manifold_remesh, weld)
 
 t0 = time.time()
 
@@ -58,7 +58,7 @@ fin = [[f[0][0], f[0][1], len(v)]]
 broken = trimesh.Trimesh(np.vstack([v, [[-3, -4, -4]]]), np.vstack([f[~hole], fin]), process=False)
 man, r = voxel_or_manifold_remesh(broken, pitch=0.05)
 print(r, man.volume())
-assert to_manifold(broken).status().name != 'NoError'
+assert not _ok(to_manifold(broken))  # never handed to manifold3d (#93)
 assert man.status().name == 'NoError' and abs(man.volume() - 216) / 216 < 0.02, man.volume()
 fixed, rep = repair(broken)
 assert rep['path'].startswith('voxel-remesh') and rep['watertight'], rep
@@ -73,6 +73,12 @@ half = trimesh.Trimesh(a.vertices, a.faces[:6], process=False)  # open, 40+ mm²
 kept, d = drop_debris(half)
 assert len(kept.faces) == 6, d
 assert drop_floor_sheets(a)[1] == []
+
+# 6. Only closed 2-manifolds reach manifold3d (it can segfault rejecting open shells: 03.stl, #93)
+assert is_closed_2manifold(a.faces) and is_closed_2manifold(a.faces[:, ::-1])  # inside-out is still closed
+assert not is_closed_2manifold(a.faces[:-1]) and not is_closed_2manifold(np.vstack([a.faces, a.faces[:1]]))
+assert not is_closed_2manifold(np.vstack([a.faces[:-1], [[0, 0, 1]]]))
+assert _ok(to_manifold(a)) and not _ok(to_manifold(half))
 
 dt = time.time() - t0
 print(f'ok in {dt:.1f} s')
