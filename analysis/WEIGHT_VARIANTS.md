@@ -136,7 +136,7 @@ to 0.05), and 14k keeps the 18k floor.
 | d_20 | hollow heads, hollow vented link | 10.57 | 10.57 | 10.57 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_50 | pavé plates 0.40 | 13.52 | 13.52 | 13.52 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_51 | pavé plates 0.40 | 13.82 | 13.82 | 13.82 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
+| d_91 | hollow vented links + rails | 55.19 | 55.19 | 55.19 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_ee1 | hollow bangle, open wrist side | 16.19 | 16.19 | 16.19 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_ee2 | hollow bangle, open wrist side | 15.51 | 15.51 | 15.51 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_takim6 | filigree cuff | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
@@ -181,7 +181,7 @@ to 0.05), and 14k keeps the 18k floor.
 | d_20 | hollow heads, hollow vented link | 11.64 | 11.64 | 11.64 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_50 | pavé plates 0.40 | 14.88 | 14.88 | 14.88 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_51 | pavé plates 0.40 | 15.21 | 15.21 | 15.21 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
+| d_91 | hollow vented links + rails | 60.74 | 60.74 | 60.74 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_ee1 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_ee2 | hollow bangle, open wrist side | 17.07 | 17.07 | 17.07 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_takim6 | filigree cuff | 19.61 | 19.61 | 19.61 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
@@ -226,7 +226,7 @@ to 0.05), and 14k keeps the 18k floor.
 | d_20 | hollow heads, hollow vented link | 12.14 | 12.14 | 12.14 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_50 | pavé plates 0.40 | 15.52 | 15.52 | 15.52 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_51 | pavé plates 0.40 | 15.87 | 15.87 | 15.87 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
+| d_91 | hollow vented links + rails | 63.37 | 63.37 | 63.37 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_ee1 | hollow bangle, open wrist side | 18.59 | 18.59 | 18.59 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_ee2 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_takim6 | filigree cuff | 20.46 | 20.46 | 20.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
@@ -271,7 +271,7 @@ to 0.05), and 14k keeps the 18k floor.
 | d_20 | hollow heads, hollow vented link | 8.92 | 8.92 | 8.92 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_50 | pavé plates 0.40 | 11.40 | 11.40 | 11.40 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_51 | pavé plates 0.40 | 11.65 | 11.65 | 11.65 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
+| d_91 | hollow vented links + rails | 46.53 | 46.53 | 46.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_ee1 | hollow bangle, open wrist side | 13.65 | 13.65 | 13.65 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_ee2 | hollow bangle, open wrist side | 13.08 | 13.08 | 13.08 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | d_takim6 | filigree cuff | 15.03 | 15.03 | 15.03 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
@@ -280,10 +280,10 @@ to 0.05), and 14k keeps the 18k floor.
 
 | karat | files | mean saved vs designer file | max saved | castability regressions delivered | designer files that already fail castability |
 |---|---|---|---|---|---|
-| 18k | 39 | 2.3% | 40.8% | 0 | 7 |
-| 21k | 39 | 1.6% | 33.3% | 0 | 7 |
-| 22k | 39 | 1.2% | 29.4% | 0 | 7 |
-| 14k | 39 | 2.3% | 40.8% | 0 | 7 |
+| 18k | 40 | 2.3% | 40.8% | 0 | 7 |
+| 21k | 40 | 1.6% | 33.3% | 0 | 7 |
+| 22k | 40 | 1.1% | 29.4% | 0 | 7 |
+| 14k | 40 | 2.3% | 40.8% | 0 | 7 |
 
 
 
@@ -471,6 +471,9 @@ in `alloys_gold.csv`. They are not duplicated in the engine:
 
 - **Castability is not made worse; it is not repaired either.** The 7 designer files that already FAIL keep their
   failure. Thickening webs and adding clearance belongs to `engine/repair.py`.
+- **Bracelet 91 (197 mm)** has long, thin rail triangles. Its surface seeds are thinned to one per 0.025 mm cell
+  (183 M → 5 M points, 10 GB → 1.7 GB, `lighten._surface_points`). The other 39 files stay below the 20 M-point
+  threshold and are computed without thinning.
 - **Voxel pitch.** At 0.1 mm the cavity floor is faceted by ~0.1 mm. That face is hidden inside the open back.
 - **Openwork is never added to a closed design.** `openwork_back` runs only when the reading says the design
   already has openwork.
