@@ -1,0 +1,33 @@
+# Keeps the pinned "Live project status" issue current (scripts/status_board.sh).
+name: status
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: status-board
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Update status issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/status_board.sh
