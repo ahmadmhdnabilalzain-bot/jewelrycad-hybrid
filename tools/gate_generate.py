@@ -41,6 +41,7 @@ BENCHMARK = ROOT / 'analysis' / 'benchmark' / 'benchmark.yaml'
 SOURCES = ROOT / 'analysis' / 'launch_gate' / 'sources.yaml'
 UNDERSTANDING = ROOT / 'analysis' / 'understanding' / 'readings.json'
 BENCH_READINGS = ROOT / 'analysis' / 'bench_complex' / 'readings.json'
+JUDGMENTS = ROOT / 'analysis' / 'launch_gate' / 'judgments.json'  # recorded vision judgments of the new meshes
 RELEASE = 'gate-meshes'
 MODEL = 'v3.1-20260211'
 AUTOFIX = True                 # the pre-autofix setting: preprocessed upload + enable_image_autofix
@@ -217,9 +218,11 @@ def stage_tripo(work: Path, budget: float, only=None, probe_only=False) -> int:
     return 0
 
 
-def source_lines(work: Path, sources=SOURCES) -> list[str]:
-    """analysis/launch_gate/sources.yaml entries for every new design with a GLB and its uploaded photo."""
+def source_lines(work: Path, sources=SOURCES, judgments=JUDGMENTS) -> list[str]:
+    """analysis/launch_gate/sources.yaml entries for every new design with a GLB and its uploaded photo. A design
+    with a recorded judgment in analysis/launch_gate/judgments.json gets `judgment: gate`, else `none`."""
     have = set(_yaml(sources).get('sources') or {})
+    judged = set(json.loads(judgments.read_text()).get('judgments', {})) if judgments.exists() else set()
     rows = json.loads((work / 'photos.json').read_text())
     out = work / 'tripo'
     lines = []
@@ -228,7 +231,7 @@ def source_lines(work: Path, sources=SOURCES) -> list[str]:
         if i in have or not ((out / f'{i}.glb').exists() and (out / f'{i}.input.png').exists()):
             continue
         lines.append(f"  {i}: {{release: {RELEASE}, glb: {i}.glb, photo: {i}.input.png, reading: {r['reading']}, "
-                     f"judgment: none}}")
+                     f"judgment: {'gate' if i in judged else 'none'}}}")
     return lines
 
 

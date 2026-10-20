@@ -16,6 +16,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate_generate as G
+import judge  # engine/, on the path via gate_generate
 import launch_gate as L
 
 # --- plan on the real benchmark ---------------------------------------------------------------------------------
@@ -93,6 +94,19 @@ with tempfile.TemporaryDirectory() as td:
     entry = yaml.safe_load('sources:\n' + '\n'.join(lines))['sources']['H9']
     assert entry == {'release': G.RELEASE, 'glb': 'H9.glb', 'photo': 'H9.input.png', 'reading': 'understanding',
                      'judgment': 'none'}, entry
+    # a design with a recorded judgment (analysis/launch_gate/judgments.json) is verified against it
+    jf = Path(td) / 'judgments.json'
+    jf.write_text(json.dumps({'judgments': {'H9': {'verdict': 'match'}}}))
+    assert 'judgment: gate}' in G.source_lines(work, judgments=jf)[0]
+
+# --- the recorded judgments of the generated meshes: valid rubric judgments the launch gate can load ---------------
+recorded = json.loads(G.JUDGMENTS.read_text())['judgments']
+for i, v in recorded.items():
+    judge.parse_judgment(v)
+    assert L.judgments_for(i, 'gate') == {i: v}
+assert L.judgments_for('no-such-design', 'gate') is None
+gate_entries = {k: e for k, e in (G._yaml(G.SOURCES).get('sources') or {}).items() if e.get('judgment') == 'gate'}
+assert set(gate_entries) <= set(recorded), 'every judgment: gate entry has a recorded judgment'
 
 # --- caps ---------------------------------------------------------------------------------------------------------
 assert G.allowed(30, 10_000, 0) == G.MAX_PER_RUN, 'never more than 12 per run'

@@ -14,7 +14,7 @@ def test_plan():
     ids = [d['id'] for d in pl['designs']]
     assert len([d for d in pl['designs'] if d['part'] == 'A']) == 49 and len(set(ids)) == len(ids)
     run = {d['id'] for d in pl['designs'] if d['runnable']}
-    assert {'H1', 'CB01', 'mermaid'} <= run and 'H4' not in run and 'N1' not in run
+    assert {'H1', 'CB01', 'mermaid'} <= run and 'H4' in run and 'N1' not in run
     for d in pl['designs']:  # never a holdout target, and every runnable design has a reading
         if d['runnable']:
             assert 'target' not in json.dumps(d['source']).lower()
@@ -62,8 +62,9 @@ def test_run_and_report(tmp):
     res = G.report(G.plan(), tmp / 'out', tmp / 'rep')
     a = res['parts']['A']
     assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['escalated'] == 1 and a['failures'] == 48, a
-    # 17 runnable: CB01 escalated, CB02 passed, H1 ran with no files (not_runnable); the other 14 left no result
-    assert a['crashed'] == 14 and a['not_runnable'] == 49 - 17 + 1, a
+    # CB01 escalated, CB02 passed, H1 ran with no files (not_runnable); the other runnable designs left no result
+    n_run = sum(1 for d in G.plan()['designs'] if d['part'] == 'A' and d['runnable'])
+    assert a['crashed'] == n_run - 3 and a['not_runnable'] == 49 - n_run + 1, (a, n_run)
     lost = next(r for r in res['results'] if r['id'] == 'CB03')  # runnable, but its job left no result
     assert lost['outcome'] == 'crashed' and 'died' in lost['reason'], lost
     assert next(r for r in res['results'] if r['id'] == 'N1')['outcome'] == 'not_runnable'

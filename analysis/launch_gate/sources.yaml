@@ -7,7 +7,8 @@
 # reading:   recorded DesignSpec (ledger #35): understanding = analysis/understanding/readings.json,
 #            bench = analysis/bench_complex/readings.json (its `design_spec`)
 # judgment:  recorded vision judgment used by verify's design_match: phase0b = analysis/phase0b judgments of the
-#            pre-autofix GLB, bench = analysis/bench_complex/judgments.json. Both judged the Tripo FORM, not the
+#            pre-autofix GLB, bench = analysis/bench_complex/judgments.json, gate = analysis/launch_gate/judgments.json
+#            (the gate-meshes designs, #177). All judged the Tripo FORM, not the
 #            rebuilt piece (the launch run uses the live judge, --vision anthropic). none = "could not verify".
 schema_version: 1
 sources:
@@ -30,3 +31,16 @@ sources:
   # training pair: the single-image route of #95 is the benchmark setting (preprocess + autofix, v3.1 detailed)
   mermaid: {release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, reading: understanding,
             judgment: none}
+  # launch-gate meshes generated once by tools/gate_generate.py (#177, release gate-meshes, batch 1: 12 designs, 400 credits)
+  H4: {release: gate-meshes, glb: H4.glb, photo: H4.input.png, reading: understanding, judgment: gate}
+  H5: {release: gate-meshes, glb: H5.glb, photo: H5.input.png, reading: understanding, judgment: gate}
+  H7: {release: gate-meshes, glb: H7.glb, photo: H7.input.png, reading: understanding, judgment: gate}
+  CB04: {release: gate-meshes, glb: CB04.glb, photo: CB04.input.png, reading: bench, judgment: gate}
+  CB07: {release: gate-meshes, glb: CB07.glb, photo: CB07.input.png, reading: bench, judgment: gate}
+  CB10: {release: gate-meshes, glb: CB10.glb, photo: CB10.input.png, reading: bench, judgment: gate}
+  CB14: {release: gate-meshes, glb: CB14.glb, photo: CB14.input.png, reading: bench, judgment: gate}
+  CB22: {release: gate-meshes, glb: CB22.glb, photo: CB22.input.png, reading: bench, judgment: gate}
+  CB23: {release: gate-meshes, glb: CB23.glb, photo: CB23.input.png, reading: bench, judgment: gate}
+  ring008: {release: gate-meshes, glb: ring008.glb, photo: ring008.input.png, reading: understanding, judgment: gate}
+  rg112: {release: gate-meshes, glb: rg112.glb, photo: rg112.input.png, reading: understanding, judgment: gate}
+  fivestone: {release: gate-meshes, glb: fivestone.glb, photo: fivestone.input.png, reading: understanding, judgment: gate}
