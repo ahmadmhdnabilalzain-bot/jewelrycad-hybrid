@@ -73,7 +73,7 @@ if rp.exists():
         D = None
     for cid in sel:
         r = readings[cid]
-        assert r['sculpted'] and r['engineered'] and r['difficulties'], cid
+        assert isinstance(r['sculpted'], list) and r['engineered'] and r['difficulties'], cid  # sculpted may be empty: pure ornament designs
         spec = r['design_spec']
         assert spec['piece']['category'] in ('ring', 'pendant', 'earring', 'bracelet', 'necklace'), cid
         if D is not None:
