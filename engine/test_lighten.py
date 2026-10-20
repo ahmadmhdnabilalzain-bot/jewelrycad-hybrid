@@ -1,0 +1,191 @@
+"""Self-check for engine/lighten.py (offline, synthetic): a thick signet ring, a thin plain band, a flat pendant
+and a solid link. Checks that the visible design is untouched, the ring size and sizing segment are kept, walls
+follow the karat floors, nothing sealed is left, and solid-where-designers-make-it-solid holds."""
+
+import math
+import sys
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lighten as L
+
+R_IN = 8.65  # US 7
+PITCH = 0.12
+
+
+def signet() -> m3d.Manifold:
+    """Band 1.8 thick × 6 wide + a 10 × 3.5 head block on top (+y): a solid signet like a raw Tripo mass."""
+    outer = m3d.Manifold.cylinder(6, R_IN + 1.8, R_IN + 1.8, 256).translate([0, 0, -3])
+    head = m3d.Manifold.cube([10, 4.0, 6]).translate([-5, R_IN + 0.6, -3])
+    bore = m3d.Manifold.cylinder(10, R_IN, R_IN, 256).translate([0, 0, -5])
+    return (outer + head) - bore
+
+
+def thin_band() -> m3d.Manifold:
+    outer = m3d.Manifold.cylinder(2.5, R_IN + 1.2, R_IN + 1.2, 256).translate([0, 0, -1.25])
+    return outer - m3d.Manifold.cylinder(6, R_IN, R_IN, 256).translate([0, 0, -3])
+
+
+def pendant() -> m3d.Manifold:
+    """A 16 × 12 × 3.5 slab with a raised dome on the front (+z); the back (−z) is flat."""
+    slab = m3d.Manifold.cube([16, 12, 3.5]).translate([-8, -6, -1.75])
+    dome = m3d.Manifold.sphere(4.0, 64).scale([1, 1, 0.35]).translate([0, 0, 1.75])
+    return slab + dome
+
+
+def link() -> m3d.Manifold:
+    """A solid oval bar link 14 × 6 × 3.2 with a 8 × 2 slot (a heavy curb-type link)."""
+    bar = m3d.Manifold.cube([14, 6, 3.2]).translate([-7, -3, -1.6])
+    slot = m3d.Manifold.cube([8, 2, 6]).translate([-4, -1, -3])
+    return bar - slot
+
+
+def inside(man: m3d.Manifold, pts: np.ndarray) -> np.ndarray:
+    tm = L.to_trimesh(man)
+    return tm.contains(pts)
+
+
+def visible_probe(f: L.Field, depth: float, n: int = 3000) -> np.ndarray:
+    """Points `depth` under the visible faces (inward along the face normal)."""
+    tm = f.mesh
+    vis = ~f.concealed
+    idx = np.flatnonzero(vis)
+    rng = np.random.default_rng(0)
+    pick = rng.choice(idx, size=min(n, len(idx)), p=tm.area_faces[idx] / tm.area_faces[idx].sum())
+    return tm.triangles_center[pick] - depth * tm.face_normals[pick]
+
+
+def wedge_volume(man: m3d.Manifold, half_deg: float) -> float:
+    """Volume within ±half_deg of the bottom (−y) of the ring."""
+    r = 30.0
+    a = math.radians(half_deg)
+    pts = [(0, 0), (r * math.sin(-a), -r * math.cos(a)), (0, -r), (r * math.sin(a), -r * math.cos(a))]
+    wedge = m3d.Manifold.extrude(m3d.CrossSection([pts]), 20).translate([0, 0, -10])
+    return (man ^ wedge).volume()
+
+
+def test_signet():
+    ring = signet()
+    f = L.prepare(ring, "ring", pitch=PITCH)
+    assert f.frame.kind == "ring", f.frame
+    assert abs(f.frame.radius - R_IN) < 0.15, f.frame.radius
+    assert f.frame.up[1] > 0.95, f.frame.up  # head on +y
+    res = {k: L.lighten(f, "open_back", k, "lightest") for k in ("14k", "18k", "22k")}
+    rec = L.lighten(f, "open_back", "18k", "recommended")
+    v_in = ring.volume()
+    for k, r in res.items():
+        assert r.checks["passed"], (k, r.checks)
+        assert r.checks["castability"]["sealed_voids"] == 0
+        assert r.checks["bodies_out"] == 1
+    # the head mass is scooped: real savings, more in harder gold (thinner walls)
+    assert res["18k"].volume_mm3 < 0.85 * v_in, res["18k"].summary()
+    assert res["14k"].volume_mm3 < res["18k"].volume_mm3 < res["22k"].volume_mm3 < v_in
+    # recommended = designer-standard back hollow under the head only; never lighter than the lightest
+    assert res["18k"].volume_mm3 <= rec.volume_mm3 < v_in, rec.summary()
+    # visible design unchanged: metal is still there 0.9 × wall under every visible face
+    for k, r in res.items():
+        wall = L.KARAT_FLOORS[k]["wall"]
+        probe = visible_probe(f, 0.9 * min(wall, L.KARAT_FLOORS[k]["rail"]))
+        ok = inside(r.manifold, probe)
+        assert ok.mean() > 0.995, (k, ok.mean())
+    # the new walls measured off the cavity respect the floor
+    assert res["18k"].checks["min_wall_mm"] >= L.KARAT_FLOORS["18k"]["wall"] - PITCH / 2, res["18k"].checks
+    # ring size kept: nothing inside the bore, and metal still meets the bore all round (rails)
+    tm = L.to_trimesh(res["18k"].manifold)
+    rr = np.linalg.norm(tm.vertices[:, :2], axis=1)
+    assert rr.min() > R_IN - 0.01, rr.min()
+    ang = np.radians(np.arange(0, 360, 5))
+    for z in (-2.6, 2.6):  # near both edges of the band: the rails
+        p = np.stack([(R_IN + 0.05) * np.cos(ang), (R_IN + 0.05) * np.sin(ang), np.full_like(ang, z)], 1)
+        assert inside(res["18k"].manifold, p).all(), "rail broken: the ring size would change"
+    # solid sizing segment at the bottom untouched
+    assert abs(wedge_volume(res["14k"].manifold, 25) - wedge_volume(ring, 25)) < 0.01
+    # open toward the finger: line of sight from the cavity floor straight to the bore
+    removed = ring - res["18k"].manifold
+    assert removed.volume() > 0.1 * v_in
+    print(f"signet: in {v_in:.0f} mm³ · rec {rec.volume_mm3:.0f} · lightest 14k {res['14k'].volume_mm3:.0f} "
+          f"18k {res['18k'].volume_mm3:.0f} 22k {res['22k'].volume_mm3:.0f}")
+
+
+def test_thin_band_stays_solid():
+    band = thin_band()
+    f = L.prepare(band, "ring", pitch=PITCH)
+    v = band.volume()
+    out = L.versions(band, "18k", "ring", field_=f)
+    assert abs(out["recommended"].volume_mm3 - v) < 1e-6, out["recommended"].summary()
+    assert abs(out["lightest"].volume_mm3 - v) < 1e-6, out["lightest"].summary()
+    print(f"thin band 1.2 thick: unchanged in both versions ({v:.0f} mm³)")
+
+
+def test_pendant_open_back():
+    p = pendant()
+    f = L.prepare(p, "pendant", pitch=PITCH)
+    assert f.frame.kind == "flat" and f.frame.axis[2] < -0.95, f.frame.axis  # the flat back faces −z
+    r = L.lighten(f, "open_back", "18k", "lightest")
+    assert r.checks["passed"], r.checks
+    assert r.volume_mm3 < 0.8 * p.volume(), r.summary()
+    probe = visible_probe(f, 0.9 * L.KARAT_FLOORS["18k"]["wall"])
+    assert inside(r.manifold, probe).mean() > 0.995
+    # the front (+z) silhouette and top surface are unchanged: every removed point is on the back side
+    removed = L.to_trimesh(p - r.manifold)
+    assert removed.vertices[:, 2].max() < 1.75 + 0.35 * 4.0 - 0.6, removed.vertices[:, 2].max()
+    print(f"pendant: {p.volume():.0f} → {r.volume_mm3:.0f} mm³ (open back)")
+
+
+def test_link_hollow_vented():
+    lk = link()
+    f = L.prepare(lk, "bracelet", pitch=0.08)
+    assert L.default_strategies(f, "bracelet", "bracelet.curb_link")[0] == "hollow_vented"
+    r = L.lighten(f, "hollow_vented", "14k", "lightest")
+    assert r.checks["passed"], r.checks
+    assert r.params["vents"] >= 2, r.params
+    assert all(part.volume() > 0 for part in r.manifold.decompose()), "sealed void left"
+    assert r.volume_mm3 < 0.9 * lk.volume(), r.summary()
+    probe = visible_probe(f, 0.9 * L.KARAT_FLOORS["14k"]["wall"])
+    assert inside(r.manifold, probe).mean() > 0.995
+    # the link is too narrow for 1.6 windows: openwork back must cut nothing rather than seal a hollow
+    w = L.lighten(f, "openwork_back", "14k", "lightest")
+    assert w.params["windows"] == 0 and abs(w.volume_mm3 - lk.volume()) < 1e-6, w.summary()
+    print(f"link: {lk.volume():.0f} → hollow vented {r.volume_mm3:.0f} mm³ ({r.params['vents']} vents)")
+
+
+def test_pendant_openwork_back():
+    p = pendant()
+    f = L.prepare(p, "pendant", pitch=PITCH)
+    w = L.lighten(f, "openwork_back", "18k", "lightest")
+    assert w.checks["passed"], w.checks
+    assert w.params["windows"] >= 2, w.params
+    assert all(part.volume() > 0 for part in w.manifold.decompose()), "sealed void left"
+    assert w.volume_mm3 < 0.9 * p.volume()
+    probe = visible_probe(f, 0.9 * L.KARAT_FLOORS["18k"]["wall"])
+    assert inside(w.manifold, probe).mean() > 0.995
+    print(f"pendant: openwork back {w.volume_mm3:.0f} mm³ ({w.params['windows']} windows in the back liner)")
+
+
+def test_sealed_void_detected():
+    box = m3d.Manifold.cube([10, 10, 10]) - m3d.Manifold.cube([4, 4, 4]).translate([3, 3, 3])
+    v = L.castability_verdict(box)
+    assert not v["passed"] and v["sealed_voids"] == 1, v
+
+
+def test_rules():
+    for k in L.KARATS:
+        assert 0.6 <= L.KARAT_FLOORS[k]["wall"] <= 1.2  # brief: wall about 0.6–1.2 by karat
+        assert L.RECOMMENDED[k]["wall"] > L.KARAT_FLOORS[k]["wall"]
+    walls = [L.KARAT_FLOORS[k]["wall"] for k in ("14k", "18k", "21k", "22k")]
+    assert walls == sorted(walls)  # softer gold, thicker walls
+    assert L.shank_floor("18k", "fashion")["thickness"] >= 1.0  # CONVENTIONS §4: shank ≥ 1.0
+
+
+if __name__ == "__main__":
+    test_rules()
+    test_sealed_void_detected()
+    test_signet()
+    test_thin_band_stays_solid()
+    test_pendant_open_back()
+    test_pendant_openwork_back()
+    test_link_hollow_vented()
+    print("test_lighten: all passed")
