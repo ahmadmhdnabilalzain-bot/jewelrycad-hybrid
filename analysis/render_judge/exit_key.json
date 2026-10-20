@@ -1,0 +1,122 @@
+{
+ "E01": {
+  "design": "mermaid",
+  "view": "render_01.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E02": {
+  "design": "mermaid",
+  "view": "render_02.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E03": {
+  "design": "mermaid",
+  "view": "render_03.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E04": {
+  "design": "mermaid",
+  "view": "render_04.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E05": {
+  "design": "panther_ring",
+  "view": "render_01.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E06": {
+  "design": "panther_ring",
+  "view": "render_02.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E07": {
+  "design": "panther_ring",
+  "view": "render_03.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E08": {
+  "design": "panther_ring",
+  "view": "render_04.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E09": {
+  "design": "dragon",
+  "view": "render_01.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E10": {
+  "design": "dragon",
+  "view": "render_02.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E11": {
+  "design": "dragon",
+  "view": "render_03.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E12": {
+  "design": "dragon",
+  "view": "render_04.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E13": {
+  "design": "pendant10010",
+  "view": "render_01.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E14": {
+  "design": "pendant10010",
+  "view": "render_02.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E15": {
+  "design": "pendant10010",
+  "view": "render_03.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E16": {
+  "design": "pendant10010",
+  "view": "render_04.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E17": {
+  "design": "earring_3alola",
+  "view": "render_01.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E18": {
+  "design": "earring_3alola",
+  "view": "render_02.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E19": {
+  "design": "earring_3alola",
+  "view": "render_03.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E20": {
+  "design": "earring_3alola",
+  "view": "render_04.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ }
+}

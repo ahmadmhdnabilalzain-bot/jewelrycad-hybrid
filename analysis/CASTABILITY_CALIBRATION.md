@@ -162,9 +162,19 @@ adds to proven metal that the file as shipped does not have:
 The other 43 repaired files are PASS or WARN (11 shards from Ubicloud run 39428179244; the lost shard's files
 re-measured in the cloud session).
 
-These are defects of `engine/repair.py`, not of castability: a proven connected piece must not come out of
-repair as separate bodies, and repair must not seal new resin pockets. They are tracked in the repair follow-up
-issue #105, and the Phase 1 exit test (#27) will show them until repair is fixed.
+These were defects of `engine/repair.py`, not of castability: a proven connected piece must not come out of
+repair as separate bodies, and repair must not seal new resin pockets.
+
+**Fixed (issue #105; #112 and #109).** The cause was the manifold gate: edges where two parts touch sent the whole
+closed file to the voxel remesh. Since #112, these files take the manifold path as they are, and decimation must
+also keep the genus (#109). Re-measured on main with `calibrate.py --repaired --only …`:
+
+| File | After repair now | Repair |
+|---|---|---|
+| 011 | **WARN** (clearance pass) | manifold path, 1 shell, 891.06 mm³, decimation skipped (2.28 M faces kept) |
+| EE1 | **WARN** (clearance pass) | manifold path, 1 shell, 1048.50 mm³ (= as shipped) |
+| dragon | **WARN** (print warn, clearance pass) | manifold path, 1 shell, 1615.27 mm³ |
+| 91 | **WARN** (clearance pass) | manifold path, 1 shell, 3560.34 mm³, 3.3 s, 0.43 GB |
 
 ## 3. The seven former designer FAILs: re-measured, real, now proven-range WARNs
 
