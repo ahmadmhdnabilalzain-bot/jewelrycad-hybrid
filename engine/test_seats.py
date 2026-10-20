@@ -181,6 +181,40 @@ def main():
     assert dict(tbl["centre_round"])[1.0] == 6.45 and "0.0061" in tbl["centre_source"]
     print(f"seats OK: {len(gems)} stones, {len(pave.meta['bead_frames'])} beads, "
           f"volume {out.volume():.1f} mm³, watertight")
+    pave_budget()
+
+
+def pave_budget():
+    """Issue #85: big pavé fields stay within the 500 k face budget, watertight and in one piece, and
+    the coarser melee tessellation stays well inside the seat accuracy (±0.02)."""
+    import trimesh
+    for kind, args in (("seat_cutter", (1.2, 0.45, 0.45, 0.0, 50.0)), ("bead", (0.6, S.RULES["bead_height"], S.RULES["bead_embed"]))):
+        fine = S.manifold_to_trimesh(S._cached(kind, *args))
+        coarse = S.manifold_to_trimesh(S._cached(kind, *args, tess=S.MELEE_TESS))
+        dev = trimesh.proximity.closest_point(coarse, fine.vertices)[1].max()
+        assert dev < 0.005 and len(coarse.faces) < len(fine.faces) / 5, (kind, dev, len(coarse.faces))
+
+    # A 150+ stone flat field (was 3.6 M triangles) and 136+ melee around a bangle (r = 33, was 3.76 M).
+    flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0)
+    plate = m3d.Manifold.cube([22, 14, 1.5]).translate([-11, -7, -1.9])
+    r = 33.0
+    cyl = S.SurfacePatch("cylinder", np.eye(4), 2 * math.pi * r * 0.25, 5.0, radius=r)
+    cyl_st = S.pave_field(cyl, 1.2)
+    bangle = (m3d.Manifold.cylinder(6, r, r, 720) - m3d.Manifold.cylinder(6, r - 2, r - 2, 720)).translate([0, 0, -3])
+    for name, metal, st, n_min in (("flat", plate, flat, 150), ("bangle", bangle, cyl_st, 136)):
+        assert len(st.stones) >= n_min, (name, len(st.stones))
+        out = S.apply_settings(metal, [st], max_faces=None)
+        assert out.num_tri() < S.MAX_FACES, (name, out.num_tri())
+        assert out.status() == m3d.Error.NoError and len(out.decompose()) == 1
+        assert S.manifold_to_trimesh(out).is_watertight
+
+    # Over budget, apply_settings decimates: same single shell, volume within 0.5 %.
+    raw = S.apply_settings(plate, [flat], max_faces=None)
+    dec = S.apply_settings(plate, [flat], max_faces=100_000)
+    assert dec.num_tri() <= 100_000 < raw.num_tri()
+    assert len(dec.decompose()) == 1 and abs(dec.volume() - raw.volume()) <= 0.005 * raw.volume()
+    print(f"pavé budget OK: {len(flat.stones)} flat → {raw.num_tri()} tris, "
+          f"{len(cyl_st.stones)} on a bangle, decimated to {dec.num_tri()}")
 
 
 if __name__ == "__main__":

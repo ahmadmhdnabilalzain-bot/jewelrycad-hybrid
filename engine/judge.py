@@ -120,9 +120,12 @@ def _zbuffer(u: np.ndarray, v: np.ndarray, z: np.ndarray, size: int) -> tuple[np
 
 def render_points(pts: np.ndarray, nrm: np.ndarray, R: np.ndarray, size: int = 512, margin: float = 0.08,
                   metal: str | tuple = "yellow", background: int = 255,
-                  frame: tuple[float, float, float] | None = None) -> tuple[np.ndarray, np.ndarray]:
+                  frame: tuple[float, float, float] | None = None,
+                  outline: bool = True) -> tuple[np.ndarray, np.ndarray]:
     """Render sampled points. Returns (RGB uint8 image, boolean object mask).
-    `frame` = (cx, cy, half_extent) in camera units fixes the framing; default fits the object."""
+    `frame` = (cx, cy, half_extent) in camera units fixes the framing; default fits the object.
+    `outline` darkens depth discontinuities and the object outline, so thin prongs, wires and beads stay
+    legible against the metal behind them (rubric v2, analysis/JUDGE_RUBRIC_V2.md)."""
     p = pts @ R.T
     n = nrm @ R.T
     if frame is None:
@@ -169,15 +172,36 @@ def render_points(pts: np.ndarray, nrm: np.ndarray, R: np.ndarray, size: int = 5
     fres = 0.25 + 0.75 * (1 - np.clip(nn[:, 2], 0, 1)) ** 3
     shade = color * (0.18 + 0.35 * diff[:, None] + 0.55 * env[:, None] * (0.7 + 0.3 * fres[:, None]))
     shade += 0.9 * spec[:, None]
+    if outline:
+        shade *= _edge_shade(buf, mask, p[:, 2] * s)[mask][:, None]
     img[mask] = np.clip(shade, 0, 1)
     return (img * 255 + 0.5).astype(np.uint8), mask
+
+
+EDGE_DEPTH_PX = 3.0  # a depth step larger than this many pixel widths is an edge (a prong in front of the head)
+
+
+def _edge_shade(buf: np.ndarray, mask: np.ndarray, zpx: np.ndarray) -> np.ndarray:
+    """Per-pixel shading factor: 0.45 on the far side of a depth step, 0.6 on the object outline, 1 elsewhere.
+    `zpx` is the point depth in pixel units (towards the camera = larger)."""
+    z = np.where(mask, zpx[np.maximum(buf, 0)], 0.0)
+    f = np.ones(buf.shape)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nb = np.roll(np.roll(z, dy, 0), dx, 1)
+        nbm = np.roll(np.roll(mask, dy, 0), dx, 1)
+        f = np.where(mask & ~nbm, np.minimum(f, 0.6), f)  # outline against the background
+        f = np.where(mask & nbm & (nb - z > EDGE_DEPTH_PX), np.minimum(f, 0.45), f)  # occluded side of a step
+    return f
+
+
+PREVIEW_POINTS_PER_PX = 16  # v2: was 9; denser splats keep sub-mm prongs and beads continuous at 384 px
 
 
 def render_mesh(mesh: trimesh.Trimesh, views: Sequence[tuple[float, float, float]], size: int = 512,
                 n_points: int | None = None, metal: str = "yellow", frame_R: np.ndarray | None = None,
                 seed: int = 0) -> list[np.ndarray]:
     """Render `views` (azim, elev, roll) of `mesh` in its current frame. Returns RGB arrays."""
-    n = n_points or int(min(6_000_000, max(400_000, 9 * size * size)))
+    n = n_points or int(min(6_000_000, max(400_000, PREVIEW_POINTS_PER_PX * size * size)))
     pts, nrm = sample_surface(mesh, n, seed)
     if frame_R is not None:
         pts, nrm = pts @ frame_R.T, nrm @ frame_R.T
@@ -627,6 +651,7 @@ def silhouette_match(bank_or_mesh, photo_mask: np.ndarray, frame: np.ndarray | N
 
 RUBRIC_CRITERIA = ("piece_type", "silhouette", "motif", "stone_layout", "proportions", "details")
 RUBRIC_WEIGHTS = {"silhouette": 0.25, "motif": 0.30, "stone_layout": 0.20, "proportions": 0.15, "details": 0.10}
+RUBRIC_VERSION = 2  # v2: per-part scoring, preview-blur rule, extraneous_geometry flag, 1/3 anchors (JUDGE_RUBRIC_V2.md)
 
 RUBRIC = """\
 You judge whether a CANDIDATE jewelry model is the same design as a REFERENCE photo.
@@ -638,50 +663,106 @@ Judge DESIGN identity only. IGNORE all of these, because they never change the d
 - missing gemstones: candidate models carry no stones; empty seats, cups, prongs and holes stand for them
 - ring size and overall scale
 - chains, ear hooks and jump rings that appear only in the photo
-- cast parts laid out flat or apart in the candidate (bracelet links, earring parts)
 - a photo that shows several copies of the piece
 
-Score each criterion 0-4:
+PREVIEW RENDERS. The candidate views are point-splat previews, not photoreal renders. They may blur, fuse or
+roughen thin prongs, wires, beads, milgrain and pave. Judge STRUCTURE, not sharpness: the number, position,
+direction and spacing of prongs, wires and seats. Never lower a score because a feature looks lumpy, soft or
+noisy; lower it only when a feature is missing, added, or in a different place or number.
+
+CAST PARTS LAID FLAT. Bracelets, earrings and sets are often modelled as separate cast parts laid out flat or
+apart (links in a row, an earring front beside its back). Never lower a score because the parts are not
+assembled. Instead:
+1. List the distinct part types in the candidate; identical repeats (e.g. 12 equal links) are ONE part type.
+2. Score every criterion for each part type against its counterpart in the photo: silhouette and proportions
+   of that part against the matching section of the reference, details of that part. For stone_layout, judge
+   the per-part stone pattern, and the total count = per-part count x number of parts, against the photo.
+3. A part type that has no counterpart where the photo shows that region scores 0 on motif and details. A part
+   that the photo cannot show (a hidden back, a clasp out of frame) is left out.
+4. The scores for the piece are the MEAN over part types of each criterion (piece_type: the minimum).
+   Report the per-part scores in "parts"; the engine computes the mean.
+Piece type of a laid-flat part is the category of the assembled piece (a bracelet link is a bracelet).
+
+EXTRANEOUS GEOMETRY. Set "extraneous_geometry": true when the candidate contains metal that belongs to no
+jewelry: a fused floor or background plate, a slab or sheet the piece sits on, print supports, stray sheets,
+webs or filaments between parts, detached blobs or debris. Score all criteria AS IF that geometry were
+removed (the design question), and set the flag (the ship question): the engine then caps the verdict at
+PARTIAL. Do not set it for real design features (a gallery, a bezel back, an open-back plate under pave,
+a bar that joins links, a bail).
+
+Score each criterion 0-4 (use the written anchors; the in-between values are for cases between two anchors):
 - piece_type: 4 = same category (ring / pendant / earring / bracelet / necklace); 0 = different. Use only 0 or 4.
 - silhouette: overall outline and mass distribution from comparable angles.
   4 = same; 3 = same with small deviations; 2 = similar family; 1 = loosely similar; 0 = unrelated.
 - motif: the principal motif (flower, figure, leaf, knot, signet emblem, halo, cluster...) and where it sits.
-  4 = same motif, same placement; 2 = related motif or a different placement; 0 = a different motif or none.
+  4 = same motif, same placement; 3 = same motif and placement, one element differs (a petal shape, a
+  leaf count off by one); 2 = related motif or a different placement; 1 = the same broad category only
+  (both floral, both geometric); 0 = a different motif or none.
 - stone_layout: number, arrangement and shape of stone positions (seats count as stones).
-  4 = same count (±10%) and pattern; 2 = same pattern, different count or shape; 0 = a different layout.
-  When neither piece has stones, give 4.
+  4 = same count (+-10%) and pattern, same seat shapes;
+  3 = same pattern, count off by one or two, or seat shapes not resolvable in the preview;
+  2 = same pattern, a clearly different count or a different stone shape;
+  1 = only the principal stone matches (same centre stone, but the accent or side-stone layout differs);
+  0 = a different layout.
+  When neither piece has stones, give 4. Melted or fused pave on the candidate counts by its seats or
+  bumps; when the pave area is right but the seats cannot be counted, give 3.
 - proportions: head/top size relative to the band or body, band width and taper, height.
-  4 = same; 2 = noticeably different; 0 = very different.
+  4 = same; 3 = one ratio visibly off (e.g. the head a little taller, the band a little wider);
+  2 = noticeably different (two ratios off, or one off by about a third or more);
+  1 = only the overall type of proportion matches (e.g. both a big head on a thin band);
+  0 = very different.
 - details: secondary details (beads, scrolls, openwork, engraving, texture, wire curls, edges).
-  4 = all present; 2 = some missing or different; 0 = none match.
+  4 = all present; 3 = one secondary detail missing or different; 2 = some missing or different;
+  1 = one detail matches; 0 = none match.
 
 Then give the overall verdict: "match" (a buyer would accept it as the same piece), "partial" (the same
 idea or family, but a buyer would notice that it is a different piece), or "different".
 Give a one-sentence reason.
 """
 
+_SCORE = {"type": "integer", "enum": [0, 1, 2, 3, 4]}
 RUBRIC_JSON_SCHEMA = {
     "type": "object",
     "properties": {
-        **{k: {"type": "integer", "enum": [0, 1, 2, 3, 4]} for k in RUBRIC_CRITERIA},
+        **{k: _SCORE for k in RUBRIC_CRITERIA},
+        "extraneous_geometry": {"type": "boolean"},
+        "parts": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"part": {"type": "string"}, **{k: _SCORE for k in RUBRIC_CRITERIA}},
+            "required": ["part"] + list(RUBRIC_CRITERIA), "additionalProperties": False}},
         "verdict": {"type": "string", "enum": [MATCH, PARTIAL, DIFFERENT]},
         "reason": {"type": "string"},
     },
-    "required": list(RUBRIC_CRITERIA) + ["verdict", "reason"],
+    "required": list(RUBRIC_CRITERIA) + ["extraneous_geometry", "parts", "verdict", "reason"],
     "additionalProperties": False,
 }
 
-# calibrated in analysis/JUDGE_CALIBRATION.md §1 on the 29 training pairs (87 judgments)
+# calibrated in analysis/JUDGE_CALIBRATION.md §1 on the 29 training pairs (87 judgments); kept in rubric v2
+# (analysis/JUDGE_RUBRIC_V2.md, third blind round)
 RUBRIC_MATCH = 3.0  # weighted mean score (0-4) at or above → match, if motif and stone layout hold
 RUBRIC_DIFFERENT = 2.0  # below → different
 
 
+def aggregate_parts(parts: Sequence[dict]) -> dict:
+    """Piece-level scores from per-part-type scores (laid-flat multi-part pieces, RUBRIC "CAST PARTS"):
+    the mean over part types per criterion, the minimum for piece_type."""
+    if not parts:
+        raise ValueError("no parts to aggregate")
+    out = {}
+    for k in RUBRIC_CRITERIA:
+        v = [float(p[k]) for p in parts]
+        out[k] = min(v) if k == "piece_type" else sum(v) / len(v)
+    return out
+
+
 @dataclass
 class VisionJudgment:
-    scores: dict  # criterion → 0..4
+    scores: dict  # criterion → 0..4 (a part mean may be fractional)
     verdict: str  # the judge's own overall call
     reason: str = ""
     provider: str = ""
+    extraneous_geometry: bool = False  # non-jewelry metal in the candidate (plate, support, sheet, debris)
+    parts: list = field(default_factory=list)  # per-part-type scores for laid-flat multi-part pieces
 
     @property
     def weighted(self) -> float:
@@ -690,14 +771,16 @@ class VisionJudgment:
 
 def rubric_verdict(j: VisionJudgment) -> str:
     """Deterministic verdict from the per-criterion scores (the judge's own overall call is recorded, but the
-    engine decides by these calibrated rules so that every provider is held to the same standard)."""
+    engine decides by these calibrated rules so that every provider is held to the same standard).
+    Extraneous geometry caps the verdict at PARTIAL: the design may be right, but the mesh cannot ship."""
     if j.scores.get("piece_type", 4) == 0:
         return DIFFERENT
     w = j.weighted
-    if w >= RUBRIC_MATCH and j.scores["motif"] >= 3 and j.scores["stone_layout"] >= 2:
-        return MATCH
     if w < RUBRIC_DIFFERENT:
         return DIFFERENT
+    if w >= RUBRIC_MATCH and j.scores["motif"] >= 3 and j.scores["stone_layout"] >= 2 \
+            and not j.extraneous_geometry:
+        return MATCH
     return PARTIAL
 
 
@@ -708,15 +791,27 @@ class VisionProvider(Protocol):
               key: str | None = None) -> VisionJudgment: ...
 
 
-def parse_judgment(data: dict, provider: str = "") -> VisionJudgment:
-    scores = {k: int(data[k]) for k in RUBRIC_CRITERIA}
+def _check_scores(d: dict, where: str = "") -> dict:
+    scores = {k: int(d[k]) for k in RUBRIC_CRITERIA}
     for k, v in scores.items():
         if not 0 <= v <= 4:
-            raise ValueError(f"{k}={v} outside 0..4")
+            raise ValueError(f"{where}{k}={v} outside 0..4")
+    return scores
+
+
+def parse_judgment(data: dict, provider: str = "") -> VisionJudgment:
+    """Validate a judgment (rubric v2; v1 recordings without the flag or parts still parse). With "parts",
+    the piece scores are the part aggregate (`aggregate_parts`), whatever top-level scores were given."""
+    parts = [{"part": str(p.get("part", f"part{i + 1}")), **_check_scores(p, f"part {i + 1}: ")}
+             for i, p in enumerate(data.get("parts") or [])]
+    scores = aggregate_parts(parts) if parts else _check_scores(data)
     verdict = data.get("verdict", "")
     if verdict not in (MATCH, PARTIAL, DIFFERENT):
         raise ValueError(f"bad verdict {verdict!r}")
-    return VisionJudgment(scores, verdict, data.get("reason", ""), provider)
+    flag = data.get("extraneous_geometry", False)
+    if not isinstance(flag, bool):
+        raise ValueError(f"extraneous_geometry must be a boolean, got {flag!r}")
+    return VisionJudgment(scores, verdict, data.get("reason", ""), provider, flag, parts)
 
 
 class RecordedVisionProvider:
@@ -806,7 +901,8 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
     sig = {}
     if vision is not None:
         sig["vision"] = {"verdict": rubric_verdict(vision), "weighted": round(vision.weighted, 3),
-                         "scores": vision.scores, "provider": vision.provider}
+                         "scores": vision.scores, "provider": vision.provider,
+                         "extraneous_geometry": vision.extraneous_geometry}
     if geometry is not None:
         sig["geometry"] = asdict(geometry)
     if spec is not None:

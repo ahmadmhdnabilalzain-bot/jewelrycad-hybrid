@@ -68,6 +68,11 @@ the current one, so a re-run or a change request makes older runs harmless.
   `{"status": "needs_attention", "message": "…You haven't been charged.", "result": {"needs_attention":
   {"reasons": ["the 3D model didn't match your photo closely enough"], "attempts": 4}}}`.
   A `done` build whose `checks.castable` is `false` is treated the same way.
+- **A photo too poor to use** (ledger #50, `engine/photo_gate.py`; this is the only reason a photo is declined) uses
+  the same no-charge `needs_attention` shape.
+  - `message` is the plain-language request, e.g. "Please upload a sharper photo…".
+  - `result.needs_attention.photo` is `true`, and its `reasons` are the requests.
+  - The app should offer to upload another photo (up to 3 per order).
 - `files[].name`: `[A-Za-z0-9._-]`, max 120 chars. Each file gives either `url` or `data_base64` (small files
   only; the callback body must stay under 4 MB).
 - `url`: any https URL the app can `GET`. For **release assets** of this (private) repo, use the API asset

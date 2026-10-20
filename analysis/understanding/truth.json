@@ -1,0 +1,1480 @@
+{
+ "meta": {
+  "what": "Structured truth for Phase 2 calibration, extracted from analysis/pairs/*.json and GROUP_*.md (designer STL measurements made by the pair analysts). Extracted AFTER the blind readings were committed (commit ca5c562).",
+  "stone_count_stl": "stone positions (seats/cups/holes) the designer built in the STL, for one piece (one earring)",
+  "setting_types": "setting families: prong, bezel, pave, channel, flush, tension, bar, invisible",
+  "extracted_by": "three Claude sub-agents, read-only, each quoting its evidence; judgement calls are in each record's notes"
+ },
+ "pairs": {
+  "adcad323": {
+   "piece_category": "ring",
+   "stone_count_stl": 6,
+   "stone_count_photo": 6,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "Shared-prong half-eternity: 6 seat-unit blocks (17.4-deg pitch) with U cradle and see-through window under each emerald cut; 5 U-shaped shared-prong bars at the joints, open C-shank ends act as end prongs.",
+   "id_mm": 18.15,
+   "shank_bottom_w": 2.07,
+   "shank_bottom_t": 1.76,
+   "shank_top_w": 3.55,
+   "shank_top_t": 2.33,
+   "stones": [
+    {
+     "role": "accent",
+     "shape": "emerald",
+     "count": 6,
+     "size_mm": "3.6x2.6",
+     "prong_d": null,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": 3.6
+    }
+   ],
+   "other_dims": {
+    "unit_w": 3.55,
+    "unit_pitch_deg": 17.4,
+    "unit_top_above_finger": 3.96,
+    "cradle_bottom_above_finger": "1.7-2.2 mm",
+    "prong_tip_above_finger": 3.97,
+    "prong_tip_spacing_across": 2.3,
+    "prong_bar_thickness": "0.85-1.07 mm",
+    "shared_prong_bars": 5,
+    "shank_end_angle_deg": 52,
+    "window_area_mm2": "2.1-2.2 centre, 1.1-1.2 next",
+    "W_90": 2.56,
+    "T_90": 2.0,
+    "W_135": 3.25,
+    "head_arc_deg": 104,
+    "volume_union_mm3": 293.8
+   },
+   "notes": "Stone 3.6 along the band x 2.6 across (0.85 ctw total). n_prongs=4 derived from a prong pair at each joint (shared). pitch 3.6 is arc length at girdle radius. shank_top_t from T_120 (2.33, recipe '~2.3'). PDF weight implies 21% more volume than STL.",
+   "evidence": [
+    "adcad323.json spec_pdf: '6 emerald 3.60 x 2.60 ... 1.7 MM (bottom T) and 2 MM (bottom W)'",
+    "shank 'W_bottom': 2.07, 'T_bottom': 1.76 ... 'W_head': 3.55"
+   ]
+  },
+  "crossrod": {
+   "piece_category": "pendant",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "No stones; 15 solid crossing rods on a hyperboloid + bail ring",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "rod_count": 15,
+    "rod_d": 2.0,
+    "rod_len": 33.9,
+    "waist_r": 4.65,
+    "tilt_deg": 32.8,
+    "bundle": "29.55x24.6x24.6 mm",
+    "bail_od": 4.04,
+    "bail_id": 2.0,
+    "bail_wire": 1.0,
+    "bail_post": "1.7x1.8x2.3 mm",
+    "volume_mm3": 1409.5,
+    "weight_18k_g": 21.85
+   },
+   "notes": "STL in cm (x10 to mm). Category text says 'pendant on a rolo chain' (file is named earning1). Rods only touch, not unioned. Chain absent.",
+   "evidence": "crossrod.json stl_proportions: 'rods 15, rod_len 33.9, rod_d 2.0 ... bail OD 4.04, ID 2.0, wire 1.0'"
+  },
+  "dragon": {
+   "piece_category": "ring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "Figurative signet: three-headed-dragon sigil, scale skin, mirrored wings; no stones.",
+   "id_mm": 17.32,
+   "shank_bottom_w": 4.0,
+   "shank_bottom_t": 2.44,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "face_overall": "16 x 17.5 mm",
+    "face_flat": "13.9 x 16 mm",
+    "sigil_depth": 0.45,
+    "rim_lip_w": 0.8,
+    "rim_lip_proud": 0.45,
+    "head_axial_w": "~18.9 mm (1.09 x ID)",
+    "head_top_above_finger": "~4.3-4.4 mm (0.25 x ID)",
+    "head_radial_thickness": "4.2-5.8 mm",
+    "scale_skin_t": 0.3,
+    "scale_skin_proud": 0.37,
+    "scale_pitch": "1.9-3.0 mm",
+    "wing_shell_mm3": 18.3,
+    "core_volume_mm3": 1379.8,
+    "back_hollow": "none (solid)"
+   },
+   "notes": "Bottom T conflicting: visible_features says 2.44 (0.14 x ID), recipe and hidden_construction say 2.2; used 2.44. Full-width inscribed ID reads 15.59 due to skin overhang; 17.32 is the core bore. Head axial width/height derived from ratios.",
+   "evidence": [
+    "dragon.json: 'bottom_width': 4.0, 'bottom_thickness': 2.44",
+    "primary_anchor: 'ID 17.32 = US 7.0'"
+   ]
+  },
+  "earring122": {
+   "piece_category": "earring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "No stones; two interlocked lattice hoops + top eye. Flower bead and hook are bought findings",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "big_hoop_od": 20.67,
+    "small_hoop_od": 13.2,
+    "hoop_band_h": 2.99,
+    "hoop_band_radial": 2.1,
+    "lattice_wire_p50": 0.48,
+    "lattice_wire_p10": 0.26,
+    "edge_rail_d": 0.5,
+    "eye_od": 3.1,
+    "eye_id": 1.6,
+    "eye_wire": 0.8,
+    "interlock_gap": 0.62,
+    "drop_len_without_hook": 31.2,
+    "volume_mm3": 108.03,
+    "weight_18k_g": 1.67
+   },
+   "notes": "One earring of the pair. White flower bead in photo is a bought bead, not a set stone. Hoop tilt ~60 deg.",
+   "evidence": "earring122.json stl_proportions: 'big_hoop_od 20.67 ... eye OD 3.1, ID 1.6, wire 0.8; drop_len_without_hook 31.2'"
+  },
+  "fivestone": {
+   "piece_category": "ring",
+   "stone_count_stl": 5,
+   "stone_count_photo": 5,
+   "setting_types": [
+    "pave"
+   ],
+   "setting_detail": "Straight bar with 1.6 channel between 0.55 rails; 5 blind conical seats for 1.5 rounds; 12 domed beads in pairs (2 per gap + 2 at each end) hold the stones (bead-set row). Blind seats, 1.2 metal floor.",
+   "id_mm": 17.33,
+   "shank_bottom_w": 2.8,
+   "shank_bottom_t": 1.7,
+   "shank_top_w": 2.8,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 5,
+     "size_mm": 1.5,
+     "prong_d": null,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": 0.55,
+     "pitch": 1.9
+    }
+   ],
+   "other_dims": {
+    "bar_length": 10.7,
+    "bar_w": 2.8,
+    "rail_w": 0.55,
+    "rail_top_above_finger": 1.83,
+    "channel_w": 1.6,
+    "seat_bottom_above_finger": 1.23,
+    "metal_under_stone": 1.2,
+    "bead_count": 12,
+    "bead_pair_spacing": 0.75,
+    "bead_proud": 0.3,
+    "bead_top_above_finger": 2.1,
+    "stone_gap": 0.4,
+    "T_90": 1.8,
+    "waist_T_min": 0.89,
+    "waist_angle_deg": 45,
+    "volume_mm3": 235.07,
+    "weight_14kW_g": 2.97,
+    "pdf_id": 17.35
+   },
+   "notes": "Bead-set row inside a railed channel: classified pave (bead row); channel-like rails also present, could be argued as channel. n_prongs=4 is derived (each stone touched by 4 shared beads). No through holes (blind seats). Shank T grows to 1.80 at 90 deg; waist 0.89 next to bar. PDF ID 17.35, measured 17.33.",
+   "evidence": [
+    "fivestone.json spec_pdf: '5 x round 1.5 mm diamonds ... ID 17.35; shank 2.80 W x 1.70 T'",
+    "'bead_d': 0.55, 'pair_spacing': 0.75 ... count 12; pitch 1.90"
+   ]
+  },
+  "glbr0013": {
+   "piece_category": "bracelet",
+   "stone_count_stl": 27,
+   "stone_count_photo": 27,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "One 2-frame basket per link, 4 prongs (pear: 3 + tip prong); 25 links in 5 shape families x5; box clasp carries a round setting at each end",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "station",
+     "shape": "round",
+     "count": 5,
+     "size_mm": 4.0,
+     "prong_d": 0.84,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "oval",
+     "count": 5,
+     "size_mm": "5x3.5",
+     "prong_d": 0.7,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "pear",
+     "count": 5,
+     "size_mm": "5.5x3.5",
+     "prong_d": 0.7,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "emerald",
+     "count": 5,
+     "size_mm": "4x3",
+     "prong_d": 0.6,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "heart",
+     "count": 5,
+     "size_mm": 4.0,
+     "prong_d": 0.6,
+     "n_prongs": null,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "side",
+     "shape": "round",
+     "count": 2,
+     "size_mm": 4.0,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "link_count": 25,
+    "link_pitch": "6.5-7.3 mm",
+    "bar": "0.70x0.65 mm",
+    "bar_len": 8.13,
+    "bar_len_round": 7.77,
+    "hinge_block": "2.6x2.2-2.3x1.1-1.3 mm",
+    "hinge_block_offset": 1.7,
+    "eye_hole": "0.65x0.70 mm",
+    "strut": "2.8x0.70x0.65 mm",
+    "frame_t": 0.8,
+    "top_frame_z": "1.9-2.7 mm",
+    "prong_top_z": 4.2,
+    "tip_prong": "0.70x2.44 mm",
+    "clasp_box": "6.95x3.96 mm",
+    "clasp_tongue": "7.78x3.74x1.10 mm",
+    "clasp_len": 7,
+    "volume_mm3": 661.3,
+    "weight_18k_g": 10.25
+   },
+   "notes": "stone_count_stl 27 = 25 links + 2 round clasp settings (sum inferred; the file says 'round settings at both clasp ends'). Photo: 'about 25 spaced stones' plus 'a round stone either side' of clasp -> ~27. Clasp round stone size and prongs not given (assumed same as round family). Heart prong count not given. Link pitch from photo only.",
+   "evidence": "glbr0013.json: 'links 25, families 5'; 'box clasp ... round settings at both clasp ends'"
+  },
+  "glbr0020": {
+   "piece_category": "bracelet",
+   "stone_count_stl": 15,
+   "stone_count_photo": 15,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "15 two-frame open baskets with 3-4 ball-tip prongs, alternately rotated ±30-45 deg, fused in 5 rigid groups of 3 joined by pin-in-eye rivet pivots; chain/clasp bought",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "station",
+     "shape": "pear",
+     "count": 4,
+     "size_mm": null,
+     "prong_d": 0.7,
+     "n_prongs": 3,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "oval",
+     "count": 4,
+     "size_mm": null,
+     "prong_d": 0.6,
+     "n_prongs": null,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "marquise",
+     "count": 4,
+     "size_mm": null,
+     "prong_d": 0.7,
+     "n_prongs": null,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "emerald",
+     "count": 3,
+     "size_mm": null,
+     "prong_d": 0.5,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "setting_pitch": 3.99,
+    "bar_len": 60.2,
+    "bar_h": 4.15,
+    "segment_count": 5,
+    "segment_pitch": 11.9,
+    "bridge_eqd": 1.25,
+    "frame_t": 0.8,
+    "frame_gap": 1.0,
+    "prong_top_z": 4.1,
+    "pin_d": 0.8,
+    "eye_disc": "2.5x3.1 mm",
+    "eye_t": 0.9,
+    "eye_hole_waist": 0.9,
+    "eye_countersink": "1.10-1.16 mm",
+    "exploded_y_offset": 5.0,
+    "pear_top_frame": "4.35x3.36 mm",
+    "oval_top_frame": "3.70x2.70 mm",
+    "marquise_top_frame": "6.02x2.70 mm",
+    "emerald_top_frame": "3.36x2.40 mm",
+    "volume_mm3": 228.9,
+    "weight_18k_g": 3.55
+   },
+   "notes": "Per-shape counts taken from the recipe sequence 'P O M | E P O | M O P | E M O | P E M' (P4 O4 M4 E3); visible_features lists pear count 3 which conflicts. Stone sizes only 'calibrated 4-6 x 2.5-3.5'; top-frame sizes in other_dims. 'oval/round' family merged as oval.",
+   "evidence": "glbr0020.json stl_proportions: 'setting_pitch_mm 3.99, setting_count 15, bar_length_mm 60.2'; recipe step 1 stone sequence"
+  },
+  "glbr0031": {
+   "piece_category": "bracelet",
+   "stone_count_stl": 31,
+   "stone_count_photo": 31,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "Princess in an open square box: top gallery frame 1.2 thick with tapered seat, 4 corner posts (1.07x0.92) rising 2.8 above frame and bent over the stone; 28 links + 3 stone stations in the box clasp",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "station",
+     "shape": "princess",
+     "count": 28,
+     "size_mm": 5.0,
+     "prong_d": 1.07,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "station",
+     "shape": "princess",
+     "count": 3,
+     "size_mm": 5.0,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "link_count": 28,
+    "link_pitch": 5.3,
+    "link": "5.21x6.06x6.17 mm",
+    "top_frame": "5.07x5.85 mm",
+    "top_frame_t": 1.2,
+    "post": "1.07x0.92 mm",
+    "post_rise": 2.8,
+    "hinge_block": "2.13x2.03x0.96 mm",
+    "eye_hole": "1.00x0.80 mm",
+    "tab": "6.93x1.00x0.80 mm",
+    "tab_z": -1.62,
+    "hinge_clearance": 0.0,
+    "bottom_frame_drop": 2.5,
+    "clasp_double_box": "11.39x6.38x4.19 mm",
+    "clasp_single_box": "5.16x6.38 mm",
+    "clasp_tongue": "12.4x6.0x1.56 mm",
+    "clasp_wall": 0.8,
+    "volume_mm3": 1990.8,
+    "weight_18k_g": 30.86
+   },
+   "notes": "Stone size estimated 4.5-5.0 (recipe chooses 5.0). Posts treated as prongs (prong_d = post 1.07 dimension, section 1.07x0.92). Clasp station prong details: double box has 2 stone frames with 8 prongs; single box detail not given. Photo 'about 31'.",
+   "evidence": "glbr0031.json: 'stations 31, links 28, clasp_stations 3'; '4 vertical posts 1.07 x 0.92 ... 2.8 above the top frame'"
+  },
+  "gpd0006": {
+   "piece_category": "pendant",
+   "stone_count_stl": 1,
+   "stone_count_photo": 1,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "4 corner ball-tip prongs on a 2-gallery open basket (princess solitaire), V (rabbit-ear) bail fused to the back of the galleries",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "princess",
+     "count": 1,
+     "size_mm": 5.0,
+     "prong_d": 1.07,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "prong_centre_offset": 2.92,
+    "prong_len": 5.57,
+    "upper_gallery_od": 5.66,
+    "upper_gallery_id": 3.23,
+    "upper_gallery_t": 1.2,
+    "lower_gallery_od": 5.41,
+    "lower_gallery_id": 3.38,
+    "lower_gallery_t": 1.0,
+    "gallery_gap": 1.0,
+    "head_h": 6.47,
+    "bail_wire": "1.1x0.91 mm",
+    "bail_rise_above_head": 4.0,
+    "bail_void": "2.8x3.6 mm",
+    "bail_connector": "1.95x1.03x1.22 mm",
+    "volume_mm3": 73.8,
+    "weight_18k_g": 1.14
+   },
+   "notes": "Stone not modelled; size 5.0 from prong positions (corner touches prong). Chain absent.",
+   "evidence": "gpd0006.json stl_proportions: 'prong_centre_offset 2.92, prong_d 1.07, upper_gallery 5.66 ... bail_wire 1.1 x 0.91'"
+  },
+  "mermaid": {
+   "piece_category": "ring",
+   "stone_count_stl": null,
+   "stone_count_photo": null,
+   "setting_types": [
+    "prong",
+    "pave"
+   ],
+   "setting_detail": "Centre ~10 mm round in 4 Y-forked claws, open seat; pave on hair/arm ribbons (skin 0.9, through-holes, beads between) and larger single seats in raised-rim tail scales (~3 rows, 10-14 per side).",
+   "id_mm": 16.56,
+   "shank_bottom_w": 4.0,
+   "shank_bottom_t": 1.6,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 10.0,
+     "prong_d": "1.0-1.4",
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": null,
+     "size_mm": "1.0-1.3",
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 0.53,
+     "hole_ratio": 0.45,
+     "bead_d": "0.35-0.45",
+     "pitch": 1.15
+    },
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": null,
+     "size_mm": "1.5-2",
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 1.0,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": 1.7
+    }
+   ],
+   "other_dims": {
+    "claw_tip_square": "8.1 x 7.9 mm",
+    "claw_tip_diag": 11.4,
+    "claw_tip_above_finger": "~12 mm (0.72 x ID)",
+    "fork_offset": 1.5,
+    "head_axial_w": "~11.8 mm (0.71 x ID)",
+    "pave_skin": 0.9,
+    "pave_hole_p10_p50_p90": "0.36/0.53/0.71 mm",
+    "sizing_segment_deg": 100,
+    "rail_w": "0.8-1.0 mm",
+    "rail_recess": "0.2-0.5 mm",
+    "tail_scale_rows": 3,
+    "tail_scales_per_side": "10-14"
+   },
+   "notes": "Stone counts not resolved: file says 'about 100+ stones in total (38 holes resolved from radial view)' plus 1 centre; tail 10-14 per side. Centre size inferred from claw geometry (medium). Melee/tail counts null. prong_d is claw tip dia range. Retouched photo may be a different variant.",
+   "evidence": [
+    "mermaid.json: 'plain bottom band ... D-section 4.0 x 1.6'; ID 16.56",
+    "'through-holes Ø0.36/0.53/0.71 ... pitch 1.15'; 'stones 1.0-1.3 ... holes about 0.45 x stone, beads 0.35-0.45'"
+   ]
+  },
+  "neck10010": {
+   "piece_category": "pendant",
+   "stone_count_stl": 1,
+   "stone_count_photo": 1,
+   "setting_types": [
+    "bezel"
+   ],
+   "setting_detail": "Single centre bezel tube (OD 1.81-1.86, seat ID 1.12-1.15, light hole 0.65, ~1.05 tall) on an openwork key head",
+   "id_mm": null,
+   "shank_bottom_w": null,
+   "shank_bottom_t": null,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.2,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 0.65,
+     "hole_ratio": 0.54,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "bezel_od": 1.85,
+    "bezel_seat_id": 1.13,
+    "bezel_h": 1.05,
+    "key_len": 25.2,
+    "total_len_with_ring": 27.49,
+    "head_d": 9.12,
+    "head_rim_id": 7.93,
+    "rim_wall": 0.6,
+    "top_plate_t": 1.02,
+    "bottom_plate_t": 0.8,
+    "rosette": "5.02/3.78 mm, 1.17 thick",
+    "bead_count": 8,
+    "bead_d": 0.5,
+    "strut": "0.50x1.18x0.70 mm",
+    "shaft_d": 1.93,
+    "shaft_len": 6.68,
+    "collar_d": 2.2,
+    "bit": "4.23x4.08x1.01 mm",
+    "ring_od": 2.2,
+    "ring_id": 1.0,
+    "ring_wire": 0.7,
+    "lug": "1.37x0.82x1.28 mm",
+    "ring_interlock_gap": 0.039,
+    "volume_mm3": 101.4,
+    "weight_18k_g": 1.57
+   },
+   "notes": "Stone 1.2 inferred from seat (convention said ~1.5, corrected). hole_ratio = 0.65/1.2 computed (recipe says 0.55). Two rings in STL (flat soldered + vertical jump ring, gap 0.039). 8 beads 0.5 are decorative metal, not pave.",
+   "evidence": "neck10010.json: 'bezel tube OD 1.81-1.86, seat ID 1.12-1.15 at the lip, light hole 0.65'; 'C10 ... seat 1.12-1.15 implies about 1.2 mm stone'"
+  },
+  "panther": {
+   "piece_category": "ring",
+   "stone_count_stl": 5,
+   "stone_count_photo": 5,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "Row of 5 round melee across the shank below the paws with shared prongs: 12 prong-tip beads (6 rows x 2), stones open to the back channel (no seat holes).",
+   "id_mm": 18.97,
+   "shank_bottom_w": 4.2,
+   "shank_bottom_t": 1.7,
+   "shank_top_w": 9.1,
+   "shank_top_t": 3.3,
+   "stones": [
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 5,
+     "size_mm": 1.8,
+     "prong_d": 1.33,
+     "n_prongs": 4,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": 1.85
+    }
+   ],
+   "other_dims": {
+    "prong_bead_count": 12,
+    "prong_bead_h": 0.7,
+    "prong_row_w_positions": "+-1.0, +-2.9, +-4.6 mm",
+    "prong_bead_arc_spacing": 1.25,
+    "figure_axial_w": 13.15,
+    "figure_height_above_finger": 7.56,
+    "figure_arc_deg": 155,
+    "back_channel_arc_deg": 205,
+    "back_channel_depth": "1.5-2.0 mm (5.1 under haunch)",
+    "rails": "1.0-1.6 mm",
+    "figure_roof": "1.2-2.4 mm (5.6 at head)",
+    "placeholder_disc": "1.9 x 0.25 mm",
+    "outer_r_bottom": 11.2
+   },
+   "notes": "Stone size 1.8 inferred from prong pitch and placeholder disc (medium). n_prongs=4 derived (shared prong rows each side). Recipe says pitch 1.9; measured 1.85.",
+   "evidence": [
+    "panther.json: 'stone_pitch': 1.85, 'stone_dia_inferred': 1.8, 'prong_bead_dia': 1.33",
+    "shank 'bottom_width': 4.2, 'bottom_thickness': 1.7, 'width_at_shoulders': 9.1, 'thickness_at_shoulders': 3.3"
+   ]
+  },
+  "pavedome": {
+   "piece_category": "ring",
+   "stone_count_stl": null,
+   "stone_count_photo": null,
+   "setting_types": [
+    "pave"
+   ],
+   "setting_detail": "12 hollow pave tiles (1-2 stone columns each); seat cone + through-hole per stone, shared beads 0.35-0.45; no stones in STL",
+   "id_mm": 16.56,
+   "shank_bottom_w": 3.2,
+   "shank_bottom_t": 1.8,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": null,
+     "size_mm": 0.9,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 0.4,
+     "hole_ratio": 0.45,
+     "bead_d": 0.4,
+     "pitch": 0.85
+    }
+   ],
+   "other_dims": {
+    "tile_count": 12,
+    "tile_arc_deg": 207,
+    "tile_axial_length": "4.5-5.4 mm",
+    "tile_width_arc": "1.6-3.7 mm",
+    "tile_top_height": "2.2-6.3 mm",
+    "slit_w": "0.4-0.6 mm",
+    "tile_skin": 0.6,
+    "liner_t": 0.6,
+    "wave_amplitude_axial": "±1.4 mm",
+    "dome_height_over_ID": 0.38,
+    "volume_mm3": 413.7,
+    "weight_18k_g": 6.4
+   },
+   "notes": "Stone count only approximate: 'about 55-60 visible holes (auto-detected 82 incl. edge false positives)'; confidence low-medium, so stone_count_stl null. Stone dia inferred 0.8-1.0 (recipe 0.9); pitch p50 0.85 measured, recipe uses 0.95. Shank thickness 1.7-1.9 (mid 1.8). Photo count not given ('4-5 stones along a tile'). Bore ~0.5 out of round.",
+   "evidence": "pavedome.json visible_features: 'solid band, bottom 3.2 wide x 1.7-1.9 thick'; 'hole_dia_p50 0.40, pitch_p50 0.85 ... about 55-60 visible holes'"
+  },
+  "r46": {
+   "piece_category": "ring",
+   "stone_count_stl": 1,
+   "stone_count_photo": 1,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "3-prong pear basket: 2 round ball-tipped prongs dia 1.5 + a 1.6 V-plate at the tip, over a pear collet (wall 0.8, 1.7 tall, flush with bore) with 2 tiers of filigree scroll wire; head is a separate file dropped into a 45-deg split-shank gap.",
+   "id_mm": 17.99,
+   "shank_bottom_w": 4.0,
+   "shank_bottom_t": 1.74,
+   "shank_top_w": 5.78,
+   "shank_top_t": 1.87,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "pear",
+     "count": 1,
+     "size_mm": "16x11.3",
+     "prong_d": 1.5,
+     "n_prongs": 3,
+     "hole_d": null,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "prong_tip_above_finger": 7.95,
+    "v_prong_thickness": 1.6,
+    "collet_wall": 0.8,
+    "collet_h": 1.7,
+    "collet_splay_deg": 10,
+    "collet_opening": "12.7 x 6.4 mm",
+    "girdle_above_finger": "5.5-6.5 mm",
+    "scroll_wire_d": 0.9,
+    "scroll_tiers_above_finger": "2.5 and 5.8 mm",
+    "scroll_count": 9,
+    "head_extent": "20.8 axial x 15.5 circumf mm",
+    "shank_gap_deg": 45,
+    "gap_chord": 9.3,
+    "W_135": 5.66,
+    "T_135": 1.86,
+    "volume_mm3": "380 shank + 208 head"
+   },
+   "notes": "Pear size inferred from prong inner faces (L-M confidence); long axis along the finger. Collet (bezel-like) present under the stone but stone is held by prongs; listed only prong. shank_top = end_W 5.78 x T 1.87 (recipe; T_135 1.86). Rose-gold photo shows citrine-like stone.",
+   "evidence": [
+    "r46.json: 'est_stone': '≈16 x 11.3 pear'; round prongs 'd': 1.5, 'tip_h': 7.95",
+    "shank 'W_bottom': 4.0, 'T_bottom': 1.74 ... 'end_W': 5.78"
+   ]
+  },
+  "rg112": {
+   "piece_category": "ring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "Oval engraved signet; no stones. Engraving recessed 0.5, not pierced.",
+   "id_mm": 18.16,
+   "shank_bottom_w": 1.66,
+   "shank_bottom_t": 1.7,
+   "shank_top_w": 10.0,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "table_circumf": 12.5,
+    "table_axial": 10.0,
+    "table_above_finger": 3.0,
+    "table_edge_radial_max": 4.42,
+    "engraving_depth": 0.5,
+    "metal_under_engraving": 0.9,
+    "engraving_area_frac": 0.35,
+    "cavity_circumf": 11.6,
+    "cavity_axial": 5.8,
+    "cavity_depth": 1.6,
+    "top_plate": 1.4,
+    "side_wall": "1.3-0.9 mm",
+    "bore_relief_w": 3.3,
+    "bore_relief_start_deg": 47,
+    "pinch_w_30deg": 1.45,
+    "W_90": 4.16,
+    "T_90": 2.02,
+    "W_150": 7.17,
+    "volume_mm3": 462
+   },
+   "notes": "shank_top_w = head_W 10.0 (W at 150 deg is 7.17); top thickness not given as a shank T. Bore relief channel width is M confidence.",
+   "evidence": [
+    "rg112.json: 'bottom_W': 1.66, 'bottom_T': 1.70 ... 'head_W': 10.0",
+    "hidden: cavity 11.6 x 5.8, roof 1.6 above finger, plate 1.4"
+   ]
+  },
+  "rg154": {
+   "piece_category": "ring",
+   "stone_count_stl": 14,
+   "stone_count_photo": 12,
+   "setting_types": [
+    "prong",
+    "pave"
+   ],
+   "setting_detail": "Centre round stone in a seat cup (OD 1.86, bore 1.25) with 3 prongs Ø0.645 x 2.63 at r 1.08, 120 deg; band A carries 13 pave seats (through-holes Ø0.40, pitch 0.95) with 28 bead pins Ø0.45 x 0.84 in two rails ±0.28, 2 per gap.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.2,
+   "shank_bottom_t": 1.0,
+   "shank_top_w": 3.0,
+   "shank_top_t": 1.0,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.75,
+     "prong_d": 0.645,
+     "n_prongs": 3,
+     "hole_d": 1.25,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 13,
+     "size_mm": 0.9,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 0.4,
+     "hole_ratio": 0.44,
+     "bead_d": 0.45,
+     "pitch": 0.95
+    }
+   ],
+   "other_dims": {
+    "cup_od": 1.86,
+    "cup_h": 1.6,
+    "prong_h": 2.63,
+    "prong_r": 1.08,
+    "bead_h": 0.84,
+    "bead_rail_offset": 0.28,
+    "bead_count": 28,
+    "band_b_w": "1.6-3.0",
+    "band_b_t": 1.0,
+    "leaf_ext": "4.1x4.8x1.93",
+    "leaf_count": 3,
+    "leaf_offset": 2.96,
+    "head_top_above_finger": "0.188xID (~3.25)",
+    "od": 19.3,
+    "edge_round": 0.1
+   },
+   "notes": "Split shank: band A (1.20x1.00, full ring, pave) + band B (half ring on -X, 1.6->3.0 wide, 1.00 t) merging at the bottom; shank_bottom_w uses band A; shank_top_w=3.0 is band B max width (not a single under-head section). Photo: 11 pave + 1 centre = 12 visible; 2 pave seats hidden under leaves. Pave stone 0.9 and centre 1.75 inferred by designer from holes/cups. head_top mm computed 0.188x17.3.",
+   "evidence": "rg154.json visible_features: 'band A ... 1.20 w x 1.00 t; 13 through-holes Ø0.40 ... 0.93-0.97 pitch'; hidden_construction '13 pave seats (photo shows 11)'"
+  },
+  "rg158": {
+   "piece_category": "ring",
+   "stone_count_stl": 6,
+   "stone_count_photo": 6,
+   "setting_types": [
+    "pave"
+   ],
+   "setting_detail": "Pave ribbon with 6 graduated seat holes Ø0.44-0.65 (~0.5 x D) and 12 beads Ø0.50 x 0.86 (2 per inner gap + 2 end beads); separate round-wire heart/V loop is decorative.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.61,
+   "shank_bottom_t": 1.0,
+   "shank_top_w": null,
+   "shank_top_t": "1.37-2.0",
+   "stones": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 6,
+     "size_mm": "0.9-1.3",
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": "0.44-0.65",
+     "hole_ratio": 0.5,
+     "bead_d": 0.5,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "bead_h": 0.86,
+    "bead_count": 12,
+    "loop_wire_d": 0.79,
+    "loop_ext": "9.22x8.24x2.76",
+    "ribbon_d_eq": 0.71,
+    "ribbon_ext": "6.59x3.69x3.32",
+    "head_top_above_finger": "0.131xID (~2.27)",
+    "od": 19.3
+   },
+   "notes": "Stone count 6 assumed equal to seat-hole count (file states '6 graduated stones' and 12 beads = 2x5 inner gaps + 2 ends, consistent with 6 seats; hole count not stated explicitly). Stone sizes 0.9-1.3 graduated; pitch not given. Top thickness 1.37-2.0 is where ribbons merge into the band; top width not given. hole_d given as range string.",
+   "evidence": "rg158.json: 'closed swept ribbon (d_eq 0.71) with seat holes Ø0.44-0.65; 12 beads'; 'two closed half-shanks ... 1.61 w x 1.00 t, rising to 1.37-2.0 t'"
+  },
+  "rg168": {
+   "piece_category": "ring",
+   "stone_count_stl": 11,
+   "stone_count_photo": 11,
+   "setting_types": [
+    "pave"
+   ],
+   "setting_detail": "Halo plate Ø4.07 x 0.95: centre hole Ø1.82 and 10 halo holes Ø0.432 on r 1.50 (36 deg), with 10 bead/claw pins (Ø0.45-0.64 x 0.647) on r 1.87 between halo seats, offset 18 deg.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.6,
+   "shank_bottom_t": 1.01,
+   "shank_top_w": null,
+   "shank_top_t": 1.47,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 2.0,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 1.82,
+     "hole_ratio": 0.91,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "halo",
+     "shape": "round",
+     "count": 10,
+     "size_mm": 0.95,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 0.432,
+     "hole_ratio": 0.45,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "halo_plate_od": 4.07,
+    "halo_plate_t": 0.95,
+    "halo_hole_r": 1.5,
+    "bead_r": 1.87,
+    "bead_d": "0.45-0.64",
+    "bead_h": 0.647,
+    "bead_count": 10,
+    "plate_z": "9.59-10.54",
+    "shoulder_x": 19.72,
+    "head_top_above_finger": "0.138xID (~2.39)",
+    "od": 19.3
+   },
+   "notes": "Halo stones classed as pave (bead/claw-set melee in plate holes; file calls the pins 'bead/claw pins', photo 'small claws on the rim'). Centre stone has only a seat hole, no dedicated prongs/bezel described -> its setting family not stated. Centre size 2.0 inferred from 'centre 0.91 x stone' with hole 1.82 (photo shows 1.62 visible); halo 0.95 is hole-inferred (photo 1.06). Crossover shank: two identical shells, 180-deg copy.",
+   "evidence": "rg168.json: 'closed disc 4.07 x 0.95 ... centre hole Ø1.82 and 10 holes Ø0.432 on r 1.50'; '1.60 w x 1.01 t at the bottom -> 1.47 t at the shoulders'"
+  },
+  "rg173": {
+   "piece_category": "ring",
+   "stone_count_stl": 8,
+   "stone_count_photo": 8,
+   "setting_types": [
+    "prong",
+    "bezel"
+   ],
+   "setting_detail": "Round rimmed cluster plate (rim OD 4.55 / ID 3.55) with 7 hex seat holes Ø0.56-0.575 at c-c 1.07 and 12 prong pins (6 inner Ø0.53-0.55, 6 outer Ø0.58-0.60, h 1.06) on the hex gaps; plus a single stock tube bezel Ø2.0/1.2 bore with no seat cut.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.433,
+   "shank_bottom_t": 1.0,
+   "shank_top_w": "0.84-0.94",
+   "shank_top_t": 1.0,
+   "stones": [
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 7,
+     "size_mm": 1.0,
+     "prong_d": 0.56,
+     "n_prongs": null,
+     "hole_d": 0.57,
+     "hole_ratio": 0.55,
+     "bead_d": null,
+     "pitch": 1.07
+    },
+    {
+     "role": "side",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.4,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 1.2,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "tube_od": 2.0,
+    "tube_bore": 1.2,
+    "tube_h": 2.153,
+    "tube_top_above_od": 1.1,
+    "tube_bottom": "flush with ID",
+    "plate_od": 4.55,
+    "plate_rim_id": 3.55,
+    "plate_rim_w": 0.5,
+    "plate_z": "8.4-11.0",
+    "prong_h": 1.06,
+    "prong_count": 12,
+    "prong_d_inner": "0.53-0.55",
+    "prong_d_outer": "0.58-0.60",
+    "bridge_ext": "0.86x1.79x0.80",
+    "plate_offset_along_axis": 3.6,
+    "head_top_above_finger": "0.184xID (~3.18)",
+    "od": 19.3
+   },
+   "notes": "Bypass shank: stock -X half-shank + custom +X half bent 3.6 along axis carrying the plate. Cluster stone 1.0 inferred from rule pitch = stone + 0.07 (1.07) and cluster_stone/plate_OD 0.22; bezel stone ~1.4 from 'bore 1.20 < stone ~1.4'. Prongs are shared between cluster stones so n_prongs per stone is null; prong_d 0.56 is midpoint of stated ranges. Roles (accent cluster / side bezel) are interpretive. Tube hole_d = tube bore 1.2 (no seat cut).",
+   "evidence": "rg173.json: '7 seat holes Ø0.56-0.575, c-c 1.07'; '12 closed pins: 6 inner Ø0.53-0.55, 6 outer Ø0.58-0.6'; 'stock tube Ø2.0 / 1.2 bore, no seat cut'"
+  },
+  "rg180": {
+   "piece_category": "ring",
+   "stone_count_stl": 7,
+   "stone_count_photo": 7,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "7-stone flower: 7 revolved seat cups (6 OD 1.485 + centre OD 1.60), bore Ø0.62, cone to Ø1.10 over 0.19, height 1.22; 12 ball prongs Ø0.585 x 2.08 (6 shared inner on r 0.88, 6 outer on r 2.34), tops 0.85 above cup rim; 8-piece gallery under cups.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.28,
+   "shank_bottom_t": 1.01,
+   "shank_top_w": 2.9,
+   "shank_top_t": 1.6,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.6,
+     "prong_d": 0.585,
+     "n_prongs": null,
+     "hole_d": 0.62,
+     "hole_ratio": 0.39,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 6,
+     "size_mm": 1.5,
+     "prong_d": 0.585,
+     "n_prongs": null,
+     "hole_d": 0.62,
+     "hole_ratio": 0.41,
+     "bead_d": null,
+     "pitch": 1.5
+    }
+   ],
+   "other_dims": {
+    "cup_od_petal": 1.485,
+    "cup_od_centre": 1.6,
+    "cup_h": 1.22,
+    "cup_cone": "to Ø1.10 over 0.19",
+    "prong_h": 2.08,
+    "prong_count": 12,
+    "prong_r_inner": 0.88,
+    "prong_r_outer": 2.34,
+    "prong_tip_above_cup": 0.85,
+    "sink_into_shank": 0.21,
+    "gallery_block": "1.35x1.48x1.13 (8 pcs)",
+    "teardrop_pocket": "2.6 long x 1.2 w x 0.5 deep, blind",
+    "shoulder_x": 19.7,
+    "head_top_above_finger": "0.2xID (~3.46)",
+    "od": 19.3
+   },
+   "notes": "Stone sizes from cup OD = stone (centre 1.6, petals 1.485 ~ 1.5). Prongs shared, so n_prongs per stone null. hole_ratio for centre computed 0.62/1.6 (file gives 0.41 x stone generally). Teardrops are blind pockets, not holes. Shank top section at 165 deg.",
+   "evidence": "rg180.json: '7 revolved seat cups: 6 OD 1.485 + centre OD 1.60; bore Ø0.62'; '1.28 w x 1.01 t bottom -> 2.9 w x 1.6 t at 165 deg'"
+  },
+  "rg188": {
+   "piece_category": "ring",
+   "stone_count_stl": 7,
+   "stone_count_photo": 7,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "7 revolved cups: 6 OD 1.466 (bore 0.606, cone to 1.09, h 1.36) + centre OD 1.68 (bore 0.82, cone to 1.30, h 0.96); 6 shared prong cylinders Ø0.62 x 2.31, 0.97 above rims; crescent swirl ribbon around the head.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.44,
+   "shank_bottom_t": 1.02,
+   "shank_top_w": null,
+   "shank_top_t": 1.68,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.68,
+     "prong_d": 0.62,
+     "n_prongs": null,
+     "hole_d": 0.82,
+     "hole_ratio": 0.49,
+     "bead_d": null,
+     "pitch": null
+    },
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 6,
+     "size_mm": 1.47,
+     "prong_d": 0.62,
+     "n_prongs": null,
+     "hole_d": 0.606,
+     "hole_ratio": 0.41,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "cup_od_petal": 1.466,
+    "cup_od_centre": 1.68,
+    "cup_h_petal": 1.36,
+    "cup_h_centre": 0.96,
+    "cone_petal": 1.09,
+    "cone_centre": 1.3,
+    "prong_h": 2.31,
+    "prong_count": 6,
+    "prong_tip_above_rim": 0.97,
+    "sink_into_shank": 0.06,
+    "swirl_ext": "5.67x7.87x3.09",
+    "swirl_d_eq": 1.26,
+    "head_top_above_finger": "0.188xID (~3.25)",
+    "od": 19.3
+   },
+   "notes": "Stone sizes from cup OD = stone. Only 6 prongs total, shared between cups; n_prongs per stone null. Photo is a 3/4 view showing ~3-4 scallops; '7-stone cluster' is stated as visible so photo count 7. Shank top width not given.",
+   "evidence": "rg188.json: '7 revolved cups: 6 OD 1.466 (bore 0.606 ...) + centre OD 1.68 (bore 0.82 ...)'; 'two open half-shanks ... 1.44 w x 1.02 t bottom -> 1.68 t'"
+  },
+  "rg190": {
+   "piece_category": "ring",
+   "stone_count_stl": 1,
+   "stone_count_photo": 1,
+   "setting_types": [
+    "bezel"
+   ],
+   "setting_detail": "Single stock tube bezel Ø2.0 / bore 1.2, height 2.153, top 1.1 above OD, round lip; no stone seat cut (left for setter).",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.433,
+   "shank_bottom_t": 1.0,
+   "shank_top_w": "0.84-0.94",
+   "shank_top_t": 1.0,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.5,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 1.2,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "tube_od": 2.0,
+    "tube_bore": 1.2,
+    "tube_h": 2.153,
+    "tube_top_above_od": 1.1,
+    "tube_bottom": "flush with ID",
+    "loop_wire_d": 1.07,
+    "loop_ext": "8.34x6.77x6.25",
+    "loop_height_above_od": "0.24xID (~4.15)",
+    "head_top_above_finger": "0.297xID (~5.14)",
+    "od": 19.3
+   },
+   "notes": "Stone ~1.5 from photo ratio stone/tube 0.78. Stock half-shank pair; scale section says 'shank width 0.94 under the head'. hole_d = tube bore (no seat). Interlaced round-wire loops with ball end are decorative.",
+   "evidence": "rg190.json: 'stock tube, no seat cut' {OD 2.0, bore 1.2, height 2.153}; photo_check 'stone ≈ 1.5 in a Ø2.0 tube'"
+  },
+  "rg193": {
+   "piece_category": "ring",
+   "stone_count_stl": 7,
+   "stone_count_photo": 7,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "7-stone hex cluster: cups OD 1.57-1.61, bores 0.49-0.52, with 18 waisted prong pins Ø0.55-0.57 (0.72 at ends) x 1.90-1.94; honeycomb lattice gallery inside a fan/ginkgo leaf frame wire Ø0.57; stock tube cut to 1.774 used as hidden post (not a seat).",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.433,
+   "shank_bottom_t": 1.0,
+   "shank_top_w": "0.84-0.94",
+   "shank_top_t": 1.0,
+   "stones": [
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 7,
+     "size_mm": 1.6,
+     "prong_d": 0.56,
+     "n_prongs": null,
+     "hole_d": 0.5,
+     "hole_ratio": 0.31,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "cup_od": 1.6,
+    "prong_h": 1.92,
+    "prong_count": 18,
+    "prong_end_d": 0.72,
+    "post_tube_od": 2.0,
+    "post_tube_bore": 1.2,
+    "post_tube_h": 1.774,
+    "frame_wire_d": 0.57,
+    "leaf_ext": "9.63x11.67x2.39",
+    "lattice_ext": "7.71x9.17x2.9",
+    "lattice_d_eq": 0.64,
+    "lattice_t": 1.0,
+    "head_top_above_finger": "0.275xID (~4.76)",
+    "od": 19.3
+   },
+   "notes": "Stone 1.6 from cup OD = stone. Tube is a hidden post, not counted as a stone position. hole_ratio computed 0.5/1.6. 18 prongs shared across 7 cups; n_prongs per stone null. Role 'accent' interpretive (no distinct centre size stated).",
+   "evidence": "rg193.json: '7 cups OD 1.57-1.61, bores 0.49-0.52'; '18 waisted pins Ø0.55-0.57 ... 1.90-1.94 tall'; 'stock tube shortened to 1.774'"
+  },
+  "rg230": {
+   "piece_category": "ring",
+   "stone_count_stl": 1,
+   "stone_count_photo": 1,
+   "setting_types": [
+    "bezel"
+   ],
+   "setting_detail": "Single stock tube bezel Ø2.0 / bore 1.2, height 2.153, no seat cut; 5 filigree scroll wires Ø0.67 with ball ends around it.",
+   "id_mm": 17.3,
+   "shank_bottom_w": 1.433,
+   "shank_bottom_t": 1.0,
+   "shank_top_w": "0.84-0.94",
+   "shank_top_t": 1.0,
+   "stones": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "size_mm": 1.2,
+     "prong_d": null,
+     "n_prongs": null,
+     "hole_d": 1.2,
+     "hole_ratio": null,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "tube_od": 2.0,
+    "tube_bore": 1.2,
+    "tube_h": 2.153,
+    "tube_top_above_od": 1.1,
+    "tube_bottom": "flush with ID",
+    "scroll_wire_d": 0.67,
+    "scroll_count": 5,
+    "scroll_h": "1.2-1.5",
+    "ball_end_d": 0.9,
+    "head_top_above_finger": "0.122xID (~2.11)",
+    "od": 19.3
+   },
+   "notes": "Stone ~1.2 from photo ratio stone/tube 0.61 (equals bore 1.2; seat not cut). Ball end Ø~0.9 from recipe. Tube is the highest point of the ring.",
+   "evidence": "rg230.json: 'stock tube, no seat cut; also the highest point of the ring'; photo_check 'stone/tube = 140/230 px = 0.61 -> stone ≈ 1.2'"
+  },
+  "ring008": {
+   "piece_category": "ring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "No stones. Eye/navette frame with 36 decorative radial pins (dia 0.70, pitch 0.92, 45-deg 6x6 grid); no bores or seats, so not tube settings.",
+   "id_mm": 18.53,
+   "shank_bottom_w": 1.0,
+   "shank_bottom_t": 1.1,
+   "shank_top_w": null,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "eye_axial": 8.83,
+    "eye_circumf": 10.0,
+    "fork_angle_deg": 31,
+    "frame_wire_top_view": 0.9,
+    "frame_radial_at_top": 1.3,
+    "frame_top_above_finger": 1.37,
+    "pin_d": 0.7,
+    "pin_pitch": 0.92,
+    "pin_count": 36,
+    "pin_top_above_finger": 1.0,
+    "pin_neck": 0.2,
+    "tie_bars": 2,
+    "tie_bar_w": 0.35,
+    "head_height_above_finger": 1.37,
+    "volume_mm3": 87.7
+   },
+   "notes": "Wire is D-profile, flat inside. Pin necks 0.2 below castable floor. Shank top section not given separately (frame wire 1.3 radial at top).",
+   "evidence": [
+    "ring008.json visible_features: 'mm': {'W': 1.00, 'T': 1.10}",
+    "'pin_d': 0.70, 'lattice_pitch': 0.92 ... count 36"
+   ]
+  },
+  "ring021": {
+   "piece_category": "ring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "Stoneless 12-claw tulip head (4 single + 4 paired ball-tipped claws), gallery ring, 4 inner posts that would block a stone; stone intent L.",
+   "id_mm": 19.81,
+   "shank_bottom_w": 3.39,
+   "shank_bottom_t": 2.09,
+   "shank_top_w": 3.39,
+   "shank_top_t": 1.83,
+   "stones": [],
+   "other_dims": {
+    "claw_count": 12,
+    "claw_stalk_d": 1.0,
+    "claw_ball_d": 1.0,
+    "claw_tip_circle_r": 3.6,
+    "claw_tip_above_finger": 7.9,
+    "pair_tip_above_finger": 8.2,
+    "pair_spacing": 0.75,
+    "head_footprint": "8.56 x 8.56 mm",
+    "head_top_above_finger": 8.45,
+    "gallery_wire_d": 1.1,
+    "gallery_cl_d": 2.6,
+    "gallery_above_finger": 0.55,
+    "post_w": 1.15,
+    "post_count": 4,
+    "post_top_above_finger": 4.9,
+    "shoulder_leave_angle_deg": 30,
+    "shoulder_join_above_finger": 3.0,
+    "volume_mm3": 539
+   },
+   "notes": "Head is prong-like (12 claws) but GROUP_classic says it is a stoneless tulip and not a seat; counted as 0 stones / []. If treated as a 1-stone prong head the implied bearing dia ~5.2 at 6.1 above finger. Band width constant (3.39); shoulder T 1.83.",
+   "evidence": [
+    "ring021.json: flat band 'W': 3.39, 'T': 2.09; shoulder_T 1.83",
+    "GROUP_classic: 'Ring021 has 12 claws ... It is a stoneless tulip'"
+   ]
+  },
+  "scrollband": {
+   "piece_category": "ring",
+   "stone_count_stl": 3,
+   "stone_count_photo": 1,
+   "setting_types": [
+    "prong"
+   ],
+   "setting_detail": "3 accent 4-prong seats at 120 deg (prongs on 1.6 x 1.9 rectangle, tops 1.73 above finger), dia 0.8 through-hole each; no stones in STL",
+   "id_mm": 18.94,
+   "shank_bottom_w": 9.0,
+   "shank_bottom_t": 1.4,
+   "shank_top_w": 9.0,
+   "shank_top_t": 1.4,
+   "stones": [
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 3,
+     "size_mm": 2.0,
+     "prong_d": null,
+     "n_prongs": 4,
+     "hole_d": 0.8,
+     "hole_ratio": 0.4,
+     "bead_d": null,
+     "pitch": null
+    }
+   ],
+   "other_dims": {
+    "band_w": 9.0,
+    "rim_w": 1.35,
+    "rim_h": 1.4,
+    "groove_w": 0.3,
+    "field_w": 5.5,
+    "field_h": 1.0,
+    "min_wall": 0.74,
+    "relief_height": "0.4-0.65 mm",
+    "panel_length_arc": 19.85,
+    "panel_count": 3,
+    "comfort_dome": 0.5,
+    "prong_rect": "1.6x1.9 mm",
+    "prong_top_above_finger": 1.73,
+    "volume_mm3": 556.1,
+    "weight_18k_g": 8.6
+   },
+   "notes": "Constant-width band, so top = bottom. Radial thickness taken as rim height 1.4 (field wall ~1.0, ray p50 0.97). Stone dia 2.0 inferred from prong geometry. Photo shows 1 stone plus prongs of a 2nd seat; 3rd seat by 120-deg symmetry. Earlier ID 18.38 superseded.",
+   "evidence": "scrollband.json: 'ID 18.94 = US 9.0 ... band is a constant 9.0 wide'; '3 seats at 120 deg ... prong_rect 1.6 x 1.9; hole_dia 0.8'"
+  },
+  "stark": {
+   "piece_category": "ring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "Men's octagonal signet with wolf/sunburst relief, 26 crenel blocks, shoulder cartouches; no stones.",
+   "id_mm": 19.47,
+   "shank_bottom_w": 5.01,
+   "shank_bottom_t": 1.58,
+   "shank_top_w": 11.74,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "plate_axial": 11.75,
+    "crenel_ring": "11.7 x 10.0 mm",
+    "field_above_finger": 2.9,
+    "corner_max_radial": 4.56,
+    "border_step": 0.3,
+    "crenel_block": "0.51 x 0.25 x 0.52 mm",
+    "crenel_count": 26,
+    "crenel_top_above_finger": 3.5,
+    "relief_h": 0.45,
+    "cavity_axial": 8.6,
+    "cavity_depth": 1.65,
+    "side_wall": 1.5,
+    "top_plate": 1.25,
+    "W_90": 9.23,
+    "T_90": 1.7,
+    "volume_mm3": 996.5
+   },
+   "notes": "STL is in cm (x10 applied). Size from filename 195 = 19.5 ID; measured 19.47. Size series is uniform scale k=ID/17.49. shank_top_w is W at 150 deg; heights M confidence.",
+   "evidence": [
+    "stark.json stl: 'Ring_StarkHouse_195.stl (cm, x10)'",
+    "shank 'W_bottom': 5.01, 'T_bottom': 1.58, 'W_150': 11.74"
+   ]
+  },
+  "sunflower": {
+   "piece_category": "ring",
+   "stone_count_stl": 0,
+   "stone_count_photo": 0,
+   "setting_types": [],
+   "setting_detail": "No stones; filigree wire + granulation sunflower head (12/24-fold petal arrays, granule-filled dome)",
+   "id_mm": 18.93,
+   "shank_bottom_w": 3.05,
+   "shank_bottom_t": 1.06,
+   "shank_top_w": 15.3,
+   "shank_top_t": null,
+   "stones": [],
+   "other_dims": {
+    "head_footprint": "14.5x15.3 mm",
+    "head_top_above_ID_top_over_ID": 0.41,
+    "granule_d": 0.6,
+    "granule_pitch": 0.6,
+    "centre_dome_d": 5,
+    "edge_rail_w": "0.6-0.7 mm",
+    "lattice_wire_d": 0.25,
+    "lattice_lift": "0.5-1.0 mm",
+    "ornament_wire": "0.4-0.6 mm",
+    "inner_petals": 12,
+    "outer_petals": 24,
+    "gallery_rails_w": 7.4,
+    "gallery_rail_section": "0.6x0.5 mm",
+    "gallery_loops_per_side": 20
+   },
+   "notes": "Granules are metal, not stones (GROUP_figurative: 'No stones (dragon, sunflower)'). gallery_rails_w = rails at w ±7.4. Earlier ID 20.76 superseded. Open cage, no liner. Shank top thickness not given.",
+   "evidence": "sunflower.json: 'bottom_width 3.05, bottom_thickness 1.06'; 'tapers from 3.05 wide at the bottom to 15.3 at the head'"
+  }
+ }
+}
