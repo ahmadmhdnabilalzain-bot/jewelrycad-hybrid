@@ -304,6 +304,24 @@ def plan_holder(ctx, attempt_dir):
     return {'glb': ctx.glb, 'cut_seats': False, '_note': 'seats placed only, cut by the setter'}
 
 
+def plan_rerender(ctx, attempt_dir):
+    """Render again with the studio set-up adjusted from the failed metrics (exposure for object_luma/clip,
+    framing for fill/edge_touch/centre): run_job(render_kwargs=...) on the same mesh. Needs the Blender renderer
+    (Phase 3b): the judge.render_mesh preview stub is never catalogue quality."""
+    _need_params(ctx, 'render_kwargs')
+    c = ctx.last.get('render_quality')
+    fails = ' '.join(f for r in ((c.data or {}).get('renders') or {}).values() for f in r.get('failures', [])) \
+        if c else ''
+    kw = {}
+    if any(k in fails for k in ('object_luma', 'clip_low', 'highlight')):
+        kw['exposure'] = 0.5
+    if 'clip_high' in fails:
+        kw['exposure'] = -0.5
+    if any(k in fails for k in ('fill', 'edge_touch', 'center_offset')):
+        kw['reframe'] = True
+    return {'glb': ctx.glb, 'render_kwargs': kw or {'exposure': 0.3}, '_note': f'render {kw}'}
+
+
 def _weight_side(ctx, side):
     c = ctx.last.get('weight')
     return c is None or c.ok or (c.data or {}).get('side') in (None, side)
@@ -323,6 +341,8 @@ LADDER = (
              plan_conservative, applies=lambda c: _weight_side(c, 'under')),
     Strategy('switch_holder', ('stone_seats', 'castability'), 0, 'Switch the holder style for the stone type',
              plan_holder),
+    Strategy('rerender', ('render_quality',), 0, 'Render again with exposure/framing fixed from the failed metrics',
+             plan_rerender),
 )
 
 
@@ -338,7 +358,8 @@ def default_runner():
 def _params(fn) -> set:
     sig = inspect.signature(fn)
     if any(p.kind == p.VAR_KEYWORD for p in sig.parameters.values()):
-        return set(sig.parameters) | {'regions', 'lighten_walls', 'holder', 'generate', 'glb', 'cut_seats'}
+        return set(sig.parameters) | {'regions', 'lighten_walls', 'holder', 'render_kwargs', 'generate', 'glb',
+                                      'cut_seats'}
     return set(sig.parameters)
 
 

@@ -46,10 +46,12 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
 
 
 def run_job_next(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
-                 glb=None, generate=None, cut_seats=True, regions=None, lighten_walls=None, holder=None):
-    """A run_job that also takes the knobs the ladder can use (regions, walls, holder)."""
+                 glb=None, generate=None, cut_seats=True, regions=None, lighten_walls=None, holder=None,
+                 render_kwargs=None):
+    """A run_job that also takes the knobs the ladder can use (regions, walls, holder, render)."""
     write_job(job_dir, photo, glb, generate, weight_version=weight_version, cut_seats=cut_seats,
-              regions=regions or [], lighten_walls=lighten_walls or '', holder=holder or '')
+              regions=regions or [], lighten_walls=lighten_walls or '', holder=holder or '',
+              render=json.dumps(render_kwargs or {}))
 
 
 def gate(rule):
@@ -162,7 +164,15 @@ def test_ladder_targets(tmp):
     rule = lambda r: (['stone_seats'] if r['kw']['holder'] != 'next' else [], {})  # noqa: E731
     rep = R.guarded_job(photo, 7, job_dir=tmp / 'j8', runner=run_job_next, cache=cache, verifier=gate(rule))
     assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rebuild_region', 'switch_holder']
-    print('ladder targets: ring_id → shank region; weight under → walls; stone_seats → pavé field → holder')
+    # render_quality: re-render with exposure fixed from the failed metric, same mesh, no Tripo call
+    renders = {'front.png': {'failures': ['object_luma=0.357 outside [0.7067, 0.8246]']}}
+    rule = lambda r: ((['render_quality'], {'render_quality': {'renders': renders}})  # noqa: E731
+                      if 'exposure' not in r['kw']['render'] else ([], {}))
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j8b', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rerender'] and rep['status'] == 'delivered'
+    assert rep['tripo']['calls'] == 0, 'cache hit from the earlier jobs of this test'
+    print('ladder targets: ring_id → shank region; weight under → walls; stone_seats → pavé field → holder; '
+          'render_quality → rerender')
 
 
 def test_attempt_cap(tmp):
