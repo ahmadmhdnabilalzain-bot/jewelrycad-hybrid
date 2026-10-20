@@ -89,7 +89,7 @@ TABLE
 | H1 (halo solitaire) | mirror | 1.000 | 1.000 | **average** | moves 0.042 mm; volume −0.1 %, 0.8 % of the surface lost |
 | H6 (princess solitaire, pavé shank) | mirror | 1.000 | 0.818 | keep input (guard) | the average would lose 13 % of the surface and 10 % of the volume, and merge 2 bodies into 1 |
 | H2 (S-wave, point-symmetric only) | none | 1.000 | 0.654 | keep input (gate) | the average would destroy it: −53 % volume |
-| H3 (butterfly bypass) | none | H3MATCH | H3SCORE | keep input (gate) | H3WHY |
+| H3 (butterfly bypass) | none | 0.838 | 0.460 | keep input (gate) | the average would destroy it: −39 % volume, 36 % of the surface lost |
 
 H6 is the case the step was written for, but it is lopsided at the scale of its features. Its pavé and prongs do not
 sit where their mirror images are, so averaging would erase them. The guard keeps the mesh, and the seats and pavé
