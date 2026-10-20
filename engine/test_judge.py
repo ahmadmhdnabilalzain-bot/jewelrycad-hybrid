@@ -157,6 +157,85 @@ def test_rubric_rules_and_providers():
     assert j.scores["motif"] == 3 and J.rubric_verdict(j) == J.MATCH
 
 
+def test_rubric_v2_extraneous_geometry_caps_at_partial():
+    clean = J.parse_judgment(jd(extraneous_geometry=False))
+    plate = J.parse_judgment(jd(extraneous_geometry=True))  # a perfect design on a fused floor plate
+    assert J.rubric_verdict(clean) == J.MATCH
+    assert plate.weighted == 4.0 and J.rubric_verdict(plate) == J.PARTIAL  # the cap, not the weights
+    # the flag never lifts a verdict, and never lowers PARTIAL/DIFFERENT any further
+    low = jd(silhouette=1, motif=0, stone_layout=1, proportions=1, details=0, extraneous_geometry=True)
+    assert J.rubric_verdict(J.parse_judgment(low)) == J.DIFFERENT
+    assert J.rubric_verdict(J.parse_judgment(jd(motif=2, extraneous_geometry=True))) == J.PARTIAL
+    # v1 recordings (no flag) still parse, as not flagged; a non-boolean flag is rejected
+    v1 = jd()
+    assert J.parse_judgment(v1).extraneous_geometry is False
+    try:
+        J.parse_judgment(jd(extraneous_geometry="yes"))
+        raise AssertionError("accepted a non-boolean flag")
+    except ValueError:
+        pass
+    good = J.judge_design_match(vision=plate)
+    assert good.verdict == J.PARTIAL and good.signals["vision"]["extraneous_geometry"] is True
+
+
+def part(name, **kw):
+    d = {k: 4 for k in J.RUBRIC_CRITERIA}
+    d.update(kw)
+    return {"part": name, **d}
+
+
+def test_rubric_v2_parts_are_aggregated_by_mean():
+    # a laid-flat bracelet: links perfect, clasp one point down on details and silhouette
+    j = J.parse_judgment(jd(parts=[part("link"), part("clasp", silhouette=3, details=2)]))
+    assert j.scores["silhouette"] == 3.5 and j.scores["details"] == 3.0 and j.scores["motif"] == 4.0
+    assert abs(j.weighted - (0.25 * 3.5 + 0.30 * 4 + 0.20 * 4 + 0.15 * 4 + 0.10 * 3)) < 1e-9
+    assert J.rubric_verdict(j) == J.MATCH and len(j.parts) == 2
+    # the part aggregate replaces whatever top-level scores were given
+    j2 = J.parse_judgment(jd(silhouette=0, parts=[part("link")]))
+    assert j2.scores["silhouette"] == 4.0
+    # piece type is the minimum: one part of another category makes the piece DIFFERENT
+    assert J.rubric_verdict(J.parse_judgment(jd(parts=[part("link"), part("pendant", piece_type=0)]))) == J.DIFFERENT
+    # a part without a counterpart in the photo (motif 0, details 0) drags the motif mean under the gate
+    stray = J.parse_judgment(jd(parts=[part("front"), part("extra", motif=0, details=0)]))
+    assert stray.scores["motif"] == 2.0 and J.rubric_verdict(stray) == J.PARTIAL
+    # per-part scores are validated like piece scores
+    try:
+        J.parse_judgment(jd(parts=[part("link", motif=7)]))
+        raise AssertionError("accepted an invalid part score")
+    except ValueError:
+        pass
+    try:
+        J.aggregate_parts([])
+        raise AssertionError("aggregated nothing")
+    except ValueError:
+        pass
+
+
+def test_rubric_v2_text_and_schema():
+    for phrase in ("judge structure, not sharpness", "CAST PARTS LAID FLAT", "MEAN over part types",
+                   "extraneous_geometry", "3 = same pattern, count off by one or two",
+                   "1 = only the principal stone matches"):
+        assert phrase.lower() in J.RUBRIC.lower(), phrase
+    sch = J.RUBRIC_JSON_SCHEMA
+    assert sch["properties"]["extraneous_geometry"] == {"type": "boolean"}
+    assert {"extraneous_geometry", "parts"} <= set(sch["required"])
+    assert set(J.RUBRIC_CRITERIA) <= set(sch["properties"]["parts"]["items"]["required"])
+    assert (J.RUBRIC_MATCH, J.RUBRIC_DIFFERENT) == (3.0, 2.0)
+
+
+def test_preview_outlines_thin_features():
+    # a prong in front of the head gets a dark edge where it steps over the head; the flat render does not
+    m = solitaire()
+    pts, nrm = J.sample_surface(m, 300_000)
+    R = J.view_rotation(35, 25, 0)
+    flat, mask = J.render_points(pts, nrm, R, 192, outline=False)
+    edged, mask2 = J.render_points(pts, nrm, R, 192)
+    assert (mask == mask2).all()
+    darker = (edged.astype(int).sum(2) < flat.astype(int).sum(2) - 30) & mask
+    assert 0.02 < darker.sum() / mask.sum() < 0.6, darker.sum() / mask.sum()
+    assert (edged[~mask] == 255).all()  # the background is untouched
+
+
 def test_combined_verdict_vetoes():
     good = J.parse_judgment(jd())
     geo_diff = J.FeatureMatch(J.DIFFERENT, 0.3, {"silhouette": 0.3})
