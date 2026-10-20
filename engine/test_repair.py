@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 import trimesh
 
-from repair import (_ok, drop_debris, drop_floor_sheets, find_floor_sheets, is_closed_2manifold, repair,
-                    to_manifold, voxel_or_manifold_remesh, weld)
+from repair import (_ok, decimate_clean, drop_debris, drop_floor_sheets, find_floor_sheets, is_closed_2manifold,
+                    is_closed_surface, repair, to_manifold, voxel_or_manifold_remesh, weld)
 
 t0 = time.time()
 
@@ -79,6 +79,18 @@ assert is_closed_2manifold(a.faces) and is_closed_2manifold(a.faces[:, ::-1])  #
 assert not is_closed_2manifold(a.faces[:-1]) and not is_closed_2manifold(np.vstack([a.faces, a.faces[:1]]))
 assert not is_closed_2manifold(np.vstack([a.faces[:-1], [[0, 0, 1]]]))
 assert _ok(to_manifold(a)) and not _ok(to_manifold(half))
+
+# 7. A closed surface with an edge shared by 4 faces (two parts touching along an edge, as in designer bangle EE1
+#    and the dragon) goes to manifold3d as it is, never to the voxel remesh, which split EE1 into 3 bodies and
+#    left sealed resin pockets in the dragon (issue #105).
+c1 = trimesh.creation.box((1, 1, 1)).apply_translation([0.5, 0.5, 0.5])
+c2 = trimesh.creation.box((1, 1, 1)).apply_translation([1.5, 1.5, 0.5])   # shares the edge x = y = 1
+touch, _ = weld(trimesh.util.concatenate([c1, c2]))
+assert not is_closed_2manifold(touch.faces) and is_closed_surface(touch.faces)
+assert not is_closed_surface(a.faces[:-1]) and not is_closed_surface(np.vstack([a.faces, a.faces[:1]]))  # open, fin
+fixed, rep = repair(trimesh.util.concatenate([c1, c2]), floor=False)
+assert rep['path'] == 'manifold-union' and rep['union']['rejected_components'] == 0, rep
+assert abs(rep['volume_mm3'] - 2.0) < 1e-6, rep  # exact: no voxel rounding
 
 dt = time.time() - t0
 print(f'ok in {dt:.1f} s')
