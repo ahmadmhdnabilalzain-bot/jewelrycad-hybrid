@@ -1,0 +1,235 @@
+{
+ "rules": {
+  "cone_rim_ratio": 0.74,
+  "cone_half_angle_deg": 50.0,
+  "cup_height": 1.2,
+  "hole_ratio": 0.45,
+  "hole_ratio_range": [
+   0.3,
+   0.5
+  ],
+  "prong_height": 0.8,
+  "prong_height_range": [
+   0.6,
+   1.0
+  ],
+  "prong_waist_ratio": 0.89,
+  "prong_taper_ratio": 0.87,
+  "prong_embed": 0.2,
+  "prong_girdle_overlap": 0.3333333333333333,
+  "prong_min_d": 0.53,
+  "pave_plate": 0.4,
+  "pave_gap": 0.05,
+  "bead_ratio": 0.5,
+  "bead_d_range": [
+   0.43,
+   0.65
+  ],
+  "bead_height": 0.75,
+  "bead_height_range": [
+   0.65,
+   0.86
+  ],
+  "bead_embed": 0.2,
+  "bead_rail_offset": 0.31,
+  "collet_od_add": 0.8,
+  "collet_base_wall": 0.5,
+  "collet_lip_wall": 0.25,
+  "collet_height": 1.8,
+  "collet_seat_below_lip": 0.15,
+  "sink": 0.15
+ },
+ "rg180": {
+  "file": "1 (180).stl",
+  "stones": [
+   1.5,
+   1.5,
+   1.5,
+   1.5,
+   1.6,
+   1.5,
+   1.5
+  ],
+  "designer": {
+   "n_stones": 7,
+   "n_prongs": 12,
+   "cup_od_over_D": 0.99,
+   "bore_over_D": 0.411,
+   "rim_over_D": 0.729,
+   "cone_depth": 0.184,
+   "prong_d": 0.533,
+   "prong_d_range": [
+    0.533,
+    0.533
+   ],
+   "prong_rise": 0.86,
+   "prong_dist_over_D": 0.548,
+   "prong_dist": [
+    0.843,
+    0.861
+   ],
+   "prongs_per_stone": [
+    3.0,
+    6.0
+   ],
+   "cup_height": 1.22,
+   "prong_base_d": 0.585,
+   "prong_length": 2.08
+  },
+  "ours": {
+   "n_stones": 7,
+   "n_prongs": 12,
+   "cup_od_over_D": null,
+   "bore_over_D": 0.45,
+   "rim_over_D": 0.734,
+   "cone_depth": 0.179,
+   "prong_d": 0.558,
+   "prong_d_range": [
+    0.537,
+    0.579
+   ],
+   "prong_rise": 0.8,
+   "prong_dist_over_D": 0.548,
+   "prong_dist": [
+    0.842,
+    0.853
+   ],
+   "prongs_per_stone": [
+    3.0,
+    6.0
+   ],
+   "cup_height": 1.2,
+   "prong_base_d": 0.573,
+   "watertight": true,
+   "bodies": 1,
+   "volume_mm3": 16.42
+  },
+  "ours_tapered": {
+   "n_stones": 7,
+   "n_prongs": 12,
+   "cup_od_over_D": null,
+   "bore_over_D": 0.45,
+   "rim_over_D": 0.734,
+   "cone_depth": 0.179,
+   "prong_d": 0.516,
+   "prong_d_range": [
+    0.501,
+    0.53
+   ],
+   "prong_rise": 0.8,
+   "prong_dist_over_D": 0.548,
+   "prong_dist": [
+    0.842,
+    0.853
+   ],
+   "prongs_per_stone": [
+    3.0,
+    6.0
+   ],
+   "cup_height": 1.2,
+   "prong_base_d": 0.573,
+   "watertight": true,
+   "bodies": 1,
+   "volume_mm3": 16.21
+  }
+ },
+ "rg154": {
+  "file": "1 (154).stl",
+  "stone": 0.9,
+  "designer": {
+   "n_stones": 13,
+   "pitch": 0.971,
+   "hole_over_D": 0.443,
+   "hole": 0.399,
+   "cone_d_0.05_below_surface": 0.559,
+   "cone_depth": 0.12,
+   "n_beads": 28,
+   "bead_d": 0.413,
+   "bead_top_above_surface": 0.587,
+   "bead_top_range": [
+    0.587,
+    0.612
+   ],
+   "bead_offset_from_line": 0.265,
+   "beads_per_stone": [
+    4.0,
+    4.0
+   ]
+  },
+  "ours": {
+   "n_stones": 13,
+   "pitch": 0.95,
+   "hole_over_D": 0.45,
+   "hole": 0.405,
+   "cone_d_0.05_below_surface": 0.547,
+   "cone_depth": 0.108,
+   "n_beads": 28,
+   "bead_d": 0.45,
+   "bead_top_above_surface": 0.75,
+   "bead_top_range": [
+    0.75,
+    0.75
+   ],
+   "bead_offset_from_line": 0.279,
+   "beads_per_stone": [
+    4.0,
+    4.0
+   ],
+   "watertight": true,
+   "bodies": 1,
+   "volume_mm3": 70.18
+  },
+  "ours_on_designer_band": {
+   "watertight": true,
+   "bodies": 1,
+   "volume_mm3": 67.87
+  },
+  "centre_stone": 1.75,
+  "centre_designer": {
+   "n_prongs": 3,
+   "prong_d": 0.591,
+   "prong_rise": 1.031,
+   "prong_r_over_D": 0.616
+  },
+  "centre_ours": {
+   "n_prongs": 3,
+   "prong_d": 0.6,
+   "prong_rise": 0.8,
+   "prong_r_over_D": 0.557
+  }
+ },
+ "fivestone": {
+  "file": "Five-Stone Bar Ring.stl",
+  "stone": 1.5,
+  "seat_line_r": 25.64,
+  "designer": {
+   "n_stones": 5,
+   "pitch": 1.836,
+   "seat_bottom_below_bar_top": 0.791,
+   "n_beads": 12,
+   "bead_d_0.3_below_top": 0.554,
+   "bead_top_above_seat_bottom": 1.196,
+   "bead_top_above_bar_top": 0.391,
+   "bead_offset_from_line": 0.32
+  },
+  "ours": {
+   "n_stones": 5,
+   "pitch": 1.837,
+   "seat_bottom_below_bar_top": 0.465,
+   "n_beads": 12,
+   "bead_d_0.3_below_top": 0.648,
+   "bead_top_above_seat_bottom": 1.23,
+   "bead_top_above_bar_top": 0.767,
+   "bead_offset_from_line": 0.46,
+   "watertight": true,
+   "bodies": 1,
+   "volume_mm3": 40.38,
+   "rule_pitch_pave": 1.55
+  },
+  "ours_on_designer_bar": {
+   "watertight": true,
+   "bodies": 1,
+   "volume_mm3": 233.34
+  }
+ }
+}
