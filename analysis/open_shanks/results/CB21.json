@@ -1,8 +1,9 @@
 {
  "piece": "CB21",
  "category": "cuff",
+ "repaired": false,
  "faces": 244124,
- "id_mm": 50.9564,
+ "id_mm": 50.6494,
  "us": null,
  "family": "cuff",
  "gap_deg": 4.0,
@@ -17,7 +18,8 @@
  "gap_mm": 3.8376487779776114,
  "manifold_in": true,
  "bodies_in": 1,
- "aspect": 1.164,
+ "aspect": 1.171,
+ "cuff_fit_spread_mm": 0.0462768804198177,
  "cast_in": {
   "verdict": "warn",
   "checks": {
@@ -28,20 +30,20 @@
    "weight": "pass"
   },
   "fail_reasons": {},
-  "seconds": 39.3
+  "seconds": 74.9
  },
  "sizes": [
   {
    "size": "wrist 150",
-   "target": 46.9541,
-   "measured": 46.9527,
-   "err": -0.0014,
+   "target": 46.7832,
+   "measured": 46.7867,
+   "err": 0.0035,
    "family": "cuff",
    "mode": "scale",
    "rigid_vertices": 30580,
-   "rigid_err_mm": 2.886579864025407e-15,
+   "rigid_err_mm": 2.6645352591003757e-15,
    "lifts": [
-    -2.005
+    -2.007
    ],
    "gap_before": 3.8376487779776114,
    "gap_after": 3.837648777977611,
@@ -49,8 +51,12 @@
    "bodies_after": 1,
    "iterations": [
     [
-     46.9541,
-     46.9527
+     46.7832,
+     46.8995
+    ],
+    [
+     46.6668,
+     46.7867
     ]
    ],
    "manifold_out": true,
@@ -64,38 +70,38 @@
      "weight": "pass"
     },
     "fail_reasons": {},
-    "seconds": 40.4
+    "seconds": 67.8
    },
-   "seconds": 68.2,
+   "seconds": 109.3,
    "inner_major_minor": [
-    57.35,
-    49.05
+    55.254,
+    46.819
    ]
   },
   {
    "size": "wrist 165",
-   "target": 51.3616,
-   "measured": 51.3618,
-   "err": 0.0002,
+   "target": 51.1746,
+   "measured": 51.1745,
+   "err": -0.0001,
    "family": "cuff",
    "mode": "scale",
    "rigid_vertices": 30580,
-   "rigid_err_mm": 4.718447854656915e-16,
+   "rigid_err_mm": 3.497202527569243e-15,
    "lifts": [
-    0.206
+    0.276
    ],
    "gap_before": 3.8376487779776114,
-   "gap_after": 3.8376487779776114,
+   "gap_after": 3.837648777977611,
    "bodies_before": 1,
    "bodies_after": 1,
    "iterations": [
     [
-     51.3616,
-     51.367
+     51.1746,
+     51.1666
     ],
     [
-     51.3562,
-     51.3618
+     51.1826,
+     51.1745
     ]
    ],
    "manifold_out": true,
@@ -109,42 +115,38 @@
      "weight": "pass"
     },
     "fail_reasons": {},
-    "seconds": 64.4
+    "seconds": 53.3
    },
-   "seconds": 104.7,
+   "seconds": 82.5,
    "inner_major_minor": [
-    62.43,
-    53.44
+    59.906,
+    51.199
    ]
   },
   {
    "size": "wrist 180",
-   "target": 55.7691,
-   "measured": 55.7676,
-   "err": -0.0014,
+   "target": 55.566,
+   "measured": 55.565,
+   "err": -0.001,
    "family": "cuff",
    "mode": "scale",
    "rigid_vertices": 30580,
-   "rigid_err_mm": 1.7763568394002505e-15,
+   "rigid_err_mm": 3.1086244689504383e-15,
    "lifts": [
-    2.442
+    2.583
    ],
    "gap_before": 3.8376487779776114,
-   "gap_after": 3.8376487779776114,
+   "gap_after": 3.837648777977611,
    "bodies_before": 1,
    "bodies_after": 1,
    "iterations": [
     [
-     55.7691,
-     55.8306
+     55.566,
+     55.4942
     ],
     [
-     55.7076,
-     55.7751
-    ],
-    [
-     55.7009,
-     55.7676
+     55.6378,
+     55.565
     ]
    ],
    "manifold_out": true,
@@ -158,14 +160,14 @@
      "weight": "pass"
     },
     "fail_reasons": {},
-    "seconds": 72.5
+    "seconds": 54.1
    },
-   "seconds": 137.4,
+   "seconds": 82.1,
    "inner_major_minor": [
-    67.39,
-    57.81
+    65.21,
+    55.79
    ]
   }
  ],
- "seconds": 399.9
+ "seconds": 425.6
 }

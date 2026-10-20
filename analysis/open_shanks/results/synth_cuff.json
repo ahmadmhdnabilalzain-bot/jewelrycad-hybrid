@@ -1,8 +1,9 @@
 {
  "piece": "synth_cuff",
  "category": "cuff",
+ "repaired": false,
  "faces": 81552,
- "id_mm": 50.5125,
+ "id_mm": 50.4889,
  "us": null,
  "family": "cuff",
  "gap_deg": 40.0,
@@ -18,6 +19,7 @@
  "manifold_in": true,
  "bodies_in": 1,
  "aspect": 1.199,
+ "cuff_fit_spread_mm": 0.023576762722562705,
  "cast_in": {
   "verdict": "warn",
   "checks": {
@@ -28,7 +30,7 @@
    "weight": "pass"
   },
   "fail_reasons": {},
-  "seconds": 50.7
+  "seconds": 51.9
  },
  "sizes": [
   {
@@ -39,9 +41,9 @@
    "family": "cuff",
    "mode": "scale",
    "rigid_vertices": 5260,
-   "rigid_err_mm": 1.1900203045200897e-15,
+   "rigid_err_mm": 1.7381929229287607e-15,
    "lifts": [
-    -2.592
+    -2.589
    ],
    "gap_before": 21.292367935180664,
    "gap_after": 21.292367935180664,
@@ -50,14 +52,14 @@
    "iterations": [
     [
      46.1687,
-     46.3901
+     46.4044
     ],
     [
-     45.9473,
-     46.1827
+     45.933,
+     46.1857
     ],
     [
-     45.9324,
+     45.9147,
      46.1687
     ]
    ],
@@ -72,25 +74,25 @@
      "weight": "pass"
     },
     "fail_reasons": {},
-    "seconds": 56.7
+    "seconds": 42.3
    },
-   "seconds": 83.8,
+   "seconds": 58.3,
    "inner_major_minor": [
-    55.19,
-    46.17
+    55.197,
+    46.172
    ]
   },
   {
    "size": "wrist 165",
    "target": 50.5024,
-   "measured": 50.5027,
-   "err": 0.0003,
+   "measured": 50.5025,
+   "err": 0.0001,
    "family": "cuff",
    "mode": "scale",
    "rigid_vertices": 5260,
-   "rigid_err_mm": 2.3722343533982837e-15,
+   "rigid_err_mm": 2.4494295480792516e-15,
    "lifts": [
-    -0.006
+    0.008
    ],
    "gap_before": 21.292367935180664,
    "gap_after": 21.292367935180664,
@@ -99,7 +101,7 @@
    "iterations": [
     [
      50.5024,
-     50.5027
+     50.5025
     ]
    ],
    "manifold_out": true,
@@ -113,25 +115,25 @@
      "weight": "pass"
     },
     "fail_reasons": {},
-    "seconds": 59.5
+    "seconds": 38.0
    },
-   "seconds": 79.0,
+   "seconds": 50.2,
    "inner_major_minor": [
-    60.55,
-    50.5
+    60.579,
+    50.526
    ]
   },
   {
    "size": "wrist 180",
    "target": 54.8362,
-   "measured": 54.8363,
-   "err": 0.0001,
+   "measured": 54.8359,
+   "err": -0.0002,
    "family": "cuff",
    "mode": "scale",
    "rigid_vertices": 5260,
-   "rigid_err_mm": 1.7763568394002505e-15,
+   "rigid_err_mm": 8.881784197001252e-16,
    "lifts": [
-    2.59
+    2.579
    ],
    "gap_before": 21.292367935180664,
    "gap_after": 21.292367935180664,
@@ -140,11 +142,11 @@
    "iterations": [
     [
      54.8362,
-     54.8198
+     54.8653
     ],
     [
-     54.8525,
-     54.8363
+     54.807,
+     54.8359
     ]
    ],
    "manifold_out": true,
@@ -158,14 +160,14 @@
      "weight": "pass"
     },
     "fail_reasons": {},
-    "seconds": 55.3
+    "seconds": 39.9
    },
-   "seconds": 78.4,
+   "seconds": 53.3,
    "inner_major_minor": [
-    65.73,
-    54.84
+    65.704,
+    54.816
    ]
   }
  ],
- "seconds": 320.7
+ "seconds": 245.5
 }

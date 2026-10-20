@@ -3,8 +3,8 @@
 **Verdict: the exit is met for sizing and for keeping the head unchanged; castability is unchanged by the resize
 but is not a pass on every input.**
 
-- **Sizing.** __N_OK__ resizes, real and synthetic, landed within ±0.05 mm of the ordered size. The worst error
-  was __WORST__ mm. Rings were sized to US 5/7/9/12 and cuffs to wrists of 150/165/180 mm.
+- **Sizing.** **62/62** resizes, real and synthetic, landed within ±0.05 mm of the ordered size. The worst error
+  was 0.0049 mm. Rings were sized to US 5/7/9/12 and cuffs to wrists of 150/165/180 mm.
 - **Head unchanged.** Every head, terminal and gap end moved by one exact translation (deviation ≤ 4e-15 mm).
   The open gap was kept, no piece split into more bodies, and every output is watertight.
 - **Castability.** The resize never changes a castability verdict. CB02 (the Tripo Serpenti) FAILs before and
@@ -96,23 +96,116 @@ Pieces:
 
 ### Inputs
 
-__TABLE1__
+| piece | family | input size (mm) | rigid sectors (deg from the head) | gap kept (mm) | castability in |
+|---|---|---|---|---|---|
+| B190 | bypass | 16.536 (US 6.04) | 330+60 | 4.03 | WARN |
+| B193 | closed | 17.221 (US 6.88) | 330+60 | 1.05 | WARN |
+| R46_shank | open | 17.998 (US 7.83) | 320+78 | 7.14 | WARN |
+| R46_assembled | split | 17.998 (US 7.83) | 324+72 | 12.37 | WARN |
+| CB01 | open | 15.710 (US 5.02) | 290+148 | 2.52 | WARN |
+| CB02 | bypass | 15.637 (US 4.93) | 330+60 | 3.12 | FAIL |
+| CB03 | bypass | 14.444 (US 3.46) | 290+140 | 10.48 | WARN |
+| CB09 | split | 12.235 (US 0.74) | 238+140 | 6.90 | WARN |
+| CB21 | cuff | 50.649 | 326+46 | 3.84 | WARN |
+| synth_bypass | bypass | 17.319 (US 7.00) | 330+60 | 1.18 | WARN |
+| synth_coil | coil | 17.318 (US 7.00) | 342+36 | 1.19 | WARN |
+| synth_between | open | 17.320 (US 7.00) | 318+82 | 2.26 | WARN |
+| synth_open | open | 17.320 (US 7.00) | 324+72 | 1.20 | WARN |
+| synth_split | split | 17.319 (US 7.00) | 340+40 | 1.20 | WARN |
+| synth_double | double | 17.319 (US 7.00) | 340+40 | 1.20 | PASS |
+| synth_cuff | cuff | 50.489 | 314+94 | 21.29 | WARN |
 
 ### Every resize
 
 **Relief** = the lift minus the radial move: how far the middle of the widest rigid sector floats above the new
 finger circle. It is an upper bound; at a gap there is no metal there.
 
-The **gap** column for multi-strand pieces is the largest axial clearance between strands in any 2° bin. The
-axial positions are unchanged by construction, so small changes there come from bins shifting with the angle
-spread. They are not a real change of the clearance.
+**Gap.** For an open C (R46 shank, CB01, CB21, synthetic open, between and cuff), the gap is the chord across
+it. It is kept to the micron because both of its ends sit in one rigid sector.
 
-__TABLE2__
+For multi-strand pieces, the gap column is the largest axial clearance between strands that touch the bore,
+taken over any 2° bin. **No vertex moves along the finger axis** (rigid sectors move in the plane, free points
+keep their axial coordinate). Measured on the synthetic bypass and on R46 at US 5 and 12, the largest axial move
+is 2e-16 mm. So the side clearances, coil pitches and strand gaps are kept exactly.
+
+The column still moves on B190, CB03 and CB09 (by up to 1.3 mm on B190). That happens because which metal
+counts as "at the bore" in a bin changes as the angles are spread. It is a measurement artefact, not a change to
+the piece.
+
+**B193** is a closed band after repair, so it uses the proven `resize_exact` path. Its input is 2 solid bodies
+after `repair` (as shipped), and it stays 2.
+
+| piece | size | target | measured | error | rigid max dev | relief (mm) | gap before → after | bodies | watertight | castability out | s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| B190 | US 5 | 15.694 | 15.6974 | +0.0034 | 4e-16 (23276 v) | 0.00 | 4.027 → 3.965 | 1→1 | yes | WARN | 238 |
+| B190 | US 7 | 17.320 | 17.3197 | +0.0001 | 7e-16 (23276 v) | 0.00 | 4.027 → 2.760 | 1→1 | yes | WARN | 232 |
+| B190 | US 9 | 18.945 | 18.9454 | +0.0002 | 7e-16 (23276 v) | 0.01 | 4.027 → 2.760 | 1→1 | yes | WARN | 198 |
+| B190 | US 12 | 21.384 | 21.3829 | -0.0007 | 1e-15 (23276 v) | 0.02 | 4.027 → 2.864 | 1→1 | yes | WARN | 227 |
+| B193 | US 5 | 15.694 | 15.6959 | +0.0019 | 6e-16 (45694 v) | -0.02 | – | 2→2 | yes | WARN | 333 |
+| B193 | US 7 | 17.320 | 17.3243 | +0.0047 | 3e-16 (45694 v) | -0.00 | – | 2→2 | yes | WARN | 270 |
+| B193 | US 9 | 18.945 | 18.9495 | +0.0043 | 4e-16 (45694 v) | 0.08 | – | 2→2 | yes | WARN | 371 |
+| B193 | US 12 | 21.384 | 21.3815 | -0.0021 | 4e-16 (45694 v) | 0.21 | – | 2→2 | yes | WARN | 406 |
+| R46_shank | US 5 | 15.694 | 15.6946 | +0.0006 | 4e-16 (2255 v) | 0.00 | 7.142 → 7.142 | 1→1 | yes | WARN | 18 |
+| R46_shank | US 7 | 17.320 | 17.3197 | +0.0001 | 3e-16 (2255 v) | 0.00 | 7.142 → 7.142 | 1→1 | yes | WARN | 21 |
+| R46_shank | US 9 | 18.945 | 18.9445 | -0.0007 | 2e-16 (2255 v) | 0.12 | 7.142 → 7.142 | 1→1 | yes | WARN | 21 |
+| R46_shank | US 12 | 21.384 | 21.3823 | -0.0013 | 4e-16 (2255 v) | 0.38 | 7.142 → 7.142 | 1→1 | yes | WARN | 23 |
+| R46_assembled | US 5 | 15.694 | 15.6944 | +0.0004 | 7e-16 (104690 v) | 0.00 | 12.375 → 12.442 | 1→1 | yes | WARN | 716 |
+| R46_assembled | US 7 | 17.320 | 17.3197 | +0.0001 | 4e-16 (104690 v) | 0.00 | 12.375 → 12.402 | 1→1 | yes | WARN | 555 |
+| R46_assembled | US 9 | 18.945 | 18.9445 | -0.0007 | 2e-15 (104690 v) | 0.10 | 12.375 → 12.373 | 1→1 | yes | WARN | 589 |
+| R46_assembled | US 12 | 21.384 | 21.3826 | -0.0010 | 4e-16 (104690 v) | 0.32 | 12.375 → 12.337 | 1→1 | yes | WARN | 716 |
+| CB01 | US 5 | 15.694 | 15.6923 | -0.0017 | 8e-16 (158347 v) | 0.00 | 2.525 → 2.525 | 1→1 | yes | WARN | 29 |
+| CB01 | US 7 | 17.320 | 17.3164 | -0.0032 | 2e-16 (158347 v) | 0.30 | 2.525 → 2.525 | 1→1 | yes | WARN | 37 |
+| CB01 | US 9 | 18.945 | 18.9446 | -0.0006 | 9e-16 (158347 v) | 1.29 | 2.525 → 2.525 | 1→1 | yes | WARN | 40 |
+| CB01 | US 12 | 21.384 | 21.3885 | +0.0049 | 9e-16 (158347 v) | 2.14 | 2.525 → 2.525 | 1→1 | yes | WARN | 42 |
+| CB02 | US 5 | 15.694 | 15.6973 | +0.0033 | 3e-16 (43235 v) | -0.00 | 3.121 → 3.160 | 1→1 | yes | FAIL | 30 |
+| CB02 | US 7 | 17.320 | 17.3221 | +0.0025 | 8e-16 (43235 v) | -0.00 | 3.121 → 3.165 | 1→1 | yes | FAIL | 33 |
+| CB02 | US 9 | 18.945 | 18.9451 | -0.0001 | 7e-16 (43235 v) | 0.00 | 3.121 → 3.145 | 1→1 | yes | FAIL | 32 |
+| CB02 | US 12 | 21.384 | 21.3840 | +0.0004 | 4e-16 (43235 v) | 0.09 | 3.121 → 3.178 | 1→1 | yes | FAIL | 44 |
+| CB03 | US 5 | 15.694 | 15.6937 | -0.0003 | 6e-16 (147490 v) | 0.67 | 10.477 → 10.462 | 1→1 | yes | WARN | 564 |
+| CB03 | US 7 | 17.320 | 17.3179 | -0.0017 | 8e-16 (147490 v) | 1.28 | 10.477 → 11.097 | 1→1 | yes | WARN | 453 |
+| CB03 | US 9 | 18.945 | 18.9413 | -0.0039 | 4e-16 (147490 v) | 1.70 | 10.477 → 10.446 | 1→1 | yes | WARN | 502 |
+| CB03 | US 12 | 21.384 | 21.3830 | -0.0006 | 2e-15 (147490 v) | 2.15 | 10.477 → 10.648 | 1→1 | yes | WARN | 588 |
+| CB09 | US 5 | 15.694 | 15.6951 | +0.0011 | 3e-17 (1037994 v) | 1.43 | 6.904 → 6.453 | 1→1 | yes | WARN | 672 |
+| CB09 | US 7 | 17.320 | 17.3203 | +0.0007 | 1e-15 (1037994 v) | 1.77 | 6.904 → 6.546 | 1→1 | yes | WARN | 712 |
+| CB09 | US 9 | 18.945 | 18.9427 | -0.0025 | 9e-16 (1037994 v) | 2.01 | 6.904 → 6.286 | 1→1 | yes | WARN | 743 |
+| CB09 | US 12 | 21.384 | 21.3850 | +0.0014 | 9e-16 (1037994 v) | 2.29 | 6.904 → 6.790 | 1→1 | yes | WARN | 824 |
+| CB21 | wrist 150 | 46.783 | 46.7867 | +0.0035 | 3e-15 (30580 v) | -0.07 | 3.838 → 3.838 | 1→1 | yes | WARN | 109 |
+| CB21 | wrist 165 | 51.175 | 51.1745 | -0.0001 | 3e-15 (30580 v) | 0.01 | 3.838 → 3.838 | 1→1 | yes | WARN | 82 |
+| CB21 | wrist 180 | 55.566 | 55.5650 | -0.0010 | 3e-15 (30580 v) | 0.12 | 3.838 → 3.838 | 1→1 | yes | WARN | 82 |
+| synth_bypass | US 5 | 15.694 | 15.6941 | +0.0001 | 1e-16 (3878 v) | 0.00 | 1.181 → 1.181 | 1→1 | yes | WARN | 17 |
+| synth_bypass | US 7 | 17.320 | 17.3196 | -0.0000 | 2e-16 (3878 v) | -0.00 | 1.181 → 1.181 | 1→1 | yes | WARN | 19 |
+| synth_bypass | US 9 | 18.945 | 18.9459 | +0.0007 | 6e-16 (3878 v) | 0.11 | 1.181 → 1.178 | 1→1 | yes | WARN | 17 |
+| synth_bypass | US 12 | 21.384 | 21.3841 | +0.0005 | 3e-16 (3878 v) | 0.24 | 1.181 → 1.179 | 1→1 | yes | WARN | 19 |
+| synth_coil | US 5 | 15.694 | 15.6941 | +0.0001 | 4e-16 (1841 v) | 0.00 | 1.186 → 1.186 | 1→1 | yes | WARN | 22 |
+| synth_coil | US 7 | 17.320 | 17.3196 | -0.0000 | 2e-16 (1841 v) | 0.00 | 1.186 → 1.185 | 1→1 | yes | PASS | 22 |
+| synth_coil | US 9 | 18.945 | 18.9440 | -0.0012 | 2e-16 (1841 v) | 0.04 | 1.186 → 1.186 | 1→1 | yes | WARN | 26 |
+| synth_coil | US 12 | 21.384 | 21.3821 | -0.0015 | 9e-16 (1841 v) | 0.08 | 1.186 → 1.185 | 1→1 | yes | PASS | 27 |
+| synth_between | US 5 | 15.694 | 15.6940 | +0.0000 | 3e-16 (2542 v) | -0.00 | 2.256 → 2.256 | 1→1 | yes | WARN | 23 |
+| synth_between | US 7 | 17.320 | 17.3196 | -0.0000 | 9e-16 (2542 v) | -0.00 | 2.256 → 2.256 | 1→1 | yes | WARN | 25 |
+| synth_between | US 9 | 18.945 | 18.9451 | -0.0001 | 9e-16 (2542 v) | 0.23 | 2.256 → 2.256 | 1→1 | yes | WARN | 26 |
+| synth_between | US 12 | 21.384 | 21.3835 | -0.0001 | 1e-15 (2542 v) | 0.49 | 2.256 → 2.256 | 1→1 | yes | WARN | 26 |
+| synth_open | US 5 | 15.694 | 15.6940 | +0.0000 | 6e-16 (2412 v) | -0.00 | 1.200 → 1.200 | 1→1 | yes | WARN | 20 |
+| synth_open | US 7 | 17.320 | 17.3196 | -0.0000 | 7e-16 (2412 v) | -0.00 | 1.200 → 1.200 | 1→1 | yes | WARN | 21 |
+| synth_open | US 9 | 18.945 | 18.9451 | -0.0001 | 8e-16 (2412 v) | 0.17 | 1.200 → 1.200 | 1→1 | yes | WARN | 22 |
+| synth_open | US 12 | 21.384 | 21.3835 | -0.0001 | 9e-16 (2412 v) | 0.36 | 1.200 → 1.200 | 1→1 | yes | WARN | 21 |
+| synth_split | US 5 | 15.694 | 15.6942 | +0.0002 | 2e-16 (5002 v) | 0.00 | 1.200 → 1.200 | 1→1 | yes | WARN | 19 |
+| synth_split | US 7 | 17.320 | 17.3196 | -0.0000 | 3e-16 (5002 v) | -0.00 | 1.200 → 1.200 | 1→1 | yes | WARN | 23 |
+| synth_split | US 9 | 18.945 | 18.9448 | -0.0004 | 4e-16 (5002 v) | 0.05 | 1.200 → 1.200 | 1→1 | yes | WARN | 24 |
+| synth_split | US 12 | 21.384 | 21.3824 | -0.0012 | 1e-15 (5002 v) | 0.10 | 1.200 → 1.200 | 1→1 | yes | WARN | 23 |
+| synth_double | US 5 | 15.694 | 15.6940 | +0.0000 | 7e-16 (1728 v) | -0.00 | 1.200 → 1.200 | 1→1 | yes | WARN | 22 |
+| synth_double | US 7 | 17.320 | 17.3196 | -0.0000 | 1e-16 (1728 v) | -0.00 | 1.200 → 1.200 | 1→1 | yes | WARN | 22 |
+| synth_double | US 9 | 18.945 | 18.9451 | -0.0001 | 1e-16 (1728 v) | 0.05 | 1.200 → 1.200 | 1→1 | yes | WARN | 23 |
+| synth_double | US 12 | 21.384 | 21.3835 | -0.0001 | 1e-16 (1728 v) | 0.10 | 1.200 → 1.200 | 1→1 | yes | PASS | 24 |
+| synth_cuff | wrist 150 | 46.169 | 46.1687 | -0.0000 | 2e-15 (5260 v) | -0.43 | 21.292 → 21.292 | 1→1 | yes | WARN | 58 |
+| synth_cuff | wrist 165 | 50.502 | 50.5025 | +0.0001 | 2e-15 (5260 v) | 0.00 | 21.292 → 21.292 | 1→1 | yes | WARN | 50 |
+| synth_cuff | wrist 180 | 54.836 | 54.8359 | -0.0002 | 9e-16 (5260 v) | 0.41 | 21.292 → 21.292 | 1→1 | yes | WARN | 53 |
+
+62/62 resizes meet ID ±0.05, rigid sectors exact, no new body, watertight; worst |error| 0.0049 mm
 
 ### Cuff cross-check
 
 CB21 (Tripo snake cuff): two independent fits of the *same input* (sampled surface vs vertices) disagree by
-__SPREAD__ mm. A fresh oval fit of the output is __CB21FRESH__. On a bumpy AI cuff, ±0.05 on the minor axis is
+0.046 mm. A fresh oval fit of the output is +0.036 / +0.024 / +0.224 mm off at 150 / 165 / 180 mm; the tracked fit is the one in the table. On a bumpy AI cuff, ±0.05 on the minor axis is
 below the repeatability of any oval fit. It is met on the tracked inner wall, and it is met exactly on the smooth
 synthetic cuff. Wrist sizes step by 6 mm, so this does not matter for fit.
 
@@ -131,7 +224,8 @@ the side, with the rigid sectors in red.
 
 1. **Wide rigid figures cannot follow a much bigger finger.**
    - CB01's panther head plus its gap is one 148° sector. CB03's hedgehog body is a 140° sector.
-   - When these grow by 4–8 US sizes from the nominal, the middle of the figure floats 1.3–2.2 mm above the new
+   - CB09's flower and leaf form a 140° sector.
+   - When these grow by 4–11 US sizes from the nominal, the middle of the figure floats 1.3–2.3 mm above the new
      circle (column *relief*).
    - The ID is still exact, but a bench jeweller would not ship CB03 at US 12 from a US 3.5 form.
    - This is the same limit as ADCAD-323's row (`SHANK_RESULTS.md` limit 1).
@@ -145,6 +239,8 @@ the side, with the rigid sectors in red.
    - CB02, a 2-turn Serpenti per the brand, reads as a *bypass*: Tripo's mesh has two strands over only 128°.
    - `1 (190)` reads as a bypass because its wire loops dip 0.9 mm into the bore, which is why its ID is 16.54,
      as in Phase 1.
+   - CB09 (the Lotus) reads as *split*: its shank is a double rail. CB01 reads as *open*: Tripo left a 12° gap
+     beside the head.
    - The rigid sectors and the sizing do not depend on the label. A DesignSpec style or `shank.open` refines it.
 4. **"Between-the-finger, two bores"** in the issue text is not what the bench piece is. VCA Lotus Between the
    Finger (CB09) is one bore with two terminals; it is sized as an open shank. A true two-bore piece (one ring
