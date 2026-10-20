@@ -144,10 +144,10 @@
        "text": "WINTER",
        "layout": "line",
        "region_frac": [
-        0.76,
-        0.12,
-        0.95,
-        0.95
+        0.68,
+        0.08,
+        0.81,
+        0.84
        ],
        "direction_deg": -90
       },
@@ -155,10 +155,10 @@
        "text": "FELL",
        "layout": "line",
        "region_frac": [
-        0.6,
-        0.25,
-        0.77,
-        0.8
+        0.56,
+        0.28,
+        0.68,
+        0.72
        ],
        "direction_deg": -90
       }
