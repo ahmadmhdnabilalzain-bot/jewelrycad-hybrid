@@ -37,6 +37,8 @@ for r in rows:
         assert r['sha256'] and len(r['sha256']) == 64, r
 ready = [r for r in rows if not r['blocked']]
 # ready may be empty: once every design with a photo has its mesh, only the blocked ones are left
+# every design still missing is blocked for want of a photo or a recorded reading (#181), never silently skipped
+assert all('photo' in r['blocked'] or 'reading' in r['blocked'] for r in rows if r['blocked']), rows
 assert len(ready) * G.CREDITS_PER_DESIGN <= G.TOTAL_BUDGET, 'the plan fits the issue #177 budget'
 
 # --- photo resolution on a synthetic tree ------------------------------------------------------------------------

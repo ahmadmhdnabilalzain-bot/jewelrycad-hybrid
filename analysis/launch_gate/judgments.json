@@ -254,6 +254,181 @@
     "bar a little narrow"
    ],
    "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "rg154": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same split band with a four-point kite motif of open diamonds around a centre seat and a pavé row on one band; the pavé reads as beads.",
+   "failure_modes": [
+    "pavé row as beads, seats not resolved"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "rg168": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same crossover twist band with a round halo cluster at the crossing; the cluster sits a little smaller and its seats are not resolved.",
+   "failure_modes": [
+    "cluster a little small",
+    "cluster seats not resolved"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "rg173": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same open bypass ring ending in a round pavé disc and a small bezel stone; the disc's seven seats read as edge beads.",
+   "failure_modes": [
+    "disc pavé seats not resolved"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "rg193": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same leaf-shaped openwork frame holding a seven-stone flower cluster on a thin band; the frame's cells are slightly simplified.",
+   "failure_modes": [
+    "openwork cells simplified"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "rg230": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same thin band with an open wire-scroll top and a small bezel stone; the scroll count and the bezel tube are not exact.",
+   "failure_modes": [
+    "scroll count differs by one",
+    "bezel tube reads as a bead"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "scrollband": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same wide band between grooved rims with raised acanthus scroll relief and prong-set stones between the scrolls; the stone prongs are not resolved.",
+   "failure_modes": [
+    "stone seats/prongs not resolved"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "pavedome": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": true,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "Each ring is the right segmented pavé dome band, but Tripo modelled the photo's three copies as three interlocked rings fused together, so the piece is not one ring.",
+   "failure_modes": [
+    "three photo copies modelled as interlocked rings",
+    "pavé seats as bumps"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "glbr0031": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same tennis bracelet of square box settings for princess stones with a box clasp; the stone seats are filled, not open.",
+   "failure_modes": [
+    "princess seats filled"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "neck10010": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "Key pendant with a round rosette head on a chain is right, but the rosette openwork and its inlay cells are softened into a solid disc and the key bit is simplified.",
+   "failure_modes": [
+    "rosette openwork and inlay cells lost",
+    "key bit simplified"
+   ],
+   "judge": "claude-session (builder-c, gate-meshes, #177)"
   }
  }
 }
