@@ -194,6 +194,9 @@ def sculpted_part(cid, work, pr, log):
         head = head.trim_by_plane([0, 1, 0], lo).trim_by_plane([0, -1, 0], -hi)
         head = max(head.decompose(), key=lambda b: b.volume())
         log['keep_y_mm'] = [round(lo, 2), round(hi, 2)]
+    if seg.get('mirror_complete'):  # the sculpt stopped at a symmetry line: complete it (PT.mirror_complete)
+        head, mc = PT.mirror_complete(head)
+        log['mirror_complete'] = mc
     sc = seg['scale']
     head, k = PT.scale_to(head, sc['mm'], sc['axis'])
     log['scale'] = round(k, 4)
@@ -332,6 +335,9 @@ def run_one(cid, work, pr, out_dir):
     log = {'id': cid, 'category': pr['category'], 'anchor': pr['anchor']}
     metal = pr.get('metal', 'yellow')
     mark(cid, 'start')
+    g = pr.get('generate', {}).get('name')
+    if g and (work / 'tripo' / f'{g}.input.png').exists():  # what Tripo was given, next to its report
+        _thumb(work / 'tripo' / f'{g}.input.png', d / 'tripo_input.jpg', 384)
     head, copies, segs, head_stones = sculpted_part(cid, work, pr, log)
     mark(cid, 'sculpted part')
     _render_strip([(f'tripo copy {i + 1}', c) for i, c in enumerate(copies)]

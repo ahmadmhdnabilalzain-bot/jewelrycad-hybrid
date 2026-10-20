@@ -968,3 +968,18 @@ def open_back(man: m3d.Manifold, wall: float = 1.0, pitch: float = SEG_PITCH) ->
     out = max(out.decompose(), key=lambda b: b.volume())
     return out, {"hollowed": True, "wall": wall, "volume_before": round(man.volume(), 1),
                  "volume_after": round(out.volume(), 1)}
+
+
+def mirror_complete(man: m3d.Manifold, half_height: float | None = None) -> tuple[m3d.Manifold, dict]:
+    """Complete a symmetric part that image-to-3D returned cut along a horizontal line (CB10: both a single-image
+    and a multiview generation stopped at the medallion's diameter): mirror the band of `half_height` above the
+    flat bottom edge (default: half the part's width) about that edge and union. Only for a part the reading
+    calls mirror-symmetric about that axis; what hangs above the band (a bail) is not mirrored."""
+    bb = np.asarray(man.bounding_box())
+    y0 = bb[1]
+    h = half_height or (bb[3] - bb[0]) / 2
+    band = man.trim_by_plane([0, -1, 0], -(y0 + h))  # keep y ≤ y0 + h
+    mirrored = band.mirror([0, 1, 0]).translate([0, 2 * y0, 0])
+    out = man + mirrored.translate([0, 0.02, 0])  # 0.02 overlap at the seam so the union is one body
+    out = max(out.decompose(), key=lambda b: b.volume())
+    return out, {"mirrored_band_mm": round(h, 2), "seam_y": round(float(y0), 2)}
