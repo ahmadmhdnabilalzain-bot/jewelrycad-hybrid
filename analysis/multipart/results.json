@@ -13,13 +13,13 @@
    }
   },
   "castability_flat": "warn",
-  "clearance_cast_in_place": "pass",
-  "fusing_pairs": 0,
+  "clearance_cast_in_place": "warn",
+  "fusing_pairs": 1,
   "castings": 9,
   "joints": 8,
   "min_joint_gap_mm": 0.349,
   "pair": null,
-  "silhouette_iou": 0.625
+  "silhouette_iou": 0.662
  },
  "CB17": {
   "verdict": {
@@ -110,7 +110,7 @@
   "joints": 0,
   "min_joint_gap_mm": null,
   "pair": null,
-  "silhouette_iou": 0.283
+  "silhouette_iou": 0.265
  },
  "CB23": {
   "verdict": {
