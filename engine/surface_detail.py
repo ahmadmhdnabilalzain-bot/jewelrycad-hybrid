@@ -1161,12 +1161,13 @@ def emboss(face: Face, rings, height: float, embed: float = 0.3, aspect: float =
 def flatten(face: Face, rings=None, fill: float = 0.6, clear: float = 3.0, refine: float = 0.4,
             gap: float = 0.01):
     """Replace the AI's soft version of the face by h, inside `rings` (default the footprint): a cutter
-    clears the soft surface from −fill up, then an exact slab from −fill − 0.05 to h is added back. Their
-    walls are `gap` apart, never coplanar (coplanar faces leave sub-micron slivers an STL breaks on).
+    clears the soft surface from −fill up, then an exact slab from −fill − 0.05 to h is added back. The
+    slab is `gap` wider than the cut, so their walls are never coplanar (coplanar faces leave zero-volume
+    slivers and micro-cavities) and no fin of the old surface stands between them (a narrower slab would).
     Returns (cutters, slabs): apply the slab after the cutter (a retainer)."""
     cs = cross_section(rings or face.footprint)
-    return [_prism(face, cs.offset(-gap, m3d.JoinType.Round), -fill, clear, refine)], \
-        [_prism(face, cs, -fill - 0.05, 0.0, refine)]
+    return [_prism(face, cs, -fill, clear, refine)], \
+        [_prism(face, cs.offset(gap, m3d.JoinType.Round), -fill - 0.05, 0.0, refine)]
 
 
 def milgrain_beads(face: Face, bead_d: float | None = None, inset: float | None = None, rings=None):
@@ -1335,8 +1336,12 @@ def _sample_footprint(face: Face, n: int) -> np.ndarray:
 def apply(mesh: trimesh.Trimesh, settings: list[Setting], tol: float = 1e-3) -> trimesh.Trimesh:
     """seats.apply_settings, then manifold3d simplify at `tol` (1 µm): the warped cutters leave vertices
     closer than float32 resolution, which an STL would collapse into a broken surface."""
-    man = seats.apply_settings(seats.trimesh_to_manifold(mesh), settings)
-    raw = seats.manifold_to_trimesh(man.simplify(tol))
+    man = seats.apply_settings(seats.trimesh_to_manifold(mesh), settings).simplify(tol)
+    # zero-volume shells where a cut wall meets the old surface edge-on: dropped, never shipped
+    parts = [p for p in man.decompose() if abs(p.volume()) > 1e-3]
+    if len(parts) != len(man.decompose()):
+        man = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
+    raw = seats.manifold_to_trimesh(man)
     # zero-area slivers where a cut grazes the surface: an STL reader splits them off as debris
     m = trimesh.Trimesh(raw.vertices, raw.faces, process=True)
     m.update_faces(m.nondegenerate_faces(height=1e-7))

@@ -55,12 +55,11 @@
      "depth": 0.45
     }
    ],
-   "envelope": "upper",
+   "envelope": "median",
    "flatten": {
     "inset_mm": 1.8
    },
-   "relief_absolute": true,
-   "relief_thr_mm": 0.08,
+   "relief_thr_mm": 0.06,
    "reading": "Oval intaglio table: SECRET up the left side and DOORS down the right (glyph tops outward), skull centre, crown above, small crown below, all cut; a black enamel groove frames the table inside the polished bezel."
   },
   "CB08": {

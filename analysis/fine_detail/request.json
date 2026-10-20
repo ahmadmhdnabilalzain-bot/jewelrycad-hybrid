@@ -1,1 +1,1 @@
-{"stages": ["generate", "inspect", "build", "calibrate"], "only": "CB13,CB14,CB08,rg112,stark", "note": "run 4: readings with lettering, flatten regions, refit surface (CB14 from the Tripo cache, 0 credits)"}
+{"stages": ["generate", "build", "calibrate"], "only": "CB13,CB14,CB08,rg112,stark", "note": "run 5: clean flatten (slab 0.01 wider than the cut), CB13 local relief, Stark line centres"}

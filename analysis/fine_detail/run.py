@@ -202,7 +202,9 @@ def build_one(mesh, A, rd):
             if sm.sum() * g.pitch ** 2 < 0.2:
                 print(f"lettering {seg['text']!r}: no strokes in its band", flush=True)
                 continue
-            lay = SD.fit_text(seg["text"], sm, g, seg.get("layout", "arc"), centre=seg.get("centre", centre),
+            # an arc is fitted about the face centre; a line about its own strokes
+            c0 = seg.get("centre", centre if seg.get("layout", "arc") == "arc" else None)
+            lay = SD.fit_text(seg["text"], sm, g, seg.get("layout", "arc"), centre=c0,
                               font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))))
             taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | sm, iterations=int(round(0.25 / g.pitch)))
             layouts.append(lay)
