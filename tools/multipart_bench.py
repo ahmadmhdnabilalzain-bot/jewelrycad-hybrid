@@ -200,6 +200,10 @@ def sculpted_part(cid, work, pr, log):
     head = PT.recentre(head)
     log['sculpted_extents_mm'] = np.round(np.ptp(np.asarray(head.bounding_box()).reshape(2, 3), 0), 2).tolist()
     root = next(p for p in pr['parts'] if p.get('build') == 'sculpted')
+    if root.get('open_back'):  # hollow from the back first, so the pavé holes open into it
+        head, hb = PT.open_back(head, root['open_back'])
+        log['open_back'] = hb
+        mark(cid, f"open back {hb.get('volume_before')} → {hb.get('volume_after')} mm3")
     stones = []
     if root.get('pave'):  # the melted pavé rebuilt by the rules (engine/surface_pave.py)
         pv = root['pave']

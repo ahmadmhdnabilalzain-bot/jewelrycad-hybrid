@@ -149,7 +149,19 @@ def test_hinged_line():
     assert len(link['stones']) == 3
 
 
+def test_open_back():
+    """A solid sculpted head becomes a shell open at the back: one body, walls ≥ the rule, no sealed cavity."""
+    head = m3d.Manifold.sphere(1, 128).scale([6.0, 6.5, 5.5])
+    h, r = PT.open_back(head, 1.2)
+    assert r['hollowed'] and len(h.decompose()) == 1 and h.volume() < 0.6 * head.volume(), r
+    tm = S.manifold_to_trimesh(h)
+    rep, _ = C.analyse(np.asarray(tm.triangles), kind='pendant', scale=1.0, max_points=300_000)
+    assert rep['checks']['print'].get('n_sealed_cavities', 0) == 0 and rep['checks']['thickness']['verdict'] != 'fail', \
+        rep['checks']['thickness']['verdict']
+
+
 def main():
+    test_open_back()
     test_hinged_line()
     test_part_readings_are_valid_specs()
     test_copies()

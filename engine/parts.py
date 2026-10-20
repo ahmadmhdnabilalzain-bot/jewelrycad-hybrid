@@ -943,3 +943,28 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     rep = dict(st.meta.get("report", {}), chips_dropped=chips, stones=len(stones), faces=paved.num_tri(),
                decimated=str(dec.get("decimated", False)))
     return paved, stones, rep
+
+
+# --- 10. Open back (cast heads are shells, not blocks) ---------------------------------------------------
+
+def open_back(man: m3d.Manifold, wall: float = 1.0, pitch: float = SEG_PITCH) -> tuple[m3d.Manifold, dict]:
+    """Hollow a sculpted part from the back, as designers cast figurative heads (CONVENTIONS §1: open backs, no
+    sealed hollow): the core ≥ `wall` inside the surface is carved out from the back face (−Z) up to its front,
+    so every wall keeps ≥ `wall` and the cavity opens to the back. A solid Tripo head is a block: its pavé
+    gave the flow check 41 hot spots (CB17, more than any proven file) and CB16 weighed 70 g of 18k."""
+    occ, lo = voxels(man, pitch)
+    core = ndimage.distance_transform_edt(occ) > wall / pitch
+    cols = core.any(2)
+    if not cols.any():
+        return man, {"hollowed": False}
+    # the opening: a tunnel from the back face to the core, inside the core's footprint shrunk by 2 × wall so the
+    # rim keeps its wall where the back surface curves in
+    foot = ndimage.binary_erosion(cols, iterations=max(1, int(round(2 * wall / pitch))))
+    zmin_core = np.where(cols, np.argmax(core, axis=2), occ.shape[2])
+    k = np.arange(occ.shape[2])[None, None, :]
+    carve = core | (foot[:, :, None] & (k <= zmin_core[:, :, None]))
+    cutter = _boxes(carve, lo, pitch)  # the grid has 2 empty voxels behind the part: the tunnel opens through
+    out = man - cutter
+    out = max(out.decompose(), key=lambda b: b.volume())
+    return out, {"hollowed": True, "wall": wall, "volume_before": round(man.volume(), 1),
+                 "volume_after": round(out.volume(), 1)}
