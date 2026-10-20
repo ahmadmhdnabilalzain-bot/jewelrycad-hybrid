@@ -890,16 +890,28 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     closed = np.zeros(len(frames), bool)
     if closed_near is not None and len(closed_near):
         closed = cKDTree(np.asarray(closed_near, float)).query(seats_pts)[0] <= closed_r
-    for f, bdp, d, ok_deep, R_i, shut in zip(frames, back_depth, sizes, deep_ok, R_loc, closed):
+    # which stones get a cavity, decided for all first: a cavity disc (0.7 pitch) reaches under its
+    # neighbours, so next to a stone whose back stays closed (a thin tile, a kept-closed spot) or whose seat
+    # plane sits more than 0.2 off its own, it shrinks to half a pitch and never eats that stone's skin
+    cav = np.array([back == "open" and not shut and skin + 0.05 < bdp and (bdp <= back_max or ok_deep)
+                    for bdp, ok_deep, shut in zip(back_depth, deep_ok, closed)], bool)
+    cav_r = np.array([SURFACE_RULES["cell_ratio"] * (d + p - D) for d in sizes])
+    if len(frames) > 1:
+        tree_s = cKDTree(seats_pts)
+        for i, nb in enumerate(tree_s.query_ball_point(seats_pts, 1.3 * p)):
+            for j in nb:
+                if j != i and cav[i] and (not cav[j] or abs((seats_pts[j] - seats_pts[i]) @ N[i]) > 0.2):
+                    cav_r[i] = min(cav_r[i], 0.5 * p)
+    for f, bdp, d, R_i, open_i, rcav in zip(frames, back_depth, sizes, R_loc, cav, cav_r):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
             cutters.append(_prism(rc, 0.0, clearance + sd, f))
-        if back == "open" and not shut and skin + 0.05 < bdp and (bdp <= back_max or ok_deep):
+        if open_i:
             # flat cavity top under a curved skin: start it a little deeper so the skin between the
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
-            sag = max(SURFACE_RULES["cavity_sag"], rc * rc / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
-            cutters.append(_prism(rc, -bdp - 0.3, -skin - sag, f))
+            sag = max(SURFACE_RULES["cavity_sag"], rcav * rcav / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
+            cutters.append(_prism(rcav, -bdp - 0.3, -skin - sag, f))
             n_open += 1
             depth = skin + sag + 0.05  # the hole reaches the (sagged) cavity top: no membrane left
         elif bdp <= skin + 0.05:
