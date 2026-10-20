@@ -58,6 +58,15 @@ photo + size + metal
         sanity, before/after renders  →  STL + 1-page PDF report (sizes, weights, stone list)
 ```
 
+**Tooling:**
+- **CadQuery:** exact parametric parts (shank, seat cutters, prongs, bails), built as solids and exported
+  to mesh.
+- **manifold3d:** booleans and union between the AI mesh and the CadQuery parts.
+- **trimesh:** measuring and checks.
+- **Blender (headless):** photo-matched QA renders, previews, and voxel remeshing of AI output.
+
+Everything runs on Ubicloud.
+
 What deliberately stays out (the factory does it): sprue trees and print supports. Optional later: we
 already measured the designer sprue rules from file 122.
 
