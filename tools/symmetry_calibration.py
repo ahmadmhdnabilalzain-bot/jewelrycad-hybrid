@@ -134,11 +134,17 @@ def main(argv=None):
     ap.add_argument('--out', default=str(ROOT / 'analysis' / 'symmetry' / 'calibration.json'))
     ap.add_argument('--cast', action='store_true')
     ap.add_argument('--glb', action='append', default=[], help='NAME.glb=READING (mirror|none|polar): a Tripo mesh')
+    ap.add_argument('--only', help='one file name (the workflow runs each file in its own process)')
+    ap.add_argument('--list', action='store_true', help='print the file names of this shard and stop')
     ap.add_argument('--shard', type=int, default=0)
     ap.add_argument('--shards', type=int, default=1)
     a = ap.parse_args(argv)
-    files = sorted({p.name: p for d in a.dirs for p in Path(d).glob('*.stl')}.values(), key=lambda p: p.name)
-    files = files[a.shard::a.shards]
+    files = sorted({p.name: p for d in a.dirs for p in Path(d).rglob('*') if p.suffix.lower() == '.stl'}.values(),
+                   key=lambda p: p.name)
+    files = [p for p in files[a.shard::a.shards] if a.only is None or p.name == a.only]
+    if a.list:
+        print('\n'.join(p.name for p in files))
+        return
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     rows = json.loads(out.read_text()) if out.exists() else []
