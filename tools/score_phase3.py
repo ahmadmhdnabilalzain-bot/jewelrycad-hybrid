@@ -118,13 +118,16 @@ def main():
     ap.add_argument('jobs')
     ap.add_argument('--out', default='phase3/score')
     ap.add_argument('--only')
+    ap.add_argument('--judged', default=str(ROOT / 'analysis' / 'phase3'),
+                    help='folder with the recorded judgments.json + key.json of THESE jobs (a re-run has its own)')
     a = ap.parse_args()
     jobs = Path(a.jobs)
     missing = [h for h in RINGS if not (jobs / h / 'job_report.json').exists()]
     if missing:
         sys.exit(f'blind protocol: jobs missing for {missing}')
     import judge_phase3
-    vis = judge_phase3.verdicts(ROOT / 'analysis' / 'phase3' / 'key.json')
+    judged = Path(a.judged)
+    vis = judge_phase3.verdicts(judged / 'key.json', str(judged / 'judgments.json'))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     rows = []

@@ -88,6 +88,9 @@ FAMILIES = {
     'classic':  dict(w=(2.0, 3.4), t=(1.7, 2.1), bottom=(2.07, 1.76), top=(3.55, 2.30), edge=0.15),
     'wide':     dict(w=(4.0, 6.1), t=(1.4, 1.75), bottom=(5.0, 1.58), top=(5.0, 1.58), edge=0.25),
     'openwork': dict(w=(3.3, 4.0), t=(1.25, 1.6), bottom=(3.6, 1.4), top=(3.6, 1.4), edge=0.15),
+    # pavé shank under a solitaire/halo head: B C12 "pavé seats in band/plate 0.95-1.2 thick" (154/158/168),
+    # 168's halo on a 1.60 x 1.01 band; >= 2.0 wide to carry the melee row
+    'pave':     dict(w=(1.6, 3.4), t=(1.0, 1.2), bottom=(2.0, 1.2), top=(2.6, 1.56), edge=0.10),
 }
 OPENWORK_ARC_MM = 8.0  # solid sizing segment: 7-9 mm of arc (CONVENTIONS §2)
 MIN_T = 1.0            # designer floor for any shank

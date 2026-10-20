@@ -11,6 +11,10 @@ The reader records, per stone group (`design_spec.StoneGroup`):
   (rings: / finger ID, like `size_rel`): `[along]` for a single row, `[along, across]` for a field, and an
   optional third value, the fill fraction of that bounding rectangle for a non-rectangular outline
   (an ellipse is 0.785). Along a curved band, `along` is the arc length on the outer surface.
+A single row of up to ROW_EYE_MAX stones keeps the reader's count too (rubric v5, #98): every stone of a short
+row is visible one by one, and in blind round v4 (UNDERSTANDING_CALIBRATION.md §11.3) the derived count turned
+two correct eye counts of bead-set bars (5, 4) into misses (6, 5), because the reader measured the plate, margin
+included, not edge to edge of the outer stones. The derived count is then only a cross-check in `notes`.
 Halos keep the reader's count. `halo_count` gives the ring `seats.halo_head` (PR #100) would lay, but real halos
 vary in gap and come in stations (H4 is three halos in one group), and the size readings are too coarse for it:
 on the recorded training readings it would have turned rg168's correct 10 into 9 and H4's 42 into 15.
@@ -29,6 +33,7 @@ import design_spec as D
 PAVE_GAP = 0.05
 NOMINAL_ID_MM = 17.3  # the rubric's scale bar: a US 7 finger hole (READING_RUBRIC step 3)
 ROW_H = math.sqrt(3) / 2
+ROW_EYE_MAX = 20  # a single row up to this many stones is counted by eye (rubric v5); longer rows are derived
 
 
 def pitch(stone_d: float, gap: float = PAVE_GAP) -> float:
@@ -102,18 +107,30 @@ def derive(g: D.StoneGroup) -> tuple[int, str] | None:
     return None
 
 
+def eye_counted(g: D.StoneGroup) -> bool:
+    """A single row short enough to count stone by stone: the reader's count stands (rubric v5)."""
+    return bool(g.field_rel) and len(g.field_rel) == 1 and 1 <= g.count <= ROW_EYE_MAX
+
+
 def apply(spec: D.DesignSpec) -> list[str]:
     """Replace read counts by derived ones (in place). Returns one line per changed group, also appended to
-    spec.notes so the reading stays auditable."""
-    lines = []
+    spec.notes so the reading stays auditable. Short single rows keep the eye count; a derived count that
+    disagrees is noted as a cross-check."""
+    lines, checks = [], []
     for g in spec.stones:
         r = derive(g)
         if r is None:
             continue
         n, rule = r
+        if eye_counted(g):
+            if n != g.count:
+                checks.append(f"{g.role} row counted {g.count}, measured {n} ({rule})")
+            continue
         if n != g.count:
             lines.append(f"{g.role} count {g.count} → {n} ({rule})")
             g.count = n
     if lines:
         spec.notes = (spec.notes + " " if spec.notes else "") + "Derived counts: " + "; ".join(lines) + "."
+    if checks:
+        spec.notes = (spec.notes + " " if spec.notes else "") + "Eye counts kept: " + "; ".join(checks) + "."
     return lines

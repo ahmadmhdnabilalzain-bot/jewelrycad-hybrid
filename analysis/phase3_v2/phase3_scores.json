@@ -1,0 +1,292 @@
+{
+ "rows": [
+  {
+   "id": "H1",
+   "status": "partial",
+   "id_ordered_mm": 17.32,
+   "id_delivered_mm": 17.321,
+   "id_error_mm": 0.002,
+   "id_exact": true,
+   "id_designer_mm": 17.336,
+   "castability": "warn",
+   "castable": true,
+   "castability_reasons": {
+    "thickness": [
+     "5 small thin tips/rims (cosmetic)",
+     "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    ],
+    "flow": [
+     "7 masses need their own feeder (0 severe)",
+     "368 abrupt thick-to-thin steps"
+    ],
+    "print": [
+     "features below 0.20 mm (tips/rims below 0.15 print short)",
+     "1 debris triangles/fragments dropped"
+    ]
+   },
+   "band_bottom_section_mm2": 3.41,
+   "weight_g_18k_delivered": 13.26,
+   "weight_g_18k_at_designer_id": 13.27,
+   "weight_g_18k_designer": 11.66,
+   "weight_ratio": 1.138,
+   "weight_ok": true,
+   "design_verdict": "match",
+   "design_match": true,
+   "vision": {
+    "sheet": "Q01",
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    "weighted": 3.3,
+    "judge_verdict": "match",
+    "verdict": "match",
+    "reason": "round bezel centre (seat now opened to the full stone, a clean cone) in a beaded halo on a pave band with side holes, as photographed; the band is narrower than the photo's and its flanks are still blocky",
+    "silhouette_iou": 0.8405
+   },
+   "geometry": {
+    "verdict": "match",
+    "score": 0.8196,
+    "scores": {
+     "silhouette": 0.695,
+     "d2": 0.9179,
+     "proportions": 0.8036,
+     "symmetry": 0.8572,
+     "openwork": 1.0
+    },
+    "notes": []
+   },
+   "chamfer_mm": 0.605,
+   "hausdorff95_mm": 1.593,
+   "f@0.2": 0.202,
+   "precision@0.2": 0.199,
+   "recall@0.2": 0.206,
+   "f@0.5": 0.501,
+   "precision@0.5": 0.471,
+   "recall@0.5": 0.535,
+   "f@1.0": 0.803,
+   "precision@1.0": 0.737,
+   "recall@1.0": 0.882
+  },
+  {
+   "id": "H2",
+   "status": "partial",
+   "id_ordered_mm": 17.32,
+   "id_delivered_mm": 17.32,
+   "id_error_mm": 0.0,
+   "id_exact": true,
+   "id_designer_mm": 17.298,
+   "castability": "warn",
+   "castable": true,
+   "castability_reasons": {
+    "thickness": [
+     "1 small thin tips/rims (cosmetic)"
+    ],
+    "flow": [
+     "1 masses need their own feeder (0 severe)"
+    ],
+    "print": [
+     "features below 0.20 mm (tips/rims below 0.15 print short)",
+     "40 debris triangles/fragments dropped"
+    ]
+   },
+   "band_bottom_section_mm2": 1.273,
+   "weight_g_18k_delivered": 2.37,
+   "weight_g_18k_at_designer_id": 2.37,
+   "weight_g_18k_designer": 2.13,
+   "weight_ratio": 1.114,
+   "weight_ok": true,
+   "design_verdict": "match",
+   "design_match": true,
+   "vision": {
+    "sheet": "Q02",
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 2
+    },
+    "weighted": 3.2,
+    "judge_verdict": "match",
+    "verdict": "match",
+    "reason": "wave band whose two open strands frame an eye-shaped cluster of about 8 stones (unchanged from round 1); band thinner than the photo, prongs and the strand gap softened",
+    "silhouette_iou": 0.4101
+   },
+   "geometry": {
+    "verdict": "partial",
+    "score": 0.738,
+    "scores": {
+     "silhouette": 0.5458,
+     "d2": 0.899,
+     "proportions": 0.7515,
+     "symmetry": 0.8618,
+     "openwork": 1.0
+    },
+    "notes": []
+   },
+   "chamfer_mm": 0.497,
+   "hausdorff95_mm": 1.43,
+   "f@0.2": 0.282,
+   "precision@0.2": 0.291,
+   "recall@0.2": 0.273,
+   "f@0.5": 0.584,
+   "precision@0.5": 0.618,
+   "recall@0.5": 0.553,
+   "f@1.0": 0.868,
+   "precision@1.0": 0.926,
+   "recall@1.0": 0.818
+  },
+  {
+   "id": "H3",
+   "status": "partial",
+   "id_ordered_mm": 17.32,
+   "id_delivered_mm": 17.32,
+   "id_error_mm": 0.001,
+   "id_exact": true,
+   "id_designer_mm": 17.297,
+   "castability": "warn",
+   "castable": true,
+   "castability_reasons": {
+    "thickness": [
+     "7 small thin tips/rims (cosmetic)"
+    ],
+    "flow": [
+     "2 masses need their own feeder (0 severe)",
+     "11 abrupt thick-to-thin steps"
+    ],
+    "print": [
+     "features below 0.20 mm (tips/rims below 0.15 print short)",
+     "31 debris triangles/fragments dropped"
+    ]
+   },
+   "band_bottom_section_mm2": 1.345,
+   "weight_g_18k_delivered": 2.29,
+   "weight_g_18k_at_designer_id": 2.29,
+   "weight_g_18k_designer": 1.98,
+   "weight_ratio": 1.155,
+   "weight_ok": true,
+   "design_verdict": "match",
+   "design_match": true,
+   "vision": {
+    "sheet": "Q04",
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 4,
+     "details": 3
+    },
+    "weighted": 3.7,
+    "judge_verdict": "match",
+    "verdict": "match",
+    "reason": "open bow of interlaced loops with pave on the loops on a thin plain shank (unchanged from round 1); pave distribution across the loops differs slightly",
+    "silhouette_iou": 0.5955
+   },
+   "geometry": {
+    "verdict": "match",
+    "score": 0.8235,
+    "scores": {
+     "silhouette": 0.8356,
+     "d2": 0.9483,
+     "proportions": 0.9394,
+     "symmetry": 0.5976,
+     "openwork": 0.7231
+    },
+    "notes": []
+   },
+   "chamfer_mm": 0.191,
+   "hausdorff95_mm": 0.551,
+   "f@0.2": 0.654,
+   "precision@0.2": 0.645,
+   "recall@0.2": 0.663,
+   "f@0.5": 0.943,
+   "precision@0.5": 0.924,
+   "recall@0.5": 0.963,
+   "f@1.0": 1.0,
+   "precision@1.0": 0.999,
+   "recall@1.0": 1.0
+  },
+  {
+   "id": "H6",
+   "status": "partial",
+   "id_ordered_mm": 17.32,
+   "id_delivered_mm": 17.319,
+   "id_error_mm": -0.001,
+   "id_exact": true,
+   "id_designer_mm": 15.684,
+   "castability": "warn",
+   "castable": true,
+   "castability_reasons": {
+    "thickness": [
+     "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    ],
+    "flow": [
+     "4 masses need their own feeder (2 severe)",
+     "118 abrupt thick-to-thin steps"
+    ]
+   },
+   "band_bottom_section_mm2": 2.207,
+   "weight_g_18k_delivered": 5.46,
+   "weight_g_18k_at_designer_id": 5.29,
+   "weight_g_18k_designer": 4.18,
+   "weight_ratio": 1.266,
+   "weight_ok": false,
+   "design_verdict": "partial",
+   "design_match": false,
+   "vision": {
+    "sheet": "Q03",
+    "scores": {
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    "weighted": 3.75,
+    "judge_verdict": "match",
+    "verdict": "match",
+    "reason": "princess set on point in four claws over a thin pave shank, as photographed; the basket is now open under the stone like the photo's; the photo-matched view is a low angle, the other views agree; basket slightly tall",
+    "silhouette_iou": 0.7135
+   },
+   "geometry": {
+    "verdict": "different",
+    "score": 0.5414,
+    "scores": {
+     "silhouette": 0.7204,
+     "d2": 0.943,
+     "proportions": 0.867,
+     "symmetry": 0.9812,
+     "openwork": 0.0007
+    },
+    "notes": [
+     "openwork differs (0.00)"
+    ]
+   },
+   "chamfer_mm": 0.443,
+   "hausdorff95_mm": 1.643,
+   "f@0.2": 0.352,
+   "precision@0.2": 0.342,
+   "recall@0.2": 0.361,
+   "f@0.5": 0.686,
+   "precision@0.5": 0.674,
+   "recall@0.5": 0.698,
+   "f@1.0": 0.895,
+   "precision@1.0": 0.864,
+   "recall@1.0": 0.927
+  }
+ ],
+ "totals": {
+  "id_exact": 4,
+  "castable": 4,
+  "weight_ok": 3,
+  "design_match": 3
+ }
+}

@@ -304,14 +304,15 @@ def test_spec_vetoes_without_vision():
 
 
 def plate_with_seats(n=6, d=2.0, shape="round", pitch=4.0):
-    """A flat 0.8 mm link with n seat openings cut through (round or square), as a laid-flat cast part."""
+    """A flat 0.8 mm link with n seat openings cut through (round, square or a 2:1 baguette slot), as a laid-flat
+    cast part."""
     import manifold3d as m3d
     w = pitch * n + 2
     plate = m3d.Manifold.cube([w, pitch + 2, 0.8], center=True)
     for i in range(n):
         x = -w / 2 + 1 + pitch / 2 + i * pitch
         cut = (m3d.Manifold.cylinder(2, d / 2, d / 2, 48, center=True) if shape == "round"
-               else m3d.Manifold.cube([d, d, 2], center=True))
+               else m3d.Manifold.cube([d, d / 2 if shape == "slot" else d, 2], center=True))
         plate = plate - cut.translate([x, 0, 0])
     mm = plate.to_mesh()
     return trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts), process=False)
@@ -353,6 +354,39 @@ def test_part_layout_and_seats():
     assert J.judge_design_match(vision=flat, seats=bad).verdict == J.PARTIAL
     assert J.judge_design_match(vision=J.parse_judgment(jd()), laid_flat=True).verdict == J.PARTIAL
     assert J.judge_design_match(vision=J.parse_judgment(jd())).verdict == J.MATCH  # one-piece: unchanged
+
+
+def test_part_types_need_the_same_shape():
+    """#96: links of one size but a different stone shape are different part types (glbr0013 lays out rows of
+    round, heart, emerald, pear and oval links of one size), and the strip shows real, different parts."""
+    links = []
+    for i, shape in enumerate(["round", "round", "slot", "round", "slot"]):
+        lk = plate_with_seats(3, 3.0, shape)
+        lk.apply_translation([i * 17.0, 0, 0])
+        links.append(lk)
+    pts, _ = J.sample_surface(trimesh.util.concatenate(links), 1_000_000)
+    lay = J.part_layout(pts)
+    assert lay.n_parts == 5 and sorted(t["count"] for t in lay.types) == [2, 3], lay.to_json()
+    c, vt = J._pca_frame(pts)
+    q = (pts - c) @ vt.T
+    strip, closes = J.part_closeups(q, np.tile([0.0, 0.0, 1.0], (len(q), 1)), lay, 192)
+    assert sorted(cap for cap, _ in closes) == ["PART A  x2", "PART B  x3"], closes  # slots carry more surface
+    a = J._top_mask(q[lay.labels == lay.types[0]["members"][0]])
+    b = J._top_mask(q[lay.labels == lay.types[1]["members"][0]])
+    assert J._mask_agreement(a, a[::-1, ::-1]) == 1.0 and J._mask_agreement(a, b) < J.PART_SHAPE_MIN
+    tiles = np.asarray(strip).reshape(144, 3, 144, 3)
+    assert not np.array_equal(tiles[:, 0], tiles[:, 1])  # real copies, sampled separately, not one tile pasted
+    # a long part (a ladder of 8 seats, 8.5:1) also gets a zoomed, tilted detail of one end; the 3-seat links do not
+    ladders = []
+    for i in range(3):
+        lk = plate_with_seats(8, 2.0, "square")
+        lk.apply_translation([0, i * 12.0, 0])
+        ladders.append(lk)
+    lp, _ = J.sample_surface(trimesh.util.concatenate(ladders), 600_000)
+    lay2 = J.part_layout(lp)
+    c2, vt2 = J._pca_frame(lp)
+    caps = [cap for cap, _ in J.part_closeups((lp - c2) @ vt2.T, np.tile([0.0, 0.0, 1.0], (len(lp), 1)), lay2, 192)[1]]
+    assert caps == ["PART A  x3", "PART A  detail: one end, tilted 45"], caps
 
 
 def test_rubric_v3_gates():

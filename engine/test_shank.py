@@ -234,3 +234,8 @@ for kind in ('solid', 'cuff', 'hinged'):
     if kind != 'cuff':
         assert abs(inner['id_mm'] - minor) <= 0.05, 'closed oval: inscribed ID = minor axis'
 print('test_shank OK')
+
+# the pave family (#81): designer pave band, exact ID, above the 1.0 floor
+pave = S.make_shank(d7, 'pave')
+assert abs(S.measure_id(pave) - d7) <= 0.05 and pave.is_watertight
+print('pave family ok', round(pave.volume, 1), 'mm3')
