@@ -1,0 +1,945 @@
+{
+ "note": "Blind re-run: scores recorded per anonymised sheet X01..X94 before the X->C mapping or any key was opened. Rubric: engine/judge.RUBRIC.",
+ "judgments": {
+  "X01": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "princess 4-prong solitaire on a pave shank, same head and band"
+  },
+  "X02": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "princess 4-prong basket pendant with V bail, same"
+  },
+  "X03": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 2,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference is an openwork key pendant, candidate a plain square solitaire basket"
+  },
+  "X04": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 2,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference interlocked filigree double hoops, candidate a single twisted-rod hoop"
+  },
+  "X05": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a geometric four-point ring, candidate a key pendant"
+  },
+  "X06": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a 7-stone flower cluster on a wide split band, candidate a thin wire bypass ring with a round cluster head"
+  },
+  "X07": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a six emerald-cut half-eternity band, candidate a figural animal ring"
+  },
+  "X08": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "verdict": "match",
+   "reason": "five stone-set links laid flat, top view shows alternating marquise/round seats like the mixed-cut line bracelet; chain is photo-only"
+  },
+  "X09": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "mermaid embracing a prong-set centre stone with coral prongs and scaled pave shank, same"
+  },
+  "X10": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a mixed-cut line bracelet, candidate interlocked filigree hoop earring"
+  },
+  "X11": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a wolf-emblem signet, candidate a prong-set multi-stone band"
+  },
+  "X12": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "domed filigree flower cocktail ring with paisley side panels and openwork gallery, same"
+  },
+  "X13": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a six-stone bar-top band, candidate an engraved oval signet"
+  },
+  "X14": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "filigree flower drop on a heart connector and hook, same"
+  },
+  "X15": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "slim band with a raised flat bar set with a row of small stones, same"
+  },
+  "X16": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a crossed-rod pendant, candidate a pave segmented ring"
+  },
+  "X17": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "crossover eye-shaped shank around a round halo cluster, same"
+  },
+  "X18": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 4,
+   "proportions": 0,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a domed filigree flower ring, candidate a flat scroll-engraved wide band"
+  },
+  "X19": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a pave-ribbed dome ring, candidate an interlocked hoop earring"
+  },
+  "X20": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a mermaid holding a large stone, candidate a scale-textured signet with an emblem"
+  },
+  "X21": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "key pendant with openwork rosette bow, turned shaft and bit, same"
+  },
+  "X22": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "wide flat band with raised rims and a scroll-ornament centre band, same"
+  },
+  "X23": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 2,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a crossed-rod pendant, candidate a key pendant"
+  },
+  "X24": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 4,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference scale-textured signets, candidate a domed filigree flower ring"
+  },
+  "X25": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a key pendant, candidate a scale-textured signet ring"
+  },
+  "X26": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a princess-cut box-set tennis bracelet, candidate mixed marquise/round links"
+  },
+  "X27": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a princess solitaire pendant, candidate a scroll-ornament band"
+  },
+  "X28": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "partial",
+   "reason": "both signets, but reference has an oval top on a scale-textured shank and candidate an octagonal wolf emblem on a plain shank"
+  },
+  "X29": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a domed filigree flower ring, candidate a pear solitaire with a loop gallery"
+  },
+  "X30": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a mixed-cut line bracelet, candidate a cluster bypass ring"
+  },
+  "X31": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an eye-shaped open frame with a grid of tube seats, candidate a four-point geometric flower ring"
+  },
+  "X32": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference scale-textured signets, candidate a six-prong solitaire"
+  },
+  "X33": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "three round halo stations in a row on a chain bracelet, same"
+  },
+  "X34": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "thin wire band with double loop curl and a small bezel stone, same"
+  },
+  "X35": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference six prong-set emerald cuts across the band, candidate a raised bar with a row of small round seats"
+  },
+  "X36": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "curled openwork leaf head with a seven-stone cluster on a thin band, same"
+  },
+  "X37": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a six-prong solitaire on a flat band, candidate an eye-shaped open frame with a seat grid"
+  },
+  "X38": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a scroll-ornament wide band, candidate a pave-ribbed dome ring"
+  },
+  "X39": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a leaf-head cluster on a wire band, candidate a prong-set multi-stone band"
+  },
+  "X40": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a wire loop ring with one bezel stone, candidate a mermaid ring"
+  },
+  "X41": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a panther ring, candidate a solitaire pendant basket"
+  },
+  "X42": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a mermaid ring with a large stone, candidate a crossover halo ring"
+  },
+  "X43": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "round bezel centre in a halo with seat-studded wide shank, same"
+  },
+  "X44": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "oval signet with emblem top on a dragon-scale tapered shank, same"
+  },
+  "X45": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "domed band of pave-set ribs separated by grooves, same"
+  },
+  "X46": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "crouching panther draped over a tapered band with a row of small stones below, same"
+  },
+  "X47": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 1,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a seven-stone cluster on a thin bypass band, candidate a domed filigree flower ring"
+  },
+  "X48": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a thin band with scroll curls and one bezel stone, candidate an eye-shaped frame with a seat grid"
+  },
+  "X49": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a princess solitaire pendant, candidate box-set bracelet links laid flat"
+  },
+  "X50": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a four-point geometric flower on a split pave band, candidate a raised bar band with a row of seats"
+  },
+  "X51": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a four-point geometric flower ring, candidate a scroll-wire ring with a bezel stone"
+  },
+  "X52": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a leaf-head seven-stone cluster, candidate a wire loop ring with one bezel"
+  },
+  "X53": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference interlocked hoop earrings, candidate a leaf-cluster ring"
+  },
+  "X54": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "both thin bands with a curl at the top, but reference has double wire loops and one bezel stone, candidate a single curl beside a seven-stone cluster"
+  },
+  "X55": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an eye-shaped open frame with a seat grid, candidate a pear solitaire with a loop gallery"
+  },
+  "X56": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 4,
+   "verdict": "match",
+   "reason": "square box-set links and box clasp laid flat, same princess tennis bracelet"
+  },
+  "X57": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 4,
+   "verdict": "match",
+   "reason": "bypass band ending in a round seven-stone pave disc and a small bezel, same"
+  },
+  "X58": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an eye-shaped frame with a seat grid, candidate a curl bypass with a seven-stone cluster"
+  },
+  "X59": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "pave heart-loop butterfly on a thin band, same (flat support in the candidate is a print sprue)"
+  },
+  "X60": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "looping ribbon swirl with a row of five stones on a flat band, same"
+  },
+  "X61": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "oval signet with deep swirl engraving on a tapered shank, same"
+  },
+  "X62": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a bar-top band ring, candidate a crossed-rod pendant with bail loop"
+  },
+  "X63": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an eye-shaped frame with a seat grid, candidate a seven-stone flower cluster on a split shank"
+  },
+  "X64": {
+   "piece_type": 4,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference scale-textured signets, candidate a thin wire loop ring"
+  },
+  "X65": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a large pear solitaire with a scroll gallery, candidate an octagonal wolf signet"
+  },
+  "X66": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a crossed-rod pendant, candidate an engraved signet ring"
+  },
+  "X67": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a geometric flower ring, candidate bracelet links laid flat"
+  },
+  "X68": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 1,
+   "details": 1,
+   "verdict": "different",
+   "reason": "both stone line bracelets, but candidate is ~25 uniform prong stations laid flat, not the short centre row of mixed marquise/pear stones on a double chain"
+  },
+  "X69": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a pave butterfly lariat with butterfly drops, candidate a pierced disc pendant on a rope chain"
+  },
+  "X70": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 1,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "both figural wrap rings, but reference is a panther with a stone row, candidate a mermaid holding a centre stone"
+  },
+  "X71": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a looping ribbon with five stones, candidate a four-point geometric flower ring"
+  },
+  "X72": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "bundle of crossed straight rods pinched at the centre with a bail loop, same"
+  },
+  "X73": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "four-point geometric open flower with centre stone over a split band with a stone row, same"
+  },
+  "X74": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a six-prong solitaire on a flat band, candidate a looping ribbon with a stone row"
+  },
+  "X75": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "thin band with scroll-wire curls and one bezel stone, same"
+  },
+  "X76": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "large pear solitaire in a scroll-loop gallery on a wide band, same"
+  },
+  "X77": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "bypass band with a seven-stone flower cluster backed by a curled hood, same"
+  },
+  "X78": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "both thin bands with a round centre cluster, but reference is a bypass with a pave disc and an end bezel, candidate a crossover eye frame with a halo"
+  },
+  "X79": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an engraved signet ring, candidate bracelet links laid flat"
+  },
+  "X80": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an engraved oval signet, candidate a six-prong solitaire"
+  },
+  "X81": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "verdict": "match",
+   "reason": "wavy split band framing an elongated pave cluster, same; the flat plate in the candidate is a build support"
+  },
+  "X82": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "verdict": "match",
+   "reason": "~25 single-stone prong stations with bar links and a box clasp laid flat, consistent with the mixed-cut line bracelet; seat shapes not resolvable"
+  },
+  "X83": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "octagonal wolf-emblem signet with shield side panels, same"
+  },
+  "X84": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 4,
+   "verdict": "match",
+   "reason": "seven-stone flower cluster on a split band with teardrop openings, same"
+  },
+  "X85": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference an eye-shaped frame with a seat grid, candidate a scroll-wire ring with a bezel"
+  },
+  "X86": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 1,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a pave-ribbed dome ring, candidate a panther ring"
+  },
+  "X87": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "partial",
+   "reason": "same seven-stone flower cluster, but reference sits on a plain bypass band with a curled hood, candidate on a split band with teardrop openings"
+  },
+  "X88": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 1,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a crossover eye frame around a round halo, candidate a looping ribbon with a stone row"
+  },
+  "X89": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "two interlocked twisted filigree hoops with a top loop, same (hook is photo-only)"
+  },
+  "X90": {
+   "piece_type": 0,
+   "silhouette": 0,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 0,
+   "details": 0,
+   "verdict": "different",
+   "reason": "reference a flower cluster ring, candidate bracelet links laid flat"
+  },
+  "X91": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "six-prong solitaire head on a flat band like the reference, but the prongs are lumpy, fused and branch-like and the shank pinches under the head"
+  },
+  "X92": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 0,
+   "stone_layout": 0,
+   "proportions": 2,
+   "details": 1,
+   "verdict": "different",
+   "reason": "reference a scroll-wire ring with one bezel, candidate an openwork leaf head with a cluster"
+  },
+  "X93": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "eye-shaped open frame holding a diagonal grid of tube seats on a thin band, same"
+  },
+  "X94": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "verdict": "match",
+   "reason": "six shared-prong rectangular seats across a plain band, same emerald-cut half eternity"
+  }
+ }
+}
