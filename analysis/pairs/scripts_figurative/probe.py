@@ -36,14 +36,14 @@ def load(path, max_faces):
 def frame(m, pts):
     ax = int(np.argmin(m.extents))
     others = [i for i in range(3) if i != ax]
-    P = pts[:, others]
+    P = Pc = pts[:, others]
     if len(sys.argv) > 4 and sys.argv[4] == 'core':
         # ponytail: overhanging head skirts (dragon) intrude into the projection; use only the central 4 mm of width
         wq0 = pts[:, ax] - (pts[:, ax].min() + pts[:, ax].max()) / 2
-        P = P[np.abs(wq0) < 2.0]
+        Pc = P[np.abs(wq0) < 2.0]
     # largest empty circle by grid search around bbox centre
-    tree = cKDTree(P)
-    c0 = (P.min(0) + P.max(0)) / 2
+    tree = cKDTree(Pc)
+    c0 = (Pc.min(0) + Pc.max(0)) / 2
     best = (0, c0)
     for step, span in ((0.5, 8.0), (0.05, 0.6)):
         g = np.arange(-span, span + 1e-9, step)
