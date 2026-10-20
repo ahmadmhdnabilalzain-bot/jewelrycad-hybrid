@@ -5,12 +5,13 @@ whose largest extent is under 8 as cm. A genuine mm stud or charm under 8 mm (a 
 so it weighed 1000× too much and its thickness checks ran on a part ten times too big.
 
 What tells the two apart is the metal itself, not the outline. Under 8 file units, the two readings are:
-  - cm: a piece 8-80 mm across (ring, pendant, earring). Its mean wall, 2·V/A, is 0.3-3 mm, so 0.03-0.3 file units.
-  - mm: a stud, charm or tiny earring under 8 mm. Its mean wall in file units is the wall in mm. A castable piece has
-    walls of at least the designer floors (0.25 filigree, 0.4 pavé plate, 0.8 ear post), and a small solid one is
-    mostly a seat, plate or post: 2·V/A ≥ ~0.35.
-The rule therefore reads cm only when the extent is under 8 AND the mean wall in file units is under WALL_CM_MAX.
-The thresholds come from the training STLs (`tools/units_audit.py`, analysis/UNITS.md).
+  - cm: a piece 8-80 mm across (ring, pendant, earring). Its mean wall 2·V/A is that of real jewelry: 0.18-1.39 mm
+    over all 55 training meshes, so 0.018-0.14 file units (the cm files themselves read 0.09-0.14).
+  - mm: a stud, charm or tiny earring under 8 mm. Its mean wall in file units is the wall in mm, ≥ 0.18 like every
+    real piece (the lightest openwork, 011, reads 0.18; a bezel stud ≈ 0.4; a prong head ≈ 0.37).
+The rule therefore reads cm only when the extent is under 8 AND the mean wall in file units is under WALL_CM_MAX
+(0.16: a cm reading would mean walls < 1.6 mm, a mm reading walls ≥ 0.16 mm). Calibration: `tools/units_audit.py`,
+analysis/UNITS.md.
 
 Engine-built meshes (job, verify, synth) are always in mm: their callers pass scale=1 / units='mm' and never
 reach this rule.
@@ -22,7 +23,7 @@ import sys
 import numpy as np
 
 CM_MAX_EXTENT = 8.0   # CONVENTIONS §1: a file at least this large (file units) is in mm
-WALL_CM_MAX = 0.30    # mean wall 2·V/A in file units: below this a sub-8 file is in cm (calibrated, UNITS.md)
+WALL_CM_MAX = 0.16    # mean wall 2·V/A in file units: below this a sub-8 file is in cm (calibrated, UNITS.md)
 TINY_EXTENT = 2.5     # under this, a mm reading would be a piece < 2.5 mm across: no jewel is that small → cm
 
 

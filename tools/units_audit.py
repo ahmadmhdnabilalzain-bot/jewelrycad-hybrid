@@ -35,12 +35,15 @@ def report(rows):
     ok = [r for r in rows if 'error' not in r]
     changed = [r for r in ok if r['old'] != r['new']]
     cm = [r for r in ok if r['new'] == 10.0]
-    sub8_mm = [r for r in ok if r['extent'] < units.CM_MAX_EXTENT and r['new'] == 1.0]
+    mm = [r for r in ok if r['new'] == 1.0]
+    sub8_mm = [r for r in mm if r['extent'] < units.CM_MAX_EXTENT]
     L = ['# Unit detection audit (engine/units.py, issue #89)', '',
          f'{len(ok)} meshes read ({len(rows) - len(ok)} unreadable). Read as cm: {len(cm)}. '
          f'Decisions changed from the old extent-only rule: {len(changed)}.', '',
-         f'Walls of the cm files (file units): max {max([r["wall"] for r in cm], default=0):.4f}. '
-         f'Smallest wall of a file under 8 read as mm: {min([r["wall"] for r in sub8_mm], default=0):.4f}.', '',
+         f'Mean walls (file units): cm files {min([r["wall"] for r in cm], default=0):.4f}–'
+         f'{max([r["wall"] for r in cm], default=0):.4f}; mm files {min([r["wall"] for r in mm], default=0):.4f}–'
+         f'{max([r["wall"] for r in mm], default=0):.4f}. Files under {units.CM_MAX_EXTENT:g} read as mm: {len(sub8_mm)}. '
+         f'Limit WALL_CM_MAX = {units.WALL_CM_MAX:g}.', '',
          '| file | faces | extent | wall 2V/A | old | new | reason |', '|---|---|---|---|---|---|---|']
     for r in sorted(ok, key=lambda r: r['extent']):
         L.append(f"| {r['file']} | {r['faces']} | {r['extent']:.4g} | {r['wall']:.4g} | ×{r['old']:g} | ×{r['new']:g} "

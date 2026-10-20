@@ -41,6 +41,12 @@ s, why = units.detect(head)
 assert s == 1.0, why
 print('ok mm prong head stays mm:', why)
 
+# a 7 mm open hoop charm of 0.5 mm wire (filigree-light, mean wall ≈ 0.25): still mm
+hoop = trimesh.creation.torus(major_radius=3.25, minor_radius=0.25, major_sections=96, minor_sections=16)
+s, why = units.detect(hoop.triangles)
+assert s == 1.0, why
+print('ok mm wire hoop stays mm:', why)
+
 # a 7 mm charm (a solid star-ish lump) in mm
 charm = trimesh.creation.icosphere(subdivisions=3, radius=3.5)
 charm.apply_scale([1.0, 1.0, 0.35])
@@ -63,8 +69,8 @@ s, why = units.detect(tris(pend, bail))
 assert s == 10.0, why
 print('ok cm pendant read as cm:', why)
 
-# a large cm piece (a 75 mm bangle-size cuff, 2 mm wall) stays cm; anything ≥ 8 file units is mm
-cuff = trimesh.creation.annulus(r_min=3.55, r_max=3.75, height=1.0, sections=256).triangles
+# a large cm piece (a 75 mm bangle-size cuff, 1.2 mm wall) stays cm; anything ≥ 8 file units is mm
+cuff = trimesh.creation.annulus(r_min=3.6, r_max=3.72, height=0.8, sections=256).triangles
 assert units.detect(cuff)[0] == 10.0
 big = trimesh.creation.annulus(r_min=8.5, r_max=10.0, height=3.0, sections=128).triangles
 assert units.detect(big)[0] == 1.0
