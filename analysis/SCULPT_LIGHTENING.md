@@ -8,7 +8,7 @@
   FAIL, a flow FAIL or a sealed cavity. The recommended version may not have more porosity-risk masses than the
   solid figure.
 - **Where 25 % can be removed safely, the lightest version removes it:** CB05 tiger 39.7 %, CB13 signet 27.3 %,
-  CB16 pendant 61.7 %, CB17 earrings 25.8 %, training dragon 41.6 %.
+  CB16 pendant 61.7 %, CB17 earrings 25.8 %, training dragon 41.7 %.
 - Elsewhere the lightest version takes what is there, up to the measured bound: the CB21 cuff 21.7 % of 21.9 %, the
   CB08 signet head 18.7 % of 23.9 %. The thin pieces (CB01, CB02, CB03) and the designer pieces that are already
   open-backed (panther, mermaid) are left essentially as built: less than 7 % of their metal is deeper than the
@@ -22,7 +22,7 @@
 | Self-check | `engine/test_sculpt.py` (synthetic figure ring, open bypass ring, pendant lump) |
 | Hook | `engine/lighten.py` `versions(..., figurative=None)`: a figurative DesignSpec (piece `ring.figurative` / `ring.signet`, head `head.figurative`, style `style.figurative_*`, animal motifs) goes to `sculpt.figure_versions`. `engine/job.py` step 10 already calls `versions` with the spec |
 | Calibration | `analysis/sculpt_lightening/calibrate.py`, `report.py`, `images.py`; raw rows in `sculpt_lightening/results_18k.jsonl`, `results_22k.jsonl` |
-| Inputs | training `panther` (03.stl), `dragon`, `mermaid` from release `training-data-v1`, repaired by `weight_variants/prepare_data.py`; bench figures from release `bench-complex-v1` (`bench_repaired_stl.zip`, the cached Tripo meshes, repaired). No new Tripo credits; the blind holdout was not touched |
+| Inputs | training `panther` (03.stl), `dragon`, `mermaid` from release `training-data-v1`, repaired by `weight_variants/prepare_data.py` (the dragon with the post-#109 `engine/repair.py`); bench figures from release `bench-complex-v1` (`bench_repaired_stl.zip`, the cached Tripo meshes, repaired). No new Tripo credits; the blind holdout was not touched |
 
 ## 1. What designers do, and the rules taken from them
 
@@ -100,7 +100,7 @@ the visible skin. It is counted in voxels, so the smooth level-set cut can remov
 | piece | what | solid 18k g | safe bound | recommended g (saved) | lightest g (saved) | castability solid → rec → lightest | flow (verdict · porosity masses · hot feeders): solid / rec / lightest | lightest method |
 |---|---|---|---|---|---|---|---|---|
 | panther | training panther (open back channel 1.5–2.0, rails 1.0–1.6) | 15.26 | 4.5 % | 15.26 (0.0 %) | 14.65 (3.9 %) | warn → warn → warn | warn · 10 masses · 11 feeders / warn · 10 masses · 11 feeders / warn · 7 masses · 7 feeders | wall 0.8, rail 1.0: scoop 23.8 mm³, hollow 20.0 mm³ (open through the scoop) |
-| dragon | training dragon signet (designer shipped it solid, ≈ 22 g 18k) | 25.05 | 39.6 % | 17.64 (29.6 %) | 14.64 (41.6 %) | fail → fail → fail | warn · 15 masses · 16 feeders / warn · 7 masses · 10 feeders / warn · 3 masses · 4 feeders | wall 0.8, rail 1.0: scoop 684.7 mm³, hollow 37.9 mm³ (open through the scoop) |
+| dragon | training dragon signet (designer shipped it solid, ≈ 22 g 18k) | 25.04 | 39.6 % | 17.59 (29.7 %) | 14.61 (41.7 %) | warn → warn → warn | warn · 16 masses · 18 feeders / warn · 10 masses · 9 feeders / warn · 3 masses · 4 feeders | wall 0.8, rail 1.0: scoop 688.7 mm³, hollow 37.0 mm³ (open through the scoop) |
 | mermaid | training mermaid (sizing segment ≈ 100° + rails, open back) | 10.77 | 0.1 % | 10.77 (0.0 %) | 10.77 (0.0 %) | warn → warn → warn | warn · 11 masses · 15 feeders / warn · 11 masses · 15 feeders / warn · 11 masses · 15 feeders | none |
 | CB01 | Panthère ring, bypass | 13.8 | 6.9 % | 13.8 (0.0 %) | 13.39 (3.0 %) | warn → warn → warn | warn · 4 masses · 5 feeders / warn · 4 masses · 5 feeders / warn · 4 masses · 5 feeders | wall 0.8, rail 1.0: scoop 33.3 mm³ |
 | CB02 | Serpenti Viper, 2 coils | 9.77 | 0.7 % | 9.77 (0.0 %) | 9.75 (0.2 %) | warn → warn → warn | warn · 21 masses · 21 feeders / warn · 21 masses · 21 feeders / warn · 19 masses · 18 feeders | wall 0.8, rail 1.0: scoop 1.5 mm³ |
@@ -116,8 +116,8 @@ the visible skin. It is counted in voxels, so the smooth level-set cut can remov
 
 | Exit condition | Result |
 |---|---|
-| Lightest saves ≥ 25 % where safe | ✅ Met on every figurative piece whose safe bound allows 25 %: CB05 (39.7 %), CB13 (27.3 %), CB16 (61.7 %), dragon (41.6 %); also CB17 (25.8 %, bound 23.1 %). Where the bound is below 25 %, 25 % is not safe at the issue's own 0.8 floor. The lightest version reaches the bound on CB21 (21.7 of 21.9 %) and takes 18.7 of 23.9 % on CB08, where the rest is behind the shoulders and out of sight of the seat |
-| Lightest passes castability | ✅ No version adds a failure. Every lightest version is castability WARN, except the training dragon. Its repaired input already FAILs thickness (the 0.3 scale skin and the repair pockets that PR #109 removes), its flow is WARN, and its versions fail nothing the input does not |
+| Lightest saves ≥ 25 % where safe | ✅ Met on every figurative piece whose safe bound allows 25 %: CB05 (39.7 %), CB13 (27.3 %), CB16 (61.7 %), dragon (41.7 %); also CB17 (25.8 %, bound 23.1 %). Where the bound is below 25 %, 25 % is not safe at the issue's own 0.8 floor. The lightest version reaches the bound on CB21 (21.7 of 21.9 %) and takes 18.7 of 23.9 % on CB08, where the rest is behind the shoulders and out of sight of the seat |
+| Lightest passes castability | ✅ Every lightest version (and every recommended one) is castability WARN, with no FAIL on any check, in 18k and 22k. The training dragon is repaired with `engine/repair.py` after #109. The earlier repair left pockets in it, so its input failed thickness |
 | Recommended has no porosity-risk FAIL | ✅ Flow is WARN on all 12 recommended versions, never FAIL. By rule, none has more porosity-risk masses than its solid figure; CB08, CB13, CB16, CB21 and the dragon have fewer |
 | Not visible from the photo side | ✅ Front, sides and top unchanged (sheets in §3). The cuts open only into the finger seat, a pendant's back or an underside. The lighten.py geometric check passes on every version: min wall ≥ the floor measured off the cavity, visible faces untouched, no new body, no sealed void |
 
@@ -128,19 +128,19 @@ the visible skin. It is counted in voxels, so the smooth level-set cut can remov
   walls under the visible sculpt thinner than 0.8, below what the issue itself allows. On these meshes:
   - CB01's head is already a hollow shell from Tripo, and its band is a 2 mm round wire.
   - CB21 is a 3 × 3 mm wire cuff.
-- **Porosity:** the recommended versions never add risk masses, and some remove them (dragon 15 → 7, CB13 4 → 2,
+- **Porosity:** the recommended versions never add risk masses, and some remove them (dragon 16 → 10, CB13 4 → 2,
   CB08 9 → 5, CB16 13 → 10). The lightest versions trade masses for weight on the open shells: CB16 13 → 16,
   CB17 17 → 25, CB21 6 → 14. Each mass gets its own feeder, which is why flow is WARN, and flow stays under the
-  hot-feeder limit (≤ 18 of 21.85). The dragon's lightest version goes 15 → 3.
-- Hot-feeder counts drop where a solid head becomes an even shell (dragon 16 → 4).
+  hot-feeder limit (≤ 18 of 21.85). The dragon's lightest version goes 16 → 3.
+- Hot-feeder counts drop where a solid head becomes an even shell (dragon 18 → 4).
 
 ### The designer pieces as a calibration
 
 - **Designer already lightened:** the panther (open back channel) and the mermaid (sizing segment + rails, open
   back) get 3.9 % and 0 %. The engine finds the designer's own build already at its lightest, as
   `WEIGHT_VARIANTS.md` reports for these files.
-- **Designer shipped solid:** the dragon. The engine adds what its pair note asks for: a 1.2 roof saves 29.6 %
-  (recommended), a 0.8 skin 41.6 %. The 18k weight goes 25.05 → 17.64 / 14.64 g.
+- **Designer shipped solid:** the dragon. The engine adds what its pair note asks for: a 1.2 roof saves 29.7 %
+  (recommended), a 0.8 skin 41.7 %. The 18k weight goes 25.04 → 17.59 / 14.61 g. In 22k: 28.75 → 23.65 / 19.53 g.
 
 ## 3. Before / after (top row solid, bottom row lightest; views +z, +x, −z, −x, top, bottom; last column a section)
 
@@ -154,14 +154,31 @@ CB16's back and CB13's finger seat show the scoop.
 
 ## 4. 22k (soft gold: walls × 1.36)
 
-KARAT_22K_TABLE
+22k is soft, so `engine/karat.py` scales the figure walls: lightest skin 1.1, rails 1.4; recommended 1.65 / 1.95. The
+safe bound shrinks with it. The 22k bound is measured at the 22k skin.
+
+| piece | what | solid 22k g | safe bound | recommended g (saved) | lightest g (saved) | castability solid → rec → lightest | flow (verdict · porosity masses · hot feeders): solid / rec / lightest | lightest method |
+|---|---|---|---|---|---|---|---|---|
+| dragon | training dragon signet (designer shipped it solid, ≈ 22 g 18k) | 28.75 | 29.3 % | 23.65 (17.7 %) | 19.53 (32.1 %) | warn → warn → warn | warn · 16 masses · 18 feeders / warn · 10 masses · 10 feeders / warn · 3 masses · 5 feeders | wall 1.1, rail 1.4: scoop 509.5 mm³, hollow 51.9 mm³ (open through the scoop) |
+| CB05 | tiger, body as shank | 19.6 | 23.2 % | 16.6 (15.3 %) | 13.88 (29.2 %) | warn → warn → warn | warn · 4 masses · 5 feeders / warn · 1 masses · 2 feeders / warn · 3 masses · 4 feeders | wall 1.1, rail 1.4: scoop 66.2 mm³, hollow 256.1 mm³ (open through the scoop) |
+| CB08 | mermaid signet (head only: shank never shown) | 15.94 | 9.2 % | 15.85 (0.6 %) | 15.1 (5.2 %) | warn → warn → warn | warn · 9 masses · 9 feeders / warn · 7 masses · 7 feeders / warn · 4 masses · 5 feeders | wall 1.1, rail 1.4: scoop 50.2 mm³, hollow 6.7 mm³ (open through the scoop) |
+| CB13 | intaglio signet | 15.91 | 13.4 % | 15.91 (0.0 %) | 14.09 (11.4 %) | warn → warn → warn | warn · 4 masses · 6 feeders / warn · 4 masses · 6 feeders / warn · 1 masses · 2 feeders | wall 1.1, rail 1.4: scoop 111.7 mm³, hollow 10.1 mm³ (open through the scoop) |
+| CB16 | Panthère pendant | 71.58 | 53.5 % | 37.84 (47.1 %) | 29.46 (58.8 %) | warn → warn → warn | warn · 13 masses · 13 feeders / warn · 8 masses · 10 feeders / warn · 15 masses · 16 feeders | wall 1.1, rail 1.4: scoop 1794.3 mm³, hollow 626.4 mm³ (open through the scoop) |
+| CB17 | Panthère tassel earrings (pair) | 21.41 | 13.6 % | 20.33 (5.0 %) | 17.42 (18.6 %) | warn → warn → warn | warn · 17 masses · 10 feeders / warn · 17 masses · 10 feeders / warn · 23 masses · 14 feeders | wall 1.1, rail 1.4: scoop 0.0 mm³, hollow 219.5 mm³ (4 vents Ø1.0) |
+| CB21 | panther-head open cuff | 66.39 | 7.6 % | 64.78 (2.4 %) | 59.2 (10.8 %) | warn → warn → warn | warn · 6 masses · 7 feeders / warn · 5 masses · 8 feeders / warn · 6 masses · 9 feeders | wall 1.1, rail 1.4: scoop 112.5 mm³, hollow 302.5 mm³ (open through the scoop) |
+
+- **Where the 22k bound allows 25 %, the lightest version reaches it:** dragon 32.1 % (bound 29.3 %), CB16 58.8 %
+  (bound 53.5 %), CB05 29.2 % (bound 23.2 %).
+- On the other pieces the thicker 22k skin leaves less than 25 % to take.
+- Every version is castability WARN with flow WARN.
 
 ## 5. Limits and follow-ups
 
 - **Scale:** the bench meshes sit at nominal size (a 24 mm ring envelope), so CB05's bore is 9.7 mm and its grams are
   indicative. In a job the mesh is resized to the ordered size before lightening, and the walls stay in mm.
-- **Dragon thickness FAIL:** it comes from the repaired training file (0.3 skin, repair pockets), not from
-  lightening (PR #109).
+- **Dragon repair:** the training dragon was repaired with the post-#109 `engine/repair.py`. Before #109 the
+  repair pockets made its input, and so every version, FAIL thickness. This was the only castability FAIL in the
+  calibration, and it was not caused by lightening.
 - **Recommended stays solid on thin or pre-hollowed pieces:** CB01, CB02, CB03, the panther and the mermaid. That is
   the right call there.
 - **CB17 recommended stays solid:** every 1.2 / 1.5 candidate added porosity masses on the thin tassels, and the
