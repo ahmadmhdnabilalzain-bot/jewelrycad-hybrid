@@ -73,11 +73,13 @@ def degrade(name: str, rgb: np.ndarray, res: G.GateResult, seed: int) -> Image.I
         return to_img(rgb * 0.06)
     if name == "blown_out":
         return to_img(rgb * 2.5 + 0.1)
-    if name == "cropped":  # the frame cuts through the largest object (one earring of a pair): 45% of it is outside
+    if name == "cropped":  # the frame cuts through the largest object (one earring of a pair) so that 45% of its AREA
+        # is outside: area-weighted, so on a necklace the cut goes through the pendant, not just the thin chain
         lab, k = ndimage.label(res.pre.mask)
         big = 1 + int(np.argmax(ndimage.sum(res.pre.mask, lab, range(1, k + 1)))) if k else 0
-        xs = np.nonzero((lab == big).any(0))[0] if k else np.array([x0, x1 - 1])
-        return im.crop((0, 0, max(8, round(xs.min() + 0.55 * (xs.max() + 1 - xs.min()))), H))
+        cols = np.cumsum((lab == big).sum(0)) if k else np.cumsum(res.pre.mask.sum(0))
+        cut = int(np.searchsorted(cols, 0.55 * cols[-1]))
+        return im.crop((0, 0, max(8, cut), H))
     if name == "hand":  # a smooth, softly shaded skin ellipse over the centre of the piece, with slight skin noise
         yy, xx = np.mgrid[0:H, 0:W]
         cy, cx = (y0 + y1) / 2, (x0 + x1) / 2
