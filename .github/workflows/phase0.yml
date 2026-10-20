@@ -1,6 +1,8 @@
 # Phase 0: image-to-3D quality ceiling on the 7 blind holdout photos (PLAN.md).
 # generate: photos only → Tripo → GLBs stored on release "phase0-tripo" (reruns skip existing GLBs, no credit waste).
 # score:    only after all 7 GLBs exist → downloads the sealed targets → scores + overlays onto the same release.
+# score-parts: Phase 4 part-level check. Only after the engine's H4/H5/H7 cast parts are on release phase4-nonring
+#           (analysis/phase4/holdout_generate.py) → downloads the sealed targets → tools/score_parts.py.
 name: phase0
 
 on:
@@ -9,7 +11,7 @@ on:
       stage:
         description: generate or score
         type: choice
-        options: [probe, generate, score]
+        options: [probe, generate, score, score-parts]
         default: probe
       only:
         description: optional single design, e.g. H1
@@ -99,4 +101,27 @@ jobs:
           print('| id | chamfer mm | F@0.2 | F@0.5 | F@1.0 | AI tris | watertight |\n|---|---|---|---|---|---|---|')
           for r in rows:
               print(f"| {r['id']} | {r['chamfer_mm']} | {r['f@0.2']} | {r['f@0.5']} | {r['f@1.0']} | {r['ai_triangles']} | {r['ai_watertight']} |")
+          EOF
+
+      - name: Score cast parts (Phase 4; reveals sealed targets)
+        if: inputs.stage == 'score-parts'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p phase4/generated
+          gh release download phase4-nonring -p 'H*_cast.stl' -p 'generation.json' -D phase4/generated
+          for h in H4 H5 H7; do test -f "phase4/generated/${h}_cast.stl" || { echo "blind protocol: $h not generated"; exit 1; }; done
+          gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp
+          mkdir -p data/holdout/targets && unzip -q /tmp/holdout_targets.zip -d data/holdout/targets
+          (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
+          uv run python tools/score_parts.py ${ONLY:+--only "$ONLY"} | tee /tmp/parts.jsonl
+          gh release upload phase4-nonring phase4/scores_parts/* --clobber
+          uv run python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          rows = [json.loads(l) for l in open('/tmp/parts.jsonl') if l.startswith('{')]
+          print('| id | parts ours/target | size ×(rms) | volume × | chamfer mm | F@0.5 | F@1.0 | phase 0 chamfer |\n|---|---|---|---|---|---|---|---|')
+          for r in rows:
+              m = r['main_part']
+              print(f"| {r['id']} | {r['ours_parts']}/{r['target_parts']} | {m['size_ratio_rms']} | {m['volume_ratio']} | "
+                    f"{m['shape']['chamfer_mm']} | {m['shape']['f@0.5']} | {m['shape']['f@1.0']} | {r['phase0_whole_piece']['chamfer_mm']} |")
           EOF

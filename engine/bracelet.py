@@ -417,8 +417,8 @@ def _hourglass(waist, mouth, t, n=48) -> m3d.Manifold:
 def station_chain(bar_len: float, length_mm: float, clasp_mm: float = 10.25) -> dict:
     """Chain metadata for a fixed cast bar or station part (chains are bought, never cast)."""
     per = (length_mm - bar_len - clasp_mm) / 2
-    return {"item": "chain (bought)", "per_side_mm": round(per, 1), "pieces": 2, "clasp": f"lobster {clasp_mm} mm",
-            "ordered_length_mm": length_mm}
+    return {"item": "chain (bought)", "spec": f"2 × {per:.1f} mm (bar {bar_len:.1f} + lobster {clasp_mm} for "
+            f"{length_mm:.1f} mm)", "per_side_mm": round(per, 1), "qty": 2, "ordered_length_mm": length_mm}
 
 
 # --- Bangles and cuffs ------------------------------------------------------------------------------------
