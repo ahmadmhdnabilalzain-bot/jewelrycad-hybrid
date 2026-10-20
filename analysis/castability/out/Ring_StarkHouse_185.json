@@ -1,6 +1,6 @@
 {
  "file": "release:extracted/dog-necklet20230301-31845-fk9jao/enbo/dog-necklet/Ring_StarkHouse_185.stl",
- "units": "cm\u2192mm (max extent < 8)",
+ "units": "cm\u2192mm (max extent 2.32 < 2.5: too small for mm)",
  "input_faces": 386420,
  "degenerate_faces": 3,
  "repair": {
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 9,
-  "seconds": 1.8
+  "seconds": 2.4
  },
  "kind": "ring",
  "bbox_mm": [
@@ -68,9 +68,17 @@
     "bottom_direction_deg": 202.5,
     "thickness_mm": 1.513,
     "width_mm": 5.86,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "warn",
+   "reasons": [
+    "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {
+    "shank_solid": 1.513
+   },
    "locations": [
     {
      "centre": [
@@ -123,10 +131,33 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "291 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 1
+   },
    "cells": 17521,
    "cell_mm": 0.3,
    "parts": 9,
    "hot_spot_sprues_max_per_part": 1,
+   "hot_spot_grid": {
+    "median": 1.0,
+    "min": 1,
+    "max": 1,
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
    "isolated_masses": [],
    "n_isolated_masses": 0,
    "n_porosity_risk": 0,
@@ -414,6 +445,7 @@
    "reasons": [
     "4 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -429,6 +461,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -460,5 +497,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 14.8
+ "extremes": {
+  "thickness.shank_solid": 1.513,
+  "flow.hot_feeders": 1
+ },
+ "seconds": 17.2
 }

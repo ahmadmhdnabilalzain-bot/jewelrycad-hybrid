@@ -274,7 +274,9 @@
      "body": 4
     }
    ],
-   "n_suggested_sprues": 9
+   "n_suggested_sprues": 9,
+   "hot_feeder_limit": 21.849999999999998,
+   "reasons": []
   },
   "print": {
    "verdict": "pass",
@@ -353,7 +355,8 @@
      "below": "engine floor"
     }
    ],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.0 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.0 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314
   },
   "weight": {
    "verdict": "pass",

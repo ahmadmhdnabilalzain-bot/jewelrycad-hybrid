@@ -1,6 +1,6 @@
 {
  "file": "release:extracted/14k-gold-five-stone-bar-ring-ready-for-printable-3d20260905-1-2h8fcr/PhamHan/14k-gold-five-stone-bar-ring-ready-for-printable-3d-model-free-3d-print-mo/Five-Stone Bar Ring - Ready for printable - 3D Model.stl",
- "units": "mm",
+ "units": "mm (max extent 21.2 \u2265 8)",
  "input_faces": 21780,
  "degenerate_faces": 0,
  "repair": {
@@ -68,18 +68,48 @@
     "bottom_direction_deg": 242.5,
     "thickness_mm": 1.713,
     "width_mm": 2.65,
-    "verdict": "pass"
+    "verdict": "pass",
+    "fail_floor_mm": 0.7897,
+    "proven_ref": "Ring008A1 0.929"
    },
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {
+    "shank_solid": 1.713
+   },
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "1 masses need their own feeder (0 severe)",
+    "108 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 6132,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 3,
+    "counts": [
+     2,
+     3,
+     3,
+     2,
+     3,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -251,6 +281,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -266,6 +297,11 @@
   },
   "clearance": {
    "verdict": "pass",
+   "reasons": [],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -297,5 +333,9 @@
   }
  },
  "verdict": "warn",
- "seconds": 7.0
+ "extremes": {
+  "thickness.shank_solid": 1.713,
+  "flow.hot_feeders": 2
+ },
+ "seconds": 6.6
 }

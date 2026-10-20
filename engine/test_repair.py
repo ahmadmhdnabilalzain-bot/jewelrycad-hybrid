@@ -77,6 +77,10 @@ assert drop_floor_sheets(a)[1] == []
 # 6. Only closed 2-manifolds reach manifold3d (it can segfault rejecting open shells: 03.stl, #93)
 assert is_closed_2manifold(a.faces) and is_closed_2manifold(a.faces[:, ::-1])  # inside-out is still closed
 assert not is_closed_2manifold(a.faces[:-1]) and not is_closed_2manifold(np.vstack([a.faces, a.faces[:1]]))
+assert is_closed_2manifold(np.vstack([a.faces, a.faces + len(a.vertices)]))  # two closed shells
+shared = np.vstack([a.faces, a.faces[:, ::-1]])  # every edge used twice each way: manifold3d accepts it (empty)
+assert is_closed_2manifold(shared)
+assert to_manifold(trimesh.Trimesh(a.vertices, shared, process=False)).status().name == 'NoError'
 assert not is_closed_2manifold(np.vstack([a.faces[:-1], [[0, 0, 1]]]))
 assert _ok(to_manifold(a)) and not _ok(to_manifold(half))
 

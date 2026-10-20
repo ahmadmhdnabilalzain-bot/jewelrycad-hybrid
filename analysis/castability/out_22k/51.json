@@ -80,7 +80,9 @@
      "thickness_mm": 0.065,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -105,7 +107,9 @@
      "thickness_mm": 0.067,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -873,7 +877,9 @@
      "body": 4
     }
    ],
-   "n_suggested_sprues": 47
+   "n_suggested_sprues": 47,
+   "hot_feeder_limit": 21.849999999999998,
+   "reasons": []
   },
   "print": {
    "verdict": "warn",
@@ -1184,7 +1190,8 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 8.6 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 8.6 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314
   },
   "weight": {
    "verdict": "pass",
