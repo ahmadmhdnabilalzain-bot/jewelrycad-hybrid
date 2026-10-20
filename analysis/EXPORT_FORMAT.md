@@ -8,7 +8,8 @@ Ubicloud workflow `.github/workflows/export-examples.yml`, which re-runs wheneve
 
 | File | What it is |
 |---|---|
-| `<stem>_metal.stl` | The cast part. Binary STL in mm, exactly the metal mesh passed in. No stones, no sprues, no supports. |
+| `<style>_<part>_US<size>_<karat><colour>_v<rev>_mm.stl` | The cast part, e.g. `JC1042_ring_US7_22Y_v1_mm.stl` (`export.naming` in `engine_defaults.yaml`). Binary STL in mm, true size (scale 1.000), the metal mesh passed in (decimated to 300k faces only above the 1M-face / 50 MB cap). No stones, no sprues, no supports. With `meta['shrink_factor']` (on request, e.g. 1.02) this file only is scaled and the name gets `_shrink1.020`. |
+| `…_light_mm.stl` | The same part at ≤ 100k faces, for upload forms of about 5 MB (S4 3D, web bureaus). |
 | `<stem>.3dm` | Rhino 7/8 file (written as version 8): the metal plus gem solids in their seats, on layers. |
 | `<stem>_spec.pdf` | A one-page A4 factory spec sheet. |
 | `previews/{top,front,side,iso}.png` | Simple flat-shaded orthographic previews, 600 px. The Blender renders replace these later. |
@@ -32,8 +33,8 @@ Coordinate convention (same as the training STLs): mm, finger axis = **Y**, head
 
 - **User text** (Rhino *Properties → Attribute User Text*):
   - Metal object, and the same keys as **document user text**: `design`, `units`, `metal`, `volume_mm3`,
-    `watertight`, `ring_size_us`, `ring_size_eu`, `ring_size_inner_diameter_mm`, and
-    `weight_g_<alloy>` for every alloy below.
+    `watertight`, `stamp`, `scale_applied`, `scale_note`, `ring_size_us`, `ring_size_eu`,
+    `ring_size_inner_diameter_mm`, and `weight_g_<metal>` for the ordered metal plus 22k/21k/18k/14k yellow.
   - Each stone: `shape`, `size_mm`, `setting`, `material`, `carat_est`, `index`.
   - Each exact part: `source` and, when written, `exact_step` (the sidecar filename).
 
@@ -98,14 +99,28 @@ The AI-made visible surfaces are mesh in every case (PLAN §2).
   trimesh signed volume.
 - **Weight:** volume × density, with no casting loss or sprues:
 
-  | Alloy key | Label | g/cm³ |
+  Densities are read from `knowledge/expert/gold_production/engine_defaults.yaml` (`metals:`), never copied
+  (founder rule #38: always gold). The order defaults to `gold_18k_yellow` when `meta['metal']` is missing. The
+  sheet, 3DM and manifest show the ordered metal (bold) plus 22k, 21k, 18k and 14k yellow, to 0.01 g, with the
+  stamp (`21K 875`):
+
+  | Key | Stamp | g/cm³ |
   |---|---|---|
-  | `gold_24k` | 24k gold | 19.32 |
-  | `gold_18k_yellow` | 18k yellow gold | 15.5 |
-  | `gold_14k_yellow` | 14k yellow gold | 13.1 |
-  | `gold_10k` | 10k gold | 11.5 |
-  | `silver_925` | Silver 925 | 10.36 |
-  | `platinum_950` | Platinum 950 | 20.7 |
+  | `gold_22k_yellow` | 22K 916 | 17.8 |
+  | `gold_21k_yellow` | 21K 875 | 17.06 |
+  | `gold_18k_yellow` (default) | 18K 750 | 15.5 |
+  | `gold_18k_rose` / `gold_18k_white_pd` / `gold_18k_white_ni` | 18K 750 | 15.18 / 16.0 / 14.64 |
+  | `gold_14k_yellow` / `gold_14k_rose` / `gold_14k_white_ni` / `gold_14k_white_pd` | 14K 585 | 13.07 / 13.26 / 12.61 / 14.5 |
+  | `silver_925`, `platinum_950` (on request only, `metals_casting/alloys.csv`) | 925 / PT950 | 10.36 / 20.7 |
+
+- **Spec-sheet fields** (`spec_sheet_fields`): style and revision; ring size with the system named (US/Canada,
+  EU = ISO 8653 circumference) and the inner diameter; karat, fineness and colour; finish (rhodium for white);
+  stamp request plus the mark-area patch; units and scale; part list; stones with **set in wax yes/no**
+  (`Stone.extra['cast_in_place']`).
+- **Casting and hallmark notes:** "True size, no shrink compensation applied (scale 1.000)" (or the requested
+  factor); "all findings and solder at the ordered karat; alloy at or above the mark (no negative tolerance)";
+  a warning when 21k ships to the EU/UK/India (`meta['destination']`), where 875 is not a legal grade; the Pd-white
+  pour temperature; and any `meta['warnings']` (e.g. SOFT_KARAT from castability).
 
 - **Minimum wall:** `meta['min_wall_mm']` from the checks step when one is given. Otherwise it is estimated
   like this:
@@ -132,6 +147,42 @@ The AI-made visible surfaces are mesh in every case (PLAN §2).
   - 14k yellow: 3.08 g. The designer's report gives 2.97 g for 14k white at 12.6 g/cm³, which is the same
     volume.
   - Stones: 5 × round 1.50 mm, 0.065 ct.
+
+## Optional printer profile and STEP/IGES (issue #35)
+
+**The default does not change.** With no `meta['printer']` and no `meta['extra_formats']`, the metal STL, the light
+STL and the manifest are byte-identical to the export before this feature (verified on a synthetic US 7 band: the
+same SHA-256 before and after). The 3DM differs between any two runs anyway (object ids), as it did before.
+
+- **Profiles:** `knowledge/expert/gold_production/printer_profiles.yaml`, loaded by `engine/printers.py`. Each
+  profile has `xy_um`, `layer_um`, `formats`, `max_upload_mb` and the `printers.csv` rows it comes from:
+
+  | profile | XY µm | layer µm | a 2× pixel floor prints features down to |
+  |---|---|---|---|
+  | generic_dlp_50um (default) | 50 | 50 | 0.10 mm |
+  | asiga_max_x27 | 27 | 25 | 0.054 mm |
+  | asiga_pro4k | 62 | 50 | 0.124 mm |
+  | formlabs_form4 | 50 | 25 | 0.10 mm |
+  | formlabs_form3 | 85 | 25 | 0.17 mm |
+  | dws_xfab | 10 | 10 | 0.02 mm |
+  | phrozen_mini8k | 22 | 10 | 0.044 mm |
+  | solidscape_s300 | 5 | 6.35 | 0.01 mm |
+  | mjp_2500w | 21 | 16 | 0.042 mm |
+
+  All `printers.csv` values are search excerpts, so they are approximate.
+- **Pixel check:** the spec sheet always has a "Printer resolution" row: the finest feature (`meta['min_feature_mm']`,
+  else the minimum wall) and "needs a printer with XY ≤ feature/2". With a profile set, a feature under 2× that
+  printer's pixel adds a WARNING to the spec sheet and `manifest.printer.pixel_check`. It is never a failure: the
+  designer floors stand and no castability verdict changes.
+- **Light STL:** the ≤ 100k-face upload copy is always written (as before). With a profile, the manifest records the
+  main STL size and whether it is over the profile's `max_upload_mb` (default 5 MB, the S4 3D upload limit).
+- **STEP / IGES on request** (`meta['extra_formats'] = ['step', 'iges']`, for JewelCAD shops in Hong Kong, Panyu and
+  Surat, and CNC wax milling): `<stl name>.step` (AP214, mm) and `.iges` (5.3, mm, B-Rep faces) at the same scale as the
+  metal STL. They are **mesh-based solids**: one planar face per triangle with shared edges, so the solid is closed
+  exactly when the mesh is (volume equal to the mesh volume). AI-made areas stay faceted; they are not NURBS. To keep
+  the files usable, the mesh is decimated to ≤ 20k triangles first (about 2.5 kB of STEP per triangle: 20k ≈ 50 MB,
+  ~10 s). Exact CadQuery parts keep their own exact STEP sidecars (see "Exact (B-Rep) parts" above).
+- **No supports, orientation or sprues** for any printer: the factory's slicer does that (`export.supports_sprues`).
 
 ## Rhino3dm on Linux / Python 3.13
 `rhino3dm==8.35.0` ships a `cp313` manylinux x86_64 wheel. It installs with `uv add rhino3dm` and needs no

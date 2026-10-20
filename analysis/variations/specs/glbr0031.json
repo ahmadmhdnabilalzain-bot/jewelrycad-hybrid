@@ -1,0 +1,85 @@
+{
+ "source": "training",
+ "photo": "GLBR-0031-01@R-viwe4.png",
+ "photo_sha256": "5b4d0edf46e0572db226e746155cd6e6f09c60f886b2e1281279bbc9cd5546ca",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.tennis",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "front",
+   "copies": 1,
+   "photo_kind": "studio_render"
+  },
+  "styles": [
+   "style.classic"
+  ],
+  "motifs": [],
+  "techniques": [],
+  "stones": [
+   {
+    "role": "station",
+    "shape": "princess",
+    "count": 28,
+    "arrangement": "line",
+    "setting": "prong",
+    "size_rel": null,
+    "size_ref": "link_width",
+    "size_mm_est": 5.0,
+    "setting_detail": "box links, corner prongs",
+    "prongs": 4,
+    "colour": "colourless",
+    "count_visible": null
+   }
+  ],
+  "shank": null,
+  "head": null,
+  "symmetry": "polar",
+  "openwork": false,
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [
+   {
+    "type": "clasp.box",
+    "detail": ""
+   },
+   {
+    "type": "safety_catch",
+    "detail": ""
+   }
+  ],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "confidence": 0.7,
+  "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
+  "schema_version": 1
+ }
+}

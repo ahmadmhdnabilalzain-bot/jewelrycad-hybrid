@@ -1,0 +1,284 @@
+{
+ "file": "release:tripo/H4.glb",
+ "units": "scaled \u00d717.763",
+ "input_faces": 1997078,
+ "degenerate_faces": 0,
+ "repair": {
+  "shells_in": 3,
+  "closed_shells": 8,
+  "holes_capped": 0,
+  "open_shells": 1,
+  "debris_dropped": 652,
+  "inverted_placeholders": 0,
+  "enclosed_inverted_shells": 0,
+  "bodies": 2,
+  "seconds": 28.4
+ },
+ "kind": "bracelet",
+ "bbox_mm": [
+  8.11,
+  0.4,
+  17.4
+ ],
+ "samples": 23956,
+ "checks": {
+  "thickness": {
+   "thickness_mm": {
+    "p1": 0.045,
+    "p5": 0.051,
+    "p50": 0.071,
+    "p95": 0.141,
+    "max": 0.524
+   },
+   "class_area_mm2": {
+    "wire": 33.7,
+    "plate": 8.8
+   },
+   "class_thickness_p5_p50": {
+    "wire": [
+     0.051,
+     0.071
+    ],
+    "plate": [
+     0.05,
+     0.072
+    ]
+   },
+   "thin_area_mm2": {
+    "below_fail": 39.51,
+    "below_warn": 41.2
+   },
+   "plate_below_pave_gauge_mm2": 8.8,
+   "tips_below_fail_floor": 0,
+   "verdict": "fail",
+   "locations": [
+    {
+     "centre": [
+      -4.84,
+      -0.94,
+      6.1
+     ],
+     "bbox_min": [
+      -7.67,
+      -1.13,
+      2.57
+     ],
+     "bbox_max": [
+      -0.65,
+      -0.77,
+      8.67
+     ],
+     "area_mm2": 14.573,
+     "level": "fail",
+     "class": "wire",
+     "role": "tip",
+     "thickness_mm": 0.069,
+     "floor_mm": 0.18,
+     "below": "fail floor",
+     "area_beyond_mm2": 0.03
+    },
+    {
+     "centre": [
+      -5.88,
+      -0.88,
+      -3.92
+     ],
+     "bbox_min": [
+      -8.41,
+      -1.13,
+      -8.7
+     ],
+     "bbox_max": [
+      -0.3,
+      -0.74,
+      1.82
+     ],
+     "area_mm2": 24.935,
+     "level": "fail",
+     "class": "wire",
+     "role": "tip",
+     "thickness_mm": 0.07,
+     "floor_mm": 0.18,
+     "below": "fail floor",
+     "area_beyond_mm2": 0.0
+    }
+   ],
+   "n_locations": 2
+  },
+  "flow": {
+   "verdict": "pass",
+   "cells": 369,
+   "cell_mm": 0.3,
+   "parts": 2,
+   "hot_spot_sprues_max_per_part": 1,
+   "isolated_masses": [],
+   "n_isolated_masses": 0,
+   "n_porosity_risk": 0,
+   "n_severe": 0,
+   "transitions": {
+    "ratio_p99": 3.73,
+    "ratio_max": 7.71,
+    "gradient_p99": 0.85,
+    "abrupt_count": 0,
+    "abrupt_locations": []
+   },
+   "suggested_sprues": [
+    {
+     "point": [
+      -4.027,
+      -0.999,
+      -7.513
+     ],
+     "thickness_mm": 0.082,
+     "reason": "hot spot",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      -7.357,
+      -0.781,
+      0.769
+     ],
+     "thickness_mm": 0.186,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      -0.299,
+      -1.097,
+      8.073
+     ],
+     "thickness_mm": 0.079,
+     "reason": "hot spot",
+     "concealed": false,
+     "body": 1
+    },
+    {
+     "point": [
+      -7.064,
+      -0.808,
+      2.876
+     ],
+     "thickness_mm": 0.242,
+     "reason": "fill length",
+     "concealed": false,
+     "body": 1
+    }
+   ],
+   "n_suggested_sprues": 4
+  },
+  "print": {
+   "verdict": "fail",
+   "reasons": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "open (zero-thickness) surfaces 241.6 mm2 excluded",
+    "652 debris triangles/fragments dropped",
+    "bridges or webs below 0.15 mm do not print"
+   ],
+   "min_feature_locations": [
+    {
+     "centre": [
+      -5.89,
+      -0.88,
+      -3.91
+     ],
+     "bbox_min": [
+      -8.41,
+      -1.13,
+      -8.7
+     ],
+     "bbox_max": [
+      -0.3,
+      -0.74,
+      1.82
+     ],
+     "area_mm2": 24.106,
+     "level": "fail",
+     "role": "tip",
+     "thickness_mm": 0.069
+    },
+    {
+     "centre": [
+      -4.87,
+      -0.94,
+      6.09
+     ],
+     "bbox_min": [
+      -7.67,
+      -1.13,
+      2.57
+     ],
+     "bbox_max": [
+      -0.65,
+      -0.77,
+      8.67
+     ],
+     "area_mm2": 13.957,
+     "level": "fail",
+     "role": "tip",
+     "thickness_mm": 0.068
+    }
+   ],
+   "n_min_feature_locations": 2,
+   "sealed_cavities": [],
+   "n_sealed_cavities": 0,
+   "sealed_cavity_volume_mm3": 0,
+   "islands": [],
+   "n_islands": 0,
+   "nested_shells": [],
+   "open_surfaces": [
+    {
+     "faces": 1802254,
+     "area_mm2": 241.576,
+     "boundary_edges": 0,
+     "nonmanifold_edges": 72,
+     "extent_mm": 17.378,
+     "centre": [
+      2.282,
+      0.01,
+      -0.038
+     ]
+    }
+   ],
+   "open_surface_area_mm2": 241.58,
+   "debris_dropped": 652,
+   "inverted_placeholders_removed": []
+  },
+  "clearance": {
+   "verdict": "pass",
+   "fusing_pairs": [],
+   "n_fusing_pairs": 0,
+   "min_gap_mm": null,
+   "touching_pairs": 0,
+   "prongs": null,
+   "thin_prongs": [],
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 8.8 mm2 (only a problem where stones are set in it)"
+  },
+  "weight": {
+   "verdict": "pass",
+   "volume_mm3": 0.9,
+   "surface_mm2": 42.5,
+   "summed_shell_volume_mm3": 0.9,
+   "shell_overlap_pct": 0.0,
+   "bodies": 2,
+   "grams": {
+    "gold_24k": 0.02,
+    "gold_22k_yellow": 0.02,
+    "gold_18k_yellow": 0.01,
+    "gold_18k_white": 0.01,
+    "gold_14k_yellow": 0.01,
+    "gold_10k_yellow": 0.01,
+    "silver_925": 0.01,
+    "platinum_950": 0.02,
+    "palladium_950": 0.01,
+    "brass": 0.01
+   },
+   "note": "union volume; sacrificial sprues/supports in the file are included"
+  }
+ },
+ "verdict": "fail",
+ "seconds": 30.9
+}

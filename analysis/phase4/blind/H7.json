@@ -1,0 +1,126 @@
+{
+ "id": "H7",
+ "ours_parts": 4,
+ "target_parts": 1,
+ "target_open_shells": 0,
+ "ours_part_volumes": [
+  42.4,
+  42.4,
+  19.5,
+  19.5
+ ],
+ "target_part_volumes": [
+  76.6
+ ],
+ "target_extents_mm": [
+  15.26,
+  17.19,
+  5.85
+ ],
+ "phase0_whole_piece": {
+  "chamfer_mm": 0.98,
+  "f@0.5": 0.25,
+  "f@1.0": 0.5
+ },
+ "main_part": {
+  "ours_extents_mm": [
+   8.55,
+   14.36,
+   17.18
+  ],
+  "target_extents_mm": [
+   5.85,
+   15.26,
+   17.19
+  ],
+  "extent_ratio": [
+   1.461,
+   0.942,
+   1.0
+  ],
+  "size_ratio_rms": 1.144,
+  "volume_ratio": 0.554,
+  "ours_volume_mm3": 42.4,
+  "target_volume_mm3": 76.6,
+  "shape": {
+   "chamfer_mm": 0.757,
+   "hausdorff95_mm": 2.243,
+   "f@0.2": 0.167,
+   "precision@0.2": 0.3,
+   "recall@0.2": 0.116,
+   "f@0.5": 0.372,
+   "precision@0.5": 0.636,
+   "recall@0.5": 0.263,
+   "f@1.0": 0.651,
+   "precision@1.0": 0.928,
+   "recall@1.0": 0.501
+  },
+  "real_size": {
+   "chamfer_mm": 0.633,
+   "hausdorff95_mm": 2.783,
+   "f@0.2": 0.292,
+   "precision@0.2": 0.434,
+   "recall@0.2": 0.221,
+   "f@0.5": 0.614,
+   "precision@0.5": 0.852,
+   "recall@0.5": 0.48,
+   "f@1.0": 0.78,
+   "precision@1.0": 0.954,
+   "recall@1.0": 0.659
+  }
+ },
+ "part_pairs": [
+  {
+   "ours": 0,
+   "target": 0,
+   "extent_ratio": [
+    1.461,
+    0.942,
+    1.0
+   ],
+   "volume_ratio": 0.554,
+   "chamfer_mm": 0.757,
+   "f@0.5": 0.372,
+   "f@1.0": 0.651
+  },
+  {
+   "ours": 1,
+   "target": 0,
+   "extent_ratio": [
+    1.461,
+    0.942,
+    1.0
+   ],
+   "volume_ratio": 0.554,
+   "chamfer_mm": 0.758,
+   "f@0.5": 0.371,
+   "f@1.0": 0.648
+  },
+  {
+   "ours": 2,
+   "target": 0,
+   "extent_ratio": [
+    0.864,
+    0.585,
+    0.535
+   ],
+   "volume_ratio": 0.255,
+   "chamfer_mm": 0.77,
+   "f@0.5": 0.42,
+   "f@1.0": 0.682
+  },
+  {
+   "ours": 3,
+   "target": 0,
+   "extent_ratio": [
+    0.864,
+    0.585,
+    0.535
+   ],
+   "volume_ratio": 0.255,
+   "chamfer_mm": 0.763,
+   "f@0.5": 0.421,
+   "f@1.0": 0.682
+  }
+ ]
+}
