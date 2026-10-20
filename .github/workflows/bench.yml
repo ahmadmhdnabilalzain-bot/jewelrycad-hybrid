@@ -80,7 +80,7 @@ jobs:
             --notes "Complex-design benchmark (ledger #48). Photos from public pages, for internal evaluation only; do not redistribute. See analysis/COMPLEX_BENCHMARK.md."
           mkdir -p "$WORK/photos" "$WORK/tripo" "$WORK/eval"
           assets=$(gh release view "$RELEASE" --json assets -q '.assets[].name')
-          if [ "$STAGE" != fetch ]; then
+          if [ "$STAGE" != fetch ] || { [ -n "$ONLY" ] && echo "$assets" | grep -q '^manifest\.csv$'; }; then
             gh release download "$RELEASE" -p bench_complex_v1.zip -p manifest.csv -D "$WORK"
             unzip -q -o "$WORK/bench_complex_v1.zip" -d "$WORK/photos"
           fi
@@ -102,7 +102,7 @@ jobs:
           mkdir -p /tmp/td/orig && unzip -q /tmp/td/training_originals.zip -d /tmp/td/orig
           find /tmp/td/orig -name '*.zip' -print0 | while IFS= read -r -d '' z; do unzip -qo "$z" -d "${z%.zip}" || true; done
           uv run python tools/bench_complex.py fetch --work "$WORK" --training /tmp/td/orig ${ONLY:+--only "$ONLY"}
-          (cd "$WORK/photos" && zip -q ../bench_complex_v1.zip *)
+          rm -f "$WORK/bench_complex_v1.zip" && (cd "$WORK/photos" && zip -q ../bench_complex_v1.zip *)
           gh release upload "$RELEASE" "$WORK/bench_complex_v1.zip" "$WORK/manifest.csv" "$WORK/fetch_log.json" --clobber
           { echo '| id | category | status | image |'; echo '|---|---|---|---|'
             tail -n +2 "$WORK/manifest.csv" | uv run python -c "import csv,sys; [print(f'| {r[0]} | {r[1]} | {r[-1]} | {r[5][:90]} |') for r in csv.reader(sys.stdin)]"; } >> "$GITHUB_STEP_SUMMARY"

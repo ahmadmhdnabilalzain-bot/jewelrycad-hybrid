@@ -183,9 +183,19 @@ def stage_fetch(a):
                       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8'})
     train = training_hashes(a.training) if a.training else {}
     print(f'{len(train)} training photos hashed')
+    mpath = work / 'manifest.csv'
+    old = {}
+    if a.only and mpath.exists():  # an --only run updates those rows and keeps the rest
+        with open(mpath, encoding='utf-8') as f:
+            old = {r['id']: r for r in csv.DictReader(f)}
+    for cid in a.only or []:
+        for p in photos.glob(f'{cid}.*'):
+            p.unlink()
     rows, log = [], []
     for cid, c in candidates().items():
         if a.only and cid not in a.only:
+            if cid in old:
+                rows.append(old[cid])
             continue
         got = fetch_one(c, photos, s, log)
         row = {k: c.get(k, '') for k in ('id', 'category', 'brand_style', 'why_hard')}
@@ -202,7 +212,7 @@ def stage_fetch(a):
                     row['status'] = 'training_duplicate'
         print(f"{cid}: {row['status']} {row.get('image_url', '')}", flush=True)
         rows.append(row)
-    with open(work / 'manifest.csv', 'w', newline='', encoding='utf-8') as f:
+    with open(mpath, 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, MANIFEST_FIELDS)
         w.writeheader()
         w.writerows(rows)
