@@ -76,8 +76,26 @@ def test_parse_spec_derives_pave_field_count():
     spec = U.parse_spec(_ring([g], notes="flat table fully paved"))
     assert spec.stones[0].count == 90, spec.stones[0].count
     assert spec.notes.startswith("flat table fully paved Derived counts: melee count 60 → 90 (hex field")
-    row = dict(g, arrangement="row", count=3, field_rel=[10.0 / idmm])
-    assert U.parse_spec(_ring([row])).stones[0].count == SC.row_count(10.0, 1.0)
+    row = dict(g, arrangement="row", count=30, field_rel=[40.0 / idmm])
+    assert U.parse_spec(_ring([row])).stones[0].count == SC.row_count(40.0, 1.0) == 38
+
+
+def test_short_row_keeps_the_eye_count():
+    """Rubric v5 (#98): round v4's V11 bar, 5 stones counted one by one; the reader measured the plate (margin
+    included), which derives 6. A short single row keeps the eye count; the measurement is only noted."""
+    g = {"role": "accent", "shape": "round", "count": 5, "arrangement": "row", "setting": "pave",
+         "size_rel": 0.08, "field_rel": [0.46]}
+    assert SC.derive(D.from_dict(_ring([g])).stones[0])[0] == 6
+    spec = U.parse_spec(_ring([g]))
+    assert spec.stones[0].count == 5 and "Eye counts kept: accent row counted 5, measured 6" in spec.notes
+    agree = dict(g, field_rel=[0.38])
+    assert SC.derive(D.from_dict(_ring([agree])).stones[0])[0] == 5
+    assert "Eye counts kept" not in U.parse_spec(_ring([agree])).notes
+    # 21 stones is past ROW_EYE_MAX: derived; a 2-D field is always derived whatever the eye count
+    long = dict(g, count=21, field_rel=[2.07])
+    assert U.parse_spec(_ring([long])).stones[0].count == SC.derive(D.from_dict(_ring([long])).stones[0])[0] == 25
+    field = dict(g, count=5, arrangement="pave_field", field_rel=[0.46, 0.3])
+    assert U.parse_spec(_ring([field])).stones[0].count == SC.derive(D.from_dict(_ring([field])).stones[0])[0] != 5
 
 
 def test_halo_and_unmeasured_groups_keep_the_read_count():
@@ -103,7 +121,7 @@ def test_validation_and_schema():
     assert any("field_rel" in e for e in errs), errs
     stone = D.json_schema()["properties"]["stones"]["items"]
     assert "field_rel" in stone["properties"] and "field_rel" in stone["required"]
-    assert "field_rel" in U.READING_RUBRIC and U.RUBRIC_VERSION >= 3
+    assert "field_rel" in U.READING_RUBRIC and U.RUBRIC_VERSION >= 5
 
 
 if __name__ == "__main__":

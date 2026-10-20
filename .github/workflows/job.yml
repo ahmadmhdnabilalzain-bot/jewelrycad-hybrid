@@ -7,6 +7,8 @@
 #         GLBs (candidates: base, pre, pre-autofix; the job picks by silhouette vs the photo). Photos only.
 # A push that changes analysis/phase3/run.json runs the stage it names, on that branch (a dispatch needs the
 # workflow on main; this lets a PR branch run its blind test on Ubicloud). Same inputs, as JSON; bump "rev" to rerun.
+# results: the release the jobs and scores go to (default phase3-jobs; a re-run such as #81's uses phase3-jobs-v2,
+#          so the first blind round's evidence is kept).
 # score:  ONLY after all four blind jobs are on the release: reveals the sealed targets and compares
 #         (tools/score_phase3.py). The targets are downloaded nowhere else.
 name: job
@@ -80,10 +82,11 @@ jobs:
           python3 - <<'PY'
           import json, os
           d = {'stage': 'probe', 'photo': 'H1', 'us_size': '7', 'karat': '18', 'weight': 'recommended',
-               'stone': 'cz', 'glb': '', 'budget': '40'}
+               'stone': 'cz', 'glb': '', 'budget': '40', 'results': 'phase3-jobs'}
           src = json.load(open('analysis/phase3/run.json')) if os.environ['EVENT'] == 'push' else json.loads(os.environ['INPUTS'] or '{}')
           d.update({k: str(v) for k, v in (src or {}).items() if v is not None and k in d})
           assert d['stage'] in ('probe', 'job', 'blind', 'score'), d['stage']
+          assert d['results'].startswith('phase3-jobs') and d['results'].replace('-', '').isalnum(), d['results']
           ids = ['H1', 'H2', 'H3', 'H6'] if d['stage'] == 'blind' else ['single']
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"stage={d['stage']}\nids={json.dumps(ids)}\nparams={json.dumps(d)}\n")
@@ -129,6 +132,7 @@ jobs:
       matrix:
         id: ${{ fromJSON(needs.setup.outputs.ids) }}
     env:
+      RESULTS: ${{ fromJSON(needs.setup.outputs.params).results }}
       ID: ${{ matrix.id }}
       # passed via env, never interpolated into shell
       PHOTO: ${{ fromJSON(needs.setup.outputs.params).photo }}
@@ -210,6 +214,8 @@ jobs:
     if: needs.setup.outputs.stage == 'score'
     runs-on: ubicloud-standard-8-ubuntu-2204
     timeout-minutes: 90
+    env:
+      RESULTS: ${{ fromJSON(needs.setup.outputs.params).results }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -233,10 +239,12 @@ jobs:
             mkdir -p "phase3/jobs/$h" && unzip -q -o "/tmp/${h}_job.zip" -d "phase3/jobs/$h"
             test -f "phase3/jobs/$h/job_report.json" || { echo "blind protocol: $h job incomplete"; exit 1; }
           done
-          test -f analysis/phase3/judgments.json || { echo "blind protocol: record the vision judgments first"; exit 1; }
+          # the judgments of THESE jobs: analysis/phase3 for phase3-jobs, analysis/phase3_v2 for phase3-jobs-v2
+          JUDGED=analysis/phase3; [ "$RESULTS" = phase3-jobs ] || JUDGED="analysis/phase3_${RESULTS#phase3-jobs-}"
+          test -f "$JUDGED/judgments.json" -a -f "$JUDGED/key.json" || { echo "blind protocol: record the vision judgments in $JUDGED first"; exit 1; }
           gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp --clobber
           mkdir -p data/holdout/targets && unzip -q -o /tmp/holdout_targets.zip -d data/holdout/targets
           (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
-          uv run python tools/score_phase3.py phase3/jobs --out phase3/score
+          uv run python tools/score_phase3.py phase3/jobs --out phase3/score --judged "$JUDGED"
           gh release upload "$RESULTS" phase3/score/* --clobber
           cat phase3/score/PHASE3_TABLE.md >> "$GITHUB_STEP_SUMMARY"

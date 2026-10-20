@@ -1,0 +1,212 @@
+[
+ {
+  "set": "adcad323",
+  "geometry": "source: designer STL",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 9.5
+ },
+ {
+  "set": "cb08",
+  "geometry": "source: cached Tripo GLB",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 67.1
+ },
+ {
+  "set": "cb21",
+  "geometry": "source: cached Tripo GLB",
+  "kind": "bracelet",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 111.8
+ },
+ {
+  "set": "glbr0031",
+  "geometry": "source: designer STL",
+  "kind": "bracelet",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 60.9
+ },
+ {
+  "set": "gpd0006",
+  "geometry": "source: designer STL",
+  "kind": "pendant",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 2.8
+ },
+ {
+  "set": "love_bangle",
+  "geometry": "source: procedural mesh",
+  "kind": "bracelet",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 26.8
+ },
+ {
+  "set": "mermaid",
+  "geometry": "source: cached Tripo GLB",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 78.6
+ },
+ {
+  "set": "quatrefoil",
+  "geometry": "source: procedural mesh",
+  "kind": "pendant",
+  "verdict": "pass",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 15.6
+ },
+ {
+  "set": "r46",
+  "geometry": "source: designer STL",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 18.7
+ },
+ {
+  "set": "rg112",
+  "geometry": "source: designer STL",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 22.3
+ },
+ {
+  "set": "rg168",
+  "geometry": "source: designer STL",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 5.0
+ },
+ {
+  "set": "ring021",
+  "geometry": "source: designer STL",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 18.2
+ },
+ {
+  "set": "scrollband",
+  "geometry": "source: designer STL",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 29.5
+ },
+ {
+  "set": "scrollband",
+  "geometry": "v2: new Tripo GLB",
+  "kind": "ring",
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 93.8
+ }
+]

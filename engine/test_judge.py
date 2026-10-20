@@ -141,7 +141,7 @@ def test_rubric_rules_and_providers():
                 FakeClient.messages.last = req
 
                 class Block:
-                    type, text = "text", json.dumps(jd(motif=3, details=2))
+                    type, text = "text", json.dumps(jd(motif=3, details=3))
 
                 class Resp:
                     stop_reason, content = "end_turn", [Block()]
@@ -247,6 +247,167 @@ def test_combined_verdict_vetoes():
     try:
         J.judge_design_match()
         raise AssertionError("judged with no signal")
+    except ValueError:
+        pass
+
+
+def c_band(r_in, r_out, height, gap_deg=0.0, sections=96):
+    """A band around z; with gap_deg, an open shank (tension ring, cuff) missing that arc at +y."""
+    ang = np.radians(np.linspace(gap_deg / 2, 360 - gap_deg / 2, sections)) + np.pi / 2
+    parts = []
+    for a0, a1 in zip(ang[:-1], ang[1:]):
+        am = (a0 + a1) / 2
+        seg = trimesh.creation.box([r_out - r_in, (r_out + r_in) / 2 * (a1 - a0) * 1.05, height])
+        seg.apply_transform(trimesh.transformations.rotation_matrix(am, [0, 0, 1]))
+        seg.apply_translation([(r_in + r_out) / 2 * np.cos(am), (r_in + r_out) / 2 * np.sin(am), 0])
+        parts.append(seg)
+    return trimesh.util.concatenate(parts)
+
+
+def test_piece_classes_open_rings_and_bangles():
+    # #87: an open tension ring is a ring (it read "other"), a bangle is not a ring (it read "ring")
+    tension = J.geometry_features(c_band(8.65, 10.4, 3.0, gap_deg=40))
+    assert tension.is_ring and tension.piece_class == "ring.open", tension.piece_class
+    assert abs(tension.scale_mm - 17.3) < 1.0, tension.scale_mm
+    bangle = J.geometry_features(c_band(30.0, 33.0, 6.0))
+    assert not bangle.is_ring and bangle.piece_class == "bangle", bangle.piece_class
+    cuff = J.geometry_features(c_band(30.0, 33.0, 12.0, gap_deg=70))
+    assert cuff.piece_class == "cuff", cuff.piece_class
+    assert J.spec_from_features(bangle)["piece_type"] == J.spec_from_features(cuff)["piece_type"] == "bracelet"
+    assert J.spec_from_features(tension)["piece_type"] == "ring"
+    assert J.geometry_features(solitaire()).piece_class == "ring"
+    assert J.geometry_features(pendant()).piece_class == "other"
+    # in arbitrary units (AI output) the ring/bangle split cannot use millimetres: the bore ratio decides
+    assert J.geometry_features(posed(c_band(8.65, 10.4, 3.0, gap_deg=40), 2, scale=0.05)).is_ring
+
+
+def test_spec_vetoes_without_vision():
+    # #87: these pairs scored 0.80-0.94 on geometry and MATCH on spec before the vetoes
+    prong = {"piece_type": "ring", "stone_count": 1, "stone_pattern": "single", "setting_types": ["prong"],
+             "openwork": False, "techniques": [], "shank_style": "shank.plain"}
+    bezel = {**prong, "setting_types": ["bezel"]}
+    shoulders = {**prong, "stone_count": 25, "setting_types": ["pave", "prong"]}
+    assert J.compare_spec(bezel, prong).verdict != J.MATCH
+    assert J.compare_spec(shoulders, prong).verdict != J.MATCH
+    assert J.compare_spec({**prong, "stone_count": 4, "stone_pattern": "row"},
+                          {**prong, "stone_count": 3, "stone_pattern": "row"}).verdict != J.MATCH  # a 4- vs 3-stone bar
+    assert J.compare_spec({**prong, "techniques": ["engraving.groove"]}, prong).verdict != J.MATCH
+    relief = {**prong, "techniques": ["setting.bezel_tube"]}
+    assert J.compare_spec({**relief, "techniques": ["relief.figurative", "setting.bezel_tube"]}, relief).verdict \
+        != J.MATCH  # synth C0305 vs C0289: one technique of two shared
+    assert J.compare_spec({**prong, "shank_style": "shank.tapered"}, prong).scores["shank_style"] == 0.0
+    assert J.compare_spec(dict(prong), prong).verdict == J.MATCH
+    geo = J.FeatureMatch(J.MATCH, 0.9, {"silhouette": 0.9})
+    spec_p = J.compare_spec(bezel, prong)
+    assert J.judge_design_match(geometry=geo, spec=spec_p).verdict == J.PARTIAL  # was MATCH: geometry outvoted spec
+    assert J.judge_design_match(geometry=geo, spec=J.compare_spec(dict(prong), prong)).verdict == J.MATCH
+
+
+def plate_with_seats(n=6, d=2.0, shape="round", pitch=4.0):
+    """A flat 0.8 mm link with n seat openings cut through (round, square or a 2:1 baguette slot), as a laid-flat
+    cast part."""
+    import manifold3d as m3d
+    w = pitch * n + 2
+    plate = m3d.Manifold.cube([w, pitch + 2, 0.8], center=True)
+    for i in range(n):
+        x = -w / 2 + 1 + pitch / 2 + i * pitch
+        cut = (m3d.Manifold.cylinder(2, d / 2, d / 2, 48, center=True) if shape == "round"
+               else m3d.Manifold.cube([d, d / 2 if shape == "slot" else d, 2], center=True))
+        plate = plate - cut.translate([x, 0, 0])
+    mm = plate.to_mesh()
+    return trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts), process=False)
+
+
+def test_part_layout_and_seats():
+    links = []
+    for i in range(5):  # 5 equal links laid out in a row, 3 mm apart
+        lk = plate_with_seats(3, 2.0, "square")
+        lk.apply_translation([i * 17.0, 0, 0])
+        links.append(lk)
+    piece = trimesh.util.concatenate(links)
+    pts, _ = J.sample_surface(piece, 1_500_000)
+    lay = J.part_layout(pts[::5])
+    assert lay.n_parts == 5 and lay.laid_flat, lay.to_json()
+    assert len(lay.types) == 1 and lay.types[0]["count"] == 5, lay.types
+    c, vt = J._pca_frame(pts[::5])
+    strip, closes = J.part_closeups((pts[::5] - c) @ vt.T, np.tile([0.0, 0.0, 1.0], (len(lay.labels), 1)), lay, 192)
+    assert strip.size == (3 * 144, 144) and [cap for cap, _ in closes] == ["PART A  x5"], (strip.size, closes)
+    seats = J.seat_layout(pts)
+    assert seats["applicable"] and seats["count"] == 15, seats
+    assert max(seats["shapes"], key=seats["shapes"].get) == "square", seats
+    good = J.compare_seats(seats, [{"shape": "princess", "count": 15}])
+    assert good.verdict == J.MATCH, good
+    assert J.compare_seats(seats, [{"shape": "marquise", "count": 40}]).verdict == J.DIFFERENT
+    assert J.compare_seats(seats, [{"shape": "round", "count": 15}]).verdict == J.PARTIAL
+    ring_pts, _ = J.sample_surface(solitaire(), 200_000)
+    assert J.part_layout(ring_pts).n_parts == 1 and not J.seat_layout(ring_pts)["applicable"]
+    assert J.compare_seats(J.seat_layout(ring_pts), [{"shape": "round", "count": 1}]) is None
+    assert J.compare_seats(seats, []) is None  # no stones read: openwork openings are not seats
+    assert J.compare_seats(seats, [{"shape": "mixed", "count": 40}]).verdict == J.PARTIAL  # shape unknown
+    # #96: a laid-flat vision MATCH needs geometry to agree
+    flat = J.parse_judgment(jd(parts=[{"part": "link", **{k: 4 for k in J.RUBRIC_CRITERIA}}]))
+    assert J.rubric_verdict(flat) == J.MATCH
+    alone = J.judge_design_match(vision=flat)
+    assert alone.verdict == J.PARTIAL and alone.signals["rules"], alone
+    assert J.judge_design_match(vision=flat, seats=good).verdict == J.MATCH
+    bad = J.compare_seats(seats, [{"shape": "marquise", "count": 40}])
+    assert J.judge_design_match(vision=flat, seats=bad).verdict == J.PARTIAL
+    assert J.judge_design_match(vision=J.parse_judgment(jd()), laid_flat=True).verdict == J.PARTIAL
+    assert J.judge_design_match(vision=J.parse_judgment(jd())).verdict == J.MATCH  # one-piece: unchanged
+
+
+def test_part_types_need_the_same_shape():
+    """#96: links of one size but a different stone shape are different part types (glbr0013 lays out rows of
+    round, heart, emerald, pear and oval links of one size), and the strip shows real, different parts."""
+    links = []
+    for i, shape in enumerate(["round", "round", "slot", "round", "slot"]):
+        lk = plate_with_seats(3, 3.0, shape)
+        lk.apply_translation([i * 17.0, 0, 0])
+        links.append(lk)
+    pts, _ = J.sample_surface(trimesh.util.concatenate(links), 1_000_000)
+    lay = J.part_layout(pts)
+    assert lay.n_parts == 5 and sorted(t["count"] for t in lay.types) == [2, 3], lay.to_json()
+    c, vt = J._pca_frame(pts)
+    q = (pts - c) @ vt.T
+    strip, closes = J.part_closeups(q, np.tile([0.0, 0.0, 1.0], (len(q), 1)), lay, 192)
+    assert sorted(cap for cap, _ in closes) == ["PART A  x2", "PART B  x3"], closes  # slots carry more surface
+    a = J._top_mask(q[lay.labels == lay.types[0]["members"][0]])
+    b = J._top_mask(q[lay.labels == lay.types[1]["members"][0]])
+    assert J._mask_agreement(a, a[::-1, ::-1]) == 1.0 and J._mask_agreement(a, b) < J.PART_SHAPE_MIN
+    tiles = np.asarray(strip).reshape(144, 3, 144, 3)
+    assert not np.array_equal(tiles[:, 0], tiles[:, 1])  # real copies, sampled separately, not one tile pasted
+    # a long part (a ladder of 8 seats, 8.5:1) also gets a zoomed, tilted detail of one end; the 3-seat links do not
+    ladders = []
+    for i in range(3):
+        lk = plate_with_seats(8, 2.0, "square")
+        lk.apply_translation([0, i * 12.0, 0])
+        ladders.append(lk)
+    lp, _ = J.sample_surface(trimesh.util.concatenate(ladders), 600_000)
+    lay2 = J.part_layout(lp)
+    c2, vt2 = J._pca_frame(lp)
+    caps = [cap for cap, _ in J.part_closeups((lp - c2) @ vt2.T, np.tile([0.0, 0.0, 1.0], (len(lp), 1)), lay2, 192)[1]]
+    assert caps == ["PART A  x3", "PART A  detail: one end, tilted 45"], caps
+
+
+def test_rubric_v3_gates():
+    assert J.RUBRIC_VERSION == 3
+    for phrase in ("legibility", "signature", "signature_elements", "PART close-ups", "cropped to one"):
+        assert phrase.lower() in J.RUBRIC.lower(), phrase
+    sch = J.RUBRIC_JSON_SCHEMA
+    assert {"legibility", "signature", "signature_elements"} <= set(sch["required"])
+    assert J.rubric_verdict(J.parse_judgment(jd(legibility=4, signature=4))) == J.MATCH
+    illegible = J.parse_judgment(jd(silhouette=4, motif=3, details=2, legibility=1))  # CB13: 3.5 weighted
+    assert illegible.weighted >= J.RUBRIC_MATCH and J.rubric_verdict(illegible) == J.PARTIAL
+    assert J.rubric_verdict(J.parse_judgment(jd(signature=2))) == J.PARTIAL
+    # two deviations at once (motif one element off AND a detail missing) is PARTIAL; either alone stays MATCH
+    two = jd(silhouette=3, motif=3, stone_layout=4, proportions=3, details=2)  # rg180 vs rg188, 3.10
+    assert J.parse_judgment(two).weighted >= J.RUBRIC_MATCH and J.rubric_verdict(J.parse_judgment(two)) == J.PARTIAL
+    assert J.rubric_verdict(J.parse_judgment(jd(silhouette=3, motif=4, proportions=3, details=2))) == J.MATCH
+    assert J.rubric_verdict(J.parse_judgment(jd(silhouette=3, motif=3, proportions=3, details=3))) == J.MATCH
+    assert J.parse_judgment(jd()).gates == {}  # v1-v2 recordings carry no gates and keep their verdicts
+    try:
+        J.parse_judgment(jd(legibility=6))
+        raise AssertionError("accepted an invalid gate score")
     except ValueError:
         pass
 
