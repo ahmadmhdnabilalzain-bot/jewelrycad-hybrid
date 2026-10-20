@@ -1,0 +1,81 @@
+# Optional per-printer export profiles (issue #35). Used only when a job sets meta['printer'];
+# the default export stays universal (binary STL in mm, 0.005 chord, <= 300k faces: engine_defaults.yaml export.*).
+#
+# xy_um: XY pixel / laser spot / addressability; layer_um: finest layer; formats: what the printer's software opens;
+# max_upload_mb: the upload form limit the light STL is meant for (S4 3D, Turkey: 5 MB; export.mesh note). Printers
+# themselves have no file limit, so 5 MB is the default everywhere.
+# Rule (printer.generic.pixel_floor): detail below about 2 x the XY pixel does not print. A profile only ever adds a
+# WARNING; designer floors (analysis/CONVENTIONS.md) stand and no verdict changes.
+# All printers.csv values are search excerpts (no page could be opened): treat them as approximate.
+default: generic_dlp_50um
+pixel_floor_factor: 2.0
+profiles:
+  generic_dlp_50um:
+    label: Generic jewellery DLP/LCD, 50 µm
+    xy_um: 50
+    layer_um: 50
+    formats: [STL]
+    max_upload_mb: 5
+    rows: [printer.generic.pixel_floor, printer.form4.xy, printer.etec_d4k.xy]
+    note: typical mid-range jewellery DLP; used when the factory's printer is unknown
+  asiga_max_x27:
+    label: Asiga MAX X27
+    xy_um: 27
+    layer_um: 25
+    formats: [STL, SLC]
+    max_upload_mb: 5
+    rows: [printer.asiga_maxx27.xy, printer.asiga_maxx.layer, printer.asiga.input_formats]
+  asiga_pro4k:
+    label: Asiga PRO 4K (jewellery configuration)
+    xy_um: 62
+    layer_um: 50
+    formats: [STL, SLC]
+    max_upload_mb: 5
+    rows: [printer.asiga_pro4k.jewelry, printer.asiga_max.layer, printer.asiga.input_formats]
+    note: layer taken from the Asiga MAX row (no PRO 4K layer row); PRO 4K65 is 46 µm in 4K mode
+  formlabs_form4:
+    label: Formlabs Form 4
+    xy_um: 50
+    layer_um: 25
+    formats: [STL, OBJ, 3MF, STEP, FORM]
+    max_upload_mb: 5
+    rows: [printer.form4.xy, printer.form4.layer, printer.formlabs.input_formats]
+  formlabs_form3:
+    label: Formlabs Form 3/3+
+    xy_um: 85
+    layer_um: 25
+    formats: [STL, OBJ, 3MF, STEP, FORM]
+    max_upload_mb: 5
+    rows: [printer.form3.xy, printer.form3.layer, printer.formlabs.input_formats]
+    note: laser spot (FWHM), the coarsest profile here
+  dws_xfab:
+    label: DWS XFAB 3500 (laser SLA)
+    xy_um: 10
+    layer_um: 10
+    formats: [STL, SLC, 3DM, OBJ, PLY, 3DS]
+    max_upload_mb: 5
+    rows: [printer.dws_xfab3500.xy, printer.dws_xfab3500.layer, printer.dws.software_formats]
+    note: listed XY value, not the laser spot; the 028J spot is 17-22 µm
+  phrozen_mini8k:
+    label: Phrozen Sonic Mini 8K S
+    xy_um: 22
+    layer_um: 10
+    formats: [STL, OBJ]
+    max_upload_mb: 5
+    rows: [printer.phrozen_mini8ks.xy, printer.phrozen_mighty8k.layer, printer.chitubox.input_formats]
+    note: layer from the Mighty 8K row; CHITUBOX Basic opens STL (+OBJ)
+  solidscape_s300:
+    label: Solidscape S300 (wax jetting + milling)
+    xy_um: 5
+    layer_um: 6.35
+    formats: [STL, SLC]
+    max_upload_mb: 5
+    rows: [printer.solidscape.xy, printer.solidscape_s350.layer, printer.solidscape.input_formats]
+    note: 5000 dpi addressability; accuracy is ±127 µm over the first inch (printer.solidscape.accuracy)
+  mjp_2500w:
+    label: 3D Systems ProJet MJP 2500W (wax)
+    xy_um: 21
+    layer_um: 16
+    formats: [STL, OBJ, PLY, IGES, STEP]
+    max_upload_mb: 5
+    rows: [printer.3ds_2500w.xy, printer.3ds_mjpwax.layer, printer.3ds.input_formats]
