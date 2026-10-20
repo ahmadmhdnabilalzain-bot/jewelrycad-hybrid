@@ -88,6 +88,16 @@ expect_fail(gate(photo(ring_mask(cx=1150))), "framing", "cropped")
 pend = (np.hypot(yy - 600, xx - 600) < 160) | ((np.abs(xx - 600) < 4) & (yy < 600))
 r = gate(photo(pend))
 assert r.ok, ("chain off frame", r.reasons, {c.name: c.value for c in r.checks})
+assert {c.name: c.value for c in r.checks}["framing_cut"] < 1.5
+# ...and a lariat cut through its drop: the long oblique chain keeps the edge share and the run small, but the
+# frame cuts a body several strokes thick (calibration run 2's one miss, 12-10013P)
+d = np.abs((yy - 40) * 1150 - (xx - 40) * 560) / np.hypot(1150, 560)
+lariat = ((d < 5) & (xx >= 40) & (xx <= 1190)) | (np.hypot(yy - 600, xx - 1190) < 34)
+r = gate(photo(lariat))
+v = {c.name: c.value for c in r.checks}
+assert v["framing_run"] <= G.MAX_EDGE_RUN and v["framing"] <= G.MAX_EDGE_TOUCH, v
+expect_fail(r, "framing", "lariat cut through its drop")
+assert v["framing_cut"] > 2.5, v
 
 # 8. a hand over the piece: smooth skin, gently shaded
 hand = ((yy - 520) / 230.0) ** 2 + ((xx - 600) / 330.0) ** 2 < 1

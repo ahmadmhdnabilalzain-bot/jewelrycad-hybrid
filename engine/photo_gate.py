@@ -27,7 +27,9 @@ The checks run on the piece mask from engine/preprocess.py, in ORIGINAL photo pi
                more than MAX_OBJECTS is a collection; the view reading's distinct_items > 1 fails (vision tells
                views of one piece from different items, pixels can't)
 - framing      share of the piece outline running along the photo edge, and the widest single cut by one edge
-               relative to the piece's extent along it (the piece is cut off; a chain leaving the frame is not)
+               relative to the piece's extent along it (the piece is cut off; a chain leaving the frame is not),
+               and how thick the piece is where the frame cuts it relative to its typical stroke width (a lariat's
+               long chain makes the bbox tall, so a cut through its drops is short on both measures above)
 - visibility   smooth skin-coloured area covering the piece (a hand or finger over it), plus the view reading's
                occluded_fraction / hidden_key_sides when the understanding step supplies them. Worn on a body is
                NOT a fail by itself: only when the piece is covered or its key sides don't show.
@@ -74,6 +76,8 @@ OBJECT_SHARE = 0.15  # an object counts when its area is at least this share of 
 MAX_EDGE_TOUCH = 0.04  # share of the piece outline lying on the photo edge
 MAX_EDGE_RUN = 0.20  # longest unbroken run on one photo edge / the piece's extent along that edge (a chain
                      # leaving the frame is a thin run; a cut through the piece is a wide one)
+MAX_CUT_THICK = 1.8  # piece thickness at the frame / its median stroke width (real photos ≤ 0.81: a chain
+                     # leaving the frame ≈ 1 stroke; cut-through drops and bodies ≥ 2.55)
 MAX_SKIN_COVER = 0.50  # share of the piece's hull covered by smooth skin
 MAX_OCCLUDED = 0.25  # view reading: share of the piece hidden
 
@@ -187,6 +191,26 @@ def _edge_run(mask: np.ndarray) -> float:
     return best
 
 
+def _cut_thickness(mask: np.ndarray, work: int = 1024) -> float:
+    """Thickness of the piece where the photo edge cuts it, over its median stroke width (both from the distance
+    transform; orientation-free, so an oblique chain still reads ≈ 1). The mask is extended past the frame by
+    edge replication, so the frame itself is not a boundary: a strand leaving the frame stays a strand, a cut
+    body stays as thick as it is. 0 when the piece doesn't touch the edge."""
+    if not (mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any()):
+        return 0.0
+    from skimage.morphology import skeletonize
+    f = max(1, max(mask.shape) // work)
+    m = mask[::f, ::f]
+    pad = max(8, round(0.1 * max(m.shape)))
+    dt = ndimage.distance_transform_edt(np.pad(m, pad, mode="edge"))[pad:-pad, pad:-pad]
+    sk = skeletonize(m)
+    stroke = float(np.median(dt[sk])) if sk.any() else 1.0
+    edge = np.zeros_like(m)
+    edge[0] = edge[-1] = edge[:, 0] = edge[:, -1] = True
+    on = m & edge
+    return float(dt[on].max()) / max(stroke, 1.0) if on.any() else 0.0
+
+
 def _edge_touch(mask: np.ndarray) -> float:
     ys, xs = np.nonzero(mask)
     perim = 2 * ((np.ptp(ys) + 1) + (np.ptp(xs) + 1))
@@ -259,6 +283,9 @@ def check(photo, view: dict | None = None, method: str = "auto", download: bool 
     checks.append(Check("framing", touch <= MAX_EDGE_TOUCH, round(touch, 4), f"outline on photo edge ≤ {MAX_EDGE_TOUCH}", "framing"))
     run = _edge_run(mask)
     checks.append(Check("framing_run", run <= MAX_EDGE_RUN, round(run, 4), f"widest cut by one edge ≤ {MAX_EDGE_RUN}", "framing"))
+    cut = _cut_thickness(mask)
+    checks.append(Check("framing_cut", cut <= MAX_CUT_THICK, round(cut, 3),
+                        f"thickness cut by the frame ≤ {MAX_CUT_THICK} strokes", "framing"))
 
     # visibility: skin over the piece, plus the view reading
     hull = _hull(mask)

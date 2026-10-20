@@ -174,12 +174,12 @@ def report(a):
         L.append(f"- {deg}: failed with `{exp}` **{sum(r['right'] for r in d)}/{len(d)}**")
     L += ["", "## Margins: each check's value on the real photos vs on the degradation aimed at it", "",
           "| check | limit | real photos: worst | degraded: least degraded | degraded caught |", "|---|---|---|---|---|"]
-    worst = {"framing_run": max, "resolution": min, "sharpness": max, "exposure_dark": min, "exposure_bright": max, "single": max,
+    worst = {"framing_cut": max, "framing_run": max, "resolution": min, "sharpness": max, "exposure_dark": min, "exposure_bright": max, "single": max,
              "framing": max, "visibility": max}
     limits = {"resolution": f">= {G.MIN_LONG_PX}", "sharpness": f"<= {G.MAX_BLUR_SIGMA}", "exposure_dark": f"lum >= {G.MIN_MEAN_LUM}",
               "exposure_bright": f"white <= {G.MAX_CLIP_WHITE}", "single": f"<= {G.MAX_OBJECTS}",
-              "framing": f"<= {G.MAX_EDGE_TOUCH}", "framing_run": f"<= {G.MAX_EDGE_RUN}", "visibility": f"skin <= {G.MAX_SKIN_COVER}"}
-    for deg, exp in list(DEGRADATIONS.items()) + [("cropped", "framing_run")]:
+              "framing": f"<= {G.MAX_EDGE_TOUCH}", "framing_run": f"<= {G.MAX_EDGE_RUN}", "framing_cut": f"<= {G.MAX_CUT_THICK}", "visibility": f"skin <= {G.MAX_SKIN_COVER}"}
+    for deg, exp in list(DEGRADATIONS.items()) + [("cropped", "framing_run"), ("cropped", "framing_cut")]:
         vo = [r["values"][exp] for r in orig if exp in r.get("values", {}) and r["values"][exp] is not None]
         vd = [r["values"][exp] for r in degr if r["degradation"] == deg and exp in r.get("values", {})]
         f = worst[exp]
@@ -193,13 +193,13 @@ def report(a):
     L += ["", "## Degraded copies NOT caught with the right reason", ""]
     miss = [r for r in degr if not r["right"]]
     L += [f"- `{r['name']}` {r['degradation']}: ok={r['ok']} reasons={r['reasons']} {r['values']}" for r in miss] or ["- none"]
-    L += ["", "## All real photos", "", "| set | photo | ok | resolution | blur σ | lum | white | objects | edge | edge run | skin |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "## All real photos", "", "| set | photo | ok | resolution | blur σ | lum | white | objects | edge | edge run | edge cut | skin |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in orig:
         v = r.get("values", {})
         L.append(f"| {r['set']} | `{r['name'][-60:]}` | {'✅' if r['ok'] else '❌ ' + ','.join(r['reasons'])} | "
                  f"{v.get('resolution')} | {v.get('sharpness')} | {v.get('exposure_dark')} | {v.get('exposure_bright')} | "
-                 f"{v.get('single')} | {v.get('framing')} | {v.get('framing_run')} | {v.get('visibility')} |")
+                 f"{v.get('single')} | {v.get('framing')} | {v.get('framing_run')} | {v.get('framing_cut')} | {v.get('visibility')} |")
     md = "\n".join(L) + "\n"
     open(os.path.join(a.out, "report.md"), "w").write(md)
     print(md)
