@@ -49,3 +49,4 @@ Status key: ✅ applied · 🔄 in progress · ⏳ planned (phase) · 🔁 stand
 | 35 | 2026-10-20 | During development use Claude sessions (the founder's plan), not the Anthropic API; the API only at launch | 🔁 | README decision log; RecordedVisionProvider |
 | 36 | 2026-10-20 | **Always record the founder's instructions in a ledger, so nothing is missed** | 🔁 | this file |
 | 37 | 2026-10-20 | Keep working without the founder prompting: a **coordinator every 15 minutes** merges finished work and starts follow-ups | 🔁 | `.github/workflows/coordinator.yml` (every 15 min, mechanical) + hourly cloud routine (judgement) |
+| 38 | 2026-10-20 | **Never stop building, never take breaks or pauses, for any reason**; don't worry about plan usage limits | 🔁 | Builder routines A (:20) and B (:40) take the `follow-up` backlog hourly; the hourly coordinator keeps at least 3 tasks queued; the 15-min coordinator merges finished work; parallel cloud agents for unblocked phases |
