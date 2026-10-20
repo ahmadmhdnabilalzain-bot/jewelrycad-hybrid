@@ -87,7 +87,11 @@ live here. Nothing important exists only on someone's laptop.
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
 - ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
   failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
-- 🔄 **In progress:** Phase 1 pipeline (PR #39), Phase 2 understanding (PR #30), weight variants (PR #41),
+- 🔄 **Phase 2 understanding + recommendation** (`engine/design_spec.py`, `understand.py`, `recommend.py`):
+  - Blind readings of the 29 training photos: piece type 100 %, stone count 80 %, setting type 78 %. The exit
+    is not met; rubric v2 awaits a blind round.
+  - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
+- 🔄 **In progress:** Phase 1 pipeline (PR #39), weight variants (PR #41),
   generalization without Tripo spend (PR #61), judge rubric v2 (PR #29), photo-quality gate (PR #65),
   Phase 3b renders (PR #79), castability proven floors (PR #80).
   Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps #67–#78.

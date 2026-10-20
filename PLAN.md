@@ -163,6 +163,11 @@ AI quality:
   - piece type 100%
   - stone count within ±10% for counts ≤ 20
   - setting type ≥ 90%
+- **Status (2026-10-20):** built (`engine/design_spec.py`, `understand.py`, `recommend.py`). The blind readings of
+  the 29 training photos score piece type 100 %, stone count 80 % and setting type 78 %, so the **exit is not met**.
+  The four reading mistakes are now rubric v2, which still needs a fresh blind round. Recommended shank W×T and
+  prong Ø match the designer STLs (median 0.03 / 0.05 / 0.03 mm, in-sample). See
+  `analysis/UNDERSTANDING_CALIBRATION.md`.
 
 ### Phase 3: end-to-end MVP on rings (≈2–3 weeks)
 - Wire steps 1–7 for rings first: most of the data and most of the demand.
