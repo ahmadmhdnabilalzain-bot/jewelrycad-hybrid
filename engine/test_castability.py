@@ -136,3 +136,22 @@ print('ok 0.14 web: thickness warn,', th['reasons'][0])
 rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
 assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
 print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])
+
+# 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
+# every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give
+import json  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+CAL = Path(__file__).resolve().parents[1] / 'analysis' / 'castability'
+for out in (CAL / 'out', CAL / 'out_repaired'):
+    reps = {f.stem: json.loads(f.read_text()) for f in out.glob('*.json') if f.name != 'summary.json'}
+    designer = {k: r['verdict'] for k, r in reps.items() if 'tripo/' not in r.get('file', '')}
+    tripo = {k: r['verdict'] for k, r in reps.items() if 'tripo/' in r.get('file', '')}
+    assert all(v in ('pass', 'warn') for v in designer.values()), {k: v for k, v in designer.items() if v not in ('pass', 'warn')}
+    assert all(v == 'fail' for v in tripo.values()), tripo
+    print(f'ok {out.name}: {len(designer)} designer reports, 0 FAIL; {len(tripo)} raw Tripo, all FAIL')
+r = subprocess.run([sys.executable, str(CAL / 'proven_floors.py'), '--check'], capture_output=True, text=True)
+assert r.returncode == 0, r.stdout + r.stderr
+print('ok', r.stdout.strip())

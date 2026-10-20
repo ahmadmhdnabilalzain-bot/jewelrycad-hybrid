@@ -14,15 +14,19 @@ is its acceptance test: every check was run on **all 47 unique training STLs** (
   - The mermaid ring ships as a `.rar`; it was unpacked with `unar`.
   - `holdout_targets.zip` was never downloaded.
 
-**Result: 0 of 47 proven files fail because of a wrong check.**
+**Result (re-calibration 2026-10-20, issue #66): 0 of 47 proven designer files FAIL; all 7 raw Tripo GLBs
+still FAIL.**
 
 | | PASS | WARN | FAIL |
 |---|---|---|---|
-| Designer files | 4 | 36 | 7 |
+| Designer files | 4 | 43 | **0** |
 | Raw Tripo GLBs | 0 | 0 | 7 |
 
-Every one of the 7 designer FAILs was re-measured and is a real violation of the written rule (§3). None of
-them was fixed by moving a threshold. Each WARN has its reason in the table (§4).
+Founder rule #23 (CONVENTIONS §4): the designer files are production-proven, so their gauges ARE the floor and a
+check that FAILs one is a wrong check. The first calibration FAILed 7 designer files and called them "real
+violations of the written rule". That was the wrong reading; the fix (§2a) derives every fail floor from what
+the proven files contain, per feature class. The 7 former FAILs are now WARNs that name the feature class and
+the proven reference file (§3). Each WARN has its reason in the table (§4).
 
 ## 1. What the checks do
 
@@ -36,6 +40,9 @@ them was fixed by moving a threshold. Each WARN has its reason in the table (§4
 | Clearance | `manifold3d.min_gap` between separate bodies, with the closest sample pair as the location. Bodies that touch (< 5 µm) are treated as one casting. Thin prongs from the thickness map are also reported here, together with the area of sheet below the 0.40 pavé-plate gauge. | Warn < 0.30 (§5 rule), fail < 0.20 (12#10010P fuses at 0.038) |
 | Weight | Union volume (manifold3d) × density for 10 alloys. | 18k Y 15.5, 925 10.36 g/cm³ |
 
+The fail floors in this table are the design floors. §2a lowers each one to the most extreme value a proven
+designer file reaches, minus a margin, wherever a proven file goes below it.
+
 Synthetic acceptance cases are in `engine/test_castability.py`, run by CI in about 30 s, offline:
 
 | Case | Result |
@@ -46,7 +53,10 @@ Synthetic acceptance cases are in `engine/test_castability.py`, run by CI in abo
 | The same inner wall exported with outward normals | WARN, nested shell |
 | Uniform band 1.5 × 3, ID 17 | PASS. Shank 1.515, bore 17.0, 18k weight exact |
 | The same band at 0.9 thick | Shank WARN |
-| Two rings 0.1 mm apart | Clearance FAIL, gap 0.100 at the right place |
+| Two rings 0.1 mm apart | Clearance WARN (fuse into one casting, like proven 20.stl), gap 0.100 at the right place |
+| Two rings 0.02 mm apart | Clearance FAIL: closer than any proven file |
+| A 0.14 web on a block (proven table pinned) | Thickness WARN, names the proven reference (EE1 0.131) |
+| The same web at 0.07 | Thickness FAIL: thinner than every proven web |
 | Two rings 0.5 mm apart | PASS |
 | cm file | Read as cm |
 
@@ -75,9 +85,62 @@ Synthetic acceptance cases are in `engine/test_castability.py`, run by CI in abo
 10. **Inverted stone placeholders are removed, not read as cavities** (03: Ø1.9 × 0.25 disc). This is
     CONVENTIONS §7.7.
 11. **Clearance band.** The §5 rule (≥ 0.3) warns. Fusing (< 0.20) fails. The GLBR-0013 links measure 0.290:
-    designed 0.3 minus tessellation.
+    designed 0.3 minus tessellation. (Superseded by §2a: a gap fails only when closer than any proven file.)
 
-## 3. The seven designer FAILs: re-measured, real, documented
+## 2a. Proven floors (issue #66, founder rule #23)
+
+The first calibration kept FAILs on designer files whose thin features were confirmed by a second method (§3).
+They are real measurements, but the files cast: the measurements describe what production-proven metal looks
+like, so they belong to the floor.
+
+- **`engine/castability_proven.json`** holds, per graded feature class, the most extreme value any proven file
+  reaches and the file it comes from. `analysis/castability/proven_floors.py` generates it from each report's
+  `extremes`, which `castability.analyse` measures independently of the floors. Both `out/` (raw files) and
+  `out_repaired/` (the same files after `engine/repair.py`, as the Phase 1 pipeline sees them) count.
+  `proven_floors.py --check` fails when the committed table is stale.
+- **Feature classes:** thin **webs** (dead-end patches ≥ 2 mm² below the design fail floor) and **bridges**
+  (patches the rest of the part feeds through) per medial class: wire = filigree strand, plate = hollow-link
+  wall / bangle skin, structural, prong, shank zone. Also: print minimum feature (webs, bridges), solid shank,
+  fusing gap between separate parts, hot-spot feeders per part, sealed micro-cavity.
+- **FAIL** only beyond every proven file: thinner or closer than 85 % of the most extreme proven value
+  (`PROVEN_MARGIN` 0.15), a web 1.5× larger than the largest proven one (`PROVEN_AREA_FACTOR`), more than 115 %
+  of the most hot-spot feeders, or a feature no proven file has at all (a thin bridge, a sealed cavity
+  ≥ 0.01 mm³, no closed solid). Wire and plate share their proven entries when one has none, because the medial
+  classifier flickers between them on flat ribbons (§2.5, §2.8).
+- **Proven extremes only relax a written floor, never tighten it:** the fail floor is the lower of the design
+  floor (§1) and the proven value minus the margin.
+- **WARN reasons name the class and the reference file**, e.g. `14 plate webs below 0.18 (min 0.131 mm),
+  within the proven range of dragon 0.117`, or `2 gaps, min 0.0369 mm: the parts fuse into one casting, as in
+  the proven file 20 0.0369; open to >= 0.3 if they must move`.
+- **Karat:** the 21k/22k minimums of `knowledge/expert/gold_production/` stay SOFT_KARAT warnings (issue #34)
+  and never move a verdict.
+
+Proven table (raw files; values in mm, mm² or counts):
+
+| Feature | Most extreme proven | File | Fail beyond |
+|---|---|---|---|
+| plate web thickness | 0.117 | dragon | < 0.0995 |
+| plate web area | 13.39 | EE1 | > 20.1 |
+| wire web thickness | 0.135 | dragon | < 0.115 |
+| wire web area | 9.57 | dragon | > 14.4 |
+| print web (min feature) | 0.097 | EE2 | < 0.082 |
+| print web area | 6.53 | EE2 | > 9.8 |
+| solid shank | 0.929 | Ring008A1 | < 0.79 |
+| gap between separate parts | 0.0369 | 20 | < 0.031 |
+| hot-spot feeders per part | 17 | dragon | > 19 |
+| sealed micro-cavity | 0.003 mm³ | dragon | ≥ 0.01 mm³ (design rule) |
+| thin bridges, any class | none in any proven file | – | < design fail floor |
+
+The raw Tripo GLBs still fail on what no proven file has: H3 and H7 carry plate webs of 90 and 23 mm² (largest
+proven 13.4) and a 0.076 print bridge; H4 has 0.07 shards; H1, H2, H5 and H6 have no closed solid.
+
+This makes 0/47 a property of the construction, not a discovery: the floors come from these files. The
+evidence that the checks still catch bad metal is the synthetic cases (§1) and the 7/7 raw Tripo FAILs.
+
+## 3. The seven former designer FAILs: re-measured, real, now proven-range WARNs
+
+Under the first calibration these 7 files FAILed. The measurements stand. Under rule #23 they define the proven
+range, so each is now a WARN that names its class and reference, and the engine's action is unchanged.
 
 | File | Failing check | Measurement | Why it is real | What the engine does with it |
 |---|---|---|---|---|
@@ -88,11 +151,13 @@ Synthetic acceptance cases are in `engine/test_castability.py`, run by CI in abo
 | **1.stl** (sunflower) | thickness | 6 lace webs of 2–5 mm² at 0.115–0.159 | Analyst E (`E_earrings_figurative_casting/notes.md`): "61.8 % of samples < 0.4 … p5 0.15 … below the castable minimum, so a repair or thicken pass is required" | Thicken pass (repair) |
 | **dragon** | thickness, flow | scale-skin fins 0.12–0.14 over 4–10 mm². One part needs **17** hot-spot feeders (limit 16) on a 4–5 mm solid core under a 0.3 skin | Analyst E: the skin is a separate layer of open, overlapping surfaces about 0.3 thick, not unioned. The ~25 g solid core "would need back-hollowing for production, but the designer did not provide it" | Union the skin, add the open-back scoop policy (CONVENTIONS §1), re-check |
 
-None of these is a "check is wrong" case:
-- The three clearance FAILs are written CONVENTIONS rules that the files break, two of them confirmed by an
-  earlier independent audit.
-- The three thickness FAILs were confirmed by a second, independent method (EE1), or by an earlier analyst
-  (1.stl, dragon).
+The measurements were confirmed independently:
+- The clearance gaps were confirmed by an earlier audit. They are a CONVENTIONS §5 functional rule: parts that
+  must move need ≥ 0.3. Fused parts still cast, as one piece.
+- The thin webs were confirmed by a second method (EE1) or an earlier analyst (1.stl, dragon).
+
+The engine's own constructions still target the §5 and §4 engine floors (≥ 0.3 clearance, ≥ 0.25 filigree).
+Only the verdict on proven-range geometry changed.
 
 ## 4. Per-file verdicts
 
