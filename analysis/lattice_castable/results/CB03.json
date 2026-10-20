@@ -1,0 +1,184 @@
+{
+ "piece": "CB03",
+ "source": "bench-complex-v1 CB03.glb \u2192 engine/repair.py",
+ "before": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "flow": [
+    "2 masses need their own feeder (0 severe)",
+    "17 abrupt thick-to-thin steps"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.486,
+   "p5": 0.883,
+   "p50": 1.372,
+   "p95": 1.825,
+   "max": 2.003
+  },
+  "thin_area_mm2": {
+   "below_fail": 0,
+   "below_warn": 0
+  },
+  "hot_feeders": 2,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 2,
+  "grams_18k": 8.9,
+  "bodies": 1,
+  "genus": 1,
+  "volume_mm3": 573.95
+ },
+ "census_before": {
+  "samples": 82013,
+  "wire_area_frac": 0.38,
+  "plate_area_frac": 0.613,
+  "lump_area_frac": 0.007,
+  "wire_peaks": [
+   {
+    "gauge": 0.987,
+    "area_frac": 0.228
+   },
+   {
+    "gauge": 1.087,
+    "area_frac": 0.318
+   },
+   {
+    "gauge": 1.262,
+    "area_frac": 0.162
+   },
+   {
+    "gauge": 1.362,
+    "area_frac": 0.172
+   },
+   {
+    "gauge": 1.587,
+    "area_frac": 0.067
+   },
+   {
+    "gauge": 1.837,
+    "area_frac": 0.1
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.909,
+   1.164,
+   1.832
+  ]
+ },
+ "steps": {
+  "enforce_gauges": {
+   "pitch": 0.05,
+   "tiles": 4,
+   "skeleton_nodes": 9875,
+   "classes": {
+    "outline": 9
+   },
+   "wire_mm": {
+    "outline": 2.8
+   },
+   "t_before_p5_p50": [
+    0.968,
+    1.167
+   ],
+   "wires_added": 8,
+   "seconds": 73.6
+  },
+  "pad_thin": {
+   "thin_samples": 0,
+   "thin_area_mm2": 0.0,
+   "balls": 0
+  }
+ },
+ "after": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "flow": [
+    "1 masses need their own feeder (0 severe)",
+    "8 abrupt thick-to-thin steps"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.588,
+   "p5": 0.895,
+   "p50": 1.386,
+   "p95": 1.832,
+   "max": 1.99
+  },
+  "thin_area_mm2": {
+   "below_fail": 0,
+   "below_warn": 0
+  },
+  "hot_feeders": 2,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 1,
+  "grams_18k": 8.9,
+  "bodies": 1,
+  "genus": 1,
+  "volume_mm3": 574.06
+ },
+ "census_after": {
+  "samples": 81834,
+  "wire_area_frac": 0.396,
+  "plate_area_frac": 0.6,
+  "lump_area_frac": 0.004,
+  "wire_peaks": [
+   {
+    "gauge": 0.837,
+    "area_frac": 0.071
+   },
+   {
+    "gauge": 1.087,
+    "area_frac": 0.302
+   },
+   {
+    "gauge": 1.262,
+    "area_frac": 0.174
+   },
+   {
+    "gauge": 1.337,
+    "area_frac": 0.198
+   },
+   {
+    "gauge": 1.412,
+    "area_frac": 0.197
+   },
+   {
+    "gauge": 1.562,
+    "area_frac": 0.083
+   },
+   {
+    "gauge": 1.787,
+    "area_frac": 0.06
+   },
+   {
+    "gauge": 1.862,
+    "area_frac": 0.079
+   },
+   {
+    "gauge": 1.937,
+    "area_frac": 0.076
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.924,
+   1.195,
+   1.783
+  ]
+ },
+ "silhouette_iou": 0.862,
+ "seconds": 132.1
+}

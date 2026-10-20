@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 17:10 UTC)
+## Status (2026-10-20, 18:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -75,6 +75,10 @@ live here. Nothing important exists only on someone's laptop.
   - ✅ `engine/repair.py`: all 7 raw Tripo meshes → watertight (`analysis/REPAIR_RESULTS.md`).
   - ✅ `engine/shank.py`: Ring021, ADCAD-323 and rg154 resized to US 5/7/9/12; ID error ≤ +0.010 mm
     (target ±0.05), head unchanged (`analysis/SHANK_RESULTS.md`).
+  - ✅ Open and non-circular shanks (#70, `analysis/OPEN_SHANKS.md`): `shank.resize_shank` sizes bypass, coil,
+    between-the-finger, toi-et-moi, split, double band and open cuffs with every head and terminal rigid and the
+    gap kept. 62/62 resizes (B190/B193, R46, CB01/02/03/09/21, 7 synthetic families; US 5/7/9/12, cuffs by wrist)
+    within ±0.005 mm, 0 Tripo credits; wide rigid figures float up to 2.3 mm over a much bigger finger (limit 1).
   - ✅ `engine/seats.py` + stone-policy parameters: cups, cones, holes and prongs within 0.01–0.06 mm of the
     designer (`analysis/SEATS_RESULTS.md`).
   - ✅ `engine/castability.py`: 0 of 47 proven designer files fail because of a wrong check; 7/7 raw Tripo
@@ -102,7 +106,13 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Phase 4: non-ring categories** (#51, `analysis/PHASE4_RESULTS.md`): `engine/findings.py`, `bracelet.py`,
   `pendant.py`, `earring.py` (bails, jump rings, posts, hooks, hinges, box clasps, line bracelets, station bars,
   bangles, pairs). Blind H4/H5/H7 on cast parts: shape score 0.65–0.85 (small H5 butterflies 0.97), H5 has exactly
-  the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
+  the designer's 3 cast parts; H7's lattice came out 0.06–0.25 mm. Since #73 it is enforced to the designer gauges (below).
+- ✅ **Lattice, filigree and repeated segments castable at the designers' gauges** (#73,
+  `analysis/LATTICE_CASTABLE.md`): `engine/lattice.py` gauge enforcement on the AI's own skeleton (infill 0.28, outline
+  0.62), a thin-spot pad on castability's thickness field, body bridging and neck widening. On all 6 lattice/filigree/
+  repeated-segment pieces (H7, CB02, CB03, CB09, CB11, CB18): castable (PASS/WARN), thickness PASS, the judge verdict
+  unchanged, and the surface moves by a mean of 0.04–0.05 mm. H7 has 0 mm² under 0.18 (was 79.8); CB02 flow FAIL → WARN
+  (22 → 16 feeders). On the designers' own filigree, thinned to 0.12, the infill comes back at their 0.287 peak.
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
@@ -129,8 +139,16 @@ live here. Nothing important exists only on someone's laptop.
   designer's 0.29) and the Tripo multiview route (single image stays the default). Finding the region automatically on
   the AI mesh is still open (#67, #73).
 - ✅ **Judges:** `engine/judge.py` rubric v2 + third blind round (#29, `analysis/JUDGE_RUBRIC_V2.md`): 83/87
-  binary, 1/58 false MATCH (a laid-flat bracelet); 75/76 on non-laid-flat sheets. Laid-flat multi-part pieces
-  are the open gap (#96). An independent blind replication (round 3b, #97) agrees with inter-judge κ 0.90.
+  binary, 1/58 false MATCH (a laid-flat bracelet); 75/76 on non-laid-flat sheets. An independent blind replication
+  (round 3b, #97) agrees with inter-judge κ 0.90.
+  - **Rubric v3 on complex pieces** (#78, #96, #87, `analysis/JUDGE_COMPLEX.md`). Two blind rounds of 138 sheets:
+    **0/90 false MATCH**, including 32 complex same-family pairs from bench-complex-v1; matched 27/29; κ 0.90.
+  - New in v3: legibility and brand-signature gates, a two-deviation rule, laid-flat part close-ups, and a seat
+    check that must agree before a laid-flat MATCH.
+  - Without vision, every feature signal must agree, and setting types, techniques and stone count are vetoes.
+    Synth judge 259 → 320/320.
+  - Open bores now classify tension, bypass and cuff shanks; bangles no longer read as rings.
+  - Still open: 2 laid-flat matched bracelets stay PARTIAL (mixed stone shapes are unresolved in point splats).
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -153,11 +171,11 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress (draft PRs):** no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit
   (PR #127, #81), Phase 3b exit render fixes (PR #166, #162), Phase 1 exit re-run (PRs #163, #164, #27), mirror symmetry
   (PR #165, #129), seat detector (PR #124, #113, #67), judge on complex pieces (PR #125, #78, #96, #87), complex-bench
-  gaps (PRs #115, #116, #118, #119, #122, #123 for #68–#77), weight variants (PR #41). Also: halo synth hook-up (#84),
-  Phase 2 stone counts (#98).
+  gaps (PRs #116, #118, #119, #122, #123 for #68–#77), weight variants (PR #41). Released for any builder (claim stale > 3 h): halo synth hook-up (#84),
+  Phase 2 stone counts (#98), #73 items 3–4 (bombé envelope, stacked petal layers).
   Backlog: weight variants (#72), launch-gate designs without a cached Tripo mesh (#131) and the 27 failing
   launch-gate building blocks (#135–#161), the engine side of the web contract (#132), factory casting reports →
-  rules + regression cases (#133), synth castability missing 38 planted defects after #80 (#167).
+  rules + regression cases (#133).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright

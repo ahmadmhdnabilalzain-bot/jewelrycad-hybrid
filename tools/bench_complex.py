@@ -354,16 +354,25 @@ def judge_sheet(mesh, photo, path, label, metal='yellow'):
     views = [(sil['azim'], sil['elev'], sil['roll'])] + STD_VIEWS
     cands = [Image.fromarray(J.render_points(pts, nrm, J.view_rotation(*v), 384, metal=metal)[0]) for v in views]
     ref.thumbnail((576, 576))
-    canvas = Image.new('RGB', (576 + 3 * 288, 576 + 30), 'white')
+    # laid-flat multi-part pieces (#96): one top-down close-up per part type below the views, so the judge scores
+    # the part types and not the hinges that dominate the overview
+    layout = J.part_layout(pts)
+    closes = J.part_closeups(pts, nrm, layout, 384, metal)[1][:6] if layout.laid_flat else []
+    rows = (len(closes) + 2) // 3
+    canvas = Image.new('RGB', (576 + 3 * 288, 576 + 30 + rows * 410), 'white')
     canvas.paste(ref, ((576 - ref.width) // 2, 30 + (576 - ref.height) // 2))
     for i, im in enumerate(cands):
         canvas.paste(im.resize((288, 288)), (576 + (i % 3) * 288, 30 + (i // 3) * 288))
     d = ImageDraw.Draw(canvas)
+    for i, (cap, im) in enumerate(closes):
+        x, y = 48 + (i % 3) * 464, 30 + 576 + 22 + (i // 3) * 410
+        canvas.paste(im, (x, y))
+        d.text((x, y - 16), cap, fill='black')
     d.text((6, 8), f'{label}   REFERENCE PHOTO', fill='black')
     d.text((582, 8), 'CANDIDATE (repaired mesh): photo-matched view, then 3/4, front, top, side', fill='black')
     d.line([(576, 0), (576, 606)], fill='black', width=2)
     canvas.save(path, quality=88)
-    return {'silhouette': sil, 'features': feats.to_json()}
+    return {'silhouette': sil, 'features': feats.to_json(), 'parts': layout.to_json()}
 
 
 def cast_summary(rep):
