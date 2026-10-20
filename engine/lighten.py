@@ -730,7 +730,7 @@ def _unchanged(f: Field, karat: str, version: str, note: str) -> LightenResult:
 
 def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: str | None = None,
              field_: Field | None = None, strategies: list[str] | None = None, openwork: bool | None = None,
-             spec=None, castability: bool = True) -> dict[str, LightenResult]:
+             spec=None, castability: bool = True, figurative: bool | None = None) -> dict[str, LightenResult]:
     """The two weight versions of one design for one karat.
 
     recommended = designer-standard: open back only under masses deep enough that designers hollow them
@@ -738,8 +738,13 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     lightest = every allowed method at the karat floors; the lightest candidate that passes every check.
     castability: each delivered version goes through engine/castability.py; one that castability rates worse than
     the input is replaced by the next safe candidate (finally the unchanged metal). openwork: None = from `spec` /
-    `piece_type` (`has_openwork`).
+    `piece_type` (`has_openwork`). figurative: None = from `spec` / `piece_type` (`sculpt.is_figurative`); a sculpted
+    figure goes to `engine/sculpt.py` (open-back scoop + vented reverse hollowing + feed-path checks, #77).
     """
+    if figurative is None:
+        figurative = field_ is None and not strategies and _sculpt().is_figurative(spec, piece_type)
+    if figurative:
+        return _sculpt().figure_versions(mesh, karat, category)
     karat = karat_key(karat)
     f = field_ or prepare(mesh, category)
     if openwork is None:
@@ -768,6 +773,14 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     if rejected:
         best.checks["rejected_castability"] = rejected
     return {"recommended": rec, "lightest": best}
+
+
+def _sculpt():
+    try:
+        import sculpt  # noqa: PLC0415  (engine/sculpt.py imports this module)
+    except ImportError:  # pragma: no cover
+        from . import sculpt
+    return sculpt
 
 
 def shank_floor(karat: str, style: str = "classic") -> dict:

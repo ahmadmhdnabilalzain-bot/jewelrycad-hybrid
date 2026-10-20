@@ -483,6 +483,10 @@ in `alloys_gold.csv`. They are not duplicated in the engine:
 - **Bracelet 91 (197 mm)** has long, thin rail triangles. Its surface seeds are thinned to one per 0.025 mm cell
   (183 M → 5 M points, 10 GB → 1.7 GB, `lighten._surface_points`). The other 39 files stay below the 20 M-point
   threshold and are computed without thinning.
+- **Sculpted figures in production.** Since #123 (#77), `versions()` routes sculpted figures and solid signets
+  to `engine/sculpt.py`: open back, vented reverse hollowing and feed-path checks
+  (`analysis/SCULPT_LIGHTENING.md`). The tables here measure the `lighten.py` strategies alone, because the
+  calibration passes its own field, which skips that routing.
 - **Voxel pitch.** At 0.1 mm the cavity floor is faceted by ~0.1 mm. That face is hidden inside the open back.
 - **Openwork is never added to a closed design.** `openwork_back` runs only when the reading says the design
   already has openwork.
