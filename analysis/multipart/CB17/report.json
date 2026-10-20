@@ -109,8 +109,8 @@
   "region_area_mm2": 186.52,
   "density_stones_per_mm2": 0.611,
   "chips_dropped": 16,
-  "faces": 364640,
-  "decimated": "manifold-simplify 0.004 mm"
+  "faces": 246492,
+  "decimated": "False"
  },
  "missing_parts": [],
  "joints": [
@@ -236,8 +236,8 @@
  "cast_parts": [
   {
    "name": "E1 head",
-   "bodies": 2,
-   "volume_mm3": 629.08,
+   "bodies": 1,
+   "volume_mm3": 629.21,
    "watertight": true
   },
   {
@@ -262,7 +262,7 @@
  "min_gap_assembled_mm": 0.349,
  "flat_layout": {
   "castings": 8,
-  "bodies": 26,
+  "bodies": 22,
   "min_gap_mm": 2.132
  },
  "castability_flat": {
@@ -274,7 +274,7 @@
    "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.261,
+  "wall_p5_mm": 0.265,
   "bodies": 22,
   "fusing_pairs": 0,
   "touching_pairs": 0,
@@ -282,16 +282,16 @@
   "reasons": {
    "thickness": [
     "15 small thin tips/rims (cosmetic)",
-    "13 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "11 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "84 masses need their own feeder (0 severe)",
-    "2671 abrupt thick-to-thin steps",
+    "84 masses need their own feeder (1 severe)",
+    "2822 abrupt thick-to-thin steps",
     "one part needs 41 hot-spot feeders, more than any proven file (most proven: dragon 19)"
    ],
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "50 debris triangles/fragments dropped"
+    "2 debris triangles/fragments dropped"
    ]
   }
  },
@@ -301,10 +301,10 @@
    "thickness": "warn",
    "flow": "fail",
    "print": "warn",
-   "clearance": "pass",
+   "clearance": "warn",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.274,
+  "wall_p5_mm": 0.267,
   "bodies": 14,
   "fusing_pairs": 0,
   "touching_pairs": 0,
@@ -315,13 +315,15 @@
     "7 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "40 masses need their own feeder (0 severe)",
-    "1287 abrupt thick-to-thin steps",
+    "44 masses need their own feeder (0 severe)",
+    "1382 abrupt thick-to-thin steps",
     "one part needs 41 hot-spot feeders, more than any proven file (most proven: dragon 19)"
    ],
    "print": [
-    "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "16 debris triangles/fragments dropped"
+    "features below 0.20 mm (tips/rims below 0.15 print short)"
+   ],
+   "clearance": [
+    "1 thin prongs"
    ]
   }
  },
@@ -336,9 +338,9 @@
   "gold_18k_yellow": 24.89,
   "gold_22k_yellow": 28.58,
   "gold_21k_yellow": 27.39,
-  "gold_14k_yellow": 20.98
+  "gold_14k_yellow": 20.99
  },
- "silhouette_iou": 0.402,
+ "silhouette_iou": 0.399,
  "part_types": 6,
- "seconds": 198.0
+ "seconds": 172.1
 }

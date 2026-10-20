@@ -75,8 +75,8 @@
   "blind_holes": 445,
   "region_area_mm2": 549.33,
   "density_stones_per_mm2": 0.812,
-  "chips_dropped": 148,
-  "faces": 718860,
+  "chips_dropped": 107,
+  "faces": 854840,
   "decimated": "skipped: would split parts or change volume"
  },
  "missing_parts": [],
@@ -203,8 +203,8 @@
  "cast_parts": [
   {
    "name": "head",
-   "bodies": 107,
-   "volume_mm3": 4426.91,
+   "bodies": 1,
+   "volume_mm3": 4435.7,
    "watertight": true
   },
   {
@@ -259,65 +259,48 @@
  "min_gap_assembled_mm": 0.349,
  "flat_layout": {
   "castings": 9,
-  "bodies": 227,
+  "bodies": 9,
   "min_gap_mm": 2.0
  },
  "castability_flat": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
-   "thickness": "warn",
+   "thickness": "pass",
    "flow": "pass",
    "print": "warn",
-   "clearance": "fail",
+   "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.361,
-  "bodies": 20,
-  "fusing_pairs": 6,
-  "touching_pairs": 0,
-  "min_gap_mm": 0.0139,
+  "wall_p5_mm": 0.372,
+  "bodies": 10,
+  "fusing_pairs": 0,
+  "touching_pairs": 1,
+  "min_gap_mm": null,
   "reasons": {
-   "thickness": [
-    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
-   ],
    "print": [
-    "12 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 2846.8 mm2 excluded",
-    "1008 debris triangles/fragments dropped"
-   ],
-   "clearance": [
-    "gap 0.0139 mm between separate parts, closer than any proven file (closest proven: 20 0.0369)",
-    "1 thin prongs"
+    "open (zero-thickness) surfaces 2887.9 mm2 excluded",
+    "540 debris triangles/fragments dropped"
    ]
   }
  },
  "castability_cast_in_place": {
-  "verdict": "fail",
+  "verdict": "warn",
   "checks": {
-   "thickness": "warn",
+   "thickness": "pass",
    "flow": "pass",
    "print": "warn",
-   "clearance": "fail",
+   "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.366,
-  "bodies": 28,
-  "fusing_pairs": 6,
-  "touching_pairs": 0,
-  "min_gap_mm": 0.0139,
+  "wall_p5_mm": 0.387,
+  "bodies": 18,
+  "fusing_pairs": 0,
+  "touching_pairs": 1,
+  "min_gap_mm": null,
   "reasons": {
-   "thickness": [
-    "1 small thin tips/rims (cosmetic)",
-    "3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
-   ],
    "print": [
-    "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "12 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 2847.6 mm2 excluded"
-   ],
-   "clearance": [
-    "gap 0.0139 mm between separate parts, closer than any proven file (closest proven: 20 0.0369)",
-    "1 thin prongs"
+    "open (zero-thickness) surfaces 2887.9 mm2 excluded",
+    "515 debris triangles/fragments dropped"
    ]
   }
  },
@@ -329,12 +312,12 @@
   "manifest": "CB16_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 69.78,
-  "gold_22k_yellow": 80.13,
-  "gold_21k_yellow": 76.8,
-  "gold_14k_yellow": 58.84
+  "gold_18k_yellow": 69.91,
+  "gold_22k_yellow": 80.29,
+  "gold_21k_yellow": 76.95,
+  "gold_14k_yellow": 58.95
  },
- "silhouette_iou": 0.633,
+ "silhouette_iou": 0.625,
  "part_types": 6,
- "seconds": 427.3
+ "seconds": 192.1
 }
