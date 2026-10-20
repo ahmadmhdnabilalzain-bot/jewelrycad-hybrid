@@ -600,10 +600,17 @@ def next_strategy(ctx: Context, ladder, tried: set, budget: Budget):
 def escalated(ctx: Context, report: dict) -> dict:
     """The internal escalation (ledger #50): no files yet, no charge, and the customer is told the design is being
     finalized, with an ETA. Never a failure message (web/ENGINE_CONTRACT.md §2)."""
-    failing = ctx.last.failing if ctx.verdicts else ['job']
+    # the closest attempt (fewest failing checks, earliest on a tie) names what is still missing: a later
+    # escalation attempt that broke more (e.g. a crashed shank rebuild) must not hide it
+    best = min(range(len(ctx.verdicts)), key=lambda i: (len(ctx.verdicts[i].failing), i)) if ctx.verdicts else None
+    v = ctx.verdicts[best] if best is not None else None
+    failing = v.failing if v is not None else ['job']
     E = module('escalate')
     out = {'status': 'escalated', 'deliver': False, 'charge': False, 'failing': failing,
-           'reasons': {c.name: c.reason for c in ctx.last.checks if not c.ok} if ctx.verdicts else {},
+           'best_attempt': next((a['attempt'] for a in report['attempts'] if a.get('verify') is not None
+                                 and a['verify'] == _verdict_record(v)), None) if v is not None else None,
+           'failing_last': ctx.last.failing if ctx.verdicts else ['job'],
+           'reasons': {c.name: c.reason for c in v.checks if not c.ok} if v is not None else {},
            'internal_reasons': [CHECK_PLAIN.get(c, c) for c in failing],
            'customer_status': 'finalizing', 'customer_message': FINALIZING_MESSAGE}
     out['eta_minutes'] = E.eta_minutes(out) if E is not None else 240

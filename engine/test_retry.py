@@ -332,6 +332,14 @@ def test_escalation_ladder(tmp):
                         glb=glb)
     ran = [a['strategy'] for a in rep['attempts'] if a.get('phase') == 'escalation']
     assert {'region_shank', 'split_parts'} <= set(ran) and rep['status'] == 'escalated', ran
+
+    # a later attempt that breaks more never hides the closest one: failing = the best attempt's
+    def worse_late(r):
+        return (['castability', 'ring_id', 'watertight'] if r['kw']['parts'] else ['castability']), {}
+    rep = R.guarded_job(photo, 9, job_dir=tmp / 'e3', runner=run_job_next, cache=cache, verifier=gate(worse_late),
+                        max_tripo_calls=0, max_escalation_attempts=20, glb=glb)
+    assert rep['attempts'][-1]['strategy'] == 'split_parts' and len(rep['failing_last']) == 3
+    assert rep['failing'] == ['castability'] and rep['best_attempt'] == 0, rep['failing']
     assert rep['follow_up']['block'] and rep['eta_minutes'] > 0
     print('escalation:', ' → '.join(names), '| nothing helps →', rep['status'])
 
