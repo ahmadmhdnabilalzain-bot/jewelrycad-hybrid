@@ -292,6 +292,9 @@ def test_spec_vetoes_without_vision():
     assert J.compare_spec({**prong, "stone_count": 4, "stone_pattern": "row"},
                           {**prong, "stone_count": 3, "stone_pattern": "row"}).verdict != J.MATCH  # a 4- vs 3-stone bar
     assert J.compare_spec({**prong, "techniques": ["engraving.groove"]}, prong).verdict != J.MATCH
+    relief = {**prong, "techniques": ["setting.bezel_tube"]}
+    assert J.compare_spec({**relief, "techniques": ["relief.figurative", "setting.bezel_tube"]}, relief).verdict \
+        != J.MATCH  # synth C0305 vs C0289: one technique of two shared
     assert J.compare_spec({**prong, "shank_style": "shank.tapered"}, prong).scores["shank_style"] == 0.0
     assert J.compare_spec(dict(prong), prong).verdict == J.MATCH
     geo = J.FeatureMatch(J.MATCH, 0.9, {"silhouette": 0.9})

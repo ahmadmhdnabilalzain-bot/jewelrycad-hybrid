@@ -527,10 +527,11 @@ def compare_features(cand: GeometryFeatures, ref: GeometryFeatures) -> FeatureMa
 
 SPEC_FIELDS = ("piece_type", "stone_count", "stone_pattern", "setting_types", "motifs", "symmetric",
                "openwork", "shank_profile", "shank_style", "techniques")
-# A field below 1.0 (stone_count: outside the PLAN tolerance; setting_types: any setting family added or missing)
-# or below 0.5 (motifs, stone_pattern, techniques) blocks a MATCH whatever the weighted score (#87): a 4-prong vs a
-# bezel solitaire, or a solitaire with vs without pave shoulders, is a different design to a buyer.
-SPEC_CRITICAL = {"motifs": 0.5, "stone_pattern": 0.5, "techniques": 0.5, "setting_types": 1.0, "stone_count": 1.0}
+# A field below 1.0 (stone_count: outside the PLAN tolerance; setting_types, techniques: any setting family or
+# technique added or missing) or below 0.5 (motifs, stone_pattern) blocks a MATCH whatever the weighted score (#87):
+# a 4-prong vs a bezel solitaire, a solitaire with vs without pave shoulders, a bezel ring with vs without a sculpted
+# relief (synth run 9: techniques 1 of 2 shared) is a different design to a buyer.
+SPEC_CRITICAL = {"motifs": 0.5, "stone_pattern": 0.5, "techniques": 1.0, "setting_types": 1.0, "stone_count": 1.0}
 
 
 def _jaccard(a, b) -> float:
