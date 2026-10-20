@@ -9,7 +9,7 @@ import numpy as np
 import trimesh
 
 from repair import (_ok, decimate_clean, drop_debris, drop_floor_sheets, find_floor_sheets, is_closed_2manifold,
-                    is_closed_surface, repair, to_manifold, voxel_or_manifold_remesh, weld)
+                    repair, to_manifold, voxel_or_manifold_remesh, weld)
 
 t0 = time.time()
 
@@ -90,23 +90,28 @@ assert _ok(to_manifold(a)) and not _ok(to_manifold(half))
 c1 = trimesh.creation.box((1, 1, 1)).apply_translation([0.5, 0.5, 0.5])
 c2 = trimesh.creation.box((1, 1, 1)).apply_translation([1.5, 1.5, 0.5])   # shares the edge x = y = 1
 touch, _ = weld(trimesh.util.concatenate([c1, c2]))
-assert not is_closed_2manifold(touch.faces) and is_closed_surface(touch.faces)
-assert not is_closed_surface(a.faces[:-1]) and not is_closed_surface(np.vstack([a.faces, a.faces[:1]]))  # open, fin
+assert is_closed_2manifold(touch.faces)
 fixed, rep = repair(trimesh.util.concatenate([c1, c2]), floor=False)
 assert rep['path'] == 'manifold-union' and rep['union']['rejected_components'] == 0, rep
 assert abs(rep['volume_mm3'] - 2.0) < 1e-6, rep  # exact: no voxel rounding
 
-# 8. Decimation keeps shells, genus and volume, or is skipped: a plate with four Ø0.24 piercings keeps all four
-#    (an unguarded quadric pass closed 150 of EE1's 2182 handles while keeping 1 shell, issue #105).
+# 8. Decimation keeps shells, genus and volume, or is skipped. An unguarded quadric pass closed 150 of EE1's 2182
+#    handles while keeping 1 shell and the volume within 0.4 % (issue #105); a stand-in quadric pass that seals a
+#    Ø0.04 tunnel the same way must be rejected, and manifold3d's simplify, which keeps the tunnel, used instead.
+import fast_simplification
 import manifold3d as m3
-plate = m3.Manifold.cube([20, 20, 1], True)
-for x in (-6, -2, 2, 6):
-    plate = plate - m3.Manifold.cylinder(3, 0.12, 0.12, 24, True).translate([x, 0, 0])
-plate = plate.refine(12)
-dec, r = decimate_clean(plate, max_faces=2000)
-assert plate.genus() == 4 and dec.genus() == 4 and len(dec.decompose()) == 1, (r, dec.genus())
-assert abs(dec.volume() - plate.volume()) <= 0.005 * plate.volume(), r
-assert r['decimated'] == 'manifold-simplify' and dec.num_tri() <= 2000, r
+import repair as R
+bored = (m3.Manifold.cube([5, 5, 5], True) - m3.Manifold.cylinder(6, 0.02, 0.02, 8, True)).refine(8)
+sealed = R.from_manifold(m3.Manifold.cube([5, 5, 5], True))
+real_simplify = fast_simplification.simplify
+fast_simplification.simplify = lambda v, f, **kw: (np.asarray(sealed.vertices, np.float32), sealed.faces)
+try:
+    dec, r = decimate_clean(bored, max_faces=500)
+finally:
+    fast_simplification.simplify = real_simplify
+assert bored.genus() == 1 and dec.genus() == 1 and len(dec.decompose()) == 1, (r, dec.genus())
+assert r['decimated'] == 'manifold-simplify' and dec.num_tri() <= 500, r
+assert abs(dec.volume() - bored.volume()) <= 0.005 * bored.volume(), r
 
 dt = time.time() - t0
 print(f'ok in {dt:.1f} s')

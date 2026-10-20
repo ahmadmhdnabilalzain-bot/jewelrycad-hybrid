@@ -74,25 +74,10 @@ def is_closed_2manifold(faces, n_vertices=None):
     return bool(((key[i] == rkey) & (count[i] == count)).all())
 
 
-def is_closed_surface(faces, n_vertices=None):
-    """No collapsed triangles and every edge used an even number of times: 2, or 4 where two parts of the
-    surface touch along an edge (designer bangle EE1 has 33 such edges, the dragon 58). manifold3d accepts these
-    as they are; the strict `is_closed_2manifold` sent whole proven files to the voxel remesh, which split them
-    into bodies and sealed resin pockets (issue #105). Open boundaries and fins (odd counts), the inputs that can
-    segfault manifold3d (#93), still fail."""
-    f = np.asarray(faces, np.int64)
-    if not len(f) or ((f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 2] == f[:, 0])).any():
-        return False
-    n = int(f.max()) + 1 if n_vertices is None else int(n_vertices)
-    e = np.sort(f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
-    _, cnt = np.unique(e[:, 0] * n + e[:, 1], return_counts=True)
-    return bool((cnt % 2 == 0).all())
-
-
 def to_manifold(mesh):
-    """Trimesh → manifold3d.Manifold; an empty Manifold (not `_ok`) when the input is not a closed surface,
+    """Trimesh → manifold3d.Manifold; an empty Manifold (not `_ok`) when the input is not a closed 2-manifold,
     which is never handed to manifold3d."""
-    if not is_closed_surface(mesh.faces, len(mesh.vertices)):
+    if not is_closed_2manifold(mesh.faces, len(mesh.vertices)):
         return m3.Manifold()
     return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
                                tri_verts=np.asarray(mesh.faces, np.uint32)))
@@ -437,8 +422,8 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
 
     A result is accepted only if it keeps the same number of shells (thin necks pinched off would detach
     beads and prongs), the same genus (a closed piercing or a cut strand changes the design: EE1 lost 150 of
-    its 2182 handles to an unguarded quadric pass, issue #105) and the volume within `max_volume_change`. Tries quadric decimation, then manifold3d's
-    simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
+    its 2182 handles to an unguarded quadric pass, issue #105) and the volume within `max_volume_change`.
+    Tries quadric decimation, then manifold3d's simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
     """
     if man.num_tri() <= max_faces:
         return man, {'decimated': False}
