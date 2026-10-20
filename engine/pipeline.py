@@ -220,7 +220,8 @@ def _repair(mesh, floor):
     return repair.repair(mesh, floor=floor)
 
 
-def _resize(mesh, target_id):
+def resize(mesh, target_id):
+    """The resize step on a canonical mesh: shank.resize_ring, then the measured ID and the head rigidity."""
     shank = module('shank')
     if shank is None:
         raise Skip('skipped: module not merged (engine/shank.py, PR #18)')
@@ -291,7 +292,7 @@ def build_ring(head_mesh_or_stl, target_size, metal='gold_18k_yellow', settings_
         mesh = job.run('repair', _repair, mesh, floor) or mesh
         mesh = job.run('canonicalise', canonicalise, mesh)
         if target_id is not None:
-            mesh = job.run('resize', _resize, mesh, target_id) or mesh
+            mesh = job.run('resize', resize, mesh, target_id) or mesh
         settings = make_settings(settings_spec)
         seated = job.run('seats', _seats, mesh, settings)
         if seated is not None:

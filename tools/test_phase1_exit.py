@@ -37,4 +37,14 @@ with tempfile.TemporaryDirectory() as d:
     assert Path(d, 'jobs', 'band', 'as_is', 'job_report.json').exists()
     md = table([row, ok | {'pass': True}])
     assert md.count('\n') == 4 and '| band.stl |' in md and '+0.010 / 1.0e-12' in md, md
+
+# rows come back from the child processes and the shards as JSON (string keys); a killed child is an error row
+import json  # noqa: E402
+from phase1_exit import run_isolated  # noqa: E402
+rt = json.loads(json.dumps(ok | {'pass': True}))
+assert verdict(rt) and '+0.010 / 1.0e-12' in table([rt])
+with tempfile.TemporaryDirectory() as d:
+    bad = Path(d, 'missing.stl')
+    row = run_isolated(bad, Path(d, 'row.json'), Path(d, 'jobs'), 120)
+    assert not row['pass'] and 'error' in row, row
 print('phase1_exit self-check OK')
