@@ -1,0 +1,231 @@
+{
+ "id": "CB09-fused",
+ "cid": "CB09",
+ "route": "fused",
+ "category": "ring_floral_pave",
+ "mesh": "bench-complex-v1 repaired",
+ "view_angle": "front",
+ "pose": {
+  "view": [
+   234.75,
+   -48.75,
+   45.0
+  ],
+  "sil_iou": 0.9242,
+  "photo_iou": 0.9508,
+  "edge": 0.03468830287495558,
+  "alternatives": [
+   {
+    "view": [
+     234.75,
+     -48.75,
+     45.0
+    ],
+    "photo_iou": 0.9508,
+    "edge": 0.0347
+   },
+   {
+    "view": [
+     234.75,
+     -48.75,
+     45.0
+    ],
+    "photo_iou": 0.9508,
+    "edge": 0.0347
+   },
+   {
+    "view": [
+     234.75,
+     -48.75,
+     45.0
+    ],
+    "photo_iou": 0.9508,
+    "edge": 0.0347
+   },
+   {
+    "view": [
+     241.5,
+     88.0,
+     -16.0
+    ],
+    "photo_iou": 0.6785,
+    "edge": -1.0
+   },
+   {
+    "view": [
+     234.75,
+     -48.75,
+     45.0
+    ],
+    "photo_iou": 0.9508,
+    "edge": 0.0347
+   },
+   {
+    "view": [
+     234.75,
+     -48.75,
+     45.0
+    ],
+    "photo_iou": 0.9508,
+    "edge": 0.0347
+   }
+  ]
+ },
+ "before": {
+  "photo_iou": 0.8993,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.355,
+     "p50_mm": 1.478,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 10,
+     "n_severe": 0,
+     "n_suggested_sprues": 20
+    },
+    "print": {
+     "reasons": [
+      "1292 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 11.57
+   }
+  }
+ },
+ "fusion": {
+  "rule": "multiview parts the single image lost, kept when they fill the photo outline",
+  "candidates": [
+   {
+    "volume_mm3": 261.0,
+    "reach_mm": 1.78,
+    "photo_iou": 0.8571,
+    "kept": false
+   },
+   {
+    "volume_mm3": 3.19,
+    "reach_mm": 0.73,
+    "kept": false
+   }
+  ],
+  "photo_iou_before": 0.8993,
+  "photo_iou_after": 0.8993,
+  "kept": 0
+ },
+ "hidden": {
+  "coverage": {
+   "view_angle": "front",
+   "pose": {
+    "view": [
+     234.75,
+     -48.75,
+     45.0
+    ],
+    "iou": 0.9242,
+    "photo_iou": 0.9508
+   },
+   "parts": {
+    "all": {
+     "visible": 0.215,
+     "foreshortened": 0.02,
+     "hidden": 0.785
+    },
+    "head": {
+     "visible": 0.27,
+     "foreshortened": 0.025,
+     "hidden": 0.73
+    },
+    "shank": {
+     "visible": 0.021,
+     "foreshortened": 0.002,
+     "hidden": 0.979,
+     "arc_seen": 0.244
+    }
+   },
+   "ring": {
+    "id_mm": 12.232,
+    "head_deg": [
+     44.0,
+     96.0
+    ],
+    "hole": "measured",
+    "bottom_thickness": 2.108,
+    "view_vs_head_deg": 35.2
+   }
+  },
+  "inferred": [],
+  "changed": false
+ },
+ "regions": [],
+ "inlays": {
+  "stones": [],
+  "inlays": {},
+  "missing": [],
+  "notes": [],
+  "chips_dropped": 0,
+  "cells": []
+ },
+ "expected": {
+  "stone_groups": [],
+  "inlay_materials": {}
+ },
+ "after": {
+  "photo_iou": 0.8979,
+  "watertight": true,
+  "volume_mm3": 746.48,
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.353,
+     "p50_mm": 1.471,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 12,
+     "n_severe": 0,
+     "n_suggested_sprues": 22
+    },
+    "print": {
+     "reasons": [
+      "1292 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 11.57
+   }
+  }
+ },
+ "seconds": 158.5
+}

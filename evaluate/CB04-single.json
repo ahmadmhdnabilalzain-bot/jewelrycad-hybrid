@@ -72,7 +72,7 @@
   ]
  },
  "before": {
-  "silhouette_iou": 0.801,
+  "photo_iou": 0.9484,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -149,8 +149,8 @@
    "kind": "stone",
    "colour": "green",
    "role": "eye",
-   "area_px": 668,
-   "compact": 0.766
+   "area_px": 762,
+   "compact": 0.943
   },
   {
    "kind": "stone",
@@ -163,8 +163,8 @@
    "kind": "stone",
    "colour": "green",
    "role": "eye",
-   "area_px": 150,
-   "compact": 0.876
+   "area_px": 153,
+   "compact": 0.886
   }
  ],
  "inlays": {
@@ -172,8 +172,8 @@
    {
     "shape": "round",
     "size": [
-     3.75,
-     3.75
+     1.4,
+     1.4
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -185,28 +185,28 @@
      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": -0.012062499999999976,
+    "seat_z": 0.12083000000000002,
     "wall": 0.517,
-    "inside": 0.212,
-    "hole_d": 1.688,
+    "inside": 0.079,
+    "hole_d": 0.63,
     "role": "eye",
     "colour": "green",
     "measured": [
-     3.739,
-     3.739
+     1.431,
+     1.431
     ],
     "centre": [
-     -5.338,
-     10.251,
-     1.402
+     -4.205,
+     10.487,
+     1.956
     ],
-    "lump": 1.23
+    "lump": 0.417
    },
    {
     "shape": "round",
     "size": [
-     4.0,
-     4.0
+     1.3,
+     1.3
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -218,22 +218,22 @@
      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": -0.026199999999999973,
+    "seat_z": 0.12648500000000001,
     "wall": 0.517,
-    "inside": 0.226,
-    "hole_d": 1.8,
+    "inside": 0.074,
+    "hole_d": 0.585,
     "role": "eye",
     "colour": "green",
     "measured": [
-     4.011,
-     4.011
+     1.315,
+     1.315
     ],
     "centre": [
-     -4.911,
-     9.727,
-     -1.147
+     -3.948,
+     10.202,
+     -1.629
     ],
-    "lump": 1.372
+    "lump": 0.475
    },
    {
     "shape": "round",
@@ -264,7 +264,7 @@
     "centre": [
      4.087,
      7.77,
-     -1.53
+     -1.529
     ],
     "lump": 0.154
    }
@@ -287,9 +287,9 @@
   "inlay_materials": {}
  },
  "after": {
-  "silhouette_iou": 0.78,
+  "photo_iou": 0.9488,
   "watertight": true,
-  "volume_mm3": 678.39,
+  "volume_mm3": 695.66,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -302,19 +302,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.602,
-     "p50_mm": 1.976,
+     "p5_mm": 0.651,
+     "p50_mm": 2.069,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 9,
+     "n_porosity_risk": 10,
      "n_severe": 0,
      "n_suggested_sprues": 11
     },
     "print": {
      "reasons": [
-      "344 debris triangles/fragments dropped"
+      "263 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -323,9 +323,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 10.52
+    "grams_18k_yellow_nominal": 10.78
    }
   }
  },
- "seconds": 60.3
+ "seconds": 71.1
 }

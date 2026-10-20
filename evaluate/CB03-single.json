@@ -63,7 +63,7 @@
   ]
  },
  "before": {
-  "silhouette_iou": 0.86,
+  "photo_iou": 0.7263,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -127,7 +127,8 @@
     "shank": {
      "visible": 0.21,
      "foreshortened": 0.012,
-     "hidden": 0.79
+     "hidden": 0.79,
+     "arc_seen": 1.0
     }
    },
    "ring": {
@@ -136,6 +137,7 @@
      86.0,
      86.0
     ],
+    "hole": "measured",
     "bottom_thickness": 1.563,
     "view_vs_head_deg": 79.0
    }
@@ -143,13 +145,14 @@
   "inferred": [],
   "changed": false
  },
+ "mirror_plane_error_mm": 0.085,
  "regions": [
   {
    "kind": "stone",
    "colour": "blue",
    "role": "eye",
-   "area_px": 1649,
-   "compact": 0.628
+   "area_px": 1685,
+   "compact": 0.634
   },
   {
    "kind": "stone",
@@ -157,6 +160,13 @@
    "role": "eye",
    "area_px": 165,
    "compact": 0.764
+  },
+  {
+   "kind": "stone",
+   "colour": "black",
+   "role": "accent",
+   "area_px": 595,
+   "compact": 0.832
   }
  ],
  "inlays": {
@@ -164,8 +174,8 @@
    {
     "shape": "round",
     "size": [
-     3.85,
-     3.85
+     0.9,
+     0.9
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -176,22 +186,22 @@
      "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": -0.017717499999999997,
+    "seat_z": 0.14910500000000002,
     "wall": 0.5,
-    "inside": 0.218,
-    "hole_d": 1.733,
+    "inside": 0.051,
+    "hole_d": 0.405,
     "role": "eye",
     "colour": "blue",
     "measured": [
-     3.845,
-     3.845
+     0.859,
+     0.859
     ],
     "centre": [
-     5.487,
-     6.921,
-     0.847
+     5.321,
+     6.996,
+     1.03
     ],
-    "lump": 0.647
+    "lump": 0.43
    },
    {
     "shape": "round",
@@ -224,6 +234,36 @@
      -7.078
     ],
     "lump": 0.03
+   },
+   {
+    "shape": "round",
+    "size": [
+     0.8,
+     0.8
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "onyx",
+    "source": "photo",
+    "notes": [
+     "dyed black chalcedony: the dye does not survive the flask (ENGINEERING); set after casting"
+    ],
+    "seat_z": 0.15476,
+    "wall": 0.5,
+    "inside": 0.045,
+    "hole_d": 0.4,
+    "role": "accent",
+    "colour": "black",
+    "measured": [
+     0.446,
+     0.446
+    ],
+    "centre": [
+     -0.019,
+     -3.113,
+     8.424
+    ],
+    "lump": 0.185
    }
   ],
   "inlays": {},
@@ -250,13 +290,13 @@
   "inlay_materials": {}
  },
  "after": {
-  "silhouette_iou": 0.859,
+  "photo_iou": 0.7221,
   "watertight": true,
-  "volume_mm3": 574.65,
+  "volume_mm3": 572.62,
   "castability": {
    "verdict": "warn",
    "checks": {
-    "thickness": "warn",
+    "thickness": "pass",
     "flow": "warn",
     "print": "pass",
     "clearance": "pass",
@@ -265,19 +305,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.682,
-     "p50_mm": 1.349,
+     "p5_mm": 0.835,
+     "p50_mm": 1.359,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 1,
+     "n_porosity_risk": 2,
      "n_severe": 0,
-     "n_suggested_sprues": 5
+     "n_suggested_sprues": 7
     },
     "print": {
      "reasons": [
-      "179 debris triangles/fragments dropped"
+      "402 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -286,9 +326,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 8.91
+    "grams_18k_yellow_nominal": 8.88
    }
   }
  },
- "seconds": 86.6
+ "seconds": 103.8
 }

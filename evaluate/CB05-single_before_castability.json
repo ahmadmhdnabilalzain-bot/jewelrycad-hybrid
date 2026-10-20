@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 0.6
+  "seconds": 1.0
  },
  "kind": "ring",
  "bbox_mm": [
@@ -430,5 +430,5 @@
  "extremes": {
   "flow.hot_feeders": 6
  },
- "seconds": 6.5
+ "seconds": 9.2
 }

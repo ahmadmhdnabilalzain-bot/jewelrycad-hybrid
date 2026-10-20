@@ -72,7 +72,7 @@
   ]
  },
  "before": {
-  "silhouette_iou": 0.429,
+  "photo_iou": 0.3902,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -156,50 +156,29 @@
    "kind": "stone",
    "colour": "green",
    "role": "eye",
-   "area_px": 435,
-   "compact": 0.935
+   "area_px": 469,
+   "compact": 0.946
   },
   {
    "kind": "inlay",
    "colour": "black",
    "role": "",
-   "area_px": 39,
-   "compact": 0.748
+   "area_px": 528,
+   "compact": 0.652
   },
   {
    "kind": "inlay",
    "colour": "black",
    "role": "",
-   "area_px": 42,
-   "compact": 0.887
+   "area_px": 684,
+   "compact": 0.699
   },
   {
    "kind": "inlay",
    "colour": "black",
    "role": "",
-   "area_px": 44,
-   "compact": 0.792
-  },
-  {
-   "kind": "inlay",
-   "colour": "black",
-   "role": "",
-   "area_px": 330,
-   "compact": 0.715
-  },
-  {
-   "kind": "inlay",
-   "colour": "black",
-   "role": "",
-   "area_px": 55,
-   "compact": 0.754
-  },
-  {
-   "kind": "inlay",
-   "colour": "black",
-   "role": "",
-   "area_px": 82,
-   "compact": 0.873
+   "area_px": 442,
+   "compact": 0.865
   }
  ],
  "inlays": {
@@ -227,79 +206,78 @@
     "role": "eye",
     "colour": "green",
     "measured": [
-     0.665,
-     0.178
+     0.936,
+     0.643
     ],
     "centre": [
-     4.561,
-     -10.219,
-     6.464
+     4.81,
+     -10.172,
+     6.42
     ],
-    "lump": 0.23
-   },
-   {
-    "shape": "pear",
-    "size": [
-     5.0,
-     3.0
-    ],
-    "setting": "bezel",
-    "cast_in_place": false,
-    "stone_type": "emerald",
-    "source": "mirror",
-    "notes": [
-     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
-     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
-     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
-     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
-    ],
-    "seat_z": 0.04025000000000001,
-    "wall": 0.517,
-    "inside": 0.16,
-    "hole_d": 1.35,
-    "role": "eye",
-    "colour": "green",
-    "measured": [
-     0.665,
-     0.178
-    ],
-    "centre": [
-     -3.986,
-     -2.097,
-     -11.675
-    ],
-    "lump": 0.23
+    "lump": 0.318
    }
   ],
-  "inlays": {},
+  "inlays": {
+   "onyx": {
+    "cells": 3,
+    "area_mm2": 1.609,
+    "volume_mm3": 0.9985,
+    "depth": 0.8,
+    "wall": 0.45
+   }
+  },
   "missing": [
    {
     "kind": "stone",
     "role": "eye",
     "colour": "green",
     "why": "not on a visible face"
-   },
-   {
-    "kind": "inlay",
-    "colour": "black",
-    "why": "not on a visible face"
-   },
-   {
-    "kind": "inlay",
-    "colour": "black",
-    "why": "not on a visible face"
-   },
-   {
-    "kind": "inlay",
-    "colour": "black",
-    "why": "not on a visible face"
    }
   ],
-  "notes": [
-   "eye 1: one stone not visible in the photo, mirrored from its partner"
-  ],
+  "notes": [],
   "chips_dropped": 0,
-  "cells": []
+  "cells": [
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.4832,
+    "keys": 0,
+    "region": 0,
+    "cell": 0,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+   },
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.31200000000000006,
+    "keys": 0,
+    "region": 1,
+    "cell": 1,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+   },
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.4128000000000001,
+    "keys": 0,
+    "region": 2,
+    "cell": 2,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+   },
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.4016,
+    "keys": 0,
+    "region": 2,
+    "cell": 2,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+   }
+  ]
  },
  "expected": {
   "stone_groups": [
@@ -315,9 +293,9 @@
   }
  },
  "after": {
-  "silhouette_iou": 0.601,
+  "photo_iou": 0.4042,
   "watertight": true,
-  "volume_mm3": 1231.75,
+  "volume_mm3": 1216.12,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -331,19 +309,19 @@
     "bodies": 2,
     "thickness": {
      "p5_mm": 0.257,
-     "p50_mm": 1.488,
-     "area_below_fail_mm2": 0.97,
+     "p50_mm": 1.494,
+     "area_below_fail_mm2": 0.98,
      "tips_below_fail": 2
     },
     "flow": {
-     "n_porosity_risk": 18,
+     "n_porosity_risk": 20,
      "n_severe": 0,
-     "n_suggested_sprues": 25
+     "n_suggested_sprues": 29
     },
     "print": {
      "reasons": [
       "features below 0.20 mm (tips/rims below 0.15 print short)",
-      "144 debris triangles/fragments dropped"
+      "74 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -352,9 +330,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 19.09
+    "grams_18k_yellow_nominal": 18.85
    }
   }
  },
- "seconds": 50.4
+ "seconds": 64.6
 }
