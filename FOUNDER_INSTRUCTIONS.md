@@ -1,0 +1,50 @@
+# Founder instruction ledger
+
+Every instruction the founder gives is recorded here, so nothing is missed, by any agent or session.
+
+**Rules for anyone working on this repo (humans and AI agents):**
+1. Read this file before starting work.
+2. Add each new founder instruction as a new row: date, the instruction (quoted or closely paraphrased), its
+   status and where it is applied.
+3. A later instruction can **supersede** an earlier one. Mark the old row "superseded by #N"; never delete rows.
+
+Status key: ✅ applied · 🔄 in progress · ⏳ planned (phase) · 🔁 standing rule (applies always) · ⛔ superseded
+
+| # | Date | Instruction | Status | Where applied |
+|---|---|---|---|---|
+| 1 | 2026-10-20 | **Goal:** any single jewelry photo + main size (ring size / bracelet length) → castable resin STL ready for factory casting, sold at $20 per design to all factories. The engine recommends stones and all dimensions; the customer never gives exact dimensions | 🔄 | README, PLAN.md |
+| 2 | 2026-10-20 | **Hybrid approach:** AI image-to-3D for the visible design; standard engineered construction only for hidden parts; an exact parametric shank and sizing; then automatic casting repair and checks | 🔁 | PLAN.md §2; engine/ |
+| 3 | 2026-10-20 | First task: analyze the designer STLs to extract construction conventions, and hold out photo+STL pairs for blind tests | ✅ | analysis/CONVENTIONS.md, analysis/BLIND_HOLDOUT.md |
+| 4 | 2026-10-20 | "Use as many agents as needed"; later: **always use more agents in parallel, and keep them running in the cloud** | 🔁 | cloud sessions per module (see the status issue) |
+| 5 | 2026-10-20 | Context: Codex worked about 2 months and couldn't achieve this; the founder handed over to Claude Code | ✅ noted | README decision log |
+| 6 | 2026-10-20 | Once the analysis is done, create a plan to develop the app to the target | ✅ | PLAN.md |
+| 7 | 2026-10-20 | Reduce the load on the laptop; keep things running in the cloud | 🔁 | Ubicloud Actions + cloud sessions |
+| 8 | 2026-10-20 | Start Phase 0 (Tripo) | ✅ | analysis/PHASE0_RESULTS.md |
+| 9 | 2026-10-20 | "You can use the browser and access whatever"; use **Microsoft Edge** | 🔁 | pages are opened in Edge |
+| 10 | 2026-10-20 | **Nothing remains on the laptop; the whole setup lives on GitHub** | 🔁 | repo + releases; local copies deleted |
+| 11 | 2026-10-20 | **GitHub Actions always run on Ubicloud** | 🔁 | all workflows `runs-on: ubicloud-*` |
+| 12 | 2026-10-20 | Delete the local project files once moved to GitHub (keeping the training data locally was allowed at first) | ⛔ superseded by #13/#35 | — |
+| 13 | 2026-10-20 | Keep the new repo ("do what is right; I need to reach the target") | ✅ | jewelrycad-hybrid |
+| 14 | 2026-10-20 | **Don't rely on the founder to do things; the founder only copies and pastes** | 🔁 | memory rule; pages and prompts pre-opened |
+| 15 | 2026-10-20 | Migrate the Tripo integration V2 → V3 using the supplied SKILL.md: show the changes first, wait for confirmation, then apply and run the checklist | ✅ | tools/tripo_generate.py, PR history |
+| 16 | 2026-10-20 | Verify the workflow, code and knowledge before generating (don't jump straight to spending) | ✅ | probe stage, code review, knowledge audit |
+| 17 | 2026-10-20 | **Don't rely on anything Codex made** | 🔁 | README decision log; old-repo assessment kept only verified facts |
+| 18 | 2026-10-20 | Use Blender and CadQuery in the pipeline | ⏳ Phase 1/3b | PLAN.md tooling |
+| 19 | 2026-10-20 | **Customers are anyone**; output = **metal STL + 3DM**; the engine creates **variations** keeping the concept; **photoreal renders** from several angles before the STL; customer approval, then STL | ⏳ | PLAN.md (3b, 3c, export) |
+| 20 | 2026-10-20 | We're design software: never refuse a request; flag branded designs, customer proceeds at own risk; ToS/privacy must protect us worldwide | ⏳ deferred (see #21) | PLAN.md Phase 5 |
+| 21 | 2026-10-20 | Don't spend time on legal now; make the engine work first | 🔁 | — |
+| 22 | 2026-10-20 | **Tripo is the 3D engine** (sharper than Replicate); Replicate only for GPU compute if needed | 🔁 | PLAN.md Phase 0 |
+| 23 | 2026-10-20 | The training STLs are valid (from the designer, or posted online by designers) | 🔁 | CONVENTIONS: designer minimums are the floors |
+| 24 | 2026-10-20 | The engine must learn **how a photo became its STL** | ✅ | analysis/pairs/ (29/29 decoded) |
+| 25 | 2026-10-20 | **GitHub is the source of truth:** anyone opening it must understand everything A–Z | 🔁 | README, PLAN, decision log, this ledger |
+| 26 | 2026-10-20 | Follow proper GitHub standards (branches, merges) | 🔁 | branch → PR → CI → squash-merge; protected main |
+| 27 | 2026-10-20 | Scan the laptop fully and remove all project leftovers | ✅ | Codex leftovers + handover ZIP deleted |
+| 28 | 2026-10-20 | Ingest knowledge to the level of a **20-year expert jewelry designer** | 🔄 | knowledge/expert/* (6 domains) |
+| 29 | 2026-10-20 | (Question) OpenRouter? → not needed; Claude + Tripo + code | ✅ decided | README decision log |
+| 30 | 2026-10-20 | **There will be no test factory** | 🔁 | PLAN Phase 6; engine/castability.py |
+| 31 | 2026-10-20 | **Judge results without relying on anyone** (no human reviewers) | 🔁 | engine/judge.py, calibrated |
+| 32 | 2026-10-20 | Provide a link to see live progress and how many agents are running | ✅ | pinned issue "📊 Live project status" |
+| 33 | 2026-10-20 | Won't buy books; use only legitimate free sources (never pirated copies) | 🔁 | knowledge/expert/bench_setting |
+| 34 | 2026-10-20 | The old repo will be deleted by the founder once the assessment is done; Topaz not needed; a new Replicate key later if needed | ✅ | analysis/OLD_REPO_ASSESSMENT.md |
+| 35 | 2026-10-20 | During development use Claude sessions (the founder's plan), not the Anthropic API; the API only at launch | 🔁 | README decision log; RecordedVisionProvider |
+| 36 | 2026-10-20 | **Always record the founder's instructions in a ledger, so nothing is missed** | 🔁 | this file |
