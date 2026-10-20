@@ -1,0 +1,47 @@
+{
+  "pair_id": "glbr0013",
+  "stl_file": "originals/GLBR-0013.stl",
+  "photo_file": "originals/GLBR-0013-01@R-viwe4.png",
+  "category": "mixed fancy-shape line bracelet: one stone per link, links joined by a visible flat bar, stone-set box clasp",
+  "units": "mm",
+  "photo": {
+    "viewpoint": "3/4 front render, closed ellipse, clasp top centre",
+    "visible": ["about 25 spaced stones in 5 repeating shapes (oval, pear, emerald, heart, round)", "4-prong (3 + tip on pear) basket settings", "a flat bar between settings, entering the side block of the next setting", "box clasp with a round stone either side and a flower push-button"],
+    "occluded_or_ambiguous": ["bar length inside the blocks", "eye hole versus bar fit", "bottom frames", "exact stone sizes"]
+  },
+  "scale_anchoring": {
+    "anchors": ["round stone (prong circle 3.99 c-c implies about 4.0 mm)", "visible bar gap between settings", "station count"],
+    "stl_proportions": {"round_frame": 3.68, "oval_frame": "4.69x3.20", "pear_frame": "5.20x3.22", "emerald_frame": "3.46x2.70", "heart_frame": "3.62x3.61", "bar": "8.13 (7.77 round family) x 0.70 x 0.65", "hinge_block_offset": 1.70, "links": 25, "families": 5},
+    "recovering_mm": "Photo, front centre: oval about 130 px for 4.7 mm gives about 28 px/mm. Setting-to-setting pitch about 190-215 px gives 6.8-7.6 mm. Ellipse major axis 1595 px gives D about 57 mm and C about 170-180 mm. So the pitch is about 6.5-7.3 and L is about 25 x pitch + clasp (about 7). Ordered length L: N = round((L - 7) / pitch), keeping the shape sequence cycling."
+  },
+  "visible_features": [
+    {"photo": "round stones", "stl": "top frame 3.68 OD / 2.09 opening, 4 prongs dia 0.84 at (+-1.41, +-1.41)", "key_mm": {"stone_est": 4.0}, "count": 5},
+    {"photo": "oval stones", "stl": "top frame 4.69x3.20 (opening 3.88x2.40), 4 prongs dia 0.70 at (+-1.69, +-1.27)", "key_mm": {"stone_est": "5x3.5"}, "count": 5},
+    {"photo": "pear stones", "stl": "frame 5.20x3.22 (opening 4.27x2.37), dia 0.70 prongs incl. a tip prong", "key_mm": {"stone_est": "5.5x3.5"}, "count": 5},
+    {"photo": "emerald stones", "stl": "frame 3.46x2.70, 4 prongs dia 0.60 at (+-1.69, +-1.19)", "key_mm": {"stone_est": "4x3"}, "count": 5},
+    {"photo": "heart stones", "stl": "frame 3.62x3.61, prongs dia 0.60", "key_mm": {"stone_est": 4.0}, "count": 5},
+    {"photo": "flat bar between settings", "stl": "bar 0.70 wide x 0.65 thick at z 1.5-1.6, 8.13 long (7.77 on round links), growing from the +X hinge block", "key_mm": {"bar": "0.70x0.65"}, "count": 25},
+    {"photo": "box clasp with 2 round stones", "stl": "box 6.95x3.96 with tongue slot, tongue 7.78x3.74x1.10, latch lever, 2 latch eyes, flower button of 13k faces; round settings at both clasp ends", "key_mm": {}, "count": 1}
+  ],
+  "hidden_construction": [
+    {"what": "hinge block pair", "numbers": {"block": "2.6 tall x 2.2-2.3 wide x 1.1-1.3 thick", "offset_from_setting_centre": "+-1.70", "eye_hole": "0.65 x 0.70 (notes C; line-to-line with the bar)"}, "rule": "Every setting has a -X eye block and a +X root block; the bar of link i threads the eye of link i+1."},
+    {"what": "bar is stock length", "numbers": {"bar_len": 8.13, "bar_tip_rel_x": 10.3, "pitch_est": "6.5-7.3"}, "rule": "At a 7 mm pitch the bar would pass the eye and reach the next root block at pitch + 1.7, so it is cut to length after threading. The ball seen in the photo at the eye is the trimmed, balled end."},
+    {"what": "two struts 2.8 x 0.70 x 0.65 at the bar root", "numbers": {"count_per_link": 2}, "rule": "Stiffen the root block / bar junction."},
+    {"what": "two-frame basket", "numbers": {"bottom_frame_z": "0-0.8", "top_frame_z": "1.9-2.7", "prong_top_z": 4.2}, "rule": "Light hole under every stone."},
+    {"what": "short tip prongs dia 0.70 x 2.44", "numbers": {"count": 5}, "rule": "On the pear tips."}
+  ],
+  "photo_vs_stl_differences": ["no stones", "25 links in a 5 x 5 grid by shape family", "bars straight, overlong, unthreaded", "clasp exploded into box, tongue, lever, eyes and button", "135 open shells / 120 one-triangle debris (mesh hygiene)"],
+  "recipe": [
+    "1. Read the shape cycle from the photo (5 shapes, repeating).",
+    "2. Per shape: frame = stone - about 0.3; two frames 0.8 thick; prongs dia 0.6 (<=4 mm fancy), 0.7 (5 mm fancy), 0.84 (4 mm round).",
+    "3. Add hinge blocks at +-1.70 from the setting centre: an eye on -X, and a root block plus a 0.70x0.65 bar on +X.",
+    "4. Bar length = pitch + about 1 (the designer ships 8.13 stock and trims).",
+    "5. N = round((L - 7) / pitch); cycle the shapes; lay out in a family grid.",
+    "6. Add the stone-set box clasp (both ends carry a round).",
+    "REPEAT: links (cycling shapes). FIXED: bar section, block size, clasp."
+  ],
+  "generalisable_rules": ["light bar-link: bar 0.70x0.65; pitch is about stone + 2.5-3 of visible bar", "hinge blocks +-1.7 from the setting centre for 3.5-5 mm stones", "prong dia about 0.17-0.21 x stone", "one bar for every shape family (only the round family is shorter, 7.77)"],
+  "verified_conventions": {"C2 repeat": "confirmed (5 families x 5)", "C5 light bar 0.70x0.65": "confirmed by slice", "C7 prong sizes": "confirmed 0.60 / 0.70 / 0.84"},
+  "metal": {"union_volume_mm3_closed_shells": 661.3, "g_18k": 10.25},
+  "confidence": {"family_dims": "H", "stone_sizes": "M", "pitch_and_length": "L-M (photo only)", "eye_fit": "M (the eye block slice is noisy; relies on notes C)"}
+}

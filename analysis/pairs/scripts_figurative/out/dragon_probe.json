@@ -6,267 +6,268 @@
   18.82,
   23.59
  ],
+ "inscribed_mode": "core",
  "axis": 1,
  "hole_centre": [
   0.002,
-  -1.548
+  -0.698
  ],
- "ID_inscribed": 15.59,
- "US_size": 4.9,
+ "ID_inscribed": 17.32,
+ "US_size": 7.0,
  "head_angle_deg": 95.0,
- "head_top_above_ID_top": 6.09,
+ "head_top_above_ID_top": 4.38,
  "axial_width_total": 18.8,
  "polar_profile": [
   {
    "theta": -175,
-   "r_in": 7.82,
-   "r_out": 10.27,
-   "t_radial": 2.45,
-   "width": 4.01
+   "r_in": 8.67,
+   "r_out": 11.1,
+   "t_radial": 2.44,
+   "width": 4.02
   },
   {
    "theta": -165,
-   "r_in": 7.84,
-   "r_out": 10.29,
-   "t_radial": 2.45,
-   "width": 4.06
+   "r_in": 8.67,
+   "r_out": 11.09,
+   "t_radial": 2.42,
+   "width": 4.07
   },
   {
    "theta": -155,
-   "r_in": 7.89,
-   "r_out": 10.34,
-   "t_radial": 2.45,
-   "width": 4.13
+   "r_in": 8.67,
+   "r_out": 11.07,
+   "t_radial": 2.41,
+   "width": 4.17
   },
   {
    "theta": -145,
-   "r_in": 7.96,
-   "r_out": 10.42,
-   "t_radial": 2.46,
-   "width": 4.28
+   "r_in": 8.66,
+   "r_out": 11.07,
+   "t_radial": 2.41,
+   "width": 4.4
   },
   {
    "theta": -135,
-   "r_in": 8.05,
-   "r_out": 10.92,
-   "t_radial": 2.87,
-   "width": 4.6
+   "r_in": 8.67,
+   "r_out": 11.44,
+   "t_radial": 2.77,
+   "width": 4.75
   },
   {
    "theta": -125,
-   "r_in": 8.15,
-   "r_out": 10.76,
-   "t_radial": 2.6,
-   "width": 5.12
+   "r_in": 8.67,
+   "r_out": 11.35,
+   "t_radial": 2.68,
+   "width": 5.51
   },
   {
    "theta": -115,
-   "r_in": 8.28,
-   "r_out": 11.19,
-   "t_radial": 2.91,
-   "width": 5.66
+   "r_in": 8.67,
+   "r_out": 11.48,
+   "t_radial": 2.81,
+   "width": 6.43
   },
   {
    "theta": -105,
-   "r_in": 8.41,
-   "r_out": 11.24,
-   "t_radial": 2.83,
-   "width": 6.65
+   "r_in": 8.5,
+   "r_out": 11.39,
+   "t_radial": 2.88,
+   "width": 6.81
   },
   {
    "theta": -95,
-   "r_in": 8.35,
-   "r_out": 11.32,
-   "t_radial": 2.98,
-   "width": 7.24
+   "r_in": 8.17,
+   "r_out": 11.31,
+   "t_radial": 3.15,
+   "width": 7.77
   },
   {
    "theta": -85,
-   "r_in": 8.19,
-   "r_out": 11.52,
-   "t_radial": 3.33,
-   "width": 8.26
+   "r_in": 7.9,
+   "r_out": 11.42,
+   "t_radial": 3.52,
+   "width": 8.88
   },
   {
    "theta": -75,
-   "r_in": 8.06,
-   "r_out": 11.88,
-   "t_radial": 3.82,
-   "width": 9.47
+   "r_in": 7.66,
+   "r_out": 11.69,
+   "t_radial": 4.03,
+   "width": 10.19
   },
   {
    "theta": -65,
-   "r_in": 7.99,
-   "r_out": 12.42,
-   "t_radial": 4.44,
-   "width": 10.7
+   "r_in": 7.5,
+   "r_out": 12.16,
+   "t_radial": 4.67,
+   "width": 11.43
   },
   {
    "theta": -55,
-   "r_in": 7.93,
-   "r_out": 13.21,
-   "t_radial": 5.28,
-   "width": 12.32
+   "r_in": 7.38,
+   "r_out": 12.83,
+   "t_radial": 5.46,
+   "width": 12.79
   },
   {
    "theta": -45,
-   "r_in": 7.97,
-   "r_out": 14.16,
-   "t_radial": 6.2,
-   "width": 13.7
+   "r_in": 7.31,
+   "r_out": 13.61,
+   "t_radial": 6.31,
+   "width": 14.2
   },
   {
    "theta": -35,
-   "r_in": 8.0,
-   "r_out": 15.02,
-   "t_radial": 7.02,
-   "width": 15.28
+   "r_in": 7.25,
+   "r_out": 14.28,
+   "t_radial": 7.03,
+   "width": 15.7
   },
   {
    "theta": -25,
-   "r_in": 8.03,
-   "r_out": 14.53,
-   "t_radial": 6.49,
-   "width": 17.07
+   "r_in": 7.24,
+   "r_out": 13.53,
+   "t_radial": 6.29,
+   "width": 17.27
   },
   {
    "theta": -15,
-   "r_in": 8.07,
-   "r_out": 13.61,
-   "t_radial": 5.54,
-   "width": 18.14
+   "r_in": 7.24,
+   "r_out": 12.74,
+   "t_radial": 5.5,
+   "width": 18.19
   },
   {
    "theta": -5,
-   "r_in": 8.05,
-   "r_out": 13.32,
+   "r_in": 7.2,
+   "r_out": 12.47,
    "t_radial": 5.27,
    "width": 18.44
   },
   {
    "theta": 5,
-   "r_in": 8.07,
-   "r_out": 13.63,
-   "t_radial": 5.55,
-   "width": 18.14
+   "r_in": 7.24,
+   "r_out": 12.74,
+   "t_radial": 5.51,
+   "width": 18.18
   },
   {
    "theta": 15,
-   "r_in": 8.03,
-   "r_out": 14.51,
-   "t_radial": 6.47,
-   "width": 17.08
+   "r_in": 7.24,
+   "r_out": 13.56,
+   "t_radial": 6.32,
+   "width": 17.24
   },
   {
    "theta": 25,
-   "r_in": 8.0,
-   "r_out": 15.01,
+   "r_in": 7.26,
+   "r_out": 14.27,
    "t_radial": 7.01,
-   "width": 15.27
+   "width": 15.68
   },
   {
    "theta": 35,
-   "r_in": 7.97,
-   "r_out": 14.14,
-   "t_radial": 6.18,
-   "width": 13.74
+   "r_in": 7.31,
+   "r_out": 13.6,
+   "t_radial": 6.29,
+   "width": 14.21
   },
   {
    "theta": 45,
-   "r_in": 7.93,
-   "r_out": 13.31,
-   "t_radial": 5.38,
-   "width": 12.23
+   "r_in": 7.35,
+   "r_out": 12.97,
+   "t_radial": 5.62,
+   "width": 12.86
   },
   {
    "theta": 55,
-   "r_in": 8.0,
-   "r_out": 12.53,
-   "t_radial": 4.53,
-   "width": 10.77
+   "r_in": 7.51,
+   "r_out": 12.23,
+   "t_radial": 4.72,
+   "width": 11.5
   },
   {
    "theta": 65,
-   "r_in": 8.06,
-   "r_out": 11.94,
-   "t_radial": 3.88,
-   "width": 9.47
+   "r_in": 7.67,
+   "r_out": 11.74,
+   "t_radial": 4.07,
+   "width": 10.17
   },
   {
    "theta": 75,
-   "r_in": 8.19,
-   "r_out": 11.55,
-   "t_radial": 3.36,
-   "width": 8.27
+   "r_in": 7.92,
+   "r_out": 11.46,
+   "t_radial": 3.54,
+   "width": 8.98
   },
   {
    "theta": 85,
-   "r_in": 8.34,
+   "r_in": 8.19,
    "r_out": 11.33,
-   "t_radial": 2.99,
-   "width": 7.26
+   "t_radial": 3.14,
+   "width": 7.75
   },
   {
    "theta": 95,
-   "r_in": 8.42,
-   "r_out": 11.24,
-   "t_radial": 2.82,
-   "width": 6.58
+   "r_in": 8.49,
+   "r_out": 11.38,
+   "t_radial": 2.89,
+   "width": 6.86
   },
   {
    "theta": 105,
-   "r_in": 8.28,
-   "r_out": 11.18,
-   "t_radial": 2.9,
-   "width": 5.69
+   "r_in": 8.67,
+   "r_out": 11.47,
+   "t_radial": 2.8,
+   "width": 6.41
   },
   {
    "theta": 115,
-   "r_in": 8.16,
-   "r_out": 10.86,
-   "t_radial": 2.7,
-   "width": 5.11
+   "r_in": 8.67,
+   "r_out": 11.43,
+   "t_radial": 2.76,
+   "width": 5.46
   },
   {
    "theta": 125,
-   "r_in": 8.05,
-   "r_out": 10.9,
-   "t_radial": 2.85,
-   "width": 4.6
+   "r_in": 8.67,
+   "r_out": 11.43,
+   "t_radial": 2.76,
+   "width": 4.82
   },
   {
    "theta": 135,
-   "r_in": 7.96,
-   "r_out": 10.43,
-   "t_radial": 2.47,
-   "width": 4.33
+   "r_in": 8.66,
+   "r_out": 11.24,
+   "t_radial": 2.58,
+   "width": 4.4
   },
   {
    "theta": 145,
-   "r_in": 7.89,
-   "r_out": 10.33,
-   "t_radial": 2.44,
-   "width": 4.16
+   "r_in": 8.67,
+   "r_out": 11.07,
+   "t_radial": 2.41,
+   "width": 4.19
   },
   {
    "theta": 155,
-   "r_in": 7.85,
-   "r_out": 10.29,
-   "t_radial": 2.45,
-   "width": 4.03
+   "r_in": 8.67,
+   "r_out": 11.09,
+   "t_radial": 2.43,
+   "width": 4.08
   },
   {
    "theta": 165,
-   "r_in": 7.82,
-   "r_out": 10.26,
-   "t_radial": 2.44,
-   "width": 3.99
+   "r_in": 8.67,
+   "r_out": 11.09,
+   "t_radial": 2.43,
+   "width": 4.0
   },
   {
    "theta": 175,
-   "r_in": 7.82,
-   "r_out": 10.17,
-   "t_radial": 2.36,
+   "r_in": 8.67,
+   "r_out": 11.01,
+   "t_radial": 2.35,
    "width": 4.02
   }
  ],

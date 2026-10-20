@@ -1,0 +1,97 @@
+{
+"centre_v": 1.33,
+"centre_w": -0.05,
+"top_u": 17.17,
+"centre_granules_n": 72,
+"granule_pitch_p25_p50_p75": [
+0.06,
+0.06,
+0.08
+],
+"radial": [
+{
+"r": 0.5,
+"h_med": 16.94,
+"petal_count_fft": 6,
+"amp": 0.06
+},
+{
+"r": 1.0,
+"h_med": 16.57,
+"petal_count_fft": 6,
+"amp": 0.08
+},
+{
+"r": 1.5,
+"h_med": 16.09,
+"petal_count_fft": 13,
+"amp": 0.14
+},
+{
+"r": 2.0,
+"h_med": 15.77,
+"petal_count_fft": 12,
+"amp": 0.09
+},
+{
+"r": 2.5,
+"h_med": 15.76,
+"petal_count_fft": 12,
+"amp": 0.25
+},
+{
+"r": 3.0,
+"h_med": 15.55,
+"petal_count_fft": 12,
+"amp": 0.29
+},
+{
+"r": 3.5,
+"h_med": 14.45,
+"petal_count_fft": 12,
+"amp": 0.28
+},
+{
+"r": 4.0,
+"h_med": 14.61,
+"petal_count_fft": 24,
+"amp": 0.13
+},
+{
+"r": 4.5,
+"h_med": 14.62,
+"petal_count_fft": 48,
+"amp": 0.28
+},
+{
+"r": 5.0,
+"h_med": 14.01,
+"petal_count_fft": 24,
+"amp": 0.37
+},
+{
+"r": 5.5,
+"h_med": 13.88,
+"petal_count_fft": 24,
+"amp": 0.08
+},
+{
+"r": 6.0,
+"h_med": 13.74,
+"petal_count_fft": 24,
+"amp": 0.14
+},
+{
+"r": 6.5,
+"h_med": 13.47,
+"petal_count_fft": 24,
+"amp": 0.14
+},
+{
+"r": 7.0,
+"h_med": 13.03,
+"petal_count_fft": 24,
+"amp": 0.25
+}
+]
+}

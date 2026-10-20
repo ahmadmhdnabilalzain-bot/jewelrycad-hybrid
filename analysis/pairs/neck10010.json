@@ -1,0 +1,46 @@
+{
+  "pair_id": "neck10010",
+  "stl_file": "originals/12#10010P.stl",
+  "photo_file": "originals/12-10010P-01@R-viwe1.png",
+  "category": "openwork key pendant with one bezel-set melee, soldered flat ring plus loose jump ring",
+  "units": "mm",
+  "photo": {
+    "viewpoint": "straight front, key hanging on a cable chain",
+    "visible": ["round head with an 8-point star rosette lattice and an outer star", "one small white bezel stone at the centre", "turned shaft with collars and a pointed tip", "C-shaped bit with an inner chevron line", "jump ring through the chain"],
+    "occluded_or_ambiguous": ["head depth (domed front, open back?)", "spacer posts between the two lattice layers", "how the ring meets the head"]
+  },
+  "scale_anchoring": {
+    "anchors": ["overall key length", "head diameter", "melee stone (about 1.2)"],
+    "stl_proportions": {"total_len_with_ring": 27.49, "key_len_head_to_tip": 25.2, "head_d": 9.12, "len_over_head": 3.01, "shaft_d": 1.93, "bit": "4.23 x 4.08 x 1.01", "ring_od": 2.2},
+    "recovering_mm": "Photo: head 230 px, total 675 px, ratio 2.93 (STL 3.01). Head 9.12 makes the key 25-27 mm, a standard medium key pendant. The melee anchors it too: bezel OD 1.85 is about 1.55 x the stone (1.2). Chain length is not modelled."
+  },
+  "visible_features": [
+    {"photo": "round openwork head", "stl": "rim ring OD 9.12 / ID 7.93 (0.6 radial wall) running full depth z -2.14..about 1; top openwork plate 1.02 thick; star rosette 5.02 OD / 3.78 ID, 1.17 thick; outer star lattice", "key_mm": {"head_d": 9.12, "rim_wall": 0.6}, "count": 1},
+    {"photo": "8 dots on the lattice", "stl": "8 beads dia 0.5", "key_mm": {"bead": 0.5}, "count": 8},
+    {"photo": "8 star petals", "stl": "8 struts 0.50 x 1.18 x 0.70 (slices show 1.1 x 0.5 sections at z 1.2)", "key_mm": {}, "count": 8},
+    {"photo": "centre bezel stone", "stl": "bezel tube OD 1.81-1.86, seat ID 1.12-1.15 at the lip, light hole 0.65 below, about 1.05 tall, top z 1.94", "key_mm": {"stone_est": 1.2}, "count": 1},
+    {"photo": "turned shaft and collars", "stl": "shaft dia 1.93, 6.68 long; collars dia 2.2 (revolved profiles)", "key_mm": {"shaft": 1.93}, "count": 1},
+    {"photo": "C-shaped bit", "stl": "plate 4.23 x 4.08 x 1.01 with an engraved chevron groove and piercings 0.60 x 0.29", "key_mm": {"bit_thick": 1.01}, "count": 1},
+    {"photo": "jump ring", "stl": "vertical ring OD 2.20 / ID 1.00 / wire 0.70, in the YZ plane, interlocked with a flat ring of the same size", "key_mm": {"ring": "2.2/1.0/0.7"}, "count": 1}
+  ],
+  "hidden_construction": [
+    {"what": "flat soldered ring + two lugs", "numbers": {"flat_ring": "OD 2.2, 0.7 thick, XY plane, z -1.09..-0.39", "lugs": "2 x 1.37 x 0.82 x 1.28 bridging the head rim to the flat ring"}, "rule": "The head carries a flat ring (fused by 2 lugs); the chain ring hangs through it at 90 deg."},
+    {"what": "interlock clearance", "numbers": {"gap_flat_to_vertical_ring": 0.039}, "rule": "0.039 would fuse if cast together; the vertical ring is a separate finding (or must be opened to >= 0.3)."},
+    {"what": "two-layer openwork with spacer blocks, open back", "numbers": {"bottom_plate": "0.80 thick, ID 7.92", "spacers": "8 x 1.37 x 0.82 x 1.28", "back_slice_z-1.6": "only the rim ring OD 9.11 / ID 7.91"}, "rule": "Lightness through openwork and an open back, not a sealed hollow."},
+    {"what": "near-miss gaps", "numbers": {"petal_petal": 0.119, "spacer_rim": 0.217, "plate_rim": 0.049}, "rule": "Close < 0.3 or open to >= 0.3 in repair."}
+  ],
+  "photo_vs_stl_differences": ["chain absent", "stone absent (bezel only)", "the white bezel in the photo is a render material (rhodium accent), not separate geometry", "the photo's single ring is two rings in the STL (flat soldered plus vertical)"],
+  "recipe": [
+    "1. Key length from the photo ratio (length / head = 3.0); choose the head (9.12) and set the key to 25 mm.",
+    "2. Head: rim ring (0.6 wall, full depth) + front openwork: 8-point star rosette, outer star, 8 struts, 8 beads; back left open.",
+    "3. Centre bezel for the melee: OD = 1.55 x stone, seat = stone - 0.05, light hole 0.55 x stone.",
+    "4. Shaft: revolve a turned profile dia 1.93 with dia-2.2 collars and a pointed finial.",
+    "5. Bit: 1.0 plate extruded from the C outline, plus a chevron groove.",
+    "6. Bail: a flat ring OD 2.2 / ID 1.0 / 0.7 on 2 lugs at the head top + a separate jump ring (cast apart or >= 0.3 clearance).",
+    "FIXED: nothing repeats; chain length is metadata."
+  ],
+  "generalisable_rules": ["figurative pendant: head diameter about 1/3 of the length", "melee bezel OD about 1.55 x stone, light hole about 0.55 x stone", "attachment: flat ring 2.2/1.0/0.7 + jump ring of the same size", "openwork pendant heads: rim 0.6 wall, lattice 0.5-1.2, open back"],
+  "verified_conventions": {"C10 bezel for about 1.5 stone": "CORRECTED: seat 1.12-1.15 implies about 1.2 mm stone", "C6 0.038 interlock": "confirmed 0.039", "C1 no chain": "confirmed"},
+  "metal": {"union_volume_mm3": 101.4, "g_18k": 1.57},
+  "confidence": {"proportions": "H", "stone": "M", "open_back": "H", "ring_intent": "M"}
+}
