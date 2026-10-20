@@ -161,12 +161,15 @@ live here. Nothing important exists only on someone's laptop.
   - A vision judge filters every concept image before it is shown.
   - Grammar family locks, a model choice per edit, and build routes (colour edits reuse the source's 3D).
   - Details: `analysis/VARIATIONS_RESULTS.md`.
-- 🔄 **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
+- ✅ **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %).
   - Rubric v4 (#111, #98: the setting family is decided by what holds the girdle; a seat measured on the AI mesh
     replaces the photo stone size), scored blind on 24 fresh pieces: piece type **24/24**, setting type **23/23**
-    (target met), stone count within ±10 % **13/16** (81 %), so the exit is **still not met** on counts (#98).
+    (target met), stone count within ±10 % **13/16** (81 %), so the exit was not met on counts.
+  - Rubric v5 (#98, PR #172: a short single row keeps the eye count), scored blind on 24 more fresh pieces: piece
+    type **24/24**, stone count **18/18**, setting type **23/23**. **The Phase 2 exit is met** on synthetic pieces
+    (caveats in `UNDERSTANDING_CALIBRATION.md` §11.4/§12.4). Counts of large pavé fields still overshoot (#173).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress (draft PRs):** no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit
   (PR #127, #81), Phase 3b exit render fixes (PR #166, #162), Phase 1 exit re-run (PRs #163, #164, #27), mirror symmetry
