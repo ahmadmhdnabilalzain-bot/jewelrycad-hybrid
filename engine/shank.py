@@ -1263,7 +1263,10 @@ def nominal_scale_id(target_id_mm, widths_deg=(), ref_id_mm=REF_ID_MM, relief_ma
 def figure_relief_fn(mesh, hole=None, sectors=None, touch_mm=0.3, bin_deg=2.0, cap=60_000):
     """relief(scale_id, target_id): the relief resize_open would add (measured_relief's definition) if the piece
     were scaled about its bore centre to finger ID scale_id and then resized to target_id, predicted from the rigid
-    sectors' own vertices (resize_open's lift, then the touching bins' innermost metal). Cheap: no resize is run."""
+    sectors' own vertices (resize_open's lift, then the touching bins' innermost metal). Cheap: no resize is run.
+    NOT a bound: it ignores resize_shank's refinement and where the finger circle settles, and on CB03 it predicted
+    0.30 where the resize left 1.0-1.3 mm (analysis/OPEN_SHANKS.md Part 2). The job uses the worst-case
+    sector_relief; this is a diagnostic."""
     hole = hole or find_finger_hole(mesh)
     if sectors is None:
         sectors, _ = detect_sectors(mesh, hole)

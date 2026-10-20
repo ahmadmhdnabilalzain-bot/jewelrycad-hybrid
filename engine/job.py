@@ -350,9 +350,9 @@ def step_canonicalise(mesh, target_id, spec=None):
             try:
                 hole = S.find_finger_hole(out)
                 sectors = S.detect_sectors(out, hole)[0]
-                fn = S.figure_relief_fn(out, hole, sectors)
-                goal, rep['scale_policy'] = S.nominal_scale_id(target_id, relief_fn=fn), 'nominal'
-                rep.update(rigid_sectors=sectors, predicted_relief_mm=round(fn(goal, target_id), 3))
+                widths = [w for _, w in sectors]  # the worst-case bound: figure_relief_fn under-predicts CB03
+                goal, rep['scale_policy'] = S.nominal_scale_id(target_id, widths), 'nominal'
+                rep.update(rigid_sectors=sectors)
             except ValueError:
                 pass
     k = goal / rep['id_mm']

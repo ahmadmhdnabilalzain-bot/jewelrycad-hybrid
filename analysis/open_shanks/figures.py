@@ -47,9 +47,10 @@ def relief_piece(name, m, sizes=US):
         r['bench_relief'] = round(S.measured_relief(m, old), 3)
         r['bench_err'] = round(old.metadata['resize']['id_measured'] - tgt, 4)
         r['predicted_bench'] = round(fn(hole.id_mm, tgt), 3)
-        r['scale_id_worst_case'] = round(S.nominal_scale_id(tgt, widths), 4)  # sector_relief alone
-        s = S.nominal_scale_id(tgt, relief_fn=fn)
-        r['predicted'] = round(fn(s, tgt), 3)
+        r['scale_id_vertex'] = round(S.nominal_scale_id(tgt, relief_fn=fn), 4)  # figure_relief_fn (diagnostic)
+        s = S.nominal_scale_id(tgt, widths)  # the job's policy: the worst-case sector_relief
+        r['predicted'] = round(S.sector_relief(s / 2, tgt / 2, max(widths, default=0.0)), 3)
+        r['predicted_vertex'] = round(fn(s, tgt), 3)
         m1 = scaled(m, hole, s)
         r['scale_id'] = round(s, 4)
         r['figure_vs_ref'] = round(s / S.REF_ID_MM, 4)  # 1.0 = the figure at the reference size
