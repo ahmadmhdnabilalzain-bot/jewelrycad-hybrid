@@ -1,5 +1,5 @@
 {
- "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis.",
+ "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis. Rubric v3 (#78): CB13 carries the legibility gate from its recorded reason; the other 11 carry no gate (no lettering or emblem the reason calls unreadable).",
  "judgments": {
   "CB01": {
    "piece_type": 4,
@@ -64,7 +64,9 @@
     "intaglio rendered as soft relief",
     "enamel groove lost"
    ],
-   "judge": "claude-session (bench-complex-v1)"
+   "judge": "claude-session (bench-complex-v1)",
+   "legibility": 1,
+   "legibility_note": "rubric v3 gate (#78), set from this judgment's own recorded reason and failure mode ('the SECRET DOORS lettering is illegible'); no other score changed"
   },
   "CB16": {
    "piece_type": 4,

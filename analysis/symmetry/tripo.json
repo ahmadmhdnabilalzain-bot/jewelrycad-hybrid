@@ -1,0 +1,229 @@
+[
+ {
+  "file": "H1.glb",
+  "tripo": true,
+  "reading": "mirror",
+  "ring": true,
+  "planes": {
+   "x": {
+    "normal": [
+     0.99336,
+     0.0,
+     0.11505
+    ],
+    "offset": 0.0,
+    "score": 1.0,
+    "rms_mm": 0.0541,
+    "tol_mm": 0.282,
+    "match": 1.0,
+    "coarse_mm": 1.128
+   }
+  },
+  "score": 1.0,
+  "gate": {
+   "plane": "x",
+   "normal": [
+    0.99336,
+    0.0,
+    0.11505
+   ],
+   "offset": 0.0,
+   "score": 1.0,
+   "rms_mm": 0.0541,
+   "tol_mm": 0.282,
+   "match": 1.0,
+   "coarse_mm": 1.128,
+   "spec_symmetry": "mirror",
+   "mode": "average",
+   "moved_mm": 0.0418,
+   "faces": 389870,
+   "watertight": true,
+   "harm": {
+    "volume_change": -0.00126,
+    "lost_frac": 0.0084,
+    "bodies": [
+     2,
+     2
+    ],
+    "ok": true
+   },
+   "applied": true,
+   "score_after": 1.0,
+   "match_after": 1.0
+  },
+  "harm": {
+   "volume_change": -0.00126,
+   "lost_frac": 0.0084,
+   "bodies": [
+    2,
+    2
+   ],
+   "ok": true
+  },
+  "volume_change": -0.00126,
+  "seconds": 200.9
+ },
+ {
+  "file": "H6.glb",
+  "tripo": true,
+  "reading": "mirror",
+  "ring": true,
+  "planes": {
+   "x": {
+    "normal": [
+     1.0,
+     0.0,
+     0.00315
+    ],
+    "offset": 0.0,
+    "score": 0.8183,
+    "rms_mm": 0.2243,
+    "tol_mm": 0.3021,
+    "match": 1.0,
+    "coarse_mm": 1.2083
+   }
+  },
+  "score": 0.8183388868320375,
+  "gate": {
+   "plane": "x",
+   "normal": [
+    1.0,
+    0.0,
+    0.00315
+   ],
+   "offset": 0.0,
+   "score": 0.8183,
+   "rms_mm": 0.2243,
+   "tol_mm": 0.3021,
+   "match": 1.0,
+   "coarse_mm": 1.2083,
+   "spec_symmetry": "mirror",
+   "mode": "average",
+   "moved_mm": 0.1942,
+   "faces": 499992,
+   "watertight": true,
+   "harm": {
+    "volume_change": -0.10112,
+    "lost_frac": 0.1327,
+    "bodies": [
+     2,
+     1
+    ],
+    "ok": false
+   },
+   "applied": false,
+   "why": "the average would erase or move metal (features with no mirror partner)"
+  },
+  "harm": {
+   "volume_change": -0.10112,
+   "lost_frac": 0.1327,
+   "bodies": [
+    2,
+    1
+   ],
+   "ok": false
+  },
+  "volume_change": -0.10112,
+  "seconds": 189.6
+ },
+ {
+  "file": "H2.glb",
+  "tripo": true,
+  "reading": "none",
+  "ring": true,
+  "planes": {
+   "x": {
+    "normal": [
+     0.99992,
+     0.0,
+     0.01266
+    ],
+    "offset": 0.0,
+    "score": 0.6538,
+    "rms_mm": 0.2902,
+    "tol_mm": 0.2533,
+    "match": 1.0,
+    "coarse_mm": 1.013
+   }
+  },
+  "score": 0.6537515375153752,
+  "gate": {
+   "plane": "x",
+   "normal": [
+    0.99992,
+    0.0,
+    0.01266
+   ],
+   "offset": 0.0,
+   "score": 0.6538,
+   "rms_mm": 0.2902,
+   "tol_mm": 0.2533,
+   "match": 1.0,
+   "coarse_mm": 1.013,
+   "spec_symmetry": "none",
+   "applied": false
+  },
+  "would_move_mm": 0.8302,
+  "harm": {
+   "volume_change": -0.53194,
+   "lost_frac": 0.50715,
+   "bodies": [
+    1,
+    2
+   ],
+   "ok": false
+  },
+  "volume_change": -0.53194,
+  "seconds": 125.6
+ },
+ {
+  "file": "H3.glb",
+  "tripo": true,
+  "reading": "none",
+  "ring": true,
+  "planes": {
+   "x": {
+    "normal": [
+     0.99995,
+     0.0,
+     -0.00993
+    ],
+    "offset": 0.0,
+    "score": 0.4597,
+    "rms_mm": 0.5605,
+    "tol_mm": 0.217,
+    "match": 0.838,
+    "coarse_mm": 0.8682
+   }
+  },
+  "score": 0.45967213114754096,
+  "gate": {
+   "plane": "x",
+   "normal": [
+    0.99995,
+    0.0,
+    -0.00993
+   ],
+   "offset": 0.0,
+   "score": 0.4597,
+   "rms_mm": 0.5605,
+   "tol_mm": 0.217,
+   "match": 0.838,
+   "coarse_mm": 0.8682,
+   "spec_symmetry": "none",
+   "applied": false
+  },
+  "would_move_mm": 0.5635,
+  "harm": {
+   "volume_change": -0.39054,
+   "lost_frac": 0.3577,
+   "bodies": [
+    17,
+    4
+   ],
+   "ok": false
+  },
+  "volume_change": -0.39054,
+  "seconds": 229.1
+ }
+]
