@@ -266,6 +266,36 @@ def top_face_once(mesh: trimesh.Trimesh, up=(0.0, 1.0, 0.0), band: float = 2.0, 
     return face_from_points(P[keep], N[keep], normal=Ns[keep].mean(0), **kw)
 
 
+def find_face(mesh: trimesh.Trimesh, pts: np.ndarray, photo_mask: np.ndarray, ups=None, **kw):
+    """The detail face the photo shows, when its direction is not known: top_face along each candidate
+    direction (the 6 axes and 4 diagonals of the head hemisphere), scored by footprint area × how squarely
+    it faces the camera of a first, silhouette-only pose (|n · view|: the silhouette cannot tell front from
+    back). Then the photo pose is refined with the winning face facing the camera.
+    Returns (face, pose, candidates)."""
+    pose0 = register(pts, photo_mask)
+    view = pose0.R[2]
+    if ups is None:
+        r = 1 / math.sqrt(2)
+        ups = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+               (r, r, 0), (-r, r, 0), (0, r, r), (0, r, -r)]
+    cands = []
+    for up in ups:
+        try:
+            f = top_face(mesh, up, passes=1, **kw)
+        except ValueError:
+            continue
+        area = cross_section(f.footprint).area()
+        cands.append((area * abs(float(f.n @ view)), area, f, up))
+    if not cands:
+        raise ValueError("no detail face found")
+    best = max(cands, key=lambda c: c[0])
+    face = top_face(mesh, best[2].n, **kw)
+    pose = register(pts, photo_mask, facing=face.n)
+    table = [{"up": [round(float(x), 3) for x in c[3]], "area_mm2": round(c[1], 2),
+              "facing": round(abs(float(c[2].n @ view)), 3), "score": round(c[0], 2)} for c in cands]
+    return face, pose, table
+
+
 def fit_face(mesh: trimesh.Trimesh, mask=None, up=(0.0, 1.0, 0.0), spacing: float = 0.05, **kw) -> Face:
     """Face frame of a mesh region (face mask; default: table_mask)."""
     mask = table_mask(mesh, up) if mask is None else np.asarray(mask, bool)
@@ -1214,6 +1244,15 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
             rep["layers"].append(lr)
             continue
         mode = lay.get("mode", "intaglio")
+        if mode == "intaglio" and rings:
+            # the metal under THESE strokes (D C12: ≥ 0.9 left under the cut); the face-wide p5 is
+            # set by rims and hollow-back walls the cut never reaches
+            pts_in = _sample_rings(rings, 200)
+            th_in = plate_thickness(mesh, face, pts_in) if len(pts_in) else np.array([])
+            th_in = th_in[np.isfinite(th_in)]
+            if len(th_in):
+                cap = float(np.percentile(th_in, 10)) - under_min
+                lr["plate_under_strokes_p10_mm"] = round(cap + under_min, 3)
         if "layout" in lay and lay["layout"].stroke:
             # lettering: webs inside the letters set the depth (a fin no taller than it is wide), and the
             # letters are spaced so the webs between them are as wide as the cut is deep
@@ -1242,6 +1281,19 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
     st = Setting(kind="surface_detail", stone_d=0.0, bases=bases, cutters=cutters, retainers=retainers,
                  post_cutters=post, meta={"report": rep})
     return st, rep
+
+
+def _sample_rings(rings, n: int) -> np.ndarray:
+    """About n uv points spread inside the rings (even-odd)."""
+    cs = cross_section(rings)
+    if cs.is_empty():
+        return np.zeros((0, 2))
+    b = np.asarray(cs.bounds(), float).ravel()
+    lo, hi = b[:2], b[2:]
+    g = Grid(lo, hi, max(0.02, float(np.sqrt(max(cs.area(), 1e-6) / n))))
+    m = _raster(rings, g)
+    U, V = g.centres()
+    return np.stack([U[m], V[m]], 1)
 
 
 def _sample_footprint(face: Face, n: int) -> np.ndarray:

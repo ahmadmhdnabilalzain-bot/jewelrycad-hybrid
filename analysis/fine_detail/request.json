@@ -1,1 +1,1 @@
-{"stages": ["inspect", "calibrate"], "only": "CB13,CB08,rg112,stark", "note": "a push that changes this file runs the fine-detail workflow on its branch (run 2: top-view face finder, relief strokes, melt box)"}
+{"stages": ["generate", "inspect", "calibrate"], "only": "", "note": "run 3: face search over directions, per-stroke plate cap; CB14 generated once (40 credits, cached)"}

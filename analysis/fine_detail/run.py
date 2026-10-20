@@ -91,14 +91,17 @@ def gray_of(rgb):
 def analyse(mesh, rgb, alpha, rd, pitch=0.025):
     """Pose, face, grid, heightmap, rectified texture and its high-pass."""
     face_rd = rd.get("face", {})
-    up = np.asarray(face_rd.get("up", [0, 1, 0]), float)
-    face = SD.top_face(mesh, up, band=face_rd.get("band", 2.0), max_turn_deg=face_rd.get("max_turn_deg", 35.0),
-                       inset=face_rd.get("inset", 0.15))
-    grid = SD.Grid(face.lo, face.hi, pitch)
-    hm = SD.heightmap(mesh, face, grid)
     pts, _ = J.sample_surface(mesh, 400_000, 1)
     pmask = alpha > 0.5
-    pose = SD.register(pts, pmask, facing=face.n)
+    kw = dict(band=face_rd.get("band", 2.0), max_turn_deg=face_rd.get("max_turn_deg", 35.0),
+              inset=face_rd.get("inset", 0.15))
+    if "up" in face_rd:  # the reading names the face's direction
+        face = SD.top_face(mesh, np.asarray(face_rd["up"], float), **kw)
+        pose, cands = SD.register(pts, pmask, facing=face.n), []
+    else:
+        face, pose, cands = SD.find_face(mesh, pts, pmask, **kw)
+    grid = SD.Grid(face.lo, face.hi, pitch)
+    hm = SD.heightmap(mesh, face, grid)
     gray = gray_of(rgb)
     tex, valid, ppm = SD.rectify(gray, pose, face, grid, hm, mesh_pts=pts)
     sig = rd.get("hp_sigma_mm", 0.8) / pitch
@@ -113,7 +116,8 @@ def analyse(mesh, rgb, alpha, rd, pitch=0.025):
         shift = (0, 0)
     fp_valid = face.footprint_mask(grid) & np.isfinite(hm)
     return {"face": face, "grid": grid, "hm": hm, "pose": pose, "tex": tex, "valid": valid, "ppm": ppm,
-            "hp": hp, "pts": pts, "shift": shift, "shift_z": z, "gray": gray, "pmask": pmask, "fp_valid": fp_valid}
+            "hp": hp, "pts": pts, "shift": shift, "shift_z": z, "gray": gray, "pmask": pmask, "fp_valid": fp_valid,
+            "face_candidates": cands}
 
 
 def split_strokes(A, rd):
@@ -232,7 +236,8 @@ def stage_inspect(data, pid):
     info = {"id": pid, "pose": A["pose"].to_json(), "face": A["face"].to_json(), "photo_px_per_mm": round(A["ppm"], 2),
             "valid_fraction": round(float(A["valid"].mean()), 3), "shift_px": list(A["shift"]),
             "shift_z": round(A["shift_z"], 2), "centre": [round(float(x), 3) for x in centre],
-            "strokes": SD.stroke_stats(st, g.pitch), "face_extent_mm": (A["face"].hi - A["face"].lo).round(2).tolist()}
+            "strokes": SD.stroke_stats(st, g.pitch), "face_extent_mm": (A["face"].hi - A["face"].lo).round(2).tolist(),
+            "face_candidates": A["face_candidates"]}
     if st.any():
         rr = np.hypot(U - centre[0], V - centre[1])[st]
         info["stroke_radius_hist_mm"] = np.histogram(rr, bins=np.arange(0, 12.5, 0.5))[0].tolist()
@@ -444,8 +449,8 @@ def main(argv):
     a = ap.parse_args(argv)
     OUT.mkdir(exist_ok=True)
     data = Path(a.data)
-    ids = [s for s in a.only.split(",") if s] or [k for k, v in READINGS["pieces"].items()
-                                                   if a.stage in v.get("stages", ["inspect", "build"])]
+    ids = [k for k, v in READINGS["pieces"].items() if a.stage in v.get("stages", ["inspect", "build"])
+           and (not a.only or k in a.only.split(","))]
     fn = {"generate": stage_generate, "inspect": stage_inspect, "build": stage_build,
           "calibrate": stage_calibrate}[a.stage]
     path = OUT / f"{a.stage}.json"
