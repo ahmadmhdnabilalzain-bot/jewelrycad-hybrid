@@ -34,7 +34,7 @@ What each stage checks: see the module docstring of `engine/synth.py`. `not_run`
 | `head.bezel` | built | 64 | · | ✅ 100% (64) | ✅ 100% (64) | ✅ 100% (64) | ✅ 100% (64) | ✅ 100% (64) | ✅ 100% (64) |
 | `head.channel` | built | 12 | · | ✅ 100% (12) | ✅ 100% (12) | ✅ 100% (12) | ✅ 100% (12) | ✅ 100% (12) | ✅ 100% (12) |
 | `head.cluster` | built | 21 | · | ✅ 100% (21) | ✅ 100% (21) | ✅ 100% (21) | ✅ 100% (21) | ✅ 100% (21) | ✅ 100% (21) |
-| `head.halo` | composed | 19 | · | ✅ 100% (19) | ❌ 0% (19) | ✅ 100% (19) | ✅ 100% (19) | ✅ 100% (19) | ✅ 100% (19) |
+| `head.halo` | built | 19 | · | ✅ 100% (19) | ✅ 100% (19) | ✅ 100% (19) | ✅ 100% (19) | ✅ 100% (19) | ✅ 100% (19) |
 | `head.prong` | built | 60 | · | ✅ 100% (60) | ✅ 100% (60) | ✅ 100% (60) | ✅ 98% (60) | ✅ 100% (60) | ✅ 100% (60) |
 | `head.signet` | built | 31 | · | ✅ 100% (22) | ✅ 100% (31) | ✅ 100% (31) | ✅ 100% (31) | ✅ 100% (31) | ✅ 100% (31) |
 | `head.tension` | built | 15 | · | ✅ 100% (15) | ✅ 100% (15) | ✅ 100% (15) | ✅ 100% (15) | ✅ 100% (15) | ✅ 100% (15) |
@@ -146,3 +146,14 @@ Legend: ✅ ≥ 95 % · 🟡 60–95 % · ❌ < 60 % · ⬜ not covered (no buil
 | `pave.cylindrical` × `piece.ring` | 9/12 |
 | `pave.cylindrical` × `shank.wide` | 4/5 |
 | `finding.ear_post` × `piece.earring_stud` | 10/12 |
+
+## Update 2026-10-20: `head.halo` built (#84)
+
+`synth.head_halo` now calls `seats.halo_head` (#100): the centre stone sits in its own raised prong head over a
+0.95 mm beaded halo plate, and no prong is shared. All 19 `head.halo` plan cases were re-run (`engine/synth.py run
+--only …`, raw rows in `analysis/synth/halo_84_results.jsonl`). **Every stage passes on 19/19** (was build 0/19),
+including the 3 `head.halo + pave.cylindrical` rings (C0069, C0101, C0122), which no longer run out of memory. The
+worst gem is 4.8 % in metal without pavé and 8.0 % with pavé (the limit is 10 %). No gem floats, and every piece is
+one watertight solid. Castability is warn on all 19, with no FAIL. The `head.halo` rows above that list
+`gems_seated_ok` failures are from the earlier `cluster_head` run.
+
