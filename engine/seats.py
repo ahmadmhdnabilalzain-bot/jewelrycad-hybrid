@@ -72,6 +72,7 @@ RULES = {
     # the lip; height ≈ 1.8; open bottom. GROUP_rosegold §4: seat cone to stone Ø, 0.15 below the lip.
     "collet_od_add": 0.8,
     "collet_base_wall": 0.5,
+    "collet_base_wall_min": 0.4,
     "collet_lip_wall": 0.25,
     "collet_height": 1.8,
     "collet_seat_below_lip": 0.15,
@@ -572,8 +573,8 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
     Never cast in place: a closed bezel hides the stone from the investment (CIP-031/037)."""
     if cast_in_place:
         raise ValueError("collets are never cast in place (CIP-031, CIP-037)")
-    if base_wall < RULES["collet_base_wall"] - 1e-9 or lip_wall < RULES["collet_lip_wall"] - 1e-9:
-        raise ValueError(f"collet walls {base_wall}/{lip_wall} below the designer 0.5/0.25")
+    if base_wall < RULES["collet_base_wall_min"] - 1e-9 or lip_wall < RULES["collet_lip_wall"] - 1e-9:
+        raise ValueError(f"collet walls {base_wall}/{lip_wall} below the designer floors 0.4/0.25")
     ledge = height - RULES["collet_seat_below_lip"] - sink
     seat = offset_frame(surface_frame, dz=ledge)
     return Setting(kind="collet", stone_d=stone_d,

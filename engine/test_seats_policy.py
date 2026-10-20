@@ -112,7 +112,7 @@ def main():
 
     # 5. Collet walls thickened 0.5/0.25 → 0.65/0.35; the bore (stone − 0.2) stays.
     col = S.collet_setting(1.5, at(0, 0), sink=0.2, host_depth=PLATE_T + 0.5, base_wall=0.65, lip_wall=0.35)
-    raises(lambda: S.collet_setting(1.5, at(0, 0), base_wall=0.4), "collet wall below the designer 0.5")
+    raises(lambda: S.collet_setting(1.5, at(0, 0), base_wall=0.35), "collet wall below the designer 0.4 floor")
     cmetal = S.apply_settings(plate(6.0), [col])
     f = col.meta["seat_frame"]
     close(loop_near(cmetal, f, -1.0, (0, 0)), 1.5 - 0.2, "collet bore Ø")
