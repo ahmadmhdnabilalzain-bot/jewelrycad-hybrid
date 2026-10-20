@@ -93,16 +93,19 @@ def run(src: Path, out: Path, preset: str, only=None, turntable=None, frames=36)
 
 
 def summary(rows) -> str:
-    lines = ["| Design | Kind | Metal | Stones | Views catalogue | Strict (all 12 criteria) | Render s (views) | s / view |",
-             "|---|---|---|---|---|---|---|---|"]
-    tot = tot_ok = tot_strict = 0
+    lines = ["| Design | Kind | Metal | Stones | Gate | Views catalogue | Strict (all 12 criteria) | Render s (views) | s / view |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    tot = tot_ok = tot_strict = gates = 0
     for r in rows:
         n = len(r["views"])
         strict = sum(v["verdict_strict"] == "catalogue" for v in r["views"])
         tot, tot_ok, tot_strict = tot + n, tot_ok + r["catalogue"], tot_strict + strict
-        lines.append(f"| {r['design']} | {r['kind']} | {r['metal_label']} | {r['stones']} | {r['catalogue']}/{n} | "
+        gate = R.design_verdict(r["views"])["verdict"]
+        gates += gate == "catalogue"
+        lines.append(f"| {r['design']} | {r['kind']} | {r['metal_label']} | {r['stones']} | "
+                     f"{'✅' if gate == 'catalogue' else '❌'} {gate} | {r['catalogue']}/{n} | "
                      f"{strict}/{n} | {r['render_s']} | {r['render_s'] / max(n, 1):.1f} |")
-    lines.append(f"| **all** | | | | **{tot_ok}/{tot}** | {tot_strict}/{tot} | | |")
+    lines.append(f"| **all** | | | | **{gates}/{len(rows)} designs** | **{tot_ok}/{tot}** | {tot_strict}/{tot} | | |")
     lines += ["", "Failures:", ""]
     for r in rows:
         for v in r["views"]:

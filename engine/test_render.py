@@ -149,6 +149,14 @@ r, ex = R.judge_ranges("gold_14k_yellow")
 assert r["saturation"] == (full["saturation"][0], 1.0) and ex == ["saturation ceiling"]
 assert all(r[k] == full[k] for k in full if k != "saturation")
 
+# --- design gate: hero must pass, and 75 % of the views ------------------------------------------------
+V = lambda *vs: [{"view": f"v{i}", "verdict": v} for i, v in enumerate(vs)]
+assert R.design_verdict(V(*["catalogue"] * 6, "reject", "reject"))["verdict"] == "catalogue"
+assert R.design_verdict(V(*["catalogue"] * 5, "reject", "reject", "reject"))["verdict"] == "reject"
+assert R.design_verdict(V("reject", *["catalogue"] * 7))["verdict"] == "reject", "hero must pass"
+assert R.design_verdict(V("catalogue", "reject"))["approval_views"] == ["v0"]
+assert R.design_verdict([])["verdict"] == "reject"
+
 # --- the full scene config ---------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)

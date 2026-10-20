@@ -11,7 +11,99 @@ Code: `engine/render.py` (posing, gems, materials, cameras, lights, metering, ju
 Ubicloud. Examples: release **`renders-examples-v1`**, made by `analysis/render/examples.py` from release
 `training-data-v1` only (the blind holdout is never rendered).
 
-> **Results pending:** the Ubicloud example run is in progress; this section is filled from release `renders-examples-v1` when it finishes.
+## Results (Ubicloud, `final` preset, run 39409394338 at c771840)
+
+Each design ran on its own `ubicloud-standard-8` runner (8 vCPU, CPU only). Every view is 2048 px, rendered at
+128 samples with adaptive sampling, OIDN denoising and a contact-shadow pass.
+
+**The gate for a design:** its hero (first) view passes the judge, and **≥ 75 %** of its views do
+(`render.design_verdict`). The approval page shows only the passing views, so a customer never sees a
+rejected image.
+
+| Design | Kind | Metal | Stones | Gate | Views catalogue | Strict (unmodified ranges) | Render s (all views) | s / view |
+|---|---|---|---|---|---|---|---|---|
+| rg188 | ring | 18k rose gold | – | ✅ catalogue | 8/8 | 8/8 | 304 | 38 |
+| fivestone | ring | yellow gold | 5 diamonds | ✅ catalogue | 6/8 | 6/8 | 265 | 33 |
+| rg230 | ring | silver 925 | – | ✅ catalogue | 8/8 | 0/8 | 212 | 27 |
+| ring021 | ring | platinum 950 | – | ✅ catalogue | 7/8 | 0/8 | 251 | 31 |
+| ee_bangle (EE1 + EE2) | bracelet | yellow gold | – | ✅ catalogue | 7/7 | 0/7 | 591 | 84 |
+| pendant10010 | pendant | yellow gold | – | ✅ catalogue | 6/7 | 5/7 | 244 | 35 |
+| rg154 | ring | 18k white gold | – | ❌ reject | 5/8 | 0/8 | 409 | 51 |
+| glbr0031 | bracelet (cast layout) | 18k rose gold | – | ❌ reject | 0/7 | 0/7 | 267 | 38 |
+| glbr0013 | bracelet (cast layout) | 18k white gold | – | ❌ reject | 1/7 | 0/7 | 173 | 25 |
+| gpd0006 | pendant (empty mounting) | 18k rose gold | – | ❌ reject | 0/7 | 0/7 | 447 | 64 |
+| engine_solitaire | ring (engine-built) | platinum 950 | 1 sapphire | ❌ reject | 0/8 | 0/8 | 261 | 33 |
+| **all** | | | | **6/11 designs** | **48/83 views** | 19/83 | | |
+
+**Against the PLAN exit ("5/5 test designs at catalogue quality"):** six designer designs pass the gate:
+- four rings, the bangle and a pendant;
+- in four metals: rose and yellow gold, silver and platinum;
+- the five-stone ring with its diamonds in place.
+
+All images, per-view metrics, reports and a 36-frame turntable of rg188 (`rg188_turntable.gif`; 243 s for
+36 frames at 40 % size) are on release **`renders-examples-v1`**. `summary.md` and `results.json` there are
+the machine-readable version of this table.
+
+**Strict column.** Rose gold passes the unmodified ranges. The white metals fail only on `saturation`, which
+can't apply to them (see "The judge" below). The bangle fails only its saturation ceiling (0.29–0.32): a
+textured yellow-gold surface measures above the rose-gold maximum. Both are explained below.
+
+**Render time** (8 vCPU, CPU only):
+- 26–84 s per 2048 px view, so 3.5–10 minutes for a full 7–8-view design. The bangle is 3.3 M triangles and
+  the slowest.
+- Preparation (posing, gem meshes, scene build) is under 2 s, and 4 s for the bangle.
+- PLAN's guide was "GPU if > 3 min per design". Measured that way it is over, so the options are:
+  1. render only the approval set (hero, front, top, side ≈ 2 min) and the rest after approval;
+  2. or move `cycles.device` to a GPU runner (a one-line change in `scene.py`).
+
+  The `preview` preset (1024 px, 48 samples) runs at 6–15 s per view on 4 vCPU and is meant for drafts.
+
+### Examples (contact sheets, the PNGs shown on white)
+
+rg188, 18k rose gold: 8/8, and 8/8 strict.
+![rg188](render/img/rg188_sheet.jpg)
+
+rg230, silver 925: 8/8.
+![rg230](render/img/rg230_sheet.jpg)
+
+ring021, platinum 950: 7/8. The steps on the flat band are the STL's own tessellation; nothing is smoothed
+away.
+![ring021](render/img/ring021_sheet.jpg)
+
+EE1 + EE2 hinged braided bangle, yellow gold: 7/7. The rails inside the band are the designer's sprue runners,
+which are part of the cast file.
+![ee_bangle](render/img/ee_bangle_sheet.jpg)
+
+Five-stone bar ring, yellow gold, with its 5 × 1.5 mm diamonds: 6/8.
+![fivestone](render/img/fivestone_sheet.jpg)
+
+Pendant 12#10010P, yellow gold: 6/7.
+![pendant10010](render/img/pendant10010_sheet.jpg)
+
+### What fails, and why
+- **Plain, smooth pieces fail `sharpness`.**
+  - GPD-0006, an empty 4-prong princess mounting: 0.07–0.11. The engine-built solitaire's plain band:
+    0.03–0.09. The floor is 0.129.
+  - The judge's floor comes from 18 designer renders of detailed pieces. A big polished flat has no crisp
+    gradients to find.
+  - Two legitimate studio fixes were tried. More reflection flags gave 0.08 → 0.09. Final 2048 px instead of
+    1024 px gave the same value. A smaller framing would only game the metric.
+  - This is a calibration gap: the judge needs plain-band designer renders before it can score plain bands.
+  - The solitaire's sapphire and prongs render correctly (`engine_solitaire_sheet.jpg` on the release).
+- **Production layouts are not catalogue subjects.** GLBR-0031 and GLBR-0013 are delivered as exploded link
+  grids. Their tiny cavities crush to black (`clip_low` 0.01–0.02), and edge-on views of a flat plate fail
+  `fill`. The designers' own catalogue images of them show the assembled bracelet. Rendering those needs an
+  assembled preview (CONVENTIONS C4: "emit an assembled preview plus a production plate"), which the
+  bracelet phase (PLAN Phase 4) will make.
+- **rg154, white gold (5/8).** It fails its top view (clip_high 0.083: the flat diamond face mirrors the
+  front softbox), the side view's `sharpness` (0.123) and the hero view's `highlight` (0.030, just under the
+  0.03 floor). It sits at the edge of white gold's tuning; platinum and silver pass on other rings.
+- **Thin side views.** The five-stone ring's side and profile views have `sharpness` 0.108–0.118: a 2 mm
+  polished band seen nearly edge-on.
+- **Diamonds at 1.5 mm read grey-brown** in the five-stone ring. They refract the dark studio and the yellow
+  metal around them, which is plausible, but less brilliant than the designers' renders. A brighter
+  environment for transmission rays only is the next thing to try.
+
 
 ## How a render is made
 
@@ -145,8 +237,17 @@ Every image gets two verdicts, both in `render_report.json`:
     pieces inside the strict range anyway.
 - **Rose gold** uses the strict ranges.
 
-No threshold in `judge.py` was changed. Proper per-metal ranges need designer studio renders in each metal;
-see the next steps.
+No threshold in `judge.py` was changed. Proper per-metal ranges need designer studio renders in each metal.
+
+## Next steps
+1. **Calibrate the judge per metal and per style.** Add designer studio renders of white-metal, yellow-gold and
+   plain-band pieces to `analysis/judge_calibration`, then re-derive `saturation`, `highlight` and `sharpness`
+   per metal family. After that, the exemptions above can be removed.
+2. **Assembled previews for line bracelets** (Phase 4): render the assembled piece and keep the cast layout
+   for the factory.
+3. **Approval-set timing:** render the 4-view approval set first (≈ 2 min on 8 vCPU) and the rest after
+   approval, or try a GPU runner.
+4. **Brighter diamonds:** a brighter environment seen only by transmission rays.
 
 
 

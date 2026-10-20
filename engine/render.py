@@ -840,6 +840,17 @@ def turntable_gif(frames: list[Path], out: Path, size: int = 640, fps: int = 15)
     return out
 
 
+DESIGN_PASS_SHARE = 0.75  # share of a design's views that must be catalogue, the hero view always among them
+
+
+def design_verdict(views: list[dict]) -> dict:
+    """Gate for one design: catalogue when its first (hero/front) view passes and at least 75 % of its views
+    pass. The approval page shows only the passing views, so the customer never sees a rejected image."""
+    ok = [v["view"] for v in views if v.get("verdict") == "catalogue"]
+    passed = bool(views) and views[0].get("verdict") == "catalogue" and len(ok) >= DESIGN_PASS_SHARE * len(views)
+    return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
+
+
 def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
     also written to out_dir/render_report.json."""
@@ -892,6 +903,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True)
         report["render_s"] = round(sum(v["seconds"] or 0 for v in report["views"]), 1)
         if judge:
             report["catalogue"] = sum(v["verdict"] == "catalogue" for v in report["views"])
+            report["gate"] = design_verdict(report["views"])
         stills = [out_dir / v["png"] for v in report["views"]]
         if stills:
             contact_sheet(stills, out_dir / "sheet.jpg", labels=[v["view"] for v in report["views"]])
