@@ -26,7 +26,8 @@ The checks run on the piece mask from engine/preprocess.py, in ORIGINAL photo pi
 - single       separate large objects in the mask: a pair of earrings or several views of one piece is fine,
                more than MAX_OBJECTS is a collection; the view reading's distinct_items > 1 fails (vision tells
                views of one piece from different items, pixels can't)
-- framing      share of the piece outline running along the photo edge (the piece is cut off)
+- framing      share of the piece outline running along the photo edge, and the widest single cut by one edge
+               relative to the piece's extent along it (the piece is cut off; a chain leaving the frame is not)
 - visibility   smooth skin-coloured area covering the piece (a hand or finger over it), plus the view reading's
                occluded_fraction / hidden_key_sides when the understanding step supplies them. Worn on a body is
                NOT a fail by itself: only when the piece is covered or its key sides don't show.
@@ -63,7 +64,7 @@ MIN_SHORT_PX = 110  # piece bbox, shorter side (a bracelet seen edge-on is long 
 WORK_PX = 512  # sharpness is measured with the piece crop's long side at this size (downscale only)
 PROBE_SIGMA = 1.5  # px at WORK_PX: the known blur used to measure the photo's own blur
 MAX_BLUR_SIGMA = 2.6  # px at WORK_PX
-MAX_CLIP_WHITE = 0.45  # share of piece pixels with two or more channels clipped
+MAX_CLIP_WHITE = 0.30  # share of piece pixels with two or more channels clipped (real photos ≤ 0.16, blown out ≥ 0.40)
 MAX_CLIP_BLACK = 0.45  # share of piece pixels crushed to black
 MIN_MEAN_LUM = 0.10
 MAX_MEAN_LUM = 0.94
@@ -71,6 +72,8 @@ MAX_OBJECTS = 4  # separate large objects without a reading: a pair or 2–4 vie
                  # whether 2–4 objects are views or different items is the view reading's call (distinct_items)
 OBJECT_SHARE = 0.15  # an object counts when its area is at least this share of the largest one
 MAX_EDGE_TOUCH = 0.04  # share of the piece outline lying on the photo edge
+MAX_EDGE_RUN = 0.20  # longest unbroken run on one photo edge / the piece's extent along that edge (a chain
+                     # leaving the frame is a thin run; a cut through the piece is a wide one)
 MAX_SKIN_COVER = 0.50  # share of the piece's hull covered by smooth skin
 MAX_OCCLUDED = 0.25  # view reading: share of the piece hidden
 
@@ -170,6 +173,20 @@ def _hull(mask: np.ndarray) -> np.ndarray:
     return convex_hull_image(mask)
 
 
+def _edge_run(mask: np.ndarray) -> float:
+    """Longest unbroken run of piece pixels on one photo edge, over the piece's bbox extent along that edge."""
+    ys, xs = np.nonzero(mask)
+    ext = {0: np.ptp(xs) + 1, 1: np.ptp(ys) + 1}  # top/bottom edges run along x, left/right along y
+    best = 0.0
+    for line, axis in ((mask[0], 0), (mask[-1], 0), (mask[:, 0], 1), (mask[:, -1], 1)):
+        if not line.any():
+            continue
+        lab, k = ndimage.label(line)
+        run = max(ndimage.sum(line, lab, range(1, k + 1)))
+        best = max(best, float(run / ext[axis]))
+    return best
+
+
 def _edge_touch(mask: np.ndarray) -> float:
     ys, xs = np.nonzero(mask)
     perim = 2 * ((np.ptp(ys) + 1) + (np.ptp(xs) + 1))
@@ -240,6 +257,8 @@ def check(photo, view: dict | None = None, method: str = "auto", download: bool 
     # framing
     touch = _edge_touch(mask)
     checks.append(Check("framing", touch <= MAX_EDGE_TOUCH, round(touch, 4), f"outline on photo edge ≤ {MAX_EDGE_TOUCH}", "framing"))
+    run = _edge_run(mask)
+    checks.append(Check("framing_run", run <= MAX_EDGE_RUN, round(run, 4), f"widest cut by one edge ≤ {MAX_EDGE_RUN}", "framing"))
 
     # visibility: skin over the piece, plus the view reading
     hull = _hull(mask)
@@ -251,7 +270,7 @@ def check(photo, view: dict | None = None, method: str = "auto", download: bool 
                         f"skin over piece ≤ {MAX_SKIN_COVER}, occluded ≤ {MAX_OCCLUDED} (reading {occl:.2f}), "
                         f"no hidden key sides ({hidden})", "visibility"))
 
-    reasons = [c.reason for c in checks if not c.ok]
+    reasons = list(dict.fromkeys(c.reason for c in checks if not c.ok))
     info = {"size": [W, H], "crop_xyxy": [int(v) for v in (x0, y0, x1, y1)], "method": pre.info["method"],
             "objects": objs, "view": view or {}}
     return GateResult(not reasons, checks, [REQUESTS[r] for r in reasons], reasons, info, pre)

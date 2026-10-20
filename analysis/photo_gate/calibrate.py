@@ -73,8 +73,11 @@ def degrade(name: str, rgb: np.ndarray, res: G.GateResult, seed: int) -> Image.I
         return to_img(rgb * 0.06)
     if name == "blown_out":
         return to_img(rgb * 2.5 + 0.1)
-    if name == "cropped":  # the frame cuts through the piece: 45% of it is outside
-        return im.crop((0, 0, max(8, round(x0 + 0.55 * bw)), H))
+    if name == "cropped":  # the frame cuts through the largest object (one earring of a pair): 45% of it is outside
+        lab, k = ndimage.label(res.pre.mask)
+        big = 1 + int(np.argmax(ndimage.sum(res.pre.mask, lab, range(1, k + 1)))) if k else 0
+        xs = np.nonzero((lab == big).any(0))[0] if k else np.array([x0, x1 - 1])
+        return im.crop((0, 0, max(8, round(xs.min() + 0.55 * (xs.max() + 1 - xs.min()))), H))
     if name == "hand":  # a smooth, softly shaded skin ellipse over the centre of the piece, with slight skin noise
         yy, xx = np.mgrid[0:H, 0:W]
         cy, cx = (y0 + y1) / 2, (x0 + x1) / 2
@@ -171,12 +174,12 @@ def report(a):
         L.append(f"- {deg}: failed with `{exp}` **{sum(r['right'] for r in d)}/{len(d)}**")
     L += ["", "## Margins: each check's value on the real photos vs on the degradation aimed at it", "",
           "| check | limit | real photos: worst | degraded: least degraded | degraded caught |", "|---|---|---|---|---|"]
-    worst = {"resolution": min, "sharpness": max, "exposure_dark": min, "exposure_bright": max, "single": max,
+    worst = {"framing_run": max, "resolution": min, "sharpness": max, "exposure_dark": min, "exposure_bright": max, "single": max,
              "framing": max, "visibility": max}
     limits = {"resolution": f">= {G.MIN_LONG_PX}", "sharpness": f"<= {G.MAX_BLUR_SIGMA}", "exposure_dark": f"lum >= {G.MIN_MEAN_LUM}",
               "exposure_bright": f"white <= {G.MAX_CLIP_WHITE}", "single": f"<= {G.MAX_OBJECTS}",
-              "framing": f"<= {G.MAX_EDGE_TOUCH}", "visibility": f"skin <= {G.MAX_SKIN_COVER}"}
-    for deg, exp in DEGRADATIONS.items():
+              "framing": f"<= {G.MAX_EDGE_TOUCH}", "framing_run": f"<= {G.MAX_EDGE_RUN}", "visibility": f"skin <= {G.MAX_SKIN_COVER}"}
+    for deg, exp in list(DEGRADATIONS.items()) + [("cropped", "framing_run")]:
         vo = [r["values"][exp] for r in orig if exp in r.get("values", {}) and r["values"][exp] is not None]
         vd = [r["values"][exp] for r in degr if r["degradation"] == deg and exp in r.get("values", {})]
         f = worst[exp]
@@ -190,13 +193,13 @@ def report(a):
     L += ["", "## Degraded copies NOT caught with the right reason", ""]
     miss = [r for r in degr if not r["right"]]
     L += [f"- `{r['name']}` {r['degradation']}: ok={r['ok']} reasons={r['reasons']} {r['values']}" for r in miss] or ["- none"]
-    L += ["", "## All real photos", "", "| set | photo | ok | resolution | blur σ | lum | white | objects | edge | skin |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "## All real photos", "", "| set | photo | ok | resolution | blur σ | lum | white | objects | edge | edge run | skin |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in orig:
         v = r.get("values", {})
         L.append(f"| {r['set']} | `{r['name'][-60:]}` | {'✅' if r['ok'] else '❌ ' + ','.join(r['reasons'])} | "
                  f"{v.get('resolution')} | {v.get('sharpness')} | {v.get('exposure_dark')} | {v.get('exposure_bright')} | "
-                 f"{v.get('single')} | {v.get('framing')} | {v.get('visibility')} |")
+                 f"{v.get('single')} | {v.get('framing')} | {v.get('framing_run')} | {v.get('visibility')} |")
     md = "\n".join(L) + "\n"
     open(os.path.join(a.out, "report.md"), "w").write(md)
     print(md)

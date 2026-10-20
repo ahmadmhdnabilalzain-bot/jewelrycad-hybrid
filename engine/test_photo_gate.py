@@ -84,6 +84,10 @@ expect_fail(gate(bright), "exposure_bright", "blown out")
 
 # 7. cut off by the frame: the ring sits half outside the right edge
 expect_fail(gate(photo(ring_mask(cx=1150))), "framing", "cropped")
+# ...but a pendant whose thin chain leaves the frame is whole
+pend = (np.hypot(yy - 600, xx - 600) < 160) | ((np.abs(xx - 600) < 4) & (yy < 600))
+r = gate(photo(pend))
+assert r.ok, ("chain off frame", r.reasons, {c.name: c.value for c in r.checks})
 
 # 8. a hand over the piece: smooth skin, gently shaded
 hand = ((yy - 520) / 230.0) ** 2 + ((xx - 600) / 330.0) ** 2 < 1
