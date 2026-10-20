@@ -192,6 +192,38 @@ def segment_mask(A, centre, seg):
     return m
 
 
+def poly_rings(face, pts):
+    """uv ring of a polygon given as fractions of the face extent, as seen in the sheets (x right, y down)."""
+    lo, hi = face.lo, face.hi
+    return [np.array([[lo[0] + x * (hi[0] - lo[0]), hi[1] - y * (hi[1] - lo[1])] for x, y in pts])]
+
+
+def crisp_layer(A, L):
+    """readings 'crisp' layer → surface_detail.crisp_relief over the bars whose walls are soft
+    (wall_width > RULES['soft_wall_min']); a bar whose wall is already a step keeps the AI's sculpt."""
+    g, face = A["grid"], A["face"]
+    region = None
+    if "region_poly_frac" in L:
+        region = SD._raster(poly_rings(face, L["region_poly_frac"]), g)
+    elif "region_frac" in L:
+        region = SD._raster(region_rings(face, L["region_frac"]), g)
+    labels, base = SD.raised_strokes(A["hm"], A["fp_valid"], g.pitch, region,
+                                     **{k: L[k] for k in ("open_mm", "min_height", "edge_frac") if k in L})
+    walls = SD.wall_width(A["hm"], labels, base, g.pitch)
+    soft_min = L.get("soft_wall_min", SD.RULES["soft_wall_min"])
+    soft = [w["bar"] for w in walls if w["wall_mm"] > soft_min]
+    A["crisp"] = {"labels": labels, "base": base, "walls": walls, "soft": soft}
+    rep = {"walls_before": walls, "soft_wall_min_mm": soft_min, "rebuilt": soft}
+    if not soft:
+        rep["kept"] = "every bar's wall is already a step: the AI's version is kept"
+        return {"kind": "crisp", "cutters": [], "retainers": [], "report": rep}
+    sel = np.where(np.isin(labels, soft), labels, 0)
+    cut, ret, r = SD.crisp_relief(face, g, A["hm"], sel, A["fp_valid"],
+                                  **{k: L[k] for k in ("halo", "chamfer") if k in L})
+    rep.update(r)
+    return {"kind": "crisp", "cutters": cut, "retainers": ret, "report": rep}
+
+
 def build_one(mesh, A, rd):
     """readings layers → (Setting, report, layouts, masks)."""
     masks, centre = split_strokes(A, rd)
@@ -233,6 +265,9 @@ def build_one(mesh, A, rd):
     for L in rd.get("layers", []):
         kind = L["kind"]
         if kind == "lettering":
+            continue
+        if kind == "crisp":  # raised bars the AI kept in place: rebuilt only where their walls are measurably soft
+            layers.append(crisp_layer(A, L))
             continue
         if kind == "motif":
             m = masks[L.get("from", "relief")] & ~taken
@@ -385,6 +420,9 @@ def stage_build(data, pid):
     res["measured"] = meas
     reads = [SD.read_text(smask, g, lay) for lay in layouts]
     res["read_back"] = reads
+    if "crisp" in A:  # the raised bars' walls on the built mesh, the same bars and field as before
+        C = A["crisp"]
+        res["crisp_walls_after"] = SD.wall_width(hm2, C["labels"], C["base"], g.pitch)
     dout = data / "out"
     dout.mkdir(exist_ok=True)
     kind = rd.get("cast_kind", "ring")

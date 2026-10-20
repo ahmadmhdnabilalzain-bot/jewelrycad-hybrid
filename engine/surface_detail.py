@@ -98,6 +98,9 @@ RULES = {
     "texture_model_min_depth": 0.10,
     # terrace step of the V profile: the cut walls are stepped every 0.12 mm (polishing rounds them).
     "terrace_step": 0.12,
+    # a raised bar is soft when its wall runs wider than the narrowest castable stroke (90 % → 10 % of its
+    # height): crisp_relief rebuilds only those; a bar whose wall is already a step keeps the AI's sculpt.
+    "soft_wall_min": float(_CAST["engine_floors"]["filigree_lattice_wire"]),
 }
 
 DEFAULT_FONT = {"family": "DejaVu Serif", "weight": "bold"}  # matplotlib's bundled engraving-like caps
@@ -1243,6 +1246,185 @@ def flatten(face: Face, rings=None, fill: float = 0.6, clear: float = 3.0, refin
         [_prism(face, cs.offset(gap, m3d.JoinType.Round), -fill - 0.05, 0.0, refine)]
 
 
+# --- Crisp raised strokes (a monogram the AI kept in place, but soft) ---------------------------------
+
+def _small_holes(mask: np.ndarray, max_cells: int) -> np.ndarray:
+    """The holes of a mask smaller than `max_cells` (sampling pinholes, not real openings)."""
+    holes = ndi.binary_fill_holes(mask) & ~mask
+    lab, k = ndi.label(holes)
+    if not k:
+        return holes
+    size = ndi.sum(holes, lab, range(1, k + 1))
+    return np.isin(lab, np.nonzero(size <= max_cells)[0] + 1)
+
+
+def raised_strokes(hm: np.ndarray, valid: np.ndarray, pitch: float, region: np.ndarray | None = None,
+                   open_mm: float = 2.5, min_height: float = 0.4, min_area: float = 1.0,
+                   seed_mm: float = 0.25, edge_frac: float = 0.5) -> tuple[np.ndarray, np.ndarray]:
+    """Bars that stand proud of a sculpted field (CB08's monogram): the field is the heightmap opened with a
+    disc of `open_mm` (wider than any bar, narrower than the field's own swell), so a bar's height is read
+    against its own surroundings, not one quadric over a sloping sculpt. Each bar is cut at half its own
+    height (the half-maximum edge of a blurred step: where image-to-3D melted the wall to). Thin ribs,
+    texture and the region's edge go (opened at `seed_mm`), and so do bars under `min_height` or
+    `min_area` mm². Returns (label image: 0 = field, k = bar k, the field's height)."""
+    h = _fill_nan(hm)
+    k = max(1, int(round(0.1 / pitch)))  # the wide opening on a 0.1 mm grid
+    fill = float(np.percentile(h[valid], 5)) if valid.any() else 0.0
+    small = np.where(valid, h, fill)[::k, ::k]
+    r = max(1, int(round(open_mm / 2 / (pitch * k))))
+    base = ndi.gaussian_filter(ndi.grey_opening(small, footprint=_disk(r)), r / 3)
+    base = ndi.zoom(base, k, order=1)
+    base = np.pad(base, [(0, max(0, n - b)) for n, b in zip(h.shape, base.shape)], mode="edge")[: h.shape[0], : h.shape[1]]
+    # pinholes (cells no sample reached, single low samples) would eat a bar under the opening below
+    valid = valid | _small_holes(valid, int(round(0.1 / pitch ** 2)))
+    d = np.where(valid, h - base, 0.0)
+    inside = valid if region is None else valid & region
+    m0 = (d > min_height / 2) & inside
+    lab0, n0 = ndi.label(m0)
+    out = np.zeros(h.shape, int)
+    rs = max(1, int(round(seed_mm / pitch)))
+    nk = 0
+    for i in range(1, n0 + 1):
+        ci = lab0 == i
+        pk = float(np.percentile(d[ci], 90))
+        if pk < min_height:
+            continue
+        # half-maximum, then the bars only: ribs, specks and the region's edge are thinner than the seed
+        half = ci & (d > edge_frac * pk)
+        half |= _small_holes(half, int(round(0.05 / pitch ** 2)))
+        core = ndi.binary_opening(half, structure=_disk(rs))
+        lab1, n1 = ndi.label(core)
+        for j in range(1, n1 + 1):
+            cj = lab1 == j
+            if cj.sum() * pitch ** 2 < min_area:
+                continue
+            nk += 1
+            out[cj] = nk
+    return out, base
+
+
+def wall_width(hm: np.ndarray, labels: np.ndarray, base: np.ndarray, pitch: float, reach: float = 1.0) -> list:
+    """How soft each raised bar is: the horizontal run of its wall from 90 % to 10 % of its height above the
+    field (`base`), from the median profile against the signed distance to its outline (inside < 0). A cast
+    bar's wall is a step (one or two cells); image-to-3D melts it over 0.3–1 mm. Per bar: {bar, height_mm,
+    wall_mm}."""
+    d = _fill_nan(hm) - base
+    bars = labels > 0
+    dout, (ii, jj) = ndi.distance_transform_edt(~bars, return_indices=True)
+    near = labels[ii, jj]  # each cell outside belongs to its nearest bar
+    sd = np.where(bars, -ndi.distance_transform_edt(bars), dout) * pitch
+    edges = np.arange(-reach, reach + pitch, pitch)
+    out = []
+    for k in range(1, int(labels.max()) + 1):
+        sel = (near == k) & (np.abs(sd) <= reach) & np.isfinite(d)
+        core = (labels == k) & (sd < -0.15)
+        if not core.any() or not sel.any():
+            continue
+        top = float(np.percentile(d[core], 75))
+        b = np.digitize(sd[sel], edges)
+        prof = np.array([np.median(d[sel][b == i]) if np.any(b == i) else np.nan for i in range(1, len(edges))])
+        x = 0.5 * (edges[:-1] + edges[1:])
+        hi = x[np.isfinite(prof) & (prof >= 0.9 * top)]
+        lo = x[np.isfinite(prof) & (prof <= 0.1 * top) & (x > (hi.max() if len(hi) else -reach))]
+        w = float(lo.min() - hi.max()) if len(hi) and len(lo) else float("nan")
+        out.append({"bar": k, "height_mm": round(top, 3), "wall_mm": round(w, 3)})
+    return out
+
+
+def inpaint_field(hm: np.ndarray, known: np.ndarray, solve: np.ndarray) -> np.ndarray:
+    """The field under removed bars: Laplace's equation over `solve` with the heightmap fixed on the
+    known cells round it (a membrane, so it meets the kept surface with no step and no overshoot)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import spsolve
+    h = _fill_nan(hm)
+    out = h.copy()
+    unk = solve & ~known
+    idx = -np.ones(h.shape, int)
+    idx[unk] = np.arange(int(unk.sum()))
+    n = int(unk.sum())
+    if n == 0:
+        return out
+    ii, jj = np.nonzero(unk)
+    rows, cols, vals = [np.arange(n)], [np.arange(n)], [np.zeros(n)]
+    b = np.zeros(n)
+    for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        ni, nj = ii + di, jj + dj
+        ok = (ni >= 0) & (ni < h.shape[0]) & (nj >= 0) & (nj < h.shape[1])
+        vals[0][ok] += 1.0
+        a, ni, nj = np.nonzero(ok)[0], ni[ok], nj[ok]
+        u = idx[ni, nj] >= 0
+        rows.append(a[u]); cols.append(idx[ni[u], nj[u]]); vals.append(-np.ones(int(u.sum())))
+        np.add.at(b, a[~u], h[ni[~u], nj[~u]])
+    A = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n)).tocsr()
+    out[unk] = spsolve(A, b)
+    return out
+
+
+def _field_warp(face: Face, grid: Grid, F: np.ndarray, up: float = 1.0, down: float = 1.0):
+    """warp_batch for a prism extruded in z: w = F(u, v) + z·up above 0, + z·down below (F on the grid)."""
+    from scipy.interpolate import RegularGridInterpolator
+    U, V = grid.centres()
+    fi = RegularGridInterpolator((V[:, 0], U[0]), F, bounds_error=False, fill_value=None)
+
+    def warp(X):
+        X = np.asarray(X, float)
+        f = fi(np.stack([X[:, 1], X[:, 0]], 1))
+        z = X[:, 2]
+        return face.to3d(X[:, 0], X[:, 1], f + np.where(z > 0, z * up, z * down))
+    return warp
+
+
+def crisp_relief(face: Face, grid: Grid, hm: np.ndarray, labels: np.ndarray, valid: np.ndarray,
+                 halo: float = 0.35, fill: float = 0.6, clear: float = 3.0, embed: float = 0.3,
+                 chamfer: float = 0.05, refine: float = 0.1, gap: float = 0.01) -> tuple[list, list, dict]:
+    """Rebuild soft raised bars as crisp ones on their own field (a sculpt keeps its sculpt).
+
+    The bars and a `halo` round them are cleared; the field under them is a membrane over the kept surface
+    round the halo (`inpaint_field`); each bar is re-set on its own outline (castable: strokes ≥ 0.25,
+    webs ≥ 0.35) with straight walls, a `chamfer` on the top edge, and a flat top at the height the AI gave
+    it above that field (p75 over its core, so the melted shoulders do not lower it). Cutters and slabs
+    follow the field (`_field_warp`), not h, so nothing is cut into or stood above the sloping sculpt.
+    Returns (cutters, retainers, report)."""
+    pitch = grid.pitch
+    bars = labels > 0
+    rh = max(1, int(round(halo / pitch)))
+    zone = ndi.binary_dilation(bars, structure=_disk(rh)) & valid
+    known = valid & ~zone
+    F = inpaint_field(hm, known, ndi.binary_dilation(zone, structure=_disk(2)))
+    F = np.where(zone, ndi.gaussian_filter(F, 1.0), F)
+    h = _fill_nan(hm)
+    zone_rings = mask_to_rings(zone, grid, simplify=0.02)
+    cs = cross_section(zone_rings)
+    cut = m3d.Manifold.extrude(cs, fill + clear).translate((0.0, 0.0, -fill)).refine_to_length(refine)
+    cutters = [cut.warp_batch(_field_warp(face, grid, F))]
+    slab = m3d.Manifold.extrude(cs.offset(gap, m3d.JoinType.Round), fill + 0.05).translate(
+        (0.0, 0.0, -fill - 0.05)).refine_to_length(refine)
+    retainers = [slab.warp_batch(_field_warp(face, grid, F))]
+    rep = {"bars": [], "halo_mm": halo, "zone_mm2": round(float(zone.sum() * pitch ** 2), 2)}
+    for k in range(1, int(labels.max()) + 1):
+        mk = castable_mask(labels == k, pitch)
+        mk = ndi.binary_closing(ndi.binary_opening(mk, structure=_disk(2)), structure=_disk(2))
+        if not mk.any():
+            continue
+        core = ndi.binary_erosion(mk, structure=_disk(max(1, int(round(0.15 / pitch)))))
+        top = float(np.percentile((h - F)[core if core.any() else mk], 75))
+        top = max(top, RULES["relief_height"])  # never lower than a designer's sigil (0.45 proud)
+        rings = mask_to_rings(mk, grid, simplify=0.015)
+        cb = cross_section(rings)
+        steps = max(1, int(round(chamfer / 0.06)))  # a bevelled top edge in ≈ 0.06 terraces (polish rounds them)
+        for inset, z in [(0.0, top - chamfer)] + [(chamfer * i / steps, top - chamfer * (1 - i / steps))
+                                                    for i in range(1, steps + 1)]:
+            c = cb.offset(-inset, m3d.JoinType.Round) if inset > 0 else cb
+            if c.is_empty():
+                continue
+            p = m3d.Manifold.extrude(c, 2.0).translate((0.0, 0.0, -1.0)).refine_to_length(refine)
+            retainers.append(p.warp_batch(_field_warp(face, grid, F, up=z, down=embed)))
+        st = stroke_stats(mk, pitch)
+        rep["bars"].append({"bar": k, "area_mm2": st["area_mm2"], "height_mm": round(top, 3),
+                            "stroke_width_mm": st.get("stroke_width_mm")})
+    return cutters, retainers, rep
+
+
 def milgrain_beads(face: Face, bead_d: float | None = None, inset: float | None = None, rings=None):
     """Milgrain along the face rim: lattice.milgrain bead positions on the footprint outline offset
     inward, half-embedded spheres (ridge = 0.5 × bead, techniques.yaml cad_default)."""
@@ -1285,6 +1467,7 @@ LAYER_DEFAULTS = {
     "motif": {"mode": "intaglio", "technique": "engraving.relief_cast"},
     "groove": {"mode": "intaglio", "technique": "enamel.champleve", "width": 0.4, "depth": 0.4, "inset": 0.3},
     "milgrain": {"technique": "milgrain"},
+    "crisp": {"mode": "relief", "technique": "relief.sigil"},
     "texture": {"mode": "intaglio", "technique": "texture.scale"},
 }
 
@@ -1324,6 +1507,12 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
         kind, tech = lay.get("kind", "motif"), lay.get("technique", "")
         build = technique_build(tech) if tech else "modelled"
         lr = {"kind": kind, "technique": tech, "build": build}
+        if kind == "crisp":  # crisp_relief: its own cutters and slabs, on the field round the bars
+            cutters += lay["cutters"]
+            retainers += lay["retainers"]
+            lr.update({"mode": "relief", **lay.get("report", {})})
+            rep["layers"].append(lr)
+            continue
         if kind == "milgrain":
             beads, info = milgrain_beads(face, lay.get("bead_d"), lay.get("inset"))
             retainers += beads
