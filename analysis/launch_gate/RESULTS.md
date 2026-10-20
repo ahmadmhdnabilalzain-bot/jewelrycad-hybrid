@@ -15,7 +15,7 @@ failure.
 ## What blocks it, largest first
 
 The checks listed are each design's attempt-0 failing checks, the report's "First failing" column. Run 3's "Final
-failing" column shows the last attempt, which in 7 designs crashed in the shank step and lists every check. Since
+failing" column shows the last attempt, which in 8 rings crashed in the shank step and lists every check. Since
 `e32c7af`, an escalated job reports its closest attempt instead.
 
 | # | Blocker | Designs | What it means |
