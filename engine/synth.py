@@ -992,7 +992,7 @@ def plant_defect(case: dict, b: Built) -> m3d.Manifold:
     if d == "thin_fin":  # a 0.07 mm web standing 3 mm proud of the top
         fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.07, hi[2] + 3.0)
         return man + fin
-    if d == "fused_gap":  # a separate 1.2 mm ball ~0.08 mm from the piece: fuses when cast (fail < 0.20)
+    if d == "fused_gap":  # a separate 1.2 mm ball 0.01-0.025 mm from the piece: fuses when cast
         v = S.manifold_to_trimesh(man).vertices
         top = v[np.argmax(v[:, 2])]
         ball = m3d.Manifold.sphere(0.6, 32).translate([top[0], top[1], top[2] + 0.6 + 0.018])

@@ -328,10 +328,17 @@
     "error": 0
    },
    "build": {
-    "state": "fail",
-    "rate": 0.565,
+    "state": "partial",
+    "rate": 0.783,
     "n": 23,
-    "fail": 10,
+    "fail": 5,
+    "error": 0
+   },
+   "repair": {
+    "state": "partial",
+    "rate": 0.913,
+    "n": 23,
+    "fail": 2,
     "error": 0
    },
    "repair": {
@@ -357,7 +364,11 @@
    "build": [
     "C0065 (piece.ring+shank.classic+head.halo): gems_seated_ok",
     "C0097 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0209 (piece.bangle): id_ok"
+    "C0256 (piece.ring+shank.wide+head.halo): gems_seated_ok"
+   ],
+   "repair": [
+    "C0256 (piece.ring+shank.wide+head.halo): id_ok",
+    "C0185 (piece.ring+shank.wide+head.halo): id_ok"
    ],
    "repair": [
     "C0256 (piece.ring+shank.wide+head.halo): id_ok",
@@ -402,13 +413,6 @@
  "piece.bangle": {
   "builder": "composed",
   "stages": {
-   "build": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 14,
-    "fail": 14,
-    "error": 0
-   },
    "judge": {
     "state": "fail",
     "rate": 0.0,
@@ -418,11 +422,6 @@
    }
   },
   "examples": {
-   "build": [
-    "C0017 (): id_ok",
-    "C0129 (engraving.groove): id_ok",
-    "C0209 (pave.cylindrical): id_ok"
-   ],
    "judge": [
     "C0017 (): piece_ok",
     "C0129 (engraving.groove): piece_ok, foil_ok",

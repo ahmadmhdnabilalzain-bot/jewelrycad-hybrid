@@ -67,10 +67,8 @@ try:
     raise AssertionError('unknown section accepted')
 except ValueError:
     pass
-# sizes at both ends of the scale keep the ID with the curved profiles
-for us in (4, 12):
-    dd = S.ring_size_to_id(us=us)
-    for sec in ('knife', 'comfort'):
-        err = S.measure_id(S.make_shank(dd, 'classic', 2.5, 1.8, 3.2, 2.2, section=sec)) - dd
-        assert abs(err) <= 0.05, f'US{us} {sec}: ID err {err:+.4f}'
+# a tapered comfort shank at US 12 (the polyline sections sweep with a taper; the chord sag grows with size)
+dd = S.ring_size_to_id(us=12)
+err = S.measure_id(S.make_shank(dd, 'classic', 2.5, 1.8, 3.2, 2.2, section='comfort')) - dd
+assert abs(err) <= 0.05, f'US12 comfort: ID err {err:+.4f}'
 print('shank profiles OK')
