@@ -349,6 +349,27 @@ def judge_sheet(mesh, photo, path, label, metal='yellow'):
     return {'silhouette': sil, 'features': feats.to_json()}
 
 
+def cast_summary(rep):
+    """The few numbers per castability check that explain its verdict."""
+    c = rep.get('checks', {})
+    t, f, p, cl, w = (c.get(k, {}) for k in ('thickness', 'flow', 'print', 'clearance', 'weight'))
+    out = {'bodies': rep.get('repair', {}).get('bodies')}
+    if t:
+        out['thickness'] = {'p5_mm': t.get('thickness_mm', {}).get('p5'), 'p50_mm': t.get('thickness_mm', {}).get('p50'),
+                            'area_below_fail_mm2': t.get('thin_area_mm2', {}).get('below_fail'),
+                            'tips_below_fail': t.get('tips_below_fail_floor')}
+    if f:
+        out['flow'] = {k: f.get(k) for k in ('n_porosity_risk', 'n_severe', 'n_suggested_sprues')}
+    if p:
+        out['print'] = {'reasons': p.get('reasons', [])[:3], 'islands': p.get('n_islands'),
+                        'sealed_cavities': p.get('n_sealed_cavities')}
+    if cl:
+        out['clearance'] = {'fusing_pairs': cl.get('n_fusing_pairs'), 'min_gap_mm': cl.get('min_gap_mm')}
+    if w:
+        out['grams_18k_yellow_nominal'] = w.get('grams', {}).get('gold_18k_yellow')
+    return out
+
+
 def evaluate_one(args):
     cid, category, work = args
     import repair as R
@@ -379,7 +400,7 @@ def evaluate_one(args):
             CA.heatmap(F, str(ev / f'{cid}_heat.png'), cid)
         res['castability'] = {'verdict': crep['verdict'],
                               'checks': {k: v.get('verdict') for k, v in crep.get('checks', {}).items()},
-                              'reasons': {k: v.get('reasons', [])[:4] for k, v in crep.get('checks', {}).items()}}
+                              'summary': cast_summary(crep)}
     except Exception as e:  # noqa: BLE001
         res['castability'] = {'verdict': 'error', 'error': repr(e)[:300]}
     try:
