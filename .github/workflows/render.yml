@@ -245,8 +245,9 @@ jobs:
           import json, glob, sys
           sys.path.insert(0, "analysis/render")
           import gold_gate
-          rows = [row for f in sorted(glob.glob("r/gold_results_*.json")) for row in json.load(open(f))]
           order = list(gold_gate.DESIGNS)
+          rows = [row for f in sorted(glob.glob("r/gold_results_*.json")) for row in json.load(open(f))
+                  if row["design"] in order]  # designs dropped from the set keep stale assets on the release
           rows.sort(key=lambda r: order.index(r["design"]) if r["design"] in order else 99)
           json.dump(rows, open("gold_results.json", "w"), indent=1)
           print(gold_gate.summary(rows))
