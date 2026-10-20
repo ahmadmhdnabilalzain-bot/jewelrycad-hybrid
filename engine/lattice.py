@@ -693,7 +693,7 @@ def _resample(X, step: float):
     s = np.concatenate([[0.0], np.cumsum(seg)])
     if s[-1] < 1e-9:
         return X[:1]
-    ss = np.linspace(0, s[-1], max(2, int(math.ceil(s[-1] / step)) + 1))
+    ss = np.linspace(0, s[-1], max(2, math.ceil(s[-1] / step) + 1))
     return np.stack([np.interp(ss, s, X[:, k]) for k in range(3)], 1)
 
 
@@ -710,7 +710,7 @@ def enforce_gauges(man: m3d.Manifold, pitch: float = 0.04, region=None, max_clas
     lo, hi = (None, None) if box is None else box
     occ, origin = voxelize(man, pitch, lo, hi)
     P, t, E = skeleton_graph(occ, pitch, origin, man)
-    rep = {"pitch": pitch, "skeleton_nodes": int(len(P)), "classes": {}, "wire_mm": {},
+    rep = {"pitch": pitch, "skeleton_nodes": len(P), "classes": {}, "wire_mm": {},
            "t_before_p5_p50": [round(float(x), 3) for x in np.percentile(t, [5, 50])] if len(t) else None}
     if not len(P):
         return man, rep

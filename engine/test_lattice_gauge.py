@@ -65,7 +65,7 @@ def main():
 
     # 2. a 0.48 bar is outline class
     bar = grid(0.48, n=2)
-    out2, rep2 = L.enforce_gauges(bar, pitch=0.04, max_class="outline")
+    out2, _ = L.enforce_gauges(bar, pitch=0.04, max_class="outline")
     _, F2 = cast(out2)
     t2 = wire_t(F2, 0.3, 0.9)
     assert 0.60 <= np.median(t2) <= 0.65, np.percentile(t2, [5, 50, 95])
@@ -87,7 +87,7 @@ def main():
     # 4. bridging a cut-off part
     a = m3d.Manifold.cube([4, 4, 1], True)
     b = m3d.Manifold.cylinder(1.0, 1.5, 1.5, 48, True).translate([3.9, 0, 0])
-    out4, rep4 = L.bridge_bodies(a + b, max_gap=1.0)
+    _, rep4 = L.bridge_bodies(a + b, max_gap=1.0)
     assert rep4["bodies_before"] == 2 and rep4["bodies_after"] == 1 and rep4["links"] >= 1, rep4
 
     print(f"lattice gauge OK: planted 0.14 → p5 {np.percentile(t, 5):.3f} / p50 {np.median(t):.3f} "
