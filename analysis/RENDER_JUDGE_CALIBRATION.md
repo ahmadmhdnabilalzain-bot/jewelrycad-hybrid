@@ -182,6 +182,21 @@ CATALOGUE, 0/36 negatives at CATALOGUE.
 - A warm-tinted studio (world × (1.0, 0.88, 0.68)) turns that flank amber-tan instead of olive. It costs sharpness,
   though (0.1266, below the floor), so it was not adopted.
 
+**Round 4, scored blind** (the same run 39482255072, roughness 0.04). A separate builder-b session judged it. The
+renders were downloaded from `renders-gold-v1` and turned into shuffled sheets with `calibrate.py exit --round 4`
+(`E4_xx`, `exit4_key.json`). All 20 views were judged before the key was opened.
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | hero (01) and top (04): the large smooth flank is olive/khaki between highlights (metal realism 3). The sharpness metric now passes |
+| dragon signet | 21k yellow | C C C C | **CATALOGUE** | the front view now passes as well |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | side: the bit faces are slightly dull but not dark |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | the gold is a touch pale |
+
+**Round 4: 4/5, with 18/20 views CATALOGUE.** The blind verdict agrees with the look-dev note above: the panther's
+olive flank is the only blocker left.
+
 **Open for the exit (5/5):** the panther's smooth flank, which needs warm mid-tones and sharp highlight edges at the
 same time. Candidates:
 - the tint together with a smaller, brighter key light;
