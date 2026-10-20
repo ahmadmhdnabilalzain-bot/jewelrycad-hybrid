@@ -1,0 +1,35 @@
+# Mechanical coordinator every 15 minutes: merges finished agent PRs whose CI passed and fixes dependency-file
+# conflicts (scripts/coordinator.sh). Judgement work (done-criteria, follow-ups, ledger) is the hourly cloud routine.
+name: coordinator
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+  statuses: read
+  issues: write
+
+concurrency:
+  group: coordinator
+  cancel-in-progress: false
+
+jobs:
+  coordinate:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Coordinate pull requests
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/coordinator.sh

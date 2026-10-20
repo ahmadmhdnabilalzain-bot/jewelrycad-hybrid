@@ -2,6 +2,7 @@
 name: ci
 
 on:
+  workflow_dispatch:   # the coordinator re-runs CI after merging main into a PR branch
   pull_request:
   push:
     branches: [main]
