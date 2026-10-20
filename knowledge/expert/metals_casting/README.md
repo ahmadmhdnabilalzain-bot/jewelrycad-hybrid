@@ -222,7 +222,9 @@ The comparison covers `analysis/CONVENTIONS.md` §4 (gauges), §6 (casting prep)
 Totals: **18 AGREES · 11 CONFLICTS · 7 NEW**.
 
 **Founder rule applied:** where a designer value is below a source minimum, the engine **keeps the designer value**
-and marks it **RISKY** on the spec sheet. It never auto-thickens.
+and marks it **RISKY** on the spec sheet. It never auto-thickens. A RISKY flag is a warning, not a failing check: under PLAN
+Phase 6 (no test factory), every castability check must pass all the proven designer files, and a check that fails
+one of them is wrong, not the file.
 
 ### CONFLICTS (designer value kept, flagged RISKY unless noted)
 
@@ -232,7 +234,7 @@ and marks it **RISKY** on the spec sheet. It never auto-thickens.
 | Ring shank | 1.2 (Stuller), 1.0 (i.materialise) | 1.00, 0.9 under the head | Keep ≥ 1.0. Flag the 0.9 section; suggest 1.2 for soft 925 and Pd-white |
 | Pavé plate | 0.5 border, 0.8 wall | **0.40** | Keep. Put a feeder on the plate's frame |
 | Hollow shell | 0.7 wall plus drain holes | 0.45–0.6, open back | Keep only with an open or barred back. If ever sealed, use ≥ 0.7 wall and 2 × ≥ 2 mm holes |
-| Hollow-link vents | 2 × 2 mm or 1 × 4 mm; 2.5 mm drain | our own 0.8 vent proposal | **Change the engine's vent to ≥ 2.0 mm × 2.** 0.8 was our number, not a designer measurement |
+| Hollow-link vents | 2 × 2 mm or 1 × 4 mm; 2.5 mm drain | our own 0.8 vent proposal | **For cavities the engine creates, use vents ≥ 2.0 mm × 2.** 0.8 was our number, not a designer measurement. The check must still pass 91 and 20, so measure their vents before making it a hard rule |
 | Solid figurative > 4 mm | hollow sections > 4 mm (Formlabs) | panther and dragon left solid | The open-back scoop becomes the default above 15 g in 18k (sources back our policy); solid stays an option |
 | Built-in runner gates | no choke gates | taper 1.2 → 0.6–0.7 at the piece | Keep; widen the gate end to the local section where possible |
 | Seat through-hole | ≥ 0.4–0.5 or it fills with investment | 0.3–0.5 × stone (< 0.4 on melee) | Clamp the hole to ≥ 0.4, or use a blind seat |
@@ -276,5 +278,5 @@ and marks it **RISKY** on the spec sheet. It never auto-thickens.
 ## Gaps worth a follow-up
 
 - **No numbers found:** main trunk diameter in mm, investment cover above the tree, drain-hole size for cast (not printed) hollows, per-resin linear shrinkage (only KeyCast < 2 %), EnvisionTEC WIC100/300 and Detax burnout data.
-- **Per-metal minimum gauges:** no supplier publishes any. Factory casting feedback on the 0.25 filigree in 18k, 925 and Pt is the only way to settle it (CONVENTIONS §4 "revisit on factory feedback").
+- **Per-metal minimum gauges:** no supplier publishes any. With no test factory (PLAN Phase 6), the 0.25 filigree floor stays as the designers ship it. Field reports from customers' factories after launch, per metal (18k, 925, Pt), are what can move it.
 - **Unverified pages:** re-open every `source_url` once the network allows it (see "How the sources were checked").

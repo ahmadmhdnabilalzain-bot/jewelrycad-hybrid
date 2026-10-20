@@ -37,7 +37,7 @@ V = [
  ["file.shell.formlabs","cast.hollow.escape","resin.cupping.drain"],""),
 ("vs.hollow_link_vents","hollowing","Vent / escape hole size for hollow parts","2.0 each (two holes) or 4.0 (one); 2.5 drain hole for printed cavities","mm","hollow links, bands",
  "hollow links 0.25-0.4 wall + vents; CONVENTIONS proposes thicken to >= 0.4 with >= 0.8 vents for resin",f"{C} §4 hollow links; 91, 20","CONFLICTS",
- "Raise engine vent minimum from 0.8 to 2.0 mm (two per cavity) for sealed hollows - the 0.8 vent was our own number, not a designer measurement; designer wall 0.25-0.4 is kept but flagged RISKY.",
+ "For cavities the ENGINE creates, use >= 2.0 mm vents (two per cavity) instead of our own 0.8 proposal; designer wall 0.25-0.4 is kept but flagged RISKY. Calibration (PLAN Phase 6): the check must still pass designer files 91 and 20, so measure their vents before making 2.0 a hard rule.",
  ["cast.hollow.escape","resin.cupping.drain","cast.hollow.core_bridge"],"Vent size is a resin-drain + investment-core-anchor need; both sources ask >= 2 mm."),
 ("vs.weight_reduction","hollowing","Weight reduction method","open backs / shells with drain; services reject hollow or interlocked closed parts","text","all heavy pieces",
  "open backs (U-channels) or openwork, never sealed hollows (7/7 files)",f"{C} §1; {E} §4","AGREES",
