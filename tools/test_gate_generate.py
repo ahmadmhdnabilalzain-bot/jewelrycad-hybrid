@@ -36,7 +36,7 @@ for r in rows:
     if r['group'] in ('blind-holdout-v1', 'training-data-v1') and not r['blocked']:
         assert r['sha256'] and len(r['sha256']) == 64, r
 ready = [r for r in rows if not r['blocked']]
-assert ready, 'something must be generatable'
+# ready may be empty: once every design with a photo has its mesh, only the blocked ones are left
 assert len(ready) * G.CREDITS_PER_DESIGN <= G.TOTAL_BUDGET, 'the plan fits the issue #177 budget'
 
 # --- photo resolution on a synthetic tree ------------------------------------------------------------------------
