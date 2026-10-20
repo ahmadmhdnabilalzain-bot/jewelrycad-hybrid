@@ -75,11 +75,14 @@ RUN2_RESULTS
 
 ## Integration
 
-- **`engine/job.py` (PR #46):**
-  1. Call `photo_gate.check_many(photos, views)` first.
-  2. When it fails, return the `requests` to the customer. This is the only decline the job has.
-  3. When it passes, use `results[primary].pre` instead of calling `preprocess.preprocess` again; `extra_views` go
-     to the Tripo multi-view route.
+- **`engine/job.py`: wired in this PR.** Step 0 `photo_gate` runs `check_many` on the customer's 1–3 photos
+  (`run_job(..., extra_photos=[...], views=[...])`, CLI `job.py photo [extra photos …]`).
+  1. A fail ends the job with status `declined` and `requests`, before any Tripo spend. That is the only decline the
+     job has.
+  2. On a pass the best passing photo becomes the main input, and preprocess reuses the gate's mask
+     (`report.from = photo_gate`). The other passing photos are listed in `extra_views` for the Tripo multi-view
+     route.
+  3. Without the module, the step is `skipped` and the job is `partial`, never declined.
 - **`engine/understand.py` (PR #30):** add `distinct_items`, `occluded_fraction` and `hidden_key_sides` to the
   `view` reading. Until then the gate uses the pixel checks alone.
 - **Web app:** show the requests verbatim, and let the customer add a second or third photo.
