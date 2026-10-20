@@ -280,9 +280,7 @@ def pave_drop(shape: str = "pear", length: float = 5.0, width: float | None = No
     """Pavé drop (CB17's pear drops are pavé-set pear plates): a plate of the outline, point up under the top eye,
     pavé on the front."""
     width = width or {"pear": 0.64, "marquise": 0.5, "oval": 0.72}.get(shape, 1.0) * length
-    outer = _vertical(_outline(shape, length, width, 96))
-    if shape == "pear":
-        outer = np.c_[outer[:, 0], -outer[:, 1]]  # point up
+    outer = _vertical(_outline(shape, length, width, 96))  # a pear's point up, under the eye
     body, centres, nb = _pave_plate(outer, thick, melee, karat)
     man, bottom = _with_eyes(body.translate([0, -length / 2, 0]), karat, () if last else (0.0,))
     dy = -eye_offset(karat) - length / 2
@@ -299,15 +297,15 @@ def _point_in(outline, p, margin=0.0) -> bool:
 
 
 def drop(shape: str = "pear", length: float = 3.0, width: float | None = None, karat: int = 18,
-         wall: float = 0.45, height: float = 1.6, last: bool = True, material: str = "diamond") -> Part:
+         wall: float = 0.45, height: float | None = None, last: bool = True, material: str = "diamond") -> Part:
     """Bezel drop (CB16/CB17 pear drops): a closed bezel wall of the stone outline with a seat ledge and a light
     opening, the point up under the top eye; `last=False` adds a bottom eye to hang more below."""
     width = width or {"pear": 0.62, "marquise": 0.5, "oval": 0.7}.get(shape, 1.0) * length
     w = F.karat_value(wall, "flat", karat)
-    stone = _vertical(_outline(shape, length, width, 96))[:, ::1]
-    stone = np.c_[stone[:, 0], -stone[:, 1]] if shape == "pear" else stone  # _outline's pear points +x → +y
+    # open-back collet: about the stone's pavilion depth (0.43 × width) + the ledge and the lip over the girdle
+    height = height or round(max(1.0, 0.43 * width + 0.6), 2)
+    stone = _vertical(_outline(shape, length, width, 96))  # _outline's pear point +x becomes +y: point up
     outer = _vertical(_outline(shape, length + 2 * w, width + 2 * w, 96))
-    outer = np.c_[outer[:, 0], -outer[:, 1]] if shape == "pear" else outer
     seat = np.asarray(stone) * 0.82
     light = np.asarray(stone) * 0.55
     z0, z1 = -height / 2, height / 2

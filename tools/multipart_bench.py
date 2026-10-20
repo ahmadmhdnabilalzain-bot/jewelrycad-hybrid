@@ -201,6 +201,40 @@ def _render_strip(mans, path, label, views=((0, 0, 0), (35, 25, 0)), size=384, m
     canvas.save(path, quality=85)
 
 
+HANG_VIEWS = [(0, 0, 0), (35, 25, 0), (90, 0, 0), (0, 80, 0)]  # front, 3/4, side, top, in the hang frame
+
+
+def hang_sheet(mesh, photo, path, label, metal='yellow'):
+    """The calibrated judge layout (bench_complex.judge_sheet: the photo, the photo-matched view, then standard
+    views) but in the piece's HANG frame (bail/post up, front +Z) instead of the PCA frame, which lays a tassel
+    sideways or turns a chandelier upside down. The photo-matched view is searched over the view sphere with the
+    piece upright (rolls ±40°)."""
+    from PIL import Image, ImageDraw
+    import judge as J
+    pts, nrm = J.sample_surface(mesh, int(9 * 384 * 384), 0)
+    pts = pts - pts.mean(0)
+    bank = J.silhouette_bank(pts[:: max(1, len(pts) // 60000)])
+    rgb, alpha = J.load_rgb(str(photo))
+    ref = Image.fromarray((rgb * 255).astype(np.uint8))
+    s = 1024 / max(ref.size)
+    small = ref.resize((round(ref.width * s), round(ref.height * s)), Image.LANCZOS)
+    a2 = None if alpha is None else np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).resize(small.size)) / 255
+    sil = J.silhouette_match(bank, J.object_mask(np.asarray(small) / 255.0, a2))
+    views = [(sil['azim'], sil['elev'], sil['roll'])] + HANG_VIEWS
+    cands = [Image.fromarray(J.render_points(pts, nrm, J.view_rotation(*v), 384, metal=metal)[0]) for v in views]
+    ref.thumbnail((576, 576))
+    canvas = Image.new('RGB', (576 + 3 * 288, 576 + 30), 'white')
+    canvas.paste(ref, ((576 - ref.width) // 2, 30 + (576 - ref.height) // 2))
+    for i, im in enumerate(cands):
+        canvas.paste(im.resize((288, 288)), (576 + (i % 3) * 288, 30 + (i // 3) * 288))
+    d = ImageDraw.Draw(canvas)
+    d.text((6, 8), f'{label}   REFERENCE PHOTO', fill='black')
+    d.text((582, 8), 'CANDIDATE (assembled hang): photo-matched view, then front, 3/4, side, top', fill='black')
+    d.line([(576, 0), (576, 606)], fill='black', width=2)
+    canvas.save(path, quality=88)
+    return {'silhouette': sil}
+
+
 def parts_sheet(asm, layout, photo, path, label, metal):
     """#96 layout for a multi-part piece: the photo, a top-down close-up at 384 px of every DISTINCT part type,
     cropped to the part, and the flat casting layout."""
@@ -258,7 +292,6 @@ def run_one(cid, work, pr, out_dir):
     import earring as E
     import export as X
     import parts as PT
-    import bench_complex as BC
     t0 = time.time()
     d = OUT / cid
     d.mkdir(parents=True, exist_ok=True)
@@ -300,11 +333,11 @@ def run_one(cid, work, pr, out_dir):
     mans = [p.man for p in asm.parts] + [m for _, m in asm.rings]
     log['min_gap_assembled_mm'] = PT.sibling_gaps(mans)
     layout = []
-    y = 0.0
-    for i, s in enumerate(sides):
-        lay = PT.layout_flat(s.cast_groups(), origin=(0.0, y))
+    x = 0.0
+    for i, s in enumerate(sides):  # one block of castings per earring, side by side
+        lay = PT.layout_flat(s.cast_groups(), origin=(x, 0.0))
         layout += [(f'E{i + 1} {n}' if pair else n, m) for n, m in lay]
-        y = min(m.bounding_box()[1] for _, m in lay) - 4.0
+        x = max(m.bounding_box()[3] for _, m in lay) + 4.0
     flat = m3d.Manifold.batch_boolean([m for _, m in layout], m3d.OpType.Add)
     log['flat_layout'] = {'castings': len(layout), 'bodies': len(flat.decompose()),
                           'min_gap_mm': PT.sibling_gaps([m for _, m in layout], 3.0)}
@@ -327,7 +360,7 @@ def run_one(cid, work, pr, out_dir):
     # judge sheets: the assembled hang (both copies for a pair) and the #96 per-part sheet
     hang = m3d.Manifold.batch_boolean([p.man for s in sides for p in s.parts] + [m for s in sides for _, m in s.rings]
                                       + [m for s in sides for _, m in s.findings], m3d.OpType.Add)
-    info = BC.judge_sheet(tmesh(hang), photo_of(work, cid), d / 'sheet_assembled.jpg', f'{cid} assembled', metal=metal)
+    info = hang_sheet(tmesh(hang), photo_of(work, cid), d / 'sheet_assembled.jpg', f'{cid} assembled', metal=metal)
     log['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
     log['part_types'] = parts_sheet(asm, layout, photo_of(work, cid), d / 'sheet_parts.jpg', cid, metal)
     log['seconds'] = round(time.time() - t0, 1)
