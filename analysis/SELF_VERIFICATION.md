@@ -94,29 +94,45 @@ the moment `run_job` accepts them; `engine/test_retry.py` runs that path with a 
   The code picks up `tripo_cache.TripoCache` automatically when it exists.
 - A Tripo strategy that does not fit the remaining budget is skipped. The ladder moves on to the free strategies.
 
-## 4. The fallback: `needs_attention`
+## 4. The fallback: an internal escalation, never a customer failure (ledger #50, #57)
 
-When the ladder is exhausted, or the attempt budget is spent, the job report becomes:
+> **Superseded (#57):** `needs_attention` is no longer a customer outcome. The base ladder above is followed by
+> an **escalation ladder**, and a job that still fails is `escalated`, an internal state. The full rule and the
+> launch gate are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md).
+
+When the base ladder is spent, `engine/retry.py` runs the escalation ladder (`escalation_ladder`, building blocks in
+`engine/escalate.py`), one strategy per attempt, at most 8 more attempts:
+
+| # | Strategy | What it does | Tripo |
+|---|---|---|---|
+| 1 | `tripo_multiview` | `tools/tripo_generate.generate_multiview` (#95): generated hidden sides, through the cache | 1 extra call (≈ 50 credits); 0 in regression and gate runs |
+| 2–5 | `region_surface_pave`, `region_lattice`, `region_shank`, `region_findings` | Rebuild one region procedurally on the same mesh: `surface_pave` (melted pavé → seats, holes, beads), `lattice` (wire work at designer gauge), the shank (`shank_mode='rebuild'`), findings. A region the DesignSpec does not have is skipped at no cost | 0 |
+| 6–8 | `recipe_<name>` | Up to 3 alternative recipes of the piece type from `knowledge/expert/cad_workflow/recipes.yaml` (the stone settings change, so `stone_policy` picks other holders) | 0 |
+| 9 | `split_parts` | Split the Tripo mesh into parts, repair each on its own (finer voxels per part), rejoin | 0 |
+
+An attempt that fails fewer checks than any before it keeps its knobs (`regions`, `recipe`, `parts`), so the
+regions add up. If the escalation is spent too:
 
 ```json
-{"status": "needs_attention", "deliver": false, "charge": false,
- "failing": ["weight", "render_quality"], "reasons": {"weight": "13.39 g is over the predicted …"},
- "customer_message": "We couldn't make this design to our quality standard automatically, so we stopped before making any files. You haven't been charged. …",
- "customer_reasons": ["the gold weight was outside what we expected for this design", "…"]}
+{"status": "escalated", "deliver": false, "charge": false, "failing": ["stone_seats"],
+ "customer_status": "finalizing", "customer_message": "Your design is being finalized. …", "eta_minutes": 240,
+ "follow_up": {"title": "escalation: building block pave.freeform fails stone_seats", "labels": ["follow-up", "escalation"], …},
+ "regression_item": "…"}
 ```
 
 **The web callback (`retry.callback_body`, `web/ENGINE_CONTRACT.md` §2):**
-`{"status": "needs_attention", "message": …, "result": {"needs_attention": {"reasons": […], "attempts": n}}}`.
+`{"status": "finalizing", "message": "Your design is being finalized. …", "result": {"finalizing": {"eta_minutes": 240, "attempts": n}}}`.
 It carries no files.
 
 **What the app does with it:**
-- Sets the job to `needs_attention` and keeps no deliverables. Checkout returns 409.
-- Shows "We couldn't finish this design automatically" with the plain reasons, "You haven't been charged", and
-  two buttons: *Try another photo* and *Try this photo again*.
-- Treats a `done` build that marks `checks.castable: false` the same way.
+- Sets the job to `finalizing` and shows "Your design is being finalized" with the expected time. No failure
+  wording and no reasons are shown. Checkout returns 409, and nothing is charged until a verified `done` arrives.
+- Accepts a later `done` for the same attempt, when the regression run delivers the fixed job, and moves it to
+  review.
+- Treats a legacy `needs_attention` without `photo: true`, and a `done` with `checks.castable: false`, as
+  `finalizing`. `needs_attention` is now only the photo-quality request.
 
-The Playwright test `a build the engine could not verify becomes needs_attention` covers it. It passes locally
-with the rest of `tests/api.spec.ts`.
+The Playwright tests in `web/tests/api.spec.ts` and `web/tests/flow.spec.ts` cover it.
 
 ## 5. Demo on the Phase 0 cached meshes
 

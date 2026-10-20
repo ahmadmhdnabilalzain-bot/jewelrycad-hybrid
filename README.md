@@ -24,11 +24,12 @@ live here. Nothing important exists only on someone's laptop.
 | **The complex-design benchmark (the standard regression set) and the ranked engine gaps** | [`analysis/COMPLEX_BENCHMARK.md`](analysis/COMPLEX_BENCHMARK.md) |
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
 | Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
-| Self-verification: every job checks itself, retries, or stops as `needs_attention`; the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
+| Self-verification: every job checks itself, retries, then escalates internally (never a customer failure); the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
 | **What the engine can and cannot build, per building block** (ledger #49) | [`analysis/COVERAGE.md`](analysis/COVERAGE.md), blocks in [`knowledge/coverage/building_blocks.yaml`](knowledge/coverage/building_blocks.yaml) |
 | Free synthetic tests: hundreds of known-answer pieces, per-block accuracy | [`analysis/SYNTH_RESULTS.md`](analysis/SYNTH_RESULTS.md), code `engine/synth.py`, workflow `synth` |
 | The fixed hard benchmark and its one-time Tripo budget; the Tripo cache | [`analysis/BENCHMARK_POLICY.md`](analysis/BENCHMARK_POLICY.md), `engine/tripo_cache.py` (release `tripo-cache`) |
 | The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
+| **The LAUNCH GATE** (ledger #50): zero failures on the stratified hard benchmark + a fresh set; current numbers | [`analysis/LAUNCH_GATE.md`](analysis/LAUNCH_GATE.md), [`analysis/launch_gate/RESULTS.md`](analysis/launch_gate/RESULTS.md), workflow `launch-gate` |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
 ## How the engine works (target design)
@@ -114,7 +115,14 @@ live here. Nothing important exists only on someone's laptop.
   unchanged, and the surface moves by a mean of 0.04–0.05 mm. H7 has 0 mm² under 0.18 (was 79.8); CB02 flow FAIL → WARN
   (22 → 16 feeders). On the designers' own filigree, thinned to 0.12, the infill comes back at their 0.287 peak.
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
-  fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
+  fail), `engine/retry.py` ladder, regression suite (`engine/regression.py`).
+- 🔄 **No customer-facing failure + LAUNCH GATE** (ledger #50, #57): `needs_attention` became an internal
+  escalation (Tripo multiview, region rebuilds, alternative recipes, split into parts: `engine/escalate.py`); the
+  customer sees "your design is being finalized" plus an ETA and pays only for verified files. Launch gate
+  (`analysis/LAUNCH_GATE.md`, workflow `launch-gate`). First run (`analysis/launch_gate/RESULTS.md`): **FAIL**.
+  Part A has 0 of 49 passing: 17 ran and escalated, and 32 have no cached mesh yet. Part B is not assembled. The
+  biggest blockers are the missing meshes, then weight (fails on all 10 rings that build, #81), then non-ring jobs
+  (#90).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
   - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
