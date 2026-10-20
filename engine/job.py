@@ -706,11 +706,16 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                                        'verdict': 'pass' if wt else 'fail'}
 
 
+GALLERY_LADDER = ((0.0, 0.40), (0.0, 0.25), (0.0, None), (0.25, None), (0.5, None), (1.0, None))
+# (extra inset over the karat wall, window ratio or None for the core only), most metal saved first. AI heads have
+# thin rims and prongs, so the first rung that keeps castability's thin area is kept (H1/H6, #81).
+
+
 def step_gallery(mesh, centre, rec, karat, target_id):
     """Open the basket under the centre stone (#81): seats.open_gallery from the seat plane down to the shank top
     (bore radius + the recommended top thickness, never under the karat's classic shank minimum), walls at the
-    karat's bezel minimum. Windows first, then the core only, kept only when castability's area below the fail
-    floor does not grow (the same guard as the seat)."""
+    karat's bezel minimum or thicker. GALLERY_LADDER is tried in order and the first rung is kept whose cut leaves
+    castability's area below the fail floor no larger than before (+0.5 mm², the same guard as the seat)."""
     seats, K = _need('seats', 'main'), module('karat')
     if centre is None or not hasattr(seats, 'open_gallery'):
         raise Skip('skipped: no centre seat cut')
@@ -723,17 +728,20 @@ def step_gallery(mesh, centre, rec, karat, target_id):
     depth = float(seat[2, 3] - floor_z)
     before, v0 = thin_area(mesh), float(_manifold(mesh).volume())
     tried = []
-    for windows in (True, False):
-        gal = seats.open_gallery(centre['shape'], L, W, seat, depth, wall, windows=windows)
+    for extra, ratio in GALLERY_LADDER:
+        gal = seats.open_gallery(centre['shape'], L, W, seat, depth, wall + extra, windows=ratio is not None,
+                                 window_ratio=ratio or 0.0)
         if not gal.cutters:
             return mesh, {'skipped': gal.meta.get('skipped'), 'floor_depth_mm': round(depth, 3), 'verdict': 'pass'}
+        if ratio is not None and not gal.meta['windows']:
+            continue  # too shallow for windows: the core-only rung follows
         cand = seats.apply_settings(mesh, [gal])
         after = thin_area(cand)
         ok = solid_ok(cand) and (before is None or after <= before + 0.5)
-        tried.append({'windows': bool(gal.meta['windows']), 'thin_below_fail_mm2': after, 'kept': ok})
+        tried.append({'wall_mm': wall + extra, 'windows': ratio, 'thin_below_fail_mm2': after, 'kept': ok})
         if ok:
             v1 = float(_manifold(cand).volume())
-            return cand, {'windows': gal.meta['windows'], 'wall_mm': wall, 'floor_depth_mm': round(depth, 3),
+            return cand, {'windows': ratio, 'wall_mm': wall + extra, 'floor_depth_mm': round(depth, 3),
                           'floor_z_mm': round(floor_z, 3), 'removed_mm3': round(v0 - v1, 2),
                           'thin_below_fail_mm2_before': before, 'tried': tried, 'verdict': 'pass'}
     return mesh, {'kept': False, 'floor_depth_mm': round(depth, 3), 'tried': tried,
