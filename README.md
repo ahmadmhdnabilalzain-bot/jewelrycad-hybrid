@@ -21,6 +21,7 @@ live here. Nothing important exists only on someone's laptop.
 | Phase 3: the end-to-end ring job and its blind test | [`analysis/PHASE3_RESULTS.md`](analysis/PHASE3_RESULTS.md) |
 | Phase 4: pendants, earrings, bracelets, bangles (calibration + H4/H5/H7 blind) | [`analysis/PHASE4_RESULTS.md`](analysis/PHASE4_RESULTS.md) |
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
+| **The complex-design benchmark (the standard regression set) and the ranked engine gaps** | [`analysis/COMPLEX_BENCHMARK.md`](analysis/COMPLEX_BENCHMARK.md) |
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
 | Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
 | Self-verification: every job checks itself, retries, or stops as `needs_attention`; the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
@@ -67,6 +68,9 @@ live here. Nothing important exists only on someone's laptop.
     Karat-aware weights, spec sheet and file naming from `engine_defaults.yaml` (#52); optional per-printer
     profile, pixel check and STEP/IGES on request (`engine/printers.py`, #60).
   - 🔄 `engine/pipeline.py` + Phase 1 exit test: PR #39.
+- ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
+  harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
+  3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
 - ✅ **Judges:** `engine/judge.py` calibrated (blind re-run: 0/58 wrong designs accepted, 28/29 right designs
   MATCH, `analysis/JUDGE_BLIND_RERUN.md`). Rubric v2 in PR #29.
 - ✅ **Stone types** (ledger #43): `engine/stone_policy.py`, cast-in-place vs set after casting
@@ -87,7 +91,8 @@ live here. Nothing important exists only on someone's laptop.
 | What | Where |
 |---|---|
 | Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
-| Workflows (always on Ubicloud runners) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score` |
+| Workflows (always on Ubicloud runners) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
+| Complex benchmark: 20 photos at mermaid level or harder + manifest, Tripo GLBs, evaluation | release **`bench-complex-v1`** (internal evaluation only; do not redistribute the photos) |
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
