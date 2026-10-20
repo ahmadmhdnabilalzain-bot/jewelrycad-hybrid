@@ -1,0 +1,56 @@
+{
+  "note": "The part graph a designer reads from each multi-part bench photo (DesignSpec.parts, engine/design_spec.py), recorded as data by the Claude session that built #68 (ledger #35), from the photos in analysis/multipart/probe/ and the bench readings (analysis/bench_complex/readings.json). Sizes are mm from the reading's scale anchor and the photo ratios (photo px x anchor / anchor px). 'segment' says how the cached Tripo mesh becomes the sculpted part: the frame Tripo faced, copies, the scale anchor, and an optional keep window (fractions of the copy's height from the top) when the fused parts do not come apart at a neck. Engineered parts replace whatever Tripo fused in their place.",
+  "pieces": {
+    "CB16": {
+      "category": "pendant",
+      "metal": "white",
+      "anchor": "head ≈ 20 mm wide (bench reading); drops 1.5–2.4 mm from the photo at 0.125 mm/px",
+      "segment": {"front": "+x", "copies": 1, "scale": {"axis": 0, "mm": 20.0}, "keep_y": [0.115, 0.645]},
+      "parts": [
+        {"id": "head", "role": "head", "build": "sculpted", "hang": "arc", "arc_deg": 180,
+         "detail": "pavé panther head with its spiked collar; the drops and the oversized bail ring Tripo fused on are cut away"},
+        {"id": "bail", "role": "bail", "build": "engineered", "shape": "clip_bail", "parent": "head", "joint": "bail",
+         "size_mm_est": 11.0, "width_mm": 4.2, "wire": 1.1},
+        {"id": "drop 1", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 1.5},
+        {"id": "drop 2", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 1.8},
+        {"id": "drop 3", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 2.1},
+        {"id": "drop 4", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 2.4},
+        {"id": "drop 5", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 2.1},
+        {"id": "drop 6", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 1.8},
+        {"id": "drop 7", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring", "stone": "round", "stone_mm": 1.5}
+      ]
+    },
+    "CB17": {
+      "category": "earrings",
+      "metal": "white",
+      "anchor": "earring ≈ 42 mm long (listing); head 13.6 mm wide = 217 of 670 px of the earring",
+      "segment": {"front": "+x", "copies": 2, "scale": {"axis": 0, "mm": 13.6}, "keep_y": [0.0, 0.42]},
+      "parts": [
+        {"id": "head", "role": "head", "build": "sculpted", "hang": "row", "spacing": 3.6,
+         "detail": "pavé panther head with the pavé ribbon collar; the rigid fused tassel bars are cut away"},
+        {"id": "post", "role": "post", "build": "bought", "parent": "head", "joint": "post", "at": 0.3, "clip": "clip back"},
+        {"id": "s1 lacquer bar", "role": "link", "build": "engineered", "shape": "bar_link", "parent": "head", "joint": "jump_ring", "size_mm_est": 6.5, "width_mm": 2.2, "inlay": "red_lacquer"},
+        {"id": "s1 pavé link", "role": "link", "build": "engineered", "shape": "pave_link", "parent": "s1 lacquer bar", "joint": "interlock", "size_mm_est": 4.2, "width_mm": 2.6, "stone_mm": 0.9},
+        {"id": "s1 pear drop", "role": "drop", "build": "engineered", "shape": "pave_drop", "parent": "s1 pavé link", "joint": "interlock", "size_mm_est": 5.0, "stone": "pear", "stone_mm": 0.9},
+        {"id": "s2 bar", "role": "link", "build": "engineered", "shape": "bar_link", "parent": "head", "joint": "jump_ring", "size_mm_est": 5.0, "width_mm": 2.2},
+        {"id": "s2 onyx bar", "role": "link", "build": "engineered", "shape": "bar_link", "parent": "s2 bar", "joint": "interlock", "size_mm_est": 5.0, "width_mm": 2.2, "inlay": "onyx"},
+        {"id": "s2 pavé link", "role": "link", "build": "engineered", "shape": "pave_link", "parent": "s2 onyx bar", "joint": "interlock", "size_mm_est": 4.2, "width_mm": 2.6, "stone_mm": 0.9},
+        {"id": "s2 pear drop", "role": "drop", "build": "engineered", "shape": "pave_drop", "parent": "s2 pavé link", "joint": "interlock", "size_mm_est": 5.0, "stone": "pear", "stone_mm": 0.9},
+        {"id": "s3 bar", "role": "link", "build": "engineered", "shape": "bar_link", "parent": "head", "joint": "jump_ring", "size_mm_est": 5.0, "width_mm": 2.2},
+        {"id": "s3 pavé link", "role": "link", "build": "engineered", "shape": "pave_link", "parent": "s3 bar", "joint": "interlock", "size_mm_est": 4.2, "width_mm": 2.6, "stone_mm": 0.9},
+        {"id": "s3 pear drop", "role": "drop", "build": "engineered", "shape": "pave_drop", "parent": "s3 pavé link", "joint": "interlock", "size_mm_est": 5.0, "stone": "pear", "stone_mm": 0.9}
+      ]
+    },
+    "CB18": {
+      "category": "earrings",
+      "metal": "yellow",
+      "anchor": "small Hawaii ≈ 42 mm long (listing)",
+      "segment": {"front": "+x", "copies": 2, "scale": {"axis": 1, "mm": 42.0}, "weld": true},
+      "parts": [
+        {"id": "chandelier", "role": "body", "build": "sculpted",
+         "detail": "~20 textured circles welded where they cross, as the hand-welded original; Tripo's circles are kept"},
+        {"id": "post", "role": "post", "build": "bought", "parent": "chandelier", "joint": "post", "at": 0.07, "clip": "omega clip"}
+      ]
+    }
+  }
+}

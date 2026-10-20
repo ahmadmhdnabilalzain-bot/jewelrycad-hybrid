@@ -123,13 +123,234 @@ def stage_probe(a):
     (out / 'probe.json').write_text(json.dumps(summary, indent=1))
 
 
+PART_READINGS = OUT / 'part_readings.json'
+KARAT = 18
+PAIR_GAP = 3.0  # earring.PAIR_GAP
+
+
+def part_readings() -> dict:
+    return json.loads(PART_READINGS.read_text(encoding='utf-8'))['pieces']
+
+
+def tmesh(man):
+    import seats as S
+    return S.manifold_to_trimesh(man)
+
+
+def sculpted_part(cid, work, pr, log):
+    """The cached bench mesh → the ONE sculpted part: engine frame, one copy of a pair, segmented at its necks,
+    the keep window, the reading's scale anchor, top at y = 0."""
+    import trimesh
+    import parts as PT
+    import seats as S
+    seg = pr['segment']
+    tm = trimesh.load(work / 'eval' / f'{cid}_repaired.stl', force='mesh')
+    tm.merge_vertices()
+    man = PT.reframe(S.trimesh_to_manifold(tm), seg['front'])
+    copies = PT.split_copies(man, seg['copies'], axis=0) if seg['copies'] >= 2 else [man]
+    log['copies_in_mesh'] = len(copies)
+    log['copy_volumes_mm3'] = [round(c.volume(), 1) for c in copies]
+    one = copies[0]
+    log['tripo_copy_extents_mm'] = np.round(np.ptp(np.asarray(one.bounding_box()).reshape(2, 3), 0), 2).tolist()
+    if seg.get('weld'):
+        segs = [{'man': one, 'volume': round(one.volume(), 2)}]
+    else:
+        segs = PT.segment(one)
+    log['segments'] = [{k: v for k, v in s.items() if k != 'man'} for s in segs]
+    head = segs[0]['man']
+    if seg.get('keep_y'):
+        bb = one.bounding_box()
+        h = bb[4] - bb[1]
+        hi, lo = bb[4] - seg['keep_y'][0] * h, bb[4] - seg['keep_y'][1] * h
+        head = head.trim_by_plane([0, 1, 0], lo).trim_by_plane([0, -1, 0], -hi)
+        head = max(head.decompose(), key=lambda b: b.volume())
+        log['keep_y_mm'] = [round(lo, 2), round(hi, 2)]
+    sc = seg['scale']
+    head, k = PT.scale_to(head, sc['mm'], sc['axis'])
+    log['scale'] = round(k, 4)
+    head = PT.recentre(head)
+    log['sculpted_extents_mm'] = np.round(np.ptp(np.asarray(head.bounding_box()).reshape(2, 3), 0), 2).tolist()
+    return head, copies, segs
+
+
+def _render_strip(mans, path, label, views=((0, 0, 0), (35, 25, 0)), size=384, metal='yellow'):
+    from PIL import Image, ImageDraw
+    import judge as J
+    tiles = []
+    for name, m in mans:
+        ims = J.render_mesh(tmesh(m), list(views), size, metal=metal)
+        tiles.append((name, ims))
+    W = size * len(views)
+    canvas = Image.new('RGB', (W * min(3, len(tiles)), (size + 22) * ((len(tiles) + 2) // 3) + 24), 'white')
+    d = ImageDraw.Draw(canvas)
+    d.text((4, 4), label, fill='black')
+    for i, (name, ims) in enumerate(tiles):
+        x, y = (i % 3) * W, 24 + (i // 3) * (size + 22)
+        d.text((x + 4, y + 2), name[:60], fill='black')
+        for k, im in enumerate(ims):
+            canvas.paste(Image.fromarray(im), (x + k * size, y + 20))
+    canvas.save(path, quality=85)
+
+
+def parts_sheet(asm, layout, photo, path, label, metal):
+    """#96 layout for a multi-part piece: the photo, a top-down close-up at 384 px of every DISTINCT part type,
+    cropped to the part, and the flat casting layout."""
+    from PIL import Image, ImageDraw
+    import judge as J
+    seen, tiles = set(), []
+    for p in asm.parts:
+        key = (p.role, p.dims.get('length'), p.dims.get('inlay'), p.dims.get('shape'), p.dims.get('stone'),
+               p.build)
+        if key in seen:
+            continue
+        seen.add(key)
+        tiles.append((p.name, J.render_mesh(tmesh(p.man), [(0, 0, 0)], 384, metal=metal)[0]))
+    import manifold3d as m3d
+    flat = m3d.Manifold.batch_boolean([m for _, m in layout], m3d.OpType.Add)
+    flat_im = J.render_mesh(tmesh(flat), [(0, 0, 0)], 768, metal=metal)[0]
+    ref = Image.open(photo).convert('RGB')
+    ref.thumbnail((768, 768))
+    cols = 4
+    rows = (len(tiles) + cols - 1) // cols
+    canvas = Image.new('RGB', (768 + cols * 384, max(768 + 30, rows * 410 + 30) + 800), 'white')
+    canvas.paste(ref, (0, 30))
+    d = ImageDraw.Draw(canvas)
+    d.text((6, 8), f'{label}   REFERENCE PHOTO', fill='black')
+    d.text((774, 8), 'CANDIDATE: one close-up per distinct part type (front view), then the flat casting layout',
+           fill='black')
+    for i, (name, im) in enumerate(tiles):
+        x, y = 768 + (i % cols) * 384, 30 + (i // cols) * 410
+        d.text((x + 4, y), name[:50], fill='black')
+        canvas.paste(Image.fromarray(im), (x, y + 18))
+    y0 = max(768 + 30, rows * 410 + 30)
+    d.text((6, y0 + 4), 'FLAT CASTING LAYOUT (cast parts only; bought jump rings / posts / clips not in the STL)', fill='black')
+    canvas.paste(Image.fromarray(flat_im), (0, y0 + 24))
+    canvas.save(path, quality=88)
+    return len(tiles)
+
+
+def cast_check(man, kind, path=None):
+    """engine/castability.py on a manifold (our own mm), with the clearance numbers that matter here."""
+    import castability as CA
+    tm = tmesh(man)
+    rep, F = CA.analyse(np.asarray(tm.triangles), kind=kind, scale=1.0, max_points=1_500_000)
+    if path is not None:
+        Path(path).write_text(json.dumps(rep, indent=1, default=CA._json_default))
+    cl = rep.get('checks', {}).get('clearance', {})
+    return {'verdict': rep.get('verdict'), 'checks': {k: v.get('verdict') for k, v in rep.get('checks', {}).items()},
+            'bodies': rep.get('repair', {}).get('bodies'), 'fusing_pairs': cl.get('n_fusing_pairs'),
+            'touching_pairs': cl.get('touching_pairs'), 'min_gap_mm': cl.get('min_gap_mm'),
+            'reasons': {k: v.get('reasons', [])[:3] for k, v in rep.get('checks', {}).items() if v.get('verdict') != 'pass'}}
+
+
+def run_one(cid, work, pr, out_dir):
+    import time
+    import manifold3d as m3d
+    import earring as E
+    import export as X
+    import parts as PT
+    import bench_complex as BC
+    t0 = time.time()
+    d = OUT / cid
+    d.mkdir(parents=True, exist_ok=True)
+    log = {'id': cid, 'category': pr['category'], 'anchor': pr['anchor']}
+    metal = pr.get('metal', 'yellow')
+    head, copies, segs = sculpted_part(cid, work, pr, log)
+    _render_strip([(f'tripo copy {i + 1}', c) for i, c in enumerate(copies)]
+                  + [(f'segment {i + 1} ({s["volume"]} mm3)', s['man']) for i, s in enumerate(segs[:5])]
+                  + [('sculpted part kept (scaled)', head)], d / 'segmentation.jpg',
+                  f'{cid}: Tripo mesh in the engine frame → copies → segments at necks → the sculpted part kept')
+    asm = PT.assemble_piece(head, pr['parts'], KARAT)
+    log['missing_parts'] = asm.missing
+    log['joints'] = asm.joints
+    log['bought'] = asm.bought
+    log['notes'] = asm.notes
+    pair = pr['segment']['copies'] >= 2
+    sides = [asm]
+    if pair:
+        score = E.mirror_score(head)
+        log['pair'] = {'mode': 'copy' if score < 0.02 else 'mirror', 'mirror_score': round(score, 4),
+                       'tripo_generations': 1}
+        other = PT.mirror_pair(asm) if score >= 0.02 else asm
+        bb = asm.metal().bounding_box()
+        ob = other.metal().bounding_box()
+        shift = (bb[3] - ob[0]) + PAIR_GAP
+        sides.append(PT.Assembly([p.moved((shift, 0, 0)) for p in other.parts],
+                                 [(n, m.translate([shift, 0, 0])) for n, m in other.rings], other.joints,
+                                 [(n, m.translate([shift, 0, 0])) for n, m in other.findings], other.bought, other.notes))
+        for b in log['bought']:
+            b['qty'] = b.get('qty', 1) * 2
+    # every part a separate watertight body; all clearances
+    groups = [g for s in sides for g in s.cast_groups()]
+    for i, s in enumerate(sides):
+        for g in s.cast_groups():
+            g.name = g.name if len(sides) == 1 else f'E{i + 1} {g.name}'
+    log['cast_parts'] = [{'name': g.name, 'bodies': len(g.man.decompose()), 'volume_mm3': round(g.man.volume(), 2),
+                          'watertight': all(b.status() == m3d.Error.NoError for b in g.man.decompose())}
+                         for g in sides[0].cast_groups()]
+    mans = [p.man for p in asm.parts] + [m for _, m in asm.rings]
+    log['min_gap_assembled_mm'] = PT.sibling_gaps(mans)
+    layout = []
+    y = 0.0
+    for i, s in enumerate(sides):
+        lay = PT.layout_flat(s.cast_groups(), origin=(0.0, y))
+        layout += [(f'E{i + 1} {n}' if pair else n, m) for n, m in lay]
+        y = min(m.bounding_box()[1] for _, m in lay) - 4.0
+    flat = m3d.Manifold.batch_boolean([m for _, m in layout], m3d.OpType.Add)
+    log['flat_layout'] = {'castings': len(layout), 'bodies': len(flat.decompose()),
+                          'min_gap_mm': PT.sibling_gaps([m for _, m in layout], 3.0)}
+    kind = {'pendant': 'pendant', 'earrings': 'earring'}.get(pr['category'], 'auto')
+    log['castability_flat'] = cast_check(flat, kind, d / 'castability_flat.json')
+    log['castability_cast_in_place'] = cast_check(asm.cast_in_place(), kind, d / 'castability_cast_in_place.json')
+    # factory files: metal STL (flat layout) + 3DM (metal, stones, bought findings) + spec sheet
+    stones = [s for s in asm.stones]
+    finds = [(n, tmesh(m)) for s in sides for n, m in s.rings + s.findings]
+    meta = {'design': f'{cid} multi-part', 'metal': f'gold_{KARAT}k_{metal}' if metal in ('white', 'rose') else f'gold_{KARAT}k_yellow',
+            'notes': 'Cast parts laid out flat; bought: ' + '; '.join(f"{b['item']} {b['spec']} ×{b.get('qty', 1)}" for b in log['bought'])}
+    if meta['metal'] not in X.METALS:
+        meta['metal'] = f'gold_{KARAT}k_yellow'
+    try:
+        files = X.deliver(out_dir / cid, tmesh(flat), stones, meta, findings=finds, stem=cid)
+        log['files'] = {k: Path(v).name for k, v in files.items() if not isinstance(v, list)}
+        log['weights_g'] = json.loads(Path(files['manifest']).read_text())['metal'].get('weights_g')
+    except Exception as e:  # noqa: BLE001 - the report shows it
+        log['files_error'] = repr(e)[:300]
+    # judge sheets: the assembled hang (both copies for a pair) and the #96 per-part sheet
+    hang = m3d.Manifold.batch_boolean([p.man for s in sides for p in s.parts] + [m for s in sides for _, m in s.rings]
+                                      + [m for s in sides for _, m in s.findings], m3d.OpType.Add)
+    info = BC.judge_sheet(tmesh(hang), photo_of(work, cid), d / 'sheet_assembled.jpg', f'{cid} assembled', metal=metal)
+    log['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
+    log['part_types'] = parts_sheet(asm, layout, photo_of(work, cid), d / 'sheet_parts.jpg', cid, metal)
+    log['seconds'] = round(time.time() - t0, 1)
+    (d / 'report.json').write_text(json.dumps(log, indent=1, default=str))
+    return log
+
+
+def stage_run(a):
+    work = Path(a.work)
+    out_dir = work / 'out'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    prs = part_readings()
+    for cid in a.only or list(prs):
+        try:
+            log = run_one(cid, work, prs[cid], out_dir)
+        except Exception as e:  # noqa: BLE001 - one piece failing must not hide the others
+            import traceback
+            log = {'id': cid, 'error': repr(e)[:500], 'trace': traceback.format_exc()[-3000:]}
+            (OUT / cid).mkdir(parents=True, exist_ok=True)
+            (OUT / cid / 'report.json').write_text(json.dumps(log, indent=1))
+        print(json.dumps({k: v for k, v in log.items() if k in ('id', 'error', 'castability_flat',
+                                                                  'castability_cast_in_place', 'min_gap_assembled_mm',
+                                                                  'silhouette_iou', 'seconds')}), flush=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('stage', choices=['probe', 'run', 'judge'])
     ap.add_argument('--work', default='bench')
     ap.add_argument('--only', type=lambda s: [x for x in s.split(',') if x], default=None)
     a = ap.parse_args(argv)
-    {'probe': stage_probe}[a.stage](a)
+    {'probe': stage_probe, 'run': stage_run}[a.stage](a)
 
 
 if __name__ == '__main__':

@@ -1,8 +1,15 @@
-"""Self-checks for engine/parts.py (offline, no credits): copies in a photo mask."""
+"""Self-checks for engine/parts.py (offline, no credits). Issue #68 synthetic acceptance: a 3-link tassel and an
+earring pair; every part a separate watertight body; every joint ≥ 0.3; the castability `clearance` check passes
+with 0 fusing pairs on the cast-in-place assembly."""
 import numpy as np
 from PIL import Image
+import manifold3d as m3d
 
+import castability as C
 import parts as PT
+import seats as S
+
+CL = PT.CL
 
 
 def _blob(mask, cx, cy, rx, ry):
@@ -29,9 +36,90 @@ def test_copies():
     assert box[0] < 100 and crop.size[0] < 120, (box, crop.size)
 
 
+def test_joint_rule():
+    for k in (14, 18, 21, 22):
+        j = PT.joint_sizes(k)
+        assert (j['eye_id'] - j['ring_wire']) / 2 >= CL, j  # ring wire through the eye hole
+        assert j['pitch'] - j['eye_od'] >= CL, j  # the two eyes on one ring
+        assert j['ring_wire'] >= 0.6 and j['eye_wire'] >= 0.6, j
+
+
+def test_segment_and_copies():
+    a = m3d.Manifold.sphere(4, 64)
+    b = m3d.Manifold.sphere(2, 64).translate([0, -7, 0])
+    neck = m3d.Manifold.cylinder(4, 0.4, 0.4, 24).rotate([90, 0, 0]).translate([0, -4.5, 0])
+    man = a + b + neck  # a drop fused to its head by a 0.8 stem, as Tripo does
+    segs = PT.segment(man)
+    assert len(segs) == 2, [s['volume'] for s in segs]
+    assert abs(segs[0]['volume'] - a.volume()) < 0.03 * a.volume(), segs[0]['volume']
+    assert abs(sum(s['volume'] for s in segs) - man.volume()) < 0.02 * man.volume()
+    fused = man + man.translate([10.5, 0, 0])  # a pair Tripo fused at a touching point
+    cps = PT.split_copies(fused, 2, axis=0)
+    assert len(cps) == 2 and all(abs(c.volume() - man.volume()) < 0.2 * man.volume() for c in cps)
+    r = PT.reframe(m3d.Manifold.cube([1, 2, 3]), '+x')  # x → z, z → −x
+    assert np.allclose(np.ptp(np.asarray(r.bounding_box()).reshape(2, 3), 0), [3, 2, 1])
+
+
+HEAD = m3d.Manifold.sphere(1, 96).scale([6.5, 7, 5]).translate([0, -7, 0])
+EARRING = [
+    {"id": "head", "role": "head", "build": "sculpted", "hang": "row", "spacing": 3.6},
+    {"id": "post", "role": "post", "build": "bought", "parent": "head", "joint": "post", "clip": "clip back"},
+    # the 3-link tassel: bar link (inlay), pavé link, pavé pear drop; jump ring at the head, interlocked below
+    {"id": "a1", "role": "link", "build": "engineered", "shape": "bar_link", "parent": "head", "joint": "jump_ring",
+     "size_mm_est": 6.0, "width_mm": 2.2, "inlay": "onyx"},
+    {"id": "a2", "role": "link", "build": "engineered", "shape": "pave_link", "parent": "a1", "joint": "interlock",
+     "size_mm_est": 4.2, "width_mm": 2.6, "stone_mm": 0.9},
+    {"id": "a3", "role": "drop", "build": "engineered", "shape": "pave_drop", "parent": "a2", "joint": "interlock",
+     "size_mm_est": 5.0, "stone": "pear", "stone_mm": 0.9},
+    # a jump-ring strand and a single bezel drop
+    {"id": "b1", "role": "link", "build": "engineered", "shape": "bar_link", "parent": "head", "joint": "jump_ring",
+     "size_mm_est": 5.0, "width_mm": 2.2},
+    {"id": "b2", "role": "drop", "build": "engineered", "shape": "drop", "parent": "b1", "joint": "jump_ring",
+     "stone": "pear", "stone_mm": 4.0},
+    {"id": "c1", "role": "drop", "build": "engineered", "shape": "drop", "parent": "head", "joint": "jump_ring",
+     "stone": "round", "stone_mm": 2.4},
+]
+
+
+def test_earring_pair():
+    asm = PT.assemble_piece(HEAD, EARRING, 18)
+    assert asm.missing == [] and [p.name for p in asm.parts] == ['head', 'a1', 'a2', 'a3', 'b1', 'b2', 'c1']
+    for p in asm.parts:  # every part a separate watertight body
+        bodies = p.man.decompose()
+        assert len(bodies) == 1 and p.man.status() == m3d.Error.NoError, (p.name, len(bodies))
+    kinds = {j['kind'] for j in asm.joints}
+    assert kinds == {'jump_ring', 'interlock'}, kinds
+    for j in asm.joints:
+        gaps = [j[k] for k in ('ring_parent', 'ring_child', 'parent_child') if k in j]
+        assert min(gaps) >= CL, j
+    assert len(asm.rings) == 4 and asm.bought[0]['qty'] == 4
+    assert any(b['item'].startswith('ear post') for b in asm.bought)
+    assert len(asm.stones) > 10  # pavé melee, the onyx inlay, the bezel drops
+    groups = asm.cast_groups()
+    assert len(groups) == 5 and any('interlocked' in g.name for g in groups), [g.name for g in groups]
+    lay = PT.layout_flat(groups)
+    assert PT.sibling_gaps([m for _, m in lay], 3.0) >= 1.0
+    assert all(abs(m.bounding_box()[2]) < 1e-6 for _, m in lay)  # every casting on the build plate
+    # castability on the strictest case: parts AND jump rings cast in place
+    tm = S.manifold_to_trimesh(asm.cast_in_place())
+    rep, _ = C.analyse(np.asarray(tm.triangles), kind='earring', scale=1.0, max_points=600_000)
+    cl = rep['checks']['clearance']
+    assert cl['verdict'] == 'pass' and cl['n_fusing_pairs'] == 0 and cl['touching_pairs'] == 0, cl
+    assert rep['repair']['bodies'] == 7 + 4, rep['repair']['bodies']
+    # the pair: mirrored, one generation
+    other = PT.mirror_pair(asm)
+    a, b = asm.parts[1].man.bounding_box(), other.parts[1].man.bounding_box()
+    assert abs(a[0] + b[3]) < 1e-6 and abs(a[3] + b[0]) < 1e-6
+    return rep
+
+
 def main():
     test_copies()
-    print('parts OK: copies')
+    test_joint_rule()
+    test_segment_and_copies()
+    rep = test_earring_pair()
+    print(f"parts OK: copies, joint rule 14–22k, segmentation, earring pair (castability {rep['verdict']}, "
+          f"clearance pass, 0 fusing pairs)")
 
 
 if __name__ == '__main__':
