@@ -1,0 +1,955 @@
+"""Set coloured stones and colour inlays on complex pieces (issue #69): eyes, cabochons, enamel, onyx, lacquer.
+
+Tripo models every stone and every colour region as metal: an emerald eye comes back as a lump or nothing,
+black enamel stripes as raised ridges, an onyx link as a flat bar. A designer would cut each one into the
+metal. This module does what the designer does, from the DesignSpec and the photo:
+
+1. **Find them in the photo** (`detect`). Inside the object mask, pixels whose colour is not gold are
+   classed (black, green, blue, red, …). The DesignSpec says what to look for: each coloured stone group
+   (role, shape, count, colour) takes its `count` most compact blobs of its colour; enamel/lacquer techniques
+   and black or coloured inlay groups take the remaining regions of their colour as cells.
+2. **Put them on the mesh** (`place`). The photo-matched pose (`photo_map.fit_pose`, which starts from
+   `judge.canonical_frame` + `judge.silhouette_match`) maps every photo region onto the visible faces of
+   the repaired mesh. Each stone gets a frame (centre, outward normal, long axis) and a calibrated size
+   (`knowledge/expert/gems_settings/calibrated_sizes.csv`, `seats.snap_stone`); each inlay a set of faces.
+   An expected stone the photo does not show (one eye hidden by the pose) is mirrored from its partner when
+   the DesignSpec says the figure is mirror-symmetric.
+3. **Cut** (`build`), returning `seats.Setting`s that `seats.apply_settings` booleans (bases, cutters,
+   retainers, post-cutters, in that order):
+   - **Stones**: the AI lump is cut back to the surrounding surface level, then the holder the policy picks
+     (`stone_policy.construction_rules`): a bezel cup for cabochons and bezel/collet eyes (wall from the
+     policy's `bezel_wall_base`, 1/3 of a cabochon's height inside the bezel: BZ-015), or a shaped seat with
+     prongs. Round faceted stones in prongs use `seats.prong_head` itself. Cast in place only when the
+     policy says so (never for bezels: CIP-031/037); then the seat is the stone body + 0.03 and is cut after
+     the prongs (ST-E04), as seats.py does for round stones.
+   - **Inlays**: a recessed cell under each colour region with a flat floor, `cell_depth` below the
+     surrounding metal level and walls ≥ `cell_wall` between cells (champlevé numbers from
+     `knowledge/expert/design_vocabulary/techniques.yaml`), and small key pits in the floor so the enamel,
+     lacquer or the glued onyx plaque is keyed.
+4. **Deliver**: gem solids for the 3DM Stones layer (`export.Stone`, cabochon domes included) and the inlay
+   fill solids for the 3DM Inlays layer (`export.export_3dm(..., inlays=...)`), with material, area and volume
+   for the spec sheet. The cast STL carries metal only.
+
+    regions = detect(rgb, pose.mask, spec)
+    plan = place(mesh, pose, regions, spec)
+    result = build(mesh, plan, karat=18)
+    result.mesh, result.stones, result.inlays, result.report
+
+All dimensions are mm. Numbers name their source; ENGINEERING marks our own, derived from cited numbers.
+"""
+from __future__ import annotations
+
+import csv
+import math
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+import yaml
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+import export
+import seats
+import stone_policy
+
+ROOT = Path(__file__).resolve().parents[1]
+KB = ROOT / "knowledge" / "expert"
+
+# --- Rules from the knowledge bases ---------------------------------------------------------------------
+
+
+@cache
+def _techniques() -> dict:
+    return yaml.safe_load((KB / "design_vocabulary" / "techniques.yaml").read_text(encoding="utf-8"))
+
+
+def _tech(name: str) -> dict:
+    t = _techniques()
+    for group in t.values():
+        if isinstance(group, dict) and name in group:
+            return group[name]
+    raise KeyError(name)
+
+
+@cache
+def inlay_rules() -> dict:
+    """Cell depth and wall per inlay material.
+    enamel: champlevé, cad_default cell_depth 0.5 (range 0.5–0.7), cell_wall 0.45 (ganoksin.champleve).
+    lacquer / cold enamel: laid into the same champlevé cells (ENGINEERING: same numbers, no separate source).
+    onyx (a cut stone plaque glued into a cell): 0.8 deep so a ≥ 0.8 plaque sits flush (ENGINEERING; onyx
+    plaques are sawn ≥ 0.8), wall = the bezel base wall 0.45 (stone_policy._bezel_walls, BZ-007/009)."""
+    ch = _tech("enamel.champleve")
+    depth, wall = float(ch["cad_default"]["cell_depth"]), float(ch["cad_default"]["cell_wall"])
+    lo, hi = (float(v) for v in ch["dims"]["cell_depth"])
+    cl = _tech("enamel.cloisonne")
+    return {
+        "enamel": {"depth": depth, "depth_range": (lo, hi), "wall": wall,
+                   "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"},
+        "lacquer": {"depth": depth, "depth_range": (lo, hi), "wall": wall,
+                    "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell"},
+        "onyx": {"depth": 0.8, "depth_range": (0.8, 1.0), "wall": max(wall, stone_policy._bezel_walls(3.0)[0]),
+                 "src": "ENGINEERING: plaque ≥ 0.8 flush; wall = bezel base wall (BZ-007/009)"},
+        "cloison_wall": float(cl["cad_default"]["wall_thickness_cast"]),
+    }
+
+
+KEY = {"d": 0.5, "depth": 0.25, "pitch": 1.5}  # ENGINEERING: keying pits for enamel/epoxy/glue in the floor
+LUMP_CLEAR = 0.3   # metal above the surrounding level that is cut back around a stone (the AI lump), mm
+BEZEL_PROUD = 0.2  # ENGINEERING: the bezel lip stands 0.2 proud of the surrounding sculpt so it can be burnished
+BEZEL_EMBED = 0.6  # the bezel cup reaches 0.6 into the metal under the seat (≥ CD-044's 0.15 overlap)
+SEGMENT_FLAT = 0.12  # max deviation of a cell segment from its floor plane before it is split, mm
+MIN_CELL_AREA = 0.3  # mm²
+CAB_DEPTH = 0.4    # cabochon dome height / width (low cabochon; stone_policy opal depth_pct is 40)
+
+# Colour in the photo → stone type for the policy. Black has no heat-safe stone type in the policy: black
+# stones and plaques are onyx (dyed chalcedony; the dye does not survive the flask), always set after casting.
+COLOUR_STONE = {"green": "emerald", "blue": "sapphire", "red": "ruby", "pink": "sapphire", "purple": "amethyst",
+                "orange": "garnet", "yellow": "sapphire", "black": "onyx"}
+ONYX = {"name": "Onyx (black chalcedony)", "sg": 2.6, "cip": "no",
+        "why": "dyed black chalcedony: the dye does not survive the flask (ENGINEERING); set after casting"}
+
+
+@cache
+def calibrated_sizes() -> dict:
+    """{shape: [(L, W), ...]} from gems_settings/calibrated_sizes.csv (rows calibrated_size_length,
+    condition 'shape=X; W=Y'); round from seats' melee/centre tables."""
+    out: dict[str, set] = {}
+    with open(KB / "gems_settings" / "calibrated_sizes.csv", newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["parameter"] != "calibrated_size_length" or "shape=" not in r["condition"]:
+                continue
+            kv = dict(p.strip().split("=", 1) for p in r["condition"].split(";") if "=" in p)
+            shape, L = kv.get("shape", ""), float(r["value"])
+            try:
+                W = float(kv["W"].split()[0]) if "W" in kv else L
+            except ValueError:
+                continue
+            out.setdefault(shape, set()).add((L, W))
+    res = {k: sorted(v) for k, v in out.items() if k}
+    res["round"] = sorted({(d, d) for d in seats.MELEE_MM} | set(res.get("round", [])))
+    return res
+
+
+def snap_size(shape: str, L: float, W: float) -> tuple[float, float]:
+    """Nearest calibrated size of the shape (cabochons: round or oval)."""
+    key = {"cabochon": "oval", "cabochon_round": "round"}.get(shape, shape)
+    table = calibrated_sizes().get(key) or calibrated_sizes()["oval"]
+    if key == "round" and shape != "cabochon_round":  # faceted round: melee table / 0.05 mm (seats)
+        d = seats.snap_stone((L + W) / 2)
+        return d, d
+    arr = np.array(table, float)
+    i = int(np.argmin(np.hypot(np.log(arr[:, 0] / L), np.log(arr[:, 1] / W))))
+    return float(arr[i, 0]), float(arr[i, 1])
+
+
+# --- 1. Detection in the photo --------------------------------------------------------------------------
+
+def hsv(rgb: np.ndarray) -> np.ndarray:
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = mx - mn
+    h = np.zeros_like(mx)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    nz = d > 1e-6
+    i = nz & (mx == r)
+    h[i] = ((g - b)[i] / d[i]) % 6
+    i = nz & (mx == g) & (mx != r)
+    h[i] = (b - r)[i] / d[i] + 2
+    i = nz & (mx == b) & (mx != r) & (mx != g)
+    h[i] = (r - g)[i] / d[i] + 4
+    s = np.where(mx > 1e-6, d / np.maximum(mx, 1e-6), 0)
+    return np.stack([h * 60.0, s, mx], -1)
+
+
+# hue windows in degrees; gold (yellow/rose/white) is 10–65 or unsaturated-bright and is never a class
+HUES = {"red": [(335, 360), (0, 8)], "pink": [(300, 335)], "purple": [(260, 300)], "blue": [(185, 260)],
+        "green": [(75, 185)]}
+
+
+def colour_classes(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndarray]:
+    """Per-colour masks of the non-gold pixels inside the (eroded) object mask."""
+    H = hsv(rgb)
+    h, s, v = H[..., 0], H[..., 1], H[..., 2]
+    inner = ndimage.binary_erosion(mask, iterations=max(1, round(0.004 * max(mask.shape))))
+    # black enamel / onyx: dark and not a warm gold shadow (gold shadows keep a saturated brown)
+    vmed = np.median(v[inner]) if inner.any() else 0.5
+    black = inner & (v < min(0.22, 0.45 * vmed)) & (s < 0.6)
+    out = {"black": black}
+    for name, wins in HUES.items():
+        hm = np.zeros_like(inner)
+        for a, b in wins:
+            hm |= (h >= a) & (h < b)
+        sat = 0.55 if name in ("red", "pink") else 0.28  # rose gold sits at hue 10–25, S ≈ 0.3–0.5
+        out[name] = inner & hm & (s > sat) & (v > 0.10)
+    for k in out:  # clean speckle: open then close at ~0.3 % of the image
+        it = max(1, round(0.002 * max(mask.shape)))
+        out[k] = ndimage.binary_closing(ndimage.binary_opening(out[k], iterations=1), iterations=it) & inner
+    return out
+
+
+@dataclass(eq=False)
+class Region:
+    kind: str                  # "stone" | "inlay"
+    colour: str
+    mask: np.ndarray           # photo pixels
+    area_px: float
+    centre_px: tuple           # (col, row)
+    axes_px: tuple             # (L, W) of the equivalent ellipse
+    angle: float               # long axis angle in the image, radians (col, -row)
+    compact: float             # area / ellipse area (1 = a filled ellipse)
+    group: int | None = None   # index into spec["stones"], None for technique inlays
+    role: str = ""
+    shape: str = ""
+    material: str = ""
+    setting: str = ""
+    source: str = "photo"      # "photo" or "mirror" (inferred from the partner, #75)
+
+
+def _blobs(m: np.ndarray, colour: str) -> list[Region]:
+    lab, n = ndimage.label(m)
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        sub = lab[sl] == i
+        ys, xs = np.nonzero(sub)
+        a = float(len(ys))
+        if a < 12:
+            continue
+        ys, xs = ys + sl[0].start, xs + sl[1].start
+        c = np.array([xs.mean(), ys.mean()])
+        cov = np.cov(np.stack([xs - c[0], -(ys - c[1])])) + np.eye(2) * 0.25
+        ev, evec = np.linalg.eigh(cov)
+        L, W = 4 * math.sqrt(ev[1]), 4 * math.sqrt(ev[0])
+        full = np.zeros(m.shape, bool)
+        full[ys, xs] = True
+        out.append(Region("", colour, full, a, (float(c[0]), float(c[1])), (L, W),
+                          float(math.atan2(evec[1, 1], evec[0, 1])), min(1.0, a / (math.pi / 4 * L * W))))
+    return out
+
+
+def stone_groups(spec: dict) -> list[tuple[int, dict]]:
+    """The DesignSpec's coloured set stones (eyes, cabochons, coloured accents): not pavé, not colourless."""
+    out = []
+    for i, g in enumerate(spec.get("stones") or []):
+        col = (g.get("colour") or "").lower()
+        if g.get("setting") in ("pave",) or col in ("", "colourless", "white", "clear", "none"):
+            continue
+        if g.get("shape") in ("baguette", "mixed") and col == "black":
+            continue  # onyx/lacquer links and plaques: inlay cells, not seats (CB17, CB22)
+        out.append((i, g))
+    return out
+
+
+def inlay_materials(spec: dict) -> dict[str, str]:
+    """{colour: material} of the inlays the DesignSpec asks for. Enamel techniques take every non-gold colour
+    not claimed by a stone; black plaques and links (shape baguette/mixed) are onyx."""
+    mats = {}
+    tech = spec.get("techniques") or []
+    if any(t.startswith("enamel.") for t in tech):
+        for c in ("black", "blue", "green", "red", "pink", "purple"):
+            mats[c] = "enamel"
+    for g in spec.get("stones") or []:
+        col = (g.get("colour") or "").lower()
+        if g.get("shape") in ("baguette", "mixed") and col == "black":
+            mats["black"] = "onyx"
+    if any(t in tech for t in ("lacquer", "enamel.cold", "lacquer.inlay")):
+        mats.setdefault("black", "lacquer")
+    return mats
+
+
+def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None = None) -> list[Region]:
+    """Stones and inlay regions in the photo, as the DesignSpec asks for them."""
+    classes = classes or colour_classes(rgb, mask)
+    obj = float(mask.sum())
+    blobs = {c: _blobs(m, c) for c, m in classes.items()}
+    used: set[int] = set()
+    out: list[Region] = []
+    for gi, g in stone_groups(spec):
+        col = g["colour"].lower()
+        col = {"grey": "black"}.get(col, col)
+        cands = [b for b in blobs.get(col, []) if id(b) not in used]
+        # a set stone is compact, and not a large part of the piece (≤ 6 % of the object; ≥ 0.01 %)
+        cands = [b for b in cands if b.compact > 0.45 and 1e-4 * obj <= b.area_px <= 0.06 * obj]
+        n = int(g.get("count") or 1)
+        if n >= 2:  # a pair (eyes): the two most alike in size, then the most compact
+            best, pick = None, []
+            for i in range(len(cands)):
+                for j in range(i + 1, len(cands)):
+                    a, b = cands[i], cands[j]
+                    sim = min(a.area_px, b.area_px) / max(a.area_px, b.area_px)
+                    sc = sim * (a.compact + b.compact) * math.log1p(a.area_px + b.area_px)
+                    if best is None or sc > best:
+                        best, pick = sc, [a, b]
+            if not pick and cands:
+                pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:1]
+            rest = [b for b in sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px)) if b not in pick]
+            pick = (pick + rest)[:n]
+        else:
+            pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:n]
+        for b in pick:
+            used.add(id(b))
+            b.kind, b.group, b.role, b.colour = "stone", gi, g.get("role", ""), col
+            b.shape = g.get("shape") or "round"
+            b.setting = g.get("setting") or "bezel"
+            b.material = COLOUR_STONE.get(col, "sapphire")
+            out.append(b)
+    mats = inlay_materials(spec)
+    stone_cols = {g["colour"].lower() for _, g in stone_groups(spec)}
+    for col, mat in mats.items():
+        if col in stone_cols and mat == "enamel":
+            continue  # leftovers of a stone's colour (reflections, the halo of an eye) are not enamel
+        for b in blobs.get(col, []):
+            if id(b) in used or b.area_px < 2e-4 * obj:
+                continue
+            used.add(id(b))
+            b.kind, b.material, b.colour = "inlay", mat, col
+            out.append(b)
+    return out
+
+
+# --- 2. Placement on the mesh ---------------------------------------------------------------------------
+
+@dataclass
+class StonePlan:
+    region: Region
+    centre: np.ndarray        # point on the surrounding metal level
+    normal: np.ndarray        # outward seat axis
+    x_axis: np.ndarray        # long axis
+    size: tuple               # calibrated (L, W)
+    measured: tuple           # (L, W) on the surface before snapping
+    lump: float               # height of the AI lump above the surrounding level
+    faces: np.ndarray
+
+
+@dataclass
+class InlayPlan:
+    region: Region
+    points: np.ndarray        # dense surface samples under the region (visible from the photo)
+    normals: np.ndarray
+
+
+@dataclass
+class Plan:
+    stones: list = field(default_factory=list)
+    inlays: list = field(default_factory=list)
+    missing: list = field(default_factory=list)   # what the DesignSpec asked for and the photo/mesh did not give
+    notes: list = field(default_factory=list)
+
+
+def _frame(n: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    n = n / np.linalg.norm(n)
+    x = x - n * (x @ n)
+    if np.linalg.norm(x) < 1e-6:
+        x = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    x = x / np.linalg.norm(x)
+    return x, np.cross(n, x), n
+
+
+def _ring_level(mesh, tree, centre, normal, r_in, r_out, exclude: set) -> float | None:
+    """Height (along normal) of the metal around a patch: median over the faces in an annulus that face the
+    same way and are not the patch itself. None when there is no such metal."""
+    idx = tree.query_ball_point(centre, r_out)
+    if not idx:
+        return None
+    idx = np.array([i for i in idx if i not in exclude])
+    if not len(idx):
+        return None
+    c = mesh.triangles_center[idx] - centre
+    h = c @ normal
+    rad = np.linalg.norm(c - np.outer(h, normal), axis=1)
+    ok = (rad >= r_in) & (mesh.face_normals[idx] @ normal > 0.5) & (np.abs(h) < r_out)
+    return float(np.median(h[ok])) if ok.sum() >= 5 else None
+
+
+def _bump(mesh, tree, c, n, r, min_h: float = 0.15):
+    """The AI lump under a stone: faces within r of c that stand > half the peak above the plane fitted to the
+    annulus [r, r + 1.5] around it. Returns (centre on the plane, normal, x axis, L, W, height, faces) or None."""
+    idx = np.array(tree.query_ball_point(c, r + 1.5))
+    if len(idx) < 20:
+        return None
+    q = mesh.triangles_center[idx] - c
+    h = q @ n
+    rad = np.linalg.norm(q - np.outer(h, n), axis=1)
+    ring = (rad >= r) & (mesh.face_normals[idx] @ n > 0.3)
+    if ring.sum() < 10:
+        return None
+    # the surrounding surface as a quadric over the annulus (a curved head is not a plane)
+    x0, y0, _ = _frame(n, np.array([1.0, 0, 0]))
+    u, v = q @ x0, q @ y0
+    A = np.c_[u, v, np.ones(len(u)), u * u, u * v, v * v]
+    coef, *_ = np.linalg.lstsq(A[ring], h[ring], rcond=None)
+    nn = n - coef[0] * x0 - coef[1] * y0
+    nn /= np.linalg.norm(nn)
+    base = c + coef[2] * n
+    inner = rad < r
+    hh = (h - A @ coef) * (n @ nn)  # height above the fitted surface
+    peak = hh[inner].max() if inner.any() else 0.0
+    if peak < min_h:
+        return None
+    sel = inner & (hh > 0.5 * peak)
+    f = idx[sel]
+    w = mesh.area_faces[f]
+    p = mesh.triangles_center[f]
+    cc = (p * w[:, None]).sum(0) / w.sum()
+    cc = cc - ((cc - base) @ nn) * nn
+    # the outline is where the lump meets the surface: the extent of the faces above 10 % of the peak
+    foot = idx[inner & (hh > 0.1 * peak)]
+    pf = mesh.triangles_center[foot] - cc
+    _, _, vt = np.linalg.svd(pf - pf.mean(0), full_matrices=False)
+    x, y, _ = _frame(nn, vt[0])
+    L, W = float(np.ptp(pf @ x)), float(np.ptp(pf @ y))
+    return cc, nn, x, L, W, float(peak), f
+
+
+SAMPLE_DENSITY = 60.0  # surface samples per mm² for inlay regions (≈ 0.13 mm apart)
+
+
+def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict) -> Plan:
+    import judge as J
+    plan = Plan()
+    ref, _ = J.sample_surface(mesh, 250_000, 5)
+    tree = cKDTree(mesh.triangles_center)
+    area = mesh.area_faces
+    samples = None
+    for r in regions:
+        if r.kind == "inlay":
+            if samples is None:
+                n_s = int(min(4e6, max(3e5, SAMPLE_DENSITY * mesh.area)))
+                sp, sn = J.sample_surface(mesh, n_s, 7)
+                suv, _ = pose.project(sp)
+                svis = (sn @ pose.view_dir > 0.05) & pose.visible(sp, ref=ref)
+                scol, srow = np.round(suv[:, 0]).astype(int), np.round(suv[:, 1]).astype(int)
+                h, w = pose.mask.shape
+                sin = (scol >= 0) & (scol < w) & (srow >= 0) & (srow < h) & svis
+                samples = (sp, sn, scol, srow, sin)
+            sp, sn, scol, srow, sin = samples
+            hit = np.zeros(len(sp), bool)
+            hit[sin] = r.mask[srow[sin], scol[sin]]
+            if hit.sum() < 20:
+                plan.missing.append({"kind": r.kind, "colour": r.colour, "why": "not on a visible face"})
+                continue
+            plan.inlays.append(InlayPlan(r, sp[hit], sn[hit]))
+            continue
+        grow = ndimage.binary_dilation(r.mask, iterations=1)
+        faces = pose.faces_in(mesh, grow, ref=ref)
+        if len(faces) < 3:
+            plan.missing.append({"kind": r.kind, "role": r.role, "colour": r.colour, "why": "not on a visible face"})
+            continue
+        w = area[faces]
+        pts = mesh.triangles_center[faces]
+        c = (pts * w[:, None]).sum(0) / w.sum()
+        n = (mesh.face_normals[faces] * w[:, None]).sum(0)
+        n = n / np.linalg.norm(n)
+        d = pose.unproject_dir(math.cos(r.angle), -math.sin(r.angle))
+        x, y, n = _frame(n, d)
+        q = pts - c
+        L = 4 * math.sqrt(max(np.cov(q @ x, aweights=w), 1e-6))
+        W = 4 * math.sqrt(max(np.cov(q @ y, aweights=w), 1e-6))
+        if W > L:
+            L, W, x, y = W, L, y, -x
+        R = max(L, W) / 2
+        bump = None
+        for _ in range(3):  # re-centre on the AI lump when there is one (sharper than the photo map)
+            bb = _bump(mesh, tree, c if bump is None else bump[0], n if bump is None else bump[1],
+                       max(1.0, 1.3 * R if bump is None else 0.6 * max(bump[3], bump[4]) + 0.3))
+            if bb is None:
+                break
+            bump = bb
+        if bump is not None and np.linalg.norm(bump[0] - c) < 2 * R + 1.0:
+            c, n, x, L, W, lump, faces = bump
+            if r.shape == "round" or r.shape == "cabochon":
+                L = W = (L + W) / 2 if L / max(W, 1e-6) < 1.15 else L
+            level = 0.0
+        else:
+            level = _ring_level(mesh, tree, c, n, R + 0.2, R + 1.5, set(faces.tolist()))
+            hmax = float((q @ n).max())
+            level = 0.0 if level is None else level
+            lump = max(0.0, hmax - level)
+        shape = r.shape
+        if shape == "cabochon":
+            shape = "cabochon_round" if L / max(W, 1e-6) < 1.15 else "cabochon"
+        elif shape == "round":
+            L = W = (L + W) / 2
+        size = snap_size(shape, L, W)
+        plan.stones.append(StonePlan(r, c + level * n, n, x, size, (round(L, 3), round(W, 3)), lump,
+                                     np.asarray(faces)))
+    _mirror_missing(mesh, pose, plan, regions, spec)
+    return plan
+
+
+def _symmetry_plane(pose) -> tuple[np.ndarray, np.ndarray] | None:
+    """Mirror plane of a bilateral figure in mesh coordinates: for a ring the plane through the finger axis and
+    the head direction (canonical x = 0); otherwise the canonical plane whose normal is the PCA x axis."""
+    return pose.centre, pose.frame[0]
+
+
+def _mirror_missing(mesh, pose, plan: Plan, regions, spec):
+    """A group the photo shows fewer of than the DesignSpec counts (one eye turned away from the camera) is
+    completed by mirroring the stones found, when the DesignSpec says the figure is mirror-symmetric."""
+    if spec.get("symmetry") != "mirror":
+        return
+    c0, nrm = _symmetry_plane(pose)
+    for gi, g in stone_groups(spec):
+        have = [s for s in plan.stones if s.region.group == gi]
+        need = int(g.get("count") or 1) - len(have)
+        for s in have[:max(0, need)]:
+            ref = lambda p: p - 2 * ((p - c0) @ nrm) * nrm  # noqa: E731
+            mirr = lambda v: v - 2 * (v @ nrm) * nrm  # noqa: E731
+            p = ref(s.centre)
+            if np.linalg.norm(p - s.centre) < max(s.size):  # on the plane itself: a single central stone
+                continue
+            closest, _, tri = trimesh.proximity.closest_point(mesh, p[None])
+            nn = mesh.face_normals[tri[0]]
+            n = mirr(s.normal)
+            n = n if n @ nn > 0 else nn
+            r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
+                       s.region.role, s.region.shape, s.region.material, s.region.setting, source="mirror")
+            plan.stones.append(StonePlan(r, closest[0] + (s.centre - trimesh.proximity.closest_point(
+                mesh, s.centre[None])[0][0]) @ s.normal * n, n, mirr(s.x_axis), s.size, s.measured, s.lump,
+                np.array([], int)))
+            plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, mirrored from its partner")
+
+
+# --- 3. Geometry ----------------------------------------------------------------------------------------
+
+def _outline(shape: str, L: float, W: float, n: int = 48) -> np.ndarray:
+    s = {"cabochon": "oval", "cabochon_round": "round", "mixed": "oval"}.get(shape, shape)
+    return export._outline(s, L, W, n)
+
+
+def _cs(poly: np.ndarray, grow: float = 0.0) -> m3d.CrossSection:
+    poly = np.asarray(poly, float)
+    if _signed_area(poly) < 0:
+        poly = poly[::-1]
+    cs = m3d.CrossSection([poly.tolist()])
+    if grow:
+        cs = cs.offset(grow, m3d.JoinType.Round, 2.0, 24)
+    return cs
+
+
+def _signed_area(p: np.ndarray) -> float:
+    x, y = p[:, 0], p[:, 1]
+    return 0.5 * float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+
+def _prism(cs: m3d.CrossSection, z0: float, z1: float, scale_top: float = 1.0) -> m3d.Manifold:
+    return m3d.Manifold.extrude(cs, z1 - z0, 0, 0.0, (scale_top, scale_top)).translate((0, 0, z0))
+
+
+def _place(man: m3d.Manifold, origin, x, y, n) -> m3d.Manifold:
+    T = np.eye(4)
+    T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, y, n, origin
+    return seats.place(man, T)
+
+
+@dataclass
+class Result:
+    mesh: trimesh.Trimesh
+    settings: list
+    stones: list               # export.Stone
+    inlays: list               # (name, trimesh, {material, area_mm2, volume_mm3, depth, wall})
+    report: dict
+
+
+def _stone_type(region: Region) -> str:
+    return region.material if region.material in stone_policy.STONE_TYPES else "onyx"
+
+
+def _policy(st: StonePlan, karat: int) -> dict:
+    """stone_policy for a placed stone; onyx (no heat-safe type in the policy) is a setter-set bezel."""
+    shape = st.region.shape
+    cut = {"cabochon_round": "cabochon"}.get(shape, shape)
+    setting = {"collet": "bezel", "flush": "bezel"}.get(st.region.setting, st.region.setting or "bezel")
+    stype = _stone_type(st.region)
+    if stype == "onyx":
+        base, lip = stone_policy._bezel_walls(st.size[1])
+        k = stone_policy.karat_scale(karat)
+        return {"stone_type": "onyx", "cast_in_place": False, "setting": "bezel" if setting != "prong" else "prong",
+                "holder_params": {"bezel_wall_base": round(base * k, 3), "bezel_wall_lip": round(lip * k, 3),
+                                  "prong_d": stone_policy._prong_d_rule(st.size[1]) * k, "prong_count": 4},
+                "seat_params": {"fit_mm": 0.0, "hole_ratio": 0.45}, "notes": [ONYX["why"]],
+                "export_stone": {"material": "onyx", "extra": {"density": ONYX["sg"], "stone_type": ONYX["name"],
+                                                               "cast_in_place": False}}}
+    return stone_policy.construction_rules(stype, cut, float(st.size[1]), karat, setting)
+
+
+def _gem_dims(st: StonePlan) -> tuple[str, float, float, float, float]:
+    """(export shape, L, W, height above the girdle/base, depth below it) of the stone body."""
+    L, W = st.size
+    if st.region.shape.startswith("cabochon") or st.region.shape == "cabochon":
+        return "cabochon", L, W, CAB_DEPTH * W, 0.0
+    shape = st.region.shape if st.region.shape in export.CUTS else "round"
+    table, crown, girdle, pav = export.CUTS[shape]
+    return shape, L, W, (crown + girdle / 2) * W, (pav + girdle / 2) * W
+
+
+def stone_setting(st: StonePlan, karat: int = 18) -> tuple[seats.Setting, export.Stone, dict]:
+    """The holder for one placed stone, as a seats.Setting, and its gem body for the 3DM."""
+    rules = _policy(st, karat)
+    x, y, n = _frame(st.normal, st.x_axis)
+    shape, L, W, h_up, h_down = _gem_dims(st)
+    hold = rules["holder_params"]
+    cip = bool(rules["cast_in_place"])
+    setting = rules["setting"]
+    fit = float(rules["seat_params"].get("fit_mm", 0.0))
+    hole_ratio = float(rules["seat_params"].get("hole_ratio", 0.45))
+    outline = _outline(shape, L, W)
+    clear = st.lump + LUMP_CLEAR + 0.5
+    meta = {"shape": shape, "size": (L, W), "setting": setting, "cast_in_place": cip,
+            "stone_type": rules["stone_type"], "source": st.region.source, "notes": rules.get("notes", [])}
+    if setting == "prong" and shape == "round" and st.region.shape != "cabochon":
+        # round faceted stone in prongs: seats.prong_head itself, standing on the cut-back surface
+        kw = dict(rules["seats_kwargs"]["prong_head"]) if "seats_kwargs" in rules else {}
+        frame = seats.frame_at(st.centre, n, x)
+        s = seats.prong_head(L, frame, **kw)
+        s.cutters.insert(0, _place(_prism(_cs(outline, hold.get("prong_d", 0.6) + 0.3), 0.0, clear), st.centre, x, y, n))
+        seat_frame = s.meta["seat_frame"]
+        girdle = seat_frame[:3, 3] + seat_frame[:3, 2] * seats.girdle_height(L, "seat")
+        gem = export.Stone("round", (L,), tuple(girdle), tuple(n), "prong", tuple(x), **_gem_kw(rules))
+        meta.update(seat_z=float(seat_frame[:3, 3] @ n - st.centre @ n), prong_d=s.meta["prong_d"])
+        return s, gem, meta
+    if setting == "prong":
+        return _fancy_prongs(st, rules, outline, shape, L, W, h_up, h_down, clear, x, y, n, meta)
+    # bezel (cabochons, eyes, onyx): a cup whose lip stands BEZEL_PROUD over the surrounding level
+    wall = max(float(hold["bezel_wall_base"]), seats.RULES["collet_base_wall"])
+    inside = (h_up / 3.0) if shape == "cabochon" else (W * export.CUTS[shape][2] + 0.15 * h_up)  # BZ-015
+    z_seat = BEZEL_PROUD - inside   # girdle (faceted) or base (cabochon) plane
+    lump_cut = _prism(_cs(outline, wall + 0.3), 0.0, clear)
+    pocket = _prism(_cs(outline, fit), z_seat, clear)
+    cutters = [lump_cut, pocket]
+    if h_down > 0:  # faceted: the pavilion pocket narrows to the culet hole
+        cutters.append(_pavilion_cutter(outline, fit, z_seat, h_down, hole_ratio))
+    hole_d = max(0.4, hole_ratio * W)  # light/cleaning hole under the stone (CIP-034 floor 0.4)
+    cutters.append(_prism(_cs(_outline("oval", hole_d * L / W, hole_d)), z_seat - h_down - 2.5, z_seat + 1e-3))
+    bezel = (_prism(_cs(outline, fit + wall), z_seat - h_down - BEZEL_EMBED, BEZEL_PROUD)
+             - _prism(_cs(outline, fit), z_seat, BEZEL_PROUD + 1.0)
+             - _prism(_cs(_outline("oval", hole_d * L / W, hole_d)), z_seat - h_down - 3, z_seat + 1))
+    if h_down > 0:
+        bezel = bezel - _pavilion_cutter(outline, fit, z_seat, h_down, hole_ratio)
+    place_ = lambda m: _place(m, st.centre, x, y, n)  # noqa: E731
+    s = seats.Setting(kind=f"inlay_{shape}_bezel", stone_d=W, cutters=[place_(c) for c in cutters],
+                      retainers=[place_(bezel)])
+    gem = export.Stone(shape, (L, W) if shape != "round" else (L,), tuple(st.centre + n * z_seat), tuple(n),
+                       "bezel", tuple(x), **_gem_kw(rules))
+    meta.update(seat_z=z_seat, wall=wall, inside=round(inside, 3), hole_d=round(hole_d, 3))
+    return s, gem, meta
+
+
+def _gem_kw(rules) -> dict:
+    es = rules.get("export_stone") or {}
+    return {"material": es.get("material", "diamond"), "extra": dict(es.get("extra") or {})}
+
+
+def _pavilion_cutter(outline, fit, z_seat, h_down, hole_ratio) -> m3d.Manifold:
+    """Pavilion pocket: the girdle outline narrowing to the culet hole over the pavilion depth."""
+    k = max(hole_ratio, 0.3)
+    return m3d.Manifold.extrude(_cs(outline * k, fit * k), h_down + 1e-3, 0, 0.0, (1 / k, 1 / k)).translate(
+        (0, 0, z_seat - h_down))
+
+
+def _fancy_prongs(st, rules, outline, shape, L, W, h_up, h_down, clear, x, y, n, meta):
+    """Pear / marquise / oval stone in prongs on a sculpted surface: a shaped seat, a cup under it and prongs
+    at the points (V-guarded tips) and the shoulders. Cast in place cuts the stone body + fit after the prongs
+    (ST-E04, ST-E06), as seats.prong_head does for round stones."""
+    hold, seat = rules["holder_params"], rules["seat_params"]
+    pd = float(hold.get("prong_d", 0.6))
+    cip = bool(rules["cast_in_place"])
+    fit = float(seat.get("fit_mm", 0.0))
+    hole_ratio = float(seat.get("hole_ratio", 0.45))
+    z_seat = max(0.3, h_down * 0.6)  # girdle above the cut-back surface; the pavilion sits in the cup
+    cup = _prism(_cs(outline, 0.15), z_seat - h_down - BEZEL_EMBED, z_seat)
+    t = np.linspace(0, 2 * np.pi, len(outline), endpoint=False)
+    if shape == "pear":
+        angs = [0.0, 2.3, -2.3]          # the point (+x) and two shoulders of the round end
+    elif shape == "marquise":
+        angs = [0.0, math.pi, 1.2, -1.2]  # both points and two sides
+    else:
+        angs = [0.8, 2.35, -0.8, -2.35]
+    pts = []
+    for a in angs:
+        i = int(np.argmin(np.abs(np.angle(np.exp(1j * (t - a))))))
+        p = outline[i]
+        pts.append(p + p / (np.linalg.norm(p) or 1) * pd / 6)  # centre overlaps the girdle by 1/3 Ø
+    tip = h_up + 0.3 if not cip else max(h_up * 0.5, export.CUTS.get(shape, export.CUTS["round"])[2] * W
+                                         + float(seat.get("prong_overhang_mm", 0.12)))
+    height = max(seats.RULES["prong_height_range"][0], min(seats.RULES["prong_height_range"][1], tip))
+    prongs = [seats.place(seats.cq_to_manifold(seats.prong(pd, z_seat + height, z_seat + BEZEL_EMBED + h_down,
+                                                            "waisted")),
+                          seats._translation(p[0], p[1], 0.0)) for p in pts]
+    place_ = lambda m: _place(m, st.centre, x, y, n)  # noqa: E731
+    cutters = [_prism(_cs(outline, pd + 0.3), 0.0, clear)]
+    post = []
+    gem = export.Stone(shape, (L, W), tuple(st.centre + n * z_seat), tuple(n), "prong", tuple(x), **_gem_kw(rules))
+    if cip:
+        body = export.gem_mesh(export.Stone(shape, (L + 2 * fit, W + 2 * fit), (0, 0, z_seat)))
+        post.append(seats.trimesh_to_manifold(body))
+    else:
+        cutters.append(_pavilion_cutter(outline, fit, z_seat, h_down, hole_ratio))
+        cutters.append(_prism(_cs(outline, fit), z_seat, z_seat + 3.0))
+    hole_d = max(0.4, hole_ratio * W)
+    cutters.append(_prism(_cs(_outline("oval", hole_d * L / W, hole_d)), z_seat - h_down - 3.0, z_seat))
+    s = seats.Setting(kind=f"inlay_{shape}_prong", stone_d=W, bases=[place_(cup)], cutters=[place_(c) for c in cutters],
+                      retainers=[place_(p) for p in prongs], post_cutters=[place_(c) for c in post])
+    meta.update(seat_z=z_seat, prong_d=pd, n_prongs=len(pts), prong_tip=round(z_seat + height, 3))
+    return s, gem, meta
+
+
+# --- inlay cells ----------------------------------------------------------------------------------------
+
+def _clusters(pts: np.ndarray, link: float = 0.3) -> list[np.ndarray]:
+    """Connected pieces of a region's samples (samples within `link` mm are joined)."""
+    import networkx as nx
+    pairs = cKDTree(pts).query_pairs(link, output_type="ndarray")
+    g = nx.Graph()
+    g.add_nodes_from(range(len(pts)))
+    g.add_edges_from(pairs.tolist())
+    return [np.array(sorted(c)) for c in nx.connected_components(g)]
+
+
+def _segments(pts: np.ndarray, max_dev: float = SEGMENT_FLAT, min_pts: int = 60) -> list[np.ndarray]:
+    """Split a cluster of samples into pieces that are each flat within max_dev, so each piece gets a flat floor
+    at constant depth (a long stripe on a curved body becomes a short run of flat cells)."""
+    out, stack = [], [np.arange(len(pts))]
+    while stack:
+        f = stack.pop()
+        p = pts[f]
+        c = p.mean(0)
+        if len(f) < 4:
+            out.append(f)
+            continue
+        _, _, vt = np.linalg.svd(p - c, full_matrices=False)
+        dev = np.abs((p - c) @ vt[-1]).max()
+        if dev <= max_dev or len(f) < 2 * min_pts:
+            out.append(f)
+            continue
+        t = (p - c) @ vt[0]
+        m = np.median(t)
+        stack += [f[t <= m], f[t > m]]
+    return out
+
+
+def _ring_level_pts(all_pts, all_tree, in_region, c, n, r_in, r_out) -> float | None:
+    """Height (along n) of the metal around a cell: median over surface samples in an annulus that face the
+    same way and are not inlay."""
+    idx = np.array(all_tree.query_ball_point(c, r_out))
+    if not len(idx):
+        return None
+    idx = idx[~in_region[idx]]
+    q = all_pts[0][idx] - c
+    h = q @ n
+    rad = np.linalg.norm(q - np.outer(h, n), axis=1)
+    ok = (rad >= r_in) & (all_pts[1][idx] @ n > 0.6) & (np.abs(h) < 1.0)
+    return float(np.median(h[ok])) if ok.sum() >= 10 else None
+
+
+RASTER = 0.04  # mm per pixel of a cell outline
+SPLAT = 0.12   # mm: half the sample spacing, so neighbouring samples join into one area
+
+
+def _cell_polys(own: np.ndarray, others: np.ndarray, keep: float, wall: float):
+    """Outline(s) of one cell in its plane, as shapely polygons: the region's samples splatted on a raster,
+    minus everything closer than `keep` to other cells' samples, smoothed by an opening, traced back to
+    polygons. Metal left inside the cell thinner than `wall` (two stripes the photo shows nearly touching) is
+    widened to `wall`, never left as a sliver the casting cannot fill."""
+    from shapely.geometry import Polygon
+    from skimage import measure
+    lo = own.min(0) - 0.5
+    hi = own.max(0) + 0.5
+    shape = tuple(np.ceil((hi - lo) / RASTER).astype(int)[::-1] + 1)
+    img = np.zeros(shape, bool)
+    ij = np.round((own - lo) / RASTER).astype(int)
+    img[ij[:, 1], ij[:, 0]] = True
+    r = int(round(SPLAT / RASTER))
+    disk = np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r
+    img = ndimage.binary_dilation(img, disk)
+    img = ndimage.binary_erosion(img, disk[1:-1, 1:-1] if r > 1 else disk, border_value=0)
+    if len(others):
+        inside = np.all((others >= lo - keep) & (others <= hi + keep), axis=1)
+        if inside.any():
+            ob = np.zeros(shape, bool)
+            oj = np.clip(np.round((others[inside] - lo) / RASTER).astype(int), 0, np.array(shape[::-1]) - 1)
+            ob[oj[:, 1], oj[:, 0]] = True
+            img &= ndimage.distance_transform_edt(~ob) * RASTER > keep
+    rw = max(1, int(round(wall / 2 / RASTER)))
+    dw = np.hypot(*np.mgrid[-rw:rw + 1, -rw:rw + 1]) <= rw
+    metal = np.pad(~img, rw + 1, constant_values=True)
+    thin = (metal & ~ndimage.binary_opening(metal, dw))[rw + 1:-rw - 1, rw + 1:-rw - 1]
+    lab, nt = ndimage.label(thin)
+    if nt:  # slivers (not the notches of a ragged edge): ≥ 0.8 mm long at the wall width
+        big = np.nonzero(ndimage.sum(thin, lab, range(1, nt + 1)) * RASTER ** 2 > 0.8 * wall)[0] + 1
+        if len(big):
+            img &= ~ndimage.binary_dilation(np.isin(lab, big), dw)
+    img = ndimage.binary_opening(img, iterations=2)
+    polys = []
+    lab, n = ndimage.label(img)
+    for i in range(1, n + 1):
+        comp = np.pad(lab == i, 1)
+        cs = measure.find_contours(comp.astype(float), 0.5)
+        rings = [Polygon(np.c_[c[:, 1] - 1, c[:, 0] - 1] * RASTER + lo) for c in cs if len(c) >= 4]
+        rings = [g.buffer(0) for g in rings if g.is_valid or g.buffer(0).area > 0]
+        if not rings:
+            continue
+        rings.sort(key=lambda g: -g.area)
+        poly = rings[0]
+        for h in rings[1:]:
+            if poly.contains(h.representative_point()):
+                poly = poly.difference(h)
+        polys.append(poly.simplify(0.02))
+    return polys
+
+
+def _off_pits(poly, keys):
+    """A point of the cell floor that is not in a key pit (to measure the floor)."""
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    free = poly.buffer(-0.05).difference(unary_union([Point(u, v).buffer(KEY["d"] / 2 + 0.12) for u, v in keys])) \
+        if keys else poly
+    return (free if not free.is_empty else poly).representative_point()
+
+
+def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan]) -> tuple[list, list]:
+    """Recessed cells (seats.Setting with cutters) and their fill solids (3DM) for every inlay region."""
+    import judge as J
+    from shapely.geometry import MultiPoint, Point
+    from shapely.ops import unary_union
+    rules = inlay_rules()
+    if not plans:
+        return [], []
+    ap, an = J.sample_surface(mesh, int(min(3e6, max(2e5, 20 * mesh.area))), 11)
+    region_pts = np.vstack([p.points for p in plans])
+    in_region = cKDTree(region_pts).query(ap, distance_upper_bound=0.12)[0] < 0.12
+    atree = cKDTree(ap)
+    pieces = []  # (plan index, cluster id, samples, normals): one cell = one cluster, stepped in flat pieces
+    n_cl = 0
+    for k, ip in enumerate(plans):
+        for cl in _clusters(ip.points):
+            if len(cl) < 20:
+                continue
+            for seg in _segments(ip.points[cl]):
+                idx = cl[seg]
+                pieces.append((k, n_cl, ip.points[idx], ip.normals[idx]))
+            n_cl += 1
+    if not pieces:
+        return [], []
+    owner = np.concatenate([np.full(len(p[2]), p[1]) for p in pieces])
+    every = np.vstack([p[2] for p in pieces])
+    etree = cKDTree(every)
+    settings, fills = [], []
+    for i, (k, cid, pts, nrm) in enumerate(pieces):
+        ip = plans[k]
+        mat = ip.region.material or "enamel"
+        r = rules[mat]
+        depth, wall = r["depth"], r["wall"]
+        if len(pts) < 20:
+            continue
+        c = pts.mean(0)
+        n = nrm.mean(0)
+        n /= np.linalg.norm(n)
+        _, _, vt = np.linalg.svd(pts - c, full_matrices=False)
+        x, y, n = _frame(n, vt[0])
+        ext = float(np.ptp((pts - c) @ x)) / 2
+        level = _ring_level_pts((ap, an), atree, in_region, c, n, 0.0, ext + 1.5)
+        top = float(((pts - c) @ n).max())
+        level = min(top, 0.0 if level is None else level)  # a raised ridge is cut down to the level
+        origin = c + level * n
+        q = pts - origin
+        own = np.stack([q @ x, q @ y], 1)
+        # walls: every cell stays a full wall from the other cells' samples, so ≥ `wall` of metal stays between them;
+        # the flat pieces of one cell are one channel with a stepped floor (no wall between them)
+        near = np.array(etree.query_ball_point(c, ext + wall + 1.0))
+        others = np.zeros((0, 2))
+        if len(near):
+            near = near[owner[near] != cid]
+            if len(near):
+                near = near[np.abs((every[near] - origin) @ n) < 1.5]
+            if len(near):
+                op = every[near] - origin
+                others = np.stack([op @ x, op @ y], 1)
+        polys = _cell_polys(own, others, wall + SPLAT, wall)
+        poly = unary_union(polys) if polys else None
+        if poly is None:
+            continue
+        for gpoly in getattr(poly, "geoms", [poly]):
+            if gpoly.is_empty or gpoly.area < MIN_CELL_AREA or gpoly.buffer(-0.2).is_empty:
+                continue
+            rings = [np.asarray(gpoly.exterior.coords)[:-1]] + [np.asarray(h.coords)[:-1] for h in gpoly.interiors]
+            cs = m3d.CrossSection([rr.tolist() for rr in rings], m3d.FillRule.EvenOdd)
+            cutter = _prism(cs, -depth, (top - level) + 0.3)
+            keys = []
+            inner = gpoly.buffer(-(KEY["d"] / 2 + 0.25))
+            if not inner.is_empty:
+                b = inner.bounds
+                for u in np.arange(b[0] + KEY["pitch"] / 2, b[2] + 1e-9, KEY["pitch"]):
+                    for v in np.arange(b[1] + KEY["pitch"] / 2, b[3] + 1e-9, KEY["pitch"]):
+                        if inner.contains(Point(u, v)):
+                            keys.append((u, v))
+                if not keys:
+                    rp = inner.representative_point()
+                    keys.append((rp.x, rp.y))
+            pits = [m3d.Manifold.cylinder(KEY["depth"] + 0.01, KEY["d"] / 2, KEY["d"] / 2, 16)
+                    .translate((u, v, -depth - KEY["depth"])) for u, v in keys]
+            place_ = lambda m: _place(m, origin, x, y, n)  # noqa: E731
+            fill = place_(_prism(cs, -depth, 0.0))
+            settings.append(seats.Setting(kind=f"inlay_cell_{mat}", stone_d=0.0,
+                                          cutters=[place_(cutter)] + [place_(pp) for pp in pits],
+                                          meta={"material": mat, "depth": depth, "wall": wall,
+                                                "area_mm2": float(gpoly.area), "origin": origin, "normal": n,
+                                                "probe": origin + (lambda q: q.x * x + q.y * y)(
+                                                    _off_pits(gpoly, keys)),
+                                                "keys": len(keys), "region": k, "cell": cid, "src": r["src"]}))
+            fills.append((k, cid, mat, fill, float(gpoly.area), depth, wall))
+    return settings, fills
+
+
+# --- 4. Build -------------------------------------------------------------------------------------------
+
+def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
+    stones, stone_settings, smeta = [], [], []
+    for st in plan.stones:
+        s, gem, meta = stone_setting(st, karat)
+        stone_settings.append(s)
+        stones.append(gem)
+        smeta.append({**meta, "role": st.region.role, "colour": st.region.colour, "measured": st.measured,
+                      "centre": [round(float(v), 3) for v in st.centre], "lump": round(st.lump, 3)})
+    cell_settings, fills = inlay_cells(mesh, plan.inlays)
+    settings = stone_settings + cell_settings
+    chips = 0
+    if settings:  # seats.apply_settings + drop the slivers a cut leaves floating (surface_pave.apply)
+        import surface_pave
+        out, chips = surface_pave.apply(mesh, settings)
+    else:
+        out = mesh.copy()
+    metal = seats.trimesh_to_manifold(mesh)
+    inlays, by_mat = [], {}
+    cells: dict[int, list] = {}
+    for k, cid, mat, fill, area, depth, wall in fills:  # the flat pieces of one cell → one fill solid
+        cells.setdefault(cid, []).append((mat, fill, area, depth, wall))
+    for cid, parts in sorted(cells.items()):
+        mat, _, _, depth, wall = parts[0]
+        area = sum(p[2] for p in parts)
+        fill = m3d.Manifold.batch_boolean([p[1] for p in parts], m3d.OpType.Add)
+        solid = seats.manifold_to_trimesh(fill ^ metal)
+        if solid.volume <= 1e-4:
+            continue
+        inlays.append((f"{mat} cell {len(inlays) + 1}", solid, {"material": mat, "area_mm2": round(area, 3),
+                                                      "volume_mm3": round(float(solid.volume), 4),
+                                                      "depth": depth, "wall": wall}))
+        b = by_mat.setdefault(mat, {"cells": 0, "area_mm2": 0.0, "volume_mm3": 0.0, "depth": depth, "wall": wall})
+        b["cells"] += 1
+        b["area_mm2"] = round(b["area_mm2"] + area, 3)
+        b["volume_mm3"] = round(b["volume_mm3"] + float(solid.volume), 4)
+    report = {"stones": smeta, "inlays": by_mat, "missing": plan.missing, "notes": plan.notes, "chips_dropped": chips,
+              "cells": [{k: v for k, v in s.meta.items() if k not in ("origin", "normal", "probe")}
+                        for s in cell_settings]}
+    return Result(out, settings, stones, inlays, report)
+
+
+def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18, pose=None):
+    """Photo + DesignSpec + repaired mesh → Result (and the pose and regions, for the record)."""
+    import photo_map
+    pose = pose or photo_map.fit_pose(mesh, rgb, alpha)
+    regions = detect(rgb, pose.mask, spec)
+    plan = place(mesh, pose, regions, spec)
+    return build(mesh, plan, karat), pose, regions, plan
