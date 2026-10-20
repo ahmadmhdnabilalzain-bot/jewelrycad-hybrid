@@ -451,10 +451,11 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 glb=None, vision=None, vision_key=None, runner=None, verifier=None, cache=None,
                 max_tripo_calls=MAX_TRIPO_CALLS, max_attempts=MAX_ATTEMPTS, ladder=LADDER, record_regression=True,
                 escalate=True, max_escalation_attempts=MAX_ESCALATION_ATTEMPTS,
-                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, **job_kwargs) -> dict:
+                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, max_seconds=None, **job_kwargs) -> dict:
     """run_job → verify → (strategy → run_job → verify)* → (escalation strategy → run_job → verify)*
     → delivered | escalated. Returns the guarded report (also <job_dir>/job_report.json). The delivered files are
-    in <job_dir>/delivery. max_tripo_calls=0 (regression and launch-gate runs) keeps the escalation at 0 too."""
+    in <job_dir>/delivery. max_tripo_calls=0 (regression and launch-gate runs) keeps the escalation at 0 too.
+    max_seconds: no new attempt starts after this much wall time (the launch gate's per-design budget)."""
     runner = runner or default_runner()
     verifier = verifier or V.verify
     photo = Path(photo)
@@ -482,6 +483,9 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
 
     def pick():
         """The next strategy of the current phase; at the end of the base ladder, the escalation ladder."""
+        if max_seconds is not None and time.time() - t0 > max_seconds:
+            report['stopped'] = f'time budget {max_seconds} s spent'
+            return None
         s = next_strategy(ctx, phase['ladder'], tried, budget) if phase['runs'] < phase['cap'] else None
         if s is None and phase['name'] == 'base' and escalate and max_escalation_attempts > 0 and ctx.verdicts:
             phase.update(name='escalation', ladder=escalation_ladder(_spec(ctx)), cap=max_escalation_attempts, runs=0)

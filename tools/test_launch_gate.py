@@ -1,0 +1,81 @@
+"""Run: uv run python tools/test_launch_gate.py (offline: the guarded job is a stub; plan, sources, readings,
+judgments, outcomes, the report and the follow-up issues run for real)."""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import launch_gate as G  # noqa: E402
+
+
+def test_plan():
+    pl = G.plan()
+    ids = [d['id'] for d in pl['designs']]
+    assert len([d for d in pl['designs'] if d['part'] == 'A']) == 49 and len(set(ids)) == len(ids)
+    run = {d['id'] for d in pl['designs'] if d['runnable']}
+    assert {'H1', 'CB01', 'mermaid'} <= run and 'H4' not in run and 'N1' not in run
+    for d in pl['designs']:  # never a holdout target, and every runnable design has a reading
+        if d['runnable']:
+            assert 'target' not in json.dumps(d['source']).lower()
+            assert G.readings_for(d['id'], d['source']['reading'])[d['id']]['spec']
+    assert pl['fresh']['min'] == 15
+    print(f"plan: {len(ids)} designs, {len(run)} runnable on cached meshes")
+
+
+def test_fetch_refuses_targets():
+    try:
+        G.fetch('N1', Path(tempfile.mkdtemp()))
+    except SystemExit as e:
+        assert 'not runnable' in str(e)
+    else:
+        raise AssertionError('N1 has no cached mesh')
+
+
+def test_run_and_report(tmp):
+    src = tmp / 'in' / 'CB01'
+    src.mkdir(parents=True)
+    (src / 'CB01.glb').write_bytes(b'glTF')
+    (src / 'CB01.input.png').write_bytes(b'png')
+    seen = {}
+
+    def fake(photo, size, karat, weight, stone, job_dir, **kw):
+        seen.update(kw, stone=stone)
+        return {'status': 'escalated', 'failing': ['stone_seats'], 'attempts': [
+            {'status': 'failed', 'verify': {'failing': ['stone_seats', 'design_match']}},
+            {'status': 'failed', 'phase': 'escalation', 'strategy': 'region_surface_pave'}],
+            'follow_up': {'title': 't'}}
+    r = G.run('CB01', src, tmp / 'out' / 'CB01', guarded=fake)
+    assert r['outcome'] == 'escalated' and r['escalation'] == ['region_surface_pave'], r
+    assert seen['max_tripo_calls'] == 0 and seen['escalation_tripo_calls'] == 0 and seen['vision'] is not None
+    assert seen['blocks'] and seen['spec_key'] == 'CB01'
+    r2 = G.run('H1', tmp / 'in' / 'H1', tmp / 'out' / 'H1', guarded=fake)
+    assert r2['outcome'] == 'not_runnable', r2
+
+    def ok(*a, **kw):
+        return {'status': 'delivered', 'attempts': [{'status': 'passed', 'verify': {'failing': []}}]}
+    (tmp / 'in' / 'CB02').mkdir()
+    for n in ('CB02.glb', 'CB02.input.png'):
+        (tmp / 'in' / 'CB02' / n).write_bytes(b'x')
+    assert G.run('CB02', tmp / 'in' / 'CB02', tmp / 'out' / 'CB02', guarded=ok)['outcome'] == 'pass'
+
+    res = G.report(G.plan(), tmp / 'out', tmp / 'rep')
+    a = res['parts']['A']
+    assert res['verdict'] == 'FAIL' and a['pass'] == 1 and a['escalated'] == 1 and a['failures'] == 48, a
+    assert not res['parts']['B']['passed'] and res['parts']['B']['assembled'] == '0/15'
+    assert 'pave.freeform' in res['failing_blocks'] and 'CB02' not in sum(res['failing_blocks'].values(), [])
+    iss = json.loads((tmp / 'rep' / 'issues.json').read_text())
+    assert all(i['labels'] == ['follow-up', 'launch-gate'] for i in iss) and len({i['title'] for i in iss}) == len(iss)
+    cb01 = next(d for d in G.plan()['designs'] if d['id'] == 'CB01')['blocks']
+    assert 'without a cached Tripo mesh' in iss[0]['title'] and len(iss) == 1 + len(cb01), [i['title'] for i in iss]
+    md = (tmp / 'rep' / 'LAUNCH_GATE_REPORT.md').read_text()
+    assert '**FAIL**' in md and '| CB02 |' in md
+    print(f"report: {res['verdict']}, part A {a['pass']}/{a['designs']} pass, {len(iss)} follow-up issues")
+
+
+if __name__ == '__main__':
+    test_plan()
+    test_fetch_refuses_targets()
+    with tempfile.TemporaryDirectory() as t:
+        test_run_and_report(Path(t))
+    print('test_launch_gate: OK')

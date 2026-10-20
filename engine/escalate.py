@@ -98,8 +98,7 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
             if mask.sum() < 20:
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
-            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type='diamond' if stone_type in
-                                 ('diamond', 'lab_diamond') else 'cz')
+            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type)
             settings.append(st)
             rows.append({'group': g.role, 'stone_mm': d, 'seed': np.round(seed, 2).tolist(),
                          'stones': len(st.stones), 'report': st.meta.get('report')})
