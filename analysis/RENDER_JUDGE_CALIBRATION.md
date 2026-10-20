@@ -234,6 +234,23 @@ kinds of piece: a warmer world barely reaches a flank that mostly mirrors the wh
 - Only the metal mask is changed, so stones keep their colour. Neutral metals have no `deepen_sat`.
 - The studio is back at the round-4 setting (white 0.4, light power 0.4, no world tint).
 
+**Round 6, scored blind** (render.yml run 39508453626, ebc0e3a: colour depth). Sheets from `calibrate.py exit
+--round 6` (`E6_xx`, `exit6_key.json`). All 20 views were judged before the key was opened; the smooth-flank views
+were also inspected at full resolution, still blind. The calibration re-ran unchanged: 18/18 positives
+CATALOGUE, 0/36 negatives.
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | hero (01): vision CATALOGUE (the flank now reads yellow gold), but on-white sharpness 0.120 < 0.1287 (round 4: 0.130; the gate's RGBA measure is 0.143). Top (04): the wide flat flank is still pale cream/khaki (metal realism 3) |
+| dragon signet | 21k yellow | C C C C | **CATALOGUE** | none |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | luma back in range |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | the bars now read yellow gold, not cream |
+
+**Round 6: 4/5, with 18/20 views CATALOGUE.** Colour depth fixed the earring and the panther's olive cast, and every
+view's mid-tone saturation measures 0.47–0.49. Deepening multiplies the highlights by F0^t too, so the metered
+exposure compresses the luma gradients, and the panther hero lost sharpness on white.
+
 ## How the engine should use it
 
 ```python
