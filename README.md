@@ -20,6 +20,8 @@ live here. Nothing important exists only on someone's laptop.
 | Phase 0: how good Tripo really is (scored blind) | [`analysis/PHASE0_RESULTS.md`](analysis/PHASE0_RESULTS.md) |
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
+| Phase 3c: concept-preserving variations (plan, concept images, pass rate, image grids) | [`analysis/VARIATIONS_RESULTS.md`](analysis/VARIATIONS_RESULTS.md), code `engine/variations.py` |
+| Self-verification: every job checks itself, retries, or stops as `needs_attention`; the regression suite | [`analysis/SELF_VERIFICATION.md`](analysis/SELF_VERIFICATION.md), [`analysis/REGRESSION_SUITE.md`](analysis/REGRESSION_SUITE.md) |
 | The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
@@ -38,7 +40,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 09:10 UTC)
+## Status (2026-10-20, 10:06 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -56,6 +58,8 @@ live here. Nothing important exists only on someone's laptop.
   - ✅ `engine/castability.py`: 0 of 47 proven designer files fail because of a wrong check; 7/7 raw Tripo
     GLBs fail (`analysis/CASTABILITY_CALIBRATION.md`).
   - ✅ `engine/export.py`: metal STL + Rhino 3DM (mm, layers) + spec sheet (`analysis/EXPORT_FORMAT.md`).
+    Karat-aware weights, spec sheet and file naming from `engine_defaults.yaml` (#52); optional per-printer
+    profile, pixel check and STEP/IGES on request (`engine/printers.py`, #60).
   - 🔄 `engine/pipeline.py` + Phase 1 exit test: PR #39.
 - ✅ **Judges:** `engine/judge.py` calibrated (blind re-run: 0/58 wrong designs accepted, 28/29 right designs
   MATCH, `analysis/JUDGE_BLIND_RERUN.md`). Rubric v2 in PR #29.
@@ -63,8 +67,12 @@ live here. Nothing important exists only on someone's laptop.
   (`analysis/STONE_TYPES.md`).
 - ✅ **Expert knowledge:** sizing/findings, metals/casting, gems/settings, bench setting, CAD workflow, design
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
-- 🔄 **In progress:** Phase 2 understanding (PR #30), weight variants (PR #41), Phase 3 end-to-end ring job
-  (PR #46). Backlog: karat-aware weights (#33), soft-karat minimums (#34), printer export profiles (#35).
+- ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
+  failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
+- 🔄 **In progress:** Phase 2 understanding (PR #30), weight variants (PR #41), soft-karat minimums (PR #58),
+  Phase 3 end-to-end ring job (PR #46), Phase 4 categories (PR #51), complex benchmark (PR #53),
+  self-verification (PR #59), generalization without Tripo spend (PR #61), judge rubric v2 (PR #29).
+  Backlog: photo-quality gate (#56), no customer-facing failure (#57), Phase 3b renders (#62) and render judge (#63).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
   smoke tests in CI; it switches to the real engine when `job.yml` lands and the keys in `web/ENV.md` are pasted.
 
