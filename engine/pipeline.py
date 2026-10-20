@@ -256,7 +256,9 @@ def _castability(mesh, max_points, wanted=True):
     reasons = [rep['reason']] if rep.get('reason') else []
     reasons += [f"{k}: {v['verdict']}" + (f" ({'; '.join(map(str, v['reasons'][:3]))})" if v.get('reasons') else '')
                 for k, v in checks.items() if v.get('verdict') != 'pass']
-    wall = checks.get('thickness', {}).get('thickness_mm', {}).get('p1')
+    wall = rep.get('min_wall_mm')  # castability's own figure when it reports one, else the thickness p1
+    if wall is None:
+        wall = checks.get('thickness', {}).get('thickness_mm', {}).get('p1')
     summary = {'verdict': rep['verdict'].upper(), 'reason': '; '.join(reasons), 'min_wall_mm': wall,
                'checks': {k: v.get('verdict') for k, v in checks.items()}, 'seconds': rep.get('seconds')}
     return summary, summary | {'full': rep}
