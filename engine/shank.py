@@ -1258,8 +1258,9 @@ def nominal_scale_id(target_id_mm, widths_deg, ref_id_mm=REF_ID_MM, relief_max_m
 
 
 def measured_relief(src, out, hole1=None, touch_mm=0.3, bin_deg=2.0):
-    """Relief actually left by a resize (mm): over the rigid sectors' bins where the input's metal touched its
-    finger circle (within touch_mm), the largest stand-off of that metal from the output's finger circle.
+    """Relief actually added by a resize (mm): over the rigid sectors' bins where the input's metal touched its
+    finger circle (within touch_mm), the largest growth of that metal's stand-off from the finger circle
+    (output stand-off - input stand-off; the AI's own small stand-offs are not counted).
     out: a resize_open / resize_shank result (metadata['resize'] with the rigid masks); hole1: its finger hole
     (default find_finger_hole(out))."""
     md = out.metadata['resize']
@@ -1280,7 +1281,7 @@ def measured_relief(src, out, hole1=None, touch_mm=0.3, bin_deg=2.0):
         k = ((np.degrees(phi) % 360) / bin_deg).astype(int)
         for b in np.unique(k[r_in < r0 + touch_mm]):
             sel = k == b
-            worst = max(worst, float(r_out[sel].min() - r1))
+            worst = max(worst, float((r_out[sel].min() - r1) - (r_in[sel].min() - r0)))
     return worst
 
 
