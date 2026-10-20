@@ -43,7 +43,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 10:06 UTC)
+## Status (2026-10-20, 11:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -67,7 +67,15 @@ live here. Nothing important exists only on someone's laptop.
   - ✅ `engine/export.py`: metal STL + Rhino 3DM (mm, layers) + spec sheet (`analysis/EXPORT_FORMAT.md`).
     Karat-aware weights, spec sheet and file naming from `engine_defaults.yaml` (#52); optional per-printer
     profile, pixel check and STEP/IGES on request (`engine/printers.py`, #60).
+  - ✅ `engine/karat.py` + castability `SOFT_KARAT` (#58): karat-aware minimums for soft 21k/22k; at 22k on the 47
+    designer files 0 verdicts moved, 15 files flagged SOFT_KARAT.
   - 🔄 `engine/pipeline.py` + Phase 1 exit test: PR #39.
+- ✅ **Phase 4: non-ring categories** (#51, `analysis/PHASE4_RESULTS.md`): `engine/findings.py`, `bracelet.py`,
+  `pendant.py`, `earring.py` (bails, jump rings, posts, hooks, hinges, box clasps, line bracelets, station bars,
+  bangles, pairs). Blind H4/H5/H7 on cast parts: shape score 0.65–0.85 (small H5 butterflies 0.97), H5 has exactly
+  the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
+- ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
+  fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
 - ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
   harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
@@ -79,10 +87,10 @@ live here. Nothing important exists only on someone's laptop.
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
 - ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
   failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
-- 🔄 **In progress:** Phase 2 understanding (PR #30), weight variants (PR #41), soft-karat minimums (PR #58),
-  Phase 3 end-to-end ring job (PR #46), Phase 4 categories (PR #51), complex benchmark (PR #53),
-  self-verification (PR #59), generalization without Tripo spend (PR #61), judge rubric v2 (PR #29).
-  Backlog: photo-quality gate (#56), no customer-facing failure (#57), Phase 3b renders (#62) and render judge (#63).
+- 🔄 **In progress:** Phase 1 pipeline (PR #39), Phase 2 understanding (PR #30), weight variants (PR #41),
+  generalization without Tripo spend (PR #61), judge rubric v2 (PR #29), photo-quality gate (PR #65),
+  Phase 3b renders (PR #79), castability proven floors (PR #80).
+  Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps #67–#78.
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
   smoke tests in CI; it switches to the real engine when `job.yml` lands and the keys in `web/ENV.md` are pasted.
 
