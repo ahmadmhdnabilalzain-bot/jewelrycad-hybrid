@@ -1263,3 +1263,337 @@ def make_open_shank(id_mm, family, width=2.0, thick=1.6, gap=1.2, overlap_deg=25
     else:
         raise ValueError(f'unknown family {family!r}; one of {OPEN_FAMILIES[1:]}')
     return union(parts)
+
+
+# ---------------------------------------------------------------------------------------------
+# Wide rigid figures, two-bore rings and body-as-shank (issue #70, remaining items 3, 2, 1)
+# ---------------------------------------------------------------------------------------------
+# 3. A rigid sector cannot follow a much bigger (or smaller) finger: its inner arc keeps radius r0 while the
+#    finger circle becomes r1, so after the lift that clears the new circle, the middle (growing) or the ends
+#    (shrinking) stand off the finger by the RELIEF. A photo has no absolute scale (job.NOMINAL_MM is a guess),
+#    so the figure is scaled to a reference ring size (the trade's sample size) and only pulled toward the
+#    ordered size as far as the relief allows: the figure keeps one real size across ring sizes, and the
+#    shank absorbs the rest with every figure still sitting on the finger.
+REF_ID_MM = US_ID0 + US_STEP * 6.5  # US 6.5 = 16.91: the middle of the women's sample sizes (6-7) a photo shows
+RELIEF_MAX_MM = 0.3  # a figure standing off the finger by less than the 0.3 gap rule (repair closes < 0.3) sits on it
+
+
+def sector_relief(r0, r1, width_deg, n=181):
+    """Largest stand-off (mm) of a rigid sector's inner arc (radius r0, width_deg about the finger axis) from the new
+    finger circle r1 after resize_open's lift (>= r1 - r0, raised until no metal is inside r1). A worst case: the
+    sector touches the old circle over its whole width (a figure lying on the finger)."""
+    a = np.radians(np.linspace(-width_deg / 2, width_deg / 2, n))
+    qh, qs = r0 * np.cos(a), r0 * np.sin(a)
+    hp = np.abs(qs) < r1
+    need = float((np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp]).max()) if hp.any() else -np.inf
+    lift = max(r1 - r0, need)
+    return float((np.hypot(qh + lift, qs) - r1).max())
+
+
+def nominal_scale_id(target_id_mm, widths_deg=(), ref_id_mm=REF_ID_MM, relief_max_mm=RELIEF_MAX_MM, relief_fn=None):
+    """The finger-hole ID to scale an AI piece to before the shank is resized to target_id_mm: as close to the
+    reference size as the relief allows (<= relief_max_mm). relief_fn (figure_relief_fn of the actual piece) gives
+    the relief its sectors would really get; without it, the worst case of the widest rigid sector (sector_relief:
+    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself."""
+    w = max(widths_deg, default=0.0)
+
+    def rel(s):
+        if relief_fn is not None:
+            return relief_fn(s, target_id_mm)
+        return sector_relief(s / 2, target_id_mm / 2, w)
+    if rel(ref_id_mm) <= relief_max_mm:
+        return float(ref_id_mm)
+    ok, bad = float(target_id_mm), float(ref_id_mm)  # rel(target) = 0
+    for _ in range(40):
+        mid = 0.5 * (ok + bad)
+        ok, bad = (mid, bad) if rel(mid) <= relief_max_mm else (ok, mid)
+    return ok
+
+
+def figure_relief_fn(mesh, hole=None, sectors=None, touch_mm=0.3, bin_deg=2.0, cap=60_000):
+    """relief(scale_id, target_id): the relief resize_open would add (measured_relief's definition) if the piece
+    were scaled about its bore centre to finger ID scale_id and then resized to target_id, predicted from the rigid
+    sectors' own vertices (resize_open's lift, then the touching bins' innermost metal). Cheap: no resize is run.
+    NOT a bound: it ignores resize_shank's refinement and where the finger circle settles, and on CB03 it predicted
+    0.30 where the resize left 1.0-1.3 mm (analysis/OPEN_SHANKS.md Part 2). The job uses the worst-case
+    sector_relief; this is a diagnostic."""
+    hole = hole or find_finger_hole(mesh)
+    if sectors is None:
+        sectors, _ = detect_sectors(mesh, hole)
+    V = np.asarray(mesh.vertices, float)
+    phi, r, _, _ = _polar(V, hole)
+    theta = np.degrees(phi) % 360
+    sec = _locate(theta, sectors)
+    r0 = hole.id_mm / 2
+    data = []
+    rng = np.random.default_rng(0)
+    for i, (a, w) in enumerate(sectors):
+        idx = np.flatnonzero(sec == i)
+        if len(idx) > cap:
+            idx = rng.choice(idx, cap, replace=False)
+        c = math.radians(a + w / 2)
+        rel = phi[idx] - c
+        k = ((theta[idx] / bin_deg).astype(int))
+        data.append((r[idx] * np.cos(rel), r[idx] * np.sin(rel), r[idx], k, a + w / 2))
+
+    def relief(scale_id, target_id):
+        f = scale_id / (2 * r0)
+        rs0, r1 = r0 * f, target_id / 2
+        worst = 0.0
+        for qh, qs, rr, k, mid in data:
+            qh, qs, rr = qh * f, qs * f, rr * f
+            hp = np.abs(qs) < r1
+            need = float((np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp]).max()) if hp.any() else -np.inf
+            L = max(r1 - rs0, need)
+            r_out = np.hypot(qh + L, qs)
+            for b in np.unique(k[rr < rs0 + touch_mm]):
+                sel = k == b
+                worst = max(worst, float((r_out[sel].min() - r1) - (rr[sel].min() - rs0)))
+        return worst
+    return relief
+
+
+def measured_relief(src, out, hole1=None, touch_mm=0.3, bin_deg=2.0):
+    """Relief actually added by a resize (mm): over the rigid sectors' bins where the input's metal touched its
+    finger circle (within touch_mm), the largest growth of that metal's stand-off from the finger circle
+    (output stand-off - input stand-off; the AI's own small stand-offs are not counted).
+    out: a resize_open / resize_shank result (metadata['resize'] with the rigid masks); hole1: its finger hole
+    (default find_finger_hole(out))."""
+    md = out.metadata['resize']
+    masks = md.get('rigid_masks') or []
+    if not masks:
+        return 0.0
+    a, c = np.asarray(md['axis'], float), np.asarray(md['center'], float)
+    h = np.asarray(md['head_dir'], float)
+    hole0 = FingerHole(float(md['id_before']), a, c, h)
+    r0 = hole0.id_mm / 2
+    hole1 = hole1 or find_finger_hole(out)
+    r1 = hole1.id_mm / 2
+    V0, V1 = np.asarray(src.vertices, float), np.asarray(out.vertices, float)
+    worst = 0.0
+    for m_ in masks:
+        phi, r_in, _, _ = _polar(V0[m_], hole0)
+        _, r_out, _, _ = _polar(V1[m_], FingerHole(hole1.id_mm, hole1.axis, hole1.center, h))
+        k = ((np.degrees(phi) % 360) / bin_deg).astype(int)
+        for b in np.unique(k[r_in < r0 + touch_mm]):
+            sel = k == b
+            worst = max(worst, float((r_out[sel].min() - r1) - (r_in[sel].min() - r0)))
+    return worst
+
+
+# 2. Two bores side by side (one ring over two fingers): each bore is sized on its own, with everything that
+#    belongs to the other bore (its band, the shared wall, the bridge or head across) one rigid sector.
+def _disc_points(c, r, step=0.25):
+    g = np.arange(-r, r + step, step)
+    gx, gy = np.meshgrid(g, g)
+    G = np.c_[gx.ravel(), gy.ravel()]
+    return np.asarray(c, float) + G[np.hypot(G[:, 0], G[:, 1]) <= r]
+
+
+def find_finger_holes(mesh, n=2, id_range=RING_ID_RANGE):
+    """The n largest finger holes through one piece, sharing the first hole's axis (find_finger_hole); each next
+    hole is the largest enclosed empty circle once the holes found so far are plugged. Ordered along the line
+    between the first two centres (its largest component positive), so 'first' and 'second' are stable."""
+    h1 = find_finger_hole(mesh, id_range=id_range)
+    u, v = _plane_frame(h1.axis, h1.head)
+    P = _surface_points(mesh)
+    P = P[np.random.default_rng(0).choice(len(P), min(len(P), 80_000), replace=False)]
+    Q = (P - h1.center) @ np.c_[u, v]
+    holes = [(np.zeros(2), h1.id_mm / 2)]
+    for _ in range(n - 1):
+        found = _mic_2d(np.vstack([Q] + [_disc_points(c, r) for c, r in holes]), id_range=id_range)
+        if found is None:
+            break
+        c2 = _mic_2d(Q, start=found[0], id_range=id_range)  # refined without the plugs
+        holes.append(c2 if c2 is not None else found)
+    centers = [h1.center + c[0] * u + c[1] * v for c, _ in holes]
+    out = []
+    for i, (c, r) in enumerate(holes):
+        other = centers[1 - i] if len(holes) > 1 else None
+        hd = h1.head if other is None else other - centers[i]
+        hd = hd - h1.axis * (h1.axis @ hd)
+        out.append(FingerHole(2 * float(r), h1.axis, centers[i], hd / np.linalg.norm(hd)))
+    if len(out) > 1:
+        d = out[1].center - out[0].center
+        d = d * np.sign(d[np.argmax(np.abs(d))])
+        out.sort(key=lambda h: float(h.center @ d))
+    return out
+
+
+def bore_id(mesh, hole, id_range=RING_ID_RANGE):
+    """Inscribed ID of one bore (the empty circle grown from hole.center in hole's plane), for pieces with more
+    than one finger hole, where measure_id would read only the largest."""
+    u, v = _plane_frame(hole.axis, hole.head)
+    found = _mic_2d((_surface_points(mesh) - hole.center) @ np.c_[u, v], start=(0.0, 0.0), id_range=id_range)
+    if found is None:
+        raise ValueError('bore not found')
+    return 2 * float(found[1])
+
+
+def _anchored_offset(mesh, hole, other, target_id_mm, blend_mm=1.0):
+    """One bore of a two-bore piece grown or shrunk to target_id_mm by re-offsetting ITS OWN band only.
+
+    The band (metal nearer to this bore's axis than to the other's, up to the band section T above the bore) keeps
+    its height above the bore and its angle, on a new circle of radius r1 internally tangent to the old one at the
+    anchor: the mean direction where the band carries something taller (the head, the shared wall, the other
+    bore). Everything else stays where it is. So the finger meets a true circle all round, and where the band
+    joins the rigid parts it moves by only |dr| * |e(phi) - e(anchor)| (reported as seam_shift_mm); a rigid
+    sector would instead lift the whole head and other bore along one direction and leave its middle or ends off
+    the finger. Above T the move fades out over blend_mm (smoothstep), so the head is never deformed."""
+    prof = shank_profile(mesh, hole)
+    t = prof['t']
+    tb = float(np.nanpercentile(t, 25))  # the plain band (the head and the other bore are the tall bins)
+    tall = np.nan_to_num(t, nan=0.0) > tb + 0.5
+    ang = np.radians(prof['centers'])
+    n_ang = math.atan2(np.sin(ang[tall]).sum(), np.cos(ang[tall]).sum()) if tall.any() else 0.0
+    spread = float(np.degrees(np.abs((ang[tall] - n_ang + math.pi) % (2 * math.pi) - math.pi)).max()) \
+        if tall.any() else 0.0
+    r0, r1 = hole.id_mm / 2, target_id_mm / 2
+    dr = r1 - r0
+    V = np.asarray(mesh.vertices, float)
+    a = hole.axis
+    d_self = np.linalg.norm(np.cross(V - hole.center, a), axis=1)
+    d_other = np.linalg.norm(np.cross(V - other.center, a), axis=1)
+    phi, r, _, s_ax = _polar(V, hole)
+    h = hole.head
+    g = (1 - _smoothstep((r - r0 - tb) / blend_mm)) * (d_self <= d_other)
+    e_phi = np.outer(np.cos(phi), h) + np.outer(np.sin(phi), s_ax)
+    e_n = math.cos(n_ang) * h + math.sin(n_ang) * s_ax
+    out = V + (g * dr)[:, None] * (e_phi - e_n)
+    res = trimesh.Trimesh(out, np.asarray(mesh.faces), process=False)
+    return res, dict(anchor_deg=round(math.degrees(n_ang), 2), spread_deg=round(spread, 2), band_t=round(tb, 3),
+                     seam_shift_mm=round(abs(dr) * 2 * math.sin(math.radians(min(spread, 180.0)) / 2), 4),
+                     moved=int((g > 0).sum()))
+
+
+def resize_two_bore(mesh, target_ids, tol_mm=0.005, max_iter=6):
+    """Size each bore of a two-bore ring (find_finger_holes order) to its own ordered ID, one after the other, with
+    _anchored_offset: each bore's band is re-offset, the head, the shared wall's far side and the other bore stay.
+    Scale the AI piece by two_bore_scale first, so each bore only absorbs a small residual. Bodies must not grow
+    (DetachedError). metadata['resize'] holds both bores."""
+    holes = find_finger_holes(mesh, 2)
+    if len(holes) < 2:
+        raise ValueError('only one finger hole found: not a two-bore piece')
+    before = solid_bodies(mesh)
+    cur, reps = mesh, []
+    for i in (0, 1):
+        hole, other = holes[i], holes[1 - i]
+        size0 = bore_id(cur, hole)
+        hole = FingerHole(size0, hole.axis, hole.center, hole.head)
+        aim, trace = target_ids[i], []
+        for _ in range(max_iter):
+            out, info = _anchored_offset(cur, hole, other, aim)
+            got = bore_id(out, hole)
+            trace.append((round(aim, 4), round(got, 4)))
+            if abs(got - target_ids[i]) <= tol_mm:
+                break
+            if len(trace) > 1 and trace[-1][1] != trace[-2][1]:
+                (a0, g0), (a1, g1) = trace[-2], trace[-1]
+                aim = a1 + (target_ids[i] - g1) * (a1 - a0) / (g1 - g0)
+            else:
+                aim -= got - target_ids[i]
+        reps.append(dict(id_before=size0, id_target=target_ids[i], id_measured=got, iterations=trace, **info))
+        cur = out
+    after = solid_bodies(cur)
+    cur.metadata['resize'] = dict(family='two_bore', bores=reps, bodies_before=len(before), bodies_after=len(after))
+    if len(after) > len(before):
+        raise DetachedError(f'two-bore resize split the piece: {len(before)} solid bodies -> {len(after)}')
+    return cur
+
+
+def two_bore_scale(bore_ids_mm, target_ids_mm):
+    """Uniform scale for a two-bore AI piece before resize_two_bore: the geometric mean of the two bores' target /
+    current ratios, so the residual each bore's resize absorbs (and its relief under the head) is split evenly."""
+    return math.sqrt((target_ids_mm[0] / bore_ids_mm[0]) * (target_ids_mm[1] / bore_ids_mm[1]))
+
+
+def make_two_bore(id1_mm, id2_mm, width=2.0, thick=1.6, head=(4.0, 2.2)):
+    """Synthetic two-bore ring: two bands (finger axis Y) side by side along X sharing a wall `thick` wide at the
+    bottom of the bridge, and an ellipsoid head across both tops (head = (extra half-length, height))."""
+    r1, r2 = id1_mm / 2, id2_mm / 2
+    x1, x2 = -(r1 + thick / 2), r2 + thick / 2
+    sec = _round_rect(width, thick)
+    ts = np.linspace(0, 2 * math.pi, 720, endpoint=False)
+    parts = []
+    for x, r in ((x1, r1), (x2, r2)):
+        p = np.array([_ring_pt(r, t) for t in ts])
+        parts.append(sweep_section(p, sec, closed=True, radial=p))
+        parts[-1].apply_translation([x, 0, 0])
+    rt = max(r1, r2)
+    hx = (x2 - x1) / 2 + head[0]
+    e = trimesh.creation.icosphere(subdivisions=4, radius=1.0)
+    e.apply_scale([hx, width / 2 + 1.0, head[1]])
+    e.apply_translation([(x1 + x2) / 2, 0, rt + thick + 0.5])
+    parts.append(e)
+    return union(parts)
+
+
+# 1. Body-as-shank (CB05 tiger, serpents wrapping the finger): the AI figure IS the shank, so there is no band to
+#    bend. The figure keeps its form; an inner sizing liner (a comfort band 0.8-1.0 thick, its inner face the exact
+#    ordered ID) is fused inside it, and any figure metal inside the ordered bore is trimmed away.
+LINER_T = 0.9      # comfort sizing liner 0.8-1.0 (issue #70)
+LINER_BITE = 0.3   # the liner reaches this far into the figure's innermost metal, so the two fuse over an area
+LINER_W = (1.5, 5.0)  # liner width limits (mm); it never shows beyond the figure's own width at the bore
+
+
+def liner_scale_id(target_id_mm, thick=LINER_T, bite=LINER_BITE):
+    """The finger-hole ID to scale a body-as-shank figure to, so that a liner `thick` thick at target_id_mm reaches
+    `bite` into the figure's innermost metal."""
+    return target_id_mm + 2 * (thick - bite)
+
+
+def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=None, id_range=(5.0, 30.0)):
+    """Fuse an inner sizing liner into a body-as-shank figure: a closed comfort band (round-edged section,
+    inner face exactly at target_id_mm) centred on the figure's metal at the bore, width = the figure's narrow
+    width there (10th percentile over 5 deg bins, within LINER_W) unless given. Figure metal inside the ordered
+    bore is cut away first. When the figure's bore is too wide for the liner to reach `bite` into it, the liner
+    is thickened to reach (reported). Returns (mesh, report)."""
+    import manifold3d as m3d
+
+    hole = find_finger_hole(mesh, id_range=id_range)
+    a = hole.axis
+    u, v = _plane_frame(a, hole.head)
+    rt, rf = target_id_mm / 2, hole.id_mm / 2
+    t_eff = max(thick, rf - rt + bite)
+    t_eff = thick if t_eff < thick + 0.01 else t_eff  # within 0.01: the figure is where liner_scale_id put it
+    P = _surface_points(mesh, spacing=0.1, cap=300_000)
+    q = P - hole.center
+    z = q @ a
+    rr = np.hypot(q @ u, q @ v)
+    near = rr < rt + t_eff + 1.0
+    k = ((np.degrees(np.arctan2(q @ v, q @ u)) % 360) / 5).astype(int)
+    spans, mids = [], []
+    for b in np.unique(k[near]):
+        zz = z[near & (k == b)]
+        if len(zz) > 10:
+            spans.append(np.ptp(zz))
+            mids.append(0.5 * (zz.min() + zz.max()))
+    w = float(np.clip(np.percentile(spans, 10), *LINER_W)) if width is None else float(width)
+    zc = float(np.median(mids))
+    origin = hole.center + zc * a
+    frame = np.eye(4)
+    frame[:3, 0], frame[:3, 1], frame[:3, 2] = u, a, np.cross(u, a)
+    frame[:3, 3] = origin
+    ts = np.linspace(0, 2 * math.pi, 720, endpoint=False)
+    path = np.array([_ring_pt(rt / math.cos(math.pi / 720), t) for t in ts])  # polygon inscribed circle = rt
+    liner = sweep_section(path, _round_rect(w, t_eff, edge=0.45 * t_eff), closed=True, radial=path)
+    liner.apply_transform(frame)
+    trimmed = 0.0
+    fig = mesh
+    if rf < rt:  # figure metal inside the ordered bore: cut it away
+        cyl = trimesh.creation.cylinder(radius=rt / math.cos(math.pi / 256), height=float(np.ptp(z)) + 4,
+                                        sections=256)
+        cframe = frame.copy()
+        cframe[:3, 1], cframe[:3, 2] = np.cross(u, a), a  # trimesh cylinders run along their Z
+        cframe[:3, 3] = hole.center + float(np.median(z)) * a
+        cyl.apply_transform(cframe)
+        man = lambda m_: m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(m_.vertices, np.float32),  # noqa: E731
+                                              tri_verts=np.asarray(m_.faces, np.uint32)))
+        res = (man(mesh) - man(cyl)).to_mesh()
+        fig = trimesh.Trimesh(res.vert_properties[:, :3], res.tri_verts, process=True)
+        trimmed = float(mesh.volume - fig.volume)
+    out = union([fig, liner])
+    rep = dict(figure_id_mm=round(2 * rf, 4), target_id_mm=target_id_mm, liner_t=round(t_eff, 3),
+               thickened=bool(t_eff > thick), liner_w=round(w, 3), trimmed_mm3=round(trimmed, 3),
+               liner_mm3=round(float(liner.volume), 3))
+    return out, rep
