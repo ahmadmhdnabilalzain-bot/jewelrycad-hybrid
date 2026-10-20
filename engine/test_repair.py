@@ -68,7 +68,7 @@ dirty = trimesh.Trimesh(np.vstack([a.vertices, [(a.vertices[0] + a.vertices[1]) 
                         np.vstack([a.faces, a.faces[:1], [[0, 0, 1]], [[0, 1, 8]]]), process=False)
 w, s = weld(dirty)
 assert s['degenerate_faces'] == 1 and s['zero_area_faces'] == 1 and s['duplicate_faces'] == 1, s
-assert s['nonmanifold_edge_faces'] == 3 and len(w.faces) == 10, s  # the sliver made edge 0-1 non-manifold
+assert s['nonmanifold_edges'] == 1 and len(w.faces) == 13, s  # the sliver makes edge 0-1 non-manifold
 half = trimesh.Trimesh(a.vertices, a.faces[:6], process=False)  # open, 40+ mm²
 kept, d = drop_debris(half)
 assert len(kept.faces) == 6, d

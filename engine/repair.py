@@ -24,6 +24,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL whose max extent is under 8 is in cm
+EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 
 
 # ---------- loading and conversion ----------
@@ -76,7 +77,7 @@ def count_shells(mesh):
 # ---------- cleaning ----------
 
 def weld(mesh, tol=1e-5):
-    """Merge coincident vertices, drop degenerate and duplicate faces and faces on non-manifold edges.
+    """Merge coincident vertices, drop degenerate and duplicate faces; count zero-area faces and non-manifold edges.
 
     Returns (mesh, stats). tol is in mesh units (mm).
     """
@@ -94,17 +95,15 @@ def weld(mesh, tol=1e-5):
     _, first = np.unique(np.sort(mesh.faces, axis=1), axis=0, return_index=True)
     n_dup = len(mesh.faces) - len(first)
     mesh.update_faces(np.sort(first))
-    # edges shared by more than two faces: drop those faces (the remesh or a later fill closes the gap)
+    # edges shared by more than two faces are only counted: manifold3d often accepts such meshes as they
+    # are (CONVENTIONS §7.1), and the voxel remesh absorbs them when it does not
     n_nm = 0
     if len(mesh.faces):
-        _, inv, cnt = np.unique(mesh.edges_sorted, axis=0, return_inverse=True, return_counts=True)
-        bad = np.unique(mesh.edges_face[cnt[inv.ravel()] > 2])
-        n_nm = len(bad)
-        if n_nm:
-            mesh.update_faces(np.setdiff1d(np.arange(len(mesh.faces)), bad))
+        _, cnt = np.unique(mesh.edges_sorted, axis=0, return_counts=True)
+        n_nm = int((cnt > 2).sum())
     mesh.remove_unreferenced_vertices()
     return mesh, {'faces_in': n0, 'degenerate_faces': n_degen, 'zero_area_faces': n_zero, 'duplicate_faces': int(n_dup),
-                  'nonmanifold_edge_faces': int(n_nm)}
+                  'nonmanifold_edges': n_nm}
 
 
 def _components(mesh):
@@ -294,10 +293,17 @@ def weld_and_union(mesh, welded=False):
     if not welded:
         mesh, _ = weld(mesh)
     solids, cavities, rejected, inverted = [], [], [], 0
-    for c in _components(mesh):
-        man = _try_manifold(c)
+    whole = to_manifold(mesh) if len(mesh.faces) else None
+    if whole is not None and _ok(whole):  # the common designer case: accept as is, split manifold3d's way
+        pieces = [(p, p) for p in whole.decompose()]
+    else:
+        pieces = [(c, _try_manifold(c)) for c in _components(mesh)]
+    n_empty = 0
+    for c, man in pieces:
         if man is None:
             rejected.append(c)
+        elif abs(man.volume()) < EMPTY_MM3:  # zero-volume flaps split off by decompose
+            n_empty += 1
         elif man.volume() >= 0:
             solids.append(man)
         else:
@@ -311,8 +317,18 @@ def weld_and_union(mesh, welded=False):
             n_cav += 1
         else:
             inverted += 1
-    return union, rejected, {'manifold_components': len(solids), 'rejected_components': len(rejected),
+    return drop_empty(union), rejected, {'manifold_components': len(solids), 'rejected_components': len(rejected),
+                                         'empty_dropped': n_empty,
                              'cavities': n_cav, 'inverted_dropped': inverted}
+
+
+def drop_empty(man):
+    """Remove zero-volume pieces (flat flaps, slivers) that booleans and decimation leave as separate shells."""
+    if man is None or man.is_empty():
+        return man
+    parts = man.decompose()
+    keep = [p for p in parts if p.volume() >= EMPTY_MM3]
+    return man if len(keep) == len(parts) else m3.Manifold.compose(keep) if keep else m3.Manifold()
 
 
 def _flip(mesh):
@@ -358,39 +374,62 @@ def voxel_or_manifold_remesh(mesh, pitch=None, level=0.5):
 
 
 def _surface_points(mesh, spacing):
-    """Vertices + points on every triangle no further apart than `spacing` (barycentric grid per triangle)."""
-    tri = mesh.triangles
-    edge = np.linalg.norm(tri - np.roll(tri, 1, axis=1), axis=2).max(axis=1)
-    k = np.maximum(1, np.ceil(edge / spacing)).astype(int)
-    out = [mesh.vertices, tri.mean(axis=1)]
-    for kk in np.unique(k[k > 1]):
-        t = tri[k == kk]
-        a, b = np.meshgrid(np.arange(kk + 1), np.arange(kk + 1), indexing='ij')
-        m = (a + b) <= kk
-        w = np.stack([a[m], b[m]], axis=1) / kk
-        bary = np.column_stack([1 - w.sum(1), w])  # (P,3)
-        out.append(np.einsum('pk,tkd->tpd', bary, t).reshape(-1, 3))
+    """Points covering the surface at about `spacing`: vertices, points along every edge, and area-weighted
+    samples inside the faces (cost scales with area and edge length, not with sliver aspect ratio)."""
+    v = mesh.vertices
+    e = mesh.edges_unique
+    length = mesh.edges_unique_length
+    n = np.ceil(length / spacing).astype(int)
+    long = n > 1
+    out = [v]
+    if long.any():
+        rep = np.repeat(np.flatnonzero(long), n[long] - 1)
+        k = np.concatenate([np.arange(1, m) for m in n[long]]) / np.repeat(n[long], n[long] - 1)
+        out.append(v[e[rep, 0]] + (v[e[rep, 1]] - v[e[rep, 0]]) * k[:, None])
+    count = int(4 * mesh.area / spacing ** 2)
+    if count:
+        out.append(trimesh.sample.sample_surface(mesh, count, seed=0)[0])
     return np.vstack(out)
 
 
 # ---------- decimation ----------
 
-def decimate_clean(man, max_faces=500_000):
-    """Clean, then decimate to ≤ max_faces while staying a valid manifold. Returns (Manifold, report)."""
+def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
+    """Clean, then decimate to ≤ max_faces while staying a valid manifold. Returns (Manifold, report).
+
+    A result is accepted only if it keeps the same number of shells (thin necks pinched off would detach
+    beads and prongs) and the volume within `max_volume_change`. Tries quadric decimation, then manifold3d's
+    simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
+    """
     if man.num_tri() <= max_faces:
         return man, {'decimated': False}
+    shells, vol = len(man.decompose()), man.volume()
+
+    def good(m):
+        m = drop_empty(m)
+        return m if (_ok(m) and len(m.decompose()) == shells
+                     and abs(m.volume() - vol) <= max_volume_change * abs(vol)) else None
+
     mesh, _ = weld(from_manifold(man))  # clean first
-    reduction = 1 - max_faces / len(mesh.faces)
     v, f = fast_simplification.simplify(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.int64),
-                                        target_reduction=reduction)
-    dec = to_manifold(trimesh.Trimesh(v, f, process=False))
-    if _ok(dec) and abs(dec.volume() - man.volume()) < 0.01 * abs(man.volume()):
+                                        target_reduction=1 - max_faces / len(mesh.faces))
+    dec = good(to_manifold(trimesh.Trimesh(v, f, process=False)))
+    if dec is not None:
         return dec, {'decimated': 'quadric'}
-    tol = 1e-4 * float(np.max(mesh.extents))  # fallback: manifold3d's own (always-manifold) simplify
-    while man.num_tri() > max_faces and tol < 0.05 * float(np.max(mesh.extents)):
-        man = man.simplify(tol)
+    L = float(np.max(mesh.extents))
+    tol, best = 1e-4 * L, None
+    while tol < 0.01 * L:  # manifold3d's own simplify always stays manifold
+        cand = good(man.simplify(tol))
+        if cand is None:
+            break
+        best = cand
+        if cand.num_tri() <= max_faces:
+            break
         tol *= 2
-    return man, {'decimated': 'manifold-simplify'}
+    if best is None:
+        return man, {'decimated': 'skipped: would split parts or change volume'}
+    return best, {'decimated': 'manifold-simplify', 'tolerance_mm': round(tol, 4),
+                  'over_target': best.num_tri() > max_faces}
 
 
 # ---------- the whole thing ----------
