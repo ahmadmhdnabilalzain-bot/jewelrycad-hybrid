@@ -20,6 +20,10 @@ a seat cone angle matched to the pavilion, the gem's own proportions, and a cast
 which the cutter is the stone body itself and is subtracted after the prongs and beads, so they are
 notched to the stone and their tips close over the crown. The defaults reproduce the setter-set
 designer geometry.
+
+Centre stones of every cut (issue #81): `fancy_seat` cuts the stone body the AI modelled in metal out of the
+head (round, oval, pear, marquise, cushion, princess, emerald, radiant, asscher, heart) and seats the stone in
+it; `open_gallery` pierces the basket under it, walls at the karat's minimum.
 """
 
 from __future__ import annotations
@@ -398,12 +402,14 @@ def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifol
 
 class StoneSlot(tuple):
     """One placed stone: unpacks as (stone_d, frame at the seat plane, kind) like before, and carries
-    `stone_type`, `pavilion_deg` and `crown_deg` for the 3DM gem body."""
+    `stone_type`, `pavilion_deg` and `crown_deg` for the 3DM gem body. Fancy cuts carry `shape` and
+    `length` (stone_d is then the width)."""
 
     def __new__(cls, stone_d, frame, kind, stone_type="diamond", pavilion_deg=GEM["pavilion_deg"],
-                crown_deg=GEM["crown_deg"]):
+                crown_deg=GEM["crown_deg"], shape="round", length=None):
         obj = super().__new__(cls, (stone_d, frame, kind))
         obj.stone_type, obj.pavilion_deg, obj.crown_deg = stone_type, pavilion_deg, crown_deg
+        obj.shape, obj.length = shape, stone_d if length is None else length
         return obj
 
 
@@ -685,6 +691,184 @@ def collet_setting(stone_d: float, surface_frame: np.ndarray, height: float = RU
                          **_gem(stone_type, pavilion_deg, crown_deg)})
 
 
+# --- Centre stones of every cut: stone-body seat and open gallery (issue #81) ---------------------
+# AI meshes model the centre stone as solid metal (analysis/PHASE3_RESULTS.md: H6's 7 mm princess is a
+# ≈ 100 mm³ block). fancy_seat removes that body for every cut and seats the stone; open_gallery pierces
+# the basket under it, the way the designers save metal under solitaires and halos (H6's designer head).
+# Outline in the local XY plane: length L along x, width W along y; pear and heart point to +x
+# (engine/export.py's gem solids use the same frame).
+
+FANCY_SHAPES = ("round", "oval", "pear", "marquise", "cushion", "princess", "emerald", "radiant", "asscher",
+                "heart")
+# Pavilion depth / W, relative to the round brilliant's 0.431 (engine/export.py CUTS: princess 0.60, cushion
+# 0.50, emerald 0.45, oval/pear/marquise 0.43). Asscher and heart follow emerald and pear; radiant princess.
+PAVILION_REL = {"round": 1.0, "oval": 0.998, "pear": 0.998, "marquise": 0.998, "heart": 0.998,
+                "cushion": 1.16, "princess": 1.392, "radiant": 1.392, "emerald": 1.044, "asscher": 1.044}
+CORNER_CUT = {"princess": 0.02, "radiant": 0.10, "emerald": 0.15, "asscher": 0.20}  # corner chamfer / W
+GALLERY = {
+    # Openings in the basket wall, as a fraction of the stone width; the corner posts between them
+    # keep ≥ 0.36 W of the wall at 0.4 W (a 4-post basket, CONVENTIONS §3 open heads).
+    "window_ratio": 0.40,
+    "window_min_h": 0.5,  # mm: a lower window is a slot the investment does not fill reliably
+    "seat_ledge": 0.5,    # mm of full ring kept under the seat plane (the bearing the setter cuts into)
+}
+
+
+def _ccw(p: np.ndarray) -> np.ndarray:
+    area = 0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
+    return p if area > 0 else p[::-1]
+
+
+def stone_outline(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
+    """Girdle outline of a cut, (n, 2) counter-clockwise, centred on its bounding box."""
+    if shape not in FANCY_SHAPES:
+        raise ValueError(f"unknown cut {shape!r}; known: {FANCY_SHAPES}")
+    if shape in ("round", "asscher"):
+        L = W
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c, s = np.cos(t), np.sin(t)
+    a, b = L / 2, W / 2
+    if shape in ("round", "oval"):
+        p = np.c_[a * c, b * s]
+    elif shape == "marquise":  # two circular arcs meeting at the points (vesica)
+        R = (a * a + b * b) / (2 * b)
+        x = a * np.cos(np.linspace(0, np.pi, n // 2 + 1))
+        y = np.sqrt(np.maximum(R * R - x * x, 0)) - (R - b)
+        p = np.r_[np.c_[x, y], np.c_[-x[1:-1], -y[1:-1]]]
+    elif shape == "pear":  # round end (Ø W) at -x, a tapering point at +x
+        if L < W:
+            raise ValueError("pear: length must be ≥ width")
+        x0 = -a + b
+        th = np.linspace(np.pi / 2, 3 * np.pi / 2, n // 2 + 1)
+        back = np.c_[x0 + b * np.cos(th), b * np.sin(th)]
+        u = np.linspace(0, 1, n // 2 + 1)[1:-1]
+        x = x0 + u * (a - x0)
+        front_lo = np.c_[x, -b * (1 - u * u)]
+        p = np.r_[back, front_lo, [(a, 0.0)], front_lo[::-1] * [1, -1]]
+    elif shape == "heart":  # classic heart curve, point turned to +x, scaled to L × W
+        xh = 16 * s ** 3
+        yh = 13 * c - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
+        q = np.c_[-yh, xh]
+        q = (q - (q.min(0) + q.max(0)) / 2) / (q.max(0) - q.min(0)) * [L, W]
+        p = q
+    elif shape == "cushion":
+        e = 0.5
+        p = np.c_[a * np.sign(c) * np.abs(c) ** e, b * np.sign(s) * np.abs(s) ** e]
+    else:
+        k = CORNER_CUT[shape] * W
+        poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),
+                         (-a + k, -b), (a - k, -b)])
+        p = poly if k > 0 else poly[::2]
+    p = p - (p.min(0) + p.max(0)) / 2
+    return _ccw(np.asarray(p, float))
+
+
+def _section(shape, L, W, grow=0.0) -> m3d.CrossSection:
+    cs = m3d.CrossSection([stone_outline(shape, L, W).tolist()])
+    return cs.offset(grow, m3d.JoinType.Round, 2.0, 48) if grow else cs
+
+
+def pavilion_depth(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"]) -> float:
+    return PAVILION_REL[shape] * W / 2 * math.tan(math.radians(pavilion_deg))
+
+
+def fancy_girdle_height(shape: str, W: float, pavilion_deg: float = GEM["pavilion_deg"]) -> float:
+    """Girdle bottom above the seat plane: the pavilion rests on the 0.74 rim, as girdle_height for rounds."""
+    return (1 - RULES["cone_rim_ratio"]) * pavilion_depth(shape, W, pavilion_deg)
+
+
+def _body(cs: m3d.CrossSection, pav: float, girdle: float, crown: float, table: float) -> m3d.Manifold:
+    """Pavilion to a culet point (z −pav … 0), girdle (0 … girdle), crown to the table: girdle bottom at z = 0."""
+    p = m3d.Manifold.extrude(cs, pav, scale_top=(0.0, 0.0)).mirror((0, 0, 1))
+    g = m3d.Manifold.extrude(cs, girdle)
+    c = m3d.Manifold.extrude(cs, crown, scale_top=(table, table)).translate((0, 0, girdle))
+    return m3d.Manifold.batch_boolean([p, g, c], m3d.OpType.Add)
+
+
+def fancy_body(shape: str, L: float, W: float, pavilion_deg: float = GEM["pavilion_deg"],
+               crown_deg: float = GEM["crown_deg"], grow: float = 0.0) -> m3d.Manifold:
+    """Gem body of any cut (girdle bottom at z = 0), grown by `grow` all round. 3DM body and CIP cutter."""
+    cs = _section(shape, L, W, grow / 2)
+    crown = W / 2 * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
+    return _body(cs, pavilion_depth(shape, W, pavilion_deg) + grow / 2, GEM["girdle"] * W, crown, GEM["table"])
+
+
+def fancy_seat_cutter(shape: str, L: float, W: float, depth: float, hole_ratio: float | None,
+                      fit: float = 0.0, cast_in_place: bool = False, clearance: float = 1.0,
+                      pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"]) -> m3d.Manifold:
+    """Seat for a stone of any cut, local frame z = 0 at the seat plane. Removes the stone body the AI made in
+    metal: the pavilion (+ fit) seated with its girdle at fancy_girdle_height, the through-hole
+    (hole_ratio × outline) down to −depth, and above the girdle the full outline `clearance` over the crown
+    (setter-set: the opening is the stone's, so it drops in) or only the table (cast in place: the crown
+    stays covered by the retainers, as stone_cutter)."""
+    zg = fancy_girdle_height(shape, W, pavilion_deg)
+    crown = W / 2 * (1 - GEM["table"]) * math.tan(math.radians(crown_deg))
+    top = GEM["girdle"] * W + crown + clearance
+    parts = [fancy_body(shape, L, W, pavilion_deg, crown_deg, fit).translate((0, 0, zg))]
+    cs = _section(shape, L, W, fit / 2)
+    if cast_in_place:
+        parts.append(m3d.Manifold.extrude(cs.scale((GEM["table"], GEM["table"])), clearance)
+                     .translate((0, 0, zg + top - clearance)))
+    else:
+        parts.append(m3d.Manifold.extrude(cs, top).translate((0, 0, zg)))
+    if hole_ratio is not None:
+        h = cs.scale((hole_ratio, hole_ratio))
+        bottom = -max(depth, 0.01)
+        parts.append(m3d.Manifold.extrude(h, zg - bottom).translate((0, 0, bottom)))
+    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+
+
+def fancy_seat(shape: str, L: float, W: float, seat_frame: np.ndarray, depth: float,
+               hole_ratio: float | None = RULES["hole_ratio"], cast_in_place: bool = False,
+               seat_fit: float = 0.0, stone_type: str = "diamond", pavilion_deg: float = GEM["pavilion_deg"],
+               crown_deg: float = GEM["crown_deg"], cone_half_angle_deg: float | None = None) -> Setting:
+    """seat_only for a centre stone of any cut (round included): the stone body is cut out of the AI's
+    metal and the stone seated in it. Cast in place cuts after any retainers (post_cutters).
+    cone_half_angle_deg is accepted for stone_policy's seat_only kwargs; the bearing follows the pavilion."""
+    if cast_in_place and hole_ratio is None:
+        raise ValueError("cast in place needs a through-hole (CD-068, CIP-031/032)")
+    if shape in ("round", "asscher"):
+        L = W
+    cut = place(fancy_seat_cutter(shape, L, W, depth, hole_ratio, seat_fit, cast_in_place, 1.0,
+                                  pavilion_deg, crown_deg), seat_frame)
+    slot = StoneSlot(W, seat_frame, "seat", stone_type, pavilion_deg, crown_deg, shape, L)
+    return Setting(kind="seat", stone_d=W, cutters=[] if cast_in_place else [cut],
+                   post_cutters=[cut] if cast_in_place else [], stones=[slot],
+                   meta={"seat_frame": seat_frame, "shape": shape, "size_mm": (L, W),
+                         "girdle_z": fancy_girdle_height(shape, W, pavilion_deg), "cast_in_place": cast_in_place,
+                         "seat_fit": seat_fit, "hole_d": None if hole_ratio is None else hole_ratio * W,
+                         **_gem(stone_type, pavilion_deg, crown_deg)})
+
+
+def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_depth: float, wall: float,
+                 windows: bool = True, window_ratio: float = GALLERY["window_ratio"],
+                 ledge: float = GALLERY["seat_ledge"]) -> Setting:
+    """Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above
+    z = −floor_depth (the shank top, which stays whole):
+    - the core: the girdle outline inset by `wall` (the karat's wall minimum), so the metal left around the
+      stone is the AI's head wall plus `wall` under the girdle;
+    - windows (optional): slots of window_ratio × W through the basket along x and y, from the floor up to
+      `ledge` under the seat plane, leaving four corner posts and a full ring under the bearing.
+    Returns a cutter-only Setting (apply it after the seat). A floor_depth too shallow for a core returns
+    an empty Setting with meta['skipped']."""
+    if shape in ("round", "asscher"):
+        L = W
+    core_cs = _section(shape, L, W, -wall)
+    meta = {"shape": shape, "size_mm": (L, W), "wall": wall, "floor_depth": floor_depth, "windows": False}
+    if floor_depth <= 0.2 or core_cs.is_empty():
+        return Setting(kind="gallery", stone_d=W, meta=meta | {"skipped": "no room between the seat and the shank"})
+    cutters = [place(m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth)), seat_frame)]
+    h = floor_depth - ledge
+    if windows and h >= GALLERY["window_min_h"]:
+        w = window_ratio * W
+        span = max(L, W) + 2 * wall + 6.0
+        for size, centre in (((span, w, h), (0, 0)), ((w, span, h), (0, 0))):
+            box = m3d.Manifold.cube(size, center=True).translate((*centre, -floor_depth + h / 2))
+            cutters.append(place(box, seat_frame))
+        meta.update(windows=True, window_w=w, window_h=h)
+    return Setting(kind="gallery", stone_d=W, cutters=cutters, meta=meta)
+
+
 @dataclass
 class SurfacePatch:
     """Region of a metal surface to fill with pavé. (u, v) are arc-length coordinates centred on the
@@ -879,9 +1063,14 @@ def stone_solids(settings: list[Setting]) -> list[trimesh.Trimesh]:
             d, seat, kind = slot
             pav = getattr(slot, "pavilion_deg", GEM["pavilion_deg"])
             crown = getattr(slot, "crown_deg", GEM["crown_deg"])
-            gem = place(round_brilliant(d, pav, crown), offset_frame(seat, dz=girdle_height(d, kind, pav)))
+            shape = getattr(slot, "shape", "round")
+            if shape == "round":
+                gem = place(round_brilliant(d, pav, crown), offset_frame(seat, dz=girdle_height(d, kind, pav)))
+            else:
+                gem = place(fancy_body(shape, slot.length, d, pav, crown),
+                            offset_frame(seat, dz=fancy_girdle_height(shape, d, pav)))
             tm = manifold_to_trimesh(gem)
-            tm.metadata.update({"stone_d": d, "setting": s.kind, "layer": "stones",
+            tm.metadata.update({"stone_d": d, "shape": shape, "setting": s.kind, "layer": "stones",
                                 "stone_type": getattr(slot, "stone_type", "diamond")})
             out.append(tm)
     return out

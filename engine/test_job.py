@@ -171,7 +171,7 @@ def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'shank', 'seats', 'lighten', 'castability', 'render', 'export', 'judge'], names
+                     'canonicalise', 'shank', 'seats', 'gallery', 'lighten', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -199,6 +199,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['solid']
     assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
+    assert 'floor_depth_mm' in s['gallery']['report'] or 'skipped' in s['gallery']['status'], s['gallery']
     assert s['lighten']['report']['version'] == 'lightest'
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
     assert ('photo_gate', ['ring.png']) in CALLS and s['preprocess']['report']['from'] == 'photo_gate'
