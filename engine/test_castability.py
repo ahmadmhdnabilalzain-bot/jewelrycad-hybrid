@@ -71,15 +71,24 @@ rep, _ = analyse(trimesh.creation.annulus(r_min=8.5, r_max=9.4, height=3.0, sect
 assert rep['checks']['thickness']['shank']['verdict'] == 'warn', rep['checks']['thickness']['shank']
 print('ok thin band shank warn')
 
-# 4. two rings 0.1 mm apart → they would fuse (CONVENTIONS §5: ≥ 0.3), clearance FAIL with the location
+# 4. two rings 0.1 mm apart → they fuse (CONVENTIONS §5: ≥ 0.3). Proven files ship gaps down to 0.037 (20),
+# so this warns, naming the proven file, with the location; below 85 % of the closest proven gap it fails
 r1 = trimesh.creation.annulus(r_min=8.5, r_max=10.0, height=2.0, sections=256)
 r2 = r1.copy()
 r2.apply_translation([0, 0, 2.1])
 rep, _ = analyse(tris(r1, r2), kind='ring', scale=1.0, max_points=400_000)
 cl = rep['checks']['clearance']
-assert cl['verdict'] == 'fail' and cl['n_fusing_pairs'] == 1 and abs(cl['min_gap_mm'] - 0.1) < 0.01, cl
+assert cl['verdict'] == 'warn' and cl['n_fusing_pairs'] == 1 and abs(cl['min_gap_mm'] - 0.1) < 0.01, cl
 assert abs(cl['fusing_pairs'][0]['location'][2] - 1.05) < 0.1, cl['fusing_pairs']
-print('ok rings 0.1 apart: clearance fail, gap', cl['min_gap_mm'], 'at', cl['fusing_pairs'][0]['location'])
+assert 'proven file 20' in cl['reasons'][0], cl['reasons']
+print('ok rings 0.1 apart: clearance warn, gap', cl['min_gap_mm'], 'at', cl['fusing_pairs'][0]['location'])
+
+r3 = r1.copy()
+r3.apply_translation([0, 0, 2.02])
+rep, _ = analyse(tris(r1, r3), kind='ring', scale=1.0, max_points=400_000)
+cl = rep['checks']['clearance']
+assert cl['verdict'] == 'fail' and abs(cl['min_gap_mm'] - 0.02) < 0.005 and cl['fail_floor_mm'] < 0.035, cl
+print('ok rings 0.02 apart: clearance fail (closer than any proven file)')
 
 # 4b. 0.5 mm apart is fine
 r2.apply_translation([0, 0, 0.4])
@@ -92,3 +101,38 @@ P = prepare(trimesh.creation.annulus(r_min=0.85, r_max=1.0, height=0.3).triangle
 assert P['units'].startswith('cm') and abs(P['solid'].volume() - np.pi * (100 - 72.25) * 3) < 3, P['units']
 assert fill_length(0.27) == 6.0
 print('ok units')
+
+# 6. proven floors (founder rule #23): a thin web inside the proven range warns and names the proven file;
+# the same web thinner than every proven file, or far larger than any, fails. PROVEN is pinned here so the
+# synthetic case does not move when the calibration table is regenerated.
+import castability as C  # noqa: E402
+
+C.PROVEN = {'thickness.web_t.plate': {'value': 0.131, 'file': 'EE1'},
+            'thickness.web_area.plate': {'value': 13.4, 'file': 'EE1'},
+            'print.web_t.any': {'value': 0.097, 'file': 'EE2'}, 'print.web_area.any': {'value': 6.5, 'file': 'EE2'}}
+
+
+def web(t, w=2.0, d=2.5):
+    """A 4 mm block with a thin w × d sheet of thickness t sticking out of one face (a scallop web)."""
+    block = trimesh.creation.box((4, 4, 4))
+    sheet = trimesh.creation.box((d + 0.5, w, t))
+    sheet.apply_translation([2 + d / 2 - 0.25, 0, 0])
+    return tris(block, sheet)
+
+
+assert C.grade_patch('thickness', 'plate', 'tip', 0.13, 10.0)[:2] == ('warn', 'web')
+assert C.grade_patch('thickness', 'plate', 'tip', 0.10, 10.0)[0] == 'fail'        # < 0.85 × 0.131
+assert C.grade_patch('thickness', 'plate', 'tip', 0.13, 25.0)[0] == 'fail'        # > 1.5 × 13.4 mm2
+assert C.grade_patch('thickness', 'plate', 'bridge', 0.17, 3.0)[0] == 'fail'      # no proven plate bridge
+assert C.grade_patch('thickness', 'wire', 'tip', 0.13, 3.0)[0] == 'warn'          # held to the plate entry
+assert C.grade_patch('thickness', 'prong', 'tip', 0.17, 3.0)[0] == 'fail'         # no proven prong web
+assert C.grade_patch('thickness', 'plate', 'tip', 0.05, 1.0)[:2] == ('warn', 'tip')
+rep, _ = analyse(web(0.14), kind='pendant', scale=1.0, max_points=600_000)
+th = rep['checks']['thickness']
+webs = [l for l in th['locations'] if l.get('kind') == 'web']
+assert th['verdict'] == 'warn' and webs and all(l['level'] == 'warn' for l in webs), th['locations'][:3]
+assert any('EE1' in r for r in th['reasons']) and abs(webs[0]['thickness_mm'] - 0.14) < 0.02, th['reasons']
+print('ok 0.14 web: thickness warn,', th['reasons'][0])
+rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
+assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
+print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])
