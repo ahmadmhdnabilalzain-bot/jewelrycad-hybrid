@@ -112,6 +112,12 @@ already measured the designer sprue rules from file 122.
 - **Exit:** pick a provider, and get an honest map of which detail survives (≈0.5 mm+ forms) and which
   must be procedural (pavé, filigree at 0.3 mm, engraving).
 - Runs on a cloud worker, not the laptop: it has 16 GB of RAM and analysis already hit OOM.
+- **Status:**
+  - Phase 0 (`analysis/PHASE0_RESULTS.md`): ring form is right at about 1 mm; fine detail is procedural.
+  - Phase 0b (`analysis/PHASE0B_RESULTS.md`): input preprocessing (`engine/preprocess.py`) plus
+    `enable_image_autofix` removed the floor sheets. Ring chamfer went 0.60 → 0.39 mm and the judge rates 4/4
+    rings MATCH.
+  - Default Tripo input: `pre-autofix`.
 
 ### Phase 1: deterministic core on known-good meshes (≈2 weeks)
 Build steps 5–7 first, using **designer STLs as stand-ins for the AI mesh** so this work is independent of
@@ -177,6 +183,11 @@ AI quality:
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
   variations; approve the renders; pay; download the STL, 3DM and spec sheet.
+- Customer choices in the web app (ledger #41–43):
+  - **weight:** recommended vs lightest possible, with gram estimates for each
+  - **karat:** 18k, 21k or 22k (14k rarely)
+  - **stone type:** from the options the engine proposes after reading the photo (CZ, diamond, lab diamond, moissanite, coloured…)
+  Each choice changes the generated files: weight via lightening, karat via minimum dimensions and weight, stone type via holders/seats and cast-in-place.
 - Stripe at $20 per design. Packaging of variations and renders to be decided: included vs add-on.
 - Before launch (deferred by the founder until the engine works):
   - brand/iconic-design flag with a logged user acknowledgment (never a refusal)

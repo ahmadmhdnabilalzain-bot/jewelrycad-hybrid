@@ -1,0 +1,92 @@
+{
+ "file": "release:tripo/H2.glb",
+ "units": "scaled \u00d720.6889",
+ "input_faces": 1939036,
+ "degenerate_faces": 0,
+ "verdict": "fail",
+ "reason": "no closed solid larger than 0.01 mm3",
+ "open_surfaces": [
+  {
+   "faces": 1895888,
+   "area_mm2": 619.951,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 417,
+   "extent_mm": 20.38,
+   "centre": [
+    2.154,
+    -1.241,
+    -0.073
+   ]
+  },
+  {
+   "faces": 6,
+   "area_mm2": 0.0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "extent_mm": 0.016,
+   "centre": [
+    6.454,
+    -3.241,
+    8.756
+   ]
+  },
+  {
+   "faces": 6,
+   "area_mm2": 0.0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "extent_mm": 0.016,
+   "centre": [
+    3.792,
+    -3.244,
+    6.998
+   ]
+  },
+  {
+   "faces": 4,
+   "area_mm2": 0.0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "extent_mm": 0.015,
+   "centre": [
+    7.869,
+    -3.241,
+    5.377
+   ]
+  },
+  {
+   "faces": 16,
+   "area_mm2": 0.001,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "extent_mm": 0.046,
+   "centre": [
+    8.055,
+    -3.241,
+    4.798
+   ]
+  },
+  {
+   "faces": 8,
+   "area_mm2": 0.0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "extent_mm": 0.024,
+   "centre": [
+    8.206,
+    -3.241,
+    4.296
+   ]
+  }
+ ],
+ "debris_dropped": 2389,
+ "checks": {
+  "print": {
+   "verdict": "fail",
+   "reasons": [
+    "no closed solid: zero-thickness surfaces only"
+   ],
+   "open_surface_area_mm2": 619.95
+  }
+ }
+}
