@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 20:10 UTC)
+## Status (2026-10-20, 21:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -187,15 +187,19 @@ live here. Nothing important exists only on someone's laptop.
     (target met), stone count within ±10 % **13/16** (81 %), so the exit was not met on counts.
   - Rubric v5 (#98, PR #172: a short single row keeps the eye count), scored blind on 24 more fresh pieces: piece
     type **24/24**, stone count **18/18**, setting type **23/23**. **The Phase 2 exit is met** on synthetic pieces
-    (caveats in `UNDERSTANDING_CALIBRATION.md` §11.4/§12.4). Counts of large pavé fields still overshoot (#173).
+    (caveats in `UNDERSTANDING_CALIBRATION.md` §11.4/§12.4).
+  - Large pavé fields (#178, #173): the overshoot came from the reading (melee read 25–45 % small), not the pitch
+    model. Rubric v6 counts the grid (rows × stones per row). Blind round v6 on 16 fresh pavé pieces: **15/15** large
+    fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** no customer-facing failure + launch gate (PR #120, #57, ready, merge pending), weight variants
-  (PR #41, #72, ready, merge pending), Phase 3b exit render fixes (draft PR #166, #162), Phase 1 exit re-run (draft PR
-  #163, #27), large pavé field counts (draft PR #178, #173), open shanks part 2 (draft PR #176, #70), seat detector
-  (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116, #69, #75).
+- 🔄 **In progress:** no customer-facing failure + launch gate (PR #120, #57, ready, merge pending), Phase 3b exit
+  render fixes (draft PR #166, #162), Phase 1 exit re-run + CI self-checks on 4 cores (draft PR #163, #27), launch-gate
+  meshes (draft PR #180, #177), fine detail part 2 (draft PR #182, #76), open shanks part 2 (draft PR #176, #70), seat
+  detector (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116,
+  #69, #75).
   Backlog: #73 items 3–4 (bombé envelope, stacked petal layers), #70 remainder (body-as-shank, two-bore
   between-the-finger, floating rigid figures), #76 remainder (CB08 monogram), #78 remainder (pavé seats judged from
-  renders), generating the 32 missing launch-gate benchmark meshes (#177, top priority), launch-gate designs without a cached Tripo mesh (#131), the
+  renders), photos + readings for the 11 launch-gate designs that have none (#181), launch-gate designs without a cached Tripo mesh (#131), the
   engine side of the web contract (#132), factory casting reports → rules + regression cases (#133). The 27
   launch-gate block issues (#135–#161) came from one run whose designs crashed (runner memory); the fix is on PR #120,
   so they are re-judged when the gate re-runs.
