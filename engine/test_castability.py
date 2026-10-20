@@ -30,6 +30,15 @@ hot = [s for s in fl['suggested_sprues'] if s['reason'] == 'hot spot']
 assert len(hot) == 2 and {np.sign(s['point'][0]) for s in hot} == {-1, 1}, hot   # one feeder per ball
 print('ok dumbbell 0.8 neck: flow', fl['verdict'], 'mass', m['modulus_mass_mm'], 'neck', m['modulus_neck_mm'])
 
+# 1a. the hot-spot count is the median over the shifted cell grids (issue #66: 91.stl read 9-18 on one mesh),
+# so moving the piece by part of a cell does not change the judged count
+hg = fl['hot_spot_grid']
+assert len(hg['counts']) == 9 and hg['min'] <= hg['median'] <= hg['max'], hg
+assert fl['hot_spot_sprues_max_per_part'] == int(np.ceil(hg['median'])) == 2, hg
+rep, _ = analyse(dumbbell(0.8) + 0.13, kind='pendant', scale=1.0, max_points=400_000)
+assert rep['checks']['flow']['hot_spot_sprues_max_per_part'] == 2, rep['checks']['flow']['hot_spot_grid']
+print('ok hot-spot count is pose-independent:', hg)
+
 # 1b. same with a 0.15 neck: below every proven gauge and everything beyond it depends on it → thickness FAIL
 rep, _ = analyse(dumbbell(0.15), kind='pendant', scale=1.0, max_points=400_000)
 th = rep['checks']['thickness']
