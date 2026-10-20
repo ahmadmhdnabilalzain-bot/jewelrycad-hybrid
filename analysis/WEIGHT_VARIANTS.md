@@ -17,9 +17,10 @@ lightest about Y g", and then exact grams from the mesh.
   and 10 designer-only files) × 4 karats. That includes the whole complex set of ledger #48: **mermaid, panther,
   dragon, sunflower**. `holdout_targets.zip` was never downloaded.
 - **Every delivered version went through `engine/castability.py`.** There are **0 castability regressions** in
-  the 320 delivered versions (40 files × 4 karats × 2 versions). A candidate that castability rated worse than the
-  designer file was rejected automatically: the 22k dragon recommended scoop added a print failure, so the
-  as-built metal was delivered instead.
+  the 320 delivered versions (40 files × 4 karats × 2 versions), all scored by main's castability.py (#80: FAIL
+  only beyond every production-proven designer file). On that castability.py, 39 of the 40 designer files rate
+  PASS or WARN, and every version made from them stays PASS or WARN. EE2 fails before lightening and still fails
+  after.
 - **Designer files that were already light stay at their weight** (thin fashion, filigree, lattice, openwork,
   hollow bangles and links, the mermaid and panther open backs). There is nothing safe left to remove there, which
   is what a designer would say.
@@ -85,9 +86,13 @@ to 0.05), and 14k keeps the 18k floor.
 ## 2. Calibration on the 40 training designer files
 
 - **Files:** all 40 (the 29 photo pairs, the mermaid unpacked with `unar`, 10 designer-only files).
-- **Cleaning:** `weight_variants/prepare_data.py` → `engine/repair.py` (`floor=False`). The panther 03 crashes
-  manifold3d inside repair.py (segfault), so it uses castability.py's repair-lite instead, as in
-  CASTABILITY_CALIBRATION.
+- **Cleaning:** `weight_variants/prepare_data.py` → `engine/repair.py` (`floor=False`), as merged on main
+  (#109). It falls back to castability.py's repair-lite if repair.py crashes; on main's repair.py, no file needs
+  that fallback.
+- **Sunflower:** main's repair.py keeps all 2.38 M faces, because decimating would change its genus. At that size
+  both lighten's voxel field and castability.py exhaust 15 GB. So the sunflower runs on the 500 k-face
+  decimation from the previous repair.py (genus 2271, 271.6 mm³ against 271.9 mm³), the same way
+  CASTABILITY_CALIBRATION analysed it decimated. See §6.
 - **Run:** `weight_variants/calibrate_lighten.py` → `lighten.versions()` per karat. It ran in a cloud session
   container (4 vCPU, 15 GB).
 - **Tables:** `weight_variants/report.py`.
@@ -116,30 +121,30 @@ to 0.05), and 14k keeps the 18k floor.
 | adcad323 | solid shared-prong blocks | 4.55 | 4.55 | 4.55 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 15.48 | 15.48 | 12.74 | 17.7% | 17.7% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 9.12 | 9.12 | 7.77 | 14.8% | 14.8% | open_back | warn → warn → warn |
-| **dragon** | solid core 4–5 mm (not hollowed) | 25.05 | 17.89 | 14.83 | 17.1% | 40.8% | open_back | fail → fail → fail |
-| **panther** | open back channel 1.5–2.0 | 15.14 | 15.14 | 14.67 | 3.1% | 3.1% | open_back | warn → warn → warn |
+| **dragon** | solid core 4–5 mm (not hollowed) | 25.04 | 17.88 | 14.83 | 17.0% | 40.8% | open_back | warn → warn → warn |
+| **panther** | open back channel 1.5–2.0 | 15.26 | 15.26 | 14.87 | 2.5% | 2.5% | open_back | warn → warn → warn |
 | pavedome | hollow tile boxes on a 0.6 liner | 6.41 | 6.41 | 6.41 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 8.61 | 8.61 | 8.61 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| **sunflower** | openwork filigree | 4.21 | 4.21 | 4.21 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| scrollband | solid wall 0.75–1.4 | 8.62 | 8.62 | 8.62 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| **sunflower** | openwork filigree | 4.21 | 4.21 | 4.21 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 10.77 | 10.77 | 10.72 | 0.4% | 0.4% | open_back | warn → warn → warn |
-| crossrod | solid Ø2 rods | 21.25 | 21.25 | 21.19 | 0.3% | 0.3% | open_back | warn → warn → warn |
+| crossrod | solid Ø2 rods | 21.31 | 21.31 | 21.28 | 0.1% | 0.1% | open_back | warn → warn → warn |
 | earring122 | filigree lace | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 10.11 | 10.11 | 10.11 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| glbr0013 | open-gallery line links | 10.11 | 10.11 | 10.11 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0020 | open frames | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0031 | open-seat tennis links | 30.86 | 30.86 | 30.82 | 0.1% | 0.1% | open_back | warn → warn → warn |
 | gpd0006 | openwork head, open back | 1.14 | 1.14 | 1.14 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| neck10010 | open back | 1.57 | 1.57 | 1.57 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_011 | filigree cocktail | 13.78 | 13.78 | 13.78 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_5_7 | lattice dome | 7.07 | 7.07 | 7.07 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.57 | 1.57 | 1.57 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_011 | filigree cocktail | 13.81 | 13.81 | 13.81 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 7.09 | 7.09 | 7.09 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_takim6r | filigree | 4.76 | 4.76 | 4.76 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_1kocanli | filigree | 4.12 | 4.12 | 4.12 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 10.57 | 10.57 | 10.57 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_20 | hollow heads, hollow vented link | 10.57 | 10.57 | 10.57 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_50 | pavé plates 0.40 | 13.52 | 13.52 | 13.52 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_51 | pavé plates 0.40 | 13.82 | 13.82 | 13.82 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_91 | hollow vented links + rails | 55.19 | 55.19 | 55.19 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_ee1 | hollow bangle, open wrist side | 16.19 | 16.19 | 16.19 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 15.51 | 15.51 | 15.51 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_takim6 | filigree cuff | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 16.25 | 16.25 | 16.25 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee2 | hollow bangle, open wrist side | 15.58 | 15.58 | 15.58 | 0.0% | 0.0% | — (nothing safe to remove) | fail → warn → warn |
+| d_takim6 | filigree cuff | 17.88 | 17.88 | 17.88 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### 21k: grams per file, % saved, castability verdicts
 
@@ -161,30 +166,30 @@ to 0.05), and 14k keeps the 18k floor.
 | adcad323 | solid shared-prong blocks | 5.01 | 5.01 | 5.01 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 17.03 | 17.03 | 15.10 | 11.3% | 11.3% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 10.04 | 10.04 | 9.07 | 9.7% | 9.7% | open_back | warn → warn → warn |
-| **dragon** | solid core 4–5 mm (not hollowed) | 27.57 | 21.44 | 18.40 | 14.1% | 33.3% | open_back | fail → fail → fail |
-| **panther** | open back channel 1.5–2.0 | 16.66 | 16.66 | 16.36 | 1.8% | 1.8% | open_back | warn → warn → warn |
+| **dragon** | solid core 4–5 mm (not hollowed) | 27.56 | 21.42 | 18.42 | 14.0% | 33.2% | open_back | warn → warn → warn |
+| **panther** | open back channel 1.5–2.0 | 16.79 | 16.79 | 16.67 | 0.7% | 0.7% | open_back | warn → warn → warn |
 | pavedome | hollow tile boxes on a 0.6 liner | 7.06 | 7.06 | 7.06 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 9.48 | 9.48 | 9.48 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| **sunflower** | openwork filigree | 4.63 | 4.63 | 4.63 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| scrollband | solid wall 0.75–1.4 | 9.49 | 9.49 | 9.49 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| **sunflower** | openwork filigree | 4.63 | 4.63 | 4.63 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 11.85 | 11.85 | 11.83 | 0.2% | 0.2% | open_back | warn → warn → warn |
-| crossrod | solid Ø2 rods | 23.39 | 23.39 | 23.39 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| crossrod | solid Ø2 rods | 23.46 | 23.46 | 23.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | earring122 | filigree lace | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 11.13 | 11.13 | 11.13 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail (SOFT_KARAT) → fail (SOFT_KARAT) |
+| glbr0013 | open-gallery line links | 11.13 | 11.13 | 11.13 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | glbr0020 | open frames | 3.90 | 3.90 | 3.90 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0031 | open-seat tennis links | 33.96 | 33.96 | 33.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | gpd0006 | openwork head, open back | 1.26 | 1.26 | 1.26 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| neck10010 | open back | 1.73 | 1.73 | 1.73 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_011 | filigree cocktail | 15.17 | 15.17 | 15.17 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_5_7 | lattice dome | 7.78 | 7.78 | 7.78 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.73 | 1.73 | 1.73 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_011 | filigree cocktail | 15.20 | 15.20 | 15.20 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 7.80 | 7.80 | 7.80 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_takim6r | filigree | 5.24 | 5.24 | 5.24 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_1kocanli | filigree | 4.53 | 4.53 | 4.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 11.64 | 11.64 | 11.64 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_20 | hollow heads, hollow vented link | 11.64 | 11.64 | 11.64 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_50 | pavé plates 0.40 | 14.88 | 14.88 | 14.88 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_51 | pavé plates 0.40 | 15.21 | 15.21 | 15.21 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_91 | hollow vented links + rails | 60.74 | 60.74 | 60.74 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| d_ee1 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 17.07 | 17.07 | 17.07 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_takim6 | filigree cuff | 19.61 | 19.61 | 19.61 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 17.89 | 17.89 | 17.89 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee2 | hollow bangle, open wrist side | 17.14 | 17.14 | 17.14 | 0.0% | 0.0% | — (nothing safe to remove) | fail → warn → warn |
+| d_takim6 | filigree cuff | 19.68 | 19.68 | 19.68 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### 22k: grams per file, % saved, castability verdicts
 
@@ -206,30 +211,30 @@ to 0.05), and 14k keeps the 18k floor.
 | adcad323 | solid shared-prong blocks | 5.23 | 5.23 | 5.23 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 17.77 | 17.77 | 16.30 | 8.3% | 8.3% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 10.48 | 10.48 | 9.75 | 7.0% | 7.0% | open_back | warn → warn → warn |
-| **dragon** | solid core 4–5 mm (not hollowed) | 28.77 | 28.77 | 20.31 | 29.4% | 29.4% | open_back | fail → fail → fail |
-| **panther** | open back channel 1.5–2.0 | 17.38 | 17.38 | 17.16 | 1.3% | 1.3% | open_back | warn → warn → warn |
+| **dragon** | solid core 4–5 mm (not hollowed) | 28.75 | 23.20 | 20.31 | 12.4% | 29.4% | open_back | warn → warn → warn |
+| **panther** | open back channel 1.5–2.0 | 17.52 | 17.52 | 17.48 | 0.3% | 0.3% | open_back | warn → warn → warn |
 | pavedome | hollow tile boxes on a 0.6 liner | 7.36 | 7.36 | 7.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 9.89 | 9.89 | 9.89 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| **sunflower** | openwork filigree | 4.84 | 4.84 | 4.84 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| scrollband | solid wall 0.75–1.4 | 9.90 | 9.90 | 9.90 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| **sunflower** | openwork filigree | 4.84 | 4.84 | 4.84 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 12.36 | 12.36 | 12.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| crossrod | solid Ø2 rods | 24.40 | 24.40 | 24.40 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| crossrod | solid Ø2 rods | 24.48 | 24.48 | 24.48 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | earring122 | filigree lace | 1.92 | 1.92 | 1.92 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail (SOFT_KARAT) → fail (SOFT_KARAT) |
+| glbr0013 | open-gallery line links | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | glbr0020 | open frames | 4.07 | 4.07 | 4.07 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0031 | open-seat tennis links | 35.44 | 35.44 | 35.44 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | gpd0006 | openwork head, open back | 1.31 | 1.31 | 1.31 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| neck10010 | open back | 1.80 | 1.80 | 1.80 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_011 | filigree cocktail | 15.83 | 15.83 | 15.83 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_5_7 | lattice dome | 8.12 | 8.12 | 8.12 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.80 | 1.80 | 1.80 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_011 | filigree cocktail | 15.86 | 15.86 | 15.86 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 8.14 | 8.14 | 8.14 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_takim6r | filigree | 5.46 | 5.46 | 5.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_1kocanli | filigree | 4.73 | 4.73 | 4.73 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 12.14 | 12.14 | 12.14 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_20 | hollow heads, hollow vented link | 12.14 | 12.14 | 12.14 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_50 | pavé plates 0.40 | 15.52 | 15.52 | 15.52 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_51 | pavé plates 0.40 | 15.87 | 15.87 | 15.87 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_91 | hollow vented links + rails | 63.37 | 63.37 | 63.37 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| d_ee1 | hollow bangle, open wrist side | 18.59 | 18.59 | 18.59 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_takim6 | filigree cuff | 20.46 | 20.46 | 20.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 18.66 | 18.66 | 18.66 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee2 | hollow bangle, open wrist side | 17.89 | 17.89 | 17.89 | 0.0% | 0.0% | — (nothing safe to remove) | fail → warn → warn |
+| d_takim6 | filigree cuff | 20.53 | 20.53 | 20.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### 14k: grams per file, % saved, castability verdicts
 
@@ -251,39 +256,39 @@ to 0.05), and 14k keeps the 18k floor.
 | adcad323 | solid shared-prong blocks | 3.84 | 3.84 | 3.84 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 13.05 | 13.05 | 10.74 | 17.7% | 17.7% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 7.69 | 7.69 | 6.55 | 14.8% | 14.8% | open_back | warn → warn → warn |
-| **dragon** | solid core 4–5 mm (not hollowed) | 21.12 | 15.09 | 12.50 | 17.1% | 40.8% | open_back | fail → fail → fail |
-| **panther** | open back channel 1.5–2.0 | 12.77 | 12.77 | 12.37 | 3.1% | 3.1% | open_back | warn → warn → warn |
+| **dragon** | solid core 4–5 mm (not hollowed) | 21.11 | 15.08 | 12.51 | 17.0% | 40.8% | open_back | warn → warn → warn |
+| **panther** | open back channel 1.5–2.0 | 12.86 | 12.86 | 12.54 | 2.5% | 2.5% | open_back | warn → warn → warn |
 | pavedome | hollow tile boxes on a 0.6 liner | 5.41 | 5.41 | 5.41 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 7.26 | 7.26 | 7.26 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| **sunflower** | openwork filigree | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| scrollband | solid wall 0.75–1.4 | 7.27 | 7.27 | 7.27 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| **sunflower** | openwork filigree | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 9.08 | 9.08 | 9.04 | 0.4% | 0.4% | open_back | warn → warn → warn |
-| crossrod | solid Ø2 rods | 17.92 | 17.92 | 17.87 | 0.3% | 0.3% | open_back | warn → warn → warn |
+| crossrod | solid Ø2 rods | 17.97 | 17.97 | 17.95 | 0.1% | 0.1% | open_back | warn → warn → warn |
 | earring122 | filigree lace | 1.41 | 1.41 | 1.41 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 8.53 | 8.53 | 8.53 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| glbr0013 | open-gallery line links | 8.53 | 8.53 | 8.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0020 | open frames | 2.99 | 2.99 | 2.99 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0031 | open-seat tennis links | 26.02 | 26.02 | 25.99 | 0.1% | 0.1% | open_back | warn → warn → warn |
 | gpd0006 | openwork head, open back | 0.96 | 0.96 | 0.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| neck10010 | open back | 1.33 | 1.33 | 1.33 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_011 | filigree cocktail | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_5_7 | lattice dome | 5.96 | 5.96 | 5.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.33 | 1.33 | 1.33 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_011 | filigree cocktail | 11.65 | 11.65 | 11.65 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 5.97 | 5.97 | 5.97 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_takim6r | filigree | 4.01 | 4.01 | 4.01 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_1kocanli | filigree | 3.47 | 3.47 | 3.47 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 8.92 | 8.92 | 8.92 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_20 | hollow heads, hollow vented link | 8.92 | 8.92 | 8.92 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_50 | pavé plates 0.40 | 11.40 | 11.40 | 11.40 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_51 | pavé plates 0.40 | 11.65 | 11.65 | 11.65 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_91 | hollow vented links + rails | 46.53 | 46.53 | 46.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
-| d_ee1 | hollow bangle, open wrist side | 13.65 | 13.65 | 13.65 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 13.08 | 13.08 | 13.08 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
-| d_takim6 | filigree cuff | 15.03 | 15.03 | 15.03 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 13.70 | 13.70 | 13.70 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_ee2 | hollow bangle, open wrist side | 13.13 | 13.13 | 13.13 | 0.0% | 0.0% | — (nothing safe to remove) | fail → warn → warn |
+| d_takim6 | filigree cuff | 15.07 | 15.07 | 15.07 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### Summary per karat
 
 | karat | files | mean saved vs designer file | max saved | castability regressions delivered | designer files that already fail castability |
 |---|---|---|---|---|---|
-| 18k | 40 | 2.3% | 40.8% | 0 | 7 |
-| 21k | 40 | 1.6% | 33.3% | 0 | 7 |
-| 22k | 40 | 1.1% | 29.4% | 0 | 7 |
-| 14k | 40 | 2.3% | 40.8% | 0 | 7 |
+| 18k | 40 | 2.2% | 40.8% | 0 | 1 |
+| 21k | 40 | 1.5% | 33.2% | 0 | 1 |
+| 22k | 40 | 1.1% | 29.4% | 0 | 1 |
+| 14k | 40 | 2.2% | 40.8% | 0 | 1 |
 
 
 
@@ -318,7 +323,7 @@ from the back, gives 1.5 % at 18k.
 | Stark | −17.7 % | −11.3 % | −8.3 % | −17.7 % |
 | R46 | −14.8 % | −9.7 % | −7.0 % | −14.8 % |
 | ring021 | −12.0 % | −6.5 % | 0 % | −12.0 % |
-| **dragon** (vs designer) | −40.8 % | −33.3 % | −29.4 % | −40.8 % |
+| **dragon** (vs designer) | −40.8 % | −33.2 % | −29.4 % | −40.8 % |
 
 At 22k, ring021's 3.4 × 2.1 shank has no metal left above the 0.85 wall + 1.4 rails, so its lightest = its
 recommended. The karat floors are the reason, not a failure.
@@ -328,9 +333,9 @@ recommended. The karat floors are the reason, not a failure.
 | piece | what the designer built | result |
 |---|---|---|
 | **mermaid** | open back under all the pavé and the centre stone, rails, a solid bottom sizing segment (pairs/mermaid.md) | 10.77 → 10.72 g at 18k (−0.4 %). The engine finds the same construction and only trims the last scraps. Castability WARN, as in the designer file |
-| **panther** | open back channel 1.5–2.0 deep, rails 1.0–1.6 | −3.1 % at 18k: the channel is deepened to the 0.6 wall. WARN → WARN |
-| **dragon** | solid 4–5 mm core under a 0.3 scale skin | −29 % (recommended) and −41 % (lightest) at 18k. The designer file already fails castability (scale-skin fins 0.12–0.14, 17 hot-spot feeders: CASTABILITY_CALIBRATION §3). Lightening adds no failing check. At 22k the recommended scoop added a print failure, so the gate delivered the metal as built; the lightest candidate passed the gate |
-| **sunflower** | openwork filigree | unchanged (already the lightest build). The designer file already fails thickness (lace webs 0.115–0.159); that is a thicken job for repair, not for lighten |
+| **panther** | open back channel 1.5–2.0 deep, rails 1.0–1.6 | −2.5 % at 18k (−0.7 % at 21k, −0.3 % at 22k): the channel is deepened to the karat wall. WARN → WARN → WARN |
+| **dragon** | solid 4–5 mm core under a 0.3 scale skin | 18k: 25.0 → 17.9 g recommended (−29 %) → 14.8 g lightest (−41 %). 22k: 28.8 → 23.2 → 20.3 g. WARN in the designer file and in every version. On the pre-#80 castability.py the dragon FAILed (scale-skin fins 0.12–0.14, 17 hot-spot feeders). There the gate rejected the 22k recommended scoop for a new print failure and delivered the metal as built, which shows the gate works |
+| **sunflower** | openwork filigree (genus ≈ 2,300) | unchanged in every karat (already the lightest build). WARN → WARN → WARN. Run on the 500 k-face decimation (§2) |
 
 ![mermaid](weight_variants/img/mermaid.png)
 
@@ -339,7 +344,7 @@ recommended. The karat floors are the reason, not a failure.
 | | |
 |---|---|
 | ![panther](weight_variants/img/panther.png) | ![sunflower](weight_variants/img/sunflower.png) |
-| panther: already open-backed, 3 % more | sunflower: filigree, nothing to remove |
+| panther: already open-backed, 2.5 % more | sunflower: filigree, nothing to remove |
 | ![stark](weight_variants/img/stark.png) | ![ring021](weight_variants/img/ring021.png) |
 | Stark: deeper back, −18 % | ring021: U-channel, sizing segment kept, −12 % |
 | ![r46](weight_variants/img/r46.png) | ![rg112](weight_variants/img/rg112.png) |
@@ -350,21 +355,22 @@ Each image shows, from left to right, the designer file, the recommended version
 - **Middle row:** the back, the concealed side, where the metal is removed.
 - **Bottom row:** sections, with the removed metal in red.
 
-**5. Castability.**
-- No delivered version is worse than its designer file, at any karat.
-- The 7 designer files that fail castability fail it before lightening too. These are the dragon, the sunflower,
-  EE1, EE2, 20, GLBR-0013 and 12#10010P. They are the real violations that CASTABILITY_CALIBRATION §3 documents:
-  thin webs, clearance under 0.2, and 17 hot-spot feeders on the dragon. Fixing them is `engine/repair.py`'s job (thicken,
-  add clearance), so lighten leaves those faults as they are.
-- A few versions read *better* than the input, for example rg173 WARN → PASS. Dropping the debris specks of the
-  repaired file removes a flow warning.
+**5. Castability** (main's castability.py, #80: FAIL only beyond every production-proven designer file).
+- No delivered version is worse than its designer file, at any karat (`castability_regression` in every row of
+  `lighten_results.jsonl`).
+- 39 of the 40 designer files rate PASS or WARN, and every version made from them stays PASS or WARN.
+- **EE2** fails print in the designer file (filigree scallop webs) and in both versions. Thickening those webs is
+  `engine/repair.py`'s job, so lighten leaves that fault as it is.
+- A few versions read *better* than the input, for example rg173 WARN → PASS and ring021 21k WARN → PASS.
+  Dropping the debris specks of the repaired file, or the thinned shank mass, removes a flow warning.
+- SOFT_KARAT warnings (21k/22k) are named in the tables. They come from the designer's own prongs and shank,
+  which lightening does not touch.
 
 
 ## 4. Early estimate from the photo (before any 3D)
 
 **Inputs and truth:**
-- **Input:** the **blind** photo readings recorded in PR #30 (`analysis/understanding/readings.json` on its
-  branch), read from the photos only, plus the size the designer built.
+- **Input:** the **blind** photo readings of Phase 2 (`analysis/understanding/readings.json`, PR #30), read from the photos only, plus the size the designer built.
 - **Size:**
   - Rings: the ID from the pair files, or from GROUP_figurative for the figurative rings (the mermaid's comes from
     pairs/mermaid.json, 16.56).
@@ -429,25 +435,25 @@ Example quote (very wide signet at US 7, `weight.quote_text(weight.estimate(spec
 | rg193 | ring.fashion.motif | light | 17.16 (inscribed bore) | 1.67 | 1.47 | -12% | 1.67 | 1.47 | -12% |
 | rg230 | ring.fashion.wire | light | 17.11 (inscribed bore) | 1.23 | 1.53 | +24% | 1.23 | 1.53 | +24% |
 | ring008 | ring.cocktail | light | 18.53 (pair json) | 1.36 | 2.98 | +120% | 1.36 | 2.98 | +120% |
-| ring021 | ring.solitaire | solid | 19.81 (pair json) | 8.36 | 5.31 | -36% | 7.35 | 5.06 | -31% |
-| rg112 | ring.signet | solid | 18.16 (pair json) | 7.16 | 9.01 | +26% | 7.05 | 8.58 | +22% |
+| ring021 | ring.solitaire | solid | 19.81 (pair json) | 8.36 | 5.32 | -36% | 7.35 | 5.07 | -31% |
+| rg112 | ring.signet | solid | 18.16 (pair json) | 7.16 | 9.02 | +26% | 7.05 | 8.60 | +22% |
 | fivestone | ring.five_stone | light | 17.33 (pair json) | 3.64 | 2.66 | -27% | 3.64 | 2.66 | -27% |
-| adcad323 | ring.eternity.half | solid | 18.15 (pair json) | 4.55 | 5.12 | +12% | 4.55 | 4.87 | +7% |
-| stark | ring.signet.mens | solid | 19.47 (pair json) | 15.48 | 8.88 | -43% | 12.74 | 8.45 | -34% |
-| r46 | ring.cocktail | solid | 17.99 (pair json) | 9.12 | 8.66 | -5% | 7.77 | 8.24 | +6% |
-| dragon | ring.signet | solid | 17.32 (GROUP_figurative) | 17.89 | 5.95 | -67% | 14.83 | 5.67 | -62% |
-| mermaid | ring.figurative | solid | 16.56 (GROUP_figurative) | 10.77 | 4.26 | -60% | 10.72 | 4.06 | -62% |
-| panther | ring.figurative | solid | 18.97 (GROUP_figurative) | 15.14 | 8.64 | -43% | 14.67 | 8.23 | -44% |
+| adcad323 | ring.eternity.half | solid | 18.15 (pair json) | 4.55 | 5.12 | +12% | 4.55 | 4.88 | +7% |
+| stark | ring.signet.mens | solid | 19.47 (pair json) | 15.48 | 8.89 | -43% | 12.74 | 8.47 | -34% |
+| r46 | ring.cocktail | solid | 17.99 (pair json) | 9.12 | 8.67 | -5% | 7.77 | 8.26 | +6% |
+| dragon | ring.signet | solid | 17.32 (GROUP_figurative) | 17.88 | 5.96 | -67% | 14.83 | 5.68 | -62% |
+| mermaid | ring.figurative | solid | 16.56 (GROUP_figurative) | 10.77 | 4.27 | -60% | 10.72 | 4.07 | -62% |
+| panther | ring.figurative | solid | 18.97 (GROUP_figurative) | 15.26 | 8.64 | -43% | 14.87 | 8.24 | -45% |
 | pavedome | ring.cocktail.dome | light | 16.56 (GROUP_figurative) | 6.41 | 2.29 | -64% | 6.41 | 2.29 | -64% |
-| scrollband | ring.band.wide | solid | 18.94 (GROUP_figurative) | 8.61 | 18.83 | +119% | 8.61 | 17.92 | +108% |
-| sunflower | ring.figurative | light | 18.93 (GROUP_figurative) | 4.21 | 10.93 | +160% | 4.21 | 10.93 | +160% |
-| crossrod | pendant.geometric | solid | 29.55 (largest dimension) | 21.25 | 3.96 | -81% | 21.19 | 3.77 | -82% |
-| earring122 | earring.drop | light | 31.22 (largest dimension) | 1.67 | 11.50 | +587% | 1.67 | 11.50 | +587% |
-| glbr0013 | bracelet.line.bar_link | solid | 180.0 (standard length (assumed)) | 10.11 | 22.09 | +118% | 10.11 | 21.03 | +108% |
+| scrollband | ring.band.wide | solid | 18.94 (GROUP_figurative) | 8.62 | 18.85 | +119% | 8.62 | 17.96 | +108% |
+| sunflower | ring.figurative | light | 18.93 (GROUP_figurative) | 4.21 | 10.94 | +160% | 4.21 | 10.94 | +160% |
+| crossrod | pendant.geometric | solid | 29.55 (largest dimension) | 21.31 | 3.96 | -81% | 21.28 | 3.78 | -82% |
+| earring122 | earring.drop | light | 31.22 (largest dimension) | 1.67 | 11.51 | +588% | 1.67 | 11.51 | +588% |
+| glbr0013 | bracelet.line.bar_link | solid | 180.0 (standard length (assumed)) | 10.11 | 22.09 | +118% | 10.11 | 21.05 | +108% |
 | glbr0020 | bracelet.station | solid | 60.21 (largest dimension) | 3.55 | 3.55 | +0% | 3.55 | 3.38 | -5% |
-| glbr0031 | bracelet.tennis | solid | 180.0 (standard length (assumed)) | 30.86 | 14.13 | -54% | 30.82 | 13.45 | -56% |
-| gpd0006 | pendant.solitaire | solid | 10.96 (largest dimension) | 1.14 | 0.20 | -83% | 1.14 | 0.19 | -84% |
-| neck10010 | pendant.charm.key | light | 27.49 (largest dimension) | 1.57 | 7.06 | +349% | 1.57 | 7.06 | +349% |
+| glbr0031 | bracelet.tennis | solid | 180.0 (standard length (assumed)) | 30.86 | 14.13 | -54% | 30.82 | 13.46 | -56% |
+| gpd0006 | pendant.solitaire | solid | 10.96 (largest dimension) | 1.14 | 0.20 | -83% | 1.14 | 0.19 | -83% |
+| neck10010 | pendant.charm.key | light | 27.49 (largest dimension) | 1.57 | 7.07 | +350% | 1.57 | 7.07 | +350% |
 
 ## 5. Exact weights from meshes
 
@@ -469,8 +475,11 @@ in `alloys_gold.csv`. They are not duplicated in the engine:
 
 ## 6. Limits and follow-ups
 
-- **Castability is not made worse; it is not repaired either.** The 7 designer files that already FAIL keep their
-  failure. Thickening webs and adding clearance belongs to `engine/repair.py`.
+- **Castability is not made worse; it is not repaired either.** EE2, which already FAILs, keeps its failure.
+  Thickening webs belongs to `engine/repair.py`.
+- **Very large meshes.** A mesh above ~1 M faces exhausts 15 GB in lighten's voxel field and in castability.py.
+  The full 2.38 M-face sunflower from main's repair.py is one; the calibration used a 500 k-face decimation.
+  Follow-up: lighten builds its distance field from a decimated copy and cuts the full mesh.
 - **Bracelet 91 (197 mm)** has long, thin rail triangles. Its surface seeds are thinned to one per 0.025 mm cell
   (183 M → 5 M points, 10 GB → 1.7 GB, `lighten._surface_points`). The other 39 files stay below the 20 M-point
   threshold and are computed without thinning.
@@ -486,8 +495,7 @@ in `alloys_gold.csv`. They are not duplicated in the engine:
 # release training-data-v1 (never blind-holdout-v1/holdout_targets.zip); the mermaid .rar unpacked with unar
 uv run python analysis/weight_variants/prepare_data.py <data_dir> <repaired>                 # cleaned STLs
 WORKERS=2 uv run python analysis/weight_variants/calibrate_lighten.py <repaired> <out>       # all karats
-git show origin/claude/busy-faraday-zzemms:analysis/understanding/readings.json > readings.json   # PR #30
-uv run python analysis/weight_variants/calibrate_estimate.py readings.json <out> <repaired>
+uv run python analysis/weight_variants/calibrate_estimate.py analysis/understanding/readings.json <out> <repaired>
 uv run python analysis/weight_variants/report.py <out>                                      # the tables
 uv run python analysis/weight_variants/images.py <repaired> <out> analysis/weight_variants/img <keys...>
 ```
