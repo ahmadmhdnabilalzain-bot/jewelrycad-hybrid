@@ -143,6 +143,10 @@ class StoneGroup:
     # pavé extent edge to edge of the outer stones, in size_ref units: [along] (row), [along, across] (field),
     # optional 3rd value = fill fraction of that rectangle. The count is then derived (engine/stone_count.py)
     field_rel: list[float] | None = None
+    # pavé grid counted by eye (rubric v6, #173): stone rows across the field, and stones in one full row along.
+    # The count is then rows × per_row (× fill); field_rel and the melee size become a cross-check
+    rows: int | None = None
+    per_row: int | None = None
 
 
 @dataclass
@@ -240,7 +244,8 @@ class DesignSpec:
                 "stone_pattern": self.main_stone().arrangement if self.stones else "none",
                 "setting_types": self.setting_types, "motifs": self.motifs,
                 "symmetric": self.symmetry != "none", "openwork": self.openwork,
-                "shank_profile": self.shank.profile if self.shank else None}
+                "shank_profile": self.shank.profile if self.shank else None,
+                "shank_style": self.shank.style if self.shank else None, "techniques": sorted(self.techniques)}
 
 
 def from_dict(d: dict) -> DesignSpec:
@@ -311,6 +316,9 @@ def validate(spec: DesignSpec) -> list[str]:
         if g.field_rel is not None and not (1 <= len(g.field_rel) <= 3 and all(x > 0 for x in g.field_rel)
                                             and (len(g.field_rel) < 3 or g.field_rel[2] <= 1)):
             e.append(f"{w}.field_rel {g.field_rel} must be [along], [along, across] or [along, across, fill<=1]")
+        for k in ("rows", "per_row"):
+            if getattr(g, k) is not None and getattr(g, k) < 1:
+                e.append(f"{w}.{k} must be >= 1")
         if g.setting == "prong" and g.prongs is not None and not 2 <= g.prongs <= 12:
             e.append(f"{w}.prongs {g.prongs} outside 2..12")
     if spec.shank:
@@ -439,7 +447,9 @@ def json_schema() -> dict:
         "size_mm_est": {"anyOf": [{"type": "number"}, {"type": "null"}]},
         "setting_detail": {"anyOf": [{"type": "string"}, {"type": "null"}]},
         "prongs": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "colour": {"type": "string"},
-        "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]}})
+        "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]},
+        "rows": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "per_row": {"anyOf": [{"type": "integer"}, {"type": "null"}]}})
     return obj({
         "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
                       "subtypes": {"type": "array", "items": {"type": "string"}}}),

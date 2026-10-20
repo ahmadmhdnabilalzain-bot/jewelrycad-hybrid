@@ -1,0 +1,1015 @@
+{
+ "summary": {
+  "rings": {
+   "n": 22,
+   "ridge": 1.0,
+   "coef": [
+    2.3399,
+    1.0,
+    0.5512,
+    -0.6164
+   ],
+   "features": [
+    "1",
+    "log_id",
+    "width",
+    "openwork"
+   ],
+   "loo_median_abs_pct": 35.6,
+   "loo_p90_abs_pct": 144.7,
+   "baseline_size_only_median_abs_pct": 67.3,
+   "band_log": [
+    -0.786,
+    0.89
+   ],
+   "within_band": 0.7272727272727273
+  },
+  "nonrings": {
+   "n_pendant_earring": 4,
+   "n_line_bracelet": 2,
+   "n_station": 1,
+   "pendant_k": 0.01508,
+   "bracelet_c": 0.17712,
+   "station_mm3": 228.87,
+   "band_log_abs": 1.839,
+   "loo_abs_pct": [
+    437.9,
+    85.5,
+    475.0,
+    77.8,
+    54.2,
+    118.4
+   ]
+  },
+  "saving": {
+   "solid": {
+    "n": 14,
+    "18k": {
+     "mean": 0.047,
+     "max": 0.177
+    },
+    "21k": {
+     "mean": 0.03,
+     "max": 0.14
+    },
+    "22k": {
+     "mean": 0.02,
+     "max": 0.124
+    },
+    "14k": {
+     "mean": 0.047,
+     "max": 0.177
+    }
+   },
+   "light": {
+    "n": 15,
+    "18k": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "21k": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "22k": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "14k": {
+     "mean": 0.0,
+     "max": 0.0
+    }
+   }
+  }
+ },
+ "pairs": [
+  {
+   "key": "rg154",
+   "type": "ring.fashion.motif",
+   "class": "light",
+   "size_mm": 17.01,
+   "size_src": "inscribed bore",
+   "designer_mm3": 103.3,
+   "rec_mm3": 103.3,
+   "pred_rec_mm3": 94.2,
+   "err_rec_pct": -8.8,
+   "light_18k_mm3": 103.3,
+   "pred_light_18k_mm3": 94.2,
+   "err_light_pct": -8.8,
+   "true_g": {
+    "18k": {
+     "rec": 1.6,
+     "light": 1.6
+    },
+    "21k": {
+     "rec": 1.76,
+     "light": 1.76
+    },
+    "22k": {
+     "rec": 1.84,
+     "light": 1.84
+    },
+    "14k": {
+     "rec": 1.35,
+     "light": 1.35
+    }
+   }
+  },
+  {
+   "key": "rg158",
+   "type": "ring.fashion.motif",
+   "class": "light",
+   "size_mm": 16.64,
+   "size_src": "inscribed bore",
+   "designer_mm3": 110.24,
+   "rec_mm3": 110.24,
+   "pred_rec_mm3": 167.6,
+   "err_rec_pct": 52.0,
+   "light_18k_mm3": 110.24,
+   "pred_light_18k_mm3": 167.6,
+   "err_light_pct": 52.0,
+   "true_g": {
+    "18k": {
+     "rec": 1.71,
+     "light": 1.71
+    },
+    "21k": {
+     "rec": 1.88,
+     "light": 1.88
+    },
+    "22k": {
+     "rec": 1.96,
+     "light": 1.96
+    },
+    "14k": {
+     "rec": 1.44,
+     "light": 1.44
+    }
+   }
+  },
+  {
+   "key": "rg168",
+   "type": "ring.halo",
+   "class": "light",
+   "size_mm": 17.17,
+   "size_src": "inscribed bore",
+   "designer_mm3": 119.63,
+   "rec_mm3": 119.63,
+   "pred_rec_mm3": 172.1,
+   "err_rec_pct": 43.9,
+   "light_18k_mm3": 119.63,
+   "pred_light_18k_mm3": 172.1,
+   "err_light_pct": 43.9,
+   "true_g": {
+    "18k": {
+     "rec": 1.85,
+     "light": 1.85
+    },
+    "21k": {
+     "rec": 2.04,
+     "light": 2.04
+    },
+    "22k": {
+     "rec": 2.13,
+     "light": 2.13
+    },
+    "14k": {
+     "rec": 1.56,
+     "light": 1.56
+    }
+   }
+  },
+  {
+   "key": "rg173",
+   "type": "ring.bypass",
+   "class": "light",
+   "size_mm": 16.88,
+   "size_src": "inscribed bore",
+   "designer_mm3": 85.74,
+   "rec_mm3": 85.74,
+   "pred_rec_mm3": 199.0,
+   "err_rec_pct": 132.1,
+   "light_18k_mm3": 85.74,
+   "pred_light_18k_mm3": 199.0,
+   "err_light_pct": 132.1,
+   "true_g": {
+    "18k": {
+     "rec": 1.33,
+     "light": 1.33
+    },
+    "21k": {
+     "rec": 1.46,
+     "light": 1.46
+    },
+    "22k": {
+     "rec": 1.53,
+     "light": 1.53
+    },
+    "14k": {
+     "rec": 1.12,
+     "light": 1.12
+    }
+   }
+  },
+  {
+   "key": "rg180",
+   "type": "ring.cluster",
+   "class": "light",
+   "size_mm": 17.17,
+   "size_src": "inscribed bore",
+   "designer_mm3": 127.6,
+   "rec_mm3": 127.6,
+   "pred_rec_mm3": 171.1,
+   "err_rec_pct": 34.1,
+   "light_18k_mm3": 127.6,
+   "pred_light_18k_mm3": 171.1,
+   "err_light_pct": 34.1,
+   "true_g": {
+    "18k": {
+     "rec": 1.98,
+     "light": 1.98
+    },
+    "21k": {
+     "rec": 2.18,
+     "light": 2.18
+    },
+    "22k": {
+     "rec": 2.27,
+     "light": 2.27
+    },
+    "14k": {
+     "rec": 1.67,
+     "light": 1.67
+    }
+   }
+  },
+  {
+   "key": "rg188",
+   "type": "ring.cluster",
+   "class": "light",
+   "size_mm": 17.13,
+   "size_src": "inscribed bore",
+   "designer_mm3": 129.93,
+   "rec_mm3": 129.93,
+   "pred_rec_mm3": 188.0,
+   "err_rec_pct": 44.7,
+   "light_18k_mm3": 129.93,
+   "pred_light_18k_mm3": 188.0,
+   "err_light_pct": 44.7,
+   "true_g": {
+    "18k": {
+     "rec": 2.01,
+     "light": 2.01
+    },
+    "21k": {
+     "rec": 2.22,
+     "light": 2.22
+    },
+    "22k": {
+     "rec": 2.31,
+     "light": 2.31
+    },
+    "14k": {
+     "rec": 1.7,
+     "light": 1.7
+    }
+   }
+  },
+  {
+   "key": "rg190",
+   "type": "ring.fashion.wire",
+   "class": "light",
+   "size_mm": 16.53,
+   "size_src": "inscribed bore",
+   "designer_mm3": 95.69,
+   "rec_mm3": 95.69,
+   "pred_rec_mm3": 92.2,
+   "err_rec_pct": -3.7,
+   "light_18k_mm3": 95.69,
+   "pred_light_18k_mm3": 92.2,
+   "err_light_pct": -3.7,
+   "true_g": {
+    "18k": {
+     "rec": 1.48,
+     "light": 1.48
+    },
+    "21k": {
+     "rec": 1.63,
+     "light": 1.63
+    },
+    "22k": {
+     "rec": 1.7,
+     "light": 1.7
+    },
+    "14k": {
+     "rec": 1.25,
+     "light": 1.25
+    }
+   }
+  },
+  {
+   "key": "rg193",
+   "type": "ring.fashion.motif",
+   "class": "light",
+   "size_mm": 17.16,
+   "size_src": "inscribed bore",
+   "designer_mm3": 107.62,
+   "rec_mm3": 107.62,
+   "pred_rec_mm3": 94.6,
+   "err_rec_pct": -12.1,
+   "light_18k_mm3": 107.62,
+   "pred_light_18k_mm3": 94.6,
+   "err_light_pct": -12.1,
+   "true_g": {
+    "18k": {
+     "rec": 1.67,
+     "light": 1.67
+    },
+    "21k": {
+     "rec": 1.84,
+     "light": 1.84
+    },
+    "22k": {
+     "rec": 1.92,
+     "light": 1.92
+    },
+    "14k": {
+     "rec": 1.41,
+     "light": 1.41
+    }
+   }
+  },
+  {
+   "key": "rg230",
+   "type": "ring.fashion.wire",
+   "class": "light",
+   "size_mm": 17.11,
+   "size_src": "inscribed bore",
+   "designer_mm3": 79.52,
+   "rec_mm3": 79.52,
+   "pred_rec_mm3": 98.6,
+   "err_rec_pct": 23.9,
+   "light_18k_mm3": 79.52,
+   "pred_light_18k_mm3": 98.6,
+   "err_light_pct": 23.9,
+   "true_g": {
+    "18k": {
+     "rec": 1.23,
+     "light": 1.23
+    },
+    "21k": {
+     "rec": 1.36,
+     "light": 1.36
+    },
+    "22k": {
+     "rec": 1.42,
+     "light": 1.42
+    },
+    "14k": {
+     "rec": 1.04,
+     "light": 1.04
+    }
+   }
+  },
+  {
+   "key": "ring008",
+   "type": "ring.cocktail",
+   "class": "light",
+   "size_mm": 18.53,
+   "size_src": "pair json",
+   "designer_mm3": 87.68,
+   "rec_mm3": 87.68,
+   "pred_rec_mm3": 192.5,
+   "err_rec_pct": 119.6,
+   "light_18k_mm3": 87.68,
+   "pred_light_18k_mm3": 192.5,
+   "err_light_pct": 119.6,
+   "true_g": {
+    "18k": {
+     "rec": 1.36,
+     "light": 1.36
+    },
+    "21k": {
+     "rec": 1.5,
+     "light": 1.5
+    },
+    "22k": {
+     "rec": 1.56,
+     "light": 1.56
+    },
+    "14k": {
+     "rec": 1.15,
+     "light": 1.15
+    }
+   }
+  },
+  {
+   "key": "ring021",
+   "type": "ring.solitaire",
+   "class": "solid",
+   "size_mm": 19.81,
+   "size_src": "pair json",
+   "designer_mm3": 539.1,
+   "rec_mm3": 539.1,
+   "pred_rec_mm3": 343.2,
+   "err_rec_pct": -36.3,
+   "light_18k_mm3": 474.47,
+   "pred_light_18k_mm3": 327.0,
+   "err_light_pct": -31.1,
+   "true_g": {
+    "18k": {
+     "rec": 8.36,
+     "light": 7.35
+    },
+    "21k": {
+     "rec": 9.2,
+     "light": 8.6
+    },
+    "22k": {
+     "rec": 9.6,
+     "light": 9.6
+    },
+    "14k": {
+     "rec": 7.05,
+     "light": 6.2
+    }
+   }
+  },
+  {
+   "key": "rg112",
+   "type": "ring.signet",
+   "class": "solid",
+   "size_mm": 18.16,
+   "size_src": "pair json",
+   "designer_mm3": 461.72,
+   "rec_mm3": 461.72,
+   "pred_rec_mm3": 582.1,
+   "err_rec_pct": 26.1,
+   "light_18k_mm3": 455.0,
+   "pred_light_18k_mm3": 554.7,
+   "err_light_pct": 21.9,
+   "true_g": {
+    "18k": {
+     "rec": 7.16,
+     "light": 7.05
+    },
+    "21k": {
+     "rec": 7.88,
+     "light": 7.88
+    },
+    "22k": {
+     "rec": 8.22,
+     "light": 8.22
+    },
+    "14k": {
+     "rec": 6.03,
+     "light": 5.95
+    }
+   }
+  },
+  {
+   "key": "fivestone",
+   "type": "ring.five_stone",
+   "class": "light",
+   "size_mm": 17.33,
+   "size_src": "pair json",
+   "designer_mm3": 235.07,
+   "rec_mm3": 235.07,
+   "pred_rec_mm3": 171.5,
+   "err_rec_pct": -27.0,
+   "light_18k_mm3": 235.07,
+   "pred_light_18k_mm3": 171.5,
+   "err_light_pct": -27.0,
+   "true_g": {
+    "18k": {
+     "rec": 3.64,
+     "light": 3.64
+    },
+    "21k": {
+     "rec": 4.01,
+     "light": 4.01
+    },
+    "22k": {
+     "rec": 4.18,
+     "light": 4.18
+    },
+    "14k": {
+     "rec": 3.07,
+     "light": 3.07
+    }
+   }
+  },
+  {
+   "key": "adcad323",
+   "type": "ring.eternity.half",
+   "class": "solid",
+   "size_mm": 18.15,
+   "size_src": "pair json",
+   "designer_mm3": 293.76,
+   "rec_mm3": 293.76,
+   "pred_rec_mm3": 330.3,
+   "err_rec_pct": 12.4,
+   "light_18k_mm3": 293.76,
+   "pred_light_18k_mm3": 314.8,
+   "err_light_pct": 7.2,
+   "true_g": {
+    "18k": {
+     "rec": 4.55,
+     "light": 4.55
+    },
+    "21k": {
+     "rec": 5.01,
+     "light": 5.01
+    },
+    "22k": {
+     "rec": 5.23,
+     "light": 5.23
+    },
+    "14k": {
+     "rec": 3.84,
+     "light": 3.84
+    }
+   }
+  },
+  {
+   "key": "stark",
+   "type": "ring.signet.mens",
+   "class": "solid",
+   "size_mm": 19.47,
+   "size_src": "pair json",
+   "designer_mm3": 998.41,
+   "rec_mm3": 998.41,
+   "pred_rec_mm3": 573.3,
+   "err_rec_pct": -42.6,
+   "light_18k_mm3": 822.09,
+   "pred_light_18k_mm3": 546.3,
+   "err_light_pct": -33.5,
+   "true_g": {
+    "18k": {
+     "rec": 15.48,
+     "light": 12.74
+    },
+    "21k": {
+     "rec": 17.03,
+     "light": 15.1
+    },
+    "22k": {
+     "rec": 17.77,
+     "light": 16.3
+    },
+    "14k": {
+     "rec": 13.05,
+     "light": 10.74
+    }
+   }
+  },
+  {
+   "key": "r46",
+   "type": "ring.cocktail",
+   "class": "solid",
+   "size_mm": 17.99,
+   "size_src": "pair json",
+   "designer_mm3": 588.61,
+   "rec_mm3": 588.61,
+   "pred_rec_mm3": 559.3,
+   "err_rec_pct": -5.0,
+   "light_18k_mm3": 501.24,
+   "pred_light_18k_mm3": 533.0,
+   "err_light_pct": 6.3,
+   "true_g": {
+    "18k": {
+     "rec": 9.12,
+     "light": 7.77
+    },
+    "21k": {
+     "rec": 10.04,
+     "light": 9.07
+    },
+    "22k": {
+     "rec": 10.48,
+     "light": 9.75
+    },
+    "14k": {
+     "rec": 7.69,
+     "light": 6.55
+    }
+   }
+  },
+  {
+   "key": "dragon",
+   "type": "ring.signet",
+   "class": "solid",
+   "size_mm": 17.32,
+   "size_src": "GROUP_figurative",
+   "designer_mm3": 1615.27,
+   "rec_mm3": 1153.58,
+   "pred_rec_mm3": 384.4,
+   "err_rec_pct": -66.7,
+   "light_18k_mm3": 956.99,
+   "pred_light_18k_mm3": 366.3,
+   "err_light_pct": -61.7,
+   "true_g": {
+    "18k": {
+     "rec": 17.88,
+     "light": 14.83
+    },
+    "21k": {
+     "rec": 21.42,
+     "light": 18.42
+    },
+    "22k": {
+     "rec": 23.2,
+     "light": 20.31
+    },
+    "14k": {
+     "rec": 15.08,
+     "light": 12.51
+    }
+   }
+  },
+  {
+   "key": "mermaid",
+   "type": "ring.figurative",
+   "class": "solid",
+   "size_mm": 16.56,
+   "size_src": "GROUP_figurative",
+   "designer_mm3": 694.52,
+   "rec_mm3": 694.52,
+   "pred_rec_mm3": 275.3,
+   "err_rec_pct": -60.4,
+   "light_18k_mm3": 691.41,
+   "pred_light_18k_mm3": 262.4,
+   "err_light_pct": -62.1,
+   "true_g": {
+    "18k": {
+     "rec": 10.77,
+     "light": 10.72
+    },
+    "21k": {
+     "rec": 11.85,
+     "light": 11.83
+    },
+    "22k": {
+     "rec": 12.36,
+     "light": 12.36
+    },
+    "14k": {
+     "rec": 9.08,
+     "light": 9.04
+    }
+   }
+  },
+  {
+   "key": "panther",
+   "type": "ring.figurative",
+   "class": "solid",
+   "size_mm": 18.97,
+   "size_src": "GROUP_figurative",
+   "designer_mm3": 984.25,
+   "rec_mm3": 984.25,
+   "pred_rec_mm3": 557.7,
+   "err_rec_pct": -43.3,
+   "light_18k_mm3": 959.65,
+   "pred_light_18k_mm3": 531.5,
+   "err_light_pct": -44.6,
+   "true_g": {
+    "18k": {
+     "rec": 15.26,
+     "light": 14.87
+    },
+    "21k": {
+     "rec": 16.79,
+     "light": 16.67
+    },
+    "22k": {
+     "rec": 17.52,
+     "light": 17.48
+    },
+    "14k": {
+     "rec": 12.86,
+     "light": 12.54
+    }
+   }
+  },
+  {
+   "key": "pavedome",
+   "type": "ring.cocktail.dome",
+   "class": "light",
+   "size_mm": 16.56,
+   "size_src": "GROUP_figurative",
+   "designer_mm3": 413.74,
+   "rec_mm3": 413.74,
+   "pred_rec_mm3": 147.7,
+   "err_rec_pct": -64.3,
+   "light_18k_mm3": 413.74,
+   "pred_light_18k_mm3": 147.7,
+   "err_light_pct": -64.3,
+   "true_g": {
+    "18k": {
+     "rec": 6.41,
+     "light": 6.41
+    },
+    "21k": {
+     "rec": 7.06,
+     "light": 7.06
+    },
+    "22k": {
+     "rec": 7.36,
+     "light": 7.36
+    },
+    "14k": {
+     "rec": 5.41,
+     "light": 5.41
+    }
+   }
+  },
+  {
+   "key": "scrollband",
+   "type": "ring.band.wide",
+   "class": "solid",
+   "size_mm": 18.94,
+   "size_src": "GROUP_figurative",
+   "designer_mm3": 556.13,
+   "rec_mm3": 556.13,
+   "pred_rec_mm3": 1216.1,
+   "err_rec_pct": 118.7,
+   "light_18k_mm3": 556.13,
+   "pred_light_18k_mm3": 1159.0,
+   "err_light_pct": 108.4,
+   "true_g": {
+    "18k": {
+     "rec": 8.62,
+     "light": 8.62
+    },
+    "21k": {
+     "rec": 9.49,
+     "light": 9.49
+    },
+    "22k": {
+     "rec": 9.9,
+     "light": 9.9
+    },
+    "14k": {
+     "rec": 7.27,
+     "light": 7.27
+    }
+   }
+  },
+  {
+   "key": "sunflower",
+   "type": "ring.figurative",
+   "class": "light",
+   "size_mm": 18.93,
+   "size_src": "GROUP_figurative",
+   "designer_mm3": 271.63,
+   "rec_mm3": 271.63,
+   "pred_rec_mm3": 705.5,
+   "err_rec_pct": 159.7,
+   "light_18k_mm3": 271.63,
+   "pred_light_18k_mm3": 705.5,
+   "err_light_pct": 159.7,
+   "true_g": {
+    "18k": {
+     "rec": 4.21,
+     "light": 4.21
+    },
+    "21k": {
+     "rec": 4.63,
+     "light": 4.63
+    },
+    "22k": {
+     "rec": 4.84,
+     "light": 4.84
+    },
+    "14k": {
+     "rec": 3.55,
+     "light": 3.55
+    }
+   }
+  },
+  {
+   "key": "crossrod",
+   "type": "pendant.geometric",
+   "class": "solid",
+   "size_mm": 29.55,
+   "size_src": "largest dimension",
+   "designer_mm3": 1375.01,
+   "rec_mm3": 1375.01,
+   "pred_rec_mm3": 255.6,
+   "err_rec_pct": -81.4,
+   "light_18k_mm3": 1373.18,
+   "pred_light_18k_mm3": 243.6,
+   "err_light_pct": -82.3,
+   "true_g": {
+    "18k": {
+     "rec": 21.31,
+     "light": 21.28
+    },
+    "21k": {
+     "rec": 23.46,
+     "light": 23.46
+    },
+    "22k": {
+     "rec": 24.48,
+     "light": 24.48
+    },
+    "14k": {
+     "rec": 17.97,
+     "light": 17.95
+    }
+   }
+  },
+  {
+   "key": "earring122",
+   "type": "earring.drop",
+   "class": "light",
+   "size_mm": 31.22,
+   "size_src": "largest dimension",
+   "designer_mm3": 108.03,
+   "rec_mm3": 108.03,
+   "pred_rec_mm3": 742.9,
+   "err_rec_pct": 587.7,
+   "light_18k_mm3": 108.03,
+   "pred_light_18k_mm3": 742.9,
+   "err_light_pct": 587.7,
+   "true_g": {
+    "18k": {
+     "rec": 1.67,
+     "light": 1.67
+    },
+    "21k": {
+     "rec": 1.84,
+     "light": 1.84
+    },
+    "22k": {
+     "rec": 1.92,
+     "light": 1.92
+    },
+    "14k": {
+     "rec": 1.41,
+     "light": 1.41
+    }
+   }
+  },
+  {
+   "key": "glbr0013",
+   "type": "bracelet.line.bar_link",
+   "class": "solid",
+   "size_mm": 180.0,
+   "size_src": "standard length (assumed)",
+   "designer_mm3": 652.55,
+   "rec_mm3": 652.55,
+   "pred_rec_mm3": 1425.3,
+   "err_rec_pct": 118.4,
+   "light_18k_mm3": 652.55,
+   "pred_light_18k_mm3": 1358.3,
+   "err_light_pct": 108.2,
+   "true_g": {
+    "18k": {
+     "rec": 10.11,
+     "light": 10.11
+    },
+    "21k": {
+     "rec": 11.13,
+     "light": 11.13
+    },
+    "22k": {
+     "rec": 11.62,
+     "light": 11.62
+    },
+    "14k": {
+     "rec": 8.53,
+     "light": 8.53
+    }
+   }
+  },
+  {
+   "key": "glbr0020",
+   "type": "bracelet.station",
+   "class": "solid",
+   "size_mm": 60.21,
+   "size_src": "largest dimension",
+   "designer_mm3": 228.87,
+   "rec_mm3": 228.87,
+   "pred_rec_mm3": 228.9,
+   "err_rec_pct": 0.0,
+   "light_18k_mm3": 228.87,
+   "pred_light_18k_mm3": 218.1,
+   "err_light_pct": -4.7,
+   "true_g": {
+    "18k": {
+     "rec": 3.55,
+     "light": 3.55
+    },
+    "21k": {
+     "rec": 3.9,
+     "light": 3.9
+    },
+    "22k": {
+     "rec": 4.07,
+     "light": 4.07
+    },
+    "14k": {
+     "rec": 2.99,
+     "light": 2.99
+    }
+   }
+  },
+  {
+   "key": "glbr0031",
+   "type": "bracelet.tennis",
+   "class": "solid",
+   "size_mm": 180.0,
+   "size_src": "standard length (assumed)",
+   "designer_mm3": 1990.75,
+   "rec_mm3": 1990.75,
+   "pred_rec_mm3": 911.4,
+   "err_rec_pct": -54.2,
+   "light_18k_mm3": 1988.53,
+   "pred_light_18k_mm3": 868.6,
+   "err_light_pct": -56.3,
+   "true_g": {
+    "18k": {
+     "rec": 30.86,
+     "light": 30.82
+    },
+    "21k": {
+     "rec": 33.96,
+     "light": 33.96
+    },
+    "22k": {
+     "rec": 35.44,
+     "light": 35.44
+    },
+    "14k": {
+     "rec": 26.02,
+     "light": 25.99
+    }
+   }
+  },
+  {
+   "key": "gpd0006",
+   "type": "pendant.solitaire",
+   "class": "solid",
+   "size_mm": 10.96,
+   "size_src": "largest dimension",
+   "designer_mm3": 73.78,
+   "rec_mm3": 73.78,
+   "pred_rec_mm3": 12.8,
+   "err_rec_pct": -82.6,
+   "light_18k_mm3": 73.78,
+   "pred_light_18k_mm3": 12.2,
+   "err_light_pct": -83.4,
+   "true_g": {
+    "18k": {
+     "rec": 1.14,
+     "light": 1.14
+    },
+    "21k": {
+     "rec": 1.26,
+     "light": 1.26
+    },
+    "22k": {
+     "rec": 1.31,
+     "light": 1.31
+    },
+    "14k": {
+     "rec": 0.96,
+     "light": 0.96
+    }
+   }
+  },
+  {
+   "key": "neck10010",
+   "type": "pendant.charm.key",
+   "class": "light",
+   "size_mm": 27.49,
+   "size_src": "largest dimension",
+   "designer_mm3": 101.39,
+   "rec_mm3": 101.39,
+   "pred_rec_mm3": 456.0,
+   "err_rec_pct": 349.8,
+   "light_18k_mm3": 101.39,
+   "pred_light_18k_mm3": 456.0,
+   "err_light_pct": 349.8,
+   "true_g": {
+    "18k": {
+     "rec": 1.57,
+     "light": 1.57
+    },
+    "21k": {
+     "rec": 1.73,
+     "light": 1.73
+    },
+    "22k": {
+     "rec": 1.8,
+     "light": 1.8
+    },
+    "14k": {
+     "rec": 1.33,
+     "light": 1.33
+    }
+   }
+  }
+ ]
+}

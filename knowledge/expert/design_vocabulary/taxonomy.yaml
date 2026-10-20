@@ -300,6 +300,7 @@ shanks:
   shank.crossover: {name: Crossover, definition: "Two bands cross over each other at or under the head.", sources: [acsilver.bypass, repo.group_rosegold]}
   shank.shared_prong: {name: Shared-prong, definition: "Neighbouring stones share prongs along the band (eternity style).", sources: [repo.group_classic, gk]}
   shank.wire_bundle: {name: Wire bundle, definition: "Several parallel (often rope) wires form the shank, with or without a liner.", sources: [repo.group_figurative]}
+  shank.figure: {name: Figure as shank, definition: "A sculpted figure (an animal body, a serpent) wraps the finger and is itself the shank; sized by a hidden comfort liner inside it.", sources: [repo.group_figurative]}
 
 heads:
   head.prong_4: {name: 4-prong, definition: "Four prongs; makes a round look slightly squarer.", sources: [gia.settings_vs_styles]}

@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 import trimesh
 
-from repair import (_ok, drop_debris, drop_floor_sheets, find_floor_sheets, is_closed_2manifold, repair,
-                    to_manifold, voxel_or_manifold_remesh, weld)
+from repair import (_ok, decimate_clean, drop_debris, drop_floor_sheets, find_floor_sheets, is_closed_2manifold,
+                    repair, to_manifold, voxel_or_manifold_remesh, weld)
 
 t0 = time.time()
 
@@ -83,6 +83,35 @@ assert is_closed_2manifold(shared)
 assert to_manifold(trimesh.Trimesh(a.vertices, shared, process=False)).status().name == 'NoError'
 assert not is_closed_2manifold(np.vstack([a.faces[:-1], [[0, 0, 1]]]))
 assert _ok(to_manifold(a)) and not _ok(to_manifold(half))
+
+# 7. A closed surface with an edge shared by 4 faces (two parts touching along an edge, as in designer bangle EE1
+#    and the dragon) goes to manifold3d as it is, never to the voxel remesh, which split EE1 into 3 bodies and
+#    left sealed resin pockets in the dragon (issue #105).
+c1 = trimesh.creation.box((1, 1, 1)).apply_translation([0.5, 0.5, 0.5])
+c2 = trimesh.creation.box((1, 1, 1)).apply_translation([1.5, 1.5, 0.5])   # shares the edge x = y = 1
+touch, _ = weld(trimesh.util.concatenate([c1, c2]))
+assert is_closed_2manifold(touch.faces)
+fixed, rep = repair(trimesh.util.concatenate([c1, c2]), floor=False)
+assert rep['path'] == 'manifold-union' and rep['union']['rejected_components'] == 0, rep
+assert abs(rep['volume_mm3'] - 2.0) < 1e-6, rep  # exact: no voxel rounding
+
+# 8. Decimation keeps shells, genus and volume, or is skipped. An unguarded quadric pass closed 150 of EE1's 2182
+#    handles while keeping 1 shell and the volume within 0.4 % (issue #105); a stand-in quadric pass that seals a
+#    Ø0.04 tunnel the same way must be rejected, and manifold3d's simplify, which keeps the tunnel, used instead.
+import fast_simplification
+import manifold3d as m3
+import repair as R
+bored = (m3.Manifold.cube([5, 5, 5], True) - m3.Manifold.cylinder(6, 0.02, 0.02, 8, True)).refine(8)
+sealed = R.from_manifold(m3.Manifold.cube([5, 5, 5], True))
+real_simplify = fast_simplification.simplify
+fast_simplification.simplify = lambda v, f, **kw: (np.asarray(sealed.vertices, np.float32), sealed.faces)
+try:
+    dec, r = decimate_clean(bored, max_faces=500)
+finally:
+    fast_simplification.simplify = real_simplify
+assert bored.genus() == 1 and dec.genus() == 1 and len(dec.decompose()) == 1, (r, dec.genus())
+assert r['decimated'] == 'manifold-simplify' and dec.num_tri() <= 500, r
+assert abs(dec.volume() - bored.volume()) <= 0.005 * bored.volume(), r
 
 dt = time.time() - t0
 print(f'ok in {dt:.1f} s')

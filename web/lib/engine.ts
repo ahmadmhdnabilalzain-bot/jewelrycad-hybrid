@@ -4,6 +4,7 @@
 // - mock:   a built-in fake engine that advances with time, used in dev, the tests and until job.yml exists
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { FINALIZING_MESSAGE } from "./copy";
 import { saveFile } from "./store";
 import type { Analysis, BuildResult, Job, Stage, Variation } from "./types";
 
@@ -68,6 +69,7 @@ export async function dispatch(job: Job, stage: Stage, base: string): Promise<vo
   job.step = "Queued";
   job.error = undefined;
   job.attention = undefined;
+  job.finalizing = undefined;
   if (engineMode() === "mock") {
     job.mock = { stage, startedAt: Date.now(), attempt: job.attempt };
     return;
@@ -108,7 +110,7 @@ export type Callback = {
   job_id: string;
   stage: Stage;
   attempt: number;
-  status: "running" | "done" | "failed" | "needs_attention";
+  status: "running" | "done" | "failed" | "finalizing" | "needs_attention";
   progress?: number;
   step?: string;
   message?: string;
@@ -139,15 +141,47 @@ async function fetchFile(f: CallbackFile): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
-export const NEEDS_ATTENTION_MESSAGE =
-  "We couldn't make this design to our quality standard automatically, so we stopped before making any files. " +
-  "You haven't been charged.";
+export { FINALIZING_MESSAGE };
+
+export const PHOTO_REQUEST_MESSAGE =
+  "Please upload a sharper photo of the piece, from the front, on a plain background. You haven't been charged.";
+
+const DEFAULT_ETA_MINUTES = 240;
+
+/**
+ * The engine is still finishing and verifying the design internally (ledger #50): the customer is never shown a
+ * failure. No files, no payment; a later `done` for the same attempt moves the job to review.
+ */
+function setFinalizing(job: Job, info: { eta_minutes?: unknown; attempts?: unknown }, message?: string) {
+  const eta = typeof info.eta_minutes === "number" && Number.isFinite(info.eta_minutes)
+    ? Math.max(1, Math.min(10080, Math.round(info.eta_minutes)))
+    : DEFAULT_ETA_MINUTES;
+  const now = Date.now();
+  job.status = "finalizing";
+  job.error = undefined;
+  job.attention = undefined;
+  job.build = undefined;
+  job.step = (message || FINALIZING_MESSAGE).slice(0, 400);
+  job.finalizing = {
+    eta_minutes: eta,
+    eta_at: now + eta * 60_000,
+    attempts: typeof info.attempts === "number" ? info.attempts : undefined,
+    since: job.finalizing?.since ?? now,
+  };
+  // the escalation is the engine's now: the mock must not finish this attempt on its own
+  job.mock = undefined;
+}
 
 /** Apply an engine report to the job. Returns false when the report is stale (older attempt). */
 export async function applyCallback(job: Job, cb: Callback): Promise<boolean> {
   if (cb.attempt !== job.attempt || cb.stage !== job.stage) return false;
-  const expected: Record<Stage, Job["status"]> = { analyze: "analyzing", variations: "varying", build: "building" };
-  if (job.status !== expected[cb.stage]) return false;
+  const expected: Record<Stage, Job["status"][]> = {
+    analyze: ["analyzing"],
+    variations: ["varying"],
+    // a build still being finalized keeps accepting reports for the same attempt, above all its later `done`
+    build: ["building", "finalizing"],
+  };
+  if (!expected[cb.stage].includes(job.status)) return false;
 
   if (typeof cb.progress === "number") job.progress = Math.max(0, Math.min(1, cb.progress));
   if (cb.step) job.step = String(cb.step).slice(0, 140);
@@ -157,12 +191,23 @@ export async function applyCallback(job: Job, cb: Callback): Promise<boolean> {
     job.error = cb.message?.slice(0, 400) || "The design engine stopped with an error.";
     return true;
   }
+  if (cb.status === "finalizing") {
+    const fin = ((cb.result ?? {}) as { finalizing?: { eta_minutes?: unknown; attempts?: unknown } }).finalizing ?? {};
+    setFinalizing(job, fin, cb.message);
+    return true;
+  }
   if (cb.status === "needs_attention") {
-    // The engine verified its own result and it did not pass, even after its retries (ENGINE_CONTRACT §2):
-    // no files are kept and the customer is never asked to pay.
-    const na = ((cb.result ?? {}) as { needs_attention?: { reasons?: unknown; attempts?: unknown } }).needs_attention ?? {};
+    const na = ((cb.result ?? {}) as { needs_attention?: { reasons?: unknown; attempts?: unknown; photo?: unknown } })
+      .needs_attention ?? {};
+    if (na.photo !== true) {
+      // a legacy engine's "could not verify": an internal escalation, never a failure for the customer (ledger #50)
+      setFinalizing(job, { attempts: na.attempts });
+      return true;
+    }
+    // the photo is too poor to use (ENGINE_CONTRACT §2): ask for a clearer one; no files, never charged
     job.status = "needs_attention";
-    job.error = cb.message?.slice(0, 400) || NEEDS_ATTENTION_MESSAGE;
+    job.mock = undefined;
+    job.error = cb.message?.slice(0, 400) || PHOTO_REQUEST_MESSAGE;
     job.attention = {
       reasons: (Array.isArray(na.reasons) ? na.reasons : []).map((r) => String(r).slice(0, 200)).slice(0, 8),
       attempts: typeof na.attempts === "number" ? na.attempts : undefined,
@@ -202,13 +247,13 @@ export async function applyCallback(job: Job, cb: Callback): Promise<boolean> {
       return true;
     }
     if (b.checks?.castable === false) {
-      // belt and braces: a build the engine itself marks not castable is never offered for payment
-      job.status = "needs_attention";
-      job.error = NEEDS_ATTENTION_MESSAGE;
-      job.attention = { reasons: (b.checks.notes ?? []).map(String).slice(0, 8) };
+      // belt and braces: a build the engine itself marks not castable is never offered for payment; it stays
+      // with the engine (finalizing) instead of showing the customer a failure
+      setFinalizing(job, {});
       return true;
     }
     job.build = { renders, weights: b.weights, deliverables: b.deliverables ?? {}, checks: b.checks };
+    job.finalizing = undefined;
     job.status = "review";
   }
   return true;

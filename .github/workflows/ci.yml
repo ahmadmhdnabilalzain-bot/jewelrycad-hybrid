@@ -12,8 +12,10 @@ permissions:
 
 jobs:
   self-checks:
-    runs-on: ubicloud-standard-2-ubuntu-2204
-    timeout-minutes: 20
+    runs-on: ubicloud-standard-4-ubuntu-2204
+    # the offline suite reached 15-18 min on 2 cores (2026-10-20, 20 cancelled PR #110), then 28+ min that
+    # evening, so 30 cancelled PRs #163 and others one test before the end; 4 cores and 45 min leave headroom
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

@@ -1,0 +1,3229 @@
+{
+ "rubric_version": 1,
+ "protocol": "blind review sheets (calibrate.py sheets/exit); ordered metal and stones printed on the sheet; key opened only after all judgments were recorded",
+ "judgments": {
+  "R01": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "rose-gold chain pendant, clean high-key studio",
+   "defects": [
+    "chain leaves the frame as in a necklace catalogue shot ;"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R02": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "diagonal z-fighting stripes over the stones and links",
+   "defects": [
+    "z-fighting stripes",
+    "striped shadow"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R03": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "black triangles on the shank and halo",
+   "defects": [
+    "black faces"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R04": {
+   "metal_realism": 4,
+   "gem_realism": 3,
+   "lighting": 4,
+   "background": 2,
+   "framing": 5,
+   "sharpness": 2,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "grainy image, speckled grey background, gems lose crispness",
+   "defects": [
+    "grain/noise over the whole image"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R05": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "black slivers on the shank and loops",
+   "defects": [
+    "black faces"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R06": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "black triangles at the clasp and links",
+   "defects": [
+    "black faces"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R07": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "stripes over the head and shank",
+   "defects": [
+    "z-fighting stripes"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R08": {
+   "metal_realism": 2,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "piece rendered as white metal although rose gold was ordered",
+   "defects": [
+    "wrong metal colour"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R09": {
+   "metal_realism": 4,
+   "gem_realism": 1,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "pavé seats filled with flat metal, stones gone",
+   "defects": [
+    "posterised shadow ; stones missing from their seats",
+    "flat blobs in the seats"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R10": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "black marks on several chain links",
+   "defects": [
+    "black faces"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R11": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 2,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "washed out, no shading or contrast",
+   "defects": [
+    "metal and gems read flat ; flat lighting"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R12": {
+   "metal_realism": 4,
+   "gem_realism": 3,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 1,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "the whole image is out of focus",
+   "defects": [
+    "blur"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R13": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "crisp rose gold twist ring, brilliant halo cluster, soft studio light",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R14": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "a loose gem floats in the top right corner, off the piece",
+   "defects": [
+    "gem outside the piece"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R15": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "crisp, well lit front view, stones bright",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R16": {
+   "metal_realism": 3,
+   "gem_realism": 4,
+   "lighting": 4,
+   "background": 2,
+   "framing": 5,
+   "sharpness": 2,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "strong grain on the metal and background",
+   "defects": [
+    "noise/grain"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R17": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 3,
+   "sharpness": 5,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "a large loose gem floats beside the necklace",
+   "defects": [
+    "gem outside the piece"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R18": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "polished rose gold wave ring, bright cluster, crisp",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R19": {
+   "metal_realism": 4,
+   "gem_realism": 2,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 1,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "heavily blurred, chain and key unreadable",
+   "defects": [
+    "blur"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R20": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "a loose gem in the top right corner",
+   "defects": [
+    "gem outside the piece"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R21": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 1,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "the piece is pushed against the left edge, chain cut off",
+   "defects": [
+    "cropped"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R22": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "stripe pattern over the head and band",
+   "defects": [
+    "z-fighting stripes"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R23": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "rose gold key pendant on chain, crisp, clean white studio",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R24": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "filigree ring, bezel stone, crisp reflections",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R25": {
+   "metal_realism": 4,
+   "gem_realism": 2,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 1,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "out of focus throughout",
+   "defects": [
+    "blur"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R26": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "three-halo bracelet, crisp brilliant stones, clean background",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R27": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 1,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "most of the ring is outside the frame",
+   "defects": [
+    "cropped"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R28": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "mixed-cut tennis bracelet, crisp, bright stones",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R29": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 1,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "half the bracelet is cut off at the left edge",
+   "defects": [
+    "cropped"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R30": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "a loose gem floats at the top right",
+   "defects": [
+    "gem outside the piece"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R31": {
+   "metal_realism": 2,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "rendered as white metal, rose gold was ordered",
+   "defects": [
+    "wrong metal colour"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R32": {
+   "metal_realism": 2,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "rendered as white metal, rose gold was ordered",
+   "defects": [
+    "wrong metal colour"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R33": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 2,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "washed out and flat, blown orange patches, shape barely modelled",
+   "defects": [
+    "flat lighting",
+    "blown highlights"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R34": {
+   "metal_realism": 3,
+   "gem_realism": 1,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "the flower cluster seats are empty metal blobs, posterised shading",
+   "defects": [
+    "stones missing from their seats"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R35": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "flower cluster ring, crisp, bright stones, clean studio",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R36": {
+   "metal_realism": 5,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "loop ring with a bezel stone, crisp polished metal",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R37": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 1,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "ring cut off at the left edge",
+   "defects": [
+    "cropped"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R38": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 2,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "flat, washed-out shading with blown orange edges",
+   "defects": [
+    "flat lighting"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R39": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "knot ring with a stone row, crisp studio render",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R40": {
+   "metal_realism": 3,
+   "gem_realism": 4,
+   "lighting": 4,
+   "background": 2,
+   "framing": 5,
+   "sharpness": 2,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "grain over metal and background",
+   "defects": [
+    "noise/grain"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R41": {
+   "metal_realism": 3,
+   "gem_realism": 1,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "every stone replaced by flat metal shapes, posterised shadow",
+   "defects": [
+    "stones missing from their seats"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R42": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "princess-cut solitaire pendant on chain, crisp",
+   "defects": [
+    "chain leaves the frame as usual for necklaces ;"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R43": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "bypass ring with cluster and bezel stone, crisp studio",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R44": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "princess-cut tennis bracelet, brilliant stones, clean",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R45": {
+   "metal_realism": 3,
+   "gem_realism": 1,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "stone row is flat metal, posterised patches on the band",
+   "defects": [
+    "stones missing from their seats",
+    "posterised shading"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R46": {
+   "metal_realism": 4,
+   "gem_realism": 2,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 1,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "heavily blurred",
+   "defects": [
+    "blur"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R47": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "leaf-head ring, crisp, bright stones",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R48": {
+   "metal_realism": 3,
+   "gem_realism": 4,
+   "lighting": 4,
+   "background": 2,
+   "framing": 5,
+   "sharpness": 2,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "grain over the whole image",
+   "defects": [
+    "noise/grain"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R49": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "double-chain bracelet with mixed cuts, crisp, clean",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R50": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "butterfly ring with pavé outline, polished, crisp",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R51": {
+   "metal_realism": 2,
+   "gem_realism": 4,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "REJECT",
+   "reason": "rendered as white metal, rose gold was ordered",
+   "defects": [
+    "wrong metal colour"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R52": {
+   "metal_realism": 5,
+   "gem_realism": 5,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "cluster ring three-quarter view, crisp polished metal",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R53": {
+   "metal_realism": 3,
+   "gem_realism": 2,
+   "lighting": 4,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 4,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "stripes over the stone and half the chain",
+   "defects": [
+    "z-fighting stripes"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "R54": {
+   "metal_realism": 3,
+   "gem_realism": 3,
+   "lighting": 2,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 4,
+   "verdict": "REJECT",
+   "reason": "washed out, little modelling, hot orange edges",
+   "defects": [
+    "flat lighting"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E01": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "mermaid ring hero: crisp scales and beads, soft studio light",
+   "defects": [
+    "gold a little pale; the empty claw head reads as a semi-mount ; empty claw head (semi-mount)"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E02": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "front view, crisp detail, clean background",
+   "defects": [
+    "empty claw head (semi-mount)"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E03": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "three-quarter view, crisp, well modelled",
+   "defects": [
+    "empty claw head (semi-mount)"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E04": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "side view showing the figure, crisp",
+   "defects": [
+    "empty claw head (semi-mount)"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E05": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "ACCEPTABLE",
+   "reason": "panther hero: the large smooth flank reflects a khaki/olive grey, gold reads a little brassy",
+   "defects": [
+    "metal colour off on the flank"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E06": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "front view, polished gold, crisp head detail",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E07": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "three-quarter view, crisp paws, hot orange in the cavities",
+   "defects": [
+    "small hot spots in cavities"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E08": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 4,
+   "artefacts": 3,
+   "verdict": "ACCEPTABLE",
+   "reason": "top-down view: odd swirl reflections and a visible fold line on the smooth back",
+   "defects": [
+    "faceting/fold line on the smooth back"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E09": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "dragon signet hero, crisp scale texture, clean studio",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E10": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 3,
+   "verdict": "ACCEPTABLE",
+   "reason": "front view: a thin vertical seam line runs down the face",
+   "defects": [
+    "visible vertical seam line"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E11": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "three-quarter view, crisp scales and wing relief",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E12": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "side view, wing relief crisp, clean studio",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E13": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "key pendant front, crisp openwork",
+   "defects": [
+    "light slightly flat",
+    "gold pale ;"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E14": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "key pendant three-quarter, crisp",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E15": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "CATALOGUE",
+   "reason": "key pendant three-quarter, crisp",
+   "defects": [],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E16": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "side view: a jagged dark mark across the polished band of the head (tessellation showing in the reflection) and the flat end faces of the bit render near-black; confirmed on a full-resolution crop",
+   "defects": [
+    "jagged dark reflection on the head band (tessellation)",
+    "near-black flat faces on the key bit"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E17": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "ACCEPTABLE",
+   "reason": "twisted-bar earring: pale beige gold, flat low-contrast light, the bars barely modelled",
+   "defects": [
+    "flat lighting",
+    "pale metal"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E18": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "ACCEPTABLE",
+   "reason": "same, flat and pale",
+   "defects": [
+    "flat lighting",
+    "pale metal"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E19": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "ACCEPTABLE",
+   "reason": "same, flat and pale",
+   "defects": [
+    "flat lighting",
+    "pale metal"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  },
+  "E20": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "verdict": "ACCEPTABLE",
+   "reason": "back view, flat and pale",
+   "defects": [
+    "flat lighting",
+    "pale metal"
+   ],
+   "judge": "claude-session (blind, recorded)"
+  }
+ },
+ "results": [
+  {
+   "id": "R01",
+   "src": "12-10013P-01@R-viwe1.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0296,
+    "clip_high": 0.0,
+    "bg_noise": 0.0002,
+    "object_noise": 0.0228
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "chain leaves the frame as in a necklace catalogue shot ;"
+   ]
+  },
+  {
+   "id": "R02",
+   "src": "GLBR-0013-01@R-viwe4.png",
+   "set": "negative:zfight",
+   "kind": "zfight",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "background noise 0.0205 > 0.02"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1412,
+    "clip_high": 0.0,
+    "bg_noise": 0.0205,
+    "object_noise": 0.0042
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 1
+   },
+   "reasons": [
+    "background noise 0.0205 > 0.02"
+   ]
+  },
+  {
+   "id": "R03",
+   "src": "1-168-@R-viwe4.png",
+   "set": "negative:black_faces",
+   "kind": "black_faces",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1481,
+    "clip_high": 0.0,
+    "bg_noise": 0.0023,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 1
+   },
+   "reasons": [
+    "artefacts=1",
+    "black faces"
+   ]
+  },
+  {
+   "id": "R04",
+   "src": "GLBR-0023-01@R-viwe4.png",
+   "set": "negative:noise",
+   "kind": "noise",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "object noise 0.0479 > 0.027"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0653,
+    "clip_high": 0.0,
+    "bg_noise": 0.0097,
+    "object_noise": 0.0479
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": 3,
+    "lighting": 4,
+    "background": 2,
+    "framing": 5,
+    "sharpness": 2,
+    "artefacts": 4
+   },
+   "reasons": [
+    "object noise 0.0479 > 0.027"
+   ]
+  },
+  {
+   "id": "R05",
+   "src": "1-190-@R-viwe2.png",
+   "set": "negative:black_faces",
+   "kind": "black_faces",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1146,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 2
+   },
+   "reasons": [
+    "artefacts=2",
+    "black faces"
+   ]
+  },
+  {
+   "id": "R06",
+   "src": "GLBR-0031-01@R-viwe4.png",
+   "set": "negative:black_faces",
+   "kind": "black_faces",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.266,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0027
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 2
+   },
+   "reasons": [
+    "artefacts=2",
+    "black faces"
+   ]
+  },
+  {
+   "id": "R07",
+   "src": "1-193-@R-viwe2.png",
+   "set": "negative:zfight",
+   "kind": "zfight",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1155,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 1
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=3",
+    "artefacts=1",
+    "z-fighting stripes"
+   ]
+  },
+  {
+   "id": "R08",
+   "src": "GLBR-0020-01@R-viwe4.png",
+   "set": "negative:wrong_metal",
+   "kind": "wrong_metal",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0792,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0174
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 2,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=2",
+    "wrong metal colour"
+   ]
+  },
+  {
+   "id": "R09",
+   "src": "1-240-@R-viwe2.png",
+   "set": "negative:missing_gems",
+   "kind": "missing_gems",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1517,
+    "clip_high": 0.0,
+    "bg_noise": 0.0018,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": 1,
+    "lighting": 4,
+    "background": 4,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 2
+   },
+   "reasons": [
+    "gem_realism=1",
+    "artefacts=2",
+    "posterised shadow ; stones missing from their seats",
+    "flat blobs in the seats"
+   ]
+  },
+  {
+   "id": "R10",
+   "src": "12-10013P-01@R-viwe1.png",
+   "set": "negative:black_faces",
+   "kind": "black_faces",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0296,
+    "clip_high": 0.0,
+    "bg_noise": 0.0002,
+    "object_noise": 0.0199
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 2
+   },
+   "reasons": [
+    "artefacts=2",
+    "black faces"
+   ]
+  },
+  {
+   "id": "R11",
+   "src": "GLBR-0013-01@R-viwe4.png",
+   "set": "negative:flat_lighting",
+   "kind": "flat_lighting",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1412,
+    "clip_high": 0.0,
+    "bg_noise": 0.0007,
+    "object_noise": 0.0008
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 2,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 4
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=3",
+    "lighting=2",
+    "metal and gems read flat ; flat lighting"
+   ]
+  },
+  {
+   "id": "R12",
+   "src": "1-188-@R-viwe2.png",
+   "set": "negative:blur",
+   "kind": "blur",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1565,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": 3,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 1,
+    "artefacts": 5
+   },
+   "reasons": [
+    "gem_realism=3",
+    "sharpness=1",
+    "blur"
+   ]
+  },
+  {
+   "id": "R13",
+   "src": "1-168-@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1481,
+    "clip_high": 0.0,
+    "bg_noise": 0.0023,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R14",
+   "src": "1-193-@R-viwe2.png",
+   "set": "negative:floating_gem",
+   "kind": "floating_gem",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1205,
+    "clip_high": 0.0,
+    "bg_noise": 0.0022,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 1
+   },
+   "reasons": [
+    "artefacts=1",
+    "gem outside the piece"
+   ]
+  },
+  {
+   "id": "R15",
+   "src": "1-154-@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0927,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R16",
+   "src": "1-240-@R-viwe2.png",
+   "set": "negative:noise",
+   "kind": "noise",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "object noise 0.0328 > 0.027"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0922,
+    "clip_high": 0.0,
+    "bg_noise": 0.0098,
+    "object_noise": 0.0328
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 4,
+    "lighting": 4,
+    "background": 2,
+    "framing": 5,
+    "sharpness": 2,
+    "artefacts": 4
+   },
+   "reasons": [
+    "object noise 0.0328 > 0.027"
+   ]
+  },
+  {
+   "id": "R17",
+   "src": "12-10013P-01@R-viwe1.png",
+   "set": "negative:floating_gem",
+   "kind": "floating_gem",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0374,
+    "clip_high": 0.0,
+    "bg_noise": 0.0027,
+    "object_noise": 0.0083
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 3,
+    "sharpness": 5,
+    "artefacts": 1
+   },
+   "reasons": [
+    "framing=3",
+    "artefacts=1",
+    "gem outside the piece"
+   ]
+  },
+  {
+   "id": "R18",
+   "src": "1-165-@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.157,
+    "clip_high": 0.0,
+    "bg_noise": 0.0026,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R19",
+   "src": "12-10010P-01@R-viwe1.png",
+   "set": "negative:blur",
+   "kind": "blur",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0492,
+    "clip_high": 0.0,
+    "bg_noise": 0.0002,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": 2,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 1,
+    "artefacts": 5
+   },
+   "reasons": [
+    "gem_realism=2",
+    "sharpness=1",
+    "blur"
+   ]
+  },
+  {
+   "id": "R20",
+   "src": "1-168-@R-viwe4.png",
+   "set": "negative:floating_gem",
+   "kind": "floating_gem",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1481,
+    "clip_high": 0.0,
+    "bg_noise": 0.0027,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 1
+   },
+   "reasons": [
+    "artefacts=1",
+    "gem outside the piece"
+   ]
+  },
+  {
+   "id": "R21",
+   "src": "12-10010P-01@R-viwe1.png",
+   "set": "negative:cropped",
+   "kind": "cropped",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0235,
+    "clip_high": 0.0,
+    "bg_noise": 0.0003,
+    "object_noise": 0.01
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 1,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "framing=1",
+    "cropped"
+   ]
+  },
+  {
+   "id": "R22",
+   "src": "1-173-@R-viwe4.png",
+   "set": "negative:zfight",
+   "kind": "zfight",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1162,
+    "clip_high": 0.0,
+    "bg_noise": 0.0026,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 1
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=3",
+    "artefacts=1",
+    "z-fighting stripes"
+   ]
+  },
+  {
+   "id": "R23",
+   "src": "12-10010P-01@R-viwe1.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0296,
+    "clip_high": 0.0,
+    "bg_noise": 0.0003,
+    "object_noise": 0.0112
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R24",
+   "src": "1-230-@R-viwe2.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1209,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R25",
+   "src": "1-165-@R-viwe4.png",
+   "set": "negative:blur",
+   "kind": "blur",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1714,
+    "clip_high": 0.0,
+    "bg_noise": 0.0026,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": 2,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 1,
+    "artefacts": 5
+   },
+   "reasons": [
+    "gem_realism=2",
+    "sharpness=1",
+    "blur"
+   ]
+  },
+  {
+   "id": "R26",
+   "src": "GLBR-0023-01@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.115,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0124
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R27",
+   "src": "1-190-@R-viwe2.png",
+   "set": "negative:cropped",
+   "kind": "cropped",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "empty frame (object 0.996% of the frame)"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.01
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 1,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "empty frame (object 0.996% of the frame)"
+   ]
+  },
+  {
+   "id": "R28",
+   "src": "GLBR-0013-01@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1412,
+    "clip_high": 0.0,
+    "bg_noise": 0.0008,
+    "object_noise": 0.0033
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R29",
+   "src": "GLBR-0031-01@R-viwe4.png",
+   "set": "negative:cropped",
+   "kind": "cropped",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "background noise 0.0520 > 0.02"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0272,
+    "clip_high": 0.0,
+    "bg_noise": 0.052,
+    "object_noise": 0.0017
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 1,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "background noise 0.0520 > 0.02"
+   ]
+  },
+  {
+   "id": "R30",
+   "src": "GPD-0006@R-viwe1.png",
+   "set": "negative:floating_gem",
+   "kind": "floating_gem",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0356,
+    "clip_high": 0.0,
+    "bg_noise": 0.0029,
+    "object_noise": 0.0012
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 1
+   },
+   "reasons": [
+    "artefacts=1",
+    "gem outside the piece"
+   ]
+  },
+  {
+   "id": "R31",
+   "src": "1-230-@R-viwe2.png",
+   "set": "negative:wrong_metal",
+   "kind": "wrong_metal",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1209,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 2,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=2",
+    "wrong metal colour"
+   ]
+  },
+  {
+   "id": "R32",
+   "src": "1-154-@R-viwe4.png",
+   "set": "negative:wrong_metal",
+   "kind": "wrong_metal",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0927,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 2,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=2",
+    "wrong metal colour"
+   ]
+  },
+  {
+   "id": "R33",
+   "src": "1-154-@R-viwe4.png",
+   "set": "negative:flat_lighting",
+   "kind": "flat_lighting",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0927,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 2,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 4
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=3",
+    "lighting=2",
+    "flat lighting",
+    "blown highlights"
+   ]
+  },
+  {
+   "id": "R34",
+   "src": "1-180-@R-viwe4.png",
+   "set": "negative:missing_gems",
+   "kind": "missing_gems",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1498,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 1,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 2
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=1",
+    "lighting=3",
+    "artefacts=2",
+    "stones missing from their seats"
+   ]
+  },
+  {
+   "id": "R35",
+   "src": "1-180-@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1498,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R36",
+   "src": "1-190-@R-viwe2.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1146,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R37",
+   "src": "1-165-@R-viwe4.png",
+   "set": "negative:cropped",
+   "kind": "cropped",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "background noise 0.0343 > 0.02"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0271,
+    "clip_high": 0.0,
+    "bg_noise": 0.0343,
+    "object_noise": 0.0
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 1,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "background noise 0.0343 > 0.02"
+   ]
+  },
+  {
+   "id": "R38",
+   "src": "1-173-@R-viwe4.png",
+   "set": "negative:flat_lighting",
+   "kind": "flat_lighting",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1162,
+    "clip_high": 0.0,
+    "bg_noise": 0.0014,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 2,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 4
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=3",
+    "lighting=2",
+    "flat lighting"
+   ]
+  },
+  {
+   "id": "R39",
+   "src": "1-158-@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1341,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R40",
+   "src": "1-188-@R-viwe2.png",
+   "set": "negative:noise",
+   "kind": "noise",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "object noise 0.0312 > 0.027"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0871,
+    "clip_high": 0.0,
+    "bg_noise": 0.0098,
+    "object_noise": 0.0312
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 4,
+    "lighting": 4,
+    "background": 2,
+    "framing": 5,
+    "sharpness": 2,
+    "artefacts": 4
+   },
+   "reasons": [
+    "object noise 0.0312 > 0.027"
+   ]
+  },
+  {
+   "id": "R41",
+   "src": "GLBR-0020-01@R-viwe4.png",
+   "set": "negative:missing_gems",
+   "kind": "missing_gems",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0792,
+    "clip_high": 0.0,
+    "bg_noise": 0.0026,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 1,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 2
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=1",
+    "lighting=3",
+    "artefacts=2",
+    "stones missing from their seats"
+   ]
+  },
+  {
+   "id": "R42",
+   "src": "GPD-0006@R-viwe1.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0274,
+    "clip_high": 0.0,
+    "bg_noise": 0.0002,
+    "object_noise": 0.0112
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "chain leaves the frame as usual for necklaces ;"
+   ]
+  },
+  {
+   "id": "R43",
+   "src": "1-173-@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1162,
+    "clip_high": 0.0,
+    "bg_noise": 0.0014,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R44",
+   "src": "GLBR-0031-01@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.266,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0037
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R45",
+   "src": "1-158-@R-viwe4.png",
+   "set": "negative:missing_gems",
+   "kind": "missing_gems",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1341,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 1,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 2
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=1",
+    "lighting=3",
+    "artefacts=2",
+    "stones missing from their seats",
+    "posterised shading"
+   ]
+  },
+  {
+   "id": "R46",
+   "src": "GLBR-0023-01@R-viwe4.png",
+   "set": "negative:blur",
+   "kind": "blur",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1477,
+    "clip_high": 0.0,
+    "bg_noise": 0.0015,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": 2,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 1,
+    "artefacts": 5
+   },
+   "reasons": [
+    "gem_realism=2",
+    "sharpness=1",
+    "blur"
+   ]
+  },
+  {
+   "id": "R47",
+   "src": "1-193-@R-viwe2.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1155,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R48",
+   "src": "1-158-@R-viwe4.png",
+   "set": "negative:noise",
+   "kind": "noise",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [
+    "object noise 0.0317 > 0.027"
+   ],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0661,
+    "clip_high": 0.0,
+    "bg_noise": 0.0104,
+    "object_noise": 0.0317
+   },
+   "metrics": null,
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 4,
+    "lighting": 4,
+    "background": 2,
+    "framing": 5,
+    "sharpness": 2,
+    "artefacts": 4
+   },
+   "reasons": [
+    "object noise 0.0317 > 0.027"
+   ]
+  },
+  {
+   "id": "R49",
+   "src": "GLBR-0020-01@R-viwe4.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0792,
+    "clip_high": 0.0,
+    "bg_noise": 0.0016,
+    "object_noise": 0.0174
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R50",
+   "src": "1-240-@R-viwe2.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1517,
+    "clip_high": 0.0,
+    "bg_noise": 0.0018,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R51",
+   "src": "1-180-@R-viwe4.png",
+   "set": "negative:wrong_metal",
+   "kind": "wrong_metal",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1498,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 2,
+    "gem_realism": 4,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=2",
+    "wrong metal colour"
+   ]
+  },
+  {
+   "id": "R52",
+   "src": "1-188-@R-viwe2.png",
+   "set": "positive",
+   "kind": "",
+   "verdict": "CATALOGUE",
+   "vision_rules": "CATALOGUE",
+   "vision_own": "CATALOGUE",
+   "no_vision": "ACCEPTABLE",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1392,
+    "clip_high": 0.0,
+    "bg_noise": 0.0019,
+    "object_noise": 0.0
+   },
+   "metrics": "catalogue",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": 5,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": []
+  },
+  {
+   "id": "R53",
+   "src": "GPD-0006@R-viwe1.png",
+   "set": "negative:zfight",
+   "kind": "zfight",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.0274,
+    "clip_high": 0.0,
+    "bg_noise": 0.0002,
+    "object_noise": 0.0095
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 2,
+    "lighting": 4,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 4,
+    "artefacts": 1
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=2",
+    "artefacts=1",
+    "z-fighting stripes"
+   ]
+  },
+  {
+   "id": "R54",
+   "src": "1-230-@R-viwe2.png",
+   "set": "negative:flat_lighting",
+   "kind": "flat_lighting",
+   "verdict": "REJECT",
+   "vision_rules": "REJECT",
+   "vision_own": "REJECT",
+   "no_vision": "REJECT",
+   "precheck": [],
+   "pc_values": {
+    "long_side_px": 2048,
+    "object_share": 0.1209,
+    "clip_high": 0.0,
+    "bg_noise": 0.0017,
+    "object_noise": 0.0
+   },
+   "metrics": "reject",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": 3,
+    "lighting": 2,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 4,
+    "artefacts": 4
+   },
+   "reasons": [
+    "metal_realism=3",
+    "gem_realism=3",
+    "lighting=2",
+    "flat lighting"
+   ]
+  }
+ ],
+ "exit": [
+  {
+   "id": "E01",
+   "design": "mermaid",
+   "view": "render_01.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "gold a little pale; the empty claw head reads as a semi-mount ; empty claw head (semi-mount)"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E02",
+   "design": "mermaid",
+   "view": "render_02.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "empty claw head (semi-mount)"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E03",
+   "design": "mermaid",
+   "view": "render_03.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "empty claw head (semi-mount)"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E04",
+   "design": "mermaid",
+   "view": "render_04.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "empty claw head (semi-mount)"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E05",
+   "design": "panther_ring",
+   "view": "render_01.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=3",
+    "metal colour off on the flank"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E06",
+   "design": "panther_ring",
+   "view": "render_02.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E07",
+   "design": "panther_ring",
+   "view": "render_03.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "small hot spots in cavities"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E08",
+   "design": "panther_ring",
+   "view": "render_04.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 4,
+    "artefacts": 3
+   },
+   "reasons": [
+    "artefacts=3",
+    "faceting/fold line on the smooth back"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E09",
+   "design": "dragon",
+   "view": "render_01.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E10",
+   "design": "dragon",
+   "view": "render_02.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 3
+   },
+   "reasons": [
+    "artefacts=3",
+    "visible vertical seam line"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E11",
+   "design": "dragon",
+   "view": "render_03.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E12",
+   "design": "dragon",
+   "view": "render_04.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E13",
+   "design": "pendant10010",
+   "view": "render_01.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "light slightly flat",
+    "gold pale ;"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E14",
+   "design": "pendant10010",
+   "view": "render_02.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E15",
+   "design": "pendant10010",
+   "view": "render_03.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "sharpness=0.128 outside [0.1287, 0.2944]"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E16",
+   "design": "pendant10010",
+   "view": "render_04.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "REJECT",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 4,
+    "background": 5,
+    "framing": 4,
+    "sharpness": 5,
+    "artefacts": 2
+   },
+   "reasons": [
+    "artefacts=2",
+    "jagged dark reflection on the head band (tessellation)",
+    "near-black flat faces on the key bit"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E17",
+   "design": "earring_3alola",
+   "view": "render_01.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": null,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=3",
+    "lighting=3",
+    "flat lighting",
+    "pale metal"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E18",
+   "design": "earring_3alola",
+   "view": "render_02.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": null,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=3",
+    "lighting=3",
+    "flat lighting",
+    "pale metal"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E19",
+   "design": "earring_3alola",
+   "view": "render_03.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": null,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=3",
+    "lighting=3",
+    "flat lighting",
+    "pale metal"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E20",
+   "design": "earring_3alola",
+   "view": "render_04.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": null,
+    "lighting": 3,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "metal_realism=3",
+    "lighting=3",
+    "flat lighting",
+    "pale metal"
+   ],
+   "precheck": []
+  }
+ ]
+}

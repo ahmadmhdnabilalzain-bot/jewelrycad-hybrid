@@ -140,6 +140,30 @@ def test_blind_v4_round_readings_valid_and_scores_recorded():
     assert res["summary"]["setting"]["ok"] / res["summary"]["setting"]["n"] >= 0.9
 
 
+def test_blind_v5_round_meets_the_phase2_exit():
+    """Round v5 (#98, UNDERSTANDING_CALIBRATION.md §12): readings committed for exactly the sealed cases, all valid
+    under rubric v5, and the recorded summary (rows re-counted here) meets every Phase 2 exit target."""
+    import json
+    assert U.RUBRIC_VERSION >= 5
+    here = U.READINGS.parent
+    p = U.RecordedProvider(here / "readings_v5.json")
+    sealed = json.loads((here / "blind_v5_cases.json").read_text())["cases"]
+    assert sorted(p.keys()) == sorted(c["id"] for c in sealed) and len(sealed) == 24
+    v4_seeds = {c["seed"] for c in json.loads((here / "blind_v4_cases.json").read_text())["cases"]}
+    assert not v4_seeds & {c["seed"] for c in sealed}
+    for k in p.keys():
+        assert D.validate(p.read(key=k)) == [], k
+    res = json.loads((here / "results_v5.json").read_text())
+    rows, s = list(res["rows"].values()), res["summary"]
+    assert s["piece"] == {"ok": sum(r["piece_ok"] for r in rows), "n": len(rows)}
+    assert s["count_le20"] == {"ok": sum(r["count_ok"] for r in rows if r["count_scored"]),
+                               "n": sum(r["count_scored"] for r in rows)}
+    assert s["setting"] == {"ok": sum(r["setting_ok"] for r in rows if r["has_stones"]),
+                            "n": sum(r["has_stones"] for r in rows)}
+    assert s["piece"]["ok"] == s["piece"]["n"] and s["count_le20"]["ok"] == s["count_le20"]["n"]
+    assert s["setting"]["ok"] / s["setting"]["n"] >= 0.9
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
