@@ -16,7 +16,6 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,18 +23,21 @@ sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tools'), str(ROOT / 'analysis'
                 str(ROOT / 'analysis' / 'lattice_castable')]
 
 import envelope as E  # noqa: E402
-import judge as J  # noqa: E402
 import seats  # noqa: E402
 from run import BENCH, cast, census, compare_sheet, fix, shape  # noqa: E402
 
 # Recorded readings (vision by the building session from the bench-complex-v1 input photo, zoomed on the dome's
-# centre; see LATTICE_CASTABLE.md §Regeneration): the net and its holes counted rim to rim along the dome's length
-# and across its width. y0 is the dome's widest section on the AI mesh in the bore frame (envelope.bore_frame, mm, at
-# the bench's nominal 23 mm scale); the cap is cut by the band's outer cylinder, so its ends ride over the finger. CB11's holes sit in aligned rows and columns (bars along and across the dome; the
-# "diamond" look of the first reading is the bright-cut twist of each bar), ~13 per row, ~11 rows.
+# centre; see LATTICE_CASTABLE.md §Regeneration):
+# - the net and its holes counted rim to rim along the dome's length and across its width. CB11's holes sit in
+#   aligned rows and columns (bars along and across the dome; the "diamond" look of the first reading is the
+#   bright-cut twist of each bar), ~13 per row, ~11 rows;
+# - band_under: whether the shank runs on under the head (CB11's split shank ends on the dome's rim: no);
+# - y0: the dome's widest section on the AI mesh in the bore frame (envelope.bore_frame, mm, at the bench's nominal
+#   23 mm scale). The cap is cut by the band's outer cylinder, so its ends ride over the finger.
 READINGS = {
     'CB11': {'kind': 'ring', 'pattern': 'grid', 'holes_along': 11, 'holes_across': 13, 'skew_deg': 0.0,
-             'bars': 'bright-cut flat strips', 'rim': 'plain round rim', 'band_under': False, 'y0': 8.0, 'heights': [5.0, 6.0, 7.0, 8.0]},
+             'profile': 'brightcut', 'rim': 'plain round rim', 'band_under': False, 'y0': 8.0,
+             'heights': [5.0, 6.0, 7.0, 8.0]},
 }
 
 
@@ -62,7 +64,7 @@ def run(cid, data, out):
     def score(h):
         e = E.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
         dome, rep = E.lattice_dome(e, rd['holes_along'], rd['holes_across'], pattern=rd['pattern'],
-                                   skew_deg=rd['skew_deg'])
+                                   skew_deg=rd['skew_deg'], profile=rd['profile'])
         ring, frep = E.replace_head(ai, dome, e, band_under=rd['band_under'])
         info = B.judge_sheet(ring, photo, out / f'{cid}_h{h:g}_sheet.jpg', f'{cid} regenerated, cap {h:g} mm')
         builds[h] = (ring, rep, frep)

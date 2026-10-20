@@ -4,7 +4,7 @@ plate stands in for CB11's AI head (a bombé that came back flat and leaning). E
 1. The rhombus arithmetic: diamond_cell's (cell, cross_deg) give back the diagonals asked for, and the
    half-ellipse arc of a circle is π r.
 2. fit_footprint recovers the plate's footprint (semi-axes within 3 %).
-3. lattice_dome ('grid', and 'diamond' as one body): one watertight body, open cells (genus ≥ half the
+3. lattice_dome ('grid'; 'diamond' and bright-cut bars as one body): one watertight body, open cells (genus ≥ half the
    cells), the apex at the envelope's height, and the reading's "along" on the dome's length (the holes
    seen from above are longer in z than in x when the photo counts fewer along).
 4. replace_head: the AI plate is gone (no metal above the base outside the new cap), the dome sits on the
@@ -56,6 +56,12 @@ def main():
     d_al, d_ac = E.cell_sizes(env0, 12, 12)
     assert abs(d_al * 12 - E.ellipse_arc(11.2, 7.0)) < 1e-9 and d_al > d_ac
 
+    # bright-cut roll: a triangle wave of ±facet_deg, one period per pitch along the bar
+    import lattice as L
+    xs = np.stack([np.linspace(0, 10, 501), np.zeros(501), np.zeros(501)], 1)
+    roll = np.degrees(L.brightcut_roll(xs, 2.5, 30.0))
+    assert abs(roll.max() - 30) < 0.5 and abs(roll.min() + 30) < 0.5 and abs(roll[0] - roll[125]) < 1e-9
+
     # 2. footprint
     ai = ai_ring()
     env = E.fit_footprint(ai, Y0)
@@ -67,6 +73,8 @@ def main():
     dg, rg = E.lattice_dome(cap, along=6, across=9, pattern="diamond", segs=96)
     assert rg["cross_deg"] < 90 and len(seats.trimesh_to_manifold(dg).decompose()) == 1, rg
     dome, rep = E.lattice_dome(cap, along=6, across=9, segs=96)
+    db, _ = E.lattice_dome(cap, along=6, across=9, profile="brightcut", segs=96)
+    assert db.is_watertight and len(seats.trimesh_to_manifold(db).decompose()) == 1
     man = seats.trimesh_to_manifold(dome)
     assert dome.is_watertight and len(man.decompose()) == 1, (dome.is_watertight, len(man.decompose()))
     assert man.genus() >= 0.5 * 6 * 9 / 2, man.genus()  # the cells are open
@@ -131,7 +139,8 @@ def main():
     assert np.hypot(w[:, 0], w[:, 1]).min() > R_BORE + 0.3, np.hypot(w[:, 0], w[:, 1]).min()
     assert len(seats.trimesh_to_manifold(dc).decompose()) == 1
 
-    print("test_envelope OK", {"bore_axis_off_deg": round(off, 3), "bore_radius": info["bore_radius_mm"]}, {"genus": man.genus(), "cell_ratio": round(float(ratio), 2),
+    print("test_envelope OK", {"bore_axis_off_deg": round(off, 3), "bore_radius": info["bore_radius_mm"]},
+          {"genus": man.genus(), "cell_ratio": round(float(ratio), 2),
                                "fuse": frep, "dome": rep["cell_mm"], "diamond_cross_deg": rg["cross_deg"]})
 
 
