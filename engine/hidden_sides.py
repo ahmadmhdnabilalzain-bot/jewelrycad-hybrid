@@ -73,15 +73,16 @@ def _hole(mesh):
         return None
 
 
-def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000) -> dict:
-    """Visible / foreshortened / hidden share of each part, from the photo-matched pose."""
+def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=None) -> dict:
+    """Visible / foreshortened / hidden share of each part, from the photo-matched pose. `hole`: a finger hole
+    already measured on this ring (the convention shank keeps the axis, centre and ID)."""
     pts, nrm = J.sample_surface(mesh, n, 13)
     ref, _ = J.sample_surface(mesh, 250_000, 5)
     facing = nrm @ pose.view_dir
     vis = (facing > 0.02) & pose.visible(pts, ref=ref)
     fore = vis & (facing < FORESHORTENED)
     parts = {"all": np.ones(len(pts), bool)}
-    hole = _hole(mesh) if _is_ring(spec) else None
+    hole = hole or (_hole(mesh) if _is_ring(spec) else None)
     info = {}
     if hole is not None:
         left, right, tb, head = S.detect_head(mesh, hole)
@@ -256,16 +257,17 @@ def complete_mirror(mesh: trimesh.Trimesh, cov: dict, pose, spec: dict) -> tuple
     return best["mesh"], info
 
 
-def complete(mesh: trimesh.Trimesh, pose, spec: dict) -> tuple[trimesh.Trimesh, dict]:
-    """Coverage, then every convention that applies; returns the completed mesh and the report."""
-    cov = coverage(mesh, pose, spec)
+def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimesh.Trimesh, dict]:
+    """Coverage, then every convention that applies; returns the completed mesh and the report.
+    hole: the finger hole when it is already measured (shank.find_finger_hole), else it is measured here."""
+    cov = coverage(mesh, pose, spec, hole=hole)
     report = {"coverage": {k: v for k, v in cov.items() if not k.startswith("_")}, "inferred": []}
     out = mesh
     r = complete_shank(out, cov, spec) if _is_ring(spec) else None
     if r is not None:
         out, info = r
         report["inferred"].append(info)
-        cov = coverage(out, pose, spec)  # the head sector and hole of the new shank
+        cov = coverage(out, pose, spec, hole=cov["_hole"])  # the head sector of the new shank
     r = complete_mirror(out, cov, pose, spec)
     if r is not None:
         out, info = r

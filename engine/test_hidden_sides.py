@@ -6,8 +6,6 @@
    `symmetry: mirror` the far half of the head becomes the mirror of the near half: the ear is back.
 3. A ring whose shank the photo shows is left alone.
 Run: uv run python engine/test_hidden_sides.py"""
-import math
-
 import manifold3d as m3d
 import numpy as np
 import trimesh
@@ -19,10 +17,13 @@ import seats
 import shank as S
 
 ID = 17.3
+# shank.make_shank builds the finger axis along +Y through the origin; passing the hole skips measuring it
+# (shank.find_finger_hole, ≈ 10 s a call, is checked by its own self-check)
+HOLE = S.FingerHole(ID, np.array([0, 1.0, 0]), np.zeros(3), np.array([0, 0, 1.0]))
 
 
 def photo(mesh, view, size=640):
-    pts, nrm = J.sample_surface(mesh, 1_500_000, 0)
+    pts, nrm = J.sample_surface(mesh, 1_000_000, 0)
     img, _ = J.render_points(pts, nrm, J.view_rotation(*view), size)
     return img.astype(float) / 255.0
 
@@ -62,6 +63,12 @@ def bodies(mesh):
     return sum(p.volume() >= 0.3 for p in seats.trimesh_to_manifold(mesh).decompose())
 
 
+def bore_id(mesh):
+    """Bore Ø around the known finger axis (+Y through the origin, as shank.make_shank builds it)."""
+    pts, _ = J.sample_surface(mesh, 200_000, 4)
+    return 2 * float(np.hypot(pts[:, 0], pts[:, 2]).min())
+
+
 def bottom_section(mesh, hole):
     pts, _ = J.sample_surface(mesh, 200_000, 2)
     phi, r, z, _ = S._polar(pts, hole)
@@ -75,12 +82,12 @@ def main():
     spec = {"piece": {"category": "ring", "type": "ring.signet"}, "view": {"angle": "top"}, "symmetry": "none"}
     rgb = photo(mesh, (8.0, 12.0, 0.0))
     pose = photo_map.fit_pose(mesh, rgb, None)
-    out, rep = H.complete(mesh, pose, spec)
+    out, rep = H.complete(mesh, pose, spec, hole=HOLE)
     cov = rep["coverage"]["parts"]
     print("signet coverage", cov, rep["coverage"]["ring"])
     assert cov["shank"]["visible"] < H.SHANK_HIDDEN
     assert rep["inferred"] and rep["inferred"][0]["rule"].startswith("hidden shank"), rep
-    hole = S.find_finger_hole(out)
+    hole = S.FingerHole(bore_id(out), np.array([0, 1.0, 0]), np.zeros(3), np.array([0, 0, 1.0]))
     w, t = bottom_section(out, hole)
     print(f"signet: inferred {rep['inferred'][0]}; ID {hole.id_mm:.3f}; bottom section {w:.2f} × {t:.2f}")
     assert abs(hole.id_mm - ID) < 0.1, hole.id_mm
@@ -94,7 +101,7 @@ def main():
             "symmetry": "mirror"}
     rgb = photo(truth, (60.0, 15.0, 0.0))  # the camera sees the +x side (near ear)
     pose = photo_map.fit_pose(ai, rgb, None)
-    out, rep = H.complete(ai, pose, spec)
+    out, rep = H.complete(ai, pose, spec, hole=HOLE)
     print("bilateral", [{k: v for k, v in i.items() if k != "src"} for i in rep["inferred"]])
     mir = [i for i in rep["inferred"] if i["rule"].startswith("bilateral")]
     assert mir, rep
@@ -104,13 +111,13 @@ def main():
     print(f"far ear tip: {d_ai:.2f} mm from the AI mesh, {d_out:.2f} mm after completion")
     assert d_out < 0.2 < d_ai
     assert out.is_watertight and bodies(out) == 1
-    assert abs(S.find_finger_hole(out).id_mm - ID) < 0.1
+    assert abs(bore_id(out) - ID) < 0.1
 
     # 3. shank in view: nothing to infer
     rgb = photo(truth, (25.0, -35.0, 0.0))
     spec = {"piece": {"category": "ring", "type": "ring.figurative"}, "view": {"angle": "front"}, "symmetry": "none"}
     pose = photo_map.fit_pose(truth, rgb, None)
-    out, rep = H.complete(truth, pose, spec)
+    out, rep = H.complete(truth, pose, spec, hole=HOLE)
     print("shank in view", rep["coverage"]["parts"].get("shank"), rep["inferred"])
     assert not rep["changed"]
     print("test_hidden_sides: ok")

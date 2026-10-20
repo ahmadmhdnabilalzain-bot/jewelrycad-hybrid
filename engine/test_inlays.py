@@ -58,9 +58,9 @@ def build_piece():
     return trimesh.Trimesh(v, f, process=True), np.array(eyes)
 
 
-def synthetic_photo(mesh, eyes, view=(15.0, 30.0, 10.0), size=768):
+def synthetic_photo(mesh, eyes, view=(15.0, 30.0, 10.0), size=640):
     """Render the piece from `view` and paint the eye lumps green and the ridges black."""
-    pts, nrm = J.sample_surface(mesh, 3_000_000, 0)
+    pts, nrm = J.sample_surface(mesh, 2_000_000, 0)
     Rv = J.view_rotation(*view)
     img, mask = J.render_points(pts, nrm, Rv, size)
     p = pts @ Rv.T

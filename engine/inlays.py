@@ -731,18 +731,23 @@ def _segments(pts: np.ndarray, max_dev: float = SEGMENT_FLAT, min_pts: int = 60)
     return out
 
 
-def _ring_level_pts(all_pts, all_tree, in_region, c, n, r_in, r_out) -> float | None:
-    """Height (along n) of the metal around a cell: median over surface samples in an annulus that face the
-    same way and are not inlay."""
+def _ring_plane(all_pts, all_tree, in_region, c, n, x, y, r_out):
+    """Plane of the metal around a cell piece: least squares over the surface samples within r_out that face
+    the same way and are not inlay. Returns (level along n at c, plane normal), or (None, n)."""
     idx = np.array(all_tree.query_ball_point(c, r_out))
     if not len(idx):
-        return None
+        return None, n
     idx = idx[~in_region[idx]]
     q = all_pts[0][idx] - c
     h = q @ n
-    rad = np.linalg.norm(q - np.outer(h, n), axis=1)
-    ok = (rad >= r_in) & (all_pts[1][idx] @ n > 0.6) & (np.abs(h) < 1.0)
-    return float(np.median(h[ok])) if ok.sum() >= 10 else None
+    ok = (all_pts[1][idx] @ n > 0.6) & (np.abs(h) < 1.0)
+    if ok.sum() < 10:
+        return None, n
+    u, v = q[ok] @ x, q[ok] @ y
+    A = np.c_[u, v, np.ones(len(u))]
+    (a, b, lvl), *_ = np.linalg.lstsq(A, h[ok], rcond=None)
+    nn = n - a * x - b * y
+    return float(lvl), nn / np.linalg.norm(nn)
 
 
 RASTER = 0.04  # mm per pixel of a cell outline
@@ -851,7 +856,8 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan]) -> tuple[list, li
         _, _, vt = np.linalg.svd(pts - c, full_matrices=False)
         x, y, n = _frame(n, vt[0])
         ext = float(np.ptp((pts - c) @ x)) / 2
-        level = _ring_level_pts((ap, an), atree, in_region, c, n, 0.0, ext + 1.5)
+        level, n = _ring_plane((ap, an), atree, in_region, c, n, x, y, ext + 1.5)
+        x, y, n = _frame(n, x)
         top = float(((pts - c) @ n).max())
         level = min(top, 0.0 if level is None else level)  # a raised ridge is cut down to the level
         origin = c + level * n
