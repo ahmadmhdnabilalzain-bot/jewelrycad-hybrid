@@ -49,8 +49,10 @@ can't apply to them (see "The judge" below). The bangle fails only its saturatio
 textured yellow-gold surface measures above the rose-gold maximum. Both are explained below.
 
 **Render time** (8 vCPU, CPU only):
-- 26–84 s per 2048 px view, so 3.5–10 minutes for a full 7–8-view design. The bangle is 3.3 M triangles and
-  the slowest.
+- 26–84 s per 2048 px view in the run above, so 3.5–10 minutes for a full 7–8-view design. The bangle is
+  3.3 M triangles and the slowest.
+- A second run on the final code (afb84cb) gave identical verdicts for every view (6/11 designs, 48/83 views),
+  but 22–139 s per view, the bangle 16 min. Shared Ubicloud runners vary by up to ~1.6× between runs.
 - Preparation (posing, gem meshes, scene build) is under 2 s, and 4 s for the bangle.
 - PLAN's guide was "GPU if > 3 min per design". Measured that way it is over, so the options are:
   1. render only the approval set (hero, front, top, side ≈ 2 min) and the rest after approval;
