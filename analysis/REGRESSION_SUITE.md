@@ -41,14 +41,20 @@ uv run python engine/regression.py table --index <suite.json>
 
 ## Current items
 
-The first item comes from the self-verification demo (`analysis/SELF_VERIFICATION.md` §5): H1 on its Phase 0b
-cached mesh. The `regression.yml` demo stage adds H2, H3 and H6 on its first Ubicloud run.
+These four items come from the self-verification demo (`analysis/SELF_VERIFICATION.md` §5): the Phase 0b cached
+meshes of H1, H2, H3 and H6, run on Ubicloud by `regression.yml` (stage `demo`) with 0 Tripo calls. The live
+index is `suite.json` on the release; regenerate this table with `engine/regression.py table`.
 
 | item | design | order | first failing | strategies | final | meshes |
 |---|---|---|---|---|---|---|
-| `93c04d8280a5-35eabf` | H1 | 18k recommended cz | weight, render_quality | — (none affordable or available) | needs_attention | 1 |
+| `1ce3a261d206-35eabf` | H6 | 18k recommended cz | castability, weight, render_quality | rebuild_region (unavailable), switch_holder | needs_attention | 1 |
+| `757fe83fa565-35eabf` | H2 | 18k recommended cz | weight, stone_seats, watertight, render_quality | rebuild_region (unavailable), switch_holder | needs_attention | 1 |
+| `93c04d8280a5-35eabf` | H1 | 18k recommended cz | weight, watertight, render_quality | — | needs_attention | 1 |
+| `b629cb1d3244-35eabf` | H3 | 18k recommended cz | castability, weight, render_quality | rebuild_region (unavailable), switch_holder | needs_attention | 1 |
 
-**First re-run** (this cloud session, cached mesh, 0 Tripo calls): `still_failing` on weight, watertight and
-render_quality, after `switch_holder` was tried. `rebuild_region` and `rerender` were logged unavailable. The
-re-run also showed that the engine is not deterministic on the same mesh (`analysis/SELF_VERIFICATION.md` §5,
-finding 3).
+**H1 in this cloud session** gave the same item id. It was first `needs_attention` on weight and render_quality,
+with the STL watertight. A re-run of the item gave weight, watertight and render_quality: same mesh, different
+result (`SELF_VERIFICATION.md` §5, finding 3).
+
+**When the suite re-runs, all four are expected to stay `still_failing`** until two PRs land: #41 calibrates the
+weight model, and Phase 3b supplies real renders. Each then gets one `follow-up` issue.

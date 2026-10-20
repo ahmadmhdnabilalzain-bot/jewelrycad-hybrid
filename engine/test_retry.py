@@ -154,6 +154,12 @@ def test_ladder_targets(tmp):
     assert 'conservative_walls' not in [a['strategy'] for a in rep['attempts']]
     assert rep['status'] == 'needs_attention'
 
+    # castability fails and the weight is over: walls are still tried, for castability (the H3/H6 demo case)
+    rule = lambda r: ((['castability', 'weight'], {'weight': {'side': 'over'}})  # noqa: E731
+                      if not r['kw']['lighten_walls'] else (['weight'], {'weight': {'side': 'over'}}))
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j6b', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert 'conservative_walls' in [a['strategy'] for a in rep['attempts']], rep['attempts']
+
     # current run_job: a `lightest` order rebuilt with the recommended walls
     rule = lambda r: ((['castability'], {}) if r['kw']['weight_version'] == 'lightest' else ([], {}))  # noqa: E731
     rep = R.guarded_job(photo, 7, weight_version='lightest', job_dir=tmp / 'j7', runner=run_job, cache=cache,

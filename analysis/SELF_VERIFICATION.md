@@ -129,10 +129,29 @@ with the rest of `tests/api.spec.ts`.
 - **Budget:** `--max-tripo 0`. **0 Tripo calls, 0 credits.**
 - **Where it ran:** this cloud session.
 
-The `regression.yml` demo stage runs H1, H2, H3 and H6 the same way on Ubicloud and uploads them to the release
-`self-verification-demo`.
+The `regression.yml` demo stage ran H1, H2, H3 and H6 the same way on Ubicloud (run 39403343438). The results
+are on the release `self-verification-demo` (`DEMO.md`, per-job reports and zips). The four items are on
+`regression-suite`.
 
-**H1, attempt 0** (250 s, then `needs_attention`):
+**Ubicloud, four designs, 0 Tripo calls:**
+
+| Design | Attempts (strategy → verdict) | Final | Failing checks | s |
+|---|---|---|---|---|
+| H1 | initial → failed | needs_attention | weight, watertight, render_quality | 145 |
+| H2 | initial → failed; rebuild_region unavailable; switch_holder → failed | needs_attention | weight, stone_seats (seated mesh not watertight), watertight, render_quality | 674 |
+| H3 | initial → failed; rebuild_region unavailable; switch_holder → failed | needs_attention | castability (thickness FAIL), weight, render_quality | 291 |
+| H6 | initial → failed; rebuild_region unavailable; switch_holder → failed | needs_attention | castability (thickness, print FAIL), weight, render_quality | 221 |
+
+Every design passed `design_match` (recorded rubric 3.2–3.7/4) and `ring_id` (|error| ≤ 0.003 mm). None was
+delivered, because the gate found real defects in every one. That is the guarantee working.
+
+The H3/H6 runs also exposed a ladder bug, now fixed. `conservative_walls` was skipped when castability failed
+together with a weight over the range: the weight side was checked for the whole strategy, not only for its
+`weight` target. `test_retry.py` covers it now.
+
+**H1 in this cloud session** (one design, the same setup):
+
+Attempt 0 took 250 s, then the job became `needs_attention`:
 
 | Check | Status | Reason |
 |---|---|---|
@@ -181,7 +200,11 @@ The `regression.yml` demo stage runs H1, H2, H3 and H6 the same way on Ubicloud 
 5. **PR #46 `job.tripo_generate` calls Tripo without `enable_image_autofix`,** although `pre-autofix` is the
    Phase 0b default. Guarded jobs are not affected: they always pass their own cached `generate`, which
    defaults to autofix on.
-6. **The design-match recordings judged the raw Phase 0b Tripo mesh,** not this job's delivered renders. A
+6. **H2: the seats step leaves the seated mesh non-watertight.** The job's own `seats` step reports fail. The
+   gate turns that into a `stone_seats` failure instead of letting it pass on to export.
+7. **H3/H6: real castability failures** (thickness, print) on designs the vision judge rates MATCH. A good-looking
+   model is not a castable one, which is why the gate has both checks.
+8. **The design-match recordings judged the raw Phase 0b Tripo mesh,** not this job's delivered renders. A
    session or API judgment of the delivered renders replaces them per job (`--judgments` / `--anthropic`).
 
 ## 6. How this answers "works on ANY design"

@@ -197,10 +197,15 @@ class Strategy:
     tripo_calls: int                # worst-case paid calls (0 on a cache hit)
     what: str                       # one line for job_report.json and the docs
     plan: object                    # fn(ctx, attempt_dir) → run_job kwargs (overrides), or raises Unavailable
-    applies: object = None          # optional fn(ctx) → bool (e.g. weight under vs over the range)
+    weight_side: str | None = None  # 'under' | 'over': the weight failure this strategy can fix
 
     def wanted(self, ctx: Context) -> bool:
-        return bool(set(self.targets) & set(ctx.last.failing)) and (self.applies is None or self.applies(ctx))
+        hits = set(self.targets) & set(ctx.last.failing)
+        if 'weight' in hits and self.weight_side:
+            c = ctx.last.get('weight')
+            if (c.data or {}).get('side') not in (None, self.weight_side):
+                hits.discard('weight')  # e.g. too heavy is not fixed by thicker walls
+        return bool(hits)
 
 
 def _need_params(ctx, *names):
@@ -322,15 +327,10 @@ def plan_rerender(ctx, attempt_dir):
     return {'glb': ctx.glb, 'render_kwargs': kw or {'exposure': 0.3}, '_note': f'render {kw}'}
 
 
-def _weight_side(ctx, side):
-    c = ctx.last.get('weight')
-    return c is None or c.ok or (c.data or {}).get('side') in (None, side)
-
-
 LADDER = (
     Strategy('reprocess_photo', ('design_match', 'watertight', 'weight'), 1,
              'Re-preprocess the photo (matte, crop, background), then Tripo again', plan_reprocess,
-             applies=lambda c: _weight_side(c, 'over')),
+             weight_side='over'),
     Strategy('tripo_autofix', ('design_match', 'watertight'), 1,
              'Tripo again with enable_image_autofix flipped', plan_autofix),
     Strategy('tripo_seed', ('design_match', 'watertight'), 1, 'Tripo again with a different seed', plan_seed),
@@ -338,7 +338,7 @@ LADDER = (
     Strategy('rebuild_region', ('castability', 'ring_id', 'stone_seats', 'design_match'), 0,
              'Rebuild only the failed region procedurally (pavé field, lattice, shank)', plan_regions),
     Strategy('conservative_walls', ('castability', 'weight'), 0, 'Re-lighten with more conservative walls',
-             plan_conservative, applies=lambda c: _weight_side(c, 'under')),
+             plan_conservative, weight_side='under'),
     Strategy('switch_holder', ('stone_seats', 'castability'), 0, 'Switch the holder style for the stone type',
              plan_holder),
     Strategy('rerender', ('render_quality',), 0, 'Render again with exposure/framing fixed from the failed metrics',
