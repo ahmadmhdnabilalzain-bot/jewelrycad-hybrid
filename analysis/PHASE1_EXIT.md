@@ -117,7 +117,8 @@ Each step's report is written to the job's `job_report.json`.
 Run it on Ubicloud: Actions → `phase1` → *Run workflow*. The workflow does three things:
 - downloads the training STLs, checking them against `training.sha256`
 - runs `tools/phase1_exit.py`
-- uploads `results.json`, the per-file table and the job reports to the release `phase1-exit`
+- uploads `phase1_results_<run id>.json`, `PHASE1_EXIT_TABLE_<run id>.md` and the job reports to the release
+  `phase1-exit`. Every asset carries the run id, so two runs at once (say, two PR branches) never mix rows.
 
 The per-file table goes below once the run is done.
 
