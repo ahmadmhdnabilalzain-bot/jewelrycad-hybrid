@@ -53,6 +53,7 @@ jobs:
             gh release download complex-multiview -p 'mermaid-single.glb' -D /tmp/mv
             # designer STLs: the training zips and the vendor ZIPs inside them, unpacked as in phase1.yml
             gh release download training-data-v1 -p training_designer_stl.zip -D /tmp/td
+            mkdir -p /tmp/tdx/designer /tmp/tdx/originals
             unzip -q /tmp/td/training_designer_stl.zip -d /tmp/tdx/designer
             unzip -q /tmp/td/training_originals.zip -d /tmp/tdx/originals
             find /tmp/tdx -name '*.zip' -print0 | while IFS= read -r -d '' z; do unzip -qo "$z" -d "${z%.zip}" || echo "::warning::could not unpack $z"; done

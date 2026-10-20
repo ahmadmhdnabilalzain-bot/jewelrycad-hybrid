@@ -2,4 +2,4 @@ Edit this file to run .github/workflows/variations.yml. Round 2 (issue #121): st
 model=banana
 stage=final2
 only=adcad323,r46
-run=5
+run=6
