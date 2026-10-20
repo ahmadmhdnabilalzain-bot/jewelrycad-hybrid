@@ -1332,8 +1332,11 @@ MARK = {"pass": "✅", "fail": "❌", "partial": "🟡", "not_covered": "⬜", "
 
 def aggregate(results: list[dict], meta: dict) -> dict:
     blocks = {}
+    findings_merged = _optional("findings") is not None
     for r in results:
         for blk, st in r["block_status"].items():
+            if meta.get(blk, {}).get("status") == "missing" and not (blk.startswith("finding.") and findings_merged):
+                st = {**st, "build": "not_covered", "recommend": "not_covered"}  # nothing in the engine builds it
             B = blocks.setdefault(blk, {s: {"pass": 0, "fail": 0, "error": 0, "not_covered": 0, "not_run": 0}
                                         for s in STAGES})
             B.setdefault("_cases", 0)
@@ -1477,13 +1480,14 @@ def _write_coverage(summ, meta, out_root=ROOT):
              "Builder: **built** = an engine module builds it · **composed** = built from engine primitives inside "
              "`engine/synth.py`, no engine builder yet · **ai_form** = the visible form comes from Tripo, the engine "
              "repairs and merges it · **missing** = nothing builds it.", "",
-             "| block | slot | builder | engine module | " + " | ".join(STAGES) + " |",
-             "|---|---|---|---|" + "---|" * len(STAGES)]
+             "| block | slot | builder | engine module | " + " | ".join(STAGES) + " | issues |",
+             "|---|---|---|---|" + "---|" * len(STAGES) + "---|"]
     for blk, row in summ.items():
         m = meta.get(blk, {})
         eng = str(m.get("engine") or "—").replace("|", "/")
         lines.append(f"| `{blk}` | {m.get('slot', '?')} | {row['builder']} | {eng[:70]} | "
-                     + " | ".join(MARK[row["stages"][s]["state"]] for s in STAGES) + " |")
+                     + " | ".join(MARK[row["stages"][s]["state"]] for s in STAGES) + " | "
+                     + " ".join(m.get("issues", [])) + " |")
     lines += ["", "Legend: ✅ passes (≥ 95 % of its cases) · 🟡 partial (60–95 %) · ❌ fails (< 60 %) · ⬜ not covered "
               "(no builder, or never synthesised) · · not run yet (module or recorded readings pending).", "",
               "## Reading the map", "",
