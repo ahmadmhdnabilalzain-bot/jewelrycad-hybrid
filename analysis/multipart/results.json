@@ -7,19 +7,19 @@
     "every_casting_watertight": true,
     "parts_separate": true,
     "joints_clear_0.3": true,
-    "castable_flat": true,
-    "clearance_cast_in_place": true,
+    "castable_flat": false,
+    "clearance_cast_in_place": false,
     "silhouette": true
    }
   },
-  "castability_flat": "warn",
-  "clearance_cast_in_place": "pass",
-  "fusing_pairs": 0,
+  "castability_flat": "fail",
+  "clearance_cast_in_place": "fail",
+  "fusing_pairs": 6,
   "castings": 9,
   "joints": 8,
   "min_joint_gap_mm": 0.349,
   "pair": null,
-  "silhouette_iou": 0.653
+  "silhouette_iou": 0.633
  },
  "CB17": {
   "verdict": {
@@ -29,23 +29,23 @@
     "every_casting_watertight": true,
     "parts_separate": true,
     "joints_clear_0.3": true,
-    "castable_flat": true,
+    "castable_flat": false,
     "clearance_cast_in_place": true,
     "silhouette": false
    }
   },
-  "castability_flat": "warn",
+  "castability_flat": "fail",
   "clearance_cast_in_place": "pass",
   "fusing_pairs": 0,
   "castings": 8,
   "joints": 10,
   "min_joint_gap_mm": 0.349,
   "pair": {
-   "mode": "mirror",
-   "mirror_score": 0.0241,
+   "mode": "copy",
+   "mirror_score": 0.019,
    "tripo_generations": 1
   },
-  "silhouette_iou": 0.393
+  "silhouette_iou": 0.402
  },
  "CB18": {
   "verdict": {
@@ -106,11 +106,11 @@
   "castability_flat": "warn",
   "clearance_cast_in_place": "pass",
   "fusing_pairs": 0,
-  "castings": 2,
-  "joints": 1,
-  "min_joint_gap_mm": 0.349,
+  "castings": 1,
+  "joints": 0,
+  "min_joint_gap_mm": null,
   "pair": null,
-  "silhouette_iou": 0.261
+  "silhouette_iou": 0.244
  },
  "CB23": {
   "verdict": {

@@ -55,6 +55,30 @@
   20.06,
   22.43
  ],
+ "pave": {
+  "stones": 446,
+  "stone_d": 1.0,
+  "pitch_rule": 1.05,
+  "front_stones": 400,
+  "gap_fill_stones": 20,
+  "smaller_fill_stones": 26,
+  "girdle_clash_dropped": 0,
+  "beads": 612,
+  "bead_d": 0.4,
+  "bead_height": 0.75,
+  "hole_d": 0.45,
+  "hole_ratio": 0.45,
+  "skin": 0.9,
+  "seat_depth": 0.33,
+  "conforming_shells": true,
+  "open_back_or_through": 1,
+  "blind_holes": 445,
+  "region_area_mm2": 549.33,
+  "density_stones_per_mm2": 0.812,
+  "chips_dropped": 148,
+  "faces": 718860,
+  "decimated": "skipped: would split parts or change volume"
+ },
  "missing_parts": [],
  "joints": [
   {
@@ -179,8 +203,8 @@
  "cast_parts": [
   {
    "name": "head",
-   "bodies": 1,
-   "volume_mm3": 4632.45,
+   "bodies": 107,
+   "volume_mm3": 4426.91,
    "watertight": true
   },
   {
@@ -235,46 +259,65 @@
  "min_gap_assembled_mm": 0.349,
  "flat_layout": {
   "castings": 9,
-  "bodies": 9,
+  "bodies": 227,
   "min_gap_mm": 2.0
  },
  "castability_flat": {
-  "verdict": "warn",
+  "verdict": "fail",
   "checks": {
-   "thickness": "pass",
-   "flow": "warn",
-   "print": "pass",
-   "clearance": "pass",
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "fail",
    "weight": "pass"
   },
-  "bodies": 9,
-  "fusing_pairs": 0,
+  "wall_p5_mm": 0.361,
+  "bodies": 20,
+  "fusing_pairs": 6,
   "touching_pairs": 0,
-  "min_gap_mm": null,
+  "min_gap_mm": 0.0139,
   "reasons": {
-   "flow": [
-    "3 masses need their own feeder (0 severe)",
-    "1294 abrupt thick-to-thin steps"
+   "thickness": [
+    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "print": [
+    "12 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 2846.8 mm2 excluded",
+    "1008 debris triangles/fragments dropped"
+   ],
+   "clearance": [
+    "gap 0.0139 mm between separate parts, closer than any proven file (closest proven: 20 0.0369)",
+    "1 thin prongs"
    ]
   }
  },
  "castability_cast_in_place": {
-  "verdict": "warn",
+  "verdict": "fail",
   "checks": {
-   "thickness": "pass",
-   "flow": "warn",
-   "print": "pass",
-   "clearance": "pass",
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "fail",
    "weight": "pass"
   },
-  "bodies": 17,
-  "fusing_pairs": 0,
+  "wall_p5_mm": 0.366,
+  "bodies": 28,
+  "fusing_pairs": 6,
   "touching_pairs": 0,
-  "min_gap_mm": null,
+  "min_gap_mm": 0.0139,
   "reasons": {
-   "flow": [
-    "3 masses need their own feeder (0 severe)",
-    "1258 abrupt thick-to-thin steps"
+   "thickness": [
+    "1 small thin tips/rims (cosmetic)",
+    "3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "12 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 2847.6 mm2 excluded"
+   ],
+   "clearance": [
+    "gap 0.0139 mm between separate parts, closer than any proven file (closest proven: 20 0.0369)",
+    "1 thin prongs"
    ]
   }
  },
@@ -286,12 +329,12 @@
   "manifest": "CB16_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 72.96,
-  "gold_22k_yellow": 83.79,
-  "gold_21k_yellow": 80.31,
-  "gold_14k_yellow": 61.52
+  "gold_18k_yellow": 69.78,
+  "gold_22k_yellow": 80.13,
+  "gold_21k_yellow": 76.8,
+  "gold_14k_yellow": 58.84
  },
- "silhouette_iou": 0.653,
+ "silhouette_iou": 0.633,
  "part_types": 6,
- "seconds": 183.2
+ "seconds": 427.3
 }

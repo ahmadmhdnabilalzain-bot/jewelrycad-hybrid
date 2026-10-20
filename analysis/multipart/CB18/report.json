@@ -82,6 +82,7 @@
    "clearance": "pass",
    "weight": "pass"
   },
+  "wall_p5_mm": 1.108,
   "bodies": 2,
   "fusing_pairs": 0,
   "touching_pairs": 0,
@@ -101,6 +102,7 @@
    "clearance": "pass",
    "weight": "pass"
   },
+  "wall_p5_mm": 1.107,
   "bodies": 1,
   "fusing_pairs": 0,
   "touching_pairs": 0,
@@ -126,5 +128,5 @@
  },
  "silhouette_iou": 0.567,
  "part_types": 1,
- "seconds": 79.3
+ "seconds": 79.4
 }

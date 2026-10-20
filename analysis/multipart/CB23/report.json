@@ -165,7 +165,7 @@
   {
    "name": "link 01",
    "bodies": 1,
-   "volume_mm3": 119.48,
+   "volume_mm3": 120.36,
    "watertight": true
   },
   {
@@ -184,7 +184,7 @@
  "flat_layout": {
   "castings": 21,
   "bodies": 21,
-  "min_gap_mm": 2.03
+  "min_gap_mm": 2.0
  },
  "min_gap_assembled_mm": 0.35,
  "castability_flat": {
@@ -196,16 +196,17 @@
    "clearance": "warn",
    "weight": "pass"
   },
+  "wall_p5_mm": 0.416,
   "bodies": 21,
   "fusing_pairs": 0,
   "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "176 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "197 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "38 masses need their own feeder (0 severe)"
+    "39 masses need their own feeder (0 severe)"
    ],
    "clearance": [
     "25 thin prongs"
@@ -221,13 +222,14 @@
    "clearance": "warn",
    "weight": "pass"
   },
+  "wall_p5_mm": 0.412,
   "bodies": 4,
   "fusing_pairs": 0,
   "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "56 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "63 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
     "8 masses need their own feeder (0 severe)"
@@ -245,12 +247,12 @@
   "manifest": "CB23_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 38.88,
-  "gold_22k_yellow": 44.65,
-  "gold_21k_yellow": 42.79,
-  "gold_14k_yellow": 32.79
+  "gold_18k_yellow": 39.14,
+  "gold_22k_yellow": 44.95,
+  "gold_21k_yellow": 43.08,
+  "gold_14k_yellow": 33.0
  },
  "silhouette_iou": 0.753,
  "part_types": 2,
- "seconds": 173.5
+ "seconds": 232.9
 }
