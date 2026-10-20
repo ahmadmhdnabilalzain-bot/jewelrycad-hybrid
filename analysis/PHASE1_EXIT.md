@@ -1,12 +1,9 @@
 # Phase 1 exit test
 
-**Result (2026-10-20): 46 of 46 files pass. Phase 1 is passed.** Sources:
-- 40 rows: phase1 run 39467795005 on `18f1ea9`, 7 of 8 Ubicloud shards
-- 2 rows (5 (7), 03): the log of that run's shard 3, written before its runner was killed (see below)
-- 4 rows (1 (193), GLBR-0020, ADCAD-323, a1): this cloud session on the fixed head `728e479`
-
-The confirming full run on `728e479` is 39477942940. The 48 STLs in `training-data-v1` include 2
-byte-identical duplicates, which are skipped, leaving 46 unique files.
+**Result (2026-10-20, phase1 run 39477942940 on `728e479`, all 8 Ubicloud shards): 46 of 46 files pass.
+Phase 1 is passed.** The 48 STLs in `training-data-v1` include 2 byte-identical duplicates, which are
+skipped, leaving 46 unique files. The run before it (39467795005 on `18f1ea9`) gave the same 46/46: 40 rows
+from 7 shards, plus shard 3's rows from its log and this session.
 
 | | Count | Files |
 |---|---|---|
