@@ -252,11 +252,13 @@ def build_one(mesh, A, rd, centre_letters=None):
     for L in rd.get("layers", []):
         kind = L["kind"]
         if kind == "lettering":
+            excl = np.zeros_like(letters)
             for seg in L.get("segments", [L]):
-                excl = None
+                # each word is fitted to the letter strokes the words before it did not take
                 lay = SD.fit_text(seg["text"], letters, g, seg.get("layout", "arc"), centre=centre,
                                   font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))),
                                   exclude=excl)
+                excl |= ndi.binary_dilation(SD._raster(lay.rings(), g), iterations=int(round(0.2 / g.pitch)))
                 layouts.append(lay)
                 layers.append({"kind": "lettering", "layout": lay, "mode": L.get("mode", "intaglio"),
                                **({"depth": L["depth"]} if "depth" in L else {})})
