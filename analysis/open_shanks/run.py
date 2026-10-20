@@ -26,6 +26,7 @@ import trimesh
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'engine'))
 import castability as C  # noqa: E402
+import repair as RP  # noqa: E402
 import shank as S  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / 'results'
@@ -120,17 +121,23 @@ def overlay(name, m, outs, hole, path):
 def run_piece(name, m, category, style, open_, kind):
     rng = S.id_range_for(category)
     t0 = time.time()
+    repaired = not manifold_ok(m)
+    if repaired:  # designer files with open half-shank shells: the pipeline's repair step comes first (floor off)
+        m, _ = RP.repair(m, floor=False)
     hole = S.find_finger_hole(m, id_range=rng)
     prof = S.shank_profile(m, hole)
     cls = S.classify_shank(m, hole, prof, style=style, open_=open_, category=category)
     sectors, tb = S.detect_sectors(m, hole, prof)
     ins = S.measure_inner(m, id_range=rng) if category == 'cuff' else None
     aspect = ins['major_mm'] / ins['minor_mm'] if ins else 1.0
-    row = {'piece': name, 'category': category, 'faces': len(m.faces), 'id_mm': round(S.piece_size(m, category), 4),
+    # a cuff's oval: how far two independent fits of the SAME input disagree (sampled surface vs vertices)
+    fit_spread = (abs(ins['minor_mm'] - S.measure_inner(m, id_range=rng, vertices_only=True)['minor_mm'])
+                  if ins else None)
+    row = {'piece': name, 'category': category, 'repaired': repaired, 'faces': len(m.faces), 'id_mm': round(S.piece_size(m, category), 4),
            'us': round(S.id_to_us(hole.id_mm), 2) if category == 'ring' else None, 'family': cls['family'],
            'gap_deg': cls['gap_deg'], 'overlap_deg': cls['overlap_deg'], 'sectors': sectors, 'section_t': round(tb, 3),
            'gap_mm': S.end_gap(m, hole, prof), 'manifold_in': manifold_ok(m), 'bodies_in': len(S.solid_bodies(m)),
-           'aspect': round(aspect, 3), 'cast_in': cast(m, kind), 'sizes': []}
+           'aspect': round(aspect, 3), 'cuff_fit_spread_mm': fit_spread, 'cast_in': cast(m, kind), 'sizes': []}
     print(name, {k: v for k, v in row.items() if k != 'sizes'}, flush=True)
     targets = ([(f'wrist {w}', S.cuff_target_id(w, aspect)) for w in WRISTS] if category == 'cuff'
                else [(f'US {u}', S.ring_size_to_id(us=u)) for u in US])
@@ -154,7 +161,7 @@ def run_piece(name, m, category, style, open_, kind):
              'seconds': round(time.time() - t1, 1)}
         if category == 'cuff':
             mi = S.measure_inner(out, id_range=rng)
-            r['inner_major_minor'] = [round(mi['major_mm'], 2), round(mi['minor_mm'], 2)]
+            r['inner_major_minor'] = [round(mi['major_mm'], 3), round(mi['minor_mm'], 3)]  # a fresh, independent fit
         row['sizes'].append(r)
         outs.append((lab, out, md))
         print(' ', {k: v for k, v in r.items() if k not in ('iterations',)}, flush=True)

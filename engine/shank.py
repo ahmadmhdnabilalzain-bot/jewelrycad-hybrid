@@ -390,16 +390,18 @@ def _fit_ellipse(x, y):
     return np.array([x0, y0]), float(ax1), float(ax2), theta
 
 
-def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0):
+def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0, vertices_only=False):
     """Inner opening of a bangle, cuff or ring over its full width: the inscribed ID plus the oval's inner axes.
 
     Around the hole centre, the projected inner wall is the nearest material per bin_deg sector; an ellipse is
     fitted to it (sectors with no material, such as a cuff's gap, drop out and are reported as gap_deg), so a
-    cuff's axes are read across its gap. A round bangle gives major = minor = id_mm; EE1's oval 60.3 x 50.8."""
+    cuff's axes are read across its gap. A round bangle gives major = minor = id_mm; EE1's oval 60.3 x 50.8.
+    vertices_only: read the wall from the mesh vertices alone (no random surface samples), so a deformed copy
+    of the same mesh is measured on the same points; on a bumpy AI surface the sampled fit wanders by ~0.1 mm."""
     hole = find_finger_hole(mesh, id_range=id_range)
     a, u = hole.axis, hole.head
     v = np.cross(a, u)
-    q = _surface_points(mesh) - hole.center
+    q = (np.asarray(mesh.vertices, float) if vertices_only else _surface_points(mesh)) - hole.center
     x, y = q @ u, q @ v
     r = np.hypot(x, y)
     nb = round(360 / bin_deg)
@@ -424,7 +426,17 @@ def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0):
     major_dir = math.cos(th) * u + math.sin(th) * v
     return {'id_mm': hole.id_mm, 'major_mm': 2 * ax1, 'minor_mm': 2 * ax2, 'major_dir': major_dir,
             'gap_deg': float((nb - len(near)) * bin_deg), 'axis': a,
-            'center': hole.center + c[0] * u + c[1] * v}
+            'center': hole.center + c[0] * u + c[1] * v,
+            'wall_vertices': near if vertices_only else None, 'frame': (hole.center, u, v)}
+
+
+def inner_oval_on(mesh, wall_vertices, frame):
+    """(major, minor) of the ellipse through the given inner-wall vertices, projected in frame (origin, u, v):
+    measure_inner's oval re-read on the same vertices after they moved (a resize keeps the vertex order)."""
+    o, u, v = frame
+    q = np.asarray(mesh.vertices, float)[wall_vertices] - o
+    _, ax1, ax2, _ = _fit_ellipse(q @ u, q @ v)
+    return 2 * ax1, 2 * ax2
 
 
 # ---------------------------------------------------------------------------------------------
@@ -939,8 +951,8 @@ def piece_size(mesh, category='ring'):
     """The size a piece is ordered by (mm): rings, the inscribed finger ID (measure_id); bangles and cuffs, the
     inner oval's minor axis read across any gap (measure_inner), which a cuff's gap would otherwise enlarge."""
     rng = id_range_for(category)
-    if category in ('bangle', 'cuff', 'bracelet'):
-        return measure_inner(mesh, id_range=rng)['minor_mm']
+    if category in ('bangle', 'cuff', 'bracelet'):  # dense meshes: vertices only, so a resize is measured stably
+        return measure_inner(mesh, id_range=rng, vertices_only=len(mesh.vertices) >= 30_000)['minor_mm']
     return measure_id(mesh, id_range=rng)
 
 
@@ -975,12 +987,18 @@ def resize_shank(mesh, target_id_mm, category='ring', style=None, open_=None, to
     before = solid_bodies(mesh)
     sectors, tb = detect_sectors(mesh, hole, prof)
     gap0 = end_gap(mesh, hole, prof)
-    size0 = piece_size(mesh, category)
+    if mode == 'scale':  # the cuff's inner oval, re-read on the same wall vertices after each resize: on a bumpy
+        # AI surface a fresh fit picks other points each time and wanders by ~0.1 mm, which stalls the refinement
+        inner = measure_inner(mesh, id_range=id_range, vertices_only=True)
+        size_of = lambda o: inner_oval_on(o, inner['wall_vertices'], inner['frame'])[1]  # noqa: E731
+    else:
+        size_of = lambda o: piece_size(o, category)  # noqa: E731
+    size0 = size_of(mesh)
     aim, trace = target_id_mm, []
     for _ in range(max_iter):
         out = resize_open(mesh, aim, hole=hole, sectors=sectors, mode=mode, blend_deg=blend_deg, prof=prof,
                           id_range=id_range, size_mm=size0)
-        got = piece_size(out, category)
+        got = size_of(out)
         trace.append((round(aim, 4), round(got, 4)))
         if abs(got - target_id_mm) <= tol_mm:
             break
