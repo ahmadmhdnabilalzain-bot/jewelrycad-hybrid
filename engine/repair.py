@@ -284,14 +284,15 @@ def _try_manifold(c, fix_winding_below=100_000):
     return man if _ok(man) else None
 
 
-def weld_and_union(mesh):
+def weld_and_union(mesh, welded=False):
     """Union all shells with manifold3d. Returns (Manifold or None, rejected components, report).
 
     Each component must be a closed 2-manifold; rejected ones are returned for `voxel_or_manifold_remesh`.
     Inside-out components inside another body are cavities (subtracted); others are inverted placeholders
     (dropped, CONVENTIONS §7.7).
     """
-    mesh, _ = weld(mesh)
+    if not welded:
+        mesh, _ = weld(mesh)
     solids, cavities, rejected, inverted = [], [], [], 0
     for c in _components(mesh):
         man = _try_manifold(c)
@@ -408,7 +409,7 @@ def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=500_000):
         mesh, sheets = drop_floor_sheets(mesh)
     rep['floor_sheets'] = sheets
     mesh, rep['debris'] = drop_debris(mesh, min_volume_mm3=min_volume_mm3)
-    union, rejected, rep['union'] = weld_and_union(mesh)
+    union, rejected, rep['union'] = weld_and_union(mesh, welded=True)
     rep['path'] = 'manifold-union'
     if rejected:
         rest = trimesh.util.concatenate(rejected)

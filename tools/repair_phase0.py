@@ -9,6 +9,7 @@ volumes are indicative only; real size comes from the ring size later.
 """
 import argparse
 import json
+import multiprocessing
 import sys
 import time
 from pathlib import Path
@@ -22,6 +23,19 @@ NOMINAL_MM = {  # max extent, from the piece type (PHASE0_RESULTS.md)
     'H5': 100,  # butterfly Y-necklace, including Tripo's chain
     'H7': 40,   # flower drop earrings
 }
+
+
+def run_one(args):
+    p, out_dir = args
+    t = time.time()
+    m = scale_to(load_mesh(p, units='none'), NOMINAL_MM[p.stem])
+    load_s = time.time() - t
+    fixed, r = repair(m)
+    r.update(file=p.name, nominal_mm=NOMINAL_MM[p.stem], load_seconds=round(load_s, 1))
+    if out_dir:
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        fixed.export(Path(out_dir) / f'{p.stem}_repaired.stl')
+    return r
 
 
 def row(r):
@@ -53,17 +67,11 @@ if __name__ == '__main__':
     ap.add_argument('--json', default='repair_results.json')
     a = ap.parse_args()
     results = []
-    for p in sorted(Path(a.glb_dir).glob('H*.glb')):
-        t = time.time()
-        m = scale_to(load_mesh(p, units='none'), NOMINAL_MM[p.stem])
-        load_s = time.time() - t
-        fixed, r = repair(m)
-        r.update(file=p.name, nominal_mm=NOMINAL_MM[p.stem], load_seconds=round(load_s, 1))
-        if a.out_dir:
-            Path(a.out_dir).mkdir(parents=True, exist_ok=True)
-            fixed.export(Path(a.out_dir) / f'{p.stem}_repaired.stl')
-        results.append(r)
-        print(json.dumps(r), flush=True)
+    # one fresh process per design: memory freed by numpy/manifold3d is not returned between designs
+    with multiprocessing.get_context('spawn').Pool(1, maxtasksperchild=1) as pool:
+        for r in pool.imap(run_one, [(p, a.out_dir) for p in sorted(Path(a.glb_dir).glob('H*.glb'))]):
+            results.append(r)
+            print(json.dumps(r), flush=True)
     Path(a.json).write_text(json.dumps(results, indent=1))
     print(HEADER)
     for r in results:
