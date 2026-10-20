@@ -24,7 +24,7 @@ piece symmetric. Until now nothing measured the mirror plane of the AI mesh, and
    - repair's guarded decimation to 500 k faces
    - the result is watertight by construction
 4. **Guard** (`harm`): the average is kept only if it took nothing away:
-   - |volume change| ≤ 2 %
+   - |volume change| ≤ 6 %
    - ≤ 1 % of the surface ends up more than half the match tolerance from the result
    - no more bodies than before
    - watertight
@@ -73,7 +73,15 @@ TABLE
   0.72, −45 %) and the 122 earring (0.64, −50 %).
   - Every mirror-read file that averages safely has match 1.00.
   - The highest match the gate itself must stop is 0.72.
-  - 0.80 sits between the two, and it stays loose enough for lopsided copies: LOPMATCH.
+  - 0.80 sits between the two, and it stays loose enough for lopsided copies: the lopsided known answers of rg168,
+    rg180 and Ring021 keep match 1.00 (`analysis/symmetry/lopsided_subset.json`).
+- **The guard's limits come from the same subset.**
+  - Straightening a lopsided mirror ring changes the volume by −1.0 % (Ring021), −2.2 % (rg180) and −4.3 % (rg168),
+    and erases at most 0.04 % of the surface.
+  - Erasing unmatched motifs changes it by −8 % or more (rg230 −8.1 %, rg173 −9.7 %, 12#10010P −10 %, rg193 −13 %)
+    and erases ≥ 7.6 % of the surface (H6 13 %).
+  - So the limits are volume ≤ 6 % and lost surface ≤ 1 % (H1, averaged, loses 0.8 %). A first limit of 2 % would
+    have refused the rg168 and rg180 known answers: the step would never have fired on a lopsided ring.
 - **The guard catches what the gate lets through.** rg230 (read `mirror`, match 0.96, −8 %; castability would go
   pass → warn) and 12#10010P (−10 %) are refused.
 - **Known answer: on mirror designs, averaging removes the lopsidedness.** Mean distance to the true design,

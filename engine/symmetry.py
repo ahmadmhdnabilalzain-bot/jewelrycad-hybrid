@@ -27,8 +27,8 @@ from scipy.spatial import cKDTree
 
 THRESHOLD = 0.80        # Plane.match above which a `mirror` reading is applied (analysis/SYMMETRY.md)
 THRESHOLD_NO_SPEC = 0.90  # with no photo reading, only a mesh that is already nearly symmetric
-MAX_VOLUME_CHANGE = 0.02  # the average may straighten the piece, never take metal away (analysis/SYMMETRY.md)
-MAX_LOST = 0.01           # nor erase surface: ≤ 1 % of it may end up > coarse/2 from the result
+MAX_VOLUME_CHANGE = 0.06  # straightening a lopsided ring changes it 1–4 %; erasing motifs 8–67 % (analysis/SYMMETRY.md)
+MAX_LOST = 0.01           # erased surface (> coarse/2 from the result): ≤ 0.04 % when straightening, ≥ 7.6 % when erasing
 MAX_TILT = np.radians(10)
 MAX_VOXELS = 60_000_000
 
