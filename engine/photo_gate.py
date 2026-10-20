@@ -63,7 +63,7 @@ MIN_SHORT_PX = 110  # piece bbox, shorter side (a bracelet seen edge-on is long 
 WORK_PX = 512  # sharpness is measured with the piece crop's long side at this size (downscale only)
 PROBE_SIGMA = 1.5  # px at WORK_PX: the known blur used to measure the photo's own blur
 MAX_BLUR_SIGMA = 2.6  # px at WORK_PX
-MAX_CLIP_WHITE = 0.45  # share of piece pixels blown out to white in every channel
+MAX_CLIP_WHITE = 0.45  # share of piece pixels with two or more channels clipped
 MAX_CLIP_BLACK = 0.45  # share of piece pixels crushed to black
 MIN_MEAN_LUM = 0.10
 MAX_MEAN_LUM = 0.94
@@ -221,7 +221,7 @@ def check(photo, view: dict | None = None, method: str = "auto", download: bool 
     if inner.sum() < 50:
         inner = mask
     px = flat[inner]
-    white = float((px.min(1) >= 0.98).mean())
+    white = float(((px >= 0.98).sum(1) >= 2).mean())  # two channels clipped: gold blows out to flat yellow, not white
     black = float((px.max(1) <= 0.03).mean())
     lum = float(luminance(px).mean())
     dark = black > MAX_CLIP_BLACK or lum < MIN_MEAN_LUM
