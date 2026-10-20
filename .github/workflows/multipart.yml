@@ -1,0 +1,103 @@
+# Multi-part, articulated and paired pieces (#68, engine/parts.py, analysis/MULTIPART.md) on the CACHED complex
+# bench (release bench-complex-v1): no Tripo key, no credits. Runs on Ubicloud. Triggered by editing
+# analysis/multipart/RUN on a branch (its first line names the stages, e.g. "probe" or "run,judge"), or by hand.
+# The outputs (small JSON, judge sheets, previews) are committed back to the same branch under analysis/multipart/;
+# the cast STLs go to release multipart-v1. Never touches the blind holdout.
+name: multipart
+
+on:
+  workflow_dispatch:
+    inputs:
+      stages:
+        description: comma-separated stages (probe, run, judge)
+        required: false
+        default: run,judge
+  push:
+    branches: ['claude/**']
+    paths: [analysis/multipart/RUN]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: multipart-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WORK: bench
+  RESULTS: multipart-v1
+  JEWELRY_MODELS: /tmp/models
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  run:
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+
+      - name: Stages
+        env:
+          IN_STAGES: ${{ inputs.stages }}
+        run: |
+          if [ -n "$IN_STAGES" ]; then s="$IN_STAGES"; else s=$(head -1 analysis/multipart/RUN); fi
+          [[ "$s" =~ ^[a-z,]+$ ]] || { echo "bad stages '$s'"; exit 1; }
+          echo "STAGES=,$s," >> "$GITHUB_ENV"; echo "stages: $s"
+
+      - name: Self-check (offline)
+        run: cd engine && uv run python test_parts.py
+
+      - name: Fetch the cached bench (photos, Tripo inputs, repaired meshes; no credits)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$WORK/photos" "$WORK/tripo" "$WORK/eval"
+          gh release download bench-complex-v1 -p bench_complex_v1.zip -p 'CB1[678].input.png' -p 'CB1[678].glb' \
+            -p bench_repaired_stl.zip -D "$WORK"
+          unzip -q -o "$WORK/bench_complex_v1.zip" -d "$WORK/photos"
+          mv "$WORK"/CB1*.input.png "$WORK"/CB1*.glb "$WORK/tripo/"
+          unzip -q -o "$WORK/bench_repaired_stl.zip" 'CB16_repaired.stl' 'CB17_repaired.stl' 'CB18_repaired.stl' -d "$WORK/eval"
+          ls -la "$WORK"/*
+
+      - name: Probe
+        if: contains(env.STAGES, ',probe,')
+        run: uv run python tools/multipart_bench.py probe --work "$WORK"
+
+      - name: Run
+        if: contains(env.STAGES, ',run,')
+        run: uv run python tools/multipart_bench.py run --work "$WORK"
+
+      - name: Judge
+        if: contains(env.STAGES, ',judge,')
+        run: uv run python tools/multipart_bench.py judge --work "$WORK" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the cast files
+        if: contains(env.STAGES, ',run,')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$RESULTS" >/dev/null 2>&1 || gh release create "$RESULTS" --title "multipart-v1: multi-part bench pieces (#68)" \
+            --notes "Cast parts laid out flat (STL + 3DM) of the multi-part complex-bench pieces, rebuilt from the cached bench GLBs. See analysis/MULTIPART.md."
+          files=$(find "$WORK/out" -maxdepth 2 -type f \( -name '*.stl' -o -name '*.3dm' \) 2>/dev/null)
+          [ -z "$files" ] || { (cd "$WORK/out" && zip -q -r ../multipart_cast.zip .) && gh release upload "$RESULTS" "$WORK/multipart_cast.zip" --clobber; }
+
+      - name: Commit the results to the branch
+        if: always() && github.ref != 'refs/heads/main'
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A analysis/multipart analysis/MULTIPART.md
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "multipart: bench results (workflow run $RUN_ID)"
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
