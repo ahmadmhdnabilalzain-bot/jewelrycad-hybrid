@@ -18,7 +18,7 @@ How the verdict is made:
    - Verdict rules: CATALOGUE needs every score ≥ 4 and a mean ≥ 4.3. Any score ≤ 2 is a REJECT.
    - CATALOGUE also needs the metric ranges; when they fail, the verdict is capped at ACCEPTABLE.
    - **Without a vision judgment, the best possible verdict is ACCEPTABLE.** The table below shows why: the
-     metrics alone rate a third of the degraded images as catalogue.
+     deterministic checks alone pass 6 of the 36 degraded images.
 
 During development the vision judgments are made by a Claude session and recorded as data (ledger #35,
 `RecordedRenderProvider`). At launch, `AnthropicRenderProvider` sends the same rubric to the API, with a JSON
@@ -51,19 +51,19 @@ judgments, results and keys are in `analysis/render_judge/`.
 
 ## Results
 
-| Set | n | CATALOGUE | ACCEPTABLE | REJECT | Metric judge alone says "catalogue" |
+| Set | n | CATALOGUE | ACCEPTABLE | REJECT | Deterministic checks alone pass it (pre-checks + metric ranges) |
 |---|---|---|---|---|---|
 | designer studio renders | 18 | **18** | 0 | 0 | 18 |
 | degraded: flat lighting | 4 | 0 | 0 | 4 | 0 |
 | degraded: wrong metal | 4 | 0 | 0 | 4 | 0 |
 | degraded: missing gems | 4 | 0 | 0 | 4 | 0 |
-| degraded: noise | 4 | 0 | 0 | 4 | 3 |
+| degraded: noise | 4 | 0 | 0 | 4 | 0 (pre-check: object noise) |
 | degraded: blur | 4 | 0 | 0 | 4 | 0 |
 | degraded: cropped | 4 | 0 | 0 | 4 | 0 |
 | degraded: black faces | 4 | 0 | 0 | 4 | **3** |
 | degraded: floating gem | 4 | 0 | 0 | 4 | **3** |
 | degraded: z-fighting | 4 | 0 | 0 | 4 | 0 |
-| **all negatives** | 36 | **0** | 0 | 36 | 9 |
+| **all negatives** | 36 | **0** | 0 | 36 | 6 |
 
 **Done-criteria (issue #63):**
 - ≥ 95 % of the positives rated ACCEPTABLE or better: **18/18** (all of them CATALOGUE).
@@ -71,13 +71,13 @@ judgments, results and keys are in `analysis/render_judge/`.
 
 `test_render_judge.test_recorded_calibration` re-checks both criteria in CI from the recorded results.
 
-**Why vision is required:** the metric judge alone passes 9 of the 36 degraded images:
+**Why vision is required:** the deterministic checks alone pass 6 of the 36 degraded images:
 - 3 of the 4 black-face images;
-- 3 of the 4 floating gems;
-- 3 of the 4 grainy images.
+- 3 of the 4 floating gems.
 
 These defects are small in area, so exposure, sharpness and framing barely move. The vision rubric catches all
-of them: artefacts 1–2, or sharpness and background 2.
+of them (artefacts 1–2). Without the object-noise pre-check, the metric ranges also passed 3 of the 4 grainy
+images; the pre-check now rejects all 4.
 
 **Pre-check thresholds** (`render_judge.py`), measured on the calibration set and the 66 Blender renders of
 `renders-gold-v1`:
