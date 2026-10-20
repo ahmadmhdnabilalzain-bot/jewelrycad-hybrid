@@ -1,0 +1,13 @@
+{
+ "note": "Vision-judge scores (engine/judge.py RUBRIC v2, 0-4 per criterion) given by the Claude session that built #68 (ledger #35: dev-time AI runs on Claude sessions), from analysis/multipart/<id>/sheet_assembled.jpg (the assembled hang vs the photo) and sheet_parts.jpg (#96: one close-up per distinct part type + the flat casting layout). 'parts' are the per-part-type scores; the engine aggregates them (judge.aggregate_parts) and applies the #96 rule (parts.judge_piece). Stones are never modelled: seats, cups and prongs stand for them.",
+ "judgments": {
+  "CB18": {
+   "assembled": {"piece_type": 4, "silhouette": 4, "motif": 4, "stone_layout": 4, "proportions": 4, "details": 3,
+                 "verdict": "match",
+                 "reason": "A pair of Hawaii chandeliers, upright, the same graduated cascade of textured circles welded where they cross, the post on the back of the top circle; the omega clip is bought (spec sheet), the wire texture is softer."},
+   "parts": [
+    {"part": "chandelier", "piece_type": 4, "silhouette": 4, "motif": 4, "stone_layout": 4, "proportions": 4, "details": 3}
+   ]
+  }
+ }
+}

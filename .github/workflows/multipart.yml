@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: read  # the report job downloads the per-piece artifacts
 
 concurrency:
   group: multipart-${{ github.ref }}
@@ -165,7 +166,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           mkdir -p /tmp/a
-          gh run download "$RUN_ID" -p 'multipart-*' -D /tmp/a || true
+          gh run download "$RUN_ID" -p 'multipart-*' -D /tmp/a
           for d in /tmp/a/multipart-*; do
             [ -d "$d" ] || continue
             [ -d "$d/analysis/multipart" ] && cp -r "$d/analysis/multipart/." analysis/multipart/
