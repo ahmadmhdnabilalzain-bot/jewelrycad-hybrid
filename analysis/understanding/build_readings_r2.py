@@ -337,6 +337,54 @@ C["CB23"] = other("bracelet", "bracelet.tennis", [], [
     symmetry="polar", metal=M("white"), findings=[{"type": "clasp.box", "detail": ""}], confidence=0.45,
     notes="Wreath-like cluster line; count rough (150-250).")
 
+# Holdout photos, read AFTER rubric v2 (understand.py CALIBRATED RULES R1-R5) was written and BEFORE any holdout fact
+# was looked at: the out-of-sample test of rubric v2. The photos are the holdout photos inside training_originals.zip
+# (same sha256 as blind-holdout-v1/holdout_photos.zip); holdout_targets.zip was never downloaded.
+H = {}
+H["H1"] = ring("ring.halo", ["ring.solitaire.accented"], [
+    st("centre", "round", 1, "single", "bezel", 0.4, detail="full rim bezel", vis=1),
+    st("halo", "round", 20, "halo", "pave", 0.1, detail="bead-set halo (grains < half the stone)", vis=17),
+    st("melee", "round", 24, "row", "pave", 0.11, detail="bead-set shoulders; through-holes show the row runs on (R1)", vis=8)],
+    ("shank.pave", "profile.flat", "medium", "none", False), ("head.halo", "gallery.open", "medium"),
+    view=V("three_quarter", kind="cad_render"), styles=["style.classic"], techniques=["pave.bead_set"],
+    symmetry="mirror", metal=M("yellow"), confidence=0.6,
+    notes="Bezel centre in a bead-set halo; shoulder row continues past the visible part (holes inside the band).")
+H["H2"] = ring("ring.cluster", [], [
+    st("centre", "round", 8, "cluster", "prong", 0.075, detail="marquise-outline cluster, shared ball prongs", prongs=2, vis=8)],
+    ("shank.crossover", "profile.flat", "medium", "none", False), ("head.cluster", None, "low"),
+    view=V("front"), styles=["style.contemporary"], motifs=["custom:wave", "custom:leaf"], symmetry="none",
+    openwork=True, metal=M("rose"), confidence=0.8, notes="Wavy crossover band framing a marquise cluster of 8 rounds.")
+H["H3"] = ring("ring.bypass", ["ring.fashion.motif"], [
+    st("accent", "round", 24, "outline", "pave", 0.06, detail="small grains/claws along the wing outlines", vis=21)],
+    ("shank.bypass", "profile.court", "thin", "none", True), ("head.none_openwork", None, "medium"),
+    view=V("three_quarter"), styles=["style.contemporary"], motifs=["custom:butterfly", "custom:bow"],
+    techniques=["pave.bead_set", "openwork.motif_frame"], symmetry="none", openwork=True, metal=M("rose"),
+    confidence=0.65, notes="Open bow/butterfly of four loops; two loops edged with melee, counted along the full outline (R1).")
+H["H4"] = other("bracelet", "bracelet.station", [], [
+    st("centre", "round", 3, "single", "prong", mm=4.5, detail="4-prong centres", prongs=4, vis=3),
+    st("halo", "round", 42, "halo", "pave", mm=1.1, detail="bead-set halos, 14 per station", vis=40)],
+    view=V("front"), styles=["style.classic"], symmetry="mirror", metal=M("rose"),
+    findings=[{"type": "chain.cable", "detail": ""}, {"type": "clasp.lobster", "detail": ""},
+              {"type": "jump_ring", "detail": ""}], confidence=0.7, notes="Three linked halo stations on a cable chain.")
+H["H5"] = other("necklace", "necklace.lariat", [], [
+    st("melee", "round", 34, "pave_field", "pave", mm=0.9, detail="pave butterfly wings + two small butterfly drops", vis=25)],
+    view=V("front"), styles=["style.contemporary"], motifs=["custom:butterfly"], techniques=["pave.bead_set"],
+    symmetry="mirror", metal=M("two_tone", "white"),
+    findings=[{"type": "chain.cable", "detail": "Y drops"}, {"type": "jump_ring", "detail": ""}], confidence=0.5,
+    notes="Y necklace: pave butterfly with two chain drops ending in small butterflies; pave count rough.")
+H["H6"] = ring("ring.solitaire.accented", [], [
+    st("centre", "princess", 1, "single", "prong", 0.4, detail="4 claw corners", prongs=4, vis=1),
+    st("melee", "round", 22, "row", "pave", 0.07, detail="micro-pave shoulders", vis=18)],
+    ("shank.pave", "profile.court", "thin", "none", False), ("head.prong_4_claw", "gallery.open", "high"),
+    view=V("three_quarter", kind="cad_render"), styles=["style.classic"], techniques=["pave.bead_set"],
+    symmetry="mirror", metal=M("white"), confidence=0.75, notes="Princess solitaire with a pave half shank.")
+H["H7"] = other("earring", "earring.drop", [], [], view=V("front", copies=2), styles=["style.ethnic_filigree", "style.botanical"],
+    motifs=["custom:flower", "custom:heart"], techniques=["filigree", "openwork.lattice", "texture.satin_brushed"],
+    symmetry="mirror", openwork=True, metal=M("two_tone", "white"),
+    findings=[{"type": "finding.french_hook", "detail": ""}, {"type": "jump_ring", "detail": ""}], confidence=0.85,
+    notes="Pair. Layered flower of lattice with white satin rims under a white heart and French hook.")
+
+
 def sha(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 
@@ -355,6 +403,11 @@ for k, d in R.items():
 for k, d in C.items():
     out[k] = {"photo": bench[k], "photo_sha256": sha(f"{S}/bench/x/{bench[k]}"), "split": "bench-complex-v1",
               "spec": U.parse_spec(d).to_dict()}
+hphotos = dict(l.rstrip("\n").split("\t") for l in open(f"{S}/hmap.tsv"))
+for k, d in H.items():
+    U.parse_spec(d)
+    out[k] = {"photo": hphotos[k], "photo_sha256": sha(f"{S}/hphotos/{hphotos[k]}"), "split": "holdout",
+              "rubric": "v2", "spec": U.parse_spec(d).to_dict()}
 meta = {"reader": "Claude session p2-finish (second, independent reader; vision provider during development, "
                   "founder instruction #35)", "date": "2026-10-20", "rubric": "engine/understand.py READING_RUBRIC",
         "protocol": __doc__.strip(),

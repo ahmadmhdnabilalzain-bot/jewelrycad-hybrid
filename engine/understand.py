@@ -74,7 +74,23 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
 9. BRAND MARKERS: name any recognisable brand, franchise or iconic design (flag only; never refuse).
 10. confidence 0-1 for the reading as a whole, and notes: one or two sentences on what is uncertain (hidden
     side, counts estimated, ambiguous setting).
+
+CALIBRATED RULES (v2, learned from the training-photo calibration, analysis/UNDERSTANDING_CALIBRATION.md §4;
+two independent blind readers made the same mistakes on these):
+R1. A pave row or field runs the WHOLE arc it sits on, also under motif elements that overlap it: count the
+    stones from the row length and pitch (stone + 0.05), not only the stones you can see.
+R2. A centre stone sunk in a bead-set plate (illusion / halo plate) with no claws of its own is pave, not prong.
+R3. Rows of small stones (<= 2.5 mm): the retainers decide the family. Grains or beads clearly smaller than half
+    the stone, raised from the surface between the stones = pave. Round balls or claws about the stone's own
+    size, standing above the girdle (often 2-3 per stone, shared) = prong. Small stones in a bar/frame with
+    tiny grains are pave (bead-set bar); fashion rows with big shared ball prongs are prong.
+R4. Seats need evidence: a stone, a cup, a bore or a girdle seat. Pins or cylinders with flat tops and no
+    bore in a CAD render are ornament, not empty seats.
+R5. Repeats around a band (stations on a wide band): count only what the visible spacing implies (two seen on
+    one half at ~120 deg means 3 in total); never add a stone you cannot see (a coloured dot inside the band can
+    be a reflection).
 """
+RUBRIC_VERSION = 2
 
 
 class UnderstandProvider(Protocol):

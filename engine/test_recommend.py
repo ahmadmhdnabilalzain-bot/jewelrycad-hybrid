@@ -135,6 +135,28 @@ def test_halo_rule():
     assert abs(rec.construction["halo_od"].value - (c + 2 * h + 0.2)) < 1e-6
 
 
+def test_gold_karat_and_stone_type():
+    sol = spec(SOLITAIRE)
+    r18, r22 = R.recommend(sol, us_size=7, karat=18), R.recommend(sol, us_size=7, karat=22)
+    assert r18.metal["density"].value == 15.5 and "engine_defaults.yaml" in r18.metal["density"].source
+    assert r22.metal["density"].value == 17.8 and r22.metal["stamp"].value == "22K 916"
+    assert float(r22.shank["thickness_bottom"]) > float(r18.shank["thickness_bottom"])  # soft 22k thickens
+    assert "karat_multipliers" in r22.shank["thickness_bottom"].source
+    assert r22.stones[0]["setting"]["prong_d"].value >= r18.stones[0]["setting"]["prong_d"].value
+    rose22 = R.recommend(spec({**SOLITAIRE, "metal": {"colour": "rose"}}), karat=22)
+    assert rose22.metal["colour"].value == "yellow"  # 21k/22k are yellow only
+    r14 = R.recommend(sol, karat=14)
+    assert float(r14.shank["thickness_bottom"]) == float(r18.shank["thickness_bottom"])  # 14k/18k unchanged
+    opal = R.recommend(sol, karat=18, stone_type="opal")
+    st = opal.stones[0]["setting"]
+    assert st["setting_changed_to"].value == "bezel" and st["cast_in_place"].value is False
+    cz = R.recommend(sol, karat=18, stone_type="cz")
+    assert cz.stones[0]["setting"]["cast_in_place"].value is True
+    for rec in (r22, opal, cz):
+        for path, v in rec.every_value():
+            assert v.rule and v.source, path
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

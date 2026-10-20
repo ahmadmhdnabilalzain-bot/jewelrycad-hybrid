@@ -1,7 +1,10 @@
 """Phase 2 calibration: blind DesignSpec readings and recommended dimensions vs the designer truth.
 
 Inputs (all in the repo):
-  analysis/understanding/readings.json  blind readings (committed before any truth was opened)
+  analysis/understanding/readings.json     reader 1, blind (committed before any truth was opened)
+  analysis/understanding/readings_r2.json  reader 2, blind and independent (session p2-finish, committed in
+                                           f2862eb before truth.json existed); also reads bench-complex-v1
+  analysis/bench_complex/readings.json     the complex benchmark's designer reading (for reader agreement)
   analysis/understanding/truth.json     structured truth extracted from analysis/pairs/*.json (designer STL
                                         measurements), one record per training pair, with evidence quotes
 Output:
@@ -40,10 +43,7 @@ def num(x):
     return None
 
 
-def main():
-    prov = U.RecordedProvider()
-    with open(os.path.join(HERE, "truth.json"), encoding="utf-8") as f:
-        truth = json.load(f)["pairs"]
+def score(prov, truth):
     rows = []
     for key, t in truth.items():
         spec = prov.read(key=key)
@@ -92,7 +92,10 @@ def main():
         r["dims"] = dims
         r["id_truth"] = t.get("id_mm")
         rows.append(r)
+    return rows
 
+
+def summarize(rows):
     def pct(flags):
         flags = list(flags)
         return round(100 * sum(flags) / len(flags), 1), sum(flags), len(flags)
@@ -115,10 +118,67 @@ def main():
     summ["shank_t_abs_err_median"] = round(st.median(abs(a - b) for _, a, b in stt), 3)
     summ["prong_abs_err_median"] = round(st.median(abs(a - b) for _, _, a, b in pr), 3) if pr else None
     summ["n_shank"], summ["n_prong"] = len(sw), len(pr)
-    out = {"summary": summ, "rows": rows}
+    bd = [(r["pair"], b["stone"], b["rule"], b["truth"]) for r in rows for b in r["dims"]["bead"]]
+    summ["bead_abs_err_median"] = round(st.median(abs(a - b) for _, _, a, b in bd), 3) if bd else None
+    summ["n_bead"] = len(bd)
+    ms = [(r["pair"], *r["dims"]["main_stone"]) for r in rows if "main_stone" in r["dims"]]
+    summ["main_stone_rel_err_median"] = round(st.median(abs(a - b) / b for _, a, b in ms), 3) if ms else None
+    summ["n_main_stone"] = len(ms)
+    summ["exit_met"] = (summ["piece_type"][0] == 100.0 and summ["stone_count_le20"][0] >= 90.0 - 1e-9
+                        and summ["setting_type_pieces_with_stones"][0] >= 90.0)
+    return summ
+
+
+def agreement(a: dict, b: dict) -> dict:
+    """Reader 2 vs the bench-complex designer reading (no STL truth exists for the complex set): piece, setting
+    families, whether there are stones, stone count within ±20 % (±1 up to 5), brand flag."""
+    rows = []
+    for k in sorted(set(a) & set(b)):
+        x, y = U.parse_spec(a[k]["spec"]), U.parse_spec(b[k]["design_spec"])
+        cx, cy = x.stone_count, y.stone_count
+        tol = 1 if max(cx, cy) <= 5 else round(0.2 * max(cx, cy))
+        rows.append({"id": k, "piece": x.piece.category == y.piece.category,
+                     "type": x.piece.type == y.piece.type,
+                     "settings": x.setting_types == y.setting_types,
+                     "settings_overlap": bool(set(x.setting_types) & set(y.setting_types)) or not (cx or cy),
+                     "has_stones": bool(cx) == bool(cy), "count": abs(cx - cy) <= tol,
+                     "count_r2": cx, "count_designer": cy, "settings_r2": x.setting_types,
+                     "settings_designer": y.setting_types,
+                     "brand": bool(x.brand_markers) == bool(y.brand_markers)})
+    n = len(rows)
+    summ = {f: round(100 * sum(r[f] for r in rows) / n, 1) for f in
+            ("piece", "type", "settings", "settings_overlap", "has_stones", "count", "brand")}
+    summ["n"] = n
+    return {"summary": summ, "rows": rows}
+
+
+def main():
+    with open(os.path.join(HERE, "truth.json"), encoding="utf-8") as f:
+        truth = json.load(f)["pairs"]
+    out = {}
+    for name, fname in (("reader1", "readings.json"), ("reader2", "readings_r2.json")):
+        prov = U.RecordedProvider(os.path.join(HERE, fname))
+        rows = score(prov, truth)
+        summ = summarize(rows)
+        out[name] = {"summary": summ, "rows": rows}
+        print(f"== {name} ({fname})")
+        print(json.dumps(summ, indent=1))
+        report(rows)
+    with open(os.path.join(HERE, "readings_r2.json"), encoding="utf-8") as f:
+        r2 = json.load(f)["readings"]
+    with open(os.path.join(HERE, "..", "bench_complex", "readings.json"), encoding="utf-8") as f:
+        bench = json.load(f)["readings"]
+    out["complex_agreement"] = agreement({k: v for k, v in r2.items() if k.startswith("CB")}, bench)
+    print("== complex: reader 2 vs bench designer reading")
+    print(json.dumps(out["complex_agreement"]["summary"], indent=1))
+    for r in out["complex_agreement"]["rows"]:
+        print(f"{r['id']}  piece {'✓' if r['piece'] else '✗'}  set {r['settings_r2']}/{r['settings_designer']}"
+              f"  count {r['count_r2']}/{r['count_designer']} {'✓' if r['count'] else '✗'}")
     with open(os.path.join(HERE, "results.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, default=str)
-    print(json.dumps(summ, indent=1))
+
+
+def report(rows):
     for r in rows:
         d = r["dims"]
         print(f"{r['pair']:10s} piece {r['piece_read']:8s}{'✓' if r['piece_ok'] else '✗'}  count "

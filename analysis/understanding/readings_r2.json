@@ -4614,6 +4614,678 @@
     "notes": "Wreath-like cluster line; count rough (150-250).",
     "schema_version": 1
    }
+  },
+  "H1": {
+   "photo": "Ring083.png",
+   "photo_sha256": "55d7700f89271e3683a05e20d46be8a768e7a37dfc9c1a077b41d7efa44b5694",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.halo",
+     "subtypes": [
+      "ring.solitaire.accented"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_rel": 0.4,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "full rim bezel",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 1
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 20,
+      "arrangement": "halo",
+      "setting": "pave",
+      "size_rel": 0.1,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set halo (grains < half the stone)",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 17
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 24,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.11,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set shoulders; through-holes show the row runs on (R1)",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 8
+     }
+    ],
+    "shank": {
+     "style": "shank.pave",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.halo",
+     "gallery": "gallery.open",
+     "height_class": "medium"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Bezel centre in a bead-set halo; shoulder row continues past the visible part (holes inside the band).",
+    "schema_version": 1
+   }
+  },
+  "H2": {
+   "photo": "1-165-@R-viwe4.png",
+   "photo_sha256": "18f1c32b0c4d5b772ccba004119f2554f9cd8f013cd2f379e81aac16fb929898",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:wave",
+     "custom:leaf"
+    ],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 8,
+      "arrangement": "cluster",
+      "setting": "prong",
+      "size_rel": 0.075,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "marquise-outline cluster, shared ball prongs",
+      "prongs": 2,
+      "colour": "colourless",
+      "count_visible": 8
+     }
+    ],
+    "shank": {
+     "style": "shank.crossover",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.cluster",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.8,
+    "notes": "Wavy crossover band framing a marquise cluster of 8 rounds.",
+    "schema_version": 1
+   }
+  },
+  "H3": {
+   "photo": "1-240-@R-viwe2.png",
+   "photo_sha256": "6ca7e9c9a8ae1f29a94ac141228397bf9fbdcd75d17de29acf6af28f6d864f12",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.bypass",
+     "subtypes": [
+      "ring.fashion.motif"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:butterfly",
+     "custom:bow"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "openwork.motif_frame"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 24,
+      "arrangement": "outline",
+      "setting": "pave",
+      "size_rel": 0.06,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "small grains/claws along the wing outlines",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 21
+     }
+    ],
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "medium"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.65,
+    "notes": "Open bow/butterfly of four loops; two loops edged with melee, counted along the full outline (R1).",
+    "schema_version": 1
+   }
+  },
+  "H4": {
+   "photo": "GLBR-0023-01@R-viwe4.png",
+   "photo_sha256": "edc01d454b00a3f1684038610f1517b21fd17f905a2ebc81fa52f222ec250141",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.station",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 3,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 4.5,
+      "setting_detail": "4-prong centres",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 3
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 42,
+      "arrangement": "halo",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 1.1,
+      "setting_detail": "bead-set halos, 14 per station",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 40
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "chain.cable",
+      "detail": ""
+     },
+     {
+      "type": "clasp.lobster",
+      "detail": ""
+     },
+     {
+      "type": "jump_ring",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Three linked halo stations on a cable chain.",
+    "schema_version": 1
+   }
+  },
+  "H5": {
+   "photo": "12-10013P-01@R-viwe1.png",
+   "photo_sha256": "0dfc2eb7fab7ba53145de60d0a7aca87ed4ca03f9c9cbb0698236abb1e94cb25",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "necklace",
+     "type": "necklace.lariat",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:butterfly"
+    ],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 34,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_rel": null,
+      "size_ref": "piece_width",
+      "size_mm_est": 0.9,
+      "setting_detail": "pave butterfly wings + two small butterfly drops",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 25
+     }
+    ],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "chain.cable",
+      "detail": "Y drops"
+     },
+     {
+      "type": "jump_ring",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.5,
+    "notes": "Y necklace: pave butterfly with two chain drops ending in small butterflies; pave count rough.",
+    "schema_version": 1
+   }
+  },
+  "H6": {
+   "photo": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+   "photo_sha256": "d95ac083bdf6a1d85c5ec4ea9a535fbebdea32edf3c5288d03dc0e4c8dabff91",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire.accented",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "cad_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "princess",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.4,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "4 claw corners",
+      "prongs": 4,
+      "colour": "colourless",
+      "count_visible": 1
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 22,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "micro-pave shoulders",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": 18
+     }
+    ],
+    "shank": {
+     "style": "shank.pave",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.prong_4_claw",
+     "gallery": "gallery.open",
+     "height_class": "high"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "shank_style",
+     "proportions"
+    ],
+    "confidence": 0.75,
+    "notes": "Princess solitaire with a pave half shank.",
+    "schema_version": 1
+   }
+  },
+  "H7": {
+   "photo": "001-3.jpg",
+   "photo_sha256": "b1a8b3e1f976b505690d828c50ee02c7561e5883de7c30c4f134d4a9cb19bdb3",
+   "split": "holdout",
+   "rubric": "v2",
+   "spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.drop",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 2,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.ethnic_filigree",
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:flower",
+     "custom:heart"
+    ],
+    "techniques": [
+     "filigree",
+     "openwork.lattice",
+     "texture.satin_brushed"
+    ],
+    "stones": [],
+    "shank": null,
+    "head": null,
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "two_tone",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "finding.french_hook",
+      "detail": ""
+     },
+     {
+      "type": "jump_ring",
+      "detail": ""
+     }
+    ],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.85,
+    "notes": "Pair. Layered flower of lattice with white satin rims under a white heart and French hook.",
+    "schema_version": 1
+   }
   }
  }
 }
