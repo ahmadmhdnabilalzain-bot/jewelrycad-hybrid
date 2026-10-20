@@ -259,8 +259,11 @@ def _touching(a, b, tol):
     for p, q in ((a, b), (b, a)):
         v = np.asarray(p.vertices)
         v = v[np.all((v >= lo) & (v <= hi), axis=1)]
-        if len(v) and np.abs(trimesh.proximity.ProximityQuery(q).signed_distance(v)).min() <= tol:
-            return True
+        # unsigned distance only: signed_distance ray-casts an inside test per vertex, which ran a 32 GB runner
+        # out of memory on 1 (193).stl. Separate bodies never overlap, so the unsigned distance is the gap.
+        for k in range(0, len(v), 4096):
+            if trimesh.proximity.closest_point(q, v[k:k + 4096])[1].min() <= tol:
+                return True
     return False
 
 
