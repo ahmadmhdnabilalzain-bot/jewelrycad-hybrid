@@ -251,7 +251,8 @@ def _castability(mesh):
     out = fn(mesh.triangles, kind='ring') if fn else castability.analyze(mesh)
     rep = out[0] if isinstance(out, tuple) else out
     thick = (rep.get('checks') or {}).get('thickness') or {}
-    rep['min_wall_mm'] = thick.get('p1') if isinstance(thick.get('p1'), (int, float)) else None
+    if rep.get('min_wall_mm') is None:
+        rep['min_wall_mm'] = thick.get('p1') if isinstance(thick.get('p1'), (int, float)) else None
     return rep, {k: rep.get(k) for k in ('verdict', 'min_wall_mm', 'kind', 'seconds')}
 
 
