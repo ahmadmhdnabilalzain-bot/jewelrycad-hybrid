@@ -103,8 +103,10 @@ already measured the designer sprue rules from file 122.
 ## 3. Phases, each with an exit test
 
 ### Phase 0: quality ceiling of image-to-3D (≈1 week) **← do first, it is the riskiest assumption**
-- Run the 7 holdout photos through 3–4 image-to-3D providers (Tripo v3, Hunyuan3D-2.x, Rodin, TRELLIS);
-  multi-view generation where offered.
+- **Tripo is the image-to-3D engine** (founder decision: it is sharper than the Replicate-hosted models they
+  tried). Replicate is only a GPU-compute option, e.g. for renders.
+- Run the 7 holdout photos through Tripo settings: v3.1 Ultra (`geometry_quality: detailed`), v3.0,
+  `enable_image_autofix`, and multiview-to-model when extra views can be generated.
 - Only after generating, reveal the targets: align (ICP) and score the visible head region with
   Chamfer distance, F-score@0.2 mm and a feature checklist.
 - **Exit:** pick a provider, and get an honest map of which detail survives (≈0.5 mm+ forms) and which
