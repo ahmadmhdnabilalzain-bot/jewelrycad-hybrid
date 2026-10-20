@@ -898,6 +898,7 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
 
 # --- 9. Pavé on the sculpted part (engine/surface_pave.py, #95) ---------------------------------------------
 
+SLIVER_MM = 1e-3  # boolean slivers below this are collapsed (manifold3d simplify keeps the topology)
 PAVED_FACES = 400_000  # face budget of the paved part (a pair stays under export's 1 M cap)
 PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebuilt (the bumps are cleared anyway)
 
@@ -931,6 +932,9 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     print(f"pave_sculpted: {len(st.stones)} stones on {man.num_tri()} faces; setting faces {tri}", flush=True)
     paved, chips = SP.apply(man, [st])
     print(f"pave_sculpted: applied → {paved.num_tri()} faces", flush=True)
+    # 1 µm: removes the boolean slivers that castability's vertex weld (5 decimals) turns into non-manifold edges
+    # (CB16: the paved head read as a 4227 mm² open surface with 436 non-manifold edges, #68 run 15)
+    paved = paved.simplify(SLIVER_MM)
     paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
     dec = {}
     if paved.num_tri() > PAVED_FACES:  # repair.decimate_clean keeps every bead attached (same shells) or skips
@@ -964,7 +968,7 @@ def open_back(man: m3d.Manifold, wall: float = 1.0, pitch: float = SEG_PITCH) ->
     k = np.arange(occ.shape[2])[None, None, :]
     carve = core | (foot[:, :, None] & (k <= zmin_core[:, :, None]))
     cutter = _boxes(carve, lo, pitch)  # the grid has 2 empty voxels behind the part: the tunnel opens through
-    out = man - cutter
+    out = (man - cutter).simplify(SLIVER_MM)
     out = max(out.decompose(), key=lambda b: b.volume())
     return out, {"hollowed": True, "wall": wall, "volume_before": round(man.volume(), 1),
                  "volume_after": round(out.volume(), 1)}
