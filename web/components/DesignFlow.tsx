@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FILE_INFO, KARAT_INFO, PIECE_LABEL, PRICE_TIER, WEIGHT_INFO } from "@/lib/copy";
+import { FILE_INFO, FINALIZING_MESSAGE, KARAT_INFO, PIECE_LABEL, PRICE_TIER, WEIGHT_INFO } from "@/lib/copy";
 import { sizeKind, sizeLabel } from "@/lib/sizes";
 import { KARATS, WEIGHT_VERSIONS, type Karat, type PublicJob, type WeightVersion } from "@/lib/types";
 import { SizeInput, defaultSize, type SizeValue } from "./SizeInput";
 
 const POLL_MS = 2500;
+const FINALIZING_POLL_MS = 15_000;
 const fileUrl = (job: PublicJob, name: string) => `/api/jobs/${job.id}/files/${encodeURIComponent(name)}`;
 
 async function post(url: string, body: unknown) {
@@ -19,7 +20,7 @@ async function post(url: string, body: unknown) {
 
 const STEPS = ["Photo", "Choices", "Renders", "Pay", "Files"];
 function stepIndex(s: PublicJob["status"]) {
-  return { analyzing: 0, choose: 1, varying: 1, pick_variation: 1, building: 2, review: 2, approved: 3, paid: 4, needs_attention: -1, failed: -1 }[s];
+  return { analyzing: 0, choose: 1, varying: 1, pick_variation: 1, building: 2, finalizing: 2, review: 2, approved: 3, paid: 4, needs_attention: 0, failed: -1 }[s];
 }
 
 export function DesignFlow({ id }: { id: string }) {
@@ -44,6 +45,13 @@ export function DesignFlow({ id }: { id: string }) {
     const t = setInterval(load, POLL_MS);
     return () => clearInterval(t);
   }, [running, load]);
+  // a design being finalized can take hours: poll slowly so its verified renders show up when they land
+  const finalizing = job?.status === "finalizing";
+  useEffect(() => {
+    if (!finalizing) return;
+    const t = setInterval(load, FINALIZING_POLL_MS);
+    return () => clearInterval(t);
+  }, [finalizing, load]);
 
   // back from Stripe Checkout
   useEffect(() => {
@@ -87,7 +95,9 @@ export function DesignFlow({ id }: { id: string }) {
       {job.status === "failed" ? (
         <Failed job={job} onJob={setJob} />
       ) : job.status === "needs_attention" ? (
-        <NeedsAttention job={job} onJob={setJob} />
+        <PhotoRequest job={job} onJob={setJob} />
+      ) : job.status === "finalizing" ? (
+        <Finalizing job={job} onJob={setJob} />
       ) : running ? (
         <Progress job={job} onJob={setJob} />
       ) : job.status === "choose" ? (
@@ -172,29 +182,64 @@ function Failed({ job, onJob }: Props) {
   );
 }
 
-/** The engine checked its own result and it did not pass, even after its automatic retries (ledger #49). */
-function NeedsAttention({ job, onJob }: Props) {
+/** "about 4 hours (by 18:40)" in the browser's locale; "very soon" once the expected time has passed. */
+function etaText(etaAt: number | undefined): string {
+  if (!etaAt) return "soon";
+  const mins = Math.round((etaAt - Date.now()) / 60_000);
+  if (mins <= 1) return "very soon";
+  const span = mins < 60 ? `${mins} minutes` : mins < 90 ? "1 hour" : mins < 48 * 60 ? `${Math.round(mins / 60)} hours` : `${Math.round(mins / 1440)} days`;
+  const at = new Date(etaAt);
+  const sameDay = at.toDateString() === new Date().toDateString();
+  const when = sameDay
+    ? at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+    : at.toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  return `about ${span} (by ${when})`;
+}
+
+/** The engine is still finishing and verifying the design internally (ledger #50). Never a failure. */
+function Finalizing({ job, onJob }: Props) {
   const { busy, error, run } = useAction(onJob);
-  const reasons = job.attention?.reasons ?? [];
   return (
-    <section className="card" data-testid="needs-attention">
-      <h2>We couldn&apos;t finish this design automatically</h2>
+    <section className="card progress-wrap" aria-live="polite" data-testid="finalizing">
+      <h2>Your design is being finalized</h2>
+      <p className="lead">{FINALIZING_MESSAGE}</p>
+      <div className="spinner-ring" aria-hidden="true" />
+      <p className="step-text" data-testid="finalizing-eta">Expected ready: {etaText(job.finalizing?.eta_at)}</p>
+      <p className="hint">You won&apos;t be charged until your verified files are ready. You can close this page and come back to this link any time.</p>
+      {job.stale && (
+        <div className="notice" style={{ marginTop: 16 }}>
+          This is taking longer than we expected.{" "}
+          <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Start it again</button>
+        </div>
+      )}
+      {error && <div className="error" role="alert">{error}</div>}
+    </section>
+  );
+}
+
+/** The photo is too poor to use, the only reason a photo is declined (ledger #50): ask for a clearer one. */
+function PhotoRequest({ job, onJob }: Props) {
+  const { busy, error, run } = useAction(onJob);
+  const requests = job.attention?.reasons ?? [];
+  return (
+    <section className="card" data-testid="photo-request">
+      <h2>We need a clearer photo</h2>
       <p className="lead">
-        {job.error || "Our quality check didn't pass, so we stopped before making any files."} You haven&apos;t been charged.
+        {job.error || "Please upload a sharper photo of the piece."} You haven&apos;t been charged.
       </p>
-      {reasons.length > 0 && (
+      {requests.length > 0 && (
         <div className="section">
-          <span className="label">What our check found</span>
+          <span className="label">What would help</span>
           <ul>
-            {reasons.map((r) => (
+            {requests.map((r) => (
               <li key={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</li>
             ))}
           </ul>
         </div>
       )}
-      <p className="sub">A sharp photo of the piece from the front, on a plain background, usually fixes this.</p>
+      <p className="sub">A sharp photo of the piece from the front, on a plain background, works best.</p>
       <div className="actions">
-        <Link className="btn btn-primary" href="/">Try another photo</Link>
+        <Link className="btn btn-primary" href="/">Upload a clearer photo</Link>
         <button className="btn btn-ghost" disabled={busy} onClick={() => run(`/api/jobs/${job.id}/retry`)}>Try this photo again</button>
       </div>
       {error && <div className="error" role="alert">{error}</div>}

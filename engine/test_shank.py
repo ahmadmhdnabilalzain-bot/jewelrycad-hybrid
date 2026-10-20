@@ -171,6 +171,12 @@ loose = trimesh.util.concatenate([thin, floating])
 assert len(S.solid_bodies(loose)) == 2
 # overlapping shells (not unioned) are one body
 assert len(S.solid_bodies(trimesh.util.concatenate([thin, post]))) == 1
+# a pad glued face to face (Ring_StarkHouse: 8-vertex pads within 0.002 mm of the solid) prints fused: one body,
+# whichever way manifold3d resolves the zero-volume contact; 0.01 clear (above TOUCH_MM) stays its own body
+for gap, n in ((0.0, 1), (0.002, 1), (0.01, 2)):
+    pad = trimesh.creation.box([0.7, 0.7, 0.24])
+    pad.apply_translation([0, 0, cup.bounds[1][2] + gap + 0.12])
+    assert len(S.solid_bodies(trimesh.util.concatenate([cup, pad]))) == n, (gap, S.solid_bodies(trimesh.util.concatenate([cup, pad])))
 
 # a resize never changes the faces, so one connected shell cannot come apart; overlapping UN-unioned shells (as Tripo
 # delivers sculpted parts) can. The guard refuses a resize that separates them (a deliberately broken resize).
