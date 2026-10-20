@@ -21,7 +21,7 @@ production-proven files win**. Section 6 lists every comparison.
 - **Before the engine relies on an L row, re-check it against the live page.** That needs the hosts
   above allowed in the environment's network settings.
 - **Conflicts are kept, not resolved silently.** A row that disagrees with another says
-  `CONFLICT with <id>` in `notes`: 140 such rows in total.
+  `CONFLICT with <id>` in `notes`: 162 such rows in total.
 - **Self-check:** `python check_tables.py` validates every row (numeric value, min ≤ value ≤ max, http
   source, H/M/L confidence, unique ids, a valid verdict in the comparison table). CI does not run it yet
   because CI only collects `tools/test_*.py`, which is outside this folder.
@@ -32,7 +32,7 @@ production-proven files win**. Section 6 lists every comparison.
 |---|---|---|
 | `cuts_mm_carat.csv` | 258 | mm ↔ carat for 12 cuts; weight-estimation factors (ct/mm³); girdle correction factors |
 | `cut_proportions.csv` | 184 | L:W, table %, depth %, crown/pavilion angles and depths, girdle and culet grades, coloured-gem pavilion angle by refractive index |
-| `calibrated_sizes.csv` | 168+ | melee sieve chart (sieve ↔ mm ↔ ct ↔ stones/ct), calibrated melee, tolerances; coloured calibrated sizes, specific gravities and lab-grown rows when present |
+| `calibrated_sizes.csv` | 422 | melee sieve chart (sieve ↔ mm ↔ ct ↔ stones/ct), calibrated melee, tolerances; coloured calibrated sizes per shape; specific gravities; lab-grown and simulant conventions |
 | `settings_prong_bezel.csv` | 182 | prong/claw, V-tip, basket, gallery, bezel, half-bezel, tube, cluster, halo, tension; allowances and shrinkage |
 | `settings_pave_channel.csv` | 143 | bead/French/micro pavé, channel, bar, invisible, flush/gypsy, seat-cutter parameters, castability floors |
 | `vs_designer_files.csv` | 40 | research vs our measured designer files: AGREES / CONFLICTS / NEW, plus the rule the engine uses |
@@ -126,12 +126,31 @@ for emerald and asscher.
     7 ≈ 1.90, 9 ≈ 2.30, 10 ≈ 2.50, 11 ≈ 2.70 (H).
   - GIA: melee is under 0.20 ct. Where "stars" end and "melee" begins varies by dealer.
 - Every melee size in our designer files (0.9, 1.0, 1.3, 1.5, 1.6, 1.75, 1.8, 2.0) is on this list.
-- **Coloured calibrated sizes, specific gravities and lab-grown conventions:** see the `coloured_calibrated`,
-  `specific_gravity`, `lab_grown` and `simulant` rows of `calibrated_sizes.csv`. The working rules are:
-  - A coloured stone of the same size weighs ct_diamond × SG_gem / 3.52.
-  - Lab-grown diamond has the same density and uses the same mm/ct charts as natural.
-  - Moissanite is sold by mm with a "diamond equivalent weight"; CZ is sold by mm.
-  - **Always build the seat from mm, never from carat.**
+- **Coloured calibrated sizes** (`COL-*`; GemSelect lists, Stuller for tapered baguettes):
+  - round 2–15 mm
+  - oval 5×3, 6×4, 7×5, 8×6, 9×7, 10×8 …; pear, marquise, octagon/emerald, square, cushion, heart,
+    trillion (no pear 8×5 or 4 mm heart was found)
+  - straight baguette 3×1.5, 4×2, 5×2.5, 6×3; tapered baguette as L × wide end × narrow end
+- **Coloured-stone tolerance:** ±0.1 mm under 1 ct and ±0.2 mm over 1 ct (IGS, GemSelect). Another
+  GemSelect page says 0.2 / 0.3 (conflict). **Engine:** model the seat at the nominal size; the
+  setter re-cuts it to the actual stone (up to ±0.2). This is a bench step.
+- **Specific gravity** (`SG-*`, H unless noted): diamond 3.52 · sapphire 3.99 / ruby 4.01 · emerald and
+  aquamarine 2.72 · quartz 2.66 · topaz 3.53 · peridot 3.34 · tanzanite 3.35 · spinel 3.60 ·
+  tourmaline 2.97 (M) · rhodolite 3.84 · spessartine 4.15 · chrysoberyl 3.73 · CZ 5.67–5.8 (M) ·
+  moissanite 3.17–3.22 (M).
+  - **Same-size weight:** ct_gem ≈ ct_diamond × SG / 3.52, e.g. sapphire 1.136×, emerald 0.773×, quartz 0.756×.
+  - This holds only for the same proportions. Coloured stones are cut deeper (§2.2), so weigh them
+    with their own depth.
+- **Lab-grown diamond** (`LAB-*`): the same density and properties as natural (GIA), so the same mm/ct
+  charts apply. GIA's CVD review finds cut grades comparable to natural. No source says lab-grown is cut
+  deeper or with thicker girdles. Stuller and Rio Grande sell lab-grown calibrated programs on the same
+  mm grid; lab-grown sapphire and ruby (Stuller, Chatham) use the same calibrated sizes as natural.
+- **Simulants** (`SIM-*`):
+  - Moissanite is sold by mm with a "diamond equivalent weight" (DEW); actual weight is about 10 % lower
+    (0.86–0.89×, conflict). 6.5 mm = 1 ct DEW.
+  - CZ is sold by mm; it weighs about 1.7× a diamond of the same size.
+- **Native-cut** natural coloured stones are off-calibre: they need a measured seat (GemSelect, Ganoksin).
+- **Always build the seat from mm, never from carat.**
 
 ## 3. Settings: metal vs stone size
 
@@ -257,6 +276,7 @@ number, the designer number is used and marked ⟵ designer (§6).
 - GIA % limits per girdle grade (the AGS bands are used); baguette and step-cut proportions; step counts.
 - Any source for "model the seat 0.05–0.1 under the stone". The only numeric source says **over**
   (+0.05–0.12, L). The designer files (0 / −0.05) decide it.
+- Coloured: no pear 8×5, 4 mm heart or 10/15 mm trillion; the GemSelect round weights are L; the Stuller oval 5×3 weight (.23–.28 ct) looks too high and needs checking.
 - Round mm at 0.40, 0.70 and 0.90 ct; melee in 0.1 mm steps comes from the sieve table instead.
 
 ## 6. vs our measured designer files
