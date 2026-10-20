@@ -35,6 +35,13 @@ import trimesh
 
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
 TESS_ANG = 0.05  # rad
+# Pavé seat cutters and bead pins are placed 50–150× per field. At TESS_ANG every copy is a ~126-gon,
+# so a field reached 1–4 M triangles and repair/castability/judge ran out of memory (issue #85).
+# 0.005 mm chord / 0.3 rad (≈ 21 segments) is below the measured seat accuracy of 0.01–0.06 mm
+# (analysis/SEATS_RESULTS.md).
+MELEE_TESS = (0.005, 0.3)
+SHELL_TOL = 0.005  # mm chord tolerance of a cylindrical pavé shell (plate and clearance slab)
+MAX_FACES = 500_000  # face budget of a set metal mesh (PLAN step 6: decimate to ≤ 500k)
 
 # --- Measured rules -------------------------------------------------------------------------------
 
@@ -200,11 +207,11 @@ def offset_frame(frame: np.ndarray, dz: float = 0.0, dx: float = 0.0, dy: float 
     return f
 
 
-def cq_to_manifold(obj) -> m3d.Manifold:
+def cq_to_manifold(obj, tol: float = TESS_TOL, ang: float = TESS_ANG) -> m3d.Manifold:
     shape = obj.val() if isinstance(obj, cq.Workplane) else obj
     if isinstance(obj, cq.Workplane) and len(obj.vals()) > 1:
         shape = cq.Compound.makeCompound(obj.vals())
-    v, t = shape.tessellate(TESS_TOL, TESS_ANG)
+    v, t = shape.tessellate(tol, ang)
     tm = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(t), process=True)
     tm.merge_vertices()
     return trimesh_to_manifold(tm)
@@ -376,11 +383,11 @@ def bead_pin(diameter: float, height: float = RULES["bead_height"],
 
 
 @cache
-def _cached(kind: str, *args) -> m3d.Manifold:
+def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifold:
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
               "collet": collet, "collet_cutter": collet_cutter, "bead": bead_pin, "prong": prong}
-    return cq_to_manifold(makers[kind](*args))
+    return cq_to_manifold(makers[kind](*args), *tess)
 
 
 # --- Settings -------------------------------------------------------------------------------------
@@ -612,7 +619,7 @@ class SurfacePatch:
         r0, r1 = self.radius + z0, self.radius + z1
         a0, a1 = u0 / self.radius, u1 / self.radius
         deg = math.degrees(a1 - a0)
-        seg = max(8, math.ceil(deg / math.degrees(2 * math.sqrt(2 * TESS_TOL / r1))))
+        seg = max(8, math.ceil(deg / math.degrees(2 * math.sqrt(2 * SHELL_TOL / r1))))
         section = m3d.CrossSection.square([r1 - r0, v1 - v0]).translate([r0, v0])
         ring = m3d.Manifold.revolve(section, round(seg * 360 / deg), deg)
         rot = np.eye(4)
@@ -692,11 +699,12 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     seat_frames = [surface_patch.point_frame(*s) for s in stones]
     bead_frames = [surface_patch.point_frame(*b) for b in beads]
     if cast_in_place:
-        cutter = _cached("stone_cutter", stone_d, depth, hole_ratio, seat_fit, pavilion_deg, crown_deg, 1.0)
+        cutter = _cached("stone_cutter", stone_d, depth, hole_ratio, seat_fit, pavilion_deg, crown_deg, 1.0,
+                         tess=MELEE_TESS)
     else:
-        cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg)
+        cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     seat_cuts = [place(cutter, f) for f in seat_frames]
-    bead = _cached("bead", bd, bead_height, RULES["bead_embed"])
+    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
     st = Setting(kind="pave", stone_d=stone_d,
                  cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
                  + ([] if cast_in_place else seat_cuts),
@@ -727,9 +735,11 @@ def _beads_per_stone(stones, beads, stone_d, bd):
 
 # --- Apply ----------------------------------------------------------------------------------------
 
-def apply_settings(metal_mesh, settings: list[Setting]):
+def apply_settings(metal_mesh, settings: list[Setting], max_faces: int | None = MAX_FACES):
     """Cut the seats and add the cups, plates, collets, prongs and beads. Accepts a trimesh.Trimesh or
-    a manifold3d.Manifold and returns the same type. The result holds metal only (no stones)."""
+    a manifold3d.Manifold and returns the same type. The result holds metal only (no stones).
+    A result over `max_faces` is decimated by repair.decimate_clean (same shells, volume within 0.5 %);
+    None keeps it as built."""
     is_tm = isinstance(metal_mesh, trimesh.Trimesh)
     man = trimesh_to_manifold(metal_mesh) if is_tm else metal_mesh
     bases = [b for s in settings for b in s.bases]
@@ -746,6 +756,9 @@ def apply_settings(metal_mesh, settings: list[Setting]):
         man = m3d.Manifold.batch_boolean([man, *post], m3d.OpType.Subtract)
     if man.status() != m3d.Error.NoError:
         raise RuntimeError(f"boolean failed: {man.status()}")
+    if max_faces and man.num_tri() > max_faces:
+        import repair  # lazy: repair is heavy and seats is imported by every builder
+        man, _ = repair.decimate_clean(man, max_faces)
     return manifold_to_trimesh(man) if is_tm else man
 
 
