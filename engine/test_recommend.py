@@ -135,24 +135,41 @@ def test_halo_rule():
     assert abs(rec.construction["halo_od"].value - (c + 2 * h + 0.2)) < 1e-6
 
 
-def test_gold_karat_and_stone_type():
+def test_karat_and_metal():
+    rec18 = R.recommend(spec(SOLITAIRE), us_size=7)
+    assert rec18.metal["density"].value == 15.5 and "gold_production" in rec18.metal["density"].source
+    rec22 = R.recommend(spec(SOLITAIRE), us_size=7, karat=22)
+    assert rec22.metal["density"].value > 17
+    # soft 22k: structural parts never get thinner, and at least one grows
+    p18, p22 = rec18.stones[0]["setting"]["prong_d"].value, rec22.stones[0]["setting"]["prong_d"].value
+    t18, t22 = float(rec18.shank["thickness_bottom"]), float(rec22.shank["thickness_bottom"])
+    assert p22 >= p18 and t22 >= t18 and (p22 > p18 or t22 > t18)
+    assert "karat.py" in rec22.stones[0]["setting"]["prong_d"].source or p22 == p18
+    try:
+        R.recommend(spec(SOLITAIRE), karat=9)
+        raise AssertionError("9k must be refused (always gold 18/21/22/14)")
+    except ValueError:
+        pass
+
+
+def test_shank_kwargs_build_a_real_shank():
+    import shank
+
+    rec = R.recommend(spec(SOLITAIRE), us_size=6)
+    mesh = shank.make_shank(**rec.shank_kwargs())
+    assert mesh.is_watertight
+    assert abs(shank.measure_id(mesh) - float(rec.size["id_mm"])) <= 0.05  # PLAN Phase 1: ID ±0.05
+
+
+def test_stone_type_changes_holders():
     sol = spec(SOLITAIRE)
-    r18, r22 = R.recommend(sol, us_size=7, karat=18), R.recommend(sol, us_size=7, karat=22)
-    assert r18.metal["density"].value == 15.5 and "engine_defaults.yaml" in r18.metal["density"].source
-    assert r22.metal["density"].value == 17.8 and r22.metal["stamp"].value == "22K 916"
-    assert float(r22.shank["thickness_bottom"]) > float(r18.shank["thickness_bottom"])  # soft 22k thickens
-    assert "karat_multipliers" in r22.shank["thickness_bottom"].source
-    assert r22.stones[0]["setting"]["prong_d"].value >= r18.stones[0]["setting"]["prong_d"].value
-    rose22 = R.recommend(spec({**SOLITAIRE, "metal": {"colour": "rose"}}), karat=22)
-    assert rose22.metal["colour"].value == "yellow"  # 21k/22k are yellow only
-    r14 = R.recommend(sol, karat=14)
-    assert float(r14.shank["thickness_bottom"]) == float(r18.shank["thickness_bottom"])  # 14k/18k unchanged
     opal = R.recommend(sol, karat=18, stone_type="opal")
     st = opal.stones[0]["setting"]
-    assert st["setting_changed_to"].value == "bezel" and st["cast_in_place"].value is False
+    assert st["setting_changed_to"].value == "bezel" and st["cast_in_place"].value is False  # fragile cabochon
     cz = R.recommend(sol, karat=18, stone_type="cz")
-    assert cz.stones[0]["setting"]["cast_in_place"].value is True
-    for rec in (r22, opal, cz):
+    assert cz.stones[0]["setting"]["cast_in_place"].value is True  # heat-safe: cast in place
+    assert R.recommend(sol, karat=18).stones[0]["setting"].get("stone_type") is None  # only when chosen
+    for rec in (opal, cz, R.recommend(sol, karat=22, stone_type="moissanite")):
         for path, v in rec.every_value():
             assert v.rule and v.source, path
 

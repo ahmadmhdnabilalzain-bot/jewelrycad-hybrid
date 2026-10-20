@@ -37,7 +37,7 @@ def num(x):
             if "-" in x:
                 a, b = x.split("-")[:2]
                 return (float(a) + float(b)) / 2
-            return float(x.split("x")[0])
+            return min(float(v) for v in x.split("x"))  # LxW → width (across)
         except ValueError:
             return None
     return None
@@ -72,7 +72,8 @@ def score(prov, truth):
         for s in t.get("stones", []):
             d, pd = num(s.get("size_mm")), num(s.get("prong_d"))
             if d and pd:
-                prong.append({"stone": d, "truth": pd, "rule": float(R.prong_d(d))})
+                prong.append({"stone": d, "shape": s.get("shape"), "truth": pd,
+                              "rule": float(R.prong_d(d, s.get("shape") or "round"))})
         dims["prong"] = prong
         holes = [s["hole_ratio"] for s in t.get("stones", []) if isinstance(s.get("hole_ratio"), (int, float))]
         dims["hole_ratio_truth"] = holes
