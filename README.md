@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 16:10 UTC)
+## Status (2026-10-20, 17:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -66,7 +66,7 @@ live here. Nothing important exists only on someone's laptop.
   so `phase1` is re-running on main. Any rows still failing should be repair-added defects (011, EE1, dragon, 91).
   - ✅ Repair adds no defects to proven files (#109, #105): closed surfaces with touching edges are accepted without
     a voxel remesh, and decimation is genus-guarded (keeps shells, genus and volume). The refreshed castability
-    reports for 011, EE1, dragon and 91 are in PR #130.
+    reports for 011, EE1, dragon and 91 are merged (#130).
   - ✅ Castability proven floors (#80, #66): **0 of 47** designer files FAIL as shipped (4 PASS, 43 WARN, each WARN
     naming its feature class and the proven reference file). All 7 raw Tripo GLBs still FAIL. The feeder count is the
     median over 9 grid offsets, so it no longer depends on the pose.
@@ -86,6 +86,9 @@ live here. Nothing important exists only on someone's laptop.
     designer files 0 verdicts moved, 15 files flagged SOFT_KARAT.
   - ✅ `engine/pipeline.py` + crash-isolated `phase1` exit runner (#39); exact resize from the measured ID (#92) and
     the 03.stl segfault guard (#93) came with it.
+  - ✅ Builders for blocks that only synth composed (#110, #90): `seats.py` channel, bar (fivestone), tension (refused
+    in 21k/22k and below Mohs 9) and signet-table heads; `make_shank(section=...)` D, knife-edge, euro and
+    comfort-fit profiles with the ID kept exact. Synth now calls these builders.
   - ✅ `engine/units.py` (#102): mm vs cm from the mean wall 2V/A, so a mm stud under 8 mm is no longer read as cm
     (`analysis/UNITS.md`).
   - ✅ Pavé face budget (#101): melee tessellation + decimation keep pavé fields under 500 k faces (a 160-stone field
@@ -151,13 +154,14 @@ live here. Nothing important exists only on someone's laptop.
     replaces the photo stone size), scored blind on 24 fresh pieces: piece type **24/24**, setting type **23/23**
     (target met), stone count within ±10 % **13/16** (81 %), so the exit is **still not met** on counts (#98).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress (draft PRs):** builders for synth-only blocks (PR #110, #90), no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit (PR #127, #81),
-  render-quality judge (PR #128, #63), Phase 3c exit (PR #126, #121), seat detector (PR #124, #113, #67), judge on
-  complex pieces (PR #125, #78, #96, #87), complex-bench gaps (PRs #115, #116, #118, #119, #122, #123 for #68–#77),
-  repaired castability reports (PR #130, #105). Also: halo synth hook-up (#84), Phase 1 exit re-run (#27), mirror
-  symmetry (#129), Phase 2 stone counts (#98).
-  Backlog: launch-gate designs without a cached Tripo mesh (#131), the engine side of the
-  web contract (#132), factory casting reports → rules + regression cases (#133).
+- 🔄 **In progress (draft PRs):** no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit
+  (PR #127, #81), Phase 3b exit render fixes (PR #166, #162), Phase 1 exit re-run (PRs #163, #164, #27), mirror symmetry
+  (PR #165, #129), seat detector (PR #124, #113, #67), judge on complex pieces (PR #125, #78, #96, #87), complex-bench
+  gaps (PRs #115, #116, #118, #119, #122, #123 for #68–#77), weight variants (PR #41). Also: halo synth hook-up (#84),
+  Phase 2 stone counts (#98).
+  Backlog: weight variants (#72), launch-gate designs without a cached Tripo mesh (#131) and the 27 failing
+  launch-gate building blocks (#135–#161), the engine side of the web contract (#132), factory casting reports →
+  rules + regression cases (#133), synth castability missing 38 planted defects after #80 (#167).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
