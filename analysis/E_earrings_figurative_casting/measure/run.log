@@ -1,0 +1,48 @@
+== /c/Users/Opera/jewelrycad-training-data/extracted/turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al/alareefi3d/turkish-earring-exclusive-for-the-first-time/122.stl
+  "frac_below_0.6mm": 0.8852
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/extracted/turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al/alareefi3d/turkish-earring-exclusive-for-the-first-time/122 with casting supports, printing supports.stl
+  "frac_below_0.6mm": 0.8752
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/originals/03.stl
+  "error": "MemoryError((59746, 3), dtype('float64'))"
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/extracted/R46/01.stl
+  "frac_below_0.6mm": 0.024
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/extracted/R46/02.stl
+  "frac_below_0.6mm": 0.0196
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/extracted/goddess-of-the-sea/CreatorWorld/jcr-1009-goddess-of-the-sea-sterling-mermaid-ring/rar_out/STL....stl
+  "error": "MemoryError((39947332,), dtype('float64'))"
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/originals/a1.stl
+  "error": "MemoryError()"
+ }
+}
+== /c/Users/Opera/jewelrycad-training-data/originals/drnGNf.stl
+    stacked = np.column_stack(stacked).round().astype(np.int64)
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 53.0 MiB for an array with shape (2314176, 3) and data type float64
+== /c/Users/Opera/jewelrycad-training-data/originals/dragon.stl
+    hashed = hash_fast(self.tobytes(order="C"))
+                       ~~~~~~~~~~~~^^^^^^^^^^^
+MemoryError
+== /c/Users/Opera/jewelrycad-training-data/extracted/3alola-earning1/3alola-earning1-without.stl
+OpenBLAS error: Memory allocation still failed after 10 retries, giving up.
+OpenBLAS error: Memory allocation still failed after 10 retries, giving up.
+OpenBLAS error: Memory allocation still failed after 10 retries, giving up.
+== /c/Users/Opera/jewelrycad-training-data/extracted/3alola-earning1/3alola-earning1.stl
+    blob = np.frombuffer(file_obj.read(), dtype=_stl_dtype)
+                         ~~~~~~~~~~~~~^^
+MemoryError
+== /c/Users/Opera/jewelrycad-training-data/originals/1.stl
+  "error": "MemoryError((162329305, 3), dtype('float64'))"
+ }
+}

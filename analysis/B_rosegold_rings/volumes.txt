@@ -1,0 +1,9 @@
+154: closed_union=82.18 open_shells=8 open_vol~36.74 total~118.92 18kRose=1.80g 14kRose=1.55g 18kY=1.84g 14kY=1.56g
+158: closed_union=110.24 open_shells=0 open_vol~0.00 total~110.24 18kRose=1.67g 14kRose=1.43g 18kY=1.71g 14kY=1.44g
+168: closed_union=119.63 open_shells=0 open_vol~0.00 total~119.63 18kRose=1.81g 14kRose=1.56g 18kY=1.85g 14kY=1.57g
+173: closed_union=67.83 open_shells=11 open_vol~19.26 total~87.09 18kRose=1.32g 14kRose=1.13g 18kY=1.35g 14kY=1.14g
+180: closed_union=21.73 open_shells=8 open_vol~115.51 total~137.24 18kRose=2.08g 14kRose=1.78g 18kY=2.13g 14kY=1.80g
+188: closed_union=41.37 open_shells=6 open_vol~92.33 total~133.69 18kRose=2.03g 14kRose=1.74g 18kY=2.07g 14kY=1.75g
+190: closed_union=35.66 open_shells=2 open_vol~61.02 total~96.68 18kRose=1.46g 14kRose=1.26g 18kY=1.50g 14kY=1.27g
+193: closed_union=46.90 open_shells=2 open_vol~61.02 total~107.92 18kRose=1.64g 14kRose=1.40g 18kY=1.67g 14kY=1.41g
+230: closed_union=19.21 open_shells=2 open_vol~61.02 total~80.23 18kRose=1.22g 14kRose=1.04g 18kY=1.24g 14kY=1.05g

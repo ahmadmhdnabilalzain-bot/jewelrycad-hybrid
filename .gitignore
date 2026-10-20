@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+phase0/
+analysis/**/*.npy
+analysis/**/*.stl
+analysis/_test/

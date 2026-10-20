@@ -1,0 +1,133 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\3alola-earning1\\3alola-earning1.stl",
+ "triangles": 995980,
+ "scale_note": "scaled x10 (file looked like centimetres)",
+ "extents_mm": [
+  24.655,
+  29.554,
+  24.628
+ ],
+ "whole_watertight": true,
+ "component_count": 16,
+ "metal_components": 16,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 1409.51,
+ "metal_weight_g": {
+  "gold_24k": 27.232,
+  "gold_18k_yellow": 21.847,
+  "gold_14k_yellow": 18.465,
+  "gold_10k": 16.209,
+  "silver_925": 14.602,
+  "platinum_950": 29.177
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "largest_metal_components": [
+  {
+   "faces": 66026,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    5.927,
+    29.554,
+    18.875
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66020,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    17.251,
+    29.554,
+    10.321
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66020,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    5.093,
+    29.554,
+    19.041
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66020,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    11.887,
+    29.554,
+    16.309
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66020,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    19.193,
+    29.554,
+    4.087
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66020,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    9.427,
+    29.554,
+    17.695
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66018,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    19.276,
+    29.554,
+    3.235
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 66018,
+   "watertight": true,
+   "volume_mm3": 93.194,
+   "extents_mm": [
+    12.563,
+    29.554,
+    15.827
+   ],
+   "convexity": 0.998,
+   "genus": 0,
+   "stone_like": false
+  }
+ ],
+ "ring": null
+}

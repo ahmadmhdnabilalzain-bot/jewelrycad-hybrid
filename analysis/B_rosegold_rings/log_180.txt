@@ -1,0 +1,58 @@
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\.venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\1 (180).stl",
+ "triangles": 59182,
+ "scale_note": null,
+ "extents_mm": [
+  19.716,
+  5.243,
+  21.768
+ ],
+ "whole_watertight": false,
+ "component_count": 51,
+ "metal_components": 33,
+ "stone_like_components": 18,
+ "metal_components_all_watertight": false,
+ "metal_volume_mm3_sum_of_closed_shells": 16.87,
+ "metal_weight_g": {
+  "gold_24k": 0.326,
+  "gold_18k_yellow": 0.261,
+  "gold_14k_yellow": 0.221,
+  "gold_10k": 0.194,
+  "silver_925": 0.175,
+  "platinum_950": 0.349
+ },
+ "tiny_debris_shells_under_0.8mm": 12,
+ "stone_sizes_mm_max_extent": [
+  0.89,
+  0.89,
+  1.21,
+  1.21,
+  1.21,
+  1.21,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08,
+  2.08
+ ],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "samples": 2500,
+  "p1": 0.714,
+  "p5": 0.778,
+  "p10": 0.78,
+  "p50": 0.782,
+  "p90": 1.563,
+  "frac_below_0.4mm": 0.0028,
+  "frac_below_0.6mm": 0.006
+ }
+}

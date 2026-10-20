@@ -1,0 +1,30 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\1 (168).stl",
+ "triangles": 67088,
+ "scale_note": null,
+ "extents_mm": [
+  19.718,
+  5.561,
+  20.704
+ ],
+ "whole_watertight": true,
+ "component_count": 13,
+ "metal_components": 13,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 149.82,
+ "metal_weight_g": {
+  "gold_24k": 2.895,
+  "gold_18k_yellow": 2.322,
+  "gold_14k_yellow": 1.963,
+  "gold_10k": 1.723,
+  "silver_925": 1.552,
+  "platinum_950": 3.101
+ },
+ "tiny_debris_shells_under_0.8mm": 10,
+ "stone_sizes_mm_max_extent": [],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "error": "MemoryError((3871803, 3, 3), dtype('float64'))"
+ }
+}

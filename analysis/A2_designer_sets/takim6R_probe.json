@@ -1,0 +1,56 @@
+{
+ "file": "C:/Users/Opera/Downloads/Designer STL/TAKIM 6 R.stl",
+ "raw_vertices": 944652,
+ "merged_vertices": 154821,
+ "faces": 314884,
+ "degenerate_faces": 19,
+ "bounds": [
+  [
+   -12.12,
+   -15.42,
+   -10.533
+  ],
+  [
+   12.132,
+   15.418,
+   13.113
+  ]
+ ],
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "winding_consistent": true,
+ "area_mm2": 2908.13,
+ "components": [
+  {
+   "i": 0,
+   "faces": 314884,
+   "extents": [
+    24.252,
+    30.838,
+    23.645
+   ],
+   "center": [
+    0.01,
+    -0.0,
+    1.29
+   ],
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "signed_vol": 306.905,
+   "area": 2908.13,
+   "thickness": {
+    "p1": 0.217,
+    "p5": 0.239,
+    "p10": 0.248,
+    "p25": 0.262,
+    "p50": 0.28,
+    "p75": 0.331,
+    "p90": 0.585,
+    "n": 1500,
+    "frac<0.4": 0.797,
+    "frac<0.6": 0.914
+   }
+  }
+ ]
+}

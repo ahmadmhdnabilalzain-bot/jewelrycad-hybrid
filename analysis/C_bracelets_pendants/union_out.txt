@@ -1,0 +1,5 @@
+GLBR-0020.stl: shells=5 watertight=5 sum=228.87 union=228.87mm3 18k=3.55g  14k=3.00g  bodies_after_union=5
+GPD-0006.stl: shells=9 watertight=9 sum=80.25 union=73.78mm3 18k=1.14g  14k=0.97g  bodies_after_union=1
+12#10010P.stl: shells=42 watertight=42 sum=107.40 union=101.39mm3 18k=1.57g  14k=1.33g  bodies_after_union=2
+GLBR-0031.stl: shells=287 watertight=287 sum=2373.58 union=1990.75mm3 18k=30.86g  14k=26.08g  bodies_after_union=33
+GLBR-0013.stl: shells=407 watertight=272 sum=796.95 union=661.28mm3 18k=10.25g  14k=8.66g  bodies_after_union=28

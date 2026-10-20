@@ -1,0 +1,65 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\turkish-earring-exclusive-for-the-first-time20240408-147488-8gx3al\\alareefi3d\\turkish-earring-exclusive-for-the-first-time\\122.stl",
+ "triangles": 67752,
+ "scale_note": null,
+ "extents_mm": [
+  20.667,
+  31.217,
+  11.517
+ ],
+ "whole_watertight": true,
+ "component_count": 2,
+ "metal_components": 2,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 108.03,
+ "metal_weight_g": {
+  "gold_24k": 2.087,
+  "gold_18k_yellow": 1.674,
+  "gold_14k_yellow": 1.415,
+  "gold_10k": 1.242,
+  "silver_925": 1.119,
+  "platinum_950": 2.236
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "largest_metal_components": [
+  {
+   "faces": 41114,
+   "watertight": true,
+   "volume_mm3": 67.152,
+   "extents_mm": [
+    20.667,
+    20.672,
+    2.988
+   ],
+   "convexity": 0.071,
+   "genus": 350,
+   "stone_like": false
+  },
+  {
+   "faces": 26638,
+   "watertight": true,
+   "volume_mm3": 40.876,
+   "extents_mm": [
+    7.921,
+    15.486,
+    11.517
+   ],
+   "convexity": 0.112,
+   "genus": 185,
+   "stone_like": false
+  }
+ ],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "samples": 2499,
+  "p1": 0.243,
+  "p5": 0.261,
+  "p10": 0.265,
+  "p50": 0.49,
+  "p90": 0.644,
+  "frac_below_0.4mm": 0.437,
+  "frac_below_0.6mm": 0.8852
+ }
+}

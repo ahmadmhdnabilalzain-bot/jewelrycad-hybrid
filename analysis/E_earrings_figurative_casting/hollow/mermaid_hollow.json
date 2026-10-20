@@ -1,0 +1,166 @@
+{
+ "file": "C:/Users/Opera/jewelrycad-training-data/extracted/goddess-of-the-sea/CreatorWorld/jcr-1009-goddess-of-the-sea-sterling-mermaid-ring/rar_out/STL....stl",
+ "raw_extents": [
+  24.5058,
+  12.4276,
+  29.8297
+ ],
+ "extents_mm": [
+  24.506,
+  12.428,
+  29.83
+ ],
+ "triangles": 447628,
+ "watertight": false,
+ "volume_mm3": null,
+ "n_shells": 2,
+ "shells_top": [
+  {
+   "faces": 447568,
+   "wt": false,
+   "signed_vol": null,
+   "ext": [
+    24.51,
+    12.43,
+    29.83
+   ]
+  },
+  {
+   "faces": 60,
+   "wt": true,
+   "signed_vol": 0.0,
+   "ext": [
+    0.51,
+    0.0,
+    0.24
+   ]
+  }
+ ],
+ "neg_volume_shells": [],
+ "open_shells": 1,
+ "tiny_shells_lt0.3mm": 0,
+ "ring_note": "finger hole from convex-hull gap (split/open shells)",
+ "ring": {
+  "axis": 1,
+  "inscribed_d": 20.4,
+  "area_eq_d": 23.9,
+  "us_size": 10.8,
+  "centre": [
+   0.91,
+   0.0,
+   2.17
+  ],
+  "head_height_above_axis_mm": 17.95,
+  "shank_bottom_thickness_mm": null
+ },
+ "sections": [
+  {
+   "name": "perp@0.20",
+   "n_polys": 13,
+   "material_area": 41.44,
+   "n_voids": 5,
+   "void_area": 0.237,
+   "largest_voids": [
+    0.0,
+    0.0,
+    0.012,
+    0.016,
+    0.209
+   ],
+   "max_inscribed_d_largest": 1.39
+  },
+  {
+   "name": "perp@0.35",
+   "n_polys": 22,
+   "material_area": 80.59,
+   "n_voids": 7,
+   "void_area": 5.013,
+   "largest_voids": [
+    0.151,
+    0.158,
+    0.246,
+    0.447,
+    4.011
+   ],
+   "max_inscribed_d_largest": 2.4
+  },
+  {
+   "name": "perp@0.50",
+   "n_polys": 15,
+   "material_area": 66.89,
+   "n_voids": 4,
+   "void_area": 0.013,
+   "largest_voids": [
+    0.001,
+    0.001,
+    0.004,
+    0.007
+   ],
+   "max_inscribed_d_largest": 1.84
+  },
+  {
+   "name": "perp@0.65",
+   "n_polys": 21,
+   "material_area": 78.89,
+   "n_voids": 8,
+   "void_area": 5.298,
+   "largest_voids": [
+    0.153,
+    0.244,
+    0.255,
+    0.447,
+    4.088
+   ],
+   "max_inscribed_d_largest": 2.11
+  },
+  {
+   "name": "perp@0.80",
+   "n_polys": 15,
+   "material_area": 46.87,
+   "n_voids": 5,
+   "void_area": 0.097,
+   "largest_voids": [
+    0.0,
+    0.017,
+    0.018,
+    0.031,
+    0.031
+   ],
+   "max_inscribed_d_largest": 1.27
+  },
+  {
+   "name": "axial-through-top",
+   "n_polys": 9,
+   "material_area": 29.4,
+   "n_voids": 4,
+   "void_area": 0.119,
+   "largest_voids": [
+    0.015,
+    0.016,
+    0.029,
+    0.059
+   ],
+   "max_inscribed_d_largest": 1.08
+  },
+  {
+   "name": "perp-to-top@centre",
+   "n_polys": 4,
+   "material_area": 14.11,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 0.86
+  }
+ ],
+ "thickness": {
+  "n": 1500,
+  "p5": 0.373,
+  "p10": 0.401,
+  "p50": 0.901,
+  "p90": 1.887,
+  "p99": 3.996,
+  "frac_lt_0p4": 0.096,
+  "frac_lt_0p6": 0.279,
+  "frac_gt_2": 0.088
+ }
+}

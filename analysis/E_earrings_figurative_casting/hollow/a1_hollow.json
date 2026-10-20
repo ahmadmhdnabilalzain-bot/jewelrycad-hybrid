@@ -1,0 +1,147 @@
+{
+ "file": "C:/Users/Opera/jewelrycad-training-data/originals/a1.stl",
+ "raw_extents": [
+  7.382,
+  25.202,
+  25.3233
+ ],
+ "extents_mm": [
+  7.382,
+  25.202,
+  25.323
+ ],
+ "triangles": 482472,
+ "watertight": true,
+ "volume_mm3": 413.74,
+ "n_shells": 1,
+ "shells_top": [
+  {
+   "faces": 482472,
+   "wt": true,
+   "signed_vol": 413.738,
+   "ext": [
+    7.38,
+    25.2,
+    25.32
+   ]
+  }
+ ],
+ "neg_volume_shells": [],
+ "open_shells": 0,
+ "tiny_shells_lt0.3mm": 0,
+ "ring_note": "finger hole from convex-hull gap (split/open shells)",
+ "ring": {
+  "axis": 0,
+  "inscribed_d": 16.73,
+  "area_eq_d": 17.4,
+  "us_size": 6.3,
+  "centre": [
+   -0.0,
+   -0.17,
+   -3.86
+  ],
+  "head_height_above_axis_mm": 15.19,
+  "shank_bottom_thickness_mm": null
+ },
+ "sections": [
+  {
+   "name": "perp@0.20",
+   "n_polys": 19,
+   "material_area": 63.14,
+   "n_voids": 7,
+   "void_area": 3.221,
+   "largest_voids": [
+    0.29,
+    0.306,
+    0.434,
+    0.771,
+    0.853
+   ],
+   "max_inscribed_d_largest": 2.39
+  },
+  {
+   "name": "perp@0.35",
+   "n_polys": 26,
+   "material_area": 83.54,
+   "n_voids": 4,
+   "void_area": 1.272,
+   "largest_voids": [
+    0.285,
+    0.287,
+    0.298,
+    0.402
+   ],
+   "max_inscribed_d_largest": 2.59
+  },
+  {
+   "name": "perp@0.50",
+   "n_polys": 26,
+   "material_area": 62.73,
+   "n_voids": 2,
+   "void_area": 0.69,
+   "largest_voids": [
+    0.345,
+    0.345
+   ],
+   "max_inscribed_d_largest": 1.27
+  },
+  {
+   "name": "perp@0.65",
+   "n_polys": 26,
+   "material_area": 83.16,
+   "n_voids": 4,
+   "void_area": 1.272,
+   "largest_voids": [
+    0.285,
+    0.287,
+    0.298,
+    0.402
+   ],
+   "max_inscribed_d_largest": 2.59
+  },
+  {
+   "name": "perp@0.80",
+   "n_polys": 17,
+   "material_area": 63.55,
+   "n_voids": 7,
+   "void_area": 3.171,
+   "largest_voids": [
+    0.291,
+    0.306,
+    0.434,
+    0.766,
+    0.806
+   ],
+   "max_inscribed_d_largest": 2.46
+  },
+  {
+   "name": "axial-through-top",
+   "n_polys": 2,
+   "material_area": 14.57,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 0.75
+  },
+  {
+   "name": "perp-to-top@centre",
+   "n_polys": 8,
+   "material_area": 10.63,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 0.7
+  }
+ ],
+ "thickness": {
+  "n": 1500,
+  "p5": 0.373,
+  "p10": 0.468,
+  "p50": 0.606,
+  "p90": 2.66,
+  "p99": 3.906,
+  "frac_lt_0p4": 0.067,
+  "frac_lt_0p6": 0.454,
+  "frac_gt_2": 0.163
+ }
+}

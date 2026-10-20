@@ -1,0 +1,44 @@
+{
+ "file": "C:/Users/Opera/Downloads/Designer STL/TAKIM 6.stl",
+ "raw_vertices": 4609452,
+ "merged_vertices": 755848,
+ "faces": 1536484,
+ "degenerate_faces": 75,
+ "bounds": [
+  [
+   -31.268,
+   -19.798,
+   -23.358
+  ],
+  [
+   31.267,
+   19.785,
+   28.476
+  ]
+ ],
+ "boundary_edges": 0,
+ "nonmanifold_edges": 19,
+ "winding_consistent": true,
+ "area_mm2": 10808.72,
+ "components": [
+  {
+   "i": 0,
+   "faces": 1536484,
+   "extents": [
+    62.535,
+    39.583,
+    51.834
+   ],
+   "center": [
+    -0.0,
+    -0.01,
+    2.56
+   ],
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 19,
+   "signed_vol": 1153.34,
+   "area": 10808.72
+  }
+ ]
+}

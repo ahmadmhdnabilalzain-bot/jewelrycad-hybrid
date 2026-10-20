@@ -1,0 +1,37 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\GLBR-0020.stl",
+ "triangles": 43330,
+ "scale_note": null,
+ "extents_mm": [
+  60.208,
+  9.466,
+  4.148
+ ],
+ "whole_watertight": true,
+ "component_count": 5,
+ "metal_components": 5,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 228.88,
+ "metal_weight_g": {
+  "gold_24k": 4.422,
+  "gold_18k_yellow": 3.548,
+  "gold_14k_yellow": 2.998,
+  "gold_10k": 2.632,
+  "silver_925": 2.371,
+  "platinum_950": 4.738
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "samples": 2499,
+  "p1": 0.455,
+  "p5": 0.497,
+  "p10": 0.581,
+  "p50": 0.799,
+  "p90": 1.492,
+  "frac_below_0.4mm": 0.002,
+  "frac_below_0.6mm": 0.1737
+ }
+}

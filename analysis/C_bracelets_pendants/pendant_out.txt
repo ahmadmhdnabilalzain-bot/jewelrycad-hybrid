@@ -1,0 +1,21 @@
+bounds [[-3.475 -3.475 -4.697]
+ [ 3.475  7.488  1.769]]
+prong z -3.3 area 0.744 eqdia 0.974
+prong z -1.78 area 0.853 eqdia 1.042
+prong z -0.25 area 0.903 eqdia 1.072
+prong z 1.27 area 0.92 eqdia 1.082
+prong top z 1.7686959505081177
+part z [-2.86 -1.63] ext [1.95 1.03 1.22]
+part z [-4.7  -0.08] ext [2.72 5.57 4.62]
+part z [-4.7  -0.08] ext [2.72 5.57 4.62]
+part z [-3.8   1.77] ext [1.72 1.72 5.57]
+part z [-3.8   1.77] ext [1.72 1.72 5.57]
+part z [-3.8   1.77] ext [1.72 1.72 5.57]
+part z [-3.8   1.77] ext [1.72 1.72 5.57]
+part z [-3.8 -2.8] ext [5.41 5.41 1.  ]
+part z [-1.8 -0.6] ext [5.66 5.66 1.2 ]
+key bounds [[ -4.56 -14.65  -2.14]
+ [  4.56  12.84   1.94]]
+bail strip area 7.05 inner void bbox 2.81 3.61
+bail strip thickness ~ 0.95
+bail width (x) ext 2.72

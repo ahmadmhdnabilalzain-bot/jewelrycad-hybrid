@@ -1,0 +1,6 @@
+0020 z=top-0.3: polys=36 small(eqdia) n=36 med=0.672
+0020 z=top-0.8: polys=48 small(eqdia) n=48 med=0.596
+0020 z=top-1.5: polys=48 small(eqdia) n=48 med=0.596
+0020 z=top-2.5: polys=50 small(eqdia) n=46 med=0.695
+0020 z=top-3.5: polys=5 big areas [23.69, 22.3, 21.03, 23.8, 22.1]
+0020 z range [-0.02  4.13]

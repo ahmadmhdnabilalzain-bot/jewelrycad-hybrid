@@ -1,0 +1,71 @@
+{
+ "file": "C:\\Users\\Opera\\Downloads\\Designer STL\\20.stl",
+ "triangles": 966830,
+ "scale_note": null,
+ "extents_mm": [
+  54.26,
+  17.67,
+  9.381
+ ],
+ "whole_watertight": false,
+ "component_count": 3,
+ "metal_components": 3,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": false,
+ "metal_volume_mm3_sum_of_closed_shells": 83.04,
+ "metal_weight_g": {
+  "gold_24k": 1.604,
+  "gold_18k_yellow": 1.287,
+  "gold_14k_yellow": 1.088,
+  "gold_10k": 0.955,
+  "silver_925": 0.86,
+  "platinum_950": 1.719
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "largest_metal_components": [
+  {
+   "faces": 478492,
+   "watertight": false,
+   "volume_mm3": null,
+   "extents_mm": [
+    24.161,
+    13.466,
+    9.381
+   ],
+   "convexity": null,
+   "genus": null,
+   "stone_like": false
+  },
+  {
+   "faces": 478478,
+   "watertight": false,
+   "volume_mm3": null,
+   "extents_mm": [
+    24.161,
+    13.466,
+    9.381
+   ],
+   "convexity": null,
+   "genus": null,
+   "stone_like": false
+  },
+  {
+   "faces": 9860,
+   "watertight": true,
+   "volume_mm3": 83.035,
+   "extents_mm": [
+    12.806,
+    17.67,
+    2.286
+   ],
+   "convexity": 0.201,
+   "genus": 18,
+   "stone_like": false
+  }
+ ],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "error": "MemoryError((36674737, 3), dtype('float64'))"
+ }
+}

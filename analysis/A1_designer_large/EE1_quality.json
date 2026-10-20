@@ -1,0 +1,41 @@
+{
+ "file": "EE1.stl",
+ "faces": 1650130,
+ "verts": 820449,
+ "bounds_min": [
+  -37.082,
+  -5.608,
+  -1.745
+ ],
+ "extents": [
+  74.147,
+  11.217,
+  34.29
+ ],
+ "edges_unique": 2475162,
+ "boundary_edges": 0,
+ "nonmanifold_edges_gt2": 33,
+ "edge_len_mm_p1_p50_p99_max": [
+  0.0003,
+  0.0996,
+  0.8265,
+  9.535
+ ],
+ "degenerate_faces_area_lt_1e-8": 3134,
+ "duplicate_faces": 0,
+ "surface_area_mm2": 8245.64,
+ "signed_volume_mm3_approx": 1048.5,
+ "components": 1,
+ "component_summary": [
+  [
+   1650130,
+   false,
+   1048.5,
+   [
+    74.15,
+    11.22,
+    34.29
+   ]
+  ]
+ ]
+}

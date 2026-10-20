@@ -1,0 +1,262 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\dog-necklet20230301-31845-fk9jao\\enbo\\dog-necklet\\Ring_StarkHouse_195.stl",
+ "triangles": 386420,
+ "scale_note": "scaled x10 (file looked like centimetres)",
+ "extents_mm": [
+  11.756,
+  24.403,
+  22.682
+ ],
+ "whole_watertight": false,
+ "component_count": 28,
+ "metal_components": 24,
+ "stone_like_components": 4,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 998.08,
+ "metal_weight_g": {
+  "gold_24k": 19.283,
+  "gold_18k_yellow": 15.47,
+  "gold_14k_yellow": 13.075,
+  "gold_10k": 11.478,
+  "silver_925": 10.34,
+  "platinum_950": 20.66
+ },
+ "tiny_debris_shells_under_0.8mm": 22,
+ "stone_sizes_mm_max_extent": [
+  0.82,
+  0.82,
+  0.82,
+  0.82
+ ],
+ "largest_metal_components": [
+  {
+   "faces": 386106,
+   "watertight": true,
+   "volume_mm3": 996.533,
+   "extents_mm": [
+    11.756,
+    24.403,
+    22.682
+   ],
+   "convexity": 0.256,
+   "genus": 46,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.076,
+   "extents_mm": [
+    0.516,
+    0.248,
+    0.599
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.076,
+   "extents_mm": [
+    0.516,
+    0.248,
+    0.599
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.076,
+   "extents_mm": [
+    0.516,
+    0.248,
+    0.599
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.076,
+   "extents_mm": [
+    0.516,
+    0.248,
+    0.599
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.076,
+   "extents_mm": [
+    0.516,
+    0.248,
+    0.599
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.076,
+   "extents_mm": [
+    0.516,
+    0.248,
+    0.599
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 12,
+   "watertight": true,
+   "volume_mm3": 0.065,
+   "extents_mm": [
+    0.512,
+    0.25,
+    0.516
+   ],
+   "convexity": 1.0,
+   "genus": 0,
+   "stone_like": false
+  }
+ ],
+ "ring": {
+  "axis": "x",
+  "inner_diameter_mm": 19.47,
+  "us": 9.65,
+  "eu_circumference_mm": 61.2,
+  "hole_diameter_min_mm": 19.31,
+  "hole_diameter_median_mm": 20.89,
+  "hole_roundness_max_minus_min_mm": 3.494,
+  "head_height_above_hole_mm": 3.74,
+  "mid_section_profile_deg_from_bottom": {
+   "0": {
+    "inner_r": 10.626,
+    "thickness": 1.581
+   },
+   "15": {
+    "inner_r": 10.72,
+    "thickness": 1.578
+   },
+   "30": {
+    "inner_r": 10.74,
+    "thickness": 1.577
+   },
+   "45": {
+    "inner_r": 10.686,
+    "thickness": 1.579
+   },
+   "60": {
+    "inner_r": 10.561,
+    "thickness": 1.584
+   },
+   "75": {
+    "inner_r": 10.376,
+    "thickness": 1.591
+   },
+   "90": {
+    "inner_r": 10.147,
+    "thickness": 1.598
+   },
+   "105": {
+    "inner_r": 9.891,
+    "thickness": 1.605
+   },
+   "120": {
+    "inner_r": 9.665,
+    "thickness": 1.622
+   },
+   "135": {
+    "inner_r": 9.727,
+    "thickness": 1.473
+   },
+   "150": {
+    "inner_r": 10.067,
+    "thickness": 1.488
+   },
+   "165": {
+    "inner_r": 10.634,
+    "thickness": 1.423
+   },
+   "180": {
+    "inner_r": 11.392,
+    "thickness": 1.723
+   },
+   "195": {
+    "inner_r": 10.438,
+    "thickness": 1.529
+   },
+   "210": {
+    "inner_r": 10.243,
+    "thickness": 1.793
+   },
+   "225": {
+    "inner_r": 10.776,
+    "thickness": 1.306
+   },
+   "240": {
+    "inner_r": 10.881,
+    "thickness": 1.618
+   },
+   "255": {
+    "inner_r": 10.372,
+    "thickness": 1.451
+   },
+   "270": {
+    "inner_r": 9.874,
+    "thickness": 1.473
+   },
+   "285": {
+    "inner_r": 9.662,
+    "thickness": 1.623
+   },
+   "300": {
+    "inner_r": 9.748,
+    "thickness": 1.612
+   },
+   "315": {
+    "inner_r": 10.01,
+    "thickness": 1.602
+   },
+   "330": {
+    "inner_r": 10.257,
+    "thickness": 1.593
+   },
+   "345": {
+    "inner_r": 10.467,
+    "thickness": 1.586
+   }
+  },
+  "bottom_thickness_mm": 1.581,
+  "bottom_band_width_mm": 5.493,
+  "inner_radius_across_width_mm": [
+   10.594,
+   10.595
+  ],
+  "comfort_dome_mm": 0.001
+ },
+ "wall_thickness_largest_metal_component": {
+  "samples": 2499,
+  "p1": 0.095,
+  "p5": 0.974,
+  "p10": 1.198,
+  "p50": 1.59,
+  "p90": 2.448,
+  "frac_below_0.4mm": 0.0308,
+  "frac_below_0.6mm": 0.036
+ }
+}

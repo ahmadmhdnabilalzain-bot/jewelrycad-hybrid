@@ -1,0 +1,162 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\Rg112Nf.stl",
+ "triangles": 879998,
+ "scale_note": null,
+ "extents_mm": [
+  22.264,
+  10.0,
+  22.89
+ ],
+ "whole_watertight": true,
+ "component_count": 1,
+ "metal_components": 1,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 461.73,
+ "metal_weight_g": {
+  "gold_24k": 8.921,
+  "gold_18k_yellow": 7.157,
+  "gold_14k_yellow": 6.049,
+  "gold_10k": 5.31,
+  "silver_925": 4.784,
+  "platinum_950": 9.558
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "largest_metal_components": [
+  {
+   "faces": 879998,
+   "watertight": true,
+   "volume_mm3": 461.729,
+   "extents_mm": [
+    22.264,
+    10.0,
+    22.89
+   ],
+   "convexity": 0.23,
+   "genus": 11,
+   "stone_like": false
+  }
+ ],
+ "ring": {
+  "axis": "y",
+  "inner_diameter_mm": 19.68,
+  "us": 9.9,
+  "eu_circumference_mm": 61.8,
+  "hole_diameter_min_mm": 19.1,
+  "hole_diameter_median_mm": 20.39,
+  "hole_roundness_max_minus_min_mm": 2.945,
+  "head_height_above_hole_mm": 2.94,
+  "mid_section_profile_deg_from_bottom": {
+   "0": {
+    "inner_r": 10.112,
+    "thickness": 1.711
+   },
+   "15": {
+    "inner_r": 10.197,
+    "thickness": 1.714
+   },
+   "30": {
+    "inner_r": 10.235,
+    "thickness": 1.7
+   },
+   "45": {
+    "inner_r": 10.184,
+    "thickness": 1.714
+   },
+   "60": {
+    "inner_r": 10.12,
+    "thickness": 1.686
+   },
+   "75": {
+    "inner_r": 10.196,
+    "thickness": 1.463
+   },
+   "90": {
+    "inner_r": 10.268,
+    "thickness": 1.209
+   },
+   "105": {
+    "inner_r": 10.273,
+    "thickness": 0.995
+   },
+   "120": {
+    "inner_r": 10.16,
+    "thickness": 0.911
+   },
+   "135": {
+    "inner_r": 10.068,
+    "thickness": 0.96
+   },
+   "150": {
+    "inner_r": 10.103,
+    "thickness": 1.083
+   },
+   "165": {
+    "inner_r": 10.395,
+    "thickness": 1.232
+   },
+   "180": {
+    "inner_r": 10.888,
+    "thickness": 1.601
+   },
+   "195": {
+    "inner_r": 9.83,
+    "thickness": 1.445
+   },
+   "210": {
+    "inner_r": 9.552,
+    "thickness": 1.404
+   },
+   "225": {
+    "inner_r": 9.949,
+    "thickness": 0.94
+   },
+   "240": {
+    "inner_r": 10.943,
+    "thickness": 1.361
+   },
+   "255": {
+    "inner_r": 10.319,
+    "thickness": 1.207
+   },
+   "270": {
+    "inner_r": 10.081,
+    "thickness": 1.06
+   },
+   "285": {
+    "inner_r": 10.079,
+    "thickness": 0.945
+   },
+   "300": {
+    "inner_r": 10.181,
+    "thickness": 0.916
+   },
+   "315": {
+    "inner_r": 10.28,
+    "thickness": 1.025
+   },
+   "330": {
+    "inner_r": 10.259,
+    "thickness": 1.25
+   },
+   "345": {
+    "inner_r": 10.181,
+    "thickness": 1.507
+   }
+  },
+  "bottom_thickness_mm": 1.711,
+  "bottom_band_width_mm": 1.634,
+  "inner_radius_across_width_mm": [
+   10.036,
+   10.074,
+   10.036,
+   10.037,
+   10.037,
+   10.036,
+   10.074,
+   10.036
+  ],
+  "comfort_dome_mm": 0.0
+ }
+}

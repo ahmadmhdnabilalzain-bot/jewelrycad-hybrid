@@ -1,0 +1,133 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\1.stl",
+ "triangles": 2378586,
+ "scale_note": null,
+ "extents_mm": [
+  22.824,
+  15.461,
+  27.769
+ ],
+ "whole_watertight": false,
+ "component_count": 20,
+ "metal_components": 20,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": false,
+ "metal_volume_mm3_sum_of_closed_shells": 0,
+ "metal_weight_g": {
+  "gold_24k": 0.0,
+  "gold_18k_yellow": 0.0,
+  "gold_14k_yellow": 0.0,
+  "gold_10k": 0.0,
+  "silver_925": 0.0,
+  "platinum_950": 0.0
+ },
+ "tiny_debris_shells_under_0.8mm": 19,
+ "stone_sizes_mm_max_extent": [],
+ "largest_metal_components": [
+  {
+   "faces": 2376208,
+   "watertight": false,
+   "volume_mm3": null,
+   "extents_mm": [
+    22.824,
+    15.461,
+    27.769
+   ],
+   "convexity": null,
+   "genus": null,
+   "stone_like": false
+  },
+  {
+   "faces": 188,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.159,
+    0.107,
+    0.027
+   ],
+   "convexity": 0.745,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 178,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.158,
+    0.105,
+    0.027
+   ],
+   "convexity": 0.715,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 162,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.159,
+    0.107,
+    0.027
+   ],
+   "convexity": 0.694,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 154,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.159,
+    0.108,
+    0.027
+   ],
+   "convexity": 0.736,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 142,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.061,
+    0.089,
+    0.07
+   ],
+   "convexity": 0.341,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 138,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.061,
+    0.091,
+    0.077
+   ],
+   "convexity": 0.304,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 136,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.091,
+    0.061,
+    0.077
+   ],
+   "convexity": 0.304,
+   "genus": 0,
+   "stone_like": false
+  }
+ ],
+ "ring": null
+}

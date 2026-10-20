@@ -1,0 +1,252 @@
+{
+ "file": "C:/Users/Opera/jewelrycad-training-data/originals/03.stl",
+ "raw_extents": [
+  25.0964,
+  13.1479,
+  28.1746
+ ],
+ "extents_mm": [
+  25.096,
+  13.148,
+  28.175
+ ],
+ "triangles": 106920,
+ "watertight": false,
+ "volume_mm3": null,
+ "n_shells": 2135,
+ "shells_top": [
+  {
+   "faces": 59746,
+   "wt": false,
+   "signed_vol": null,
+   "ext": [
+    23.08,
+    13.15,
+    17.53
+   ]
+  },
+  {
+   "faces": 33340,
+   "wt": false,
+   "signed_vol": null,
+   "ext": [
+    24.12,
+    9.29,
+    24.03
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.36,
+    1.07,
+    0.71
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.31,
+    1.21,
+    0.72
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.31,
+    1.21,
+    0.72
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.36,
+    1.07,
+    0.71
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.35,
+    0.76,
+    0.69
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.35,
+    0.76,
+    0.69
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.35,
+    0.74,
+    0.7
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.35,
+    0.74,
+    0.7
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.37,
+    1.05,
+    0.73
+   ]
+  },
+  {
+   "faces": 960,
+   "wt": true,
+   "signed_vol": 0.364,
+   "ext": [
+    1.37,
+    1.05,
+    0.73
+   ]
+  }
+ ],
+ "neg_volume_shells": [
+  {
+   "faces": 218,
+   "wt": true,
+   "signed_vol": -0.208,
+   "ext": [
+    1.9,
+    0.25,
+    1.9
+   ]
+  }
+ ],
+ "open_shells": 2122,
+ "tiny_shells_lt0.3mm": 208,
+ "ring_note": "finger hole from convex-hull gap (split/open shells)",
+ "ring": {
+  "axis": 1,
+  "inscribed_d": 19.71,
+  "area_eq_d": 21.78,
+  "us_size": 9.9,
+  "centre": [
+   -0.18,
+   -0.05,
+   1.66
+  ],
+  "head_height_above_axis_mm": 16.16,
+  "shank_bottom_thickness_mm": null
+ },
+ "sections": [
+  {
+   "name": "perp@0.20",
+   "n_polys": 7,
+   "material_area": 77.58,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 2.99
+  },
+  {
+   "name": "perp@0.35",
+   "n_polys": 5,
+   "material_area": 1297.05,
+   "n_voids": 1,
+   "void_area": 79.028,
+   "largest_voids": [
+    79.028
+   ],
+   "max_inscribed_d_largest": 22.68
+  },
+  {
+   "name": "perp@0.50",
+   "n_polys": 3,
+   "material_area": 117.35,
+   "n_voids": 1,
+   "void_area": 0.01,
+   "largest_voids": [
+    0.01
+   ],
+   "max_inscribed_d_largest": 1.84
+  },
+  {
+   "name": "perp@0.65",
+   "n_polys": 4,
+   "material_area": 501.48,
+   "n_voids": 2,
+   "void_area": 1.4,
+   "largest_voids": [
+    0.198,
+    1.202
+   ],
+   "max_inscribed_d_largest": 22.44
+  },
+  {
+   "name": "perp@0.80",
+   "n_polys": 6,
+   "material_area": 185.17,
+   "n_voids": 1,
+   "void_area": 2.72,
+   "largest_voids": [
+    2.72
+   ],
+   "max_inscribed_d_largest": 6.58
+  },
+  {
+   "name": "axial-through-top",
+   "n_polys": 3,
+   "material_area": 30.4,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 1.33
+  },
+  {
+   "name": "perp-to-top@centre",
+   "n_polys": 2,
+   "material_area": 18.96,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 1.35
+  }
+ ],
+ "thickness": {
+  "n": 1500,
+  "p5": 0.582,
+  "p10": 0.708,
+  "p50": 1.179,
+  "p90": 2.554,
+  "p99": 4.929,
+  "frac_lt_0p4": 0.03,
+  "frac_lt_0p6": 0.061,
+  "frac_gt_2": 0.151
+ }
+}

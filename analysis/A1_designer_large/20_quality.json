@@ -1,0 +1,61 @@
+{
+ "file": "20.stl",
+ "faces": 966830,
+ "verts": 469304,
+ "bounds_min": [
+  -27.13,
+  -8.835,
+  -1.907
+ ],
+ "extents": [
+  54.26,
+  17.67,
+  9.381
+ ],
+ "edges_unique": 1449480,
+ "boundary_edges": 0,
+ "nonmanifold_edges_gt2": 753,
+ "edge_len_mm_p1_p50_p99_max": [
+  0.0001,
+  0.0201,
+  0.7379,
+  6.894
+ ],
+ "degenerate_faces_area_lt_1e-8": 44222,
+ "duplicate_faces": 0,
+ "surface_area_mm2": 3787.99,
+ "signed_volume_mm3_approx": 682.2,
+ "components": 3,
+ "component_summary": [
+  [
+   478492,
+   false,
+   299.58,
+   [
+    24.16,
+    13.47,
+    9.38
+   ]
+  ],
+  [
+   478478,
+   false,
+   299.59,
+   [
+    24.16,
+    13.47,
+    9.38
+   ]
+  ],
+  [
+   9860,
+   true,
+   83.04,
+   [
+    12.81,
+    17.67,
+    2.29
+   ]
+  ]
+ ]
+}

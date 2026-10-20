@@ -1,0 +1,100 @@
+=== a1
+{"extents_mm": [7.382, 25.202, 25.323], "triangles": 482472, "watertight": true, "volume_mm3": 413.74, "n_shells": 1, "open_shells": 0, "ring": {"axis": 0, "inscribed_d": 16.73, "area_eq_d": 17.4, "us_size": 6.3, "centre": [-0.0, -0.17, -3.86], "head_height_above_axis_mm": 15.19, "shank_bottom_thickness_mm": null}, "thickness": {"n": 1500, "p5": 0.373, "p10": 0.468, "p50": 0.606, "p90": 2.66, "p99": 3.906, "frac_lt_0p4": 0.067, "frac_lt_0p6": 0.454, "frac_gt_2": 0.163}}
+neg shells []
+{'name': 'perp@0.20', 'n_polys': 19, 'material_area': 63.14, 'n_voids': 7, 'void_area': 3.221, 'largest_voids': [0.29, 0.306, 0.434, 0.771, 0.853], 'max_inscribed_d_largest': 2.39}
+{'name': 'perp@0.35', 'n_polys': 26, 'material_area': 83.54, 'n_voids': 4, 'void_area': 1.272, 'largest_voids': [0.285, 0.287, 0.298, 0.402], 'max_inscribed_d_largest': 2.59}
+{'name': 'perp@0.50', 'n_polys': 26, 'material_area': 62.73, 'n_voids': 2, 'void_area': 0.69, 'largest_voids': [0.345, 0.345], 'max_inscribed_d_largest': 1.27}
+{'name': 'perp@0.65', 'n_polys': 26, 'material_area': 83.16, 'n_voids': 4, 'void_area': 1.272, 'largest_voids': [0.285, 0.287, 0.298, 0.402], 'max_inscribed_d_largest': 2.59}
+{'name': 'perp@0.80', 'n_polys': 17, 'material_area': 63.55, 'n_voids': 7, 'void_area': 3.171, 'largest_voids': [0.291, 0.306, 0.434, 0.766, 0.806], 'max_inscribed_d_largest': 2.46}
+{'name': 'axial-through-top', 'n_polys': 2, 'material_area': 14.57, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 0.75}
+{'name': 'perp-to-top@centre', 'n_polys': 8, 'material_area': 10.63, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 0.7}
+=== mermaid
+{"extents_mm": [24.506, 12.428, 29.83], "triangles": 447628, "watertight": false, "volume_mm3": null, "n_shells": 2, "open_shells": 1, "ring": {"axis": 1, "inscribed_d": 20.4, "area_eq_d": 23.9, "us_size": 10.8, "centre": [0.91, 0.0, 2.17], "head_height_above_axis_mm": 17.95, "shank_bottom_thickness_mm": null}, "thickness": {"n": 1500, "p5": 0.373, "p10": 0.401, "p50": 0.901, "p90": 1.887, "p99": 3.996, "frac_lt_0p4": 0.096, "frac_lt_0p6": 0.279, "frac_gt_2": 0.088}}
+neg shells []
+{'name': 'perp@0.20', 'n_polys': 13, 'material_area': 41.44, 'n_voids': 5, 'void_area': 0.237, 'largest_voids': [0.0, 0.0, 0.012, 0.016, 0.209], 'max_inscribed_d_largest': 1.39}
+{'name': 'perp@0.35', 'n_polys': 22, 'material_area': 80.59, 'n_voids': 7, 'void_area': 5.013, 'largest_voids': [0.151, 0.158, 0.246, 0.447, 4.011], 'max_inscribed_d_largest': 2.4}
+{'name': 'perp@0.50', 'n_polys': 15, 'material_area': 66.89, 'n_voids': 4, 'void_area': 0.013, 'largest_voids': [0.001, 0.001, 0.004, 0.007], 'max_inscribed_d_largest': 1.84}
+{'name': 'perp@0.65', 'n_polys': 21, 'material_area': 78.89, 'n_voids': 8, 'void_area': 5.298, 'largest_voids': [0.153, 0.244, 0.255, 0.447, 4.088], 'max_inscribed_d_largest': 2.11}
+{'name': 'perp@0.80', 'n_polys': 15, 'material_area': 46.87, 'n_voids': 5, 'void_area': 0.097, 'largest_voids': [0.0, 0.017, 0.018, 0.031, 0.031], 'max_inscribed_d_largest': 1.27}
+{'name': 'axial-through-top', 'n_polys': 9, 'material_area': 29.4, 'n_voids': 4, 'void_area': 0.119, 'largest_voids': [0.015, 0.016, 0.029, 0.059], 'max_inscribed_d_largest': 1.08}
+{'name': 'perp-to-top@centre', 'n_polys': 4, 'material_area': 14.11, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 0.86}
+=== drnGNf
+{"extents_mm": [21.968, 9.002, 22.014], "triangles": 771392, "watertight": true, "volume_mm3": 556.13, "n_shells": 1, "open_shells": 0, "ring": {"axis": 1, "inscribed_d": 18.38, "area_eq_d": 18.43, "us_size": 8.3, "centre": [0.01, -0.0, 0.01], "head_height_above_axis_mm": 11.18, "shank_bottom_thickness_mm": null}, "thickness": {"n": 1500, "p5": 0.236, "p10": 0.418, "p50": 0.973, "p90": 1.609, "p99": 8.435, "frac_lt_0p4": 0.094, "frac_lt_0p6": 0.129, "frac_gt_2": 0.077}}
+neg shells []
+{'name': 'perp@0.20', 'n_polys': 1, 'material_area': 46.0, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 0.75}
+{'name': 'perp@0.35', 'n_polys': 1, 'material_area': 65.66, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.17}
+{'name': 'perp@0.50', 'n_polys': 3, 'material_area': 62.21, 'n_voids': 1, 'void_area': 0.0, 'largest_voids': [0.0], 'max_inscribed_d_largest': 1.39}
+{'name': 'perp@0.65', 'n_polys': 1, 'material_area': 66.37, 'n_voids': 1, 'void_area': 0.0, 'largest_voids': [0.0], 'max_inscribed_d_largest': 1.15}
+{'name': 'perp@0.80', 'n_polys': 1, 'material_area': 46.07, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 0.75}
+{'name': 'axial-through-top', 'n_polys': 2, 'material_area': 17.83, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.17}
+{'name': 'perp-to-top@centre', 'n_polys': 2, 'material_area': 17.22, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.03}
+ "triangles": 771392,
+ "scale_note": null,
+ "whole_watertight": true,
+ "component_count": 1,
+ "stone_like_components": 0,
+ "metal_volume_mm3_sum_of_closed_shells": 556.12,
+  "gold_18k_yellow": 8.62,
+  "silver_925": 5.761,
+ "tiny_debris_shells_under_0.8mm": 0,
+=== dragon
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\.venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+{"extents_mm": [22.728, 18.82, 23.585], "triangles": 1099629, "watertight": false, "volume_mm3": null, "n_shells": 296, "open_shells": 2, "ring": {"axis": 1, "inscribed_d": 17.32, "area_eq_d": 17.33, "us_size": 7.0, "centre": [-0.0, 0.01, -0.7], "head_height_above_axis_mm": 14.34, "shank_bottom_thickness_mm": null}, "thickness": {"n": 1499, "p5": 0.071, "p10": 0.153, "p50": 0.425, "p90": 4.435, "p99": 17.197, "frac_lt_0p4": 0.49, "frac_lt_0p6": 0.574, "frac_gt_2": 0.259}}
+neg shells []
+{'name': 'perp@0.20', 'n_polys': 6, 'material_area': 60.85, 'n_voids': 2, 'void_area': 0.011, 'largest_voids': [0.001, 0.01], 'max_inscribed_d_largest': 4.0}
+{'name': 'perp@0.35', 'n_polys': 10, 'material_area': 104.91, 'n_voids': 1, 'void_area': 0.001, 'largest_voids': [0.001], 'max_inscribed_d_largest': 4.59}
+{'name': 'perp@0.50', 'n_polys': 43, 'material_area': 196.62, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 4.8}
+{'name': 'perp@0.65', 'n_polys': 23, 'material_area': 107.66, 'n_voids': 1, 'void_area': 0.001, 'largest_voids': [0.001], 'max_inscribed_d_largest': 4.7}
+{'name': 'perp@0.80', 'n_polys': 5, 'material_area': 61.7, 'n_voids': 1, 'void_area': 0.002, 'largest_voids': [0.002], 'max_inscribed_d_largest': 4.02}
+{'name': 'axial-through-top', 'n_polys': 5, 'material_area': 77.45, 'n_voids': 1, 'void_area': 1.005, 'largest_voids': [1.005], 'max_inscribed_d_largest': 4.98}
+{'name': 'perp-to-top@centre', 'n_polys': 10, 'material_area': 32.49, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 2.71}
+ "triangles": 1099629,
+ "scale_note": null,
+ "whole_watertight": false,
+ "component_count": 296,
+ "stone_like_components": 0,
+ "metal_volume_mm3_sum_of_closed_shells": 1432.74,
+  "gold_18k_yellow": 22.207,
+  "silver_925": 14.843,
+ "tiny_debris_shells_under_0.8mm": 254,
+  "inner_diameter_mm": 17.32,
+  "us": 7.0,
+=== 3alola
+{"extents_mm": [24.655, 29.554, 24.628], "triangles": 995980, "watertight": true, "volume_mm3": 1409.51, "n_shells": 16, "open_shells": 0, "ring": {"axis": 2, "inscribed_d": 17.38, "area_eq_d": 24.52, "us_size": 7.1, "centre": [-0.86, 0.48, 9.82], "head_height_above_axis_mm": 19.48, "shank_bottom_thickness_mm": null}, "thickness": {"n": 1500, "p5": 0.321, "p10": 0.875, "p50": 1.861, "p90": 2.035, "p99": 3.706, "frac_lt_0p4": 0.069, "frac_lt_0p6": 0.097, "frac_gt_2": 0.222}}
+neg shells []
+{'name': 'perp@0.20', 'n_polys': 8, 'material_area': 46.64, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 2.02}
+{'name': 'perp@0.35', 'n_polys': 12, 'material_area': 115.64, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 2.0}
+{'name': 'perp@0.50', 'n_polys': 12, 'material_area': 68.94, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.98}
+{'name': 'perp@0.65', 'n_polys': 11, 'material_area': 100.57, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.95}
+{'name': 'perp@0.80', 'n_polys': 9, 'material_area': 44.7, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 2.04}
+{'name': 'axial-through-top', 'n_polys': 16, 'material_area': 108.1, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.87}
+{'name': 'perp-to-top@centre', 'n_polys': 17, 'material_area': 82.25, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 1.78}
+ "triangles": 995980,
+ "scale_note": "scaled x10 (file looked like centimetres)",
+ "whole_watertight": true,
+ "component_count": 16,
+ "stone_like_components": 0,
+ "metal_volume_mm3_sum_of_closed_shells": 1409.51,
+  "gold_18k_yellow": 21.847,
+  "silver_925": 14.602,
+ "tiny_debris_shells_under_0.8mm": 0,
+=== panther1
+{"extents_mm": [22.824, 15.461, 27.769], "triangles": 2378586, "watertight": false, "volume_mm3": null, "n_shells": 20, "open_shells": 1, "ring": {"axis": 1, "inscribed_d": 20.76, "area_eq_d": 23.16, "us_size": 11.2, "centre": [0.01, -0.0, 0.68], "head_height_above_axis_mm": 16.54, "shank_bottom_thickness_mm": null}, "thickness": {"n": 1500, "p5": 0.148, "p10": 0.194, "p50": 0.378, "p90": 0.595, "p99": 1.094, "frac_lt_0p4": 0.618, "frac_lt_0p6": 0.903, "frac_gt_2": 0.001}}
+neg shells []
+{'name': 'perp@0.20', 'n_polys': 43, 'material_area': 15.53, 'n_voids': 2, 'void_area': 0.041, 'largest_voids': [0.004, 0.037], 'max_inscribed_d_largest': 0.48}
+{'name': 'perp@0.35', 'n_polys': 29, 'material_area': 26.37, 'n_voids': 14, 'void_area': 1.392, 'largest_voids': [0.05, 0.3, 0.301, 0.312, 0.313], 'max_inscribed_d_largest': 0.46}
+{'name': 'perp@0.50', 'n_polys': 24, 'material_area': 27.27, 'n_voids': 4, 'void_area': 0.004, 'largest_voids': [0.001, 0.001, 0.001, 0.001], 'max_inscribed_d_largest': 0.43}
+{'name': 'perp@0.65', 'n_polys': 28, 'material_area': 26.37, 'n_voids': 14, 'void_area': 1.392, 'largest_voids': [0.05, 0.3, 0.301, 0.312, 0.313], 'max_inscribed_d_largest': 0.46}
+{'name': 'perp@0.80', 'n_polys': 43, 'material_area': 15.52, 'n_voids': 2, 'void_area': 0.041, 'largest_voids': [0.004, 0.037], 'max_inscribed_d_largest': 0.48}
+{'name': 'axial-through-top', 'n_polys': 14, 'material_area': 9.37, 'n_voids': 2, 'void_area': 0.002, 'largest_voids': [0.001, 0.001], 'max_inscribed_d_largest': 0.58}
+{'name': 'perp-to-top@centre', 'n_polys': 6, 'material_area': 4.51, 'n_voids': 0, 'void_area': 0, 'largest_voids': [], 'max_inscribed_d_largest': 0.38}
+ "triangles": 2378586,
+ "scale_note": null,
+ "whole_watertight": false,
+ "component_count": 20,
+ "stone_like_components": 0,
+ "metal_volume_mm3_sum_of_closed_shells": 0,
+  "gold_18k_yellow": 0.0,
+  "silver_925": 0.0,
+ "tiny_debris_shells_under_0.8mm": 19,

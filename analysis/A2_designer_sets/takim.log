@@ -1,0 +1,67 @@
+{
+ "file": "C:\\Users\\Opera\\Downloads\\Designer STL\\TAKIM 6 R.stl",
+ "triangles": 314884,
+ "scale_note": null,
+ "extents_mm": [
+  24.252,
+  30.838,
+  23.645
+ ],
+ "whole_watertight": true,
+ "component_count": 1,
+ "metal_components": 1,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 306.9,
+ "metal_weight_g": {
+  "gold_24k": 5.929,
+  "gold_18k_yellow": 4.757,
+  "gold_14k_yellow": 4.02,
+  "gold_10k": 3.529,
+  "silver_925": 3.18,
+  "platinum_950": 6.353
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "samples": 2500,
+  "p1": 0.219,
+  "p5": 0.24,
+  "p10": 0.248,
+  "p50": 0.28,
+  "p90": 0.583,
+  "frac_below_0.4mm": 0.794,
+  "frac_below_0.6mm": 0.9184
+ }
+}
+{
+ "file": "C:\\Users\\Opera\\Downloads\\Designer STL\\TAKIM 6.stl",
+ "triangles": 1536484,
+ "scale_note": null,
+ "extents_mm": [
+  62.535,
+  39.583,
+  51.834
+ ],
+ "whole_watertight": false,
+ "component_count": 1,
+ "metal_components": 1,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": false,
+ "metal_volume_mm3_sum_of_closed_shells": 0,
+ "metal_weight_g": {
+  "gold_24k": 0.0,
+  "gold_18k_yellow": 0.0,
+  "gold_14k_yellow": 0.0,
+  "gold_10k": 0.0,
+  "silver_925": 0.0,
+  "platinum_950": 0.0
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "error": "MemoryError((108972240, 3), dtype('float64'))"
+ }
+}

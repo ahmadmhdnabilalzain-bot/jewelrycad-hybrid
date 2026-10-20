@@ -1,0 +1,58 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\extracted\\goddess-of-the-sea\\CreatorWorld\\jcr-1009-goddess-of-the-sea-sterling-mermaid-ring\\rar_out\\STL....stl",
+ "triangles": 447628,
+ "scale_note": null,
+ "extents_mm": [
+  24.506,
+  12.428,
+  29.83
+ ],
+ "whole_watertight": false,
+ "component_count": 2,
+ "metal_components": 2,
+ "stone_like_components": 0,
+ "metal_components_all_watertight": false,
+ "metal_volume_mm3_sum_of_closed_shells": 0,
+ "metal_weight_g": {
+  "gold_24k": 0.0,
+  "gold_18k_yellow": 0.0,
+  "gold_14k_yellow": 0.0,
+  "gold_10k": 0.0,
+  "silver_925": 0.0,
+  "platinum_950": 0.0
+ },
+ "tiny_debris_shells_under_0.8mm": 1,
+ "stone_sizes_mm_max_extent": [],
+ "largest_metal_components": [
+  {
+   "faces": 447568,
+   "watertight": false,
+   "volume_mm3": null,
+   "extents_mm": [
+    24.506,
+    12.428,
+    29.83
+   ],
+   "convexity": null,
+   "genus": null,
+   "stone_like": false
+  },
+  {
+   "faces": 60,
+   "watertight": true,
+   "volume_mm3": 0.0,
+   "extents_mm": [
+    0.509,
+    0.005,
+    0.236
+   ],
+   "convexity": 0.399,
+   "genus": 0,
+   "stone_like": false
+  }
+ ],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "error": "MemoryError((39947332,), dtype('float64'))"
+ }
+}

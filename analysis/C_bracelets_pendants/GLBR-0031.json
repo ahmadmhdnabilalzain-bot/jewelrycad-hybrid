@@ -1,0 +1,217 @@
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\GLBR-0031.stl",
+ "triangles": 87764,
+ "scale_note": null,
+ "extents_mm": [
+  76.458,
+  63.217,
+  8.438
+ ],
+ "whole_watertight": false,
+ "component_count": 287,
+ "metal_components": 214,
+ "stone_like_components": 73,
+ "metal_components_all_watertight": true,
+ "metal_volume_mm3_sum_of_closed_shells": 1999.42,
+ "metal_weight_g": {
+  "gold_24k": 38.629,
+  "gold_18k_yellow": 30.991,
+  "gold_14k_yellow": 26.192,
+  "gold_10k": 22.993,
+  "silver_925": 20.714,
+  "platinum_950": 41.388
+ },
+ "tiny_debris_shells_under_0.8mm": 0,
+ "stone_sizes_mm_max_extent": [
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.13,
+  2.92,
+  3.03,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  4.04,
+  5.16,
+  6.38,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93,
+  6.93
+ ],
+ "largest_metal_components": [
+  {
+   "faces": 11246,
+   "watertight": true,
+   "volume_mm3": 8.936,
+   "extents_mm": [
+    4.305,
+    1.45,
+    2.858
+   ],
+   "convexity": 0.855,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 7010,
+   "watertight": true,
+   "volume_mm3": 47.353,
+   "extents_mm": [
+    12.402,
+    6.028,
+    1.556
+   ],
+   "convexity": 0.542,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 4202,
+   "watertight": true,
+   "volume_mm3": 38.678,
+   "extents_mm": [
+    2.83,
+    9.0,
+    2.307
+   ],
+   "convexity": 0.805,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 1322,
+   "watertight": true,
+   "volume_mm3": 3.068,
+   "extents_mm": [
+    1.093,
+    1.915,
+    2.264
+   ],
+   "convexity": 0.855,
+   "genus": 1,
+   "stone_like": false
+  },
+  {
+   "faces": 1242,
+   "watertight": true,
+   "volume_mm3": 3.068,
+   "extents_mm": [
+    1.093,
+    1.915,
+    2.264
+   ],
+   "convexity": 0.855,
+   "genus": 1,
+   "stone_like": false
+  },
+  {
+   "faces": 1116,
+   "watertight": true,
+   "volume_mm3": 5.882,
+   "extents_mm": [
+    1.397,
+    1.766,
+    2.903
+   ],
+   "convexity": 0.936,
+   "genus": 0,
+   "stone_like": false
+  },
+  {
+   "faces": 1088,
+   "watertight": true,
+   "volume_mm3": 8.273,
+   "extents_mm": [
+    2.83,
+    1.915,
+    2.264
+   ],
+   "convexity": 0.86,
+   "genus": 1,
+   "stone_like": false
+  },
+  {
+   "faces": 846,
+   "watertight": true,
+   "volume_mm3": 19.359,
+   "extents_mm": [
+    5.111,
+    5.894,
+    1.3
+   ],
+   "convexity": 0.506,
+   "genus": 1,
+   "stone_like": false
+  }
+ ],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "samples": 2500,
+  "p1": 0.671,
+  "p5": 0.884,
+  "p10": 0.966,
+  "p50": 1.411,
+  "p90": 2.641,
+  "frac_below_0.4mm": 0.0,
+  "frac_below_0.6mm": 0.0
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "file": "C:/Users/Opera/Downloads/Designer STL/51.stl",
+ "raw_vertices": 1941528,
+ "merged_vertices": 321864,
+ "faces": 647176,
+ "degenerate_faces": 458,
+ "bounds": [
+  [
+   -63.109,
+   -127.181,
+   -1.395
+  ],
+  [
+   63.109,
+   -37.285,
+   5.604
+  ]
+ ],
+ "boundary_edges": 0,
+ "nonmanifold_edges": 198,
+ "winding_consistent": true,
+ "area_mm2": 4907.21,
+ "components": [
+  {
+   "i": 0,
+   "faces": 293438,
+   "extents": [
+    32.356,
+    39.086,
+    6.357
+   ],
+   "center": [
+    -0.02,
+    -107.64,
+    2.43
+   ],
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 77,
+   "signed_vol": 436.167,
+   "area": 2410.64,
+   "thickness": {
+    "p1": 0.394,
+    "p5": 0.399,
+    "p10": 0.4,
+    "p25": 0.4,
+    "p50": 0.596,
+    "p75": 1.0,
+    "p90": 1.394,
+    "n": 1498,
+    "frac<0.4": 0.166,
+    "frac<0.6": 0.603
+   }
+  },
+  {
+   "i": 1,
+   "faces": 126244,
+   "extents": [
+    23.061,
+    21.575,
+    5.231
+   ],
+   "center": [
+    37.78,
+    -75.8,
+    1.22
+   ],
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 57,
+   "signed_vol": 166.665,
+   "area": 904.47,
+   "thickness": {
+    "p1": 0.386,
+    "p5": 0.398,
+    "p10": 0.399,
+    "p25": 0.4,
+    "p50": 0.594,
+    "p75": 1.195,
+    "p90": 1.465,
+    "n": 1494,
+    "frac<0.4": 0.188,
+    "frac<0.6": 0.558
+   }
+  },
+  {
+   "i": 2,
+   "faces": 126176,
+   "extents": [
+    23.061,
+    21.575,
+    5.231
+   ],
+   "center": [
+    -37.78,
+    -75.8,
+    1.22
+   ],
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 58,
+   "signed_vol": 166.667,
+   "area": 904.51,
+   "thickness": {
+    "p1": 0.392,
+    "p5": 0.399,
+    "p10": 0.4,
+    "p25": 0.401,
+    "p50": 0.595,
+    "p75": 1.185,
+    "p90": 1.407,
+    "n": 1495,
+    "frac<0.4": 0.176,
+    "frac<0.6": 0.542
+   }
+  },
+  {
+   "i": 3,
+   "faces": 50686,
+   "extents": [
+    11.293,
+    14.645,
+    3.231
+   ],
+   "center": [
+    -57.46,
+    -44.61,
+    1.07
+   ],
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 3,
+   "signed_vol": 60.901,
+   "area": 343.8,
+   "thickness": {
+    "p1": 0.347,
+    "p5": 0.399,
+    "p10": 0.4,
+    "p25": 0.4,
+    "p50": 0.577,
+    "p75": 1.054,
+    "p90": 1.307,
+    "n": 1499,
+    "frac<0.4": 0.213,
+    "frac<0.6": 0.566
+   }
+  },
+  {
+   "i": 4,
+   "faces": 50632,
+   "extents": [
+    11.293,
+    14.645,
+    3.231
+   ],
+   "center": [
+    57.46,
+    -44.61,
+    1.07
+   ],
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 3,
+   "signed_vol": 60.901,
+   "area": 343.8
+  }
+ ]
+}

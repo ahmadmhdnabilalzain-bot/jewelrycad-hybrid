@@ -1,0 +1,126 @@
+{
+ "file": "C:/Users/Opera/jewelrycad-training-data/originals/drnGNf.stl",
+ "raw_extents": [
+  21.968,
+  9.002,
+  22.014
+ ],
+ "extents_mm": [
+  21.968,
+  9.002,
+  22.014
+ ],
+ "triangles": 771392,
+ "watertight": true,
+ "volume_mm3": 556.13,
+ "n_shells": 1,
+ "shells_top": [
+  {
+   "faces": 771392,
+   "wt": true,
+   "signed_vol": 556.125,
+   "ext": [
+    21.97,
+    9.0,
+    22.01
+   ]
+  }
+ ],
+ "neg_volume_shells": [],
+ "open_shells": 0,
+ "tiny_shells_lt0.3mm": 0,
+ "ring_note": "finger hole from convex-hull gap (split/open shells)",
+ "ring": {
+  "axis": 1,
+  "inscribed_d": 18.38,
+  "area_eq_d": 18.43,
+  "us_size": 8.3,
+  "centre": [
+   0.01,
+   -0.0,
+   0.01
+  ],
+  "head_height_above_axis_mm": 11.18,
+  "shank_bottom_thickness_mm": null
+ },
+ "sections": [
+  {
+   "name": "perp@0.20",
+   "n_polys": 1,
+   "material_area": 46.0,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 0.75
+  },
+  {
+   "name": "perp@0.35",
+   "n_polys": 1,
+   "material_area": 65.66,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 1.17
+  },
+  {
+   "name": "perp@0.50",
+   "n_polys": 3,
+   "material_area": 62.21,
+   "n_voids": 1,
+   "void_area": 0.0,
+   "largest_voids": [
+    0.0
+   ],
+   "max_inscribed_d_largest": 1.39
+  },
+  {
+   "name": "perp@0.65",
+   "n_polys": 1,
+   "material_area": 66.37,
+   "n_voids": 1,
+   "void_area": 0.0,
+   "largest_voids": [
+    0.0
+   ],
+   "max_inscribed_d_largest": 1.15
+  },
+  {
+   "name": "perp@0.80",
+   "n_polys": 1,
+   "material_area": 46.07,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 0.75
+  },
+  {
+   "name": "axial-through-top",
+   "n_polys": 2,
+   "material_area": 17.83,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 1.17
+  },
+  {
+   "name": "perp-to-top@centre",
+   "n_polys": 2,
+   "material_area": 17.22,
+   "n_voids": 0,
+   "void_area": 0,
+   "largest_voids": [],
+   "max_inscribed_d_largest": 1.03
+  }
+ ],
+ "thickness": {
+  "n": 1500,
+  "p5": 0.236,
+  "p10": 0.418,
+  "p50": 0.973,
+  "p90": 1.609,
+  "p99": 8.435,
+  "frac_lt_0p4": 0.094,
+  "frac_lt_0p6": 0.129,
+  "frac_gt_2": 0.077
+ }
+}

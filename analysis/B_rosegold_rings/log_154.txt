@@ -1,0 +1,70 @@
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\.venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning: divide by zero encountered in divide
+  center_mass = integrated[1:4] / volume
+C:\Users\Opera\OneDrive\Desktop\Jewelry cad\.venv\Lib\site-packages\trimesh\triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+{
+ "file": "C:\\Users\\Opera\\jewelrycad-training-data\\originals\\1 (154).stl",
+ "triangles": 74786,
+ "scale_note": null,
+ "extents_mm": [
+  19.3,
+  10.716,
+  21.559
+ ],
+ "whole_watertight": false,
+ "component_count": 1091,
+ "metal_components": 1063,
+ "stone_like_components": 28,
+ "metal_components_all_watertight": false,
+ "metal_volume_mm3_sum_of_closed_shells": 80.17,
+ "metal_weight_g": {
+  "gold_24k": 1.549,
+  "gold_18k_yellow": 1.243,
+  "gold_14k_yellow": 1.05,
+  "gold_10k": 0.922,
+  "silver_925": 0.831,
+  "platinum_950": 1.66
+ },
+ "tiny_debris_shells_under_0.8mm": 1051,
+ "stone_sizes_mm_max_extent": [
+  0.81,
+  0.81,
+  0.81,
+  0.81,
+  0.83,
+  0.83,
+  0.83,
+  0.83,
+  0.84,
+  0.84,
+  0.84,
+  0.84,
+  0.84,
+  0.84,
+  0.84,
+  0.84,
+  0.85,
+  0.85,
+  0.85,
+  0.85,
+  0.85,
+  0.85,
+  0.85,
+  0.85,
+  0.86,
+  0.86,
+  0.86,
+  0.86
+ ],
+ "ring": null,
+ "wall_thickness_largest_metal_component": {
+  "samples": 2500,
+  "p1": 0.403,
+  "p5": 0.48,
+  "p10": 0.744,
+  "p50": 1.03,
+  "p90": 1.243,
+  "frac_below_0.4mm": 0.0024,
+  "frac_below_0.6mm": 0.088
+ }
+}

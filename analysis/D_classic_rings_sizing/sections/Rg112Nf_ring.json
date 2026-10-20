@@ -1,0 +1,218 @@
+{
+ "axis": "y",
+ "inner_diameter_mm": 18.173,
+ "us_size": 8.05,
+ "hole_center": [
+  -0.004,
+  -0.004
+ ],
+ "head_angle_deg": 88.4,
+ "head_top_above_finger_mm": 4.417,
+ "profile_deg_from_bottom": {
+  "0": {
+   "inner_r": 9.091,
+   "outer_r": 10.794,
+   "radial_extent": 1.703,
+   "width": 1.664
+  },
+  "15": {
+   "inner_r": 9.091,
+   "outer_r": 10.805,
+   "radial_extent": 1.714,
+   "width": 1.54
+  },
+  "30": {
+   "inner_r": 9.092,
+   "outer_r": 10.834,
+   "radial_extent": 1.742,
+   "width": 1.46
+  },
+  "45": {
+   "inner_r": 9.093,
+   "outer_r": 10.884,
+   "radial_extent": 1.791,
+   "width": 2.02
+  },
+  "60": {
+   "inner_r": 9.093,
+   "outer_r": 10.947,
+   "radial_extent": 1.854,
+   "width": 2.744
+  },
+  "75": {
+   "inner_r": 9.093,
+   "outer_r": 11.021,
+   "radial_extent": 1.928,
+   "width": 3.5
+  },
+  "90": {
+   "inner_r": 9.092,
+   "outer_r": 11.113,
+   "radial_extent": 2.02,
+   "width": 4.232
+  },
+  "105": {
+   "inner_r": 9.093,
+   "outer_r": 11.36,
+   "radial_extent": 2.267,
+   "width": 4.856
+  },
+  "120": {
+   "inner_r": 9.092,
+   "outer_r": 11.72,
+   "radial_extent": 2.628,
+   "width": 5.456
+  },
+  "135": {
+   "inner_r": 9.095,
+   "outer_r": 12.29,
+   "radial_extent": 3.195,
+   "width": 6.212
+  },
+  "150": {
+   "inner_r": 9.095,
+   "outer_r": 13.267,
+   "radial_extent": 4.172,
+   "width": 7.204
+  },
+  "165": {
+   "inner_r": 9.094,
+   "outer_r": 12.799,
+   "radial_extent": 3.705,
+   "width": 8.69
+  },
+  "180": {
+   "inner_r": 9.092,
+   "outer_r": 12.127,
+   "radial_extent": 3.035,
+   "width": 10.0
+  },
+  "195": {
+   "inner_r": 9.092,
+   "outer_r": 12.579,
+   "radial_extent": 3.486,
+   "width": 9.126
+  },
+  "210": {
+   "inner_r": 9.088,
+   "outer_r": 13.501,
+   "radial_extent": 4.412,
+   "width": 7.436
+  },
+  "225": {
+   "inner_r": 9.092,
+   "outer_r": 12.43,
+   "radial_extent": 3.338,
+   "width": 6.424
+  },
+  "240": {
+   "inner_r": 9.091,
+   "outer_r": 11.818,
+   "radial_extent": 2.727,
+   "width": 5.608
+  },
+  "255": {
+   "inner_r": 9.092,
+   "outer_r": 11.422,
+   "radial_extent": 2.331,
+   "width": 4.996
+  },
+  "270": {
+   "inner_r": 9.091,
+   "outer_r": 11.158,
+   "radial_extent": 2.067,
+   "width": 4.342
+  },
+  "285": {
+   "inner_r": 9.09,
+   "outer_r": 11.035,
+   "radial_extent": 1.945,
+   "width": 3.656
+  },
+  "300": {
+   "inner_r": 9.09,
+   "outer_r": 10.959,
+   "radial_extent": 1.868,
+   "width": 2.916
+  },
+  "315": {
+   "inner_r": 9.09,
+   "outer_r": 10.895,
+   "radial_extent": 1.805,
+   "width": 2.156
+  },
+  "330": {
+   "inner_r": 9.09,
+   "outer_r": 10.845,
+   "radial_extent": 1.755,
+   "width": 1.544
+  },
+  "345": {
+   "inner_r": 9.089,
+   "outer_r": 10.809,
+   "radial_extent": 1.72,
+   "width": 1.492
+  }
+ },
+ "slice_axial_pos": -0.002,
+ "slice_ray_segments_radial": {
+  "0": [
+   [
+    9.092,
+    10.792
+   ]
+  ],
+  "45": [
+   [
+    9.297,
+    10.876
+   ]
+  ],
+  "90": [
+   [
+    10.149,
+    11.087
+   ]
+  ],
+  "135": [
+   [
+    10.958,
+    12.134
+   ]
+  ],
+  "180": [
+   [
+    10.696,
+    12.101
+   ]
+  ],
+  "225": [
+   [
+    11.077,
+    12.291
+   ]
+  ],
+  "270": [
+   [
+    10.177,
+    11.103
+   ]
+  ],
+  "315": [
+   [
+    9.352,
+    10.885
+   ]
+  ]
+ },
+ "comfort_inner_r_across_width": [
+  9.092,
+  9.092,
+  9.091,
+  9.092,
+  9.091,
+  9.092,
+  9.092
+ ],
+ "comfort_dome_mm": 0.001
+}
