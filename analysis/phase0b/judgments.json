@@ -1,0 +1,138 @@
+{
+ "rubric": "engine/judge.py RUBRIC (unchanged)",
+ "protocol": "12 sheets P01-P12 (3 variants x 4 rings, shuffled with seed 20261021 by judge_phase0b.py); scored from the sheet images only, before key.json or any score_phase0 output was opened. A floor sheet fused to the mesh is counted as candidate geometry (the JUDGE_CALIBRATION.md convention), mainly under silhouette and proportions.",
+ "judgments": {
+  "P01": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "princess solitaire, 4 claw prongs, thin pave shank; stone modelled as solid metal, pave beads soft",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P02": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "match",
+   "reason": "two strands cross around an eye-shaped cluster of ~8 round stones, as in the photo; band slightly D-shaped, prongs melted",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P03": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "round centre in a bezel with a bead halo, wide shank with rows of stones and side holes; centre stone flat, shank beading denser than the photo",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P04": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "princess solitaire with 4 claws and pave shank; photo-matched view at an odd angle, other views right",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P05": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "wave ring with the eye cluster, but a large flat sheet is fused to the band and dominates the outline and proportions",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P06": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "verdict": "match",
+   "reason": "open bow with pave on the loops and a thin shank, as in the photo; torn flat floor sheets fused under the band change the outline",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P07": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "princess solitaire with 4 claws and pave shank; stone solid metal",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P08": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "open bow with pave-set loops on a thin round shank; clean, no extra geometry",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P09": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "bezel centre with bead halo, wide pave shank with holes; photo-matched view at an odd angle",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P10": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "match",
+   "reason": "crossing strands framing an eye-shaped stone cluster; band slightly D-shaped, prongs melted",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P11": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "open bow with pave loops on a thin shank; clean",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  },
+  "P12": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "verdict": "match",
+   "reason": "bezel centre with bead halo and a wide pave shank; centre stone flat",
+   "judge": "claude-session (Claude Code, Phase 0b, rubric v1; key unopened while scoring)"
+  }
+ }
+}

@@ -154,10 +154,9 @@ def to_trimesh(man: m3d.Manifold) -> trimesh.Trimesh:
 
 
 def spec_meta(design: str, karat: int, bought: list, dims: dict, extra_notes=()) -> dict:
-    """meta for export.deliver(): the bought findings and per-karat weight go into the spec-sheet notes."""
+    """meta for export.deliver(): the ordered karat as an export metal key (export prints the weight per karat)
+    and the bought findings, which are never in the cast STL, in the spec-sheet notes."""
     lines = [f"{b['item']}: {b['spec']} ×{b.get('qty', 1)}" for b in bought]
-    weights = {k: F.weight_g(dims["volume_mm3"], k) for k in (22, 21, 18, 14)}
-    notes = ("Bought, not cast: " + "; ".join(lines) + ". " if lines else "") + \
-        "Est. weight " + ", ".join(f"{k}k {w:.2f} g" for k, w in weights.items()) + ". " + " ".join(extra_notes)
-    return {"design": design, "metal": "gold_18k_yellow" if karat == 18 else "gold_14k_yellow" if karat == 14 else None,
-            "karat": karat, "notes": notes.strip(), "bought_findings": bought}
+    notes = ("Bought, not cast: " + "; ".join(lines) + ". " if lines else "") + " ".join(extra_notes)
+    return {"design": design, "metal": f"gold_{karat}k_yellow", "karat": karat, "notes": notes.strip(),
+            "bought_findings": bought, "volume_mm3": dims.get("volume_mm3")}

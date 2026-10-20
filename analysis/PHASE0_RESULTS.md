@@ -48,7 +48,9 @@ a chamfer of about 0.06 mm.
 
 ## Next experiments (cheap, all on Ubicloud)
 
-1. Re-run with background removal and cropping, plus `enable_image_autofix`, then compare.
+1. ~~Re-run with background removal and cropping, plus `enable_image_autofix`, then compare.~~ Done: see
+   [`PHASE0B_RESULTS.md`](PHASE0B_RESULTS.md). The floor sheets are gone, mean ring chamfer is 0.60 → 0.39 mm, and the judge
+   rates 4/4 rings MATCH. The default input is now `pre-autofix`.
 2. Feature-level scoring: stone count and positions, shank width and thickness, head height. Each is
    measured on the AI mesh and on the designer STL, not just by surface distance.
 3. Part-level scoring for non-rings: compare only the cast-part region.

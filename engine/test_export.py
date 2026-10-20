@@ -1,4 +1,5 @@
 """Run: uv run python engine/test_export.py (offline; synthetic ring + 3 round stones)"""
+import json
 import sys
 import tempfile
 from collections import Counter
@@ -9,7 +10,8 @@ import rhino3dm
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
-from export import DENSITY, Stone, deliver, gem_mesh, ring_sizes
+import yaml
+from export import DENSITY, Stone, deliver, gem_mesh, light_mesh, metal_report, ring_sizes, spec_notes, stl_name
 
 
 class FakeBrep:
@@ -79,4 +81,57 @@ for shape in ('oval', 'pear', 'marquise', 'princess', 'emerald', 'baguette', 'cu
     m = gem_mesh(Stone(shape, (6, 4), (0, 0, 0), (0.3, 0.2, 1)))
     assert m.is_watertight and m.volume > 0 and abs(m.extents.max() - 6) < 0.6, (shape, m.extents)
 assert abs(ring_sizes({'ring_size_us': 7})['inner_diameter_mm'] - 17.32) < 0.01
+
+# karat-aware weights (issue #33): densities are the YAML's, read here rather than copied
+cfg = yaml.safe_load((Path(__file__).parent.parent / 'knowledge/expert/gold_production/engine_defaults.yaml').read_text())
+for k, m in cfg['metals'].items():
+    assert DENSITY[k] == m['density_g_cm3'], (k, DENSITY[k], m['density_g_cm3'])
+assert {'gold_22k_yellow', 'gold_21k_yellow'} <= set(DENSITY) and 'gold_10k' not in DENSITY
+
+rep = metal_report(ring, {})  # no metal given -> 18k yellow, with 22/21/14k yellow for comparison
+assert rep['metal'] == 'gold_18k_yellow' and list(rep['weights_g']) == [
+    'gold_18k_yellow', 'gold_22k_yellow', 'gold_21k_yellow', 'gold_14k_yellow'], rep['weights_g']
+rep21 = metal_report(ring, {'metal': 'gold_21k_yellow'})
+assert abs(rep21['weights_g']['gold_21k_yellow'] - ring.volume * 17.06 / 1000) < 0.006, rep21
+assert 'gold_24k' not in rep21['weights_g'] and 'silver_925' not in rep21['weights_g']
+assert list(metal_report(ring, {'metal': 'silver_925'})['weights_g'])[0] == 'silver_925'  # on request only
+
+# naming, shrink and hallmark notes
+assert stl_name({'ring_size_us': 7, 'metal': 'gold_22k_yellow', 'style': 'JC1042'}, 'x') == 'JC1042_ring_US7_22Y_v1_mm.stl'
+assert stl_name({}, 'pendant 1').endswith('_18Y_v1_mm.stl')
+assert spec_notes({})[0] == 'True size, no shrink compensation applied (scale 1.000)'
+assert any('875 is not a legal grade' in n for n in spec_notes({'metal': 'gold_21k_yellow', 'destination': 'EU'}))
+assert not any('875' in n for n in spec_notes({'metal': 'gold_21k_yellow', 'destination': 'UAE'}))
+assert any('1250' in n for n in spec_notes({'metal': 'gold_18k_white_pd'}))
+
+with tempfile.TemporaryDirectory() as d:
+    stones[0].extra['cast_in_place'] = True
+    out = deliver(d, ring, stones, {'design': 'bar', 'ring_size_us': 7})  # default: 18k, true size
+    stl = Path(out['stl'])
+    assert stl.name == 'bar_ring_US7_18Y_v1_mm.stl' and stl.read_bytes()[:5] != b'solid'  # binary
+    assert abs(trimesh.load(stl).volume - ring.volume) < 1e-3 * ring.volume  # scale 1.000
+    assert Path(out['stl_light']).name == 'bar_ring_US7_18Y_v1_light_mm.stl'
+    f = rhino3dm.File3dm.Read(str(out['3dm']))
+    metal = next(o for o in f.Objects if o.Attributes.Name == 'metal gold_18k_yellow')
+    ut = {k: metal.Attributes.GetUserString(k) for k in ('weight_g_gold_22k_yellow', 'weight_g_gold_21k_yellow',
+                                                           'weight_g_gold_14k_yellow', 'stamp', 'scale_applied')}
+    assert abs(float(ut['weight_g_gold_22k_yellow']) - ring.volume * 17.8 / 1000) < 0.006, ut
+    assert ut['stamp'] == '18K 750' and ut['scale_applied'] == '1.000', ut
+    assert not metal.Attributes.GetUserString('weight_g_gold_24k')  # '' when absent
+    man = json.loads(Path(out['manifest']).read_text())
+    assert man['scale_applied'] == 1.0 and {r['set_in_wax'] for r in man['stones']} == {'yes', 'no'}
+
+    out = deliver(d, ring, stones, {'design': 'bar', 'ring_size_us': 7, 'metal': 'gold_22k_yellow',
+                                    'shrink_factor': 1.02})
+    stl = Path(out['stl'])
+    assert stl.name == 'bar_ring_US7_22Y_v1_shrink1.020_mm.stl', stl.name
+    assert abs(trimesh.load(stl).volume - ring.volume * 1.02 ** 3) < 1e-3 * ring.volume
+    man = json.loads(Path(out['manifest']).read_text())
+    assert man['scale_applied'] == 1.02 and 'scale 1.020' in man['spec_notes'][0]
+    assert abs(man['metal']['volume_mm3'] - ring.volume) < 1e-3 * ring.volume  # weights stay true size
+
+# light STL: <= 100k faces for upload forms
+big = trimesh.creation.icosphere(subdivisions=7, radius=8)  # 327,680 faces
+lite = light_mesh(big)
+assert len(big.faces) > 300_000 and len(lite.faces) <= 100_000 and abs(lite.volume / big.volume - 1) < 0.01
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

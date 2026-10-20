@@ -41,7 +41,9 @@ def main():
     m, f = P.add_eye(disc, (6.0, 0.0, 0.0), (1, 0, 0))
     assert len(m.decompose()) == 1 and m.bounding_box()[3] > 6.0 + 2.0
     meta = P.spec_meta("test", 21, p.bought, {"volume_mm3": 100.0})
-    assert "21k 1.71 g" in meta["notes"] and "chain" in meta["notes"]
+    assert meta["metal"] == "gold_21k_yellow" and "chain" in meta["notes"]
+    import export as X
+    assert meta["metal"] in X.METALS
     print("pendant OK: 4 bail types attached as one watertight body; chain listed, not modelled")
 
 
