@@ -33,6 +33,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 import synth  # noqa: E402
+import understand as U  # noqa: E402
 
 READINGS = HERE / "readings_v4.json"
 RESULTS = HERE / "results_v4.json"
@@ -117,7 +118,12 @@ def score(cases_path: Path) -> dict:
         if c["id"] not in readings:
             continue
         b = synth.build_case(c, meta)
-        rows[c["id"]] = {"blocks": c["blocks"], **score_one(readings[c["id"]]["spec"], b.spec)}
+        raw = readings[c["id"]]["spec"]
+        # scored as the engine sees it: parse_spec derives pavé counts from field_rel (rule 12, engine/stone_count.py)
+        parsed = {"piece": raw["piece"], "stones": [{"count": g.count, "setting": g.setting}
+                                                    for g in U.parse_spec(raw).stones]}
+        rows[c["id"]] = {"blocks": c["blocks"], **score_one(parsed, b.spec),
+                         "eye_count": sum(int(g.get("count", 0)) for g in raw.get("stones", []))}
 
     def pct(k, sel=lambda r: True):
         rs = [r for r in rows.values() if sel(r)]
