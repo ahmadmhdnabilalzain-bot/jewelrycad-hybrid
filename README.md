@@ -107,8 +107,16 @@ live here. Nothing important exists only on someone's laptop.
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality (exit "5/5" met), 48/83 views; release `renders-examples-v1`.
 - ✅ **Judges:** `engine/judge.py` rubric v2 + third blind round (#29, `analysis/JUDGE_RUBRIC_V2.md`): 83/87
-  binary, 1/58 false MATCH (a laid-flat bracelet); 75/76 on non-laid-flat sheets. Laid-flat multi-part pieces
-  are the open gap (#96). An independent blind replication (round 3b, #97) agrees with inter-judge κ 0.90.
+  binary, 1/58 false MATCH (a laid-flat bracelet); 75/76 on non-laid-flat sheets. An independent blind replication
+  (round 3b, #97) agrees with inter-judge κ 0.90.
+  - **Rubric v3 on complex pieces** (#78, #96, #87, `analysis/JUDGE_COMPLEX.md`). Two blind rounds of 138 sheets:
+    **0/90 false MATCH**, including 32 complex same-family pairs from bench-complex-v1; matched 27/29; κ 0.90.
+  - New in v3: legibility and brand-signature gates, a two-deviation rule, laid-flat part close-ups, and a seat
+    check that must agree before a laid-flat MATCH.
+  - Without vision, every feature signal must agree, and setting types, techniques and stone count are vetoes.
+    Synth judge 259 → 318/320.
+  - Open bores now classify tension, bypass and cuff shanks; bangles no longer read as rings.
+  - Still open: 2 laid-flat matched bracelets stay PARTIAL (mixed stone shapes are unresolved in point splats).
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -126,7 +134,7 @@ live here. Nothing important exists only on someone's laptop.
   construction: freeform pavé, lattice, multiview (PR #95), bangle and cuff ID measurement (PR #106, #86), resize on
   thin shanks (PR #107, #88), repair must not add defects to designer files (#105), halo synth hook-up (#84).
   Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps
-  #67–#78, builders for synth-only blocks (#90), judge without vision (#87), laid-flat judge (#96), Phase 2 exit (#98).
+  #67–#77, builders for synth-only blocks (#90), Phase 2 exit (#98).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
