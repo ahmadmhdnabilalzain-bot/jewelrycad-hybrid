@@ -44,8 +44,8 @@
    "not_covered": 0
   },
   "judge": {
-   "pass": 318,
-   "fail": 2,
+   "pass": 320,
+   "fail": 0,
    "error": 0,
    "not_run": 0,
    "not_covered": 0
@@ -457,9 +457,9 @@
     },
     "judge": {
      "state": "pass",
-     "rate": 0.968,
+     "rate": 1.0,
      "n": 62,
-     "fail": 2,
+     "fail": 0,
      "error": 0
     }
    }
@@ -1350,9 +1350,9 @@
     },
     "judge": {
      "state": "pass",
-     "rate": 0.992,
+     "rate": 1.0,
      "n": 236,
-     "fail": 2,
+     "fail": 0,
      "error": 0
     }
    }
@@ -1405,9 +1405,9 @@
     },
     "judge": {
      "state": "pass",
-     "rate": 0.981,
+     "rate": 1.0,
      "n": 54,
-     "fail": 1,
+     "fail": 0,
      "error": 0
     }
    }
@@ -1460,9 +1460,9 @@
     },
     "judge": {
      "state": "pass",
-     "rate": 0.988,
+     "rate": 1.0,
      "n": 86,
-     "fail": 1,
+     "fail": 0,
      "error": 0
     }
    }
@@ -1555,10 +1555,10 @@
      "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.917,
+     "state": "pass",
+     "rate": 1.0,
      "n": 12,
-     "fail": 1,
+     "fail": 0,
      "error": 0
     }
    }

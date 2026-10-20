@@ -34,7 +34,7 @@ Builder: **built** = an engine module builds it · **composed** = built from eng
 | `sculpted.organic` | ornament | ai_form | Tripo (visible form) + engine/repair.py + engine/shank.py union / resi | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | #77 |
 | `shank.classic` | shank | built | engine/shank.py make_shank(profile_family='classic') | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ |  |
 | `shank.euro_knife` | shank | missing | null (make_shank has a flat-inside rectangular section only) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | #90 |
-| `shank.openwork` | shank | built | engine/shank.py make_shank(profile_family='openwork') (8 mm solid sizi | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 |  |
+| `shank.openwork` | shank | built | engine/shank.py make_shank(profile_family='openwork') (8 mm solid sizi | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |  |
 | `shank.resize` | shank | built | engine/shank.py resize_ring (head rigid, shank bent, ID exact) | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | #88 |
 | `shank.split` | shank | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | #70 |
 | `shank.tapered` | shank | built | engine/shank.py make_shank(width_top != width_bottom, thickness_top != | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |  |

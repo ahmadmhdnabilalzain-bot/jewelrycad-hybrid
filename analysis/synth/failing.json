@@ -655,22 +655,12 @@
     "n": 12,
     "fail": 2,
     "error": 0
-   },
-   "judge": {
-    "state": "partial",
-    "rate": 0.917,
-    "n": 12,
-    "fail": 1,
-    "error": 0
    }
   },
   "examples": {
    "castability": [
     "C0137 (piece.ring+head.prong+sculpted.organic): missed_defect",
     "C0138 (piece.ring+sculpted.organic): missed_defect"
-   ],
-   "judge": [
-    "C0067 (piece.ring+head.bezel+sculpted.organic): foil_ok"
    ]
   },
   "follow_up": null,
