@@ -39,7 +39,8 @@ assert abs(target_id_mm({'eu': 54.4}) - 54.4 / np.pi) < 0.01
 # full run on the moved ring with one prong head on the block; target size = the ring's own size
 spec = [{'kind': 'prong', 'stone_d': 3.0, 'point': [0, 0, top], 'normal': [0, 0, 1], 'n_prongs': 4}]
 with tempfile.TemporaryDirectory() as d:
-    out = build_ring(moved, 7, 'gold_14k_yellow', spec, job_dir=d, design='synthetic block ring')
+    out = build_ring(moved, 7, 'gold_14k_yellow', spec, job_dir=d, design='synthetic block ring',
+                     cast_points=300_000)
     rep = json.loads(Path(d, 'job_report.json').read_text())
     steps = {s['step']: s for s in rep['steps']}
     assert list(steps) == [s for s in pipeline.STEPS], list(steps)
@@ -69,7 +70,9 @@ fake_repair = types.ModuleType('repair')
 fake_repair.repair = lambda mesh, floor: (calls.append(('repair', floor)) or mesh, {'watertight': True})
 fake_repair.load_mesh = lambda p: trimesh.load(p, force='mesh')
 fake_cast = types.ModuleType('castability')
-fake_cast.analyze = lambda mesh: calls.append('cast') or {'verdict': 'PASS', 'min_wall_mm': 1.23}
+fake_cast.analyse = lambda tris, kind, scale, max_points: calls.append('cast') or (
+    {'verdict': 'warn', 'checks': {'thickness': {'verdict': 'warn', 'thickness_mm': {'p1': 1.23}},
+                                   'print': {'verdict': 'pass'}}}, None)
 real = {k: sys.modules.get(k) for k in ('repair', 'castability')}
 sys.modules.update(repair=fake_repair, castability=fake_cast)
 try:
@@ -78,11 +81,13 @@ try:
         st = {s['step']: s['status'] for s in out['report']['steps']}
         assert calls == [('repair', True), ('repair', False), 'cast'], calls  # repair, repair on the union, cast
         assert st['repair'] == st['repair_union'] == st['castability'] == 'ok' and 'resize' not in st, st
+        cast = next(s for s in out['report']['steps'] if s['step'] == 'castability')['report']
+        assert cast['verdict'] == 'WARN' and cast['reason'] == 'thickness: warn', cast
         man = json.loads(Path(out['files']['manifest']).read_text())
         assert man['metal']['min_wall_mm'] == 1.23  # castability's wall reaches the spec sheet
 
     # a failing step is recorded in job_report.json and re-raised
-    fake_cast.analyze = lambda mesh: 1 / 0
+    fake_cast.analyse = lambda *a, **k: 1 / 0
     with tempfile.TemporaryDirectory() as d:
         try:
             build_ring(ring, None, settings_spec=None, job_dir=d)

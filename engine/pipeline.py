@@ -130,8 +130,11 @@ def canonicalise(mesh):
     out.apply_transform(T)
     source = 'rough'
     shank = module('shank')
-    if shank is not None:
-        h = shank.find_finger_hole(out)
+    try:
+        h = shank.find_finger_hole(out) if shank is not None else None
+    except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
+        h, source = None, 'rough (no finger hole)'
+    if h is not None:
         _, _, _, head = shank.detect_head(out, h)
         T1 = to_canonical(np.asarray(h.center, float), np.asarray(h.axis, float), np.asarray(head, float))
         out.apply_transform(T1)
@@ -242,12 +245,21 @@ def _seats(mesh, settings):
                  'volume_mm3': round(float(out.volume), 3), 'watertight': bool(out.is_watertight)}
 
 
-def _castability(mesh):
+def _castability(mesh, max_points, wanted=True):
+    if not wanted:
+        raise Skip('skipped: not requested')
     castability = module('castability')
     if castability is None:
         raise Skip('skipped: module not merged (engine/castability.py)')
-    rep = castability.analyze(mesh)
-    return rep, rep
+    rep, _ = castability.analyse(np.asarray(mesh.triangles), kind=None, scale=1.0, max_points=max_points)
+    checks = rep.get('checks', {})
+    reasons = [rep['reason']] if rep.get('reason') else []
+    reasons += [f"{k}: {v['verdict']}" + (f" ({'; '.join(map(str, v['reasons'][:3]))})" if v.get('reasons') else '')
+                for k, v in checks.items() if v.get('verdict') != 'pass']
+    wall = checks.get('thickness', {}).get('thickness_mm', {}).get('p1')
+    summary = {'verdict': rep['verdict'].upper(), 'reason': '; '.join(reasons), 'min_wall_mm': wall,
+               'checks': {k: v.get('verdict') for k, v in checks.items()}, 'seconds': rep.get('seconds')}
+    return summary, summary | {'full': rep}
 
 
 def _export(job_dir, mesh, stones, meta):
@@ -256,9 +268,12 @@ def _export(job_dir, mesh, stones, meta):
 
 
 def build_ring(head_mesh_or_stl, target_size, metal='gold_14k_yellow', settings_spec=None, job_dir=None,
-               design=None, floor=False, deliver=True):
+               design=None, floor=False, deliver=True, cast_points=3_000_000,
+               castability=True):
     """Run the Phase 1 steps. target_size: US number or {'us'|'eu'|'uk'|'id_mm': v}; None keeps the size.
     floor: remove photo-floor sheets in repair (on for Tripo meshes, off for designer STLs).
+    cast_points: surface samples for castability.analyse (its default; tests pass fewer).
+    castability=False skips that step (e.g. resize sweeps that only measure the ID).
     Returns {'mesh', 'stones', 'report', 'files'}; job_dir/job_report.json is written even when a step fails."""
     job = Job()
     target_id = None if target_size is None else target_id_mm(target_size)
@@ -279,7 +294,7 @@ def build_ring(head_mesh_or_stl, target_size, metal='gold_14k_yellow', settings_
         seated = job.run('seats', _seats, mesh, settings)
         if seated is not None:
             mesh = job.run('repair_union', _repair, seated, False) or seated
-        cast = job.run('castability', _castability, mesh)
+        cast = job.run('castability', _castability, mesh, cast_points, castability)
         stones = stones_for_export(settings)
         if deliver and job_dir is not None:
             meta = {'design': report['design'], 'metal': metal}

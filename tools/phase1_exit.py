@@ -29,11 +29,12 @@ def _step(report, name):
     return next((s for s in report['steps'] if s['step'] == name), None)
 
 
-def check_file(path, job_root):
+def check_file(path, job_root, cast_points=3_000_000):
     row = {'file': path.name}
     t = time.time()
     try:
-        out = pipeline.build_ring(path, None, job_dir=job_root / path.stem / 'as_is', design=path.stem)
+        out = pipeline.build_ring(path, None, job_dir=job_root / path.stem / 'as_is', design=path.stem,
+                                  cast_points=cast_points)
         rep = out['report']
         row['watertight'] = rep['output']['watertight']
         cast = _step(rep, 'castability')
@@ -45,7 +46,7 @@ def check_file(path, job_root):
         row['resize'] = {}
         if row['ring']:
             for us in SIZES_US:
-                r = pipeline.build_ring(path, us, deliver=False, design=path.stem)['report']
+                r = pipeline.build_ring(path, us, deliver=False, design=path.stem, castability=False)['report']
                 s = _step(r, 'resize')
                 row['resize'][us] = s['report'] if s['status'] == 'ok' else {'status': s['status'], 'why': s['report']}
     except Exception as e:

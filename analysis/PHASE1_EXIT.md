@@ -1,8 +1,9 @@
 # Phase 1 exit test
 
-**Status: not run yet.** It waits for `engine/repair.py` (PR #25), `engine/shank.py` (PR #18) and
-`engine/castability.py` (no PR yet) to merge. Until then the pipeline records those steps as
-`skipped: module not merged`, and the runner never counts a skipped step as a pass.
+**Status: modules merged (repair #25, shank #18, castability #36); full run pending.**
+Expectation from `analysis/CASTABILITY_CALIBRATION.md`: 7 of the 47 designer files FAIL castability on real,
+re-measured rule violations. The exit criterion "every training STL passes castability" therefore cannot be
+met by those files as shipped; they are listed here, not hidden by moving a threshold.
 
 ## What is tested (PLAN.md Phase 1, issue #27)
 

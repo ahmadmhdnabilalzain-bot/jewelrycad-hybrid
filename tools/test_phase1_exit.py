@@ -27,9 +27,13 @@ band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0
 with tempfile.TemporaryDirectory() as d:
     p = Path(d, 'band.stl')
     band.export(p)
-    row = check_file(p, Path(d, 'jobs'))
+    row = check_file(p, Path(d, 'jobs'), cast_points=300_000)
     assert 'error' not in row, row.get('traceback')
     assert row['watertight'] and abs(row['id_mm'] - 17.32) < 0.05, row
+    assert row['ring'] and row['castability'] in ('PASS', 'WARN'), row  # plain 1.7 mm band: castable
+    for us in (5, 7, 9, 12):
+        assert abs(row['resize'][us]['id_error_mm']) <= 0.05 and row['resize'][us]['head_max_dev_mm'] <= 0.01, row
+    assert row['pass'], row
     assert Path(d, 'jobs', 'band', 'as_is', 'job_report.json').exists()
     md = table([row, ok | {'pass': True}])
     assert md.count('\n') == 4 and '| band.stl |' in md and '+0.010 / 1.0e-12' in md, md
