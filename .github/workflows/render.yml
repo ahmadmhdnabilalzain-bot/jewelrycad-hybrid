@@ -42,6 +42,12 @@ on:
 permissions:
   contents: write
 
+# one run per branch: a newer push supersedes the running one (two runs uploading the same release asset race
+# and fail with "ReleaseAsset.name already exists")
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   EXAMPLES: renders-examples-v1
   JOBS: renders-jobs-v1
@@ -122,6 +128,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           gh release view "$EXAMPLES" >/dev/null 2>&1 || gh release create "$EXAMPLES" --target "$SHA" \
             --title "renders-examples-v1: Phase 3b catalogue renders" \
             --notes "Made by .github/workflows/render.yml from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
@@ -131,8 +138,8 @@ jobs:
           for v in hero front top; do [ -f "$d/$v.png" ] && cp "$d/$v.png" "${DESIGN}_$v.png"; done
           [ -f "$d/turntable.gif" ] && cp "$d/turntable.gif" "${DESIGN}_turntable.gif"
           (cd out && zip -qr "../${DESIGN}_renders.zip" "$DESIGN" -x '*/turntable/*')
-          gh release upload "$EXAMPLES" "results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_*.png "${DESIGN}_renders.zip" --clobber
-          if [ -f "${DESIGN}_turntable.gif" ]; then gh release upload "$EXAMPLES" "${DESIGN}_turntable.gif" --clobber; fi
+          up "$EXAMPLES" "results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_*.png "${DESIGN}_renders.zip" --clobber
+          if [ -f "${DESIGN}_turntable.gif" ]; then up "$EXAMPLES" "${DESIGN}_turntable.gif" --clobber; fi
 
   summary:
     needs: [plan, examples]
@@ -149,6 +156,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           mkdir -p r && gh release download "$EXAMPLES" -p 'results_*.json' -D r --clobber
           uv run python - <<'EOF' > summary.md
           import json, glob, sys
@@ -161,7 +169,7 @@ jobs:
           print(examples.summary(rows))
           EOF
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
-          gh release upload "$EXAMPLES" results.json summary.md --clobber
+          up "$EXAMPLES" results.json summary.md --clobber
 
   gold:
     needs: plan
@@ -205,6 +213,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           gh release view "$GOLD" >/dev/null 2>&1 || gh release create "$GOLD" --target "$SHA" \
             --title "renders-gold-v1: Phase 3b karat-gold gate" \
             --notes "Made by .github/workflows/render.yml (gold job) from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
@@ -213,7 +222,7 @@ jobs:
           cp "$d/sheet.jpg" "${DESIGN}_sheet.jpg"
           [ -f "$d/render_01.png" ] && cp "$d/render_01.png" "${DESIGN}_render_01.png"
           (cd out && zip -qr "../${DESIGN}_renders.zip" "$DESIGN")
-          gh release upload "$GOLD" "gold_results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_render_01.png "${DESIGN}_renders.zip" --clobber
+          up "$GOLD" "gold_results_$DESIGN.json" "${DESIGN}_sheet.jpg" "${DESIGN}"_render_01.png "${DESIGN}_renders.zip" --clobber
 
   gold-summary:
     needs: [plan, gold]
@@ -230,6 +239,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           mkdir -p r && gh release download "$GOLD" -p 'gold_results_*.json' -D r --clobber
           uv run python - <<'EOF' > summary.md
           import json, glob, sys
@@ -243,7 +253,7 @@ jobs:
           EOF
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
           cp summary.md gold_summary.md
-          gh release upload "$GOLD" gold_results.json gold_summary.md --clobber
+          up "$GOLD" gold_results.json gold_summary.md --clobber
 
   single:
     needs: plan
@@ -288,8 +298,9 @@ jobs:
           SHA: ${{ github.sha }}
           RUN: ${{ github.run_id }}
         run: |
+          up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           gh release view "$JOBS" >/dev/null 2>&1 || gh release create "$JOBS" --target "$SHA" \
             --title "renders-jobs-v1: on-demand renders" --notes "One zip per run of .github/workflows/render.yml." || true
           (cd out && zip -qr "../render_${RUN}.zip" job -x 'job/turntable/*')
           cp out/job/sheet.jpg "render_${RUN}_sheet.jpg"
-          gh release upload "$JOBS" "render_${RUN}.zip" "render_${RUN}_sheet.jpg" --clobber
+          up "$JOBS" "render_${RUN}.zip" "render_${RUN}_sheet.jpg" --clobber
