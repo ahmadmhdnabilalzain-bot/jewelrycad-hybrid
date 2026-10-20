@@ -177,7 +177,25 @@ Reading:
 - The first try, on an unsmoothed voxel melt, gave twisted strips. Smoothing the melt and smoothing the
   normals along each wire fixed it.
 
-MERMAID_TAIL
+**Mermaid tail: relief fish scales with a stone in each.**
+- The region is the outer face of the right shank, s 10–19.5 mm, melted.
+- It was rebuilt with `lattice(..., 'scales', cell=2.25, mode='relief', outline=0.62, stone_d=1.0)`.
+  2.25 is the designer's centre-row repeat.
+- Both sides go through the same radial hole census over the same window.
+
+| | Seat holes (census) | Hole Ø p50 | Hole pitch p50 | Rim gauges |
+|---|---|---|---|---|
+| designer | 24 | 0.56 | 1.32 | 0.49, 0.71, 0.81 |
+| **ours** | 20 (15 placed exactly) | 0.48 (rule 0.45 × 1.0) | **1.30** | 0.61 (the outline rule) |
+
+Reading:
+- The stone rhythm matches: pitch 1.30 vs 1.32.
+- The designer's rims are heavier than the 0.62 outline rule (0.71–0.81 on the tail), and its stones a
+  little larger (hole 0.56 → D ≈ 1.2).
+- The chart tore into 34 pieces on the melted, multi-layer shank, so we place fewer scales than the
+  designer: 15 against about 24.
+- The rule to update: a scale rim on a figure is 0.7–0.8, not 0.62. That needs a second figure to
+  confirm it; for now, pass `outline=0.75` for tails.
 
 ### Self-check (`engine/test_lattice.py`, 22 s)
 

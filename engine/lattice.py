@@ -483,7 +483,8 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
             for p in milgrain(Xc, md):
                 j = int(np.argmin(np.linalg.norm(Xc - p, axis=1)))
                 beads.append(m3d.Manifold.sphere(md / 2, 16).translate(list(p + (off + frame / 2) * Nc[j])))
-        lengths["frame"] += float(np.linalg.norm(np.diff(Xc, axis=0), axis=1).sum())
+        if border != "none":
+            lengths["frame"] += float(np.linalg.norm(np.diff(Xc, axis=0), axis=1).sum())
     wires = m3d.Manifold.batch_boolean(parts + beads, m3d.OpType.Add)
 
     bases, cutters = [], []
