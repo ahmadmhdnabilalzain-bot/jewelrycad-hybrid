@@ -306,6 +306,7 @@ def _clip_lift(chart: Chart, poly2d, keep3d=None, min_len: int = 2):
 
 
 _SPHERE = None
+_SPHERE_INSCRIBED = math.cos(math.pi / 12)  # Manifold.sphere(r, 12): its sections are 12-gons
 
 
 def _unit_sphere():
@@ -523,3 +524,322 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
     return Setting(kind="lattice", stone_d=float(stone_d or 0.0), bases=bases, cutters=cutters,
                    retainers=retainers, stones=stones,
                    meta={"report": report, "chart": chart, "cells_uv": cells, "paths": paths})
+
+
+# --- Gauge enforcement on an AI lattice (issue #73) -----------------------------------------------
+#
+# When the AI kept the lattice's topology (its cells open, its pattern right) but not its gauge (H7's
+# filigree at 0.06–0.25, CB11's bars p5 0.20), the pattern is the AI's own and only the wires are wrong.
+# So the region is voxelised, its curve skeleton taken (Lee 1994, skimage), and every skeleton branch is
+# read for its gauge (2 × the inscribed radius). Each branch below its designer class gets a round wire
+# of that class swept along its centre line and added to the metal: the cells stay open, the outer
+# silhouette stays, and no wire is left under the floor. Where castability's flow check finds tiles
+# hanging on thin necks (CB02), the necks are widened along the same skeleton until every mass is fed
+# from its neighbour (FEED_RATIO), the "continuous inner spine" of issue #73.
+
+FEED_RATIO = 1.3  # castability.FEED_RATIO: a section may be fed through a neck down to 1/1.3 of its own
+CLASS_EDGES = (0.42, 0.88)  # infill | outline | frame: the geometric means between the class ranges
+
+
+def gauge_class(t: float) -> tuple[str, float]:
+    """The designer gauge class a measured bar thickness belongs to (CONVENTIONS §4 hierarchy)."""
+    if t < CLASS_EDGES[0]:
+        return "infill", GAUGES["infill"]
+    if t < CLASS_EDGES[1]:
+        return "outline", GAUGES["outline"]
+    return "frame", GAUGES["frame_range"][0]
+
+
+def voxelize(man: m3d.Manifold, pitch: float, lo=None, hi=None):
+    """Solid occupancy of a manifold on a grid of `pitch` (voxel centres), slice by slice (even-odd
+    fill of manifold3d's cross-sections). Returns (bool grid [x, y, z], origin of voxel 0's centre)."""
+    from skimage.draw import polygon as fill_polygon
+    bb = np.array(man.bounding_box())
+    lo = bb[:3] if lo is None else np.maximum(np.asarray(lo, float), bb[:3])
+    hi = bb[3:] if hi is None else np.minimum(np.asarray(hi, float), bb[3:])
+    origin = lo - pitch
+    shape = np.ceil((hi - lo) / pitch).astype(int) + 3
+    occ = np.zeros(shape, bool)
+    for k in range(shape[2]):
+        z = origin[2] + k * pitch
+        sl = np.zeros(shape[:2], bool)
+        for poly in man.slice(z).to_polygons():
+            q = (np.asarray(poly) - origin[:2]) / pitch
+            if len(q) < 3:
+                continue
+            rr, cc = fill_polygon(q[:, 0], q[:, 1], shape[:2])
+            sl[rr, cc] ^= True
+        occ[:, :, k] = sl
+    return occ, origin
+
+
+_NB = np.array([(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)
+                if (i, j, k) > (0, 0, 0)])  # 13 half-neighbourhood offsets of the 26-neighbourhood
+
+
+def _surface_samples(man: m3d.Manifold, spacing: float):
+    mm = man.to_mesh()
+    V, F = np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts)
+    a = _areas(V, F)
+    k = np.minimum(np.ceil(a / spacing ** 2).astype(int), 400)
+    rng = np.random.default_rng(0)
+    f = np.repeat(np.arange(len(F)), k)
+    u, v = rng.random((2, len(f)))
+    flip = u + v > 1
+    u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
+    A, B, C = V[F[f, 0]], V[F[f, 1]], V[F[f, 2]]
+    return np.concatenate([V, A + u[:, None] * (B - A) + v[:, None] * (C - A)])
+
+
+def skeleton_graph(occ, pitch: float, origin, man: m3d.Manifold | None = None):
+    """Curve skeleton of a voxel solid as a graph. Returns positions (n, 3), local gauge t (n,) = the
+    Ø of the largest inscribed ball there, and the 26-neighbour edges (m, 2). With `man`, the ball is
+    measured to the true surface (dense samples), taken as the largest within one voxel of the skeleton
+    (the voxel skeleton sits up to half a voxel off the medial axis); without, from the voxel distance
+    transform (biased about one voxel low on round wire)."""
+    from scipy import ndimage
+    from skimage.morphology import skeletonize
+    sk = skeletonize(occ)
+    ijk = np.argwhere(sk)
+    if man is not None and len(ijk):
+        tree = cKDTree(_surface_samples(man, pitch / 2))
+        near = np.argwhere(ndimage.binary_dilation(sk, np.ones((3, 3, 3), bool)) & occ)
+        d, _ = tree.query(origin + near * pitch)
+        grid = np.zeros(occ.shape, np.float32)
+        grid[tuple(near.T)] = d
+        best = np.zeros(len(ijk), np.float32)
+        start = ijk.copy()
+        for off in np.array([(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]):
+            q = np.clip(ijk + off, 0, np.array(occ.shape) - 1)
+            v = grid[tuple(q.T)]
+            start[v > best] = q[v > best]
+            best = np.maximum(best, v)
+        # sub-voxel: climb the distance to the surface (it peaks on the medial axis) from the best voxel
+        p = origin + start * pitch
+        best, _ = tree.query(p)
+        step = pitch / 2
+        for _ in range(8):
+            d, i = tree.query(p)
+            g = p - tree.data[i]
+            q = p + step * g / np.maximum(d, 1e-9)[:, None]
+            dq, _ = tree.query(q)
+            up = dq > d
+            p[up] = q[up]
+            best = np.maximum(best, np.where(up, dq, d))
+            step *= 0.6
+        t = 2 * best.astype(float)
+        pos = p
+    else:
+        dt = ndimage.distance_transform_edt(occ).astype(np.float32)
+        # Ø of the inscribed ball: centre-to-nearest-empty-centre distance less half a voxel, on both sides
+        t = np.maximum(2 * dt[tuple(ijk.T)] - 1.0, 1.0) * pitch
+        pos = origin + ijk * pitch
+    lin = np.ravel_multi_index(ijk.T, occ.shape)
+    order = np.argsort(lin)
+    lin_s = lin[order]
+    edges = []
+    for d in _NB:
+        q = ijk + d
+        ok = np.all((q >= 0) & (q < occ.shape), axis=1)
+        ql = np.ravel_multi_index(q[ok].T, occ.shape)
+        at = np.searchsorted(lin_s, ql)
+        at = np.minimum(at, len(lin_s) - 1)
+        hit = lin_s[at] == ql
+        edges.append(np.stack([np.flatnonzero(ok)[hit], order[at[hit]]], 1))
+    E = np.concatenate(edges) if edges else np.zeros((0, 2), int)
+    return pos, t, E
+
+
+def skeleton_branches(n: int, E):
+    """Split a skeleton graph at its junctions: each branch is an ordered node path that includes the
+    junction (or end) nodes it starts and stops at."""
+    from scipy.sparse.csgraph import connected_components
+    deg = np.bincount(E.ravel(), minlength=n)
+    adj = [[] for _ in range(n)]
+    for a, b in E:
+        adj[a].append(b)
+        adj[b].append(a)
+    junction = deg >= 3
+    keep = ~junction[E[:, 0]] & ~junction[E[:, 1]]
+    Ek = E[keep]
+    g = sps.coo_matrix((np.ones(len(Ek)), (Ek[:, 0], Ek[:, 1])), shape=(n, n))
+    _, lab = connected_components(g, directed=False)
+    out = []
+    chains = {}
+    for v in np.flatnonzero(~junction):
+        chains.setdefault(lab[v], []).append(v)
+    for nodes in chains.values():
+        s = set(nodes)
+        ends = [v for v in nodes if sum(u in s for u in adj[v]) <= 1]
+        start = ends[0] if ends else nodes[0]
+        path, prev, cur = [start], -1, start
+        while True:
+            nxt = [u for u in adj[cur] if u in s and u != prev and u not in path[-2:]]
+            if not nxt or len(path) > len(nodes):
+                break
+            prev, cur = cur, nxt[0]
+            path.append(cur)
+        js = [u for u in adj[path[0]] if junction[u]]
+        je = [u for u in adj[path[-1]] if junction[u]]
+        out.append(([js[0]] if js else []) + path + ([je[0]] if je and (len(path) > 1 or not js or je[0] != js[0]) else []))
+    # junction-to-junction links (two junctions next to each other) are branches too
+    for a, b in E[junction[E[:, 0]] & junction[E[:, 1]]]:
+        out.append([a, b])
+    return out
+
+
+def _resample(X, step: float):
+    seg = np.linalg.norm(np.diff(X, axis=0), axis=1)
+    s = np.concatenate([[0.0], np.cumsum(seg)])
+    if s[-1] < 1e-9:
+        return X[:1]
+    ss = np.linspace(0, s[-1], max(2, int(math.ceil(s[-1] / step)) + 1))
+    return np.stack([np.interp(ss, s, X[:, k]) for k in range(3)], 1)
+
+
+def enforce_gauges(man: m3d.Manifold, pitch: float = 0.04, region=None, max_class: str = "outline",
+                   min_len: float = 0.0, box=None):
+    """Raise every lattice/filigree bar of `man` to its designer gauge class, keeping the AI's pattern.
+
+    pitch: voxel size (≤ 1/5 of the thinnest bar that must survive, 0.03–0.05 on filigree).
+    region: optional predicate on points (n, 3) → bool; only branches whose centre line is inside count.
+    max_class: 'infill' (only raise sub-floor wire to 0.28), 'outline' (also 0.42–0.88 bars → 0.62) or
+    'frame' (also 0.88–1.2 rails → 1.2). box: (lo, hi) to voxelise only part of the piece.
+    Returns (manifold, report). Bars already at or above their class are untouched (union)."""
+    classes = ["infill", "outline", "frame"][: ["infill", "outline", "frame"].index(max_class) + 1]
+    lo, hi = (None, None) if box is None else box
+    occ, origin = voxelize(man, pitch, lo, hi)
+    P, t, E = skeleton_graph(occ, pitch, origin, man)
+    rep = {"pitch": pitch, "skeleton_nodes": int(len(P)), "classes": {}, "wire_mm": {},
+           "t_before_p5_p50": [round(float(x), 3) for x in np.percentile(t, [5, 50])] if len(t) else None}
+    if not len(P):
+        return man, rep
+    inside = np.ones(len(P), bool) if region is None else np.asarray(region(P), bool)
+    wires = []
+    for br in skeleton_branches(len(P), E):
+        br = np.asarray(br)
+        core = br[1:-1] if len(br) > 2 else br  # the junction ends read the node's other branches too
+        if not inside[core].any():
+            continue
+        tm = float(np.median(t[core]))
+        name, g = gauge_class(tm)
+        if name not in classes:
+            continue
+        X = P[br]
+        length = float(np.linalg.norm(np.diff(X, axis=0), axis=1).sum()) if len(X) > 1 else 0.0
+        if length < min_len:
+            continue
+        rep["classes"][name] = rep["classes"].get(name, 0) + 1
+        if t[br].min() >= g - 1e-6:
+            continue  # already at its gauge everywhere along the branch
+        if len(X) > 3:  # take the voxel staircase out of the centre line, ends kept
+            X = np.vstack([X[:1], np.stack([np.convolve(X[:, k], np.ones(3) / 3, "valid") for k in range(3)], 1),
+                           X[-1:]])
+        X = _resample(X, max(0.5 * g, 1.5 * pitch))
+        wires.append(wire(X, g / _SPHERE_INSCRIBED))  # the gauge is the inscribed Ø of the 12-gon section
+        rep["wire_mm"][name] = round(rep["wire_mm"].get(name, 0.0) + length, 1)
+    rep["wires_added"] = len(wires)
+    if not wires:
+        return man, rep
+    out = m3d.Manifold.batch_boolean([man] + wires, m3d.OpType.Add)
+    return out, rep
+
+
+def widen_necks(man: m3d.Manifold, pitch: float = 0.08, ratio: float = FEED_RATIO, margin: float = 1.05,
+                min_mass_t: float = 1.0, box=None):
+    """Feed every repeated mass from its neighbours: on the skeleton's widest-path tree (rooted at the
+    thickest node), each node is widened to (the thickest mass beyond it) / ratio × margin. The widening
+    runs along the skeleton, inside the masses, so only the necks between them grow (CB02's tiles get a
+    continuous inner spine). Masses thinner than `min_mass_t` (filigree, beads) are not fed this way.
+    Returns (manifold, report)."""
+    from scipy.sparse.csgraph import breadth_first_order, minimum_spanning_tree
+    lo, hi = (None, None) if box is None else box
+    occ, origin = voxelize(man, pitch, lo, hi)
+    P, t, E = skeleton_graph(occ, pitch, origin, man)
+    n = len(P)
+    rep = {"pitch": pitch, "skeleton_nodes": int(n)}
+    if n < 2:
+        return man, rep
+    # maximum spanning tree on the bottleneck width = minimum spanning tree on −min(t_a, t_b)
+    w = -np.minimum(t[E[:, 0]], t[E[:, 1]]) - 1e-3
+    T = minimum_spanning_tree(sps.coo_matrix((w, (E[:, 0], E[:, 1])), shape=(n, n))).tocsr()
+    T = T + T.T
+    from scipy.sparse.csgraph import connected_components
+    ncomp, lab = connected_components(T, directed=False)
+    need = np.zeros(n)
+    for k in range(ncomp):
+        nodes = np.flatnonzero(lab == k)
+        root = nodes[np.argmax(t[nodes])]
+        order, pred = breadth_first_order(T, root, directed=False)
+        # the thickest mass in each node's subtree, leaves up
+        sub = np.where(t >= min_mass_t, t, 0.0)
+        for v in order[::-1]:
+            p = pred[v]
+            if p >= 0:
+                sub[p] = max(sub[p], sub[v])
+        need[nodes] = sub[nodes] / ratio * margin
+    widen = need > t + pitch / 2
+    rep.update({"nodes_widened": int(widen.sum()),
+                "neck_t_before_p5": round(float(np.percentile(t[widen], 5)), 3) if widen.any() else None,
+                "neck_t_after_min": round(float(need[widen].min()), 3) if widen.any() else None})
+    if not widen.any():
+        return man, rep
+    parts = []
+    tree_e = np.array(sps.triu(T).nonzero()).T
+    for a, b in tree_e:
+        if widen[a] or widen[b]:
+            ra, rb = max(need[a], t[a]) / 2, max(need[b], t[b]) / 2
+            S = _unit_sphere()
+            parts.append(m3d.Manifold.hull_points(np.concatenate([P[a] + S * ra, P[b] + S * rb]).tolist()))
+    rep["capsules"] = len(parts)
+    out = m3d.Manifold.batch_boolean([man] + parts, m3d.OpType.Add)
+    return out, rep
+
+
+def bridge_bodies(man: m3d.Manifold, max_gap: float = 1.0, gauge: float = GAUGES["infill"], links: int = 3,
+                  min_volume: float = 0.5):
+    """Re-join pieces of one design that the AI (or a coarse repair) cut apart, e.g. H7's inner flower
+    that lost its 0.1 links to the outer lattice: each smaller body gets `links` wires of `gauge` to the
+    nearest other metal across gaps under `max_gap`, at well-spread closest points.
+    Returns (manifold, report)."""
+    bodies = sorted([b for b in man.decompose() if b.volume() > 1e-3], key=lambda b: -b.volume())
+    rep = {"bodies_before": len(bodies), "links": 0}
+    if len(bodies) < 2:
+        rep["bodies_after"] = len(bodies)
+        return man, rep
+    pts = [_surface_samples(b, 0.1) for b in bodies]
+    joined = [0]
+    parts = [bodies[0]]
+    pending = list(range(1, len(bodies)))
+    while pending:
+        tree = cKDTree(np.concatenate([pts[j] for j in joined]))
+        best = None
+        for i in pending:
+            d, _ = tree.query(pts[i])
+            if best is None or d.min() < best[0]:
+                best = (float(d.min()), i, d)
+        gap, i, d = best
+        pending.remove(i)
+        if gap > max_gap or bodies[i].volume() < min_volume:
+            parts.append(bodies[i])
+            joined.append(i)
+            continue
+        # `links` well-spread contact points among the closest 2 % of the small body's vertices
+        close = np.flatnonzero(d <= max(gap + 0.15, np.percentile(d, 2)))
+        chosen = [close[np.argmin(d[close])]]
+        while len(chosen) < links:
+            dd = np.min(np.linalg.norm(pts[i][close][:, None] - pts[i][chosen][None], axis=2), axis=1)
+            if dd.max() < 1.0:
+                break
+            chosen.append(close[np.argmax(dd)])
+        _, idx = tree.query(pts[i][chosen])
+        other = np.concatenate([pts[j] for j in joined])[idx]
+        for a, b in zip(pts[i][chosen], other):
+            u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+            parts.append(wire(np.array([a - u * gauge, b + u * gauge]), gauge))  # into both bodies
+            rep["links"] += 1
+        parts.append(bodies[i])
+        joined.append(i)
+    out = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    rep["bodies_after"] = len([b for b in out.decompose() if b.volume() > 1e-3])
+    return out, rep

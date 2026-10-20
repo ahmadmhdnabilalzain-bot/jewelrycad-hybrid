@@ -1,0 +1,100 @@
+"""Self-check for the gauge enforcement in engine/lattice.py (issue #73), offline.
+
+1. A planted 0.14 lattice (the castability defect of PR #61's synth cases) inside a 1.0 frame:
+   enforce_gauges raises every wire to the infill class (0.25–0.30, read back by castability's own
+   thickness field), the cells stay open (genus and cell count unchanged), one body, and castability
+   goes from thin wire to PASS on thickness.
+2. A 0.48 bar (CB11's p50) is an outline-class bar: with max_class='outline' it comes back at 0.6–0.65.
+3. Two 2.2 mm tiles on a 0.5 neck (CB02's scale tiles): widen_necks feeds the far tile through its
+   neighbour (neck ≥ tile / 1.3), so castability's flow check no longer asks for a feeder per tile.
+4. A part cut off by a 0.4 gap (H7's inner flower) is re-joined by bridge_bodies at the infill gauge.
+"""
+
+import sys
+import tempfile
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import castability as CA  # noqa: E402
+import lattice as L  # noqa: E402
+import seats  # noqa: E402
+
+
+def cast(man, kind="pendant"):
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "x.stl"
+        seats.manifold_to_trimesh(man).export(p)
+        rep, F = CA.analyse(str(p), kind=kind, max_points=400_000)
+    return rep, F
+
+
+def grid(gauge, n=3, pitch=2.0):
+    """An n × n-cell square lattice of round wire `gauge` inside a 1.0 × 1.0 frame."""
+    half = n * pitch / 2
+    parts = []
+    for i in range(1, n):
+        x = -half + i * pitch
+        parts.append(L.wire(np.array([[x, -half, 0], [x, half, 0]]), gauge))
+        parts.append(L.wire(np.array([[-half, x, 0], [half, x, 0]]), gauge))
+    frame = m3d.Manifold.cube([2 * half + 2, 2 * half + 2, 1.0], True) - m3d.Manifold.cube([2 * half, 2 * half, 2], True)
+    return m3d.Manifold.batch_boolean(parts + [frame], m3d.OpType.Add)
+
+
+def wire_t(rep_F, lo, hi):
+    """Castability's local thickness on the samples of the wire class between lo and hi (mm)."""
+    T = rep_F["T"]
+    return T[(T > lo) & (T < hi)]
+
+
+def main():
+    # 1. planted 0.14 lattice
+    man = grid(0.14)
+    g0 = man.genus()
+    rep0, _ = cast(man)
+    out, rep = L.enforce_gauges(man, pitch=0.03, max_class="infill")
+    rep1, F1 = cast(out)
+    assert rep0["checks"]["thickness"]["thickness_mm"]["p5"] < 0.18, rep0["checks"]["thickness"]["thickness_mm"]
+    assert out.genus() == g0 and len(out.decompose()) == 1, (g0, out.genus())
+    t = wire_t(F1, 0.0, 0.5)
+    assert 0.25 <= np.percentile(t, 5) and np.median(t) <= 0.30, np.percentile(t, [5, 50])
+    assert rep1["checks"]["thickness"]["verdict"] == "pass", rep1["checks"]["thickness"]
+    assert rep["classes"].get("infill", 0) >= 4 and rep["wires_added"] >= 4, rep
+
+    # 2. a 0.48 bar is outline class
+    bar = grid(0.48, n=2)
+    out2, rep2 = L.enforce_gauges(bar, pitch=0.04, max_class="outline")
+    _, F2 = cast(out2)
+    t2 = wire_t(F2, 0.3, 0.9)
+    assert 0.60 <= np.median(t2) <= 0.65, np.percentile(t2, [5, 50, 95])
+    assert out2.genus() == bar.genus()
+
+    # 3. two tiles on a neck
+    tile = m3d.Manifold.cube([3.0, 3.0, 2.2], True)
+    neck = L.wire(np.array([[-1.0, 0, 0], [1.0, 0, 0]]), 0.5).translate([2.5, 0, 0])
+    chain = m3d.Manifold.batch_boolean([tile, neck, tile.translate([5.0, 0, 0]), neck.translate([5.0, 0, 0]),
+                                        tile.translate([10.0, 0, 0])], m3d.OpType.Add)
+    r3, _ = cast(chain, "ring")
+    out3, rep3 = L.widen_necks(chain, pitch=0.08)
+    r4, _ = cast(out3, "ring")
+    f3, f4 = r3["checks"]["flow"], r4["checks"]["flow"]
+    assert f3["n_porosity_risk"] >= 1, f3["reasons"]
+    assert f4["n_porosity_risk"] == 0 and f4["extremes"]["hot_feeders"] < f3["extremes"]["hot_feeders"], (f3, f4)
+    assert rep3["neck_t_after_min"] >= 2.0 / 1.3, rep3
+
+    # 4. bridging a cut-off part
+    a = m3d.Manifold.cube([4, 4, 1], True)
+    b = m3d.Manifold.cylinder(1.0, 1.5, 1.5, 48, True).translate([3.9, 0, 0])
+    out4, rep4 = L.bridge_bodies(a + b, max_gap=1.0)
+    assert rep4["bodies_before"] == 2 and rep4["bodies_after"] == 1 and rep4["links"] >= 1, rep4
+
+    print(f"lattice gauge OK: planted 0.14 → p5 {np.percentile(t, 5):.3f} / p50 {np.median(t):.3f} "
+          f"(genus {g0} kept, thickness {rep0['checks']['thickness']['verdict']} → pass); 0.48 bar → "
+          f"{np.median(t2):.3f}; tiles on a 0.5 neck: feeders {f3['extremes']['hot_feeders']} → "
+          f"{f4['extremes']['hot_feeders']}, porosity risks {f3['n_porosity_risk']} → 0; bridged {rep4['links']} links")
+
+
+if __name__ == "__main__":
+    main()
