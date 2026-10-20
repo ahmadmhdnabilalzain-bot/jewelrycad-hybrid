@@ -184,16 +184,21 @@ def _manifold(mesh):
                                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
 
-def min_wall_estimate(mesh, samples=3000, seed=0):
+def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
     """Wall thickness between opposing walls, in mm: inward rays from area-weighted surface samples, kept only
     when the hit face faces back (normals within ~45° of anti-parallel), so rays that cross a fillet or run into
-    an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum)."""
+    an adjacent face at a concave corner do not count. Returns the 1st percentile (a robust minimum).
+    Rays go in chunks: trimesh's ray-triangle candidates grow with rays × faces, and 3000 rays at once on a
+    500k-face AI mesh took a 64 GB runner down (launch gate, CB01)."""
     pts, fi = trimesh.sample.sample_surface(mesh, samples, seed=seed)
     n = mesh.face_normals[fi]
     o = pts - n * 1e-4
-    loc, ri, ti = mesh.ray.intersects_location(o, -n, multiple_hits=False)
-    keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[ri]) < -0.7
-    t = np.linalg.norm(loc - o[ri], axis=1)[keep]
+    out = []
+    for i in range(0, len(o), chunk):
+        loc, ri, ti = mesh.ray.intersects_location(o[i:i + chunk], -n[i:i + chunk], multiple_hits=False)
+        keep = np.einsum('ij,ij->i', mesh.face_normals[ti], n[i:i + chunk][ri]) < -0.7
+        out.append(np.linalg.norm(loc - o[i:i + chunk][ri], axis=1)[keep])
+    t = np.concatenate(out) if out else np.zeros(0)
     return float(np.percentile(t, 1)) if len(t) else None
 
 

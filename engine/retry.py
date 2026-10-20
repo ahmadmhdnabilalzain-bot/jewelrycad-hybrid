@@ -3,7 +3,7 @@
 usage (library):
     out = guarded_job('photo.png', 7, karat=18, weight_version='recommended', stone_type='cz', job_dir='jobs/x',
                       vision=RecordedVisionProvider('judgments.json'), vision_key='H1')
-    out['status']  delivered | needs_attention | declined (photo quality, the only decline: ledger #50)
+    out['status']  delivered | escalated (internal, ledger #50) | declined (photo quality, the only decline: ledger #50)
 usage (CLI):
     uv run python engine/retry.py photo.png --us 7 --karat 18 --stone cz --out jobs/x [--glb a.glb]
         [--judgments j.json --key H1 | --anthropic] [--max-tripo 3]
@@ -12,9 +12,15 @@ usage (CLI):
 2. engine/verify.py gates the result. Pass → delivered.
 3. Fail → the ladder below: the first strategy, in order, that targets a failing check, is available, and fits
    the budget runs as the next attempt. Each attempt has its own folder (attempts/NN) and its verdict.
-4. Ladder exhausted (or the attempt/Tripo budget spent) → `needs_attention`: nothing is delivered, the
-   customer is not charged, the web app shows CUSTOMER_MESSAGE (web/ENGINE_CONTRACT.md §2).
-5. Every job that needed a retry, or ended needs_attention, is saved to the regression suite (engine/regression.py).
+4. Ladder exhausted → the ESCALATION ladder (issue #57, engine/escalate.py): Tripo multiview, region-by-region
+   procedural rebuild (surface_pave, lattice, shank, findings), alternative construction recipes
+   (recipes.yaml), split into parts. An escalation attempt that fails fewer checks is kept (its knobs stick).
+5. Escalation exhausted → `escalated`, an INTERNAL state (ledger #50: never a customer failure): nothing is
+   delivered yet, the customer is not charged and sees "your design is being finalized" plus an ETA
+   (callback status `finalizing`, web/ENGINE_CONTRACT.md §2); a `follow-up` issue is drafted for the failing
+   building block (report['follow_up'], escalate.follow_up_issue).
+6. Every job that needed a retry, or escalated, is saved to the regression suite (engine/regression.py); when the
+   block is fixed, the regression run delivers it.
 
 Strategies only change run_job's inputs: the photo (re-preprocessed), the Tripo mesh (`glb`, or a cached
 `generate` with other options), and the job's own knobs. A knob that the current run_job does not take yet
@@ -45,9 +51,11 @@ import verify as V  # noqa: E402
 
 MAX_TRIPO_CALLS = 3     # per job, attempt 0 included (≈ 40 credits each: ≈ $1.5 of the $20)
 MAX_ATTEMPTS = 6        # attempt 0 + up to 5 strategies
-CUSTOMER_MESSAGE = ("We couldn't make this design to our quality standard automatically, so we stopped before "
-                    "making any files. You haven't been charged. A sharp photo of the piece from the front, on a "
-                    "plain background, usually fixes it.")
+MAX_ESCALATION_ATTEMPTS = 8      # the escalation ladder's own runs, after the base ladder
+ESCALATION_TRIPO_CALLS = 1       # one Tripo multiview (2 paid tasks, ≈ 50 credits) when the base budget is spent
+FINALIZING_MESSAGE = ("Your design is being finalized. Our engine is still perfecting and checking it; we'll have "
+                      "your renders ready soon. You won't be charged until your verified files are ready.")
+CUSTOMER_MESSAGE = FINALIZING_MESSAGE  # an escalated job's message (never a failure: ledger #50)
 CHECK_PLAIN = {  # failing check → a plain-language reason the customer can read
     'design_match': "the 3D model didn't match your photo closely enough",
     'castability': "the model wasn't safe to cast in gold",
@@ -130,8 +138,12 @@ def tripo_call(image_path, out_dir, options: dict):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     extra = {'model_seed': int(options['seed'])} if options.get('seed') is not None else None
-    T.generate(base, 'tripo', Path(image_path), options.get('model', 'v3.1-20260211'), hdr, out_dir,
-               bool(options.get('autofix', True)), extra)
+    model = options.get('model', 'v3.1-20260211')
+    if options.get('multiview'):
+        T.generate_multiview(base, 'tripo', Path(image_path), model, hdr, out_dir, bool(options.get('autofix', True)))
+    else:
+        T.generate(base, 'tripo', Path(image_path), model, hdr, out_dir, bool(options.get('autofix', True)),
+                   extra=extra)
     return out_dir / 'tripo.glb', {'region': base, 'credits': round(before - T.balance(base, hdr), 1)}
 
 
@@ -259,30 +271,26 @@ def plan_seed(ctx, attempt_dir):
 
 
 def plan_multiview(ctx, attempt_dir):
-    """Tripo multiview (image-to-multiview → multiview-to-model), when merged (agent complex-construction):
-    the hidden sides come from generated views instead of guesses."""
-    M = module('tripo_multiview')
-    if M is None or not hasattr(M, 'generate'):
-        raise Unavailable('engine/tripo_multiview.py (Tripo multiview) not merged')
-    _need_params(ctx, 'generate', 'glb')
-    options = {**ctx.tripo_options, 'multiview': True}
-    budget, cache = ctx.budget, ctx.cache
-
-    def call(image, out_dir, opts):
-        return M.generate(image, out_dir, opts)
-    return {'glb': None, 'generate': cached_generate(options, cache, budget, call=call, log=ctx.tripo_log),
-            '_note': 'Tripo multiview'}
+    """Tripo multiview (tools/tripo_generate.generate_multiview, #95: image-to-multiview → multiview-to-model):
+    the hidden sides come from generated views instead of guesses. Cached like every generation."""
+    T = module('tripo_generate')
+    if T is None or not hasattr(T, 'generate_multiview'):
+        raise Unavailable('tools/tripo_generate.py has no multiview route')
+    kw, options = _tripo(ctx, attempt_dir, multiview=True)
+    return {**kw, '_options': options, '_note': f'Tripo multiview {options}'}
 
 
-REGION_OF_CHECK = {'ring_id': 'shank', 'castability': 'auto', 'design_match': 'auto', 'stone_seats': 'pave_field'}
+REGION_OF_CHECK = {'ring_id': 'shank', 'stone_seats': 'surface_pave'}  # engine/escalate.py region names
 
 
 def plan_regions(ctx, attempt_dir):
     """Rebuild only the failed REGION procedurally (pavé field, lattice, shank) on the same Tripo mesh, instead
-    of the whole piece: run_job(regions=[...]) with the regions the failing checks point at ('auto' lets the
-    job pick the region from the check's locations)."""
+    of the whole piece: run_job(regions=[...]) with the regions the failing checks point at (ring_id → shank,
+    stone_seats → surface_pave)."""
     _need_params(ctx, 'regions')
     regions = sorted({REGION_OF_CHECK[c] for c in ctx.last.failing if c in REGION_OF_CHECK})
+    if not regions:
+        raise Unavailable('no region named by the failing checks (the escalation rebuilds regions one by one)')
     return {'glb': ctx.glb, 'regions': regions, '_note': f'rebuild regions {regions}'}
 
 
@@ -334,7 +342,6 @@ LADDER = (
     Strategy('tripo_autofix', ('design_match', 'watertight'), 1,
              'Tripo again with enable_image_autofix flipped', plan_autofix),
     Strategy('tripo_seed', ('design_match', 'watertight'), 1, 'Tripo again with a different seed', plan_seed),
-    Strategy('tripo_multiview', ('design_match',), 1, 'Tripo multiview (generated hidden sides)', plan_multiview),
     Strategy('rebuild_region', ('castability', 'ring_id', 'stone_seats', 'design_match'), 0,
              'Rebuild only the failed region procedurally (pavé field, lattice, shank)', plan_regions),
     Strategy('conservative_walls', ('castability', 'weight'), 0, 'Re-lighten with more conservative walls',
@@ -344,6 +351,78 @@ LADDER = (
     Strategy('rerender', ('render_quality',), 0, 'Render again with exposure/framing fixed from the failed metrics',
              plan_rerender),
 )
+
+
+# ---------------------------------------------------------------- the escalation ladder (issue #57)
+
+REGION_TARGETS = {'surface_pave': ('stone_seats', 'design_match', 'castability'),
+                  'lattice': ('design_match', 'castability', 'weight'),
+                  'shank': ('ring_id', 'castability', 'weight', 'design_match'),
+                  'findings': ('castability', 'design_match')}
+STICKY = ('regions', 'recipe', 'parts')  # knobs kept when their attempt fails fewer checks than any before
+
+
+def _spec(ctx):
+    """The DesignSpec the latest attempt read (its understand step), or None."""
+    D = module('design_spec')
+    for a in sorted(ctx.job_dir.glob('attempts/*/job_report.json'), reverse=True):
+        try:
+            st = next((s for s in json.loads(a.read_text()).get('steps', []) if s.get('step') == 'understand'), None)
+        except ValueError:
+            continue
+        d = ((st or {}).get('report') or {}).get('spec') if isinstance((st or {}).get('report'), dict) else None
+        if d and D is not None:
+            try:
+                return D.from_dict(d)
+            except Exception:  # an unreadable spec: the strategies run without the region check
+                return None
+    return None
+
+
+def plan_region(region):
+    """Rebuild one more region procedurally on the same mesh (engine/escalate.py); earlier regions that helped
+    stay in (sticky)."""
+    def plan(ctx, attempt_dir):
+        _need_params(ctx, 'regions')
+        E = module('escalate')
+        spec = _spec(ctx)
+        if E is not None and spec is not None and region not in E.region_targets(spec):
+            raise Unavailable(f'the design has no {region} region')
+        regions = sorted(set(ctx.base.get('regions') or []) | {region})
+        return {'glb': ctx.glb, 'regions': regions, '_note': f'rebuild regions {regions}'}
+    return plan
+
+
+def plan_recipe(name):
+    def plan(ctx, attempt_dir):
+        _need_params(ctx, 'recipe')
+        return {'glb': ctx.glb, 'recipe': name, '_note': f'alternative recipe {name} (recipes.yaml)'}
+    return plan
+
+
+def plan_parts(ctx, attempt_dir):
+    """Split the Tripo mesh into parts, repair each on its own, rejoin (engine/escalate.repair_by_parts)."""
+    _need_params(ctx, 'parts')
+    if ctx.glb is None:
+        raise Unavailable('no Tripo mesh to split')
+    return {'glb': ctx.glb, 'parts': True, '_note': 'split into parts, each repaired on its own'}
+
+
+def escalation_ladder(spec=None) -> tuple:
+    """Multiview → one region at a time → alternative recipes of the piece type → split into parts."""
+    E = module('escalate')
+    regions = E.REGIONS if E is not None else tuple(REGION_TARGETS)
+    recipes = E.alternative_recipes(spec)[:3] if E is not None and spec is not None else []
+    return (
+        Strategy('tripo_multiview', ('design_match', 'watertight', 'castability'), 1,
+                 'Tripo multiview (generated hidden sides)', plan_multiview),
+        *[Strategy(f'region_{r}', REGION_TARGETS[r], 0, f'Rebuild the {r} region procedurally', plan_region(r))
+          for r in regions],
+        *[Strategy(f'recipe_{n}', ('stone_seats', 'castability', 'design_match', 'weight'), 0,
+                   f'Build it with the {n} recipe (recipes.yaml)', plan_recipe(n)) for n in recipes],
+        Strategy('split_parts', ('watertight', 'castability', 'design_match'), 0,
+                 'Split into parts, repair each on its own, rejoin', plan_parts),
+    )
 
 
 # ---------------------------------------------------------------- the guarded job
@@ -359,7 +438,7 @@ def _params(fn) -> set:
     sig = inspect.signature(fn)
     if any(p.kind == p.VAR_KEYWORD for p in sig.parameters.values()):
         return set(sig.parameters) | {'regions', 'lighten_walls', 'holder', 'render_kwargs', 'generate', 'glb',
-                                      'cut_seats'}
+                                      'cut_seats', 'recipe', 'parts'}
     return set(sig.parameters)
 
 
@@ -371,9 +450,12 @@ def _verdict_record(v: V.Verdict) -> dict:
 def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
                 glb=None, vision=None, vision_key=None, runner=None, verifier=None, cache=None,
                 max_tripo_calls=MAX_TRIPO_CALLS, max_attempts=MAX_ATTEMPTS, ladder=LADDER, record_regression=True,
-                **job_kwargs) -> dict:
-    """run_job → verify → (strategy → run_job → verify)* → delivered | needs_attention.
-    Returns the guarded report (also <job_dir>/job_report.json). The delivered files are in <job_dir>/delivery."""
+                escalate=True, max_escalation_attempts=MAX_ESCALATION_ATTEMPTS,
+                escalation_tripo_calls=ESCALATION_TRIPO_CALLS, max_seconds=None, **job_kwargs) -> dict:
+    """run_job → verify → (strategy → run_job → verify)* → (escalation strategy → run_job → verify)*
+    → delivered | escalated. Returns the guarded report (also <job_dir>/job_report.json). The delivered files are
+    in <job_dir>/delivery. max_tripo_calls=0 (regression and launch-gate runs) keeps the escalation at 0 too.
+    max_seconds: no new attempt starts after this much wall time (the launch gate's per-design budget)."""
     runner = runner or default_runner()
     verifier = verifier or V.verify
     photo = Path(photo)
@@ -390,11 +472,29 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                         'stone_type': stone_type},
               'job_kwargs': {k: v for k, v in job_kwargs.items() if isinstance(v, (str, int, float, bool))},
               'vision': {'provider': getattr(vision, 'name', None), 'key': vision_key},
-              'budget': {'max_tripo_calls': max_tripo_calls, 'max_attempts': max_attempts},
+              'budget': {'max_tripo_calls': max_tripo_calls, 'max_attempts': max_attempts,
+                         'max_escalation_attempts': max_escalation_attempts if escalate else 0},
               'attempts': [], 'status': 'running'}
     write = lambda: (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=str))  # noqa: E731
     t0 = time.time()
     tried = set()
+    phase = {'name': 'base', 'ladder': ladder, 'cap': max_attempts, 'runs': 1}  # attempt 0 counts
+    best = {'failing': None}
+
+    def pick():
+        """The next strategy of the current phase; at the end of the base ladder, the escalation ladder."""
+        if max_seconds is not None and time.time() - t0 > max_seconds:
+            report['stopped'] = f'time budget {max_seconds} s spent'
+            return None
+        s = next_strategy(ctx, phase['ladder'], tried, budget) if phase['runs'] < phase['cap'] else None
+        if s is None and phase['name'] == 'base' and escalate and max_escalation_attempts > 0 and ctx.verdicts:
+            phase.update(name='escalation', ladder=escalation_ladder(_spec(ctx)), cap=max_escalation_attempts, runs=0)
+            if max_tripo_calls > 0:
+                budget.max_calls += escalation_tripo_calls
+            report['escalation'] = {'started_at_attempt': len(report['attempts']),
+                                    'ladder': [x.name for x in phase['ladder']]}
+            s = next_strategy(ctx, phase['ladder'], tried, budget)
+        return s
     # every attempt generates through the cache and the budget, never run_job's uncached default
     ctx.base['generate'] = cached_generate(ctx.tripo_options, ctx.cache, budget, log=ctx.tripo_log)
     overrides = {'glb': glb}
@@ -407,15 +507,14 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
             try:
                 overrides = strategy.plan(ctx, adir)
             except Unavailable as e:
-                report['attempts'].append({'attempt': n, 'strategy': strategy.name, 'status': 'unavailable',
-                                           'reason': str(e), 'tripo_calls': 0})
+                report['attempts'].append({'attempt': n, 'strategy': strategy.name, 'phase': phase['name'],
+                                           'status': 'unavailable', 'reason': str(e), 'tripo_calls': 0})
                 write()
-                strategy = next_strategy(ctx, ladder, tried, budget)
-                if strategy is None or len([a for a in report['attempts'] if a['status'] != 'unavailable']) \
-                        >= max_attempts:
+                strategy = pick()
+                if strategy is None:
                     break
                 continue
-        rec = {'attempt': n, 'strategy': strategy.name if strategy else 'initial',
+        rec = {'attempt': n, 'strategy': strategy.name if strategy else 'initial', 'phase': phase['name'],
                'what': strategy.what if strategy else 'the job as engine/job.py runs it',
                'note': overrides.pop('_note', None)}
         options = overrides.pop('_options', None)
@@ -429,6 +528,8 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
             rec['run'] = f'{type(e).__name__}: {e}'[:400]
         rec['tripo_calls'] = budget.calls - calls0
         rec['seconds'] = round(time.time() - ta, 1)
+        if strategy is not None:
+            phase['runs'] += 1  # (attempt 0 is counted at the start of the base phase)
         declined = _declined(adir)
         if declined is not None:  # photo quality (engine/photo_gate.py): ask for a better photo, never retry
             rec.update(status='declined', requests=declined)
@@ -444,18 +545,24 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
         if options is not None:  # later mesh-free strategies build on this attempt's Tripo mesh
             ctx.tripo_options = options
             ctx.base['generate'] = cached_generate(options, ctx.cache, budget, log=ctx.tripo_log)
+        if best['failing'] is not None and len(verdict.failing) < best['failing']:
+            kept = {k: overrides[k] for k in STICKY if k in overrides}
+            ctx.base.update(kept)  # this attempt helped: later attempts build on its regions / recipe / parts
+            if kept:
+                rec['kept'] = sorted(kept)
+        best['failing'] = min(len(verdict.failing), best['failing'] if best['failing'] is not None else 99)
         write()
         if verdict.passed:
             report['status'] = 'delivered'
             report['delivered_attempt'] = n
+            report.update(deliver=True, charge=True)
             _promote(adir, job_dir / 'delivery')
             break
-        runs = len([a for a in report['attempts'] if a['status'] != 'unavailable'])
-        strategy = next_strategy(ctx, ladder, tried, budget) if runs < max_attempts else None
+        strategy = pick()
         if strategy is None:
             break
     if report['status'] not in ('delivered', 'declined'):
-        report.update(needs_attention(ctx, report))
+        report.update(escalated(ctx, report))
     report['tripo'] = {'calls': budget.calls, 'credits': budget.credits, 'log': ctx.tripo_log}
     report['seconds'] = round(time.time() - t0, 1)
     write()
@@ -469,6 +576,11 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                                                      judgment=recorded)
             except Exception as e:  # the suite is best-effort; the customer outcome never depends on it
                 report['regression_item'] = f'not recorded: {type(e).__name__}: {e}'
+            write()
+    if report['status'] == 'escalated':
+        E = module('escalate')
+        if E is not None:  # drafted here, opened by the workflows (one issue per building block)
+            report['follow_up'] = E.follow_up_issue(report, job_kwargs.get('blocks'))
             write()
     return report
 
@@ -485,28 +597,40 @@ def next_strategy(ctx: Context, ladder, tried: set, budget: Budget):
     return None
 
 
-def needs_attention(ctx: Context, report: dict) -> dict:
-    """The fallback: no files, no charge, a plain message (the web app shows it; ENGINE_CONTRACT §2)."""
-    failing = ctx.last.failing if ctx.verdicts else ['job']
-    plain = [CHECK_PLAIN.get(c, c) for c in failing]
-    return {'status': 'needs_attention', 'deliver': False, 'charge': False, 'failing': failing,
-            'reasons': {c.name: c.reason for c in ctx.last.checks if not c.ok} if ctx.verdicts else {},
-            'customer_message': CUSTOMER_MESSAGE, 'customer_reasons': plain}
+def escalated(ctx: Context, report: dict) -> dict:
+    """The internal escalation (ledger #50): no files yet, no charge, and the customer is told the design is being
+    finalized, with an ETA. Never a failure message (web/ENGINE_CONTRACT.md §2)."""
+    # the closest attempt (fewest failing checks, earliest on a tie) names what is still missing: a later
+    # escalation attempt that broke more (e.g. a crashed shank rebuild) must not hide it
+    best = min(range(len(ctx.verdicts)), key=lambda i: (len(ctx.verdicts[i].failing), i)) if ctx.verdicts else None
+    v = ctx.verdicts[best] if best is not None else None
+    failing = v.failing if v is not None else ['job']
+    E = module('escalate')
+    out = {'status': 'escalated', 'deliver': False, 'charge': False, 'failing': failing,
+           'best_attempt': next((a['attempt'] for a in report['attempts'] if a.get('verify') is not None
+                                 and a['verify'] == _verdict_record(v)), None) if v is not None else None,
+           'failing_last': ctx.last.failing if ctx.verdicts else ['job'],
+           'reasons': {c.name: c.reason for c in v.checks if not c.ok} if v is not None else {},
+           'internal_reasons': [CHECK_PLAIN.get(c, c) for c in failing],
+           'customer_status': 'finalizing', 'customer_message': FINALIZING_MESSAGE}
+    out['eta_minutes'] = E.eta_minutes(out) if E is not None else 240
+    return out
 
 
 def callback_body(report: dict, job_id: str, stage: str = 'build', attempt: int = 1) -> dict:
-    """The web callback for a finished guarded job (web/ENGINE_CONTRACT.md §2). needs_attention never carries
-    deliverables; the app shows `message` and never asks for payment."""
+    """The web callback for a finished guarded job (web/ENGINE_CONTRACT.md §2). An escalated job is `finalizing`:
+    no files, no payment, "your design is being finalized" plus the ETA; a later `done` for the same attempt
+    delivers it. Only a photo too poor to use is `needs_attention` (ledger #50: the one allowed decline)."""
     if report['status'] == 'delivered':
         return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'done'}
     if report['status'] == 'declined':  # same no-charge state; the message asks for the photo it needs
         return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'needs_attention',
                 'message': report['customer_message'],
                 'result': {'needs_attention': {'reasons': report['requests'], 'photo': True, 'attempts': 1}}}
-    return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'needs_attention',
-            'message': report.get('customer_message', CUSTOMER_MESSAGE),
-            'result': {'needs_attention': {'reasons': report.get('customer_reasons', []),
-                                           'attempts': len(report.get('attempts', []))}}}
+    return {'job_id': job_id, 'stage': stage, 'attempt': attempt, 'status': 'finalizing',
+            'message': FINALIZING_MESSAGE,
+            'result': {'finalizing': {'eta_minutes': int(report.get('eta_minutes') or 240),
+                                      'attempts': len(report.get('attempts', []))}}}
 
 
 def _declined(adir: Path) -> list[str] | None:
@@ -548,7 +672,7 @@ def _promote(src: Path, dst: Path):
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(description='One self-verifying job: verify → retry → needs_attention.')
+    ap = argparse.ArgumentParser(description='One self-verifying job: verify → retry → escalate.')
     ap.add_argument('photo')
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--us', type=float)
