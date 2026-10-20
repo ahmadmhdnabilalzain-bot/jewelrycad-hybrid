@@ -54,7 +54,7 @@
  "blocks": {
   "engraving.groove": {
    "cases": 48,
-   "builder": "built",
+   "builder": "missing",
    "stages": {
     "understand": {
      "state": "not_run",
@@ -64,16 +64,16 @@
      "error": 0
     },
     "recommend": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 35,
+     "state": "not_covered",
+     "rate": null,
+     "n": 0,
      "fail": 0,
      "error": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 48,
+     "state": "not_covered",
+     "rate": null,
+     "n": 0,
      "fail": 0,
      "error": 0
     },
@@ -1881,7 +1881,7 @@
   },
   "texture.surface": {
    "cases": 0,
-   "builder": "built",
+   "builder": "missing",
    "stages": {
     "understand": {
      "state": "not_covered",

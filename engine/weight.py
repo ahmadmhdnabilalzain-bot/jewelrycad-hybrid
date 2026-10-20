@@ -167,24 +167,24 @@ def loo_errors(X: np.ndarray, y: np.ndarray, ridge: float = 1.0, **kw) -> np.nda
 # `band` = the 10th–90th percentile of the leave-one-out log residuals: the quoted range.
 RING_MODEL = {
     "features": ["1", "log_id", "width", "openwork"],
-    "coef": [2.3395, 1.0, 0.551, -0.6158],
-    "band": [-0.786, 0.889],  # LOO median |error| 35.7%, p90 144.7% (n = 22, incl. the mermaid)
+    "coef": [2.3399, 1.0, 0.5512, -0.6164],
+    "band": [-0.786, 0.89],  # LOO median |error| 35.6%, p90 144.7% (n = 22, incl. the mermaid)
 }
 # Non-rings: too few training pairs for a regression. Pendants/earrings: V = k · H³ (H = largest dimension, mm);
 # line bracelets: V = c · L · (stone + 1.5)² (L = length); stations: fixed cast part (CONVENTIONS §5).
 OTHER_MODEL = {
     # n = 4 pendants/earrings, 2 line bracelets, 1 station: indicative only
-    "pendant": {"k": 0.01507, "band": [-1.84, 1.84]},
-    "earring": {"k": 0.01507, "band": [-1.84, 1.84]},
-    "necklace": {"k": 0.01507, "band": [-1.84, 1.84]},
+    "pendant": {"k": 0.01508, "band": [-1.84, 1.84]},
+    "earring": {"k": 0.01508, "band": [-1.84, 1.84]},
+    "necklace": {"k": 0.01508, "band": [-1.84, 1.84]},
     "bracelet": {"c": 0.17712, "band": [-1.84, 1.84], "station_mm3": 228.9},
     "default_size_mm": {"pendant": 25.0, "earring": 25.0, "necklace": 30.0, "bracelet": 180.0},
 }
 # Lightest vs recommended, by construction class and karat: mean and largest saving over the calibration files.
 # Only the 3D tells the exact saving (engine/lighten.py); the photo can only bound it.
 SAVING = {  # n = 14 solid, 15 light (pairs with a photo reading)
-    "solid": {"18k": {"mean": 0.048, "max": 0.177}, "21k": {"mean": 0.031, "max": 0.141},
-              "22k": {"mean": 0.033, "max": 0.294}, "14k": {"mean": 0.048, "max": 0.177}},
+    "solid": {"18k": {"mean": 0.047, "max": 0.177}, "21k": {"mean": 0.03, "max": 0.14},
+              "22k": {"mean": 0.02, "max": 0.124}, "14k": {"mean": 0.047, "max": 0.177}},
     "light": {"18k": {"mean": 0.0, "max": 0.0}, "21k": {"mean": 0.0, "max": 0.0},
               "22k": {"mean": 0.0, "max": 0.0}, "14k": {"mean": 0.0, "max": 0.0}},
 }
