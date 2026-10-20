@@ -18,7 +18,7 @@ Stages scored per case (each: pass / fail / error / not_covered / not_run):
                later stages are tested).
   repair       engine/repair.py on a dirtied copy (overlapping shell, debris): watertight, volume and ID kept.
   castability  engine/castability.py verdict vs the expected answer. ~1 case in 8 carries a planted defect
-               (a 0.12 mm fin, a sub-floor lattice wire, a 0.08 mm fusing gap) and must FAIL; the rest must not.
+               (a 0.07 mm fin, a sub-floor lattice wire, a 0.01-0.025 mm fusing gap) and must FAIL; the rest must not.
   render       the judge's preview renderer (engine/judge.py render_points, marked `preview`): object present, framed,
                not clipped. engine/render.py (Blender Cycles, its own bpy environment, minutes per view) is too slow
                for hundreds of cases; it is exercised by its own render workflow and judge.
@@ -90,7 +90,10 @@ def load_blocks(path=BLOCKS_YAML) -> dict:
 # 1. Case plan: valid block combinations, every block and every compatible pair covered
 # =============================================================================================================
 
-RING_SHANKS = ("shank.thin", "shank.classic", "shank.wide", "shank.openwork", "shank.tapered")
+RING_SHANKS = ("shank.thin", "shank.classic", "shank.wide", "shank.openwork", "shank.tapered", "shank.euro_knife")
+# shank.euro_knife: a classic-family band with a non-flat section (shank.SECTIONS); the profile string in the spec
+EURO_KNIFE_SECTIONS = {"d": "profile.d_shape", "knife": "profile.knife_edge", "euro": "profile.flat",
+                       "comfort": "profile.court"}
 RING_HEADS = (None, "head.prong", "head.bezel", "head.cluster", "head.halo", "head.channel", "head.bar",
               "head.tension", "head.signet")
 PAVES = (None, "pave.flat", "pave.cylindrical")
@@ -100,6 +103,8 @@ DEFECTS = ("thin_fin", "fused_gap", "thin_wire")
 
 
 def _ring_ok(sh, hd, pv, orn) -> bool:
+    if sh == "shank.euro_knife":  # the section is the feature: plain heads, nothing on the band
+        return hd in (None, "head.prong", "head.bezel", "head.bar") and pv is None and orn is None
     if sh == "shank.openwork":  # only the 8 mm sizing segment is solid: a sculpted wrap makes the rest
         return orn == "sculpted.organic" and hd in (None, "head.prong", "head.bezel") and pv is None
     if orn == "sculpted.organic":
@@ -242,13 +247,15 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
     if case["piece"] == "piece.ring":
         p["us"] = float(_pick(rng, [3, 4, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 11, 12, 13]))
         fam = sh.split(".")[1]
-        fam = "classic" if fam == "tapered" else fam
+        fam = "classic" if fam in ("tapered", "euro_knife") else fam
         F = SH.FAMILIES[fam]
         w = _u(rng, *F["w"]) if F["w"][0] != F["w"][1] else F["w"][0]
         t = _u(rng, *F["t"]) if F["t"][0] != F["t"][1] else F["t"][0]
         if sh == "shank.thin":
             w = max(w, 1.3)
         p["shank"] = {"family": fam, "width_bottom": w, "thickness_bottom": t, "width_top": w, "thickness_top": t}
+        if sh == "shank.euro_knife":
+            p["shank"]["section"] = str(_pick(rng, sorted(EURO_KNIFE_SECTIONS)))
         if sh in ("shank.tapered",):
             p["shank"]["width_top"] = round(w * _u(rng, 0.6, 1.8), 2)
             p["shank"]["thickness_top"] = round(t * _u(rng, 1.0, 1.3), 2)
@@ -288,7 +295,7 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
                      "bar_h": 1.2}
     elif hd == "head.tension":
         p["head"] = {"stone_d": j(_u(rng, 3.5, 5.5, 1))}
-        p["shank"]["thickness_top"] = round(max(2.2, 0.5 * p["head"]["stone_d"] + 0.6), 2)
+        p["shank"]["thickness_top"] = round(S.tension_min_thickness(p["head"]["stone_d"]), 2)
     elif hd == "head.signet":
         p["head"] = {"table_w": j(_u(rng, 8, 12, 1)), "table_l": j(_u(rng, 9, 14, 1)), "table_h": _u(rng, 1.2, 2.0)}
     pv = case.get("pave")
@@ -301,7 +308,7 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
         p["ornament"] = {"w": j(_u(rng, 7, 10, 1)), "l": j(_u(rng, 8, 12, 1)), "wire_d": _u(rng, 0.30, 0.60),
                          "pitch": _u(rng, 1.2, 2.2), "rim": 0.6}
         if case.get("defect") == "thin_wire":
-            p["ornament"]["wire_d"] = 0.14
+            p["ornament"]["wire_d"] = 0.09  # beyond the thinnest proven wire (0.135, dragon) less 15 %
     elif orn == "openwork.pierced":
         p["ornament"] = {"w": j(_u(rng, 7, 10, 1)), "l": j(_u(rng, 8, 12, 1)), "t": _u(rng, 0.8, 1.2),
                          "hole_d": _u(rng, 0.8, 2.0), "web": _u(rng, 0.5, 1.0)}
@@ -392,14 +399,12 @@ class Builder:
         open_deg = None
         if self.case.get("head") == "head.tension":
             d = p["head"]["stone_d"]
-            r_mid = self.r_in + s["thickness_top"] / 2
-            gap = 0.8 * d
-            open_deg = math.degrees(2 * math.asin(gap / (2 * r_mid)))
-            p["head"]["gap"] = round(gap, 3)
+            open_deg = S.tension_open_angle(d, self.r_in, s["thickness_top"])
+            p["head"]["gap"] = round(S.ROW["tension_gap_ratio"] * d, 3)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             mesh = SH.make_shank(id_mm, s["family"], s["width_bottom"], s["thickness_bottom"], s["width_top"],
-                                 s["thickness_top"], open_top_angle_deg=open_deg)
+                                 s["thickness_top"], open_top_angle_deg=open_deg, section=s.get("section", "flat"))
         self.adds.append(S.trimesh_to_manifold(mesh))
         self.z_top = self.r_in + s["thickness_top"]
         self.floor = self.r_in            # culets stay ≥ 0.8 above the finger
@@ -501,51 +506,37 @@ class Builder:
     def head_channel(self):
         h = self.p["head"]
         d, n = h["stone_d"], h["count"]
-        pitch = d + 0.08
-        patch = S.SurfacePatch("cylinder", _band_frame(0), n * pitch, d, radius=self.r_out)
-        gh = S.girdle_height(d)
-        rail_h = gh + 0.05 + 0.12 * d + 0.3
-        u0, u1 = -n * pitch / 2 - 0.4, n * pitch / 2 + 0.4
-        for sgn in (-1, 1):
-            v0, v1 = sorted((sgn * (d / 2 - 0.1), sgn * (d / 2 + 0.6)))
-            self.adds.append(patch.shell(u0, u1, v0, v1, -0.3, rail_h))
-        st = S.Setting(kind="channel", stone_d=d)
-        for i in range(n):
-            u = (i - (n - 1) / 2) * pitch
-            one = S.seat_only(d, S.offset_frame(patch.point_frame(u, 0.0), dz=0.05), depth=self.p["shank"]
-                              ["thickness_bottom"] + 0.5, cast_in_place=True)
-            st.post_cutters += one.post_cutters
-            st.stones += one.stones
+        patch = S.SurfacePatch("cylinder", _band_frame(0), 1, 1, radius=self.r_out)
+        st = S.channel_head(d, n, patch, hole_depth=self.p["shank"]["thickness_bottom"] + 0.5)
         self._add_setting(st, n, clear=False)
 
     def head_bar(self, z_base=None):
         h = self.p["head"]
-        d, n, hb = h["stone_d"], h["count"], h["bar_h"]
-        pitch = S.pave_pitch(d)
-        L, W = n * pitch + 1.0, d + 0.6
         z0 = (self.z_top - 0.4) if z_base is None else z_base
-        self.adds.append(_box(0, 0, z0, L, W, z0 + hb))
-        patch = S.SurfacePatch("plane", S.frame_at([0, 0, z0 + hb], [0, 0, 1], [1, 0, 0]), n * pitch, d)
-        st = S.pave_field(patch, d, layout="rail", plate=None, hole_depth=hb + 0.1)
-        st.kind = "bar"
-        self._add_setting(st, n, clear=False)
+        st = S.bar_head(h["stone_d"], h["count"], S.frame_at([0, 0, z0], [0, 0, 1], [1, 0, 0]))
+        self._add_setting(st, h["count"], clear=False)
 
     def head_tension(self):
-        d = self.p["head"]["stone_d"]
-        girdle = self.z_top - 0.6  # girdle in grooves 0.6 below the top of the ends
-        seat = girdle - S.girdle_height(d)
-        st = S.seat_only(d, S.frame_at([0, 0, seat], [0, 0, 1], [1, 0, 0]), depth=2.5, cast_in_place=True)
-        st.kind = "tension"
+        st = S.tension_head(self.p["head"]["stone_d"], S.frame_at([0, 0, self.z_top], [0, 0, 1], [1, 0, 0]),
+                            karat=self.p.get("karat", 18))
         self._add_setting(st, 1, clear=False)
         self.truth["tension_gap"] = self.p["head"]["gap"]
 
     def head_signet(self, z0=None):
+        """engine/seats.py signet_table: on a ring from the bore top, hollow back open into the finger hole;
+        a pendant table stands on z = 0, solid. Tables carrying pavé are 'flat' (the pavé patch is a rectangle)."""
         h = self.p["head"]
-        z0 = (self.z_top - 1.0) if z0 is None else z0
-        self.adds.append(_box(0, 0, z0, h["table_l"], h["table_w"], self.z_top + h["table_h"]
-                              if z0 != 0 else h["table_h"]))
-        self.table_top = (self.z_top + h["table_h"]) if z0 != 0 else h["table_h"]
+        ring = z0 is None
+        base = self.r_in if ring else 0.0
+        top = (self.z_top + h["table_h"]) if ring else h["table_h"]
+        shape = "flat" if self.case.get("pave") else ("cushion", "oval", "flat")[self.case["seed"] % 3]
+        st = S.signet_table(h["table_l"], h["table_w"], top - base, S.frame_at([0, 0, base], [0, 0, 1], [1, 0, 0]),
+                            shape=shape, hollow=ring)
+        self.adds += st.bases
+        self.cuts += st.cutters  # before the settings: pavé and engraving cut into the table, never refilled
+        self.table_top = top
         self.truth["setting_kinds"].append("signet_table")
+        self.truth["signet"] = {"shape": shape, "hollow": st.meta["hollow"], "plate": st.meta["plate"]}
 
     # ---- pavé ----------------------------------------------------------------------------------------
     def pave_flat(self):
@@ -875,7 +866,10 @@ def ground_truth_spec(case: dict, p: dict, truth: dict, gems: list) -> dict:
             style = "shank.pave"
         elif hd == "head.channel":
             style = "shank.channel"
-        spec["shank"] = {"style": style, "profile": "profile.flat", "width_class": wc,
+        if case.get("shank") == "shank.euro_knife" and s.get("section") == "euro":
+            style = "shank.euro"
+        spec["shank"] = {"style": style, "profile": EURO_KNIFE_SECTIONS.get(s.get("section"), "profile.flat"),
+                         "width_class": wc,
                          "taper": "tapered" if case.get("shank") == "shank.tapered" else "none",
                          "open": case.get("shank") == "shank.openwork" or hd == "head.tension"}
     if case.get("finding") == "finding.bail":
@@ -993,18 +987,20 @@ def plant_defect(case: dict, b: Built) -> m3d.Manifold:
         return man
     bb = man.bounding_box()
     hi = np.array(bb[3:])
-    if d == "thin_fin":  # a 0.12 mm web standing 3 mm proud of the top: below every floor (0.18 fail)
-        fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.12, hi[2] + 3.0)
+    # Both defects lie beyond every production-proven designer file (castability.PROVEN, founder rule #23):
+    # the thinnest proven web is 0.097 (EE2) and the closest proven gap 0.037 (20), less the 15 % margin.
+    if d == "thin_fin":  # a 0.07 mm web standing 3 mm proud of the top
+        fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.07, hi[2] + 3.0)
         return man + fin
-    if d == "fused_gap":  # a separate 1.2 mm ball ~0.08 mm from the piece: fuses when cast (fail < 0.20)
+    if d == "fused_gap":  # a separate 1.2 mm ball 0.01-0.025 mm from the piece: fuses when cast
         v = S.manifold_to_trimesh(man).vertices
         top = v[np.argmax(v[:, 2])]
-        ball = m3d.Manifold.sphere(0.6, 32).translate([top[0], top[1], top[2] + 0.6 + 0.08])
+        ball = m3d.Manifold.sphere(0.6, 32).translate([top[0], top[1], top[2] + 0.6 + 0.018])
         gap = man.min_gap(ball, 1.0)
-        for _ in range(10):  # nearer metal beside the top point: lift until the gap is 0.06-0.12
-            if gap >= 0.06:
+        for _ in range(20):  # nearer metal beside the top point: lift until the gap is 0.01-0.025
+            if gap >= 0.01:
                 break
-            ball = ball.translate([0, 0, 0.03])
+            ball = ball.translate([0, 0, 0.005])
             gap = man.min_gap(ball, 1.0)
         b.truth["planted_gap_mm"] = round(float(gap), 3)
         return man + ball
