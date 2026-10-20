@@ -92,14 +92,19 @@ real output of `options_for`:
 | 4 | Natural diamond | luxury · very durable · partly cast in place |
 | 5+ | Others | lab spinel, quartz, lab sapphire, natural sapphire, then topaz ("delicate", thicker prongs) |
 
-## 4. What `seats.py` needs next (follow-up issue)
+## 4. What `seats.py` takes from the policy (issue #37, done)
 
-`construction_rules()['seats_kwargs']` holds only arguments `engine/seats.py` accepts today: prong count,
-hole ratio, prong height and pavé pitch. `seats.py` was not changed. The rest is returned as `seats_gaps`
-and filed as the `follow-up` issue [ahmadmhdnabilalzain-bot/jewelrycad-hybrid#37](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/issues/37):
-1. a prong Ø override (karat and fragile scaling)
-2. the seat cone angle per pavilion
-3. cast-in-place mode: the stone cutter with fit, applied after the prongs
-4. a hex pavé pitch override (girdle gap 0.10)
-5. collet wall overrides
-6. gem proportions per stone type for the 3DM gems and the girdle height
+`construction_rules()['seats_kwargs']` now carries everything the policy decides, for each `engine/seats.py`
+setting function:
+1. `prong_d`: the prong Ø scaled for karat and fragile stones (never below the 0.53 designer floor)
+2. `cone_half_angle_deg`: the seat cone per pavilion (90° − pavilion)
+3. `cast_in_place` + `seat_fit` (0.03) + `prong_overhang` (0.12): the cutter is the stone body, subtracted
+   after the prongs and beads, so they are notched to the stone and their tips close over the crown.
+   Blind seats and collets are rejected in this mode
+4. `pitch` for hex pavé too (cast-in-place girdle gap 0.10)
+5. `base_wall` / `lip_wall` for collets (only ever thicker than the designer 0.5 → 0.25)
+6. `stone_type`, `pavilion_deg`, `crown_deg`: the 3DM gem body and the girdle height follow the stone
+
+`seats_gaps` is empty for every faceted stone; only a cabochon gem body remains (bezel only).
+`engine/test_stone_policy.py` builds every mode from `seats_kwargs` alone, and `engine/test_seats_policy.py`
+measures each parameter back off the boolean result.

@@ -1,0 +1,263 @@
+{
+ "Ring021": {
+  "file": "Ring021.stl",
+  "faces": 200428,
+  "id_before": 19.809966508957253,
+  "us_before": 10.063935173421816,
+  "head_deg": [
+   22.0,
+   22.0
+  ],
+  "blend_deg": 35.0,
+  "bottom_W_T_before": [
+   3.3880001306533813,
+   2.0815781458119442
+  ],
+  "watertight_before": true,
+  "manifold3d_before": true,
+  "sizes": {
+   "US5": {
+    "target_id": 15.694,
+    "id": 15.693999427983814,
+    "id_err": -5.72016187305735e-07,
+    "lift": -2.057983254478626,
+    "dr": -2.057983254478626,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 2.7477030733884285e-13,
+    "head_faces": 163093,
+    "bottom_W_T": [
+     3.3880001306533813,
+     2.0815781458119433
+    ],
+    "watertight": true,
+    "manifold3d": true,
+    "seconds": 11.152801752090454
+   },
+   "US7": {
+    "target_id": 17.3196,
+    "id": 17.3195559750866,
+    "id_err": -4.402491340016468e-05,
+    "lift": -1.2451832544786257,
+    "dr": -1.2451832544786257,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 3.348462470637763e-13,
+    "head_faces": 163093,
+    "bottom_W_T": [
+     3.3880001306533813,
+     2.0815781458119442
+    ],
+    "watertight": true,
+    "manifold3d": true,
+    "seconds": 11.358288049697876
+   },
+   "US9": {
+    "target_id": 18.9452,
+    "id": 18.94513346725349,
+    "id_err": -6.65327465085852e-05,
+    "lift": -0.43238325447862636,
+    "dr": -0.43238325447862636,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 2.4238047745776074e-13,
+    "head_faces": 163093,
+    "bottom_W_T": [
+     3.3880001306533813,
+     2.0815781458119424
+    ],
+    "watertight": true,
+    "manifold3d": true,
+    "seconds": 11.464322566986084
+   },
+   "US12": {
+    "target_id": 21.3836,
+    "id": 21.383628540103263,
+    "id_err": 2.854010326203138e-05,
+    "lift": 0.7868167455213744,
+    "dr": 0.7868167455213744,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 2.9269490366754515e-13,
+    "head_faces": 163093,
+    "bottom_W_T": [
+     3.3880001306533813,
+     2.0815781458119424
+    ],
+    "watertight": true,
+    "manifold3d": true,
+    "seconds": 11.564318418502808
+   }
+  }
+ },
+ "ADCAD-323": {
+  "file": "ADCAD-323.stl",
+  "faces": 27598,
+  "id_before": 18.156763729409672,
+  "us_before": 8.029975060789457,
+  "head_deg": [
+   62.0,
+   62.0
+  ],
+  "blend_deg": 35.0,
+  "bottom_W_T_before": [
+   2.072704076766639,
+   1.761827613052752
+  ],
+  "watertight_before": false,
+  "manifold3d_before": true,
+  "sizes": {
+   "US5": {
+    "target_id": 15.694,
+    "id": 15.695048574846089,
+    "id_err": 0.0010485748460880018,
+    "lift": -1.2313818647048356,
+    "dr": -1.2313818647048356,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 3.0514601154297433e-12,
+    "head_faces": 13797,
+    "bottom_W_T": [
+     2.072704076766639,
+     1.7618276130527502
+    ],
+    "watertight": false,
+    "manifold3d": true,
+    "seconds": 10.318589925765991
+   },
+   "US7": {
+    "target_id": 17.3196,
+    "id": 17.320427859257006,
+    "id_err": 0.0008278592570043486,
+    "lift": -0.4185818647048354,
+    "dr": -0.4185818647048354,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 3.963831085493738e-12,
+    "head_faces": 13797,
+    "bottom_W_T": [
+     2.072704076766639,
+     1.7618276130527555
+    ],
+    "watertight": false,
+    "manifold3d": true,
+    "seconds": 8.148342370986938
+   },
+   "US9": {
+    "target_id": 18.9452,
+    "id": 18.943221882708244,
+    "id_err": -0.0019781172917561207,
+    "lift": 0.7700141121269803,
+    "dr": 0.3942181352951639,
+    "bore_relief_under_head": 0.3757959768318164,
+    "head_hausdorff": 4.785971810575357e-12,
+    "head_faces": 13797,
+    "bottom_W_T": [
+     2.072704076766639,
+     1.7618276130527537
+    ],
+    "watertight": false,
+    "manifold3d": true,
+    "seconds": 9.214040517807007
+   },
+   "US12": {
+    "target_id": 21.3836,
+    "id": 21.3810232892874,
+    "id_err": -0.002576710712602903,
+    "lift": 2.7789580773057994,
+    "dr": 1.6134181352951646,
+    "bore_relief_under_head": 1.1655399420106347,
+    "head_hausdorff": 4.939766107017051e-12,
+    "head_faces": 13797,
+    "bottom_W_T": [
+     2.072704076766639,
+     1.761827613052752
+    ],
+    "watertight": false,
+    "manifold3d": true,
+    "seconds": 9.26453948020935
+   }
+  }
+ },
+ "rg154 (1 (154).stl)": {
+  "file": "rg154.stl",
+  "faces": 74786,
+  "id_before": 17.283608355514207,
+  "us_before": 6.9557189413314555,
+  "head_deg": [
+   26.0,
+   26.0
+  ],
+  "blend_deg": 35.0,
+  "bottom_W_T_before": [
+   1.2696675987212167,
+   1.0129410202800084
+  ],
+  "watertight_before": false,
+  "manifold3d_before": false,
+  "sizes": {
+   "US5": {
+    "target_id": 15.694,
+    "id": 15.702069454597229,
+    "id_err": 0.008069454597228187,
+    "lift": -0.7948041777571033,
+    "dr": -0.7948041777571033,
+    "bore_relief_under_head": 0.0,
+    "head_hausdorff": 3.4585006483923104e-14,
+    "head_faces": 39611,
+    "bottom_W_T": [
+     1.2696675987212165,
+     1.0129410202800093
+    ],
+    "watertight": false,
+    "manifold3d": false,
+    "seconds": 168.23965096473694
+   },
+   "US7": {
+    "target_id": 17.3196,
+    "id": 17.319809529344727,
+    "id_err": 0.00020952934472617812,
+    "lift": 0.018923030580324962,
+    "dr": 0.017995822242896864,
+    "bore_relief_under_head": 0.0009272083374280982,
+    "head_hausdorff": 2.97773736823794e-14,
+    "head_faces": 39611,
+    "bottom_W_T": [
+     1.2696675987212165,
+     1.0129410202800084
+    ],
+    "watertight": false,
+    "manifold3d": false,
+    "seconds": 168.3268904685974
+   },
+   "US9": {
+    "target_id": 18.9452,
+    "id": 18.955250990376612,
+    "id_err": 0.01005099037661239,
+    "lift": 0.9104364386270829,
+    "dr": 0.8307958222428962,
+    "bore_relief_under_head": 0.07964061638418674,
+    "head_hausdorff": 5.552635920348836e-14,
+    "head_faces": 39611,
+    "bottom_W_T": [
+     1.2696675987212167,
+     1.0129410202800067
+    ],
+    "watertight": false,
+    "manifold3d": false,
+    "seconds": 196.11253356933594
+   },
+   "US12": {
+    "target_id": 21.3836,
+    "id": 21.39056020351127,
+    "id_err": 0.006960203511269469,
+    "lift": 2.2235132474812707,
+    "dr": 2.049995822242897,
+    "bore_relief_under_head": 0.17351742523837377,
+    "head_hausdorff": 3.593454252021211e-14,
+    "head_faces": 39611,
+    "bottom_W_T": [
+     1.2696675987212167,
+     1.0129410202800067
+    ],
+    "watertight": false,
+    "manifold3d": false,
+    "seconds": 219.81691098213196
+   }
+  }
+ }
+}

@@ -102,6 +102,11 @@ already measured the designer sprue rules from file 122.
 
 ## 3. Phases, each with an exit test
 
+> **Difficulty bar (founder, ledger #48):** customer photos are complex designs from any brand. The training
+> mermaid ring is the MINIMUM difficulty. Every exit test must include the complex benchmark (`bench-complex-v1`):
+> figurative, freeform pavé, lattice/filigree, and brand-style pieces. Passing only simple solitaires does not
+> pass a phase.
+
 ### Phase 0: quality ceiling of image-to-3D (≈1 week) **← do first, it is the riskiest assumption**
 - **Tripo is the image-to-3D engine** (founder decision: it is sharper than the Replicate-hosted models they
   tried). Replicate is only a GPU-compute option, e.g. for renders.
@@ -112,6 +117,12 @@ already measured the designer sprue rules from file 122.
 - **Exit:** pick a provider, and get an honest map of which detail survives (≈0.5 mm+ forms) and which
   must be procedural (pavé, filigree at 0.3 mm, engraving).
 - Runs on a cloud worker, not the laptop: it has 16 GB of RAM and analysis already hit OOM.
+- **Status:**
+  - Phase 0 (`analysis/PHASE0_RESULTS.md`): ring form is right at about 1 mm; fine detail is procedural.
+  - Phase 0b (`analysis/PHASE0B_RESULTS.md`): input preprocessing (`engine/preprocess.py`) plus
+    `enable_image_autofix` removed the floor sheets. Ring chamfer went 0.60 → 0.39 mm and the judge rates 4/4
+    rings MATCH.
+  - Default Tripo input: `pre-autofix`.
 
 ### Phase 1: deterministic core on known-good meshes (≈2 weeks)
 Build steps 5–7 first, using **designer STLs as stand-ins for the AI mesh** so this work is independent of
@@ -193,6 +204,9 @@ AI quality:
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
+- **Status:** the app is in `web/` (flow, Stripe test mode, Vercel Blob, Playwright smoke tests in CI). It talks
+  to the engine through `web/ENGINE_CONTRACT.md` (`job.yml` inputs and callbacks) and runs a mock engine until then.
+  Deployment steps and secrets: `web/ENV.md`.
 - **Exit:** a stranger completes a paid order and receives files that pass every castability check.
 
 ### Phase 6: castability without a test factory (founder decision 2026-10-20: no test factory is available)

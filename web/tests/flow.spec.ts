@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+import { PNG } from "./helpers";
+
+test("a customer goes from one photo to downloaded files", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("one jewelry photo");
+
+  // 1. photo, piece type, size
+  await page.getByTestId("photo-input").setInputFiles({ name: "ring.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByAltText("Your jewelry photo")).toBeVisible();
+  await page.getByRole("button", { name: "Ring", exact: true }).click();
+  await page.getByRole("radio", { name: "EU" }).click();
+  await page.getByLabel("Ring size").selectOption("56");
+  await expect(page.getByText("Inside diameter 17.8 mm")).toBeVisible();
+  await page.getByRole("button", { name: "Start my design" }).click();
+
+  // 2. progress, then the choices
+  await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Make it yours" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("radio", { name: /22k gold/ }).click();
+  await expect(page.getByTestId("weight-recommended")).toContainText("g");
+  await expect(page.getByTestId("weight-lightest")).toContainText("g");
+  await page.getByTestId("weight-lightest").click();
+  await page.getByRole("radio", { name: /Moissanite/ }).click();
+  await page.getByLabel(/Show me variations first/).check();
+  await page.getByRole("button", { name: "Show me variations" }).click();
+
+  // variations (Phase 3c)
+  await expect(page.getByRole("heading", { name: "Pick a version" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("radio", { name: /Twisted band/ }).click();
+  await page.getByRole("button", { name: "Design this one" }).click();
+
+  // 3–4. build progress, then renders from 8 angles
+  await expect(page.getByTestId("step")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("button", { name: /^Angle \d$/ })).toHaveCount(8);
+  await page.getByRole("button", { name: "Angle 3" }).click();
+  await expect(page.getByTestId("main-render")).toHaveAttribute("src", /render_03/);
+
+  // ask for a change: a new build runs
+  await page.getByRole("button", { name: "Ask for changes" }).click();
+  await page.getByLabel("What should we change?").fill("Make the band a little thinner");
+  await page.getByRole("button", { name: "Send changes" }).click();
+  await expect(page.getByRole("heading", { name: "Here's your design" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("Change rounds used: 1 of 5.")).toBeVisible();
+
+  // approve, 5. pay (test mode), 6. download
+  await page.getByRole("button", { name: "I love it, continue" }).click();
+  await expect(page.getByLabel("Price")).toHaveText("$20");
+  await page.getByRole("button", { name: /Pay \$20/ }).click();
+  await expect(page.getByRole("heading", { name: "Your files are ready" })).toBeVisible();
+  await expect(page.getByText("22k gold, lightest possible")).toBeVisible();
+
+  const stl = await page.request.get((await page.getByTestId("download-stl").getAttribute("href"))!);
+  expect(stl.status()).toBe(200);
+  expect((await stl.text()).startsWith("solid")).toBe(true);
+  const pdf = await page.request.get((await page.getByTestId("download-pdf").getAttribute("href"))!);
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await expect(page.getByTestId("download-3dm")).toBeVisible();
+});
+
+test("'Not sure' lets the engine decide and asks for the size afterwards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("photo-input").setInputFiles({ name: "ring.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("button", { name: "Not sure" }).click();
+  await expect(page.getByLabel("Ring size")).toHaveCount(0);
+  await page.getByRole("button", { name: "Start my design" }).click();
+  await expect(page.getByRole("heading", { name: "Make it yours" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel("Ring size")).toBeVisible();
+  await page.getByRole("button", { name: "Design it" }).click();
+  await expect(page.getByTestId("step")).toBeVisible();
+});
+
+test("asks for a photo before starting", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start my design" }).click();
+  await expect(page.locator(".error")).toContainText("add a photo");
+});
