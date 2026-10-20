@@ -7,8 +7,9 @@ Two ways:
   (analysis/understanding/readings.json) as input, the designer STLs as truth. Error: analysis/WEIGHT_VARIANTS.md.
 - **(b) exact weights** (`exact`, `weight_g`): from a mesh. manifold3d union volume × the karat density.
 
-Densities: knowledge/reference/metal_densities.csv (g/cm³ = mg/mm³). Karats: 18k, 21k, 22k, rarely 14k.
-21k and 22k are quoted in yellow (the only colours in the table); rose/white use their own row when it exists.
+Densities: knowledge/expert/gold_production/engine_defaults.yaml `metals` (g/cm³ = mg/mm³; cited rows in
+alloys_gold.csv). Karats: 18k, 21k, 22k, rarely 14k. 21k and 22k are quoted in yellow (the only colours there);
+rose/white use their own row when it exists.
 
     est = estimate(spec, size=7)                     # US ring size 7 (or {"id_mm": 17.3}); bracelets: length mm
     est["18k"]["recommended"] → {"g": 5.1, "lo": 3.9, "hi": 6.6}
@@ -18,42 +19,37 @@ Densities: knowledge/reference/metal_densities.csv (g/cm³ = mg/mm³). Karats: 1
 
 from __future__ import annotations
 
-import csv
 import math
 from dataclasses import asdict, is_dataclass
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DENSITY_CSV = ROOT / "knowledge" / "reference" / "metal_densities.csv"
+DEFAULTS = ROOT / "knowledge" / "expert" / "gold_production" / "engine_defaults.yaml"
 KARATS = ("18k", "21k", "22k", "14k")
-_ALLOY = {  # (karat, colour) → row of metal_densities.csv
-    ("24k", "yellow"): "24k fine gold",
-    ("22k", "yellow"): "22k yellow gold",
-    ("21k", "yellow"): "21k yellow gold (875)",
-    ("18k", "yellow"): "18k yellow gold",
-    ("18k", "white"): "18k white gold (palladium)",
-    ("18k", "rose"): "18k rose/red gold",
-    ("14k", "yellow"): "14k yellow gold",
-    ("14k", "white"): "14k white gold (nickel)",
-    ("14k", "rose"): "14k rose/red gold",
-}
+WHITE = "gold_{k}_white_pd"  # nickel-free white (sold worldwide; the EU limits nickel); 21k/22k have no white row
 
 
 @lru_cache(maxsize=None)
 def densities() -> dict[str, float]:
-    with open(DENSITY_CSV, encoding="utf-8") as f:
-        return {r["alloy"]: float(r["density_g_cm3"]) for r in csv.DictReader(f)}
+    """{metal key: g/cm³} from engine_defaults.yaml `metals` (knowledge/expert/gold_production, cited rows)."""
+    with open(DEFAULTS, encoding="utf-8") as f:
+        return {k: float(v["density_g_cm3"]) for k, v in yaml.safe_load(f)["metals"].items()}
 
 
 def density(karat: str = "18k", colour: str = "yellow") -> float:
     """g/cm³. Colours without a row for that karat (21k/22k rose or white) fall back to yellow."""
-    key = _ALLOY.get((karat, colour)) or _ALLOY.get((karat, "yellow"))
-    if key is None:
+    k = str(karat).rstrip("k") + "k"
+    key = WHITE.format(k=k) if colour == "white" else f"gold_{k}_{colour}"
+    d = densities()
+    if key not in d:
+        key = f"gold_{k}_yellow"
+    if key not in d:
         raise KeyError(f"no density for {karat} {colour}")
-    return densities()[key]
+    return d[key]
 
 
 def weight_g(volume_mm3: float, karat: str = "18k", colour: str = "yellow") -> float:

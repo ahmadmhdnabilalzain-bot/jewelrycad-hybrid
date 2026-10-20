@@ -78,11 +78,11 @@ def test_signet():
     v_in = ring.volume()
     for k, r in res.items():
         assert r.checks["passed"], (k, r.checks)
-        assert r.checks["castability"]["sealed_voids"] == 0
+        assert r.checks["sealed_voids"] <= 0
         assert r.checks["bodies_out"] == 1
     # the head mass is scooped: real savings, more in harder gold (thinner walls)
     assert res["18k"].volume_mm3 < 0.85 * v_in, res["18k"].summary()
-    assert res["14k"].volume_mm3 < res["18k"].volume_mm3 < res["22k"].volume_mm3 < v_in
+    assert res["14k"].volume_mm3 <= res["18k"].volume_mm3 < res["22k"].volume_mm3 < v_in  # 14k = 18k floors
     # recommended = designer-standard back hollow under the head only; never lighter than the lightest
     assert res["18k"].volume_mm3 <= rec.volume_mm3 < v_in, rec.summary()
     # visible design unchanged: metal is still there 0.9 × wall under every visible face
@@ -168,7 +168,28 @@ def test_pendant_openwork_back():
 def test_sealed_void_detected():
     box = m3d.Manifold.cube([10, 10, 10]) - m3d.Manifold.cube([4, 4, 4]).translate([3, 3, 3])
     v = L.castability_verdict(box)
-    assert not v["passed"] and v["sealed_voids"] == 1, v
+    assert not v["passed"] and v["checks"]["print"] == "fail", v
+    vin = {"verdict": "warn", "checks": {"print": "pass"}}
+    assert L.castability_regression(vin, v)  # a new failure is a regression
+    assert not L.castability_regression(v, v)  # an input that already fails the same check is not
+
+
+def test_versions_castability():
+    """versions(): both deliverables go through engine/castability.py and never regress; no new windows on a
+    closed design."""
+    ring = signet()
+    f = L.prepare(ring, "ring", pitch=PITCH)
+    assert "openwork_back" not in L.default_strategies(f, "ring", "ring.signet")
+    assert "openwork_back" in L.default_strategies(f, "ring", "ring.dome.lattice", openwork=True)
+    assert L.has_openwork({"piece": {"type": "ring.cocktail"}, "techniques": ["filigree.wire"]})
+    assert not L.has_openwork({"piece": {"type": "ring.signet"}, "techniques": [], "openwork": False})
+    out = L.versions(ring, "22k", "ring", "ring.signet", field_=f)
+    for v in ("recommended", "lightest"):
+        c = out[v].checks["castability"]
+        assert c["source"] == "engine/castability.py" and not c["regression"], (v, c)
+    assert out["lightest"].volume_mm3 < out["recommended"].volume_mm3 < ring.volume()
+    print(f"versions 22k signet: rec {out['recommended'].volume_mm3:.0f} ({out['recommended'].checks['castability']['verdict']})"
+          f" · lightest {out['lightest'].volume_mm3:.0f} ({out['lightest'].checks['castability']['verdict']})")
 
 
 def test_rules():
@@ -178,6 +199,9 @@ def test_rules():
     walls = [L.KARAT_FLOORS[k]["wall"] for k in ("14k", "18k", "21k", "22k")]
     assert walls == sorted(walls)  # softer gold, thicker walls
     assert L.shank_floor("18k", "fashion")["thickness"] >= 1.0  # CONVENTIONS §4: shank ≥ 1.0
+    # karat floors are engine/karat.py's (engine_defaults.yaml), never below the 18k designer values
+    assert L.KARAT_FLOORS["22k"]["rail"] == L._karat.part_minimum("shank_fashion", 22)
+    assert L.KARAT_FLOORS["18k"] == L.KARAT_FLOORS["14k"] == {"wall": 0.6, "rail": 1.0}
 
 
 if __name__ == "__main__":
@@ -188,4 +212,5 @@ if __name__ == "__main__":
     test_pendant_open_back()
     test_pendant_openwork_back()
     test_link_hollow_vented()
+    test_versions_castability()
     print("test_lighten: all passed")

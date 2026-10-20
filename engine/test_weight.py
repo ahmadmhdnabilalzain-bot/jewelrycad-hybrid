@@ -19,10 +19,10 @@ def close(a, b, tol=1e-6):
 
 def test_densities():
     d = {k: W.density(k) for k in W.KARATS}
-    assert d == {"18k": 15.5, "21k": 17.1, "22k": 17.8, "14k": 13.0}, d
-    assert d["14k"] < d["18k"] < d["21k"] < d["22k"] < W.density("24k")
-    assert 16.7 <= d["21k"] <= 17.3  # 875 yellow (brief: about 16.7–17.0; rule of mixtures 16.85–17.26)
-    assert W.density("18k", "rose") == 15.1 and W.density("14k", "white") == 12.6
+    assert d == {"18k": 15.5, "21k": 17.06, "22k": 17.8, "14k": 13.07}, d  # engine_defaults.yaml metals
+    assert d["14k"] < d["18k"] < d["21k"] < d["22k"] < 19.32
+    assert 16.7 <= d["21k"] <= 17.3  # 875 yellow (rule of mixtures 16.85–17.26)
+    assert W.density("18k", "rose") == 15.18 and W.density("14k", "white") == 14.5
     assert W.density("22k", "rose") == 17.8  # no 22k rose row: falls back to yellow
 
 

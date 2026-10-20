@@ -19,8 +19,10 @@ Methods used (nothing else, so the visible design never changes):
   CONVENTIONS §4 floors for resin: wall ≥ 0.4, vents ≥ 0.8.
 - **openwork back** (`openwork_back`): the cavity keeps a liner on the concealed side, and windows are pierced
   only through that concealed liner. Pavedome-style boxes on a 0.6 liner, vented by holes (GROUP_figurative §4.5);
-  "open window under each stone" (ADCAD-323). Visible faces are never pierced.
-- **thinning to the karat minimums**: the wall left under visible faces IS the karat floor (`KARAT_FLOORS`), so
+  "open window under each stone" (ADCAD-323). Visible faces are never pierced. Used ONLY when the design already
+  has openwork (`versions(openwork=True)`: the DesignSpec says openwork / filigree / lattice); a closed design
+  never gets new windows.
+- **thinning to the karat minimums**: the wall left under visible faces IS the karat floor (`floors(karat)`), so
   every scoop thins walls and the shank sides down to that floor, and no further. Thin parts (prongs, beads,
   filigree, fashion shanks ≤ 1.4 thick) are never touched, because nothing is removed shallower than `min_depth`.
 
@@ -30,11 +32,14 @@ How (voxel distance field, then an exact boolean):
 3. Cavity = voxels farther than wall (+ one voxel safety margin) from every visible face. Morphological opening
    with a ball of `min_depth / 2` drops slivers and gives the channel a rounded floor. Sizing segment excluded.
 4. Cavity → manifold (`Manifold.level_set`), then `metal − cavity`. The surface outside the cavity is the
-   input's own triangles, so the visible design is bit-identical.
-5. Checks: no sealed void, every new wall ≥ the floor from visible faces, manifold, then `engine/castability.py`
-   when it exists (`castability_verdict`).
+   input's own triangles (then a 1 µm `simplify` drops level-set slivers), so the visible design is unchanged.
+5. Checks: no sealed void, every new wall ≥ the floor from visible faces, manifold. Then `versions` runs
+   `engine/castability.py` on each delivered version: a version that castability FAILS while the input did not
+   (or that fails a check the input passed) is never delivered; the next lighter safe candidate, else the
+   recommended, else the unchanged metal is.
 
-Karat floors are PROVISIONAL (CONVENTIONS floors) until `knowledge/expert/gold_production/` lands.
+Karat floors come from `engine/karat.py` (knowledge/expert/gold_production/engine_defaults.yaml): the designer
+wall/rail (CONVENTIONS) for 18k/14k, × the hardness multiplier for soft 21k/22k (`floors`).
 All lengths are in mm.
 
     res = versions(metal, karat="18k", category="ring")
@@ -55,30 +60,33 @@ from scipy.spatial import cKDTree
 
 try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
     import judge as _judge
+    import karat as _karat
 except ImportError:  # pragma: no cover
     from . import judge as _judge
+    from . import karat as _karat
 
 KARATS = ("18k", "21k", "22k", "14k")
 
 # --- Rules ----------------------------------------------------------------------------------------------------
-# PROVISIONAL karat floors for the lightest version (until knowledge/expert/gold_production/ lands).
 # wall = metal left under a visible face; rail = metal left behind a side face (the edges that hold the size).
-# Range from the brief and CONVENTIONS: open-back wall 0.6–1.2 (a1 tiles 0.6 in 18k; figurative scoop 1.0–1.2;
-# hollow figurative shells 0.45–0.6, never < 0.3), rails 1.0–1.6 (panther). Higher karat = softer gold = thicker.
-KARAT_FLOORS = {
-    "14k": {"wall": 0.6, "rail": 0.8},
-    "18k": {"wall": 0.7, "rail": 0.9},
-    "21k": {"wall": 0.85, "rail": 1.0},
-    "22k": {"wall": 1.0, "rail": 1.1},
-}
-# Recommended version = designer-standard durable build: only masses designers would hollow (signet plate 1.25–1.4
-# over a 1.55–1.65 deep back, CONVENTIONS §2 / D C12) are scooped, with durable walls; thinner metal stays solid.
-RECOMMENDED = {
-    "14k": {"wall": 1.2, "rail": 1.2},
-    "18k": {"wall": 1.25, "rail": 1.25},
-    "21k": {"wall": 1.35, "rail": 1.3},
-    "22k": {"wall": 1.4, "rail": 1.4},
-}
+# Designer values (CONVENTIONS, production-proven 18k files) scaled per karat by engine/karat.py:
+# - lightest wall 0.6: the thinnest proven open-back wall (pavedome a1 tiles in 18k; hollow figurative shells
+#   0.45–0.6). karat 'structural_wall' (flat ×1.24 / ×1.36 for 21k / 22k).
+# - lightest rail 1.0: the thin fashion shank floor (CONVENTIONS §2; panther rails 1.0–1.6) = karat
+#   'shank_fashion' minimum (1.0 / 1.25 / 1.4 for 18k / 21k / 22k).
+# - recommended wall and rail 1.25: the signet plate over a hollow back (Stark 1.25, Rg112 1.4), scaled the same.
+DESIGNER = {"lightest": {"wall": ("structural_wall", 0.6), "rail": ("shank_fashion", 1.0)},
+            "recommended": {"wall": ("structural_wall", 1.25), "rail": ("structural_wall", 1.25)}}
+
+
+def floors(karat: str, version: str = "lightest") -> dict:
+    """{"wall", "rail"} in mm for this karat and version, from engine/karat.py (never below the designer value)."""
+    k = int(str(karat).rstrip("k"))
+    return {n: _karat.scale_part(part, mm, k) for n, (part, mm) in DESIGNER[version].items()}
+
+
+KARAT_FLOORS = {k: floors(k, "lightest") for k in KARATS}
+RECOMMENDED = {k: floors(k, "recommended") for k in KARATS}
 RULES = {
     "min_depth_lightest": 0.5,   # never cut a channel shallower than this (it saves nothing, traps investment)
     "min_depth_recommended": 1.0,  # recommended scoops only real masses (designer cavities 1.55–1.65 deep)
@@ -95,6 +103,7 @@ RULES = {
     "window_bridge": 1.2,        # metal between windows
     "max_voxels": 30e6,
     "pitch": 0.1,
+    "simplify_mm": 0.001,        # after the boolean: collapse edges shorter / flatter than 1 µm
 }
 
 
@@ -218,7 +227,7 @@ class Field:
     allowed: np.ndarray  # voxels a cavity may occupy (sizing segment excluded)
     concealed: np.ndarray = field(repr=False, default=None)
     visible_pts: np.ndarray = field(repr=False, default=None)
-    verdict_in: dict | None = None  # castability of the input (lightening must not make it worse)
+    verdict_in: dict | None = None  # castability of the input, per karat (lightening must not make it worse)
 
 
 def _surface_points(tri: np.ndarray, spacing: float) -> np.ndarray:
@@ -524,22 +533,32 @@ def _align_z(d: np.ndarray, p: np.ndarray) -> np.ndarray:
 
 # --- Checks --------------------------------------------------------------------------------------------------
 
-def castability_verdict(man: m3d.Manifold) -> dict:
-    """engine/castability.py when it is merged; until then a stub that reports only what lighten guarantees."""
+def castability_verdict(man: m3d.Manifold, kind: str | None = None, karat: str | None = None,
+                       max_points: int = 1_500_000) -> dict:
+    """engine/castability.py on a version: verdict, the verdict per check, and the SOFT_KARAT warnings.
+    kind: 'ring' forces the shank rule, None auto-detects (castability.analyse)."""
     try:
-        import castability  # noqa: PLC0415  (owned by another agent; not merged yet)
-    except ImportError:
-        castability = None
-    if castability is not None and hasattr(castability, "check"):
-        r = castability.check(to_trimesh(man))
-        ok = getattr(r, "passed", None)
-        if ok is None and isinstance(r, dict):
-            ok = r.get("passed", r.get("pass", r.get("verdict") == "PASS"))
-        return {"source": "engine/castability.py", "passed": bool(ok)}
-    parts = man.decompose()
-    sealed = sum(1 for p in parts if p.volume() < 0)
-    return {"source": "stub (engine/castability.py not merged)", "passed": man.status() == m3d.Error.NoError
-            and sealed == 0, "sealed_voids": sealed, "bodies": len(parts)}
+        import castability as C  # noqa: PLC0415  (heavy; imported only when a verdict is asked for)
+    except ImportError:  # pragma: no cover
+        from . import castability as C
+    tm = to_trimesh(man)
+    k = int(str(karat).rstrip("k")) if karat else None
+    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=max_points)
+    checks = {n: c.get("verdict") for n, c in (rep.get("checks") or {}).items()}
+    return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",
+            "checks": checks, "karat_warnings": [w["code"] for w in rep.get("karat_warnings") or []],
+            "seconds": rep.get("seconds")}
+
+
+def castability_regression(v_in: dict, v_out: dict) -> bool:
+    """A version is worse than its input when it fails castability while the input did not, or fails a check the
+    input passed. An input that already fails is repair's job; lightening must just not add a failure."""
+    if v_out["verdict"] != "fail":
+        return False
+    if v_in["verdict"] != "fail":
+        return True
+    fails_in = {n for n, v in v_in["checks"].items() if v == "fail"}
+    return any(v == "fail" and n not in fails_in for n, v in v_out["checks"].items())
 
 
 def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail: float) -> dict:
@@ -554,17 +573,10 @@ def _checks(f: Field, cavity: m3d.Manifold, out: m3d.Manifold, wall: float, rail
         ch["visible_unchanged"] = bool(dist.min() >= min(wall, rail) - f.pitch * 0.5)
     ch["bodies_in"] = n_solids(f.man)
     ch["bodies_out"] = n_solids(out)
-    if f.verdict_in is None:
-        f.verdict_in = castability_verdict(f.man)
-    cv = castability_verdict(out) if not cavity.is_empty() else dict(f.verdict_in)
-    cv["passed_in"] = f.verdict_in["passed"]
-    # lightening must not make castability worse; an input that already fails is repair's job, reported here
-    cv["regression"] = bool(cv["passed_in"] and not cv["passed"])
-    if "sealed_voids" in cv:
-        cv["regression"] |= cv["sealed_voids"] > f.verdict_in.get("sealed_voids", 0)
-    ch["castability"] = cv
+    sealed_in = sum(1 for p in f.man.decompose() if p.volume() < 0)
+    ch["sealed_voids"] = sum(1 for p in out.decompose() if p.volume() < 0) - sealed_in
     ch["passed"] = bool(ch["manifold"] and ch["visible_unchanged"] and ch["bodies_out"] <= ch["bodies_in"]
-                        and not cv["regression"])
+                        and ch["sealed_voids"] <= 0)
     return ch
 
 
@@ -592,8 +604,8 @@ STRATEGIES = ("open_back", "hollow_vented", "openwork_back")
 
 
 def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest") -> LightenResult:
-    floors = (KARAT_FLOORS if version == "lightest" else RECOMMENDED)[karat]
-    wall, rail = floors["wall"], floors["rail"]
+    fl = (KARAT_FLOORS if version == "lightest" else RECOMMENDED)[karat]
+    wall, rail = fl["wall"], fl["rail"]
     min_depth = RULES["min_depth_lightest" if version == "lightest" else "min_depth_recommended"]
     params = {"wall": wall, "rail": rail, "min_depth": min_depth, "pitch": round(f.pitch, 3)}
     if strategy == "open_back":
@@ -615,6 +627,8 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     else:
         raise ValueError(f"unknown strategy {strategy!r}; use one of {STRATEGIES}")
     out = f.man - cavity if not cavity.is_empty() else f.man
+    if not cavity.is_empty():  # merge the level-set slivers (castability.py's welder reads them as open seams)
+        out = out.simplify(RULES["simplify_mm"])
     out, specks = _drop_specks(out, n_solids(f.man))
     params["specks_dropped_mm3"] = round(specks, 4)
     vin = f.man.volume()
@@ -627,33 +641,97 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     return LightenResult(strategy, karat, version, out, vin, out.volume(), params, ch)
 
 
-def default_strategies(f: Field, category: str | None = None, piece_type: str | None = None) -> list[str]:
-    """Which methods designers use for this kind of piece (CONVENTIONS §1, GROUP_* weight strategies)."""
+OPENWORK_WORDS = ("openwork", "filigree", "lattice", "lace", "pierced", "dome")
+
+
+def has_openwork(spec=None, piece_type: str | None = None) -> bool:
+    """The design already has openwork (DesignSpec `openwork`, filigree/lattice techniques, or such a type)."""
+    words = [piece_type or ""]
+    if spec is not None:
+        s = spec.to_dict() if hasattr(spec, "to_dict") else spec if isinstance(spec, dict) else vars(spec)
+        if s.get("openwork"):
+            return True
+        words += [str((s.get("piece") or {}).get("type", ""))] + [str(t) for t in s.get("techniques") or []]
+    return any(w in x for x in words for w in OPENWORK_WORDS)
+
+
+def default_strategies(f: Field, category: str | None = None, piece_type: str | None = None,
+                       openwork: bool = False) -> list[str]:
+    """Which methods designers use for this kind of piece (CONVENTIONS §1, GROUP_* weight strategies).
+    New windows (openwork_back) only where the design already has openwork."""
     if piece_type and any(s in piece_type for s in ("link", "chain", "curb", "rope")):
-        return ["hollow_vented", "open_back"]  # 91, 20: hollow vented links
-    if f.frame.kind == "ring":
-        return ["open_back", "openwork_back"]
-    return ["open_back", "openwork_back", "hollow_vented"]
+        out = ["hollow_vented", "open_back"]  # 91, 20: hollow vented links
+    elif f.frame.kind == "ring":
+        out = ["open_back"]
+    else:
+        out = ["open_back", "hollow_vented"]
+    return out + (["openwork_back"] if openwork else [])
+
+
+def _kind(f: Field) -> str | None:
+    return "ring" if f.frame.kind == "ring" else None
+
+
+def input_verdict(f: Field, karat: str) -> dict:
+    f.verdict_in = f.verdict_in or {}
+    if karat not in f.verdict_in:
+        f.verdict_in[karat] = castability_verdict(f.man, _kind(f), karat)
+    return f.verdict_in[karat]
+
+
+def _cast_ok(f: Field, r: LightenResult) -> bool:
+    """Run engine/castability.py on a version (unchanged metal reuses the input's verdict) and record it."""
+    vin = input_verdict(f, r.karat)
+    v = dict(vin) if r.manifold is f.man else castability_verdict(r.manifold, _kind(f), r.karat)
+    v["verdict_in"] = vin["verdict"]
+    v["regression"] = castability_regression(vin, v)
+    r.checks["castability"] = v
+    return not v["regression"]
+
+
+def _unchanged(f: Field, karat: str, version: str, note: str) -> LightenResult:
+    return LightenResult("none", karat, version, f.man, f.man.volume(), f.man.volume(), {}, {"passed": True,
+                         "note": note})
 
 
 def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: str | None = None,
-             field_: Field | None = None, strategies: list[str] | None = None) -> dict[str, LightenResult]:
+             field_: Field | None = None, strategies: list[str] | None = None, openwork: bool | None = None,
+             spec=None, castability: bool = True) -> dict[str, LightenResult]:
     """The two weight versions of one design for one karat.
 
     recommended = designer-standard: open back only under masses deep enough that designers hollow them
-    (signet-style 1.0+ deep scoops, durable walls); otherwise the metal as built.
-    lightest = every allowed method at the karat floors; the lightest result that passes every check.
+    (signet-style 1.0+ deep scoops, durable karat walls); otherwise the metal as built.
+    lightest = every allowed method at the karat floors; the lightest candidate that passes every check.
+    castability: each delivered version goes through engine/castability.py; one that castability rates worse than
+    the input is replaced by the next safe candidate (finally the unchanged metal). openwork: None = from `spec` /
+    `piece_type` (`has_openwork`).
     """
     f = field_ or prepare(mesh, category)
+    if openwork is None:
+        openwork = has_openwork(spec, piece_type)
     rec = lighten(f, "open_back", karat, "recommended")
-    best = None
-    for s in strategies or default_strategies(f, category, piece_type):
-        r = lighten(f, s, karat, "lightest")
-        if r.checks["passed"] and (best is None or r.volume_mm3 < best.volume_mm3):
+    if not rec.checks["passed"]:
+        rec = _unchanged(f, karat, "recommended", "recommended scoop failed a geometry check")
+    if castability and not _cast_ok(f, rec):
+        bad = rec.checks["castability"]
+        rec = _unchanged(f, karat, "recommended", "recommended scoop failed castability: metal as built")
+        rec.checks["rejected_castability"] = bad
+        _cast_ok(f, rec)
+    cands = [lighten(f, s, karat, "lightest") for s in strategies or default_strategies(f, category, piece_type,
+                                                                                      openwork)]
+    cands = sorted((r for r in cands if r.checks["passed"] and r.volume_mm3 < rec.volume_mm3),
+                   key=lambda r: r.volume_mm3)
+    best, rejected = None, []
+    for r in cands:
+        if not castability or _cast_ok(f, r):
             best = r
-    if best is None or best.volume_mm3 > rec.volume_mm3:
+            break
+        rejected.append({"strategy": r.strategy, "castability": r.checks["castability"]})
+    if best is None:
         best = LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
                              rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
+    if rejected:
+        best.checks["rejected_castability"] = rejected
     return {"recommended": rec, "lightest": best}
 
 
