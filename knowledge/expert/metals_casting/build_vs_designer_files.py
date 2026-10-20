@@ -129,7 +129,7 @@ V = [
 H = ["id","topic","rule","value","unit","applies_to","designer_value","designer_ref","verdict","engine_decision","source_name","source_url","confidence","note"]
 rank = {"H":0,"M":1,"L":2}
 with open(D/"vs_designer_files.csv","w",newline="",encoding="utf-8") as f:
-    w = csv.writer(f); w.writerow(H)
+    w = csv.writer(f, lineterminator="\n"); w.writerow(H)
     for (i,t,rule,val,unit,app,dv,dref,verdict,dec,src,note) in V:
         rs = [rows[s] for s in src]  # KeyError = cited row missing
         names = " | ".join(dict.fromkeys(r["source_name"] for r in rs))
