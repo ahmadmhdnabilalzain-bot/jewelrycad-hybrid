@@ -36,6 +36,7 @@ from __future__ import annotations
 import importlib
 import json
 import math
+import os
 import shutil
 import sys
 import time
@@ -94,8 +95,9 @@ def _jsonable(o):
 class Steps:
     """Runs the steps and records {step, status, verdict, seconds, module, report} for each."""
 
-    def __init__(self):
+    def __init__(self, on_change=None):
         self.records = []
+        self.on_change = on_change or (lambda: None)
 
     def run(self, name, fn, *args, required=True, module_name=None):
         """fn(*args) → (result, report dict). required: a failure stops the job; otherwise it is recorded and
@@ -117,11 +119,13 @@ class Steps:
                        traceback=traceback.format_exc(limit=6))
             rec['seconds'] = round(time.time() - t, 2)
             self.records.append(rec)
+            self.on_change()
             if required:
                 raise
             return None
         rec['seconds'] = round(time.time() - t, 2)
         self.records.append(rec)
+        self.on_change()
         print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s", file=sys.stderr, flush=True)
         return result
 
@@ -385,7 +389,7 @@ def step_render(mesh, gems, job_dir, gold_colour):
         return files, {'renderer': 'blender', 'files': [Path(f).name for f in files]}
     J = _need('judge', 'main')
     from PIL import Image
-    imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, metal=gold_colour)
+    imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, n_points=1_500_000, metal=gold_colour)
     files = []
     for name, im in zip(RENDER_VIEWS, imgs):
         p = out_dir / f'{name}.png'
@@ -428,8 +432,17 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     job_dir.mkdir(parents=True, exist_ok=True)
     target_id = target_id_mm(ring_size)
     glbs = [glb] if isinstance(glb, (str, Path)) else list(glb or [])
-    steps = Steps()
-    report = {'design': design, 'photo': photo.name,
+    report = {}
+    write = lambda: (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))  # noqa: E731
+    steps = Steps(on_change=write)
+    keep_work = os.environ.get('JOB_KEEP_WORK') == '1'  # debugging: the mesh after each geometry step
+
+    def keep(name, m):
+        if keep_work and m is not None:
+            (job_dir / 'work').mkdir(exist_ok=True)
+            m.export(job_dir / 'work' / f'{name}.stl')
+        return m
+    report |= {'design': design, 'photo': photo.name,
               'order': {'ring_size': ring_size, 'target_id_mm': round(target_id, 4), 'karat': karat,
                         'weight_version': weight_version, 'stone_type': stone_type},
               'steps': steps.records}
@@ -451,19 +464,21 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                          module_name='tripo_generate')
-        mesh = steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh
+        mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
-        mesh = steps.run('shank', step_shank, mesh, target_id, module_name='shank') or mesh
+        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, module_name='shank') or mesh)
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
                            required=False, module_name='seats')
         gems, stone_rows = [], []
         if seated is not None:
             mesh, gems, stone_rows = seated
+            keep('seats', mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
         if light is not None:
             mesh, grams = light
+            keep('lighten', mesh)
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, required=False, module_name='render')
         weights = grams[karat] if grams else None
@@ -493,7 +508,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         raise
     finally:
         report['seconds'] = round(time.time() - t0, 1)
-        (job_dir / 'job_report.json').write_text(json.dumps(report, indent=1, default=_jsonable))
+        write()
     return job_dir
 
 
