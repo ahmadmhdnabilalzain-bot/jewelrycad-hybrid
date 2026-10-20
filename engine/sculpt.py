@@ -33,6 +33,7 @@ All lengths are in mm.
 from __future__ import annotations
 
 import math
+import re
 
 import manifold3d as m3d
 import numpy as np
@@ -71,8 +72,13 @@ RULES = {
     "max_bridge_rounds": 2,
     "flow_points": 1_500_000,
 }
-FIGURATIVE_WORDS = ("figur", "animal", "panther", "tiger", "lion", "dragon", "snake", "serpent", "mermaid",
-                    "head", "skull", "bird", "hedgehog", "sculpt", "relief", "signet")
+# DesignSpec vocabulary (knowledge/expert/design_vocabulary): figure pieces, heads, styles and motifs, plus
+# custom motif words of the photo reading ("custom:panther")
+FIGURATIVE_IDS = ("ring.figurative", "ring.signet", "head.figurative", "head.signet_table", "style.figurative_animal",
+                  "style.figurative_human", "motif.serpent")
+FIGURATIVE_WORDS = ("figur", "animal", "panther", "tiger", "lion", "leopard", "jaguar", "dragon", "snake", "serpent",
+                    "mermaid", "skull", "bird", "eagle", "owl", "hedgehog", "frog", "horse", "bull", "ram", "wolf",
+                    "fox", "bear", "elephant", "sculpt", "bust", "cameo", "signet")
 
 
 def floors(karat, version: str = "lightest") -> dict:
@@ -82,15 +88,18 @@ def floors(karat, version: str = "lightest") -> dict:
 
 
 def is_figurative(spec=None, piece_type: str | None = None) -> bool:
-    """The design is a sculpted figure (DesignSpec motifs / piece type)."""
-    words = [piece_type or ""]
+    """The design is a sculpted figure or a solid signet (DesignSpec piece type, head style, styles, motifs)."""
+    ids = [piece_type or ""]
     if spec is not None:
         s = spec.to_dict() if hasattr(spec, "to_dict") else dict(spec)
-        piece = s.get("piece") or {}
-        words += [str(piece.get("type", "")), str(piece.get("style", ""))]
-        words += [str(m) for m in (s.get("motifs") or [])] + [str(t) for t in (s.get("techniques") or [])]
-    text = " ".join(words).lower()
-    return any(w in text for w in FIGURATIVE_WORDS)
+        ids += [str((s.get("piece") or {}).get("type", "")), str((s.get("head") or {}).get("style", ""))]
+        ids += [str(x) for x in (s.get("styles") or [])] + [str(x) for x in (s.get("motifs") or [])]
+    text = " ".join(ids).lower()
+    if any(i in text for i in FIGURATIVE_IDS):
+        return True
+    words = re.findall(r"[a-z]+", text)  # whole words: 'ram' is no frame, 'bear' no bearing
+    return any(t in (w, w + "s") or (w in ("figur", "sculpt") and t.startswith(w)) for t in words
+               for w in FIGURATIVE_WORDS)
 
 
 # --- Frame -----------------------------------------------------------------------------------------------------
@@ -448,6 +457,17 @@ def build(f: L.Field, mask: np.ndarray, holes: list, karat: str, version: str, w
     return L.LightenResult("sculpt", karat, version, out, vin, out.volume(), params, ch)
 
 
+def removable_bound(f: L.Field, category: str | None = None, karat: str = "18k") -> float:
+    """Upper bound (% of the metal) any safe lightening can remove: metal deeper than the lightest wall under every
+    visible face and the rail behind side faces, outside the solid sizing segment, reachable or not. Below 25 % no
+    designer method can reach the #77 bar without thinning the visible skin."""
+    fl = floors(karat, "lightest")
+    arc = 0.0 if category in ("bracelet", "bangle", "cuff") else RULES["sizing_arc_deg"]
+    allowed, _ = _sizing_allowed(f, arc, 0.0)
+    deep = f.inside & allowed & (f.d_top > fl["wall"] + f.pitch) & (f.d_side > fl["rail"] + f.pitch)
+    return round(100.0 * float(deep.sum()) / max(1, int(f.inside.sum())), 1)
+
+
 # --- Feed paths ------------------------------------------------------------------------------------------------
 
 def flow_report(man: m3d.Manifold, kind: str, karat: str) -> dict:
@@ -506,29 +526,43 @@ def _worse(vin: dict, v: dict, version: str) -> str | None:
     return None
 
 
-def _candidate(f, karat, version, vin, wall, rail, vent, log, arc_deg=None):
-    """One wall setting: build, check flow; on starved masses add feeder bridges and re-check."""
-    keep = None
-    for rnd in range(RULES["max_bridge_rounds"] + 1):
-        mask, holes, params = sculpt_mask(f, wall, rail, vent=vent, keep=keep, arc_deg=arc_deg)
-        r = build(f, mask, holes, karat, version, wall, rail, {**params, "bridge_rounds": rnd})
-        if r.manifold is f.man:
-            log.append({"wall": wall, "vent": vent, "round": rnd, "rejected": r.checks.get("fallback")})
-            return None
-        v = flow_report(r.manifold, f.cast_kind, karat)
-        v["verdict_in"] = vin["verdict"]
-        why = _worse(vin, v, version)
-        log.append({"wall": wall, "rail": rail, "vent": vent, "round": rnd, "saved_pct": round(100 * r.saved_frac, 1),
-                    "verdict": v["verdict"], "flow": v["flow"]["verdict"], "porosity": v["flow"]["n_porosity_risk"],
-                    "feeders": v["flow"]["hot_feeders"], "rejected": why})
-        r.checks["castability"] = v
-        if why is None:
+def _try(f, karat, version, vin, wall, rail, vent, log, arc_deg=None, keep=None, rnd=0):
+    """Build one candidate and check its feed paths. Returns (result or None, starved masses for bridging)."""
+    mask, holes, params = sculpt_mask(f, wall, rail, vent=vent, keep=keep, arc_deg=arc_deg)
+    r = build(f, mask, holes, karat, version, wall, rail, {**params, "bridge_rounds": rnd})
+    if r.manifold is f.man:  # nothing to remove at this wall, or a geometric check failed
+        log.append({"wall": wall, "vent": vent, "round": rnd, "rejected": r.checks.get("fallback") or "no cavity"})
+        return None, []
+    v = flow_report(r.manifold, f.cast_kind, karat)
+    v["verdict_in"] = vin["verdict"]
+    why = _worse(vin, v, version)
+    log.append({"wall": wall, "rail": rail, "vent": vent, "round": rnd, "saved_pct": round(100 * r.saved_frac, 1),
+                "verdict": v["verdict"], "flow": v["flow"]["verdict"], "porosity": v["flow"]["n_porosity_risk"],
+                "feeders": v["flow"]["hot_feeders"], "rejected": why})
+    r.checks["castability"] = v
+    return (r, []) if why is None else (None, v["flow"]["masses"])
+
+
+def _ladder(f, karat, version, vin, steps, log, arc_deg=None):
+    """Every wall setting as cut first (thinnest first, the first that passes wins); only if none passes, feeder
+    bridges around the starved masses of each setting in turn (a bridge costs saving, so plain walls go first)."""
+    pending = []
+    for fl, vent in steps:
+        r, masses = _try(f, karat, version, vin, fl["wall"], fl["rail"], vent, log, arc_deg)
+        if r is not None:
             return r
-        new = [m for m in v["flow"]["masses"]]
-        if not new:
-            return None
-        k2 = _bridge_keep(f, new, RULES["bridge_r"] * (rnd + 1))
-        keep = k2 if keep is None else (keep & k2)
+        if masses:
+            pending.append((fl, vent, masses))
+    for fl, vent, masses in pending:
+        keep = None
+        for rnd in range(1, RULES["max_bridge_rounds"] + 1):
+            k2 = _bridge_keep(f, masses, RULES["bridge_r"] * rnd)
+            keep = k2 if keep is None else keep & k2
+            r, masses = _try(f, karat, version, vin, fl["wall"], fl["rail"], vent, log, arc_deg, keep, rnd)
+            if r is not None:
+                return r
+            if not masses:
+                break
     return None
 
 
@@ -536,13 +570,13 @@ def figure_versions(mesh, karat: str = "18k", category: str | None = None, field
                     back=None, input_report: dict | None = None) -> dict[str, L.LightenResult]:
     """Recommended and lightest versions of a sculpted figure for one karat.
 
-    Ladder per version (thinnest wall first, the first candidate that passes wins):
-    - lightest: walls 1.0 / rails 1.0 (karat-scaled) with vented reverse hollowing, then without, then the
-      recommended walls; it may not add a castability FAIL, a flow FAIL or a sealed cavity.
-    - recommended: walls 1.2 / rails 1.4, then 1.5 / 1.6; besides that, no flow FAIL and no more porosity-risk
+    Ladder per version (`_ladder`: thinnest wall first, the first candidate that passes wins):
+    - lightest: walls 0.8, then 1.0 / rails 1.0 (karat-scaled) with vented reverse hollowing, then without vents
+      (else the recommended version); it may not add a castability FAIL, a flow FAIL or a sealed cavity.
+    - recommended: walls 1.2 / rails 1.4, then 1.5 / 1.6; it may not have a flow FAIL nor more porosity-risk
       masses than the solid figure.
-    Each failing candidate first gets feeder bridges (`_bridge_keep`) around its starved masses. Nothing safe →
-    the metal as built (recommended) or the recommended version (lightest)."""
+    Only when no wall passes as cut do feeder bridges (`_bridge_keep`) go around the starved masses. Nothing safe
+    → the metal as built (recommended); the lightest is never heavier than the recommended."""
     karat = L.karat_key(karat)
     f = field_ or figure_field(mesh, category, back)
     vin = input_report or flow_report(f.man, f.cast_kind, karat)
@@ -552,22 +586,19 @@ def figure_versions(mesh, karat: str = "18k", category: str | None = None, field
     arc = 0.0 if category in ("bracelet", "bangle", "cuff") else None
     lad = {"recommended": [(floors(karat, "recommended"), True), (floors(karat, "recommended_thick"), True)],
            "lightest": [(floors(karat, "lightest"), True), (floors(karat, "lightest_thick"), True),
-                        (floors(karat, "lightest_thick"), False), (floors(karat, "recommended"), True)]}
+                        (floors(karat, "lightest_thick"), False)]}
     for version in ("recommended", "lightest"):
-        log, best = [], None
-        for fl, vent in lad[version]:
-            best = _candidate(f, karat, version, vin, fl["wall"], fl["rail"], vent, log, arc)
-            if best is not None:
-                break
+        log = []
+        best = _ladder(f, karat, version, vin, lad[version], log, arc)
+        rec = out.get("recommended")
+        if version == "lightest" and rec is not None and rec.strategy != "none" and (
+                best is None or best.volume_mm3 > rec.volume_mm3):
+            # bridging or a thicker wall can leave the lightest candidate heavier than the recommended one
+            best = L.LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3, rec.volume_mm3,
+                                   rec.params, {**rec.checks, "note": "no lighter safe option than recommended"})
         if best is None:
-            if version == "lightest" and out["recommended"].strategy != "none":
-                rec = out["recommended"]
-                best = L.LightenResult(rec.strategy, karat, "lightest", rec.manifold, rec.volume_in_mm3,
-                                       rec.volume_mm3, rec.params, {**rec.checks,
-                                                                    "note": "no lighter safe option than recommended"})
-            else:
-                best = L._unchanged(f, karat, version, "no safe scoop: metal as built")
-                best.checks["castability"] = vin
+            best = L._unchanged(f, karat, version, "no safe scoop: metal as built")
+            best.checks["castability"] = vin
         best.checks["ladder"] = log
         best.checks["frame"] = {"kind": f.frame.kind, "bore_radius": round(f.frame.radius, 2),
                                 "axis": np.round(f.frame.axis, 3).tolist()}

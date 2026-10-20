@@ -40,13 +40,15 @@ m = trimesh.load({path!r}, force="mesh")
 t = time.time()
 f = S.figure_field(m, {cat!r})
 vin = None
+bound = S.removable_bound(f, {cat!r})
 for karat in {karats!r}:
     res = S.figure_versions(m, karat, {cat!r}, field_=f, input_report=vin)
     vin = f.verdict_in
     row = {{"key": {key!r}, "karat": karat, "category": {cat!r}, "frame": res["recommended"].checks["frame"],
            "volume_in_mm3": round(res["recommended"].volume_in_mm3, 2),
            "grams_in": round(W.weight_g(res["recommended"].volume_in_mm3, karat), 2),
-           "input": {{k: vin[k] for k in ("verdict", "checks", "flow", "sealed_cavities")}}}}
+           "input": {{k: vin[k] for k in ("verdict", "checks", "flow", "sealed_cavities")}},
+           "removable_bound_pct": bound}}
     for v, r in res.items():
         c = r.checks.get("castability") or {{}}
         row[v] = {{"strategy": r.strategy, "saved_pct": round(100 * r.saved_frac, 1),
