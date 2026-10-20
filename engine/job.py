@@ -686,7 +686,8 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
                                 size_mm=[Lf, d], setting=r_d['setting'], cast_in_place=r_d['cast_in_place'],
                                 fitted_from_mm=w if d != w else None, rim_wall_mm=wall if rim else None)
                 L = Lf
-                centre = {'shape': g.shape, 'size_mm': (Lf, d), 'seat_frame': seat, 'stone': st}
+                centre = {'shape': g.shape, 'size_mm': (Lf, d), 'seat_frame': seat, 'stone': st,
+                          'setting': r_d['setting'], 'rim': rim}
                 break
             else:
                 d, rows[-1]['seat'] = w, 'placed only (no standard size seats without thinning the head)'
@@ -718,7 +719,8 @@ GALLERY_LADDER = ((0.0, 0.40, True), (0.0, 0.25, True), (0.0, None, True), (0.0,
 def step_gallery(mesh, centre, rec, karat, target_id):
     """Open the basket under the centre stone (#81): seats.open_gallery from the seat plane down to the shank top
     (bore radius + the recommended top thickness, never under the karat's classic shank minimum), walls at the
-    karat's bezel minimum or thicker. GALLERY_LADDER is tried in order and the first rung is kept whose cut leaves
+    karat's bezel minimum or thicker. Side windows only under an open prong basket. GALLERY_LADDER is tried in
+    order and the first rung is kept whose cut leaves
     castability's area below the fail floor no larger than before (+0.5 mm², the same guard as the seat)."""
     seats, K = _need('seats', 'main'), module('karat')
     if centre is None or not hasattr(seats, 'open_gallery'):
@@ -733,7 +735,10 @@ def step_gallery(mesh, centre, rec, karat, target_id):
     man = _manifold(mesh)
     before, v0 = thin_area(mesh), float(man.volume())
     tried = []
+    open_basket = centre.get('setting') == 'prong' and not centre.get('rim')
     for extra, ratio, follow in GALLERY_LADDER:
+        if ratio is not None and not open_basket:
+            continue  # windows only under a prong basket: on a bezel or halo head they show as notches (rev 10 H1)
         gal = seats.open_gallery(centre['shape'], L, W, seat, depth, wall + extra, windows=ratio is not None,
                                  window_ratio=ratio or 0.0, metal=man if follow else None)
         if not gal.cutters:
@@ -742,6 +747,10 @@ def step_gallery(mesh, centre, rec, karat, target_id):
             continue
         if ratio is not None and not gal.meta['windows']:
             continue  # too shallow for windows: the core-only rung follows
+        if follow and gal.cutters[0].volume() < 0.3 * seats._section(centre['shape'], L, W, -(wall + extra)).area() * depth:
+            tried.append({'wall_mm': wall + extra, 'windows': ratio, 'following': follow,
+                          'skipped': 'following core under 30 % of the prism: the prism rung decides'})
+            continue  # a sliver of a core (rev 10 H6: 2.3 mm³) would stop the ladder before the prism
         cand = seats.apply_settings(mesh, [gal])
         after = thin_area(cand)
         ok = solid_ok(cand) and (before is None or after <= before + 0.5)
