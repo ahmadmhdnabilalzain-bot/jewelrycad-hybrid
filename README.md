@@ -165,7 +165,7 @@ live here. Nothing important exists only on someone's laptop.
   Phase 2 stone counts (#98).
   Backlog: weight variants (#72), launch-gate designs without a cached Tripo mesh (#131) and the 27 failing
   launch-gate building blocks (#135–#161), the engine side of the web contract (#132), factory casting reports →
-  rules + regression cases (#133), synth castability missing 38 planted defects after #80 (#167).
+  rules + regression cases (#133).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
