@@ -177,12 +177,15 @@ live here. Nothing important exists only on someone's laptop.
   karat (18/21/22/14k), every version gated by castability. On 40 designer files × 4 karats there are 0
   castability regressions. Solid builds save 12–18 % in 18k, and the dragon 41 %. The photo estimate is ±36 %
   (median, rings); exact grams come from the mesh (`analysis/WEIGHT_VARIANTS.md`).
-- 🔄 **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
+- ✅ **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %).
   - Rubric v4 (#111, #98: the setting family is decided by what holds the girdle; a seat measured on the AI mesh
     replaces the photo stone size), scored blind on 24 fresh pieces: piece type **24/24**, setting type **23/23**
-    (target met), stone count within ±10 % **13/16** (81 %), so the exit is **still not met** on counts (#98).
+    (target met), stone count within ±10 % **13/16** (81 %), so the exit was not met on counts.
+  - Rubric v5 (#98, PR #172: a short single row keeps the eye count), scored blind on 24 more fresh pieces: piece
+    type **24/24**, stone count **18/18**, setting type **23/23**. **The Phase 2 exit is met** on synthetic pieces
+    (caveats in `UNDERSTANDING_CALIBRATION.md` §11.4/§12.4). Counts of large pavé fields still overshoot (#173).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** Phase 3 weight exit (PR #127, #81, ready, merge pending), no customer-facing failure + launch
   gate (draft PR #120, #57), Phase 3b exit render fixes (draft PR #166, #162), Phase 1 exit re-run (draft PR #163, #27),

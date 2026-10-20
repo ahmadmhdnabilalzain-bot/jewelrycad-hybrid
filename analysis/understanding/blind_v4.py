@@ -1,4 +1,4 @@
-"""Phase 2 exit, blind round v4 (#98): fresh synthetic pieces with exact truth, read under rubric v4, scored once.
+"""Phase 2 exit, blind rounds v4 and v5 (#98): fresh synthetic pieces with exact truth, read under rubric v4, scored once.
 
 Why synthetic: every one of the 29 training photos taught the rules (UNDERSTANDING_CALIBRATION.md §4), the holdout
 truth is sealed (never download holdout_targets.zip) and bench-complex-v1 has no designer STLs. engine/synth.py
@@ -18,6 +18,8 @@ Protocol (the reader never sees a case's blocks, parameters or truth before its 
 usage (from the repo root):
   uv run python analysis/understanding/blind_v4.py prepare --n 24 --seed 98 --out <scratch dir>
   uv run python analysis/understanding/blind_v4.py score --cases <scratch dir>/sealed/cases.json
+Round v5 (rubric v5) adds `--round 5` to both stages: files readings_v5.json, results_v5.json, blind_v5_cases.json,
+case ids W01 …, and a fresh seed. `score --round 4 --dry` re-scores v4 under the current rules without writing.
 """
 from __future__ import annotations
 
@@ -35,9 +37,15 @@ sys.path.insert(0, str(HERE))
 import synth  # noqa: E402
 import understand as U  # noqa: E402
 
-READINGS = HERE / "readings_v4.json"
-RESULTS = HERE / "results_v4.json"
-CASES = HERE / "blind_v4_cases.json"
+ROUND = {4: "V", 5: "W"}  # case-id prefix per round, so ids of different rounds never collide
+
+
+def paths(rnd: int) -> tuple[Path, Path, Path]:
+    """(readings, results, sealed cases) of a round."""
+    return HERE / f"readings_v{rnd}.json", HERE / f"results_v{rnd}.json", HERE / f"blind_v{rnd}_cases.json"
+
+
+READINGS, RESULTS, CASES = paths(4)
 # three-quarter, front, top: a customer photo is one view; the round gives the reader the three a catalogue shows
 VIEWS = [(35.0, 22.0, 0.0), (0.0, 0.0, 0.0), (0.0, 80.0, 0.0)]
 
@@ -47,10 +55,13 @@ def count_tol(truth: int) -> int:
     return 0 if truth <= 5 else max(1, round(0.1 * truth)) if truth <= 20 else round(0.2 * truth)
 
 
-def draw_cases(n: int, seed: int) -> list[dict]:
+def draw_cases(n: int, seed: int, prefix: str = "V") -> list[dict]:
     """Stratified over the stone-bearing blocks (every head, then pavé), the rest of the config random."""
     rng = np.random.default_rng(seed)
     used = {c["seed"] for c in json.loads((ROOT / "analysis" / "synth" / "plan.json").read_text())["cases"]}
+    for r in ROUND:  # nor a case of an earlier blind round
+        if paths(r)[2].exists():
+            used |= {c["seed"] for c in json.loads(paths(r)[2].read_text())["cases"]}
     space = [c for c in synth.valid_configs() if c.get("head") or c.get("pave")]
     strata = sorted({c.get("head") or c.get("pave") for c in space})
     cases, i = [], 0
@@ -66,11 +77,11 @@ def draw_cases(n: int, seed: int) -> list[dict]:
     order = rng.permutation(len(cases))  # shuffle, so the id says nothing about the stratum
     cases = [cases[j] for j in order]
     for k, c in enumerate(cases):
-        c["id"] = f"V{k + 1:02d}"
+        c["id"] = f"{prefix}{k + 1:02d}"
     return cases
 
 
-def prepare(n: int, seed: int, out: Path) -> None:
+def prepare(n: int, seed: int, out: Path, rnd: int = 4) -> None:
     from PIL import Image
     import judge as J
     import seats as S
@@ -79,7 +90,8 @@ def prepare(n: int, seed: int, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "sealed").mkdir(exist_ok=True)
     kept = []
-    for c in draw_cases(n + 8, seed):  # spares: a case whose build crashes is dropped, not shown
+    prefix = ROUND[rnd]
+    for c in draw_cases(n + 8, seed, prefix):  # spares: a case whose build crashes is dropped, not shown
         if len(kept) == n:
             break
         try:
@@ -88,7 +100,7 @@ def prepare(n: int, seed: int, out: Path) -> None:
             imgs = J.render_mesh(tm, VIEWS, size=480, frame_R=b.frame_R, n_points=1_500_000)
         except Exception:  # noqa: BLE001 - no traceback printed: it could name the blocks
             continue
-        c["id"] = f"V{len(kept) + 1:02d}"
+        c["id"] = f"{prefix}{len(kept) + 1:02d}"
         Image.fromarray(np.concatenate(imgs, axis=1)).save(out / f"{c['id']}.png")
         kept.append(c)
         print(c["id"], flush=True)
@@ -109,9 +121,10 @@ def score_one(reading: dict, truth: dict) -> dict:
             "settings": [sorted(sr), sorted(st)], "setting_ok": sr == st, "has_stones": bool(st)}
 
 
-def score(cases_path: Path) -> dict:
-    sealed = json.loads(cases_path.read_text())
-    readings = json.loads(READINGS.read_text())["readings"]
+def score(cases_path: Path | None = None, rnd: int = 4, dry: bool = False) -> dict:
+    readings_p, results_p, cases_p = paths(rnd)
+    sealed = json.loads((cases_path or cases_p).read_text())
+    readings = json.loads(readings_p.read_text())["readings"]
     meta = synth.load_blocks()
     rows = {}
     for c in sealed["cases"]:
@@ -131,9 +144,13 @@ def score(cases_path: Path) -> dict:
     summary = {"piece": pct("piece_ok"),
                "count_le20": pct("count_ok", lambda r: r["count_scored"]),
                "setting": pct("setting_ok", lambda r: r["has_stones"])}
-    out = {"protocol": __doc__.split("\n\n")[1], "summary": summary, "rows": rows}
-    RESULTS.write_text(json.dumps(out, indent=1))
-    CASES.write_text(json.dumps(sealed, indent=1))
+    out = {"protocol": __doc__.split("\n\n")[1], "rubric": U.RUBRIC_VERSION, "summary": summary, "rows": rows}
+    if dry:
+        return {"summary": summary, "misses": {k: {f: r[f] for f in ("blocks", "stones", "eye_count", "settings")}
+                                               for k, r in rows.items() if not (r["count_ok"] and r["setting_ok"]
+                                                                                 and r["piece_ok"])}}
+    results_p.write_text(json.dumps(out, indent=1))
+    cases_p.write_text(json.dumps(sealed, indent=1))
     return summary
 
 
@@ -145,12 +162,15 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=98)
     p.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("score")
-    s.add_argument("--cases", type=Path, default=CASES)
+    s.add_argument("--cases", type=Path, default=None)
+    s.add_argument("--dry", action="store_true", help="print the summary and misses, write nothing")
+    for q in (p, s):
+        q.add_argument("--round", type=int, default=4, choices=sorted(ROUND))
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
-        prepare(a.n, a.seed, a.out)
+        prepare(a.n, a.seed, a.out, a.round)
     else:
-        print(json.dumps(score(a.cases), indent=1))
+        print(json.dumps(score(a.cases, a.round, a.dry), indent=1))
 
 
 if __name__ == "__main__":

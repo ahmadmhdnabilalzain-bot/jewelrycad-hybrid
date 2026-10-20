@@ -176,7 +176,8 @@ def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'symmetry', 'shank', 'seats', 'lighten', 'castability', 'render', 'export', 'judge'], names
+                     'canonicalise', 'symmetry', 'shank', 'seats', 'gallery', 'lighten', 'castability', 'render', 'export',
+                     'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -204,6 +205,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['solid']
     assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
+    assert 'floor_depth_mm' in s['gallery']['report'] or 'skipped' in s['gallery']['status'], s['gallery']
     assert s['lighten']['report']['version'] == 'lightest'
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
     assert ('photo_gate', ['ring.png']) in CALLS and s['preprocess']['report']['from'] == 'photo_gate'
@@ -305,4 +307,24 @@ man, rep = job.attach_parts(job._manifold(a) + job._manifold(b) + job._manifold(
 assert len(rep['attached']) == 1 and 0.25 < rep['attached'][0]['gap_mm'] < 0.35 and len(rep['left_apart']) == 1, rep
 assert len(man.decompose()) == 2 and abs(man.volume() - (64 + 8 - 4 * 0.15 + 1.5 ** 3)) < 0.05  # 0.15 overlap
 
-print('ok: job orchestration, photo gate (decline / second photo), reuse/generate/budget, skipped modules, validation, attach_parts')
+# gallery (#81): a basket that narrows to a neck over the shank (Tripo's H6) is never cut off its shank. The full-depth
+# core would sever it; the ladder raises the floor until the piece stays one body.
+import manifold3d as m3  # noqa: E402
+import seats  # noqa: E402
+r = ID7 / 2
+band = m3.Manifold.cylinder(2.6, r + 1.7, r + 1.7, 192) - m3.Manifold.cylinder(2.6, r, r, 192)
+band = band.translate([0, 0, -1.3]).rotate([90, 0, 0])
+neck = m3.Manifold.cylinder(1.6, 1.4, 1.4, 64).translate([0, 0, r + 1.5])           # z r+1.5 … r+3.1
+basket = m3.Manifold.cube([7.6, 7.6, 2.6], center=True).translate([0, 0, r + 4.3])  # z r+3.0 … r+5.6
+piece = band + neck + basket
+seat = seats.frame_at(np.array([0, 0, r + 5.6]), np.array([0, 0, 1.0]), np.array([1.0, 0, 0]))
+cut = seats.apply_settings(piece, [seats.fancy_seat('princess', 7.0, 7.0, seat, 1.0, hole_ratio=0.45)])
+rec = NS(shank={'thickness_top': 1.2})
+gal_mesh, rep = job.step_gallery(job._trimesh(cut), {'shape': 'princess', 'size_mm': (7.0, 7.0), 'seat_frame': seat,
+                                                     'setting': 'prong'}, rec, 18, ID7)
+assert any(t.get('skipped') == 'severs the head from the shank' for t in rep['tried']), rep
+assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 5.6 - 1.7 - 1e-6, rep
+assert len(job._manifold(gal_mesh).decompose()) == 1
+
+print('ok: job orchestration, photo gate (decline / second photo), reuse/generate/budget, skipped modules, validation, '
+      'attach_parts, gallery never severs the head')

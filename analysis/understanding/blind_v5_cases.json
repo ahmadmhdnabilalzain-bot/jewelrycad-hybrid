@@ -1,0 +1,442 @@
+{
+ "seed": 598,
+ "views": [
+  [
+   35.0,
+   22.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   80.0,
+   0.0
+  ]
+ ],
+ "cases": [
+  {
+   "piece": "piece.ring",
+   "shank": "shank.tapered",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W01",
+   "seed": 632816266,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.tapered",
+    "head.bar"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.tapered",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": true,
+   "id": "W02",
+   "seed": 1971036756,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.tapered",
+    "head.halo",
+    "shank.resize"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.channel",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W03",
+   "seed": 582839189,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.channel"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.cluster",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W04",
+   "seed": 1276284494,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.cluster",
+    "pave.cylindrical"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.classic",
+   "head": "head.channel",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W05",
+   "seed": 2015014322,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.channel"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.signet",
+   "pave": null,
+   "ornament": "engraving.groove",
+   "finding": null,
+   "resize": false,
+   "id": "W06",
+   "seed": 1178389943,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.signet",
+    "engraving.groove"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.classic",
+   "head": null,
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W07",
+   "seed": 1802280308,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "pave.cylindrical"
+   ]
+  },
+  {
+   "piece": "piece.pendant",
+   "shank": null,
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": "lattice.grid",
+   "finding": "finding.jump_ring",
+   "resize": false,
+   "id": "W08",
+   "seed": 890627832,
+   "defect": null,
+   "blocks": [
+    "piece.pendant",
+    "head.bezel",
+    "lattice.grid",
+    "finding.jump_ring"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W09",
+   "seed": 321002176,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.bezel",
+    "pave.cylindrical"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.classic",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": true,
+   "id": "W10",
+   "seed": 467349315,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.halo",
+    "shank.resize"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.classic",
+   "head": "head.channel",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W11",
+   "seed": 765326302,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.channel"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.classic",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": "openwork.pierced",
+   "finding": null,
+   "resize": false,
+   "id": "W12",
+   "seed": 322316632,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.prong",
+    "openwork.pierced"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.tapered",
+   "head": "head.tension",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W13",
+   "seed": 1468557924,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.tapered",
+    "head.tension"
+   ]
+  },
+  {
+   "piece": "piece.pendant",
+   "shank": null,
+   "head": "head.signet",
+   "pave": "pave.flat",
+   "ornament": null,
+   "finding": "finding.bail",
+   "resize": false,
+   "id": "W14",
+   "seed": 314047287,
+   "defect": null,
+   "blocks": [
+    "piece.pendant",
+    "head.signet",
+    "pave.flat",
+    "finding.bail"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.bezel",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W15",
+   "seed": 2096220183,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.bezel"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.thin",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": true,
+   "id": "W16",
+   "seed": 1843591523,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "head.bar",
+    "shank.resize"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.classic",
+   "head": "head.cluster",
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W17",
+   "seed": 342881536,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.cluster",
+    "pave.cylindrical"
+   ]
+  },
+  {
+   "piece": "piece.pendant",
+   "shank": null,
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "finding": "finding.jump_ring",
+   "resize": false,
+   "id": "W18",
+   "seed": 2077066666,
+   "defect": null,
+   "blocks": [
+    "piece.pendant",
+    "head.halo",
+    "finding.jump_ring"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.bar",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W19",
+   "seed": 1816899930,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.bar"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.cluster",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": true,
+   "id": "W20",
+   "seed": 207846659,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.cluster",
+    "shank.resize"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.thin",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": true,
+   "id": "W21",
+   "seed": 615304453,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "head.prong",
+    "shank.resize"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.euro_knife",
+   "head": "head.prong",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W22",
+   "seed": 726009903,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.euro_knife",
+    "head.prong"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": "head.halo",
+   "pave": null,
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W23",
+   "seed": 250649439,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.halo"
+   ]
+  },
+  {
+   "piece": "piece.ring",
+   "shank": "shank.wide",
+   "head": null,
+   "pave": "pave.cylindrical",
+   "ornament": null,
+   "finding": null,
+   "resize": false,
+   "id": "W24",
+   "seed": 1124274442,
+   "defect": null,
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "pave.cylindrical"
+   ]
+  }
+ ]
+}
