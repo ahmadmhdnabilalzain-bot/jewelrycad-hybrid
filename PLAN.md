@@ -151,13 +151,13 @@ AI quality:
   - castable 4/4
   - ID exact
   - weight within ±20% of the designer's
-  - a jeweller would accept 3/4 as "same design"
+  - the automated design judge (`engine/judge.py`, calibrated on the 29 training pairs) rates 3/4 as "same design"
 
 ### Phase 3b: photoreal renders + approval (≈1–2 weeks, alongside Phase 3)
 - Blender Cycles scene: studio HDRI; yellow, rose and white gold, platinum and silver materials;
   diamond and colour gem materials on the placed gem solids; 6–8 fixed camera angles plus a turntable.
 - Runs headless on Ubicloud (CPU first; GPU runner if render time exceeds about 3 min per design).
-- **Exit:** a jeweller rates the renders "catalogue quality" on 5/5 test designs, and the renders match
+- **Exit:** the automated render judge scores 5/5 test designs at "catalogue quality", calibrated against the designers' own studio renders, and the renders match
   the cast geometry (they are made from the same mesh, by construction).
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
@@ -166,7 +166,7 @@ AI quality:
 - Concept images come from an image-editing model. Several providers are evaluated the same way as
   Phase 0.
 - The chosen variation re-enters the pipeline at step 3.
-- **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), a jeweller
+- **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
 
 ### Phase 4: other categories (≈3 weeks)
@@ -209,7 +209,7 @@ Production readiness is proven three ways instead of by a test cast:
 |---|---|
 | Image-to-3D can't resolve pavé/filigree at 0.3–0.6 mm | Make those procedural (Phase 0 tells us where the line is); AI does the large forms |
 | One photo hides the back/side | Conventions supply hidden construction; symmetry assumptions; optional second photo |
-| The output "looks similar" but a jeweller rejects it | Blind tests judged by a jeweller, not by metrics alone; at launch, offer a paid human touch-up tier |
+| The output "looks similar" but is not the same design | Automated judges (features + vision rubric) calibrated on known pairs: a judge that cannot separate matching from mismatched training pairs is not trusted. No human reviewers (founder decision) |
 | Thin walls fail in casting (no test factory) | Floors = the minimums the designers ship (filigree ≥ 0.25, pavé plate 0.40, shank ≥ 1.0); castability analysis calibrated on the proven designer files; field feedback after launch |
 | The designer data is small and one-designer-heavy | Rules are ranges with confidence; widen them as factories send more files |
 | Laptop RAM (16 GB) | All heavy mesh work runs on the cloud worker; the laptop runs only tests and small files |
