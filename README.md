@@ -95,8 +95,10 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **No customer-facing failure + LAUNCH GATE** (ledger #50, #57): `needs_attention` became an internal
   escalation (Tripo multiview, region rebuilds, alternative recipes, split into parts: `engine/escalate.py`); the
   customer sees "your design is being finalized" plus an ETA and pays only for verified files. Launch gate
-  (`analysis/LAUNCH_GATE.md`, workflow `launch-gate`): see `analysis/launch_gate/RESULTS.md` for the current
-  numbers. The gate does not pass yet.
+  (`analysis/LAUNCH_GATE.md`, workflow `launch-gate`). First run (`analysis/launch_gate/RESULTS.md`): **FAIL**.
+  Part A has 0 of 49 passing: 17 ran and escalated, and 32 have no cached mesh yet. Part B is not assembled. The
+  biggest blockers are the missing meshes, then weight (fails on all 10 rings that build, #81), then non-ring jobs
+  (#90).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
   - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
