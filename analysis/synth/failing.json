@@ -1,11 +1,4 @@
 {
- "engraving.groove": {
-  "builder": "missing",
-  "stages": {},
-  "examples": {},
-  "follow_up": "engraving / relief displacement layer (sigil, scroll panel, text)",
-  "pending": null
- },
  "filigree.scroll": {
   "builder": "missing",
   "stages": {},
@@ -65,13 +58,6 @@
   "stages": {},
   "examples": {},
   "follow_up": "twisted / rope / wire-bundle shank builder (GROUP_nonring ruled-rod bundle)",
-  "pending": null
- },
- "texture.surface": {
-  "builder": "missing",
-  "stages": {},
-  "examples": {},
-  "follow_up": "surface texture displacement (hammered, florentine, scale skin 2-3 mm pitch)",
   "pending": null
  }
 }
