@@ -163,7 +163,7 @@ ADCAD-323.
 
 These are defects of `engine/repair.py`, not of castability: a proven connected piece must not come out of
 repair as separate bodies, and repair must not seal new resin pockets. They are tracked in the repair follow-up
-issue REPAIR_ISSUE, and the Phase 1 exit test (#27) will show them until repair is fixed.
+issue #105, and the Phase 1 exit test (#27) will show them until repair is fixed.
 
 ## 3. The seven former designer FAILs: re-measured, real, now proven-range WARNs
 
