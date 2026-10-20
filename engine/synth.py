@@ -18,7 +18,7 @@ Stages scored per case (each: pass / fail / error / not_covered / not_run):
                later stages are tested).
   repair       engine/repair.py on a dirtied copy (overlapping shell, debris): watertight, volume and ID kept.
   castability  engine/castability.py verdict vs the expected answer. ~1 case in 8 carries a planted defect
-               (a 0.12 mm fin, a sub-floor lattice wire, a 0.08 mm fusing gap) and must FAIL; the rest must not.
+               (a 0.08 mm fin, a sub-floor lattice wire, a 0.08 mm fusing gap) and must FAIL; the rest must not.
   render       the judge's preview renderer (engine/judge.py render_points, marked `preview`): object present, framed,
                not clipped. engine/render.py (Blender Cycles, its own bpy environment, minutes per view) is too slow
                for hundreds of cases; it is exercised by its own render workflow and judge.
@@ -977,8 +977,8 @@ def plant_defect(case: dict, b: Built) -> m3d.Manifold:
         return man
     bb = man.bounding_box()
     hi = np.array(bb[3:])
-    if d == "thin_fin":  # a 0.12 mm web standing 3 mm proud of the top: below every floor (0.18 fail)
-        fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.12, hi[2] + 3.0)
+    if d == "thin_fin":  # a 0.08 mm web standing 3 mm proud of the top: below every proven floor (dragon 0.117)
+        fin = _box(0, 0, hi[2] - 0.5, 3.0, 0.08, hi[2] + 3.0)
         return man + fin
     if d == "fused_gap":  # a separate 1.2 mm ball ~0.08 mm from the piece: fuses when cast (fail < 0.20)
         v = S.manifold_to_trimesh(man).vertices

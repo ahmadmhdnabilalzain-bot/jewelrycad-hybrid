@@ -91,7 +91,7 @@ att = Y._attribute(res, b.covered)
 assert att["lattice.grid"]["build"] == "not_covered" and att["lattice.grid"]["castability"] == "pass"
 assert att["shank.classic"]["build"] == "pass"
 
-# 5. castability ground truth: a planted 0.12 mm fin must FAIL
+# 5. castability ground truth: a planted 0.08 mm fin (below the thinnest proven web, dragon 0.117) must FAIL
 c = next(c for c in plan["cases"] if c["defect"] == "thin_fin" and c["piece"] == "piece.pendant")
 b = Y.build_case(c, meta)
 cr = Y.check_castability(c, b)
