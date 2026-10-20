@@ -7,28 +7,29 @@ passed.** The 48 STLs in `training-data-v1` include 2 byte-identical duplicates,
 |---|---|---|
 | Pass (watertight; castability PASS, or WARN with a reason; resize within limits) | 33 | — |
 | Castability FAIL | 8 | 12#10010P, 20, GLBR-0013, EE1, EE2, 1.stl, dragon, 91 |
-| Ring resize ID error > 0.05 mm | 4 of 27 rings | a1 (+1.146 at US 5, +0.13–0.15 at the other sizes), 011 (+0.092 / +0.086 at US 5 / 7), 122 (+0.092 / +0.070 at US 5 / 7), 1 (158) (+0.069 at US 5) |
+| Ring resize ID error > 0.05 mm | 4 of 27 "rings" | a1 (+1.146 at US 5, +0.13–0.15 at the other sizes), 011 (+0.092 / +0.086 at US 5 / 7), 1 (158) (+0.069 at US 5), and 122, a hoop earring misread as a ring (+0.092 / +0.070) |
 | Crash | 1 | 03.stl: the child process died with SIGSEGV (exit −11) |
 
 All 46 outputs that finished are watertight. The head stays rigid on every resized ring, with a deviation from a pure
 translation of ≤ 1e-14 mm.
 
-## Reading of the failures
+## Reading of the failures (each one has an open follow-up)
 
-1. **Castability FAILs are designer files that break written rules.** Seven of the eight are exactly the files that
-   `analysis/CASTABILITY_CALIBRATION.md` §3 re-measured and confirmed: three clearance cases, the EE1/EE2 thin
-   webs, 1.stl and dragon. The eighth, **91**, fails *flow* here; it did not fail in the calibration run on the raw
-   file. This is the first behaviour difference between the raw file and the repaired, canonicalised mesh, and it
-   needs a look (follow-up).
-   As written, the exit criterion "every training STL passes castability" cannot hold for these files without
-   moving thresholds. That is not done (CONVENTIONS: designer files are proven, but these particular gaps and webs
-   are measured violations). This is a call for the founder: either accept these 7 as documented exceptions, or
-   have the engine fix them (open the gaps to ≥ 0.3, thicken the webs to the floor) as part of repair.
-2. **Resize ID errors are in `engine/shank.py` `resize_ring`, mostly when shrinking (US 5–7).** The head is rigid,
-   so the error is the bore after the shank angles are spread. **a1** fails at every size, which points to a wrong
-   head-sector or finger-hole detection on that ring. 23 of 27 rings pass all four sizes. Follow-up issue.
-3. **03.stl crashes natively (SIGSEGV)**, in a C extension (manifold3d, CadQuery/OCC or rtree). The runner isolates
-   it, so it costs only that row. Follow-up issue.
+1. **Castability FAILs → #66, fix in PR #80.** Founder rule #23: the designer files are production-proven, so a
+   check that FAILs one is a wrong check. Seven of the eight are the files that
+   `analysis/CASTABILITY_CALIBRATION.md` §3 listed: three clearance cases, the EE1/EE2 webs, 1.stl and dragon.
+   The eighth, **91**, fails *flow* on the repaired, canonicalised mesh, which the calibration on the raw file did
+   not show. #80 must take all eight to 0 FAIL.
+2. **Resize ID errors and ring misdetection → #92 (`engine/shank.py`).**
+   - Openwork and segmented shanks (011, a1) and a thin shank (1 (158)) miss ±0.05 mm, mostly when shrinking
+     (US 5–7). **a1** misses at every size.
+   - **122** is a hoop earring that is detected as a ring (ID 14.1) and resized. It needs the ring/not-ring
+     classifier.
+   - The head stays rigid in every case.
+3. **03.stl (panther) crashes natively (SIGSEGV) → #93.** The runner isolates the crash, so it costs only that row.
+
+Once #80, #92 and #93 merge, re-run `phase1` (Actions → phase1 → Run workflow, on this branch or on main) and
+update this file.
 
 ## Per-file table
 
