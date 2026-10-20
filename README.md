@@ -80,6 +80,15 @@ live here. Nothing important exists only on someone's laptop.
   the designer's 3 cast parts; H7's lattice comes out 0.06–0.25 mm, so procedural filigree at designer gauge is next (#73).
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, `needs_attention` fallback, regression suite (`engine/regression.py`).
+- ✅ **Generalisation without Tripo spend** (ledger #49):
+  - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
+  - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
+    build 286/320, recommend 293/293, repair 320/320, castability 319/320 with 0 planted defects missed,
+    judge 259/320 (`analysis/SYNTH_RESULTS.md`, `analysis/COVERAGE.md`).
+  - Tripo cache: 15 paid outputs backfilled (`engine/tripo_cache.py`, release `tripo-cache`).
+  - Fixed 49-design benchmark: 1,800 credits once (`analysis/BENCHMARK_POLICY.md`).
+  - Gaps found, each a follow-up issue: halo #84, bangle sizing #86, judge #87, resize on thin shanks #88,
+    builders #90, pavé counting #91.
 - ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
   harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
