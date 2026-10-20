@@ -1,0 +1,434 @@
+"""Exact ring shank at any ordered size, and head-preserving resizing of an existing ring.
+
+Rules (analysis/CONVENTIONS.md §2, analysis/pairs/GROUP_classic.md, GROUP_rosegold.md):
+- ring size = ID = max inscribed circle of the finger hole over the FULL shank width
+  (= MIC of the free region of the projection along the finger axis)
+- inside is flat (no comfort fit), so the section starts exactly at r = ID / 2
+- section families (W = across the finger axis, T = radial), bottom of the shank:
+    thin       1.00 T x 1.28-1.62 W, narrowing to ~0.9 under the head, 0.10 edge rounds
+    classic    1.7-2.1 T x 2.0-3.4 W (solitaire, row, bar)
+    wide       1.4-1.75 T x 4.0-6.1 W (wide band, signet)
+    openwork   solid sizing segment 1.25-1.6 T x 3.3-4.0 W, 7-9 mm of arc at the bottom only
+- the section is lofted (smooth cosine) from the bottom values to the top values
+- stone-set rings are NEVER uniformly scaled (it changes seat sizes): `resize_ring` keeps the head
+  rigid and only bends the shank, with a smooth blend at the shoulders
+
+Frame of generated shanks: finger axis = Y, centre of the finger hole at the origin, bottom of the
+shank at -Z, head (top) at +Z. All lengths in mm.
+"""
+import math
+import warnings
+from dataclasses import dataclass
+
+import numpy as np
+import trimesh
+
+# ---------------------------------------------------------------------------------------------
+# Ring size conversion
+# ---------------------------------------------------------------------------------------------
+# US/Canada: ID = 11.63 + 0.8128 * size (mm). The US scale is a linear 0.0320 in (0.8128 mm) ID step
+# per whole size from size 0 = 0.458 in (11.63 mm); this is the conversion every designer file in
+# this repo agrees with (GROUP_classic.md §1, CONVENTIONS.md §2: US 7 = 17.32 mm).
+# EU / ISO 8653:2016 "Jewellery - Ring-sizes - Definition, measurement and designation": the size
+# number is the inner circumference in mm, so ID = size / pi.
+# UK / Ireland / Australia (BS 6820:1987, withdrawn 1993 but still the trade scale): letter A =
+# 37.8 mm inner circumference, +1.25 mm per whole letter (half sizes +0.625), Z+1 ... continue the
+# step. Published UK charts disagree by up to ~0.3 mm on individual letters
+# (https://navettejewellery.org/2020/05/31/ring-sizes-part-i,
+#  https://knowledge.bsigroup.com/products/method-for-measuring-and-designating-the-size-of-rings-used-in-jewellery).
+US_ID0, US_STEP = 11.63, 0.8128
+UK_C0, UK_STEP = 37.8, 1.25
+
+
+def _uk_index(uk):
+    s = str(uk).strip().upper().replace(' ', '')
+    half = 0.0
+    for tag in ('½', '1/2', '.5'):
+        if s.endswith(tag):
+            s, half = s[: -len(tag)], 0.5
+            break
+    plus = 0
+    if '+' in s:
+        s, p = s.split('+', 1)
+        plus = int(p)
+    if len(s) != 1 or not 'A' <= s <= 'Z':
+        raise ValueError(f'bad UK size {uk!r}')
+    return ord(s) - ord('A') + plus + half
+
+
+def ring_size_to_id(us=None, eu=None, uk=None, id_mm=None):
+    """Inner diameter (mm) for exactly one of: US/Canada size, EU/ISO size, UK letter, or ID in mm."""
+    given = [x is not None for x in (us, eu, uk, id_mm)]
+    if sum(given) != 1:
+        raise ValueError('give exactly one of us, eu, uk, id_mm')
+    if us is not None:
+        d = US_ID0 + US_STEP * float(us)
+    elif eu is not None:
+        d = float(eu) / math.pi
+    elif uk is not None:
+        d = (UK_C0 + UK_STEP * _uk_index(uk)) / math.pi
+    else:
+        d = float(id_mm)
+    if not 10.0 <= d <= 30.0:
+        raise ValueError(f'ring ID {d:.2f} mm is outside 10-30 mm')
+    return d
+
+
+def id_to_us(id_mm):
+    return (id_mm - US_ID0) / US_STEP
+
+
+# ---------------------------------------------------------------------------------------------
+# Section families (designer floors: shank T >= 1.0, CONVENTIONS §4)
+# ---------------------------------------------------------------------------------------------
+FAMILIES = {
+    #             bottom W range    bottom T range    default (W, T) bottom -> top        edge round
+    'thin':     dict(w=(1.28, 1.62), t=(1.00, 1.00), bottom=(1.43, 1.00), top=(0.90, 1.00), edge=0.10),
+    'classic':  dict(w=(2.0, 3.4), t=(1.7, 2.1), bottom=(2.07, 1.76), top=(3.55, 2.30), edge=0.15),
+    'wide':     dict(w=(4.0, 6.1), t=(1.4, 1.75), bottom=(5.0, 1.58), top=(5.0, 1.58), edge=0.25),
+    'openwork': dict(w=(3.3, 4.0), t=(1.25, 1.6), bottom=(3.6, 1.4), top=(3.6, 1.4), edge=0.15),
+}
+OPENWORK_ARC_MM = 8.0  # solid sizing segment: 7-9 mm of arc (CONVENTIONS §2)
+MIN_T = 1.0            # designer floor for any shank
+
+
+def _section_wire(cq, r_in, phi, w, t, edge):
+    """Rectangle T x W in the plane through the finger axis at angle phi (0 = bottom, +X side),
+    inner edge exactly on r_in."""
+    radial = cq.Vector(math.sin(phi), 0, -math.cos(phi))
+    axial = cq.Vector(0, 1, 0)
+    pts = [radial * (r_in + dr) + axial * da for dr, da in ((0, -w / 2), (t, -w / 2), (t, w / 2), (0, w / 2))]
+    wire = cq.Wire.makePolygon(pts, close=True)
+    if edge > 0:
+        wire = wire.fillet(min(edge, 0.3 * min(w, t)))
+    return wire
+
+
+def _arc_wire(cq, r, a0, a1):
+    p = lambda a: cq.Vector(r * math.sin(a), 0, -r * math.cos(a))  # noqa: E731
+    return cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(p(a0), p((a0 + a1) / 2), p(a1))])
+
+
+def make_shank_solid(id_mm, profile_family='classic', width_bottom=None, thickness_bottom=None,
+                     width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None):
+    """CadQuery solid of the shank (see make_shank)."""
+    import cadquery as cq
+
+    fam = FAMILIES[profile_family]
+    wb = fam['bottom'][0] if width_bottom is None else width_bottom
+    tb = fam['bottom'][1] if thickness_bottom is None else thickness_bottom
+    wt = (fam['top'][0] if width_bottom is None else wb) if width_top is None else width_top
+    tt = (fam['top'][1] if thickness_bottom is None else tb) if thickness_top is None else thickness_top
+    edge = fam['edge'] if edge_round is None else edge_round
+    r_in = id_mm / 2
+    if open_top_angle_deg is None:
+        open_top_angle_deg = 360 - math.degrees(OPENWORK_ARC_MM / r_in) if profile_family == 'openwork' else 0.0
+    if min(tb, tt) < MIN_T - 1e-9:
+        raise ValueError(f'shank thickness below the designer floor {MIN_T} mm')
+    lo, hi = fam['w']
+    if not lo - 1e-9 <= wb <= hi + 1e-9:
+        warnings.warn(f'{profile_family}: bottom width {wb} outside designer range {fam["w"]}')
+    lo, hi = fam['t']
+    if not lo - 1e-9 <= tb <= hi + 1e-9:
+        warnings.warn(f'{profile_family}: bottom thickness {tb} outside designer range {fam["t"]}')
+    if not 0 <= open_top_angle_deg < 360:
+        raise ValueError('open_top_angle_deg must be in [0, 360)')
+
+    end = math.pi - math.radians(open_top_angle_deg) / 2  # half-shank runs phi = 0 (bottom) .. end
+    n = max(4, math.ceil(math.degrees(end) / 15))
+    secs = []
+    for i in range(n + 1):
+        phi = end * i / n
+        f = (1 - math.cos(math.pi * phi / end)) / 2  # smooth taper, zero slope at both ends
+        secs.append(_section_wire(cq, r_in, phi, wb + (wt - wb) * f, tb + (tt - tb) * f, edge))
+    half = cq.Solid.sweep_multi(secs, _arc_wire(cq, r_in, 0.0, end), makeSolid=True, isFrenet=False)
+    solid = half.fuse(half.mirror('YZ')).clean()
+    if not solid.isValid():
+        raise RuntimeError('CadQuery produced an invalid shank solid')
+    return solid
+
+
+def solid_to_mesh(solid, tol=0.005, ang_tol=0.1):
+    verts, tris = solid.tessellate(tol, ang_tol)
+    m = trimesh.Trimesh(np.array([v.toTuple() for v in verts]), np.array(tris), process=True)
+    m.merge_vertices()
+    trimesh.repair.fix_normals(m)
+    return m
+
+
+def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bottom=None,
+               width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None):
+    """Exact shank mesh (trimesh): finger axis Y, bottom at -Z, flat inside at r = id_mm / 2.
+
+    The section is T (radial) x W (along Y) with family edge rounds, lofted with a smooth cosine
+    from the bottom values to the top values. open_top_angle_deg removes that arc at the top
+    (where a head goes); 0 = closed ring. Openwork defaults to an 8 mm solid sizing segment only.
+    """
+    solid = make_shank_solid(id_mm, profile_family, width_bottom, thickness_bottom, width_top,
+                             thickness_top, open_top_angle_deg, edge_round)
+    m = solid_to_mesh(solid, tol=0.005, ang_tol=0.1)
+    # The flat bore is exactly the cylinder r = id/2 (every section's inner edge sits on the sweep
+    # path). Triangle chords sag inside it by up to r(1 - cos(ang_tol/2)) ~ 0.01 mm, so split edges
+    # to <= 0.3 mm and put the new bore vertices back on the exact cylinder (sag <= 0.0015 mm).
+    v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.3)
+    r_in = id_mm / 2
+    r = np.hypot(v[:, 0], v[:, 2])
+    bore = (r < r_in) & (r > r_in - 0.05)
+    v[bore, 0] *= r_in / r[bore]
+    v[bore, 2] *= r_in / r[bore]
+    return trimesh.Trimesh(v, f, process=True)
+
+
+def union(meshes):
+    """Boolean union through manifold3d (shank + head, or overlapping shells of one design)."""
+    import manifold3d as m3d
+
+    out = None
+    for m in meshes:
+        mm = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(m.vertices, np.float32),
+                                   tri_verts=np.asarray(m.faces, np.uint32)))
+        if mm.status() != m3d.Error.NoError:
+            raise ValueError(f'mesh is not a manifold: {mm.status()}')
+        out = mm if out is None else out + mm
+    res = out.to_mesh()
+    return trimesh.Trimesh(res.vert_properties[:, :3], res.tri_verts, process=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# Measuring the finger hole
+# ---------------------------------------------------------------------------------------------
+@dataclass
+class FingerHole:
+    id_mm: float
+    axis: np.ndarray    # unit finger axis
+    center: np.ndarray  # 3D point on the finger axis (axial position = middle of the ring)
+    head: np.ndarray    # unit vector from the centre toward the head (perpendicular to axis)
+
+
+def _basis(a):
+    a = a / np.linalg.norm(a)
+    t = np.array([1.0, 0, 0]) if abs(a[0]) < 0.9 else np.array([0, 1.0, 0])
+    u = np.cross(a, t)
+    u /= np.linalg.norm(u)
+    return a, u, np.cross(a, u)
+
+
+def _surface_points(mesh, spacing=0.05, cap=600_000, seed=0):
+    n = int(min(cap, max(20_000, mesh.area / spacing ** 2)))
+    pts = trimesh.sample.sample_surface(mesh, n, seed=seed)[0]
+    return np.vstack([np.asarray(mesh.vertices), pts])
+
+
+def _enclosed(P, c, r):
+    """True if material surrounds circle (c, r): the largest angular gap of nearby points < 180 deg."""
+    d = P - c
+    rr = np.hypot(d[:, 0], d[:, 1])
+    near = rr < r + 2.0
+    if near.sum() < 20:
+        return False
+    a = np.sort(np.arctan2(d[near, 1], d[near, 0]))
+    gaps = np.diff(np.r_[a, a[0] + 2 * math.pi])
+    return gaps.max() < math.pi * 0.95
+
+
+def _mic_2d(P, start=None):
+    """Largest empty circle among 2D points whose centre is enclosed by material."""
+    from scipy.optimize import minimize
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(P)
+    f = lambda c: tree.query(c)[0]  # noqa: E731
+    if start is None:
+        lo, hi = P.min(0), P.max(0)
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0], 0.5), np.arange(lo[1], hi[1], 0.5))
+        G = np.c_[gx.ravel(), gy.ravel()]
+        dist = tree.query(G)[0]
+        cands = [G[i] for i in np.argsort(-dist)[:400] if dist[i] > 4.0]
+    else:
+        cands = [np.asarray(start, float)]
+    for c0 in cands:
+        res = minimize(lambda c: -f(c), c0, method='Nelder-Mead',
+                       options=dict(xatol=1e-5, fatol=1e-6, initial_simplex=c0 + np.array([[0, 0], [0.4, 0], [0, 0.4]])))
+        c, r = res.x, f(res.x)
+        if 5.0 <= r <= 15.0 and _enclosed(P, c, r):
+            return c, r
+    return None
+
+
+def _plane_frame(a, u0):
+    u = u0 - a * (a @ u0)
+    u /= np.linalg.norm(u)
+    return u, np.cross(a, u)
+
+
+def find_finger_hole(mesh, refine_axis=True):
+    """Finger axis + max inscribed circle over the full width (projection along the axis)."""
+    from scipy.optimize import minimize
+
+    cand = [np.eye(3)[i] for i in range(3)]
+    try:
+        cand += list(np.asarray(mesh.principal_inertia_vectors))
+    except Exception:  # non-watertight meshes can give garbage inertia; world axes remain
+        pass
+    pts = _surface_points(mesh)
+    mid = pts.mean(0)
+    pts = pts - mid  # tilting the axis about this point barely moves the hole in projection
+    sub = pts[np.random.default_rng(0).choice(len(pts), min(len(pts), 80_000), replace=False)]
+    best = None
+    for a in cand:
+        a, u, v = _basis(np.asarray(a, float))
+        r = _mic_2d(sub @ np.c_[u, v])
+        if r is not None and (best is None or r[1] > best[3]):
+            best = (a, u, r[0], r[1])
+    if best is None:
+        raise ValueError('no finger hole found')
+    a0, u0, c0, r_best = best
+    v0 = np.cross(a0, u0)
+    a = a0
+    if refine_axis:  # small tilt search: the true finger axis maximises the projected hole
+
+        def tilt(x):
+            ax = a0 + x[0] * u0 + x[1] * v0
+            return ax / np.linalg.norm(ax)
+
+        def neg(x):
+            ax = tilt(x)
+            r = _mic_2d(sub @ np.c_[_plane_frame(ax, u0)], start=c0)
+            return 0.0 if r is None else -r[1]
+        x = minimize(neg, [0, 0], method='Nelder-Mead',
+                     options=dict(xatol=1e-4, fatol=1e-6, initial_simplex=[[0, 0], [0.02, 0], [0, 0.02]])).x
+        if -neg(x) > r_best + 1e-4:
+            a = tilt(x)
+    u, v = _plane_frame(a, u0)
+    found = _mic_2d(pts @ np.c_[u, v], start=c0) or _mic_2d(pts @ np.c_[u, v])
+    if found is None:
+        raise ValueError('no finger hole found')
+    c2, r = found
+    center = mid + c2[0] * u + c2[1] * v + np.median(pts @ a) * a
+    # head = mean in-plane direction of the outermost 3 % of the surface
+    q = pts + mid - center
+    q -= np.outer(q @ a, a)
+    rad = np.linalg.norm(q, axis=1)
+    top = rad > np.percentile(rad, 97)
+    h = (q[top] / rad[top, None]).mean(0)
+    h -= a * (a @ h)
+    return FingerHole(2 * float(r), a, center, h / np.linalg.norm(h))
+
+
+def measure_id(mesh):
+    """Ring size as designers label it: max inscribed circle over the full shank width (mm)."""
+    return find_finger_hole(mesh).id_mm
+
+
+# ---------------------------------------------------------------------------------------------
+# Head-preserving resize
+# ---------------------------------------------------------------------------------------------
+def _polar(mesh_pts, hole):
+    a, h = hole.axis, hole.head
+    s = np.cross(a, h)
+    q = mesh_pts - hole.center
+    x, y, z = q @ h, q @ s, q @ a
+    return np.arctan2(y, x), np.hypot(x, y), z, s
+
+
+def _head_extent(pts, hole, bin_deg, margin_deg):
+    phi, r, _, _ = _polar(pts, hole)
+    r0 = hole.id_mm / 2
+    deg = np.degrees(phi)
+    nb = int(round(360 / bin_deg))
+    idx = np.clip(((deg + 180) / bin_deg).astype(int), 0, nb - 1)
+    r_out = np.full(nb, -np.inf)
+    r_min = np.full(nb, np.inf)
+    np.maximum.at(r_out, idx, r)
+    np.minimum.at(r_min, idx, r)
+    centers = -180 + bin_deg * (np.arange(nb) + 0.5)
+    bot = (np.abs(centers) > 150) & np.isfinite(r_out)
+    tb = float(np.median(r_out[bot]) - r0) if bot.any() else 1.0
+    thr = r0 + max(1.5 * tb, tb + 0.8)
+    # heads alternate tall prongs and low cradles every few degrees: judge each bin by its +-5 deg window
+    from scipy.ndimage import maximum_filter1d
+    r_out_w = maximum_filter1d(r_out, size=2 * int(round(5 / bin_deg)) + 1, mode='wrap')
+    headish = ~np.isfinite(r_out) | (r_out_w > thr) | (r_min > r0 + 0.3)
+
+    def extent(sign):
+        last, miss = 0.0, 0
+        for k in range(nb // 2):
+            c = sign * (k + 0.5) * bin_deg
+            if headish[int((c + 180) / bin_deg) % nb]:
+                last, miss = abs(c) + bin_deg / 2, 0
+            else:
+                miss += 1
+                if miss >= 3:
+                    break
+        return min(last + margin_deg, 150.0)
+    return extent(+1), extent(-1), tb
+
+
+def detect_head(mesh, hole, bin_deg=2.0, margin_deg=2.0):
+    """Angular extent of the head sector, in deg from the head direction on each side (+s, -s).
+
+    The head is where the ring stops looking like a shank: metal (within +-5 deg) reaches higher above
+    the finger than max(1.5 x, +0.8 mm) the bottom thickness, or the bore is missing (open arch under a
+    cathedral head, open C ends). The head direction is then re-centred on the middle of that sector
+    (the outermost points can sit off-centre, e.g. one tall claw).
+    Returns (left_deg, right_deg, bottom_thickness, head_direction)."""
+    pts = _surface_points(mesh, spacing=0.1, cap=300_000)
+    left, right, tb = _head_extent(pts, hole, bin_deg, margin_deg)
+    if abs(left - right) > bin_deg:
+        th = math.radians((left - right) / 2)
+        s = np.cross(hole.axis, hole.head)
+        hole = FingerHole(hole.id_mm, hole.axis, hole.center, math.cos(th) * hole.head + math.sin(th) * s)
+        left, right, tb = _head_extent(pts, hole, bin_deg, margin_deg)
+    return left, right, tb, hole.head
+
+
+def _smoothstep(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def resize_ring(ring_mesh, target_id_mm, blend_deg=20.0, hole=None, head_deg=None):
+    """Resize a ring to target_id_mm keeping the head RIGID (translated only, never scaled).
+
+    Shank: every point keeps its angle and its height above the bore (r -> r + dr), so the section
+    (W x T) is unchanged; only the arc length stretches by ~ID1/ID0. Head sector: translated along
+    the head direction by `lift` (>= dr, raised further if a curved head underside would otherwise
+    sit inside the new finger circle). Blend zone (blend_deg past each side of the head sector):
+    polar interpolation between the two with a smoothstep weight, clamped to stay outside the bore.
+
+    Returns a new trimesh with the same faces; mesh.metadata['resize'] holds the numbers.
+    """
+    hole = hole or find_finger_hole(ring_mesh)
+    if head_deg is None:
+        left, right, tb, head_dir = detect_head(ring_mesh, hole)
+        hole = FingerHole(hole.id_mm, hole.axis, hole.center, head_dir)
+    else:
+        left, right, tb = head_deg, head_deg, float('nan')
+    r0, r1 = hole.id_mm / 2, target_id_mm / 2
+    dr = r1 - r0
+    V = np.asarray(ring_mesh.vertices, float)
+    phi, r, z, s = _polar(V, hole)
+    a, h = hole.axis, hole.head
+    side = np.where(phi >= 0, left, right)
+    dphi = np.abs(np.degrees(phi)) - side  # <= 0 inside the head sector
+    w = 1 - _smoothstep(dphi / blend_deg)
+    in_head = dphi <= 0
+
+    # lift: head points must clear the new finger circle: |q + L h| >= r1
+    qh, qs = r * np.cos(phi), r * np.sin(phi)
+    hp = in_head & (np.abs(qs) < r1)
+    need = np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp] if hp.any() else np.array([dr])
+    lift = float(max(dr, need.max()))
+
+    # rigid target in polar coordinates
+    xr, yr = qh + lift, qs
+    phi_r, r_r = np.arctan2(yr, xr), np.hypot(xr, yr)
+    phi_n = w * phi_r + (1 - w) * phi
+    r_n = np.maximum(w * r_r + (1 - w) * (r + dr), np.where(w > 0, r1, -np.inf))
+    out = hole.center + np.outer(z, a) + np.outer(r_n * np.cos(phi_n), h) + np.outer(r_n * np.sin(phi_n), s)
+    out[in_head] = V[in_head] + lift * h  # exact rigid translation
+    res = trimesh.Trimesh(out, np.asarray(ring_mesh.faces), process=False)
+    res.metadata['resize'] = dict(id_before=hole.id_mm, id_target=target_id_mm, lift=lift, dr=dr,
+                                  head_deg=(left, right), blend_deg=blend_deg, bottom_t=tb,
+                                  head_vertex_mask=in_head, axis=a, center=hole.center, head_dir=h)
+    return res
