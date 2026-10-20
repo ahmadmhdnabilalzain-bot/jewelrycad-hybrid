@@ -246,8 +246,10 @@ def _castability(mesh):
     castability = module('castability')
     if castability is None:
         raise Skip('skipped: module not merged (engine/castability.py)')
-    # analyse() takes a path or (n,3,3) triangles and returns (report, field)
-    rep, _field = castability.analyse(mesh.triangles, kind='ring')
+    # engine/castability.py exposes analyse(src, kind) -> (report, field); test stubs may expose analyze(mesh) -> report
+    fn = getattr(castability, 'analyse', None)
+    out = fn(mesh.triangles, kind='ring') if fn else castability.analyze(mesh)
+    rep = out[0] if isinstance(out, tuple) else out
     thick = (rep.get('checks') or {}).get('thickness') or {}
     rep['min_wall_mm'] = thick.get('p1') if isinstance(thick.get('p1'), (int, float)) else None
     return rep, {k: rep.get(k) for k in ('verdict', 'min_wall_mm', 'kind', 'seconds')}
