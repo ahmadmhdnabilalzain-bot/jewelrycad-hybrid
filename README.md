@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 18:05 UTC)
+## Status (2026-10-20, 19:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -102,7 +102,7 @@ live here. Nothing important exists only on someone's laptop.
     (EE oval 60.3 × 50.8 within 0.15 mm; a round 58 mm bangle exact).
   - ✅ `seats.halo_head` (#100): the centre in its own raised prong head over a beaded halo plate, nothing shared
     (built the way rg168 is). Gems ≤ 6 % buried (was 17–24 % with `cluster_head`); on the 19 synth `head.halo` cases
-    build went from 0/19 to 19/19 after the fusing-gap fix. The synth hook-up and `head.halo: built` are still to land (#84).
+    build went from 0/19 to 19/19 after the fusing-gap fix. Synth now builds `head.halo` with it (#170): 19/19 halo cases pass every stage, worst gem 4.8 % in metal; #84 is done.
 - ✅ **Phase 4: non-ring categories** (#51, `analysis/PHASE4_RESULTS.md`): `engine/findings.py`, `bracelet.py`,
   `pendant.py`, `earring.py` (bails, jump rings, posts, hooks, hinges, box clasps, line bracelets, station bars,
   bangles, pairs). Blind H4/H5/H7 on cast parts: shape score 0.65–0.85 (small H5 butterflies 0.97), H5 has exactly
@@ -127,6 +127,13 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Complex-design benchmark** (ledger #48, `analysis/COMPLEX_BENCHMARK.md`): 20 photos at mermaid level or
   harder, 12 generated (480 credits). Form: judge 6 MATCH / 4 PARTIAL / 2 DIFFERENT; castability 1 PASS / 8 WARN /
   3 FAIL; 0 of 9 stone pieces have seats. 9 ranked engine gaps → issues #67–#78.
+- ✅ **Mirror symmetry** (#165, #129, `analysis/SYMMETRY.md`): `engine/symmetry.py` finds the AI mesh's mirror plane
+  (for rings, through the finger axis) and, when the photo reading says the design is symmetric, mirror-averages it
+  (job step 7b). A no-harm guard keeps the average only if volume moves ≤ 6 % and ≤ 1 % of the surface is lost.
+- ✅ **Sculpted figures lightened like a designer** (#123, #77, `analysis/SCULPT_LIGHTENING.md`): `engine/sculpt.py`
+  open-back scoop, vented reverse hollowing and a solid sizing segment, each version gated by castability. Lightest
+  versions remove 25–62 % where it is safe (CB05 tiger 39.7 %, CB16 pendant 61.7 %, dragon 41.7 %); every recommended
+  version is flow WARN, never FAIL.
 - ✅ **Fine detail below 0.5 mm** (#76, `analysis/FINE_DETAIL.md`): `engine/surface_detail.py` rebuilds lettering,
   intaglio and relief engraving on the face from the photo + the AI's soft relief (monoline lettering, stroke ≥ 0.25,
   webs ≥ cut depth, ≥ 0.9 under the cut). CB13 now reads SECRET / DOORS (details 2 → 3, judge match), CB14 and CB08
@@ -177,14 +184,17 @@ live here. Nothing important exists only on someone's laptop.
     replaces the photo stone size), scored blind on 24 fresh pieces: piece type **24/24**, setting type **23/23**
     (target met), stone count within ±10 % **13/16** (81 %), so the exit is **still not met** on counts (#98).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress (draft PRs):** no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit
-  (PR #127, #81), Phase 3b exit render fixes (PR #166, #162), Phase 1 exit re-run (PRs #163, #164, #27), mirror symmetry
-  (PR #165, #129), seat detector (PR #124, #113, #67), judge on complex pieces (PR #125, #78, #96, #87), complex-bench
-  gaps (PRs #116, #118, #119, #122, #123 for #68–#77), weight variants (PR #41). Released for any builder (claim stale > 3 h): halo synth hook-up (#84),
-  Phase 2 stone counts (#98), #73 items 3–4 (bombé envelope, stacked petal layers).
-  Backlog: weight variants (#72), launch-gate designs without a cached Tripo mesh (#131) and the 27 failing
-  launch-gate building blocks (#135–#161), the engine side of the web contract (#132), factory casting reports →
-  rules + regression cases (#133).
+- 🔄 **In progress:** Phase 3 weight exit (PR #127, #81, ready, merge pending), no customer-facing failure + launch
+  gate (draft PR #120, #57), Phase 3b exit render fixes (draft PR #166, #162), Phase 1 exit re-run (draft PR #163, #27),
+  Phase 2 stone counts (draft PR #172, #98), laid-flat judge (draft PR #174, #96), seat detector (draft PR #124, #113,
+  #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116, #69, #75), weight variants
+  (draft PR #41, #72).
+  Backlog: #73 items 3–4 (bombé envelope, stacked petal layers), #70 remainder (body-as-shank, two-bore
+  between-the-finger, floating rigid figures), #76 remainder (CB08 monogram), #78 remainder (pavé seats judged from
+  renders), pavé count overshoot on curved fields (#173), launch-gate designs without a cached Tripo mesh (#131), the
+  engine side of the web contract (#132), factory casting reports → rules + regression cases (#133). The 27
+  launch-gate block issues (#135–#161) came from one run whose designs crashed (runner memory); the fix is on PR #120,
+  so they are re-judged when the gate re-runs.
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
