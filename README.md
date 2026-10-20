@@ -55,7 +55,7 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **Phase 3: end-to-end ring job** (`engine/job.py`, Actions → `job`): photo + size + karat + weight version +
   stone type → STL, 3DM, spec sheet, renders, `job_report.json`. Blind test on H1/H2/H3/H6: ID exact 4/4, castable
   4/4, design MATCH 3/4, but weight within ±20 % only 2/4 (stones modelled as metal, heavy shank sections), so the
-  exit is **not met** yet. Renders are a stub until Phase 3b lands.
+  exit is **not met** yet. Step 12 now calls `render.render_job` (Blender Cycles, karat gold) where Blender is installed.
 - 🔄 **Phase 1: deterministic core.** Modules merged; the integration and exit test are in PR #39.
   - ✅ `engine/repair.py`: all 7 raw Tripo meshes → watertight (`analysis/REPAIR_RESULTS.md`).
   - ✅ `engine/shank.py`: Ring021, ADCAD-323 and rg154 resized to US 5/7/9/12; ID error ≤ +0.010 mm
@@ -104,7 +104,7 @@ live here. Nothing important exists only on someone's laptop.
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
-| Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, workflow `render.yml`, release **`renders-examples-v1`** |
+| Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples; karat-gold gate on complex designs (9/9) | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, `analysis/render/gold_gate.py`, workflow `render.yml`, releases **`renders-examples-v1`**, **`renders-gold-v1`** |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
 Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
