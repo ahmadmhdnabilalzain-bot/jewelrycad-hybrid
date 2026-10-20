@@ -1,11 +1,12 @@
 """Calibration run of engine/castability.py on every training STL (release training-data-v1) and the 7 raw
 Tripo GLBs (release phase0-tripo). Heavy: run it in the cloud, never on the laptop.
 
-usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--repaired]
+usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--repaired] [--karat 22]
 <data_dir> holds designer/ originals/ extracted/ (the unzipped training zips; the mermaid .rar unpacked with unar)
 and tripo/ (H*.glb plus the H*.json score files, whose ai_scale_factor gives the GLB → mm scale).
 Each file runs in its own process (manifold3d can crash on hostile input). Writes out/<name>.json per file,
-out/summary.json, and heatmaps for the files listed in HEATMAPS."""
+out/summary.json, and heatmaps for the files listed in HEATMAPS. With --karat K the reports go to out_<K>k/ with
+the SOFT_KARAT warnings (issue #34); compare them with out/ using karat_check.py."""
 import argparse
 import glob
 import hashlib
@@ -39,7 +40,7 @@ def files(data):
     return out
 
 
-def run_one(path, scale=None, kind=None, png=False):
+def run_one(path, scale=None, kind=None, png=False, karat=None):
     name = Path(path).stem
     src = repr(path)
     pre = ''
@@ -50,7 +51,7 @@ def run_one(path, scale=None, kind=None, png=False):
                f"src = np.asarray(m.triangles)\n")
         src, kind, scale = 'src', None, 1.0
     code = (f"import sys, json; sys.path.insert(0, {str(ENGINE)!r}); import castability as C\n" + pre +
-            f"rep, F = C.analyse({src}, kind={kind!r}, scale={scale!r})\n"
+            f"rep, F = C.analyse({src}, kind={kind!r}, scale={scale!r}, karat={karat!r})\n"
             f"rep['file'] = rep.get('file') or {path!r}\n"
             f"json.dump(rep, open({str(OUT / (name + '.json'))!r}, 'w'), indent=1, default=C._json_default)\n"
             f"if F is not None and {png!r}: C.heatmap(F, {str(OUT / (name + '_heat.png'))!r}, {name!r})\n")
@@ -68,10 +69,13 @@ def main():
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--repaired', action='store_true',
                     help='run engine/repair.py first, as the Phase 1 pipeline does; writes out_repaired/ (no Tripo)')
+    ap.add_argument('--karat', type=int, default=None)
     a = ap.parse_args()
     global OUT, REPAIRED
     if a.repaired:
         OUT, REPAIRED = HERE / 'out_repaired', True
+    if a.karat:
+        OUT = OUT.parent / (OUT.name + f'_{a.karat}k')
     OUT.mkdir(exist_ok=True)
     jobs, seen = [], {}
     for f in files(a.data):
@@ -81,11 +85,11 @@ def main():
             print(f'duplicate: {f} = {seen[h]}')
             continue
         seen[h] = f
-        jobs.append((f, None, KIND.get(name, None), name in HEATMAPS))
+        jobs.append((f, None, KIND.get(name, None), name in HEATMAPS and not a.karat, a.karat))
     for g in [] if REPAIRED else sorted(glob.glob(f'{a.data}/tripo/H*.glb')):
         name = Path(g).stem
         sc = json.load(open(g[:-4] + '.json'))['ai_scale_factor']
-        jobs.append((g, sc, KIND.get(name, 'ring'), name in HEATMAPS))
+        jobs.append((g, sc, KIND.get(name, 'ring'), name in HEATMAPS and not a.karat, a.karat))
     if a.only:
         jobs = [j for j in jobs if Path(j[0]).stem in a.only]
     with ThreadPoolExecutor(a.jobs) as ex:

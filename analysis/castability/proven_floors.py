@@ -2,7 +2,9 @@
 
 Founder rule #23: a check that FAILs a proven file is a wrong check. For every graded feature class this takes
 the most extreme value any designer file reaches (each report's 'extremes', measured by castability.analyse
-independently of the floors) and the file it comes from. castability.py then fails only beyond those values
+independently of the floors) and the file it comes from. The reports of out/ (raw files) and of out_repaired/
+(calibrate.py --repaired: the same files after engine/repair.py, as the pipeline sees them) both count: the
+repaired mesh of a proven file is the same proven metal. castability.py then fails only beyond those values
 by PROVEN_MARGIN (thickness, gap, feeder count) or PROVEN_AREA_FACTOR (web area).
 
 usage: uv run python analysis/castability/proven_floors.py [--check]
@@ -12,7 +14,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / 'out'
+OUTS = (HERE / 'out', HERE / 'out_repaired')
 DEST = HERE.parents[1] / 'engine' / 'castability_proven.json'
 
 
@@ -40,12 +42,14 @@ def derive(reports):
 
 def load():
     reps = {}
-    for f in sorted(OUT.glob('*.json')):
-        if f.name == 'summary.json':
-            continue
-        r = json.loads(f.read_text())
-        if is_designer(r):
-            reps[f.stem] = r
+    for out in OUTS:
+        tag = '' if out.name == 'out' else ' (repaired)'
+        for f in sorted(out.glob('*.json')):
+            if f.name == 'summary.json':
+                continue
+            r = json.loads(f.read_text())
+            if is_designer(r):
+                reps[f.stem + tag] = r
     return reps
 
 

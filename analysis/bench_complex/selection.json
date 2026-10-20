@@ -1,0 +1,44 @@
+{
+ "note": "bench-complex-v1: the photos that form the benchmark (ids), the generation priority under the 12-generation / 480-credit cap (generate, first = most important), and the candidates left out, with the reason. Every id was checked by eye against the fetched photo (analysis/COMPLEX_BENCHMARK.md \u00a71).",
+ "ids": [
+  "CB01",
+  "CB02",
+  "CB03",
+  "CB04",
+  "CB05",
+  "CB06",
+  "CB07",
+  "CB08",
+  "CB09",
+  "CB10",
+  "CB11",
+  "CB13",
+  "CB14",
+  "CB15",
+  "CB16",
+  "CB17",
+  "CB18",
+  "CB21",
+  "CB22",
+  "CB23"
+ ],
+ "generate": [
+  "CB01",
+  "CB11",
+  "CB16",
+  "CB17",
+  "CB21",
+  "CB09",
+  "CB13",
+  "CB02",
+  "CB03",
+  "CB05",
+  "CB18",
+  "CB08"
+ ],
+ "excluded": {
+  "CB12": "MFA page returns 202 (bot challenge) to the runner: no photo",
+  "CB19": "the1916company.com returns 403 to the runner: no photo",
+  "CB20": "the 1stdibs listing now shows a plain Tiffany bangle, not the Serpenti bracelet: below mermaid difficulty"
+ }
+}
