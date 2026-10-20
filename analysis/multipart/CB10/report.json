@@ -1,0 +1,326 @@
+{
+ "id": "CB10",
+ "category": "pendant",
+ "anchor": "sphere \u2248 14 mm (bench reading); bail 7 \u00d7 3.4 mm from the photo (bail 35 px of the 170 px sphere)",
+ "repair": {
+  "watertight": true,
+  "shells_in": 177,
+  "shells_out": 1,
+  "faces_out": 499992,
+  "path": "voxel-remesh (1 of 1 components)"
+ },
+ "copies_in_mesh": 1,
+ "copy_volumes_mm3": [
+  829.3
+ ],
+ "tripo_copy_extents_mm": [
+  40.0,
+  38.64,
+  9.99
+ ],
+ "segments": [
+  {
+   "volume": 214.75,
+   "centre": [
+    -0.82,
+    8.31,
+    -0.32
+   ],
+   "bbox": [
+    -4.42,
+    -2.71,
+    -4.94,
+    2.79,
+    19.33,
+    4.29
+   ]
+  },
+  {
+   "volume": 105.61,
+   "centre": [
+    -11.31,
+    -7.44,
+    0.17
+   ],
+   "bbox": [
+    -20.02,
+    -19.3,
+    -2.05,
+    -2.61,
+    4.42,
+    2.39
+   ]
+  },
+  {
+   "volume": 98.11,
+   "centre": [
+    -6.22,
+    -5.59,
+    1.79
+   ],
+   "bbox": [
+    -13.82,
+    -12.16,
+    -0.33,
+    1.39,
+    0.98,
+    3.92
+   ]
+  },
+  {
+   "volume": 93.74,
+   "centre": [
+    11.88,
+    -7.6,
+    0.19
+   ],
+   "bbox": [
+    3.78,
+    -19.17,
+    -2.08,
+    19.98,
+    3.96,
+    2.46
+   ]
+  },
+  {
+   "volume": 91.11,
+   "centre": [
+    6.68,
+    -5.6,
+    2.01
+   ],
+   "bbox": [
+    -0.62,
+    -11.91,
+    -0.02,
+    13.99,
+    0.7,
+    4.03
+   ]
+  },
+  {
+   "volume": 75.75,
+   "centre": [
+    0.18,
+    -13.13,
+    3.66
+   ],
+   "bbox": [
+    -5.42,
+    -19.16,
+    2.28,
+    5.78,
+    -7.1,
+    5.04
+   ]
+  },
+  {
+   "volume": 71.75,
+   "centre": [
+    10.48,
+    -14.08,
+    1.52
+   ],
+   "bbox": [
+    4.38,
+    -19.26,
+    -0.55,
+    16.59,
+    -8.9,
+    3.59
+   ]
+  },
+  {
+   "volume": 64.02,
+   "centre": [
+    -11.1,
+    -14.39,
+    1.59
+   ],
+   "bbox": [
+    -17.02,
+    -19.28,
+    -0.55,
+    -5.19,
+    -9.5,
+    3.74
+   ]
+  },
+  {
+   "volume": 18.16,
+   "centre": [
+    5.98,
+    -16.04,
+    2.84
+   ],
+   "bbox": [
+    2.58,
+    -18.98,
+    1.86,
+    9.38,
+    -13.1,
+    3.83
+   ]
+  },
+  {
+   "volume": 17.39,
+   "centre": [
+    -5.97,
+    -16.13,
+    2.86
+   ],
+   "bbox": [
+    -9.33,
+    -19.16,
+    1.9,
+    -2.61,
+    -13.1,
+    3.82
+   ]
+  },
+  {
+   "volume": 12.79,
+   "centre": [
+    3.77,
+    1.96,
+    1.2
+   ],
+   "bbox": [
+    1.18,
+    -1.11,
+    -0.16,
+    6.37,
+    5.03,
+    2.56
+   ]
+  }
+ ],
+ "scale": 1.9423,
+ "sculpted_extents_mm": [
+  14.0,
+  42.81,
+  17.94
+ ],
+ "missing_parts": [],
+ "joints": [
+  {
+   "parent": "sphere",
+   "child": "bail",
+   "kind": "jump_ring",
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  }
+ ],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 2.2 \u00d7 wire 0.70 mm (OD 3.6)",
+   "karat": 18,
+   "qty": 1
+  },
+  {
+   "item": "chain",
+   "spec": "rope / wheat chain 457 mm, bought",
+   "karat": 18,
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule",
+  "the clip's hinged spring tongue is a bought enhancer-clip option; the loop is cast"
+ ],
+ "cast_parts": [
+  {
+   "name": "sphere",
+   "bodies": 1,
+   "volume_mm3": 1574.92,
+   "watertight": true
+  },
+  {
+   "name": "bail",
+   "bodies": 1,
+   "volume_mm3": 19.8,
+   "watertight": true
+  }
+ ],
+ "min_gap_assembled_mm": 0.349,
+ "flat_layout": {
+  "castings": 2,
+  "bodies": 2,
+  "min_gap_mm": 3.0
+ },
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 2,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "2 small thin tips/rims (cosmetic)",
+    "6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "15 masses need their own feeder (0 severe)",
+    "332 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "2 debris triangles/fragments dropped"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 3,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "3 small thin tips/rims (cosmetic)",
+    "8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "16 masses need their own feeder (0 severe)",
+    "320 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "2 debris triangles/fragments dropped"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB10_piece_18Y_v1_mm.stl",
+  "stl_light": "CB10_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB10.3dm",
+  "pdf": "CB10_spec.pdf",
+  "manifest": "CB10_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 24.72,
+  "gold_22k_yellow": 28.39,
+  "gold_21k_yellow": 27.21,
+  "gold_14k_yellow": 20.84
+ },
+ "silhouette_iou": 0.261,
+ "part_types": 2,
+ "seconds": 85.1
+}

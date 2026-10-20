@@ -49,7 +49,23 @@
  },
  "CB18": {
   "verdict": {
-   "verdict": "not judged",
+   "verdict": "match",
+   "assembled": {
+    "verdict": "match",
+    "weighted": 3.9
+   },
+   "parts": {
+    "verdict": "match",
+    "weighted": 3.9,
+    "scores": {
+     "piece_type": 4.0,
+     "silhouette": 4.0,
+     "motif": 4.0,
+     "stone_layout": 4.0,
+     "proportions": 4.0,
+     "details": 3.0
+    }
+   },
    "agreement": {
     "all_parts_built": true,
     "every_casting_watertight": true,
@@ -58,7 +74,8 @@
     "castable_flat": true,
     "clearance_cast_in_place": true,
     "silhouette": true
-   }
+   },
+   "geometry_agrees": true
   },
   "castability_flat": "warn",
   "clearance_cast_in_place": "pass",
@@ -72,5 +89,49 @@
    "tripo_generations": 1
   },
   "silhouette_iou": 0.567
+ },
+ "CB10": {
+  "verdict": {
+   "verdict": "not judged",
+   "agreement": {
+    "all_parts_built": true,
+    "every_casting_watertight": true,
+    "parts_separate": true,
+    "joints_clear_0.3": true,
+    "castable_flat": true,
+    "clearance_cast_in_place": true,
+    "silhouette": false
+   }
+  },
+  "castability_flat": "warn",
+  "clearance_cast_in_place": "pass",
+  "fusing_pairs": 0,
+  "castings": 2,
+  "joints": 1,
+  "min_joint_gap_mm": 0.349,
+  "pair": null,
+  "silhouette_iou": 0.261
+ },
+ "CB23": {
+  "verdict": {
+   "verdict": "not judged",
+   "agreement": {
+    "all_parts_built": true,
+    "every_casting_watertight": true,
+    "parts_separate": true,
+    "joints_clear_0.3": true,
+    "castable_flat": true,
+    "clearance_cast_in_place": true,
+    "silhouette": true
+   }
+  },
+  "castability_flat": "warn",
+  "clearance_cast_in_place": "warn",
+  "fusing_pairs": 0,
+  "castings": 21,
+  "joints": 18,
+  "min_joint_gap_mm": 0.35,
+  "pair": null,
+  "silhouette_iou": 0.753
  }
 }
