@@ -92,6 +92,18 @@ fixed, rep = repair(trimesh.util.concatenate([c1, c2]), floor=False)
 assert rep['path'] == 'manifold-union' and rep['union']['rejected_components'] == 0, rep
 assert abs(rep['volume_mm3'] - 2.0) < 1e-6, rep  # exact: no voxel rounding
 
+# 8. Decimation keeps shells, genus and volume, or is skipped: a plate with four Ø0.24 piercings keeps all four
+#    (an unguarded quadric pass closed 150 of EE1's 2182 handles while keeping 1 shell, issue #105).
+import manifold3d as m3
+plate = m3.Manifold.cube([20, 20, 1], True)
+for x in (-6, -2, 2, 6):
+    plate = plate - m3.Manifold.cylinder(3, 0.12, 0.12, 24, True).translate([x, 0, 0])
+plate = plate.refine(12)
+dec, r = decimate_clean(plate, max_faces=2000)
+assert plate.genus() == 4 and dec.genus() == 4 and len(dec.decompose()) == 1, (r, dec.genus())
+assert abs(dec.volume() - plate.volume()) <= 0.005 * plate.volume(), r
+assert r['decimated'] == 'manifold-simplify' and dec.num_tri() <= 2000, r
+
 dt = time.time() - t0
 print(f'ok in {dt:.1f} s')
 assert dt < 30, dt
