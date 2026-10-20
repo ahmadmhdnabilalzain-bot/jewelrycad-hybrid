@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 15:15 UTC)
+## Status (2026-10-20, 16:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -63,8 +63,10 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **Phase 1: deterministic core.** Modules and the integration are merged (#39, #112). Exit test
   (`analysis/PHASE1_EXIT.md`, 46 unique designer files): **38/46 pass**, 0 crashes, every output watertight, every
   ring resize within 0.014 mm. The 8 failures were castability FAILs on proven designer files. #80 has now merged,
-  so `phase1` is re-running on main. Any rows still failing should be repair-added defects (011, EE1, dragon, 91),
-  tracked in #105 (PR #109).
+  so `phase1` is re-running on main. Any rows still failing should be repair-added defects (011, EE1, dragon, 91).
+  - ✅ Repair adds no defects to proven files (#109, #105): closed surfaces with touching edges are accepted without
+    a voxel remesh, and decimation is genus-guarded (keeps shells, genus and volume). The refreshed castability
+    reports for 011, EE1, dragon and 91 are in PR #130.
   - ✅ Castability proven floors (#80, #66): **0 of 47** designer files FAIL as shipped (4 PASS, 43 WARN, each WARN
     naming its feature class and the proven reference file). All 7 raw Tripo GLBs still FAIL. The feeder count is the
     median over 9 grid offsets, so it no longer depends on the pose.
@@ -88,6 +90,9 @@ live here. Nothing important exists only on someone's laptop.
     (`analysis/UNITS.md`).
   - ✅ Pavé face budget (#101): melee tessellation + decimation keep pavé fields under 500 k faces (a 160-stone field
     went from 3.6 M to 226 k triangles).
+  - ✅ Bangle and cuff openings measured (#106, #86): `shank.measure_id` takes an ID window (ring 10–30 mm, bangle
+    40–85 mm) and `measure_inner` fits the inner ellipse, so oval bangles and cuffs are size-checked across the gap
+    (EE oval 60.3 × 50.8 within 0.15 mm; a round 58 mm bangle exact).
   - ✅ `seats.halo_head` (#100): the centre in its own raised prong head over a beaded halo plate, nothing shared
     (built the way rg168 is). Gems ≤ 6 % buried (was 17–24 % with `cluster_head`); on the 19 synth `head.halo` cases
     build went from 0/19 to 19/19 after the fusing-gap fix. The synth hook-up and `head.halo: built` are still to land (#84).
@@ -131,13 +136,18 @@ live here. Nothing important exists only on someone's laptop.
   failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
 - 🔄 **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
-    setting type 78 %/70 % (target ≥ 90 %). The exit is **not met**; scoring the v2 readings blind is #98.
+    setting type 78 %/70 % (target ≥ 90 %).
+  - Rubric v4 (#111, #98: the setting family is decided by what holds the girdle; a seat measured on the AI mesh
+    replaces the photo stone size), scored blind on 24 fresh pieces: piece type **24/24**, setting type **23/23**
+    (target met), stone count within ±10 % **13/16** (81 %), so the exit is **still not met** on counts (#98).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** weight variants (PR #41), bangle and cuff ID measurement (PR #106, #86), repair must not add
-  defects to designer files (PR #109, #105), builders for synth-only blocks (PR #110, #90), Phase 2 exit with rubric
-  v4 (PR #111, #98), halo synth hook-up (#84), the Phase 1 exit re-run on main (#27).
-  Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps
-  #67–#78, judge without vision (#87), laid-flat judge (#96), seat detector on the Tripo mesh (#113).
+- 🔄 **In progress (draft PRs):** builders for synth-only blocks (PR #110, #90), no customer-facing failure + launch gate (PR #120, #57), Phase 3 weight exit (PR #127, #81),
+  render-quality judge (PR #128, #63), Phase 3c exit (PR #126, #121), seat detector (PR #124, #113, #67), judge on
+  complex pieces (PR #125, #78, #96, #87), complex-bench gaps (PRs #115, #116, #118, #119, #122, #123 for #68–#77),
+  repaired castability reports (PR #130, #105). Also: halo synth hook-up (#84), Phase 1 exit re-run (#27), mirror
+  symmetry (#129), Phase 2 stone counts (#98).
+  Backlog: weight variants (#72), launch-gate designs without a cached Tripo mesh (#131), the engine side of the
+  web contract (#132), factory casting reports → rules + regression cases (#133).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
