@@ -2,12 +2,15 @@
 
 usage: uv run python analysis/castability/karat_check.py [22]
 Compares out/<file>.json (the calibration run, no karat) with out_<K>k/<file>.json (calibrate.py --karat K) and
-prints a markdown table: verdict before/after and the SOFT_KARAT warnings per file. Exit 1 if any verdict moved."""
+prints a markdown table: verdict before/after and the SOFT_KARAT warnings per file (recomputed from the stored
+measurements). Exit 1 if any verdict moved."""
 import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'engine'))
+from castability import karat_warnings  # noqa: E402
 
 
 def main(k='22'):
@@ -18,7 +21,8 @@ def main(k='22'):
         if not b.exists() or f.name == 'summary.json':
             continue
         r0, r1 = json.loads(b.read_text()), json.loads(f.read_text())
-        w = r1.get('karat_warnings', [])
+        # recomputed from the stored measurements, so the table follows the current karat.py rules
+        w = karat_warnings(r1, int(k)) if 'checks' in r1 and 'thickness' in r1['checks'] else []
         soft = '; '.join(f"{x['part']} {x['measured_mm']:.2f} < {x['karat_minimum_mm']:.2f}" for x in w
                          if x['code'] == 'SOFT_KARAT')
         same = r0['verdict'] == r1['verdict']

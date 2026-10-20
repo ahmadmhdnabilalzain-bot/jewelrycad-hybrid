@@ -42,6 +42,7 @@ PARTS = {
     'engraving': (None, 'not_scaled'),
 }
 SOFT = (21, 22)
+TOL_MM = 0.005   # measurement resolution: a part within 5 µm of the karat minimum is at the minimum
 
 
 @lru_cache(maxsize=None)
@@ -149,7 +150,7 @@ def soft_karat_warnings(parts, karat):
         name = p.get('part')
         if name in PARTS and PARTS[name][1] != 'not_scaled' and k in SOFT and p.get('measured_mm') is not None:
             need = part_minimum(name, k)
-            if need is not None and p['measured_mm'] < need - 1e-9:
+            if need is not None and p['measured_mm'] < need - TOL_MM:
                 out.append({'code': 'SOFT_KARAT', 'part': name, 'measured_mm': round(float(p['measured_mm']), 3),
                             'karat': k, 'karat_minimum_mm': need, 'designer_floor_mm': part_floor(name),
                             'source': p.get('source'),
