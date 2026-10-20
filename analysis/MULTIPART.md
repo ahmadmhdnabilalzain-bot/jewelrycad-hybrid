@@ -1,3 +1,68 @@
 # Multi-part, articulated and paired pieces (#68)
 
-🔄 In progress (`engine/parts.py`). The report is filled in when the exit is met.
+Gap 2 of the complex benchmark (`analysis/COMPLEX_BENCHMARK.md`). Both of its DIFFERENT verdicts came from this
+gap: CB17 (a pair fused into one object, rigid tassels) and CB16 (drops fused into cups, an oversized ring bail,
+a 0.037 mm fusing gap). This report covers `engine/parts.py`, the bench run `tools/multipart_bench.py` and the
+workflow `multipart` (Ubicloud).
+
+**Answer in one paragraph.**
+RESULT_PARAGRAPH
+
+## 1. What the engine does now (`engine/parts.py`)
+
+| step | what | reuses |
+|---|---|---|
+| copies | `find_copies` finds the copies a photo shows (separate mask components, or a cut at the emptiest middle column when they touch); `crop_one_copy` crops ONE for Tripo; `split_copies` cuts a pair Tripo fused; the pair is mirrored (`earring.mirror_score`, copy when the piece is itself symmetric) | `judge.object_mask`, `earring.mirror_score` |
+| part graph | `DesignSpec.parts` (new field, validated, in the JSON schema and reading step 14): a tree of parts, each `sculpted` / `engineered` / `bought`, with its parent and joint (`jump_ring`, `interlock`, `hinge`, `pin`, `weld`, `post`, `bail`, `chain`) | `engine/design_spec.py`, `engine/understand.py` |
+| segment | `segment` cuts a fused AI mesh at thin necks: manifold3d slices → voxels → erode by 0.45 → label → each label's region cut from the ORIGINAL surface (the cut shows only at the necks); `reframe` turns the Tripo frame (front +X) into the engine frame (front +Z); a keep window from the reading drops what Tripo fused on (rigid tassels, cups, a ring bail) | manifold3d, scipy |
+| sculpted part | only the figurative part (a panther head) is kept from Tripo, scaled to the reading's anchor; its melted pavé is rebuilt by the rules (`pave_sculpted` → `surface_pave`) | `engine/surface_pave.py`, `engine/repair.py` |
+| engineered parts | `bar_link` (bezel bar with an inlay cell for onyx / lacquer), `pave_link` (slanted lozenge plate with pavé), `pave_drop` (pear plate with pavé, point up), `drop` (collet bezel drop), `clip_bail`, `cluster_link` (every stone in a GLBR-0020 basket, hinge leaves under the gallery), `hinged_line` (one link repeated to the ordered length + box clasp) | `seats.py` (seat cutters, beads, `_hex_layout`), `bracelet.basket`, `export._outline` |
+| joints | jump ring through two in-plane eyes (`hang`), eyes interlocked in place (`interlock`), hinge knuckles with the neighbour's knuckles cut out (`cluster_link`), post seat on the back (`post_on_back`), bail on a ring (`bail_above`) | `findings.jump_ring`, `findings.post_seat`, `findings.ear_post`, `findings.hinge_knuckles`, `findings.knuckle_clearance_cutter`, `findings.box_clasp` |
+| layout | `cast_groups` (single parts, and interlocked strands as one articulated casting), `layout_flat` (rows of `bracelet.layout_flat`, every casting on z = 0, ≥ 2 mm apart); bought rings, posts, clips, pins and chains go to the 3DM Findings layer and the spec sheet | `bracelet.layout_flat`, `export.deliver` |
+| judge | `judge_piece`: the rubric on the assembled hang AND on every distinct part type (`judge.aggregate_parts`); a MATCH needs both, and the geometry to agree (#96 rule): every part built, every casting watertight and castable, every joint ≥ 0.3, 0 fusing or touching pairs cast in place, silhouette ≥ 0.49 (the bench's lowest MATCH) | `engine/judge.py` |
+
+### The joint rule (CONVENTIONS §5: interlocked or hinged parts cast in place need ≥ 0.3)
+
+A jump ring through two in-plane eyes: the ring wire must clear each eye hole by 0.3, and the two eyes, one ring
+diameter apart, must clear each other by 0.3:
+
+    eye ID  = ring wire + 2 × (0.3 + 0.05)                      18k: 1.40 (eye wire 0.6, OD 2.6)
+    ring ID = eye ID + 2 × eye wire + 0.3 + 0.05 − ring wire     18k: 2.25 (wire 0.7, OD 3.65)
+
+Measured on every built joint: ring-to-eye 0.349, eye-to-eye 0.35, interlocked eyes 0.399, hinge knuckles 0.35
+(axial gap 0.35, radial cutter 0.35). The ring ID 2.25 is 0.15 above the designer's 2.1: two in-plane eyes need
+it for the 0.3 rule (noted on the spec sheet). Wires are karat-scaled (21k: ring 2.45 / 0.85, 22k: 2.55 / 0.90).
+The 0.05 margin covers facets: the rings and eyes are manifold3d revolves at 64 × 24 segments (chord error
+≈ 0.002 mm), which also made `min_gap` 20× faster than CadQuery's tessellation.
+
+## 2. The bench pieces
+
+The multi-part readings of the complex benchmark are CB10, CB16, CB17, CB18 and CB23
+(`analysis/bench_complex/readings.json`). The part graph of each is recorded as data in
+`analysis/multipart/part_readings.json` (read from the photos in `analysis/multipart/probe/`).
+
+RESULTS_TABLE
+
+PIECE_NOTES
+
+## 3. Cost
+
+- CB16, CB17, CB18: the cached `bench-complex-v1` GLBs, 0 credits. CB17's pair was ONE generation already; the
+  engine splits it and mirrors one copy.
+- CB10: never generated by the bench. One generation of the photo cropped to the cast part (the chain is bought):
+  **40 credits** (40 of the 120 allowed), stored in the Tripo cache (`8b02bdace56c`) and on release `multipart-v1`.
+- CB23: nothing to sculpt (the stones are the design), built fully engineered: 0 credits.
+
+## 4. Reproduce
+
+- Offline self-check: `cd engine && uv run python test_parts.py` (copies, the joint rule at 14–22k,
+  segmentation, the synthetic 3-link tassel + earring pair with castability `clearance` PASS and 0 fusing pairs,
+  the hinged line, the recorded part graphs as valid DesignSpecs).
+- Bench: edit `analysis/multipart/RUN` on a `claude/**` branch (line 1 the stages, e.g. `run`; line 2 optional
+  ids). One Ubicloud job per piece, then a report job that judges and commits `analysis/multipart/<id>/`
+  (report, castability JSON, judge sheets) and `results.md`; the cast STL / 3DM / spec sheets go to release
+  `multipart-v1` (`multipart_cast.zip`).
+
+## 5. What is not solved here
+
+RESIDUALS
