@@ -9,45 +9,45 @@
    "not_covered": 0
   },
   "recommend": {
-   "pass": 292,
+   "pass": 293,
    "fail": 0,
    "error": 0,
-   "not_run": 28,
+   "not_run": 27,
    "not_covered": 0
   },
   "build": {
    "pass": 300,
-   "fail": 19,
-   "error": 1,
+   "fail": 20,
+   "error": 0,
    "not_run": 0,
    "not_covered": 0
   },
   "repair": {
-   "pass": 316,
-   "fail": 3,
+   "pass": 320,
+   "fail": 0,
    "error": 0,
-   "not_run": 1,
+   "not_run": 0,
    "not_covered": 0
   },
   "castability": {
-   "pass": 318,
-   "fail": 1,
+   "pass": 282,
+   "fail": 38,
    "error": 0,
-   "not_run": 1,
+   "not_run": 0,
    "not_covered": 0
   },
   "render": {
-   "pass": 319,
+   "pass": 320,
    "fail": 0,
    "error": 0,
-   "not_run": 1,
+   "not_run": 0,
    "not_covered": 0
   },
   "judge": {
-   "pass": 261,
-   "fail": 58,
+   "pass": 259,
+   "fail": 61,
    "error": 0,
-   "not_run": 1,
+   "not_run": 0,
    "not_covered": 0
   }
  },
@@ -85,10 +85,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.886,
      "n": 44,
-     "fail": 0,
+     "fail": 5,
      "error": 0
     },
     "render": {
@@ -175,16 +175,16 @@
     },
     "repair": {
      "state": "pass",
-     "rate": 0.967,
-     "n": 30,
-     "fail": 1,
-     "error": 0
-    },
-    "castability": {
-     "state": "pass",
      "rate": 1.0,
      "n": 30,
      "fail": 0,
+     "error": 0
+    },
+    "castability": {
+     "state": "partial",
+     "rate": 0.867,
+     "n": 30,
+     "fail": 4,
      "error": 0
     },
     "render": {
@@ -258,7 +258,7 @@
     "recommend": {
      "state": "pass",
      "rate": 1.0,
-     "n": 11,
+     "n": 12,
      "fail": 0,
      "error": 0
     },
@@ -266,35 +266,35 @@
      "state": "partial",
      "rate": 0.833,
      "n": 12,
-     "fail": 1,
-     "error": 1
+     "fail": 2,
+     "error": 0
     },
     "repair": {
      "state": "pass",
      "rate": 1.0,
-     "n": 11,
+     "n": 12,
      "fail": 0,
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.833,
+     "n": 12,
+     "fail": 2,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 11,
+     "n": 12,
      "fail": 0,
      "error": 0
     },
     "judge": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.75,
+     "n": 12,
+     "fail": 3,
      "error": 0
     }
    }
@@ -333,9 +333,9 @@
     },
     "castability": {
      "state": "pass",
-     "rate": 1.0,
+     "rate": 0.964,
      "n": 28,
-     "fail": 0,
+     "fail": 1,
      "error": 0
     },
     "render": {
@@ -387,10 +387,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.778,
      "n": 27,
-     "fail": 0,
+     "fail": 6,
      "error": 0
     },
     "render": {
@@ -442,10 +442,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.919,
      "n": 62,
-     "fail": 0,
+     "fail": 5,
      "error": 0
     },
     "render": {
@@ -457,9 +457,9 @@
     },
     "judge": {
      "state": "partial",
-     "rate": 0.79,
+     "rate": 0.758,
      "n": 62,
-     "fail": 13,
+     "fail": 15,
      "error": 0
     }
    }
@@ -552,10 +552,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.933,
      "n": 15,
-     "fail": 0,
+     "fail": 1,
      "error": 0
     },
     "render": {
@@ -588,7 +588,7 @@
     "recommend": {
      "state": "pass",
      "rate": 1.0,
-     "n": 18,
+     "n": 19,
      "fail": 0,
      "error": 0
     },
@@ -596,35 +596,35 @@
      "state": "fail",
      "rate": 0.0,
      "n": 19,
-     "fail": 18,
-     "error": 1
+     "fail": 19,
+     "error": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.833,
-     "n": 18,
-     "fail": 3,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 19,
+     "fail": 0,
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 18,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.895,
+     "n": 19,
+     "fail": 2,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 18,
+     "n": 19,
      "fail": 0,
      "error": 0
     },
     "judge": {
      "state": "partial",
-     "rate": 0.889,
-     "n": 18,
-     "fail": 2,
+     "rate": 0.842,
+     "n": 19,
+     "fail": 3,
      "error": 0
     }
    }
@@ -662,10 +662,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.983,
+     "state": "partial",
+     "rate": 0.833,
      "n": 60,
-     "fail": 1,
+     "fail": 10,
      "error": 0
     },
     "render": {
@@ -717,10 +717,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.892,
      "n": 37,
-     "fail": 0,
+     "fail": 4,
      "error": 0
     },
     "render": {
@@ -772,10 +772,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.929,
      "n": 14,
-     "fail": 0,
+     "fail": 1,
      "error": 0
     },
     "render": {
@@ -964,10 +964,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.885,
      "n": 26,
-     "fail": 0,
+     "fail": 3,
      "error": 0
     },
     "render": {
@@ -1012,17 +1012,17 @@
      "error": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.913,
-     "n": 23,
-     "fail": 2,
-     "error": 0
-    },
-    "castability": {
      "state": "pass",
      "rate": 1.0,
      "n": 23,
      "fail": 0,
+     "error": 0
+    },
+    "castability": {
+     "state": "partial",
+     "rate": 0.913,
+     "n": 23,
+     "fail": 2,
      "error": 0
     },
     "render": {
@@ -1074,10 +1074,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.824,
      "n": 17,
-     "fail": 0,
+     "fail": 3,
      "error": 0
     },
     "render": {
@@ -1170,10 +1170,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.929,
      "n": 14,
-     "fail": 0,
+     "fail": 1,
      "error": 0
     },
     "render": {
@@ -1206,7 +1206,7 @@
     "recommend": {
      "state": "pass",
      "rate": 1.0,
-     "n": 11,
+     "n": 12,
      "fail": 0,
      "error": 0
     },
@@ -1214,35 +1214,35 @@
      "state": "partial",
      "rate": 0.833,
      "n": 12,
-     "fail": 1,
-     "error": 1
+     "fail": 2,
+     "error": 0
     },
     "repair": {
      "state": "pass",
      "rate": 1.0,
-     "n": 11,
+     "n": 12,
      "fail": 0,
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.833,
+     "n": 12,
+     "fail": 2,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 11,
+     "n": 12,
      "fail": 0,
      "error": 0
     },
     "judge": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
+     "state": "partial",
+     "rate": 0.75,
+     "n": 12,
+     "fail": 3,
      "error": 0
     }
    }
@@ -1274,16 +1274,16 @@
     },
     "repair": {
      "state": "pass",
-     "rate": 0.983,
-     "n": 58,
-     "fail": 1,
-     "error": 0
-    },
-    "castability": {
-     "state": "pass",
      "rate": 1.0,
      "n": 58,
      "fail": 0,
+     "error": 0
+    },
+    "castability": {
+     "state": "partial",
+     "rate": 0.914,
+     "n": 58,
+     "fail": 5,
      "error": 0
     },
     "render": {
@@ -1329,16 +1329,16 @@
     },
     "repair": {
      "state": "pass",
-     "rate": 0.992,
+     "rate": 1.0,
      "n": 236,
-     "fail": 2,
+     "fail": 0,
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.996,
+     "state": "partial",
+     "rate": 0.873,
      "n": 236,
-     "fail": 1,
+     "fail": 30,
      "error": 0
     },
     "render": {
@@ -1390,10 +1390,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.981,
+     "state": "partial",
+     "rate": 0.796,
      "n": 54,
-     "fail": 1,
+     "fail": 11,
      "error": 0
     },
     "render": {
@@ -1445,10 +1445,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.895,
      "n": 86,
-     "fail": 0,
+     "fail": 9,
      "error": 0
     },
     "render": {
@@ -1541,10 +1541,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.833,
      "n": 12,
-     "fail": 0,
+     "fail": 2,
      "error": 0
     },
     "render": {
@@ -1596,10 +1596,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.98,
+     "state": "partial",
+     "rate": 0.816,
      "n": 49,
-     "fail": 1,
+     "fail": 9,
      "error": 0
     },
     "render": {
@@ -1692,10 +1692,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
+     "state": "partial",
+     "rate": 0.895,
      "n": 57,
-     "fail": 0,
+     "fail": 6,
      "error": 0
     },
     "render": {
@@ -1747,10 +1747,10 @@
      "error": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.95,
+     "state": "partial",
+     "rate": 0.85,
      "n": 20,
-     "fail": 1,
+     "fail": 3,
      "error": 0
     },
     "render": {
@@ -1837,16 +1837,16 @@
     },
     "repair": {
      "state": "pass",
-     "rate": 0.967,
-     "n": 61,
-     "fail": 2,
-     "error": 0
-    },
-    "castability": {
-     "state": "pass",
      "rate": 1.0,
      "n": 61,
      "fail": 0,
+     "error": 0
+    },
+    "castability": {
+     "state": "partial",
+     "rate": 0.836,
+     "n": 61,
+     "fail": 10,
      "error": 0
     },
     "render": {
