@@ -13,89 +13,6 @@
   "follow_up": "filigree scroll / granulation builder (2D curves swept at 0.25-0.4 wire)",
   "pending": null
  },
- "finding.bail": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.846,
-    "n": 26,
-    "fail": 4,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0242 (piece.pendant+head.halo): gems_seated_ok",
-    "C0047 (piece.pendant+head.halo): gems_seated_ok",
-    "C0239 (piece.pendant+head.halo): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "finding.ear_post": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.833,
-    "n": 12,
-    "fail": 2,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0051 (piece.earring_stud+head.halo): gems_seated_ok",
-    "C0083 (piece.earring_stud+head.halo): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "finding.jump_ring": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.893,
-    "n": 28,
-    "fail": 3,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0251 (piece.pendant+head.halo): gems_seated_ok",
-    "C0076 (piece.pendant+head.halo): gems_seated_ok",
-    "C0269 (piece.pendant+head.halo): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "head.halo": {
-  "builder": "composed",
-  "stages": {
-   "build": {
-    "state": "fail",
-    "rate": 0.0,
-    "n": 19,
-    "fail": 19,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0242 (piece.pendant+finding.bail): gems_seated_ok",
-    "C0059 (piece.ring+shank.tapered): gems_seated_ok",
-    "C0251 (piece.pendant+finding.jump_ring): gems_seated_ok"
-   ]
-  },
-  "follow_up": "dedicated halo builder: lower melee ring with micro-prongs, 4 prongs on the centre",
-  "pending": null
- },
  "lattice.grid": {
   "builder": "missing",
   "stages": {},
@@ -108,27 +25,6 @@
   "stages": {},
   "examples": {},
   "follow_up": "pierced openwork from a 2D motif (photo silhouette \u2192 windows)",
-  "pending": null
- },
- "pave.cylindrical": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.824,
-    "n": 17,
-    "fail": 3,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0069 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0101 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0122 (piece.ring+shank.wide+head.halo): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
   "pending": null
  },
  "pave.freeform": {
@@ -157,89 +53,6 @@
   "follow_up": null,
   "pending": null
  },
- "piece.earring_stud": {
-  "builder": "composed",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.833,
-    "n": 12,
-    "fail": 2,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0051 (head.halo+finding.ear_post): gems_seated_ok",
-    "C0083 (head.halo+finding.ear_post): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "piece.pendant": {
-  "builder": "composed",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.87,
-    "n": 54,
-    "fail": 7,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0242 (head.halo+finding.bail): gems_seated_ok",
-    "C0251 (head.halo+finding.jump_ring): gems_seated_ok",
-    "C0076 (head.halo+finding.jump_ring): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "shank.classic": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.938,
-    "n": 80,
-    "fail": 5,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0319 (piece.ring+head.halo+shank.resize): gems_seated_ok",
-    "C0100 (piece.ring+head.halo+shank.resize): gems_seated_ok",
-    "C0069 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
- "shank.resize": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.933,
-    "n": 45,
-    "fail": 3,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0319 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0100 (piece.ring+shank.classic+head.halo): gems_seated_ok",
-    "C0042 (piece.ring+shank.wide+head.halo): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
-  "pending": null
- },
  "shank.split": {
   "builder": "missing",
   "stages": {},
@@ -252,27 +65,6 @@
   "stages": {},
   "examples": {},
   "follow_up": "twisted / rope / wire-bundle shank builder (GROUP_nonring ruled-rod bundle)",
-  "pending": null
- },
- "shank.wide": {
-  "builder": "built",
-  "stages": {
-   "build": {
-    "state": "partial",
-    "rate": 0.945,
-    "n": 55,
-    "fail": 3,
-    "error": 0
-   }
-  },
-  "examples": {
-   "build": [
-    "C0253 (piece.ring+head.halo): gems_seated_ok",
-    "C0042 (piece.ring+head.halo+shank.resize): gems_seated_ok",
-    "C0122 (piece.ring+head.halo+pave.cylindrical): gems_seated_ok"
-   ]
-  },
-  "follow_up": null,
   "pending": null
  },
  "texture.surface": {
