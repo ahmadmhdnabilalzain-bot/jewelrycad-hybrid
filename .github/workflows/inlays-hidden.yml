@@ -123,6 +123,33 @@ jobs:
           (cd "$WORK/eval" && zip -q -r ../inlays_hidden_eval.zip .)
           gh release upload "$RELEASE" "$WORK/inlays_hidden_eval.zip" "$WORK/eval/results.json" --clobber
 
+      - name: Publish the small outputs to branch data/inlays-hidden (never merged; read by the judging session)
+        if: always() && (env.STAGE == 'evaluate' || env.STAGE == 'generate')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -e
+          d=/tmp/data && rm -rf "$d"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$url" data/inlays-hidden >/dev/null; then
+            git clone -q --depth 1 -b data/inlays-hidden "$url" "$d"
+          else
+            git init -q -b data/inlays-hidden "$d" && git -C "$d" remote add origin "$url"
+          fi
+          mkdir -p "$d/$STAGE"
+          if [ "$STAGE" = generate ]; then
+            cp "$WORK"/tripo/*.json "$d/generate/" 2>/dev/null || true
+            for f in "$WORK"/tripo/*.png; do [ -e "$f" ] || continue
+              uv run python -c "import sys; from PIL import Image; im=Image.open(sys.argv[1]).convert('RGB'); im.thumbnail((512,512)); im.save(sys.argv[2], quality=85)" "$f" "$d/generate/$(basename "${f%.png}").jpg"; done
+          else
+            cp "$WORK"/eval/*.json "$d/evaluate/" 2>/dev/null || true
+            for f in "$WORK"/eval/*.jpg "$WORK"/eval/*.png; do [ -e "$f" ] || continue
+              uv run python -c "import sys; from PIL import Image; im=Image.open(sys.argv[1]).convert('RGB'); im.thumbnail((1600,1600)); im.save(sys.argv[2], quality=85)" "$f" "$d/evaluate/$(basename "${f%.*}").jpg"; done
+          fi
+          cd "$d" && git add -A && git -c user.name=inlays-hidden -c user.email=actions@github.com commit -qm "run $RUN_ID ($STAGE)" && git push -q origin data/inlays-hidden
+
       - name: Artifact (sheets and reports, for the judge)
         if: always() && env.STAGE == 'evaluate'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
