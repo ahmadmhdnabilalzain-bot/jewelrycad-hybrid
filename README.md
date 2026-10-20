@@ -145,6 +145,14 @@ live here. Nothing important exists only on someone's laptop.
     Synth judge 259 → 320/320.
   - Open bores now classify tension, bypass and cuff shanks; bangles no longer read as rings.
   - Still open: 2 laid-flat matched bracelets stay PARTIAL (mixed stone shapes are unresolved in point splats).
+- 🔄 **Stones, inlays and hidden sides** (#69, #75; PR #116, `analysis/INLAYS_HIDDEN_SIDES.md`):
+  - `engine/inlays.py`: eye and cabochon bezels, shaped prong seats, and champlevé cells 0.5 deep with walls
+    ≥ 0.45. They come from the photo + DesignSpec; the inlay material goes on the 3DM `Inlays` layer.
+  - `engine/hidden_sides.py`: a coverage map, a convention shank for hidden or missing shanks, bilateral mirror
+    completion, and multiview fusion. Everything inferred is marked so.
+  - `engine/photo_map.py`: the photo-matched pose, with roll searched to ±90°.
+  - Bench: holders are correct on 4 of 8 stone/inlay pieces; off-angle photos 4/5 MATCH (CB08 shank inferred);
+    castability never regresses. 180 credits.
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.

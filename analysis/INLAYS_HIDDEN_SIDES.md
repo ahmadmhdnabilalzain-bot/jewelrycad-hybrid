@@ -3,7 +3,131 @@
 Agent `gap-inlays-hidden`. Cloud only: Ubicloud workflow `inlays-hidden` and this cloud session. The blind
 holdout was never touched.
 
-<!-- RESULTS -->
+## Answer
+
+### #69: stones and inlays
+**Holders are now cut from the photo and the DesignSpec.** Bezel cups for the eyes and cabochons, shaped prong
+seats for pear eyes, and recessed champlevé cells for the enamel.
+
+| Bench pieces with eyes, cabochons or inlays (8) | Result |
+|---|---|
+| CB01, CB04, CB05, CB16 | **Correct holders** |
+| CB03, CB21 | Partly correct: the first eye is right |
+| CB13, CB17 | Not correct |
+
+**The exit is not met on four pieces:**
+- CB03: second eye and nose misplaced
+- CB13: the groove is not a continuous ring
+- CB17: a fused pair defeats the pose
+- CB21: nose missing
+
+**Castability never regresses.** All 15 design/route runs go WARN → WARN, and every output is watertight.
+
+### #75: hidden sides
+**The off-angle photos give complete pieces.** Of the 5 off-angle photos, the judge rates 4 MATCH: CB04, CB05,
+CB08, CB09. CB06 is PARTIAL: melted pavé, and its shank is the AI's own.
+
+**CB08 is the clear case for the convention.** The AI's invented scoop became a closed D-section signet shank
+under the face, marked inferred.
+
+**Two bench failures were artefacts of the old judge sheet**, not of the mesh. The sheet's photo-matched view
+came from a ±40° roll bank, and in it CB05's tiger head read as a rosette and CB09's left leaf looked lost. Seen
+from `photo_map`'s pose, the single-image meshes already have a tiger profile and both leaves.
+
+**Single image versus multiview.** On CB05 and CB09 multiview fits the photo slightly worse (photo IoU 0.947 vs
+0.954 on CB05, 0.947 vs 0.953 on CB09) and adds a leaf the photo does not show (CB09). So single image stays
+the route, as `analysis/multiview/MULTIVIEW_RESULTS.md` found. `fuse_views` found no part worth taking from the
+multiview meshes (0 kept on both).
+
+### Credits
+**180 of the 200 allowed, in 6 paid tasks, all cached.**
+- CB04 and CB06 single image: 40 each
+- CB05 and CB09 multiview: 10 + 40 each
+
+The record is in `ledger.json` on release `inlays-hidden-v1`.
+
+## Synthetic acceptance (#69, #75)
+
+| Check | Target | Result |
+|---|---|---|
+| Dome with 2 planted Ø3 cabochon eyes (lumps), seen at a 3/4 angle: seat position error | ≤ 0.2 mm | **0.047 / 0.048 mm**. Snapped to 3.0 mm; bezel wall 0.517 (emerald: fragile ×1.15); never cast in place (bezel) |
+| Black stripes (raised ridges, two planted 0.3 apart): floor depth below the surrounding level | 0.3–0.5 (KB 0.5–0.7) | **0.50 mm on all 36 cell pieces** |
+| Wall between cells | ≥ 0.45 (KB `cell_wall`) | **≥ 1.13 mm**. The 0.3 gap is widened, never left as a sliver |
+| One watertight body; 3DM layers | – | ✅. Gems on **Stones**, 4 enamel fills on **Inlays** (23 mm², 11.1 mm³) |
+| Castability (synthetic piece, `tools/inlays_hidden.py evaluate`) | no regression | WARN (flow) → WARN (flow); thickness passes |
+| Signet from the top over a thin invented shank | convention shank, ID kept | `wide` **4.01 × 1.60** at the bottom, ID **17.30**, one body |
+| Signet face over an open scoop (no finger hole, like CB08) | a shank is inferred | Closed shank under the face. Axis chosen by the photo; ID from the face proportions |
+| Bilateral head, far ear lost | ear restored | **1.38 → 0.00 mm** |
+| Ring whose shank the photo shows | left alone | unchanged (arc seen 1.0) |
+
+## Bench results (workflow run 39484098885, cached meshes, no credits)
+
+Notes on the table:
+- **Details and verdict:** bench-complex-v1 judgment (rubric v2) → this run's judgment (rubric v3; the engine's
+  rubric verdict in brackets). Judgments are in `analysis/inlays_hidden/judgments.json`.
+- **Castability:** `engine/castability.py`, before → after.
+- **Grams:** 18k yellow at the nominal scale.
+- **Photo IoU:** the outline at `photo_map`'s pose.
+
+| Run | View | Holders | Inlay cells | Inferred | Details | Verdict | Castability | g 18k | Photo IoU |
+|---|---|---|---|---|---|---|---|---|---|
+| CB01-single | three_quarter | eye marquise 1.6×1.3 bezel; accent cabochon 4.0×2.0 bezel; eye marquise 1.6×1.3 bezel (mirrored) | – | – | 2 → 3 | partial → match (match) | WARN → WARN | 13.8 → 13.6 | 0.9749 → 0.9749 |
+| CB03-single | three_quarter | eye round 0.9×0.9 bezel; eye round 0.8×0.8 bezel; accent round 0.8×0.8 bezel | – | – | 3 → 3 | match → partial (match) | WARN → WARN | 8.89 → 8.88 | 0.9695 → 0.9675 |
+| CB04-single | front | eye round 1.4×1.4 bezel; eye round 1.3×1.3 bezel; eye round 0.8×0.8 bezel | – | – | – → 3 | – → match (match) | WARN → WARN | 10.82 → 10.78 | 0.9488 → 0.9492 |
+| CB05-fused | side | centre cabochon 3.0×3.0 bezel; eye round 1.0×1.0 bezel | enamel 17 cells, 18.2 mm², 0.5 deep | – | – → – | – → – (–) | WARN → WARN | 17.06 → 16.74 | 0.9539 → 0.9466 |
+| CB05-multiview | side | centre cabochon 3.0×3.0 bezel; eye round 1.0×1.0 bezel | enamel 19 cells, 24.9 mm², 0.5 deep | – | – → 3 | – → match (match) | WARN → WARN | 18.28 → 17.81 | 0.9466 → 0.9423 |
+| CB05-single | side | centre cabochon 3.0×3.0 bezel; eye round 1.0×1.0 bezel | enamel 14 cells, 15.5 mm², 0.5 deep | – | 2 → 3 | partial → match (match) | WARN → WARN | 17.06 → 16.76 | 0.9539 → 0.9466 |
+| CB06-single | top | – | – | – | – → 2 | – → partial (partial) | WARN → WARN | 20.82 → 20.82 | 0.9476 → 0.9476 |
+| CB08-single | top | – | – | face without a shank → convention shank under it (ID 20.0, d) | 3 → 3 | match → match (match) | WARN → WARN | 13.88 → 21.82 | 0.9418 → 0.9291 |
+| CB09-fused | front | – | – | – | – → – | – → – (–) | WARN → WARN | 11.57 → 11.57 | 0.9526 → 0.9527 |
+| CB09-multiview | front | – | – | – | – → 3 | – → match (match) | WARN → WARN | 8.91 → 8.91 | 0.9473 → 0.9473 |
+| CB09-single | front | – | – | – | 2 → 3 | partial → match (match) | WARN → WARN | 11.57 → 11.57 | 0.9526 → 0.9526 |
+| CB13-single | three_quarter | – | enamel 7 cells, 11.0 mm², 0.5 deep | – | 2 → 2 | partial → partial (partial) | WARN → WARN | 13.85 → 13.66 | 0.9481 → 0.9482 |
+| CB16-single | front | eye pear 3.2×3.0 prong; eye pear 3.1×1.2 prong | – | – | 1 → 3 | different → match (match) | WARN → WARN | 62.33 → 62.12 | 0.9407 → 0.9407 |
+| CB17-single | three_quarter | eye pear 0.9×0.6 bezel | onyx 3 cells, 1.6 mm², 0.8 deep | – | 1 → 1 | different → different (different) | WARN → WARN | 18.64 → 18.61 | 0.3923 → 0.3919 |
+| CB21-single | three_quarter | eye pear 1.0×1.0 bezel | – | – | 2 → 3 | match → partial (match) | WARN → WARN | 57.81 → 57.8 | 0.8983 → 0.8985 |
+
+### What each piece shows (close-ups, `*_detail.jpg` on branch `data/inlays-hidden`)
+
+**#69**
+
+| Piece | Expected (reading) | What was built | Status |
+|---|---|---|---|
+| CB01 | 2 marquise eyes, onyx nose cabochon | Both eye bezels (the far one mirrored across the ring's plane, as the photo also shows) and the nose bezel | ✅ |
+| CB03 | 2 sapphire eyes, black nose | The visible eye's bezel is right. The second "eye" and the nose landed on a glint and a dark facet of the spikes | ❌ misplaced |
+| CB04 | 4 emerald eyes (two lions) | 3 eye bezels; the 4th eye is hidden | ✅ |
+| CB05 | emerald cabochon in a collet, 2 eyes, enamel stripes | Cabochon cup (3.0, undersized vs ≈ 5), the visible eye's bezel, 14–19 recessed stripe cells 0.5 deep. The far eye is hidden (reading symmetry none); the diamond halo is #67's | ✅ (cabochon size ↓) |
+| CB13 | enamel groove around the table | 7 cells, 11 mm², but in fragments, and some in the shoulder shadows | ❌ not continuous |
+| CB16 | 2 pear emerald eyes in prongs | Both, in shaped seats with prongs at the points and shoulders | ✅ |
+| CB17 | pear eyes, onyx/lacquer links (pair) | The pair is fused into one object (pose IoU 0.39): one eye, lacquer misread | ❌ needs the pair split first |
+| CB21 | 2 pear eyes, onyx nose | The visible eye's bezel; the nose was not found | ❌ nose missing |
+
+**#75**
+
+| Piece | Hidden | What the engine did | Judge |
+|---|---|---|---|
+| CB04 (near vertical) | bypass shank | The AI's bypass is kept: an open shank is the design, not a convention | MATCH |
+| CB05 (side) | far side | Nothing to infer: the body-as-shank is visible (the photo arc test). The tiger profile is in the single-image mesh | MATCH |
+| CB06 (top) | shank | No finger hole could be fitted without cutting the figure: the AI's thin loop shank is kept | PARTIAL (pavé, shank not convention) |
+| CB08 (top) | shank | Face without a shank → closed `wide` D-section shank (4.0 × 1.6 → face width × 2.4) under it. ID from the face (20, clamped; the order sets it); +7.9 g, back not hollowed | MATCH |
+| CB09 (front) | leaf, back petals | Both leaves already in the single-image mesh; multiview adds a third. Single kept | MATCH |
+
+## Limits and follow-ups
+
+- **Small dark features on textured metal:** spikes, pavé facets and shoulder shadows are still read as stones
+  or enamel sometimes (CB03 nose, CB13 shoulders). The colour classes need a texture/shadow test, or the
+  vision reading's stone positions.
+- **Continuous thin grooves** (CB13) come out fragmented. A groove should be fitted as one closed band and cut
+  at the champlevé numbers.
+- **Pairs fused into one object** (CB17) defeat the pose. They need the pair split (#71/#78) before stones and
+  inlays.
+- **Cabochon size** comes from the AI lump; on CB05 the lump is the rosette's top, so the cup is undersized.
+- **The CB08 shank adds 7.9 g.** CONVENTIONS hollows signets from the back; that is the lightening module's
+  job (#41).
+- **The judge's own photo-matched view** (`tools/bench_complex.judge_sheet`, `judge.silhouette_match`) limits
+  roll to ±40°. Side and top photos then show a misleading view; `photo_map` searches ±90° and refines at the
+  photo's resolution. Moving the judge sheet to `photo_map`'s pose is a small follow-up for the judge.
+
 
 ## How it works
 
