@@ -176,6 +176,9 @@ AI quality:
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
   variations; approve the renders; pay; download the STL, 3DM and spec sheet.
 - Stripe at $20 per design. Packaging of variations and renders to be decided: included vs add-on.
+- Before launch (deferred by the founder until the engine works):
+  - brand/iconic-design flag with a logged user acknowledgment (never a refusal)
+  - Terms of Service, Privacy Policy, and IP and takedown policy, reviewed by a lawyer
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
