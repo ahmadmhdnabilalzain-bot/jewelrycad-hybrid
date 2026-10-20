@@ -195,6 +195,9 @@ AI quality:
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
+- **Status:** the app is in `web/` (flow, Stripe test mode, Vercel Blob, Playwright smoke tests in CI). It talks
+  to the engine through `web/ENGINE_CONTRACT.md` (`job.yml` inputs and callbacks) and runs a mock engine until then.
+  Deployment steps and secrets: `web/ENV.md`.
 - **Exit:** a stranger completes a paid order and receives files that pass every castability check.
 
 ### Phase 6: castability without a test factory (founder decision 2026-10-20: no test factory is available)
