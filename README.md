@@ -20,6 +20,7 @@ live here. Nothing important exists only on someone's laptop.
 | Phase 0: how good Tripo really is (scored blind) | [`analysis/PHASE0_RESULTS.md`](analysis/PHASE0_RESULTS.md) |
 | The sealed blind-test set and its protocol | [`analysis/BLIND_HOLDOUT.md`](analysis/BLIND_HOLDOUT.md) |
 | Gold for factories worldwide: 22k/21k/18k/14k alloys, per-karat minimums, hallmarks, printers, file requirements | [`knowledge/expert/gold_production/`](knowledge/expert/gold_production/) |
+| The web app (Phase 5): run, deploy, secrets, engine contract | [`web/README.md`](web/README.md), [`web/ENV.md`](web/ENV.md), [`web/ENGINE_CONTRACT.md`](web/ENGINE_CONTRACT.md) |
 | Raw per-group measurements | `analysis/A1_…` to `analysis/E_…` / `notes.md` |
 
 ## How the engine works (target design)
@@ -47,6 +48,8 @@ live here. Nothing important exists only on someone's laptop.
   - Done: all 7 generated (v3.1, Ultra geometry, 40 credits each).
   - Done: scored against the revealed designer STLs (see `analysis/PHASE0_RESULTS.md`).
 - ⏳ **Phase 1** (repair, exact shank, seats, 3DM export) has not started.
+- 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
+  smoke tests in CI; it switches to the real engine when `job.yml` lands and the keys in `web/ENV.md` are pasted.
 
 ## Where everything is
 
