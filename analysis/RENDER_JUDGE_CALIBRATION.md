@@ -92,9 +92,9 @@ images; the pre-check now rejects all 4.
 - **Clipped highlights** can only be measured with an alpha channel. On a flat white image, blown metal merges
   into the background mask. The renderer's PNGs are RGBA, so the check works on real renders; on these
   composited calibration images it reads 0.
-- **Gem containment** needs gem and metal masks from the renderer. `render/scene.py` does not write
-  object-index passes yet, so this is the next renderer step. Floating gems are already caught by the vision
-  rubric (4/4 here).
+- **Gem containment** needs gem and metal masks. Since #162, `render.object_masks` projects them from the posed
+  meshes, and a gem that touches the metal counts as held (a crown above its claws is not inside the filled
+  silhouette). Floating gems are also caught by the vision rubric (4/4 here).
 
 ## Exit run: 5 complex gold designs (`renders-gold-v1`)
 
@@ -134,6 +134,40 @@ vision judge finds three faults that the metrics cannot see:
 
 **`render_04` of the pendant was offered to the customer by `render_job` today. With this judge it would not be.**
 
+## Renderer fixes and re-judging (#162)
+
+Root causes found by look-dev with Blender 5.1.2:
+
+| Fault (round 1) | Root cause | Fix |
+|---|---|---|
+| pale beige/khaki gold on smooth forms (earring, panther flank) | the yellow-gold base colour was a cream (0.94, 0.81, 0.57) much paler than the alloy; textured pieces only looked right because interreflection deepened it | colour (0.97, 0.81, 0.45): the 18k alloy's saturation (blue/red 0.46) with green/red 0.835 |
+| near-black flat faces (pendant bit) | they mirror the low dark flag (`card_low`) whole | `card_low` mid-grey (level 0.15); a bright card around the camera |
+| jagged dark mark (pendant head band) | a hard flag edge mirrored by tessellated normals | wider flags with soft edges (`render/scene.py`) |
+| seam line (dragon front) | geometry: the textured outer shell of `dragon.stl` is open along the front, the inner body shows through | none in the renderer (the cast mesh is not changed) |
+
+Round 2 used the alloy F0 itself (0.99, 0.78, 0.44). It fixed the smooth forms, but the textured 18k mermaid turned
+peach-pink, because deep texture compounds the low green/red over several bounces. That is a wrong metal for the
+order, so round 2 was not scored, and the colour moved to the value above.
+
+**Round 3** (render.yml run 39468403912, `renders-gold-v1`). The 20 views were judged blind with shuffled ids
+(`calibrate.py exit --round 3`, keys `E3_xx`, `exit3_key.json`):
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | the hero passes vision but its sharpness is 0.121, under the calibrated floor 0.1287 (the soft flag edges lowered the strongest gradients on the smooth flank); low_hero: an olive flank between highlights |
+| dragon signet | 21k yellow | C A C C | **CATALOGUE** | the front seam (geometry) |
+| key pendant 12#10010P | 21k yellow | C C C A | **CATALOGUE** | side view: the bit faces are dull olive-gold, no longer black; the head band reflection still has a wavy edge at full size |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | none |
+
+**Round 3: 4/5** (round 1: 2/5). The panther hero's sharpness depends on how it is measured. Flattened on
+white, as the calibration's designer renders are (`calibrate.py`), it is 0.121. As the RGBA PNG that `render_job`
+judges, it is 0.135: the alpha mask keeps the near-white highlight edges that thresholding against the white
+background drops. The like-for-like number is the on-white one, so the exit uses it. The renderer gate is
+therefore slightly more lenient than the calibration on sharpness; that is a follow-up. Round 1's panther hero was
+0.123 on white, so the shortfall predates the #162 changes. The calibration still holds after the judge changes: 18/18 positives
+CATALOGUE, 0/36 negatives at CATALOGUE.
+
 ## How the engine should use it
 
 ```python
@@ -143,8 +177,9 @@ v = RJ.judge_render(png_path, vj, ranges=RD.judge_ranges(metal_key)[0], gem_mask
 design = RJ.design_render_verdict([v1, v2, ...])  # offer only non-REJECT views; CATALOGUE is the approval bar
 ```
 
-Next steps:
-- wire `judge_render` into `render.render_job`'s gate;
-- add object-index passes, so gem containment runs;
-- fix the three lighting and shading faults above;
-- re-judge the 5 exit designs.
+`render.render_job` does this itself since #162. Every view goes through `render_judge.judge_render`:
+- gem and metal masks come from the posed meshes (`render.object_masks`, the same camera as Blender), so gem
+  containment runs whenever the piece has stones;
+- a REJECT view is never offered;
+- with a vision provider (`vision=` or `$JOB_RENDER_VISION`: a recorded-judgments JSON, or `anthropic` at launch)
+  only CATALOGUE views count.
