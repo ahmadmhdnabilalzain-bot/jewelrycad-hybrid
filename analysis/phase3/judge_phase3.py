@@ -28,7 +28,9 @@ SEED = 20261022
 
 
 def metal_stl(job_dir: Path) -> Path:
-    return next(job_dir.glob("*_metal.stl"))
+    """The delivered cast-metal STL, as named in the job report (export's factory naming)."""
+    rep = json.loads((job_dir / "job_report.json").read_text())
+    return job_dir / rep["output"]["files"]["stl"]
 
 
 def stage_sheets(a):

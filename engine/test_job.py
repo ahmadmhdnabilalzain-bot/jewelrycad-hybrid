@@ -182,13 +182,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['render']['status'] == 'stub' and 'STUB' in s['render']['report']['stub']
     assert all(s[k]['status'] == 'ok' for k in s if k != 'render'), {k: (v['status'], v['report']) for k, v in s.items()}
     sh = s['shank']['report']
-    assert abs(sh['id_measured_mm'] - ID7) < 0.05 and s['shank']['verdict'] == 'pass' and sh['mode'] == 'rebuild'
-    assert sh['head_measure'] == 'width' and 0.7 <= sh['head_scale'] <= 1.15 and sh['bodies'] == 1, sh
-    assert ('make_shank', round(ID7, 3), 1.6) in CALLS
+    assert abs(sh['id_measured_mm'] - ID7) < 0.05 and s['shank']['verdict'] == 'pass' and sh['mode'] == 'fit'
+    assert sh['volume_mm3'] < sh['volume_ai_mm3'] and 0.55 <= sh['kt_min'] < 1 and sh['width_fitted'], sh
     assert s['canonicalise']['report']['id_after_scale_mm'] == round(ID7, 4)
     assert s['stone_options']['report']['chosen'] == 'cz' and 'diamond_natural' in s['stone_options']['report']['offered']
     assert s['seats']['report']['gems_placed'] == 1 and s['seats']['report']['watertight']
-    assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head apex'
+    assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
     assert s['lighten']['report']['version'] == 'lightest'
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
     assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]
@@ -211,6 +210,14 @@ with tempfile.TemporaryDirectory() as tmp:
     r, s = check_report(d)
     assert ('tripo', 'preprocessed.png', 40) in CALLS and not s['image_to_3d']['report']['reused']
     assert abs(s['shank']['report']['id_measured_mm'] - 18.0) < 0.05 and r['order']['karat'] == '22k'
+
+    # 2b. shank mode 'rebuild': an exact band (shank.make_shank) + the AI head, one body, exact ID
+    CALLS.clear()
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job2b', glb=glb, spec_key='T1', shank_mode='rebuild')
+    r, s = check_report(d)
+    sh = s['shank']['report']
+    assert sh['mode'] == 'rebuild' and sh['bodies'] == 1 and abs(sh['id_measured_mm'] - ID7) < 0.05, sh
+    assert sh['head_measure'] == 'width' and 0.7 <= sh['head_scale'] <= 1.15 and ('make_shank', round(ID7, 3), 1.6) in CALLS
 
     # 3. the Tripo budget: a refused generation fails the job, and the report says why
     def broke(*a):

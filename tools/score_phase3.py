@@ -43,7 +43,7 @@ def volume(mesh):
 def score_one(h, job_dir, vision):
     import shank
     rep = json.loads((job_dir / 'job_report.json').read_text())
-    ours = trimesh.load(next(job_dir.glob('*_metal.stl')), force='mesh')
+    ours = trimesh.load(job_dir / rep['output']['files']['stl'], force='mesh')
     target = S0.load_target(S0.TARGET[h])
     ordered = rep['order']['target_id_mm']
     id_ours, id_target = float(shank.measure_id(ours)), float(shank.measure_id(target))
