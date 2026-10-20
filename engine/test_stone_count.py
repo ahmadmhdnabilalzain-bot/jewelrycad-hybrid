@@ -153,6 +153,29 @@ def test_counted_grid_wins_over_misread_field():
     assert U.parse_spec(_ring([prong])).stones[0].count == 7
 
 
+def test_blind_v6_round_large_fields():
+    """Round v6 (#173, UNDERSTANDING_CALIBRATION.md §13): 16 fresh pavé pieces read under rubric v6 before the sealed
+    list was opened. Done-criterion: fields above 20 within ±20 % in >= 80 % of cases, no exit regression."""
+    import json
+    here = U.READINGS.parent
+    p = U.RecordedProvider(here / "readings_v6.json")
+    sealed = json.loads((here / "blind_v6_cases.json").read_text())["cases"]
+    assert sorted(p.keys()) == sorted(c["id"] for c in sealed) and len(sealed) == 16
+    for r in (4, 5):
+        old = {c["seed"] for c in json.loads((here / f"blind_v{r}_cases.json").read_text())["cases"]}
+        assert not old & {c["seed"] for c in sealed}
+    res = json.loads((here / "results_v6.json").read_text())
+    rows, s = res["rows"], res["summary"]
+    for k, r in rows.items():  # the scored count is what the engine parses from the recorded reading today
+        assert p.read(key=k).stone_count == r["stones"][0], k
+        assert D.validate(p.read(key=k)) == [], k
+    big = [r for r in rows.values() if not r["count_scored"]]
+    assert s["count_gt20"] == {"ok": sum(r["count_ok"] for r in big), "n": len(big)}
+    assert s["count_gt20"]["ok"] >= 0.8 * s["count_gt20"]["n"] and s["count_gt20"]["n"] >= 10
+    assert s["piece"]["ok"] == s["piece"]["n"] and s["count_le20"]["ok"] == s["count_le20"]["n"]
+    assert s["setting"]["ok"] / s["setting"]["n"] >= 0.9
+
+
 def test_validation_and_schema():
     g = {"role": "melee", "shape": "round", "count": 10, "arrangement": "pave_field", "setting": "pave",
          "size_rel": 0.06, "field_rel": [0.5, 0.3, 1.5]}
