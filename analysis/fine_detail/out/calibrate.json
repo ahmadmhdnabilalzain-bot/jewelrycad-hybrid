@@ -171,19 +171,19 @@
   },
   "rebuilt": {
    "stroke": {
-    "area_mm2": 15.947,
-    "components": 12,
+    "area_mm2": 14.634,
+    "components": 18,
     "stroke_width_mm": {
      "p5": 0.125,
      "p50": 0.325
     },
-    "thin_fraction_below_0.25": 0.0363,
-    "web_area_below_0.35_mm2": 1.829
+    "thin_fraction_below_0.25": 0.0319,
+    "web_area_below_0.35_mm2": 1.321
    },
    "mode": "relief",
    "depth_mm": {
-    "p10": 0.095,
-    "p50": 0.2,
+    "p10": 0.1,
+    "p50": 0.15,
     "max": 0.3
    }
   },
@@ -193,11 +193,11 @@
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "web_inside_letters_mm": 0.192,
-     "spacing_shift_mm": 1.124,
+     "web_inside_letters_mm": -0.043,
+     "spacing_shift_mm": 1.3,
      "mode": "relief",
-     "depth_mm": 0.192,
-     "rings": 7
+     "depth_mm": 0.15,
+     "rings": 11
     },
     {
      "kind": "lettering",
@@ -224,26 +224,26 @@
     {
      "text": "WINTER",
      "kind": "line",
-     "cx": 2.763,
-     "cy": 0.852,
+     "cx": 2.899,
+     "cy": 0.741,
      "r": 0.0,
-     "theta_deg": -91.08,
-     "height": 1.133,
+     "theta_deg": -88.86,
+     "height": 0.664,
      "side": "outer",
-     "tracking": 0.097,
+     "tracking": 0.163,
      "font": {
       "family": "DejaVu Serif",
       "weight": "bold"
      },
      "stroke": 0.25,
-     "score": 0.474,
+     "score": 0.435,
      "offsets": [
-      -0.706,
-      -0.177,
-      0.083,
-      0.154,
-      0.419,
-      0.226
+      -0.653,
+      -0.383,
+      -0.128,
+      0.132,
+      0.387,
+      0.647
      ]
     },
     {
@@ -269,6 +269,28 @@
       0.116
      ]
     }
+   ],
+   "fit_words": [
+    {
+     "free_heights": [
+      1.133,
+      0.664
+     ],
+     "free_scores": [
+      0.474,
+      0.438
+     ],
+     "shared_height": 0.664,
+     "candidates": {
+      "1.133": 3.52,
+      "0.664": 4.363,
+      "0.945": 3.936
+     },
+     "scores": [
+      0.435,
+      0.438
+     ]
+    }
    ]
   },
   "pose": {
@@ -285,9 +307,9 @@
    "iou": 0.9448
   },
   "photo_px_per_mm": 22.94,
-  "mask_iou": 0.337,
-  "precision_0.15": 0.831,
-  "recall_0.15": 0.779,
+  "mask_iou": 0.342,
+  "precision_0.15": 0.865,
+  "recall_0.15": 0.772,
   "melted_detail_left": {
    "area_mm2": 18.329,
    "components": 6,
@@ -304,12 +326,12 @@
     "expected": "WINTER",
     "ok": true,
     "glyph_iou": [
-     0.359,
-     0.973,
-     0.775,
-     0.719,
-     0.749,
-     0.744
+     0.895,
+     0.977,
+     0.97,
+     0.974,
+     0.967,
+     0.953
     ]
    },
    {
@@ -317,25 +339,25 @@
     "expected": "FELL",
     "ok": true,
     "glyph_iou": [
-     0.954,
-     0.928,
-     0.735,
-     0.757
+     0.978,
+     0.963,
+     0.762,
+     0.864
     ]
    }
   ],
   "read_designer_with_layout": [
    {
-    "read": "?N???W",
+    "read": "MA????",
     "expected": "WINTER",
     "ok": false,
     "glyph_iou": [
-     0.229,
-     0.378,
-     0.296,
-     0.282,
-     0.264,
-     0.359
+     0.441,
+     0.483,
+     0.284,
+     0.277,
+     0.341,
+     0.33
     ]
    },
    {
@@ -398,19 +420,19 @@
    "summary": {
     "bodies": 9,
     "thickness": {
-     "p5_mm": 0.271,
-     "p50_mm": 1.599,
+     "p5_mm": 0.285,
+     "p50_mm": 1.6,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
      "n_porosity_risk": 0,
      "n_severe": 0,
-     "n_suggested_sprues": 18
+     "n_suggested_sprues": 17
     },
     "print": {
      "reasons": [
-      "31 debris triangles/fragments dropped"
+      "27 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -422,7 +444,7 @@
     "grams_18k_yellow_nominal": 15.47
    }
   },
-  "seconds": 246.1
+  "seconds": 282.3
  },
  "CB13": {
   "id": "CB13",
