@@ -1,0 +1,278 @@
+"""Run: uv run python engine/test_render.py (offline: scene config, posing, gem facets, camera and light math).
+The real Cycles render at the end runs only when Blender (bpy wheel or binary) is available; otherwise skipped."""
+import json
+import math
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).parent))
+import render as R
+from export import Stone
+
+# --- synthetic pieces in the export convention -------------------------------------------------------
+# US 7 band (ID 17.32), finger axis Y, a bar on top (+Z) with 3 round stones
+r_in = 17.32 / 2
+band = trimesh.creation.annulus(r_min=r_in, r_max=r_in + 1.7, height=2.8, sections=128)
+band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+bar = trimesh.creation.box([9.0, 2.8, 1.2])
+bar.apply_translation([0, 0, r_in + 1.5])
+ring = trimesh.util.concatenate([band, bar])
+stones = [Stone("round", (1.5,), (x, 0, r_in + 2.1 + 0.03), (0, 0, 1), "bead") for x in (-1.9, 0, 1.9)]
+stones.append(Stone("oval", (3.0, 2.0), (0, 0, r_in + 3.0), (0, 0, 1), "prong", (1, 0, 0), "ruby"))
+
+# kind detection
+assert R.piece_kind(ring) == "ring", R.piece_kind(ring)
+bangle = trimesh.creation.annulus(r_min=30, r_max=33, height=6, sections=128)  # flat in XY, 66 mm
+assert R.piece_kind(bangle) == "bracelet"
+pend = trimesh.creation.box([9, 25, 3])  # lies flat, long axis Y (bail towards +Y)
+assert R.piece_kind(pend) == "pendant"
+
+# --- pose: rings keep the export convention, rest on the floor, centred ---------------------------------
+M = R.pose_matrix(ring, "ring")
+assert np.allclose(M[:3, :3], np.eye(3)), M
+posed = ring.copy().apply_transform(M)
+assert abs(posed.bounds[0, 2]) < 1e-9 and np.allclose(posed.bounds.mean(0)[:2], 0, atol=1e-9)
+# the same ring in a random pose (an AI mesh) is brought back: finger axis → Y, head → +Z
+rot = trimesh.transformations.random_rotation_matrix(np.random.default_rng(3).random(3))
+tilted = ring.copy().apply_transform(rot)
+back = tilted.copy().apply_transform(R.pose_matrix(tilted, "ring"))
+ext = back.extents
+assert ext[1] < 0.5 * ext[0] and ext[1] < 0.5 * ext[2], ext  # finger axis along Y (thin)
+assert back.vertices[:, 2].max() - back.bounds[0, 2] > 21, back.bounds  # bar on top: tallest along +Z
+Rt = R.pose_matrix(tilted, "ring")[:3, :3] @ rot[:3, :3]  # file → render, through the random pose
+assert Rt[2, 2] > math.cos(math.radians(12)), Rt  # head (+Z) within 12° (the judge's 5° head bins, smoothed)
+assert abs(Rt[1, 1]) > math.cos(math.radians(12)), Rt  # finger axis back on Y
+# bracelet stays flat; pendant stands up with its face to the camera and the +Y end on top
+Mb = R.pose_matrix(bangle, "bracelet")
+assert np.isclose(abs(Mb[2, 2]), 1)
+Mp = R.pose_matrix(pend, "pendant")
+p = pend.copy().apply_transform(Mp)
+assert np.allclose(sorted(p.extents), sorted(pend.extents)) and np.argmax(p.extents) == 2 and np.argmin(p.extents) == 1
+assert np.allclose(Mp[:3, :3] @ [0, 1, 0], [0, 0, 1]), "file +Y (bail) → up"
+assert np.allclose(Mp[:3, :3] @ [0, 0, 1], [0, -1, 0]), "file +Z (face) → camera"
+for m in (M, Mb, Mp):
+    assert np.isclose(np.linalg.det(m[:3, :3]), 1), "never mirror the piece"
+
+# --- karat-aware gold (ledger #38/#40/#42) ------------------------------------------------------------
+for c in ("yellow", "rose", "white"):
+    for k in R.GOLD_KARATS:
+        key = R.metal_key(c, k)
+        assert key == f"gold_{k}_{c}" and R.metal_family(key) == f"gold_{c}", (key, R.metal_family(key))
+        assert R.metal_key(f"gold_{c}", int(k[:-1])) == key and R.METALS[key]["label"].startswith(k)
+assert np.allclose(R.METALS["gold_18k_yellow"]["color"], R.METALS["gold_yellow"]["color"], atol=1e-3)
+assert np.allclose(R.METALS["gold_18k_rose"]["color"], R.METALS["gold_rose"]["color"], atol=1e-3)
+y22, y14 = (np.array(R.METALS[f"gold_{k}_yellow"]["color"]) for k in ("22k", "14k"))
+assert y22[2] / y22[0] < R.METALS["gold_yellow"]["color"][2] / R.METALS["gold_yellow"]["color"][0] < y14[2] / y14[0], \
+    "higher karat = warmer yellow (less blue)"
+r14 = np.array(R.METALS["gold_14k_rose"]["color"])
+assert r14[1] / r14[0] < R.METALS["gold_rose"]["color"][1] / R.METALS["gold_rose"]["color"][0], "14k rose redder than 18k"
+assert R.METALS["gold_22k_white"]["color"] == R.METALS["gold_white"]["color"], "white gold renders as the rhodium plate"
+assert R.metal_key("gold_18k_white_pd") == "gold_18k_white" and R.metal_key("gold_14k_white_ni") == "gold_14k_white"
+assert R.judge_ranges("gold_22k_yellow") == R.judge_ranges("gold_yellow")
+assert R.judge_ranges("gold_21k_white")[1] == ["saturation floor"]
+for k in [k for k in R.METALS if k.startswith("gold_")]:
+    assert all(0 < v <= 1 for v in R.METALS[k]["color"] + R.METALS[k]["tint"]), k
+
+# --- web contract names and the design gate (render_job's output) --------------------------------------
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    from PIL import Image
+    names = ["front", "hero", "side", "top", "back"]
+    for n in names:
+        Image.new("RGBA", (8, 8), (200, 150, 90, 255)).save(d / f"{n}.png")
+    views = [{"view": n, "png": f"{n}.png", "verdict": "catalogue" if n != "back" else "reject"} for n in names]
+    rep = {"views": views, "gate": R.design_verdict(views)}
+    files = R.job_renders(rep, d)
+    assert [f.name for f in files] == [f"render_0{i}.png" for i in range(1, 5)], files  # rejected view not offered
+    saved = json.loads((d / "render_report.json").read_text())
+    assert saved["renders"][0] == "render_01.png" and saved["views"][1]["file"] == "render_01.png", "hero first"
+    rep = {"views": [dict(v, verdict="reject") for v in views], "gate": {"verdict": "reject", "approval_views": []}}
+    assert len(R.job_renders(rep, d)) == 5, "a failed gate offers every view, so verify sees the failures"
+
+# render_job's gate: a hero-class view and >= 6 catalogue views; the first passing hero-class view opens the page
+def _v(name, ok):
+    return {"view": name, "png": f"{name}.png", "verdict": "catalogue" if ok else "reject"}
+ring8 = list(R.VIEWS["ring"])
+g = R.job_gate([_v(n, n not in ("hero", "side")) for n in ring8], "ring")
+assert g["verdict"] == "catalogue" and g["hero"] == "low_hero" and g["approval_views"][0] == "low_hero", g
+assert len(g["approval_views"]) == 6 and "hero" not in g["approval_views"]
+g = R.job_gate([_v(n, n in ("hero", "front", "top", "low_hero", "profile")) for n in ring8], "ring")
+assert g["verdict"] == "reject" and g["hero"] == "hero", "5 catalogue views are not enough"
+alts = [_v(n, True) for n in R.ALT_VIEWS["ring"]]
+g = R.job_gate([_v(n, n in ("hero", "front", "top", "low_hero", "profile")) for n in ring8] + alts, "ring")
+assert g["verdict"] == "catalogue" and len(g["approval_views"]) == R.JOB_MAX_VIEWS, g
+assert R.job_gate([_v(n, n not in R.HERO_VIEWS["ring"]) for n in ring8], "ring")["hero"] is None
+for kind in R.ALT_VIEWS:
+    assert not set(R.ALT_VIEWS[kind]) & set(R.VIEWS[kind]) and set(R.HERO_VIEWS[kind]) <= set(R.VIEWS[kind]), kind
+
+# --- gem facet meshes --------------------------------------------------------------------------------
+b = R.brilliant_mesh(1.5)
+assert b.is_watertight and b.is_volume, "brilliant must be a closed solid"
+assert len(b.faces) >= 57, len(b.faces)
+assert np.isclose(b.extents[0], 1.5, rtol=0.01) and np.isclose(b.extents[1], 1.5, rtol=0.03)
+table, crown, girdle, pav = (f * 1.5 for f in R.CUTS["round"])
+assert np.isclose(b.bounds[1, 2], girdle / 2 + crown) and np.isclose(b.bounds[0, 2], -girdle / 2 - pav)
+for shape in ("oval", "pear", "marquise", "cushion", "princess", "emerald", "baguette"):
+    f = R.fancy_mesh(shape, 6.0, 4.0)
+    assert f.is_watertight and f.is_volume, shape
+    assert np.isclose(f.extents[0], 6.0, rtol=0.02) and np.isclose(f.extents[1], 4.0, rtol=0.02), (shape, f.extents)
+# placed: the table normal and girdle centre come out where the Stone says
+s = Stone("round", (2.0,), (1, 2, 3), (0, 1, 1))
+g = R.stone_render_mesh(s)
+d = np.array([0, 1, 1]) / math.sqrt(2)
+h = (g.vertices - [1, 2, 3]) @ d
+assert np.isclose(h.max(), 2.0 * (R.CUTS["round"][2] / 2 + R.CUTS["round"][1]), atol=1e-6)
+
+# --- stone placement recovered from a gem solid (seats.stone_solids / 3DM) ----------------------------
+from export import gem_mesh  # noqa: E402
+for st in (Stone("round", (1.3,), (4, -2, 9), (0.2, 0.3, 1.0)), Stone("round", (2.4,), (0, 0, 0), (0, 0, -1))):
+    rec = R.stone_from_solid(gem_mesh(st, n=96))
+    dd = np.asarray(st.direction, float) / np.linalg.norm(st.direction)
+    assert np.dot(rec.direction, dd) > 0.999, (rec.direction, dd)
+    assert np.linalg.norm(np.subtract(rec.position, st.position)) < 0.02 * st.dims[0], (rec.position, st.position)
+    assert np.isclose(rec.dims[0], st.dims[0], rtol=0.01), rec.dims
+ov = Stone("oval", (6.0, 4.0), (0, 0, 0), (0, 0, 1), x_axis=(1, 0, 0), material="sapphire")
+rec = R.stone_from_solid(gem_mesh(ov, n=96), shape="oval", material="sapphire")
+assert np.allclose(sorted(rec.dims), [4.0, 6.0], rtol=0.02) and rec.material == "sapphire", rec
+
+# --- cameras ------------------------------------------------------------------------------------------
+for az, el in [(0, 0), (35, 22), (90, 5), (-120, 40), (0, 90)]:
+    Rm = R.look_rotation(az, el)
+    assert np.allclose(Rm.T @ Rm, np.eye(3), atol=1e-12) and np.isclose(np.linalg.det(Rm), 1)
+    assert np.allclose(Rm[:, 2], R.view_dir(az, el)), "camera looks down its -Z at the target"
+    if el < 80:
+        assert Rm[2, 1] > 0 and abs(Rm[2, 0]) < 1e-12, "image up is world up, horizon level"
+# front camera sits at -Y; azimuth +90 at +X; top looks straight down with the far side (+Y) up
+assert np.allclose(R.view_dir(0, 0), [0, -1, 0]) and np.allclose(R.view_dir(90, 0), [1, 0, 0])
+assert np.allclose(R.look_rotation(0, 90)[:, 1], [0, 1, 0], atol=1e-9)
+
+pts = posed.vertices
+for name, (az, el) in R.VIEWS["ring"].items():
+    c = R.frame_camera(pts, name, az, el)
+    uv = R.project(pts, c.location, c.rotation, c.lens_mm, c.sensor_mm) - c.shift
+    w, hgt = np.ptp(uv[:, 0]), np.ptp(uv[:, 1])
+    # framing meets the judge's fill / centring / no-crop criteria by construction
+    assert (np.isclose(w * hgt, R.FRAMING["area"], rtol=1e-3) or np.isclose(max(w, hgt), R.FRAMING["max_side"], rtol=1e-3)), (name, w, hgt)
+    assert w * hgt <= R.FRAMING["area"] * 1.001 and max(w, hgt) <= R.FRAMING["max_side"] * 1.001
+    assert np.allclose([(uv[:, 0].min() + uv[:, 0].max()) / 2, (uv[:, 1].min() + uv[:, 1].max()) / 2], 0, atol=1e-9)
+    assert np.abs(uv).max() < 0.5, "nothing outside the frame"
+    # lights: same distance-relative placement in every view, all pointing at the target
+    for L, spec in zip(R.rig_for(c), R.LIGHT_RIG):
+        loc, Lr = np.array(L["location"]), np.array(L["rotation"])
+        to_target = c.target - loc
+        assert np.dot(-Lr[:, 2], to_target / np.linalg.norm(to_target)) > 0.9999, "area light faces the piece"
+        assert np.isclose(np.linalg.det(Lr), 1)
+        if spec.get("card"):
+            assert L["card"] and L["power"] == 0
+        else:
+            assert np.isclose(L["power"], spec["power"] * R.LIGHT_POWER * np.dot(to_target, to_target))
+    # world rotation maps this camera's view direction onto the reference view's
+    W = np.array(R.world_rotation(c.rotation))
+    assert np.allclose(W @ R.view_dir(az, el), R.view_dir(*R.WORLD_REF_VIEW), atol=1e-9)
+    assert np.allclose(W @ c.rotation[:, 0], R.look_rotation(*R.WORLD_REF_VIEW)[:, 0], atol=1e-9)
+# a fixed distance keeps the piece the same size through a turntable
+c1 = R.frame_camera(pts, "t", 0, 20, distance=200.0, center=False)
+assert np.isclose(np.linalg.norm(c1.location - c1.target), 200.0) and c1.shift == (0.0, 0.0)
+
+# --- materials ----------------------------------------------------------------------------------------
+assert {k for k in R.METALS if "family" not in R.METALS[k]} == {"gold_yellow", "gold_rose", "gold_white", "platinum",
+                                                                 "silver_925"}
+for k in ("gold_14k_yellow", "gold_18k_yellow", "platinum_950", "silver_925", "rose", "white"):
+    assert R.metal_key(k) in R.METALS
+try:
+    R.metal_key("bronze")
+    raise AssertionError("unknown metal must fail")
+except ValueError:
+    pass
+for g in R.GEMS.values():
+    nC, nD, nF = g["ior"]
+    assert 1.4 < nC < nD < nF < 2.8, g  # normal dispersion: index rises towards blue
+assert np.isclose(R.GEMS["diamond"]["ior"][2] - R.GEMS["diamond"]["ior"][0], 0.025, atol=0.002)  # diamond B-G 0.044 → F-C 0.025
+assert R.gem_key("Ruby") == "ruby" and R.gem_key("unobtainium") == "diamond"
+# judge ranges: only the saturation bound rose gold cannot calibrate is dropped, and only for that metal
+full = R.J.RENDER_RANGES
+assert R.judge_ranges("gold_rose") == (full, [])
+r, ex = R.judge_ranges("silver_925")
+assert r["saturation"] == (0.0, full["saturation"][1]) and ex == ["saturation floor"]
+r, ex = R.judge_ranges("gold_14k_yellow")
+assert r["saturation"] == (full["saturation"][0], 1.0) and ex == ["saturation ceiling"]
+assert all(r[k] == full[k] for k in full if k != "saturation")
+
+# --- design gate: hero must pass, and 75 % of the views ------------------------------------------------
+V = lambda *vs: [{"view": f"v{i}", "verdict": v} for i, v in enumerate(vs)]
+assert R.design_verdict(V(*["catalogue"] * 6, "reject", "reject"))["verdict"] == "catalogue"
+assert R.design_verdict(V(*["catalogue"] * 5, "reject", "reject", "reject"))["verdict"] == "reject"
+assert R.design_verdict(V("reject", *["catalogue"] * 7))["verdict"] == "reject", "hero must pass"
+assert R.design_verdict(V("catalogue", "reject"))["approval_views"] == ["v0"]
+assert R.design_verdict([])["verdict"] == "reject"
+
+# --- the full scene config ---------------------------------------------------------------------------
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    job = R.RenderJob(ring, stones, "gold_14k_yellow", preset="final", turntable=6, name="synthetic")
+    cfg = R.build_scene(job, tmp / "work", tmp / "out")
+    json.dumps(cfg)  # serialisable
+    assert cfg["kind"] == "ring" and cfg["metal"] == "gold_14k_yellow"
+    names = [c["name"] for c in cfg["cameras"]]
+    assert names[:8] == list(R.VIEWS["ring"]) and 6 <= len(R.VIEWS["ring"]) <= 8
+    assert sum(n.startswith("turn_") for n in names) == 6
+    tt = [c for c in cfg["cameras"] if c["name"].startswith("turn_")]
+    assert len({round(c["distance"], 6) for c in tt}) == 1, "turntable keeps one distance"
+    assert cfg["render"]["size"] == 2048 and R.PRESETS["preview"]["samples"] < cfg["render"]["samples"]
+    objs = {o["name"]: o for o in cfg["objects"]}
+    assert set(objs) == {"metal", "gem_diamond", "gem_ruby"}
+    assert objs["metal"]["material"]["type"] == "metal" and objs["gem_ruby"]["material"]["density"] > 0
+    d = np.load(objs["gem_diamond"]["mesh"])
+    assert len(d["F"]) == 3 * len(R.brilliant_mesh(1.5).faces)
+    m = np.load(objs["metal"]["mesh"])
+    assert abs(m["V"][:, 2].min()) < 1e-4, "metal rests on the floor"
+    assert d["V"][:, 2].min() > 0, "stones sit above the floor"
+    assert cfg["floor"] is not None and cfg["world"]["strength"] > 0
+    assert all(Path(c["out"]).suffix == ".png" for c in cfg["cameras"])
+
+    # export package / manifest input
+    man = tmp / "x_manifest.json"
+    man.write_text(json.dumps({"stone_placements": [{"name": "round 1.50 mm", "shape": "round", "size_mm": [1.5, 1.5],
+                                                     "position": [0, 0, 10], "direction": [0, 0, 1], "setting": "bead"}]}))
+    st = R.stones_from_manifest(man)
+    assert len(st) == 1 and st[0].dims == (1.5, 1.5) and st[0].material == "diamond"
+
+    # 3DM round trip through export.export_3dm: metal + stones come back with their placements
+    try:
+        import rhino3dm  # noqa: F401
+        from export import export_3dm
+        p3 = tmp / "x.3dm"
+        export_3dm(ring, stones, [], {"design": "t", "metal": "gold_14k_yellow"}, p3)
+        mesh3, st3 = R.load_3dm(p3)
+        assert len(mesh3.faces) == len(ring.faces) and len(st3) == len(stones)
+        for a, b in zip(stones, st3):
+            assert a.shape == b.shape and np.allclose(a.dims, b.dims, rtol=0.01), (a, b)
+            assert np.linalg.norm(np.subtract(a.position, b.position)) < 0.05, (a.position, b.position)
+            assert np.dot(a.direction, b.direction) > 0.999
+        assert st3[-1].material == "ruby"
+    except ImportError:
+        print("rhino3dm missing: 3DM round trip skipped")
+
+    # --- real render, only with Blender ------------------------------------------------------------------
+    if R.find_blender() is None:
+        print("Blender not available: real render skipped (run render/setup.sh to enable)")
+    else:
+        R.PRESETS["smoke"] = {**R.PRESETS["preview"], "size": 256, "samples": 8}
+        job = R.RenderJob(ring, stones, "gold_rose", preset="smoke", views=["hero", "top"], name="smoke")
+        rep = R.render(job, tmp / "smoke")
+        for v in rep["views"]:
+            im = __import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke" / v["png"])
+            assert im.size == (256, 256) and im.mode == "RGBA", (im.size, im.mode)
+            a = np.asarray(im)[..., 3]
+            assert a.max() == 255 and a.min() < 255, "piece opaque, background transparent"
+        print("smoke render:", [(v["view"], v["seconds"], v["verdict"]) for v in rep["views"]])
+        files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke")
+        jr = json.loads((tmp / "job" / "render_report.json").read_text())
+        assert jr["metal"] == "gold_22k_yellow" and files and files[0].name == "render_01.png", jr
+        print("render_job:", [f.name for f in files], jr["gate"])
+
+print("test_render: OK")

@@ -411,7 +411,7 @@ def evaluate_one(args):
         fixed, stl = raw, None
     try:
         crep, F = CA.analyse(str(stl) if stl else str(glb), kind=KIND.get(category, 'ring'),
-                             scale=None if stl else NOMINAL_MM[category] / raw.extents.max(), max_points=2_000_000)
+                             scale=1.0 if stl else NOMINAL_MM[category] / raw.extents.max(), max_points=2_000_000)
         (ev / f'{cid}_castability.json').write_text(json.dumps(crep, indent=1, default=CA._json_default))
         if F is not None:
             CA.heatmap(F, str(ev / f'{cid}_heat.png'), cid)

@@ -1,0 +1,96 @@
+{
+ "label": "mermaid",
+ "melted_host": true,
+ "conform": true,
+ "edge_add": 0.35,
+ "stone": 1.1,
+ "repair": {
+  "path": "manifold-union",
+  "watertight": true,
+  "volume_mm3": 694.523,
+  "faces_out": 447566
+ },
+ "designer_decode": {
+  "source": "analysis/pairs/mermaid.md",
+  "stone_d": "1.0\u20131.3 ribbons",
+  "holes": "38 resolved (100+ total)",
+  "hole_d_p10_p50_p90": [
+   0.36,
+   0.53,
+   0.71
+  ],
+  "pitch_nn_p50": 1.15,
+  "bead_d": "0.35\u20130.45",
+  "skin": 0.9
+ },
+ "ours_exact": {
+  "stones": 23,
+  "sizes": {
+   "0.9": 2,
+   "1.1": 21
+  },
+  "beads": 40,
+  "bead_d": 0.44,
+  "hole_d": 0.495,
+  "hole_ratio": 0.45,
+  "skin": 0.9,
+  "pitch_nn_p50": 1.15,
+  "beads_per_stone": {
+   "3": 16,
+   "4": 5,
+   "5": 2
+  },
+  "per_region_stones": [
+   23
+  ],
+  "skin_fraction_ge_0.55": 0.786,
+  "watertight_bodies": 2,
+  "chips_dropped": 4,
+  "genus": 227,
+  "skin_measured_p10_p50_p90": [
+   0.36,
+   0.9,
+   0.935
+  ],
+  "boolean_seconds": 11.6
+ },
+ "census_designer": {
+  "samples": 73839,
+  "anchors": 1801,
+  "holes": 0,
+  "beads": 18,
+  "bead_d_p10_p50_p90": [
+   0.321,
+   0.384,
+   0.47
+  ]
+ },
+ "census_ours": {
+  "samples": 99465,
+  "anchors": 2469,
+  "holes": 2,
+  "beads": 24,
+  "hole_d_p10_p50_p90": [
+   0.275,
+   0.364,
+   0.452
+  ],
+  "nn_p10_p50_p90": [
+   2.179,
+   2.179,
+   2.179
+  ],
+  "pitch_p50": 2.179,
+  "beads_per_hole_p10_p50_p90": [
+   3.3,
+   4.5,
+   5.7
+  ],
+  "bead_d_p10_p50_p90": [
+   0.333,
+   0.412,
+   0.462
+  ]
+ },
+ "seconds": 162.1
+}

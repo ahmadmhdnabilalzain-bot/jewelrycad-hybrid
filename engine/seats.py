@@ -35,6 +35,13 @@ import trimesh
 
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
 TESS_ANG = 0.05  # rad
+# Pavé seat cutters and bead pins are placed 50–150× per field. At TESS_ANG every copy is a ~126-gon,
+# so a field reached 1–4 M triangles and repair/castability/judge ran out of memory (issue #85).
+# 0.005 mm chord / 0.3 rad (≈ 21 segments) is below the measured seat accuracy of 0.01–0.06 mm
+# (analysis/SEATS_RESULTS.md).
+MELEE_TESS = (0.005, 0.3)
+SHELL_TOL = 0.005  # mm chord tolerance of a cylindrical pavé shell (plate and clearance slab)
+MAX_FACES = 500_000  # face budget of a set metal mesh (PLAN step 6: decimate to ≤ 500k)
 
 # --- Measured rules -------------------------------------------------------------------------------
 
@@ -67,7 +74,11 @@ RULES = {
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
     "bead_embed": 0.2,
+    "halo_tier_gap": 0.35,         # halo: centre prong bottoms over the bead tips (≥ 0.3 clearance, #84)
     "bead_rail_offset": 0.31,  # rg154: rails at ±0.31 × stone off a single stone line
+    # rg168 halo: beads on r 1.87 at 18° between 0.95 stones on r 1.50 → centres 0.641 apart, girdle overlap
+    # ≈ 0.15 × bead Ø (rg154 rail ≈ 0.29). 4 beads per melee at the prong rule's 1/3 buried 15 % of a melee.
+    "halo_bead_overlap": 0.2,
     # CONVENTIONS §3 tube/collet (5 (7)): OD ≈ stone + 0.8–1.0; wall 0.4–0.5 at the base → 0.25 at
     # the lip; height ≈ 1.8; open bottom. GROUP_rosegold §4: seat cone to stone Ø, 0.15 below the lip.
     "collet_od_add": 0.8,
@@ -200,11 +211,11 @@ def offset_frame(frame: np.ndarray, dz: float = 0.0, dx: float = 0.0, dy: float 
     return f
 
 
-def cq_to_manifold(obj) -> m3d.Manifold:
+def cq_to_manifold(obj, tol: float = TESS_TOL, ang: float = TESS_ANG) -> m3d.Manifold:
     shape = obj.val() if isinstance(obj, cq.Workplane) else obj
     if isinstance(obj, cq.Workplane) and len(obj.vals()) > 1:
         shape = cq.Compound.makeCompound(obj.vals())
-    v, t = shape.tessellate(TESS_TOL, TESS_ANG)
+    v, t = shape.tessellate(tol, ang)
     tm = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(t), process=True)
     tm.merge_vertices()
     return trimesh_to_manifold(tm)
@@ -376,11 +387,11 @@ def bead_pin(diameter: float, height: float = RULES["bead_height"],
 
 
 @cache
-def _cached(kind: str, *args) -> m3d.Manifold:
+def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifold:
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
               "collet": collet, "collet_cutter": collet_cutter, "bead": bead_pin, "prong": prong}
-    return cq_to_manifold(makers[kind](*args))
+    return cq_to_manifold(makers[kind](*args), *tess)
 
 
 # --- Settings -------------------------------------------------------------------------------------
@@ -540,6 +551,95 @@ def _translation(x, y, z):
     return t
 
 
+def _ring_beads(R, n, stone_d, bd, overlap=RULES["halo_bead_overlap"]):
+    """Radii of the two bead circles (inside, outside) at the half-pitch angles of n stones on radius R,
+    where a bead of Ø bd overlaps both neighbouring girdles by `overlap` × its Ø."""
+    a = math.pi / n
+    D = stone_d / 2 + bd / 2 - overlap * bd
+    disc = D * D - (R * math.sin(a)) ** 2
+    if disc <= 0:  # the gap is wider than a bead reaches across: the bead sits in the gap
+        return R * math.cos(a), R * math.cos(a)
+    return R * math.cos(a) - math.sqrt(disc), R * math.cos(a) + math.sqrt(disc)
+
+
+def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo: int | None = None,
+              centre_prongs: int = 4, plate: float = 0.95, sink: float = RULES["sink"],
+              cup_height: float = RULES["cup_height"], prong_height: float = RULES["prong_height"],
+              bead_height: float = RULES["bead_height"], hole_ratio: float | None = RULES["hole_ratio"],
+              prong_d: float | None = None, style: str = "waisted",
+              cone_half_angle_deg: float = RULES["cone_half_angle_deg"], stone_type: str = "diamond",
+              pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"]) -> Setting:
+    """Halo: a centre stone in its own prong head, raised over a ring of melee seated in a plate
+    (rg168, analysis/pairs/rg168.md). No prong is shared between the centre and the halo
+    (cluster_head's shared triangle prongs buried 17–24 % of the centre stone, issue #84).
+
+    - Halo plate (rg168): Ø = centre + 2 × halo + 0.2, 0.95 thick, from `sink` below the surface;
+      melee on radius (centre + halo) / 2 + 0.05, n = as many as fit at the pavé gap 0.05.
+    - Melee: a seat + through-hole per stone, cut into the plate top; 2 outer and 2 inner bead pins
+      at the half-pitch angles, each overlapping both neighbouring girdles by 0.2 × its Ø (rg168: 10 beads
+      on r 1.87 between the 10 halo seats, ≈ 0.15 × Ø).
+    - Centre: prong_head whose cup stands on a hollow post inside the halo, lifted so its prongs start
+      above the bead tips (its prongs reach over the melee in plan, so they must clear them in height);
+      the post bore continues the centre's light hole through the plate.
+    surface_frame: origin on the host surface, z out. Cast in place is not offered here (melee in a
+    plate are set after casting, CIP rules in stone_policy)."""
+    c, m = float(centre_d), float(halo_d)
+    R = (c + m) / 2 + 0.05
+    n = n_halo or int(math.floor(2 * math.pi * R / pave_pitch(m)))
+    if 2 * R * math.sin(math.pi / n) < m + 0.02:
+        raise ValueError(f"{n} halo stones of {m} do not fit on radius {R:.3f}")
+    bd = bead_diameter(m)
+    r_in, r_out = _ring_beads(R, n, m, bd)
+    top = plate - sink                                  # plate top = melee seat plane
+    od = max(c + 2 * m + 0.2, 2 * (r_out + bd / 2) + 0.1)
+    st = Setting(kind="halo", stone_d=c)
+    st.bases.append(place(m3d.Manifold.cylinder(plate, od / 2, od / 2, 96).translate([0, 0, -sink]),
+                          surface_frame))
+    # melee seats and beads
+    seat_xy = [R * np.array([math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)]) for i in range(n)]
+    bead_xy = [rb * np.array([math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n)])
+               for i in range(n) for rb in (r_in, r_out)]
+    seat_frames = [surface_frame @ _translation(x, y, top) for x, y in seat_xy]
+    bead_frames = [surface_frame @ _translation(x, y, top) for x, y in bead_xy]
+    cutter = _cached("seat_cutter", m, plate + 0.05, hole_ratio, 0.0, cone_half_angle_deg)
+    st.cutters += [place(cutter, f) for f in seat_frames]
+    bead = _cached("bead", bd, bead_height, RULES["bead_embed"])
+    st.retainers.append(m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames], m3d.OpType.Add))
+    # host metal above the plate would bury the melee: clear the halo annulus up to under the centre cup
+    # centre prong bottoms (prong_embed below the centre's surface) clear the bead tips by the 0.3 casting
+    # clearance (CONVENTIONS §5: a narrower resin gap fuses in the flask)
+    lift = bead_height + RULES["prong_embed"] + RULES["halo_tier_gap"]
+    post_r = max(min(c / 2, R - m / 2 - 0.05), (hole_ratio or 0.3) * c / 2 + 0.3)
+    slab = (m3d.Manifold.cylinder(lift - 0.25, od / 2 + 0.3, od / 2 + 0.3, 96)
+            - m3d.Manifold.cylinder(lift, post_r, post_r, 96).translate([0, 0, -0.1]))
+    st.cutters.append(place(slab.translate([0, 0, top]), surface_frame))
+    # centre: its own prong head on a hollow post
+    centre = prong_head(c, offset_frame(surface_frame, dz=top + lift + sink), n_prongs=centre_prongs,
+                        style=style, cup_height=cup_height, sink=sink, hole_ratio=hole_ratio,
+                        prong_height=prong_height, prong_d=prong_d, cone_half_angle_deg=cone_half_angle_deg,
+                        stone_type=stone_type, pavilion_deg=pavilion_deg, crown_deg=crown_deg,
+                        start_deg=45.0 if centre_prongs == 4 else None)
+    st.bases.append(place(m3d.Manifold.cylinder(lift + plate, post_r, post_r, 96).translate([0, 0, -sink]),
+                          surface_frame))
+    st.bases += centre.bases
+    st.cutters += centre.cutters
+    if hole_ratio is not None:
+        bore = hole_ratio * c / 2
+        st.cutters.append(place(m3d.Manifold.cylinder(top + lift + sink + 0.1, bore, bore, 48)
+                                .translate([0, 0, -sink - 0.05]), surface_frame))
+    st.retainers += centre.retainers
+    st.stones = list(centre.stones) + [StoneSlot(m, f, "seat", stone_type, pavilion_deg, crown_deg)
+                                       for f in seat_frames]
+    st.meta = {"centre": centre.meta, "seat_frame": centre.meta["seat_frame"], "halo_seat_frames": seat_frames,
+               "bead_frames": bead_frames, "bead_d": bd, "bead_height": bead_height, "n_halo": n,
+               "halo_radius": R, "bead_radii": (r_in, r_out), "halo_od": od, "plate": plate, "post_r": post_r,
+               "centre_lift": lift, "prong_d": centre.meta["prong_d"], "n_prongs": centre_prongs,
+               "beads_per_stone": _beads_per_stone(seat_xy, bead_xy, m, bd),
+               "hole_d": None if hole_ratio is None else hole_ratio * c, "cast_in_place": False,
+               **_gem(stone_type, pavilion_deg, crown_deg)}
+    return st
+
+
 def seat_only(stone_d: float, seat_frame: np.ndarray, depth: float,
               hole_ratio: float | None = RULES["hole_ratio"],
               cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
@@ -612,7 +712,7 @@ class SurfacePatch:
         r0, r1 = self.radius + z0, self.radius + z1
         a0, a1 = u0 / self.radius, u1 / self.radius
         deg = math.degrees(a1 - a0)
-        seg = max(8, math.ceil(deg / math.degrees(2 * math.sqrt(2 * TESS_TOL / r1))))
+        seg = max(8, math.ceil(deg / math.degrees(2 * math.sqrt(2 * SHELL_TOL / r1))))
         section = m3d.CrossSection.square([r1 - r0, v1 - v0]).translate([r0, v0])
         ring = m3d.Manifold.revolve(section, round(seg * 360 / deg), deg)
         rot = np.eye(4)
@@ -692,11 +792,12 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     seat_frames = [surface_patch.point_frame(*s) for s in stones]
     bead_frames = [surface_patch.point_frame(*b) for b in beads]
     if cast_in_place:
-        cutter = _cached("stone_cutter", stone_d, depth, hole_ratio, seat_fit, pavilion_deg, crown_deg, 1.0)
+        cutter = _cached("stone_cutter", stone_d, depth, hole_ratio, seat_fit, pavilion_deg, crown_deg, 1.0,
+                         tess=MELEE_TESS)
     else:
-        cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg)
+        cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     seat_cuts = [place(cutter, f) for f in seat_frames]
-    bead = _cached("bead", bd, bead_height, RULES["bead_embed"])
+    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
     st = Setting(kind="pave", stone_d=stone_d,
                  cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
                  + ([] if cast_in_place else seat_cuts),
@@ -727,9 +828,11 @@ def _beads_per_stone(stones, beads, stone_d, bd):
 
 # --- Apply ----------------------------------------------------------------------------------------
 
-def apply_settings(metal_mesh, settings: list[Setting]):
+def apply_settings(metal_mesh, settings: list[Setting], max_faces: int | None = MAX_FACES):
     """Cut the seats and add the cups, plates, collets, prongs and beads. Accepts a trimesh.Trimesh or
-    a manifold3d.Manifold and returns the same type. The result holds metal only (no stones)."""
+    a manifold3d.Manifold and returns the same type. The result holds metal only (no stones).
+    A result over `max_faces` is decimated by repair.decimate_clean (same shells, volume within 0.5 %);
+    None keeps it as built."""
     is_tm = isinstance(metal_mesh, trimesh.Trimesh)
     man = trimesh_to_manifold(metal_mesh) if is_tm else metal_mesh
     bases = [b for s in settings for b in s.bases]
@@ -746,6 +849,9 @@ def apply_settings(metal_mesh, settings: list[Setting]):
         man = m3d.Manifold.batch_boolean([man, *post], m3d.OpType.Subtract)
     if man.status() != m3d.Error.NoError:
         raise RuntimeError(f"boolean failed: {man.status()}")
+    if max_faces and man.num_tri() > max_faces:
+        import repair  # lazy: repair is heavy and seats is imported by every builder
+        man, _ = repair.decimate_clean(man, max_faces)
     return manifold_to_trimesh(man) if is_tm else man
 
 

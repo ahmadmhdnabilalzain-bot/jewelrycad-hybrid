@@ -23,7 +23,7 @@ import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL whose max extent is under 8 is in cm
+CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL under 8 may be in cm; engine/units.py decides (issue #89)
 EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 
 
@@ -32,15 +32,19 @@ EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 def load_mesh(path, units='auto'):
     """Load any mesh file as one Trimesh, unprocessed (vertices not merged yet; `weld` does that).
 
-    units: 'auto' (STL with max extent < 8 → cm → ×10), 'mm', 'cm', or 'none' (keep file units, e.g. Tripo GLB).
+    units: 'auto' (STL under 8 → engine/units.py: cm ×10 unless its walls read as a mm stud), 'mm', 'cm', or
+    'none' (keep file units, e.g. Tripo GLB).
     The scale applied is stored in mesh.metadata['unit_scale'].
     """
     path = Path(path)
     loaded = trimesh.load(path, force='mesh', process=False)
     mesh = trimesh.Trimesh(loaded.vertices, loaded.faces, process=False)  # drop UV/visuals
     scale = 1.0
-    if units == 'cm' or (units == 'auto' and path.suffix.lower() == '.stl' and mesh.extents.max() < CM_MAX_EXTENT):
+    if units == 'cm':
         scale = 10.0
+    elif units == 'auto' and path.suffix.lower() == '.stl' and mesh.extents.max() < CM_MAX_EXTENT:
+        from units import detect  # extent + mean wall: a genuine mm stud under 8 mm stays mm (issue #89)
+        scale = detect(mesh.triangles)[0]
     if scale != 1.0:
         mesh.apply_scale(scale)
     mesh.metadata['unit_scale'] = scale
@@ -54,8 +58,27 @@ def scale_to(mesh, max_extent_mm):
     return mesh
 
 
+def is_closed_2manifold(faces, n_vertices=None):
+    """Every edge has as many halfedges one way as the other (manifold3d pairs them, so shells touching
+    along an edge are fine) and no triangle is collapsed: what manifold3d accepts. Checked in numpy first,
+    because manifold3d 3.5.4 can segfault while rejecting some open shells (03.stl panther: a 61-face
+    open debris shell, issue #93)."""
+    f = np.asarray(faces, np.int64)
+    if not len(f) or ((f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 2] == f[:, 0])).any():
+        return False
+    n = int(f.max()) + 1 if n_vertices is None else int(n_vertices)
+    d = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    key, count = np.unique(d[:, 0] * n + d[:, 1], return_counts=True)
+    rkey = (key % n) * n + key // n  # the reverse halfedge
+    i = np.searchsorted(key, rkey).clip(max=len(key) - 1)
+    return bool(((key[i] == rkey) & (count[i] == count)).all())
+
+
 def to_manifold(mesh):
-    """Trimesh → manifold3d.Manifold. Check `.status()`; manifold3d rejects non-2-manifold input."""
+    """Trimesh → manifold3d.Manifold; an empty Manifold (not `_ok`) when the input is not a closed 2-manifold,
+    which is never handed to manifold3d."""
+    if not is_closed_2manifold(mesh.faces, len(mesh.vertices)):
+        return m3.Manifold()
     return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
@@ -398,16 +421,17 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
     """Clean, then decimate to ≤ max_faces while staying a valid manifold. Returns (Manifold, report).
 
     A result is accepted only if it keeps the same number of shells (thin necks pinched off would detach
-    beads and prongs) and the volume within `max_volume_change`. Tries quadric decimation, then manifold3d's
-    simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
+    beads and prongs), the same genus (a closed piercing or a cut strand changes the design: EE1 lost 150 of
+    its 2182 handles to an unguarded quadric pass, issue #105) and the volume within `max_volume_change`.
+    Tries quadric decimation, then manifold3d's simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
     """
     if man.num_tri() <= max_faces:
         return man, {'decimated': False}
-    shells, vol = len(man.decompose()), man.volume()
+    shells, vol, genus = len(man.decompose()), man.volume(), man.genus()
 
     def good(m):
         m = drop_empty(m)
-        return m if (_ok(m) and len(m.decompose()) == shells
+        return m if (_ok(m) and len(m.decompose()) == shells and m.genus() == genus
                      and abs(m.volume() - vol) <= max_volume_change * abs(vol)) else None
 
     mesh, _ = weld(from_manifold(man))  # clean first
@@ -427,7 +451,7 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
             break
         tol *= 2
     if best is None:
-        return man, {'decimated': 'skipped: would split parts or change volume'}
+        return man, {'decimated': 'skipped: would split parts, change the genus or the volume'}
     return best, {'decimated': 'manifold-simplify', 'tolerance_mm': round(tol, 4),
                   'over_target': best.num_tri() > max_faces}
 

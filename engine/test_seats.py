@@ -179,8 +179,68 @@ def main():
     tbl = S.stone_table()
     assert tbl["melee_round_mm"][0] == 0.8 and tbl["melee_round_mm"][-1] == 3.0
     assert dict(tbl["centre_round"])[1.0] == 6.45 and "0.0061" in tbl["centre_source"]
+    # Halo (issue #84): centre in its own head over a plate of melee, nothing shared. cluster_head buried
+    # 17–24 % of the centre; the synth seating rule allows 10 % of any gem inside metal, none floating.
+    host = m3d.Manifold.cube([14, 14, 2]).translate([-7, -7, -2])
+    tilt = S.frame_at([0.3, -0.2, 0.0], [0.2, 0.1, 1.0], [1, 0, 0])  # off-axis: frames are honoured
+    for c, mel, n_pr, frame in ((2.0, 0.9, 4, np.eye(4)), (1.6, 0.8, 4, tilt), (5.0, 1.3, 6, np.eye(4))):
+        halo = S.halo_head(c, mel, frame, centre_prongs=n_pr)
+        man = S.apply_settings(host, [halo])
+        assert S.manifold_to_trimesh(man).is_watertight
+        hg = [S.trimesh_to_manifold(g) for g in S.stone_solids([halo])]
+        n = halo.meta["n_halo"]
+        assert len(hg) == 1 + n and n == int(2 * math.pi * ((c + mel) / 2 + 0.05) // S.pave_pitch(mel))
+        buried = [(g ^ man).volume() / g.volume() for g in hg]
+        assert max(buried) <= 0.06, (c, mel, [round(b, 3) for b in buried])
+        for g in hg:  # every gem touches metal (6 % grown)
+            cc = np.asarray(g.bounding_box()).reshape(2, 3).mean(0)
+            assert (g.translate(-cc).scale([1.06] * 3).translate(cc) ^ man).volume() > 1e-6
+        assert 1 - m3d.Manifold.batch_boolean(hg, m3d.OpType.Add).volume() / sum(g.volume() for g in hg) < 1e-6
+        assert halo.meta["beads_per_stone"] == [4] * n
+        assert halo.meta["halo_od"] >= c + 2 * mel + 0.2 - 1e-9  # rg168: plate Ø = centre + 2 × halo + 0.2
+        assert len(halo.meta["centre"]["prong_xy"]) == n_pr
+        # the centre prongs start above the bead tips: nothing the centre holds is shared with the halo
+        assert halo.meta["centre_lift"] - S.RULES["prong_embed"] > halo.meta["bead_height"]
+        # ... by the 0.3 casting clearance: at 0.05 the resin gap fuses and repair's voxel path leaves specks
+        gap = halo.retainers[0].min_gap(m3d.Manifold.batch_boolean(halo.retainers[1:], m3d.OpType.Add), 1.0)
+        assert gap >= 0.3 - 1e-6, (c, mel, round(gap, 3))
+
     print(f"seats OK: {len(gems)} stones, {len(pave.meta['bead_frames'])} beads, "
           f"volume {out.volume():.1f} mm³, watertight")
+    pave_budget()
+
+
+def pave_budget():
+    """Issue #85: big pavé fields stay within the 500 k face budget, watertight and in one piece, and
+    the coarser melee tessellation stays well inside the seat accuracy (±0.02)."""
+    import trimesh
+    for kind, args in (("seat_cutter", (1.2, 0.45, 0.45, 0.0, 50.0)), ("bead", (0.6, S.RULES["bead_height"], S.RULES["bead_embed"]))):
+        fine = S.manifold_to_trimesh(S._cached(kind, *args))
+        coarse = S.manifold_to_trimesh(S._cached(kind, *args, tess=S.MELEE_TESS))
+        dev = trimesh.proximity.closest_point(coarse, fine.vertices)[1].max()
+        assert dev < 0.005 and len(coarse.faces) < len(fine.faces) / 5, (kind, dev, len(coarse.faces))
+
+    # A 150+ stone flat field (was 3.6 M triangles) and 136+ melee around a bangle (r = 33, was 3.76 M).
+    flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0)
+    plate = m3d.Manifold.cube([22, 14, 1.5]).translate([-11, -7, -1.9])
+    r = 33.0
+    cyl = S.SurfacePatch("cylinder", np.eye(4), 2 * math.pi * r * 0.25, 5.0, radius=r)
+    cyl_st = S.pave_field(cyl, 1.2)
+    bangle = (m3d.Manifold.cylinder(6, r, r, 720) - m3d.Manifold.cylinder(6, r - 2, r - 2, 720)).translate([0, 0, -3])
+    for name, metal, st, n_min in (("flat", plate, flat, 150), ("bangle", bangle, cyl_st, 136)):
+        assert len(st.stones) >= n_min, (name, len(st.stones))
+        out = S.apply_settings(metal, [st], max_faces=None)
+        assert out.num_tri() < S.MAX_FACES, (name, out.num_tri())
+        assert out.status() == m3d.Error.NoError and len(out.decompose()) == 1
+        assert S.manifold_to_trimesh(out).is_watertight
+
+    # Over budget, apply_settings decimates: same single shell, volume within 0.5 %.
+    raw = S.apply_settings(plate, [flat], max_faces=None)
+    dec = S.apply_settings(plate, [flat], max_faces=100_000)
+    assert dec.num_tri() <= 100_000 < raw.num_tri()
+    assert len(dec.decompose()) == 1 and abs(dec.volume() - raw.volume()) <= 0.005 * raw.volume()
+    print(f"pavé budget OK: {len(flat.stones)} flat → {raw.num_tri()} tris, "
+          f"{len(cyl_st.stones)} on a bangle, decimated to {dec.num_tri()}")
 
 
 if __name__ == "__main__":

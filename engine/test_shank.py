@@ -50,6 +50,13 @@ for us, fam, wb, tb, wt, tt, open_deg in ((5, 'classic', 2.5, 1.8, 3.4, 2.2, 0),
     assert abs(dome) < 0.002, 'flat inside, starts at r = ID/2'
     assert m.is_watertight and m.volume > 0
 
+# large sizes: the bore chord sag reached 0.052 at US 12+ and the measured ID was 0.10 small (found by engine/synth.py)
+for us in (12, 13):
+    d = S.ring_size_to_id(us=us)
+    err = S.measure_id(S.make_shank(d, 'classic')) - d
+    print(f'US{us} classic default: ID err {err:+.4f}')
+    assert abs(err) <= 0.01, f'US{us} ID'
+
 # openwork: only the solid sizing segment (~8 mm of arc) at the bottom
 d = S.ring_size_to_id(us=7)
 m = S.make_shank(d, 'openwork')
@@ -93,4 +100,131 @@ for us in (5, 12):
     assert np.isin(head_before.round(6), ring.vertices[mask].round(6)).all(), 'head region covers the collet'
     assert abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02, 'shank section kept'
     assert out.is_watertight and out.volume > 0
+
+# 4. resize_exact: measured and corrected (a shrinking rigid head leaves its bore corners outside the circle)
+for us in (5, 12):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_exact(ring, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    mask = info['head_vertex_mask']
+    rigid = np.abs(out.vertices[mask] - ring.vertices[mask] - info['lift'] * info['head_dir']).max()
+    print(f'resize_exact US7 -> US{us}: ID err {got - d:+.4f}, aims {info["iterations"]}')
+    assert abs(got - d) <= 0.005 and abs(info['id_measured'] - got) < 1e-9 and rigid < 1e-9
+    assert info['mode'] == 'rigid_head'
+
+# 5. all-around ornament (a1: blocks over 3/4 of the band): no rigid head, the whole ring bends radially
+parts = [band]
+for deg in range(-130, 131, 20):
+    blk = trimesh.creation.box([1.6, 2.0, 2.2])
+    blk.apply_translation([0, 0, d7 / 2 + 1.6 + 1.0])  # sunk 0.1 into the band, 2.1 above it
+    blk.apply_transform(trimesh.transformations.rotation_matrix(np.radians(deg), [0, 1, 0]))
+    parts.append(blk)
+deco = S.union(parts)
+for us in (5, 12):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_exact(deco, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    w, t, _ = bottom_section(out, d)
+    print(f'all-around US7 -> US{us}: detected ±{info["detected_head_deg"][0]:.0f}°, mode {info["mode"]}, '
+          f'ID err {got - d:+.4f}, stretch {info["stretch"]:.3f}')
+    assert min(info['detected_head_deg']) > S.ALL_AROUND_DEG and info['mode'] == 'all_around'
+    assert not info['head_vertex_mask'].any() and abs(info['lift'] - info['dr']) < 1e-12
+    assert abs(got - d) <= 0.005 and abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02
+    assert out.is_watertight and out.volume > 0
+
+# 6. thin shank (1.0 T x 1.57 W, synth C0028) under a 4.1 mm 4-prong head: one solid at every size (issue #88)
+d6 = S.ring_size_to_id(us=6)
+thin = S.make_shank(d6, 'thin', 1.57, 1.0, 1.57, 1.0, 0)
+top = d6 / 2 + 1.0
+post = trimesh.creation.cylinder(radius=0.9, height=1.6, sections=48)
+post.apply_translation([0, 0, top + 0.8 - 0.3])  # sunk 0.3 into the 1.0 mm shank top
+cup = trimesh.creation.cylinder(radius=2.15, height=0.9, sections=64)
+cup.apply_translation([0, 0, top + 1.3 + 0.45])
+claws = []
+for k in range(4):
+    c = trimesh.creation.cylinder(radius=0.38, height=2.2, sections=16)
+    c.apply_translation([2.05 * math.cos(math.pi / 4 + k * math.pi / 2), 2.05 * math.sin(math.pi / 4 + k * math.pi / 2),
+                         top + 1.3 + 1.1])
+    claws.append(c)
+solitaire = S.union([thin, post, cup] + claws)
+assert solitaire.is_watertight and len(S.solid_bodies(solitaire)) == 1
+for us in (3, 9, 13):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_exact(solitaire, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    mask = info['head_vertex_mask']
+    rigid = np.abs(out.vertices[mask] - solitaire.vertices[mask] - info['lift'] * info['head_dir']).max()
+    w, t, _ = bottom_section(out, d)
+    print(f'thin solitaire US6 -> US{us}: ID err {got - d:+.4f}, bodies {info["bodies_before"]} -> '
+          f'{info["bodies_after"]}, head ±{info["head_deg"][0]:.0f}°, rigid dev {rigid:.1e}, W {w:.3f} T {t:.3f}')
+    assert info['bodies_before'] == info['bodies_after'] == 1, 'head stays joined to the thin shank'
+    assert abs(got - d) <= 0.005 and rigid < 1e-9 and info['mode'] == 'rigid_head'
+    assert abs(w - 1.57) < 0.02 and abs(t - 1.0) < 0.02 and out.is_watertight
+
+# a head resting ON the shank (0.01 mm clear: synth C0028's sculpted top) is 2 bodies before any resize: reported
+floating = cup.copy()
+floating.apply_translation([0, 0, top + 0.01 - floating.bounds[0][2]])
+loose = trimesh.util.concatenate([thin, floating])
+assert len(S.solid_bodies(loose)) == 2
+# overlapping shells (not unioned) are one body
+assert len(S.solid_bodies(trimesh.util.concatenate([thin, post]))) == 1
+
+# a resize never changes the faces, so one connected shell cannot come apart; overlapping UN-unioned shells (as Tripo
+# delivers sculpted parts) can. The guard refuses a resize that separates them (a deliberately broken resize).
+shells = trimesh.util.concatenate([thin, post, cup] + claws)
+assert len(S.solid_bodies(shells)) == 1
+n_band = len(thin.vertices)
+_resize = S.resize_ring
+def _tearing(mesh, target, **kw):
+    out = _resize(mesh, target, **kw)
+    out.vertices[n_band:] += 3.0 * out.metadata['resize']['head_dir']  # head shells lifted off the band
+    return out
+S.resize_ring = _tearing
+try:
+    S.resize_exact(shells, S.ring_size_to_id(us=8))
+    raise AssertionError('a torn ring was returned')
+except S.DetachedError as e:
+    print('guard:', e)
+finally:
+    S.resize_ring = _resize
+out = S.resize_exact(shells, S.ring_size_to_id(us=8))  # the real resize keeps the overlapping shells together
+assert out.metadata['resize']['bodies_after'] == 1
+
+# 7. bangles and cuffs (#86): the ring window (ID 10-30) finds no hole; BANGLE_ID_RANGE (40-85) and the
+#    extent-derived window (None) measure the wrist opening; measure_inner reads an oval's axes, across a cuff's gap
+import bracelet as B  # noqa: E402
+from pendant import to_trimesh  # noqa: E402
+
+d = 58.0
+m = S.make_shank(d, 'wide', 6.0, 1.6, 6.0, 1.6, 0)  # a plain round bangle, built exactly
+try:
+    S.measure_id(m)
+    raise AssertionError('the ring window accepted a 58 mm bangle')
+except ValueError:
+    pass
+got = S.measure_id(m, S.BANGLE_ID_RANGE)
+print(f'round bangle {d}: ID {got:.4f} (err {got - d:+.4f})')
+assert abs(got - d) <= 0.05, 'bangle ID'
+assert S.id_range_for('bangle') == S.BANGLE_ID_RANGE and S.id_range_for('ring') == S.RING_ID_RANGE
+assert abs(S.measure_id(band, None) - d7) <= 0.05, 'extent-derived window still finds a ring'
+ri = S.measure_inner(band, S.RING_ID_RANGE)
+assert abs(ri['major_mm'] - d7) <= 0.05 and abs(ri['minor_mm'] - d7) <= 0.05 and ri['gap_deg'] == 0
+
+for kind in ('solid', 'cuff', 'hinged'):
+    b = B.bangle(B.OVAL_M, kind=kind)
+    man = b.parts[0][1]
+    for _, p in b.parts[1:]:
+        man = man + p
+    inner = S.measure_inner(to_trimesh(man))
+    major, minor = B.OVAL_M
+    print(f'oval {kind:6s} {major} x {minor}: inner {inner["major_mm"]:.3f} x {inner["minor_mm"]:.3f}, '
+          f'ID {inner["id_mm"]:.3f}, gap {inner["gap_deg"]:.0f}°')
+    assert abs(inner['major_mm'] - major) <= 0.15 and abs(inner['minor_mm'] - minor) <= 0.15, 'oval axes'
+    assert abs(abs(inner['major_dir'] @ [1, 0, 0]) - 1) < 1e-3, 'major axis along X'
+    assert (inner['gap_deg'] > 30) == (kind == 'cuff')
+    if kind != 'cuff':
+        assert abs(inner['id_mm'] - minor) <= 0.05, 'closed oval: inscribed ID = minor axis'
 print('test_shank OK')

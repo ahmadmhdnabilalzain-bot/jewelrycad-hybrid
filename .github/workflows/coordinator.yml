@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/coordinator.sh
       - name: Post 15-min update (notifies the founder)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: always()   # throttled to one post per 15 min inside the script
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

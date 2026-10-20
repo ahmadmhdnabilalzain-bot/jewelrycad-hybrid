@@ -1,6 +1,6 @@
 {
  "file": "release:originals/GLBR-0020.stl",
- "units": "mm",
+ "units": "mm (max extent 60.2 \u2265 8)",
  "input_faces": 43330,
  "degenerate_faces": 0,
  "repair": {
@@ -63,6 +63,10 @@
     ]
    },
    "verdict": "warn",
+   "reasons": [
+    "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "extremes": {},
    "locations": [
     {
      "centre": [
@@ -115,10 +119,33 @@
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "3 masses need their own feeder (0 severe)"
+   ],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 2
+   },
    "cells": 14457,
    "cell_mm": 0.3,
    "parts": 5,
    "hot_spot_sprues_max_per_part": 2,
+   "hot_spot_grid": {
+    "median": 2.0,
+    "min": 2,
+    "max": 2,
+    "counts": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -279,6 +306,7 @@
   "print": {
    "verdict": "pass",
    "reasons": [],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -294,6 +322,13 @@
   },
   "clearance": {
    "verdict": "warn",
+   "reasons": [
+    "2 thin prongs"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": null
+   },
    "fusing_pairs": [],
    "n_fusing_pairs": 0,
    "min_gap_mm": null,
@@ -378,5 +413,8 @@
   }
  },
  "verdict": "warn",
- "seconds": 5.2
+ "extremes": {
+  "flow.hot_feeders": 2
+ },
+ "seconds": 10.3
 }

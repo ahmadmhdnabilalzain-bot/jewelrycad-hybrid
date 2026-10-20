@@ -1,0 +1,113 @@
+"""Self-check for engine/stone_count.py (issue #91). Run: cd engine && uv run python test_stone_count.py"""
+import itertools
+import math
+
+import design_spec as D
+import seats as S
+import stone_count as SC
+import understand as U
+
+
+def _layout_extent(d, u, v):
+    """True count and edge-to-edge extent of the field seats.pave_field lays on a u × v patch."""
+    p = S.pave_pitch(d)
+    if v < p * (1 + math.sqrt(3) / 2):
+        stones = S._rail_layout(d, u)[0]
+    else:
+        stones = S._hex_layout(d, u, v, d / 2)[0]
+    us, vs = [s[0] for s in stones], [s[1] for s in stones]
+    return len(stones), max(us) - min(us) + d, max(vs) - min(vs) + d
+
+
+def test_pitch_rule_is_seats_rule():
+    assert SC.PAVE_GAP == S.RULES["pave_gap"]
+    for d in (0.8, 1.0, 1.3, 2.0):
+        assert abs(SC.pitch(d) - S.pave_pitch(d)) < 1e-12
+
+
+def test_derived_count_equals_built_count():
+    """Measuring the built field edge to edge and deriving gives back exactly the count pave_field builds."""
+    checked = 0
+    for d, u, v in itertools.product((0.8, 0.9, 1.0, 1.15, 1.3, 1.5), (3.0, 6.5, 10.2, 19.5), (1.2, 2.7, 4.1, 8.3)):
+        n, eu, ev = _layout_extent(d, u, v)
+        got = SC.row_count(eu, d) if ev < 1.5 * d else SC.field_count(eu, ev, d)
+        assert got == n, (d, u, v, n, got)
+        checked += 1
+    assert checked == 96
+
+
+def test_count_robust_to_extent_error():
+    """A 5 % misread of either extent keeps the count within the Phase 2 tolerance (±10 %) on fields of
+    20+ stones."""
+    for d, u, v in itertools.product((0.9, 1.15, 1.4), (10.0, 14.0, 19.5), (2.7, 4.1, 8.3)):
+        n, eu, ev = _layout_extent(d, u, v)
+        if n < 20:
+            continue
+        for a, b in itertools.product((0.95, 1.05), repeat=2):
+            got = SC.row_count(eu * a, d) if ev < 1.5 * d else SC.field_count(eu * a, ev * b, d)
+            assert abs(got - n) <= max(1, round(0.10 * n)), (d, u, v, a, b, n, got)
+
+
+def test_fill_fraction_scales_the_rectangle():
+    full = SC.field_count(10.0, 6.0, 1.0)
+    assert SC.field_count(10.0, 6.0, 1.0, fill=0.785) == round(full * 0.785)
+
+
+def test_halo_count():
+    # PR #100's halo_head lays melee on r = (c + m)/2 + 0.05 at the pavé pitch.
+    assert SC.halo_count(4.0, 0.8) == math.floor(2 * math.pi * 2.45 / 0.85)
+    assert SC.halo_count(2.0, 0.95) == 9
+    assert SC.halo_count(6.5, 1.5) >= 15
+
+
+def _ring(groups, notes=""):
+    return {"piece": {"category": "ring", "type": "ring.signet", "subtypes": []}, "stones": groups,
+            "shank": {"style": "shank.plain", "profile": "profile.flat", "width_class": "wide", "taper": "none"},
+            "metal": {"colour": "yellow", "finish": ["high_polish"]}, "notes": notes}
+
+
+def test_parse_spec_derives_pave_field_count():
+    # C0120 (synthetic): a 1.0 mm pavé signet table 11.0 × 8.3 mm on a 17.32 mm ID; the eye read 60, truth 90.
+    idmm = 17.3196
+    n, eu, ev = _layout_extent(1.0, 12.7 - 1.2, 9.9 - 1.2)
+    assert n == 90
+    g = {"role": "melee", "shape": "round", "count": 60, "arrangement": "pave_field", "setting": "pave",
+         "size_rel": 1.0 / idmm, "field_rel": [eu / idmm, ev / idmm]}
+    spec = U.parse_spec(_ring([g], notes="flat table fully paved"))
+    assert spec.stones[0].count == 90, spec.stones[0].count
+    assert spec.notes.startswith("flat table fully paved Derived counts: melee count 60 → 90 (hex field")
+    row = dict(g, arrangement="row", count=3, field_rel=[10.0 / idmm])
+    assert U.parse_spec(_ring([row])).stones[0].count == SC.row_count(10.0, 1.0)
+
+
+def test_halo_and_unmeasured_groups_keep_the_read_count():
+    """Halos and fields without field_rel are left as read: real halos vary in gap and stations (H4 is three
+    halos in one group), and the recorded calibration readings must not change."""
+    centre = {"role": "centre", "shape": "round", "count": 1, "arrangement": "single", "setting": "prong",
+              "size_rel": 0.3, "prongs": 4}
+    halo = {"role": "halo", "shape": "round", "count": 42, "arrangement": "halo", "setting": "pave",
+            "size_rel": 0.06}
+    spec = U.parse_spec(_ring([centre, halo]))
+    assert spec.stones[1].count == 42 and "Derived" not in spec.notes
+    p = U.RecordedProvider()
+    for k in p.keys():
+        rec = p.record(k)
+        raw = sum(g["count"] for g in rec.get("spec", rec)["stones"])
+        assert p.read(key=k).stone_count == raw, k
+
+
+def test_validation_and_schema():
+    g = {"role": "melee", "shape": "round", "count": 10, "arrangement": "pave_field", "setting": "pave",
+         "size_rel": 0.06, "field_rel": [0.5, 0.3, 1.5]}
+    errs = D.validate(D.from_dict(_ring([g])))
+    assert any("field_rel" in e for e in errs), errs
+    stone = D.json_schema()["properties"]["stones"]["items"]
+    assert "field_rel" in stone["properties"] and "field_rel" in stone["required"]
+    assert "field_rel" in U.READING_RUBRIC and U.RUBRIC_VERSION >= 3
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

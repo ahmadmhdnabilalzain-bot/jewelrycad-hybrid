@@ -1,0 +1,730 @@
+{
+ "protocol": "Why synthetic: every one of the 29 training photos taught the rules (UNDERSTANDING_CALIBRATION.md \u00a74), the holdout\ntruth is sealed (never download holdout_targets.zip) and bench-complex-v1 has no designer STLs. engine/synth.py\nbuilds pieces from the engine's own building blocks, so the truth (piece, stone count, setting family per group) is\nexact and nobody has seen these cases.",
+ "summary": {
+  "piece": {
+   "ok": 24,
+   "n": 24
+  },
+  "count_le20": {
+   "ok": 13,
+   "n": 16
+  },
+  "setting": {
+   "ok": 23,
+   "n": 23
+  }
+ },
+ "rows": {
+  "V01": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.tension"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.tension",
+    "ring.tension"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "tension"
+    ],
+    [
+     "tension"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V02": {
+   "blocks": [
+    "piece.pendant",
+    "head.bezel",
+    "lattice.grid",
+    "finding.bail"
+   ],
+   "piece_ok": true,
+   "type": [
+    "pendant.solitaire",
+    "pendant.solitaire"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "bezel"
+    ],
+    [
+     "bezel"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V03": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.prong",
+    "sculpted.organic"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.solitaire",
+    "ring.figurative"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "prong"
+    ],
+    [
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V04": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.bar",
+    "engraving.groove"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.band",
+    "ring.five_stone"
+   ],
+   "stones": [
+    4,
+    3
+   ],
+   "count_ok": false,
+   "count_scored": true,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 4
+  },
+  "V05": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.tension"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.tension",
+    "ring.tension"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "tension"
+    ],
+    [
+     "tension"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V06": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.signet",
+    "pave.flat"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.signet",
+    "ring.signet"
+   ],
+   "stones": [
+    63,
+    88
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 60
+  },
+  "V07": {
+   "blocks": [
+    "piece.ring",
+    "shank.tapered",
+    "head.bezel",
+    "engraving.groove"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.solitaire",
+    "ring.solitaire"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "bezel"
+    ],
+    [
+     "bezel"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V08": {
+   "blocks": [
+    "piece.ring",
+    "shank.tapered",
+    "head.tension"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.tension",
+    "ring.tension"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "tension"
+    ],
+    [
+     "tension"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V09": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.halo",
+    "pave.cylindrical"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.halo",
+    "ring.halo"
+   ],
+   "stones": [
+    83,
+    63
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave",
+     "prong"
+    ],
+    [
+     "pave",
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 59
+  },
+  "V10": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.bar",
+    "shank.resize"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.band.wide",
+    "ring.five_stone"
+   ],
+   "stones": [
+    4,
+    4
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 4
+  },
+  "V11": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.bar"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.band",
+    "ring.five_stone"
+   ],
+   "stones": [
+    6,
+    5
+   ],
+   "count_ok": false,
+   "count_scored": true,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 5
+  },
+  "V12": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.cluster"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.cluster",
+    "ring.cluster"
+   ],
+   "stones": [
+    7,
+    7
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "prong"
+    ],
+    [
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 7
+  },
+  "V13": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.cluster",
+    "pave.cylindrical"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.cluster",
+    "ring.cluster"
+   ],
+   "stones": [
+    191,
+    110
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave",
+     "prong"
+    ],
+    [
+     "pave",
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 127
+  },
+  "V14": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.halo",
+    "pave.cylindrical"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.halo",
+    "ring.halo"
+   ],
+   "stones": [
+    107,
+    50
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave",
+     "prong"
+    ],
+    [
+     "pave",
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 69
+  },
+  "V15": {
+   "blocks": [
+    "piece.earring_stud",
+    "head.halo",
+    "finding.ear_post"
+   ],
+   "piece_ok": true,
+   "type": [
+    "earring.stud",
+    "earring.stud"
+   ],
+   "stones": [
+    23,
+    21
+   ],
+   "count_ok": true,
+   "count_scored": false,
+   "settings": [
+    [
+     "prong"
+    ],
+    [
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 23
+  },
+  "V16": {
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "head.cluster"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.cluster",
+    "ring.cluster"
+   ],
+   "stones": [
+    7,
+    7
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "prong"
+    ],
+    [
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 7
+  },
+  "V17": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.prong",
+    "sculpted.organic",
+    "shank.resize"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.solitaire",
+    "ring.figurative"
+   ],
+   "stones": [
+    1,
+    1
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "prong"
+    ],
+    [
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 1
+  },
+  "V18": {
+   "blocks": [
+    "piece.ring",
+    "shank.wide",
+    "head.channel"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.eternity.half",
+    "ring.eternity.half"
+   ],
+   "stones": [
+    9,
+    9
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "channel"
+    ],
+    [
+     "channel"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 9
+  },
+  "V19": {
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "head.bar"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.band",
+    "ring.five_stone"
+   ],
+   "stones": [
+    5,
+    4
+   ],
+   "count_ok": false,
+   "count_scored": true,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 4
+  },
+  "V20": {
+   "blocks": [
+    "piece.bangle",
+    "pave.cylindrical"
+   ],
+   "piece_ok": true,
+   "type": [
+    "bracelet.bangle.slip_on",
+    "bracelet.bangle.slip_on"
+   ],
+   "stones": [
+    138,
+    76
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 80
+  },
+  "V21": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.signet"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.signet",
+    "ring.signet"
+   ],
+   "stones": [
+    0,
+    0
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [],
+    []
+   ],
+   "setting_ok": true,
+   "has_stones": false,
+   "eye_count": 0
+  },
+  "V22": {
+   "blocks": [
+    "piece.ring",
+    "shank.thin",
+    "head.cluster",
+    "shank.resize"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.cluster",
+    "ring.cluster"
+   ],
+   "stones": [
+    7,
+    7
+   ],
+   "count_ok": true,
+   "count_scored": true,
+   "settings": [
+    [
+     "prong"
+    ],
+    [
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 7
+  },
+  "V23": {
+   "blocks": [
+    "piece.bangle",
+    "pave.cylindrical"
+   ],
+   "piece_ok": true,
+   "type": [
+    "bracelet.bangle.slip_on",
+    "bracelet.bangle.slip_on"
+   ],
+   "stones": [
+    160,
+    87
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave"
+    ],
+    [
+     "pave"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 100
+  },
+  "V24": {
+   "blocks": [
+    "piece.ring",
+    "shank.classic",
+    "head.halo",
+    "pave.cylindrical"
+   ],
+   "piece_ok": true,
+   "type": [
+    "ring.halo",
+    "ring.halo"
+   ],
+   "stones": [
+    187,
+    49
+   ],
+   "count_ok": false,
+   "count_scored": false,
+   "settings": [
+    [
+     "pave",
+     "prong"
+    ],
+    [
+     "pave",
+     "prong"
+    ]
+   ],
+   "setting_ok": true,
+   "has_stones": true,
+   "eye_count": 79
+  }
+ }
+}

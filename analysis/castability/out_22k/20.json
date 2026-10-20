@@ -80,7 +80,9 @@
      "thickness_mm": 0.065,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -105,7 +107,9 @@
      "thickness_mm": 0.065,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.03
+     "area_beyond_mm2": 0.03,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -130,7 +134,9 @@
      "thickness_mm": 0.067,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -201,7 +207,9 @@
      "thickness_mm": 0.08,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -226,7 +234,9 @@
      "thickness_mm": 0.086,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -274,7 +284,9 @@
      "thickness_mm": 0.101,
      "floor_mm": 0.18,
      "below": "fail floor",
-     "area_beyond_mm2": 0.0
+     "area_beyond_mm2": 0.0,
+     "kind": "tip",
+     "proven_ref": null
     },
     {
      "centre": [
@@ -1056,7 +1068,9 @@
      "body": 2
     }
    ],
-   "n_suggested_sprues": 31
+   "n_suggested_sprues": 31,
+   "hot_feeder_limit": 21.849999999999998,
+   "reasons": []
   },
   "print": {
    "verdict": "warn",
@@ -1084,7 +1098,8 @@
      "area_mm2": 0.3,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.101
+     "thickness_mm": 0.101,
+     "kind": "tip"
     },
     {
      "centre": [
@@ -1105,7 +1120,8 @@
      "area_mm2": 0.283,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.08
+     "thickness_mm": 0.08,
+     "kind": "tip"
     },
     {
      "centre": [
@@ -1126,7 +1142,8 @@
      "area_mm2": 0.263,
      "level": "warn",
      "role": "tip",
-     "thickness_mm": 0.072
+     "thickness_mm": 0.072,
+     "kind": "tip"
     },
     {
      "centre": [
@@ -1443,7 +1460,7 @@
    "inverted_placeholders_removed": []
   },
   "clearance": {
-   "verdict": "fail",
+   "verdict": "warn",
    "fusing_pairs": [
     {
      "bodies": [
@@ -1456,7 +1473,7 @@
       3.562,
       -0.188
      ],
-     "level": "fail"
+     "level": "warn"
     },
     {
      "bodies": [
@@ -1469,7 +1486,7 @@
       -3.524,
       -0.223
      ],
-     "level": "fail"
+     "level": "warn"
     }
    ],
    "n_fusing_pairs": 2,
@@ -1477,7 +1494,11 @@
    "touching_pairs": 0,
    "prongs": null,
    "thin_prongs": [],
-   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 495.5 mm2 (only a problem where stones are set in it)"
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 495.5 mm2 (only a problem where stones are set in it)",
+   "fail_floor_mm": 0.0314,
+   "reasons": [
+    "2 gaps, min 0.0369 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ]
   },
   "weight": {
    "verdict": "pass",
@@ -1501,7 +1522,7 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
+ "verdict": "warn",
  "karat": 22,
  "karat_warnings": [],
  "seconds": 347.2
