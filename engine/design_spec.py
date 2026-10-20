@@ -63,6 +63,11 @@ TAPERS = ("none", "tapered", "reverse_tapered")
 HEIGHT_CLASSES = ("flush", "low", "medium", "high")
 METAL_COLOURS = ("yellow", "white", "rose", "two_tone", "platinum", "silver", "black_rhodium")
 FINISHES = ("high_polish", "satin", "brushed", "hammered", "sandblast", "florentine", "oxidised")
+# multi-part pieces (issue #68, engine/parts.py): the rigid parts and how each joins its parent
+PART_ROLES = ("head", "body", "link", "drop", "bail", "post", "clip", "circle", "clasp")
+PART_BUILDS = ("sculpted", "engineered", "bought")  # sculpted = AI image-to-3D; engineered = code; bought = finding
+PART_SHAPES = ("bar_link", "pave_link", "drop", "pave_drop", "clip_bail", "circle")  # engineered builders
+JOINTS = ("jump_ring", "interlock", "hinge", "pin", "weld", "post", "bail")
 # findings not named in taxonomy.yaml (clasps are owned by sizing_findings/findings.csv)
 EXTRA_FINDINGS = ("clasp.lobster", "clasp.box", "clasp.spring_ring", "clasp.toggle", "clasp.hook",
                   "jump_ring", "post", "chain_station", "safety_catch")
@@ -170,6 +175,24 @@ class Finding:
 
 
 @dataclass
+class PartSpec:
+    """One rigid part of a multi-part piece (tassel links, drops, a bail, the sculpted head). A tree: every part
+    but the root names its `parent` and the `joint` that holds it (engine/parts.py builds and assembles them)."""
+    id: str
+    role: str  # PART_ROLES
+    build: str = "engineered"  # PART_BUILDS
+    shape: str | None = None  # PART_SHAPES, for engineered parts
+    parent: str | None = None
+    joint: str | None = None  # JOINTS
+    size_mm_est: float | None = None  # length of the part along its hang
+    width_mm: float | None = None
+    stone: str | None = None  # SHAPES of the stone it carries
+    stone_mm: float | None = None
+    inlay: str | None = None  # onyx, red_lacquer, …
+    detail: str = ""
+
+
+@dataclass
 class DesignSpec:
     piece: Piece
     view: View = field(default_factory=View)
@@ -183,6 +206,7 @@ class DesignSpec:
     openwork: bool = False
     metal: Metal = field(default_factory=Metal)
     findings: list[Finding] = field(default_factory=list)
+    parts: list[PartSpec] = field(default_factory=list)  # multi-part pieces only; empty = one rigid piece
     brand_markers: list[str] = field(default_factory=list)  # ids in brand_markers.yaml, or free text: flag only
     concept: list[str] = field(default_factory=list)
     variable: list[str] = field(default_factory=list)
@@ -230,8 +254,10 @@ def from_dict(d: dict) -> DesignSpec:
     d.pop("shank", None), d.pop("head", None)
     metal = Metal(**d.pop("metal", {}) or {})
     findings = [Finding(**f) if isinstance(f, dict) else Finding(f) for f in d.pop("findings", []) or []]
+    keys = set(PartSpec.__dataclass_fields__)
+    parts = [PartSpec(**{k: v for k, v in p.items() if k in keys}) for p in d.pop("parts", []) or []]
     return DesignSpec(piece=piece, view=view, stones=stones, shank=shank, head=head, metal=metal,
-                      findings=findings, **d)
+                      findings=findings, parts=parts, **d)
 
 
 def load(path) -> DesignSpec:
@@ -305,6 +331,25 @@ def validate(spec: DesignSpec) -> list[str]:
         check(f, FINISHES, "metal.finish")
     for f in spec.findings:
         check(f.type, v["finding"], "findings")
+    ids = {pt.id for pt in spec.parts}
+    if len(ids) != len(spec.parts):
+        e.append("parts: duplicate ids")
+    roots = [pt for pt in spec.parts if pt.parent is None]
+    if spec.parts and len(roots) != 1:
+        e.append(f"parts: {len(roots)} roots (one part has no parent)")
+    for pt in spec.parts:
+        w = f"parts[{pt.id}]"
+        check(pt.role, PART_ROLES, f"{w}.role")
+        check(pt.build, PART_BUILDS, f"{w}.build")
+        check(pt.shape, PART_SHAPES, f"{w}.shape")
+        check(pt.joint, JOINTS, f"{w}.joint")
+        check(pt.stone, SHAPES, f"{w}.stone")
+        if pt.parent is not None and pt.parent not in ids:
+            e.append(f"{w}.parent {pt.parent!r} is not a part")
+        if pt.parent is not None and pt.joint is None:
+            e.append(f"{w} needs a joint to its parent")
+        if pt.build == "engineered" and pt.shape is None:
+            e.append(f"{w}: an engineered part needs a shape")
     if not 0 <= spec.confidence <= 1:
         e.append("confidence outside 0..1")
     for k in spec.concept + spec.variable:
@@ -412,6 +457,13 @@ def json_schema() -> dict:
         "metal": obj({"colour": enum(METAL_COLOURS), "secondary": enum(METAL_COLOURS, True),
                       "finish": {"type": "array", "items": enum(FINISHES)}}),
         "findings": {"type": "array", "items": obj({"type": enum(v["finding"]), "detail": {"type": "string"}})},
+        "parts": {"type": "array", "items": obj({
+            "id": {"type": "string"}, "role": enum(PART_ROLES), "build": enum(PART_BUILDS),
+            "shape": enum(PART_SHAPES, True), "parent": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "joint": enum(JOINTS, True), "size_mm_est": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+            "width_mm": {"anyOf": [{"type": "number"}, {"type": "null"}]}, "stone": enum(SHAPES, True),
+            "stone_mm": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+            "inlay": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "detail": {"type": "string"}})},
         "brand_markers": {"type": "array", "items": {"type": "string"}},
         "confidence": {"type": "number"}, "notes": {"type": "string"},
     })

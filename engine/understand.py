@@ -124,6 +124,13 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
     are pave; stones raised above the surface on their own claws or basket are prong. Name the other candidate in
     notes. The piece's setting set is the union over its groups: a prong centre with a beaded halo is
     {prong, pave}; never add a family for a group you did not list.
+14. PARTS (multi-part pieces only; issue #68). When the piece is several rigid parts that move against each other
+    (tassels, hanging drops, links, a bail on a jump ring, hinged parts), list them in `parts`, one entry per part
+    of ONE copy: the figurative part is build `sculpted` (it alone goes to image-to-3D, cropped to one copy);
+    links, drops, bars and bails are `engineered` with a shape (bar_link, pave_link, drop, pave_drop, clip_bail);
+    posts and clips are `bought`. Every part but the root names its parent and the joint (jump_ring, interlock,
+    hinge, pin, weld, post, bail), its length along the hang in size_mm_est and its width, from the photo ratios
+    and the scale anchor. A one-piece casting has no parts.
 """
 
 

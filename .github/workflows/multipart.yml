@@ -46,8 +46,10 @@ jobs:
           IN_STAGES: ${{ inputs.stages }}
         run: |
           if [ -n "$IN_STAGES" ]; then s="$IN_STAGES"; else s=$(head -1 analysis/multipart/RUN); fi
+          only=$(sed -n 2p analysis/multipart/RUN)  # optional second line: ids, e.g. CB10,CB23
           [[ "$s" =~ ^[a-z,]+$ ]] || { echo "bad stages '$s'"; exit 1; }
-          echo "STAGES=,$s," >> "$GITHUB_ENV"; echo "stages: $s"
+          [[ "$only" =~ ^[A-Z0-9,]*$ ]] || { echo "bad ids '$only'"; exit 1; }
+          echo "STAGES=,$s," >> "$GITHUB_ENV"; echo "ONLY=$only" >> "$GITHUB_ENV"; echo "stages: $s, ids: '$only'"
 
       - name: Self-check (offline)
         run: cd engine && uv run python test_parts.py
@@ -66,15 +68,15 @@ jobs:
 
       - name: Probe
         if: contains(env.STAGES, ',probe,')
-        run: uv run python tools/multipart_bench.py probe --work "$WORK"
+        run: uv run python tools/multipart_bench.py probe --work "$WORK" ${ONLY:+--only "$ONLY"}
 
       - name: Run
         if: contains(env.STAGES, ',run,')
-        run: uv run python tools/multipart_bench.py run --work "$WORK"
+        run: uv run python tools/multipart_bench.py run --work "$WORK" ${ONLY:+--only "$ONLY"}
 
       - name: Judge
         if: contains(env.STAGES, ',judge,')
-        run: uv run python tools/multipart_bench.py judge --work "$WORK" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: uv run python tools/multipart_bench.py judge --work "$WORK" ${ONLY:+--only "$ONLY"} | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the cast files
         if: contains(env.STAGES, ',run,')

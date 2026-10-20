@@ -113,7 +113,28 @@ def test_earring_pair():
     return rep
 
 
+def test_part_readings_are_valid_specs():
+    """The recorded bench part graphs are valid DesignSpec.parts (and the schema carries the field)."""
+    import json
+    from pathlib import Path
+    import design_spec as D
+    root = Path(__file__).resolve().parents[1]
+    reads = json.loads((root / 'analysis' / 'bench_complex' / 'readings.json').read_text())['readings']
+    pieces = json.loads((root / 'analysis' / 'multipart' / 'part_readings.json').read_text())['pieces']
+    for cid, pr in pieces.items():
+        spec = D.from_dict(dict(reads[cid]['design_spec'], parts=pr['parts']))
+        assert D.validate(spec) == [], (cid, D.validate(spec))
+        assert spec.parts and sum(p.build == 'sculpted' for p in spec.parts) == 1, cid
+    assert 'parts' in D.json_schema()['properties']
+    bad = D.from_dict({'piece': {'category': 'earring', 'type': 'earring.drop'},
+                       'parts': [{'id': 'a', 'role': 'head', 'build': 'sculpted'},
+                                 {'id': 'b', 'role': 'link', 'parent': 'zz', 'joint': 'rope'}]})
+    errs = D.validate(bad)
+    assert any('parent' in e for e in errs) and any('joint' in e for e in errs) and any('shape' in e for e in errs), errs
+
+
 def main():
+    test_part_readings_are_valid_specs()
     test_copies()
     test_joint_rule()
     test_segment_and_copies()

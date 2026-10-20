@@ -5,7 +5,7 @@
       "category": "pendant",
       "metal": "white",
       "anchor": "head ≈ 20 mm wide (bench reading); drops 1.5–2.4 mm from the photo at 0.125 mm/px",
-      "segment": {"front": "+x", "copies": 1, "scale": {"axis": 0, "mm": 20.0}, "keep_y": [0.115, 0.645]},
+      "segment": {"front": "+x", "copies": 1, "scale": {"axis": 0, "mm": 20.0}, "keep_y": [0.385, 0.85]},
       "parts": [
         {"id": "head", "role": "head", "build": "sculpted", "hang": "arc", "arc_deg": 180,
          "detail": "pavé panther head with its spiked collar; the drops and the oversized bail ring Tripo fused on are cut away"},

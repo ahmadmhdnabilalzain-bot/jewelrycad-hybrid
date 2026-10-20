@@ -98,7 +98,8 @@ def stage_probe(a):
     out = OUT / 'probe'
     out.mkdir(parents=True, exist_ok=True)
     rd = readings()
-    summary = {}
+    pj = out / 'probe.json'
+    summary = json.loads(pj.read_text()) if pj.exists() else {}
     for cid in a.only or GENERATED:
         s = {'id': cid, 'copies_read': rd[cid]['design_spec']['view']['copies']}
         ph = photo_of(work, cid)
@@ -112,6 +113,10 @@ def stage_probe(a):
         if inp.exists():
             _thumb(inp, out / f'{cid}_input.jpg')
         stl = work / 'eval' / f'{cid}_repaired.stl'
+        if not stl.exists():  # never generated (nothing to sculpt): the photo is all there is
+            summary[cid] = s
+            print(json.dumps(s), flush=True)
+            continue
         mesh = trimesh.load(stl, force='mesh')
         s['mesh'] = {'extents_mm': np.round(mesh.extents, 2).tolist(), 'faces': len(mesh.faces),
                      'bodies': len(mesh.split(only_watertight=False)), 'watertight': bool(mesh.is_watertight),
@@ -344,13 +349,64 @@ def stage_run(a):
                                                                   'silhouette_iou', 'seconds')}), flush=True)
 
 
+JUDGMENTS = OUT / 'judgments.json'
+
+
+def agreement_of(log: dict) -> dict:
+    """The geometry signals a vision MATCH must agree with (#96)."""
+    cf, cc = log.get('castability_flat', {}), log.get('castability_cast_in_place', {})
+    return {'all_parts_built': not log.get('missing_parts'),
+            'every_casting_watertight': all(p['watertight'] for p in log.get('cast_parts', [])),
+            'parts_separate': log.get('flat_layout', {}).get('min_gap_mm', 0) >= 1.0,
+            'joints_clear_0.3': all(min(v for k, v in j.items() if k in ('ring_parent', 'ring_child', 'parent_child'))
+                                    >= 0.3 for j in log.get('joints', [])),
+            'castable_flat': cf.get('verdict') in ('pass', 'warn'),
+            'clearance_cast_in_place': cc.get('checks', {}).get('clearance') == 'pass' and not cc.get('fusing_pairs'),
+            'silhouette': (log.get('silhouette_iou') or 0) >= __import__('parts').SIL_AGREE}
+
+
+def stage_judge(a):
+    import parts as PT
+    jd = json.loads(JUDGMENTS.read_text(encoding='utf-8'))['judgments'] if JUDGMENTS.exists() else {}
+    rows, res = [], {}
+    for cid in a.only or list(part_readings()):
+        rp = OUT / cid / 'report.json'
+        if not rp.exists():
+            continue
+        log = json.loads(rp.read_text())
+        if 'error' in log:
+            res[cid] = {'error': log['error']}
+            rows.append(f"| {cid} | error: {log['error'][:80]} | | | | | |")
+            continue
+        ag = agreement_of(log)
+        j = jd.get(cid)
+        v = PT.judge_piece(j['assembled'], j['parts'], ag) if j else {'verdict': 'not judged', 'agreement': ag}
+        res[cid] = {'verdict': v, 'castability_flat': log['castability_flat']['verdict'],
+                    'clearance_cast_in_place': log['castability_cast_in_place']['checks'].get('clearance'),
+                    'fusing_pairs': log['castability_cast_in_place']['fusing_pairs'],
+                    'castings': log['flat_layout']['castings'], 'joints': len(log['joints']),
+                    'min_joint_gap_mm': min((min(x for k, x in jj.items() if k in ('ring_parent', 'ring_child', 'parent_child'))
+                                             for jj in log['joints']), default=None),
+                    'pair': log.get('pair'), 'silhouette_iou': log.get('silhouette_iou')}
+        r = res[cid]
+        w = v.get('assembled', {}).get('weighted'), v.get('parts', {}).get('weighted')
+        rows.append(f"| {cid} | {r['castings']} castings, {r['joints']} joints (min gap {r['min_joint_gap_mm']} mm) | "
+                    f"{r['castability_flat'].upper()} | {r['clearance_cast_in_place']} ({r['fusing_pairs']} fusing) | "
+                    f"{w[0]} / {w[1]} | {'yes' if v.get('geometry_agrees') else 'no'} | **{str(v['verdict']).upper()}** |")
+    (OUT / 'results.json').write_text(json.dumps(res, indent=1))
+    table = ['| id | parts | castability (flat) | clearance cast in place | judge assembled / per part | geometry agrees | verdict |',
+             '|---|---|---|---|---|---|---|'] + rows
+    (OUT / 'results.md').write_text('\n'.join(table) + '\n')
+    print('\n'.join(table))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('stage', choices=['probe', 'run', 'judge'])
     ap.add_argument('--work', default='bench')
     ap.add_argument('--only', type=lambda s: [x for x in s.split(',') if x], default=None)
     a = ap.parse_args(argv)
-    {'probe': stage_probe, 'run': stage_run}[a.stage](a)
+    {'probe': stage_probe, 'run': stage_run, 'judge': stage_judge}[a.stage](a)
 
 
 if __name__ == '__main__':

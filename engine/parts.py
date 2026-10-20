@@ -784,3 +784,28 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18) -> Assembly
     asm.missing = [p["id"] for p in parts if p.get("build") == "engineered" and p["id"] not in
                    {q.name for q in asm.parts}]
     return asm
+
+
+# --- 7. Per-part judging (#96 rule) -------------------------------------------------------------------------
+
+SIL_AGREE = 0.49  # lowest assembled-silhouette IoU among the bench's MATCH designs (CB18, results.json)
+
+
+def judge_piece(assembled: dict, parts: list, agreement: dict) -> dict:
+    """Design verdict of a multi-part piece. The vision rubric scores the assembled hang AND every distinct part
+    type on its own close-up (judge.aggregate_parts: mean per criterion, minimum piece_type). A MATCH needs both
+    to be MATCH and the geometry to agree (issue #96): every part of the graph built, every casting watertight and
+    castable, the assembled silhouette ≥ SIL_AGREE; otherwise it is capped at PARTIAL."""
+    import judge as J
+    va = J.VisionJudgment({k: assembled[k] for k in J.RUBRIC_CRITERIA}, assembled.get("verdict", ""),
+                          assembled.get("reason", ""), "claude-session")
+    vp = J.VisionJudgment(J.aggregate_parts(parts), "", "", "claude-session", parts=list(parts))
+    order = [J.DIFFERENT, J.PARTIAL, J.MATCH]
+    v = min(J.rubric_verdict(va), J.rubric_verdict(vp), key=order.index)
+    agree = all(agreement.values())
+    if v == J.MATCH and not agree:
+        v = J.PARTIAL
+    return {"verdict": v, "assembled": {"verdict": J.rubric_verdict(va), "weighted": round(va.weighted, 3)},
+            "parts": {"verdict": J.rubric_verdict(vp), "weighted": round(vp.weighted, 3),
+                      "scores": {k: round(x, 2) for k, x in vp.scores.items()}},
+            "agreement": agreement, "geometry_agrees": agree}
