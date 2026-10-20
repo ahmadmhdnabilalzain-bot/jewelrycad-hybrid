@@ -100,7 +100,7 @@ def stage_probe(a):
     rd = readings()
     pj = out / 'probe.json'
     summary = json.loads(pj.read_text()) if pj.exists() else {}
-    for cid in a.only or GENERATED:
+    for cid in a.only or GENERATED + ('CB10', 'CB23'):
         s = {'id': cid, 'copies_read': rd[cid]['design_spec']['view']['copies']}
         ph = photo_of(work, cid)
         s['photo_px'] = _thumb(ph, out / f'{cid}_photo.jpg')
@@ -151,7 +151,11 @@ def sculpted_part(cid, work, pr, log):
     seg = pr['segment']
     tm = trimesh.load(work / 'eval' / f'{cid}_repaired.stl', force='mesh')
     tm.merge_vertices()
-    man = PT.reframe(S.trimesh_to_manifold(tm), seg['front'])
+    man = S.trimesh_to_manifold(tm)
+    if man.num_tri() > 500_000:  # the engine's face budget (CB18's welded circles came back at 1.1 M)
+        import repair as R
+        man, _ = R.decimate_clean(man, 500_000)
+    man = PT.reframe(man, seg['front'])
     copies = PT.split_copies(man, seg['copies'], axis=0) if seg['copies'] >= 2 else [man]
     log['copies_in_mesh'] = len(copies)
     log['copy_volumes_mm3'] = [round(c.volume(), 1) for c in copies]
@@ -331,19 +335,28 @@ def run_one(cid, work, pr, out_dir):
     return log
 
 
+def _run_safe(args):
+    cid, work, pr, out_dir = args
+    try:
+        return run_one(cid, Path(work), pr, Path(out_dir))
+    except Exception as e:  # noqa: BLE001 - one piece failing must not hide the others
+        import traceback
+        log = {'id': cid, 'error': repr(e)[:500], 'trace': traceback.format_exc()[-3000:]}
+        (OUT / cid).mkdir(parents=True, exist_ok=True)
+        (OUT / cid / 'report.json').write_text(json.dumps(log, indent=1))
+        return log
+
+
 def stage_run(a):
     work = Path(a.work)
     out_dir = work / 'out'
     out_dir.mkdir(parents=True, exist_ok=True)
     prs = part_readings()
-    for cid in a.only or list(prs):
-        try:
-            log = run_one(cid, work, prs[cid], out_dir)
-        except Exception as e:  # noqa: BLE001 - one piece failing must not hide the others
-            import traceback
-            log = {'id': cid, 'error': repr(e)[:500], 'trace': traceback.format_exc()[-3000:]}
-            (OUT / cid).mkdir(parents=True, exist_ok=True)
-            (OUT / cid / 'report.json').write_text(json.dumps(log, indent=1))
+    import multiprocessing
+    # one fresh process per piece: numpy/manifold3d memory is not returned between pieces (bench_complex)
+    with multiprocessing.get_context('spawn').Pool(1, maxtasksperchild=1) as pool:
+        logs = pool.map(_run_safe, [(cid, str(work), prs[cid], str(out_dir)) for cid in a.only or list(prs)], 1)
+    for log in logs:
         print(json.dumps({k: v for k, v in log.items() if k in ('id', 'error', 'castability_flat',
                                                                   'castability_cast_in_place', 'min_gap_assembled_mm',
                                                                   'silhouette_iou', 'seconds')}), flush=True)
