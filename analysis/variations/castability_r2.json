@@ -12,7 +12,7 @@
    "weight": "pass"
   },
   "watertight": true,
-  "seconds": 9.5
+  "seconds": 6.8
  },
  {
   "set": "cb08",
@@ -132,7 +132,7 @@
    "weight": "pass"
   },
   "watertight": true,
-  "seconds": 18.7
+  "seconds": 15.0
  },
  {
   "set": "rg112",
