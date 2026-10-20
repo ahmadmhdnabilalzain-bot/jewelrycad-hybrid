@@ -21,7 +21,7 @@ Stages (python blind_complex.py <stage> --data <dir> --out <dir>):
   render   per design: calibrate.prepare + part layout + seat layout (designs/<key>_parts.json); photo masks
   sheets   v3 sheets C001.. → <out>/sheets, key → <out>/key.json (not read while judging)
   shuffle  <out>/sheets → <blind dir> Y001..; sealed mapping → <mapping>   (args: --blind, --mapping)
-  record   <scores.txt> → judgments_complex.json with the mapping hash      (args: --scores, --mapping)
+  record   <scores.txt> → judgments_complex.json with the mapping hash      (args: --scores, --mapping, --name)
   join     unblind, rule verdicts with the seat signal, confusion matrix, margin (args: --mapping)
 """
 from __future__ import annotations
@@ -278,7 +278,7 @@ def stage_record(a):
         out = dict(parse_line(line) for line in fh if line.startswith("Y"))
     n = len(glob.glob(os.path.join(a.blind, "Y*.jpg"))) if a.blind else len(out)
     assert len(out) == n, (len(out), n)
-    with open(os.path.join(HERE, "judgments_complex.json"), "w") as f:
+    with open(os.path.join(HERE, a.name), "w") as f:
         json.dump({"note": "Blind round on complex pieces, rubric v3: scores recorded per anonymised sheet before "
                            "the Y->C mapping or any key was opened. Rubric: engine/judge.RUBRIC (RUBRIC_VERSION 3).",
                    "rubric_version": J.RUBRIC_VERSION, "sealed_mapping_sha256": sha256(a.mapping),
@@ -296,7 +296,7 @@ def verdict_row(c, j, parts, rd):
 
 
 def stage_join(a):
-    path = os.path.join(HERE, "judgments_complex.json")
+    path = os.path.join(HERE, a.name)
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     assert sha256(a.mapping) == data["sealed_mapping_sha256"], "the mapping changed after the scores were recorded"
@@ -350,6 +350,7 @@ def main():
     ap.add_argument("--blind", default="")
     ap.add_argument("--mapping", default="")
     ap.add_argument("--scores", default="")
+    ap.add_argument("--name", default="judgments_complex.json")  # round B: judgments_complex_B.json
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     {"render": stage_render, "sheets": stage_sheets, "shuffle": stage_shuffle, "record": stage_record,
