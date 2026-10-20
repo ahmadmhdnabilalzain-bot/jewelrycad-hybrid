@@ -218,6 +218,10 @@ def build_one(mesh, A, rd):
             m = masks[L.get("from", "relief")] & ~taken
             if "region_frac" in L:
                 m &= SD._raster(region_rings(face, L["region_frac"]), g)
+            if "monoline" in L:  # bar strokes (a monogram): the centre line swept to a uniform width
+                from skimage.morphology import skeletonize
+                sk = SD._prune(skeletonize(m), int(round(0.3 / g.pitch)))
+                m = ndi.distance_transform_edt(~sk) * g.pitch <= L["monoline"] / 2
             m = SD.castable_mask(m, g.pitch)
             layers.append({"kind": "motif", "rings": SD.mask_to_rings(m, g), "mode": L.get("mode", "intaglio"),
                            **{k: L[k] for k in ("depth", "technique") if k in L}})
@@ -244,7 +248,7 @@ def grid_img(a, lo=None, hi=None):
 
 
 def photo_crop(rgb, pose, face, margin=0.25, size=640):
-    ring = face.footprint[0]
+    ring = max(face.footprint, key=lambda r: abs(SD._ring_area(r)))  # the outline, not a hole
     P = face.to3d(ring[:, 0], ring[:, 1], 0.0)
     uv, _ = pose.project(P)
     lo, hi = uv.min(0), uv.max(0)
@@ -264,7 +268,7 @@ def zoom_render(mesh, pose, face, size=640, metal="yellow", n=3_000_000):
     sub = mesh.submesh([np.nonzero(sel)[0]], append=True)
     P, fid = trimesh.sample.sample_surface(sub, n, seed=2)
     N = sub.face_normals[fid]
-    ring = face.footprint[0]
+    ring = max(face.footprint, key=lambda r: abs(SD._ring_area(r)))  # the outline, not a hole
     Q = face.to3d(ring[:, 0], ring[:, 1], 0.0) @ pose.R.T
     lo, hi = Q[:, :2].min(0), Q[:, :2].max(0)
     frame = (float((lo[0] + hi[0]) / 2), float((lo[1] + hi[1]) / 2), float(max(hi - lo) / 2 * 1.2))

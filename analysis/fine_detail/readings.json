@@ -74,9 +74,10 @@
    "layers": [
     {
      "kind": "motif",
-     "from": "both",
+     "from": "relief",
      "mode": "relief",
      "depth": 0.45,
+     "monoline": 0.5,
      "region_frac": [
       0.45,
       0.5,
@@ -86,15 +87,8 @@
     }
    ],
    "envelope": "lower",
-   "flatten": {
-    "region_frac": [
-     0.45,
-     0.5,
-     1.0,
-     1.0
-    ]
-   },
-   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept); only the raised monogram (lower right) is rebuilt crisp as a 0.45 extrusion."
+   "flatten": false,
+   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening); the raised monogram (lower right) is rebuilt as crisp 0.5-wide bars on its own centre lines, 0.45 proud of the field."
   },
   "CB11": {
    "source": "bench",
@@ -199,16 +193,14 @@
      "from": "relief",
      "mode": "intaglio",
      "technique": "engraving.hand",
-     "depth": 0.25
+     "depth": 0.3
     }
    ],
    "envelope": "upper",
-   "flatten": {
-    "inset_mm": 1.3
-   },
-   "relief_absolute": true,
-   "relief_thr_mm": 0.08,
-   "reading": "Cushion signet, sunk rose panel hand-engraved with acanthus scrolls: the background is cut away round flat-topped scrolls (bright-cut faces); white frame."
+   "flatten": false,
+   "relief_absolute": false,
+   "relief_thr_mm": 0.06,
+   "reading": "Cushion signet, sunk rose panel hand-engraved with acanthus scrolls: the background is cut away round the scrolls (relief engraving). The AI kept the scrolls' form; the background is cut 0.3 below the scroll tops so their edges are crisp, the scrolls keep their sculpt (no flattening)."
   }
  }
 }
