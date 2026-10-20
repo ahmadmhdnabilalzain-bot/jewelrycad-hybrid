@@ -1,0 +1,93 @@
+{
+ "source": "training",
+ "photo": "Dn2A.png",
+ "photo_sha256": "fb70746b935f22daa1362aeff766721ef171d89c179e4e24e528f2263874c4e5",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.band.wide",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "cad_render"
+  },
+  "styles": [
+   "style.baroque_revival"
+  ],
+  "motifs": [
+   "motif.acanthus",
+   "motif.fleur_de_lis",
+   "motif.scroll"
+  ],
+  "techniques": [
+   "relief.repousse_style"
+  ],
+  "stones": [
+   {
+    "role": "accent",
+    "shape": "round",
+    "count": 4,
+    "arrangement": "scatter",
+    "setting": "prong",
+    "size_rel": 0.14,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "4 square prongs per stone",
+    "prongs": 4,
+    "colour": "blue",
+    "count_visible": 2
+   }
+  ],
+  "shank": {
+   "style": "shank.plain",
+   "profile": "profile.flat",
+   "width_class": "very_wide",
+   "taper": "none",
+   "open": false
+  },
+  "head": {
+   "style": "head.none_band",
+   "gallery": null,
+   "height_class": "low"
+  },
+  "symmetry": "polar",
+  "openwork": false,
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "confidence": 0.8,
+  "notes": "Wide band with raised rims; white acanthus/fleur-de-lis relief around the band; blue stones in 4-prong settings between ornaments (2 visible, 4 assumed around).",
+  "schema_version": 1
+ }
+}

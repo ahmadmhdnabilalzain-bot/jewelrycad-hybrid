@@ -1,0 +1,79 @@
+"""Run: uv run python engine/test_repair.py  (synthetic only, no downloads, < 30 s)"""
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import numpy as np
+import trimesh
+
+from repair import (drop_debris, drop_floor_sheets, find_floor_sheets, repair, to_manifold,
+                    voxel_or_manifold_remesh, weld)
+
+t0 = time.time()
+
+# 1. The spec case: two overlapping boxes + a debris triangle + a floor plane → one watertight solid.
+a = trimesh.creation.box((10, 4, 4))                                   # 160 mm³
+b = trimesh.creation.box((4, 4, 10))                                   # 160 mm³, overlaps a by 64 mm³
+debris = trimesh.Trimesh([[30, 30, 30], [30.2, 30, 30], [30, 30.2, 30]], [[0, 1, 2]])
+floor = trimesh.Trimesh([[-20, -20, -6], [20, -20, -6], [20, 20, -6], [-20, 20, -6]], [[0, 1, 2], [0, 2, 3]])
+bead = trimesh.creation.icosphere(subdivisions=2, radius=0.3).apply_translation([0, 0, 5.2])  # 0.11 mm³, touches b
+lonely = trimesh.creation.icosphere(subdivisions=2, radius=0.3).apply_translation([0, 15, 0])  # 0.11 mm³, isolated
+raw = trimesh.util.concatenate([a, b, debris, floor, bead, lonely])
+
+fixed, rep = repair(raw)
+print(rep)
+assert rep['watertight'] and fixed.is_watertight, rep
+assert rep['shells_out'] == 1, rep
+assert rep['path'] == 'manifold-union', rep
+assert rep['floor_removed'] and rep['floor_sheets'][0]['dropped_components'] == 1, rep
+assert rep['debris']['dropped_open_scraps'] == 1 and rep['debris']['dropped_small_closed'] == 1, rep
+assert rep['debris']['kept_small_touching'] == 1, rep
+assert abs(rep['volume_mm3'] - 256) < 0.5, rep          # union, not the 320 sum; + the bead under 0.15
+assert fixed.bounds[0][2] > -5.1 and fixed.bounds[1][1] < 3, fixed.bounds  # plane, debris and lonely bead gone
+
+# 2. A floor sheet FUSED to the piece (two-sided plate overlapping the bottom) is cut off, capped.
+ring = trimesh.creation.annulus(r_min=8.5, r_max=10, height=2, sections=96)  # axis z, ring stands on y
+ring.apply_translation([0, 10, 0])                                           # bottom at y = 0
+plate = trimesh.creation.box((30, 0.3, 30)).apply_translation([0, 0.05, 0])  # floor, y -0.1..0.2
+assert find_floor_sheets(trimesh.util.concatenate([ring, plate]))
+fixed, rep = repair(trimesh.util.concatenate([ring, plate]))
+print(rep)
+assert rep['watertight'] and rep['shells_out'] == 1 and rep['floor_removed'], rep
+assert rep['floor_trim'][0]['trimmed'], rep
+assert fixed.extents[0] < 21 and fixed.bounds[0][1] > 0.2, fixed.bounds  # plate gone, ring kept
+assert abs(rep['volume_mm3'] - to_manifold(ring).volume()) < 2.5, rep   # only the sliver under the cut (y < 0.29) is lost
+
+# 3. No false floor: a lone ring has none, and a flat-lying piece is never cut.
+assert not find_floor_sheets(ring)
+assert not find_floor_sheets(trimesh.creation.box((20, 0.4, 20)))
+
+# 4. Remesh path: an open, non-manifold box (a small hole too big for trimesh to fill, and a fin: a face on an
+#    edge shared by three faces) is rebuilt on a voxel grid.
+box = trimesh.creation.box((6, 6, 6))
+v, f = trimesh.remesh.subdivide_to_size(box.vertices, box.faces, max_edge=0.08)
+hole = np.linalg.norm(v[f].mean(axis=1) - [3, 0, 0], axis=1) < 0.06
+fin = [[f[0][0], f[0][1], len(v)]]
+broken = trimesh.Trimesh(np.vstack([v, [[-3, -4, -4]]]), np.vstack([f[~hole], fin]), process=False)
+man, r = voxel_or_manifold_remesh(broken, pitch=0.05)
+print(r, man.volume())
+assert to_manifold(broken).status().name != 'NoError'
+assert man.status().name == 'NoError' and abs(man.volume() - 216) / 216 < 0.02, man.volume()
+fixed, rep = repair(broken)
+assert rep['path'].startswith('voxel-remesh') and rep['watertight'], rep
+
+# 5. Weld drops degenerate and duplicate faces; debris keeps a big open shell (a half-shank to stitch).
+dirty = trimesh.Trimesh(np.vstack([a.vertices, [(a.vertices[0] + a.vertices[1]) / 2]]),  # zero-area sliver
+                        np.vstack([a.faces, a.faces[:1], [[0, 0, 1]], [[0, 1, 8]]]), process=False)
+w, s = weld(dirty)
+assert s['degenerate_faces'] == 1 and s['zero_area_faces'] == 1 and s['duplicate_faces'] == 1, s
+assert s['nonmanifold_edges'] == 1 and len(w.faces) == 13, s  # the sliver makes edge 0-1 non-manifold
+half = trimesh.Trimesh(a.vertices, a.faces[:6], process=False)  # open, 40+ mm²
+kept, d = drop_debris(half)
+assert len(kept.faces) == 6, d
+assert drop_floor_sheets(a)[1] == []
+
+dt = time.time() - t0
+print(f'ok in {dt:.1f} s')
+assert dt < 30, dt
