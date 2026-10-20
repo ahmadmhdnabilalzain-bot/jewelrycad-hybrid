@@ -1,6 +1,6 @@
 {
  "file": "release:originals/12#10010P.stl",
- "units": "mm",
+ "units": "mm (max extent 27.5 \u2265 8)",
  "input_faces": 67594,
  "degenerate_faces": 0,
  "repair": {
@@ -56,15 +56,41 @@
    "plate_below_pave_gauge_mm2": 2.9,
    "tips_below_fail_floor": 0,
    "verdict": "pass",
+   "reasons": [],
+   "extremes": {},
    "locations": [],
    "n_locations": 0
   },
   "flow": {
    "verdict": "warn",
+   "reasons": [
+    "2 masses need their own feeder (0 severe)",
+    "3 abrupt thick-to-thin steps"
+   ],
+   "hot_feeder_limit": 21.849999999999998,
+   "extremes": {
+    "hot_feeders": 3
+   },
    "cells": 5782,
    "cell_mm": 0.3,
    "parts": 2,
    "hot_spot_sprues_max_per_part": 3,
+   "hot_spot_grid": {
+    "median": 3.0,
+    "min": 2,
+    "max": 5,
+    "counts": [
+     3,
+     3,
+     4,
+     3,
+     3,
+     5,
+     4,
+     2,
+     3
+    ]
+   },
    "isolated_masses": [
     {
      "centre": [
@@ -292,6 +318,7 @@
    "reasons": [
     "3 debris triangles/fragments dropped"
    ],
+   "extremes": {},
    "min_feature_locations": [],
    "n_min_feature_locations": 0,
    "sealed_cavities": [],
@@ -306,7 +333,14 @@
    "inverted_placeholders_removed": []
   },
   "clearance": {
-   "verdict": "fail",
+   "verdict": "warn",
+   "reasons": [
+    "1 gaps, min 0.0382 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ],
+   "fail_floor_mm": 0.0314,
+   "extremes": {
+    "gap": 0.0382
+   },
    "fusing_pairs": [
     {
      "bodies": [
@@ -319,7 +353,7 @@
       11.029,
       -0.72
      ],
-     "level": "fail"
+     "level": "warn"
     }
    ],
    "n_fusing_pairs": 1,
@@ -351,6 +385,10 @@
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
- "verdict": "fail",
- "seconds": 3.7
+ "verdict": "warn",
+ "extremes": {
+  "flow.hot_feeders": 3,
+  "clearance.gap": 0.0382
+ },
+ "seconds": 5.2
 }
