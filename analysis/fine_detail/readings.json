@@ -16,8 +16,6 @@
      "from": "both",
      "mode": "intaglio",
      "around_mm": 0.35,
-     "shared_cap": true,
-     "space_max_mm": 0.3,
      "segments": [
       {
        "text": "SECRET",
@@ -141,7 +139,6 @@
      "from": "both",
      "mode": "relief",
      "depth": 0.3,
-     "shared_cap": true,
      "segments": [
       {
        "text": "WINTER",
