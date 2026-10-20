@@ -1,0 +1,352 @@
+"""Render-quality judge for the customer approval renders (PLAN Phase 3b exit, issue #63; ledger #31: no human
+reviewers).
+
+`judge.judge_render_quality` already measures exposure, sharpness, background and framing against ranges taken
+from the designers' own studio renders. What those numbers cannot see is whether the picture *looks* like a
+catalogue shot: a flat, shadowless lighting, the wrong metal colour, gems missing from their seats, a gem
+floating outside the piece, z-fighting stripes or black faces. This module adds:
+
+1. **Deterministic pre-checks** (`precheck`, no vision): resolution ≥ 1200 px on the long side, a non-empty
+   frame, clipped highlights, image noise (background and object), and, when the renderer hands over gem and
+   metal masks, gem pixels inside the metal silhouette (`gem_containment`). A failed pre-check is a REJECT
+   whatever the vision judge says.
+2. **A vision rubric** (`RENDER_RUBRIC`, 1–5 per criterion) scored by a pluggable provider, the same pattern as
+   the design-match judge (`judge.RecordedVisionProvider` / `judge.AnthropicVisionProvider`, ledger #35:
+   recorded Claude-session judgments during development, the API only at launch).
+3. **One verdict** (`judge_render`): CATALOGUE / ACCEPTABLE / REJECT. CATALOGUE needs the vision rubric at
+   catalogue level AND the calibrated metric ranges; without a vision judgment the best possible verdict is
+   ACCEPTABLE, because the metrics alone rate a flat-lit or wrong-metal image as catalogue
+   (analysis/RENDER_JUDGE_CALIBRATION.md).
+
+Every threshold is set on the calibration in `analysis/RENDER_JUDGE_CALIBRATION.md`; change one only together
+with a re-run of `analysis/render_judge/calibrate.py`.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Protocol, Sequence
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+import judge as J
+
+CATALOGUE, ACCEPTABLE, REJECT = "CATALOGUE", "ACCEPTABLE", "REJECT"
+VERDICTS = (CATALOGUE, ACCEPTABLE, REJECT)
+
+# ---------------------------------------------------------------------------------------------------------
+# Deterministic pre-checks
+# ---------------------------------------------------------------------------------------------------------
+
+MIN_LONG_SIDE_PX = 1200  # catalogue images are shown full-screen and zoomed; renders are 2048 px
+MIN_OBJECT_SHARE = 0.01  # object pixels / frame: below this the frame is empty (piece lost or far too small)
+MAX_CLIP_HIGH = 0.06  # blown object pixels (> 0.98); designer max 0.021, metric range ceiling 0.043. Measurable only
+# with an alpha channel (render PNGs are RGBA): on a flat white image blown metal merges into the background
+MAX_BG_NOISE = 0.02  # gross-failure guard only: real catalogue renders reach 0.014 (contact shadows of the bangle)
+MAX_OBJECT_NOISE = 0.027  # object high-frequency residual (MAD of image − median3): designer renders ≤ 0.023 (fine
+# chains), Blender renders ≤ 0.012, grainy degraded copies ≥ 0.031
+MIN_GEM_CONTAINED = 0.98  # share of gem pixels on or next to the metal silhouette (a floating gem fails)
+GEM_CONTACT_PX = 0.006  # "next to": within this fraction of the long side (prong tips, gaps between claws)
+
+
+def _rgb_alpha(img) -> tuple[np.ndarray, np.ndarray | None, tuple[int, int]]:
+    """RGB in 0..1 (on white where transparent), alpha or None, and the ORIGINAL (w, h)."""
+    if isinstance(img, np.ndarray):
+        a = img.astype(float) / 255.0 if img.dtype == np.uint8 else img.astype(float)
+        if a.ndim == 3 and a.shape[2] == 4:
+            rgb, alpha = a[..., :3] * a[..., 3:] + (1 - a[..., 3:]), a[..., 3]
+        else:
+            rgb, alpha = a[..., :3], None
+        return rgb, alpha, (a.shape[1], a.shape[0])
+    rgb, alpha = J.load_rgb(img)
+    return rgb, alpha, (rgb.shape[1], rgb.shape[0])
+
+
+def object_noise(rgb: np.ndarray, mask: np.ndarray) -> float:
+    """Per-pixel noise on the object: median absolute deviation of (luma − 3×3 median), robust to edges and
+    texture. Sampling noise and fireflies raise it; a clean denoised render stays near the designers'."""
+    luma = rgb @ np.array([0.2126, 0.7152, 0.0722])
+    resid = luma - ndimage.median_filter(luma, size=3)
+    inner = ndimage.binary_erosion(mask, iterations=2)
+    if inner.sum() < 50:
+        return 0.0
+    r = resid[inner]
+    return float(1.4826 * np.median(np.abs(r - np.median(r))))
+
+
+def gem_containment(gem_mask: np.ndarray, metal_mask: np.ndarray, contact_px: float | None = None) -> float:
+    """Share of gem pixels on, or within `contact_px` of, the metal silhouette. A gem floating outside the piece
+    (lost seat, wrong pose) lowers it; set gems in their seats and claws stay at ~1."""
+    gem_mask, metal_mask = gem_mask.astype(bool), metal_mask.astype(bool)
+    if gem_mask.sum() == 0:
+        return 1.0
+    if contact_px is None:
+        contact_px = GEM_CONTACT_PX * max(gem_mask.shape)
+    # the metal silhouette filled (a gem sits inside a ring of claws or a bezel), then grown by the contact gap
+    filled = ndimage.binary_fill_holes(metal_mask)
+    near = ndimage.binary_dilation(filled, iterations=max(1, int(round(contact_px))))
+    return float((gem_mask & near).sum() / gem_mask.sum())
+
+
+@dataclass
+class PreCheck:
+    passed: bool
+    failures: list
+    values: dict
+
+
+def precheck(img, gem_mask: np.ndarray | None = None, metal_mask: np.ndarray | None = None) -> PreCheck:
+    """Hard, vision-free checks. Masks (booleans, the image's size) come from the renderer's object passes."""
+    rgb, alpha, (w0, h0) = _rgb_alpha(img)
+    vals, fails = {"long_side_px": max(w0, h0)}, []
+    if max(w0, h0) < MIN_LONG_SIDE_PX:
+        fails.append(f"resolution {max(w0, h0)} px < {MIN_LONG_SIDE_PX}")
+    m = J.render_quality_metrics(rgb if isinstance(img, np.ndarray) else img)
+    mask = J.object_mask(rgb, alpha)
+    vals["object_share"] = round(float(mask.mean()), 4)
+    if m.get("empty") or mask.mean() < MIN_OBJECT_SHARE:
+        fails.append(f"empty frame (object {mask.mean():.3%} of the frame)")
+        return PreCheck(False, fails, vals)
+    vals["clip_high"], vals["bg_noise"] = round(m["clip_high"], 4), round(m["bg_noise"], 4)
+    vals["object_noise"] = round(object_noise(rgb, mask), 4)
+    if m["clip_high"] > MAX_CLIP_HIGH:
+        fails.append(f"clipped highlights {m['clip_high']:.3f} > {MAX_CLIP_HIGH}")
+    if m["bg_noise"] > MAX_BG_NOISE:
+        fails.append(f"background noise {m['bg_noise']:.4f} > {MAX_BG_NOISE}")
+    if vals["object_noise"] > MAX_OBJECT_NOISE:
+        fails.append(f"object noise {vals['object_noise']:.4f} > {MAX_OBJECT_NOISE}")
+    if gem_mask is not None and metal_mask is not None:
+        c = gem_containment(gem_mask, metal_mask)
+        vals["gem_contained"] = round(c, 4)
+        if c < MIN_GEM_CONTAINED:
+            fails.append(f"gem pixels outside the metal silhouette: {1 - c:.1%}")
+    vals["metrics"] = {k: round(v, 4) for k, v in m.items()}
+    return PreCheck(not fails, fails, vals)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Vision rubric
+# ---------------------------------------------------------------------------------------------------------
+
+RENDER_CRITERIA = ("metal_realism", "gem_realism", "lighting", "background", "framing", "sharpness",
+                   "artefacts")
+RENDER_RUBRIC_VERSION = 1
+
+RENDER_RUBRIC = """\
+You are the render-quality judge of a jewelry design service. A customer approves this image before the piece
+is cast, and it must look like a jewelry catalogue photograph: the white, high-key studio style of a
+professional jewelry designer's product renders. You judge IMAGE QUALITY only, not whether you like the design.
+
+You are told the METAL that was ordered (e.g. "18k yellow gold", "18k white gold", "platinum") and whether the
+piece has stones. Score each criterion 1-5:
+
+metal_realism  5 = reads unmistakably as polished cast metal OF THE ORDERED COLOUR: bright specular highlights,
+                   dark reflections that follow the form, crisp edges between them.
+               4 = clearly metal of the right colour; reflections a little simple.
+               3 = metal, but dull, plastic-like, or the colour is off (gold too green/orange, white metal
+                   tinted).
+               2 = looks painted/matte or grey; or a DIFFERENT metal from the one ordered (yellow vs white vs
+                   rose).
+               1 = not readable as metal.
+gem_realism    stones present: 5 = brilliant, faceted, light return and fire, sitting in their seats; 4 = clear
+                   gems, slightly dark; 3 = grey/glassy but readable; 2 = flat, opaque, or some stones visibly
+                   MISSING from empty seats/prongs; 1 = gems absent, floating, or broken.
+               no stones in the piece: null (and empty seats/prongs then count against artefacts).
+lighting       5 = studio light: soft key, fill and rim; shape modelled by light and shadow; highlights on the
+                   edges; 4 = good, slightly flat or slightly hot; 3 = FLAT (little shading, low contrast) or
+                   too dark/too bright; 2 = shape hard to read; 1 = black or blown out.
+background     5 = clean white/very light seamless studio background, at most a soft contact shadow;
+                   3 = visible gradient banding, stray marks, grey cast; 1 = cluttered, dark or noisy.
+framing        5 = the whole piece in frame, centred, filling a sensible part of the frame, a hero angle;
+                   3 = small, off-centre or an awkward angle; 1 = CROPPED (part of the piece cut off) or lost.
+sharpness      5 = crisp edges and fine detail; 3 = soft, slightly blurred or grainy; 1 = blurred or noisy.
+artefacts      5 = none; 4 = a tiny flaw only seen when zoomed; 3 = a visible flaw (small hole, faceting on a
+                   smooth surface, a seam); 2 = obvious flaw: black/inverted faces, z-fighting stripes,
+                   holes, floating parts, a gem outside the piece, debris, a support plate; 1 = broken image.
+
+Then give verdict CATALOGUE (fit for a catalogue page as is), ACCEPTABLE (fit to show the customer, not
+catalogue quality) or REJECT (must not be shown), a short reason, and list the defects you see.
+
+Return JSON: {"metal_realism": 1-5, "gem_realism": 1-5 or null, "lighting": 1-5, "background": 1-5,
+"framing": 1-5, "sharpness": 1-5, "artefacts": 1-5, "verdict": "CATALOGUE|ACCEPTABLE|REJECT",
+"reason": "...", "defects": ["..."]}
+"""
+
+_S15 = {"type": "integer", "enum": [1, 2, 3, 4, 5]}
+RENDER_RUBRIC_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {**{k: _S15 for k in RENDER_CRITERIA},
+                   "gem_realism": {"anyOf": [_S15, {"type": "null"}]},
+                   "verdict": {"type": "string", "enum": list(VERDICTS)},
+                   "reason": {"type": "string"},
+                   "defects": {"type": "array", "items": {"type": "string"}}},
+    "required": [*RENDER_CRITERIA, "verdict", "reason", "defects"],
+    "additionalProperties": False,
+}
+
+# Calibrated on analysis/RENDER_JUDGE_CALIBRATION.md (designer studio renders vs degraded copies):
+CATALOGUE_MIN = 4  # every criterion at least this for CATALOGUE
+CATALOGUE_MEAN = 4.3  # and the mean at least this
+REJECT_AT = 2  # any criterion at or below this → REJECT
+
+
+@dataclass
+class RenderJudgment:
+    scores: dict  # criterion → 1..5, gem_realism may be None (no stones)
+    verdict: str  # the judge's own overall call (recorded; the engine decides by `render_rubric_verdict`)
+    reason: str = ""
+    defects: list = field(default_factory=list)
+    provider: str = ""
+
+    @property
+    def used(self) -> dict:
+        return {k: v for k, v in self.scores.items() if v is not None}
+
+    @property
+    def mean(self) -> float:
+        u = self.used
+        return sum(u.values()) / len(u)
+
+
+def parse_render_judgment(data: dict, provider: str = "") -> RenderJudgment:
+    scores = {}
+    for k in RENDER_CRITERIA:
+        v = data.get(k)
+        if v is None and k == "gem_realism":
+            scores[k] = None
+            continue
+        if v is None:
+            raise ValueError(f"missing {k}")
+        v = int(v)
+        if not 1 <= v <= 5:
+            raise ValueError(f"{k}={v} outside 1..5")
+        scores[k] = v
+    verdict = data.get("verdict", "")
+    if verdict not in VERDICTS:
+        raise ValueError(f"bad verdict {verdict!r}")
+    return RenderJudgment(scores, verdict, data.get("reason", ""), list(data.get("defects") or []), provider)
+
+
+def render_rubric_verdict(j: RenderJudgment) -> str:
+    """Deterministic verdict from the scores, so every provider is held to the same calibrated standard."""
+    u = j.used
+    if min(u.values()) <= REJECT_AT:
+        return REJECT
+    if min(u.values()) >= CATALOGUE_MIN and j.mean >= CATALOGUE_MEAN:
+        return CATALOGUE
+    return ACCEPTABLE
+
+
+class RenderVisionProvider(Protocol):
+    name: str
+
+    def judge_render(self, image: Image.Image, metal: str, has_stones: bool,
+                     key: str | None = None) -> RenderJudgment: ...
+
+
+class RecordedRenderProvider:
+    """Replays render judgments recorded as data ({key: {criterion: score, ..., verdict, reason, defects}},
+    optionally under "judgments"). Calibration, offline tests and audits."""
+
+    def __init__(self, path_or_dict, name: str = "recorded"):
+        self.name = name
+        if isinstance(path_or_dict, dict):
+            data = path_or_dict
+        else:
+            with open(path_or_dict, encoding="utf-8") as f:
+                data = json.load(f)
+        self.data = data.get("judgments", data)
+
+    def judge_render(self, image, metal: str = "", has_stones: bool = False, key: str | None = None):
+        if key not in self.data:
+            raise KeyError(f"no recorded render judgment for {key!r}")
+        rec = self.data[key]
+        return parse_render_judgment(rec, rec.get("judge", self.name))
+
+
+class AnthropicRenderProvider:
+    """Production provider: Claude through the Anthropic API with RENDER_RUBRIC and a JSON-schema output. Needs
+    ANTHROPIC_API_KEY at launch (ledger #35); `anthropic` is imported lazily."""
+
+    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", client=None):
+        self.model, self.effort, self.name = model, effort, f"anthropic:{model}"
+        self._client = client
+
+    def build_request(self, image: Image.Image, metal: str, has_stones: bool) -> dict:
+        content = [{"type": "text", "text": f"Ordered metal: {metal}. Stones in the piece: "
+                                            f"{'yes' if has_stones else 'no'}."},
+                   {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                                "data": J._png_b64(image, 1568)}},
+                   {"type": "text", "text": "Score this render with the rubric."}]
+        return {"model": self.model, "max_tokens": 8000, "system": RENDER_RUBRIC,
+                "thinking": {"type": "adaptive"},
+                "output_config": {"effort": self.effort,
+                                  "format": {"type": "json_schema", "schema": RENDER_RUBRIC_JSON_SCHEMA}},
+                "messages": [{"role": "user", "content": content}]}
+
+    def judge_render(self, image, metal: str, has_stones: bool, key: str | None = None) -> RenderJudgment:
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        resp = self._client.messages.create(**self.build_request(image, metal, has_stones))
+        if resp.stop_reason == "refusal":
+            raise RuntimeError("render judge refused")
+        text = next(b.text for b in resp.content if b.type == "text")
+        return parse_render_judgment(json.loads(text), self.name)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Combined verdict
+# ---------------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class RenderVerdict:
+    verdict: str  # CATALOGUE / ACCEPTABLE / REJECT
+    reasons: list
+    signals: dict
+
+
+def judge_render(img, vision: RenderJudgment | None = None, ranges: dict | None = None,
+                 gem_mask: np.ndarray | None = None, metal_mask: np.ndarray | None = None) -> RenderVerdict:
+    """One verdict for one render.
+    - a failed pre-check → REJECT;
+    - the vision rubric decides when present; CATALOGUE also needs the calibrated metric ranges
+      (`ranges`, default `judge.RENDER_RANGES`; pass `render.judge_ranges(metal)[0]` for metal-aware ranges),
+      otherwise it is capped at ACCEPTABLE;
+    - without vision: metrics in range → ACCEPTABLE (never CATALOGUE), out of range → REJECT."""
+    if isinstance(img, np.ndarray) and img.ndim == 3 and img.shape[2] == 4:  # RGBA array → RGB on white
+        img = (_rgb_alpha(img)[0] * 255).round().astype(np.uint8)
+    pc = precheck(img, gem_mask, metal_mask)
+    sig: dict = {"precheck": {"passed": pc.passed, "failures": pc.failures, "values": pc.values}}
+    if not pc.passed:
+        return RenderVerdict(REJECT, list(pc.failures), sig)
+    q = J.judge_render_quality(img, J.RENDER_RANGES if ranges is None else ranges)
+    sig["metrics"] = {"verdict": q.verdict, "failures": q.failures}
+    if vision is None:
+        if q.verdict == "catalogue":
+            return RenderVerdict(ACCEPTABLE, ["no vision judgment: metrics alone cannot certify catalogue"], sig)
+        return RenderVerdict(REJECT, list(q.failures), sig)
+    v = render_rubric_verdict(vision)
+    sig["vision"] = {"verdict": v, "own_verdict": vision.verdict, "scores": vision.scores,
+                     "mean": round(vision.mean, 3), "defects": vision.defects, "provider": vision.provider}
+    reasons = [f"{k}={s}" for k, s in vision.used.items() if s < CATALOGUE_MIN] + list(vision.defects)
+    if v == CATALOGUE and q.verdict != "catalogue":
+        return RenderVerdict(ACCEPTABLE, reasons + q.failures, sig)
+    return RenderVerdict(v, reasons, sig)
+
+
+def design_render_verdict(view_verdicts: Sequence[RenderVerdict]) -> str:
+    """A design's render verdict. REJECT views are never offered to the customer (render_job drops them), so:
+    - CATALOGUE when the hero (first) view is CATALOGUE and at least 75 % of ALL its views are CATALOGUE
+      (render.design_verdict's rule);
+    - ACCEPTABLE when at least one view can be offered but the catalogue bar is missed;
+    - REJECT when no view can be offered."""
+    vs = [x.verdict for x in view_verdicts]
+    if not vs or all(v == REJECT for v in vs):
+        return REJECT
+    if vs[0] == CATALOGUE and vs.count(CATALOGUE) >= 0.75 * len(vs):
+        return CATALOGUE
+    return ACCEPTABLE

@@ -216,7 +216,8 @@ class DesignSpec:
                 "stone_pattern": self.main_stone().arrangement if self.stones else "none",
                 "setting_types": self.setting_types, "motifs": self.motifs,
                 "symmetric": self.symmetry != "none", "openwork": self.openwork,
-                "shank_profile": self.shank.profile if self.shank else None}
+                "shank_profile": self.shank.profile if self.shank else None,
+                "shank_style": self.shank.style if self.shank else None, "techniques": sorted(self.techniques)}
 
 
 def from_dict(d: dict) -> DesignSpec:

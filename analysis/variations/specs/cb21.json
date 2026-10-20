@@ -1,0 +1,102 @@
+{
+ "source": "bench",
+ "photo": "CB21.input.png",
+ "spec_from": "analysis/bench_complex/readings.json (designer reading recorded before any Tripo output)",
+ "complex": true,
+ "source_3d": {
+  "release": "bench-complex-v1",
+  "asset": "CB21.glb",
+  "category": "bracelet"
+ },
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.cuff",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "product_photo"
+  },
+  "shank": null,
+  "head": null,
+  "styles": [
+   "style.figurative_animal"
+  ],
+  "motifs": [
+   "custom:panther"
+  ],
+  "techniques": [
+   "pave.bead_set",
+   "relief.figurative"
+  ],
+  "stones": [
+   {
+    "role": "melee",
+    "shape": "round",
+    "count": 200,
+    "arrangement": "pave_field",
+    "setting": "pave",
+    "size_mm_est": 1.1,
+    "size_ref": "piece_width",
+    "count_visible": 120
+   },
+   {
+    "role": "eye",
+    "shape": "pear",
+    "count": 2,
+    "arrangement": "single",
+    "setting": "bezel",
+    "size_mm_est": 2.0,
+    "size_ref": "piece_width",
+    "colour": "green"
+   },
+   {
+    "role": "accent",
+    "shape": "cabochon",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "bezel",
+    "size_mm_est": 2.0,
+    "size_ref": "piece_width",
+    "colour": "black",
+    "setting_detail": "onyx nose"
+   }
+  ],
+  "symmetry": "none",
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "brand_markers": [
+   "Cartier Panthère"
+  ],
+  "confidence": 0.75,
+  "notes": "Open cuff: a pavé panther head on one end, a pavé-covered tail end on the other, a plain polished round-section body between.",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ]
+ }
+}

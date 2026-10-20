@@ -421,16 +421,17 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
     """Clean, then decimate to ≤ max_faces while staying a valid manifold. Returns (Manifold, report).
 
     A result is accepted only if it keeps the same number of shells (thin necks pinched off would detach
-    beads and prongs) and the volume within `max_volume_change`. Tries quadric decimation, then manifold3d's
-    simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
+    beads and prongs), the same genus (a closed piercing or a cut strand changes the design: EE1 lost 150 of
+    its 2182 handles to an unguarded quadric pass, issue #105) and the volume within `max_volume_change`.
+    Tries quadric decimation, then manifold3d's simplify with growing tolerance; if neither passes, the mesh is left as it is and the report says so.
     """
     if man.num_tri() <= max_faces:
         return man, {'decimated': False}
-    shells, vol = len(man.decompose()), man.volume()
+    shells, vol, genus = len(man.decompose()), man.volume(), man.genus()
 
     def good(m):
         m = drop_empty(m)
-        return m if (_ok(m) and len(m.decompose()) == shells
+        return m if (_ok(m) and len(m.decompose()) == shells and m.genus() == genus
                      and abs(m.volume() - vol) <= max_volume_change * abs(vol)) else None
 
     mesh, _ = weld(from_manifold(man))  # clean first
@@ -450,7 +451,7 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
             break
         tol *= 2
     if best is None:
-        return man, {'decimated': 'skipped: would split parts or change volume'}
+        return man, {'decimated': 'skipped: would split parts, change the genus or the volume'}
     return best, {'decimated': 'manifold-simplify', 'tolerance_mm': round(tol, 4),
                   'over_target': best.num_tri() > max_faces}
 

@@ -1,0 +1,412 @@
+{
+ "meta": {
+  "judge": "Claude session (development vision judge, founder ledger #35)",
+  "date": "2026-10-20",
+  "round": 2,
+  "rubric": "engine/variations.py VARIATION_RUBRIC",
+  "protocol": "Each candidate scored against its own source (img/<set>/src.jpg), with zoomed crops where the edit is small. Round-1 judgments carry over as candidate c1 (calibrate.judge2)."
+ },
+ "judgments": {
+  "ring021/x_shank_style.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "edit_visible": 4,
+   "unrequested": [
+    "backdrop pattern and watermark dropped"
+   ],
+   "unrequested_major": false,
+   "reason": "Pav\u00e9 row now runs along both shoulders; tulip claw head, band width and outline unchanged.",
+   "judge": "claude-session"
+  },
+  "ring021/x_milgrain_edges.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 0,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "No milgrain beads anywhere on the band or head: the edit is not visible.",
+   "judge": "claude-session"
+  },
+  "ring021/x_milgrain_edges.c2": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "edit_visible": 0,
+   "unrequested": [
+    "stone set in the empty head"
+   ],
+   "unrequested_major": false,
+   "reason": "Still no milgrain; a round stone was set in the empty head.",
+   "judge": "claude-session"
+  },
+  "ring021/x_engraving.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "edit_visible": 4,
+   "unrequested": [
+    "a round stone set in the empty head (the head was made for one)"
+   ],
+   "unrequested_major": false,
+   "reason": "Hand-engraved scrollwork on both shoulders; head, band and outline kept.",
+   "judge": "claude-session"
+  },
+  "ring021/x_setting_style.c1": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 2,
+   "edit_visible": 4,
+   "unrequested": [
+    "tulip claw ring under the bezel simplified"
+   ],
+   "unrequested_major": false,
+   "reason": "Claw head replaced by a bezel cup with a round stone; band unchanged.",
+   "judge": "claude-session"
+  },
+  "ring021/x_texture_finish.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 3,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Brushed satin finish visible on the band; head and outline unchanged.",
+   "judge": "claude-session"
+  },
+  "ring021/x_texture_finish.c2": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 3,
+   "unrequested": [
+    "stone set in the empty head"
+   ],
+   "unrequested_major": false,
+   "reason": "Satin finish visible on the band; a round stone added in the head.",
+   "judge": "claude-session"
+  },
+  "glbr0031/x_engraving.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 0,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "No engraving visible on the box links or the clasp: the edit is not visible.",
+   "judge": "claude-session"
+  },
+  "glbr0031/x_texture_finish.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 1,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Metal looks the same polished rose gold; no satin finish visible on the thin box links.",
+   "judge": "claude-session"
+  },
+  "glbr0031/x_milgrain_edges.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 0,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "No milgrain visible on the links.",
+   "judge": "claude-session"
+  },
+  "rg168/v3.c2": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 2,
+   "edit_visible": 4,
+   "unrequested": [
+    "pav\u00e9 added along the twisted crossover",
+    "backdrop changed to white"
+   ],
+   "unrequested_major": true,
+   "reason": "Centre is now an emerald in its halo, but a pav\u00e9 line was added along the inner edge of the twisted eye frame.",
+   "judge": "claude-session"
+  },
+  "gpd0006/x_engraving.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 2,
+   "edit_visible": 3,
+   "unrequested": [
+    "metal frame added round the princess stone"
+   ],
+   "unrequested_major": true,
+   "reason": "Engraving on the bail, but the model also built a new engraved frame around the stone that the piece does not have.",
+   "judge": "claude-session"
+  },
+  "gpd0006/x_texture_finish.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 1,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "No visible satin finish on the small head or bail.",
+   "judge": "claude-session"
+  },
+  "gpd0006/x_milgrain_edges.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 2,
+   "edit_visible": 4,
+   "unrequested": [
+    "4-prong head turned into a framed bezel"
+   ],
+   "unrequested_major": true,
+   "reason": "Milgrain is visible, but the four corner prongs became a beaded bezel frame: the setting changed.",
+   "judge": "claude-session"
+  },
+  "r46/v1.c2": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Metal is now yellow gold; the orange citrine pear keeps its colour; scroll gallery and split shank kept.",
+   "judge": "claude-session"
+  },
+  "mermaid/v1.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Whole ring in yellow gold; blue centre, colourless pav\u00e9, coral claws, figure and scale tail unchanged.",
+   "judge": "claude-session"
+  },
+  "mermaid/v2.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Centre stone now emerald green; coral claws, pav\u00e9, mermaid figure and tail unchanged.",
+   "judge": "claude-session"
+  },
+  "mermaid/v3.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "edit_visible": 3,
+   "unrequested": [
+    "fewer pav\u00e9 stones overall (the band ones, as asked)"
+   ],
+   "unrequested_major": false,
+   "reason": "The pav\u00e9 band on the open side is now a plain polished band; the mermaid figure, tail and centre stone are kept.",
+   "judge": "claude-session"
+  },
+  "cb08/v1.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 2,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "The pale antique gold turned an olive green-yellow, not a convincing yellow gold: the local recolour is only partly right on oxidised metal.",
+   "judge": "claude-session"
+  },
+  "cb08/v2.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "edit_visible": 0,
+   "unrequested": [
+    "text watermark added below the piece"
+   ],
+   "unrequested_major": true,
+   "reason": "No monogram was added to the table; instead an 'M&J' watermark and a cast shadow appeared under the ring.",
+   "judge": "claude-session"
+  },
+  "cb08/v3.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 2,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "The repouss\u00e9 background areas are now engine-turned herringbone guilloch\u00e9; the mermaid, shell and monogram relief are kept.",
+   "judge": "claude-session"
+  },
+  "cb21/v1.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Cuff in rose gold; pav\u00e9 head and tail, green eyes and the open cuff outline unchanged.",
+   "judge": "claude-session"
+  },
+  "cb21/v2.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Eyes now ruby red; everything else unchanged.",
+   "judge": "claude-session"
+  },
+  "cb21/v3.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 2,
+   "edit_visible": 4,
+   "unrequested": [
+    "pav\u00e9 tail removed",
+    "cabochon added at the tail end"
+   ],
+   "unrequested_major": true,
+   "reason": "Scroll engraving along the band, but the pav\u00e9 tail end was replaced by engraved metal with a black cabochon.",
+   "judge": "claude-session"
+  },
+  "ring021/x_metal_colour_white.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Exact local recolour to white gold; head, band and backdrop untouched.",
+   "judge": "claude-session"
+  },
+  "glbr0031/x_metal_colour_white.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 3,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Exact local recolour: box links read as white gold with a faint warm tint in the shadows; stones untouched.",
+   "judge": "claude-session"
+  },
+  "rg168/x_metal_colour_white.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Exact local recolour to white gold; halo and centre untouched.",
+   "judge": "claude-session"
+  },
+  "gpd0006/x_metal_colour_white.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 3,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Exact local recolour: chain, bail and prongs read as white gold (slightly warm in the shadows); stone untouched.",
+   "judge": "claude-session"
+  },
+  "cb21/x_metal_colour_white.c1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "edit_visible": 4,
+   "unrequested": [],
+   "unrequested_major": false,
+   "reason": "Exact local recolour to white gold; green eyes, black nose and pav\u00e9 untouched (checked zoomed).",
+   "judge": "claude-session"
+  }
+ }
+}

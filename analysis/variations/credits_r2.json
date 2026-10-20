@@ -1,0 +1,216 @@
+{
+ "cap": 150.0,
+ "spent": 150.0,
+ "price_per_image": 5.0,
+ "calls": [
+  {
+   "task_id": "3638dab2-6c0d-483c-8588-0432a10abebf",
+   "key": "ring021/v4.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:47:23Z"
+  },
+  {
+   "task_id": "36141cb2-26b9-4725-9786-647541715810",
+   "key": "ring021/v5.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:47:49Z"
+  },
+  {
+   "task_id": "854640e0-b92d-4696-8218-aa961343af18",
+   "key": "ring021/v5.c2",
+   "model": "seedream_v5",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:48:27Z"
+  },
+  {
+   "task_id": "d97b1489-bdfd-4c60-b8d8-a15d7659e5d7",
+   "key": "ring021/v6.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:48:44Z"
+  },
+  {
+   "task_id": "8a8c16e2-425a-4e03-b91d-0e019001ada4",
+   "key": "ring021/v7.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:49:59Z"
+  },
+  {
+   "task_id": "dd87fa59-bf82-4fa8-a0eb-45e1851c2e04",
+   "key": "ring021/v8.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:50:25Z"
+  },
+  {
+   "task_id": "2aa78cf9-b3cf-4a63-8969-0b69d7269bbb",
+   "key": "ring021/v8.c2",
+   "model": "seedream_v5",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:51:03Z"
+  },
+  {
+   "task_id": "8ae7cb9d-f5bf-40cb-9bfc-338e7dee4c90",
+   "key": "glbr0031/v4.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:51:30Z"
+  },
+  {
+   "task_id": "d372952d-e0dc-43a6-868f-3f33d44a37f9",
+   "key": "glbr0031/v5.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:51:43Z"
+  },
+  {
+   "task_id": "d5e5f480-3826-4e6b-9aa6-875592b08b2d",
+   "key": "glbr0031/v6.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:51:55Z"
+  },
+  {
+   "task_id": "93745481-45a5-489a-852c-a3de0980c6c7",
+   "key": "rg168/v3.c2",
+   "model": "seedream_v5",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:52:22Z"
+  },
+  {
+   "task_id": "b2c3698f-d965-425f-8932-609f81764ce5",
+   "key": "gpd0006/v4.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:52:48Z"
+  },
+  {
+   "task_id": "61868c7c-6951-46c5-b32d-c5d455d3d7e2",
+   "key": "gpd0006/v5.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:53:01Z"
+  },
+  {
+   "task_id": "684eef8c-0826-4e77-9bc1-9673c5b03f28",
+   "key": "gpd0006/v6.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:53:25Z"
+  },
+  {
+   "task_id": "79e877f5-b264-4067-82af-6e2c8153947e",
+   "key": "r46/v1.c2",
+   "model": "seedream_v5",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:53:51Z"
+  },
+  {
+   "task_id": "a21bfbc0-8f98-4162-961e-4041a24742a6",
+   "key": "mermaid/v1.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:54:20Z"
+  },
+  {
+   "task_id": "381dbda1-0b36-42d8-83ce-dd8d332c61db",
+   "key": "mermaid/v2.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:54:37Z"
+  },
+  {
+   "task_id": "7502817a-cf1a-4e27-9c3c-485eb2b1e0bd",
+   "key": "mermaid/v3.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:55:15Z"
+  },
+  {
+   "task_id": "67f97ca7-b724-482d-a50c-214691c92e37",
+   "key": "cb08/v2.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:55:41Z"
+  },
+  {
+   "task_id": "d72cbdb6-bfbc-42e1-846c-f32205003ef3",
+   "key": "cb08/v3.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:55:59Z"
+  },
+  {
+   "task_id": "a255fdb9-bf15-4378-bf74-5467af067669",
+   "key": "cb21/v2.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:56:24Z"
+  },
+  {
+   "task_id": "1f081032-056b-4eea-b472-3f9f4b094cd8",
+   "key": "cb21/v3.c1",
+   "model": "banana",
+   "credits": 5.0,
+   "measured": true,
+   "at": "2026-10-20T15:56:37Z"
+  },
+  {
+   "task_id": "ebba0d9c-340a-4ac6-b347-a67b4c4a41de",
+   "key": "scrollband/v2.3d",
+   "model": "v3.1-20260211 image-to-model",
+   "credits": 40.0,
+   "measured": true,
+   "at": "2026-10-20T16:10:11Z"
+  }
+ ],
+ "balance_log": [
+  {
+   "when": "probe",
+   "base": "https://openapi.tripo3d.ai/v3",
+   "balance": 1270.0,
+   "frozen": 40.0
+  },
+  {
+   "when": "generate2 end",
+   "balance": 1110.0
+  },
+  {
+   "when": "generate2 end",
+   "balance": 1070.0
+  },
+  {
+   "when": "generate2 end",
+   "balance": 990.0
+  }
+ ],
+ "prices": {
+  "banana": 5.0,
+  "seedream_v5": 5.0
+ },
+ "note": "Keys v4..v8 of ring021 and v4..v6 of glbr0031/gpd0006 were positional back-fill ids in pass 1; the files were renamed to stable ids x_<attribute> (ring021: v4 shank_style, v5 milgrain_edges, v6 engraving, v7 setting_style, v8 texture_finish; glbr0031/gpd0006: v4 engraving, v5 texture_finish, v6 milgrain_edges). The final run resumed the paid scrollband/v2.3d task and booked it a second time (same task id); the duplicate row was removed, and CreditBudget.record now ignores a task id it already holds."
+}
