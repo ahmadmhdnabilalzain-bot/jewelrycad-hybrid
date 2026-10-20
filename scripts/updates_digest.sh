@@ -24,5 +24,8 @@ if [ -z "$num" ]; then
   url=$(gh issue create -R "$R" --title "📣 Updates (every 15 min)" --label updates --body "A progress comment is posted here every 15 minutes. Subscribe to this issue to get notified.")
   num=${url##*/}; gh issue pin "$num" -R "$R" || true
 fi
+# throttle: GitHub's cron never fired on this repo, so this runs on every coordinator event; post at most every 15 min
+last=$(gh api "repos/$R/issues/$num/comments?per_page=100" --jq 'last(.[].created_at) // empty')
+if [ -n "$last" ] && [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -lt 840 ]; then echo "last update < 14 min ago; skipped"; exit 0; fi
 gh issue comment "$num" -R "$R" --body "$body" >/dev/null
 echo "posted update to #$num"

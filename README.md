@@ -108,6 +108,7 @@ live here. Nothing important exists only on someone's laptop.
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
 | Phase 0 outputs: Tripo GLBs, task logs, scores, overlays | release **`phase0-tripo`** |
+| Photoreal renders (Blender Cycles via the `bpy` wheel): code, results, examples | `engine/render.py`, `render/`, `analysis/RENDER_RESULTS.md`, workflow `render.yml`, release **`renders-examples-v1`** |
 | Secrets | GitHub repo secrets: `TRIPO_API_KEY` |
 
 Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Locally: `uv sync`, then
