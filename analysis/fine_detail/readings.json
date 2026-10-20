@@ -154,7 +154,8 @@
         0.12,
         0.95,
         0.95
-       ]
+       ],
+       "direction_deg": -90
       },
       {
        "text": "FELL",
@@ -164,7 +165,8 @@
         0.25,
         0.77,
         0.8
-       ]
+       ],
+       "direction_deg": -90
       }
      ]
     },
@@ -184,7 +186,7 @@
      0.92
     ]
    },
-   "reading": "Side cartouche of the Stark ring: raised serif capitals WINTER (right column) and FELL (left column), read along the shank, on a recessed shield field with a raised double border and two rivets."
+   "reading": "Side cartouche of the Stark ring: raised serif capitals WINTER (right column) and FELL (left column), read along the shank, on a recessed shield field with a raised double border and two rivets. In the face frame (as the sheets show it) both words run top to bottom, glyph tops to the right."
   },
   "CB14": {
    "source": "bench_new",

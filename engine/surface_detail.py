@@ -905,10 +905,13 @@ def _dice(a, b):
 
 
 def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centre=None, font=None,
-             sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2) -> TextLayout:
+             sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2,
+             direction_deg: float | None = None) -> TextLayout:
     """Lay `text` so its raster best matches the photo stroke mask `target` (Dice). Arc: centre, baseline
     radius, mid angle, cap height, side and tracking; line: centre, direction and cap height.
     stroke: monoline stroke width in mm (default letter_stroke of the cap height).
+    direction_deg: line layouts only, the reading direction in uv (0 = along +u, −90 = along −v), when the
+    reading recorded it; otherwise both directions of the strokes' main axis are tried.
     A coarse search on a blurred target, then Nelder–Mead on the exact target from the best `n_refine`
     starts of EACH orientation (side / direction): text and its upside-down, reversed twin can score alike
     on the blurred target (S, O, D are near-symmetric); the refined score decides. The fit compares the
@@ -950,7 +953,10 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
         evals, evecs = np.linalg.eigh(np.cov((pts - pts.mean(0)).T))
         d = evecs[:, 1]
         h0 = 4 * math.sqrt(max(evals[0], 1e-6))
-        for k, th0 in enumerate((math.atan2(d[1], d[0]), math.atan2(-d[1], -d[0]))):
+        ths = (math.atan2(d[1], d[0]), math.atan2(-d[1], -d[0]))
+        if direction_deg is not None:  # the reader saw which way the text runs (uv, +v up)
+            ths = (math.radians(direction_deg),)
+        for k, th0 in enumerate(ths):
             for h in (heights or [h0 * f for f in (0.7, 0.85, 1.0)]):
                 lay = TextLayout(text, "line", cx, cy, 0.0, th0, float(h), "outer", 0.12, font)
                 coarse.setdefault(k, []).append((score(lay), lay))

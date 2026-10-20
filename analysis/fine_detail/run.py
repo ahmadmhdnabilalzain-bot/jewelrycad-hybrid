@@ -209,7 +209,8 @@ def build_one(mesh, A, rd):
             # an arc is fitted about the face centre; a line about its own strokes
             c0 = seg.get("centre", centre if seg.get("layout", "arc") == "arc" else None)
             lay = SD.fit_text(seg["text"], sm, g, seg.get("layout", "arc"), centre=c0,
-                              font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))))
+                              font=L.get("font"), sides=tuple(seg.get("sides", ("outer", "inner"))),
+                              direction_deg=seg.get("direction_deg"))
             taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | sm, iterations=int(round(0.25 / g.pitch)))
             layouts.append(lay)
             layers.append({"kind": "lettering", "layout": lay, "mode": L.get("mode", "intaglio"),
@@ -448,6 +449,10 @@ def stage_calibrate(data, pid):
            "melted_detail_left": SD.stroke_stats((SD._fill_nan(SD.heightmap(melted, face, g)) < -0.1) & fp
                                                  if mode == "intaglio" else
                                                  (SD._fill_nan(SD.heightmap(melted, face, g)) > 0.1) & fp, g.pitch)}
+    # lettering: read back off the rebuilt mesh (legible?) and off the DESIGNER's own letters with the
+    # fitted layout (is it where the designer put it, in the same letters?)
+    res["read_back"] = [SD.read_text(smask, g, lay) for lay in layouts]
+    res["read_designer_with_layout"] = [SD.read_text(truth, g, lay) for lay in layouts]
     res["castability_designer"], _ = cast_summary(mesh, dout / f"{pid}_designer.stl")
     res["castability_rebuilt"], _ = cast_summary(rebuilt, dout / f"{pid}_rebuilt.stl")
     hsm = SD.hillshade(SD.heightmap(melted, face, g), g.pitch)
