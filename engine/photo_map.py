@@ -213,6 +213,30 @@ def edge_score(pose: PhotoPose, rgb: np.ndarray, pts: np.ndarray, nrm: np.ndarra
     return float((a @ b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12))
 
 
+POSE_ROLLS = list(range(-90, 91, 15))  # wider than judge.SIL_ROLLS: customer photos are not always upright
+
+
+def _bank(pc: np.ndarray, res: int = 64) -> tuple[np.ndarray, list]:
+    """judge.silhouette_bank over judge.SIL_VIEWS with POSE_ROLLS."""
+    sub = pc[:: max(1, len(pc) // 60000)]
+    descs, params = [], []
+    k = 2 * res
+    for az, el in J.SIL_VIEWS:
+        p = sub @ J.view_rotation(az, el).T
+        for rl in POSE_ROLLS:
+            c, s_ = math.cos(math.radians(rl)), math.sin(math.radians(rl))
+            x = c * p[:, 0] - s_ * p[:, 1]
+            y = s_ * p[:, 0] + c * p[:, 1]
+            span = max(np.ptp(x), np.ptp(y)) or 1.0
+            ij = np.floor(np.stack([(x - x.min()) / span, (y.max() - y) / span], 1) * (k - 1)).astype(int)
+            m = np.zeros((k, k), bool)
+            m[ij[:, 1], ij[:, 0]] = True
+            m = ndimage.binary_closing(m, iterations=2)
+            descs.append(J._mask_desc(m, res))
+            params.append((az, el, rl))
+    return np.stack(descs), params
+
+
 def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = None,
              mask: np.ndarray | None = None, refine: bool = True, seed: int = 0, candidates: int = 6) -> PhotoPose:
     """The judge's photo-matched pose (judge.silhouette_match over judge.canonical_frame), refined by a local
@@ -225,7 +249,7 @@ def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = 
     c = bore["center"] if bore is not None else pts.mean(0)
     pc = (pts - c) @ F.T
     mask = photo_mask(rgb, alpha) if mask is None else mask
-    descs, params = J.silhouette_bank(pc)
+    descs, params = _bank(pc)
     t = J._mask_desc(mask, descs.shape[1])
     ious = (descs & t).sum((1, 2)) / np.maximum((descs | t).sum((1, 2)), 1)
     order = np.argsort(-ious)
@@ -258,6 +282,16 @@ def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = 
     best = max(poses, key=lambda p: (p.edge, p.photo_iou))
     best.alternatives = [{"view": p.view, "photo_iou": p.photo_iou, "edge": round(p.edge, 4)} for p in poses]
     return best
+
+
+def mesh_iou(pose: PhotoPose, mesh: trimesh.Trimesh, scale: int = 2, n: int = 120_000) -> float:
+    """Silhouette IoU of another mesh (a completed candidate in the same frame) against the photo, at this
+    pose, with the box map refitted to that mesh."""
+    import copy
+    pts, _ = J.sample_surface(mesh, n, 23)
+    p = copy.copy(pose)
+    p._box = _box(p.camera(pts), p.mask)
+    return _photo_iou(p, pts, scale)
 
 
 def _photo_iou(pose: PhotoPose, pts: np.ndarray, scale: int = 4) -> float:
