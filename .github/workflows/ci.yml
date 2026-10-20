@@ -1,0 +1,28 @@
+# Runs the offline self-checks on every pull request and on main. Required to pass before merging.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  self-checks:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Self-checks
+        shell: bash
+        run: |
+          cd tools
+          uv run python test_measure_stl.py
+          uv run python test_tripo_retry.py
+          uv run python test_score_phase0.py

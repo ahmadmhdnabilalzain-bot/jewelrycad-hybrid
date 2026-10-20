@@ -2,11 +2,11 @@
 "centre_v": 1.33,
 "centre_w": -0.05,
 "top_u": 17.17,
-"centre_granules_n": 72,
+"centre_granules_n": 24,
 "granule_pitch_p25_p50_p75": [
-0.06,
-0.06,
-0.08
+0.48,
+0.6,
+0.66
 ],
 "radial": [
 {

@@ -1,0 +1,9 @@
+# Normalise line endings in the repo; Windows checkouts convert locally.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.stl binary
+*.glb binary
+*.3dm binary
+*.zip binary
+*.npy binary

@@ -22,7 +22,8 @@ Y, X = np.mgrid[:Hf.shape[0], :Hf.shape[1]]
 rr = np.hypot((X - cx) * px, (Y - cy) * px)
 Hn = np.nan_to_num(Hf, nan=-99)
 pk = (Hn == ndi.maximum_filter(Hn, 7)) & (rr < 2.5) & (Hn > -50)
-P = np.argwhere(pk) * px
+Hs = ndi.gaussian_filter(Hn, 1.5); pk = (Hs == ndi.maximum_filter(Hs, 5)) & (rr < 2.5) & (Hn > -50)
+lb, nl = ndi.label(pk); P = np.array(ndi.center_of_mass(pk, lb, range(1, nl + 1))) * px
 if len(P) > 4:
     dd, _ = cKDTree(P).query(P, 2)
     res['centre_granules_n'] = int(len(P)); res['granule_pitch_p25_p50_p75'] = np.percentile(dd[:, 1], [25, 50, 75]).round(2).tolist()
