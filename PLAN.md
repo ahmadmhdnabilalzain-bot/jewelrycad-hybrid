@@ -102,6 +102,11 @@ already measured the designer sprue rules from file 122.
 
 ## 3. Phases, each with an exit test
 
+> **Difficulty bar (founder, ledger #48):** customer photos are complex designs from any brand. The training
+> mermaid ring is the MINIMUM difficulty. Every exit test must include the complex benchmark (`bench-complex-v1`):
+> figurative, freeform pavé, lattice/filigree, and brand-style pieces. Passing only simple solitaires does not
+> pass a phase.
+
 ### Phase 0: quality ceiling of image-to-3D (≈1 week) **← do first, it is the riskiest assumption**
 - **Tripo is the image-to-3D engine** (founder decision: it is sharper than the Replicate-hosted models they
   tried). Replicate is only a GPU-compute option, e.g. for renders.
