@@ -1,0 +1,129 @@
+{
+ "source": "training",
+ "photo": "03c2b934-d270-4dbc-a571-7c00d794006f.png",
+ "photo_sha256": "83e736bd0626a02892ade330690231dd61ab3893f9d0b388664638b65d649a6a",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "complex": true,
+ "source_3d": {
+  "release": "complex-multiview",
+  "asset": "mermaid-single.glb",
+  "category": "ring_figurative"
+ },
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.figurative",
+   "subtypes": [
+    "ring.cocktail"
+   ]
+  },
+  "view": {
+   "angle": "side",
+   "copies": 1,
+   "photo_kind": "product_photo"
+  },
+  "styles": [
+   "style.figurative_human"
+  ],
+  "motifs": [
+   "custom:mermaid",
+   "custom:coral",
+   "custom:fish_scale"
+  ],
+  "techniques": [
+   "pave.bead_set"
+  ],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "round",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "prong",
+    "size_rel": 0.55,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "coral-branch claws",
+    "prongs": 4,
+    "colour": "blue",
+    "count_visible": null
+   },
+   {
+    "role": "accent",
+    "shape": "round",
+    "count": 30,
+    "arrangement": "pave_field",
+    "setting": "pave",
+    "size_rel": 0.1,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "one stone per tail scale",
+    "prongs": null,
+    "colour": "colourless",
+    "count_visible": null
+   },
+   {
+    "role": "melee",
+    "shape": "round",
+    "count": 120,
+    "arrangement": "pave_field",
+    "setting": "pave",
+    "size_rel": 0.06,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "micro pave on hair, arms, shank",
+    "prongs": null,
+    "colour": "colourless",
+    "count_visible": null
+   }
+  ],
+  "shank": {
+   "style": "shank.pave",
+   "profile": "profile.d_shape",
+   "width_class": "medium",
+   "taper": "none",
+   "open": false
+  },
+  "head": {
+   "style": "head.figurative",
+   "gallery": "gallery.open",
+   "height_class": "high"
+  },
+  "symmetry": "none",
+  "openwork": false,
+  "metal": {
+   "colour": "white",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "confidence": 0.6,
+  "notes": "Mermaid wraps the shank and holds a large round blue stone in coral claws; scale-pave tail; inside of the shank also pave. Melee count is an estimate (only one side visible).",
+  "schema_version": 1
+ }
+}

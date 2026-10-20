@@ -1,0 +1,77 @@
+{
+ "source": "bench",
+ "photo": "CB08.input.png",
+ "spec_from": "analysis/bench_complex/readings.json (designer reading recorded before any Tripo output)",
+ "complex": true,
+ "source_3d": {
+  "release": "bench-complex-v1",
+  "asset": "CB08.glb",
+  "category": "ring_signet"
+ },
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.signet",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "top",
+   "copies": 1,
+   "photo_kind": "product_photo"
+  },
+  "shank": {
+   "style": "shank.tapered",
+   "profile": "profile.d_shape",
+   "width_class": "wide",
+   "taper": "tapered",
+   "open": false
+  },
+  "head": {
+   "style": "head.signet_table",
+   "gallery": null,
+   "height_class": "low"
+  },
+  "styles": [
+   "style.art_nouveau",
+   "style.figurative_human"
+  ],
+  "motifs": [
+   "custom:mermaid",
+   "custom:shell",
+   "custom:monogram"
+  ],
+  "techniques": [
+   "relief.figurative",
+   "relief.repousse_style"
+  ],
+  "stones": [],
+  "symmetry": "none",
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish",
+    "oxidised"
+   ]
+  },
+  "confidence": 0.6,
+  "notes": "Antique freeform signet: a mermaid in relief with a shell, sea texture and a raised monogram on an irregular wavy-edged face. Top view only; shank not visible.",
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry",
+   "shank_style"
+  ],
+  "variable": [
+   "metal_colour",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ]
+ }
+}
