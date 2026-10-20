@@ -1,3 +1,114 @@
-# Fine detail below 0.5 mm (#76): lettering, intaglio, milgrain, chasing, bright-cut
+# Fine detail below 0.5 mm: lettering, intaglio, relief engraving (issue #76)
 
-🔄 Work in progress on branch `claude/loving-gates-7mix59`. Results land here when the exit is met.
+**Answer.** Image-to-3D melts everything under about 0.5 mm, so the engine now rebuilds that layer the way a
+designer draws it: in 2D on the face, then cut or embossed. `engine/surface_detail.py` finds the detail face,
+registers the photo onto it, takes the motif's layout from the AI mesh's own soft relief, re-sets lettering in a
+monoline engraving face on the layout the photo shows, and cuts it at the depths in
+`knowledge/expert/design_vocabulary/techniques.yaml`, with every castability rule enforced.
+
+**Exit (#76): met on the three bench signet / engraved pieces.**
+
+| Piece | Detail criterion (vision judge) | Castability |
+|---|---|---|
+| CB13 "Secret doors" intaglio signet | **2 → 3**, own call partial → **match**; lettering reads SECRET / DOORS off the mesh | WARN → WARN, every check unchanged, 1 body |
+| CB14 hand-engraved acanthus signet | 3 → 3 (crisper) | WARN → WARN, print check cleaner, 1 body |
+| CB08 mermaid signet, raised monogram | 3 → 3 (no rebuild applied; see §4) | WARN → WARN, 1 body |
+
+Calibration on the designer files, where the answer is known: the head is melted the way image-to-3D melts it,
+then the detail is rebuilt from the designer's own photo.
+- **Rg112** (cast engraving): rebuilt cuts against the designer's cuts give precision **0.99**, recall **0.91**
+  (within 0.15 mm), IoU 0.71. Depth is **0.50 vs 0.50**, with 0.9 mm left under the cut. Castability WARN on both.
+- **Stark** (raised lettering WINTER FELL): see §3.
+
+Credits: **40 of 80** (CB14, generated once through the Tripo cache; every later run was a cache hit). Every
+other mesh is cached (`bench-complex-v1`) or a designer file. Nothing touched the blind holdout.
+
+## 1. How it works (`engine/surface_detail.py`)
+
+| Step | What | Reuses |
+|---|---|---|
+| Face | `find_face` / `top_face`: the outermost surface seen along a direction, within 2 mm of the top, with normals averaged over 0.8 mm so a relief does not break it up. The largest patch wins, scored by area × how squarely it faces the photo's camera. A robust quadric h(u, v) is fitted to it (`Face.refit`: upper envelope for intaglio, field for a relief). | `judge.view_rotation` |
+| Pose | `register`: silhouette bank, then Nelder–Mead on view and scale. The photo must show the face (`facing`), because a silhouette cannot tell a ring seen over the head from one seen through the shank. The bank is also matched with the photo turned by 90° steps. | `judge.silhouette_bank` |
+| Rectify | Every face cell (0.025 mm) looks up its photo pixel through the pose, with a z-buffer for occlusion. | – |
+| Motif | `relief_strokes`: where the AI's soft relief dips (intaglio) or stands (relief). Image-to-3D keeps the layout of a 0.5 cut as a 0.1–0.3 soft dip. `strokes`: dark or bright photo strokes against the local metal. "both" lets the relief say where and the photo sharpen it nearby. | – |
+| Lettering | Never traced. The understanding step reads the text; `fit_text` lays it on an arc or line, fitted to the strokes with the font's outline, every orientation refined, then each glyph shifted for hand spacing (±0.35 cap). It is built as a **monoline**: the glyph's centre line swept to a uniform stroke of 0.2 × cap height, between 0.25 and 0.4. An outline font's hairlines would be 0.05–0.1 mm. | matplotlib DejaVu Serif Bold |
+| Castable | Stroke floor **0.25**: the designers' own filigree floor, founder rule #23, and the issue's floor. Strokes are thickened, never dropped. Metal webs ≥ **0.35** (`relief_cast`), and the cut is never deeper than the web is wide (aspect 1.0, so letters at 1.2 mm cap are cut 0.21–0.30 deep). Letters are spaced until the web between them is as wide as the cut is deep, and ≥ 0.9 mm of metal stays under every cut (D C12, Stark/Rg112). | `techniques.yaml` |
+| Cut / emboss | Stepped V profile (0.12 terraces) as manifold3d prisms warped onto h along the face normal, so there are no undercuts. The flatten step clears the soft face and adds an exact slab 0.01 wider; the engraving is cut last (post-cutters). Zero-volume shells are dropped (`apply`). | `seats.apply_settings`, `seats.Setting` |
+| Other layers | `border_groove` (enamel frame), `milgrain_beads` (`lattice.milgrain`; under 0.4 it becomes the note "hand milgrain after casting"), `texture_strokes`: rigato (`lattice.hatch`), scale chasing (`lattice.scales`), hammered, fur, bright-cut lozenges. `post_cast` techniques (hand engraving) are cut as a guide and get a spec-sheet note. | `lattice` |
+| Verify | `measure`: a heightmap of the built mesh, giving stroke widths, depths and webs. `read_text`: each glyph slot is compared with the whole alphabet (IoU) and the best match is the reading. | – |
+
+The synthetic acceptance (`engine/test_surface_detail.py`, CI) uses a flat signet whose photo is drawn by PIL's
+own TrueType rasteriser, blurred, with noise and a lighting gradient. It must recover the pose (IoU 0.9995), fit
+the arc (r 4.32 vs 4.30, cap 1.28 vs 1.25), and cut one watertight body. Measured off the mesh, strokes are
+≥ 0.25 (to the 0.025 grid) and 0.26–0.5 deep, and the text read back equals **SECRET DOORS**.
+
+## 2. Bench pieces (cached meshes; `out/<id>_detail.jpg`, `out/<id>_sheet_after.jpg`)
+
+**CB13.**
+- Face: the oval table, 16.7 × 15.1 mm with its bezel; photo at 21 px/mm on the face; pose IoU 0.96.
+- Reading (`readings.json`): SECRET up the left, DOORS down the right, glyph tops outward. The skull and the two
+  crowns are cut, inside a black enamel groove.
+- Build: only a 0.35 halo round the re-set words is rebuilt; the AI's skull and crowns already matched (motif 3)
+  and are kept.
+  - SECRET: cap 1.51, stroke 0.30, cut 0.30.
+  - DOORS: cap 1.18, stroke 0.25, cut 0.215 (set by the 0.215 web inside its letters).
+  - The groove ring is cut 0.4 × 0.4 from the mesh's own soft ring.
+- Read back off the mesh: **SECRET** (glyph IoU 0.78–0.85) and **DOORS** (0.76–0.86).
+- Castability: WARN → WARN, with thickness PASS / print PASS / clearance PASS unchanged; p5 thickness 0.93; one body.
+- Residual: SECRET was fitted at a larger cap than DOORS (1.51 vs 1.18), so its T runs into the upper crown and
+  overwrites part of it. That is the one detail the judge marks different. Next step: one cap height per reading
+  for all the words on a face.
+
+**CB14** (generated for this issue, 40 credits).
+- Reading: relief engraving, where the background is cut away round the scrolls.
+- What failed first: flattening the panel erased the AI's scrolls (run 4). Cutting relative to the frame changed
+  nothing (run 6).
+- What works: h is fitted over the sunk panel only (`surface_region`, upper envelope = the scroll tops). The
+  background the soft relief marks is cut to 0.3 below that, with no flattening, so the scrolls keep their sculpt
+  and gain crisp walls.
+- Castability: WARN → WARN; the print check went from 37 debris triangles to none; one body.
+- Spec-sheet note: "engraving.hand: cast-in guide 0.30 mm deep; finish by hand after casting".
+- Still absent: the engraver's shading cuts inside the leaves, so details stay at 3.
+
+**CB08.**
+- The face's figure, shell and sea are sculpted and already match (details 3).
+- The monogram rebuild was tried twice:
+  - As a 0.45 emboss over the field (run 6): the AI's letters already stand 0.5–0.8 proud, so it was invisible.
+  - As monoline bars with a flattened halo (run 7): the bars did not follow the letters.
+- Neither is shipped (§4), and CB08 is delivered as generated.
+
+**CB11** (openwork lattice with bright-cut bars) is not in this exit.
+- Its bars are 0.20 mm (p5), under the casting floor, and #73 / PR #115 rebuilds them at gauge first.
+- Bright-cut is `post_cast` in `techniques.yaml`. `texture_strokes(..., "bright_cut")` cuts the lozenge facets
+  once the bars are ≥ 0.5 wide.
+
+## 3. Stark: raised lettering WINTER FELL (calibration)
+
+The face finder chose the side cartouche, the part of Stark that carries lettering.
+- The designer's letters are raised **0.15** (p50; p90 0.20).
+- The melt (closing 0.3, opening 0.24) leaves them as soft bumps.
+- The reading records both words running top to bottom in the face frame, glyph tops to the right.
+
+STARK_RESULTS
+
+## 4. What the engine does not do, and why
+
+- **It never ships a rebuild that does not agree with the piece's own strokes.** CB08's monogram is the example:
+  the AI version stays.
+- **Multi-word layouts need the reading.** The reader supplies the words and where they sit: a sector or box per
+  word, and for a line its reading direction. On soft strokes, text and its upside-down, reversed twin score alike
+  (Stark run 6 came out as the twin). The understanding step records these, like the judge readings (ledger #35).
+- **Fine hand-engraved shading (CB14's leaf veins, 0.05–0.1 mm) is below the casting floor.** Per
+  `techniques.yaml` it is a `post_cast` note, never geometry.
+- **Rendered designer photos fool darkness-based segmentation.** Lit walls in Rg112's render read as metal. The
+  mesh relief is the robust signal, and the photo only sharpens it.
+
+## 5. Runs and reproduction
+
+- Workflow `fine-detail` (Ubicloud). A push that changes `analysis/fine_detail/request.json`, or a dispatch, runs
+  the stages `generate` / `inspect` / `build` / `calibrate`.
+- Results are committed to `analysis/fine_detail/out/`; STLs and the CB14 GLB go to the release `fine-detail`.
+- Readings: `analysis/fine_detail/readings.json`. Judge scores: `analysis/fine_detail/judgments.json`. Spend:
+  `analysis/fine_detail/credits.json`.
+- Local: `uv run python analysis/fine_detail/run.py build <data> --only CB13`. `<data>` holds
+  `bench/<id>_repaired.stl` + `<id>.input.png` and `train/` with the named training files.

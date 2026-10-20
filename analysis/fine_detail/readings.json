@@ -91,7 +91,7 @@
      1.0
     ]
    },
-   "build_note": "No rebuild applied. The AI's monogram already stands ~0.5-0.8 proud and the rubric already gave details 3 (match). Run 7 rebuilt it from the soft relief inside the reading's region: the extracted bars did not follow the letters (a halo puddle, bars off the F-E-B-R strokes), i.e. worse than the AI's. The engine's rule: a rebuild that does not agree with the piece's own strokes is not applied."
+   "build_note": "No rebuild applied. The AI's monogram already stands ~0.5-0.8 proud and the rubric already gave details 3 (match). Run 7 rebuilt it from the soft relief inside the reading's region: the extracted bars did not follow the letters (a flattened halo with bars off the letter strokes), i.e. worse than the AI's. The engine's rule: a rebuild that does not agree with the piece's own strokes is not applied."
   },
   "CB11": {
    "source": "bench",
