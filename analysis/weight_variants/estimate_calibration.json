@@ -4,10 +4,10 @@
    "n": 22,
    "ridge": 1.0,
    "coef": [
-    2.3395,
+    2.3399,
     1.0,
-    0.551,
-    -0.6158
+    0.5512,
+    -0.6164
    ],
    "features": [
     "1",
@@ -15,12 +15,12 @@
     "width",
     "openwork"
    ],
-   "loo_median_abs_pct": 35.7,
+   "loo_median_abs_pct": 35.6,
    "loo_p90_abs_pct": 144.7,
    "baseline_size_only_median_abs_pct": 67.3,
    "band_log": [
     -0.786,
-    0.889
+    0.89
    ],
    "within_band": 0.7272727272727273
   },
@@ -28,15 +28,15 @@
    "n_pendant_earring": 4,
    "n_line_bracelet": 2,
    "n_station": 1,
-   "pendant_k": 0.01507,
+   "pendant_k": 0.01508,
    "bracelet_c": 0.17712,
    "station_mm3": 228.87,
    "band_log_abs": 1.839,
    "loo_abs_pct": [
-    436.3,
-    85.4,
-    475.6,
-    77.7,
+    437.9,
+    85.5,
+    475.0,
+    77.8,
     54.2,
     118.4
    ]
@@ -45,19 +45,19 @@
    "solid": {
     "n": 14,
     "18k": {
-     "mean": 0.048,
+     "mean": 0.047,
      "max": 0.177
     },
     "21k": {
-     "mean": 0.031,
-     "max": 0.141
+     "mean": 0.03,
+     "max": 0.14
     },
     "22k": {
-     "mean": 0.033,
-     "max": 0.294
+     "mean": 0.02,
+     "max": 0.124
     },
     "14k": {
-     "mean": 0.048,
+     "mean": 0.047,
      "max": 0.177
     }
    },
@@ -91,10 +91,10 @@
    "size_src": "inscribed bore",
    "designer_mm3": 103.3,
    "rec_mm3": 103.3,
-   "pred_rec_mm3": 94.3,
+   "pred_rec_mm3": 94.2,
    "err_rec_pct": -8.8,
    "light_18k_mm3": 103.3,
-   "pred_light_18k_mm3": 94.3,
+   "pred_light_18k_mm3": 94.2,
    "err_light_pct": -8.8,
    "true_g": {
     "18k": {
@@ -187,11 +187,11 @@
    "size_src": "inscribed bore",
    "designer_mm3": 85.74,
    "rec_mm3": 85.74,
-   "pred_rec_mm3": 198.9,
-   "err_rec_pct": 132.0,
+   "pred_rec_mm3": 199.0,
+   "err_rec_pct": 132.1,
    "light_18k_mm3": 85.74,
-   "pred_light_18k_mm3": 198.9,
-   "err_light_pct": 132.0,
+   "pred_light_18k_mm3": 199.0,
+   "err_light_pct": 132.1,
    "true_g": {
     "18k": {
      "rec": 1.33,
@@ -251,11 +251,11 @@
    "size_src": "inscribed bore",
    "designer_mm3": 129.93,
    "rec_mm3": 129.93,
-   "pred_rec_mm3": 187.9,
-   "err_rec_pct": 44.6,
+   "pred_rec_mm3": 188.0,
+   "err_rec_pct": 44.7,
    "light_18k_mm3": 129.93,
-   "pred_light_18k_mm3": 187.9,
-   "err_light_pct": 44.6,
+   "pred_light_18k_mm3": 188.0,
+   "err_light_pct": 44.7,
    "true_g": {
     "18k": {
      "rec": 2.01,
@@ -284,10 +284,10 @@
    "designer_mm3": 95.69,
    "rec_mm3": 95.69,
    "pred_rec_mm3": 92.2,
-   "err_rec_pct": -3.6,
+   "err_rec_pct": -3.7,
    "light_18k_mm3": 95.69,
    "pred_light_18k_mm3": 92.2,
-   "err_light_pct": -3.6,
+   "err_light_pct": -3.7,
    "true_g": {
     "18k": {
      "rec": 1.48,
@@ -348,10 +348,10 @@
    "designer_mm3": 79.52,
    "rec_mm3": 79.52,
    "pred_rec_mm3": 98.6,
-   "err_rec_pct": 24.0,
+   "err_rec_pct": 23.9,
    "light_18k_mm3": 79.52,
    "pred_light_18k_mm3": 98.6,
-   "err_light_pct": 24.0,
+   "err_light_pct": 23.9,
    "true_g": {
     "18k": {
      "rec": 1.23,
@@ -411,11 +411,11 @@
    "size_src": "pair json",
    "designer_mm3": 539.1,
    "rec_mm3": 539.1,
-   "pred_rec_mm3": 342.9,
-   "err_rec_pct": -36.4,
+   "pred_rec_mm3": 343.2,
+   "err_rec_pct": -36.3,
    "light_18k_mm3": 474.47,
-   "pred_light_18k_mm3": 326.5,
-   "err_light_pct": -31.2,
+   "pred_light_18k_mm3": 327.0,
+   "err_light_pct": -31.1,
    "true_g": {
     "18k": {
      "rec": 8.36,
@@ -443,11 +443,11 @@
    "size_src": "pair json",
    "designer_mm3": 461.72,
    "rec_mm3": 461.72,
-   "pred_rec_mm3": 581.5,
-   "err_rec_pct": 25.9,
+   "pred_rec_mm3": 582.1,
+   "err_rec_pct": 26.1,
    "light_18k_mm3": 455.0,
-   "pred_light_18k_mm3": 553.6,
-   "err_light_pct": 21.7,
+   "pred_light_18k_mm3": 554.7,
+   "err_light_pct": 21.9,
    "true_g": {
     "18k": {
      "rec": 7.16,
@@ -475,11 +475,11 @@
    "size_src": "pair json",
    "designer_mm3": 235.07,
    "rec_mm3": 235.07,
-   "pred_rec_mm3": 171.4,
-   "err_rec_pct": -27.1,
+   "pred_rec_mm3": 171.5,
+   "err_rec_pct": -27.0,
    "light_18k_mm3": 235.07,
-   "pred_light_18k_mm3": 171.4,
-   "err_light_pct": -27.1,
+   "pred_light_18k_mm3": 171.5,
+   "err_light_pct": -27.0,
    "true_g": {
     "18k": {
      "rec": 3.64,
@@ -507,11 +507,11 @@
    "size_src": "pair json",
    "designer_mm3": 293.76,
    "rec_mm3": 293.76,
-   "pred_rec_mm3": 330.1,
+   "pred_rec_mm3": 330.3,
    "err_rec_pct": 12.4,
    "light_18k_mm3": 293.76,
-   "pred_light_18k_mm3": 314.2,
-   "err_light_pct": 7.0,
+   "pred_light_18k_mm3": 314.8,
+   "err_light_pct": 7.2,
    "true_g": {
     "18k": {
      "rec": 4.55,
@@ -539,11 +539,11 @@
    "size_src": "pair json",
    "designer_mm3": 998.41,
    "rec_mm3": 998.41,
-   "pred_rec_mm3": 572.7,
+   "pred_rec_mm3": 573.3,
    "err_rec_pct": -42.6,
    "light_18k_mm3": 822.09,
-   "pred_light_18k_mm3": 545.2,
-   "err_light_pct": -33.7,
+   "pred_light_18k_mm3": 546.3,
+   "err_light_pct": -33.5,
    "true_g": {
     "18k": {
      "rec": 15.48,
@@ -571,11 +571,11 @@
    "size_src": "pair json",
    "designer_mm3": 588.61,
    "rec_mm3": 588.61,
-   "pred_rec_mm3": 558.7,
-   "err_rec_pct": -5.1,
+   "pred_rec_mm3": 559.3,
+   "err_rec_pct": -5.0,
    "light_18k_mm3": 501.24,
-   "pred_light_18k_mm3": 531.9,
-   "err_light_pct": 6.1,
+   "pred_light_18k_mm3": 533.0,
+   "err_light_pct": 6.3,
    "true_g": {
     "18k": {
      "rec": 9.12,
@@ -601,29 +601,29 @@
    "class": "solid",
    "size_mm": 17.32,
    "size_src": "GROUP_figurative",
-   "designer_mm3": 1616.2,
-   "rec_mm3": 1154.45,
-   "pred_rec_mm3": 384.1,
+   "designer_mm3": 1615.27,
+   "rec_mm3": 1153.58,
+   "pred_rec_mm3": 384.4,
    "err_rec_pct": -66.7,
-   "light_18k_mm3": 956.7,
-   "pred_light_18k_mm3": 365.6,
-   "err_light_pct": -61.8,
+   "light_18k_mm3": 956.99,
+   "pred_light_18k_mm3": 366.3,
+   "err_light_pct": -61.7,
    "true_g": {
     "18k": {
-     "rec": 17.89,
+     "rec": 17.88,
      "light": 14.83
     },
     "21k": {
-     "rec": 21.44,
-     "light": 18.4
+     "rec": 21.42,
+     "light": 18.42
     },
     "22k": {
-     "rec": 28.77,
+     "rec": 23.2,
      "light": 20.31
     },
     "14k": {
-     "rec": 15.09,
-     "light": 12.5
+     "rec": 15.08,
+     "light": 12.51
     }
    }
   },
@@ -635,10 +635,10 @@
    "size_src": "GROUP_figurative",
    "designer_mm3": 694.52,
    "rec_mm3": 694.52,
-   "pred_rec_mm3": 275.1,
+   "pred_rec_mm3": 275.3,
    "err_rec_pct": -60.4,
    "light_18k_mm3": 691.41,
-   "pred_light_18k_mm3": 261.9,
+   "pred_light_18k_mm3": 262.4,
    "err_light_pct": -62.1,
    "true_g": {
     "18k": {
@@ -665,29 +665,29 @@
    "class": "solid",
    "size_mm": 18.97,
    "size_src": "GROUP_figurative",
-   "designer_mm3": 976.67,
-   "rec_mm3": 976.67,
+   "designer_mm3": 984.25,
+   "rec_mm3": 984.25,
    "pred_rec_mm3": 557.7,
-   "err_rec_pct": -42.9,
-   "light_18k_mm3": 946.75,
-   "pred_light_18k_mm3": 530.9,
-   "err_light_pct": -43.9,
+   "err_rec_pct": -43.3,
+   "light_18k_mm3": 959.65,
+   "pred_light_18k_mm3": 531.5,
+   "err_light_pct": -44.6,
    "true_g": {
     "18k": {
-     "rec": 15.14,
-     "light": 14.67
+     "rec": 15.26,
+     "light": 14.87
     },
     "21k": {
-     "rec": 16.66,
-     "light": 16.36
+     "rec": 16.79,
+     "light": 16.67
     },
     "22k": {
-     "rec": 17.38,
-     "light": 17.16
+     "rec": 17.52,
+     "light": 17.48
     },
     "14k": {
-     "rec": 12.77,
-     "light": 12.37
+     "rec": 12.86,
+     "light": 12.54
     }
    }
   },
@@ -729,29 +729,29 @@
    "class": "solid",
    "size_mm": 18.94,
    "size_src": "GROUP_figurative",
-   "designer_mm3": 555.77,
-   "rec_mm3": 555.77,
-   "pred_rec_mm3": 1214.6,
-   "err_rec_pct": 118.6,
-   "light_18k_mm3": 555.77,
-   "pred_light_18k_mm3": 1156.3,
-   "err_light_pct": 108.1,
+   "designer_mm3": 556.13,
+   "rec_mm3": 556.13,
+   "pred_rec_mm3": 1216.1,
+   "err_rec_pct": 118.7,
+   "light_18k_mm3": 556.13,
+   "pred_light_18k_mm3": 1159.0,
+   "err_light_pct": 108.4,
    "true_g": {
     "18k": {
-     "rec": 8.61,
-     "light": 8.61
+     "rec": 8.62,
+     "light": 8.62
     },
     "21k": {
-     "rec": 9.48,
-     "light": 9.48
+     "rec": 9.49,
+     "light": 9.49
     },
     "22k": {
-     "rec": 9.89,
-     "light": 9.89
+     "rec": 9.9,
+     "light": 9.9
     },
     "14k": {
-     "rec": 7.26,
-     "light": 7.26
+     "rec": 7.27,
+     "light": 7.27
     }
    }
   },
@@ -763,11 +763,11 @@
    "size_src": "GROUP_figurative",
    "designer_mm3": 271.63,
    "rec_mm3": 271.63,
-   "pred_rec_mm3": 705.0,
-   "err_rec_pct": 159.6,
+   "pred_rec_mm3": 705.5,
+   "err_rec_pct": 159.7,
    "light_18k_mm3": 271.63,
-   "pred_light_18k_mm3": 705.0,
-   "err_light_pct": 159.6,
+   "pred_light_18k_mm3": 705.5,
+   "err_light_pct": 159.7,
    "true_g": {
     "18k": {
      "rec": 4.21,
@@ -793,29 +793,29 @@
    "class": "solid",
    "size_mm": 29.55,
    "size_src": "largest dimension",
-   "designer_mm3": 1370.81,
-   "rec_mm3": 1370.81,
+   "designer_mm3": 1375.01,
+   "rec_mm3": 1375.01,
    "pred_rec_mm3": 255.6,
    "err_rec_pct": -81.4,
-   "light_18k_mm3": 1366.98,
-   "pred_light_18k_mm3": 243.4,
-   "err_light_pct": -82.2,
+   "light_18k_mm3": 1373.18,
+   "pred_light_18k_mm3": 243.6,
+   "err_light_pct": -82.3,
    "true_g": {
     "18k": {
-     "rec": 21.25,
-     "light": 21.19
+     "rec": 21.31,
+     "light": 21.28
     },
     "21k": {
-     "rec": 23.39,
-     "light": 23.39
+     "rec": 23.46,
+     "light": 23.46
     },
     "22k": {
-     "rec": 24.4,
-     "light": 24.4
+     "rec": 24.48,
+     "light": 24.48
     },
     "14k": {
-     "rec": 17.92,
-     "light": 17.87
+     "rec": 17.97,
+     "light": 17.95
     }
    }
   },
@@ -827,11 +827,11 @@
    "size_src": "largest dimension",
    "designer_mm3": 108.03,
    "rec_mm3": 108.03,
-   "pred_rec_mm3": 742.2,
-   "err_rec_pct": 587.0,
+   "pred_rec_mm3": 742.9,
+   "err_rec_pct": 587.7,
    "light_18k_mm3": 108.03,
-   "pred_light_18k_mm3": 742.2,
-   "err_light_pct": 587.0,
+   "pred_light_18k_mm3": 742.9,
+   "err_light_pct": 587.7,
    "true_g": {
     "18k": {
      "rec": 1.67,
@@ -862,8 +862,8 @@
    "pred_rec_mm3": 1425.3,
    "err_rec_pct": 118.4,
    "light_18k_mm3": 652.55,
-   "pred_light_18k_mm3": 1356.9,
-   "err_light_pct": 107.9,
+   "pred_light_18k_mm3": 1358.3,
+   "err_light_pct": 108.2,
    "true_g": {
     "18k": {
      "rec": 10.11,
@@ -894,8 +894,8 @@
    "pred_rec_mm3": 228.9,
    "err_rec_pct": 0.0,
    "light_18k_mm3": 228.87,
-   "pred_light_18k_mm3": 217.9,
-   "err_light_pct": -4.8,
+   "pred_light_18k_mm3": 218.1,
+   "err_light_pct": -4.7,
    "true_g": {
     "18k": {
      "rec": 3.55,
@@ -926,8 +926,8 @@
    "pred_rec_mm3": 911.4,
    "err_rec_pct": -54.2,
    "light_18k_mm3": 1988.53,
-   "pred_light_18k_mm3": 867.7,
-   "err_light_pct": -56.4,
+   "pred_light_18k_mm3": 868.6,
+   "err_light_pct": -56.3,
    "true_g": {
     "18k": {
      "rec": 30.86,
@@ -959,7 +959,7 @@
    "err_rec_pct": -82.6,
    "light_18k_mm3": 73.78,
    "pred_light_18k_mm3": 12.2,
-   "err_light_pct": -83.5,
+   "err_light_pct": -83.4,
    "true_g": {
     "18k": {
      "rec": 1.14,
@@ -987,11 +987,11 @@
    "size_src": "largest dimension",
    "designer_mm3": 101.39,
    "rec_mm3": 101.39,
-   "pred_rec_mm3": 455.5,
-   "err_rec_pct": 349.3,
+   "pred_rec_mm3": 456.0,
+   "err_rec_pct": 349.8,
    "light_18k_mm3": 101.39,
-   "pred_light_18k_mm3": 455.5,
-   "err_light_pct": 349.3,
+   "pred_light_18k_mm3": 456.0,
+   "err_light_pct": 349.8,
    "true_g": {
     "18k": {
      "rec": 1.57,
