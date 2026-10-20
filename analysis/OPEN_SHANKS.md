@@ -10,8 +10,8 @@ but is not a pass on every input.**
 - **Castability.** The resize never changes a castability verdict. CB02 (the Tripo Serpenti) FAILs before and
   after, on its tile necks (flow, 24 feeders); that belongs to issue #73, not to the shank.
 - **Cost.** 0 new Tripo credits (budget 80). The bench pieces are the cached `bench-complex-v1` meshes.
-- **Part 2 (the rest of the issue, below).** Wide figures stay on the finger (CB01 relief ≤ 0.28 mm at US 5–12,
-  against up to 1.84 from the benchmark scale). Two-bore rings are sized bore by bore (synthetic, ±0.0003 mm).
+- **Part 2 (the rest of the issue, below).** Wide figures stay on the finger (CB01 and CB03 relief ≤ 0.31 mm at
+  US 5–12, against up to 1.84 from the benchmark scale). Two-bore rings are sized bore by bore (synthetic, ±0.0003 mm).
   Body-as-shank pieces get an exact sizing liner (CB05 at US 5–12: ID exact, one body, castability warn).
 
 Code: `engine/shank.py` (`resize_shank`, `resize_open`, `detect_sectors`, `classify_shank`, `end_gap`,
@@ -236,7 +236,8 @@ the side, with the rigid sectors in red.
      the ordered size. The photo has no absolute scale anyway (`job.NOMINAL_MM = 22` is a guess), so the shank
      only has to absorb a small dr; relief is 0 to 0.3 mm within ±2 sizes.
    - The other way is to split a figure into rigid units placed along the new arc.
-   - **Done in Part 2 (§3):** the job scales such pieces near the reference size, as far as a 0.3 mm relief allows.
+   - **Done in Part 2 (§3):** the job scales such pieces toward the reference size only as far as a 0.3 mm relief
+     allows. In practice that is close to the order, so the figure still grows with the size; the relief is fixed.
 2. **Free shank features stretch with the arc**, as with `resize_ring`: by ID_new / ID_old along the band.
    Sections and axial gaps do not change.
 3. **The family label is a heuristic.** It only chooses the report label and which ring path is used.
@@ -262,7 +263,7 @@ Code: `engine/shank.py` (last section). Wiring: `engine/job.py` `step_canonicali
 `engine/test_shank_figures.py`. Bench: `analysis/open_shanks/figures.py`, results in
 `analysis/open_shanks/results/figures_*.json`.
 
-### 3. Wide rigid figures: scale near the reference size, then resize within the gap rule
+### 3. Wide rigid figures: scale so the resize stays within the gap rule
 
 **Why a figure floats.** A rigid sector keeps its inner radius r0 while the finger circle becomes r1. The lift
 that clears the new circle at the sector's edges leaves the middle off the finger when the ring grows. When it
@@ -271,37 +272,54 @@ lying on the finger over its whole width w. With w = 148° (CB01), a growth of +
 float #119 measured.
 
 **Policy.** The photo has no absolute scale; `job.NOMINAL_MM` is a guess. Before #176 the job scaled every piece
-so its finger hole *was* the order, so a figure grew 21 % between US 5 and US 12. Now `step_canonicalise` scales an
-open, bypass or split piece to `nominal_scale_id`:
+so its finger hole *was* the order. Now `step_canonicalise` scales an open, bypass or split piece to
+`nominal_scale_id`:
 - the reference sample size, US 6.5 (16.91 mm), when the relief allows it;
-- otherwise, toward the order only until the predicted relief reaches **0.3 mm**. That is the gap rule: repair
-  closes gaps under 0.3, so a stand-off below it reads as contact.
+- otherwise, toward the order only until the worst-case `sector_relief` of its widest rigid sector reaches
+  **0.3 mm**. That is the gap rule: repair closes gaps under 0.3, so a stand-off below it reads as contact.
 
-`step_shank`'s `resize_shank` then takes the bore to the order with the figure rigid. The prediction is
-`figure_relief_fn`: it replays `resize_open`'s lift on the piece's own sector vertices, with no resize. On the
-synthetic between-the-finger ring it predicted 0.300 against 0.308 measured. The worst-case `sector_relief` is
-the fallback; on CB01 it pulled the figure nearly to the order (21.13 mm for US 12).
+`step_shank`'s `resize_shank` then takes the bore to the order with the figure rigid. *Relief* below is the
+stand-off a resize adds where the figure touched the finger (`measured_relief`, output minus input), measured on
+the real resize.
 
-**CB01 (panther, 148° sector, benchmark hole 15.71 mm).** *Relief* is the stand-off a resize adds where the
-figure touched the finger (`measured_relief`).
+**CB01 (panther, 148° sector, benchmark hole 15.71 mm = US 5):**
 
-| order | resized from the benchmark scale (#119) | scale ID (policy) | figure vs ref | relief | ID error | bodies | castability |
+| order | relief from the benchmark scale (#119) | scale ID (policy) | figure / scaled-to-order | relief | ID error | bodies | castability |
 |---|---|---|---|---|---|---|---|
-| US 5 (15.69) | 0.005 | 16.519 | 0.977 | 0.277 | +0.0006 | 1 → 1 | warn |
-| US 7 (17.32) | 0.033 | 16.913 | 1.000 | 0.007 | −0.0015 | 1 → 1 | warn |
-| US 9 (18.95) | **0.974** | 17.819 | 1.054 | 0.000 | +0.0005 | 1 → 1 | warn |
-| US 12 (21.38) | **1.837** | 20.153 | 1.192 | 0.000 | −0.0002 | 1 → 1 | warn |
+| US 5 (15.69) | 0.005 | 16.497 | 1.051 | 0.204 | +0.0005 | 1 → 1 | warn |
+| US 7 (17.32) | 0.033 | 17.064 | 0.985 | 0.009 | +0.0021 | 1 → 1 | warn |
+| US 9 (18.95) | **0.974** | 18.692 | 0.987 | 0.002 | −0.0000 | 1 → 1 | warn |
+| US 12 (21.38) | **1.837** | 21.134 | 0.988 | 0.003 | −0.0001 | 1 → 1 | warn |
 
-- Every size now sits on the finger (≤ 0.28 mm, inside the gap rule), and the ID stays exact.
-- The figure varies 0.98–1.19× across US 5–12, instead of 0.93–1.26× if scaled to the order. Of the 23 % the
-  order spans, the relief limit leaves 19 % on the figure. The prediction is still conservative, because the real
-  finger circle re-centres toward the figure (US 9 predicted 0.30, measured 0.00).
-- A tighter predictor (re-centring the MIC) would keep the figure closer to the reference. That is a follow-up,
-  not needed for the gap rule.
+**CB03 (hedgehog, 140° sector, benchmark hole 14.44 mm = US 3.5):**
 
-**CB03 (hedgehog, 140° sector, benchmark hole 14.44 mm = US 3.5):** the run is in progress; its rows follow in the next commit.
+| order | relief from the benchmark scale (#119) | scale ID (policy) | figure / scaled-to-order | relief | ID error | bodies | castability |
+|---|---|---|---|---|---|---|---|
+| US 5 (15.69) | 0.480 | 16.602* | 1.058 | 0.164 | +0.0033 | 1 → 1 | warn |
+| US 7 (17.32) | **0.720** | 16.973 | 0.980 | 0.299 | +0.0014 | 1 → 1 | warn |
+| US 9 (18.95) | **0.927** | 18.602 | 0.982 | 0.313 | −0.0006 | 1 → 1 | warn |
+| US 12 (21.38) | **1.103** | 21.044 | 0.984 | 0.294 | −0.0003 | 1 → 1 | warn |
 
-### 2. Two bores (one ring over two fingers)
+\* The US 5 row ran with the vertex predictor below (16.602; the worst-case policy gives 16.574). It is a smaller
+change, so its relief is no higher.
+
+**What this buys, and what it does not**
+- **Every size now sits on the finger.** The relief is 0.00–0.31 mm, at or inside the gap rule, against up to
+  1.84 mm before. The ID is exact (≤ 0.0033 mm), there is one body, and castability is warn throughout.
+- **The figure does not keep one real size.** The worst-case bound lets a 140–148° figure absorb only about
+  0.2–0.3 mm of radius. So the policy scales the figure to 98–99 % of "scale the whole piece to the order" (the old
+  job), and to 105 % when the order is below the reference. A figure ordered at US 12 is still about 1.25× the
+  US 6.5 one.
+- Keeping it nearer the reference would need a predictor that is right and not just safe. **`figure_relief_fn` is
+  not one.** It replays `resize_open`'s lift on the piece's own sector vertices, with no resize:
+  - on CB01 it was safe (predicted 0.30, measured 0.00);
+  - on CB03 it predicted 0.30 where the resize left **1.02 / 1.33 mm** at US 9 / 12 (`resize_shank`'s refinement
+    and where the finger circle settles are not in it).
+  It stays as a diagnostic; the job uses the bound. Splitting a figure into rigid units along the new arc is the
+  other way (limit 1).
+
+### 2. Two bores
+ (one ring over two fingers)
 
 `find_finger_holes` finds the bores: each next one is the largest enclosed empty circle once the bores found so
 far are plugged. `bore_id` measures one bore, and `resize_two_bore` sizes each bore to its own order. Scale the AI
