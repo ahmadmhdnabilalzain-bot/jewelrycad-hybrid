@@ -1,0 +1,150 @@
+# Render-quality judge: calibration and the Phase 3b exit run (issue #63)
+
+The customer approves the renders before the piece is cast, so a render must look like a catalogue photograph.
+No human reviews them (ledger #31). `engine/render_judge.py` gives every render one verdict:
+**CATALOGUE / ACCEPTABLE / REJECT**.
+
+How the verdict is made:
+
+1. **Deterministic pre-checks** (no vision). Any failure is a REJECT:
+   - resolution ≥ 1200 px on the long side;
+   - the frame is not empty;
+   - clipped highlights;
+   - background and object noise;
+   - when the renderer hands over masks: gem pixels inside the metal silhouette (a floating gem).
+2. **Calibrated metric ranges.** `judge.judge_render_quality`, from `JUDGE_CALIBRATION.md` §4.
+3. **A vision rubric**, scored 1–5 on seven criteria: metal realism *of the ordered metal*, gem realism, lighting,
+   background, framing, sharpness and artefacts.
+   - Verdict rules: CATALOGUE needs every score ≥ 4 and a mean ≥ 4.3. Any score ≤ 2 is a REJECT.
+   - CATALOGUE also needs the metric ranges; when they fail, the verdict is capped at ACCEPTABLE.
+   - **Without a vision judgment, the best possible verdict is ACCEPTABLE.** The table below shows why: the
+     deterministic checks alone pass 6 of the 36 degraded images.
+
+During development the vision judgments are made by a Claude session and recorded as data (ledger #35,
+`RecordedRenderProvider`). At launch, `AnthropicRenderProvider` sends the same rubric to the API, with a JSON
+schema for the output.
+
+Reproduce with `analysis/render_judge/calibrate.py` (stages `make`, `sheets`, `exit`, `report`). The data comes
+from releases `training-data-v1` and `renders-gold-v1`; the holdout targets are never used. Recorded
+judgments, results and keys are in `analysis/render_judge/`.
+
+## Protocol
+
+- **Positives:** the designers' 18 `*@R-viwe*` studio renders from `training-data-v1`. They are 18k rose gold
+  with diamonds: 11 rings, 4 bracelets and 3 pendants. Each is composited on white at 2048 px.
+- **Negatives:** two degraded copies of each positive, 36 in all. There are nine kinds, four of each, chosen to be
+  what a broken Blender render looks like:
+  - `flat_lighting`: the shading squashed to 30 % around its mean;
+  - `wrong_metal`: rose gold rendered as a white metal, while the order still says rose gold;
+  - `missing_gems`: the gem pixels filled with flat metal, so the seats look empty;
+  - `noise`: grain and fireflies;
+  - `blur`;
+  - `cropped`: a third of the piece outside the frame;
+  - `black_faces`: inverted-normal triangles;
+  - `floating_gem`: a faceted gem drawn off the piece;
+  - `zfight`: stripes over the metal.
+- **Blind:** all 54 images were shuffled into R01..R54 and judged on review sheets, two images per sheet. Each
+  sheet shows only what the production provider is told: the ordered metal and whether there are stones. The
+  key (`key.json`) was opened only after every judgment had been recorded.
+
+![one image of each kind](render_judge/img/examples.jpg)
+
+## Results
+
+| Set | n | CATALOGUE | ACCEPTABLE | REJECT | Deterministic checks alone pass it (pre-checks + metric ranges) |
+|---|---|---|---|---|---|
+| designer studio renders | 18 | **18** | 0 | 0 | 18 |
+| degraded: flat lighting | 4 | 0 | 0 | 4 | 0 |
+| degraded: wrong metal | 4 | 0 | 0 | 4 | 0 |
+| degraded: missing gems | 4 | 0 | 0 | 4 | 0 |
+| degraded: noise | 4 | 0 | 0 | 4 | 0 (pre-check: object noise) |
+| degraded: blur | 4 | 0 | 0 | 4 | 0 |
+| degraded: cropped | 4 | 0 | 0 | 4 | 0 |
+| degraded: black faces | 4 | 0 | 0 | 4 | **3** |
+| degraded: floating gem | 4 | 0 | 0 | 4 | **3** |
+| degraded: z-fighting | 4 | 0 | 0 | 4 | 0 |
+| **all negatives** | 36 | **0** | 0 | 36 | 6 |
+
+**Done-criteria (issue #63):**
+- ≥ 95 % of the positives rated ACCEPTABLE or better: **18/18** (all of them CATALOGUE).
+- No degraded negative rated CATALOGUE: **0/36**, and all 36 are REJECT.
+
+`test_render_judge.test_recorded_calibration` re-checks both criteria in CI from the recorded results.
+
+**Why vision is required:** the deterministic checks alone pass 6 of the 36 degraded images:
+- 3 of the 4 black-face images;
+- 3 of the 4 floating gems.
+
+These defects are small in area, so exposure, sharpness and framing barely move. The vision rubric catches all
+of them (artefacts 1–2). Without the object-noise pre-check, the metric ranges also passed 3 of the 4 grainy
+images; the pre-check now rejects all 4.
+
+**Pre-check thresholds** (`render_judge.py`), measured on the calibration set and the 66 Blender renders of
+`renders-gold-v1`:
+
+| Check | Designer renders | Blender gold renders | Degraded | Threshold |
+|---|---|---|---|---|
+| object noise (MAD of image − 3×3 median) | ≤ 0.023 (fine chains) | ≤ 0.011 | grain ≥ 0.031 | 0.027 |
+| background noise | ≤ 0.003 | ≤ 0.014 (bangle contact shadows) | grain ≈ 0.010 | 0.02, a gross-failure guard only |
+| resolution | 2048+ | 2048 | – | 1200 px |
+
+**Limits of the pre-checks:**
+- **Clipped highlights** can only be measured with an alpha channel. On a flat white image, blown metal merges
+  into the background mask. The renderer's PNGs are RGBA, so the check works on real renders; on these
+  composited calibration images it reads 0.
+- **Gem containment** needs gem and metal masks from the renderer. `render/scene.py` does not write
+  object-index passes yet, so this is the next renderer step. Floating gems are already caught by the vision
+  rubric (4/4 here).
+
+## Exit run: 5 complex gold designs (`renders-gold-v1`)
+
+The PLAN exit asks for "5/5 test designs at catalogue quality". The test set is 5 complex designs from
+`renders-gold-v1` (ledger #48), each in the karat a customer would order. For each design, the first 4 offered
+views (`render_01..04`, the approval page's order) were judged blind on review sheets. The metric ranges are
+metal-aware (`render.judge_ranges`).
+
+**Design rule:**
+- REJECT views are never offered to the customer.
+- CATALOGUE needs a CATALOGUE hero and ≥ 75 % CATALOGUE views.
+- ACCEPTABLE when some views can be offered.
+
+| Design | Gold | Views 01–04 | Design verdict | What the judge saw |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | crisp scales and beads; gold slightly pale; the empty claw head reads as a semi-mount |
+| dragon signet | 21k yellow | C A C C | **CATALOGUE** | front view (02): a thin vertical seam line down the face |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | hero (01): the big smooth flank mirrors a khaki/olive grey, so the gold reads brassy; top view (04): a fold line on the smooth back |
+| key pendant 12#10010P | 21k yellow | C C A **R** | ACCEPTABLE | view 03 just misses the sharpness floor (0.128 vs 0.1287); **view 04 (side): a jagged dark reflection on the head band and near-black flat faces on the bit**, confirmed on a full-resolution crop |
+| 3alola drop earring | 22k yellow | A A A A | ACCEPTABLE | flat, low-contrast light; pale beige gold; the bars barely modelled |
+
+![exit views](render_judge/img/exit.jpg)
+
+**Exit score: 2/5 designs at catalogue quality** (mermaid, dragon). All 5 are presentable, and 13 of the 20
+views are CATALOGUE.
+
+**The PLAN exit is not met yet.** The metric gate in `RENDER_RESULTS.md` passed all 9 designs. The calibrated
+vision judge finds three faults that the metrics cannot see:
+
+1. **Flat studio light on simple, smooth forms:** the earring, and the panther's flank. The Blender scene needs
+   stronger key/rim contrast and darker reflection cards, so that large polished faces show the black-and-white
+   gradients the designers' renders have.
+2. **Large flat faces that mirror a dark part of the studio:** the pendant bit's end faces. That is a lighting fix
+   (a fill card behind the camera).
+3. **Tessellation visible in mirror reflections:** the jagged mark on the pendant head band and the panther's fold
+   line. The fix is smooth shading with auto-smooth, or a subdivision pass on flat polished bands.
+
+**`render_04` of the pendant was offered to the customer by `render_job` today. With this judge it would not be.**
+
+## How the engine should use it
+
+```python
+import render_judge as RJ, render as RD
+vj = provider.judge_render(img, metal="21k yellow gold", has_stones=False, key=...)  # recorded or Anthropic
+v = RJ.judge_render(png_path, vj, ranges=RD.judge_ranges(metal_key)[0], gem_mask=..., metal_mask=...)
+design = RJ.design_render_verdict([v1, v2, ...])  # offer only non-REJECT views; CATALOGUE is the approval bar
+```
+
+Next steps:
+- wire `judge_render` into `render.render_job`'s gate;
+- add object-index passes, so gem containment runs;
+- fix the three lighting and shading faults above;
+- re-judge the 5 exit designs.

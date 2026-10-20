@@ -165,13 +165,32 @@ def snap_stone(shape: str, width_mm: float, colourless: bool = True) -> dict:
             f" size by width", "source": f"{CAL} {rid}"}
 
 
-def stone_size(g: D.StoneGroup, id_mm: float, figurative: bool) -> dict:
+# a seat measured on the AI mesh replaces the photo size only within this factor of it; outside, the measurement
+# is more likely a wrong seat (a merged pair, a bead ring) than a 2x photo misread, so the photo size stays
+SEAT_VS_PHOTO = (0.5, 2.0)
+
+
+def stone_size(g: D.StoneGroup, id_mm: float, figurative: bool, seat_mm: float | None = None,
+               warnings: list | None = None) -> dict:
+    """Stone width for one group. The photo ratio reads small stones 0.2-0.5 mm off (UNDERSTANDING_CALIBRATION.md
+    §3: 17 % median error end to end), so a seat width measured on the AI mesh wins when one is given (§9 step 2);
+    the photo ratio is the fallback."""
     if g.size_ref == "finger_id" and g.size_rel:
         raw, how = g.size_rel * id_mm, f"size_rel {g.size_rel} x ID {id_mm:.2f}"
     elif g.size_mm_est:
         raw, how = g.size_mm_est, f"photo estimate {g.size_mm_est} mm"
     else:
-        raw, how = (1.3 if g.role in ("melee", "accent", "halo") else 5.0), "no size read: default by role"
+        raw, how = None, "no size read: default by role"
+    if seat_mm:
+        lo, hi = SEAT_VS_PHOTO
+        if raw is None or lo * raw <= seat_mm <= hi * raw:
+            how = f"seat measured on the AI mesh {seat_mm:.2f} mm" + (f" (photo: {how})" if raw else "")
+            raw = seat_mm
+        elif warnings is not None:
+            warnings.append(f"{g.role} {g.shape}: measured seat {seat_mm:.2f} mm is outside {lo}-{hi} x the photo "
+                            f"size {raw:.2f} mm; kept the photo size")
+    if raw is None:
+        raw = 1.3 if g.role in ("melee", "accent", "halo") else 5.0
     s = snap_stone(g.shape, raw, g.colour in ("colourless", "white"))
     return {"raw_mm": round(raw, 3), "how": how, **s}
 
@@ -583,9 +602,10 @@ def apply_stone_type(rec: Recommendation, spec: D.DesignSpec, stone_type: str, k
 
 def recommend(spec: D.DesignSpec, us_size=None, id_mm=None, eu_size=None, karat: int | None = None,
               wrist_mm: float | None = None, length_mm: float | None = None,
-              stone_type: str | None = None) -> Recommendation:
+              stone_type: str | None = None, seat_mm: dict[int, float] | None = None) -> Recommendation:
     """Fill every hidden dimension of `spec` for the ordered size and metal, and (when the customer has chosen
-    one, founder #43) the holders and seats the stone type needs."""
+    one, founder #43) the holders and seats the stone type needs. `seat_mm` maps a stone-group index to the
+    seat width measured on the AI mesh; it replaces the photo size of that group (see `stone_size`)."""
     rec = Recommendation(piece=spec.piece.type)
     cat = spec.piece.category
     figurative = spec.piece.type.startswith("ring.figurative") or (spec.head is not None and
@@ -599,7 +619,7 @@ def recommend(spec: D.DesignSpec, us_size=None, id_mm=None, eu_size=None, karat:
     main = spec.main_stone()
     sizes = {}
     for i, g in enumerate(spec.stones):
-        sz = stone_size(g, id_val, figurative)
+        sz = stone_size(g, id_val, figurative, (seat_mm or {}).get(i), rec.warnings)
         sizes[i] = sz
         entry = {"group": V(f"{g.role} {g.shape} {g.arrangement}", "", "as read", "DesignSpec"),
                  "count": V(g.count, "", "count read from the photo", "DesignSpec"),

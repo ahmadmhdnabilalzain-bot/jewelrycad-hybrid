@@ -1,8 +1,9 @@
 # Phase 2 calibration: photo → DesignSpec → recommended dimensions
 
-**Verdict: Phase 2 exit NOT met yet.** Two independent blind readers both pass piece type and both fall short
-on stone count and setting type. They miss on almost the same photos, so the gap is in the reading rules, not in
-reader noise. Those rules are now rubric v2; v2 has no out-of-sample score yet (§7).
+**Verdict (round v4, §11): setting type meets the exit on a fresh blind set, 23/23 (100 %), and piece type
+24/24. Stone count does not: 13/16 (81 %).** The three count misses all have named causes (§11.3). The v4 round
+was scored on synthetic pieces, not on customer photos (caveats in §11.4). The two-reader rounds on the 29
+training photos are kept below, unchanged.
 
 | PLAN Phase 2 exit | Target | Reader 1, blind (29 training photos) | Reader 2, blind and independent | Met? |
 |---|---|---|---|---|
@@ -350,3 +351,97 @@ recorded reading gave.
 when a fresh blind reading with `field_rel` is scored. Once PR #61 merges, add those readings to
 `analysis/synth/readings.json` (at least 3 per pavé block) and score them with
 `uv run python engine/synth.py rescore-understand`.
+
+## 11. Round v4: rubric v4 scored blind on 24 fresh pieces (#98)
+
+### 11.1 Protocol
+
+1. **Rule first.** Rubric v4 rule 13 decides the setting family by what holds the girdle, checked in a fixed
+   order: bezel → flush → channel/bar → tension → pave → prong. A height tie-break settles pave vs prong. The rule
+   was committed before any case existed (`engine/understand.py`, first commit of PR #111).
+2. **Fresh pieces.** `analysis/understanding/blind_v4.py prepare --n 24 --seed 98`:
+   - draws 24 synthetic pieces from `engine/synth.py` with new seeds (none in `analysis/synth/plan.json`)
+   - stratifies them over the stone-bearing blocks, then shuffles them
+   - renders 3 preview views of each (three-quarter, front, top)
+   - writes the case list only to a sealed file and prints only the ids
+3. **Reading.** This session read the 24 PNGs and committed `readings_v4.json` (`dacde1b`). Only then was the
+   sealed list opened.
+4. **Scoring.** `blind_v4.py score` rebuilds each case from its seed. The truth is the generator's own
+   DesignSpec: exact piece, stone count and setting family per group. The reading is scored the way the engine
+   uses it, through `understand.parse_spec`, so pavé counts are derived from `field_rel` (rule 12). Tolerances
+   are those of §1.4. The sealed list is committed as `blind_v4_cases.json`; per-case rows are in
+   `results_v4.json`.
+
+### 11.2 Result
+
+| PLAN Phase 2 exit | Target | Round v4, blind (24 fresh pieces) | Met? |
+|---|---|---|---|
+| Piece type | 100 % | **100 %** (24/24) | ✅ |
+| Stone count within ±10 % (counts ≤ 20) | all | **81 %** (13/16) | ❌ |
+| Setting type | ≥ 90 % | **100 %** (23/23 pieces with stones) | ✅ |
+
+**What the set contained:**
+- tension ×3
+- bead-set bar rows ×4
+- 1+6 claw clusters ×4, one of them with pavé shoulders
+- halos ×4, three of them with pavé shoulders
+- prong solitaires ×2
+- bezel ×2: a solitaire, and a pendant over a lattice
+- channel ×1
+- pavé signet ×1
+- pavé bangles ×2
+- a plain signet with no stones ×1
+
+Exact taxonomy type was right on 18/24. The misses:
+- **Bar heads, 4 cases.** Read as ring.band; the truth is ring.five_stone.
+- **Organic ornament under a solitaire, 2 cases.** Read as ring.solitaire; the truth is ring.figurative.
+
+### 11.3 The misses, with causes
+
+| Case | Stones (scored / truth) | Eye count | Cause |
+|---|---|---|---|
+| V11 bar row | 6 / 5 | **5 ✓** | Rule 12 derived the count from `field_rel`. The reader measured the plate (margin included), not edge to edge of the outer stones, which gives +1 stone. The eye count was right. |
+| V19 bar row | 5 / 4 | **4 ✓** | Same as V11. |
+| V04 bar row | 4 / 3 | 4 ✗ | The stones are hidden between the beads; the reader counted beads minus one. |
+
+Two of the three count misses were therefore **created by rule 12 on short rows**, where every stone is visible
+and the eye count was correct.
+
+**Proposed rule 12 fix for the next round** (not applied here; it would be tuned on this set): keep the eye count
+for a single row of up to 20 stones the reader can see one by one, and derive the count only for 2-D fields.
+
+**Large pavé fields (above 20, not part of the exit tolerance).** Derived counts overshoot badly: V24 187 vs 49,
+V13 191 vs 110, V20 138 vs 76. On these fields the eye counts were closer: 79, 127 and 80. Arc lengths read too
+long on curved shoulders, and melee read too small, explain it. This belongs to #91 and is reported there, not
+fixed here.
+
+### 11.4 Caveats (read before quoting the numbers)
+
+- **Synthetic, not photographs.**
+  - The pieces are the engine's own building blocks, rendered by the preview renderer: point-based, with stones
+    in the metal colour.
+  - The cues are clean: there are no reflections, watermarks, wear or occlusion.
+  - The set has no flush, invisible or bezel-halo pieces.
+  - A customer-photo score still needs either the sealed holdout `score` stage, which must count seats and
+    classify settings from the sealed STLs inside its workflow, or a new training batch with designer STLs.
+- **The reader knew the generator's labels.** Before the round it had read `synth.ground_truth_spec`, so it knew
+  that synth calls a halo's melee prong and a bar head's row pave. It never saw a case's blocks, seed or
+  parameters.
+  - The four halos were the reader's one hesitation (notes in `readings_v4.json`: "prong vs beaded halo
+    ambiguous").
+  - Counting all four as wrong gives the lower bound: setting type 19/23 = **83 %**.
+  - The exit on customer photos is therefore not proven by this round alone. What is proven is that rule 13
+    separates tension, channel, bezel, bead-set rows, claw clusters and claw solitaires without error on
+    unseen pieces.
+- **One reader.** The two-reader agreement of §1 is not repeated here.
+
+### 11.5 Stone sizes from the AI mesh's seats (§9 step 2)
+
+`recommend.recommend(..., seat_mm={group index: width})` now takes a seat width measured on the AI mesh. It
+replaces the photo size of that group, with the photo size kept in `how`.
+- A measurement outside 0.5–2× the photo size is treated as a wrong seat (a merged pair, a bead ring). The
+  photo size stays and a warning is recorded.
+- With no photo size, the seat is used directly.
+- Tested in `engine/test_recommend.py` (`test_measured_seat_beats_photo_ratio`).
+
+The seat **detector** on a Tripo mesh, which supplies those widths, is a separate follow-up.

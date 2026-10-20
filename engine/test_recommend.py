@@ -161,6 +161,19 @@ def test_shank_kwargs_build_a_real_shank():
     assert abs(shank.measure_id(mesh) - float(rec.size["id_mm"])) <= 0.05  # PLAN Phase 1: ID ±0.05
 
 
+def test_measured_seat_beats_photo_ratio():
+    sp = spec(SOLITAIRE)  # photo: 0.37 x 17.32 = 6.41 mm
+    photo = R.recommend(sp, us_size=7).stones[0]["size"]
+    seat = R.recommend(sp, us_size=7, seat_mm={0: 5.2}).stones[0]["size"]
+    assert seat["raw_mm"] == 5.2 and "seat measured" in seat["how"] and "photo" in seat["how"]
+    assert seat["width"] < photo["width"]
+    wild = R.recommend(sp, us_size=7, seat_mm={0: 14.0})  # > 2x the photo size: a wrong seat, photo kept
+    assert wild.stones[0]["size"]["raw_mm"] == photo["raw_mm"]
+    assert any("measured seat" in w for w in wild.warnings)
+    no_photo = dict(SOLITAIRE, stones=[{**SOLITAIRE["stones"][0], "size_rel": None}])
+    assert R.recommend(spec(no_photo), us_size=7, seat_mm={0: 5.2}).stones[0]["size"]["raw_mm"] == 5.2
+
+
 def test_stone_type_changes_holders():
     sol = spec(SOLITAIRE)
     opal = R.recommend(sol, karat=18, stone_type="opal")
