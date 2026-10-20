@@ -57,18 +57,73 @@ class CapEnvelope:
     a: float
     c: float
     h: float
-    y0: float = 0.0  # base plane height in the ring frame
+    y0: float = 0.0  # base plane height in the ring frame (the cap's widest section)
     x0: float = 0.0
     z0: float = 0.0
+    clip_r: float = 0.0  # > 0: the cap is cut by the shank's outer cylinder (radius about the bore axis),
+    #                      so its rim follows the finger like a saddle instead of dipping into it
 
     def to_json(self):
         return {k: round(float(v), 3) for k, v in asdict(self).items()}
 
 
-def fit_footprint(mesh: trimesh.Trimesh, y0: float, band: float = 1.0, n: int = 400_000) -> CapEnvelope:
+def bore_frame(mesh: trimesh.Trimesh, n: int = 600_000, iters: int = 4) -> tuple[np.ndarray, dict]:
+    """The ring frame from the bore itself: 4×4 transform to z = bore axis, y = toward the head, origin on
+    the axis. judge.find_bore's axis comes from the whole outline and leans toward a big head (CB11: 12°
+    off), so it only seeds this. Refined on the inner surface: a cylinder's normals all lie ⟂ its axis,
+    so the axis is the least eigenvector of Σ n nᵀ over samples on the bore facing it; the centre is an
+    algebraic circle fit in the plane ⟂ the axis. Repeated as the inner band is re-selected."""
+    import judge as J
+    pts, nrm = J.sample_surface(mesh, n, 0)
+    bore = J.find_bore(pts)
+    if bore is None:
+        raise ValueError("no bore found")
+    ax, c, R = np.asarray(bore["axis"], float), np.asarray(bore["center"], float), float(bore["radius"])
+    for _ in range(iters):
+        d = pts - c
+        radial = d - np.outer(d @ ax, ax)
+        r = np.linalg.norm(radial, axis=1)
+        u = radial / np.maximum(r[:, None], 1e-9)
+        inner = (np.abs(r - R) < 0.4) & (np.einsum("ij,ij->i", nrm, -u) > 0.8)
+        if inner.sum() < 200:
+            break
+        w, v = np.linalg.eigh(nrm[inner].T @ nrm[inner])
+        ax = v[:, 0] * np.sign(v[:, 0] @ ax)
+        e1 = np.cross(ax, [1.0, 0, 0] if abs(ax[0]) < 0.9 else [0, 1.0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(ax, e1)
+        q = pts[inner] - c
+        x, y = q @ e1, q @ e2
+        A = np.c_[x, y, np.ones_like(x)]
+        sol = np.linalg.lstsq(A, x ** 2 + y ** 2, rcond=None)[0]
+        cx, cy = sol[0] / 2, sol[1] / 2
+        R = float(np.sqrt(sol[2] + cx ** 2 + cy ** 2))
+        c = c + cx * e1 + cy * e2
+        c = c + ax * float(np.median((pts[inner] - c) @ ax))  # mid-width of the band along the axis
+    d = pts - c
+    radial = d - np.outer(d @ ax, ax)
+    far = np.linalg.norm(radial, axis=1) > R + 3.0  # the head stands off the band
+    up = radial[far].mean(0) if far.sum() > 50 else radial.mean(0)
+    up /= np.linalg.norm(up)
+    x = np.cross(up, ax)
+    F = np.stack([x, up, ax])
+    T = np.eye(4)
+    T[:3, :3], T[:3, 3] = F, -F @ c
+    tilt = math.degrees(math.acos(min(1.0, abs(float(ax @ np.asarray(bore["axis"], float))))))
+    # the band's outer radius, read under the bore (opposite the head), where nothing but the band is
+    rr, yy = np.linalg.norm(radial, axis=1), radial @ up
+    under = (yy < -0.5 * R) & (rr > R - 0.2) & (rr < R + 4.0)
+    outer = float(np.percentile(rr[under], 97)) if under.sum() > 50 else R + 1.2
+    return T, {"bore_radius_mm": round(R, 3), "band_outer_mm": round(outer, 3), "axis": np.round(ax, 4).tolist(),
+               "seed_axis_off_deg": round(tilt, 2), "inner_samples": int(inner.sum())}
+
+
+def fit_footprint(mesh: trimesh.Trimesh, y0: float, band: float = 1.0, n: int = 400_000,
+                  centred: bool = False) -> CapEnvelope:
     """The head's footprint on the base plane y0: the centre and semi-axes of the metal above y0 − band
     (robust 0.5/99.5 percentiles). Height is left at the AI's apex above y0, a lower bound only; the
-    photo decides the real one (choose_height)."""
+    photo decides the real one (choose_height). centred: a mirror-symmetric design sits on the band's
+    mid-plane and over the bore, so the AI's drift of the centre is dropped (x0 = z0 = 0)."""
     pts = np.asarray(mesh.sample(n, return_index=False))
     q = pts[pts[:, 1] > y0 - band]
     if len(q) < 100:
@@ -77,6 +132,9 @@ def fit_footprint(mesh: trimesh.Trimesh, y0: float, band: float = 1.0, n: int = 
     a, c = (hi - lo) / 2
     x0, z0 = (hi + lo) / 2
     h = float(np.percentile(q[:, 1], 99.9)) - y0
+    if centred:
+        a, c = max(hi[0], -lo[0]), max(hi[1], -lo[1])
+        x0 = z0 = 0.0
     return CapEnvelope(a=float(a), c=float(c), h=h, y0=float(y0), x0=float(x0), z0=float(z0))
 
 
@@ -102,19 +160,33 @@ def cell_sizes(env: CapEnvelope, along: float, across: float) -> tuple[float, fl
     return ellipse_arc(env.c, env.h) / along, ellipse_arc(env.a, env.h) / across
 
 
+def _finger(env: CapEnvelope, r: float, length: float) -> m3d.Manifold:
+    """The cylinder of radius r about the bore axis, in the cap's local frame (base centre at the origin)."""
+    return m3d.Manifold.cylinder(length, r, r, 192).translate([0, 0, -length / 2]) \
+        .translate([-env.x0, -env.y0, -env.z0])
+
+
 def cap_solid(env: CapEnvelope, t: float = SHELL, segs: int = 160) -> m3d.Manifold:
-    """The cap as a shell t thick, standing on its base at the origin (base plane y = 0)."""
+    """The cap as a shell t thick, standing on its base at the origin (base plane y = 0), cut by the
+    shank's outer cylinder when env.clip_r is set."""
     outer = m3d.Manifold.sphere(1.0, segs).scale([env.a, env.h, env.c])
     inner = m3d.Manifold.sphere(1.0, segs).scale([env.a - t, env.h - t, env.c - t])
     half = m3d.Manifold.cube([4 * env.a, 2 * env.h, 4 * env.c]).translate([-2 * env.a, 0, -2 * env.c])
-    return (outer - inner) ^ half
+    cap = (outer - inner) ^ half
+    if env.clip_r > 0:
+        cap = cap - _finger(env, env.clip_r, 8 * env.c)
+    return cap
 
 
 def cap_region(tm: trimesh.Trimesh, env: CapEnvelope, rim: float = 0.15) -> sp.SurfaceRegion:
-    """The cap's outer face (all of it but a sliver at the base) as the lattice region."""
+    """The cap's outer face (all of it but a sliver at the base and along the finger cut) as the lattice
+    region."""
     x = tm.triangles_center
     e = (x[:, 0] / env.a) ** 2 + (x[:, 1] / env.h) ** 2 + (x[:, 2] / env.c) ** 2
-    return sp.SurfaceRegion(tm, (e > 0.97) & (x[:, 1] > rim), smooth=0.8)
+    keep = (e > 0.97) & (x[:, 1] > rim)
+    if env.clip_r > 0:
+        keep &= np.hypot(x[:, 0] + env.x0, x[:, 1] + env.y0) > env.clip_r + rim
+    return sp.SurfaceRegion(tm, keep, smooth=0.8)
 
 
 def _chart_turn(region: sp.SurfaceRegion) -> float:
@@ -154,22 +226,31 @@ def lattice_dome(env: CapEnvelope, along: float, across: float, pattern: str = "
 
 
 def replace_head(ai: trimesh.Trimesh, dome: trimesh.Trimesh, env: CapEnvelope, margin: float = 0.06,
-                 band_pad: float = 0.4, min_chip_mm3: float = 0.5) -> tuple[trimesh.Trimesh, dict]:
+                 band_pad: float = 0.4, band_under: bool = True, min_chip_mm3: float = 0.5
+                 ) -> tuple[trimesh.Trimesh, dict]:
     """Cut the AI head away inside the footprint and fuse the rebuilt dome at the base plane.
 
     Cut 1: inside the footprint (grown by `margin`, relative) above y0 − 0.2, so the dome's rim wire
     lands on fresh shank metal. Cut 2: the AI's tilted rim that sags below y0 at the ends, i.e. inside
     the footprint, outside the shank bands (|z − z0| > band half-width + band_pad, the width measured on
-    the shank shoulders just under the base), down to the top of the bore."""
+    the ring's sides, |y| < R/2, where there is nothing but shank), down to the top of the bore. With
+    env.clip_r and band_under (the reading: the shank runs on under the head), the band within that
+    half-width and the shank's outer cylinder is spared from both cuts; a split shank that ends on the
+    head's rim (CB11) has no band there, and whatever the AI left on the finger's top goes.
+
+    The ring is one part: after the union only the main body stays. Loose AI rim fragments go (their
+    volume is reported); if what would go is more than a quarter of the metal, the dome did not fuse
+    and this raises instead of dropping it."""
     man = seats.trimesh_to_manifold(ai)
     sx, sz = env.a * (1 + margin), env.c * (1 + margin)
     tall = 4 * env.h + 40
     cyl = m3d.Manifold.cylinder(tall, 1.0, 1.0, 128).scale([sx, sz, 1.0])  # along +z → turn onto +y
     cyl = cyl.rotate([-90, 0, 0]).translate([env.x0, env.y0 - 0.2, env.z0])
     pts = np.asarray(ai.sample(200_000, return_index=False))
-    sh = pts[(pts[:, 1] > env.y0 - 4.0) & (pts[:, 1] < env.y0 - 1.5)]
+    r_side = env.clip_r or float(np.percentile(np.hypot(pts[:, 0], pts[:, 1]), 5))
+    sh = pts[np.abs(pts[:, 1]) < r_side / 2]
     half = float(np.percentile(np.abs(sh[:, 2] - env.z0), 99.5)) + band_pad if len(sh) else env.c
-    report = {"band_half_width_mm": round(half, 3)}
+    report = {"band_half_width_mm": round(half, 3), "band_under": band_under}
     cut = cyl
     if half < env.c * 0.8:
         low = m3d.Manifold.cylinder(tall, 1.0, 1.0, 128).scale([sx, sz, 1.0]).rotate([-90, 0, 0])
@@ -177,16 +258,20 @@ def replace_head(ai: trimesh.Trimesh, dome: trimesh.Trimesh, env: CapEnvelope, m
         slab = m3d.Manifold.cube([4 * sx, 4 * env.h + 46, 2 * sz]).translate([-2 * sx, env.y0 - 6.0, half])
         ends = (slab + slab.mirror([0, 0, 1])).translate([env.x0, 0, env.z0])
         cut = cut + (low ^ ends)
+    if env.clip_r > 0 and band_under:
+        cut = cut - m3d.Manifold.cylinder(2 * half, env.clip_r, env.clip_r, 192).translate([0, 0, env.z0 - half])
     body = man - cut
     new = seats.trimesh_to_manifold(dome).translate([env.x0, env.y0, env.z0])
     fused = body + new
-    parts = fused.decompose()
-    keep = [p for p in parts if p.volume() >= min_chip_mm3] or [max(parts, key=lambda p: p.volume())]
-    if len(keep) < len(parts):
-        fused = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
+    parts = sorted(fused.decompose(), key=lambda p: -p.volume())
+    dropped = float(sum(p.volume() for p in parts[1:]))
+    if dropped > 0.25 * fused.volume():
+        raise ValueError(f"the rebuilt head did not fuse: {len(parts)} bodies, {dropped:.1f} mm³ apart")
+    fused = parts[0]
     report.update(ai_removed_mm3=round(man.volume() - body.volume(), 2), dome_mm3=round(new.volume(), 2),
-                  chips_dropped=len(parts) - len(keep), bodies=len(keep), genus=int(fused.genus()),
-                  volume_mm3=round(fused.volume(), 2))
+                  chips_dropped=len(parts) - 1, dropped_mm3=round(dropped, 2),
+                  chips_over_min=sum(p.volume() >= min_chip_mm3 for p in parts[1:]), bodies=1,
+                  genus=int(fused.genus()), volume_mm3=round(fused.volume(), 2))
     return seats.manifold_to_trimesh(fused), report
 
 

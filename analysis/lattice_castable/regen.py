@@ -26,30 +26,24 @@ sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tools'), str(ROOT / 'analysis'
 import envelope as E  # noqa: E402
 import judge as J  # noqa: E402
 import seats  # noqa: E402
-from run import cast, census, compare_sheet, shape  # noqa: E402
+from run import BENCH, cast, census, compare_sheet, fix, shape  # noqa: E402
 
 # Recorded readings (vision by the building session from the bench-complex-v1 input photo, zoomed on the dome's
 # centre; see LATTICE_CASTABLE.md §Regeneration): the net and its holes counted rim to rim along the dome's length
-# and across its width; the base plane where the AI's split shank meets the dome rim (ring frame, mm, at the
-# bench's nominal 23 mm scale). CB11's holes sit in aligned rows and columns (bars along and across the dome; the
+# and across its width. y0 is the dome's widest section on the AI mesh in the bore frame (envelope.bore_frame, mm, at
+# the bench's nominal 23 mm scale); the cap is cut by the band's outer cylinder, so its ends ride over the finger. CB11's holes sit in aligned rows and columns (bars along and across the dome; the
 # "diamond" look of the first reading is the bright-cut twist of each bar), ~13 per row, ~11 rows.
 READINGS = {
     'CB11': {'kind': 'ring', 'pattern': 'grid', 'holes_along': 11, 'holes_across': 13, 'skew_deg': 0.0,
-             'bars': 'bright-cut flat strips', 'rim': 'plain round rim', 'y0': 9.0, 'heights': [5.0, 6.0, 7.0, 8.0]},
+             'bars': 'bright-cut flat strips', 'rim': 'plain round rim', 'band_under': False, 'y0': 8.0, 'heights': [5.0, 6.0, 7.0, 8.0]},
 }
 
 
 def canonical(mesh):
-    pts, _ = J.sample_surface(mesh, 200_000, 0)
-    bore = J.find_bore(pts)
-    F = J.canonical_frame(pts, bore)
-    if np.linalg.det(F) < 0:
-        F[0] *= -1
-    T = np.eye(4)
-    T[:3, :3], T[:3, 3] = F, -F @ bore['center']
+    T, info = E.bore_frame(mesh)
     out = mesh.copy()
     out.apply_transform(T)
-    return out, {'bore_radius_mm': round(float(bore['radius']), 3), 'axis': np.round(bore['axis'], 4).tolist()}
+    return out, info
 
 
 def run(cid, data, out):
@@ -59,16 +53,17 @@ def run(cid, data, out):
     src = data / 'eval' / f'{cid}_repaired.stl'
     ai, frame = canonical(trimesh.load(src, force='mesh'))
     photo = B.photo_of(data, cid)
-    env = E.fit_footprint(ai, rd['y0'])
+    env = E.fit_footprint(ai, rd['y0'], centred=True)
+    env.clip_r = frame['band_outer_mm'] + 0.05
     res = {'piece': cid, 'reading': rd, 'frame': frame, 'ai_envelope': env.to_json(), 'before': cast(src, rd['kind'])}
     res['before'].update(shape(seats.trimesh_to_manifold(ai)))
     builds = {}
 
     def score(h):
-        e = E.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0)
+        e = E.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
         dome, rep = E.lattice_dome(e, rd['holes_along'], rd['holes_across'], pattern=rd['pattern'],
                                    skew_deg=rd['skew_deg'])
-        ring, frep = E.replace_head(ai, dome, e)
+        ring, frep = E.replace_head(ai, dome, e, band_under=rd['band_under'])
         info = B.judge_sheet(ring, photo, out / f'{cid}_h{h:g}_sheet.jpg', f'{cid} regenerated, cap {h:g} mm')
         builds[h] = (ring, rep, frep)
         return info['silhouette']['iou']
@@ -77,10 +72,14 @@ def run(cid, data, out):
     res['height_sweep'] = [{'h_mm': r[0], 'silhouette_iou': round(r[1], 4)} for r in rows]
     ring, res['dome'], res['fuse'] = builds[h]
     res['chosen_h_mm'] = h
+    seats.manifold_to_trimesh(seats.trimesh_to_manifold(ring)).export(out / f'{cid}_regen_raw.stl')
+    res['regen_raw'] = cast(out / f'{cid}_regen_raw.stl', rd['kind'])
+    # then #115's gauge chain, as on every lattice piece: the AI shank's thin spots and any sliver where a bar
+    # meets the rim at a shallow angle are raised to their class
+    man, res['steps'], res['after'] = fix(seats.trimesh_to_manifold(ring), BENCH[cid], out, f'{cid}_regen', rd['kind'])
+    ring = seats.manifold_to_trimesh(man)
     path = out / f'{cid}_regen.stl'
     ring.export(path)
-    res['after'] = cast(path, rd['kind'])
-    man = seats.trimesh_to_manifold(ring)
     res['after'].update(shape(man))
     res['census_after'] = census(man)
     compare_sheet(ai, ring, out / f'{cid}_regen_compare.jpg', cid)
