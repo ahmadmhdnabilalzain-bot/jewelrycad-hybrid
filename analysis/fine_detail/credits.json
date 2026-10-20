@@ -1,0 +1,10 @@
+{
+ "cap": 80,
+ "tasks": {
+  "CB14": {
+   "task_id": "2af97836-1839-470c-a613-2822684f57c6",
+   "credits": 40.0,
+   "cache_hit": false
+  }
+ }
+}

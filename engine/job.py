@@ -21,6 +21,8 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
                      candidates the one whose silhouettes best match the photo wins (judge.silhouette_match)
      6 repair        repair.repair (Tripo floor sheets on)                                  (PR #25)
      7 canonicalise  pipeline.canonicalise; scaled so the AI finger hole is the ordered ID   (PR #39 / #18)
+     7b symmetry     symmetry.symmetrize: mirror-average the left/right halves when the photo reads `mirror` and
+                     the AI mesh has the same motifs on both sides (#129)
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
@@ -340,6 +342,18 @@ def step_canonicalise(mesh, target_id):
     return out, rep
 
 
+def step_symmetry(mesh, spec):
+    """Tripo makes a symmetric ring lopsided; the designer builds it symmetric. Gated by the photo reading and the
+    measured mirror match (symmetry.should_symmetrize); a result that is not watertight is not used."""
+    S = _need('symmetry', '#129')
+    out, rep = S.symmetrize(mesh, getattr(spec, 'symmetry', None), ring=True)
+    if not rep.get('applied'):
+        return mesh, rep | {'verdict': 'n/a'}
+    if not rep.get('watertight'):
+        return mesh, rep | {'verdict': 'warn', 'kept': 'input (the averaged mesh is not watertight)'}
+    return out, rep | {'verdict': 'pass'}
+
+
 def _manifold(mesh):
     import manifold3d as m3
     return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
@@ -547,7 +561,9 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
     mode 'fit' (default): attach near-touching parts, then fit_section (width too when the shank is construction,
     thickness only when the shank style is part of the design); 'rebuild': rebuild_shank (an exact make_shank band +
     the AI head; only for construction shanks); 'resize': keep the section. Then, only if the finger hole is not
-    already the ID, shank.resize_ring bends the shank to it (reverted if it made the ID worse)."""
+    already the ID, shank.resize_ring bends the shank to it (reverted if it made the ID worse); an open or
+    non-circular shank (DesignSpec shank.open, or a bypass/split/crossover/wire-bundle style) goes through
+    shank.resize_shank instead: every head and terminal rigid, the open gap kept (issue #70)."""
     S = _need('shank', 'PR #18')
     construction = spec is None or shank_is_construction(spec)
     if mode == 'rebuild' and rec is not None and rec.shank and construction:
@@ -563,9 +579,16 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
         before = float(S.measure_id(mesh))
         rep['id_before_mm'] = round(before, 4)
         if abs(before - target_id) > 0.02:
-            out = S.resize_ring(mesh, target_id)
-            r = out.metadata['resize']
-            rep.update(lift_mm=round(r['lift'], 4), head_deg=r['head_deg'])
+            sh = spec.shank if spec is not None else None
+            if sh is not None and (sh.open or sh.style in S.STYLE_FAMILY):  # bypass, coil, split, open... (#70)
+                out = S.resize_shank(mesh, target_id, style=sh.style, open_=sh.open)
+                r = out.metadata['resize']
+                rep.update(family=r['family'], lifts_mm=[round(x, 4) for x in r.get('lifts', [r.get('lift')])],
+                           sectors=r.get('sectors', r.get('head_deg')))
+            else:
+                out = S.resize_ring(mesh, target_id)
+                r = out.metadata['resize']
+                rep.update(lift_mm=round(r['lift'], 4), head_deg=r['head_deg'])
             if abs(float(S.measure_id(out)) - target_id) > abs(before - target_id):  # never make the ID worse
                 out, rep['resize'] = mesh, 'reverted: resize_ring moved the ID away from the target'
     measured = float(S.measure_id(out))
@@ -665,7 +688,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
 
 def step_lighten(mesh, karat, version, spec):
     L, W = _need('lighten', 'PR #41'), _need('weight', 'PR #41')
-    v = L.versions(mesh, karat=karat, category='ring', piece_type=spec.piece.type if spec else None)
+    v = L.versions(mesh, karat=karat, category='ring', piece_type=spec.piece.type if spec else None, spec=spec)
     rec_m, light_m = L.to_trimesh(v['recommended'].manifold), L.to_trimesh(v['lightest'].manifold)
     grams = W.exact(rec_m, light_m)
     chosen = rec_m if version == 'recommended' else light_m
@@ -790,6 +813,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          module_name='tripo_generate')
         mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
         mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
+        mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
+                                          module_name='symmetry') or mesh)
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                           module_name='shank') or mesh)
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,

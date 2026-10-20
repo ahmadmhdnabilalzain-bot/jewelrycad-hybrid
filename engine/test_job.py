@@ -118,7 +118,7 @@ def install_fakes():
         def summary(self):
             return {'saved_pct': 100 * self.frac}
 
-    def versions(mesh, karat='18k', category=None, piece_type=None):
+    def versions(mesh, karat='18k', category=None, piece_type=None, spec=None):
         CALLS.append(('lighten', karat))
         light = mesh.copy()
         return {'recommended': Res(mesh, 0.0), 'lightest': Res(light, 0.3)}
@@ -127,6 +127,10 @@ def install_fakes():
         v = float(rec.volume)
         return {k: {'recommended': round(v * d / 1000, 2), 'lightest': round(0.7 * v * d / 1000, 2)}
                 for k, d in (('18k', 15.5), ('21k', 16.9), ('22k', 17.8), ('14k', 13.1))}
+
+    def symmetrize(mesh, spec_symmetry=None, ring=True):
+        CALLS.append(('symmetry', spec_symmetry))
+        return mesh, {'plane': 'x', 'match': 1.0, 'spec_symmetry': spec_symmetry, 'applied': False}
 
     def analyse(tris, kind=None, scale=None):
         CALLS.append(('castability', kind, len(tris)))
@@ -140,6 +144,7 @@ def install_fakes():
         'repair': fake('repair', load_mesh=lambda p, units='auto': trimesh.load(p, force='mesh'), scale_to=scale_to,
                        repair=repair),
         'pipeline': fake('pipeline', canonicalise=canonicalise),
+        'symmetry': fake('symmetry', symmetrize=symmetrize),
         'shank': fake('shank', ring_size_to_id=lambda us=None, eu=None, uk=None, id_mm=None: id_mm or 11.63 + 0.8128 * us,
                       resize_ring=resize_ring, measure_id=bore_id, make_shank=make_shank),
         'lighten': fake('lighten', versions=versions, to_trimesh=lambda m: m),
@@ -171,7 +176,7 @@ def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'shank', 'seats', 'lighten', 'castability', 'render', 'export', 'judge'], names
+                     'canonicalise', 'symmetry', 'shank', 'seats', 'lighten', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 

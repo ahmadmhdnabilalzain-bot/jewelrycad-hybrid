@@ -188,13 +188,12 @@ blocks:
   head.halo:
     slot: head
     taxonomy: [head.halo, ring.halo, ring.halo.double, ring.halo.hidden, gallery.hidden_halo]
-    engine: "engine/seats.py cluster_head (centre + melee ring); no dedicated halo builder"
-    status: composed
-    params: {centre_d: [4.0, 7.0], halo_d: "0.15-0.20 x centre", halo_od: "centre + 2 x halo + 0.2", source: "taxonomy head.halo; proportions.yaml"}
+    engine: "engine/seats.py halo_head (centre in its own raised 4/6-prong head over a 0.95 beaded halo plate, nothing shared; rg168)"
+    status: built
+    params: {centre_d: [4.0, 7.0], halo_d: "0.15-0.20 x centre", halo_od: "centre + 2 x halo + 0.2", plate: 0.95, bead_overlap: "0.2 x bead", source: "taxonomy head.halo; proportions.yaml; analysis/pairs/rg168.md"}
     synth: head_halo
-    test_status: {self_check: null}
-    issues: ["#84"]
-    follow_up: "dedicated halo builder: lower melee ring with micro-prongs, 4 prongs on the centre"
+    test_status: {self_check: engine/test_seats.py}
+    issues: ["#84", "#100"]
   head.channel:
     slot: head
     taxonomy: [shank.channel, ring.eternity.half, ring.band]
@@ -307,23 +306,21 @@ blocks:
   engraving.groove:
     slot: ornament
     taxonomy: [engraving.machine, engraving.bright_cut, engraving.laser, guilloche]
-    engine: null (synth cuts grooves with SurfacePatch.shell to test the downstream stages)
-    status: missing
-    params: {depth: [0.15, 0.30], width: [0.3, 0.5], source: "GROUP_figurative relief 0.4-0.65; CB14 engraving 0.1-0.3"}
+    engine: engine/surface_detail.py build_detail (engrave / emboss / lettering TextLayout / border_groove; motif from the photo + the AI's soft relief)
+    status: built
+    params: {depth: [0.15, 0.50], width: [0.25, 0.5], source: "techniques.yaml engraving.relief_cast (Rg112 0.5, web 0.35, aspect 1.0), relief.sigil 0.45; stroke floor 0.25 (designer filigree floor)"}
     synth: engraving
-    test_status: {self_check: null}
+    test_status: {self_check: [engine/test_surface_detail.py], calibration: [analysis/FINE_DETAIL.md]}
     issues: ["#76"]
-    follow_up: "engraving / relief displacement layer (sigil, scroll panel, text)"
   texture.surface:
     slot: ornament
     taxonomy: [texture.hammered, texture.satin_brushed, texture.florentine, texture.scale, texture.sandblasted]
-    engine: null
-    status: missing
-    params: {}
+    status: built
+    engine: engine/surface_detail.py texture_strokes (rigato, scale chasing, hammered, fur, bright-cut) through engrave; post_cast / sub-0.1 mm finishes (satin, florentine, sandblast) become spec-sheet notes
+    params: {depth: [0.1, 0.3], pitch: [0.5, 3.0], source: "techniques.yaml texture.* build classes"}
     synth: null
-    test_status: {self_check: null}
+    test_status: {self_check: [engine/test_surface_detail.py]}
     issues: ["#76"]
-    follow_up: "surface texture displacement (hammered, florentine, scale skin 2-3 mm pitch)"
 
   # ---------------------------------------------------------------------------------------------- findings
   finding.bail:
