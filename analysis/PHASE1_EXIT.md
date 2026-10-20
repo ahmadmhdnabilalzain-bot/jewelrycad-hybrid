@@ -1,20 +1,33 @@
 # Phase 1 exit test
 
-**Result (2026-10-20, phase1 run 39427169618 on `febd489`, 8 Ubicloud shards): 38 of 46 files pass. Every
-remaining failure is a castability FAIL on a production-proven designer file (#66, PR #80); Phase 1 is passed
-once that lands and a re-run shows 46/46.** The 48 STLs in `training-data-v1` include 2 byte-identical
-duplicates, which are skipped, leaving 46 unique files.
+**Result (2026-10-20, phase1 run 39459332652 on `4f50328`, 8 Ubicloud shards): all 46 files pass. Phase 1 is
+complete.** The 48 STLs in `training-data-v1` include 2 byte-identical duplicates, which are skipped, leaving 46
+unique files.
 
 | | Count | Files |
 |---|---|---|
-| Pass (watertight; castability PASS, or WARN with a reason; resize within limits) | 38 | — |
-| Castability FAIL | 8 | 1.stl, 12#10010P, 20, 91, dragon, EE1, EE2, GLBR-0013 |
-| Ring resize ID error > 0.05 mm | 0 of 27 rings | max \|ID error\| over 108 resizes: **0.014 mm**; head deviation from a rigid translation ≤ 2e-15 mm |
+| Pass (watertight; castability PASS, or WARN with a reason; resize within limits) | 46 | castability: 5 PASS, 41 WARN |
+| Castability FAIL | 0 | — |
+| Ring resize ID error > 0.05 mm | 0 of 27 rings | max \|ID error\| over 108 resizes: **0.012 mm**; head deviation from a rigid translation ≤ 2e-15 mm |
 | Crash | 0 | — |
 
 All 46 outputs are watertight.
 
-## What changed since the first full run (run 39409030432 on `ebc4b54`: 33/46)
+## From 38/46 to 46/46
+
+| Run | Head | Result | What changed |
+|---|---|---|---|
+| 39427169618 | `febd489` (branch) | 38/46 | 8 castability FAILs on proven files (#66) |
+| 39446095462 | `e149df1` (main, after #80, #112) | 43/46 | #80: FAIL only beyond every production-proven file (founder rule #23); 7 of the 8 FAILs gone. Left: **EE1** (repair split it into 3 bodies, #105) and **Ring_StarkHouse_175** (every size) / **_205** (US 7), refused by #107's one-solid resize guard |
+| 39459332652 | `4f50328` (#164) | **46/46** | #109 (on main): repair adds no defects to proven files, EE1 stays one body. #164: the resize guard ignores tiny loose beads the input already has |
+
+**The StarkHouse resizes (#164).** Both files ship 8–9 beads of 0.05–0.1 mm³ as separate bodies that only touch
+the band. A resize moves them by microns, which changes how many touch: 9 bodies became 10, which the #107 guard
+read as "split the ring". `shank.resize_exact` now leaves bodies under `LOOSE_BEAD_MM3` (0.25 mm³) out of the count
+when the input already has such bodies. A larger part coming free (a prong is about 0.3 mm³ or more) still raises
+`DetachedError`. Ring_StarkHouse_175 at US 7: 9 → 10 bodies, ID error +0.001 mm, accepted.
+
+## Earlier: what changed since the first full run (run 39409030432 on `ebc4b54`: 33/46)
 
 1. **Resize precision → #92.**
    - `shank.resize_exact` resizes, measures, and corrects the aim (secant) until the measured ID is within
@@ -42,53 +55,52 @@ Castability reasons are cut to 60 characters; the full rows are in `results.json
 
 | File | Watertight | Castability | Ring ID (mm) | US 5 ID err / head dev | US 7 ID err / head dev | US 9 ID err / head dev | US 12 ID err / head dev | Pass |
 |---|---|---|---|---|---|---|---|---|
-| 01.stl | True | WARN: flow: warn | 18.00 | +0.000 / 9.1e-16 | +0.000 / 1.9e-16 | -0.001 / 1.7e-16 | -0.002 / 1.5e-16 | ✅ |
-| 011.stl | True | WARN: thickness: warn; flow: warn; print: warn (features below 0.2 | 17.93 | +0.007 / 9.4e-16 | -0.007 / 1.7e-15 | -0.003 / 1.1e-15 | +0.004 / 9.2e-16 | ✅ |
-| 02.stl | True | WARN: flow: warn | not a ring | — | — | — | — | ✅ |
-| 03.stl | True | WARN: flow: warn | 18.94 | +0.000 / 0.0e+00 | -0.000 / 0.0e+00 | +0.002 / 0.0e+00 | -0.000 / 0.0e+00 | ✅ |
+| 01.stl | True | WARN: flow: warn (1 masses need their own feeder (0 severe); 9 abr | 18.00 | +0.000 / 9.1e-16 | +0.000 / 1.9e-16 | -0.001 / 1.7e-16 | -0.002 / 1.5e-16 | ✅ |
+| 011.stl | True | WARN: thickness: warn (3 small thin tips/rims (cosmetic); 119 patc | 17.94 | +0.005 / 1.6e-15 | +0.002 / 2.0e-15 | +0.004 / 1.1e-15 | +0.002 / 2.0e-15 | ✅ |
+| 02.stl | True | WARN: flow: warn (2 masses need their own feeder (0 severe); 10 ab | not a ring | — | — | — | — | ✅ |
+| 03.stl | True | WARN: flow: warn (11 masses need their own feeder (0 severe); 106  | 18.94 | +0.000 / 0.0e+00 | -0.000 / 0.0e+00 | +0.002 / 0.0e+00 | -0.000 / 0.0e+00 | ✅ |
 | 1 (154) (1).stl | True | PASS | 17.27 | +0.002 / 4.9e-16 | -0.000 / 7.2e-16 | +0.002 / 4.5e-16 | +0.002 / 4.6e-16 | ✅ |
-| 1 (158).stl | True | WARN: thickness: warn | 16.67 | -0.000 / 3.8e-16 | -0.000 / 8.9e-16 | +0.003 / 7.0e-16 | +0.002 / 4.5e-16 | ✅ |
-| 1 (168).stl | True | WARN: flow: warn | 17.29 | +0.001 / 9.1e-16 | -0.000 / 1.9e-16 | -0.003 / 4.8e-18 | -0.004 / 1.4e-16 | ✅ |
+| 1 (158).stl | True | WARN: thickness: warn (2 patches under the engine floor, above the | 16.67 | -0.000 / 3.8e-16 | -0.000 / 8.9e-16 | +0.003 / 7.0e-16 | +0.002 / 4.5e-16 | ✅ |
+| 1 (168).stl | True | WARN: flow: warn (2 masses need their own feeder (0 severe)) | 17.29 | +0.001 / 9.1e-16 | -0.000 / 1.9e-16 | -0.003 / 4.8e-18 | -0.004 / 1.4e-16 | ✅ |
 | 1 (173).stl | True | PASS | 17.28 | -0.000 / 2.8e-16 | -0.001 / 1.4e-16 | +0.004 / 5.0e-16 | +0.002 / 2.2e-16 | ✅ |
-| 1 (180).stl | True | WARN: flow: warn | 17.25 | +0.000 / 3.1e-16 | -0.001 / 3.0e-16 | -0.000 / 2.5e-16 | -0.000 / 4.5e-16 | ✅ |
-| 1 (188).stl | True | WARN: thickness: warn; flow: warn | 17.23 | -0.000 / 1.2e-16 | -0.004 / 6.5e-16 | +0.004 / 6.7e-16 | -0.000 / 9.1e-16 | ✅ |
-| 1 (190).stl | True | WARN: flow: warn | 16.54 | +0.003 / 4.8e-16 | +0.000 / 6.2e-16 | -0.000 / 8.0e-16 | -0.001 / 1.8e-15 | ✅ |
-| 1 (193).stl | True | WARN: clearance: warn | 17.22 | +0.002 / 5.7e-16 | +0.004 / 7.5e-16 | +0.004 / 8.1e-16 | +0.001 / 9.2e-16 | ✅ |
+| 1 (180).stl | True | WARN: flow: warn (1 masses need their own feeder (0 severe)) | 17.25 | +0.000 / 3.1e-16 | -0.001 / 3.0e-16 | -0.000 / 2.5e-16 | -0.000 / 4.5e-16 | ✅ |
+| 1 (188).stl | True | WARN: thickness: warn (1 patches under the engine floor, above the | 17.23 | -0.000 / 1.2e-16 | -0.004 / 6.5e-16 | +0.004 / 6.7e-16 | -0.000 / 9.1e-16 | ✅ |
+| 1 (190).stl | True | WARN: flow: warn (1 masses need their own feeder (0 severe)) | 16.54 | +0.003 / 4.8e-16 | +0.000 / 6.2e-16 | -0.000 / 8.0e-16 | -0.001 / 1.8e-15 | ✅ |
+| 1 (193).stl | True | WARN: clearance: warn (1 gaps, min 0.2687 mm, under the 0.3 rule) | 17.22 | +0.002 / 5.7e-16 | +0.004 / 7.5e-16 | +0.004 / 8.1e-16 | +0.001 / 9.2e-16 | ✅ |
 | 1 (230).stl | True | PASS | 17.23 | +0.002 / 4.1e-16 | +0.003 / 8.2e-16 | -0.000 / 8.1e-16 | +0.003 / 9.0e-16 | ✅ |
-| 1 KOCANLi.stl | True | WARN: flow: warn | not a ring | — | — | — | — | ✅ |
-| 1.stl | True | FAIL: thickness: fail; flow: warn; print: warn (features below 0.2 | 18.98 | -0.000 / 0.0e+00 | -0.000 / 0.0e+00 | -0.002 / 0.0e+00 | -0.001 / 0.0e+00 | ❌  |
-| 12#10010P.stl | True | FAIL: flow: warn; clearance: fail | not a ring | — | — | — | — | ❌  |
-| 122 with casting supports, printing supports.stl | True | WARN: flow: warn | not a ring | — | — | — | — | ✅ |
+| 1 KOCANLi.stl | True | WARN: flow: warn (4 masses need their own feeder (0 severe)) | not a ring | — | — | — | — | ✅ |
+| 1.stl | True | WARN: thickness: warn (2 wire webs below 0.18 (min 0.156 mm), with | 18.97 | +0.002 / 0.0e+00 | +0.002 / 0.0e+00 | +0.002 / 0.0e+00 | +0.002 / 0.0e+00 | ✅ |
+| 12#10010P.stl | True | WARN: flow: warn (3 masses need their own feeder (0 severe); 2 abr | not a ring | — | — | — | — | ✅ |
+| 122 with casting supports, printing supports.stl | True | WARN: flow: warn (10 masses need their own feeder (0 severe); 9 ab | not a ring | — | — | — | — | ✅ |
 | 122.stl | True | PASS | not a ring | — | — | — | — | ✅ |
-| 20.stl | True | FAIL: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ❌  |
-| 3alola-earning1-without.stl | True | WARN: flow: warn | not a ring | — | — | — | — | ✅ |
-| 3alola-earning1.stl | True | WARN: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ✅ |
-| 5 (7).stl | True | WARN: thickness: warn; flow: warn | not a ring | — | — | — | — | ✅ |
-| 50.stl | True | WARN: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ✅ |
-| 51.stl | True | WARN: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ✅ |
-| 91.stl | True | FAIL: thickness: warn; flow: fail; print: warn (features below 0.2 | not a ring | — | — | — | — | ❌  |
-| a1.stl | True | WARN: flow: warn | 16.83 | +0.001 / 0.0e+00 | +0.001 / 0.0e+00 | +0.001 / 0.0e+00 | -0.000 / 0.0e+00 | ✅ |
-| ADCAD-323.stl | True | WARN: thickness: warn; flow: warn | 18.16 | +0.001 / 9.5e-16 | +0.001 / 9.4e-16 | -0.002 / 9.5e-16 | -0.003 / 1.1e-15 | ✅ |
-| dragon.stl | True | FAIL: thickness: fail; flow: fail; print: warn (features below 0.2 | 15.64 | +0.002 / 5.6e-16 | -0.004 / 8.0e-16 | -0.014 / 9.4e-16 | +0.004 / 1.0e-15 | ❌  |
-| drnGNf.stl | True | WARN: thickness: warn; print: warn (4 debris triangles/fragments d | 18.98 | +0.001 / 6.7e-16 | +0.000 / 4.4e-16 | -0.000 / 7.1e-16 | -0.000 / 2.2e-16 | ✅ |
-| EE1.stl | True | FAIL: thickness: fail; flow: warn; print: fail (features below 0.2 | not a ring | — | — | — | — | ❌  |
-| EE2.stl | True | FAIL: thickness: fail; flow: warn; print: fail (features below 0.2 | not a ring | — | — | — | — | ❌  |
-| Five-Stone Bar Ring - Ready for printable - 3D Model.stl | True | WARN: flow: warn | 17.33 | +0.000 / 2.4e-16 | +0.000 / 9.9e-17 | -0.000 / 5.6e-16 | -0.001 / 4.4e-16 | ✅ |
-| GLBR-0013.stl | True | FAIL: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ❌  |
+| 20.stl | True | WARN: thickness: warn (6 small thin tips/rims (cosmetic); 8 patche | not a ring | — | — | — | — | ✅ |
+| 3alola-earning1-without.stl | True | WARN: flow: warn (1 masses need their own feeder (0 severe); 77 ab | not a ring | — | — | — | — | ✅ |
+| 3alola-earning1.stl | True | WARN: flow: warn (32 abrupt thick-to-thin steps) | not a ring | — | — | — | — | ✅ |
+| 5 (7).stl | True | WARN: thickness: warn (103 patches under the engine floor, above t | not a ring | — | — | — | — | ✅ |
+| 50.stl | True | WARN: thickness: warn (8 small thin tips/rims (cosmetic); 4 patche | not a ring | — | — | — | — | ✅ |
+| 51.stl | True | WARN: thickness: warn (5 small thin tips/rims (cosmetic); 6 patche | not a ring | — | — | — | — | ✅ |
+| 91.stl | True | WARN: thickness: warn (1 small thin tips/rims (cosmetic); 45 patch | not a ring | — | — | — | — | ✅ |
+| a1.stl | True | WARN: flow: warn (3 masses need their own feeder (0 severe); 61 ab | 16.83 | +0.001 / 0.0e+00 | +0.001 / 0.0e+00 | +0.001 / 0.0e+00 | -0.000 / 0.0e+00 | ✅ |
+| ADCAD-323.stl | True | WARN: thickness: warn (1 patches under the engine floor, above the | 18.16 | +0.001 / 9.5e-16 | +0.001 / 9.4e-16 | -0.002 / 9.5e-16 | -0.003 / 1.1e-15 | ✅ |
+| dragon.stl | True | WARN: thickness: warn (1 wire webs below 0.18 (min 0.139 mm), with | 15.64 | +0.003 / 8.6e-16 | -0.005 / 1.0e-15 | -0.000 / 1.1e-15 | -0.012 / 1.1e-15 | ✅ |
+| drnGNf.stl | True | WARN: thickness: warn (3 patches under the engine floor, above the | 18.98 | -0.000 / 8.9e-16 | -0.000 / 6.7e-16 | -0.000 / 3.4e-16 | -0.000 / 2.2e-16 | ✅ |
+| EE1.stl | True | WARN: thickness: warn (14 plate webs below 0.18 (min 0.135 mm), wi | not a ring | — | — | — | — | ✅ |
+| EE2.stl | True | WARN: thickness: warn (15 plate webs below 0.18 (min 0.134 mm), wi | not a ring | — | — | — | — | ✅ |
+| Five-Stone Bar Ring - Ready for printable - 3D Model.stl | True | WARN: flow: warn (3 masses need their own feeder (0 severe); 110 a | 17.33 | +0.000 / 2.4e-16 | +0.000 / 9.9e-17 | -0.000 / 5.6e-16 | -0.001 / 4.4e-16 | ✅ |
+| GLBR-0013.stl | True | WARN: thickness: warn (23 small thin tips/rims (cosmetic); 46 patc | not a ring | — | — | — | — | ✅ |
 | GLBR-0020.stl | True | PASS | not a ring | — | — | — | — | ✅ |
-| GLBR-0031.stl | True | WARN: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ✅ |
-| GPD-0006.stl | True | WARN: flow: warn | not a ring | — | — | — | — | ✅ |
-| Rg112Nf.stl | True | WARN: flow: warn | 18.18 | +0.004 / 4.4e-16 | +0.003 / 3.7e-16 | -0.001 / 6.3e-16 | -0.002 / 9.4e-16 | ✅ |
-| Ring008A1.stl | True | WARN: thickness: warn; flow: warn | 18.53 | +0.001 / 2.2e-16 | +0.000 / 7.8e-16 | -0.000 / 3.1e-16 | +0.000 / 4.4e-16 | ✅ |
+| GLBR-0031.stl | True | WARN: thickness: warn (1 patches under the engine floor, above the | not a ring | — | — | — | — | ✅ |
+| GPD-0006.stl | True | WARN: flow: warn (2 masses need their own feeder (0 severe)) | not a ring | — | — | — | — | ✅ |
+| Rg112Nf.stl | True | WARN: flow: warn (2 masses need their own feeder (0 severe); 82 ab | 18.18 | +0.004 / 4.4e-16 | +0.003 / 3.7e-16 | -0.001 / 6.3e-16 | -0.002 / 9.4e-16 | ✅ |
+| Ring008A1.stl | True | WARN: thickness: warn (solid shank 0.928 mm < 1.0 (thinnest proven | 18.53 | +0.001 / 2.2e-16 | +0.000 / 7.8e-16 | -0.000 / 3.1e-16 | +0.000 / 4.4e-16 | ✅ |
 | Ring021.stl | True | WARN: print: warn (1 closed shells nested inside the solid (even-o | 19.81 | -0.000 / 1.8e-15 | -0.000 / 1.1e-15 | +0.000 / 1.4e-15 | +0.001 / 1.7e-15 | ✅ |
-| Ring_StarkHouse_175.stl | True | WARN: thickness: warn; flow: warn | 17.50 | +0.001 / 8.1e-16 | +0.001 / 2.0e-16 | -0.001 / 1.1e-15 | -0.001 / 4.6e-16 | ✅ |
-| Ring_StarkHouse_185.stl | True | WARN: thickness: warn; flow: warn | 18.50 | +0.001 / 3.8e-16 | +0.001 / 8.5e-16 | +0.000 / 8.5e-16 | -0.001 / 9.2e-16 | ✅ |
-| Ring_StarkHouse_195.stl | True | WARN: flow: warn | 19.48 | +0.001 / 6.7e-16 | +0.001 / 8.8e-16 | +0.001 / 5.9e-16 | -0.001 / 4.4e-16 | ✅ |
-| Ring_StarkHouse_205.stl | True | WARN: flow: warn | 20.48 | +0.001 / 4.9e-16 | +0.001 / 4.6e-16 | +0.001 / 2.3e-16 | -0.001 / 7.0e-16 | ✅ |
-| Ring_StarkHouse_215.stl | True | WARN: flow: warn | 21.48 | +0.001 / 5.3e-16 | +0.001 / 6.2e-16 | +0.001 / 4.3e-16 | +0.001 / 8.9e-16 | ✅ |
-| TAKIM 6 R.stl | True | WARN: thickness: warn; flow: warn | 18.48 | -0.001 / 9.7e-16 | -0.003 / 4.1e-16 | -0.003 / 1.1e-15 | +0.000 / 1.3e-15 | ✅ |
-| TAKIM 6.stl | True | WARN: thickness: warn; flow: warn | not a ring | — | — | — | — | ✅ |
-
+| Ring_StarkHouse_175.stl | True | WARN: thickness: warn (16 patches under the engine floor, above th | 17.50 | +0.001 / 8.1e-16 | +0.001 / 2.0e-16 | -0.001 / 1.1e-15 | -0.001 / 4.6e-16 | ✅ |
+| Ring_StarkHouse_185.stl | True | WARN: thickness: warn (6 patches under the engine floor, above the | 18.50 | +0.001 / 3.8e-16 | +0.001 / 8.5e-16 | +0.000 / 8.5e-16 | -0.001 / 9.2e-16 | ✅ |
+| Ring_StarkHouse_195.stl | True | WARN: flow: warn (289 abrupt thick-to-thin steps) | 19.48 | +0.001 / 6.7e-16 | +0.001 / 8.8e-16 | +0.001 / 5.9e-16 | -0.001 / 4.4e-16 | ✅ |
+| Ring_StarkHouse_205.stl | True | WARN: flow: warn (323 abrupt thick-to-thin steps) | 20.48 | +0.001 / 4.9e-16 | +0.001 / 4.6e-16 | +0.001 / 2.3e-16 | -0.001 / 7.0e-16 | ✅ |
+| Ring_StarkHouse_215.stl | True | WARN: flow: warn (438 abrupt thick-to-thin steps) | 21.48 | +0.001 / 5.3e-16 | +0.001 / 6.2e-16 | +0.001 / 4.3e-16 | +0.001 / 8.9e-16 | ✅ |
+| TAKIM 6 R.stl | True | WARN: thickness: warn (302 patches under the engine floor, above t | 18.48 | -0.001 / 9.7e-16 | -0.003 / 4.1e-16 | -0.003 / 1.1e-15 | +0.000 / 1.3e-15 | ✅ |
+| TAKIM 6.stl | True | WARN: thickness: warn (997 patches under the engine floor, above t | not a ring | — | — | — | — | ✅ |
 
 ## What is tested (PLAN.md Phase 1, issue #27)
 
