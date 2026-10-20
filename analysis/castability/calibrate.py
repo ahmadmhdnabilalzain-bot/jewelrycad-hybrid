@@ -1,7 +1,7 @@
 """Calibration run of engine/castability.py on every training STL (release training-data-v1) and the 7 raw
 Tripo GLBs (release phase0-tripo). Heavy: run it in the cloud, never on the laptop.
 
-usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--repaired] [--karat 22]
+usage: uv run python analysis/castability/calibrate.py <data_dir> [--jobs 2] [--only NAME ...] [--repaired] [--karat 22] [--shard K/N]
 <data_dir> holds designer/ originals/ extracted/ (the unzipped training zips; the mermaid .rar unpacked with unar)
 and tripo/ (H*.glb plus the H*.json score files, whose ai_scale_factor gives the GLB → mm scale).
 Each file runs in its own process (manifold3d can crash on hostile input). Writes out/<name>.json per file,
@@ -70,6 +70,7 @@ def main():
     ap.add_argument('--repaired', action='store_true',
                     help='run engine/repair.py first, as the Phase 1 pipeline does; writes out_repaired/ (no Tripo)')
     ap.add_argument('--karat', type=int, default=None)
+    ap.add_argument('--shard', default=None, help="K/N: run every N-th file (by size, largest first) from K")
     a = ap.parse_args()
     global OUT, REPAIRED
     if a.repaired:
@@ -92,6 +93,9 @@ def main():
         jobs.append((g, sc, KIND.get(name, 'ring'), name in HEATMAPS and not a.karat, a.karat))
     if a.only:
         jobs = [j for j in jobs if Path(j[0]).stem in a.only]
+    if a.shard:
+        k, n = map(int, a.shard.split('/'))
+        jobs = sorted(jobs, key=lambda j: -os.path.getsize(j[0]))[k::n]
     with ThreadPoolExecutor(a.jobs) as ex:
         for name in ex.map(lambda j: run_one(*j), jobs):
             r = json.load(open(OUT / (name + '.json')))
