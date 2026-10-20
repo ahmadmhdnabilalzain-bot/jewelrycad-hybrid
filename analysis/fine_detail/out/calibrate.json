@@ -1,0 +1,277 @@
+{
+ "rg112": {
+  "id": "rg112",
+  "designer": {
+   "stroke": {
+    "area_mm2": 36.403,
+    "components": 21,
+    "stroke_width_mm": {
+     "p5": 0.205,
+     "p50": 0.478
+    },
+    "thin_fraction_below_0.25": 0.0211,
+    "web_area_below_0.35_mm2": 0.832
+   },
+   "depth_mm": {
+    "p50": 0.502,
+    "p90": 0.502
+   }
+  },
+  "rebuilt": {
+   "stroke": {
+    "area_mm2": 13.46,
+    "components": 32,
+    "stroke_width_mm": {
+     "p5": 0.205,
+     "p50": 0.28
+    },
+    "thin_fraction_below_0.25": 0.0326,
+    "web_area_below_0.35_mm2": 0.112
+   },
+   "mode": "intaglio",
+   "depth_mm": {
+    "p10": 0.15,
+    "p50": 0.15,
+    "max": 0.15
+   }
+  },
+  "build": {
+   "layers": [
+    {
+     "kind": "motif",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "depth_capped_by_plate": true,
+     "mode": "intaglio",
+     "depth_mm": 0.15,
+     "rings": 31
+    }
+   ],
+   "plate_p5_mm": 0.902,
+   "notes": [],
+   "layouts": []
+  },
+  "pose": {
+   "azim_elev_roll": [
+    234.04,
+    41.79,
+    23.34
+   ],
+   "px_per_mm": 30.308,
+   "t": [
+    319.24,
+    372.84
+   ],
+   "iou": 0.9041
+  },
+  "photo_px_per_mm": 29.51,
+  "mask_iou": 0.133,
+  "precision_0.15": 0.643,
+  "recall_0.15": 0.33,
+  "melted_detail_left": {
+   "area_mm2": 34.135,
+   "components": 14,
+   "stroke_width_mm": {
+    "p5": 0.205,
+    "p50": 0.557
+   },
+   "thin_fraction_below_0.25": 0.0148,
+   "web_area_below_0.35_mm2": 0.339
+  },
+  "castability_designer": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.329,
+     "p50_mm": 1.167,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 11
+    },
+    "print": {
+     "reasons": [],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 7.16
+   }
+  },
+  "castability_rebuilt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.905,
+     "p50_mm": 1.319,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 1,
+     "n_severe": 0,
+     "n_suggested_sprues": 9
+    },
+    "print": {
+     "reasons": [
+      "100 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 7.41
+   }
+  },
+  "seconds": 126.7
+ },
+ "stark": {
+  "id": "stark",
+  "designer": {
+   "stroke": {
+    "area_mm2": 0.0
+   },
+   "depth_mm": null
+  },
+  "rebuilt": {
+   "stroke": {
+    "area_mm2": 0.0
+   },
+   "mode": "relief"
+  },
+  "build": {
+   "layers": [
+    {
+     "kind": "motif",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "mode": "relief",
+     "depth_mm": 0.3,
+     "rings": 0
+    }
+   ],
+   "plate_p5_mm": 2.284,
+   "notes": [],
+   "layouts": []
+  },
+  "pose": {
+   "azim_elev_roll": [
+    137.79,
+    29.21,
+    -22.21
+   ],
+   "px_per_mm": 26.709,
+   "t": [
+    370.15,
+    414.94
+   ],
+   "iou": 0.9462
+  },
+  "photo_px_per_mm": 24.93,
+  "mask_iou": 0.0,
+  "precision_0.15": 0.0,
+  "recall_0.15": 0.0,
+  "melted_detail_left": {
+   "area_mm2": 0.0
+  },
+  "castability_designer": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 9,
+    "thickness": {
+     "p5_mm": 0.275,
+     "p50_mm": 1.6,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 17
+    },
+    "print": {
+     "reasons": [
+      "9 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 15.48
+   }
+  },
+  "castability_rebuilt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 11,
+    "thickness": {
+     "p5_mm": 0.277,
+     "p50_mm": 1.6,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 19
+    },
+    "print": {
+     "reasons": [
+      "1 closed shells nested inside the solid (even-odd slicers print them as sealed cavities)",
+      "9 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 15.48
+   }
+  },
+  "seconds": 94.1
+ }
+}
