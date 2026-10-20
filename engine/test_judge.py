@@ -376,6 +376,17 @@ def test_part_types_need_the_same_shape():
     assert J._mask_agreement(a, a[::-1, ::-1]) == 1.0 and J._mask_agreement(a, b) < J.PART_SHAPE_MIN
     tiles = np.asarray(strip).reshape(144, 3, 144, 3)
     assert not np.array_equal(tiles[:, 0], tiles[:, 1])  # real copies, sampled separately, not one tile pasted
+    # a long part (a ladder of 8 seats, 8.5:1) also gets a zoomed, tilted detail of one end; the 3-seat links do not
+    ladders = []
+    for i in range(3):
+        lk = plate_with_seats(8, 2.0, "square")
+        lk.apply_translation([0, i * 12.0, 0])
+        ladders.append(lk)
+    lp, _ = J.sample_surface(trimesh.util.concatenate(ladders), 600_000)
+    lay2 = J.part_layout(lp)
+    c2, vt2 = J._pca_frame(lp)
+    caps = [cap for cap, _ in J.part_closeups((lp - c2) @ vt2.T, np.tile([0.0, 0.0, 1.0], (len(lp), 1)), lay2, 192)[1]]
+    assert caps == ["PART A  x3", "PART A  detail: one end, tilted 45"], caps
 
 
 def test_rubric_v3_gates():

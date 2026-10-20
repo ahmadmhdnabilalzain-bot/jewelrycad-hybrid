@@ -156,6 +156,48 @@ So geometry alone still never confirms a match (§5).
 - **Tripo H7** (earrings in 4 islands, arbitrary units, so the seat check does not apply): a vision MATCH (3.55 /
   3.30) is now capped at PARTIAL by the agreement rule. This is the intended conservative behaviour.
 
+### 3b. Part types by shape, real-part strips and long-part details (#96 closed)
+
+**Cause of the two PARTIAL pairs.** `part_layout` grouped islands by surface share and extents only.
+- glbr0013 lays out 5 rows of round, heart, emerald, pear and oval links. All the rows are the same size, so they
+  became one part type, and the sheet drew only the round row. The judges' "only oval and round seats" was correct
+  for what they were shown.
+- glbr0020's 5 mixed 3-stone links were likewise one type.
+
+**Fix (`engine/judge.py`):**
+- **Shape typing.** A part type now also needs the same top-view shape. `_top_mask` builds a 96 px occupancy of
+  the island on its own principal axes; `_mask_agreement` is the one-pixel-tolerant coverage, best over the four
+  flips; `PART_SHAPE_MIN` = 0.95.
+  - Identical cast copies score 1.00 (the glbr0031 halves).
+  - Same-size links with a different stone shape score 0.56–0.905.
+  - glbr0013 now has 7 types and glbr0020 has 5. glbr0031 (4) and H7 (2) are unchanged.
+- **Strip.** It shows real parts in a row, never one part pasted 3 times.
+- **Long-part detail.** A part more than 4× longer than wide (`PART_LONG_RATIO`; the glbr0031 ladders are
+  4.4–5.5) also gets a zoomed detail of one end, tilted 45°, so the box walls and corner posts of each seat show.
+- **Sheets.** Up to 9 close-ups (`MAX_CLOSEUPS`).
+- **Rubric text.** A mixed-shape piece's stone layout is all of its close-ups together.
+
+**Blind re-score of the 11 laid-flat sheets** (`judge_calibration/blind_laidflat.py`):
+- Same C ids and the same sealed-mapping protocol.
+- Each round was scored by a fresh judge that saw only the shuffled sheets and the rubric.
+- Rounds A/B used the shape-typed sheets. Rounds C/D used the final sheets, with the long-part details added.
+
+| comparison | #125 A / B | A / B (shape types) | **C / D (final)** |
+|---|---|---|---|
+| glbr0013 matched | PARTIAL 2.40 / 2.53 | MATCH 3.46 / 3.14 | **MATCH 3.41 / 3.33** |
+| glbr0020 matched | PARTIAL 2.80 / 2.80 | MATCH 3.50 / 3.50 | **MATCH 3.30 / 3.00** |
+| glbr0031 matched | MATCH 3.05 / 3.55 | PARTIAL 2.55 / 2.73 | **MATCH 3.26 / 3.35** |
+| 8 laid-flat negatives: MATCH | 0 | 0 | **0** (highest 1.34 / 2.16) |
+| H7 Tripo (agreement rule) | PARTIAL | PARTIAL | PARTIAL |
+
+- **#96 done criteria are met on the final sheets:** 3/3 matched pairs MATCH and 0 laid-flat negatives MATCH.
+- **One-piece sheets are unchanged.** `laid_flat` depends only on the island count. The type split and the detail
+  panel draw only on laid-flat sheets, so the 127 other sheets of rounds A/B stand.
+- **#78 follow-on.** Training matched pairs go 27/29 → **29/29**. The two misses were these laid-flat bracelets.
+- **Margins are narrow.** glbr0020 was exactly 3.00 in round D. glbr0031 moved 2.55–3.55 across six rounds on
+  near-identical sheets. The engine verdict still needs the seat agreement on a laid-flat MATCH, and the seats
+  agree on all three.
+
 ## 4. Rubric v3 (#78)
 
 Two **gates**, scored 0–4 but not weighted. Either one below 3 caps the verdict at PARTIAL.

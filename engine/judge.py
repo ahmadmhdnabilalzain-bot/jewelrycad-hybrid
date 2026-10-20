@@ -589,6 +589,9 @@ def spec_from_features(f: GeometryFeatures) -> dict:
 ISLAND_MIN_SHARE = 0.02  # an island (spatially separate part) carries >= 2 % of the surface; smaller is debris
 LAID_FLAT_MIN_PARTS = 3  # the 3 training bracelets lay out 5-9 islands; every training ring has 1-2
 PART_TYPE_TOL = 0.15  # islands within ±15 % in surface share and in each sorted extent are one part type
+PART_LONG_RATIO = 4.0  # a part this many times longer than wide (in-plane principal axes) also gets a zoomed detail
+# panel: glbr0031 10-box ladders 4.4-5.5; 3-stone glbr0020 links 2.8-3.4 and single-stone links <= 2.9 do not
+PART_DETAIL_WIDTHS = 2.0  # the detail panel shows this many part widths (pins included) from one end: 3-4 seats
 PART_SHAPE_RES = 96  # top-view raster of one island for the part-type shape check, scaled to the island
 PART_SHAPE_MIN = 0.95  # top-view agreement for one part type: identical cast copies 1.00 (glbr0031 halves); links of
 # one size with a different stone shape 0.56-0.905 (glbr0013 round/heart/emerald/pear/oval rows, glbr0020 mixed links)
@@ -755,13 +758,26 @@ def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: in
     """Judge-sheet panels for a laid-flat piece (#96), from canonical points (+z up, so the top view looks down
     -z): a strip of `copies` real parts in a row (members of the most repeated part type, then the next largest
     islands; never one part pasted several times, since the parts of a mixed-shape bracelet differ), and one
-    top-down close-up per distinct part type, each cropped to that part: [(caption, image)]."""
+    top-down close-up per distinct part type, each cropped to that part, plus a tilted detail of one end for a long
+    part: [(caption, image)]."""
     main = max(layout.types, key=lambda t: (t["count"], t["share"]))
     top = view_rotation(0, 0, 0)
 
     def one(island, px):
         sel = layout.labels == island
         return Image.fromarray(render_points(pts[sel], nrm[sel], top, px, metal=metal)[0])
+    def detail(island, px):
+        # a long part (a ladder of 10 box settings) shows each seat at a few pixels: zoom to one end, tilted
+        sel = np.nonzero(layout.labels == island)[0]
+        xy = pts[sel, :2] - pts[sel, :2].mean(0)
+        _, v = np.linalg.eigh(np.cov(xy.T) + 1e-12 * np.eye(2))
+        u, w = xy @ v[:, -1], np.ptp(xy @ v[:, 0])  # along and across the part's in-plane principal axes
+        if np.ptp(u) < PART_LONG_RATIO * max(w, 1e-9):
+            return None
+        end = sel[u <= u.min() + PART_DETAIL_WIDTHS * w]
+        # long axis along the screen x, then tilted 45°: the box walls and corner posts of each seat show
+        R = view_rotation(0, 45, 0) @ view_rotation(0, 0, -math.degrees(math.atan2(v[1, -1], v[0, -1])))
+        return Image.fromarray(render_points(pts[end], nrm[end], R, px, metal=metal)[0])
     rest = [i for t in layout.types for i in t["members"] if i not in main["members"]]
     row = (main["members"] + rest)[:copies]
     row += row[:1] * (copies - len(row))  # fewer islands than copies: repeat the main part
@@ -769,7 +785,13 @@ def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: in
     strip = Image.new("RGB", (tiles[0].width * copies, tiles[0].height), "white")
     for i, tile in enumerate(tiles):
         strip.paste(tile, (i * tile.width, 0))
-    return strip, [(f"PART {t['type']}  x{t['count']}", one(t["members"][0], size)) for t in layout.types]
+    closes = []
+    for t in layout.types:
+        closes.append((f"PART {t['type']}  x{t['count']}", one(t["members"][0], size)))
+        zoom = detail(t["members"][0], size)
+        if zoom is not None:
+            closes.append((f"PART {t['type']}  detail: one end, tilted 45", zoom))
+    return strip, closes
 
 
 # ---------------------------------------------------------------------------------------------------------
