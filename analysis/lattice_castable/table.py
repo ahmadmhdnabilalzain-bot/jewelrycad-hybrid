@@ -1,6 +1,9 @@
 """Markdown tables for analysis/LATTICE_CASTABLE.md from the run.py results.
 
-usage: uv run python analysis/lattice_castable/table.py <bench out dir> <training out dir>
+usage: uv run python analysis/lattice_castable/table.py <bench out dir> <training out dir> <data dir>
+
+Form kept: symmetric Chamfer distance (mean, and the 99th percentile one way: how far the fixed surface
+ever moves from the AI's) between the mesh before and after the fix, 200 k surface samples each.
 """
 import json
 import sys
@@ -19,6 +22,17 @@ def peaks(c):
     return ', '.join(f"{x['gauge']:.2f} ({x['area_frac']:.0%})" for x in sorted(p, key=lambda x: x['gauge']))
 
 
+def form(before, after, n=200_000):
+    import numpy as np
+    import trimesh
+    from scipy.spatial import cKDTree
+    a = trimesh.load(before, force='mesh').sample(n, seed=0)
+    b = trimesh.load(after, force='mesh').sample(n, seed=1)
+    da, _ = cKDTree(b).query(a)
+    db, _ = cKDTree(a).query(b)
+    return f"{(da.mean() + db.mean()) / 2:.3f} / {np.percentile(db, 99):.2f}"
+
+
 def cast_cell(a):
     th = a['thin_area_mm2'] or {}
     return (f"**{a['verdict'].upper()}** (thickness {a['checks']['thickness']}, flow {a['checks']['flow']}); "
@@ -33,21 +47,22 @@ def verdict(rec, key):
     return f"{J.rubric_verdict(j).upper()} ({j.weighted:.2f})"
 
 
-def main(bench, train):
+def main(bench, train, data):
     jb = J.RecordedVisionProvider(str(ROOT / 'analysis' / 'bench_complex' / 'judgments.json'))
     jl = J.RecordedVisionProvider(str(ROOT / 'analysis' / 'lattice_castable' / 'judgments.json'))
     print('| Piece | Castability before | Castability after | Wire peaks before → after (mm, share) | Bodies / genus | '
-          '18k g | Judge before → after |')
-    print('|---|---|---|---|---|---|---|')
+          '18k g | Form: Chamfer mean / p99 (mm) | Judge before → after |')
+    print('|---|---|---|---|---|---|---|---|')
     for k in BENCH:
         p = bench / f'{k}.json'
         if not p.exists():
             continue
         r = json.loads(p.read_text())
         b, a = r['before'], r['after']
+        src = bench / 'H7_one_before.stl' if k == 'H7' else data / 'eval' / f'{k}_repaired.stl'
         print(f"| {k} | {cast_cell(b)} | {cast_cell(a)} | {peaks(r['census_before'])} → {peaks(r['census_after'])} | "
               f"{b['bodies']}/{b['genus']} → {a['bodies']}/{a['genus']} | {b['grams_18k']} → {a['grams_18k']} | "
-              f"{verdict(jb, k)} → {verdict(jl, k)} |")
+              f"{form(src, bench / f'{k}_fixed.stl')} | {verdict(jb, k)} → {verdict(jl, k)} |")
     print()
     print('| Designer file (12 mm crop) | Designer | Thinned 0.08/side | Restored | Wire peaks designer / thinned / '
           'restored | Volume mm³ d / t / r | Idempotence (vol. added) |')
@@ -64,4 +79,4 @@ def main(bench, train):
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
