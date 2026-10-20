@@ -60,10 +60,10 @@ live here. Nothing important exists only on someone's laptop.
   4/4, design MATCH 3/4, but weight within ±20 % only 2/4 (stones modelled as metal, heavy shank sections), so the
   exit is **not met** yet (#81). Step 12 calls `render.render_job` (Blender Cycles, karat gold) where Blender is
   installed (#83: 9/9 complex designs pass the render gate).
-- 🔄 **Phase 1: deterministic core.** Modules and the integration are merged (#39, #112). Exit test
-  (`analysis/PHASE1_EXIT.md`, 46 unique designer files): **38/46 pass**, 0 crashes, every output watertight, every
-  ring resize within 0.014 mm. The 8 failures were castability FAILs on proven designer files. #80 has now merged,
-  so `phase1` is re-running on main. Any rows still failing should be repair-added defects (011, EE1, dragon, 91).
+- ✅ **Phase 1: deterministic core.** Modules and the integration are merged (#39, #112). Exit test
+  (`analysis/PHASE1_EXIT.md`, 46 unique designer files, run 39477942940): **46/46 pass**, 0 crashes, 0 castability
+  FAILs, every output watertight, every ring resize within 0.012 mm (108 resizes over 27 rings). The last fixes were
+  the StarkHouse false split and an OOM in the touching test (#163).
   - ✅ Repair adds no defects to proven files (#109, #105): closed surfaces with touching edges are accepted without
     a voxel remesh, and decimation is genus-guarded (keeps shells, genus and volume). The refreshed castability
     reports for 011, EE1, dragon and 91 are merged (#130).
