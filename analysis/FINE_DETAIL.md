@@ -18,7 +18,8 @@ Calibration on the designer files, where the answer is known: the head is melted
 then the detail is rebuilt from the designer's own photo.
 - **Rg112** (cast engraving): rebuilt cuts against the designer's cuts give precision **0.99**, recall **0.91**
   (within 0.15 mm), IoU 0.71. Depth is **0.50 vs 0.50**, with 0.9 mm left under the cut. Castability WARN on both.
-- **Stark** (raised lettering WINTER FELL): see §3.
+- **Stark** (raised lettering WINTER FELL): precision 0.83 / recall 0.78. Both words read back off the rebuilt
+  mesh, WINTER sitting on the designer's word, FELL fitted too small (§3). Castability WARN on both.
 
 Credits: **40 of 80** (CB14, generated once through the Tripo cache; every later run was a cache hit). Every
 other mesh is cached (`bench-complex-v1`) or a designer file. Nothing touched the blind holdout.
@@ -89,7 +90,27 @@ The face finder chose the side cartouche, the part of Stark that carries letteri
 - The melt (closing 0.3, opening 0.24) leaves them as soft bumps.
 - The reading records both words running top to bottom in the face frame, glyph tops to the right.
 
-STARK_RESULTS
+Result (`out/stark_calibrate.jpg`, last run):
+
+| | designer | rebuilt from melted head + photo |
+|---|---|---|
+| strokes vs designer, within 0.15 mm | – | precision **0.83**, recall **0.78** (IoU 0.34) |
+| WINTER | raised serif capitals, ≈ 1.1 cap | cap 1.13, stroke 0.25, raised 0.19; lies on the designer's word; reads back **WINTER** off the mesh |
+| FELL | ≈ 1.0 cap | cap **0.66** (fitted too small), raised 0.15; reads back **FELL** |
+| stroke width p50 / share under 0.25 | 0.225 / **20 %** | 0.325 / 3.6 % |
+| castability | WARN | WARN |
+
+Reading the table:
+- The designer's own letters are finer than the casting floor: 20 % of their stroke area is under 0.25. The
+  rebuilt monoline is thicker by rule.
+- That is why the IoU stays low while precision and recall are ~0.8: the letters are in the right place, a little
+  bolder.
+- Template-reading the designer's letters through the fitted layout fails (`?N???W`). That read uses the engine's
+  monoline glyphs at the fitted size, against thin serif outlines; it is a check of placement, not of legibility.
+- Open item: FELL's cap is fitted at 0.66 against a ≈ 1.0 word. The FELL strokes left after melting are faint,
+  and the fit shrinks to them. One cap height per reading for all words on a face (as for CB13) fixes both.
+- Run history: runs 4–6 placed the words in the wrong column or as the upside-down twin. The fix was the recorded
+  reading direction and word boxes measured on the calibration sheet.
 
 ## 4. What the engine does not do, and why
 
