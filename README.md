@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 21:10 UTC)
+## Status (2026-10-20, 22:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -201,7 +201,7 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** no customer-facing failure + launch gate (PR #120, #57, ready, merge pending), Phase 3b exit
-  render fixes (draft PR #166, #162), Phase 1 exit re-run + CI self-checks on 4 cores (draft PR #163, #27), launch-gate
+  render fixes (draft PR #166, #162), launch-gate
   meshes (draft PR #180, #177), fine detail part 2 (draft PR #182, #76), open shanks part 2 (draft PR #176, #70), seat
   detector (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68), inlays + hidden sides (draft PR #116,
   #69, #75).
