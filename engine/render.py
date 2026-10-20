@@ -1,0 +1,964 @@
+"""Photoreal catalogue renders of the actual cast mesh (PLAN Phase 3b).
+
+The customer approves these images before the production files are released, so they are made from the same
+metal mesh that goes into the STL, plus the gem solids from the 3DM Stones layer (`engine/seats.py`
+`stone_solids`, or `export.Stone` placements). Quality is judged by `judge.judge_render_quality`, which is
+calibrated on the designers' own studio renders (analysis/JUDGE_CALIBRATION.md §4).
+
+Split in two:
+- this module (plain Python, no Blender): posing, gem facet meshes, materials, the camera and light math,
+  the scene config, running Blender, and judging the output. `engine/test_render.py` checks it offline.
+- `render/scene.py`: the Blender (Cycles) side. It reads the JSON config written here and only builds
+  and renders what it says.
+
+Blender comes from the official `bpy` wheel on PyPI (5.1.2, cp313 manylinux_2_28), installed into its own
+virtualenv (`render/requirements.txt`), so the engine environment stays light and CI never downloads 400 MB.
+A Blender binary works too: set `BLENDER=/path/to/blender`. See analysis/RENDER_RESULTS.md for why.
+
+    uv run python engine/render.py ring.stl --metal gold_rose --preset final --out renders/ring
+    uv run python engine/render.py job.3dm --metal platinum --views hero,top --turntable 24
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import judge as J  # noqa: E402
+from export import CUTS, Stone, _frame, _outline  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENE_SCRIPT = ROOT / "render" / "scene.py"
+
+# ---------------------------------------------------------------------------------------------------------
+# Materials
+# ---------------------------------------------------------------------------------------------------------
+
+# Metal F0 colours (linear sRGB, normal-incidence reflectance) and F82 edge tints. Pure-metal values are the
+# measured ones published in the CC0 database physicallybased.info and in Hoffman, "Physics and Math of
+# Shading" (SIGGRAPH 2015 course): gold (1.00, 0.77, 0.34), silver (0.97, 0.96, 0.92), copper (0.95, 0.64,
+# 0.54), platinum (0.67, 0.64, 0.59), rhodium (0.78, 0.78, 0.76). Alloys are mixed by mass fraction
+# (18k yellow 75 Au/12.5 Ag/12.5 Cu, 18k rose 75 Au/22 Cu/3 Ag) and white gold is rhodium plated, as sold.
+# Roughness 0.05–0.08 is a mirror polish with the slight bloom of a buffed surface.
+METALS = {
+    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.94, 0.81, 0.57), "tint": (1.0, 0.88, 0.62),
+                    "roughness": 0.07, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
+                    "world": {"white": 0.55}},
+    "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
+                  "roughness": 0.07, "exposure": 0.0},
+    "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
+                   "tint": (0.92, 0.92, 0.91), "roughness": 0.06, "exposure": -0.7, "light_size": 0.3,
+                   "light_power": 0.2, "world": {"white": 0.75}},
+    "platinum": {"label": "platinum 950", "color": (0.67, 0.64, 0.59), "tint": (0.86, 0.84, 0.80),
+                 "roughness": 0.07, "exposure": -0.45, "light_size": 0.4, "light_power": 0.35,
+                 "world": {"white": 0.6}},
+    "silver_925": {"label": "silver 925", "color": (0.96, 0.95, 0.92), "tint": (0.99, 0.98, 0.96),
+                   "roughness": 0.06, "exposure": -1.0, "light_size": 0.3, "light_power": 0.2,
+                   "world": {"white": 0.75}},
+}
+# export.py alloy keys → render metals
+METAL_ALIASES = {"gold_24k": "gold_yellow", "gold_18k_yellow": "gold_yellow", "gold_14k_yellow": "gold_yellow",
+                 "gold_10k": "gold_yellow", "yellow": "gold_yellow", "rose": "gold_rose", "white": "gold_white",
+                 "platinum_950": "platinum", "silver": "silver_925"}
+
+# Gems: refractive index at the Fraunhofer C, D and F lines (656, 589, 486 nm). Rendering each colour channel
+# with its own IOR is the dispersion approximation ("fire"): Blender 5.1's Principled and Glass BSDFs have no
+# dispersion input. Diamond n_C/n_D/n_F = 2.410/2.417/2.435 (GIA). Colour comes from volume absorption
+# (Beer–Lambert): `absorb` is the colour that survives 1 mm of stone, `density` scales it.
+GEMS = {
+    "diamond": {"ior": (2.410, 2.417, 2.435), "absorb": (1.0, 1.0, 1.0), "density": 0.0},
+    "moissanite": {"ior": (2.635, 2.648, 2.691), "absorb": (1.0, 1.0, 0.98), "density": 0.05},
+    "cubic_zirconia": {"ior": (2.160, 2.170, 2.200), "absorb": (1.0, 1.0, 1.0), "density": 0.0},
+    "ruby": {"ior": (1.759, 1.766, 1.775), "absorb": (0.85, 0.05, 0.12), "density": 0.9},
+    "sapphire": {"ior": (1.759, 1.766, 1.775), "absorb": (0.08, 0.22, 0.85), "density": 0.9},
+    "emerald": {"ior": (1.574, 1.577, 1.583), "absorb": (0.10, 0.70, 0.30), "density": 0.8},
+    "amethyst": {"ior": (1.541, 1.544, 1.550), "absorb": (0.60, 0.25, 0.80), "density": 0.7},
+    "citrine": {"ior": (1.541, 1.544, 1.550), "absorb": (0.95, 0.65, 0.15), "density": 0.6},
+    "aquamarine": {"ior": (1.574, 1.577, 1.583), "absorb": (0.55, 0.85, 0.95), "density": 0.5},
+    "peridot": {"ior": (1.650, 1.654, 1.664), "absorb": (0.55, 0.85, 0.15), "density": 0.6},
+    "pink_sapphire": {"ior": (1.759, 1.766, 1.775), "absorb": (0.95, 0.45, 0.65), "density": 0.6},
+}
+
+
+# Judge calibration limit (analysis/JUDGE_CALIBRATION.md §4): the 18 designer studio renders that define
+# "catalogue" are all rose gold, so the `saturation` range (0.094–0.289) is rose gold's. Each metal keeps the side
+# of it that still means something and drops the side rose gold cannot calibrate:
+# - neutral metals (white gold, platinum, silver) are correctly near 0: the floor ("metal colour present") is
+#   dropped, the ceiling (no colour cast) is kept;
+# - yellow gold is more saturated than rose by nature (deepest in textured, interreflecting surfaces): the floor
+#   is kept, the ceiling is dropped.
+# Every report also carries the strict verdict on the unmodified ranges.
+NEUTRAL_METALS = {"gold_white", "platinum", "silver_925"}
+
+
+def judge_ranges(metal: str) -> tuple[dict, list]:
+    """The judge's calibrated ranges for this metal, and which bounds were dropped (see above)."""
+    ranges = dict(J.RENDER_RANGES)
+    lo, hi = ranges["saturation"]
+    k = metal_key(metal)
+    if k in NEUTRAL_METALS:
+        ranges["saturation"] = (0.0, hi)
+        return ranges, ["saturation floor"]
+    if k == "gold_yellow":
+        ranges["saturation"] = (lo, 1.0)
+        return ranges, ["saturation ceiling"]
+    return ranges, []
+
+
+def metal_key(metal: str) -> str:
+    k = METAL_ALIASES.get(metal, metal)
+    if k not in METALS:
+        raise ValueError(f"unknown metal {metal!r}; one of {sorted(METALS)} or {sorted(METAL_ALIASES)}")
+    return k
+
+
+def gem_key(material: str) -> str:
+    k = (material or "diamond").lower().replace(" ", "_").replace("-", "_")
+    return k if k in GEMS else "diamond"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Presets and views
+# ---------------------------------------------------------------------------------------------------------
+
+PRESETS = {
+    # fast look-dev and approval drafts
+    "preview": {"size": 1024, "samples": 48, "adaptive_threshold": 0.03, "max_bounces": 8, "glossy": 4,
+                "transmission": 8, "denoise": True},
+    # catalogue deliverables: 2048 px, enough samples that the denoiser keeps the facet edges
+    "final": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
+              "transmission": 16, "denoise": True},
+}
+
+# Fixed catalogue angles: (azimuth, elevation) in degrees. Azimuth 0 = camera in front (-Y) looking +Y,
+# positive azimuth swings to the right (+X); elevation is above the floor. Rings stand on the shank with the
+# finger axis along Y, so "front" looks through the ring; "side" and "profile" are turned 70-75° towards the
+# finger axis (head height, gallery: an exact 90° side view of a thin band is a sliver); "top" looks down on the
+# stones from 70°, so the band still reads as a ring.
+VIEWS = {
+    "ring": {"hero": (35, 22), "front": (0, 10), "three_quarter_left": (-35, 22), "side": (70, 15),
+             "profile": (75, 5), "top": (0, 70), "back_three_quarter": (145, 28), "low_hero": (25, 6)},
+    # bracelets lie flat, as the designers photograph them; low angles would show only the edge
+    "bracelet": {"hero": (20, 38), "front": (0, 30), "three_quarter_left": (-30, 38), "side": (90, 32),
+                 "high": (10, 60), "top": (0, 90), "back_three_quarter": (160, 40)},
+    # pendants and earrings stand facing the camera (bail up)
+    "pendant": {"front": (0, 4), "hero": (25, 12), "three_quarter_left": (-25, 12), "side": (75, 8),
+                "high": (0, 35), "top": (0, 90), "back": (180, 4)},
+}
+VIEWS["earring"] = VIEWS["pendant"]
+TURNTABLE_PERCENT = 40  # turntable frames only feed a 640 px GIF
+TURNTABLE_ELEVATION = {"ring": 20, "bracelet": 35, "pendant": 8, "earring": 8}
+
+# Khronos PBR Neutral keeps the metal's base colour through the highlights (AgX greys rose gold out) and is
+# made for product shots; it ships with Blender 4.2+.
+VIEW_TRANSFORM = "Khronos PBR Neutral"
+
+FRAMING = {"area": 0.36, "max_side": 0.78, "lens_mm": 100.0, "sensor_mm": 36.0}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Pose: every piece is put into one render frame (mm, Z up, front = -Y), resting on the floor z = 0
+# ---------------------------------------------------------------------------------------------------------
+
+def _surface_points(mesh: trimesh.Trimesh, n: int = 60000) -> np.ndarray:
+    """Area-uniform surface samples (vertex density varies wildly between CAD and AI meshes)."""
+    return J.sample_surface(mesh, n)[0]
+
+
+def piece_kind(mesh: trimesh.Trimesh) -> str:
+    """ring / bracelet / pendant from geometry: a finger bore of ring size makes a ring; a piece longer than
+    45 mm a bracelet; anything else is shown upright like a pendant."""
+    bore = J.find_bore(_surface_points(mesh))
+    lo, hi = J.RING_ID_RANGE_MM
+    if bore is not None and lo <= 2 * bore["radius"] <= hi:
+        return "ring"
+    return "bracelet" if mesh.extents.max() > 45 else "pendant"
+
+
+def pose_matrix(mesh: trimesh.Trimesh, kind: str) -> np.ndarray:
+    """4x4 transform from the file's coordinates into the render frame.
+
+    - ring: the export convention (finger axis Y, head +Z) is kept as is when the mesh already follows it;
+      otherwise the judge's canonical ring frame is used (any AI mesh pose).
+    - bracelet: laid flat, thinnest PCA axis up (the designers' STLs already lie flat in XY).
+    - pendant / earring: thinnest axis towards the camera, longest axis up (bail on top for the export
+      convention, where pendants lie flat with the bail towards +Y).
+    """
+    sub = _surface_points(mesh)
+    R = np.eye(3)
+    if kind == "ring":
+        bore = J.find_bore(sub)
+        if bore is not None:
+            cf = J.canonical_frame(sub, bore)  # rows: x, y = head, z = finger axis
+            conventional = abs(cf[2] @ [0, 1, 0]) > 0.95 and cf[1] @ [0, 0, 1] > 0.7
+            if not conventional:
+                R = np.stack([-cf[0], cf[2], cf[1]])
+    else:
+        ext = sub.max(0) - sub.min(0)
+        flat_xy = ext[2] <= 0.6 * min(ext[0], ext[1])
+        if flat_xy:
+            # keep the file's own in-plane orientation; long side along X
+            R = np.eye(3) if ext[0] >= ext[1] else np.array([[0, 1.0, 0], [-1.0, 0, 0], [0, 0, 1.0]])
+        else:
+            _, vt = J._pca_frame(sub)
+            R = vt.copy()  # x largest, y middle, z thinnest
+        if kind in ("pendant", "earring"):
+            # stand it up: long axis (x) → up (+Z), thin axis (z) → towards the camera (-Y), middle → -X.
+            # For a flat file with the bail towards +Y this puts the bail on top and the face (+Z) to camera.
+            R = np.array([[0, -1.0, 0], [0, 0, -1.0], [1.0, 0, 0]]) @ R
+    if np.linalg.det(R) < 0:
+        R[0] *= -1
+    q = np.asarray(mesh.vertices, float) @ R.T  # exact bounds: the piece must touch the floor
+    lo, hi = q.min(0), q.max(0)
+    t = -np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = R, t
+    return M
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Gem solids for rendering: faceted, so the stones sparkle (the 3DM placement solids are smooth revolves)
+# ---------------------------------------------------------------------------------------------------------
+
+def brilliant_mesh(d: float) -> trimesh.Trimesh:
+    """Round brilliant with the classic 57-facet layout (8 bezel, 8 star, 16 upper girdle on the crown;
+    8 main, 16 lower girdle on the pavilion; table), proportions from export.CUTS['round'] (Tolkowsky
+    family). Girdle centre at the origin, table up (+Z). Closed and flat-shaded."""
+    table, crown, girdle, pav = (f * d for f in CUTS["round"])
+    r, rt = d / 2, table / 2
+    zg, zt = girdle / 2, girdle / 2 + crown
+    a8 = np.arange(8) * np.pi / 4
+    a16 = np.arange(16) * np.pi / 8
+    pol = lambda rad, ang, z: np.c_[rad * np.cos(ang), rad * np.sin(ang), np.full(len(ang), z)]
+    T = pol(rt, a8 + np.pi / 8, zt)  # table corners
+    # bezel-facet tips: where the kite (bezel) meets the girdle, halfway between table corners
+    rs = rt + 0.55 * (r - rt)
+    S = pol(rs, a8, zt - 0.55 * crown)  # star-facet points (lower star tips)
+    G = pol(r, a16, zg)  # upper girdle (16)
+    Gl = pol(r, a16, -zg)  # lower girdle
+    P = pol(0.55 * r, a8 + np.pi / 8, -zg - 0.55 * pav)  # lower-girdle facet tips (main facets meet here)
+    culet = np.array([[0, 0, -zg - pav]])
+    top = np.array([[0, 0, zt]])
+    V = np.vstack([T, S, G, Gl, P, culet, top])
+    iT, iS, iG, iGl, iP, iC, iTop = 0, 8, 16, 32, 48, 56, 57
+    F = []
+    for k in range(8):
+        k1 = (k + 1) % 8
+        F.append((iTop, iT + k, iT + k1))  # table
+        g0 = 2 * k  # girdle vertex under star point k (angle k*45°)
+        # star facet: table edge (T[k-1]..T[k]) to star point S[k]
+        F.append((iT + (k - 1) % 8, iS + k, iT + k))
+        # bezel (kite) between S[k], T[k], S[k+1] and the girdle point between them
+        F.append((iS + k, iG + g0 + 1, iT + k))
+        F.append((iT + k, iG + g0 + 1, iS + k1))
+        # upper girdle facets: S[k] to girdle g0..g0+1 and g0-1..g0
+        F.append((iS + k, iG + g0, iG + g0 + 1))
+        F.append((iS + k, iG + (g0 - 1) % 16, iG + g0))
+    for j in range(16):  # girdle band
+        j1 = (j + 1) % 16
+        F.append((iG + j, iGl + j, iG + j1))
+        F.append((iG + j1, iGl + j, iGl + j1))
+    for k in range(8):  # pavilion: lower girdle facets from girdle to P[k] (between girdle verts 2k+1)
+        g = 2 * k + 1
+        F.append((iGl + g - 1, iP + k, iGl + g))
+        F.append((iGl + g, iP + k, iGl + (g + 1) % 16))
+        F.append((iGl + (g + 1) % 16, iP + k, iP + (k + 1) % 8))  # between two lower-girdle pairs
+        F.append((iP + k, iC, iP + (k + 1) % 8))
+    m = trimesh.Trimesh(V, np.array(F), process=True)
+    trimesh.repair.fix_normals(m)
+    return m
+
+
+def fancy_mesh(shape: str, L: float, W: float, n: int = 32) -> trimesh.Trimesh:
+    """Fancy cut as a step-faceted solid from the export.CUTS proportions: table, two crown steps, girdle,
+    three pavilion steps to a culet. Girdle centre at the origin, table up."""
+    table, crown, girdle, pav = (f * W for f in CUTS.get(shape, CUTS["round"]))
+    o = _outline(shape, L, W, n)
+    zg = girdle / 2
+    rings = [(table / W, zg + crown), (0.5 * (1 + table / W), zg + 0.55 * crown), (1.0, zg), (1.0, -zg),
+             (0.72, -zg - 0.35 * pav), (0.40, -zg - 0.70 * pav)]
+    V = [np.c_[o * s, np.full(n, z)] for s, z in rings] + [[(0, 0, rings[0][1])], [(0, 0, -zg - pav)]]
+    V = np.vstack(V)
+    top, bot = len(rings) * n, len(rings) * n + 1
+    i = np.arange(n)
+    j = (i + 1) % n
+    F = [np.c_[np.full(n, top), i, j]]
+    for r in range(len(rings) - 1):
+        a, b = r * n + i, r * n + j
+        F += [np.c_[a, a + n, b], np.c_[b, a + n, b + n]]
+    last = (len(rings) - 1) * n
+    F.append(np.c_[np.full(n, bot), last + j, last + i])
+    m = trimesh.Trimesh(V, np.vstack(F), process=True)
+    trimesh.repair.fix_normals(m)
+    return m
+
+
+def stone_render_mesh(stone: Stone) -> trimesh.Trimesh:
+    """The faceted render solid of one placed stone, in the stone's own file coordinates."""
+    L, W = stone.dims
+    m = brilliant_mesh(L) if stone.shape == "round" else fancy_mesh(stone.shape, L, W)
+    x, y, d = _frame(stone)
+    T = np.eye(4)
+    T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, y, d, np.asarray(stone.position, float)
+    return m.apply_transform(T)
+
+
+def stone_from_solid(solid: trimesh.Trimesh, shape: str | None = None, material: str | None = None) -> Stone:
+    """Recover a stone's placement (girdle centre, table normal, size) from a closed gem solid, e.g. one
+    from `seats.stone_solids` or the 3DM Stones layer. The table normal is the principal axis whose two
+    ends differ: the table end is a flat face, the culet end a single point."""
+    meta = getattr(solid, "metadata", {}) or {}
+    v = np.asarray(solid.vertices, float)
+    c = v.mean(0)
+    _, s, vt = np.linalg.svd(v - c, full_matrices=False)
+    # the symmetry axis is the principal axis with the most distinct singular value
+    gaps = [abs(s[k] - s[(k + 1) % 3]) + abs(s[k] - s[(k + 2) % 3]) for k in range(3)]
+    if meta.get("stone_d") or (shape or "round") == "round":
+        ax = vt[int(np.argmax(gaps))]
+    else:
+        ax = vt[2]  # fancy shapes: thinnest axis
+    h = (v - c) @ ax
+    near_top = np.sum(h > h.max() - 0.02 * np.ptp(h))
+    near_bot = np.sum(h < h.min() + 0.02 * np.ptp(h))
+    if near_bot > near_top:  # the flat table is at the end with many vertices
+        ax, h = -ax, -h
+    radial = (v - c) - np.outer(h, ax)
+    rr = np.linalg.norm(radial, axis=1)
+    widest = rr > rr.max() * 0.985
+    zg = float(np.median(h[widest]))
+    centre = c + zg * ax
+    shape = shape or meta.get("shape") or "round"
+    if shape == "round":
+        dims = (float(meta.get("stone_d") or 2 * rr.max()),)
+        x_axis = None
+    else:
+        e = [vt[k] for k in range(3) if abs(vt[k] @ ax) < 0.9]
+        x_axis = tuple(e[0])
+        L = float(np.ptp((v - c) @ e[0]))
+        W = float(np.ptp((v - c) @ np.cross(ax, e[0])))
+        dims = (L, W)
+    return Stone(shape, dims, tuple(centre), tuple(ax), meta.get("setting", "prong"), x_axis,
+                 material or meta.get("material", "diamond"))
+
+
+def stones_from_manifest(path) -> list[Stone]:
+    """Stones from an export `<stem>_manifest.json` (stone_placements)."""
+    data = json.loads(Path(path).read_text())
+    out = []
+    for p in data.get("stone_placements", []):
+        size = p["size_mm"][:1] if p["shape"] == "round" else p["size_mm"]
+        out.append(Stone(p["shape"], tuple(size), tuple(p["position"]), tuple(p["direction"]),
+                         p.get("setting", "prong"), p.get("x_axis"), p.get("material", "diamond")))
+    return out
+
+
+def load_3dm(path) -> tuple[trimesh.Trimesh, list[Stone]]:
+    """Metal mesh (layer Metal) and stones (layer Stones) from an export.py 3DM. Stone placements are read
+    from the object geometry (Brep control points or mesh vertices) plus the user text shape/size/material."""
+    import rhino3dm
+
+    model = rhino3dm.File3dm.Read(str(path))
+    layers = {i: lay.FullPath for i, lay in enumerate(model.Layers)}
+    metal, stones = [], []
+    for obj in model.Objects:
+        layer = layers.get(obj.Attributes.LayerIndex, "")
+        g = obj.Geometry
+        if layer == "Metal" and isinstance(g, rhino3dm.Mesh):
+            metal.append(_rhino_mesh_to_trimesh(g))
+        elif layer == "Stones":
+            ut = dict(obj.Attributes.GetUserStrings())
+            shape = ut.get("shape", "round")
+            if isinstance(g, rhino3dm.Mesh):
+                st = stone_from_solid(_rhino_mesh_to_trimesh(g), shape, ut.get("material"))
+            else:  # round Brep: sample the revolved surface
+                pts = _brep_points(g)
+                st = stone_from_solid(trimesh.Trimesh(pts, process=False), "round", ut.get("material"))
+            size = ut.get("size_mm")
+            if size:
+                dims = tuple(float(s) for s in size.lower().split("x"))
+                st = Stone(st.shape, dims if st.shape != "round" else dims[:1], st.position, st.direction,
+                           ut.get("setting", st.setting), st.x_axis, st.material)
+            stones.append(st)
+    if not metal:
+        raise ValueError(f"{path}: no mesh on layer Metal")
+    return trimesh.util.concatenate(metal), stones
+
+
+def _rhino_mesh_to_trimesh(g) -> trimesh.Trimesh:
+    v = np.array([[p.X, p.Y, p.Z] for p in g.Vertices])
+    f = []
+    for i in range(len(g.Faces)):
+        a, b, c, d = g.Faces[i]
+        f.append((a, b, c))
+        if c != d:
+            f.append((a, c, d))
+    return trimesh.Trimesh(v, np.array(f), process=False)
+
+
+def _brep_points(brep, n: int = 24) -> np.ndarray:
+    pts = []
+    for face in brep.Faces:
+        srf = face.UnderlyingSurface()
+        u0, u1 = srf.Domain(0).T0, srf.Domain(0).T1
+        w0, w1 = srf.Domain(1).T0, srf.Domain(1).T1
+        for u in np.linspace(u0, u1, n):
+            for w in np.linspace(w0, w1, n):
+                p = srf.PointAt(u, w)
+                pts.append((p.X, p.Y, p.Z))
+    return np.unique(np.round(np.array(pts), 6), axis=0)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Cameras and lights
+# ---------------------------------------------------------------------------------------------------------
+
+def view_dir(az_deg: float, el_deg: float) -> np.ndarray:
+    """Unit vector from the target towards the camera."""
+    az, el = math.radians(az_deg), math.radians(el_deg)
+    return np.array([math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)])
+
+
+def look_rotation(az_deg: float, el_deg: float) -> np.ndarray:
+    """Camera-to-world rotation (columns = camera right, up, back) in Blender's convention: the camera looks
+    down its local -Z with +Y up. Image up is world +Z, or for a top-down view the far side of the piece."""
+    back = view_dir(az_deg, el_deg)
+    fwd = -back
+    az = math.radians(az_deg)
+    up = np.array([0, 0, 1.0]) if abs(el_deg) < 80 else np.array([-math.sin(az), math.cos(az), 0.0])
+    right = np.cross(fwd, up)
+    right /= np.linalg.norm(right)
+    true_up = np.cross(right, fwd)
+    return np.stack([right, true_up, back], 1)
+
+
+def project(points: np.ndarray, eye: np.ndarray, R: np.ndarray, lens_mm: float, sensor_mm: float) -> np.ndarray:
+    """Points → image coordinates as a fraction of the (square) frame width, centre 0, +v up."""
+    q = (points - eye) @ R
+    depth = -q[:, 2]
+    if np.any(depth <= 1e-9):
+        raise ValueError("point behind the camera")
+    k = lens_mm / sensor_mm
+    return np.c_[q[:, 0] / depth * k, q[:, 1] / depth * k]
+
+
+@dataclass
+class Camera:
+    name: str
+    az: float
+    el: float
+    location: np.ndarray
+    rotation: np.ndarray  # 3x3 camera-to-world
+    lens_mm: float
+    sensor_mm: float
+    shift: tuple  # Blender shift_x, shift_y (fraction of the frame width)
+    distance: float
+    target: np.ndarray
+    bbox: tuple = ()  # projected (umin, umax, vmin, vmax) before the shift
+
+    def to_json(self) -> dict:
+        return {"name": self.name, "az": self.az, "el": self.el, "location": self.location.tolist(),
+                "rotation": self.rotation.tolist(), "lens_mm": self.lens_mm, "sensor_mm": self.sensor_mm,
+                "shift": list(self.shift), "distance": self.distance}
+
+
+def frame_camera(points: np.ndarray, name: str, az: float, el: float, framing: dict = FRAMING,
+                 distance: float | None = None, center: bool = True) -> Camera:
+    """Place a camera on the (az, el) ray through the bounding-box centre at the distance where the projected
+    bounding box covers `framing['area']` of the frame (no side above `max_side`), then centre the piece with
+    lens shift. These are the judge's `fill` and `center_offset` criteria, met by construction."""
+    lens, sensor = framing["lens_mm"], framing["sensor_mm"]
+    target = (points.min(0) + points.max(0)) / 2
+    R = look_rotation(az, el)
+    back = R[:, 2]
+    radius = float(np.linalg.norm(points - target, axis=1).max())
+
+    def extent(dist):
+        uv = project(points, target + dist * back, R, lens, sensor)
+        return uv[:, 0].min(), uv[:, 0].max(), uv[:, 1].min(), uv[:, 1].max()
+
+    def too_close(dist):
+        u0, u1, v0, v1 = extent(dist)
+        w, h = u1 - u0, v1 - v0
+        return w * h > framing["area"] or max(w, h) > framing["max_side"]
+
+    if distance is None:
+        lo, hi = radius * 1.05, radius * 1000
+        for _ in range(60):
+            mid = math.sqrt(lo * hi)
+            lo, hi = (mid, hi) if too_close(mid) else (lo, mid)
+        distance = hi
+    u0, u1, v0, v1 = extent(distance)
+    shift = ((u0 + u1) / 2, (v0 + v1) / 2) if center else (0.0, 0.0)
+    return Camera(name, az, el, target + distance * back, R, lens, sensor, tuple(float(s) for s in shift),
+                  float(distance), target, (u0, u1, v0, v1))
+
+
+# Studio rig in the camera's frame (x right, y up, z towards the camera), in units of the camera distance.
+# A large overhead softbox and two side strips give the long white reflections on polished metal; a low front
+# card fills the inside of the shank. The lights turn with the camera so every view is lit the same way.
+LIGHT_RIG = [
+    {"name": "key", "pos": (-0.55, 0.75, 0.55), "size": (0.9, 0.6), "power": 1.0},
+    {"name": "strip_right", "pos": (0.85, 0.25, 0.20), "size": (0.25, 1.0), "power": 0.6},
+    {"name": "strip_left", "pos": (-0.85, 0.10, -0.10), "size": (0.25, 1.0), "power": 0.45},
+    {"name": "top", "pos": (0.0, 1.0, -0.25), "size": (1.0, 1.0), "power": 0.8},
+    {"name": "front_fill", "pos": (0.0, 0.15, 1.0), "size": (1.4, 0.9), "power": 0.6},
+    # black cards (flags): seen only in reflections and through the gems, never by the camera or in shadows.
+    # They draw the crisp dark lines that make polished metal and diamonds read as polished.
+    {"name": "card_left", "pos": (-0.45, 0.05, 0.85), "size": (0.10, 1.4), "card": True},
+    {"name": "card_right", "pos": (0.40, 0.10, 0.90), "size": (0.06, 1.4), "card": True},
+    {"name": "card_low", "pos": (0.0, -0.45, 0.80), "size": (1.6, 0.08), "card": True},
+]
+WORLD = {"strength": 1.0, "white": 0.3}
+CARD_LEVEL = 0.04  # card radiance: dark grey, not black, so a large flat face mirroring a card is not crushed
+WORLD_REF_VIEW = (0.0, 22.0)  # the HDRI is seen from every camera as from this view: the lighting turns with it
+
+
+def world_rotation(cam_rotation: np.ndarray, ref=WORLD_REF_VIEW) -> np.ndarray:
+    """Rotation applied to the world lookup vector (Blender Mapping node, type Point) so the environment
+    sits around each camera exactly as around the reference view: world → camera → reference frame."""
+    return look_rotation(*ref) @ cam_rotation.T
+LIGHT_POWER = 25.0  # watts per (distance in scene units)^2; 1 unit = 1 mm, so Blender sees metres
+
+
+def rig_for(cam: Camera, rig=None, power_scale: float | None = None, size_scale: float = 1.0) -> list[dict]:
+    """World placement of each rig light for one camera: location, rotation (pointing at the target) and
+    power scaled with distance², so the irradiance on the piece is the same in every view and scale."""
+    rig = LIGHT_RIG if rig is None else rig
+    power_scale = LIGHT_POWER if power_scale is None else power_scale
+    out = []
+    for L in rig:
+        p = cam.target + cam.distance * (cam.rotation @ np.asarray(L["pos"], float))
+        back = p - cam.target
+        back /= np.linalg.norm(back)
+        up = np.array([0, 0, 1.0]) if abs(back[2]) < 0.95 else cam.rotation[:, 1]
+        right = np.cross(up, back)
+        right /= np.linalg.norm(right)
+        rot = np.stack([right, np.cross(back, right), back], 1)  # light emits along its local -Z
+        d = float(np.linalg.norm(p - cam.target))
+        if L.get("card"):
+            out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(), "card": True,
+                        "size": [s * cam.distance for s in L["size"]], "power": 0.0, "level": CARD_LEVEL})
+            continue
+        out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(),
+                    "size": [s * size_scale * cam.distance for s in L["size"]],
+                    "power": L["power"] * power_scale * d * d})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Scene config
+# ---------------------------------------------------------------------------------------------------------
+
+def default_hdri() -> str | None:
+    """Poly Haven `studio_small_01` (CC0, Greg Zaal), the 1k studio HDRI that ships with Blender as
+    datafiles/studiolights/world/studio.exr; found next to the bpy module or the Blender binary."""
+    env = os.environ.get("JEWELRY_HDRI")
+    if env:
+        return env
+    for base in _blender_datafile_roots():
+        p = base / "studiolights" / "world" / "studio.exr"
+        if p.exists():
+            return str(p)
+    return None
+
+
+def _blender_datafile_roots():
+    import glob
+    py = os.environ.get("JEWELRY_BPY_PYTHON")
+    cands = []
+    if py:
+        cands += glob.glob(str(Path(py).resolve().parents[1] / "lib" / "python3*" / "site-packages" / "bpy" / "*" / "datafiles"))
+    try:
+        import importlib.util
+        spec = importlib.util.find_spec("bpy")
+        if spec and spec.origin:
+            cands += glob.glob(str(Path(spec.origin).parent / "*" / "datafiles"))
+    except (ImportError, ValueError):
+        pass
+    b = os.environ.get("BLENDER") or shutil.which("blender")
+    if b:
+        cands += glob.glob(str(Path(b).resolve().parent / "*" / "datafiles"))
+    return [Path(c) for c in cands]
+
+
+@dataclass
+class RenderJob:
+    metal_mesh: trimesh.Trimesh
+    stones: list = field(default_factory=list)  # export.Stone
+    metal: str = "gold_yellow"
+    kind: str | None = None
+    preset: str = "final"
+    views: list | None = None  # names from VIEWS[kind]; None = all
+    turntable: int = 0  # frames; 0 = none
+    floor: bool | None = None  # soft contact shadow (None = rings and bracelets)
+    name: str = "design"
+
+
+def _rig_args(mk: str) -> dict:
+    m = METALS[mk]
+    return {"power_scale": LIGHT_POWER * m.get("light_power", 1.0), "size_scale": m.get("light_size", 1.0)}
+
+
+def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
+    """Write the meshes (npz) into `work` and return the JSON scene for render/scene.py."""
+    kind = job.kind or piece_kind(job.metal_mesh)
+    M = pose_matrix(job.metal_mesh, kind)
+    metal = job.metal_mesh.copy().apply_transform(M)
+    work.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    np.savez(work / "metal.npz", V=metal.vertices.astype(np.float32), F=metal.faces.astype(np.int32))
+    mk = metal_key(job.metal)
+    objects = [{"name": "metal", "mesh": str(work / "metal.npz"), "smooth_angle": 32.0,
+                "material": {"type": "metal", **{k: METALS[mk][k] for k in ("color", "tint", "roughness")}}}]
+    by_gem: dict[str, list] = {}
+    for s in job.stones:
+        by_gem.setdefault(gem_key(s.material), []).append(stone_render_mesh(s).apply_transform(M))
+    allpts = [metal.vertices]
+    for g, ms in sorted(by_gem.items()):
+        gm = trimesh.util.concatenate(ms)
+        allpts.append(gm.vertices)
+        np.savez(work / f"gem_{g}.npz", V=gm.vertices.astype(np.float32), F=gm.faces.astype(np.int32))
+        objects.append({"name": f"gem_{g}", "mesh": str(work / f"gem_{g}.npz"), "smooth_angle": 0.0,
+                        "material": {"type": "gem", **GEMS[g]}})
+    pts = np.vstack(allpts)
+    hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
+    views = VIEWS[kind]
+    names = job.views or list(views)
+    cams = []
+    for n in names:
+        if n not in views:
+            raise ValueError(f"view {n!r} not in {list(views)} for a {kind}")
+        c = frame_camera(hull, n, *views[n])
+        cams.append({**c.to_json(), "out": str(out_dir / f"{n}.png"), "lights": rig_for(c, **_rig_args(mk)),
+                     "world_rotation": world_rotation(c.rotation).tolist()})
+    if job.turntable:
+        el = TURNTABLE_ELEVATION[kind]
+        tt = [frame_camera(hull, f"turn_{i:03d}", 360 * i / job.turntable, el, center=False)
+              for i in range(job.turntable)]
+        dist = max(c.distance for c in tt)  # one distance for every frame: the piece must not breathe
+        for c in tt:
+            c = frame_camera(hull, c.name, c.az, c.el, distance=dist, center=False)
+            cams.append({**c.to_json(), "out": str(out_dir / "turntable" / f"{c.name}.png"), "lights": rig_for(c, **_rig_args(mk)),
+                         "percent": TURNTABLE_PERCENT,
+                         "world_rotation": world_rotation(c.rotation).tolist()})
+    for c in cams:
+        c["linear_out"] = str(work / "linear" / f"{c['name']}.npy")
+    floor = job.floor if job.floor is not None else kind in ("ring", "bracelet")
+    if floor:
+        for c in cams:
+            c["shadow_out"] = str(work / "shadows" / f"{c['name']}.png")
+    preset = PRESETS[job.preset]
+    return {
+        "name": job.name, "kind": kind, "metal": mk, "preset": job.preset,
+        "objects": objects,
+        "floor": {"z": 0.0, "size": float(np.ptp(pts, 0).max() * 40), **SHADOW} if floor else None,
+        "world": {"hdri": default_hdri(), **WORLD, **METALS[mk].get("world", {})},
+        "render": {**preset, "view_transform": VIEW_TRANSFORM, "look": "None",
+                   "exposure": METALS[mk]["exposure"], "seed": 0, "clip_start": 0.05,
+                   "clip_end": float(np.ptp(pts, 0).max() * 200)},
+        "cameras": cams,
+        "pose": M.tolist(),
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Running Blender
+# ---------------------------------------------------------------------------------------------------------
+
+def find_blender() -> list[str] | None:
+    """Command prefix that runs render/scene.py, or None when no Blender is available.
+    Order: $BLENDER (binary), $JEWELRY_BPY_PYTHON (a python with the bpy wheel), this interpreter if it
+    has bpy, `blender` on PATH, then render/.venv (made by render/setup.sh)."""
+    b = os.environ.get("BLENDER")
+    if b and Path(b).exists():
+        return [b, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(SCENE_SCRIPT), "--"]
+    py = os.environ.get("JEWELRY_BPY_PYTHON")
+    if py and Path(py).exists():
+        return [py, str(SCENE_SCRIPT)]
+    import importlib.util
+    if importlib.util.find_spec("bpy") is not None:
+        return [sys.executable, str(SCENE_SCRIPT)]
+    b = shutil.which("blender")
+    if b:
+        return [b, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(SCENE_SCRIPT), "--"]
+    venv = ROOT / "render" / ".venv" / "bin" / "python"
+    if venv.exists():
+        os.environ.setdefault("JEWELRY_BPY_PYTHON", str(venv))
+        return [str(venv), str(SCENE_SCRIPT)]
+    return None
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Development: metering and the view transform, applied here to Blender's linear output
+# ---------------------------------------------------------------------------------------------------------
+
+METER_TARGET = 0.765  # mean display luminance of the piece: the median of the designers' studio renders
+METER_RANGE = 2.0  # stops either side of the metal's base exposure
+
+
+def khronos_pbr_neutral(rgb: np.ndarray) -> np.ndarray:
+    """Khronos PBR Neutral tone mapper (Khronos Group, 2024; the reference GLSL, vectorised): linear
+    Rec.709 in, linear out. It keeps base colours exact up to 0.76 and only then compresses and desaturates,
+    which is why it suits product shots. Blender ships it as the view transform of the same name."""
+    start = 0.8 - 0.04
+    desat = 0.15
+    c = np.asarray(rgb, np.float64).copy()
+    x = c.min(-1, keepdims=True)
+    c -= np.where(x < 0.08, x - 6.25 * x * x, 0.04)
+    peak = c.max(-1, keepdims=True)
+    d = 1 - start
+    new_peak = 1 - d * d / (peak + d - start)
+    comp = c * (new_peak / np.maximum(peak, 1e-12))
+    g = 1 - 1 / (desat * (peak - new_peak) + 1)
+    comp = comp * (1 - g) + new_peak * g
+    return np.where(peak < start, c, comp)
+
+
+def srgb_encode(lin: np.ndarray) -> np.ndarray:
+    lin = np.clip(lin, 0, 1)
+    return np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+
+
+LUMA = np.array([0.2126, 0.7152, 0.0722])
+
+
+def develop(linear: np.ndarray, exposure: float = 0.0) -> np.ndarray:
+    """Premultiplied linear RGBA → straight-alpha display RGBA in [0, 1] at `exposure` stops."""
+    a = linear[..., 3:4]
+    col = linear[..., :3] / np.maximum(a, 1e-6) * 2.0 ** exposure
+    return np.concatenate([srgb_encode(khronos_pbr_neutral(col)), np.clip(a, 0, 1)], -1)
+
+
+def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, span: float = METER_RANGE) -> float:
+    """Exposure (stops) at which the piece's mean display luminance is `target`, within base ± span.
+    The same thing a camera's spot meter does on the piece; the background is transparent and ignored."""
+    sub = linear[:: max(1, linear.shape[0] // 512), :: max(1, linear.shape[1] // 512)]
+    m = sub[..., 3] > 0.5
+    if m.sum() < 20:
+        return base
+    px = sub[m]
+
+    def lum(e):
+        return float((develop(px[None], e)[0, :, :3] @ LUMA).mean())
+
+    lo, hi = base - span, base + span
+    if lum(lo) >= target:
+        return lo
+    if lum(hi) <= target:
+        return hi
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if lum(mid) < target else (lo, mid)
+    return (lo + hi) / 2
+
+
+def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True) -> float:
+    from PIL import Image
+    lin = np.load(npy)
+    e = meter(lin, base) if metering else base
+    out = develop(lin, e)
+    png.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
+    return e
+
+
+SHADOW_OPACITY = 0.2  # the designers' ring shadows darken the white by ~0.1 at most; the catcher's are full strength
+SHADOW = {"shadow_percent": 25, "shadow_samples": 32, "albedo": 0.8}
+SHADOW_BLUR = 1 / 80  # Gaussian radius as a fraction of the frame: the designers' shadows are soft and faint
+
+
+def composite_shadow(png: Path, shadow_png: Path, opacity: float = SHADOW_OPACITY) -> None:
+    """Put the contact shadow (a small shadow-catcher render: black with alpha = shadow) under the piece,
+    in place: upscaled, slightly blurred, scaled to `opacity`, then the piece composited over it."""
+    from PIL import Image, ImageFilter
+    im = Image.open(png).convert("RGBA")
+    sh = Image.open(shadow_png).convert("RGBA").getchannel("A").resize(im.size, Image.BICUBIC)
+    sh = sh.filter(ImageFilter.GaussianBlur(im.size[0] * SHADOW_BLUR))
+    a_s = np.asarray(sh, np.float32) / 255 * opacity
+    px = np.asarray(im, np.float32) / 255
+    a_o = px[..., 3]
+    a = a_o + a_s * (1 - a_o)
+    rgb = px[..., :3] * (a_o / np.maximum(a, 1e-6))[..., None]  # shadow colour is black
+    out = np.dstack([rgb, a])
+    Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
+    Path(shadow_png).unlink()
+
+
+def white_composite(png: Path, out: Path | None = None, quality: int = 92) -> Path:
+    """The RGBA render on a seamless white background (JPEG), for sheets and web pages without alpha."""
+    from PIL import Image
+    im = Image.open(png).convert("RGBA")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    bg.alpha_composite(im)
+    out = out or png.with_suffix(".jpg")
+    bg.convert("RGB").save(out, quality=quality)
+    return out
+
+
+def contact_sheet(pngs: list[Path], out: Path, cols: int = 4, cell: int = 512, labels: list[str] | None = None) -> Path:
+    from PIL import Image, ImageDraw
+    rows = math.ceil(len(pngs) / cols)
+    sheet = Image.new("RGB", (cols * cell, rows * cell), "white")
+    dr = ImageDraw.Draw(sheet)
+    for i, p in enumerate(pngs):
+        im = Image.open(p).convert("RGBA")
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+        bg.alpha_composite(im)
+        bg = bg.convert("RGB")
+        bg.thumbnail((cell, cell))
+        x, y = (i % cols) * cell, (i // cols) * cell
+        sheet.paste(bg, (x, y))
+        if labels:
+            dr.text((x + 8, y + 6), labels[i], fill=(90, 90, 90))
+    sheet.save(out, quality=88)
+    return out
+
+
+def turntable_gif(frames: list[Path], out: Path, size: int = 640, fps: int = 15) -> Path:
+    from PIL import Image
+    ims = []
+    for p in frames:
+        im = Image.open(p).convert("RGBA")
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+        bg.alpha_composite(im)
+        bg = bg.convert("RGB")
+        bg.thumbnail((size, size))
+        ims.append(bg)
+    ims[0].save(out, save_all=True, append_images=ims[1:], duration=int(1000 / fps), loop=0, optimize=True)
+    return out
+
+
+DESIGN_PASS_SHARE = 0.75  # share of a design's views that must be catalogue, the hero view always among them
+
+
+def design_verdict(views: list[dict]) -> dict:
+    """Gate for one design: catalogue when its first (hero/front) view passes and at least 75 % of its views
+    pass. The approval page shows only the passing views, so the customer never sees a rejected image."""
+    ok = [v["view"] for v in views if v.get("verdict") == "catalogue"]
+    passed = bool(views) and views[0].get("verdict") == "catalogue" and len(ok) >= DESIGN_PASS_SHARE * len(views)
+    return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
+
+
+def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True) -> dict:
+    """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
+    also written to out_dir/render_report.json."""
+    out_dir = Path(out_dir)
+    cmd = find_blender()
+    if cmd is None:
+        raise RuntimeError("Blender not found: run render/setup.sh, or set BLENDER or JEWELRY_BPY_PYTHON")
+    work = Path(tempfile.mkdtemp(prefix="render_"))
+    try:
+        t0 = time.time()
+        cfg = build_scene(job, work, out_dir)
+        cfg["timings_out"] = str(work / "timings.json")
+        (work / "scene.json").write_text(json.dumps(cfg))
+        t1 = time.time()
+        subprocess.run(cmd + [str(work / "scene.json")], check=True)
+        timings = json.loads((work / "timings.json").read_text())
+        exposures, turn_e = {}, None
+        for c in cfg["cameras"]:
+            base = cfg["render"]["exposure"]
+            if c["name"].startswith("turn_"):  # one exposure for the whole turntable, metered on its first frame
+                if turn_e is None:
+                    turn_e = meter(np.load(c["linear_out"]), base)
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn_e, metering=False)
+            else:
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base)
+            exposures[c["name"]] = round(e, 3)
+            if c.get("shadow_out"):
+                composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
+        report = {"name": job.name, "kind": cfg["kind"], "metal": cfg["metal"], "metal_label": METALS[cfg["metal"]]["label"],
+                  "preset": job.preset, "stones": len(job.stones), "faces": int(len(job.metal_mesh.faces)),
+                  "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"), "views": []}
+        for c in cfg["cameras"]:
+            if c["name"].startswith("turn_"):
+                continue
+            png = Path(c["out"])
+            row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
+                   "exposure": exposures[c["name"]]}
+            if judge:
+                ranges, exempt = judge_ranges(cfg["metal"])
+                q = J.judge_render_quality(png, ranges)
+                strict = J.judge_render_quality(png)
+                row.update(verdict=q.verdict, failures=q.failures, metrics=q.metrics, exempt=exempt,
+                           verdict_strict=strict.verdict)
+            report["views"].append(row)
+        frames = [Path(c["out"]) for c in cfg["cameras"] if c["name"].startswith("turn_")]
+        if frames:
+            report["turntable"] = {"frames": len(frames), "gif": turntable_gif(frames, out_dir / "turntable.gif").name,
+                                   "seconds": round(sum(timings["views"].get(c["name"], 0) for c in cfg["cameras"]
+                                                        if c["name"].startswith("turn_")), 1)}
+        report["render_s"] = round(sum(v["seconds"] or 0 for v in report["views"]), 1)
+        if judge:
+            report["catalogue"] = sum(v["verdict"] == "catalogue" for v in report["views"])
+            report["gate"] = design_verdict(report["views"])
+        stills = [out_dir / v["png"] for v in report["views"]]
+        if stills:
+            contact_sheet(stills, out_dir / "sheet.jpg", labels=[v["view"] for v in report["views"]])
+        (out_dir / "render_report.json").write_text(json.dumps(report, indent=1))
+        return report
+    finally:
+        if keep_work:
+            print("work dir:", work)
+        else:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def load_job(path, metal: str, **kw) -> RenderJob:
+    """A RenderJob from a mesh file (STL/GLB/OBJ/PLY), an export 3DM, or an export package folder
+    (`*_metal.stl` + `*_manifest.json`)."""
+    p = Path(path)
+    stones: list = []
+    if p.is_dir():
+        stl = next(p.glob("*_metal.stl"))
+        man = next(p.glob("*_manifest.json"), None)
+        mesh = trimesh.load(stl, force="mesh")
+        stones = stones_from_manifest(man) if man else []
+    elif p.suffix.lower() == ".3dm":
+        mesh, stones = load_3dm(p)
+    else:
+        mesh = trimesh.load(p, force="mesh")
+        man = kw.pop("manifest", None)
+        if man:
+            stones = stones_from_manifest(man)
+    kw.pop("manifest", None)
+    return RenderJob(mesh, stones, metal, name=kw.pop("name", None) or p.stem, **kw)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("input", help="mesh (STL/GLB/OBJ/PLY), export .3dm, or export package folder")
+    ap.add_argument("--metal", default="gold_yellow", help=f"{sorted(METALS)} (or an export alloy key)")
+    ap.add_argument("--preset", default="final", choices=sorted(PRESETS))
+    ap.add_argument("--kind", choices=sorted(VIEWS), help="default: detected from the geometry")
+    ap.add_argument("--views", help="comma-separated view names (default: all for the kind)")
+    ap.add_argument("--turntable", type=int, default=0, help="number of turntable frames (0 = none)")
+    ap.add_argument("--manifest", help="export manifest JSON with stone placements (for a bare STL)")
+    ap.add_argument("--name")
+    ap.add_argument("--no-floor", action="store_true")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--keep-work", action="store_true")
+    a = ap.parse_args(argv)
+    job = load_job(a.input, a.metal, kind=a.kind, preset=a.preset, turntable=a.turntable, manifest=a.manifest,
+                   views=a.views.split(",") if a.views else None, floor=False if a.no_floor else None, name=a.name)
+    rep = render(job, a.out, keep_work=a.keep_work)
+    for v in rep["views"]:
+        print(f"{v['view']:20s} {v.get('verdict', ''):10s} {v['seconds'] or 0:7.1f}s  {'; '.join(v.get('failures', []))}")
+    print(f"catalogue {rep.get('catalogue')}/{len(rep['views'])}, render {rep['render_s']} s → {a.out}")
+    return rep
+
+
+if __name__ == "__main__":
+    main()
