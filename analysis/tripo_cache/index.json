@@ -1,0 +1,212 @@
+[
+ {
+  "release": "phase0-tripo",
+  "id": "H1",
+  "key": "c312ff238d046e903d47d4130f05551e03ccc629355efb5e20b7d6f30b3dc44c",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0-tripo",
+  "id": "H2",
+  "key": "547a4e224d3830ca312711910b3fdc9cf593ba015e1621920fb70081faf3c313",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0-tripo",
+  "id": "H3",
+  "key": "eeb827771fb7e2c992096b0460025f10b2c4d7674c7eacaecf97ae0d2a067d8c",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0-tripo",
+  "id": "H4",
+  "key": "77ef4928f2de803801242274cedc9fe4b932ef5349198767ab1a89afff89e1de",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0-tripo",
+  "id": "H5",
+  "key": "ffefde21c15b00fdfa183b94b20f00e3ebfc3000ccb87988217e81cc35416d94",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0-tripo",
+  "id": "H6",
+  "key": "456826860f71963ae17fa655a246d236cca2bc3f7609ebf524b3fa239fce9ac4",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0-tripo",
+  "id": "H7",
+  "key": "31dae4cf877a70b82374ed39e75af6ba9a52ec9797cd0a5b3ad2f4ac1c66abb7",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre",
+  "id": "H1",
+  "key": "8a42db7a4b1a033370cb34c2bf03d740edf1afe43ce8395b4122178f97174864",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre",
+  "id": "H2",
+  "key": "cfba20d97ed3e3f1c0209fa30e6cdc5f85a95fb14f0abfe6c5eba6123c90247b",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre",
+  "id": "H3",
+  "key": "71a5b7e1fd33ffd875cf883298538334f684cae48166b004b86d40e7a011cd62",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre",
+  "id": "H6",
+  "key": "a6494976572024760358f7321810f2c5dfd28c336352f9a0feea5199f37a66c7",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": false
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre-autofix",
+  "id": "H1",
+  "key": "6bc48d00722eb033cd5391cf1fc5e8766aa9522c33ee4a2143124e7823cc07d6",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": true
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre-autofix",
+  "id": "H2",
+  "key": "bb49c23e38c6627595ea3cc1856bb9807f9afbc85e66a380c98b733cef474dba",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": true
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre-autofix",
+  "id": "H3",
+  "key": "ab13b9538a84d078a411ed6bf73222ecea3c3b55d7512ce6706300d21302d3e3",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": true
+  },
+  "credits": 40.0,
+  "status": "added"
+ },
+ {
+  "release": "phase0b-tripo-pre-autofix",
+  "id": "H6",
+  "key": "d44f7fbd1f678dab6fd9caa80ccaa4cd5dd5eada90a1fb4aa6439da7df02a581",
+  "model": "v3.1-20260211",
+  "settings": {
+   "texture": false,
+   "pbr": false,
+   "geometry_quality": "detailed",
+   "enable_image_autofix": true
+  },
+  "credits": 40.0,
+  "status": "added"
+ }
+]

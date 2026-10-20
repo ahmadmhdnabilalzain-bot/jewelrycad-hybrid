@@ -553,6 +553,8 @@ class Builder:
         if size_v < d:
             raise ValueError(f"band {size_v + 0.5} too narrow for {d} pavé")
         arc_mm = math.radians(arc) * self.r_out
+        if self.case["piece"] == "piece.bangle":  # pavé on the front panel only, like real bangles
+            arc_mm = min(arc_mm, 40.0)
         if self.case.get("head"):  # pavé shoulders either side of the head
             hw = self._head_half_width() + 0.8
             a0 = math.degrees(hw / self.r_out)
@@ -1229,6 +1231,45 @@ def _attribute(res: dict, covered: dict) -> dict:
     return out
 
 
+CASE_TIMEOUT_S = 900
+CASE_MEMORY_GB = 5.0
+
+
+def _isolated(case, meta, readings, foil, render_dir):
+    """run_case in a child process with a memory cap and a timeout: one runaway case (a huge boolean) must not take
+    the whole shard (and the runner) down. A crash is recorded as an error of that case."""
+    import multiprocessing as mp
+    ctx = mp.get_context("fork")
+    q = ctx.Queue()
+
+    def child():
+        try:
+            import resource
+            lim = int(CASE_MEMORY_GB * 2**30)
+            resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
+        except Exception:  # noqa: BLE001 - not on this platform
+            pass
+        q.put(run_case(case, meta, readings, foil, render_dir))
+    p = ctx.Process(target=child)
+    p.start()
+    try:
+        res = q.get(timeout=CASE_TIMEOUT_S)
+    except Exception:  # noqa: BLE001 - timeout or the child died (MemoryError, killed)
+        res = None
+    p.join(5)
+    if p.is_alive():
+        p.kill()
+    if res is not None:
+        return res
+    why = f"case exceeded {CASE_TIMEOUT_S} s or {CASE_MEMORY_GB:g} GB (exit code {p.exitcode})"
+    out = {"id": case["id"], "key": case_key(case), "blocks": case["blocks"], "defect": case.get("defect"),
+           "config": {k: case.get(k) for k in ("piece", "shank", "head", "pave", "ornament", "finding", "resize")},
+           "stages": {s: {"status": "error" if s == "build" else "not_run", "checks": {"error": why}} for s in STAGES},
+           "seconds": CASE_TIMEOUT_S}
+    out["block_status"] = _attribute(out, {b: meta.get(b, {}).get("status", "built") for b in case["blocks"]})
+    return out, None
+
+
 def _foil_for(case, history):
     concept = (case.get("head"), case.get("ornament"))
     for cid, cfg, f, spec in reversed(history):
@@ -1253,7 +1294,7 @@ def run(plan: dict, shard: int = 0, shards: int = 1, out: Path = Path("synth_out
         for c in cases:
             if c["id"] in done:
                 continue
-            res, feats = run_case(c, meta, readings, _foil_for(c, history), out / "renders" if renders else None)
+            res, feats = _isolated(c, meta, readings, _foil_for(c, history), out / "renders" if renders else None)
             if feats is not None:
                 history.append((c["id"], c, feats[0], feats[1]))
             fh.write(json.dumps(res, default=_json_default) + "\n")

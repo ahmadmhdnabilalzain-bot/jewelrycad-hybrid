@@ -1,2 +1,2 @@
-run 1
+run 2
 # Edit and push this file on a branch to run .github/workflows/synth.yml (all 320 cases of analysis/synth/plan.json, 16 shards).
