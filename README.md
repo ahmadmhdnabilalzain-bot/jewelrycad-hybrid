@@ -46,7 +46,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 14:10 UTC)
+## Status (2026-10-20, 15:15 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -60,10 +60,16 @@ live here. Nothing important exists only on someone's laptop.
   4/4, design MATCH 3/4, but weight within ±20 % only 2/4 (stones modelled as metal, heavy shank sections), so the
   exit is **not met** yet (#81). Step 12 calls `render.render_job` (Blender Cycles, karat gold) where Blender is
   installed (#83: 9/9 complex designs pass the render gate).
-- 🔄 **Phase 1: deterministic core.** Modules and the integration are merged (#39). Exit test
+- 🔄 **Phase 1: deterministic core.** Modules and the integration are merged (#39, #112). Exit test
   (`analysis/PHASE1_EXIT.md`, 46 unique designer files): **38/46 pass**, 0 crashes, every output watertight, every
-  ring resize within 0.005 mm (108 resizes). The 8 failures are castability FAILs on proven designer files, which
-  PR #80 (#66) must take to 0; then `phase1` is re-run.
+  ring resize within 0.014 mm. The 8 failures were castability FAILs on proven designer files. #80 has now merged,
+  so `phase1` is re-running on main. Any rows still failing should be repair-added defects (011, EE1, dragon, 91),
+  tracked in #105 (PR #109).
+  - ✅ Castability proven floors (#80, #66): **0 of 47** designer files FAIL as shipped (4 PASS, 43 WARN, each WARN
+    naming its feature class and the proven reference file). All 7 raw Tripo GLBs still FAIL. The feeder count is the
+    median over 9 grid offsets, so it no longer depends on the pose.
+  - ✅ Resize keeps the ring one solid (#107, #88): `shank.solid_bodies`, and `resize_exact` raises `DetachedError` if
+    the body count grows. Sculpted synth cases build **54/54** (was 53/54).
   - ✅ `engine/repair.py`: all 7 raw Tripo meshes → watertight (`analysis/REPAIR_RESULTS.md`).
   - ✅ `engine/shank.py`: Ring021, ADCAD-323 and rg154 resized to US 5/7/9/12; ID error ≤ +0.010 mm
     (target ±0.05), head unchanged (`analysis/SHANK_RESULTS.md`).
@@ -106,6 +112,11 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality (exit "5/5" met), 48/83 views; release `renders-examples-v1`.
+- ✅ **Complex construction** (ledger #48, #95, `analysis/COMPLEX_CONSTRUCTION.md`): `engine/surface_pave.py` (pavé
+  on any sculpted region; on the melted a1 dome, 60 stones against the designer's 55–60, hole 0.45, skin 0.6),
+  `engine/lattice.py` (openwork, lattice and filigree at the CONVENTIONS gauges; TAKIM 6 R strips 0.31 against the
+  designer's 0.29) and the Tripo multiview route (single image stays the default). Finding the region automatically on
+  the AI mesh is still open (#67, #73).
 - ✅ **Judges:** `engine/judge.py` rubric v2 + third blind round (#29, `analysis/JUDGE_RUBRIC_V2.md`): 83/87
   binary, 1/58 false MATCH (a laid-flat bracelet); 75/76 on non-laid-flat sheets. Laid-flat multi-part pieces
   are the open gap (#96). An independent blind replication (round 3b, #97) agrees with inter-judge κ 0.90.
@@ -122,11 +133,11 @@ live here. Nothing important exists only on someone's laptop.
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %). The exit is **not met**; scoring the v2 readings blind is #98.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** weight variants (PR #41), castability proven floors (PR #80, the Phase 1 exit), complex
-  construction: freeform pavé, lattice, multiview (PR #95), bangle and cuff ID measurement (PR #106, #86), resize on
-  thin shanks (PR #107, #88), repair must not add defects to designer files (#105), halo synth hook-up (#84).
+- 🔄 **In progress:** weight variants (PR #41), bangle and cuff ID measurement (PR #106, #86), repair must not add
+  defects to designer files (PR #109, #105), builders for synth-only blocks (PR #110, #90), Phase 2 exit with rubric
+  v4 (PR #111, #98), halo synth hook-up (#84), the Phase 1 exit re-run on main (#27).
   Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps
-  #67–#78, builders for synth-only blocks (#90), judge without vision (#87), laid-flat judge (#96), Phase 2 exit (#98).
+  #67–#78, judge without vision (#87), laid-flat judge (#96), seat detector on the Tripo mesh (#113).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
