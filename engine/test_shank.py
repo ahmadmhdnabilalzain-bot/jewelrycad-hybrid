@@ -126,4 +126,38 @@ for us in (5, 12):
     assert not info['head_vertex_mask'].any() and abs(info['lift'] - info['dr']) < 1e-12
     assert abs(got - d) <= 0.005 and abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02
     assert out.is_watertight and out.volume > 0
+# 6. bangles and cuffs (#86): the ring window (ID 10-30) finds no hole; BANGLE_ID_RANGE (40-85) and the
+#    extent-derived window (None) measure the wrist opening; measure_inner reads an oval's axes, across a cuff's gap
+import bracelet as B  # noqa: E402
+from pendant import to_trimesh  # noqa: E402
+
+d = 58.0
+m = S.make_shank(d, 'wide', 6.0, 1.6, 6.0, 1.6, 0)  # a plain round bangle, built exactly
+try:
+    S.measure_id(m)
+    raise AssertionError('the ring window accepted a 58 mm bangle')
+except ValueError:
+    pass
+got = S.measure_id(m, S.BANGLE_ID_RANGE)
+print(f'round bangle {d}: ID {got:.4f} (err {got - d:+.4f})')
+assert abs(got - d) <= 0.05, 'bangle ID'
+assert S.id_range_for('bangle') == S.BANGLE_ID_RANGE and S.id_range_for('ring') == S.RING_ID_RANGE
+assert abs(S.measure_id(band, None) - d7) <= 0.05, 'extent-derived window still finds a ring'
+ri = S.measure_inner(band, S.RING_ID_RANGE)
+assert abs(ri['major_mm'] - d7) <= 0.05 and abs(ri['minor_mm'] - d7) <= 0.05 and ri['gap_deg'] == 0
+
+for kind in ('solid', 'cuff', 'hinged'):
+    b = B.bangle(B.OVAL_M, kind=kind)
+    man = b.parts[0][1]
+    for _, p in b.parts[1:]:
+        man = man + p
+    inner = S.measure_inner(to_trimesh(man))
+    major, minor = B.OVAL_M
+    print(f'oval {kind:6s} {major} x {minor}: inner {inner["major_mm"]:.3f} x {inner["minor_mm"]:.3f}, '
+          f'ID {inner["id_mm"]:.3f}, gap {inner["gap_deg"]:.0f}°')
+    assert abs(inner['major_mm'] - major) <= 0.15 and abs(inner['minor_mm'] - minor) <= 0.15, 'oval axes'
+    assert abs(abs(inner['major_dir'] @ [1, 0, 0]) - 1) < 1e-3, 'major axis along X'
+    assert (inner['gap_deg'] > 30) == (kind == 'cuff')
+    if kind != 'cuff':
+        assert abs(inner['id_mm'] - minor) <= 0.05, 'closed oval: inscribed ID = minor axis'
 print('test_shank OK')

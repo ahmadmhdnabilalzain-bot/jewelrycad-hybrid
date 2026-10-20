@@ -173,7 +173,7 @@ def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bot
     v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.3)
     r_in = id_mm / 2
     r = np.hypot(v[:, 0], v[:, 2])
-    bore = (r < r_in) & (r > r_in - 0.05)
+    bore = r < r_in  # no metal is inside the bore: every vertex there is chord sag (≈ 0.1 mm at a 55-60 mm bangle)
     v[bore, 0] *= r_in / r[bore]
     v[bore, 2] *= r_in / r[bore]
     return trimesh.Trimesh(v, f, process=True)
@@ -231,13 +231,32 @@ def _enclosed(P, c, r):
     return gaps.max() < math.pi * 0.95
 
 
-def _mic_2d(P, start=None):
-    """Largest empty circle among 2D points whose centre is enclosed by material."""
+# Hole diameters measure_id accepts (mm). A ring's finger hole is 10-30 (US 0 = 11.6, US 16 = 24.6); a bangle's
+# or cuff's wrist opening is 40-85 (bracelet.py: oval 60.3 x 50.8, round S/M/L 60.3/66.7/69.9; kids' 45).
+# None derives the window from the piece itself: any hole from 10 mm up to the piece's in-plane extent.
+RING_ID_RANGE = (10.0, 30.0)
+BANGLE_ID_RANGE = (40.0, 85.0)
+
+
+def id_range_for(category):
+    """The hole window for a DesignSpec piece category: bangles, cuffs and bracelets get the wrist window."""
+    return BANGLE_ID_RANGE if category in ('bangle', 'cuff', 'bracelet') else RING_ID_RANGE
+
+
+def _r_window(P, id_range):
+    if id_range is None:
+        return 5.0, 0.5 * float(np.ptp(P, axis=0).max())
+    return 0.5 * id_range[0], 0.5 * id_range[1]
+
+
+def _mic_2d(P, start=None, id_range=RING_ID_RANGE):
+    """Largest empty circle among 2D points whose centre is enclosed by material, diameter within id_range."""
     from scipy.optimize import minimize
     from scipy.spatial import cKDTree
 
     tree = cKDTree(P)
     f = lambda c: tree.query(c)[0]  # noqa: E731
+    r_lo, r_hi = _r_window(P, id_range)
     if start is None:
         lo, hi = P.min(0), P.max(0)
         gx, gy = np.meshgrid(np.arange(lo[0], hi[0], 0.5), np.arange(lo[1], hi[1], 0.5))
@@ -250,7 +269,7 @@ def _mic_2d(P, start=None):
         res = minimize(lambda c: -f(c), c0, method='Nelder-Mead',
                        options=dict(xatol=1e-5, fatol=1e-6, initial_simplex=c0 + np.array([[0, 0], [0.4, 0], [0, 0.4]])))
         c, r = res.x, f(res.x)
-        if 5.0 <= r <= 15.0 and _enclosed(P, c, r):
+        if r_lo <= r <= r_hi and _enclosed(P, c, r):
             return c, r
     return None
 
@@ -261,8 +280,9 @@ def _plane_frame(a, u0):
     return u, np.cross(a, u)
 
 
-def find_finger_hole(mesh, refine_axis=True):
-    """Finger axis + max inscribed circle over the full width (projection along the axis)."""
+def find_finger_hole(mesh, refine_axis=True, id_range=RING_ID_RANGE):
+    """Finger (or wrist) axis + max inscribed circle over the full width (projection along the axis).
+    id_range: accepted hole diameters (RING_ID_RANGE, BANGLE_ID_RANGE, or None = up to the piece's extent)."""
     from scipy.optimize import minimize
 
     cand = [np.eye(3)[i] for i in range(3)]
@@ -277,7 +297,7 @@ def find_finger_hole(mesh, refine_axis=True):
     best = None
     for a in cand:
         a, u, v = _basis(np.asarray(a, float))
-        r = _mic_2d(sub @ np.c_[u, v])
+        r = _mic_2d(sub @ np.c_[u, v], id_range=id_range)
         if r is not None and (best is None or r[1] > best[3]):
             best = (a, u, r[0], r[1])
     if best is None:
@@ -293,14 +313,15 @@ def find_finger_hole(mesh, refine_axis=True):
 
         def neg(x):
             ax = tilt(x)
-            r = _mic_2d(sub @ np.c_[_plane_frame(ax, u0)], start=c0)
+            r = _mic_2d(sub @ np.c_[_plane_frame(ax, u0)], start=c0, id_range=id_range)
             return 0.0 if r is None else -r[1]
         x = minimize(neg, [0, 0], method='Nelder-Mead',
                      options=dict(xatol=1e-4, fatol=1e-6, initial_simplex=[[0, 0], [0.02, 0], [0, 0.02]])).x
         if -neg(x) > r_best + 1e-4:
             a = tilt(x)
     u, v = _plane_frame(a, u0)
-    found = _mic_2d(pts @ np.c_[u, v], start=c0) or _mic_2d(pts @ np.c_[u, v])
+    found = (_mic_2d(pts @ np.c_[u, v], start=c0, id_range=id_range)
+             or _mic_2d(pts @ np.c_[u, v], id_range=id_range))
     if found is None:
         raise ValueError('no finger hole found')
     c2, r = found
@@ -315,9 +336,59 @@ def find_finger_hole(mesh, refine_axis=True):
     return FingerHole(2 * float(r), a, center, h / np.linalg.norm(h))
 
 
-def measure_id(mesh):
-    """Ring size as designers label it: max inscribed circle over the full shank width (mm)."""
-    return find_finger_hole(mesh).id_mm
+def measure_id(mesh, id_range=RING_ID_RANGE):
+    """Ring size as designers label it: max inscribed circle over the full shank width (mm).
+    Bangles and cuffs: measure_id(mesh, BANGLE_ID_RANGE) (for an oval this is the minor axis; see measure_inner)."""
+    return find_finger_hole(mesh, id_range=id_range).id_mm
+
+
+def _fit_ellipse(x, y):
+    """Least-squares ellipse through 2D points (Halir & Flusser 1998): centre, semi-axes (a >= b), major angle."""
+    D1 = np.c_[x * x, x * y, y * y]
+    D2 = np.c_[x, y, np.ones_like(x)]
+    S1, S2, S3 = D1.T @ D1, D1.T @ D2, D2.T @ D2
+    T = -np.linalg.solve(S3, S2.T)
+    M = S1 + S2 @ T
+    M = np.array([M[2] / 2, -M[1], M[0] / 2])
+    w, vec = np.linalg.eig(M)
+    vec = np.real(vec)
+    a1 = vec[:, np.argmax(4 * vec[0] * vec[2] - vec[1] ** 2 > 0)]
+    A, B, C, Dx, Ey, F = np.r_[a1, T @ a1]
+    den = B * B - 4 * A * C
+    x0, y0 = (2 * C * Dx - B * Ey) / den, (2 * A * Ey - B * Dx) / den
+    num = 2 * (A * Ey * Ey + C * Dx * Dx - B * Dx * Ey + den * F)
+    root = math.hypot(A - C, B)
+    ax1 = -math.sqrt(num * (A + C + root)) / den
+    ax2 = -math.sqrt(num * (A + C - root)) / den
+    theta = 0.5 * math.atan2(-B, C - A)
+    if ax1 < ax2:
+        ax1, ax2, theta = ax2, ax1, theta + math.pi / 2
+    return np.array([x0, y0]), float(ax1), float(ax2), theta
+
+
+def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0):
+    """Inner opening of a bangle, cuff or ring over its full width: the inscribed ID plus the oval's inner axes.
+
+    Around the hole centre, the projected inner wall is the nearest material per bin_deg sector; an ellipse is
+    fitted to it (sectors with no material, such as a cuff's gap, drop out and are reported as gap_deg), so a
+    cuff's axes are read across its gap. A round bangle gives major = minor = id_mm; EE1's oval 60.3 x 50.8."""
+    hole = find_finger_hole(mesh, id_range=id_range)
+    a, u = hole.axis, hole.head
+    v = np.cross(a, u)
+    q = _surface_points(mesh) - hole.center
+    x, y = q @ u, q @ v
+    r = np.hypot(x, y)
+    nb = round(360 / bin_deg)
+    k = (np.degrees(np.arctan2(y, x)) % 360 / bin_deg).astype(int) % nb
+    near = np.full(nb, -1)
+    order = np.argsort(r)[::-1]
+    near[k[order]] = order  # the last write per sector is its nearest point
+    near = near[near >= 0]
+    c, ax1, ax2, th = _fit_ellipse(x[near], y[near])
+    major_dir = math.cos(th) * u + math.sin(th) * v
+    return {'id_mm': hole.id_mm, 'major_mm': 2 * ax1, 'minor_mm': 2 * ax2, 'major_dir': major_dir,
+            'gap_deg': float((nb - len(near)) * bin_deg), 'axis': a,
+            'center': hole.center + c[0] * u + c[1] * v}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -335,7 +406,7 @@ def _head_extent(pts, hole, bin_deg, margin_deg):
     phi, r, _, _ = _polar(pts, hole)
     r0 = hole.id_mm / 2
     deg = np.degrees(phi)
-    nb = int(round(360 / bin_deg))
+    nb = round(360 / bin_deg)
     idx = np.clip(((deg + 180) / bin_deg).astype(int), 0, nb - 1)
     r_out = np.full(nb, -np.inf)
     np.maximum.at(r_out, idx, r)
