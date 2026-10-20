@@ -6,14 +6,16 @@ For every STL under DATA_DIR:
   - rings (finger hole 13–24 mm) are resized to US 5, 7, 9 and 12: ID error ≤ 0.05 mm and the head unchanged
     outside the blend zone (max deviation from a rigid translation ≤ 0.01 mm)
 
-usage: uv run python tools/phase1_exit.py DATA_DIR [--out analysis/phase1] [--only NAME]
+usage: uv run python tools/phase1_exit.py DATA_DIR [--out analysis/phase1] [--only NAME] [--jobs N]
 Writes OUT/results.json and OUT/PHASE1_EXIT_TABLE.md; exit code 1 when any check fails.
 """
 import argparse
+import hashlib
 import json
 import sys
 import time
 import traceback
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'engine'))
@@ -85,21 +87,40 @@ def table(rows):
     return '\n'.join(lines) + '\n'
 
 
+def unique_stls(data_dir):
+    """Every .stl under data_dir, byte-identical duplicates dropped (the release ships 2)."""
+    seen, out = set(), []
+    for p in sorted(p for p in Path(data_dir).rglob('*') if p.suffix.lower() == '.stl'):
+        h = hashlib.sha256(p.read_bytes()).hexdigest()
+        if h not in seen:
+            seen.add(h)
+            out.append(p)
+    return out
+
+
+def _run(args):
+    p, root = args
+    return check_file(p, root)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('data_dir')
     ap.add_argument('--out', default='analysis/phase1')
     ap.add_argument('--only')
+    ap.add_argument('--jobs', type=int, default=1, help='files in parallel (castability peaks at a few GB each)')
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    paths = sorted(p for p in Path(a.data_dir).rglob('*') if p.suffix.lower() == '.stl')
+    paths = unique_stls(a.data_dir)
     if a.only:
         paths = [p for p in paths if a.only in p.name]
     rows = []
-    for p in paths:
-        rows.append(check_file(p, out / 'jobs'))
-        print(json.dumps({k: v for k, v in rows[-1].items() if k != 'traceback'}, default=str), flush=True)
+    work = [(p, out / 'jobs' / f'{i:02d}') for i, p in enumerate(paths)]
+    with ProcessPoolExecutor(a.jobs) as ex:
+        for row in ex.map(_run, work):
+            rows.append(row)
+            print(json.dumps({k: v for k, v in row.items() if k != 'traceback'}, default=str), flush=True)
     (out / 'results.json').write_text(json.dumps(rows, indent=1, default=str))
     (out / 'PHASE1_EXIT_TABLE.md').write_text(table(rows))
     n = sum(r['pass'] for r in rows)

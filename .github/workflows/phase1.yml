@@ -3,6 +3,11 @@
 name: phase1
 
 on:
+  # TEMPORARY (issue #27): lets the exit test run from the PR branch before this file is on main.
+  # Remove before marking the PR ready.
+  push:
+    branches: [claude/builder-a-phase1-pipeline]
+    paths: [.github/workflows/phase1.yml]
   workflow_dispatch:
     inputs:
       only:
@@ -24,7 +29,7 @@ defaults:
 jobs:
   run:
     runs-on: ubicloud-standard-4-ubuntu-2204
-    timeout-minutes: 180
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -50,7 +55,7 @@ jobs:
 
       - name: Exit test
         id: exit
-        run: uv run python tools/phase1_exit.py data/training --out phase1 ${ONLY:+--only "$ONLY"}
+        run: uv run python tools/phase1_exit.py data/training --out phase1 --jobs 2 ${ONLY:+--only "$ONLY"}
 
       - name: Upload results (also after a failure)
         if: always()
