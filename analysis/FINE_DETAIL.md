@@ -133,3 +133,37 @@ Reading the table:
   `analysis/fine_detail/credits.json`.
 - Local: `uv run python analysis/fine_detail/run.py build <data> --only CB13`. `<data>` holds
   `bench/<id>_repaired.stl` + `<id>.input.png` and `train/` with the named training files.
+
+## 6. Part 2 (PR #182): one cap height per reading, and the OCR round trip
+
+**One cap height per reading (`surface_detail.fit_words`).** A designer sets every word of an inscription at one
+cap height. Fitting the words one by one broke that both ways:
+- a word whose strokes are faint after the melt fits too small (Stark's FELL, 0.66 against ≈ 1.0);
+- a word whose band reaches a motif fits too big (CB13's SECRET at 1.51, Dice 0.26, into the crown; DOORS fitted
+  1.18 at Dice 0.40).
+
+`fit_words` first fits each word freely. It then tries each free cap, and their glyph-weighted mean, as the shared
+cap: every word is refitted with the cap pinned (`fit_text(height=)`), and the candidate with the best
+Σ glyphs × Dice wins. A reading can opt out with `"shared_cap": false`.
+
+Known answer (`engine/test_fit_words.py`, CI): WINTER over FELL on the flat signet, both cut at cap 1.10; FELL is
+drawn faint (strokes thinned, half the contrast).
+
+| | WINTER | FELL | read back off the built mesh |
+|---|---|---|---|
+| free fits | 1.07 (Dice 0.68) | **4.11** (Dice 0.10) | – |
+| shared cap | 1.07 | 1.07 (Dice 0.42) | **WINTER**, **FELL**; one watertight body |
+| both words strong | 1.16 shared (free 1.13 / 1.16) | | |
+
+**OCR round trip (`analysis/fine_detail/ocr_roundtrip.py`, `out/ocr_roundtrip.json`).** Known text on the flat
+signet → photo (PIL TrueType, blur, noise, lighting gradient) → pose → fit → engrave → measure → read back off the
+built mesh. Nine inscriptions: one and two lines, digits and `&`, caps 0.9–1.4 mm (the bench and designer range),
+two with a faint word.
+
+| cases read exactly | glyphs right | cap error max / mean | narrowest stroke (p5, 0.025 grid) |
+|---|---|---|---|
+| **9 / 9** | **61 / 61** | 0.11 / 0.04 mm | 0.225–0.275 |
+
+The limit of this reading: `read_text` compares each glyph slot of the fitted layout with the alphabet, so it
+checks that the cut letters are the right letters where the layout puts them. It is not free OCR of an unknown
+text. The understanding step supplies the text (§4).
