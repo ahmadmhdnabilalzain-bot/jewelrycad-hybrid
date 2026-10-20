@@ -1489,6 +1489,26 @@ def _write_coverage(summ, meta, out_root=ROOT):
     (out_root / "analysis" / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def rescore_understand(result_paths: list[str]) -> int:
+    """Score the understand stage of finished results against analysis/synth/readings.json (readings are recorded
+    after a run, from its renders; only the build is repeated, to get the ground-truth spec)."""
+    readings = json.loads(READINGS.read_text(encoding="utf-8")).get("readings", {}) if READINGS.exists() else {}
+    meta, n = load_blocks(), 0
+    for path in result_paths:
+        rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+        plan = {case_key(c): c for c in json.loads((ROOT / "analysis" / "synth" / "plan.json").read_text())["cases"]}
+        for r in rows:
+            if r["key"] not in readings or r["key"] not in plan:
+                continue
+            c = plan[r["key"]]
+            b = build_case(c, meta)
+            r["stages"]["understand"] = check_understand(c, b, readings)
+            r["block_status"] = _attribute(r, b.covered)
+            n += 1
+        Path(path).write_text("".join(json.dumps(r, default=_json_default) + "\n" for r in rows), encoding="utf-8")
+    return n
+
+
 def contact_sheet(render_paths: list[str], out: Path, plan_path: Path | None = None, tile: int = 220):
     """One labelled render per building block (the plainest case containing it), so anyone can see what was
     tested. Renders are the preview renderer's until engine/render.py is merged."""
@@ -1538,10 +1558,15 @@ def main(argv=None):
     c = sub.add_parser("report")
     c.add_argument("--results", nargs="+", required=True)
     c.add_argument("--plan", default=str(ROOT / "analysis" / "synth" / "plan.json"))
+    e = sub.add_parser("rescore-understand")
+    e.add_argument("--results", nargs="+", required=True)
     d = sub.add_parser("sheet")
     d.add_argument("--renders", nargs="+", required=True)
     d.add_argument("--out", default=str(ROOT / "analysis" / "synth" / "contact_sheet.jpg"))
     a = ap.parse_args(argv)
+    if a.cmd == "rescore-understand":
+        print(rescore_understand(sorted({p for pat in a.results for p in glob.glob(pat)})), "cases re-scored")
+        return
     if a.cmd == "sheet":
         paths = sorted({p for pat in a.renders for p in glob.glob(pat)})
         print(contact_sheet(paths, Path(a.out)))
