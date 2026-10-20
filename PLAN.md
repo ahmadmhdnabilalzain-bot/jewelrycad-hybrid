@@ -177,6 +177,11 @@ AI quality:
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review
   variations; approve the renders; pay; download the STL, 3DM and spec sheet.
+- Customer choices in the web app (ledger #41–43):
+  - **weight:** recommended vs lightest possible, with gram estimates for each
+  - **karat:** 18k, 21k or 22k (14k rarely)
+  - **stone type:** from the options the engine proposes after reading the photo (CZ, diamond, lab diamond, moissanite, coloured…)
+  Each choice changes the generated files: weight via lightening, karat via minimum dimensions and weight, stone type via holders/seats and cast-in-place.
 - Stripe at $20 per design. Packaging of variations and renders to be decided: included vs add-on.
 - Before launch (deferred by the founder until the engine works):
   - brand/iconic-design flag with a logged user acknowledgment (never a refusal)
