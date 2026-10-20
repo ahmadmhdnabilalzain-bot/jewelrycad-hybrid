@@ -1,41 +1,41 @@
 # Phase 1 exit test
 
-**Result (2026-10-20, phase1 run 39416741440 on `fc6e486`, 8 Ubicloud shards): 38 of 46 files pass. Every
-remaining failure is a castability FAIL, tracked in #66 / PR #80.** The 48 STLs in `training-data-v1` include 2
-byte-identical duplicates, which are skipped, leaving 46 unique files.
+**Result (2026-10-20, phase1 run [39416741440](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39416741440)
+on `fc6e486`, 8 Ubicloud shards, 61 min): 38 of 46 files pass. Every ring resize passes, no file crashes, and every
+output is watertight. The 8 failures are all castability FAILs on production-proven designer files, which is #66 /
+PR #80's job (founder rule #23).** The 48 STLs in `training-data-v1` include 2 byte-identical duplicates, which are
+skipped, leaving 46 unique files.
 
 | | Count | Files |
 |---|---|---|
 | Pass (watertight; castability PASS, or WARN with a reason; resize within limits) | 38 | — |
-| Castability FAIL | 8 | 011, 12#10010P, 20, GLBR-0013, EE1, EE2, dragon, 91 |
-| Ring resize ID error > 0.05 mm | **0 of 27 rings** | worst ID error is 0.0048 mm (dragon, US 12) |
-| Crash | **0** | 03.stl now completes |
+| Castability FAIL (→ #66 / PR #80) | 8 | 011, 12#10010P, 20, 91, dragon, EE1, EE2, GLBR-0013 |
+| Ring resize ID error > 0.05 mm | 0 of 27 rings (108 resizes) | worst: 0.0048 mm (dragon at US 5) |
+| Crash | 0 | 03.stl now runs (WARN, resizes within 0.004 mm) |
 
-All 46 outputs are watertight, and the head stays rigid on every resized ring.
+The head stays rigid on every resized ring, with a deviation from a pure translation of ≤ 2e-15 mm.
 
-## What changed since the first full run (33/46 on `ebc4b54`)
+## Changes since the first full run (run 39409030432 on `ebc4b54`: 33 of 46)
 
-- **Resize (#92):** commit 53418c2 adds an exact resize with a measured correction, an all-around bend for openwork
-  and segmented shanks, and decoded non-ring pairs that are no longer resized.
-  - 011, a1 and 1 (158) are now within ±0.005 mm.
-  - 122, the hoop earring, is no longer treated as a ring.
-- **Crash (#93):** commit fc6e486 sends only closed 2-manifolds to manifold3d, so 03.stl (the panther) no longer
-  segfaults.
-- **Castability:**
-  - **1.stl** now passes, with WARN.
-  - **011** now FAILs *clearance*. Before, it got WARN. The ring is the same; only its repair and resize path
-    changed, so this needs checking in #80.
-  - The other 7 are the files listed in `analysis/CASTABILITY_CALIBRATION.md` §3, plus 91 (*flow* FAIL, seen only
-    on the repaired mesh).
+- **#92 resize:** `shank.resize_exact` corrects the aim from the measured ID until the error is ≤ 0.005 mm;
+  rings whose ornament runs all around the band (a "head" wider than 90° per side, e.g. a1) bend radially;
+  decoded non-ring pairs (122, a drop earring) are never resized. a1 went from +1.146 mm to ≤ 0.001 mm, 011
+  from +0.092 to ≤ 0.003, 1 (158) from +0.069 to ≤ 0.003.
+- **#93 crash:** `repair.to_manifold` checks the halfedge pairing in numpy and never hands open or non-manifold
+  shells to manifold3d 3.5.4, which segfaulted on one 61-face debris shell of 03.stl.
 
-## Remaining blocker
+## Reading of the remaining failures
 
-**#66 / PR #80.** Founder rule #23: a check that FAILs a production-proven designer file is a wrong check. Once #80
-merges, merge main into this branch, re-run `phase1`, and mark PR #39 ready when it reaches 46/46.
+All 8 are castability FAILs on designer files, which by founder rule #23 means a check is wrong, not the file.
+Seven are the `CASTABILITY_CALIBRATION.md` §3 set and the repaired-mesh 91 case already listed on #66
+(clearance: 12#10010P, 20, GLBR-0013; thickness: EE1, EE2; dragon; flow: 91). **1.stl now WARNs** instead of
+failing. **011** is new on the list: it fails *clearance* only (thickness, flow and print WARN), after repair drops
+565 debris triangles, so it joins the clearance group #80 must fix. Phase 1 exits when #80 takes these 8 rows to
+0 FAIL; re-run `phase1` after #80 merges to confirm.
 
-## Per-file table (run 39416741440)
+## Per-file table
 
-Castability reasons are cut to 60 characters. The full rows are in `results.json` on release `phase1-exit`.
+Castability reasons are cut to 60 characters; the full rows are in `results.json` on release `phase1-exit`.
 
 | File | Watertight | Castability | Ring ID (mm) | US 5 ID err / head dev | US 7 ID err / head dev | US 9 ID err / head dev | US 12 ID err / head dev | Pass |
 |---|---|---|---|---|---|---|---|---|
@@ -85,7 +85,6 @@ Castability reasons are cut to 60 characters. The full rows are in `results.json
 | Ring_StarkHouse_215.stl | True | WARN: flow: warn | 21.48 | +0.001 / 5.3e-16 | +0.001 / 6.2e-16 | +0.001 / 4.3e-16 | +0.001 / 8.9e-16 | ✅ |
 | TAKIM 6 R.stl | True | WARN: thickness: warn; flow: warn | 18.48 | -0.001 / 9.7e-16 | -0.003 / 4.1e-16 | -0.003 / 1.1e-15 | +0.000 / 1.3e-15 | ✅ |
 | TAKIM 6.stl | True | WARN: thickness: warn; flow: warn; print: warn (features below 0.2 | not a ring | — | — | — | — | ✅ |
-
 
 ## What is tested (PLAN.md Phase 1, issue #27)
 
