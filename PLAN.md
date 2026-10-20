@@ -112,6 +112,12 @@ already measured the designer sprue rules from file 122.
 - **Exit:** pick a provider, and get an honest map of which detail survives (≈0.5 mm+ forms) and which
   must be procedural (pavé, filigree at 0.3 mm, engraving).
 - Runs on a cloud worker, not the laptop: it has 16 GB of RAM and analysis already hit OOM.
+- **Status:**
+  - Phase 0 (`analysis/PHASE0_RESULTS.md`): ring form is right at about 1 mm; fine detail is procedural.
+  - Phase 0b (`analysis/PHASE0B_RESULTS.md`): input preprocessing (`engine/preprocess.py`) plus
+    `enable_image_autofix` removed the floor sheets. Ring chamfer went 0.60 → 0.39 mm and the judge rates 4/4
+    rings MATCH.
+  - Default Tripo input: `pre-autofix`.
 
 ### Phase 1: deterministic core on known-good meshes (≈2 weeks)
 Build steps 5–7 first, using **designer STLs as stand-ins for the AI mesh** so this work is independent of

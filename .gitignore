@@ -7,3 +7,4 @@ analysis/**/*.stl
 analysis/_test/
 data/
 "data/"  
+/phase0b/

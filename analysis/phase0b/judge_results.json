@@ -1,0 +1,218 @@
+[
+ {
+  "id": "P09",
+  "variant": "base",
+  "holdout": "H1",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "bezel centre with bead halo, wide pave shank with holes; photo-matched view at an odd angle",
+  "silhouette_iou": 0.8356
+ },
+ {
+  "id": "P05",
+  "variant": "base",
+  "holdout": "H2",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 2,
+   "details": 2
+  },
+  "weighted": 2.3,
+  "judge_verdict": "partial",
+  "verdict": "partial",
+  "reason": "wave ring with the eye cluster, but a large flat sheet is fused to the band and dominates the outline and proportions",
+  "silhouette_iou": 0.4622
+ },
+ {
+  "id": "P06",
+  "variant": "base",
+  "holdout": "H3",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3
+  },
+  "weighted": 3.05,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "open bow with pave on the loops and a thin shank, as in the photo; torn flat floor sheets fused under the band change the outline",
+  "silhouette_iou": 0.6614
+ },
+ {
+  "id": "P07",
+  "variant": "base",
+  "holdout": "H6",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "princess solitaire with 4 claws and pave shank; stone solid metal",
+  "silhouette_iou": 0.718
+ },
+ {
+  "id": "P03",
+  "variant": "pre",
+  "holdout": "H1",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "round centre in a bezel with a bead halo, wide shank with rows of stones and side holes; centre stone flat, shank beading denser than the photo",
+  "silhouette_iou": 0.8208
+ },
+ {
+  "id": "P02",
+  "variant": "pre",
+  "holdout": "H2",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2
+  },
+  "weighted": 3.2,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "two strands cross around an eye-shaped cluster of ~8 round stones, as in the photo; band slightly D-shaped, prongs melted",
+  "silhouette_iou": 0.4597
+ },
+ {
+  "id": "P11",
+  "variant": "pre",
+  "holdout": "H3",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "open bow with pave loops on a thin shank; clean",
+  "silhouette_iou": 0.5966
+ },
+ {
+  "id": "P04",
+  "variant": "pre",
+  "holdout": "H6",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "princess solitaire with 4 claws and pave shank; photo-matched view at an odd angle, other views right",
+  "silhouette_iou": 0.692
+ },
+ {
+  "id": "P12",
+  "variant": "pre-autofix",
+  "holdout": "H1",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "bezel centre with bead halo and a wide pave shank; centre stone flat",
+  "silhouette_iou": 0.8227
+ },
+ {
+  "id": "P10",
+  "variant": "pre-autofix",
+  "holdout": "H2",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2
+  },
+  "weighted": 3.2,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "crossing strands framing an eye-shaped stone cluster; band slightly D-shaped, prongs melted",
+  "silhouette_iou": 0.429
+ },
+ {
+  "id": "P08",
+  "variant": "pre-autofix",
+  "holdout": "H3",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "open bow with pave-set loops on a thin round shank; clean, no extra geometry",
+  "silhouette_iou": 0.5755
+ },
+ {
+  "id": "P01",
+  "variant": "pre-autofix",
+  "holdout": "H6",
+  "scores": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3
+  },
+  "weighted": 3.7,
+  "judge_verdict": "match",
+  "verdict": "match",
+  "reason": "princess solitaire, 4 claw prongs, thin pave shank; stone modelled as solid metal, pave beads soft",
+  "silhouette_iou": 0.8171
+ }
+]
