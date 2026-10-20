@@ -1,0 +1,380 @@
+{
+ "meta": {
+  "reader": "Claude session (claude-code, 2026-10-20), ledger #35: readings recorded as data and replayed by engine/synth.py",
+  "protocol": "20 cases drawn at random (seed 4949) from analysis/synth/plan.json; each read from its two preview renders only, before its ground truth was opened. The reader wrote engine/synth.py, so knows the vocabulary; 5 of the 20 ids (C0011, C0013, C0015, C0027, C0044) had been seen while debugging. Not an independent reader.",
+  "renderer": "preview (engine/judge.py render_points), not photoreal"
+ },
+ "readings": {
+  "C0297-2049815120": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.33
+     }
+    ],
+    "openwork": false,
+    "notes": "organic lobes under a 4-prong head"
+   }
+  },
+  "C0187-164287293": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "bezel",
+      "arrangement": "single"
+     }
+    ],
+    "openwork": false,
+    "notes": "disc with one bezel stone; pendant vs stud ambiguous (no finding visible)"
+   }
+  },
+  "C0245-719358477": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.five_stone"
+    },
+    "stones": [
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 6,
+      "setting": "pave",
+      "arrangement": "row",
+      "size_rel": 0.09
+     }
+    ],
+    "openwork": false,
+    "notes": "straight bar with bead-set row"
+   }
+  },
+  "C0190-1473142006": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "cluster_hex",
+      "size_rel": 0.16
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 6,
+      "setting": "prong",
+      "arrangement": "cluster",
+      "size_rel": 0.14
+     }
+    ],
+    "openwork": false,
+    "notes": ""
+   }
+  },
+  "C0120-412127063": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet"
+    },
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 60,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.06
+     }
+    ],
+    "openwork": false,
+    "notes": "flat table fully paved, count estimated"
+   }
+  },
+  "C0098-1612338564": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single"
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 26,
+      "setting": "prong",
+      "arrangement": "halo"
+     }
+    ],
+    "openwork": false,
+    "notes": "halo disc; halo count estimated"
+   }
+  },
+  "C0045-1605858347": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "cluster_hex"
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 6,
+      "setting": "prong",
+      "arrangement": "cluster"
+     }
+    ],
+    "openwork": false,
+    "notes": ""
+   }
+  },
+  "C0078-1346632410": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.3
+     }
+    ],
+    "openwork": false,
+    "notes": "grooves across the bottom of the band"
+   }
+  },
+  "C0067-859534448": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.figurative"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "bezel",
+      "arrangement": "single",
+      "size_rel": 0.18
+     }
+    ],
+    "openwork": true,
+    "notes": "organic lobed wrap over an open shank, solid sizing segment"
+   }
+  },
+  "C0234-564701480": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "bezel",
+      "arrangement": "single"
+     }
+    ],
+    "openwork": false,
+    "notes": "same reading as C0187"
+   }
+  },
+  "C0130-1869819559": {
+   "spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.bangle.slip_on"
+    },
+    "stones": [],
+    "openwork": false,
+    "notes": "plain bangle (no scale cue; thin relative to its diameter)"
+   }
+  },
+  "C0279-2030487255": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.22
+     }
+    ],
+    "openwork": true,
+    "notes": "prong head on a pierced plate"
+   }
+  },
+  "C0069-612239813": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.geometric"
+    },
+    "stones": [],
+    "openwork": true,
+    "notes": "pierced plate, no stones"
+   }
+  },
+  "C0076-1801090353": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.medallion"
+    },
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 80,
+      "setting": "pave",
+      "arrangement": "pave_field"
+     }
+    ],
+    "openwork": false,
+    "notes": "flat paved plate, count estimated"
+   }
+  },
+  "C0162-2132187610": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band.wide"
+    },
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 30,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.07
+     }
+    ],
+    "openwork": false,
+    "notes": "pave on the top of a wide band, count estimated"
+   }
+  },
+  "C0013-1918559119": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.fashion.motif"
+    },
+    "stones": [],
+    "openwork": true,
+    "notes": "lattice panel on a plain band"
+   }
+  },
+  "C0015-959393140": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 40,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.07
+     }
+    ],
+    "openwork": false,
+    "notes": "pave over the top of the band, count estimated"
+   }
+  },
+  "C0011-1926990692": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet"
+    },
+    "stones": [],
+    "openwork": false,
+    "notes": "plain flat table"
+   }
+  },
+  "C0027-2001698868": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band.wide"
+    },
+    "stones": [],
+    "openwork": false,
+    "notes": ""
+   }
+  },
+  "C0044-2024968444": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single"
+     }
+    ],
+    "openwork": false,
+    "notes": "6 prongs on a disc"
+   }
+  }
+ }
+}
