@@ -1,17 +1,19 @@
-# Multi-part, articulated and paired pieces (#68, engine/parts.py, analysis/MULTIPART.md) on the CACHED complex
-# bench (release bench-complex-v1): no Tripo key, no credits. Runs on Ubicloud. Triggered by editing
-# analysis/multipart/RUN on a branch (its first line names the stages, e.g. "probe" or "run,judge"), or by hand.
-# The outputs (small JSON, judge sheets, previews) are committed back to the same branch under analysis/multipart/;
-# the cast STLs go to release multipart-v1. Never touches the blind holdout.
+# Multi-part, articulated and paired pieces (#68, engine/parts.py, analysis/MULTIPART.md) on the complex bench
+# (release bench-complex-v1, cached; no credits) plus this issue's own generations (release multipart-v1, at most
+# 120 credits in total, each design paid once). Runs on Ubicloud. Triggered by editing analysis/multipart/RUN on a
+# branch (line 1: stages, e.g. "run" or "generate,run"; line 2: optional ids), or by hand.
+# One job per piece (each its own memory: a pavé head or a 1 M-face mesh never takes the others down), then a
+# report job that judges and commits the small outputs (JSON, judge sheets) back to the branch under
+# analysis/multipart/; the cast STL/3DM/spec sheets go to release multipart-v1. Never touches the blind holdout.
 name: multipart
 
 on:
   workflow_dispatch:
     inputs:
       stages:
-        description: comma-separated stages (probe, run, judge)
+        description: comma-separated stages (probe, generate, run, judge)
         required: false
-        default: run,judge
+        default: run
   push:
     branches: ['claude/**']
     paths: [analysis/multipart/RUN]
@@ -33,101 +35,161 @@ defaults:
     shell: bash
 
 jobs:
-  run:
-    runs-on: ubicloud-standard-8-ubuntu-2204
-    timeout-minutes: 150
+  plan:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 10
+    outputs:
+      stages: ${{ steps.p.outputs.stages }}
+      ids: ${{ steps.p.outputs.ids }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: uv sync
-
-      - name: Stages
+        with:
+          persist-credentials: false
+      - id: p
         env:
           IN_STAGES: ${{ inputs.stages }}
         run: |
           if [ -n "$IN_STAGES" ]; then s="$IN_STAGES"; else s=$(head -1 analysis/multipart/RUN); fi
-          only=$(sed -n 2p analysis/multipart/RUN)  # optional second line: ids, e.g. CB10,CB23
+          only=$(sed -n 2p analysis/multipart/RUN)
           [[ "$s" =~ ^[a-z,]+$ ]] || { echo "bad stages '$s'"; exit 1; }
           [[ "$only" =~ ^[A-Z0-9,]*$ ]] || { echo "bad ids '$only'"; exit 1; }
-          echo "STAGES=,$s," >> "$GITHUB_ENV"; echo "ONLY=$only" >> "$GITHUB_ENV"; echo "stages: $s, ids: '$only'"
+          [ -n "$only" ] || only=$(jq -r '.pieces | keys | join(",")' analysis/multipart/part_readings.json)
+          echo "stages=,$s," >> "$GITHUB_OUTPUT"
+          echo "ids=$(echo "$only" | jq -Rc 'split(",")')" >> "$GITHUB_OUTPUT"
+          echo "stages: $s, ids: $only"
 
-      - name: Self-check (offline)
-        run: cd engine && uv run python test_parts.py
-
-      - name: Fetch the cached bench (photos, Tripo inputs, repaired meshes; no credits)
+  generate:  # this issue's own Tripo generations (CB10), before any piece runs
+    needs: plan
+    if: contains(needs.plan.outputs.stages, ',generate,')
+    runs-on: ubicloud-standard-4-ubuntu-2204
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Fetch photos and earlier paid outputs (never paid twice)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$WORK/photos" "$WORK/tripo" "$WORK/eval"
-          gh release download bench-complex-v1 -p bench_complex_v1.zip -p 'CB1[678].input.png' -p 'CB1[678].glb' \
-            -p bench_repaired_stl.zip -D "$WORK"
+          mkdir -p "$WORK/photos" "$WORK/tripo"
+          gh release download bench-complex-v1 -p bench_complex_v1.zip -D "$WORK"
           unzip -q -o "$WORK/bench_complex_v1.zip" -d "$WORK/photos"
-          mv "$WORK"/CB1*.input.png "$WORK"/CB1*.glb "$WORK/tripo/"
-          unzip -q -o "$WORK/bench_repaired_stl.zip" 'CB16_repaired.stl' 'CB17_repaired.stl' 'CB18_repaired.stl' -d "$WORK/eval"
-          ls -la "$WORK"/*
-
-      - name: This issue's own Tripo outputs (never paid twice)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
           if gh release view "$RESULTS" >/dev/null 2>&1; then
-            names=$(gh release view "$RESULTS" --json assets -q '.assets[].name')
-            if echo "$names" | grep -qE '^CB[0-9]+\.(glb|task\.json)$'; then
-              gh release download "$RESULTS" -p 'CB*.glb' -p 'CB*.task.json' -p 'CB*.input.png' -p 'CB*.preprocess.json' -D "$WORK/tripo" --skip-existing
-            fi
+            gh release download "$RESULTS" -p 'CB*.glb' -p 'CB*.task.json' -p 'CB*.input.png' -p 'CB*.preprocess.json' -D "$WORK/tripo" --skip-existing || true
           fi
-
       - name: Generate (Tripo, at most 120 credits for #68 in total)
-        if: contains(env.STAGES, ',generate,')
         env:
           TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
           GH_TOKEN: ${{ github.token }}  # the Tripo cache (release tripo-cache) is read before any paid request
-        run: uv run python tools/multipart_bench.py generate --work "$WORK" ${ONLY:+--only "$ONLY"}
-
+        run: uv run python tools/multipart_bench.py generate --work "$WORK"
       - name: Upload the paid outputs (also after a failure)
-        if: always() && contains(env.STAGES, ',generate,')
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$RESULTS" >/dev/null 2>&1 || gh release create "$RESULTS" --title "multipart-v1: multi-part bench pieces (#68)" \
             --notes "Multi-part complex-bench pieces (#68). See analysis/MULTIPART.md."
-          # every design this stage paid for (a task record) with its GLB, upload and preprocess record
           for t in "$WORK"/tripo/*.task.json; do
             [ -e "$t" ] || continue
             id=$(basename "$t" .task.json)
             for f in "$WORK/tripo/$id".*; do gh release upload "$RESULTS" "$f" --clobber; done
           done
 
+  piece:
+    needs: [plan, generate]
+    if: always() && needs.plan.result == 'success' && (needs.generate.result == 'success' || needs.generate.result == 'skipped')
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Self-check (offline)
+        run: cd engine && uv run python test_parts.py
+      - name: Fetch the cached bench and this issue's generations (no credits)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ matrix.id }}
+        run: |
+          mkdir -p "$WORK/photos" "$WORK/tripo" "$WORK/eval"
+          gh release download bench-complex-v1 -p bench_complex_v1.zip -D "$WORK"
+          unzip -q -o "$WORK/bench_complex_v1.zip" -d "$WORK/photos"
+          case "$ID" in CB16|CB17|CB18)
+            gh release download bench-complex-v1 -p bench_repaired_stl.zip -D "$WORK"
+            unzip -q -o "$WORK/bench_repaired_stl.zip" "${ID}_repaired.stl" -d "$WORK/eval" ;;
+          esac
+          if gh release view "$RESULTS" >/dev/null 2>&1; then
+            gh release download "$RESULTS" -p "${ID}.glb" -D "$WORK/tripo" 2>/dev/null || true
+          fi
+          ls -la "$WORK"/eval "$WORK"/tripo
       - name: Probe
-        if: contains(env.STAGES, ',probe,')
-        run: uv run python tools/multipart_bench.py probe --work "$WORK" ${ONLY:+--only "$ONLY"}
-
+        if: contains(needs.plan.outputs.stages, ',probe,')
+        env:
+          ID: ${{ matrix.id }}
+        run: uv run python tools/multipart_bench.py probe --work "$WORK" --only "$ID"
       - name: Run
-        if: contains(env.STAGES, ',run,')
-        run: uv run python tools/multipart_bench.py run --work "$WORK" ${ONLY:+--only "$ONLY"}
+        if: contains(needs.plan.outputs.stages, ',run,')
+        env:
+          ID: ${{ matrix.id }}
+        run: uv run python tools/multipart_bench.py run --work "$WORK" --only "$ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: multipart-${{ matrix.id }}
+          path: |
+            analysis/multipart/${{ matrix.id }}
+            analysis/multipart/probe
+            bench/out/${{ matrix.id }}
+          if-no-files-found: ignore
 
+  report:
+    needs: [plan, piece]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Collect the pieces
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          mkdir -p /tmp/a
+          gh run download "$RUN_ID" -p 'multipart-*' -D /tmp/a || true
+          for d in /tmp/a/multipart-*; do
+            [ -d "$d" ] || continue
+            [ -d "$d/analysis/multipart" ] && cp -r "$d/analysis/multipart/." analysis/multipart/
+            [ -d "$d/bench/out" ] && mkdir -p bench/out && cp -r "$d/bench/out/." bench/out/
+          done
+          ls analysis/multipart bench/out 2>/dev/null || true
       - name: Judge
-        if: contains(env.STAGES, ',judge,')
-        run: uv run python tools/multipart_bench.py judge --work "$WORK" ${ONLY:+--only "$ONLY"} | tee -a "$GITHUB_STEP_SUMMARY"
-
+        run: uv run python tools/multipart_bench.py judge --work "$WORK" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload the cast files
-        if: contains(env.STAGES, ',run,')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          [ -d bench/out ] || exit 0
           gh release view "$RESULTS" >/dev/null 2>&1 || gh release create "$RESULTS" --title "multipart-v1: multi-part bench pieces (#68)" \
-            --notes "Cast parts laid out flat (STL + 3DM) of the multi-part complex-bench pieces, rebuilt from the cached bench GLBs. See analysis/MULTIPART.md."
-          files=$(find "$WORK/out" -maxdepth 2 -type f \( -name '*.stl' -o -name '*.3dm' \) 2>/dev/null)
-          [ -z "$files" ] || { (cd "$WORK/out" && zip -q -r ../multipart_cast.zip .) && gh release upload "$RESULTS" "$WORK/multipart_cast.zip" --clobber; }
-
+            --notes "Multi-part complex-bench pieces (#68). See analysis/MULTIPART.md."
+          (cd bench/out && zip -q -r ../../multipart_cast.zip .) && gh release upload "$RESULTS" multipart_cast.zip --clobber
       - name: Commit the results to the branch
-        if: always() && github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main'
         env:
           RUN_ID: ${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A analysis/multipart analysis/MULTIPART.md
+          git add -A analysis/multipart
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "multipart: bench results (workflow run $RUN_ID)"
           for i in 1 2 3; do

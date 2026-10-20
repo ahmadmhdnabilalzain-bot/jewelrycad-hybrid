@@ -918,7 +918,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
         v = p - c
         return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
 
-    reg = SP.SurfaceRegion(tm, region, spacing=0.06, smooth=1.0, outward=outward)
+    reg = SP.SurfaceRegion(tm, region, spacing=0.08, smooth=1.0, outward=outward)
     st = SP.surface_pave(reg, stone_d, skin=skin, back="keep")
     paved, chips = SP.apply(man, [st])
     paved = max(paved.decompose(), key=lambda b: b.volume()) if len(paved.decompose()) > 1 else paved
