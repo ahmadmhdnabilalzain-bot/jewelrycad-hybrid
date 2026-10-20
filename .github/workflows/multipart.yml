@@ -66,6 +66,38 @@ jobs:
           unzip -q -o "$WORK/bench_repaired_stl.zip" 'CB16_repaired.stl' 'CB17_repaired.stl' 'CB18_repaired.stl' -d "$WORK/eval"
           ls -la "$WORK"/*
 
+      - name: This issue's own Tripo outputs (never paid twice)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RESULTS" >/dev/null 2>&1; then
+            names=$(gh release view "$RESULTS" --json assets -q '.assets[].name')
+            if echo "$names" | grep -qE '^CB[0-9]+\.(glb|task\.json)$'; then
+              gh release download "$RESULTS" -p 'CB*.glb' -p 'CB*.task.json' -p 'CB*.input.png' -p 'CB*.preprocess.json' -D "$WORK/tripo" --skip-existing
+            fi
+          fi
+
+      - name: Generate (Tripo, at most 120 credits for #68 in total)
+        if: contains(env.STAGES, ',generate,')
+        env:
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+          GH_TOKEN: ${{ github.token }}  # the Tripo cache (release tripo-cache) is read before any paid request
+        run: uv run python tools/multipart_bench.py generate --work "$WORK" ${ONLY:+--only "$ONLY"}
+
+      - name: Upload the paid outputs (also after a failure)
+        if: always() && contains(env.STAGES, ',generate,')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$RESULTS" >/dev/null 2>&1 || gh release create "$RESULTS" --title "multipart-v1: multi-part bench pieces (#68)" \
+            --notes "Multi-part complex-bench pieces (#68). See analysis/MULTIPART.md."
+          # every design this stage paid for (a task record) with its GLB, upload and preprocess record
+          for t in "$WORK"/tripo/*.task.json; do
+            [ -e "$t" ] || continue
+            id=$(basename "$t" .task.json)
+            for f in "$WORK/tripo/$id".*; do gh release upload "$RESULTS" "$f" --clobber; done
+          done
+
       - name: Probe
         if: contains(env.STAGES, ',probe,')
         run: uv run python tools/multipart_bench.py probe --work "$WORK" ${ONLY:+--only "$ONLY"}

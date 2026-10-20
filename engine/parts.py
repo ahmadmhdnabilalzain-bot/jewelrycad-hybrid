@@ -750,6 +750,8 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18) -> Assembly
             bought += d["bought"]
             if k.get("clip"):
                 bought.append({"item": k["clip"], "spec": "for the ear post", "karat": karat, "qty": 1})
+        elif k.get("build") == "bought":
+            bought.append({"item": k["id"], "spec": k.get("detail", ""), "karat": karat, "qty": 1})
         elif k.get("joint") == "bail":
             head, te = top_eye_xy(head, karat)
             b = clip_bail(k.get("size_mm_est", 9.0), k.get("width_mm", 4.2), k.get("wire", 1.1), karat)
@@ -759,6 +761,10 @@ def assemble_piece(head: m3d.Manifold, parts: list, karat: int = 18) -> Assembly
             rings.append(ring)
             bought.append(rd["bought"])
             notes += b.notes
+    for e in extra:  # what hangs from a bail (a bought chain) is listed, never built
+        for k in kids(e.name):
+            if k.get("build") == "bought":
+                bought.append({"item": k["id"], "spec": k.get("detail", ""), "karat": karat, "qty": 1})
     head_part = Part(root["id"], "head", head, "sculpted", bottom=eyes)
     joints += [{"parent": head_part.name, "child": e.name, "kind": "jump_ring",
                 **joint_gaps(head_part.man, e.man, r[1])} for e, r in zip(extra, rings)]
@@ -807,3 +813,70 @@ def judge_piece(assembled: dict, parts: list, agreement: dict) -> dict:
             "parts": {"verdict": J.rubric_verdict(vp), "weighted": round(vp.weighted, 3),
                       "scores": {k: round(x, 2) for k, x in vp.scores.items()}},
             "agreement": agreement, "geometry_agrees": agree}
+
+
+# --- 8. Hinged links (CB23: a line of cluster links, each hinged to the next) ------------------------------
+
+def _rot_z(deg: float) -> list:
+    return [0, 0, float(deg)]
+
+
+def cluster_link(stones: list, pitch: float, karat: int = 18, hinge_len: float = 7.2, bar: float = 1.0,
+                 bar_t: float = 0.8) -> dict:
+    """One cluster link of a hinged line bracelet, links along +X. Every stone sits in its own basket
+    (bracelet.basket: GLBR-0020 frames + prongs) joined by gallery bars (0.8 thick) to a pair of hinge leaves:
+    leaf A (outer knuckles, findings.hinge_knuckles) at +pitch/2, leaf B (middle knuckle) at −pitch/2, so link
+    i's leaf A interleaves with link i+1's leaf B on a bought pin. The neighbours' knuckles are cut out of the
+    link with findings.knuckle_clearance_cutter (≥ 0.3 all round). stones: [{shape, L, W, x, y, rot}].
+    Returns {'man', 'stones' (export.Stone), 'pin', 'dims'}."""
+    a, b, pin = F.hinge_knuckles(hinge_len, 3, karat, axial_gap=CL + MARGIN)
+    zc = bar_t / 2  # the hinge axis runs in the gallery's mid-plane, across the bracelet (Y)
+
+    def placed(f, x):  # knuckles along X → along Y at x
+        return f.manifold().rotate([0, 0, 90]).translate([float(x), 0.0, zc])
+
+    A, Bm = placed(a, pitch / 2), placed(b, -pitch / 2)
+    od = a.dims["od"]
+    parts, out = [], []
+    for st in stones:
+        bk = B.basket(st["shape"], st["L"], st["W"], karat).rotate(_rot_z(st.get("rot", 0)))
+        parts.append(bk.translate([st["x"], st["y"], 0.0]))
+        r = math.radians(st.get("rot", 0))
+        out.append(Stone(st["shape"], (st["L"], st["W"]) if st["shape"] != "round" else (st["L"],),
+                         (st["x"], st["y"], 2.6 + 0.15), (0, 0, 1), "prong", (math.cos(r), math.sin(r), 0.0)))
+    # gallery bars: every stone to the centre, the centre to each own knuckle
+    ends = [(pitch / 2 - 0.2, y) for y in (-(hinge_len / 2 - a.dims["knuckle_len"] / 2), hinge_len / 2 - a.dims["knuckle_len"] / 2)]
+    ends += [(-pitch / 2 + 0.2, 0.0)]
+    for x, y in [(s["x"], s["y"]) for s in stones] + ends:
+        L = math.hypot(x, y)
+        if L < 1e-6:
+            continue
+        parts.append(m3d.Manifold.cube([L, bar, bar_t]).translate([0, -bar / 2, 0])
+                     .rotate([0, 0, math.degrees(math.atan2(y, x))]))
+    body = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    # the neighbours' knuckles: link i+1's leaf B sits at +pitch/2, link i−1's leaf A at −pitch/2
+    cut_left = F.knuckle_clearance_cutter(F.Finding("a", "hinge_knuckles", True, a.dims, a.manifold()), CL + MARGIN) \
+        .rotate([0, 0, 90]).translate([-pitch / 2, 0, zc])
+    cut_right = F.knuckle_clearance_cutter(F.Finding("b", "hinge_knuckles", True, b.dims, b.manifold()), CL + MARGIN) \
+        .rotate([0, 0, 90]).translate([pitch / 2, 0, zc])
+    body = body - cut_left - cut_right + A + Bm
+    return {"man": body, "stones": out, "pin": pin, "knuckles": (A, Bm),
+            "dims": {"pitch": pitch, "hinge": a.dims, "knuckle_od": round(od, 2), "stones": len(stones),
+                     "bar": (bar, bar_t)}}
+
+
+def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
+    """The ordered length by repeating ONE identical link (never scaled; bracelet.py rule) + a box clasp
+    (findings.box_clasp) sized to the hinge width. Returns the cast parts laid out flat, an assembled preview of
+    4 links with its clearance, and the bought pins."""
+    p = link["dims"]["pitch"]
+    clasp = F.box_clasp(link["dims"]["hinge"]["length"] - F.RULES["box_width_add"], karat)
+    clasp_len = clasp["dims"]["box"][0] + clasp["dims"]["wall"] + 0.6 + CL
+    n = max(1, round((length_mm - clasp_len) / p))
+    preview = [link["man"].translate([i * p, 0, 0]) for i in range(4)]
+    gap = sibling_gaps(preview, 2.0)
+    parts = [Part(f"link {i + 1:02d}", "link", link["man"], stones=list(link["stones"])) for i in range(n)]
+    parts += [Part("clasp box", "clasp", clasp["box"].manifold()), Part("clasp tongue", "clasp", clasp["tongue"].manifold())]
+    pins = dict(link["pin"].bought, qty=n - 1)
+    return {"n": n, "length_mm": round(n * p + clasp_len, 2), "parts": parts, "preview": preview,
+            "preview_gap_mm": gap, "pins": pins, "clasp": clasp["dims"], "notes": clasp["notes"]}

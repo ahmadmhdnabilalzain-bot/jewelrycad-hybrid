@@ -66,8 +66,8 @@ FINISHES = ("high_polish", "satin", "brushed", "hammered", "sandblast", "florent
 # multi-part pieces (issue #68, engine/parts.py): the rigid parts and how each joins its parent
 PART_ROLES = ("head", "body", "link", "drop", "bail", "post", "clip", "circle", "clasp")
 PART_BUILDS = ("sculpted", "engineered", "bought")  # sculpted = AI image-to-3D; engineered = code; bought = finding
-PART_SHAPES = ("bar_link", "pave_link", "drop", "pave_drop", "clip_bail", "circle")  # engineered builders
-JOINTS = ("jump_ring", "interlock", "hinge", "pin", "weld", "post", "bail")
+PART_SHAPES = ("bar_link", "pave_link", "drop", "pave_drop", "clip_bail", "circle", "cluster_link", "box_clasp")  # engineered builders
+JOINTS = ("jump_ring", "interlock", "hinge", "pin", "weld", "post", "bail", "chain")
 # findings not named in taxonomy.yaml (clasps are owned by sizing_findings/findings.csv)
 EXTRA_FINDINGS = ("clasp.lobster", "clasp.box", "clasp.spring_ring", "clasp.toggle", "clasp.hook",
                   "jump_ring", "post", "chain_station", "safety_catch")

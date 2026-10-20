@@ -133,7 +133,23 @@ def test_part_readings_are_valid_specs():
     assert any('parent' in e for e in errs) and any('joint' in e for e in errs) and any('shape' in e for e in errs), errs
 
 
+def test_hinged_line():
+    """CB23's hinged cluster links: one watertight link, repeated (never scaled) to the ordered length, every
+    hinge ≥ 0.3 between neighbours, a box clasp, the pins bought."""
+    st = [{"shape": "round", "L": 3.0, "W": 3.0, "x": 0.0, "y": 0.0},
+          {"shape": "marquise", "L": 5.0, "W": 2.5, "x": 0.0, "y": 3.7, "rot": 75},
+          {"shape": "pear", "L": 4.0, "W": 2.5, "x": 0.0, "y": -4.0, "rot": 90}]
+    link = PT.cluster_link(st, 11.0)
+    assert len(link['man'].decompose()) == 1 and link['man'].status() == m3d.Error.NoError
+    line = PT.hinged_line(link, 177.8)
+    assert abs(line['length_mm'] - 177.8) <= 11.0 / 2 + 1e-6, line['length_mm']
+    assert line['preview_gap_mm'] >= CL, line['preview_gap_mm']
+    assert line['pins']['qty'] == line['n'] - 1 and line['parts'][-1].name == 'clasp tongue'
+    assert len(link['stones']) == 3
+
+
 def main():
+    test_hinged_line()
     test_part_readings_are_valid_specs()
     test_copies()
     test_joint_rule()
