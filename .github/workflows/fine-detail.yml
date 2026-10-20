@@ -68,12 +68,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$DATA/bench" "$DATA/train" /tmp/dl
-          gh release download bench-complex-v1 -p bench_repaired_stl.zip -p bench_complex_v1.zip -p 'CB08.input.png' -p 'CB11.input.png' -p 'CB13.input.png' -D /tmp/dl
+          retry() { for i in 1 2 3 4; do "$@" && return 0; sleep $((5 * i)); done; return 1; }  # transient 5xx
+          retry gh release download bench-complex-v1 --clobber -p bench_repaired_stl.zip -p bench_complex_v1.zip -p 'CB08.input.png' -p 'CB11.input.png' -p 'CB13.input.png' -D /tmp/dl
           # photos of bench pieces the benchmark never generated (the generate stage, through the Tripo cache)
           mkdir -p "$DATA/photos" && unzip -q -o -j /tmp/dl/bench_complex_v1.zip '*CB14.*' -d "$DATA/photos" || true
           unzip -q -o /tmp/dl/bench_repaired_stl.zip 'CB08_repaired.stl' 'CB11_repaired.stl' 'CB13_repaired.stl' -d "$DATA/bench"
           cp /tmp/dl/CB*.input.png "$DATA/bench/"
-          gh release download training-data-v1 -p training_originals.zip -p training.sha256 -D /tmp/td
+          retry gh release download training-data-v1 --clobber -p training_originals.zip -p training.sha256 -D /tmp/td
           (cd /tmp/td && sha256sum -c --ignore-missing training.sha256)
           # only the named training members; the zip also holds holdout photos, which are never extracted
           unzip -Z1 /tmp/td/training_originals.zip | grep -E '(^|/)(Rg112Nf\.stl|Rg112A\.png|Stark_Ring\.jpg|dog-necklet[^/]*\.zip)$' > /tmp/members.txt

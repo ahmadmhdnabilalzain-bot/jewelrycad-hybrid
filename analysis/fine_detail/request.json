@@ -1,1 +1,1 @@
-{"stages": ["generate", "build", "calibrate"], "only": "CB13,CB14,CB08,rg112,stark", "note": "run 5: clean flatten (slab 0.01 wider than the cut), CB13 local relief, Stark line centres"}
+{"stages": ["generate", "build", "calibrate"], "only": "CB13,CB14,CB08,rg112,stark", "note": "run 6: retry downloads; CB14 relief engraving without flattening; CB08 monogram bars; clean flatten"}
