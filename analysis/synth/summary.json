@@ -1,109 +1,95 @@
 {
- "cases": 320,
+ "cases": 4,
  "totals": {
   "understand": {
-   "pass": 14,
-   "fail": 5,
+   "pass": 0,
+   "fail": 1,
    "error": 0,
-   "not_run": 301,
+   "not_run": 3,
    "not_covered": 0
   },
   "recommend": {
-   "pass": 0,
+   "pass": 4,
    "fail": 0,
    "error": 0,
-   "not_run": 320,
+   "not_run": 0,
    "not_covered": 0
   },
   "build": {
-   "pass": 273,
-   "fail": 29,
-   "error": 18,
+   "pass": 4,
+   "fail": 0,
+   "error": 0,
    "not_run": 0,
    "not_covered": 0
   },
   "repair": {
-   "pass": 293,
+   "pass": 4,
    "fail": 0,
-   "error": 9,
-   "not_run": 18,
+   "error": 0,
+   "not_run": 0,
    "not_covered": 0
   },
   "castability": {
-   "pass": 281,
-   "fail": 1,
-   "error": 20,
-   "not_run": 18,
+   "pass": 4,
+   "fail": 0,
+   "error": 0,
+   "not_run": 0,
    "not_covered": 0
   },
   "render": {
-   "pass": 287,
+   "pass": 4,
    "fail": 0,
-   "error": 15,
-   "not_run": 18,
+   "error": 0,
+   "not_run": 0,
    "not_covered": 0
   },
   "judge": {
-   "pass": 230,
-   "fail": 54,
-   "error": 18,
-   "not_run": 18,
+   "pass": 4,
+   "fail": 0,
+   "error": 0,
+   "not_run": 0,
    "not_covered": 0
   }
  },
  "blocks": {
   "engraving.groove": {
-   "cases": 44,
+   "cases": 0,
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 2,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
      "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
      "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 39,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.974,
-     "n": 39,
-     "fail": 0,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 39,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.667,
-     "n": 39,
-     "fail": 13,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
@@ -149,63 +135,63 @@
    }
   },
   "finding.bail": {
-   "cases": 30,
-   "builder": "missing",
+   "cases": 1,
+   "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 3,
+     "state": "not_run",
+     "rate": null,
+     "n": 0,
      "fail": 0,
      "error": 0
     },
     "recommend": {
-     "state": "not_covered",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "build": {
-     "state": "not_covered",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "repair": {
      "state": "pass",
-     "rate": 0.964,
-     "n": 28,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "castability": {
      "state": "pass",
-     "rate": 0.964,
-     "n": 28,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "render": {
      "state": "pass",
-     "rate": 0.964,
-     "n": 28,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.893,
-     "n": 28,
-     "fail": 2,
-     "error": 1
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
     }
    }
   },
   "finding.ear_hook": {
    "cases": 0,
-   "builder": "missing",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "not_covered",
@@ -245,613 +231,515 @@
    }
   },
   "finding.ear_post": {
-   "cases": 12,
-   "builder": "missing",
+   "cases": 1,
+   "builder": "built",
    "stages": {
     "understand": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 1,
-     "fail": 1,
-     "error": 0
-    },
-    "recommend": {
-     "state": "not_covered",
+     "state": "not_run",
      "rate": null,
      "n": 0,
      "fail": 0,
      "error": 0
     },
+    "recommend": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
     "build": {
-     "state": "not_covered",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "repair": {
      "state": "pass",
      "rate": 1.0,
-     "n": 12,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "castability": {
      "state": "pass",
      "rate": 1.0,
-     "n": 12,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 12,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.75,
-     "n": 12,
-     "fail": 3,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
      "error": 0
     }
    }
   },
   "finding.jump_ring": {
-   "cases": 28,
-   "builder": "missing",
+   "cases": 1,
+   "builder": "built",
    "stages": {
     "understand": {
-     "state": "fail",
-     "rate": 0.333,
-     "n": 3,
-     "fail": 2,
-     "error": 0
-    },
-    "recommend": {
-     "state": "not_covered",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
-    },
-    "build": {
-     "state": "not_covered",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
-    },
-    "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 27,
-     "fail": 0,
-     "error": 0
-    },
-    "castability": {
-     "state": "pass",
-     "rate": 0.963,
-     "n": 27,
-     "fail": 0,
-     "error": 1
-    },
-    "render": {
-     "state": "pass",
-     "rate": 0.963,
-     "n": 27,
-     "fail": 0,
-     "error": 1
-    },
-    "judge": {
-     "state": "partial",
-     "rate": 0.852,
-     "n": 27,
-     "fail": 2,
-     "error": 2
-    }
-   }
-  },
-  "head.bar": {
-   "cases": 27,
-   "builder": "composed",
-   "stages": {
-    "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 1,
-     "fail": 0,
-     "error": 0
-    },
-    "recommend": {
      "state": "not_run",
      "rate": null,
      "n": 0,
      "fail": 0,
      "error": 0
     },
+    "recommend": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
     "build": {
      "state": "pass",
      "rate": 1.0,
-     "n": 27,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "repair": {
      "state": "pass",
      "rate": 1.0,
-     "n": 27,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "castability": {
      "state": "pass",
      "rate": 1.0,
-     "n": 27,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 27,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "judge": {
      "state": "pass",
-     "rate": 0.963,
-     "n": 27,
-     "fail": 1,
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    }
+   }
+  },
+  "head.bar": {
+   "cases": 2,
+   "builder": "composed",
+   "stages": {
+    "understand": {
+     "state": "not_run",
+     "rate": null,
+     "n": 0,
+     "fail": 0,
+     "error": 0
+    },
+    "recommend": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
+     "error": 0
+    },
+    "build": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
+     "error": 0
+    },
+    "repair": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
+     "error": 0
+    },
+    "castability": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
+     "error": 0
+    },
+    "render": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
+     "error": 0
+    },
+    "judge": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
      "error": 0
     }
    }
   },
   "head.bezel": {
-   "cases": 62,
+   "cases": 1,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "partial",
-     "rate": 0.667,
-     "n": 3,
-     "fail": 1,
-     "error": 0
-    },
-    "recommend": {
      "state": "not_run",
      "rate": null,
      "n": 0,
      "fail": 0,
      "error": 0
     },
+    "recommend": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
     "build": {
      "state": "pass",
-     "rate": 0.984,
-     "n": 62,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "repair": {
      "state": "pass",
-     "rate": 0.984,
-     "n": 61,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "castability": {
      "state": "pass",
-     "rate": 0.984,
-     "n": 61,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "render": {
      "state": "pass",
-     "rate": 0.984,
-     "n": 61,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 1
+     "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.738,
-     "n": 61,
-     "fail": 15,
-     "error": 1
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
     }
    }
   },
   "head.channel": {
-   "cases": 11,
+   "cases": 0,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 11,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.909,
-     "n": 11,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "head.cluster": {
-   "cases": 15,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 2,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 15,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.933,
-     "n": 15,
-     "fail": 0,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "partial",
-     "rate": 0.867,
-     "n": 15,
-     "fail": 0,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "partial",
-     "rate": 0.867,
-     "n": 15,
-     "fail": 0,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.867,
-     "n": 15,
-     "fail": 0,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "head.halo": {
-   "cases": 19,
+   "cases": 0,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 1,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 19,
-     "fail": 15,
-     "error": 4
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.933,
-     "n": 15,
-     "fail": 0,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "partial",
-     "rate": 0.667,
-     "n": 15,
-     "fail": 0,
-     "error": 5
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "partial",
-     "rate": 0.867,
-     "n": 15,
-     "fail": 0,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "fail",
-     "rate": 0.533,
-     "n": 15,
-     "fail": 2,
-     "error": 5
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "head.prong": {
-   "cases": 60,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 4,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 0.95,
-     "n": 60,
-     "fail": 1,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 0.983,
-     "n": 58,
-     "fail": 0,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.966,
-     "n": 58,
-     "fail": 1,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 0.983,
-     "n": 58,
-     "fail": 0,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.81,
-     "n": 58,
-     "fail": 10,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "head.signet": {
-   "cases": 37,
+   "cases": 0,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "fail",
-     "rate": 0.5,
-     "n": 2,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "partial",
-     "rate": 0.757,
-     "n": 37,
-     "fail": 0,
-     "error": 9
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.929,
-     "n": 28,
-     "fail": 0,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "partial",
-     "rate": 0.75,
-     "n": 28,
-     "fail": 0,
-     "error": 7
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "partial",
-     "rate": 0.821,
-     "n": 28,
-     "fail": 0,
-     "error": 5
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.75,
-     "n": 28,
-     "fail": 2,
-     "error": 5
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "head.tension": {
-   "cases": 14,
+   "cases": 0,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 14,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 14,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 14,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 14,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 14,
-     "fail": 14,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "lattice.grid": {
-   "cases": 26,
+   "cases": 0,
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 1,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
      "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
      "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 26,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 26,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 26,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "pass",
-     "rate": 0.962,
-     "n": 26,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "link.chain_clasp": {
    "cases": 0,
-   "builder": "missing",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "not_covered",
@@ -892,7 +780,7 @@
   },
   "link.hinge": {
    "cases": 0,
-   "builder": "missing",
+   "builder": "built",
    "stages": {
     "understand": {
      "state": "not_covered",
@@ -932,117 +820,48 @@
    }
   },
   "openwork.pierced": {
-   "cases": 26,
+   "cases": 0,
    "builder": "missing",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 2,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
      "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
      "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 26,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 26,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 26,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.923,
-     "n": 26,
-     "fail": 2,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "pave.cylindrical": {
-   "cases": 23,
-   "builder": "built",
-   "stages": {
-    "understand": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 2,
-     "fail": 2,
-     "error": 0
-    },
-    "recommend": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
-    },
-    "build": {
-     "state": "fail",
-     "rate": 0.391,
-     "n": 23,
-     "fail": 5,
-     "error": 9
-    },
-    "repair": {
-     "state": "fail",
-     "rate": 0.5,
-     "n": 14,
-     "fail": 0,
-     "error": 7
-    },
-    "castability": {
-     "state": "fail",
-     "rate": 0.357,
-     "n": 14,
-     "fail": 0,
-     "error": 9
-    },
-    "render": {
-     "state": "fail",
-     "rate": 0.357,
-     "n": 14,
-     "fail": 0,
-     "error": 9
-    },
-    "judge": {
-     "state": "fail",
-     "rate": 0.214,
-     "n": 14,
-     "fail": 2,
-     "error": 9
-    }
-   }
-  },
-  "pave.flat": {
-   "cases": 17,
+   "cases": 1,
    "builder": "built",
    "stages": {
     "understand": {
@@ -1053,46 +872,87 @@
      "error": 0
     },
     "recommend": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "build": {
-     "state": "fail",
-     "rate": 0.471,
-     "n": 17,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 9
+     "error": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.75,
-     "n": 8,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 2
+     "error": 0
     },
     "castability": {
-     "state": "fail",
-     "rate": 0.125,
-     "n": 8,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 7
+     "error": 0
     },
     "render": {
-     "state": "fail",
-     "rate": 0.375,
-     "n": 8,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 5
+     "error": 0
     },
     "judge": {
-     "state": "fail",
-     "rate": 0.375,
-     "n": 8,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 5
+     "error": 0
+    }
+   }
+  },
+  "pave.flat": {
+   "cases": 0,
+   "builder": "built",
+   "stages": {
+    "understand": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "recommend": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "build": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "repair": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "castability": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "render": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "judge": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
@@ -1138,332 +998,304 @@
    }
   },
   "piece.bangle": {
-   "cases": 14,
+   "cases": 0,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 1,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 14,
-     "fail": 13,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.769,
-     "n": 13,
-     "fail": 0,
-     "error": 3
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "partial",
-     "rate": 0.692,
-     "n": 13,
-     "fail": 0,
-     "error": 4
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "partial",
-     "rate": 0.692,
-     "n": 13,
-     "fail": 0,
-     "error": 4
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 13,
-     "fail": 9,
-     "error": 4
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "piece.earring_stud": {
-   "cases": 12,
+   "cases": 1,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "fail",
-     "rate": 0.0,
-     "n": 1,
-     "fail": 1,
-     "error": 0
-    },
-    "recommend": {
      "state": "not_run",
      "rate": null,
      "n": 0,
      "fail": 0,
      "error": 0
     },
+    "recommend": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
     "build": {
-     "state": "partial",
-     "rate": 0.833,
-     "n": 12,
-     "fail": 2,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
      "error": 0
     },
     "repair": {
      "state": "pass",
      "rate": 1.0,
-     "n": 12,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "castability": {
      "state": "pass",
      "rate": 1.0,
-     "n": 12,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 12,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.75,
-     "n": 12,
-     "fail": 3,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
      "error": 0
     }
    }
   },
   "piece.pendant": {
-   "cases": 58,
+   "cases": 2,
    "builder": "composed",
    "stages": {
     "understand": {
-     "state": "partial",
-     "rate": 0.667,
-     "n": 6,
-     "fail": 2,
-     "error": 0
-    },
-    "recommend": {
      "state": "not_run",
      "rate": null,
      "n": 0,
      "fail": 0,
      "error": 0
     },
-    "build": {
-     "state": "partial",
-     "rate": 0.862,
-     "n": 58,
-     "fail": 5,
-     "error": 3
-    },
-    "repair": {
-     "state": "pass",
-     "rate": 0.982,
-     "n": 55,
-     "fail": 0,
-     "error": 1
-    },
-    "castability": {
-     "state": "pass",
-     "rate": 0.964,
-     "n": 55,
-     "fail": 0,
-     "error": 2
-    },
-    "render": {
-     "state": "pass",
-     "rate": 0.964,
-     "n": 55,
-     "fail": 0,
-     "error": 2
-    },
-    "judge": {
-     "state": "partial",
-     "rate": 0.873,
-     "n": 55,
-     "fail": 4,
-     "error": 3
-    }
-   }
-  },
-  "piece.ring": {
-   "cases": 236,
-   "builder": "built",
-   "stages": {
-    "understand": {
-     "state": "partial",
-     "rate": 0.818,
-     "n": 11,
-     "fail": 2,
-     "error": 0
-    },
     "recommend": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
-    },
-    "build": {
-     "state": "partial",
-     "rate": 0.903,
-     "n": 236,
-     "fail": 9,
-     "error": 14
-    },
-    "repair": {
-     "state": "pass",
-     "rate": 0.977,
-     "n": 222,
-     "fail": 0,
-     "error": 5
-    },
-    "castability": {
-     "state": "partial",
-     "rate": 0.932,
-     "n": 222,
-     "fail": 1,
-     "error": 14
-    },
-    "render": {
-     "state": "pass",
-     "rate": 0.959,
-     "n": 222,
-     "fail": 0,
-     "error": 9
-    },
-    "judge": {
-     "state": "partial",
-     "rate": 0.779,
-     "n": 222,
-     "fail": 38,
-     "error": 11
-    }
-   }
-  },
-  "sculpted.organic": {
-   "cases": 54,
-   "builder": "ai_form",
-   "stages": {
-    "understand": {
      "state": "pass",
      "rate": 1.0,
      "n": 2,
      "fail": 0,
      "error": 0
     },
-    "recommend": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
-    },
     "build": {
      "state": "pass",
-     "rate": 0.981,
-     "n": 54,
-     "fail": 1,
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
      "error": 0
     },
     "repair": {
      "state": "pass",
      "rate": 1.0,
-     "n": 54,
+     "n": 2,
      "fail": 0,
      "error": 0
     },
     "castability": {
      "state": "pass",
-     "rate": 0.981,
-     "n": 54,
-     "fail": 1,
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
      "error": 0
     },
     "render": {
      "state": "pass",
      "rate": 1.0,
-     "n": 54,
+     "n": 2,
      "fail": 0,
      "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.87,
-     "n": 54,
-     "fail": 7,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 2,
+     "fail": 0,
      "error": 0
     }
    }
   },
-  "shank.classic": {
-   "cases": 86,
+  "piece.ring": {
+   "cases": 1,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "partial",
-     "rate": 0.8,
-     "n": 5,
+     "state": "fail",
+     "rate": 0.0,
+     "n": 1,
      "fail": 1,
      "error": 0
     },
     "recommend": {
-     "state": "not_run",
-     "rate": null,
-     "n": 0,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
      "error": 0
     },
     "build": {
-     "state": "partial",
-     "rate": 0.895,
-     "n": 86,
-     "fail": 3,
-     "error": 6
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
     },
     "repair": {
      "state": "pass",
-     "rate": 0.975,
-     "n": 80,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 2
+     "error": 0
     },
     "castability": {
-     "state": "partial",
-     "rate": 0.938,
-     "n": 80,
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 5
+     "error": 0
     },
     "render": {
      "state": "pass",
-     "rate": 0.963,
-     "n": 80,
+     "rate": 1.0,
+     "n": 1,
      "fail": 0,
-     "error": 3
+     "error": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.812,
-     "n": 80,
-     "fail": 12,
-     "error": 3
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    }
+   }
+  },
+  "sculpted.organic": {
+   "cases": 0,
+   "builder": "ai_form",
+   "stages": {
+    "understand": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "recommend": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "build": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "repair": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "castability": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "render": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    },
+    "judge": {
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
+    }
+   }
+  },
+  "shank.classic": {
+   "cases": 1,
+   "builder": "built",
+   "stages": {
+    "understand": {
+     "state": "fail",
+     "rate": 0.0,
+     "n": 1,
+     "fail": 1,
+     "error": 0
+    },
+    "recommend": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
+    "build": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
+    "repair": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
+    "castability": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
+    "render": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
+    },
+    "judge": {
+     "state": "pass",
+     "rate": 1.0,
+     "n": 1,
+     "fail": 0,
+     "error": 0
     }
    }
   },
@@ -1509,112 +1341,84 @@
    }
   },
   "shank.openwork": {
-   "cases": 12,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 1,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 12,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 12,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 12,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 12,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.833,
-     "n": 12,
-     "fail": 2,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "shank.resize": {
-   "cases": 49,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 2,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "partial",
-     "rate": 0.918,
-     "n": 49,
-     "fail": 4,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 49,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.959,
-     "n": 49,
-     "fail": 1,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 49,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.857,
-     "n": 49,
-     "fail": 7,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
@@ -1660,112 +1464,84 @@
    }
   },
   "shank.tapered": {
-   "cases": 57,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 1,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 0.982,
-     "n": 57,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 57,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.965,
-     "n": 57,
-     "fail": 0,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 0.982,
-     "n": 57,
-     "fail": 0,
-     "error": 1
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.684,
-     "n": 57,
-     "fail": 16,
-     "error": 2
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
   "shank.thin": {
-   "cases": 20,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 1,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "pass",
-     "rate": 0.95,
-     "n": 20,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 20,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "pass",
-     "rate": 0.95,
-     "n": 20,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 20,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "pass",
-     "rate": 1.0,
-     "n": 20,
-     "fail": 0,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
@@ -1811,57 +1587,43 @@
    }
   },
   "shank.wide": {
-   "cases": 61,
+   "cases": 0,
    "builder": "built",
    "stages": {
     "understand": {
-     "state": "partial",
-     "rate": 0.667,
-     "n": 3,
-     "fail": 1,
-     "error": 0
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "recommend": {
-     "state": "not_run",
+     "state": "not_covered",
      "rate": null,
-     "n": 0,
-     "fail": 0,
-     "error": 0
+     "n": 0
     },
     "build": {
-     "state": "partial",
-     "rate": 0.803,
-     "n": 61,
-     "fail": 4,
-     "error": 8
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "repair": {
-     "state": "partial",
-     "rate": 0.943,
-     "n": 53,
-     "fail": 0,
-     "error": 3
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "castability": {
-     "state": "partial",
-     "rate": 0.868,
-     "n": 53,
-     "fail": 0,
-     "error": 7
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "render": {
-     "state": "partial",
-     "rate": 0.906,
-     "n": 53,
-     "fail": 0,
-     "error": 5
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     },
     "judge": {
-     "state": "partial",
-     "rate": 0.736,
-     "n": 53,
-     "fail": 8,
-     "error": 6
+     "state": "not_covered",
+     "rate": null,
+     "n": 0
     }
    }
   },
@@ -1907,6 +1669,6 @@
    }
   }
  },
- "pairs_covered": 140,
+ "pairs_covered": 11,
  "pairs_total": 140
 }
