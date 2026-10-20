@@ -50,7 +50,7 @@ the current one, so a re-run or a change request makes older runs harmless.
 ```json
 {
   "job_id": "…", "stage": "build", "attempt": 3,
-  "status": "running",                        // running | done | failed
+  "status": "running",                        // running | done | failed | needs_attention
   "progress": 0.4,                            // 0..1, optional
   "step": "Adding stone holders",             // plain language, shown to the customer (≤ 140 chars)
   "message": "…",                             // failed only: shown to the customer, keep it plain
@@ -59,7 +59,15 @@ the current one, so a re-run or a change request makes older runs harmless.
 }
 ```
 
-- Send `running` callbacks as often as useful (each pipeline step). Send exactly one `done` or `failed`.
+- Send `running` callbacks as often as useful (each pipeline step). Send exactly one `done`, `failed` or
+  `needs_attention`.
+- **`needs_attention`** (ledger #49, `engine/retry.py callback_body`): the engine verified its own result
+  (`engine/verify.py`: design match, castability, ring ID, weight, stone seats, watertight, render quality) and it
+  did not pass, even after its automatic retries. It carries no `files`; the app keeps no deliverables, never asks
+  for payment and shows `message` plus `result.needs_attention.reasons` (plain language). Shape:
+  `{"status": "needs_attention", "message": "…You haven't been charged.", "result": {"needs_attention":
+  {"reasons": ["the 3D model didn't match your photo closely enough"], "attempts": 4}}}`.
+  A `done` build whose `checks.castable` is `false` is treated the same way.
 - `files[].name`: `[A-Za-z0-9._-]`, max 120 chars. Each file gives either `url` or `data_base64` (small files
   only; the callback body must stay under 4 MB).
 - `url`: any https URL the app can `GET`. For **release assets** of this (private) repo, use the API asset
