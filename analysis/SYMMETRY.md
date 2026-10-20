@@ -54,10 +54,62 @@ Each designer file is measured in four ways:
 - **bumps:** independent smooth bumps on each side, in the JSON
 
 The readings come from `analysis/understanding/readings_r2.json`; `—` marks a file with no decoded pair.
-Generate the table with:
-`uv run python tools/symmetry_calibration.py --summarise analysis/symmetry/calibration.json`.
+The 27 photo-read files were re-run with the harm guard (workflow run 39470537314,
+`analysis/symmetry/calibration_guard.json`, list in `analysis/symmetry/rerun.txt`). That run adds the lost surface and
+the bodies, for the file itself and for its lopsided copy. Those rows replace the sweep rows for the same file. `Job`
+and the lopsided `guard` column apply the *current* limits to the stored numbers (`guard_ok`). Generate the table with:
+`uv run python tools/symmetry_calibration.py --summarise analysis/symmetry/calibration.json analysis/symmetry/calibration_guard.json`.
 
-TABLE
+| File | Reading | Match | Surface score | Moves (mm) | Volume | Lost surface | Job | Castability before → after | Lopsided: mean before → after (mm) | Lopsided: volume, lost, guard |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 01.stl | mirror | 1.000 | 1.000 | 0.001 | -0.0% | 0.0% | average | warn → warn | 0.1192 → 0.0076 | -0.8%, 0.0%, ok |
+| 011.stl | — | 0.959 | 0.589 | 0.2706 | -66.7% | — | no: gate | warn → fail | 0.0963 → 0.2952 | — |
+| 02.stl | — | 1.000 | 1.000 | 0.0045 | -0.1% | — | no: gate | warn → warn | 0.1114 → 0.0877 | — |
+| 03.stl | none | 0.933 | 0.444 | 0.2596 | -14.0% | 15.2% | no: gate | warn → warn | 0.1202 → 0.258 | -13.8%, 14.5%, refused |
+| 1.stl | mirror | 1.000 | 1.000 | 0.0155 | +0.3% | 0.0% | average | warn → warn | 0.0762 → 0.0659 | -44.7%, 0.0%, refused |
+| 12#10010P.stl | mirror | 0.916 | 0.884 | 0.0871 | -10.0% | 9.2% | no: guard | warn → warn | 0.0789 → 0.1514 | -22.9%, 9.6%, refused |
+| 122.stl | mirror | 0.642 | 0.477 | 0.4833 | -49.6% | 27.2% | no: gate | pass → warn | 0.0998 → 0.4175 | -50.6%, 29.2%, refused |
+| 122_with_casting_supports,_printing_supports.stl | — | 0.888 | 0.566 | 0.2665 | -47.1% | — | no: gate | warn → warn | 0.0916 → 0.2771 | — |
+| 1_(154).stl | none | 0.807 | 0.674 | 0.1179 | -13.6% | 11.9% | no: gate | pass → pass | 0.1159 → 0.1445 | -17.9%, 13.9%, refused |
+| 1_(154)_(1).stl | — | 0.807 | 0.674 | 0.1179 | -13.6% | — | no: gate | pass → pass | 0.1159 → 0.1445 | — |
+| 1_(158).stl | none | 0.869 | 0.278 | 0.4084 | -44.9% | 36.3% | no: gate | warn → warn | 0.1117 → 0.4384 | -45.9%, 40.4%, refused |
+| 1_(168).stl | mirror | 1.000 | 1.000 | 0.0152 | -0.4% | 0.0% | average | warn → warn | 0.1088 → 0.0305 | -4.3%, 0.0%, ok |
+| 1_(173).stl | none | 1.000 | 0.844 | 0.0801 | -9.7% | 7.6% | no: gate | pass → pass | 0.1186 → 0.1018 | -13.6%, 6.7%, refused |
+| 1_(180).stl | mirror | 1.000 | 1.000 | 0.0039 | -0.1% | 0.0% | average | warn → warn | 0.1122 → 0.0431 | -2.2%, 0.0%, ok |
+| 1_(188).stl | none | 0.857 | 0.739 | 0.1573 | -21.5% | 15.3% | no: gate | warn → warn | 0.12 → 0.1404 | -17.8%, 13.6%, refused |
+| 1_(190).stl | none | 0.794 | 0.323 | 0.149 | -22.5% | 12.2% | no: gate | warn → pass | 0.1214 → 0.171 | -25.2%, 11.4%, refused |
+| 1_(193).stl | none | 0.936 | 0.691 | 0.0939 | -13.4% | 7.8% | no: gate | warn → warn | 0.1164 → 0.1319 | -17.3%, 7.9%, refused |
+| 1_(230).stl | mirror | 0.963 | 0.681 | 0.0809 | -8.1% | 4.2% | no: guard | pass → warn | 0.1175 → 0.13 | -12.0%, 5.8%, refused |
+| 1_KOCANLi.stl | — | 0.952 | 0.643 | 0.444 | -42.7% | — | no: gate | warn → fail | 0.0986 → 0.4263 | — |
+| 20.stl | — | 1.000 | 0.957 | 0.0398 | -5.8% | — | no: gate | warn → warn | 0.068 → 0.0589 | — |
+| 3alola-earning1-without.stl | — | 1.000 | 0.650 | 0.1589 | -3.0% | — | no: gate | warn → warn | 0.1133 → 0.1655 | — |
+| 3alola-earning1.stl | — | 1.000 | 0.694 | 0.1565 | -2.6% | — | no: gate | warn → warn | 0.0779 → 0.1673 | — |
+| 50.stl | — | 1.000 | 1.000 | 0.0112 | -0.8% | — | no: gate | warn → warn | 0.092 → 0.0504 | — |
+| 51.stl | — | 0.994 | 0.981 | 0.0592 | -6.1% | — | no: gate | warn → warn | 0.0805 → 0.0885 | — |
+| 5_(7).stl | — | 1.000 | 0.998 | 0.0126 | -1.7% | — | no: gate | warn → warn | 0.0815 → 0.0595 | — |
+| 91.stl | — | 1.000 | 1.000 | 0.0979 | -13.4% | — | no: gate | warn → warn | 0.0558 → 0.1196 | — |
+| ADCAD-323.stl | mirror | 1.000 | 1.000 | 0.001 | -0.0% | 0.0% | average | warn → warn | 0.1095 → 0.0414 | -1.7%, 0.0%, ok |
+| EE1.stl | — | 1.000 | 0.999 | 0.0328 | -3.5% | — | no: gate | warn → warn | 0.0674 → 0.0644 | — |
+| EE2.stl | — | 1.000 | 0.999 | 0.0324 | -3.4% | — | no: gate | warn → warn | 0.0668 → 0.0636 | — |
+| Five-Stone_Bar_Ring_-_Ready_for_printable_-_3D_Model.stl | mirror | 1.000 | 0.977 | 0.005 | -0.1% | 0.0% | average | warn → warn | 0.1158 → 0.019 | -1.6%, 0.0%, ok |
+| GLBR-0013.stl | none | 1.000 | 0.971 | 0.093 | -14.0% | 0.4% | no: gate | warn → warn | 0.04 → 0.1012 | -13.7%, 0.5%, refused |
+| GLBR-0020.stl | none | 1.000 | 0.936 | 0.0459 | -7.8% | 0.0% | no: gate | pass → warn | 0.0355 → 0.0583 | -11.5%, 0.0%, refused |
+| GLBR-0031.stl | polar | 0.997 | 0.879 | 0.2244 | -33.2% | 3.1% | no: gate | warn → warn | 0.0604 → 0.2711 | -38.2%, 5.8%, refused |
+| GPD-0006.stl | mirror | 1.000 | 1.000 | 0.0008 | -0.2% | 0.0% | average | warn → warn | 0.096 → 0.0666 | -3.2%, 0.9%, ok |
+| Rg112Nf.stl | none | 1.000 | 0.921 | 0.0117 | +0.2% | 0.0% | no: gate | warn → warn | 0.1161 → 0.0755 | +0.0%, 0.5%, ok |
+| Ring008A1.stl | mirror | 1.000 | 1.000 | 0.0041 | -0.2% | 0.0% | average | warn → warn | 0.1091 → 0.0632 | -5.2%, 0.0%, ok |
+| Ring021.stl | mirror | 1.000 | 1.000 | 0.0057 | -0.0% | 0.0% | average | warn → pass | 0.1206 → 0.0504 | -1.0%, 0.0%, ok |
+| Ring_StarkHouse_175.stl | — | 1.000 | 0.988 | 0.0047 | -0.0% | — | no: gate | warn → warn | 0.1054 → 0.0393 | — |
+| Ring_StarkHouse_185.stl | — | 1.000 | 0.988 | 0.005 | -0.0% | — | no: gate | warn → warn | 0.1062 → 0.0343 | — |
+| Ring_StarkHouse_195.stl | mirror | 1.000 | 0.989 | 0.0055 | -0.1% | 0.0% | average | warn → warn | 0.1062 → 0.0468 | -0.4%, 0.0%, ok |
+| Ring_StarkHouse_205.stl | — | 1.000 | 0.988 | 0.0055 | -0.1% | — | no: gate | warn → warn | 0.1067 → 0.0546 | — |
+| Ring_StarkHouse_215.stl | — | 1.000 | 0.987 | 0.0055 | -0.0% | — | no: gate | warn → warn | 0.1068 → 0.0328 | — |
+| STL....stl | — | 0.865 | 0.506 | 0.2827 | -39.0% | — | no: gate | warn → warn | 0.1034 → 0.294 | — |
+| TAKIM_6.stl | — | 1.000 | 1.000 | 0.0422 | -9.9% | — | no: gate | warn → warn | 0.0927 → 1.5443 | — |
+| TAKIM_6_R.stl | — | 0.921 | 0.535 | 0.2864 | -52.0% | — | no: gate | warn → fail | 0.0835 → 0.2856 | — |
+| a1.stl | mirror | 0.723 | 0.393 | 0.3925 | -45.2% | 40.6% | no: gate | warn → warn | 0.1019 → 0.3872 | -46.3%, 39.9%, refused |
+| dragon.stl | mirror | 1.000 | 0.964 | 0.0694 | +0.6% | 1.4% | no: guard | warn → warn | 0.0836 → 0.0649 | -7.2%, 0.2%, refused |
+| drnGNf.stl | polar | 1.000 | 0.950 | 0.0212 | -1.0% | 0.1% | no: gate | warn → pass | 0.1 → 0.0389 | -3.1%, 0.8%, ok |
 
 ## What the numbers say
 - **The mirror match alone does not separate the designs.** Asymmetric designer files reach match 0.93 (the
@@ -77,7 +129,15 @@ TABLE
     rg180 and Ring021 keep match 1.00 (`analysis/symmetry/lopsided_subset.json`).
 - **The guard's limits come from the same subset.**
   - Straightening a lopsided mirror ring changes the volume by −1.0 % (Ring021), −2.2 % (rg180) and −4.3 % (rg168),
-    and erases at most 0.04 % of the surface.
+    and erases at most 0.04 % of the surface. The full guard re-run over every photo-read file confirms this:
+    the lopsided copies of all 11 averaged mirror designs fall between −0.4 % (stark) and −5.2 % (Ring008A1) in
+    volume, and lose at most 0.9 % of the surface (GPD-0006, a 12 mm pendant). Two exceptions are refused, both
+    correctly: the sunflower `1.stl`, whose thin petals break apart under a 0.12 mm thinning (the average has 35
+    bodies), and the dragon, whose own average already erases 1.4 % of its sculpted surface.
+  - **The margins are narrow.** The lowest harmful volume change (−8.1 %, rg230) sits only 2.9 points above the
+    largest safe one (−5.2 %), and the 0.9 % lost surface sits just under the 1 % limit. The two harmful files the
+    gate lets through (rg230, 12#10010P) trip both the volume and the lost-surface limit. The dragon trips only
+    the lost surface (1.4 %), so that limit alone decides it.
   - Erasing unmatched motifs changes it by −8 % or more (rg230 −8.1 %, rg173 −9.7 %, 12#10010P −10 %, rg193 −13 %)
     and erases ≥ 7.6 % of the surface (H6 13 %).
   - So the limits are volume ≤ 6 % and lost surface ≤ 1 % (H1, averaged, loses 0.8 %). A first limit of 2 % would

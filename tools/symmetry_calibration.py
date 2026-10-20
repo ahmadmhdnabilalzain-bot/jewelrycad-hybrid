@@ -157,6 +157,15 @@ def readings():
     return {k: v.get('spec', v).get('symmetry') for k, v in json.loads(path.read_text())['readings'].items()}
 
 
+def guard_ok(h, watertight=True):
+    """symmetry.harm's verdict under the current limits (rows keep the raw numbers; the limits may have moved since)."""
+    if 'lost_frac' not in h:
+        return abs(h['volume_change']) <= symmetry.MAX_VOLUME_CHANGE
+    b = h.get('bodies') or [1, 1]
+    return bool(abs(h['volume_change']) <= symmetry.MAX_VOLUME_CHANGE and h['lost_frac'] <= symmetry.MAX_LOST
+                and b[1] <= b[0] and watertight)
+
+
 def summarise(paths):
     """Markdown table of calibration rows (designer + Tripo), joined with the photo readings. `Job` = what the job
     does: average only when the gate (reading `mirror`, match ≥ THRESHOLD) and the guard (symmetry.harm) both pass."""
@@ -177,13 +186,13 @@ def summarise(paths):
         s_, k = r.get('self') or {}, (r.get('known_answer') or {}).get('lopsided', {})
         h = s_.get('harm') or r.get('harm') or {}
         vol = h.get('volume_change', s_.get('volume_change', r.get('volume_change')))
-        ok = h['ok'] if 'ok' in h else (vol is not None and abs(vol) <= symmetry.MAX_VOLUME_CHANGE)
+        ok = vol is not None and guard_ok({**h, 'volume_change': vol}, s_.get('watertight', True))
         gate = bool(reading) and symmetry.should_symmetrize(reading, plane['match'])
         job = 'average' if gate and ok else ('no: guard' if gate else 'no: gate')
         moved = s_.get('moved_mm', (r.get('gate') or {}).get('moved_mm', r.get('would_move_mm')))
         kh = k.get('harm') or {}
         lop = (f"{k['before_mean_mm']} → {k['after_mean_mm']}" if k else '—')
-        lop_h = (f"{kh['volume_change']:+.1%}, {kh['lost_frac']:.1%}, {'ok' if kh['ok'] else 'refused'}" if kh else '—')
+        lop_h = (f"{kh['volume_change']:+.1%}, {kh['lost_frac']:.1%}, {'ok' if guard_ok(kh, k.get('watertight', True)) else 'refused'}" if kh else '—')
         lost = f"{h['lost_frac']:.1%}" if 'lost_frac' in h else '—'
         out.append(f"| {name}{' (Tripo)' if r.get('tripo') else ''} | {reading or '—'} | {plane['match']:.3f} | "
                    f"{plane['score']:.3f} | {moved} | {vol:+.1%} | {lost} | {job} | "
