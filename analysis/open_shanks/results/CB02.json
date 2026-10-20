@@ -1,0 +1,218 @@
+{
+ "piece": "CB02",
+ "category": "ring",
+ "faces": 241598,
+ "id_mm": 15.6372,
+ "us": 4.93,
+ "family": "bypass",
+ "gap_deg": 0.0,
+ "overlap_deg": 128.0,
+ "sectors": [
+  [
+   330.0,
+   60.0
+  ]
+ ],
+ "section_t": 2.618,
+ "gap_mm": 3.1206638428777067,
+ "manifold_in": true,
+ "bodies_in": 1,
+ "aspect": 1.0,
+ "cast_in": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "pass",
+   "flow": "fail",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "fail_reasons": {
+   "flow": [
+    "22 masses need their own feeder (0 severe)",
+    "29 abrupt thick-to-thin steps",
+    "one part needs 22 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+   ]
+  },
+  "seconds": 17.8
+ },
+ "sizes": [
+  {
+   "size": "US 5",
+   "target": 15.694,
+   "measured": 15.6973,
+   "err": 0.0033,
+   "family": "bypass",
+   "mode": "offset",
+   "rigid_vertices": 43235,
+   "rigid_err_mm": 2.740863092043355e-16,
+   "lifts": [
+    0.028
+   ],
+   "gap_before": 3.1206638428777067,
+   "gap_after": 3.1604959743433483,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     15.694,
+     15.6973
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "pass",
+     "flow": "fail",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {
+     "flow": [
+      "23 masses need their own feeder (0 severe)",
+      "21 abrupt thick-to-thin steps",
+      "one part needs 23 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+     ]
+    },
+    "seconds": 16.5
+   },
+   "seconds": 30.3
+  },
+  {
+   "size": "US 7",
+   "target": 17.3196,
+   "measured": 17.3221,
+   "err": 0.0025,
+   "family": "bypass",
+   "mode": "offset",
+   "rigid_vertices": 43235,
+   "rigid_err_mm": 7.771561172376096e-16,
+   "lifts": [
+    0.841
+   ],
+   "gap_before": 3.1206638428777067,
+   "gap_after": 3.1646256471735246,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     17.3196,
+     17.3221
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "pass",
+     "flow": "fail",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {
+     "flow": [
+      "18 masses need their own feeder (0 severe)",
+      "27 abrupt thick-to-thin steps",
+      "one part needs 23 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+     ]
+    },
+    "seconds": 19.8
+   },
+   "seconds": 33.2
+  },
+  {
+   "size": "US 9",
+   "target": 18.9452,
+   "measured": 18.9451,
+   "err": -0.0001,
+   "family": "bypass",
+   "mode": "offset",
+   "rigid_vertices": 43235,
+   "rigid_err_mm": 6.661338147750939e-16,
+   "lifts": [
+    1.654
+   ],
+   "gap_before": 3.1206638428777067,
+   "gap_after": 3.1452272753071866,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     18.9452,
+     18.9451
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "pass",
+     "flow": "fail",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {
+     "flow": [
+      "22 masses need their own feeder (0 severe)",
+      "37 abrupt thick-to-thin steps",
+      "one part needs 22 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+     ]
+    },
+    "seconds": 20.0
+   },
+   "seconds": 32.5
+  },
+  {
+   "size": "US 12",
+   "target": 21.3836,
+   "measured": 21.384,
+   "err": 0.0004,
+   "family": "bypass",
+   "mode": "offset",
+   "rigid_vertices": 43235,
+   "rigid_err_mm": 4.440892098500626e-16,
+   "lifts": [
+    2.96
+   ],
+   "gap_before": 3.1206638428777067,
+   "gap_after": 3.1778812395284612,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     21.3836,
+     21.3772
+    ],
+    [
+     21.39,
+     21.384
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "fail",
+    "checks": {
+     "thickness": "pass",
+     "flow": "fail",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {
+     "flow": [
+      "22 masses need their own feeder (0 severe)",
+      "40 abrupt thick-to-thin steps",
+      "one part needs 24 hot-spot feeders, more than any proven file (most proven: dragon 19)"
+     ]
+    },
+    "seconds": 18.2
+   },
+   "seconds": 43.7
+  }
+ ],
+ "seconds": 162.6
+}
