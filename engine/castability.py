@@ -727,6 +727,11 @@ def cell_graph(F, g, cell=0.3):
     G_len = coo_matrix((length, (ci, cj)), shape=(nc, nc)).tocsr()
     G_len = G_len.maximum(G_len.T).tocsr()
     ncomp, comp = connected_components(G_len, directed=False)
+    # smooth the modulus over ≈ 1 mm (3 area-weighted neighbour passes): the rod/plate class can flicker from
+    # cell to cell along a frame, which would otherwise read as a chain of necks
+    adj = (G_len > 0).astype(float)
+    for _ in range(3):
+        Mc = (adj @ (Mc * Ac) + Mc * Ac) / (adj @ Ac + Ac)
     return {'cid': cid, 'Tc': Tc, 'Mc': Mc, 'Kc': Kc, 'Pc': Pc, 'Ac': Ac, 'Vc': Vc, 'Lc': Lc, 'ci': ci, 'cj': cj, 'length': length,
             'G_len': G_len, 'comp': comp, 'ncomp': ncomp, 'cell': cell}
 
@@ -833,6 +838,8 @@ def check_flow(F, g, ring=None, max_hot_sprues=12):
                                    'porosity_risk': bool(np.sum(Ac[mass] * Mc[mass]) >= MASS_MIN_MM3)})
             fed[newly] = True
             fed[s] = True
+            if hot and float(np.sum(Ac[newly] * Mc[newly])) < MASS_MIN_MM3:
+                continue                            # a bead or knob: too small to need its own feeder
             hot.append(s)
             hot_b = hot_b + [b] if len(hot) > 1 else [b]
             if len(hot) > 40:
@@ -1036,36 +1043,79 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000):
     return rep, F
 
 
-def heatmap(F, path, title='', tmin=0.15, tmax=1.5, max_pts=350_000):
-    """Thickness heatmap from three orthographic views; marks thin patches (x) and suggested sprues (o)."""
+def _splat(P, N, S, val, axes, view, px, lo, shape):
+    """z-buffered, shaded splat render of front-facing samples. Returns (rgb-index image of values, shade)."""
+    a, b = axes
+    front = N @ view < -0.05
+    p, n, s_, v = P[front], N[front], S[front], val[front]
+    depth = p @ view
+    o = np.argsort(-depth)                      # far first, near last → near wins
+    p, n, s_, v = p[o], n[o], s_[o], v[o]
+    ij = np.floor((p[:, [a, b]] - lo) / px).astype(int)
+    img = np.full(shape, np.nan)
+    shade = np.zeros(shape)
+    sh = 0.35 + 0.65 * np.abs(n @ view)
+    rad = np.clip(np.ceil(0.8 * s_ / px).astype(int), 0, 6)
+    for r in range(0, rad.max() + 1):
+        m = rad >= r
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                if max(abs(dx), abs(dy)) != r:
+                    continue
+                x, y = ij[m, 0] + dx, ij[m, 1] + dy
+                ok = (x >= 0) & (y >= 0) & (x < shape[1]) & (y < shape[0])
+                # only fill pixels a nearer sample has not claimed at a smaller radius
+                fill = ok.copy()
+                if r:
+                    fill[ok] = np.isnan(img[y[ok], x[ok]])
+                img[y[fill], x[fill]] = v[m][fill]
+                shade[y[fill], x[fill]] = sh[m][fill]
+    return img, shade
+
+
+def heatmap(F, path, title="", tmin=0.15, tmax=1.5, width_px=700):
+    """Thickness heatmap in three orthographic views (shaded, z-buffered); marks thin patches (x) and
+    suggested sprues (o)."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     rep = F['report']
-    P, T = F['P'], F['T']
-    rng = np.random.default_rng(0)
-    sel = rng.choice(len(P), size=min(len(P), max_pts), replace=False)
-    p, t = P[sel], T[sel]
-    fig, axs = plt.subplots(1, 3, figsize=(16, 6), constrained_layout=True)
-    views = [((0, 1), 2, 'top (x-y)'), ((0, 2), 1, 'front (x-z)'), ((1, 2), 0, 'side (y-z)')]
+    P, N, S, T = F['P'], F['N'], F['S'], F['T']
     cmap = plt.get_cmap('turbo_r')
-    for ax, ((a, b), dep, name) in zip(axs, views):
-        o = np.argsort(p[:, dep])
-        sc = ax.scatter(p[o, a], p[o, b], c=np.clip(t[o], tmin, tmax), cmap=cmap, vmin=tmin, vmax=tmax, s=0.6,
-                        linewidths=0, rasterized=True)
+    views = [((0, 1), np.array([0, 0, -1.0]), 'top (x-y)'), ((0, 2), np.array([0, 1.0, 0]), 'front (x-z)'),
+             ((1, 2), np.array([-1.0, 0, 0]), 'side (y-z)')]
+    ext = np.ptp(P, 0)
+    px = max(ext) / width_px
+    fig, axs = plt.subplots(1, 3, figsize=(18, 6.6), constrained_layout=True)
+    for ax, ((a, b), view, name) in zip(axs, views):
+        lo = P[:, [a, b]].min(0) - 2 * px
+        shape = (int(ext[b] / px) + 5, int(ext[a] / px) + 5)
+        img, shade = _splat(P, N, S, T, (a, b), view, px, lo, shape)
+        rgb = cmap((np.clip(img, tmin, tmax) - tmin) / (tmax - tmin))[..., :3] * shade[..., None]
+        rgb[np.isnan(img)] = 0.13
+        extent = [lo[0], lo[0] + shape[1] * px, lo[1], lo[1] + shape[0] * px]
+        ax.imshow(rgb, origin='lower', extent=extent, interpolation='nearest')
         for l in rep['checks']['thickness'].get('locations', [])[:25]:
-            ax.plot(l['centre'][a], l['centre'][b], 'x', color='k' if l['level'] == 'fail' else 'm', ms=9, mew=2)
+            ax.plot(l['centre'][a], l['centre'][b], 'x', color='k' if l['level'] == 'fail' else 'm', ms=10, mew=2.2)
         for sp in rep['checks']['flow'].get('suggested_sprues', [])[:40]:
             ax.plot(sp['point'][a], sp['point'][b], 'o', mfc='none', mec='lime' if sp['reason'] == 'hot spot' else 'w',
-                    ms=8, mew=1.8)
-        ax.set_aspect('equal')
-        ax.set_facecolor('#222')
+                    ms=9, mew=1.8)
+        for c in rep['checks']['clearance'].get('fusing_pairs', [])[:10]:
+            if c['location']:
+                ax.plot(c['location'][a], c['location'][b], 's', mfc='none', mec='r', ms=12, mew=2)
         ax.set_title(name)
-    cb = fig.colorbar(sc, ax=axs, shrink=0.8, label='local thickness mm (red = thin)')
-    cb.ax.axhline(0.25, color='k')
-    fig.suptitle(f"{title}  verdict {rep['verdict'].upper()}  ·  x black = fail patch, x magenta = warn patch, "
-                 f"o green = hot-spot sprue, o white = fill-length sprue")
-    fig.savefig(path, dpi=110)
+        ax.set_xlabel('xyz'[a] + ' mm')
+        ax.set_ylabel('xyz'[b] + ' mm')
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(tmin, tmax))
+    cb = fig.colorbar(sm, ax=axs, shrink=0.85, label='local thickness, mm (red = thin)')
+    for y in (0.18, 0.25):
+        cb.ax.axhline(y, color='k', lw=1)
+    ck = rep['checks']
+    fig.suptitle(f"{title}: {rep['verdict'].upper()}   (thickness {ck['thickness']['verdict']}, flow {ck['flow']['verdict']}, "
+                 f"print {ck['print']['verdict']}, clearance {ck['clearance']['verdict']})\n"
+                 "x black = thin fail patch · x magenta = thin warn patch · o green = hot-spot sprue · "
+                 "o white = fill-length sprue · red square = fusing gap", fontsize=11)
+    fig.savefig(path, dpi=90)
     plt.close(fig)
 
 
