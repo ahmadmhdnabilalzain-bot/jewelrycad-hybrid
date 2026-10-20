@@ -100,181 +100,181 @@ to 0.05), and 14k keeps the 18k floor.
 
 | file | designer build | designer g | recommended g | lightest g | saved rec → light | saved vs designer file | lightest by | castability: designer → rec → lightest |
 |---|---|---|---|---|---|---|---|---|
-| rg154 | thin fashion, openwork | 1.60 | 1.60 | 1.60 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| rg158 | thin fashion | 1.71 | 1.71 | 1.71 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg168 | thin fashion | 1.85 | 1.85 | 1.85 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg173 | thin fashion | 1.33 | 1.33 | 1.33 | 0.0% | 0.0% | — (already light) | warn → pass → pass |
-| rg180 | thin fashion | 1.98 | 1.98 | 1.98 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg188 | thin fashion | 2.01 | 2.01 | 2.01 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg190 | thin wire | 1.48 | 1.48 | 1.48 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg193 | thin fashion | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg230 | thin wire | 1.23 | 1.23 | 1.23 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| ring008 | openwork pavé cocktail | 1.36 | 1.36 | 1.36 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| rg154 | thin fashion, openwork | 1.60 | 1.60 | 1.60 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| rg158 | thin fashion | 1.71 | 1.71 | 1.71 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg168 | thin fashion | 1.85 | 1.85 | 1.85 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg173 | thin fashion | 1.33 | 1.33 | 1.33 | 0.0% | 0.0% | — (nothing safe to remove) | warn → pass → pass |
+| rg180 | thin fashion | 1.98 | 1.98 | 1.98 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg188 | thin fashion | 2.01 | 2.01 | 2.01 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg190 | thin wire | 1.48 | 1.48 | 1.48 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg193 | thin fashion | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg230 | thin wire | 1.23 | 1.23 | 1.23 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| ring008 | openwork pavé cocktail | 1.36 | 1.36 | 1.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | ring021 | solid solitaire shank 3.4 × 2.1 | 8.36 | 8.36 | 7.35 | 12.0% | 12.0% | open_back | warn → warn → warn |
 | rg112 | signet, hollow back 1.6 | 7.16 | 7.16 | 7.05 | 1.5% | 1.5% | open_back | warn → warn → warn |
-| fivestone | solid bar shank 2.8 × 1.7 | 3.64 | 3.64 | 3.64 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| adcad323 | solid shared-prong blocks | 4.55 | 4.55 | 4.55 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| fivestone | solid bar shank 2.8 × 1.7 | 3.64 | 3.64 | 3.64 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| adcad323 | solid shared-prong blocks | 4.55 | 4.55 | 4.55 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 15.48 | 15.48 | 12.74 | 17.7% | 17.7% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 9.12 | 9.12 | 7.77 | 14.8% | 14.8% | open_back | warn → warn → warn |
 | **dragon** | solid core 4–5 mm (not hollowed) | 25.05 | 17.89 | 14.83 | 17.1% | 40.8% | open_back | fail → fail → fail |
 | **panther** | open back channel 1.5–2.0 | 15.14 | 15.14 | 14.67 | 3.1% | 3.1% | open_back | warn → warn → warn |
-| pavedome | hollow tile boxes on a 0.6 liner | 6.41 | 6.41 | 6.41 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 8.61 | 8.61 | 8.61 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| **sunflower** | openwork filigree | 4.21 | 4.21 | 4.21 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
+| pavedome | hollow tile boxes on a 0.6 liner | 6.41 | 6.41 | 6.41 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| scrollband | solid wall 0.75–1.4 | 8.61 | 8.61 | 8.61 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| **sunflower** | openwork filigree | 4.21 | 4.21 | 4.21 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 10.77 | 10.77 | 10.72 | 0.4% | 0.4% | open_back | warn → warn → warn |
 | crossrod | solid Ø2 rods | 21.25 | 21.25 | 21.19 | 0.3% | 0.3% | open_back | warn → warn → warn |
-| earring122 | filigree lace | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 10.11 | 10.11 | 10.11 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| glbr0020 | open frames | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| earring122 | filigree lace | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| glbr0013 | open-gallery line links | 10.11 | 10.11 | 10.11 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| glbr0020 | open frames | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0031 | open-seat tennis links | 30.86 | 30.86 | 30.82 | 0.1% | 0.1% | open_back | warn → warn → warn |
-| gpd0006 | openwork head, open back | 1.14 | 1.14 | 1.14 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| neck10010 | open back | 1.57 | 1.57 | 1.57 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_011 | filigree cocktail | 13.78 | 13.78 | 13.78 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_5_7 | lattice dome | 7.07 | 7.07 | 7.07 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_takim6r | filigree | 4.76 | 4.76 | 4.76 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_1kocanli | filigree | 4.12 | 4.12 | 4.12 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 10.57 | 10.57 | 10.57 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_50 | pavé plates 0.40 | 13.52 | 13.52 | 13.52 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_51 | pavé plates 0.40 | 13.82 | 13.82 | 13.82 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| gpd0006 | openwork head, open back | 1.14 | 1.14 | 1.14 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.57 | 1.57 | 1.57 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_011 | filigree cocktail | 13.78 | 13.78 | 13.78 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 7.07 | 7.07 | 7.07 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_takim6r | filigree | 4.76 | 4.76 | 4.76 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_1kocanli | filigree | 4.12 | 4.12 | 4.12 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_20 | hollow heads, hollow vented link | 10.57 | 10.57 | 10.57 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_50 | pavé plates 0.40 | 13.52 | 13.52 | 13.52 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_51 | pavé plates 0.40 | 13.82 | 13.82 | 13.82 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
-| d_ee1 | hollow bangle, open wrist side | 16.19 | 16.19 | 16.19 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 15.51 | 15.51 | 15.51 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_takim6 | filigree cuff | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 16.19 | 16.19 | 16.19 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_ee2 | hollow bangle, open wrist side | 15.51 | 15.51 | 15.51 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_takim6 | filigree cuff | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### 21k: grams per file, % saved, castability verdicts
 
 | file | designer build | designer g | recommended g | lightest g | saved rec → light | saved vs designer file | lightest by | castability: designer → rec → lightest |
 |---|---|---|---|---|---|---|---|---|
-| rg154 | thin fashion, openwork | 1.76 | 1.76 | 1.76 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| rg158 | thin fashion | 1.88 | 1.88 | 1.88 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg168 | thin fashion | 2.04 | 2.04 | 2.04 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg173 | thin fashion | 1.46 | 1.46 | 1.46 | 0.0% | 0.0% | — (already light) | warn → pass (SOFT_KARAT) → pass (SOFT_KARAT) |
-| rg180 | thin fashion | 2.18 | 2.18 | 2.18 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg188 | thin fashion | 2.22 | 2.22 | 2.22 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg190 | thin wire | 1.63 | 1.63 | 1.63 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg193 | thin fashion | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg230 | thin wire | 1.36 | 1.36 | 1.36 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| ring008 | openwork pavé cocktail | 1.50 | 1.50 | 1.50 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| rg154 | thin fashion, openwork | 1.76 | 1.76 | 1.76 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| rg158 | thin fashion | 1.88 | 1.88 | 1.88 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg168 | thin fashion | 2.04 | 2.04 | 2.04 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg173 | thin fashion | 1.46 | 1.46 | 1.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → pass (SOFT_KARAT) → pass (SOFT_KARAT) |
+| rg180 | thin fashion | 2.18 | 2.18 | 2.18 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg188 | thin fashion | 2.22 | 2.22 | 2.22 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg190 | thin wire | 1.63 | 1.63 | 1.63 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg193 | thin fashion | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg230 | thin wire | 1.36 | 1.36 | 1.36 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| ring008 | openwork pavé cocktail | 1.50 | 1.50 | 1.50 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | ring021 | solid solitaire shank 3.4 × 2.1 | 9.20 | 9.20 | 8.60 | 6.5% | 6.5% | open_back | warn → warn → pass |
-| rg112 | signet, hollow back 1.6 | 7.88 | 7.88 | 7.88 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| fivestone | solid bar shank 2.8 × 1.7 | 4.01 | 4.01 | 4.01 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| adcad323 | solid shared-prong blocks | 5.01 | 5.01 | 5.01 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| rg112 | signet, hollow back 1.6 | 7.88 | 7.88 | 7.88 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| fivestone | solid bar shank 2.8 × 1.7 | 4.01 | 4.01 | 4.01 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| adcad323 | solid shared-prong blocks | 5.01 | 5.01 | 5.01 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 17.03 | 17.03 | 15.10 | 11.3% | 11.3% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 10.04 | 10.04 | 9.07 | 9.7% | 9.7% | open_back | warn → warn → warn |
 | **dragon** | solid core 4–5 mm (not hollowed) | 27.57 | 21.44 | 18.40 | 14.1% | 33.3% | open_back | fail → fail → fail |
 | **panther** | open back channel 1.5–2.0 | 16.66 | 16.66 | 16.36 | 1.8% | 1.8% | open_back | warn → warn → warn |
-| pavedome | hollow tile boxes on a 0.6 liner | 7.06 | 7.06 | 7.06 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 9.48 | 9.48 | 9.48 | 0.0% | 0.0% | — (already light) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| **sunflower** | openwork filigree | 4.63 | 4.63 | 4.63 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
+| pavedome | hollow tile boxes on a 0.6 liner | 7.06 | 7.06 | 7.06 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| scrollband | solid wall 0.75–1.4 | 9.48 | 9.48 | 9.48 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| **sunflower** | openwork filigree | 4.63 | 4.63 | 4.63 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 11.85 | 11.85 | 11.83 | 0.2% | 0.2% | open_back | warn → warn → warn |
-| crossrod | solid Ø2 rods | 23.39 | 23.39 | 23.39 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| earring122 | filigree lace | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 11.13 | 11.13 | 11.13 | 0.0% | 0.0% | — (already light) | fail → fail (SOFT_KARAT) → fail (SOFT_KARAT) |
-| glbr0020 | open frames | 3.90 | 3.90 | 3.90 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| glbr0031 | open-seat tennis links | 33.96 | 33.96 | 33.96 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| gpd0006 | openwork head, open back | 1.26 | 1.26 | 1.26 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| neck10010 | open back | 1.73 | 1.73 | 1.73 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_011 | filigree cocktail | 15.17 | 15.17 | 15.17 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_5_7 | lattice dome | 7.78 | 7.78 | 7.78 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_takim6r | filigree | 5.24 | 5.24 | 5.24 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_1kocanli | filigree | 4.53 | 4.53 | 4.53 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 11.64 | 11.64 | 11.64 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_50 | pavé plates 0.40 | 14.88 | 14.88 | 14.88 | 0.0% | 0.0% | — (already light) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| d_51 | pavé plates 0.40 | 15.21 | 15.21 | 15.21 | 0.0% | 0.0% | — (already light) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| crossrod | solid Ø2 rods | 23.39 | 23.39 | 23.39 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| earring122 | filigree lace | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| glbr0013 | open-gallery line links | 11.13 | 11.13 | 11.13 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail (SOFT_KARAT) → fail (SOFT_KARAT) |
+| glbr0020 | open frames | 3.90 | 3.90 | 3.90 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| glbr0031 | open-seat tennis links | 33.96 | 33.96 | 33.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| gpd0006 | openwork head, open back | 1.26 | 1.26 | 1.26 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.73 | 1.73 | 1.73 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_011 | filigree cocktail | 15.17 | 15.17 | 15.17 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 7.78 | 7.78 | 7.78 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_takim6r | filigree | 5.24 | 5.24 | 5.24 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_1kocanli | filigree | 4.53 | 4.53 | 4.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_20 | hollow heads, hollow vented link | 11.64 | 11.64 | 11.64 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_50 | pavé plates 0.40 | 14.88 | 14.88 | 14.88 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| d_51 | pavé plates 0.40 | 15.21 | 15.21 | 15.21 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
-| d_ee1 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 17.07 | 17.07 | 17.07 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_takim6 | filigree cuff | 19.61 | 19.61 | 19.61 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_ee2 | hollow bangle, open wrist side | 17.07 | 17.07 | 17.07 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_takim6 | filigree cuff | 19.61 | 19.61 | 19.61 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### 22k: grams per file, % saved, castability verdicts
 
 | file | designer build | designer g | recommended g | lightest g | saved rec → light | saved vs designer file | lightest by | castability: designer → rec → lightest |
 |---|---|---|---|---|---|---|---|---|
-| rg154 | thin fashion, openwork | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| rg158 | thin fashion | 1.96 | 1.96 | 1.96 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg168 | thin fashion | 2.13 | 2.13 | 2.13 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg173 | thin fashion | 1.53 | 1.53 | 1.53 | 0.0% | 0.0% | — (already light) | warn → pass (SOFT_KARAT) → pass (SOFT_KARAT) |
-| rg180 | thin fashion | 2.27 | 2.27 | 2.27 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg188 | thin fashion | 2.31 | 2.31 | 2.31 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg190 | thin wire | 1.70 | 1.70 | 1.70 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg193 | thin fashion | 1.92 | 1.92 | 1.92 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg230 | thin wire | 1.42 | 1.42 | 1.42 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| ring008 | openwork pavé cocktail | 1.56 | 1.56 | 1.56 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| ring021 | solid solitaire shank 3.4 × 2.1 | 9.60 | 9.60 | 9.60 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg112 | signet, hollow back 1.6 | 8.22 | 8.22 | 8.22 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| fivestone | solid bar shank 2.8 × 1.7 | 4.18 | 4.18 | 4.18 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| adcad323 | solid shared-prong blocks | 5.23 | 5.23 | 5.23 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| rg154 | thin fashion, openwork | 1.84 | 1.84 | 1.84 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| rg158 | thin fashion | 1.96 | 1.96 | 1.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg168 | thin fashion | 2.13 | 2.13 | 2.13 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg173 | thin fashion | 1.53 | 1.53 | 1.53 | 0.0% | 0.0% | — (nothing safe to remove) | warn → pass (SOFT_KARAT) → pass (SOFT_KARAT) |
+| rg180 | thin fashion | 2.27 | 2.27 | 2.27 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg188 | thin fashion | 2.31 | 2.31 | 2.31 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg190 | thin wire | 1.70 | 1.70 | 1.70 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg193 | thin fashion | 1.92 | 1.92 | 1.92 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg230 | thin wire | 1.42 | 1.42 | 1.42 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| ring008 | openwork pavé cocktail | 1.56 | 1.56 | 1.56 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| ring021 | solid solitaire shank 3.4 × 2.1 | 9.60 | 9.60 | 9.60 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg112 | signet, hollow back 1.6 | 8.22 | 8.22 | 8.22 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| fivestone | solid bar shank 2.8 × 1.7 | 4.18 | 4.18 | 4.18 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| adcad323 | solid shared-prong blocks | 5.23 | 5.23 | 5.23 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 17.77 | 17.77 | 16.30 | 8.3% | 8.3% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 10.48 | 10.48 | 9.75 | 7.0% | 7.0% | open_back | warn → warn → warn |
 | **dragon** | solid core 4–5 mm (not hollowed) | 28.77 | 28.77 | 20.31 | 29.4% | 29.4% | open_back | fail → fail → fail |
 | **panther** | open back channel 1.5–2.0 | 17.38 | 17.38 | 17.16 | 1.3% | 1.3% | open_back | warn → warn → warn |
-| pavedome | hollow tile boxes on a 0.6 liner | 7.36 | 7.36 | 7.36 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 9.89 | 9.89 | 9.89 | 0.0% | 0.0% | — (already light) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| **sunflower** | openwork filigree | 4.84 | 4.84 | 4.84 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| **mermaid** | open back under the pavé, rails, solid sizing segment | 12.36 | 12.36 | 12.36 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| crossrod | solid Ø2 rods | 24.40 | 24.40 | 24.40 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| earring122 | filigree lace | 1.92 | 1.92 | 1.92 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (already light) | fail → fail (SOFT_KARAT) → fail (SOFT_KARAT) |
-| glbr0020 | open frames | 4.07 | 4.07 | 4.07 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| glbr0031 | open-seat tennis links | 35.44 | 35.44 | 35.44 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| gpd0006 | openwork head, open back | 1.31 | 1.31 | 1.31 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| neck10010 | open back | 1.80 | 1.80 | 1.80 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_011 | filigree cocktail | 15.83 | 15.83 | 15.83 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_5_7 | lattice dome | 8.12 | 8.12 | 8.12 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_takim6r | filigree | 5.46 | 5.46 | 5.46 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_1kocanli | filigree | 4.73 | 4.73 | 4.73 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 12.14 | 12.14 | 12.14 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_50 | pavé plates 0.40 | 15.52 | 15.52 | 15.52 | 0.0% | 0.0% | — (already light) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
-| d_51 | pavé plates 0.40 | 15.87 | 15.87 | 15.87 | 0.0% | 0.0% | — (already light) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| pavedome | hollow tile boxes on a 0.6 liner | 7.36 | 7.36 | 7.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| scrollband | solid wall 0.75–1.4 | 9.89 | 9.89 | 9.89 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| **sunflower** | openwork filigree | 4.84 | 4.84 | 4.84 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| **mermaid** | open back under the pavé, rails, solid sizing segment | 12.36 | 12.36 | 12.36 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| crossrod | solid Ø2 rods | 24.40 | 24.40 | 24.40 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| earring122 | filigree lace | 1.92 | 1.92 | 1.92 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| glbr0013 | open-gallery line links | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail (SOFT_KARAT) → fail (SOFT_KARAT) |
+| glbr0020 | open frames | 4.07 | 4.07 | 4.07 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| glbr0031 | open-seat tennis links | 35.44 | 35.44 | 35.44 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| gpd0006 | openwork head, open back | 1.31 | 1.31 | 1.31 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.80 | 1.80 | 1.80 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_011 | filigree cocktail | 15.83 | 15.83 | 15.83 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 8.12 | 8.12 | 8.12 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_takim6r | filigree | 5.46 | 5.46 | 5.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_1kocanli | filigree | 4.73 | 4.73 | 4.73 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_20 | hollow heads, hollow vented link | 12.14 | 12.14 | 12.14 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_50 | pavé plates 0.40 | 15.52 | 15.52 | 15.52 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
+| d_51 | pavé plates 0.40 | 15.87 | 15.87 | 15.87 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn (SOFT_KARAT) → warn (SOFT_KARAT) |
 | d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
-| d_ee1 | hollow bangle, open wrist side | 18.59 | 18.59 | 18.59 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_takim6 | filigree cuff | 20.46 | 20.46 | 20.46 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 18.59 | 18.59 | 18.59 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_ee2 | hollow bangle, open wrist side | 17.82 | 17.82 | 17.82 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_takim6 | filigree cuff | 20.46 | 20.46 | 20.46 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### 14k: grams per file, % saved, castability verdicts
 
 | file | designer build | designer g | recommended g | lightest g | saved rec → light | saved vs designer file | lightest by | castability: designer → rec → lightest |
 |---|---|---|---|---|---|---|---|---|
-| rg154 | thin fashion, openwork | 1.35 | 1.35 | 1.35 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| rg158 | thin fashion | 1.44 | 1.44 | 1.44 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg168 | thin fashion | 1.56 | 1.56 | 1.56 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg173 | thin fashion | 1.12 | 1.12 | 1.12 | 0.0% | 0.0% | — (already light) | warn → pass → pass |
-| rg180 | thin fashion | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg188 | thin fashion | 1.70 | 1.70 | 1.70 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg190 | thin wire | 1.25 | 1.25 | 1.25 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg193 | thin fashion | 1.41 | 1.41 | 1.41 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| rg230 | thin wire | 1.04 | 1.04 | 1.04 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| ring008 | openwork pavé cocktail | 1.15 | 1.15 | 1.15 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| rg154 | thin fashion, openwork | 1.35 | 1.35 | 1.35 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| rg158 | thin fashion | 1.44 | 1.44 | 1.44 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg168 | thin fashion | 1.56 | 1.56 | 1.56 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg173 | thin fashion | 1.12 | 1.12 | 1.12 | 0.0% | 0.0% | — (nothing safe to remove) | warn → pass → pass |
+| rg180 | thin fashion | 1.67 | 1.67 | 1.67 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg188 | thin fashion | 1.70 | 1.70 | 1.70 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg190 | thin wire | 1.25 | 1.25 | 1.25 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg193 | thin fashion | 1.41 | 1.41 | 1.41 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| rg230 | thin wire | 1.04 | 1.04 | 1.04 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| ring008 | openwork pavé cocktail | 1.15 | 1.15 | 1.15 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | ring021 | solid solitaire shank 3.4 × 2.1 | 7.05 | 7.05 | 6.20 | 12.0% | 12.0% | open_back | warn → warn → warn |
 | rg112 | signet, hollow back 1.6 | 6.03 | 6.03 | 5.95 | 1.5% | 1.5% | open_back | warn → warn → warn |
-| fivestone | solid bar shank 2.8 × 1.7 | 3.07 | 3.07 | 3.07 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| adcad323 | solid shared-prong blocks | 3.84 | 3.84 | 3.84 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| fivestone | solid bar shank 2.8 × 1.7 | 3.07 | 3.07 | 3.07 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| adcad323 | solid shared-prong blocks | 3.84 | 3.84 | 3.84 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | stark | signet, hollow back 1.65 | 13.05 | 13.05 | 10.74 | 17.7% | 17.7% | open_back | warn → warn → warn |
 | r46 | solid tapered shank 5.8 wide | 7.69 | 7.69 | 6.55 | 14.8% | 14.8% | open_back | warn → warn → warn |
 | **dragon** | solid core 4–5 mm (not hollowed) | 21.12 | 15.09 | 12.50 | 17.1% | 40.8% | open_back | fail → fail → fail |
 | **panther** | open back channel 1.5–2.0 | 12.77 | 12.77 | 12.37 | 3.1% | 3.1% | open_back | warn → warn → warn |
-| pavedome | hollow tile boxes on a 0.6 liner | 5.41 | 5.41 | 5.41 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| scrollband | solid wall 0.75–1.4 | 7.26 | 7.26 | 7.26 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| **sunflower** | openwork filigree | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
+| pavedome | hollow tile boxes on a 0.6 liner | 5.41 | 5.41 | 5.41 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| scrollband | solid wall 0.75–1.4 | 7.26 | 7.26 | 7.26 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| **sunflower** | openwork filigree | 3.55 | 3.55 | 3.55 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
 | **mermaid** | open back under the pavé, rails, solid sizing segment | 9.08 | 9.08 | 9.04 | 0.4% | 0.4% | open_back | warn → warn → warn |
 | crossrod | solid Ø2 rods | 17.92 | 17.92 | 17.87 | 0.3% | 0.3% | open_back | warn → warn → warn |
-| earring122 | filigree lace | 1.41 | 1.41 | 1.41 | 0.0% | 0.0% | — (already light) | pass → pass → pass |
-| glbr0013 | open-gallery line links | 8.53 | 8.53 | 8.53 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| glbr0020 | open frames | 2.99 | 2.99 | 2.99 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| earring122 | filigree lace | 1.41 | 1.41 | 1.41 | 0.0% | 0.0% | — (nothing safe to remove) | pass → pass → pass |
+| glbr0013 | open-gallery line links | 8.53 | 8.53 | 8.53 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| glbr0020 | open frames | 2.99 | 2.99 | 2.99 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | glbr0031 | open-seat tennis links | 26.02 | 26.02 | 25.99 | 0.1% | 0.1% | open_back | warn → warn → warn |
-| gpd0006 | openwork head, open back | 0.96 | 0.96 | 0.96 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| neck10010 | open back | 1.33 | 1.33 | 1.33 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_011 | filigree cocktail | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_5_7 | lattice dome | 5.96 | 5.96 | 5.96 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_takim6r | filigree | 4.01 | 4.01 | 4.01 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_1kocanli | filigree | 3.47 | 3.47 | 3.47 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_20 | hollow heads, hollow vented link | 8.92 | 8.92 | 8.92 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_50 | pavé plates 0.40 | 11.40 | 11.40 | 11.40 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
-| d_51 | pavé plates 0.40 | 11.65 | 11.65 | 11.65 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| gpd0006 | openwork head, open back | 0.96 | 0.96 | 0.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| neck10010 | open back | 1.33 | 1.33 | 1.33 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_011 | filigree cocktail | 11.62 | 11.62 | 11.62 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_5_7 | lattice dome | 5.96 | 5.96 | 5.96 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_takim6r | filigree | 4.01 | 4.01 | 4.01 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_1kocanli | filigree | 3.47 | 3.47 | 3.47 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_20 | hollow heads, hollow vented link | 8.92 | 8.92 | 8.92 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_50 | pavé plates 0.40 | 11.40 | 11.40 | 11.40 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
+| d_51 | pavé plates 0.40 | 11.65 | 11.65 | 11.65 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 | d_91 | hollow vented links + rails | – | – | – | – | – | – | error: not run |
-| d_ee1 | hollow bangle, open wrist side | 13.65 | 13.65 | 13.65 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_ee2 | hollow bangle, open wrist side | 13.08 | 13.08 | 13.08 | 0.0% | 0.0% | — (already light) | fail → fail → fail |
-| d_takim6 | filigree cuff | 15.03 | 15.03 | 15.03 | 0.0% | 0.0% | — (already light) | warn → warn → warn |
+| d_ee1 | hollow bangle, open wrist side | 13.65 | 13.65 | 13.65 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_ee2 | hollow bangle, open wrist side | 13.08 | 13.08 | 13.08 | 0.0% | 0.0% | — (nothing safe to remove) | fail → fail → fail |
+| d_takim6 | filigree cuff | 15.03 | 15.03 | 15.03 | 0.0% | 0.0% | — (nothing safe to remove) | warn → warn → warn |
 
 ### Summary per karat
 
