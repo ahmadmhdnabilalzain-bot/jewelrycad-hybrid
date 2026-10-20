@@ -913,10 +913,11 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
     return (lo + hi) / 2
 
 
-def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0) -> float:
+def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
+                target: float = METER_TARGET) -> float:
     from PIL import Image
     lin = np.load(npy)
-    e = (meter(lin, base) if metering else base) + offset
+    e = (meter(lin, base, target) if metering else base) + offset
     out = develop(lin, e)
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1018,14 +1019,15 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         subprocess.run(cmd + [str(work / "scene.json")], check=True)
         timings = json.loads((work / "timings.json").read_text())
         exposures, turn_e = {}, None
+        target = METALS[cfg["metal"]].get("meter", METER_TARGET)
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
             if c["name"].startswith("turn_"):  # one exposure for the whole turntable, metered on its first frame
                 if turn_e is None:
-                    turn_e = meter(np.load(c["linear_out"]), base)
+                    turn_e = meter(np.load(c["linear_out"]), base, target)
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn_e + job.exposure, metering=False)
             else:
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure)
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target)
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
