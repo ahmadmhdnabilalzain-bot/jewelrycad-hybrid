@@ -87,7 +87,11 @@ live here. Nothing important exists only on someone's laptop.
   vocabulary, gold production for factories worldwide, stone types (`knowledge/expert/`).
 - ✅ **Phase 3c variations** (`engine/variations.py`, #47): first calibration 5/10 sets keep the concept; the 4
   failure causes are fixed in code and await a ≈ 25-credit re-run (`analysis/VARIATIONS_RESULTS.md`).
-- 🔄 **In progress:** Phase 1 pipeline (PR #39), Phase 2 understanding (PR #30), weight variants (PR #41),
+- ✅ **Weight versions** (`engine/lighten.py`, `engine/weight.py`, #41): "recommended" and "lightest possible" per
+  karat (18/21/22/14k), every version gated by castability. On 40 designer files × 4 karats there are 0
+  castability regressions. Solid builds save 12–18 % in 18k, and the dragon 41 %. The photo estimate is ±36 %
+  (median, rings); exact grams come from the mesh (`analysis/WEIGHT_VARIANTS.md`).
+- 🔄 **In progress:** Phase 1 pipeline (PR #39), Phase 2 understanding (PR #30),
   generalization without Tripo spend (PR #61), judge rubric v2 (PR #29), photo-quality gate (PR #65),
   Phase 3b renders (PR #79), castability proven floors (PR #80).
   Backlog: Phase 3 weight exit (#81), no customer-facing failure (#57), render judge (#63), complex-bench gaps #67–#78.
