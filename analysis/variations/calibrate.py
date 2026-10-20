@@ -139,16 +139,22 @@ def _font(size):
     return ImageFont.load_default()
 
 
+def frozen_plans():
+    """The plans the images were generated from (plans.json, written by the workflow's `plan` stage)."""
+    with open(os.path.join(HERE, "plans.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def stage_grids(a):
     os.makedirs(GRIDS, exist_ok=True)
     cell, cap_h = 360, 58
     rows = []
+    plans = frozen_plans()
     for k in SETS:
-        p = plan(k)
         d = os.path.join(IMG, k)
         tiles = [("SOURCE", os.path.join(d, "src.jpg"))] + [
-            (f"{v.id} {v.attribute} ({'local' if v.method == 'recolour' else 'Tripo'})\n{v.title}",
-             os.path.join(d, f"{v.id}.jpg")) for v in p.variations]
+            (f"{v['id']} {v['attribute']} ({'local' if v['method'] == 'recolour' else 'Tripo'})\n{v['title']}",
+             os.path.join(d, f"{v['id']}.jpg")) for v in plans[k]["variations"]]
         g = Image.new("RGB", (cell * len(tiles), cell + cap_h), "white")
         dr = ImageDraw.Draw(g)
         for i, (label, path) in enumerate(tiles):
@@ -176,16 +182,17 @@ def stage_report(a):
     with open(os.path.join(HERE, "judgments.json"), encoding="utf-8") as f:
         J = json.load(f)["judgments"]
     out, sets = {}, {}
+    plans = frozen_plans()
     for k in SETS:
-        p = plan(k)
         vs = []
-        for v in p.variations:
-            key = f"{k}/{v.id}"
+        for v in plans[k]["variations"]:
+            key = f"{k}/{v['id']}"
             if key not in J:
-                vs.append({"key": key, "attribute": v.attribute, "method": v.method, "missing": True, "passed": False})
+                vs.append({"key": key, "attribute": v["attribute"], "method": v["method"], "missing": True,
+                           "passed": False})
                 continue
-            r = V.variation_verdict(J[key], v.attribute)
-            vs.append({"key": key, "attribute": v.attribute, "method": v.method, **r,
+            r = V.variation_verdict(J[key], v["attribute"])
+            vs.append({"key": key, "attribute": v["attribute"], "method": v["method"], **r,
                        "scores": {c: J[key][c] for c in V.VARIATION_CRITERIA}, "edit_score": J[key]["edit_visible"]})
         out[k] = vs
         sets[k] = V.set_verdict(vs)
@@ -198,6 +205,10 @@ def stage_report(a):
         "generated_passed": sum(v["passed"] for v in gen), "generated": len(gen),
         "concept_kept": sum(bool(v.get("concept_kept")) for vs in out.values() for v in vs),
         "edit_visible": sum(bool(v.get("edit_visible")) for vs in out.values() for v in vs),
+        "clean": sum(bool(v.get("clean")) for vs in out.values() for v in vs),
+        "by_attribute": {a: f"{sum(v['passed'] for vs in out.values() for v in vs if v['attribute'] == a)}/"
+                            f"{sum(1 for vs in out.values() for v in vs if v['attribute'] == a)}"
+                         for a in sorted({v["attribute"] for vs in out.values() for v in vs})},
     }
     with open(os.path.join(HERE, "results.json"), "w", encoding="utf-8") as f:
         json.dump({"summary": summary, "sets": sets, "variations": out}, f, indent=1)

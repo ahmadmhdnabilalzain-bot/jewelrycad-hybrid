@@ -118,9 +118,26 @@ def test_repo_specs_plan():
             spec = json.load(fh)["spec"]
         p = V.plan_variations(spec, 3)
         assert len(p.variations) == 3, f
-        assert p.variations[0].attribute == "metal_colour" and p.variations[0].method == "recolour", f
+        m = p.variations[0]
+        assert m.attribute == "metal_colour" and (m.method == "recolour") == V.can_recolour(spec), f
         for v in p.variations:
             V.assert_concept_kept(spec, v.spec, v.attribute)
+
+
+def test_calibration_fixes():
+    # warm-coloured stones would be recoloured with the metal: the image model does it instead
+    warm = solitaire()
+    warm["stones"][0]["colour"] = "orange citrine"
+    assert not V.can_recolour(warm) and V.plan_variations(warm, 3).variations[0].method == "image_edit"
+    assert V.can_recolour(solitaire()) and not V.can_recolour(solitaire(metal={"colour": "white"}))
+    # a stone-colour edit names every other stone group as staying
+    halo = solitaire(piece={"category": "ring", "type": "ring.halo", "subtypes": []})
+    halo["stones"].append({"role": "halo", "shape": "round", "count": 10, "arrangement": "halo", "setting": "pave",
+                           "colour": "colourless"})
+    sc = V.plan_variations(halo, 6, "emerald").variations[1]
+    assert sc.attribute == "stone_colour" and "10 halo stones stay exactly" in sc.change
+    sh = next(v for v in V.plan_variations(halo, 6).variations if v.attribute == "stone_shape")
+    assert "no corners" in sh.change and "shown empty" in sh.prompt
 
 
 def gold_image(colour=(212, 168, 74)):
@@ -264,6 +281,7 @@ def test_variation_verdict():
     assert V.variation_verdict({**base, "stone_layout": 2}, "stone_shape")["passed"]
     assert not V.variation_verdict({**base, "stone_layout": 2}, "stone_colour")["passed"]
     assert V.variation_verdict({**base, "proportions": 0}, "proportions")["passed"]
+    assert not V.variation_verdict({**base, "unrequested_major": True}, "metal_colour")["passed"]
     assert V.set_verdict([{"passed": True}] * 3) and not V.set_verdict([{"passed": True}, {"passed": False}])
 
 

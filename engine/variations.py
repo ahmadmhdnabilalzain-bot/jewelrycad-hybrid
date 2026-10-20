@@ -271,19 +271,28 @@ def _cand_stone_colour(spec):
         return []
     g = spec["stones"][i]
     out = []
+    # name every other stone group as staying (calibration: a halo was dropped when only the centre was named)
+    others = [h for j, h in enumerate(spec["stones"]) if j != i]
+    keep = "".join(f"; the {h['count']} {h['role']} stone{'s' if h['count'] > 1 else ''} stay exactly as they are, "
+                   f"{h.get('colour', 'colourless')} and in place" for h in others)
     for col in ("emerald green", "ruby red", "sapphire blue", "pink sapphire"):
         if col.split()[0] not in str(g.get("colour", "")).lower():
             many = g["count"] > 1
             who = f"the {g['role']} stone{'s' if many else ''}"
             out.append((f"{col.split()[0].capitalize()} {g['role']} stone{'s' if many else ''}",
                         f"make {who} {'' if many else 'an ' if col[0] in 'aeiou' else 'a '}{col} gemstone{'s' if many else ''} "
-                        f"(same cut, same size, same setting)",
+                        f"(same cut, same size, same setting){keep}",
                         [Edit("stone_colour", f"stones[{i}].colour", g.get("colour"), col)]))
     return out
 
 
 SHAPE_SWAP = {"round": "oval", "oval": "cushion", "cushion": "oval", "princess": "cushion", "pear": "marquise",
               "marquise": "pear", "emerald": "oval", "radiant": "oval", "asscher": "cushion", "heart": "pear"}
+# what the new outline must look like (calibration: "cushion cut" alone left small princess stones unchanged)
+SHAPE_LOOK = {"oval": "a smooth elongated oval outline with no corners", "cushion": "a square outline with clearly "
+              "rounded corners and softly curved sides", "marquise": "a long boat outline with two pointed ends",
+              "pear": "a teardrop outline, one rounded end and one point", "round": "a circular outline"}
+EMPTY_SETTING = ("If a setting is shown empty in the image, show it set with the new stone. ")
 PRONGS = {"round": 4, "oval": 4, "cushion": 4, "princess": 4, "pear": 5, "marquise": 6, "heart": 5}
 
 
@@ -302,7 +311,8 @@ def _cand_stone_shape(spec):
         edits[0].coupled.append("halo outline follows the new centre shape")
     many = g["count"] > 1
     return [(f"{new.capitalize()}-cut {g['role']} stone{'s' if many else ''}",
-             f"change the {g['role']} stone{'s' if many else ''} from {g['shape']} cut to {new} cut "
+             f"change the {g['role']} stone{'s' if many else ''} from {g['shape']} cut to {new} cut, "
+             f"{SHAPE_LOOK.get(new, new)}, clearly different from the old {g['shape']} outline "
              f"(same size, same setting style, same count)", edits)]
 
 
@@ -453,6 +463,18 @@ CANDIDATES = {"stone_colour": _cand_stone_colour, "stone_shape": _cand_stone_sha
               "milgrain_edges": _cand_milgrain, "shank_style": _cand_shank_style, "proportions": _cand_proportions}
 
 
+WARM_STONE_WORDS = ("orange", "yellow", "citrine", "champagne", "brown", "cognac", "pink", "morganite", "red", "ruby",
+                    "garnet", "topaz", "amber", "peach")
+
+
+def can_recolour(spec: dict) -> bool:
+    """A local metal recolour is exact only when the source metal is gold-coloured AND no stone shares the gold
+    hue range (calibration: an orange citrine turned yellow with the metal). Otherwise the image model does it."""
+    if (spec.get("metal") or {}).get("colour", "yellow") not in ("yellow", "rose", "two_tone"):
+        return False
+    return not any(w in str(g.get("colour", "")).lower() for g in spec.get("stones") or [] for w in WARM_STONE_WORDS)
+
+
 def _metal_candidates(spec, avoid=()):
     cur = (spec.get("metal") or {}).get("colour", "yellow")
     if cur == "two_tone":  # yellow + secondary: the yellow part changes, the secondary stays
@@ -509,7 +531,8 @@ def parse_request(text: str, spec: dict) -> tuple[list[str], list[dict]]:
 
 def image_prompt(spec: dict, change: str) -> str:
     """Instruction for the image-edit model: keep the concept, change one thing."""
-    return (f"Edit this jewelry product image. Change ONLY this: {change}. "
+    stone_edit = bool(spec.get("stones")) and ("stone" in change)
+    return (f"Edit this jewelry product image. Change ONLY this: {change}. {EMPTY_SETTING if stone_edit else ''}"
             f"Keep everything else exactly as it is in the image: the same piece ({describe(spec)}), the same "
             f"outline and silhouette, the same number, size and arrangement of every element, the same proportions, "
             f"the same camera angle, lighting and plain background. Photorealistic studio product render of solid "
@@ -575,9 +598,9 @@ def plan_variations(spec, n: int = 4, request: str | dict | list | None = None) 
             cands = [c for c in cands if c[2][0].new == want] or cands
         if cands:
             title, change, edits = cands[0]
-            if cur in ("yellow", "rose", "two_tone"):
+            if can_recolour(src):
                 add("metal_colour", title, change, edits, "recolour", {"from": cur, "to": edits[0].new})
-            else:  # a white/platinum source has no hue to shift: the image model does it
+            else:  # white-metal source or warm-coloured stones: the image model does it
                 add("metal_colour", title, change, edits)
     if "metal_colour" in order:
         order.remove("metal_colour")
@@ -603,7 +626,7 @@ def plan_variations(spec, n: int = 4, request: str | dict | list | None = None) 
         if len(out) >= n or "metal_colour" not in variable:
             break
         cur = (src.get("metal") or {}).get("colour", "yellow")
-        method = "recolour" if cur in ("yellow", "rose", "two_tone") else "image_edit"
+        method = "recolour" if can_recolour(src) else "image_edit"
         add("metal_colour", title, change, edits, method, {"from": cur, "to": edits[0].new} if method == "recolour" else None)
     return VariationPlan(fam, concept, variable, describe(src), out, declined, flags)
 
@@ -884,7 +907,9 @@ or finish change never lowers a score), then score the edit.
   and pattern; same proportions; secondary details).
 - edit_visible 0-4: 4 = the requested change is clearly visible and correct; 2 = visible but partial or only
   roughly as asked; 0 = not visible or a different change.
-- unrequested: list any change that was NOT asked for (added/removed elements, a different outline...).
+- unrequested: list any change that was NOT asked for (added/removed elements, a different outline...);
+  unrequested_major: true when such a change is one a customer would object to (a stone changing colour
+  with the metal, a halo removed).
 Give a one-sentence reason.
 """
 VARIATION_CRITERIA = ("piece_type", "silhouette", "motif", "stone_layout", "proportions", "details")
@@ -896,13 +921,15 @@ def variation_verdict(j: dict, attribute: str) -> dict:
     silhouette >= 3, motif >= 3, stone layout >= 3 (>= 2 when the edit is a stone shape/size/count/setting edit,
     which the rubric scores as "same pattern, different shape or count"), proportions >= 2 (any when the edit is
     `proportions`). `details` is free: pattern, engraving and finish edits change details by design.
-    Visibly different = edit_visible >= 3. A variation passes when both hold."""
+    Visibly different = edit_visible >= 3. Clean = no major unrequested change (`unrequested_major`), even of a
+    variable attribute: the customer must get the variation they picked. A variation passes when all three hold."""
     s = {k: int(j[k]) for k in VARIATION_CRITERIA}
     concept = (s["piece_type"] == 4 and s["silhouette"] >= 3 and s["motif"] >= 3
                and s["stone_layout"] >= (2 if attribute in STONE_EDITS else 3)
                and (attribute == "proportions" or s["proportions"] >= 2))
     visible = int(j["edit_visible"]) >= 3
-    return {"concept_kept": concept, "edit_visible": visible, "passed": concept and visible}
+    clean = not j.get("unrequested_major", False)  # e.g. a stone that changed colour with the metal
+    return {"concept_kept": concept, "edit_visible": visible, "clean": clean, "passed": concept and visible and clean}
 
 
 def set_verdict(verdicts: list[dict]) -> bool:

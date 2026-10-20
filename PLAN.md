@@ -168,6 +168,10 @@ AI quality:
 - The chosen variation re-enters the pipeline at step 3.
 - **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
+- **Status (2026-10-20):** `engine/variations.py` built (plan → concept images → image-to-3D hand-off,
+  `run_job`/`choose`). First calibration: **5/10 sets** (25/30 variations) with Tripo `banana` at 5 credits
+  per image (100 credits spent). The 4 failure causes are fixed in code and await a ≈ 25-credit re-run;
+  castability after the 3D steps is not measured yet. See `analysis/VARIATIONS_RESULTS.md`.
 
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
