@@ -120,7 +120,7 @@ def run(name, stl_dir, out):
     if cached.exists():
         melted = trimesh.load(cached, force='mesh')
     else:
-        c, (r0, r1) = np.array(case['centre']), case['r']
+        c, r1 = np.array(case['centre']), case['r'][1]
         box = (np.array([c[0] - r1, c[1] - r1, case['zmin'] - 1.0]), np.array([c[0] + r1, c[1] + r1, raw.bounds[1, 2]]))
         # closing only (the plate is 0.3 thick: any opening ≥ 0.15 would erase it)
         man, _ = repair.decimate_clean(repair.to_manifold(melt(host, close_r=0.6, open_r=0.1, box=box)), 600_000)

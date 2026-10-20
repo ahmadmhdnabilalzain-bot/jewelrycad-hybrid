@@ -399,7 +399,7 @@ def lattice(region: sp.SurfaceRegion, pattern: str = "flower_of_life", cell: flo
             infill: float = GAUGES["infill"], outline: float | None = None, frame: float = GAUGES["frame"],
             mode: str = "openwork", depth: float | None = None, skin: float = 0.6,
             seat_depth: float = 0.0, clearance: float = 0.45, angle_deg: float = 0.0, offset=(0.0, 0.0),
-            border: str = "frame", milgrain_d: float | None = None, rope_border: bool = False,
+            border: str = "frame", milgrain_d: float | None = None,
             stone_d: float | None = None, hole_ratio: float = RULES["hole_ratio"], profile: str = "round",
             strip_width: float | None = None, **pattern_kw) -> Setting:
     """Rebuild the region as wire work. Returns a seats.Setting; meta['report'] has the numbers.
