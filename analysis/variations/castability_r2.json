@@ -3,8 +3,16 @@
   "set": "adcad323",
   "geometry": "source: designer STL",
   "kind": "ring",
-  "verdict": "error",
-  "error": "FileNotFoundError('ADCAD-323.stl')"
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 6.0
  },
  {
   "set": "cb08",
@@ -115,8 +123,16 @@
   "set": "r46",
   "geometry": "source: designer STL",
   "kind": "ring",
-  "verdict": "error",
-  "error": "FileNotFoundError('R46/01.stl')"
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "watertight": true,
+  "seconds": 11.4
  },
  {
   "set": "rg112",

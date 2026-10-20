@@ -1,6 +1,6 @@
 {
  "cap": 150.0,
- "spent": 150.0,
+ "spent": 190.0,
  "price_per_image": 5.0,
  "calls": [
   {
@@ -186,6 +186,14 @@
    "credits": 40.0,
    "measured": true,
    "at": "2026-10-20T16:10:11Z"
+  },
+  {
+   "task_id": "ebba0d9c-340a-4ac6-b347-a67b4c4a41de",
+   "key": "scrollband/v2.3d",
+   "model": "v3.1-20260211 image-to-model",
+   "credits": 40.0,
+   "measured": true,
+   "at": "2026-10-20T16:27:59Z"
   }
  ],
  "balance_log": [
@@ -198,6 +206,10 @@
   {
    "when": "generate2 end",
    "balance": 1110.0
+  },
+  {
+   "when": "generate2 end",
+   "balance": 1070.0
   }
  ],
  "prices": {

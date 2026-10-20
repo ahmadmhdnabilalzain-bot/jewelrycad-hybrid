@@ -140,7 +140,7 @@
       "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.92,
+       "iou": 1.0,
        "changed": 0.1869,
        "reason": ""
       },
@@ -267,7 +267,7 @@
     "recolour": null,
     "flags": [],
     "image": null,
-    "image_status": "withheld: no candidate passed the judge",
+    "image_status": "withheld: budget reached after a rejected candidate (ring021/v2.c2: 190.0 spent + ~10.0 would pass the cap 150.0 credits)",
     "route": "bounded_3d",
     "candidates": [
      {
@@ -277,7 +277,7 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old round outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: same number and same positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.561,
+       "iou": 1.0,
        "changed": 0.4,
        "reason": ""
       },
@@ -289,13 +289,6 @@
        "reason": "The source head is EMPTY (no stone), and the variation is still an empty crown head: no oval stone appears, so the edit is not visible.",
        "key": "ring021/v2.c1"
       }
-     },
-     {
-      "k": 2,
-      "model": "chat_image",
-      "image": "/tmp/variations_work/ring021/v2.c2.png",
-      "prompt": "Edit this jewelry product image. Keep EXACTLY as in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: same number and same positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Make only this one change: change the centre stone from round cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old round outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. A previous attempt was rejected because: The source head is EMPTY (no stone), and the variation is still an empty crown head: no oval stone appears, so the edit is not visible.. Avoid that. Photorealistic studio product render, same composition. No hands, no text, no extra objects.",
-      "error": "HTTP 400 code 1004: invalid model for image-to-image: chat_image; allowed: banana, banana2, banana_pro, chat_image_1, chat_image_1.5, chat_image_2, chat_image_2.5_flare, chat_image_2.5_sunburst, seedr"
      }
     ]
    },
@@ -409,7 +402,7 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: same number and same positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.427,
+       "iou": 1.0,
        "changed": 0.513,
        "reason": ""
       },
@@ -425,16 +418,16 @@
     ]
    },
    {
-    "id": "v4",
-    "attribute": "shank_style",
-    "title": "Pave band",
-    "change": "change the band to a row of small pave diamonds along the band; the head is unchanged",
+    "id": "x_metal_colour_white",
+    "attribute": "metal_colour",
+    "title": "White gold",
+    "change": "make the metal white gold",
     "edits": [
      {
-      "attribute": "shank_style",
-      "path": "shank.style",
-      "old": "shank.reverse_tapered",
-      "new": "shank.pave",
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "white",
       "coupled": []
      }
     ],
@@ -471,128 +464,6 @@
       }
      ],
      "shank": {
-      "style": "shank.pave",
-      "profile": "profile.flat",
-      "width_class": "medium",
-      "taper": "reverse_tapered",
-      "open": false
-     },
-     "head": {
-      "style": "head.crown",
-      "gallery": "gallery.rail",
-      "height_class": "high"
-     },
-     "symmetry": "mirror",
-     "openwork": false,
-     "metal": {
-      "colour": "yellow",
-      "secondary": null,
-      "finish": [
-       "high_polish"
-      ]
-     },
-     "findings": [],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_size",
-      "stone_count",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "setting_style",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges",
-      "shank_style"
-     ],
-     "confidence": 0.75,
-     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change the band to a row of small pave diamonds along the band; the head is unchanged. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "bounded_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/ring021/v4.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: change the band to a row of small pave diamonds along the band; the head is unchanged. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": true,
-       "iou": 0.338,
-       "changed": 0.5403,
-       "reason": ""
-      },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v5",
-    "attribute": "milgrain_edges",
-    "title": "Milgrain edges",
-    "change": "add a fine row of milgrain beads along the outer metal edges (vintage detail)",
-    "edits": [
-     {
-      "attribute": "milgrain_edges",
-      "path": "techniques",
-      "old": [],
-      "new": [
-       "milgrain"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "ring",
-      "type": "ring.solitaire",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "three_quarter",
-      "copies": 1,
-      "photo_kind": "cad_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [
-      "milgrain"
-     ],
-     "stones": [
-      {
-       "role": "centre",
-       "shape": "round",
-       "count": 1,
-       "arrangement": "single",
-       "setting": "prong",
-       "size_rel": 0.38,
-       "size_ref": "finger_id",
-       "size_mm_est": null,
-       "setting_detail": "head.crown with double claws",
-       "prongs": 12,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": {
       "style": "shank.reverse_tapered",
       "profile": "profile.flat",
       "width_class": "medium",
@@ -607,7 +478,7 @@
      "symmetry": "mirror",
      "openwork": false,
      "metal": {
-      "colour": "yellow",
+      "colour": "white",
       "secondary": null,
       "finish": [
        "high_polish"
@@ -641,432 +512,42 @@
      "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
      "schema_version": 1
     },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "withheld: no candidate passed the judge",
-    "route": "sculpt_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/ring021/v5.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": false,
-       "iou": 0.179,
-       "changed": 0.6598,
-       "reason": "the outline of the piece moved or was redrawn (silhouette overlap 0.18)"
-      }
-     },
-     {
-      "k": 2,
-      "model": "seedream_v5",
-      "image": "img/ring021/v5.c2.jpg",
-      "prompt": "The same studio product photo of this yellow gold jewelry piece, identical in every way except: add a fine row of milgrain beads along the outer metal edges (vintage detail). A previous attempt was rejected because: the outline of the piece moved or was redrawn (silhouette overlap 0.18). Avoid that. Identical: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic, no hands, no text, no extra objects.",
-      "screen": {
-       "ok": false,
-       "iou": 0.188,
-       "changed": 0.6562,
-       "reason": "the outline of the piece moved or was redrawn (silhouette overlap 0.19)"
-      }
-     }
-    ]
-   },
-   {
-    "id": "v6",
-    "attribute": "engraving",
-    "title": "Engraving on the band",
-    "change": "add fine hand-engraved scrollwork along the outer sides of the band; nothing else changes",
-    "edits": [
-     {
-      "attribute": "engraving",
-      "path": "techniques",
-      "old": [],
-      "new": [
-       "engraving.hand"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "ring",
-      "type": "ring.solitaire",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "three_quarter",
-      "copies": 1,
-      "photo_kind": "cad_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [
-      "engraving.hand"
-     ],
-     "stones": [
-      {
-       "role": "centre",
-       "shape": "round",
-       "count": 1,
-       "arrangement": "single",
-       "setting": "prong",
-       "size_rel": 0.38,
-       "size_ref": "finger_id",
-       "size_mm_est": null,
-       "setting_detail": "head.crown with double claws",
-       "prongs": 12,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": {
-      "style": "shank.reverse_tapered",
-      "profile": "profile.flat",
-      "width_class": "medium",
-      "taper": "reverse_tapered",
-      "open": false
-     },
-     "head": {
-      "style": "head.crown",
-      "gallery": "gallery.rail",
-      "height_class": "high"
-     },
-     "symmetry": "mirror",
-     "openwork": false,
-     "metal": {
-      "colour": "yellow",
-      "secondary": null,
-      "finish": [
-       "high_polish"
-      ]
-     },
-     "findings": [],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_size",
-      "stone_count",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "setting_style",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges",
-      "shank_style"
-     ],
-     "confidence": 0.75,
-     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
-     "schema_version": 1
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "white"
     },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: add fine hand-engraved scrollwork along the outer sides of the band; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/ring021/x_metal_colour_white.c1.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
       "k": 1,
-      "model": "banana",
-      "image": "img/ring021/v6.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: add fine hand-engraved scrollwork along the outer sides of the band; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+      "model": "local",
+      "image": "img/ring021/x_metal_colour_white.c1.jpg",
+      "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.28,
-       "changed": 0.5456,
+       "iou": 1.0,
+       "changed": 0.2765,
        "reason": ""
       },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v7",
-    "attribute": "setting_style",
-    "title": "Bezel-set centre stone",
-    "change": "change how the centre stone is held from a prong setting to a bezel setting",
-    "edits": [
-     {
-      "attribute": "setting_style",
-      "path": "stones[0].setting",
-      "old": "prong",
-      "new": "bezel",
-      "coupled": []
-     },
-     {
-      "attribute": "setting_style",
-      "path": "stones[0].prongs",
-      "old": 12,
-      "new": null,
-      "coupled": []
-     },
-     {
-      "attribute": "setting_style",
-      "path": "head.style",
-      "old": "head.crown",
-      "new": "head.bezel",
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "ring",
-      "type": "ring.solitaire",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "three_quarter",
-      "copies": 1,
-      "photo_kind": "cad_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [],
-     "stones": [
-      {
-       "role": "centre",
-       "shape": "round",
-       "count": 1,
-       "arrangement": "single",
-       "setting": "bezel",
-       "size_rel": 0.38,
-       "size_ref": "finger_id",
-       "size_mm_est": null,
-       "setting_detail": "head.crown with double claws",
-       "prongs": null,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": {
-      "style": "shank.reverse_tapered",
-      "profile": "profile.flat",
-      "width_class": "medium",
-      "taper": "reverse_tapered",
-      "open": false
-     },
-     "head": {
-      "style": "head.bezel",
-      "gallery": "gallery.rail",
-      "height_class": "high"
-     },
-     "symmetry": "mirror",
-     "openwork": false,
-     "metal": {
-      "colour": "yellow",
-      "secondary": null,
-      "finish": [
-       "high_polish"
-      ]
-     },
-     "findings": [],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_size",
-      "stone_count",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "setting_style",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges",
-      "shank_style"
-     ],
-     "confidence": 0.75,
-     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change how the centre stone is held from a prong setting to a bezel setting. If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: same number and same positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "bounded_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/ring021/v7.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: change how the centre stone is held from a prong setting to a bezel setting. If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: same number and same positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": true,
-       "iou": 0.38,
-       "changed": 0.5414,
-       "reason": ""
-      },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v8",
-    "attribute": "texture_finish",
-    "title": "Satin finish",
-    "change": "give the metal surfaces a soft satin brushed finish instead of mirror polish",
-    "edits": [
-     {
-      "attribute": "texture_finish",
-      "path": "metal.finish",
-      "old": [
-       "high_polish"
-      ],
-      "new": [
-       "satin"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "ring",
-      "type": "ring.solitaire",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "three_quarter",
-      "copies": 1,
-      "photo_kind": "cad_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [],
-     "stones": [
-      {
-       "role": "centre",
-       "shape": "round",
-       "count": 1,
-       "arrangement": "single",
-       "setting": "prong",
-       "size_rel": 0.38,
-       "size_ref": "finger_id",
-       "size_mm_est": null,
-       "setting_detail": "head.crown with double claws",
-       "prongs": 12,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": {
-      "style": "shank.reverse_tapered",
-      "profile": "profile.flat",
-      "width_class": "medium",
-      "taper": "reverse_tapered",
-      "open": false
-     },
-     "head": {
-      "style": "head.crown",
-      "gallery": "gallery.rail",
-      "height_class": "high"
-     },
-     "symmetry": "mirror",
-     "openwork": false,
-     "metal": {
-      "colour": "yellow",
-      "secondary": null,
-      "finish": [
-       "satin"
-      ]
-     },
-     "findings": [],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_size",
-      "stone_count",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "setting_style",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges",
-      "shank_style"
-     ],
-     "confidence": 0.75,
-     "notes": "Empty high crown head: 8 prong positions, 4 of them double claws (12 tips); flat band widening to the head.",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a soft satin brushed finish instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "withheld: no candidate passed the judge",
-    "route": "source_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/ring021/v8.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a soft satin brushed finish instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": false,
-       "iou": 0.183,
-       "changed": 0.6737,
-       "reason": "the outline of the piece moved or was redrawn (silhouette overlap 0.18)"
-      }
-     },
-     {
-      "k": 2,
-      "model": "seedream_v5",
-      "image": "img/ring021/v8.c2.jpg",
-      "prompt": "The same studio product photo of this yellow gold jewelry piece, identical in every way except: give the metal surfaces a soft satin brushed finish instead of mirror polish. A previous attempt was rejected because: the outline of the piece moved or was redrawn (silhouette overlap 0.18). Avoid that. Identical: the piece itself: solitaire ring; a single round centre stone (prong set); reverse tapered shank; the centre stone: colourless, round cut, prong set, same number and positions; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic, no hands, no text, no extra objects.",
-      "screen": {
-       "ok": false,
-       "iou": 0.196,
-       "changed": 0.6706,
-       "reason": "the outline of the piece moved or was redrawn (silhouette overlap 0.20)"
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Exact local recolour to white gold; head, band and backdrop untouched.",
+       "key": "ring021/x_metal_colour_white.c1"
       }
      }
     ]
    }
   ],
   "withheld": [
-   "stone_shape",
-   "milgrain_edges",
-   "texture_finish"
+   "stone_shape"
   ],
   "declined": [],
   "flags": []
@@ -1327,7 +808,7 @@
     "recolour": null,
     "flags": [],
     "image": null,
-    "image_status": "withheld: no candidate passed the judge",
+    "image_status": "withheld: budget reached after a rejected candidate (glbr0031/v2.c2: 190.0 spent + ~10.0 would pass the cap 150.0 credits)",
     "route": "bounded_3d",
     "candidates": [
      {
@@ -1349,13 +830,6 @@
        "reason": "Still square/rectangular princess-type stones; no cushion (rounded-corner) shape is visible.",
        "key": "glbr0031/v2.c1"
       }
-     },
-     {
-      "k": 2,
-      "model": "chat_image",
-      "image": "/tmp/variations_work/glbr0031/v2.c2.png",
-      "prompt": "Edit this jewelry product image. Keep EXACTLY as in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: same number and same positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Make only this one change: change the station stones from princess cut to cushion cut, a square outline with clearly rounded corners and softly curved sides, clearly different from the old princess outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. The stones are small in this image: apply the change to EVERY affected stone and make the new look obvious at this image size. A previous attempt was rejected because: Still square/rectangular princess-type stones; no cushion (rounded-corner) shape is visible.. Avoid that. Photorealistic studio product render, same composition. No hands, no text, no extra objects.",
-      "error": "HTTP 400 code 1004: invalid model for image-to-image: chat_image; allowed: banana, banana2, banana_pro, chat_image_1, chat_image_1.5, chat_image_2, chat_image_2.5_flare, chat_image_2.5_sunburst, seedr"
      }
     ]
    },
@@ -1483,140 +957,16 @@
     ]
    },
    {
-    "id": "v4",
-    "attribute": "engraving",
-    "title": "Engraving on the outer surface",
-    "change": "add a fine hand-engraved scroll pattern on the outer metal surface; nothing else changes",
+    "id": "x_metal_colour_white",
+    "attribute": "metal_colour",
+    "title": "White gold",
+    "change": "make the metal white gold",
     "edits": [
      {
-      "attribute": "engraving",
-      "path": "techniques",
-      "old": [],
-      "new": [
-       "engraving.hand"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "bracelet",
-      "type": "bracelet.tennis",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "front",
-      "copies": 1,
-      "photo_kind": "studio_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [
-      "engraving.hand"
-     ],
-     "stones": [
-      {
-       "role": "station",
-       "shape": "princess",
-       "count": 28,
-       "arrangement": "line",
-       "setting": "prong",
-       "size_rel": null,
-       "size_ref": "link_width",
-       "size_mm_est": 5.0,
-       "setting_detail": "box links, corner prongs",
-       "prongs": 4,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": null,
-     "head": null,
-     "symmetry": "polar",
-     "openwork": false,
-     "metal": {
-      "colour": "rose",
-      "secondary": null,
-      "finish": [
-       "high_polish"
-      ]
-     },
-     "findings": [
-      {
-       "type": "clasp.box",
-       "detail": ""
-      },
-      {
-       "type": "safety_catch",
-       "detail": ""
-      }
-     ],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_count",
-      "setting_style",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "stone_size",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges"
-     ],
-     "confidence": 0.7,
-     "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved scroll pattern on the outer metal surface; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "source_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/glbr0031/v4.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved scroll pattern on the outer metal surface; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": true,
-       "iou": 0.942,
-       "changed": 0.1674,
-       "reason": ""
-      },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v5",
-    "attribute": "texture_finish",
-    "title": "Satin finish",
-    "change": "give the metal surfaces a soft satin brushed finish instead of mirror polish",
-    "edits": [
-     {
-      "attribute": "texture_finish",
-      "path": "metal.finish",
-      "old": [
-       "high_polish"
-      ],
-      "new": [
-       "satin"
-      ],
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "white",
       "coupled": []
      }
     ],
@@ -1657,127 +1007,7 @@
      "symmetry": "polar",
      "openwork": false,
      "metal": {
-      "colour": "rose",
-      "secondary": null,
-      "finish": [
-       "satin"
-      ]
-     },
-     "findings": [
-      {
-       "type": "clasp.box",
-       "detail": ""
-      },
-      {
-       "type": "safety_catch",
-       "detail": ""
-      }
-     ],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_count",
-      "setting_style",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "stone_size",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges"
-     ],
-     "confidence": 0.7,
-     "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a soft satin brushed finish instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "source_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/glbr0031/v5.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a soft satin brushed finish instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": true,
-       "iou": 0.878,
-       "changed": 0.2289,
-       "reason": ""
-      },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v6",
-    "attribute": "milgrain_edges",
-    "title": "Milgrain edges",
-    "change": "add a fine row of milgrain beads along the outer metal edges (vintage detail)",
-    "edits": [
-     {
-      "attribute": "milgrain_edges",
-      "path": "techniques",
-      "old": [],
-      "new": [
-       "milgrain"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "bracelet",
-      "type": "bracelet.tennis",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "front",
-      "copies": 1,
-      "photo_kind": "studio_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [
-      "milgrain"
-     ],
-     "stones": [
-      {
-       "role": "station",
-       "shape": "princess",
-       "count": 28,
-       "arrangement": "line",
-       "setting": "prong",
-       "size_rel": null,
-       "size_ref": "link_width",
-       "size_mm_est": 5.0,
-       "setting_detail": "box links, corner prongs",
-       "prongs": 4,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": null,
-     "head": null,
-     "symmetry": "polar",
-     "openwork": false,
-     "metal": {
-      "colour": "rose",
+      "colour": "white",
       "secondary": null,
       "finish": [
        "high_polish"
@@ -1819,26 +1049,36 @@
      "notes": "Princess tennis bracelet in square box links with corner prongs; box clasp. Count ~28 (back side estimated).",
      "schema_version": 1
     },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "white"
+    },
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "sculpt_3d",
+    "image": "img/glbr0031/x_metal_colour_white.c1.jpg",
+    "image_status": "ok",
+    "route": "source_3d",
     "candidates": [
      {
       "k": 1,
-      "model": "banana",
-      "image": "img/glbr0031/v6.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: tennis bracelet; 28 princess station stones in a line (prong set); the 28 station stones: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+      "model": "local",
+      "image": "img/glbr0031/x_metal_colour_white.c1.jpg",
+      "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.968,
-       "changed": 0.1156,
+       "iou": 1.0,
+       "changed": 0.1032,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Exact local recolour: box links read as white gold with a faint warm tint in the shadows; stones untouched.",
+       "key": "glbr0031/x_metal_colour_white.c1"
+      }
      }
     ]
    }
@@ -3060,7 +2300,7 @@
     "recolour": null,
     "flags": [],
     "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image_status": "withheld: no candidate passed the judge",
     "route": "source_3d",
     "candidates": [
      {
@@ -3091,15 +2331,172 @@
       "screen": {
        "ok": true,
        "iou": 0.712,
-       "changed": 0.9358,
+       "changed": 0.9367,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": false,
+       "edit_visible": true,
+       "clean": false,
+       "passed": false,
+       "reason": "Centre is now an emerald in its halo, but a pavé line was added along the inner edge of the twisted eye frame.",
+       "key": "rg168/v3.c2"
+      }
+     }
+    ]
+   },
+   {
+    "id": "x_metal_colour_white",
+    "attribute": "metal_colour",
+    "title": "White gold",
+    "change": "make the metal white gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "white",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.halo",
+      "subtypes": [
+       "ring.cluster"
+      ]
+     },
+     "view": {
+      "angle": "front",
+      "copies": 1,
+      "photo_kind": "studio_render"
+     },
+     "styles": [
+      "style.contemporary"
+     ],
+     "motifs": [
+      "custom:eye"
+     ],
+     "techniques": [
+      "pave.bead_set"
+     ],
+     "stones": [
+      {
+       "role": "centre",
+       "shape": "round",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "prong",
+       "size_rel": 0.12,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion cluster centre",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": null
+      },
+      {
+       "role": "halo",
+       "shape": "round",
+       "count": 10,
+       "arrangement": "halo",
+       "setting": "pave",
+       "size_rel": 0.06,
+       "size_ref": "finger_id",
+       "size_mm_est": null,
+       "setting_detail": "illusion halo, shared beads",
+       "prongs": null,
+       "colour": "colourless",
+       "count_visible": 10
+      }
+     ],
+     "shank": {
+      "style": "shank.crossover",
+      "profile": "profile.flat",
+      "width_class": "medium",
+      "taper": "none",
+      "open": false
+     },
+     "head": {
+      "style": "head.halo",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "symmetry": "mirror",
+     "openwork": true,
+     "metal": {
+      "colour": "white",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "findings": [],
+     "brand_markers": [],
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "proportions"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "stone_shape",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges"
+     ],
+     "confidence": 0.8,
+     "notes": "Two strands twist into an eye (vesica) opening around an illusion halo.",
+     "schema_version": 1
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "white"
+    },
+    "flags": [],
+    "image": "img/rg168/x_metal_colour_white.c1.jpg",
+    "image_status": "ok",
+    "route": "source_3d",
+    "candidates": [
+     {
+      "k": 1,
+      "model": "local",
+      "image": "img/rg168/x_metal_colour_white.c1.jpg",
+      "prompt": "",
+      "screen": {
+       "ok": true,
+       "iou": 1.0,
+       "changed": 0.1068,
+       "reason": ""
+      },
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Exact local recolour to white gold; halo and centre untouched.",
+       "key": "rg168/x_metal_colour_white.c1"
+      }
      }
     ]
    }
   ],
-  "withheld": [],
+  "withheld": [
+   "stone_colour"
+  ],
   "declined": [],
   "flags": []
  },
@@ -3790,7 +3187,7 @@
     "recolour": null,
     "flags": [],
     "image": null,
-    "image_status": "withheld: no candidate passed the judge",
+    "image_status": "withheld: budget reached after a rejected candidate (gpd0006/v2.c2: 190.0 spent + ~10.0 would pass the cap 150.0 credits)",
     "route": "bounded_3d",
     "candidates": [
      {
@@ -3804,13 +3201,6 @@
        "changed": 0.0002,
        "reason": "the image did not change: the requested edit is not visible"
       }
-     },
-     {
-      "k": 2,
-      "model": "chat_image",
-      "image": "/tmp/variations_work/gpd0006/v2.c2.png",
-      "prompt": "Edit this jewelry product image. Keep EXACTLY as in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: same number and same positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Make only this one change: change the centre stone from princess cut to cushion cut, a square outline with clearly rounded corners and softly curved sides, clearly different from the old princess outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. A previous attempt was rejected because: the image did not change: the requested edit is not visible. Avoid that. Photorealistic studio product render, same composition. No hands, no text, no extra objects.",
-      "error": "HTTP 400 code 1004: invalid model for image-to-image: chat_image; allowed: banana, banana2, banana_pro, chat_image_1, chat_image_1.5, chat_image_2, chat_image_2.5_flare, chat_image_2.5_sunburst, seedr"
      }
     ]
    },
@@ -3942,144 +3332,16 @@
     ]
    },
    {
-    "id": "v4",
-    "attribute": "engraving",
-    "title": "Engraving on the metal frame",
-    "change": "add a fine hand-engraved border on the visible metal frame; nothing else changes",
+    "id": "x_metal_colour_white",
+    "attribute": "metal_colour",
+    "title": "White gold",
+    "change": "make the metal white gold",
     "edits": [
      {
-      "attribute": "engraving",
-      "path": "techniques",
-      "old": [],
-      "new": [
-       "engraving.hand"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "pendant",
-      "type": "pendant.solitaire",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "front",
-      "copies": 1,
-      "photo_kind": "studio_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [
-      "engraving.hand"
-     ],
-     "stones": [
-      {
-       "role": "centre",
-       "shape": "princess",
-       "count": 1,
-       "arrangement": "single",
-       "setting": "prong",
-       "size_rel": null,
-       "size_ref": "piece_width",
-       "size_mm_est": 5.0,
-       "setting_detail": "head.prong_4 corners",
-       "prongs": 4,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": null,
-     "head": {
-      "style": "head.prong_4",
-      "gallery": "gallery.open",
-      "height_class": "low"
-     },
-     "symmetry": "mirror",
-     "openwork": false,
-     "metal": {
-      "colour": "rose",
-      "secondary": null,
-      "finish": [
-       "high_polish"
-      ]
-     },
-     "findings": [
-      {
-       "type": "bail.v_rabbit_ear",
-       "detail": ""
-      },
-      {
-       "type": "chain.cable",
-       "detail": ""
-      }
-     ],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_size",
-      "stone_count",
-      "setting_style",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges"
-     ],
-     "confidence": 0.8,
-     "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved border on the visible metal frame; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "source_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/gpd0006/v4.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved border on the visible metal frame; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": true,
-       "iou": 0.909,
-       "changed": 0.0088,
-       "reason": ""
-      },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v5",
-    "attribute": "texture_finish",
-    "title": "Satin finish",
-    "change": "give the metal surfaces a soft satin brushed finish instead of mirror polish",
-    "edits": [
-     {
-      "attribute": "texture_finish",
-      "path": "metal.finish",
-      "old": [
-       "high_polish"
-      ],
-      "new": [
-       "satin"
-      ],
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "rose",
+      "new": "white",
       "coupled": []
      }
     ],
@@ -4124,131 +3386,7 @@
      "symmetry": "mirror",
      "openwork": false,
      "metal": {
-      "colour": "rose",
-      "secondary": null,
-      "finish": [
-       "satin"
-      ]
-     },
-     "findings": [
-      {
-       "type": "bail.v_rabbit_ear",
-       "detail": ""
-      },
-      {
-       "type": "chain.cable",
-       "detail": ""
-      }
-     ],
-     "brand_markers": [],
-     "concept": [
-      "piece_type",
-      "layout_topology",
-      "silhouette",
-      "signature_motif",
-      "construction_logic",
-      "symmetry",
-      "stone_size",
-      "stone_count",
-      "setting_style",
-      "pattern_swap",
-      "proportions"
-     ],
-     "variable": [
-      "metal_colour",
-      "stone_colour",
-      "stone_shape",
-      "engraving",
-      "texture_finish",
-      "milgrain_edges"
-     ],
-     "confidence": 0.8,
-     "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
-     "schema_version": 1
-    },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a soft satin brushed finish instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
-    "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "source_3d",
-    "candidates": [
-     {
-      "k": 1,
-      "model": "banana",
-      "image": "img/gpd0006/v5.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a soft satin brushed finish instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-      "screen": {
-       "ok": true,
-       "iou": 0.954,
-       "changed": 0.0136,
-       "reason": ""
-      },
-      "verdict": null
-     }
-    ]
-   },
-   {
-    "id": "v6",
-    "attribute": "milgrain_edges",
-    "title": "Milgrain edges",
-    "change": "add a fine row of milgrain beads along the outer metal edges (vintage detail)",
-    "edits": [
-     {
-      "attribute": "milgrain_edges",
-      "path": "techniques",
-      "old": [],
-      "new": [
-       "milgrain"
-      ],
-      "coupled": []
-     }
-    ],
-    "spec": {
-     "piece": {
-      "category": "pendant",
-      "type": "pendant.solitaire",
-      "subtypes": []
-     },
-     "view": {
-      "angle": "front",
-      "copies": 1,
-      "photo_kind": "studio_render"
-     },
-     "styles": [
-      "style.classic"
-     ],
-     "motifs": [],
-     "techniques": [
-      "milgrain"
-     ],
-     "stones": [
-      {
-       "role": "centre",
-       "shape": "princess",
-       "count": 1,
-       "arrangement": "single",
-       "setting": "prong",
-       "size_rel": null,
-       "size_ref": "piece_width",
-       "size_mm_est": 5.0,
-       "setting_detail": "head.prong_4 corners",
-       "prongs": 4,
-       "colour": "colourless",
-       "count_visible": null
-      }
-     ],
-     "shank": null,
-     "head": {
-      "style": "head.prong_4",
-      "gallery": "gallery.open",
-      "height_class": "low"
-     },
-     "symmetry": "mirror",
-     "openwork": false,
-     "metal": {
-      "colour": "rose",
+      "colour": "white",
       "secondary": null,
       "finish": [
        "high_polish"
@@ -4290,26 +3428,36 @@
      "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
      "schema_version": 1
     },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "white"
+    },
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
-    "route": "sculpt_3d",
+    "image": "img/gpd0006/x_metal_colour_white.c1.jpg",
+    "image_status": "ok",
+    "route": "source_3d",
     "candidates": [
      {
       "k": 1,
-      "model": "banana",
-      "image": "img/gpd0006/v6.c1.jpg",
-      "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: solitaire pendant; a single princess centre stone (prong set); the centre stone: colourless, princess cut, prong set, same number and positions; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+      "model": "local",
+      "image": "img/gpd0006/x_metal_colour_white.c1.jpg",
+      "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.899,
-       "changed": 0.0066,
+       "iou": 1.0,
+       "changed": 0.0184,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Exact local recolour: chain, bail and prongs read as white gold (slightly warm in the shadows); stone untouched.",
+       "key": "gpd0006/x_metal_colour_white.c1"
+      }
      }
     ]
    }
@@ -4453,8 +3601,8 @@
     "prompt": "Edit this jewelry product image. Change ONLY this: make the metal yellow gold. Only the metal changes colour: every gemstone keeps its exact colour. Keep everything else exactly as it is in the image: the piece itself: cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank; the centre stone: orange, pear cut, prong set, same number and positions; the scroll motif; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/r46/v1.c2.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
@@ -4484,11 +3632,18 @@
       "prompt": "The same studio product photo of this rose gold jewelry piece, identical in every way except: make the metal yellow gold. Only the metal changes colour: every gemstone keeps its exact colour. A previous attempt was rejected because: Metal is yellow gold, but the recolour also turned the orange citrine yellow: an unrequested stone-colour change.. Avoid that. Identical: the piece itself: cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank; the centre stone: orange, pear cut, prong set, same number and positions; the scroll motif; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic, no hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.864,
-       "changed": 0.3214,
+       "iou": 0.84,
+       "changed": 0.3352,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Metal is now yellow gold; the orange citrine pear keeps its colour; scroll gallery and split shank kept.",
+       "key": "r46/v1.c2"
+      }
      }
     ]
    },
@@ -4883,7 +4038,7 @@
       "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.897,
+       "iou": 1.0,
        "changed": 0.1403,
        "reason": ""
       },
@@ -4996,7 +4151,7 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: replace the cast relief ornament with an engine-turned guilloche pattern on the same area. Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: calligraphy; reverse tapered shank; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.33,
+       "iou": 1.0,
        "changed": 0.7155,
        "reason": ""
       },
@@ -5109,7 +4264,7 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a hand-hammered faceted texture instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: calligraphy; reverse tapered shank; the calligraphy motif; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.33,
+       "iou": 1.0,
        "changed": 0.7254,
        "reason": ""
       },
@@ -5276,7 +4431,7 @@
       "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.971,
+       "iou": 1.0,
        "changed": 0.1804,
        "reason": ""
       },
@@ -5411,7 +4566,7 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: replace the acanthus leaves, fleurs-de-lis and flowing scrolls surface ornament with Art Deco geometric rosettes, covering the same area at the same relief height. Keep everything else exactly as it is in the image: the piece itself: band wide ring; 4 round accent stones in a scatter (prong set); motif: acanthus, fleur de lis, scroll; plain shank; the 4 accent stones: blue, round cut, prong set, same number and positions; the two_tone gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid two_tone gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.645,
+       "iou": 1.0,
        "changed": 0.5097,
        "reason": ""
       },
@@ -5546,7 +4701,7 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a hand-hammered faceted texture instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: band wide ring; 4 round accent stones in a scatter (prong set); motif: acanthus, fleur de lis, scroll; plain shank; the 4 accent stones: blue, round cut, prong set, same number and positions; the acanthus motif; the fleur de lis motif; the scroll motif; the two_tone gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid two_tone gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.636,
+       "iou": 1.0,
        "changed": 0.522,
        "reason": ""
       },
@@ -5729,8 +4884,8 @@
     "prompt": "Edit this jewelry product image. Change ONLY this: make the metal yellow gold. Only the metal changes colour: every gemstone keeps its exact colour. Keep everything else exactly as it is in the image: the piece itself: figurative ring; a single round centre stone (prong set); 30 round accent stones in a pave field (pave set); 120 round melee stones in a pave field (pave set); motif: mermaid, coral, fish scale; pave shank; the centre stone: blue, round cut, prong set, same number and positions; the 30 accent stones: colourless, round cut, pave set, same number and positions; the 120 melee stones: colourless, round cut, pave set, same number and positions; the mermaid motif; the coral motif; the fish scale motif; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid white gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/mermaid/v1.c1.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
@@ -5740,11 +4895,18 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: make the metal yellow gold. Only the metal changes colour: every gemstone keeps its exact colour. Keep everything else exactly as it is in the image: the piece itself: figurative ring; a single round centre stone (prong set); 30 round accent stones in a pave field (pave set); 120 round melee stones in a pave field (pave set); motif: mermaid, coral, fish scale; pave shank; the centre stone: blue, round cut, prong set, same number and positions; the 30 accent stones: colourless, round cut, pave set, same number and positions; the 120 melee stones: colourless, round cut, pave set, same number and positions; the mermaid motif; the coral motif; the fish scale motif; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid white gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.604,
-       "changed": 0.5308,
+       "iou": 0.602,
+       "changed": 0.5324,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Whole ring in yellow gold; blue centre, colourless pavé, coral claws, figure and scale tail unchanged.",
+       "key": "mermaid/v1.c1"
+      }
      }
     ]
    },
@@ -5883,8 +5045,8 @@
     "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting); the 30 accent stones stay exactly as they are, colourless and in place; the 120 melee stones stay exactly as they are, colourless and in place. If a setting is shown empty in the image, show it set with the new stone. The stones are small in this image: apply the change to EVERY affected stone and make the new look obvious at this image size. Keep everything else exactly as it is in the image: the piece itself: figurative ring; a single round centre stone (prong set); 30 round accent stones in a pave field (pave set); 120 round melee stones in a pave field (pave set); motif: mermaid, coral, fish scale; pave shank; the centre stone: same number and same positions; the 30 accent stones: same number and same positions; the 120 melee stones: same number and same positions; the mermaid motif; the coral motif; the fish scale motif; the white gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid white gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/mermaid/v2.c1.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
@@ -5894,11 +5056,18 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting); the 30 accent stones stay exactly as they are, colourless and in place; the 120 melee stones stay exactly as they are, colourless and in place. If a setting is shown empty in the image, show it set with the new stone. The stones are small in this image: apply the change to EVERY affected stone and make the new look obvious at this image size. Keep everything else exactly as it is in the image: the piece itself: figurative ring; a single round centre stone (prong set); 30 round accent stones in a pave field (pave set); 120 round melee stones in a pave field (pave set); motif: mermaid, coral, fish scale; pave shank; the centre stone: same number and same positions; the 30 accent stones: same number and same positions; the 120 melee stones: same number and same positions; the mermaid motif; the coral motif; the fish scale motif; the white gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid white gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.752,
-       "changed": 0.3601,
+       "iou": 0.762,
+       "changed": 0.3615,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Centre stone now emerald green; coral claws, pavé, mermaid figure and tail unchanged.",
+       "key": "mermaid/v2.c1"
+      }
      }
     ]
    },
@@ -6037,8 +5206,8 @@
     "prompt": "Edit this jewelry product image. Change ONLY this: change the band to a plain polished band; the head is unchanged. Keep everything else exactly as it is in the image: the piece itself: figurative ring; a single round centre stone (prong set); 30 round accent stones in a pave field (pave set); 120 round melee stones in a pave field (pave set); motif: mermaid, coral, fish scale; pave shank; the centre stone: blue, round cut, prong set, same number and positions; the 30 accent stones: colourless, round cut, pave set, same number and positions; the 120 melee stones: colourless, round cut, pave set, same number and positions; the mermaid motif; the coral motif; the fish scale motif; the white gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid white gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/mermaid/v3.c1.jpg",
+    "image_status": "ok",
     "route": "bounded_3d",
     "candidates": [
      {
@@ -6048,11 +5217,18 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: change the band to a plain polished band; the head is unchanged. Keep everything else exactly as it is in the image: the piece itself: figurative ring; a single round centre stone (prong set); 30 round accent stones in a pave field (pave set); 120 round melee stones in a pave field (pave set); motif: mermaid, coral, fish scale; pave shank; the centre stone: blue, round cut, prong set, same number and positions; the 30 accent stones: colourless, round cut, pave set, same number and positions; the 120 melee stones: colourless, round cut, pave set, same number and positions; the mermaid motif; the coral motif; the fish scale motif; the white gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid white gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.609,
-       "changed": 0.4522,
+       "iou": 0.617,
+       "changed": 0.4527,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "The pavé band on the open side is now a plain polished band; the mermaid figure, tail and centre stone are kept.",
+       "key": "mermaid/v3.c1"
+      }
      }
     ]
    }
@@ -6172,7 +5348,7 @@
     },
     "flags": [],
     "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image_status": "withheld: no candidate passed the judge",
     "route": "source_3d",
     "candidates": [
      {
@@ -6182,11 +5358,18 @@
       "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.999,
-       "changed": 0.0527,
+       "iou": 0.992,
+       "changed": 0.0535,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": false,
+       "clean": true,
+       "passed": false,
+       "reason": "The pale antique gold turned an olive green-yellow, not a convincing yellow gold: the local recolour is only partly right on oxidised metal.",
+       "key": "cb08/v1.c1"
+      }
      }
     ]
    },
@@ -6283,7 +5466,7 @@
     "recolour": null,
     "flags": [],
     "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image_status": "withheld: budget reached after a rejected candidate (cb08/v2.c2: 190.0 spent + ~5.0 would pass the cap 150.0 credits)",
     "route": "source_3d",
     "candidates": [
      {
@@ -6293,11 +5476,18 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: add an engraved monogram (initials) on the flat table; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: mermaid, shell, monogram; tapered shank; the mermaid motif; the shell motif; the monogram motif; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.627,
-       "changed": 0.7955,
+       "iou": 0.631,
+       "changed": 0.792,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": false,
+       "clean": false,
+       "passed": false,
+       "reason": "No monogram was added to the table; instead an 'M&J' watermark and a cast shadow appeared under the ring.",
+       "key": "cb08/v2.c1"
+      }
      }
     ]
    },
@@ -6391,8 +5581,8 @@
     "prompt": "Edit this jewelry product image. Change ONLY this: replace the repousse relief ornament with an engine-turned guilloche pattern on the same area. Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: mermaid, shell, monogram; tapered shank; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": [],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/cb08/v3.c1.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
@@ -6402,16 +5592,216 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: replace the repousse relief ornament with an engine-turned guilloche pattern on the same area. Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: mermaid, shell, monogram; tapered shank; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.884,
-       "changed": 0.5378,
+       "iou": 0.887,
+       "changed": 0.538,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "The repoussé background areas are now engine-turned herringbone guilloché; the mermaid, shell and monogram relief are kept.",
+       "key": "cb08/v3.c1"
+      }
      }
     ]
+   },
+   {
+    "id": "x_texture_finish",
+    "attribute": "texture_finish",
+    "title": "Hammered finish",
+    "change": "give the metal surfaces a hand-hammered faceted texture instead of mirror polish",
+    "edits": [
+     {
+      "attribute": "texture_finish",
+      "path": "metal.finish",
+      "old": [
+       "high_polish",
+       "oxidised"
+      ],
+      "new": [
+       "hammered"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.signet",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "top",
+      "copies": 1,
+      "photo_kind": "product_photo"
+     },
+     "shank": {
+      "style": "shank.tapered",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.signet_table",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "styles": [
+      "style.art_nouveau",
+      "style.figurative_human"
+     ],
+     "motifs": [
+      "custom:mermaid",
+      "custom:shell",
+      "custom:monogram"
+     ],
+     "techniques": [
+      "relief.figurative",
+      "relief.repousse_style"
+     ],
+     "stones": [],
+     "symmetry": "none",
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "hammered"
+      ]
+     },
+     "confidence": 0.6,
+     "notes": "Antique freeform signet: a mermaid in relief with a shell, sea texture and a raised monogram on an irregular wavy-edged face. Top view only; shank not visible.",
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style",
+      "proportions"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges"
+     ]
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: give the metal surfaces a hand-hammered faceted texture instead of mirror polish. Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: mermaid, shell, monogram; tapered shank; the mermaid motif; the shell motif; the monogram motif; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": [],
+    "image": null,
+    "image_status": "budget: cb08/x_texture_finish.c1: 190.0 spent + ~5.0 would pass the cap 150.0 credits",
+    "route": "source_3d",
+    "candidates": []
+   },
+   {
+    "id": "x_milgrain_edges",
+    "attribute": "milgrain_edges",
+    "title": "Milgrain edges",
+    "change": "add a fine row of milgrain beads along the outer metal edges (vintage detail)",
+    "edits": [
+     {
+      "attribute": "milgrain_edges",
+      "path": "techniques",
+      "old": [
+       "relief.figurative",
+       "relief.repousse_style"
+      ],
+      "new": [
+       "relief.figurative",
+       "relief.repousse_style",
+       "milgrain"
+      ],
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "ring",
+      "type": "ring.signet",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "top",
+      "copies": 1,
+      "photo_kind": "product_photo"
+     },
+     "shank": {
+      "style": "shank.tapered",
+      "profile": "profile.d_shape",
+      "width_class": "wide",
+      "taper": "tapered",
+      "open": false
+     },
+     "head": {
+      "style": "head.signet_table",
+      "gallery": null,
+      "height_class": "low"
+     },
+     "styles": [
+      "style.art_nouveau",
+      "style.figurative_human"
+     ],
+     "motifs": [
+      "custom:mermaid",
+      "custom:shell",
+      "custom:monogram"
+     ],
+     "techniques": [
+      "relief.figurative",
+      "relief.repousse_style",
+      "milgrain"
+     ],
+     "stones": [],
+     "symmetry": "none",
+     "metal": {
+      "colour": "rose",
+      "secondary": null,
+      "finish": [
+       "high_polish",
+       "oxidised"
+      ]
+     },
+     "confidence": 0.6,
+     "notes": "Antique freeform signet: a mermaid in relief with a shell, sea texture and a raised monogram on an irregular wavy-edged face. Top view only; shank not visible.",
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "shank_style",
+      "proportions"
+     ],
+     "variable": [
+      "metal_colour",
+      "pattern_swap",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges"
+     ]
+    },
+    "method": "image_edit",
+    "prompt": "Edit this jewelry product image. Change ONLY this: add a fine row of milgrain beads along the outer metal edges (vintage detail). Keep everything else exactly as it is in the image: the piece itself: signet ring; motif: mermaid, shell, monogram; tapered shank; the mermaid motif; the shell motif; the monogram motif; the rose gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "recolour": null,
+    "flags": [],
+    "image": null,
+    "image_status": "budget: cb08/x_milgrain_edges.c1: 190.0 spent + ~5.0 would pass the cap 150.0 credits",
+    "route": "sculpt_3d",
+    "candidates": []
    }
   ],
-  "withheld": [],
+  "withheld": [
+   "metal_colour",
+   "engraving"
+  ],
   "declined": [],
   "flags": []
  },
@@ -6556,8 +5946,8 @@
     "flags": [
      "brand_resemblance:Cartier Panthère (flag only, never blocks; acknowledgment logged at checkout)"
     ],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/cb21/v1.c1.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
@@ -6567,11 +5957,18 @@
       "prompt": "",
       "screen": {
        "ok": true,
-       "iou": 0.995,
-       "changed": 0.1049,
+       "iou": 0.977,
+       "changed": 0.1063,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Cuff in rose gold; pavé head and tail, green eyes and the open cuff outline unchanged.",
+       "key": "cb21/v1.c1"
+      }
      }
     ]
    },
@@ -6686,8 +6083,8 @@
     "flags": [
      "brand_resemblance:Cartier Panthère (flag only, never blocks; acknowledgment logged at checkout)"
     ],
-    "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image": "img/cb21/v2.c1.jpg",
+    "image_status": "ok",
     "route": "source_3d",
     "candidates": [
      {
@@ -6697,11 +6094,18 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: make the eye stones ruby red gemstones (same cut, same size, same setting); the 200 melee stones stay exactly as they are, colourless and in place; the 1 accent stone stay exactly as they are, black and in place. If a setting is shown empty in the image, show it set with the new stone. The stones are small in this image: apply the change to EVERY affected stone and make the new look obvious at this image size. Keep everything else exactly as it is in the image: the piece itself: cuff bracelet; 200 round melee stones in a pave field (pave set); 2 pear eye stones in a single (bezel set); a single cabochon accent stone (bezel set); motif: panther; the 200 melee stones: same number and same positions; the 2 eye stones: same number and same positions; the accent stone: same number and same positions; the panther motif; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.948,
-       "changed": 0.0046,
+       "iou": 0.94,
+       "changed": 0.0051,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Eyes now ruby red; everything else unchanged.",
+       "key": "cb21/v2.c1"
+      }
      }
     ]
    },
@@ -6825,7 +6229,7 @@
      "brand_resemblance:Cartier Panthère (flag only, never blocks; acknowledgment logged at checkout)"
     ],
     "image": null,
-    "image_status": "pending: awaiting the judge",
+    "image_status": "withheld: budget reached after a rejected candidate (cb21/v3.c2: 190.0 spent + ~5.0 would pass the cap 150.0 credits)",
     "route": "source_3d",
     "candidates": [
      {
@@ -6835,16 +6239,165 @@
       "prompt": "Edit this jewelry product image. Change ONLY this: add a fine hand-engraved scroll pattern on the outer metal surface; nothing else changes. Keep everything else exactly as it is in the image: the piece itself: cuff bracelet; 200 round melee stones in a pave field (pave set); 2 pear eye stones in a single (bezel set); a single cabochon accent stone (bezel set); motif: panther; the 200 melee stones: colourless, round cut, pave set, same number and positions; the 2 eye stones: green, pear cut, bezel set, same number and positions; the accent stone: black, cabochon cut, bezel set, same number and positions; the panther motif; the yellow gold colour of the metal; the outline and silhouette of the piece; the proportions and the thickness of every part; the camera angle, framing, lighting and the plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
       "screen": {
        "ok": true,
-       "iou": 0.861,
-       "changed": 0.1958,
+       "iou": 0.863,
+       "changed": 0.1968,
        "reason": ""
       },
-      "verdict": null
+      "verdict": {
+       "concept_kept": false,
+       "edit_visible": true,
+       "clean": false,
+       "passed": false,
+       "reason": "Scroll engraving along the band, but the pavé tail end was replaced by engraved metal with a black cabochon.",
+       "key": "cb21/v3.c1"
+      }
+     }
+    ]
+   },
+   {
+    "id": "x_metal_colour_white",
+    "attribute": "metal_colour",
+    "title": "White gold",
+    "change": "make the metal white gold",
+    "edits": [
+     {
+      "attribute": "metal_colour",
+      "path": "metal.colour",
+      "old": "yellow",
+      "new": "white",
+      "coupled": []
+     }
+    ],
+    "spec": {
+     "piece": {
+      "category": "bracelet",
+      "type": "bracelet.cuff",
+      "subtypes": []
+     },
+     "view": {
+      "angle": "three_quarter",
+      "copies": 1,
+      "photo_kind": "product_photo"
+     },
+     "shank": null,
+     "head": null,
+     "styles": [
+      "style.figurative_animal"
+     ],
+     "motifs": [
+      "custom:panther"
+     ],
+     "techniques": [
+      "pave.bead_set",
+      "relief.figurative"
+     ],
+     "stones": [
+      {
+       "role": "melee",
+       "shape": "round",
+       "count": 200,
+       "arrangement": "pave_field",
+       "setting": "pave",
+       "size_mm_est": 1.1,
+       "size_ref": "piece_width",
+       "count_visible": 120
+      },
+      {
+       "role": "eye",
+       "shape": "pear",
+       "count": 2,
+       "arrangement": "single",
+       "setting": "bezel",
+       "size_mm_est": 2.0,
+       "size_ref": "piece_width",
+       "colour": "green"
+      },
+      {
+       "role": "accent",
+       "shape": "cabochon",
+       "count": 1,
+       "arrangement": "single",
+       "setting": "bezel",
+       "size_mm_est": 2.0,
+       "size_ref": "piece_width",
+       "colour": "black",
+       "setting_detail": "onyx nose"
+      }
+     ],
+     "symmetry": "none",
+     "metal": {
+      "colour": "white",
+      "secondary": null,
+      "finish": [
+       "high_polish"
+      ]
+     },
+     "brand_markers": [
+      "Cartier Panthère"
+     ],
+     "confidence": 0.75,
+     "notes": "Open cuff: a pavé panther head on one end, a pavé-covered tail end on the other, a plain polished round-section body between.",
+     "concept": [
+      "piece_type",
+      "layout_topology",
+      "silhouette",
+      "signature_motif",
+      "construction_logic",
+      "symmetry",
+      "stone_shape",
+      "stone_size",
+      "stone_count",
+      "setting_style",
+      "pattern_swap",
+      "proportions"
+     ],
+     "variable": [
+      "metal_colour",
+      "stone_colour",
+      "engraving",
+      "texture_finish",
+      "milgrain_edges"
+     ]
+    },
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "yellow",
+     "to": "white"
+    },
+    "flags": [
+     "brand_resemblance:Cartier Panthère (flag only, never blocks; acknowledgment logged at checkout)"
+    ],
+    "image": "img/cb21/x_metal_colour_white.c1.jpg",
+    "image_status": "ok",
+    "route": "source_3d",
+    "candidates": [
+     {
+      "k": 1,
+      "model": "local",
+      "image": "img/cb21/x_metal_colour_white.c1.jpg",
+      "prompt": "",
+      "screen": {
+       "ok": true,
+       "iou": 0.325,
+       "changed": 0.2559,
+       "reason": ""
+      },
+      "verdict": {
+       "concept_kept": true,
+       "edit_visible": true,
+       "clean": true,
+       "passed": true,
+       "reason": "Exact local recolour to white gold; green eyes, black nose and pavé untouched (checked zoomed).",
+       "key": "cb21/x_metal_colour_white.c1"
+      }
      }
     ]
    }
   ],
-  "withheld": [],
+  "withheld": [
+   "engraving"
+  ],
   "declined": [],
   "flags": [
    "brand_resemblance:Cartier Panthère (flag only, never blocks; acknowledgment logged at checkout)"

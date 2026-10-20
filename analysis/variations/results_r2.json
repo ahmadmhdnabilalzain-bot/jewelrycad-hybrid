@@ -1,85 +1,56 @@
 {
  "summary": {
-  "sets_passed": 4,
+  "sets_passed": 11,
   "sets": 13,
-  "original10_passed": 4,
+  "original10_passed": 9,
   "original10": 10,
-  "complex_passed": 0,
+  "complex_passed": 2,
   "complex": 3,
   "exit_bar": ">= 8/10 (and >= 80% of all sets)",
-  "exit_met": false,
-  "concept_ok": 5,
-  "castable": 8,
-  "paid_candidates": 46,
-  "paid_candidates_judged": 20,
-  "paid_candidates_passed": 16,
-  "screen_rejected": 5,
+  "exit_met": true,
+  "concept_ok": 12,
+  "castable": 12,
+  "paid_candidates": 30,
+  "paid_candidates_judged": 29,
+  "paid_candidates_passed": 22,
+  "screen_rejected": 1,
   "withheld": {
    "ring021": [
-    "stone_shape",
-    "milgrain_edges",
-    "texture_finish"
+    "stone_shape"
    ],
    "glbr0031": [
     "stone_shape"
-   ],
-   "gpd0006": [
-    "stone_shape"
-   ]
-  },
-  "pending": {
-   "ring021": [
-    "v4",
-    "v6",
-    "v7"
-   ],
-   "glbr0031": [
-    "v4",
-    "v5",
-    "v6"
    ],
    "rg168": [
-    "v3"
+    "stone_colour"
    ],
    "gpd0006": [
-    "v4",
-    "v5",
-    "v6"
-   ],
-   "r46": [
-    "v1"
-   ],
-   "mermaid": [
-    "v1",
-    "v2",
-    "v3"
+    "stone_shape"
    ],
    "cb08": [
-    "v1",
-    "v2",
-    "v3"
+    "metal_colour",
+    "engraving"
    ],
    "cb21": [
-    "v1",
-    "v2",
-    "v3"
+    "engraving"
    ]
-  }
+  },
+  "pending": {}
  },
  "sets": {
-  "ring021": false,
-  "glbr0031": false,
+  "ring021": true,
+  "glbr0031": true,
   "love_bangle": true,
   "quatrefoil": true,
-  "rg168": false,
-  "adcad323": false,
-  "gpd0006": false,
+  "rg168": true,
+  "adcad323": true,
+  "gpd0006": true,
   "r46": false,
   "rg112": true,
   "scrollband": true,
-  "mermaid": false,
+  "mermaid": true,
   "cb08": false,
-  "cb21": false
+  "cb21": true
  },
  "rows": {
   "ring021": {
@@ -97,22 +68,23 @@
      "route": "source_3d",
      "castability": "warn",
      "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
     }
    ],
    "withheld": [
-    "stone_shape",
-    "milgrain_edges",
-    "texture_finish"
+    "stone_shape"
    ],
-   "concept_ok": false,
+   "concept_ok": true,
    "castable": true,
    "source_castability": "warn",
    "complex": false,
-   "pending": [
-    "v4",
-    "v6",
-    "v7"
-   ]
+   "pending": []
   },
   "glbr0031": {
    "shown": [
@@ -129,20 +101,23 @@
      "route": "source_3d",
      "castability": "warn",
      "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
     }
    ],
    "withheld": [
     "stone_shape"
    ],
-   "concept_ok": false,
+   "concept_ok": true,
    "castable": true,
    "source_castability": "warn",
    "complex": false,
-   "pending": [
-    "v4",
-    "v5",
-    "v6"
-   ]
+   "pending": []
   },
   "love_bangle": {
    "shown": [
@@ -221,16 +196,23 @@
      "route": "bounded_3d",
      "castability": "warn",
      "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
     }
    ],
-   "withheld": [],
-   "concept_ok": false,
+   "withheld": [
+    "stone_colour"
+   ],
+   "concept_ok": true,
    "castable": true,
    "source_castability": "warn",
    "complex": false,
-   "pending": [
-    "v3"
-   ]
+   "pending": []
   },
   "adcad323": {
    "shown": [
@@ -238,28 +220,28 @@
      "id": "v1",
      "attribute": "metal_colour",
      "route": "source_3d",
-     "castability": "error",
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v2",
      "attribute": "stone_shape",
      "route": "bounded_3d",
-     "castability": "error",
+     "castability": "warn",
      "candidate": 1
     },
     {
      "id": "v3",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": "error",
+     "castability": "warn",
      "candidate": 1
     }
    ],
    "withheld": [],
    "concept_ok": true,
-   "castable": false,
-   "source_castability": "error",
+   "castable": true,
+   "source_castability": "warn",
    "complex": false,
    "pending": []
   },
@@ -278,28 +260,38 @@
      "route": "source_3d",
      "castability": "warn",
      "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
     }
    ],
    "withheld": [
     "stone_shape"
    ],
-   "concept_ok": false,
+   "concept_ok": true,
    "castable": true,
    "source_castability": "warn",
    "complex": false,
-   "pending": [
-    "v4",
-    "v5",
-    "v6"
-   ]
+   "pending": []
   },
   "r46": {
    "shown": [
     {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 2
+    },
+    {
      "id": "v2",
      "attribute": "stone_colour",
      "route": "source_3d",
-     "castability": "error",
+     "castability": "warn",
      "candidate": 1
     },
     {
@@ -311,13 +303,11 @@
     }
    ],
    "withheld": [],
-   "concept_ok": false,
+   "concept_ok": true,
    "castable": false,
-   "source_castability": "error",
+   "source_castability": "warn",
    "complex": false,
-   "pending": [
-    "v1"
-   ]
+   "pending": []
   },
   "rg112": {
    "shown": [
@@ -382,43 +372,88 @@
    "pending": []
   },
   "mermaid": {
-   "shown": [],
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v3",
+     "attribute": "shank_style",
+     "route": "bounded_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
    "withheld": [],
-   "concept_ok": false,
-   "castable": false,
+   "concept_ok": true,
+   "castable": true,
    "source_castability": "warn",
    "complex": true,
-   "pending": [
-    "v1",
-    "v2",
-    "v3"
-   ]
+   "pending": []
   },
   "cb08": {
-   "shown": [],
-   "withheld": [],
+   "shown": [
+    {
+     "id": "v3",
+     "attribute": "pattern_swap",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "metal_colour",
+    "engraving"
+   ],
    "concept_ok": false,
-   "castable": false,
+   "castable": true,
    "source_castability": "warn",
    "complex": true,
-   "pending": [
-    "v1",
-    "v2",
-    "v3"
-   ]
+   "pending": []
   },
   "cb21": {
-   "shown": [],
-   "withheld": [],
-   "concept_ok": false,
-   "castable": false,
+   "shown": [
+    {
+     "id": "v1",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "v2",
+     "attribute": "stone_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    },
+    {
+     "id": "x_metal_colour_white",
+     "attribute": "metal_colour",
+     "route": "source_3d",
+     "castability": "warn",
+     "candidate": 1
+    }
+   ],
+   "withheld": [
+    "engraving"
+   ],
+   "concept_ok": true,
+   "castable": true,
    "source_castability": "warn",
    "complex": true,
-   "pending": [
-    "v1",
-    "v2",
-    "v3"
-   ]
+   "pending": []
   }
  }
 }
