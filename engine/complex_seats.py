@@ -90,7 +90,7 @@ def hidden_exit(mesh, det=None):
     import judge
     pts = mesh.sample(60000)
     bore = judge.find_bore(pts)
-    if bore is not None and 6.0 <= bore["radius"] <= 13.0:
+    if bore is not None and 3.5 <= bore["radius"] <= 13.0:  # nominal-scale AI rings read 4.5–9
         z = np.asarray(bore["axis"], float) / np.linalg.norm(bore["axis"])
         c, r = np.asarray(bore["center"], float), float(bore["radius"])
 
@@ -108,13 +108,15 @@ def hidden_exit(mesh, det=None):
 
 
 def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=12, spec=None,
-                  exit_ok=None):
+                  exit_ok=None, back="open", only=None):
     """surface_pave settings for one pavé group, one per detected field."""
     d = float(d or group["width_mm"])
     r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave")
     kw = r["seats_kwargs"]["pave_field"]
     out = []
     for fi in group.get("fields", [])[:max_fields]:
+        if only is not None and fi not in only:
+            continue
         f = det.fields[fi]
         if f.area_mm2 < 2 * d * d:
             continue
@@ -122,7 +124,7 @@ def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fie
             region = sp.SurfaceRegion(mesh, f.face_mask, spacing=0.06, smooth=max(1.0, 1.1 * d))
         except ValueError:
             continue
-        st = sp.surface_pave(region, d, skin=skin, back="open", hole_ratio=kw["hole_ratio"],
+        st = sp.surface_pave(region, d, skin=skin, back=back, hole_ratio=kw["hole_ratio"],
                              pitch=max(kw.get("pitch") or 0, seats.pave_pitch(d)), margin=edge_margin(d, spec),
                              cone_half_angle_deg=kw["cone_half_angle_deg"], stone_type=stone_type,
                              back_exit_ok=exit_ok,
@@ -195,28 +197,69 @@ def measure(metal, st) -> dict:
             "ok": not problems, "problems": problems}
 
 
-def budget(mesh: trimesh.Trimesh, max_faces: int = 1_000_000) -> tuple[trimesh.Trimesh, dict]:
+def budget(mesh: trimesh.Trimesh, max_faces: int = 1_000_000, keep_genus: bool = True) -> tuple[trimesh.Trimesh, dict]:
     """Bring an AI mesh under max_faces before detection and booleans: manifold3d simplify at 5, 10, then
     20 µm (a resin printer's step is 25–50 µm), keeping the genus. CB09's repaired mesh is 2.6 M faces
-    (repair's decimation did not reach the budget) and the seats build on it ran past 9 GB."""
+    (repair's decimation did not reach the budget) and the seats build on it ran past 9 GB. keep_genus=False
+    (after a voxel remesh, whose micro tunnels change the genus): the volume within 0.2 % instead."""
     info = {"faces_in": len(mesh.faces)}
     if len(mesh.faces) <= max_faces:
         return mesh, info
     man = seats.trimesh_to_manifold(mesh)
     for eps in (0.005, 0.01, 0.02):
         s = man.simplify(eps)
-        if s.num_tri() <= max_faces and s.genus() == man.genus():
+        same = s.genus() == man.genus() if keep_genus else abs(s.volume() / man.volume() - 1) < 0.002
+        if s.num_tri() <= max_faces and same:
             out = seats.manifold_to_trimesh(s)
             return out, info | {"faces_out": len(out.faces), "simplify_mm": eps,
                                 "volume_change": round(s.volume() / man.volume() - 1, 5)}
     return mesh, info | {"note": "no simplify kept the genus under the budget"}
 
 
-def finish(metal: trimesh.Trimesh, eps: float = 0.005) -> trimesh.Trimesh:
-    """Collapse the micron slivers the booleans leave where a cutter meets the AI surface tangentially
-    (manifold3d simplify, 5 µm: far below any printer). Without it castability's 1e-5 weld pinches them into
-    edges shared by 6–18 faces and finds no closed solid (CB05)."""
-    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(eps))
+def _welds_closed(man) -> bool:
+    """castability.prepare's own reading of the mesh (float32 vertices, the precision of the delivered STL):
+    one or more closed solids and no open shell."""
+    import castability as C
+    r = C.prepare(np.asarray(seats.manifold_to_trimesh(man).triangles, np.float64), scale=1.0)
+    return bool(r["ok"]) and not r["open_shells"]
+
+
+def finish(metal: trimesh.Trimesh, eps=(0.005, 0.01)) -> tuple[trimesh.Trimesh, dict]:
+    """Make the seated mesh a solid that survives the float32 STL. Cutters grazing an AI surface leave micron
+    slivers and distinct vertices closer than float32 resolution; welded, they pinch into edges shared by
+    4–18 faces and castability finds no closed solid (CB03, CB05).
+    1. manifold3d simplify at 5, then 10 µm (far below a resin printer's 25–50 µm step), dropping
+       zero-volume shells; kept as soon as castability.prepare reads a closed solid;
+    2. otherwise repair.repair (its manifold / voxel remesh path, the engine's repair for AI meshes), then
+       the face budget."""
+    man = seats.trimesh_to_manifold(metal)
+    v0 = man.volume()
+    for e in eps:
+        s = _drop_slivers(man.simplify(e))
+        if _welds_closed(s):
+            return seats.manifold_to_trimesh(s), {"simplify_mm": e, "volume_change_mm3": round(s.volume() - v0, 4)}
+    import repair
+    fixed, info = repair.repair(seats.manifold_to_trimesh(_drop_slivers(man.simplify(eps[0]))), floor=False)
+    fixed, bud = budget(fixed, 800_000, keep_genus=False)
+    m2 = seats.trimesh_to_manifold(fixed)
+    return fixed, {"simplify_mm": eps[0], "repair": info.get("path"), "budget": bud,
+                   "volume_change_mm3": round(m2.volume() - v0, 4), "welds_closed": _welds_closed(m2)}
+
+
+def _bodies(mesh, min_mm3: float = 0.5) -> int:
+    man = seats.trimesh_to_manifold(mesh) if isinstance(mesh, trimesh.Trimesh) else mesh
+    return sum(p.volume() >= min_mm3 for p in man.decompose())
+
+
+def _drop_slivers(man, min_mm3: float = 0.5):
+    """Zero-volume shells and chips (< min_mm3) left by cutters grazing the AI surface; surface_pave.apply's
+    own chip rule."""
+    import manifold3d as m3d
+    parts = man.decompose()
+    keep = [p for p in parts if p.volume() >= min_mm3] or [max(parts, key=lambda p: p.volume())]
+    if len(keep) == len(parts):
+        return man
+    return m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
 
 
 COUNT_TOL = 0.15  # #67: stone count within ±15 % of the designer reading
@@ -285,7 +328,21 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                          "size_mm": [None, None], "setting": g.get("setting"), "cast_in_place": None,
                          "seat": "not located on the mesh"})
     metal, chips = sp.apply(mesh, settings) if settings else (mesh, 0)
-    metal = finish(metal)
+    n_in, closed_back = _bodies(mesh), []
+    if settings and _bodies(metal) > n_in:  # a cut severed a thin neck (CB02's tiles): close that field's back
+        for i, st in enumerate(settings):
+            if st.kind != "surface_pave" or _bodies(sp.apply(mesh, [st])[0]) <= n_in:
+                continue
+            g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
+            new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec, back="keep",
+                                    only=[st.meta["field"]])
+            if new:
+                for row in rows:
+                    row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
+                settings[i] = new[0]
+                closed_back.append(st.meta["field"])
+        metal, chips = sp.apply(mesh, settings)
+    metal, fin = finish(metal)
     gems = []
     for st in settings:
         for d, f, _kind in st.stones:
@@ -304,6 +361,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             row["measured"] = {"fields": ms, "ok": all(m["ok"] for m in ms),
                                "problems": [p for m in ms for p in m["problems"]]}
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
-    rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies,
+    rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
+           "bodies_in": n_in, "closed_back_fields": closed_back,
            "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
     return Built(metal, settings, gems, rows, rep)

@@ -787,7 +787,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
                  fill_sizes=None, conform: bool = True, back_exit_ok=None,
-                 back_max_hidden: float = 12.0) -> Setting:
+                 back_max_hidden: float = 16.0) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -874,7 +874,16 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     if shells:
         bases.append(skin_shell)
         cutters.append(clear_shell)
-    for f, bdp, d, ok_deep in zip(frames, back_depth, sizes, deep_ok):
+    # local radius of S at each stone from its neighbours' normals: the flat cavity top must sag by the
+    # cap height of its disc (rc² / 2R), not only the rule's 0.05 for R ≥ 3 (a 2 mm snout needs ≈ 0.1)
+    R_loc = np.full(len(P), np.inf)
+    if len(P) > 2:
+        dn, jn = cKDTree(P).query(P, k=min(4, len(P)))
+        for i in range(len(P)):
+            r_i = [dn[i, a] / max(math.acos(max(-1.0, min(1.0, float(N[i] @ N[jn[i, a]])))), 1e-6)
+                   for a in range(1, dn.shape[1])]
+            R_loc[i] = float(np.median(r_i))
+    for f, bdp, d, ok_deep, R_i in zip(frames, back_depth, sizes, deep_ok, R_loc):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
@@ -882,7 +891,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         if back == "open" and skin + 0.05 < bdp and (bdp <= back_max or ok_deep):
             # flat cavity top under a curved skin: start it a little deeper so the skin between the
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
-            cutters.append(_prism(rc, -bdp - 0.3, -skin - SURFACE_RULES["cavity_sag"], f))
+            sag = max(SURFACE_RULES["cavity_sag"], rc * rc / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
+            cutters.append(_prism(rc, -bdp - 0.3, -skin - sag, f))
             n_open += 1
             depth = skin + 0.05
         elif bdp <= skin + 0.05:

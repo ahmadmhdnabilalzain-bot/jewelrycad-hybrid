@@ -699,7 +699,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
             if not sts:
                 continue
             out, _chips = SP.apply(out, sts)
-            out = CS.finish(out)
+            out, _fin = CS.finish(out)
             row = next(x for x in rows if x['role'] == g['role'] and x['shape'] == 'round')
             ms = [CS.measure(out, st) for st in sts]
             row.update(count=int(sum(m['stones'] for m in ms)), size_mm=[g['width_mm']] * 2, setting=r['setting'],

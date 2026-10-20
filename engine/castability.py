@@ -194,7 +194,22 @@ def _weld(V, F, tol):
 
 
 def prepare(tris, scale=None):
-    """Repair-lite. Returns a dict with the union solid and everything the repair had to drop or flag."""
+    """Repair-lite. Returns a dict with the union solid and everything the repair had to drop or flag.
+    Vertices are welded at 1e-5 mm (designer STLs: float32, small seams). When that leaves no solid or an open
+    shell, the weld is retried on exact duplicates only, and kept if every shell then closes: an engine mesh
+    from manifold3d booleans is a valid solid at full precision, but cutters grazing an AI surface leave
+    distinct vertices closer than 1e-5 that the coarse weld pinches into non-manifold edges (complex seats)."""
+    r = _prepare(tris, scale, 5)
+    if r['ok'] and not r['open_shells']:
+        return r
+    r9 = _prepare(tris, scale, 9)
+    if r9['ok'] and not r9['open_shells']:
+        r9['weld'] = 'exact duplicates (the 1e-5 weld left an open shell)'
+        return r9
+    return r
+
+
+def _prepare(tris, scale, weld_digits):
     import manifold3d as mf
     import trimesh
     t0 = time.time()
@@ -212,7 +227,7 @@ def prepare(tris, scale=None):
     area2 = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1)
     n_degen = int((area2 <= 1e-12).sum())
     m = trimesh.Trimesh(tris.reshape(-1, 3), np.arange(len(tris) * 3).reshape(-1, 3), process=False)
-    m.merge_vertices(digits_vertex=5)
+    m.merge_vertices(digits_vertex=weld_digits)
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
     comps = m.split(only_watertight=False)
