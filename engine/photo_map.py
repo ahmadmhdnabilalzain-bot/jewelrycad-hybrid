@@ -285,13 +285,12 @@ def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = 
 
 
 def mesh_iou(pose: PhotoPose, mesh: trimesh.Trimesh, scale: int = 2, n: int = 120_000) -> float:
-    """Silhouette IoU of another mesh (a completed candidate in the same frame) against the photo, at this
-    pose, with the box map refitted to that mesh."""
-    import copy
+    """Silhouette IoU of another mesh (a completed candidate in the same frame) against the photo, at this pose
+    and with this pose's pixel map, so only what the candidate adds or removes changes the score."""
+    # ≥ 3 samples per pixel of the grid, or the rasterised outline has holes
+    n = int(np.clip(3 * mesh.area * (pose.px_per_mm / scale) ** 2, n, 3_000_000))
     pts, _ = J.sample_surface(mesh, n, 23)
-    p = copy.copy(pose)
-    p._box = _box(p.camera(pts), p.mask)
-    return _photo_iou(p, pts, scale)
+    return _photo_iou(pose, pts, scale)
 
 
 def _photo_iou(pose: PhotoPose, pts: np.ndarray, scale: int = 4) -> float:

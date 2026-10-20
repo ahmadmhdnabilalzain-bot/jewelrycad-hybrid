@@ -45,6 +45,9 @@ FORESHORTENED = math.sin(math.radians(20))  # seen at less than 20° to the surf
 SHANK_ARC = 0.35      # the shank counts as hidden when the photo shows less than this share of its arc (5° bins
 #                       with any visible face); a ring seen whole shows 0.6–1.0 of it, a signet from the top little
 SHANK_ARC_TOP = 0.5   # a top view shows the shank only edge-on at the sides of the head
+PHOTO_TOL = 0.05      # a completion may cost at most this much of the photo fit (outline IoU): the convention
+#                       shoulders of a hidden shank may show a little at the rim of a top view; a misplaced
+#                       shank or bore costs more
 MIRROR_GAIN = 0.004   # a mirrored head must fit the photo outline this much better than the AI head
 MIRROR_VOLUME = 0.005 # …or fit as well and give back ≥ 0.5 % of the volume (a lost part, not noise)
 HEAD_OVERLAP_DEG = 8  # the convention shank runs this far into the head sector, so the two fuse (≥ CD-044 0.15)
@@ -90,38 +93,61 @@ HEAD_RATIOS = {"signet": (1.0, 0.25), "classic": (0.7, 0.40)}
 ID_CLAMP = (14.0, 20.0)  # US 3–10.5: a size the order then sets exactly (shank.resize_exact)
 
 
-def estimate_hole(mesh: trimesh.Trimesh, pose, spec: dict) -> S.FingerHole:
-    """A finger hole for a ring whose AI mesh has none (a face over an invented scoop, CB08): the head points to
-    the camera for top and front views (else along the mean visible normal); the finger axis is the in-plane
-    direction the face does not bend along; ID and centre from the family's head proportions."""
-    pts, nrm = J.sample_surface(mesh, 120_000, 29)
-    ref, _ = J.sample_surface(mesh, 250_000, 5)
-    vis = (nrm @ pose.view_dir > 0.05) & pose.visible(pts, ref=ref)
-    angle = (spec.get("view") or {}).get("angle")
-    h = pose.view_dir if angle in ("top", "front") or vis.sum() < 100 else nrm[vis].mean(0)
-    h = h / np.linalg.norm(h)
-    q = pts - pts.mean(0)
-    qp = q - np.outer(q @ h, h)
-    _, _, vt = np.linalg.svd(qp[:: max(1, len(qp) // 20000)], full_matrices=False)
-    e1 = vt[0] - h * (vt[0] @ h)
-    e1 /= np.linalg.norm(e1)
-    e2 = np.cross(h, e1)
-    top = vis if vis.sum() >= 100 else np.ones(len(pts), bool)
-    z = q[top] @ h
-
-    def bend(e):  # curvature of the face along e
-        t = q[top] @ e
-        return abs(np.polyfit(t, z, 2)[0]) if np.ptp(t) > 1e-6 else 0.0
-    axis, across = (e2, e1) if bend(e1) >= bend(e2) else (e1, e2)
-    fam = _family(spec)
-    wr, hr = HEAD_RATIOS[fam]
-    width = float(np.ptp(q @ across))
-    id_mm = float(np.clip(width / wr, *ID_CLAMP))
-    top_h = float((pts @ h).max())
-    centre = (pts.mean(0) - h * (pts.mean(0) @ h) + h * (top_h - id_mm / 2 - hr * id_mm)
-              + axis * (0.5 * ((pts @ axis).max() + (pts @ axis).min()) - pts.mean(0) @ axis)
-              + across * (0.5 * ((pts @ across).max() + (pts @ across).min()) - pts.mean(0) @ across))
-    return S.FingerHole(id_mm, axis, centre, h)
+def estimate_hole(mesh: trimesh.Trimesh, pose, spec: dict) -> S.FingerHole | None:
+    """A finger hole for a ring whose AI mesh has no closed one (a face over an open scoop, a C-shaped stub):
+    the circle the concave inner surface the AI did make lies on. Every surface point votes for the centres along
+    its normal over the plausible radii (Hough), about each principal axis; the peak must cover ≥ 60° of arc.
+    None when no arc fits."""
+    pts, nrm = J.sample_surface(mesh, 60_000, 29)
+    c0 = pts.mean(0)
+    _, _, vt = np.linalg.svd(pts[::4] - c0, full_matrices=False)
+    radii = np.arange((ID_CLAMP[0] - 3) / 2, (ID_CLAMP[1] + 3) / 2 + 1e-9, 0.1)
+    cell = 0.25
+    best = None
+    for a in vt:
+        u = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0])
+        u /= np.linalg.norm(u)
+        v = np.cross(a, u)
+        side = np.abs(nrm @ a) < 0.3
+        if side.sum() < 200:
+            continue
+        p2 = np.c_[(pts - c0) @ u, (pts - c0) @ v][side]
+        n2 = np.c_[nrm @ u, nrm @ v][side]
+        n2 /= np.linalg.norm(n2, axis=1, keepdims=True)
+        cen = p2[:, None, :] + radii[None, :, None] * n2[:, None, :]
+        ij = np.floor(cen / cell).astype(np.int64)
+        key = (ij[..., 0] * 100_003 + ij[..., 1]) * 1000 + np.arange(len(radii))[None, :]
+        vals, counts = np.unique(key.ravel(), return_counts=True)
+        k = int(np.argmax(counts))
+        ri = int(vals[k] % 1000)
+        r = float(radii[ri])
+        sel = (key[:, ri] == vals[k])
+        cc = cen[sel, ri].mean(0)
+        d = cc - p2
+        dn = np.linalg.norm(d, axis=1)
+        on = (np.abs(dn - r) < 0.3) & ((n2 * d).sum(1) / (dn + 1e-9) > 0.8)
+        if on.sum() < 50:
+            continue
+        ang = np.degrees(np.arctan2(-d[on, 1], -d[on, 0]))
+        arc = 5.0 * len(np.unique(np.floor(ang / 5)))
+        if arc < 60:
+            continue
+        score = arc * on.sum()
+        if best is None or score > best[0]:
+            centre = c0 + cc[0] * u + cc[1] * v + a * (0.5 * ((pts - c0) @ a).max() + 0.5 * ((pts - c0) @ a).min())
+            best = (score, a, centre, r, arc)
+    if best is None:
+        return None
+    _, a, centre, r, arc = best
+    q = pts - centre
+    q -= np.outer(q @ a, a)
+    rad = np.linalg.norm(q, axis=1)
+    top = rad > np.percentile(rad, 97)
+    h = (q[top] / rad[top, None]).mean(0)
+    h -= a * (a @ h)
+    hole = S.FingerHole(float(np.clip(2 * r, *ID_CLAMP)), a, centre, h / np.linalg.norm(h))
+    hole.arc_deg = arc  # how much of the circle the AI mesh made
+    return hole
 
 
 def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=None) -> dict:
@@ -137,7 +163,8 @@ def coverage(mesh: trimesh.Trimesh, pose, spec: dict, n: int = 200_000, hole=Non
     if hole is None and _is_ring(spec):
         hole = _hole(mesh)
         if hole is None and not _is_open(spec):
-            hole, estimated = estimate_hole(mesh, pose, spec), True
+            hole = estimate_hole(mesh, pose, spec)
+            estimated = hole is not None
     info = {}
     if hole is not None:
         left, right, tb, head = S.detect_head(mesh, hole)
@@ -225,7 +252,7 @@ def complete_shank(mesh: trimesh.Trimesh, cov: dict, spec: dict) -> tuple[trimes
     if hole is None or "shank" not in cov["parts"] or _is_open(spec):
         return None  # an open shank (bypass, split) is the design itself: the AI's prior completes it
     limit = SHANK_ARC_TOP if (spec.get("view") or {}).get("angle") == "top" else SHANK_ARC
-    if cov["parts"]["shank"]["arc_seen"] >= limit and cov["ring"].get("hole") == "measured":
+    if cov["parts"]["shank"]["arc_seen"] >= limit:
         return None
     head_deg = cov["ring"]["head_deg"]
     family = _family(spec)
@@ -239,7 +266,12 @@ def complete_shank(mesh: trimesh.Trimesh, cov: dict, spec: dict) -> tuple[trimes
     T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, np.cross(z, x), z, hole.center
     out = m3d.Manifold.batch_boolean([head, seats.trimesh_to_manifold(sh)], m3d.OpType.Add) - seats.place(bore, T)
     parts = sorted(out.decompose(), key=lambda p: -p.volume())
-    out = parts[0] if parts else out
+    big = [p for p in parts if p.volume() >= 0.5]
+    if len(big) != 1:  # the convention shank must join the head as one piece
+        return None
+    out = big[0]
+    if (head.volume() - (head - seats.place(bore, T)).volume()) > 0.02 * head.volume():
+        return None  # the bore would cut into the head: the hole does not fit this piece
     info |= {"rule": "hidden shank → convention shank", "shank_visible": cov["parts"]["shank"]["visible"],
              "shank_arc_seen": cov["parts"]["shank"]["arc_seen"], "hole": cov["ring"].get("hole"),
              "head_width": round(width, 3), "dropped_bodies": max(0, len(parts) - 1)}
@@ -379,6 +411,13 @@ def complete(mesh: trimesh.Trimesh, pose, spec: dict, hole=None) -> tuple[trimes
     report = {"coverage": {k: v for k, v in cov.items() if not k.startswith("_")}, "inferred": []}
     out = mesh
     r = complete_shank(out, cov, spec) if _is_ring(spec) else None
+    if r is not None:  # a convention completes what the photo does not show; it may not contradict what it shows
+        import photo_map
+        before, after = photo_map.mesh_iou(pose, out), photo_map.mesh_iou(pose, r[0])
+        r[1]["photo_iou"] = (round(before, 4), round(after, 4))
+        if after < before - PHOTO_TOL:
+            report["rejected"] = [r[1]]
+            r = None
     if r is not None:
         out, info = r
         report["inferred"].append(info)

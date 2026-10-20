@@ -36,7 +36,7 @@ def union(*ms):
 def signet():
     thin = S.make_shank(ID, "thin")  # finger axis +Y, head at +Z
     face = trimesh.creation.cylinder(radius=1.0, height=2.6, sections=96)
-    face.apply_scale((7.0, 5.5, 1.0))
+    face.apply_scale((12.0, 5.5, 1.0))  # 24 across: a signet face covers the shank seen from the top
     face.apply_translation((0, 0, ID / 2 + 1.5))
     # an asymmetric motif on the face so the pose is not ambiguous
     motif = trimesh.creation.box((3.0, 1.2, 0.6))
@@ -48,8 +48,7 @@ def scooped_signet():
     """The signet face over a thin arch that does not close under the finger (no finger hole)."""
     arch = S.make_shank(ID, "thin", open_top_angle_deg=200)  # opening at +Z ...
     arch.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [0, 1, 0]))  # ... turned to the bottom
-    face = trimesh.creation.cylinder(radius=1.0, height=2.6, sections=96)
-    face.apply_scale((7.0, 5.5, 1.0))
+    face = trimesh.creation.box((24.0, 11.0, 2.6))  # a broad cushion face, as CB08's, over the whole shank
     face.apply_translation((0, 0, ID / 2 + 1.5))
     motif = trimesh.creation.box((3.0, 1.2, 0.6))
     motif.apply_translation((2.5, 1.0, ID / 2 + 2.95))
@@ -109,7 +108,7 @@ def main():
 
     # 1b. the same face over an open scoop (no finger hole at all, like CB08): the hole comes from the face
     face_only = scooped_signet()
-    rgb = photo(face_only, (8.0, 12.0, 0.0))
+    rgb = photo(face_only, (2.0, 3.0, 0.0))  # straight from the top, as CB08's photo: the shank is behind the face
     pose = photo_map.fit_pose(face_only, rgb, None)
     measure, H._hole = H._hole, lambda m: None  # no hole to find (shank.find_finger_hole searches ≈ 1 min first)
     try:
