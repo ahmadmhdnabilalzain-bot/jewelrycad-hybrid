@@ -1,0 +1,89 @@
+{
+ "source": "training",
+ "photo": "GPD-0006@R-viwe1.png",
+ "photo_sha256": "b75dedb393e78bab6071adbc88cae5017fd39b1cfaa4c78d2d810411372bdf4b",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "pendant",
+   "type": "pendant.solitaire",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "front",
+   "copies": 1,
+   "photo_kind": "studio_render"
+  },
+  "styles": [
+   "style.classic"
+  ],
+  "motifs": [],
+  "techniques": [],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "princess",
+    "count": 1,
+    "arrangement": "single",
+    "setting": "prong",
+    "size_rel": null,
+    "size_ref": "piece_width",
+    "size_mm_est": 5.0,
+    "setting_detail": "head.prong_4 corners",
+    "prongs": 4,
+    "colour": "colourless",
+    "count_visible": null
+   }
+  ],
+  "shank": null,
+  "head": {
+   "style": "head.prong_4",
+   "gallery": "gallery.open",
+   "height_class": "low"
+  },
+  "symmetry": "mirror",
+  "openwork": false,
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [
+   {
+    "type": "bail.v_rabbit_ear",
+    "detail": ""
+   },
+   {
+    "type": "chain.cable",
+    "detail": ""
+   }
+  ],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "proportions"
+  ],
+  "confidence": 0.8,
+  "notes": "Princess in a 4-corner-prong basket with a rabbit-ear bail on a cable chain.",
+  "schema_version": 1
+ }
+}

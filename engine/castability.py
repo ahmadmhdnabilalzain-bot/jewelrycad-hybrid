@@ -64,7 +64,7 @@ SEVERE_RATIO, SEVERE_MM3 = 3.0, 20.0   # a big lump on a far thinner neck: repor
 MAX_FEEDERS = 16        # hot-spot feeders one part may need (2 x the 7-8 of designer sprue tree 122)
 MIN_SOLID_MM3 = 0.01
 HOT_MIN = 0.5           # mm: only sections at least this thick count as masses needing their own feed
-UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → file is in cm
+UNIT_CM_EXTENT = 8.0    # CONVENTIONS §1: max extent < 8 → may be cm; engine/units.py decides (issue #89)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -185,11 +185,12 @@ def prepare(tris, scale=None):
     import trimesh
     t0 = time.time()
     tris = np.asarray(tris, np.float64)
-    ext = np.ptp(tris.reshape(-1, 3), axis=0)
     units = 'mm'
-    if scale is None and ext.max() < UNIT_CM_EXTENT:
-        scale, units = 10.0, 'cm→mm (max extent < 8)'
-    elif scale is not None:
+    if scale is None:   # unknown external file: mm or cm from extent + mean wall (engine/units.py)
+        from units import detect
+        scale, units = detect(tris)
+        scale = None if scale == 1.0 else scale
+    else:
         units = f'scaled ×{scale:g}'
     if scale:
         tris = tris * scale
@@ -1020,9 +1021,12 @@ def check_weight(U, prep, n_bodies):
 # ---------------------------------------------------------------------------------------------------------------
 # 6. driver
 
-def analyse(src, kind=None, scale=None, max_points=3_000_000):
+def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
-    (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found)."""
+    (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
+    karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
+    extra known parts for those warnings, e.g. [{'part': 'bezel_wall', 'measured_mm': 0.5}]. They never change
+    a verdict: the designer floors stay the floors."""
     import trimesh  # noqa: F401
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
@@ -1073,11 +1077,28 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000):
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
+    if karat is not None:
+        rep['karat'] = int(karat)
+        rep['karat_warnings'] = karat_warnings(rep, karat, parts)
     rep['seconds'] = round(time.time() - t0, 1)
     F['cls'] = cls
     F['flow'] = flow
     F['report'] = rep
     return rep, F
+
+
+def karat_warnings(rep, karat, parts=None):
+    """SOFT_KARAT and other soft-gold warnings from the measured prongs and solid shank plus caller parts."""
+    from karat import soft_karat_warnings
+    th = rep['checks']['thickness']
+    measured = []
+    if 'prongs' in th:
+        measured.append({'part': 'prong', 'measured_mm': th['prongs']['thickness_min_p50'][0],
+                         'source': f"thinnest of {th['prongs']['count']} prongs/beads (median local thickness)"})
+    sh = th.get('shank') or {}
+    if sh.get('construction') == 'solid':
+        measured.append({'part': 'shank_fashion', 'measured_mm': sh['thickness_mm'], 'source': 'solid shank bottom'})
+    return soft_karat_warnings(measured + list(parts or []), karat)
 
 
 def _splat(P, N, S, val, axes, view, px, lo, shape):
@@ -1175,11 +1196,12 @@ def main(argv):
     ap.add_argument('--out', default='castability_out')
     ap.add_argument('--scale', type=float, default=None, help='unit scale (Tripo GLB: ai_scale_factor)')
     ap.add_argument('--kind', default=None, help='ring | earring | pendant | bracelet | ... (default auto)')
+    ap.add_argument('--karat', type=int, default=None, help='ordered karat → SOFT_KARAT warnings (never failures)')
     ap.add_argument('--no-png', action='store_true')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     for f in a.files:
-        rep, F = analyse(f, kind=a.kind, scale=a.scale)
+        rep, F = analyse(f, kind=a.kind, scale=a.scale, karat=a.karat)
         stem = Path(f).stem
         with open(os.path.join(a.out, stem + '.json'), 'w') as fh:
             json.dump(rep, fh, indent=1, default=_json_default)

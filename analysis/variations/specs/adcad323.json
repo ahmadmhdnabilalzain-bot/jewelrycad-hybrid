@@ -1,0 +1,87 @@
+{
+ "source": "training",
+ "photo": "Inked{E9B2991B-96D4-455E-BCDF-33B86738EA88}.png_LI.jpg",
+ "photo_sha256": "7538aea5b033efacf40c287d651bea7d568c045b21fb6805596d47e4c2400dad",
+ "spec_from": "analysis/understanding/readings.json (PR #30, blind Phase 2 reading)",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.eternity.half",
+   "subtypes": []
+  },
+  "view": {
+   "angle": "three_quarter",
+   "copies": 1,
+   "photo_kind": "cad_render"
+  },
+  "styles": [
+   "style.classic"
+  ],
+  "motifs": [],
+  "techniques": [],
+  "stones": [
+   {
+    "role": "centre",
+    "shape": "emerald",
+    "count": 6,
+    "arrangement": "row",
+    "setting": "prong",
+    "size_rel": 0.27,
+    "size_ref": "finger_id",
+    "size_mm_est": null,
+    "setting_detail": "shared claw prongs, east-west",
+    "prongs": 4,
+    "colour": "colourless",
+    "count_visible": 6
+   }
+  ],
+  "shank": {
+   "style": "shank.shared_prong",
+   "profile": "profile.d_shape",
+   "width_class": "medium",
+   "taper": "none",
+   "open": false
+  },
+  "head": {
+   "style": "head.shared_prong",
+   "gallery": null,
+   "height_class": "low"
+  },
+  "symmetry": "mirror",
+  "openwork": false,
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "findings": [],
+  "brand_markers": [],
+  "concept": [
+   "piece_type",
+   "layout_topology",
+   "silhouette",
+   "signature_motif",
+   "construction_logic",
+   "symmetry"
+  ],
+  "variable": [
+   "metal_colour",
+   "stone_colour",
+   "stone_shape",
+   "stone_size",
+   "stone_count",
+   "setting_style",
+   "pattern_swap",
+   "engraving",
+   "texture_finish",
+   "milgrain_edges",
+   "shank_style",
+   "proportions"
+  ],
+  "confidence": 0.8,
+  "notes": "Row of east-west emerald cuts on the upper half, shared double claws.",
+  "schema_version": 1
+ }
+}

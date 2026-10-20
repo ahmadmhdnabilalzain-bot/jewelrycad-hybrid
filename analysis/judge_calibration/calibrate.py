@@ -104,7 +104,7 @@ def photo_mask(path):
 def prepare(key, mesh, metal, out):
     """Features, canonical frame, silhouette bank, standard views → out/<key>.*"""
     feats = J.geometry_features(mesh)
-    pts, nrm = J.sample_surface(mesh, int(9 * 384 * 384), 0)
+    pts, nrm = J.sample_surface(mesh, int(J.PREVIEW_POINTS_PER_PX * 384 * 384), 0)
     bore = J.find_bore(pts) if feats.is_ring else None
     F = J.canonical_frame(pts, bore)
     c = bore["center"] if bore is not None else pts.mean(0)

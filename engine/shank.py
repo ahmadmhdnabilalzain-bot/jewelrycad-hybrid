@@ -173,7 +173,7 @@ def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bot
     v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.3)
     r_in = id_mm / 2
     r = np.hypot(v[:, 0], v[:, 2])
-    bore = (r < r_in) & (r > r_in - 0.05)
+    bore = (r < r_in) & (r > r_in - 0.15)  # chord sag reaches 0.052 at US 12+ (engine/synth.py found it)
     v[bore, 0] *= r_in / r[bore]
     v[bore, 2] *= r_in / r[bore]
     return trimesh.Trimesh(v, f, process=True)
@@ -386,6 +386,9 @@ def _smoothstep(x):
     return x * x * (3 - 2 * x)
 
 
+ALL_AROUND_DEG = 90.0  # a "head" wider than this per side is ornament all around the band (a1, 1.stl)
+
+
 def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=None):
     """Resize a ring to target_id_mm keeping the head RIGID (translated only, never scaled).
 
@@ -396,6 +399,11 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
     sit inside the new finger circle). Blend zone (blend_deg past each side of the head sector): the
     mismatch between the two at the sector boundary decays with a smoothstep, clamped outside the bore.
 
+    All-around designs (head sector > ALL_AROUND_DEG per side, e.g. ornament on 3/4 of the band): no
+    rigid head can follow the new circle (its lift would be ~dr / cos(sector), many mm), so the whole
+    ring is bent: r -> r + dr at unchanged angles. Sections are kept; features along the band stretch by
+    (r + dr) / r, reported as 'stretch'.
+
     Returns a new trimesh with the same faces; mesh.metadata['resize'] holds the numbers.
     """
     hole = hole or find_finger_hole(ring_mesh)
@@ -403,7 +411,12 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
         left, right, tb, head_dir = detect_head(ring_mesh, hole)
         hole = FingerHole(hole.id_mm, hole.axis, hole.center, head_dir)
     else:
-        left, right, tb = head_deg, head_deg, float('nan')
+        left, right = head_deg if isinstance(head_deg, (tuple, list)) else (head_deg, head_deg)
+        tb = float('nan')
+    detected = (left, right)
+    all_around = max(left, right) > ALL_AROUND_DEG
+    if all_around:
+        left = right = 0.0
     r0, r1 = hole.id_mm / 2, target_id_mm / 2
     dr = r1 - r0
     V = np.asarray(ring_mesh.vertices, float)
@@ -411,7 +424,7 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
     a, h = hole.axis, hole.head
     side = np.where(phi >= 0, left, right)
     dphi = np.abs(np.degrees(phi)) - side  # <= 0 inside the head sector
-    in_head = dphi <= 0
+    in_head = (dphi <= 0) & (not all_around)
 
     # lift: head points must clear the new finger circle: |q + L h| >= r1
     qh, qs = r * np.cos(phi), r * np.sin(phi)
@@ -438,6 +451,31 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
     out[in_head] = V[in_head] + lift * h  # exact rigid translation
     res = trimesh.Trimesh(out, np.asarray(ring_mesh.faces), process=False)
     res.metadata['resize'] = dict(id_before=hole.id_mm, id_target=target_id_mm, lift=lift, dr=dr,
-                                  head_deg=(left, right), blend_deg=blend_deg, bottom_t=tb,
+                                  head_deg=(left, right), detected_head_deg=detected, blend_deg=blend_deg, bottom_t=tb,
+                                  mode='all_around' if all_around else 'rigid_head', stretch=r1 / r0,
                                   head_vertex_mask=in_head, axis=a, center=hole.center, head_dir=h)
     return res
+
+
+def resize_exact(ring_mesh, target_id_mm, tol_mm=0.005, max_iter=4, blend_deg=35.0):
+    """resize_ring, then measure: a rigid head's bore is not on the new circle (shrinking leaves its
+    corners outside it, 1 (158): +0.07 mm), so the aim is corrected by the measured error until the
+    measured ID is within tol_mm of the target. The head and shank detection run once, on the input."""
+    hole = find_finger_hole(ring_mesh)
+    left, right, tb, head_dir = detect_head(ring_mesh, hole)
+    hole = FingerHole(hole.id_mm, hole.axis, hole.center, head_dir)
+    aim, trace = target_id_mm, []
+    for _ in range(max_iter):
+        out = resize_ring(ring_mesh, aim, blend_deg=blend_deg, hole=hole, head_deg=(left, right))
+        got = measure_id(out)
+        trace.append((round(aim, 4), round(got, 4)))
+        if abs(got - target_id_mm) <= tol_mm:
+            break
+        if len(trace) > 1 and trace[-1][1] != trace[-2][1]:  # secant on aim -> measured
+            (a0, g0), (a1, g1) = trace[-2], trace[-1]
+            aim = a1 + (target_id_mm - g1) * (a1 - a0) / (g1 - g0)
+        else:
+            aim -= got - target_id_mm
+    out.metadata['resize'].update(id_target=target_id_mm, id_aim=trace[-1][0], id_measured=got, bottom_t=tb,
+                                  iterations=trace)
+    return out

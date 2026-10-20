@@ -1,0 +1,103 @@
+{
+ "id": "H4",
+ "class": "station bracelet",
+ "parts": [
+  "station_bar"
+ ],
+ "part_extents_mm": {
+  "station_bar": [
+   33.66,
+   7.7,
+   4.37
+  ]
+ },
+ "part_volumes_mm3": {
+  "station_bar": 471.1
+ },
+ "volume_mm3": 471.1,
+ "weight_g": {
+  "22": 8.39,
+  "21": 8.04,
+  "18": 7.3,
+  "14": 6.16
+ },
+ "scale_mm_per_unit": 62.527,
+ "anchor": "loop \u00d8 0.905 units = 177.8 / \u03c0 mm",
+ "repair": {
+  "faces_in": 1997078,
+  "shells_in": 739,
+  "shells_out": 2,
+  "watertight": true,
+  "volume_mm3": 718.43,
+  "path": "voxel-remesh (1 of 2 components)",
+  "floor_removed": true,
+  "seconds": 28.6,
+  "pitch_mm": 0.084
+ },
+ "bought": [
+  {
+   "item": "chain (bought)",
+   "spec": "2 \u00d7 66.9 mm (bar 33.7 + lobster 10.25 for 177.8 mm)",
+   "per_side_mm": 66.9,
+   "qty": 2,
+   "ordered_length_mm": 177.8
+  },
+  {
+   "item": "lobster clasp",
+   "spec": "10.25 mm",
+   "qty": 1
+  },
+  {
+   "item": "jump ring",
+   "spec": "ID 1.6 \u00d7 0.7 (chain to eye)",
+   "qty": 2
+  }
+ ],
+ "dims": {
+  "bar_len": 33.66,
+  "station_h": 7.7,
+  "eyes": [
+   {
+    "id": 1.6,
+    "wire": 0.8,
+    "od": 3.2
+   },
+   {
+    "id": 1.6,
+    "wire": 0.8,
+    "od": 3.2
+   }
+  ],
+  "ordered_length_mm": 177.8
+ },
+ "castability": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "fail",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "thickness_mm": {
+   "p1": 0.07,
+   "p5": 0.127,
+   "p50": 1.362,
+   "p95": 2.174,
+   "max": 2.382
+  },
+  "n_thin_locations": 5,
+  "seconds": 6.1
+ },
+ "stl_sha256": "e7871f146bd5254293cc63b085cca23112e8ce3f78db008dfa2d65dfafe4790f",
+ "package": {
+  "stl": "H4_piece_18Y_v1_mm.stl",
+  "stl_light": "H4_piece_18Y_v1_light_mm.stl",
+  "3dm": "H4.3dm",
+  "pdf": "H4_spec.pdf",
+  "previews": 4,
+  "manifest": "H4_manifest.json"
+ },
+ "seconds": 42.7,
+ "generated_utc": "2026-10-20T10:23:28Z"
+}

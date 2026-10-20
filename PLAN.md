@@ -102,6 +102,20 @@ already measured the designer sprue rules from file 122.
 
 ## 3. Phases, each with an exit test
 
+> **How the engine is trusted on ANY design (ledger #49):**
+> - **Building blocks:** the engine is built from a finite set of building blocks, and coverage is measured per block
+>   (`analysis/COVERAGE.md`).
+> - **Free synthetic tests** with known answers exercise every step except Tripo.
+> - **Tripo is paid once per design** (cache), plus a small stratified hard benchmark of about 40–50 designs.
+> - **Every customer job self-verifies before delivery** (judge, castability, size, weight); on failure it escalates
+>   through targeted strategies until it passes. It is never delivered broken and never shown to the customer as a
+>   failure (ledger #50).
+> - **The only allowed rejection is photo QUALITY** (photo gate: resolution, blur, occlusion, worn or partial views),
+>   with a precise request for a better or extra photo.
+> - **Launch gate:** zero failures on the stratified hard benchmark and on a fresh never-seen complex set. Launch is
+>   decided by this gate, not the calendar.
+> - **Hard real jobs become regression tests automatically.**
+>
 > **Difficulty bar (founder, ledger #48):** customer photos are complex designs from any brand. The training
 > mermaid ring is the MINIMUM difficulty. Every exit test must include the complex benchmark (`bench-complex-v1`):
 > figurative, freeform pavé, lattice/filigree, and brand-style pieces. Passing only simple solitaires does not
@@ -149,6 +163,11 @@ AI quality:
   - piece type 100%
   - stone count within ±10% for counts ≤ 20
   - setting type ≥ 90%
+- **Status (2026-10-20):** built (`engine/design_spec.py`, `understand.py`, `recommend.py`). The blind readings of
+  the 29 training photos score piece type 100 %, stone count 80 % and setting type 78 %, so the **exit is not met**.
+  The four reading mistakes are now rubric v2, which still needs a fresh blind round. Recommended shank W×T and
+  prong Ø match the designer STLs (median 0.03 / 0.05 / 0.03 mm, in-sample). See
+  `analysis/UNDERSTANDING_CALIBRATION.md`.
 
 ### Phase 3: end-to-end MVP on rings (≈2–3 weeks)
 - Wire steps 1–7 for rings first: most of the data and most of the demand.
@@ -170,6 +189,12 @@ AI quality:
 - Runs headless on Ubicloud (CPU first; GPU runner if render time exceeds about 3 min per design).
 - **Exit:** the automated render judge scores 5/5 test designs at "catalogue quality", calibrated against the designers' own studio renders, and the renders match
   the cast geometry (they are made from the same mesh, by construction).
+- **Status (2026-10-20):** `engine/render.py` works. 6 designer designs (4 rings, a bangle, a pendant; rose and
+  yellow gold, silver, platinum) pass the render-quality gate on Ubicloud at 22–139 s per 2048 px view (CPU). The
+  judge's limits for white metals, plain pieces and cast layouts are in `analysis/RENDER_RESULTS.md`.
+  Karat gold (14/18/21/22k) and `render_job` (job.py step 12, web contract names): **9/9 complex designs pass** in
+  karat gold on Ubicloud: mermaid, crouched panther, dragon, the panther bracelet centre, the EE bangle, a pendant,
+  a drop earring, and two rings (release `renders-gold-v1`). Exit met.
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
 - DesignSpec fields are split into "concept" fields (locked) and "variable" fields: pattern, engraving,
@@ -179,11 +204,18 @@ AI quality:
 - The chosen variation re-enters the pipeline at step 3.
 - **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
+- **Status (2026-10-20):** `engine/variations.py` built (plan → concept images → image-to-3D hand-off,
+  `run_job`/`choose`). First calibration: **5/10 sets** (25/30 variations) with Tripo `banana` at 5 credits
+  per image (100 credits spent). The 4 failure causes are fixed in code and await a ≈ 25-credit re-run;
+  castability after the 3D steps is not measured yet. See `analysis/VARIATIONS_RESULTS.md`.
 
 ### Phase 4: other categories (≈3 weeks)
 - Pendants and earrings: bail and jump-ring eye conventions; H5 and H7 blind.
 - Line bracelets: link repeat to length, hinge/tab clearance ≥ 0.3; H4 blind.
 - Filigree and lattice as procedural texture, at the gauges designers ship (0.25–0.30; see CONVENTIONS §4).
+- **Status:** findings, bracelets/bangles, pendant and earring attachment built and calibrated on the designer
+  files; H4/H5/H7 part-level blind check run. Results: [`analysis/PHASE4_RESULTS.md`](analysis/PHASE4_RESULTS.md).
+  Procedural filigree is still open (the H7 blind check shows why it is needed).
 
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web app for anyone, not just jewellers: upload a photo; pick size and metal in plain language; review

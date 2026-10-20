@@ -1,0 +1,829 @@
+[
+ {
+  "id": "CB01",
+  "category": "ring_figurative",
+  "nominal_mm": 24,
+  "raw": {
+   "faces": 1923262,
+   "shells": 331
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 331,
+   "shells_out": 1,
+   "volume_mm3": 890.335,
+   "faces_out": 499964,
+   "genus": 3,
+   "extents_mm": [
+    22.681,
+    23.963,
+    10.48
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 48.7
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 1.225,
+     "p50_mm": 1.882,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 4,
+     "n_severe": 0,
+     "n_suggested_sprues": 6
+    },
+    "print": {
+     "reasons": [
+      "4 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.8
+   }
+  },
+  "silhouette_iou": 0.719,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 23.84,
+   "symmetry": 0.204,
+   "openwork": 0.0
+  },
+  "seconds": 71.7
+ },
+ {
+  "id": "CB02",
+  "category": "ring_figurative",
+  "nominal_mm": 24,
+  "raw": {
+   "faces": 1948346,
+   "shells": 431
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 431,
+   "shells_out": 1,
+   "volume_mm3": 631.102,
+   "faces_out": 499972,
+   "genus": 31,
+   "extents_mm": [
+    11.6,
+    23.963,
+    20.761
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 44.6
+  },
+  "castability": {
+   "verdict": "fail",
+   "checks": {
+    "thickness": "pass",
+    "flow": "fail",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.65,
+     "p50_mm": 1.219,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 23,
+     "n_severe": 0,
+     "n_suggested_sprues": 24
+    },
+    "print": {
+     "reasons": [
+      "2 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 9.78
+   }
+  },
+  "silhouette_iou": 0.849,
+  "geometry": {
+   "is_ring": true,
+   "scale_mm": 15.38,
+   "symmetry": 0.552,
+   "openwork": 0.003
+  },
+  "seconds": 64.1
+ },
+ {
+  "id": "CB03",
+  "category": "ring_figurative",
+  "nominal_mm": 24,
+  "raw": {
+   "faces": 1924660,
+   "shells": 146
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 146,
+   "shells_out": 1,
+   "volume_mm3": 573.954,
+   "faces_out": 499982,
+   "genus": 1,
+   "extents_mm": [
+    15.924,
+    23.961,
+    19.043
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 46.8
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.883,
+     "p50_mm": 1.372,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 2,
+     "n_severe": 0,
+     "n_suggested_sprues": 6
+    },
+    "print": {
+     "reasons": [
+      "4 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 8.9
+   }
+  },
+  "silhouette_iou": 0.763,
+  "geometry": {
+   "is_ring": true,
+   "scale_mm": 14.41,
+   "symmetry": 0.901,
+   "openwork": 0.0
+  },
+  "seconds": 67.6
+ },
+ {
+  "id": "CB05",
+  "category": "ring_figurative",
+  "nominal_mm": 24,
+  "raw": {
+   "faces": 1979142,
+   "shells": 128
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 128,
+   "shells_out": 1,
+   "volume_mm3": 1101.38,
+   "faces_out": 499986,
+   "genus": 2,
+   "extents_mm": [
+    11.44,
+    23.963,
+    17.482
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 44.1
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.414,
+     "p50_mm": 2.352,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 5,
+     "n_severe": 0,
+     "n_suggested_sprues": 9
+    },
+    "print": {
+     "reasons": [
+      "4 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 17.07
+   }
+  },
+  "silhouette_iou": 0.635,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 23.94,
+   "symmetry": 0.268,
+   "openwork": 0.235
+  },
+  "seconds": 62.5
+ },
+ {
+  "id": "CB08",
+  "category": "ring_figurative",
+  "nominal_mm": 24,
+  "raw": {
+   "faces": 1931646,
+   "shells": 171
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 171,
+   "shells_out": 1,
+   "volume_mm3": 895.314,
+   "faces_out": 499984,
+   "genus": 0,
+   "extents_mm": [
+    15.401,
+    17.842,
+    23.963
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 45.5
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.457,
+     "p50_mm": 1.813,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 8,
+     "n_severe": 0,
+     "n_suggested_sprues": 13
+    },
+    "print": {
+     "reasons": [
+      "10 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.88
+   }
+  },
+  "silhouette_iou": 0.95,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 23.99,
+   "symmetry": 0.427,
+   "openwork": 0.0
+  },
+  "seconds": 60.3
+ },
+ {
+  "id": "CB09",
+  "category": "ring_floral_pave",
+  "nominal_mm": 26,
+  "raw": {
+   "faces": 1948556,
+   "shells": 461
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 461,
+   "shells_out": 4,
+   "volume_mm3": 746.477,
+   "faces_out": 2634544,
+   "genus": 23,
+   "extents_mm": [
+    19.738,
+    25.987,
+    20.273
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 54.2
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.355,
+     "p50_mm": 1.478,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 10,
+     "n_severe": 0,
+     "n_suggested_sprues": 20
+    },
+    "print": {
+     "reasons": [
+      "1292 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 11.57
+   }
+  },
+  "silhouette_iou": 0.828,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 26.34,
+   "symmetry": 0.149,
+   "openwork": 0.288
+  },
+  "seconds": 92.1
+ },
+ {
+  "id": "CB11",
+  "category": "ring_openwork",
+  "nominal_mm": 23,
+  "raw": {
+   "faces": 1998368,
+   "shells": 444
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 444,
+   "shells_out": 2,
+   "volume_mm3": 265.305,
+   "faces_out": 835852,
+   "genus": 110,
+   "extents_mm": [
+    22.196,
+    22.408,
+    22.96
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 60.0
+  },
+  "castability": {
+   "verdict": "fail",
+   "checks": {
+    "thickness": "fail",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.204,
+     "p50_mm": 0.476,
+     "area_below_fail_mm2": 4.58,
+     "tips_below_fail": 3
+    },
+    "flow": {
+     "n_porosity_risk": 3,
+     "n_severe": 0,
+     "n_suggested_sprues": 13
+    },
+    "print": {
+     "reasons": [
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "81 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 4.11
+   }
+  },
+  "silhouette_iou": 0.106,
+  "geometry": {
+   "is_ring": true,
+   "scale_mm": 13.62,
+   "symmetry": 0.53,
+   "openwork": 0.127
+  },
+  "seconds": 88.7
+ },
+ {
+  "id": "CB13",
+  "category": "ring_signet",
+  "nominal_mm": 22,
+  "raw": {
+   "faces": 1965364,
+   "shells": 187
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 187,
+   "shells_out": 1,
+   "volume_mm3": 893.832,
+   "faces_out": 499984,
+   "genus": 3,
+   "extents_mm": [
+    21.966,
+    14.921,
+    21.286
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 49.1
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.874,
+     "p50_mm": 2.166,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 4,
+     "n_severe": 0,
+     "n_suggested_sprues": 5
+    },
+    "print": {
+     "reasons": [
+      "8 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.85
+   }
+  },
+  "silhouette_iou": 0.924,
+  "geometry": {
+   "is_ring": true,
+   "scale_mm": 15.11,
+   "symmetry": 0.232,
+   "openwork": 0.0
+  },
+  "seconds": 70.5
+ },
+ {
+  "id": "CB16",
+  "category": "pendant",
+  "nominal_mm": 40,
+  "raw": {
+   "faces": 1878510,
+   "shells": 222
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 222,
+   "shells_out": 3,
+   "volume_mm3": 4021.206,
+   "faces_out": 500000,
+   "genus": 18,
+   "extents_mm": [
+    20.802,
+    40.001,
+    18.549
+   ],
+   "floor_removed": false,
+   "path": "manifold-union",
+   "seconds": 32.7
+  },
+  "castability": {
+   "verdict": "fail",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "fail",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 3,
+    "thickness": {
+     "p5_mm": 0.58,
+     "p50_mm": 2.924,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 13,
+     "n_severe": 1,
+     "n_suggested_sprues": 18
+    },
+    "print": {
+     "reasons": [],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 1,
+     "min_gap_mm": 0.0368
+    },
+    "grams_18k_yellow_nominal": 62.33
+   }
+  },
+  "silhouette_iou": 0.614,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 40.58,
+   "symmetry": 0.394,
+   "openwork": 0.097
+  },
+  "seconds": 66.2
+ },
+ {
+  "id": "CB17",
+  "category": "earrings",
+  "nominal_mm": 35,
+  "raw": {
+   "faces": 1931508,
+   "shells": 229
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 229,
+   "shells_out": 2,
+   "volume_mm3": 1202.605,
+   "faces_out": 499998,
+   "genus": 43,
+   "extents_mm": [
+    28.924,
+    25.596,
+    35.0
+   ],
+   "floor_removed": false,
+   "path": "manifold-union",
+   "seconds": 29.3
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 2,
+    "thickness": {
+     "p5_mm": 0.26,
+     "p50_mm": 1.513,
+     "area_below_fail_mm2": 0.7,
+     "tips_below_fail": 1
+    },
+    "flow": {
+     "n_porosity_risk": 17,
+     "n_severe": 0,
+     "n_suggested_sprues": 25
+    },
+    "print": {
+     "reasons": [
+      "features below 0.20 mm (tips/rims below 0.15 print short)"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 18.64
+   }
+  },
+  "silhouette_iou": 0.35,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 39.67,
+   "symmetry": 0.19,
+   "openwork": 0.014
+  },
+  "seconds": 58.3
+ },
+ {
+  "id": "CB18",
+  "category": "earrings",
+  "nominal_mm": 35,
+  "raw": {
+   "faces": 1860972,
+   "shells": 354
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 354,
+   "shells_out": 2,
+   "volume_mm3": 163.835,
+   "faces_out": 499974,
+   "genus": 99,
+   "extents_mm": [
+    4.864,
+    22.496,
+    34.99
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 2 components)",
+   "seconds": 36.1
+  },
+  "castability": {
+   "verdict": "pass",
+   "checks": {
+    "thickness": "pass",
+    "flow": "pass",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 2,
+    "thickness": {
+     "p5_mm": 0.573,
+     "p50_mm": 0.601,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 5
+    },
+    "print": {
+     "reasons": [
+      "3 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 2.54
+   }
+  },
+  "silhouette_iou": 0.493,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 35.12,
+   "symmetry": 0.724,
+   "openwork": 0.082
+  },
+  "seconds": 57.6
+ },
+ {
+  "id": "CB21",
+  "category": "bracelet",
+  "nominal_mm": 68,
+  "raw": {
+   "faces": 1983482,
+   "shells": 102
+  },
+  "repair": {
+   "watertight": true,
+   "shells_in": 102,
+   "shells_out": 1,
+   "volume_mm3": 3737.397,
+   "faces_out": 499976,
+   "genus": 0,
+   "extents_mm": [
+    67.88,
+    67.952,
+    11.898
+   ],
+   "floor_removed": false,
+   "path": "voxel-remesh (1 of 1 components)",
+   "seconds": 54.5
+  },
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 2.079,
+     "p50_mm": 2.747,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 6,
+     "n_severe": 0,
+     "n_suggested_sprues": 8
+    },
+    "print": {
+     "reasons": [
+      "4 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 57.93
+   }
+  },
+  "silhouette_iou": 0.561,
+  "geometry": {
+   "is_ring": false,
+   "scale_mm": 68.07,
+   "symmetry": 0.365,
+   "openwork": 0.0
+  },
+  "seconds": 91.3
+ }
+]

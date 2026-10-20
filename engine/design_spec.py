@@ -1,0 +1,417 @@
+"""DesignSpec: the typed, JSON-serialisable description of a jewelry piece read from one photo (PLAN Phase 2,
+pipeline step 1 "Understand").
+
+A DesignSpec says WHAT the piece is, never how big: no millimetres except optional visual estimates. Every hidden
+dimension is filled later by `engine/recommend.py` from the spec + the ordered size.
+
+Vocabulary: ids come from `knowledge/expert/design_vocabulary/` (taxonomy.yaml: piece types, shanks, heads,
+galleries, profiles, chains, bails, findings; techniques.yaml: techniques, motifs, styles). Two extra controlled
+lists live here because the vocabulary leaves them free: stone shapes and setting families (the names used by
+the gems & settings knowledge base, `knowledge/expert/gems_settings/`).
+
+The spec also carries the Phase 3c split (`knowledge/expert/design_vocabulary/variation_grammar.yaml`):
+`concept` = the attributes that make it this design (locked), `variable` = what a variation may change.
+`classify_fields()` derives both from the piece's family.
+
+Structure (JSON):
+{
+  "schema_version": 1,
+  "piece": {"category": "ring", "type": "ring.halo", "subtypes": [...]},
+  "view": {"angle": "three_quarter", "copies": 1, "photo_kind": "studio_render"},
+  "styles": ["style.classic"], "motifs": ["motif.scroll"], "techniques": ["filigree"],
+  "stones": [{"role": "centre", "shape": "round", "count": 1, "size_rel": 0.38, "size_ref": "finger_id",
+              "arrangement": "single", "setting": "prong", "setting_detail": "head.prong_4", "prongs": 4,
+              "colour": "colourless"}],
+  "shank": {"style": "shank.plain", "profile": "profile.d_shape", "width_class": "medium", "taper": "none"},
+  "head": {"style": "head.prong_4", "gallery": "gallery.open", "height_class": "high"},
+  "symmetry": "mirror", "openwork": false,
+  "metal": {"colour": "yellow", "secondary": null, "finish": ["high_polish"]},
+  "findings": [{"type": "bail.v_rabbit_ear"}],
+  "brand_markers": [], "concept": [...], "variable": [...], "confidence": 0.8, "notes": "..."
+}
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+SCHEMA_VERSION = 1
+ROOT = Path(__file__).resolve().parents[1]
+VOCAB_DIR = ROOT / "knowledge" / "expert" / "design_vocabulary"
+
+CATEGORIES = ("ring", "pendant", "necklace", "earring", "bracelet")
+ANGLES = ("front", "top", "side", "three_quarter", "back", "multi")
+PHOTO_KINDS = ("studio_render", "cad_render", "product_photo", "lifestyle")
+# stone shapes (gems_settings cuts_mm_carat.csv names); "mixed" for a group of several shapes
+SHAPES = ("round", "princess", "cushion", "oval", "pear", "marquise", "emerald", "asscher", "radiant", "heart",
+          "baguette", "trillion", "cabochon", "mixed")
+ROLES = ("centre", "side", "accent", "halo", "melee", "station", "eye")
+ARRANGEMENTS = ("single", "row", "graduated_row", "cluster_hex", "cluster", "halo", "pave_field", "line",
+                "eternity", "scatter", "outline")
+# setting FAMILIES: the axis scored in calibration (PLAN Phase 2 exit "setting type >= 90%").
+# pave = bead / micro-prong / french pave of melee; prong = individual or shared claws on a stone;
+# bezel = a rim (incl. tube/collet); channel = rails; flush = gypsy / burnish; tension = held by the shank.
+SETTINGS = ("prong", "bezel", "pave", "channel", "flush", "tension", "bar", "invisible")
+SIZE_REFS = ("finger_id", "piece_width", "link_width")
+SYMMETRY = ("mirror", "polar", "none")
+WIDTH_CLASSES = ("thin", "medium", "wide", "very_wide")
+TAPERS = ("none", "tapered", "reverse_tapered")
+HEIGHT_CLASSES = ("flush", "low", "medium", "high")
+METAL_COLOURS = ("yellow", "white", "rose", "two_tone", "platinum", "silver", "black_rhodium")
+FINISHES = ("high_polish", "satin", "brushed", "hammered", "sandblast", "florentine", "oxidised")
+# findings not named in taxonomy.yaml (clasps are owned by sizing_findings/findings.csv)
+EXTRA_FINDINGS = ("clasp.lobster", "clasp.box", "clasp.spring_ring", "clasp.toggle", "clasp.hook",
+                  "jump_ring", "post", "chain_station", "safety_catch")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Vocabulary
+# ---------------------------------------------------------------------------------------------------------
+
+@lru_cache(maxsize=None)
+def _yaml(name: str) -> dict:
+    with open(VOCAB_DIR / name, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+@lru_cache(maxsize=None)
+def vocabulary() -> dict[str, frozenset]:
+    """Controlled id sets, by kind, read from the design_vocabulary knowledge base."""
+    tax, tech = _yaml("taxonomy.yaml"), _yaml("techniques.yaml")
+
+    chains = frozenset(k for k in tax["chains"] if k.startswith("chain."))
+    bails = frozenset(k for k in tax["bails"] if k.startswith("bail."))
+    findings = frozenset(k for k in tax["findings"] if k.startswith("finding."))
+    return {
+        "piece_type": frozenset(tax["piece_types"]),
+        "profile": frozenset(k for k in tax["profiles"] if k.startswith("profile.")),
+        "shank": frozenset(tax["shanks"]),
+        "head": frozenset(tax["heads"]),
+        "gallery": frozenset(tax["galleries"]),
+        "technique": frozenset(k for k, x in tech["techniques"].items() if isinstance(x, dict)),
+        "motif": frozenset(tech["motifs"]),
+        "style": frozenset(tech["styles"]),
+        "finding": chains | bails | findings | frozenset(EXTRA_FINDINGS),
+    }
+
+
+def piece_category(piece_type: str) -> str:
+    return piece_type.split(".", 1)[0]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Typed schema
+# ---------------------------------------------------------------------------------------------------------
+
+@dataclass
+class Piece:
+    category: str  # CATEGORIES
+    type: str  # taxonomy piece_types id, e.g. "ring.halo"; must belong to `category` (necklace may use pendant.*)
+    subtypes: list[str] = field(default_factory=list)  # further taxonomy ids that also apply
+
+
+@dataclass
+class View:
+    angle: str = "three_quarter"
+    copies: int = 1  # how many copies of the piece the photo shows (pairs of earrings = 2)
+    photo_kind: str = "studio_render"
+
+
+@dataclass
+class StoneGroup:
+    role: str  # ROLES
+    shape: str  # SHAPES
+    count: int  # stones in this group over the WHOLE piece (hidden side inferred from symmetry; per earring)
+    arrangement: str  # ARRANGEMENTS
+    setting: str  # SETTINGS family
+    size_rel: float | None = None  # estimated stone width / size_ref (rings: / finger inner diameter)
+    size_ref: str = "finger_id"
+    size_mm_est: float | None = None  # optional direct visual estimate (non-rings, or when a scale cue exists)
+    setting_detail: str | None = None  # taxonomy head id or free detail (shared_prong, tube, micro_pave...)
+    prongs: int | None = None  # prongs per stone for prong settings
+    colour: str = "colourless"
+    count_visible: int | None = None  # stones actually visible in the photo (count may extrapolate)
+    # pavé extent edge to edge of the outer stones, in size_ref units: [along] (row), [along, across] (field),
+    # optional 3rd value = fill fraction of that rectangle. The count is then derived (engine/stone_count.py)
+    field_rel: list[float] | None = None
+
+
+@dataclass
+class Shank:
+    style: str | None = None  # taxonomy shanks id
+    profile: str | None = None  # taxonomy profiles id
+    width_class: str = "medium"
+    taper: str = "none"
+    open: bool = False  # bypass/open ends that do not close into a plain band
+
+
+@dataclass
+class Head:
+    style: str | None = None  # taxonomy heads id
+    gallery: str | None = None  # taxonomy galleries id
+    height_class: str = "low"
+
+
+@dataclass
+class Metal:
+    colour: str = "yellow"
+    secondary: str | None = None  # second colour of a two-tone piece
+    finish: list[str] = field(default_factory=lambda: ["high_polish"])
+
+
+@dataclass
+class Finding:
+    type: str  # taxonomy chains/bails/findings id or EXTRA_FINDINGS
+    detail: str = ""
+
+
+@dataclass
+class DesignSpec:
+    piece: Piece
+    view: View = field(default_factory=View)
+    styles: list[str] = field(default_factory=list)
+    motifs: list[str] = field(default_factory=list)  # motif.* ids; "custom:<word>" for a motif outside the vocabulary
+    techniques: list[str] = field(default_factory=list)
+    stones: list[StoneGroup] = field(default_factory=list)
+    shank: Shank | None = None  # rings (and bangles) only
+    head: Head | None = None
+    symmetry: str = "mirror"
+    openwork: bool = False
+    metal: Metal = field(default_factory=Metal)
+    findings: list[Finding] = field(default_factory=list)
+    brand_markers: list[str] = field(default_factory=list)  # ids in brand_markers.yaml, or free text: flag only
+    concept: list[str] = field(default_factory=list)
+    variable: list[str] = field(default_factory=list)
+    confidence: float = 0.7
+    notes: str = ""
+    schema_version: int = SCHEMA_VERSION
+
+    # ----- derived facts used by calibration and recommend -----
+    @property
+    def stone_count(self) -> int:
+        return sum(g.count for g in self.stones)
+
+    @property
+    def setting_types(self) -> list[str]:
+        return sorted({g.setting for g in self.stones})
+
+    def main_stone(self) -> StoneGroup | None:
+        order = {r: i for i, r in enumerate(("centre", "station", "side", "eye", "halo", "accent", "melee"))}
+        return min(self.stones, key=lambda g: (order.get(g.role, 9), -(g.size_rel or g.size_mm_est or 0)),
+                   default=None)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    def to_json(self, **kw) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, **kw)
+
+    def compare_dict(self) -> dict:
+        """The DesignSpec-like dict `engine/judge.py:compare_spec` scores."""
+        return {"piece_type": self.piece.category, "stone_count": self.stone_count,
+                "stone_pattern": self.main_stone().arrangement if self.stones else "none",
+                "setting_types": self.setting_types, "motifs": self.motifs,
+                "symmetric": self.symmetry != "none", "openwork": self.openwork,
+                "shank_profile": self.shank.profile if self.shank else None}
+
+
+def from_dict(d: dict) -> DesignSpec:
+    d = dict(d)
+    d.pop("schema_version", None)
+    piece = Piece(**d.pop("piece"))
+    view = View(**d.pop("view", {}) or {})
+    stones = [StoneGroup(**g) for g in d.pop("stones", []) or []]
+    shank = Shank(**d["shank"]) if d.get("shank") else None
+    head = Head(**d["head"]) if d.get("head") else None
+    d.pop("shank", None), d.pop("head", None)
+    metal = Metal(**d.pop("metal", {}) or {})
+    findings = [Finding(**f) if isinstance(f, dict) else Finding(f) for f in d.pop("findings", []) or []]
+    return DesignSpec(piece=piece, view=view, stones=stones, shank=shank, head=head, metal=metal,
+                      findings=findings, **d)
+
+
+def load(path) -> DesignSpec:
+    with open(path, encoding="utf-8") as f:
+        return from_dict(json.load(f))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Validation
+# ---------------------------------------------------------------------------------------------------------
+
+def validate(spec: DesignSpec) -> list[str]:
+    """Every problem with the spec, as text. An empty list means valid."""
+    v, e = vocabulary(), []
+
+    def check(val, allowed, what):
+        if val is not None and val not in allowed:
+            e.append(f"{what}: {val!r} not in vocabulary")
+
+    p = spec.piece
+    check(p.category, CATEGORIES, "piece.category")
+    check(p.type, v["piece_type"], "piece.type")
+    if p.type in v["piece_type"]:
+        cat = piece_category(p.type)
+        if cat != p.category and not (p.category == "necklace" and cat == "pendant"):
+            e.append(f"piece.type {p.type} is not a {p.category}")
+    for s in p.subtypes:
+        check(s, v["piece_type"] | v["shank"] | v["head"], "piece.subtypes")
+    check(spec.view.angle, ANGLES, "view.angle")
+    check(spec.view.photo_kind, PHOTO_KINDS, "view.photo_kind")
+    if spec.view.copies < 1:
+        e.append("view.copies must be >= 1")
+    for s in spec.styles:
+        check(s, v["style"], "styles")
+    for m in spec.motifs:
+        if not m.startswith("custom:"):
+            check(m, v["motif"], "motifs")
+    for t in spec.techniques:
+        check(t, v["technique"], "techniques")
+    for i, g in enumerate(spec.stones):
+        w = f"stones[{i}]"
+        check(g.role, ROLES, f"{w}.role")
+        check(g.shape, SHAPES, f"{w}.shape")
+        check(g.arrangement, ARRANGEMENTS, f"{w}.arrangement")
+        check(g.setting, SETTINGS, f"{w}.setting")
+        check(g.size_ref, SIZE_REFS, f"{w}.size_ref")
+        if g.count < 1:
+            e.append(f"{w}.count must be >= 1")
+        if g.size_rel is not None and not 0 < g.size_rel < 2:
+            e.append(f"{w}.size_rel {g.size_rel} outside (0, 2)")
+        if g.field_rel is not None and not (1 <= len(g.field_rel) <= 3 and all(x > 0 for x in g.field_rel)
+                                            and (len(g.field_rel) < 3 or g.field_rel[2] <= 1)):
+            e.append(f"{w}.field_rel {g.field_rel} must be [along], [along, across] or [along, across, fill<=1]")
+        if g.setting == "prong" and g.prongs is not None and not 2 <= g.prongs <= 12:
+            e.append(f"{w}.prongs {g.prongs} outside 2..12")
+    if spec.shank:
+        check(spec.shank.style, v["shank"], "shank.style")
+        check(spec.shank.profile, v["profile"], "shank.profile")
+        check(spec.shank.width_class, WIDTH_CLASSES, "shank.width_class")
+        check(spec.shank.taper, TAPERS, "shank.taper")
+    elif p.category == "ring":
+        e.append("a ring needs a shank")
+    if spec.head:
+        check(spec.head.style, v["head"], "head.style")
+        check(spec.head.gallery, v["gallery"], "head.gallery")
+        check(spec.head.height_class, HEIGHT_CLASSES, "head.height_class")
+    check(spec.symmetry, SYMMETRY, "symmetry")
+    check(spec.metal.colour, METAL_COLOURS, "metal.colour")
+    check(spec.metal.secondary, METAL_COLOURS, "metal.secondary")
+    for f in spec.metal.finish:
+        check(f, FINISHES, "metal.finish")
+    for f in spec.findings:
+        check(f.type, v["finding"], "findings")
+    if not 0 <= spec.confidence <= 1:
+        e.append("confidence outside 0..1")
+    for k in spec.concept + spec.variable:
+        check(k, ATTRIBUTES, "concept/variable")
+    return e
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Concept vs variable fields (Phase 3c), from variation_grammar.yaml
+# ---------------------------------------------------------------------------------------------------------
+
+ATTRIBUTES = tuple(_yaml("variation_grammar.yaml")["attributes"])
+
+
+def grammar_family(piece_type: str) -> str | None:
+    """The most specific `families` entry of variation_grammar.yaml that covers this piece type."""
+    fams = _yaml("variation_grammar.yaml")["families"]
+    t = piece_type
+    while t:
+        if t in fams:
+            return t
+        t = t.rpartition(".")[0]
+    # eternity.full/half → ring.eternity; halo.double → ring.halo (handled by the loop above)
+    return None
+
+
+def classify_fields(spec: DesignSpec) -> tuple[list[str], list[str]]:
+    """(concept, variable) attribute names for this spec.
+
+    Base classes come from `attributes` (concept vs free/bounded; families fall back to them). Designs whose
+    signature IS a normally-variable attribute lock it, as the grammar's notes say: split/bypass/crossover
+    shanks, a signet's tapering shank, a six-prong solitaire's setting. Stone attributes are dropped when the
+    piece has no stones (adding stones is a new design, not a variation)."""
+    g = _yaml("variation_grammar.yaml")
+    attrs = g["attributes"]
+    concept = [k for k, a in attrs.items() if a["class"] == "concept"]
+    variable = [k for k, a in attrs.items() if a["class"] in ("free", "bounded") and k != "size"]
+
+    def lock(k):
+        if k in variable:
+            variable.remove(k)
+            concept.append(k)
+
+    if spec.shank and (spec.shank.style in ("shank.split", "shank.bypass", "shank.crossover", "shank.wire_bundle")
+                       or spec.shank.open):
+        lock("shank_style")  # "split/bypass/crossover are concept-level for designs that use them"
+    if spec.piece.type.startswith("ring.signet"):
+        lock("shank_style")  # families.ring.signet concept: "tapering shank"
+    if (spec.head and spec.head.style == "head.prong_6") and spec.piece.type.startswith("ring.solitaire"):
+        lock("setting_style")  # six-prong high-set solitaire: the setting is the signature (tiffany.setting)
+    if not spec.stones:
+        for k in ("stone_colour", "stone_shape", "stone_size", "stone_count", "setting_style"):
+            if k in variable:
+                variable.remove(k)
+    if spec.piece.category != "ring":
+        variable = [k for k in variable if k != "shank_style"]
+    return concept, variable
+
+
+def finalize(spec: DesignSpec) -> DesignSpec:
+    """Fill the derived concept/variable lists in place (only when the reader left them empty)."""
+    if not spec.concept and not spec.variable:
+        spec.concept, spec.variable = classify_fields(spec)
+    return spec
+
+
+# ---------------------------------------------------------------------------------------------------------
+# JSON schema (for structured output of a vision provider)
+# ---------------------------------------------------------------------------------------------------------
+
+def json_schema() -> dict:
+    v = vocabulary()
+
+    def enum(vals, nullable=False):
+        s = {"type": "string", "enum": sorted(vals)}
+        return {"anyOf": [s, {"type": "null"}]} if nullable else s
+
+    def obj(props, required=None):
+        return {"type": "object", "properties": props, "required": required or list(props),
+                "additionalProperties": False}
+
+    stone = obj({
+        "role": enum(ROLES), "shape": enum(SHAPES), "count": {"type": "integer"},
+        "count_visible": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "arrangement": enum(ARRANGEMENTS), "setting": enum(SETTINGS),
+        "size_rel": {"anyOf": [{"type": "number"}, {"type": "null"}]}, "size_ref": enum(SIZE_REFS),
+        "size_mm_est": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+        "setting_detail": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "prongs": {"anyOf": [{"type": "integer"}, {"type": "null"}]}, "colour": {"type": "string"},
+        "field_rel": {"anyOf": [{"type": "array", "items": {"type": "number"}}, {"type": "null"}]}})
+    return obj({
+        "piece": obj({"category": enum(CATEGORIES), "type": enum(v["piece_type"]),
+                      "subtypes": {"type": "array", "items": {"type": "string"}}}),
+        "view": obj({"angle": enum(ANGLES), "copies": {"type": "integer"}, "photo_kind": enum(PHOTO_KINDS)}),
+        "styles": {"type": "array", "items": enum(v["style"])},
+        "motifs": {"type": "array", "items": {"type": "string"}},
+        "techniques": {"type": "array", "items": enum(v["technique"])},
+        "stones": {"type": "array", "items": stone},
+        "shank": {"anyOf": [obj({"style": enum(v["shank"], True), "profile": enum(v["profile"], True),
+                                 "width_class": enum(WIDTH_CLASSES), "taper": enum(TAPERS),
+                                 "open": {"type": "boolean"}}), {"type": "null"}]},
+        "head": {"anyOf": [obj({"style": enum(v["head"], True), "gallery": enum(v["gallery"], True),
+                                "height_class": enum(HEIGHT_CLASSES)}), {"type": "null"}]},
+        "symmetry": enum(SYMMETRY), "openwork": {"type": "boolean"},
+        "metal": obj({"colour": enum(METAL_COLOURS), "secondary": enum(METAL_COLOURS, True),
+                      "finish": {"type": "array", "items": enum(FINISHES)}}),
+        "findings": {"type": "array", "items": obj({"type": enum(v["finding"]), "detail": {"type": "string"}})},
+        "brand_markers": {"type": "array", "items": {"type": "string"}},
+        "confidence": {"type": "number"}, "notes": {"type": "string"},
+    })

@@ -49,3 +49,29 @@ test("engine input URLs must be signed", async ({ request }) => {
   expect((await request.get(`/api/engine/file/${job.id}/${job.photo}?exp=${exp}&sig=deadbeef`)).status()).toBe(403);
   expect((await request.get(`/api/jobs/${job.id}/files/../job.json`)).status()).toBeGreaterThanOrEqual(400);
 });
+
+test("a build the engine could not verify becomes needs_attention: no files, no payment", async ({ request }) => {
+  const job = await (await createJob(request)).json();
+  await waitForStatus(request, job.id, "choose");
+  const building = await (
+    await request.post(`/api/jobs/${job.id}/choices`, { data: { karat: "18k", weight_version: "recommended", stone_type: "cz" } })
+  ).json();
+  const res = await request.post("/api/engine/callback", {
+    data: {
+      job_id: job.id, stage: "build", attempt: building.attempt, status: "needs_attention",
+      message: "We couldn't make this design to our quality standard automatically. You haven't been charged.",
+      result: { needs_attention: { reasons: ["the 3D model didn't match your photo closely enough"], attempts: 4 } },
+    },
+    headers: { Authorization: "Bearer test-callback-secret" },
+  });
+  expect(await res.json()).toMatchObject({ ok: true, status: "needs_attention" });
+  const j = await (await request.get(`/api/jobs/${job.id}`)).json();
+  expect(j.status).toBe("needs_attention");
+  expect(j.attention.reasons).toEqual(["the 3D model didn't match your photo closely enough"]);
+  expect(j.build).toBeUndefined();
+  expect((await request.post(`/api/jobs/${job.id}/checkout`)).status()).toBe(409);
+  expect((await request.get(`/api/jobs/${job.id}/files/design_metal.stl`)).status()).toBeGreaterThanOrEqual(400);
+  // the mock engine finishing later is ignored: the job stays needs_attention
+  await new Promise((r) => setTimeout(r, 1500));
+  expect((await (await request.get(`/api/jobs/${job.id}`)).json()).status).toBe("needs_attention");
+});

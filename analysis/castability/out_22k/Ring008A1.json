@@ -1,0 +1,243 @@
+{
+ "file": "/tmp/claude-0/-home-user-jewelrycad-hybrid/c02f8570-a05e-5a76-a648-820d2fbea9dc/scratchpad/td/originals/Ring008A1.stl",
+ "units": "mm",
+ "input_faces": 73404,
+ "degenerate_faces": 0,
+ "repair": {
+  "shells_in": 1,
+  "closed_shells": 1,
+  "holes_capped": 0,
+  "open_shells": 0,
+  "debris_dropped": 0,
+  "inverted_placeholders": 0,
+  "enclosed_inverted_shells": 0,
+  "bodies": 1,
+  "seconds": 1.2
+ },
+ "kind": "ring",
+ "bbox_mm": [
+  20.75,
+  8.83,
+  20.97
+ ],
+ "samples": 33957,
+ "checks": {
+  "thickness": {
+   "thickness_mm": {
+    "p1": 0.22,
+    "p5": 0.615,
+    "p50": 0.926,
+    "p95": 1.051,
+    "max": 1.132
+   },
+   "class_area_mm2": {
+    "wire": 331.6,
+    "plate": 0.0,
+    "structural": 23.8,
+    "shank": 36.7
+   },
+   "class_thickness_p5_p50": {
+    "wire": [
+     0.615,
+     0.927
+    ],
+    "plate": [
+     1.057,
+     1.057
+    ],
+    "structural": [
+     0.603,
+     0.628
+    ],
+    "shank": [
+     0.924,
+     0.929
+    ]
+   },
+   "thin_area_mm2": {
+    "below_fail": 0,
+    "below_warn": 0
+   },
+   "plate_below_pave_gauge_mm2": 0.0,
+   "tips_below_fail_floor": 0,
+   "shank": {
+    "axis": 1,
+    "bore_diameter_mm": 18.36,
+    "inner_coverage": 1.0,
+    "construction": "solid",
+    "bottom_direction_deg": 247.5,
+    "thickness_mm": 0.929,
+    "width_mm": 1.0,
+    "verdict": "warn"
+   },
+   "verdict": "warn",
+   "locations": [
+    {
+     "centre": [
+      -3.34,
+      0.13,
+      -8.29
+     ],
+     "bbox_min": [
+      -7.38,
+      -0.37,
+      -9.4
+     ],
+     "bbox_max": [
+      1.14,
+      0.63,
+      -5.71
+     ],
+     "area_mm2": 9.0,
+     "level": "warn",
+     "class": "shank",
+     "thickness_mm": 0.929,
+     "floor_mm": 1.0
+    }
+   ],
+   "n_locations": 1
+  },
+  "flow": {
+   "verdict": "warn",
+   "cells": 4987,
+   "cell_mm": 0.3,
+   "parts": 1,
+   "hot_spot_sprues_max_per_part": 2,
+   "isolated_masses": [
+    {
+     "centre": [
+      5.44,
+      0.49,
+      7.64
+     ],
+     "mass_thickness_mm": 1.125,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.375,
+     "modulus_neck_mm": 0.277,
+     "mass_volume_mm3": 1.78,
+     "porosity_risk": true,
+     "severe": false
+    }
+   ],
+   "n_isolated_masses": 1,
+   "n_porosity_risk": 1,
+   "n_severe": 0,
+   "transitions": {
+    "ratio_p99": 1.17,
+    "ratio_max": 3.06,
+    "gradient_p99": 0.31,
+    "abrupt_count": 0,
+    "abrupt_locations": []
+   },
+   "suggested_sprues": [
+    {
+     "point": [
+      -5.48,
+      -0.503,
+      7.669
+     ],
+     "thickness_mm": 1.132,
+     "reason": "hot spot",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      5.444,
+      0.485,
+      7.639
+     ],
+     "thickness_mm": 1.125,
+     "reason": "hot spot",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      -1.515,
+      0.757,
+      9.412
+     ],
+     "thickness_mm": 0.632,
+     "reason": "fill length",
+     "concealed": true,
+     "body": 0
+    },
+    {
+     "point": [
+      -0.726,
+      -0.348,
+      -9.76
+     ],
+     "thickness_mm": 0.932,
+     "reason": "fill length",
+     "concealed": true,
+     "body": 0
+    }
+   ],
+   "n_suggested_sprues": 4
+  },
+  "print": {
+   "verdict": "pass",
+   "reasons": [],
+   "min_feature_locations": [],
+   "n_min_feature_locations": 0,
+   "sealed_cavities": [],
+   "n_sealed_cavities": 0,
+   "sealed_cavity_volume_mm3": 0,
+   "islands": [],
+   "n_islands": 0,
+   "nested_shells": [],
+   "open_surfaces": [],
+   "open_surface_area_mm2": 0,
+   "debris_dropped": 0,
+   "inverted_placeholders_removed": []
+  },
+  "clearance": {
+   "verdict": "pass",
+   "fusing_pairs": [],
+   "n_fusing_pairs": 0,
+   "min_gap_mm": null,
+   "touching_pairs": 0,
+   "prongs": null,
+   "thin_prongs": [],
+   "seats_note": "sheet thinner than the 0.40 pav\u00e9-plate gauge: 0.0 mm2 (only a problem where stones are set in it)"
+  },
+  "weight": {
+   "verdict": "pass",
+   "volume_mm3": 87.68,
+   "surface_mm2": 392.2,
+   "summed_shell_volume_mm3": 87.68,
+   "shell_overlap_pct": 0.0,
+   "bodies": 1,
+   "grams": {
+    "gold_24k": 1.69,
+    "gold_22k_yellow": 1.56,
+    "gold_18k_yellow": 1.36,
+    "gold_18k_white": 1.29,
+    "gold_14k_yellow": 1.15,
+    "gold_10k_yellow": 1.01,
+    "silver_925": 0.91,
+    "platinum_950": 1.81,
+    "palladium_950": 1.05,
+    "brass": 0.75
+   },
+   "note": "union volume; sacrificial sprues/supports in the file are included"
+  }
+ },
+ "verdict": "warn",
+ "karat": 22,
+ "karat_warnings": [
+  {
+   "code": "SOFT_KARAT",
+   "part": "shank_fashion",
+   "measured_mm": 0.929,
+   "karat": 22,
+   "karat_minimum_mm": 1.4,
+   "designer_floor_mm": 1.0,
+   "source": "solid shank bottom",
+   "text": "shank_fashion 0.93 mm is below the 22k minimum 1.40 mm (designer floor 1.0 x 1.36): it may bend in soft 22k gold"
+  }
+ ],
+ "seconds": 11.8
+}

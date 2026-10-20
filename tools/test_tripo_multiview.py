@@ -153,11 +153,11 @@ with tempfile.TemporaryDirectory() as d:
     # 7. the single-image route still works through the shared helpers, and resumes without paying
     fake, paid = Fake(), []
     install(fake)
-    tg.generate(BASE, 's', photo, 'v3.1-20260211', {}, out, autofix=True, before_paid=paid.append)
+    tg.generate(BASE, 's', photo, 'v3.1-20260211', {}, out, autofix=True, before_paid=paid.append, cache=None)
     assert paid == ['image-to-model'] and (out / 's.glb').exists()
     fake = Fake()
     install(fake)
-    tg.generate(BASE, 's', photo, 'v3.1-20260211', {}, out, autofix=True)
+    tg.generate(BASE, 's', photo, 'v3.1-20260211', {}, out, autofix=True, cache=None)
     assert posts(fake) == []
 
 # 8. the experiment's budget guard (tools/complex_multiview.py): task cap, credit cap, balance, ledger

@@ -2,11 +2,15 @@
 
 usage: uv run python tools/tripo_generate.py [--variant pre] [--only H1,H2] [--model v3.1-20260211]
                                              [--route single|multiview] [--budget 320] [--probe | --preprocess-only]
+                                             [--no-cache]
 --route multiview: image-to-multiview, then multiview-to-model on the four generated views (two paid tasks per
 design, for complex pieces whose back is hidden in the photo); outputs go to <out>-multiview.
 --probe: print the balance and the credits this run needs, exit 1 if the balance is short (spends nothing).
 --preprocess-only: write the preprocessed inputs of a variant and stop (no API call).
 API: https://developers.tripo3d.ai (V3; V2→V3 migration guide checked 2026-10-20)
+Tripo cache (engine/tripo_cache.py, ledger #49): before any paid task the content key sha256(uploaded bytes + model
++ settings) is looked up in the `tripo-cache` release; a hit is copied in for free, and every new result is stored
+there, so no design is ever paid for twice. --no-cache (or TRIPO_CACHE=off) disables it.
 Reads TRIPO_API_KEY from the environment or .env (never printed). Writes <out>/<H>.glb + <H>.task.json, where
 <out> is phase0/tripo for the Phase 0 baseline (--variant base) and phase0b/<variant> otherwise (VARIANTS below).
 The default variant is pre-autofix, the Phase 0b winner.
@@ -120,13 +124,37 @@ def preprocess_photo(hid, photo, out):
     return png
 
 
-def request_body(file_token, model, autofix):
+def request_body(file_token, model, autofix, extra=None):
     # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail.
     # 'model' is the V3 native name of model_version (migration guide §3.1)
     body = {'input': file_token, 'model': model, 'texture': False, 'pbr': False, 'geometry_quality': 'detailed'}
     if autofix:
         body['enable_image_autofix'] = True
+    body.update(extra or {})  # e.g. {'model_seed': 7} from engine/retry.py's Tripo strategies
     return body
+
+
+def cache_key_for(photo, model, autofix, extra=None):
+    """Content key of this exact request (engine/tripo_cache.py); extra settings (a retry seed) are part of it."""
+    import tripo_cache
+    return tripo_cache.cache_key(photo.read_bytes(), model,
+                                 tripo_cache.settings_from_body(request_body('-', model, autofix, extra)))
+
+
+def from_cache(cache, hid, photo, model, out, autofix, extra=None):
+    """Copy a cached GLB + task record in place of a paid task. True on a hit."""
+    if cache is None:
+        return False
+    key = cache_key_for(photo, model, autofix, extra)
+    task = cache.get(key, out / f'{hid}.glb')
+    if task is None:
+        return False
+    (out / f'{hid}.task.json').write_text(json.dumps({**task, 'cache_hit': key}, indent=1))
+    print(f'{hid}: cache hit {key[:12]} ({cache.name}), 0 credits')
+    return True
+
+
+DEFAULT_CACHE = object()
 
 
 def wait(base, tid, hdr, label, limit=1800):
@@ -155,11 +183,18 @@ def upload(base, photo, hdr):
     return call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})['file_token']
 
 
-def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=None):
+def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=None, extra=None,
+             cache=DEFAULT_CACHE):
     """Single-image route: image-to-model. before_paid(step), if given, runs right before the paid request
-    (budget checks) and may raise to stop."""
+    (budget checks) and may raise to stop. cache: a tripo_cache store, None for no cache, or (default)
+    tripo_cache.default_store(), so every caller (phase0, bench, jobs) looks the content key up before paying."""
     out = out or OUT
+    if cache is DEFAULT_CACHE:
+        import tripo_cache
+        cache = tripo_cache.default_store()
     meta = out / f'{hid}.task.json'
+    if not meta.exists() and from_cache(cache, hid, photo, model, out, autofix, extra):
+        return
     if meta.exists():  # paid task from an earlier run: resume polling, don't pay again
         tid = json.loads(meta.read_text())['task_id']
         print(f'{hid}: resuming task {tid}')
@@ -168,15 +203,23 @@ def generate(base, hid, photo, model, hdr, out=None, autofix=False, before_paid=
         if before_paid:
             before_paid('image-to-model')
         task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
-                    json=request_body(token, model, autofix))
+                    json=request_body(token, model, autofix, extra))
         tid = task['task_id']
         meta.write_text(json.dumps({'task_id': tid, 'photo': photo.name, 'model': model, 'autofix': autofix}))
     d, secs = wait(base, tid, hdr, hid)
     # single merged key in V3 (§5.2); signed URL valid ~24 h, downloaded right away anyway
     download(d['output']['model_url'], out / f'{hid}.glb', b'glTF')
-    meta.write_text(json.dumps({'photo': photo.name, 'model': model, 'autofix': autofix,
-                                'seconds': round(secs), **d}, indent=1))
+    rec = {'photo': photo.name, 'model': model, 'autofix': autofix, 'seconds': round(secs), **d}
+    meta.write_text(json.dumps(rec, indent=1))
     print(f'{hid}: ok in {secs:.0f}s, credits {d.get("credits_consumed")}')
+    if cache is not None:  # paid once: from now on every rerun of this exact request is free
+        import tripo_cache
+        key = cache_key_for(photo, model, autofix, extra)
+        cache.put(key, out / f'{hid}.glb', rec, {'model': model, 'source': 'tools/tripo_generate.py',
+                                                 'design': hid, 'photo': photo.name,
+                                                 'settings': tripo_cache.settings_from_body(
+                                                     request_body('-', model, autofix, extra))})
+        print(f'{hid}: stored in the cache as {key[:12]}')
     return d
 
 
@@ -283,7 +326,6 @@ if __name__ == '__main__':
         sys.exit(f'unknown route {route!r}; single or multiview')
     out = ROOT / (folder if route == 'single' else f'{folder}-multiview')
     per_design = CREDITS_PER_RUN if route == 'single' else CREDITS_MULTIVIEW
-    gen = generate if route == 'single' else generate_multiview
     only = opt(args, '--only')
     ids = [h for h in HOLDOUT if not only or h in only.split(',')]
     if only and len(ids) != len(only.split(',')):
@@ -296,11 +338,24 @@ if __name__ == '__main__':
         for hid in ids:
             preprocess_photo(hid, PHOTOS / HOLDOUT[hid], out)
         sys.exit(0)
+    cache = None
+    if '--no-cache' not in args and route == 'single':  # the cache keys single-image requests only
+        import tripo_cache
+        cache = tripo_cache.default_store()
     hdr = {'Authorization': f'Bearer {api_key()}'}
     base = pick_base(hdr)
     todo = [h for h in ids if not (out / f'{h}.glb').exists()]
     unpaid = lambda h: not (out / f'{h}.task.json').exists()  # noqa: E731 - a paid step is still to come
     new = [h for h in todo if unpaid(h)]  # designs that still cost credits
+
+    def upload_file(h):  # the exact bytes Tripo would receive, if they exist without preprocessing
+        p = out / f'{h}.input.png' if pre else PHOTOS / HOLDOUT[h]
+        return p if p.exists() else None
+    hits = [h for h in new if cache is not None and upload_file(h) is not None
+            and cache.has(cache_key_for(upload_file(h), model, autofix))]
+    if hits:
+        print(f'cache: {len(hits)} of {len(new)} new tasks already paid for ({", ".join(hits)}): 0 credits')
+    new = [h for h in new if h not in hits]
     need = per_design * len(new)
     print(f'variant {variant}, route {route}: {len(ids)} designs, {len(todo)} to do, {len(new)} new tasks ≈ {need} credits, '
           f'budget {budget:.0f}')
@@ -317,6 +372,9 @@ if __name__ == '__main__':
         photo = PHOTOS / HOLDOUT[hid]
         if pre:
             photo = preprocess_photo(hid, photo, out)
+        if hid in hits:  # already paid for in an earlier run (any variant folder, any workflow): free
+            from_cache(cache, hid, photo, model, out, autofix)
+            continue
         before = None
         if unpaid(hid):  # a paid task: check the balance first
             left = per_run * len([h for h in new if unpaid(h)])
@@ -324,7 +382,10 @@ if __name__ == '__main__':
             if before < left or spent + per_run > budget:
                 sys.exit(f'stop before {hid}: balance {before}, remaining tasks need {left}, '
                          f'spent {spent:.0f} of {budget:.0f}')
-        gen(base, hid, photo, model, hdr, out, autofix)
+        if route == 'single':
+            generate(base, hid, photo, model, hdr, out, autofix, cache=cache)
+        else:
+            generate_multiview(base, hid, photo, model, hdr, out, autofix)
         if before is not None:
             cost = before - balance(base, hdr)
             spent, per_run = spent + cost, max(per_run, cost)

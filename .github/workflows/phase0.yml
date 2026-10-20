@@ -7,15 +7,20 @@
 # preprocess: write and upload the preprocessed inputs only (no credits), to inspect before paying
 # generate:   photos only → Tripo → GLBs on the variant's release (reruns skip existing GLBs, no credit waste)
 # score:      only after every design of the run exists → downloads the sealed targets → scores + overlays
+# Phase 4 (variant base, the phase0-tripo GLBs):
+# generate-parts: engine cast parts for H4/H5/H7 from the photo readings + the Tripo GLBs (no target)
+#                 → release phase4-nonring (analysis/phase4/holdout_generate.py)
+# score-parts:    only after those cast parts are on phase4-nonring → downloads the sealed targets →
+#                 part-level scores (tools/score_parts.py) onto the same release
 name: phase0
 
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: probe, preprocess, generate or score
+        description: probe, preprocess, generate, score, generate-parts or score-parts
         type: choice
-        options: [probe, preprocess, generate, score]
+        options: [probe, preprocess, generate, score, generate-parts, score-parts]
         default: probe
       variant:
         description: input variant
@@ -52,8 +57,8 @@ jobs:
 
       - name: Self-checks (offline, no credits)
         run: |
-          (cd tools && uv run python test_measure_stl.py && uv run python test_tripo_retry.py && uv run python test_score_phase0.py)
-          (cd engine && uv run python test_preprocess.py)
+          (cd tools && uv run python test_measure_stl.py && uv run python test_tripo_retry.py && uv run python test_score_phase0.py && uv run python test_score_parts.py)
+          (cd engine && uv run python test_preprocess.py && uv run python test_tripo_cache.py)
 
       - name: Variant paths
         run: |
@@ -80,6 +85,7 @@ jobs:
         if: inputs.stage == 'probe'
         env:
           TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+          GH_TOKEN: ${{ github.token }}  # Tripo cache lookups (release tripo-cache, engine/tripo_cache.py)
         run: uv run python tools/tripo_generate.py --variant "$VARIANT" ${ONLY:+--only "$ONLY"} --probe
 
       - name: Preprocess only (no credits)
@@ -90,6 +96,7 @@ jobs:
         if: inputs.stage == 'generate'
         env:
           TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+          GH_TOKEN: ${{ github.token }}  # Tripo cache: look up before paying, store after (ledger #49)
         run: uv run python tools/tripo_generate.py --variant "$VARIANT" ${ONLY:+--only "$ONLY"}
 
       - name: Upload results (also after a failure, so paid outputs are kept)
@@ -118,4 +125,49 @@ jobs:
           print('| id | variant | chamfer mm | F@0.2 | F@0.5 | F@1.0 | floor sheet | AI tris | watertight |\n|---|---|---|---|---|---|---|---|---|')
           for r in rows:
               print(f"| {r['id']} | {r['variant']} | {r['chamfer_mm']} | {r['f@0.2']} | {r['f@0.5']} | {r['f@1.0']} | {r['sheet_area_frac']} | {r['ai_triangles']} | {r['ai_watertight']} |")
+          PY
+
+      - name: Generate cast parts (Phase 4; photo readings + Tripo GLBs only, no target)
+        if: inputs.stage == 'generate-parts'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$VARIANT" = base ] || { echo "generate-parts uses the phase0-tripo GLBs: run with variant base"; exit 1; }
+          for h in H4 H5 H7; do test -f "$DIR/$h.glb" || { echo "missing Tripo $h.glb"; exit 1; }; done
+          uv run python analysis/phase4/holdout_generate.py --tripo "$DIR" --out phase4/generated ${ONLY:+--only "$ONLY"}
+          (cd phase4/generated && for h in H4 H5 H7; do if [ -d "$h" ]; then (cd "$h" && zip -q -r "../${h}_package.zip" .); fi; done)
+          gh release view phase4-nonring >/dev/null 2>&1 || gh release create phase4-nonring --prerelease \
+            --title "Phase 4: non-ring cast parts (H4/H5/H7) and part-level scores" \
+            --notes "Engine cast parts made by analysis/phase4/holdout_generate.py (stage generate-parts) BEFORE any target was revealed; scores added by stage score-parts (tools/score_parts.py). See analysis/PHASE4_RESULTS.md."
+          gh release upload phase4-nonring phase4/generated/H*_cast.stl phase4/generated/H*_manifest.json phase4/generated/H*_package.zip --clobber
+          uv run python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          print('| id | parts | volume mm3 | 18k g | castability | sha256 |\n|---|---|---|---|---|---|')
+          for p in sorted(pathlib.Path('phase4/generated').glob('H*_manifest.json')):
+              m = json.loads(p.read_text())
+              c = (m.get('castability') or {}).get('verdict')
+              print(f"| {m['id']} | {', '.join(m['parts'])} | {m['volume_mm3']} | {m['weight_g']['18']} | {c} | {m['stl_sha256'][:12]} |")
+          PY
+
+      - name: Score cast parts (Phase 4; reveals sealed targets)
+        if: inputs.stage == 'score-parts'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p phase4/generated
+          gh release download phase4-nonring -p 'H*_cast.stl' -p 'H*_manifest.json' -D phase4/generated
+          for h in H4 H5 H7; do test -f "phase4/generated/${h}_cast.stl" || { echo "blind protocol: $h not generated"; exit 1; }; done
+          gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp
+          mkdir -p data/holdout/targets && unzip -q /tmp/holdout_targets.zip -d data/holdout/targets
+          (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
+          uv run python tools/score_parts.py ${ONLY:+--only "$ONLY"} | tee /tmp/parts.jsonl
+          gh release upload phase4-nonring phase4/scores_parts/* --clobber
+          uv run python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          rows = [json.loads(l) for l in open('/tmp/parts.jsonl') if l.startswith('{')]
+          print('| id | parts ours/target | size ×(rms) | volume × | chamfer mm | F@0.5 | F@1.0 | phase 0 chamfer |\n|---|---|---|---|---|---|---|---|')
+          for r in rows:
+              m = r['main_part']
+              print(f"| {r['id']} | {r['ours_parts']}/{r['target_parts']} | {m['size_ratio_rms']} | {m['volume_ratio']} | "
+                    f"{m['shape']['chamfer_mm']} | {m['shape']['f@0.5']} | {m['shape']['f@1.0']} | {r['phase0_whole_piece']['chamfer_mm']} |")
           PY

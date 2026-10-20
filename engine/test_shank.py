@@ -50,6 +50,13 @@ for us, fam, wb, tb, wt, tt, open_deg in ((5, 'classic', 2.5, 1.8, 3.4, 2.2, 0),
     assert abs(dome) < 0.002, 'flat inside, starts at r = ID/2'
     assert m.is_watertight and m.volume > 0
 
+# large sizes: the bore chord sag reached 0.052 at US 12+ and the measured ID was 0.10 small (found by engine/synth.py)
+for us in (12, 13):
+    d = S.ring_size_to_id(us=us)
+    err = S.measure_id(S.make_shank(d, 'classic')) - d
+    print(f'US{us} classic default: ID err {err:+.4f}')
+    assert abs(err) <= 0.01, f'US{us} ID'
+
 # openwork: only the solid sizing segment (~8 mm of arc) at the bottom
 d = S.ring_size_to_id(us=7)
 m = S.make_shank(d, 'openwork')
@@ -92,5 +99,38 @@ for us in (5, 12):
     assert rigid < 1e-9 and abs(info['head_dir'] @ [0, 0, 1]) > 0.999, 'head translated only, along the head axis'
     assert np.isin(head_before.round(6), ring.vertices[mask].round(6)).all(), 'head region covers the collet'
     assert abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02, 'shank section kept'
+    assert out.is_watertight and out.volume > 0
+
+# 4. resize_exact: measured and corrected (a shrinking rigid head leaves its bore corners outside the circle)
+for us in (5, 12):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_exact(ring, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    mask = info['head_vertex_mask']
+    rigid = np.abs(out.vertices[mask] - ring.vertices[mask] - info['lift'] * info['head_dir']).max()
+    print(f'resize_exact US7 -> US{us}: ID err {got - d:+.4f}, aims {info["iterations"]}')
+    assert abs(got - d) <= 0.005 and abs(info['id_measured'] - got) < 1e-9 and rigid < 1e-9
+    assert info['mode'] == 'rigid_head'
+
+# 5. all-around ornament (a1: blocks over 3/4 of the band): no rigid head, the whole ring bends radially
+parts = [band]
+for deg in range(-130, 131, 20):
+    blk = trimesh.creation.box([1.6, 2.0, 2.2])
+    blk.apply_translation([0, 0, d7 / 2 + 1.6 + 1.0])  # sunk 0.1 into the band, 2.1 above it
+    blk.apply_transform(trimesh.transformations.rotation_matrix(np.radians(deg), [0, 1, 0]))
+    parts.append(blk)
+deco = S.union(parts)
+for us in (5, 12):
+    d = S.ring_size_to_id(us=us)
+    out = S.resize_exact(deco, d)
+    info = out.metadata['resize']
+    got = S.measure_id(out)
+    w, t, _ = bottom_section(out, d)
+    print(f'all-around US7 -> US{us}: detected ±{info["detected_head_deg"][0]:.0f}°, mode {info["mode"]}, '
+          f'ID err {got - d:+.4f}, stretch {info["stretch"]:.3f}')
+    assert min(info['detected_head_deg']) > S.ALL_AROUND_DEG and info['mode'] == 'all_around'
+    assert not info['head_vertex_mask'].any() and abs(info['lift'] - info['dr']) < 1e-12
+    assert abs(got - d) <= 0.005 and abs(w - 2.5) < 0.02 and abs(t - 1.8) < 0.02
     assert out.is_watertight and out.volume > 0
 print('test_shank OK')
