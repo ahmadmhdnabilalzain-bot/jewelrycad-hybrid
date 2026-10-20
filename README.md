@@ -76,6 +76,7 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **Work runs as parallel cloud agents** (one branch and PR each). Live progress: the pinned **📊 Live project status** issue |
 | 2026-10-20 | **No test factory.** Production readiness = the designer standard + software castability analysis (calibrated so every proven designer file passes) + field feedback after launch (PLAN Phase 6) |
 | 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
+| 2026-10-20 | **AI during development runs on Claude sessions (founder's Max plan), not the API.** Their judgments and readings are recorded as data and replayed by the engine (`RecordedVisionProvider`). The Anthropic API (`AnthropicVisionProvider`) is switched on only at launch (Phase 5) |
 
 ## Ground rules for contributors
 
