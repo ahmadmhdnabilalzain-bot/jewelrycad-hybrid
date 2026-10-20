@@ -254,7 +254,7 @@ Every twin of the same design still MATCHes.
 | #78: complex ring families in `geometry_features` | ✅ CB01, CB05, CB09, CB21 (CB08 has no visible shank) |
 | #96: 0 laid-flat negatives MATCH; geometry agreement before a vision MATCH; a test | ✅ |
 | #96: the 3 laid-flat matched pairs MATCH | ❌ 1/3: glbr0013 and glbr0020 stay PARTIAL by vision (seats agree) |
-| #87: the synth judge column ✅ for `head.tension`, `piece.bangle` and every head block | ✅ run 10: judge 320/320, every block 100 % |
+| #87: the synth judge column ✅ for `head.tension`, `piece.bangle` and every head block | ✅ runs 10 and 11 (merged with main): judge 320/320, every block 100 % |
 
 **Still open:**
 - **Laid-flat stone shapes.** Mixed stone shapes on laid-flat links are below what a 384 px point-splat close-up shows.
@@ -262,10 +262,9 @@ Every twin of the same design still MATCHes.
   the judge's stone-layout score when the seats agree with the reading. That needs its own blind round.
 - **Seat checks on rings and sculpted pavé.**
 
-**Seen in passing (not this PR's).** In synth run 10, castability fell from 318 to 282 cases passing: planted defects
-(a 0.12 mm fin, a sub-floor wire, a 0.08 mm fusing gap) now come out WARN, not FAIL. This comes from #80 (FAIL only
-beyond every production-proven designer file), which merged after the run-7 report. This PR does not touch
-castability or repair; it is filed as a follow-up.
+**Synth run 11** (this branch merged with main, including the #110 builders): judge **320/320**; castability 318/320.
+Run 10, on the branch before the merge, showed castability 282/320. That drop came from main's state at the time and
+is gone on current main (#167, closed).
 
 Reproduce:
 
