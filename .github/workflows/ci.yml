@@ -22,7 +22,10 @@ jobs:
       - name: Self-checks
         shell: bash
         run: |
-          cd tools
-          uv run python test_measure_stl.py
-          uv run python test_tripo_retry.py
-          uv run python test_score_phase0.py
+          # every tools/test_*.py and engine/test_*.py, each run from its own folder
+          for t in tools/test_*.py engine/test_*.py; do
+            [ -e "$t" ] || continue
+            echo "::group::$t"
+            (cd "$(dirname "$t")" && uv run python "$(basename "$t")")
+            echo "::endgroup::"
+          done

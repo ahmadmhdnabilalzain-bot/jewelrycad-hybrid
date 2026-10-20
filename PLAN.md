@@ -151,13 +151,13 @@ AI quality:
   - castable 4/4
   - ID exact
   - weight within ±20% of the designer's
-  - a jeweller would accept 3/4 as "same design"
+  - the automated design judge (`engine/judge.py`, calibrated on the 29 training pairs) rates 3/4 as "same design"
 
 ### Phase 3b: photoreal renders + approval (≈1–2 weeks, alongside Phase 3)
 - Blender Cycles scene: studio HDRI; yellow, rose and white gold, platinum and silver materials;
   diamond and colour gem materials on the placed gem solids; 6–8 fixed camera angles plus a turntable.
 - Runs headless on Ubicloud (CPU first; GPU runner if render time exceeds about 3 min per design).
-- **Exit:** a jeweller rates the renders "catalogue quality" on 5/5 test designs, and the renders match
+- **Exit:** the automated render judge scores 5/5 test designs at "catalogue quality", calibrated against the designers' own studio renders, and the renders match
   the cast geometry (they are made from the same mesh, by construction).
 
 ### Phase 3c: understanding-driven variations (≈2 weeks)
@@ -166,7 +166,7 @@ AI quality:
 - Concept images come from an image-editing model. Several providers are evaluated the same way as
   Phase 0.
 - The chosen variation re-enters the pipeline at step 3.
-- **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), a jeweller
+- **Exit:** for 10 test designs (e.g. a love-style bangle, a solitaire, a tennis bracelet), the automated design judge
   agrees that ≥ 8/10 variation sets keep the concept and are castable after the 3D steps.
 
 ### Phase 4: other categories (≈3 weeks)
@@ -184,13 +184,22 @@ AI quality:
 - Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
   on Vercel.
 - Keys live only as GitHub/host secrets. Nothing stays on the laptop.
-- **Exit:** a stranger completes a paid order, and a real factory casts it.
+- **Exit:** a stranger completes a paid order and receives files that pass every castability check.
 
-### Phase 6: factory loop
-- Get 3–5 friendly factories casting real orders. Log every defect and complaint, and feed them back as
-  rules or tests.
-- Grow the blind set with new photo+STL pairs from factories.
-  - New designs go into the holdout before anyone looks at them.
+### Phase 6: castability without a test factory (founder decision 2026-10-20: no test factory is available)
+Production readiness is proven three ways instead of by a test cast:
+1. **Designer standard:** every output must meet the gauges, clearances and constructions measured from the
+   designers' production-proven files (`analysis/CONVENTIONS.md`, `analysis/pairs/`).
+2. **Castability analysis in software (`engine/castability.py`):**
+   - thickness map against the designers' minimums
+   - metal-flow heuristics: thick-to-thin transitions, isolated thick masses (porosity risk), every thin
+     region reachable from a sprue point
+   - print checks: minimum resin feature, trapped resin volumes, unsupported islands
+   - sealed cavities and fused clearances
+   **Calibration:** every check must PASS all designer training files, which are known to cast. A check that
+   fails a proven file is wrong, not the file.
+3. **Field feedback after launch:** customers' factories report casting problems through the app, and each
+   report becomes a new rule and regression test.
 
 ---
 
@@ -200,8 +209,8 @@ AI quality:
 |---|---|
 | Image-to-3D can't resolve pavé/filigree at 0.3–0.6 mm | Make those procedural (Phase 0 tells us where the line is); AI does the large forms |
 | One photo hides the back/side | Conventions supply hidden construction; symmetry assumptions; optional second photo |
-| The output "looks similar" but a jeweller rejects it | Blind tests judged by a jeweller, not by metrics alone; at launch, offer a paid human touch-up tier |
-| Thin walls fail in casting | Floors = the minimums the designers ship (filigree ≥ 0.25, pavé plate 0.40, shank ≥ 1.0), adjusted only by factory casting feedback |
+| The output "looks similar" but is not the same design | Automated judges (features + vision rubric) calibrated on known pairs: a judge that cannot separate matching from mismatched training pairs is not trusted. No human reviewers (founder decision) |
+| Thin walls fail in casting (no test factory) | Floors = the minimums the designers ship (filigree ≥ 0.25, pavé plate 0.40, shank ≥ 1.0); castability analysis calibrated on the proven designer files; field feedback after launch |
 | The designer data is small and one-designer-heavy | Rules are ranges with confidence; widen them as factories send more files |
 | Laptop RAM (16 GB) | All heavy mesh work runs on the cloud worker; the laptop runs only tests and small files |
 | Repeating the old failure (process over output) | Each phase is accepted only by its numeric exit test on real files. No ledgers, no receipts |
