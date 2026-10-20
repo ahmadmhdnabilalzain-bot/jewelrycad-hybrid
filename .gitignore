@@ -6,3 +6,4 @@ analysis/**/*.npy
 analysis/**/*.stl
 analysis/_test/
 data/
+"data/"  
