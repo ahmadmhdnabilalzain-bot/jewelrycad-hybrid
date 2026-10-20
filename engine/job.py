@@ -769,9 +769,9 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
             if not sts:
                 continue
             out, _chips = SP.apply(out, sts)
+            ms = [CS.measure(out, st) for st in sts]  # before the finish's simplify (see complex_seats.build)
             out, _fin = CS.finish(out)
             row = next(x for x in rows if x['role'] == g['role'] and x['shape'] == 'round')
-            ms = [CS.measure(out, st) for st in sts]
             row.update(count=int(sum(m['stones'] for m in ms)), size_mm=[g['width_mm']] * 2, setting=r['setting'],
                        cast_in_place=r['cast_in_place'], seat=f'cut at {len(sts)} detected pavé fields (surface_pave)',
                        measured={'fields': ms, 'ok': all(m['ok'] for m in ms),

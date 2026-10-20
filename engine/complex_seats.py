@@ -558,6 +558,9 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                   before=cast_before, exit_ok=exit_ok, bore=bore)
         if cast is not None:
             metal, chips = sp.apply(mesh, settings)
+    # measured on the boolean result: the finish's simplify leaves long triangles on flat areas, and
+    # metal_intervals' face gathering grows with the longest edge (CB16 ran out of memory); 5 µm changes nothing
+    measured_on = metal
     metal, fin = finish(metal)
     gems = []
     for st in settings:
@@ -573,7 +576,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     for row in rows:
         sts = row.pop("_settings", [])
         if row["role"] and sts and sts[0].kind == "surface_pave":
-            ms = [measure(metal, s) for s in sts]
+            ms = [measure(measured_on, s) for s in sts]
             row["measured"] = {"fields": ms, "ok": all(m["ok"] for m in ms),
                                "problems": [p for m in ms for p in m["problems"]]}
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])

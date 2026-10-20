@@ -258,11 +258,17 @@ def metal_intervals(mesh, origins, dirs, reach: float = 8.0, centres=None, chunk
     if len(origins) == 0:
         return out
     centres = centres if centres is not None else cKDTree(mesh.triangles_center)
-    edge = float(np.percentile(mesh.edges_unique_length, 99.9)) if len(mesh.faces) else 0.0
+    # long faces (the sides of a deep cavity prism, up to 16 mm) always take part; the gathering ball uses the
+    # short edges only, else one long edge makes every probe gather the whole mesh (CB16: MemoryError)
+    el = mesh.edges_unique_length if len(mesh.faces) else np.zeros(1)
+    short = el[el <= 1.0]
+    edge = float(np.percentile(short, 99.9)) if len(short) else 0.0
+    long_f = np.nonzero(np.asarray(mesh.edges_unique_length)[mesh.faces_unique_edges].max(1) > 1.0)[0] \
+        if len(mesh.faces) and len(short) < len(el) else np.zeros(0, int)
     steps = np.arange(0.0, reach + 0.25, 0.25)
     probe = (origins[:, None, :] + steps[None, :, None] * dirs[:, None, :]).reshape(-1, 3)
     near = centres.query_ball_point(probe, 0.25 + edge)
-    idx = np.unique(np.fromiter((j for js in near for j in js), int))
+    idx = np.unique(np.concatenate([np.fromiter((j for js in near for j in js), int), long_f]))
     if len(idx) == 0:
         return out
     sub = trimesh.Trimesh(mesh.vertices, mesh.faces[idx], process=False)
