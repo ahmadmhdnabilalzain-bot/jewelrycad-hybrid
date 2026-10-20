@@ -1,0 +1,14 @@
+{
+ "CB14": {
+  "id": "CB14",
+  "cache_hit": false,
+  "credits": 40.0,
+  "spent_total": 40.0,
+  "repair": {
+   "watertight": true,
+   "shells_in": 275,
+   "shells_out": 1,
+   "faces_out": 499986
+  }
+ }
+}
