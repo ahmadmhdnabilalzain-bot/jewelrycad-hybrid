@@ -895,7 +895,10 @@ def pad_thin(man: m3d.Manifold, gauge: float = GAUGES["infill"], below: float = 
     import castability as CA
     bodies = [b for b in man.decompose() if b.volume() > 1e-3]
     F = CA.thickness_field(bodies, max_points=max_points)
-    thin = F["T"] < below
+    # thin samples whose own inscribed ball is thin too: an unconverged ball (centre up to r_cap away)
+    # would throw the pad off the piece
+    thin = (F["T"] < below) & (F["R"] <= below / 2 + 0.05) & \
+        (np.linalg.norm(F["C"] - F["P"], axis=1) <= below / 2 + 0.05)
     rep = {"thin_samples": int(thin.sum()), "thin_area_mm2": round(float(F["A"][thin].sum()), 2)}
     if not thin.any():
         rep["balls"] = 0

@@ -163,12 +163,17 @@ def thin(man, r, pitch=0.03):
     from skimage.measure import marching_cubes
     g, lo = voxels(man, pitch)
     g = ndi.distance_transform_edt(g, sampling=pitch) > r
-    v, f, _, _ = marching_cubes(np.pad(g, 1).astype(np.float32), 0.5)
-    tm = trimesh.Trimesh((v - 1) * pitch + lo, f[:, ::-1], process=True)
+    # a smoothed field, not Taubin on the mesh: marching cubes on a thin eroded grid has non-manifold
+    # vertices that Taubin smoothing throws out as spikes
+    field = ndi.gaussian_filter(np.pad(g, 2).astype(np.float32), 0.7)
+    v, f, _, _ = marching_cubes(field, 0.5)
+    tm = trimesh.Trimesh((v - 2) * pitch + lo, f[:, ::-1], process=True)
     if tm.volume < 0:
         tm.invert()
-    trimesh.smoothing.filter_taubin(tm, lamb=0.5, nu=-0.53, iterations=6)
     m = seats.trimesh_to_manifold(tm)
+    if m.status() != m.status().NoError or m.is_empty():
+        import repair
+        m, _ = repair.voxel_or_manifold_remesh(tm, pitch)
     return max(m.decompose(), key=lambda b: b.volume()) if len(m.decompose()) > 1 else m
 
 
