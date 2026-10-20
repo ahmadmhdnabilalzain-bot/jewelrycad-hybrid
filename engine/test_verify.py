@@ -1,0 +1,176 @@
+"""Run: uv run python engine/test_verify.py (offline: a synthetic US 7 ring as the delivered STL, recorded vision
+judgments, a castability report as job.py writes it; shank, stone_policy and judge run for real)."""
+import json
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import judge  # noqa: E402
+import verify as V  # noqa: E402
+
+ID7 = 11.63 + 0.8128 * 7  # 17.32
+
+
+def ring(id_mm=ID7):
+    r = id_mm / 2
+    band = trimesh.creation.annulus(r_min=r, r_max=r + 1.7, height=2.6, sections=192)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    return band
+
+
+GOOD_CAST = {'verdict': 'pass', 'checks': {k: {'verdict': 'pass'} for k in ('thickness', 'flow', 'print', 'clearance',
+                                                                                'weight')}}
+STONES = [{'role': 'centre', 'shape': 'round', 'count': 1, 'size_mm': [6.5, 6.5], 'setting': 'prong',
+           'cast_in_place': True, 'seat': 'cut at the head apex'}]
+MATCH = {'piece_type': 4, 'silhouette': 4, 'motif': 4, 'stone_layout': 4, 'proportions': 3, 'details': 3,
+         'verdict': 'match', 'reason': 'same design'}
+PARTIAL = {'piece_type': 4, 'silhouette': 3, 'motif': 2, 'stone_layout': 3, 'proportions': 3, 'details': 2,
+           'verdict': 'partial', 'reason': 'motif differs'}
+
+
+def make_job(d: Path, mesh=None, cast=GOOD_CAST, stones=STONES, grams=5.0, stone_type='cz', status='ok'):
+    d.mkdir(parents=True, exist_ok=True)
+    (d / 'input').mkdir(exist_ok=True)
+    Image.new('RGB', (64, 64), 'white').save(d / 'input' / 'photo.png')
+    (d / 'renders').mkdir(exist_ok=True)
+    Image.new('RGB', (64, 64), 'white').save(d / 'renders' / 'front.png')
+    (mesh if mesh is not None else ring()).export(d / 'design_metal.stl')
+    rep = {'design': 't', 'photo': 'photo.png', 'status': status,
+           'order': {'target_id_mm': ID7, 'karat': '18k', 'weight_version': 'recommended', 'stone_type': stone_type,
+                     'gold_colour': 'yellow'},
+           'steps': [{'step': 'understand', 'status': 'ok', 'report': {'spec': {'piece': {'category': 'ring'}}}},
+                     {'step': 'stone_options', 'status': 'ok', 'report': {'chosen': stone_type}},
+                     {'step': 'seats', 'status': 'ok', 'verdict': 'pass', 'report': {'stones': stones}},
+                     {'step': 'castability', 'status': 'ok', 'report': cast},
+                     {'step': 'render', 'status': 'stub', 'report': {'renderer': 'judge.render_mesh'}}],
+           'output': {'files': {'stl': 'design_metal.stl'}, 'renders': ['renders/front.png'],
+                      'grams': {'18k': {'recommended': grams, 'lightest': grams * 0.8}}}}
+    (d / 'job_report.json').write_text(json.dumps(rep))
+    return d
+
+
+class CatalogueJudge(types.ModuleType):
+    """judge, with judge_render_quality accepting everything (renders are tested on their own below)."""
+
+    def __getattr__(self, k):
+        return getattr(judge, k)
+
+    @staticmethod
+    def judge_render_quality(img):
+        return judge.RenderQuality('catalogue', [], {})
+
+
+def with_catalogue_renders(fn):
+    real = V.module
+
+    def wrapped(*a, **kw):
+        V.module = lambda n: CatalogueJudge('judge') if n == 'judge' else real(n)
+        try:
+            return fn(*a, **kw)
+        finally:
+            V.module = real
+    return wrapped
+
+
+RANGE = {'g': 5.0, 'lo': 4.0, 'hi': 6.0}
+
+
+def vision(rec):
+    return judge.RecordedVisionProvider({'K': rec})
+
+
+def test_all_pass(tmp):
+    d = make_job(tmp / 'ok')
+    v = with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+    assert v.passed, V.summary(v)
+    assert v.failing == []
+    assert [c.name for c in v.checks] == list(V.CHECKS)
+    assert v.get('ring_id').data['error_mm'] < 0.05
+    saved = json.loads((d / 'verify.json').read_text())
+    assert saved['passed'] and len(saved['checks']) == len(V.CHECKS)
+    print('all checks pass on a good job:\n' + V.summary(v))
+
+
+def test_each_check_fails(tmp):
+    cases = {
+        'design_match': dict(job={}, vis=PARTIAL),
+        'castability': dict(job={'cast': {'verdict': 'fail', 'checks': {'print': {'verdict': 'fail'}}}}),
+        'ring_id': dict(job={'mesh': ring(ID7 + 0.3)}),
+        'weight': dict(job={'grams': 9.0}),
+        'stone_seats': dict(job={'stones': [dict(STONES[0], setting='bezel')]}),
+        'watertight': dict(job={'mesh': trimesh.Trimesh(ring().vertices, ring().faces[:-40])}),
+    }
+    for name, c in cases.items():
+        d = make_job(tmp / name, **c['job'])
+        v = with_catalogue_renders(V.verify)(d, vision=vision(c.get('vis', MATCH)), vision_key='K',
+                                             weight_range=RANGE)
+        assert name in v.failing, (name, V.summary(v))
+        assert not v.passed
+        print(f'{name:13s} fails alone? {v.failing}: {v.get(name).reason}')
+    # weight: the side is recorded (retry picks conservative walls only when under)
+    d = make_job(tmp / 'under', grams=2.0)
+    v = with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+    assert v.get('weight').data['side'] == 'under'
+
+
+def test_castability_warn(tmp):
+    with_reason = {'verdict': 'warn', 'checks': {
+        'thickness': {'verdict': 'pass'},
+        'flow': {'verdict': 'warn', 'n_porosity_risk': 2, 'n_suggested_sprues': 3},
+        'print': {'verdict': 'warn', 'reasons': ['2 loose islands < 0.3 mm3']}}}
+    v = V.verify(make_job(tmp / 'warn', cast=with_reason), checks=('castability',))
+    c = v.get('castability')
+    assert c.status == 'warn' and c.ok and 'feeder' in c.reason, c
+    bare = {'verdict': 'warn', 'checks': {'flow': {'verdict': 'warn'}}}
+    v = V.verify(make_job(tmp / 'bare', cast=bare), checks=('castability',))
+    assert v.get('castability').status == 'fail' and 'without a reason' in v.get('castability').reason
+    print('castability: WARN with reasons passes, WARN without a reason fails')
+
+
+def test_never_silent(tmp):
+    """No vision judge, no weight model, no renders: each of those checks FAILS (could not verify)."""
+    d = make_job(tmp / 'nothing')
+    (d / 'renders' / 'front.png').unlink()
+    v = V.verify(d)  # no vision, no weight range, weight.py may be missing
+    for name in ('design_match', 'render_quality'):
+        assert name in v.failing and 'could not verify' in v.get(name).reason, V.summary(v)
+    if V.module('weight') is None:
+        assert 'weight' in v.failing
+    # a failed job is never delivered, whatever else passes
+    d = make_job(tmp / 'crashed', status='failed')
+    v = with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+    assert not v.passed and v.failing == ['job']
+    # a crashing check is a failure too
+    d = make_job(tmp / 'nostl')
+    (d / 'design_metal.stl').unlink()
+    v = V.verify(d, checks=('watertight', 'ring_id'))
+    assert v.failing == ['watertight', 'ring_id'], V.summary(v)
+    print('unverifiable checks fail with "could not verify"; failed jobs never pass')
+
+
+def test_render_quality_real(tmp):
+    """judge.judge_render_quality for real: a blank frame is rejected."""
+    d = make_job(tmp / 'blank')
+    v = V.verify(d, checks=('render_quality',))
+    assert v.failing == ['render_quality'] and 'below catalogue' in v.get('render_quality').reason
+
+
+def test_no_stones(tmp):
+    d = make_job(tmp / 'plain', stones=[])
+    v = V.verify(d, checks=('stone_seats',))
+    assert v.passed and 'no stones' in v.get('stone_seats').reason
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        for f in (test_all_pass, test_each_check_fails, test_castability_warn, test_never_silent,
+                  test_render_quality_real, test_no_stones):
+            f(t)
+    print('test_verify: OK')

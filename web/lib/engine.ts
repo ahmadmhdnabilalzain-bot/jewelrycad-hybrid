@@ -67,6 +67,7 @@ export async function dispatch(job: Job, stage: Stage, base: string): Promise<vo
   job.progress = 0;
   job.step = "Queued";
   job.error = undefined;
+  job.attention = undefined;
   if (engineMode() === "mock") {
     job.mock = { stage, startedAt: Date.now(), attempt: job.attempt };
     return;
@@ -107,7 +108,7 @@ export type Callback = {
   job_id: string;
   stage: Stage;
   attempt: number;
-  status: "running" | "done" | "failed";
+  status: "running" | "done" | "failed" | "needs_attention";
   progress?: number;
   step?: string;
   message?: string;
@@ -138,6 +139,10 @@ async function fetchFile(f: CallbackFile): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
+export const NEEDS_ATTENTION_MESSAGE =
+  "We couldn't make this design to our quality standard automatically, so we stopped before making any files. " +
+  "You haven't been charged.";
+
 /** Apply an engine report to the job. Returns false when the report is stale (older attempt). */
 export async function applyCallback(job: Job, cb: Callback): Promise<boolean> {
   if (cb.attempt !== job.attempt || cb.stage !== job.stage) return false;
@@ -150,6 +155,18 @@ export async function applyCallback(job: Job, cb: Callback): Promise<boolean> {
   if (cb.status === "failed") {
     job.status = "failed";
     job.error = cb.message?.slice(0, 400) || "The design engine stopped with an error.";
+    return true;
+  }
+  if (cb.status === "needs_attention") {
+    // The engine verified its own result and it did not pass, even after its retries (ENGINE_CONTRACT §2):
+    // no files are kept and the customer is never asked to pay.
+    const na = ((cb.result ?? {}) as { needs_attention?: { reasons?: unknown; attempts?: unknown } }).needs_attention ?? {};
+    job.status = "needs_attention";
+    job.error = cb.message?.slice(0, 400) || NEEDS_ATTENTION_MESSAGE;
+    job.attention = {
+      reasons: (Array.isArray(na.reasons) ? na.reasons : []).map((r) => String(r).slice(0, 200)).slice(0, 8),
+      attempts: typeof na.attempts === "number" ? na.attempts : undefined,
+    };
     return true;
   }
   if (cb.status !== "done") return true;
@@ -182,6 +199,13 @@ export async function applyCallback(job: Job, cb: Callback): Promise<boolean> {
     if (!renders.length) {
       job.status = "failed";
       job.error = "The renders are missing. Please try again.";
+      return true;
+    }
+    if (b.checks?.castable === false) {
+      // belt and braces: a build the engine itself marks not castable is never offered for payment
+      job.status = "needs_attention";
+      job.error = NEEDS_ATTENTION_MESSAGE;
+      job.attention = { reasons: (b.checks.notes ?? []).map(String).slice(0, 8) };
       return true;
     }
     job.build = { renders, weights: b.weights, deliverables: b.deliverables ?? {}, checks: b.checks };

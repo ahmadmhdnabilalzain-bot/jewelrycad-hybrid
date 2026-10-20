@@ -1,0 +1,101 @@
+{
+ "id": "H5",
+ "ours_parts": 3,
+ "target_parts": 3,
+ "target_open_shells": 0,
+ "ours_part_volumes": [
+  342.1,
+  68.2,
+  49.8
+ ],
+ "target_part_volumes": [
+  51.5,
+  10.8,
+  5.1
+ ],
+ "target_extents_mm": [
+  10.34,
+  26.37,
+  2.32
+ ],
+ "phase0_whole_piece": {
+  "chamfer_mm": 2.62,
+  "f@0.5": 0.1,
+  "f@1.0": 0.22
+ },
+ "main_part": {
+  "ours_extents_mm": [
+   4.79,
+   15.88,
+   18.62
+  ],
+  "target_extents_mm": [
+   2.32,
+   9.44,
+   10.34
+  ],
+  "extent_ratio": [
+   2.063,
+   1.683,
+   1.8
+  ],
+  "size_ratio_rms": 1.635,
+  "volume_ratio": 6.641,
+  "ours_volume_mm3": 342.1,
+  "target_volume_mm3": 51.5,
+  "shape": {
+   "chamfer_mm": 0.554,
+   "hausdorff95_mm": 1.401,
+   "f@0.2": 0.248,
+   "precision@0.2": 0.277,
+   "recall@0.2": 0.225,
+   "f@0.5": 0.534,
+   "precision@0.5": 0.572,
+   "recall@0.5": 0.502,
+   "f@1.0": 0.846,
+   "precision@1.0": 0.877,
+   "recall@1.0": 0.818
+  }
+ },
+ "part_pairs": [
+  {
+   "ours": 0,
+   "target": 0,
+   "extent_ratio": [
+    2.063,
+    1.683,
+    1.8
+   ],
+   "volume_ratio": 6.641,
+   "chamfer_mm": 0.554,
+   "f@0.5": 0.534,
+   "f@1.0": 0.846
+  },
+  {
+   "ours": 1,
+   "target": 1,
+   "extent_ratio": [
+    2.92,
+    1.139,
+    1.299
+   ],
+   "volume_ratio": 6.288,
+   "chamfer_mm": 0.31,
+   "f@0.5": 0.8,
+   "f@1.0": 0.976
+  },
+  {
+   "ours": 2,
+   "target": 1,
+   "extent_ratio": [
+    2.797,
+    1.104,
+    1.11
+   ],
+   "volume_ratio": 4.591,
+   "chamfer_mm": 0.366,
+   "f@0.5": 0.705,
+   "f@1.0": 0.968
+  }
+ ]
+}
