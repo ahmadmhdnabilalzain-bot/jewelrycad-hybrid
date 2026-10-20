@@ -2,14 +2,16 @@
 # (release training-data-v1: the designer folder + the STLs inside the training originals). Sharded over Ubicloud
 # runners; the publish job commits the merged calibration.json back to the branch that ran it, so cloud sessions can
 # read it. Training data only: never touches the blind holdout. No paid APIs.
-# A push that changes this file runs it on that branch (workflow_dispatch only reaches it once it is on main).
+# A push that changes this file (or analysis/symmetry/rerun.txt) runs it on that branch (workflow_dispatch only reaches it
+# once it is on main). With analysis/symmetry/rerun.txt present, only the listed files run and the result is
+# calibration_guard.json; delete rerun.txt for a full sweep (calibration.json).
 name: symmetry-calibration
 
 on:
   workflow_dispatch:
   push:
     branches: [claude/builder-d-symmetry]
-    paths: [.github/workflows/symmetry-calibration.yml]
+    paths: [.github/workflows/symmetry-calibration.yml, analysis/symmetry/rerun.txt]
 
 permissions:
   contents: write   # the publish job commits analysis/symmetry/calibration.json to the branch
@@ -26,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     env:
       SHARD: ${{ matrix.shard }}
     steps:
@@ -56,8 +58,16 @@ jobs:
           ls $D/flat | wc -l
       - name: Calibrate
         run: |
-          uv run python tools/symmetry_calibration.py /tmp/data/flat --cast --shard "$SHARD" --shards 6 \
-            --out "analysis/symmetry/shard-$SHARD.json"
+          OUT="analysis/symmetry/shard-$SHARD.json"
+          if [ -f analysis/symmetry/rerun.txt ]; then
+            # a re-run of the listed files only (one file per process), sliced over the shards
+            grep -v '^#' analysis/symmetry/rerun.txt | awk 'NF' | awk -v s="$SHARD" -v n=9 '(NR-1)%n==s' > /tmp/mine.txt
+            while IFS= read -r f; do
+              uv run python tools/symmetry_calibration.py /tmp/data/flat --cast --only "$f" --out "$OUT" || true
+            done < /tmp/mine.txt
+          else
+            uv run python tools/symmetry_calibration.py /tmp/data/flat --cast --shard "$SHARD" --shards 9 --out "$OUT"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -85,13 +95,14 @@ jobs:
           import json, pathlib
           rows = [r for p in sorted(pathlib.Path('art').rglob('shard-*.json')) for r in json.loads(p.read_text())]
           rows.sort(key=lambda r: r['file'])
-          pathlib.Path('analysis/symmetry/calibration.json').write_text(json.dumps(rows, indent=1))
+          name = 'calibration_guard.json' if pathlib.Path('analysis/symmetry/rerun.txt').exists() else 'calibration.json'
+          pathlib.Path('analysis/symmetry', name).write_text(json.dumps(rows, indent=1))
           print(len(rows), 'rows')
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add analysis/symmetry/calibration.json
+          git add analysis/symmetry/calibration*.json
           git diff --cached --quiet && exit 0
-          git commit -m "symmetry calibration: training STLs (run $RUN)"
+          git commit -m "symmetry calibration: training STLs (run $RUN)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
