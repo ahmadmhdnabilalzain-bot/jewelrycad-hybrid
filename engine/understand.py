@@ -30,7 +30,9 @@ READINGS = D.ROOT / "analysis" / "understanding" / "readings.json"
 # v2 = v1 + the lessons of analysis/UNDERSTANDING_CALIBRATION.md §4 (rule 11). v2 has not yet been tested on a
 # blind set; the next blind readings must use it and be scored before it is called calibrated.
 # v3 = v2 + rule 12: pavé and halo melee are measured, not counted (#91, engine/stone_count.py).
-RUBRIC_VERSION = 3
+# v4 = v3 + rule 13: the setting family is decided by what holds the girdle, in a fixed order (#98; the setting
+# misses of UNDERSTANDING_CALIBRATION.md §4 and the secondary-group disagreements of §6). Scored blind in §11.
+RUBRIC_VERSION = 4
 
 READING_RUBRIC = """\
 You are a jewelry designer with 20 years of bench and CAD experience. Read ONE photo of a jewelry piece into
@@ -106,6 +108,22 @@ Work in this order and fill the JSON schema exactly (ids come from the controlle
       hex packing), the way the field is built. Separate fields (two pave shoulders) are separate groups,
       each with its own field_rel.
     - Halos stay counted (they are few): count the visible half one by one and mirror it.
+13. SETTING FAMILY: DECIDE BY WHAT HOLDS THE GIRDLE (v4; issue #98: setting type was the weakest field, 70-78 %).
+    For each group look at the metal that touches the stone's girdle and take the FIRST rule that applies:
+    a. bezel: a continuous metal wall around the girdle (tube, collet, rubover, a cup wall that rises above the
+       girdle), also a rubover eye, a collet drop, a rose-cut halo stone in its own rim, a half-bezel on two sides.
+    b. flush: the table sits at or below the surrounding metal, no wall or retainer above it (gypsy, star set).
+    c. channel: two parallel walls hold a row of stones girdle to girdle, no metal between neighbours.
+       bar: a metal bar between each pair of neighbours, sides open, no walls along the row.
+    d. tension: the stone is gripped between the two ends of an open shank, nothing under it.
+    e. pave: small round beads or grains raised from the surrounding surface, shared between neighbours (a field,
+       a bead-set row inside rails, a beaded halo plate, an illusion plate holding a centre).
+    f. prong: claws (wires) that rise from below the girdle and fold over the crown, per stone or shared between
+       stones whose claws stand up from a gallery or basket (cluster, claw halo, shared-prong row).
+    When e and f both look possible, decide by height: stones sunk into a surface with retainers between them
+    are pave; stones raised above the surface on their own claws or basket are prong. Name the other candidate in
+    notes. The piece's setting set is the union over its groups: a prong centre with a beaded halo is
+    {prong, pave}; never add a family for a group you did not list.
 """
 
 
