@@ -48,3 +48,4 @@ Status key: ✅ applied · 🔄 in progress · ⏳ planned (phase) · 🔁 stand
 | 34 | 2026-10-20 | The old repo will be deleted by the founder once the assessment is done; Topaz not needed; a new Replicate key later if needed | ✅ | analysis/OLD_REPO_ASSESSMENT.md |
 | 35 | 2026-10-20 | During development use Claude sessions (the founder's plan), not the Anthropic API; the API only at launch | 🔁 | README decision log; RecordedVisionProvider |
 | 36 | 2026-10-20 | **Always record the founder's instructions in a ledger, so nothing is missed** | 🔁 | this file |
+| 37 | 2026-10-20 | Keep working without the founder prompting: a **coordinator every 15 minutes** merges finished work and starts follow-ups | 🔁 | `.github/workflows/coordinator.yml` (every 15 min, mechanical) + hourly cloud routine (judgement) |

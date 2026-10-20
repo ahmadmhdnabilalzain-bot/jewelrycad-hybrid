@@ -83,5 +83,6 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 
 - **Blind protocol:** never open `blind-holdout-v1/holdout_targets.zip` except through the `score` stage.
   New test designs go into the holdout **before** anyone looks at their STLs.
+- **Agents: keep your PR as a draft while working; mark it ready (`gh pr ready`) only when its done-criteria are met.** The coordinator (every 15 min) merges ready PRs whose `self-checks` pass.
 - Every module ships with one runnable self-check (`tools/test_*.py`); CI runs them before every stage.
 - Accept work only by measured numbers on real files, not by reports or receipts.
