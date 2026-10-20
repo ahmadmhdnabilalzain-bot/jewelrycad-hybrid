@@ -167,8 +167,8 @@ def loo_errors(X: np.ndarray, y: np.ndarray, ridge: float = 1.0, **kw) -> np.nda
 # `band` = the 10th–90th percentile of the leave-one-out log residuals: the quoted range.
 RING_MODEL = {
     "features": ["1", "log_id", "width", "openwork"],
-    "coef": [2.2496, 1.0, 0.5613, -0.5428],
-    "band": [-0.745, 0.651],  # LOO median |error| 33.7%, p90 91.8% (n = 21)
+    "coef": [2.3395, 1.0, 0.551, -0.6158],
+    "band": [-0.786, 0.889],  # LOO median |error| 35.7%, p90 144.7% (n = 22, incl. the mermaid)
 }
 # Non-rings: too few training pairs for a regression. Pendants/earrings: V = k · H³ (H = largest dimension, mm);
 # line bracelets: V = c · L · (stone + 1.5)² (L = length); stations: fixed cast part (CONVENTIONS §5).
@@ -182,11 +182,11 @@ OTHER_MODEL = {
 }
 # Lightest vs recommended, by construction class and karat: mean and largest saving over the calibration files.
 # Only the 3D tells the exact saving (engine/lighten.py); the photo can only bound it.
-SAVING = {  # n = 13 solid, 15 light
-    "solid": {"18k": {"mean": 0.055, "max": 0.206}, "21k": {"mean": 0.041, "max": 0.177},
-              "22k": {"mean": 0.028, "max": 0.145}, "14k": {"mean": 0.072, "max": 0.24}},
-    "light": {"18k": {"mean": 0.003, "max": 0.047}, "21k": {"mean": 0.0, "max": 0.0},
-              "22k": {"mean": 0.0, "max": 0.0}, "14k": {"mean": 0.006, "max": 0.089}},
+SAVING = {  # n = 14 solid, 15 light (pairs with a photo reading)
+    "solid": {"18k": {"mean": 0.048, "max": 0.177}, "21k": {"mean": 0.031, "max": 0.141},
+              "22k": {"mean": 0.033, "max": 0.294}, "14k": {"mean": 0.048, "max": 0.177}},
+    "light": {"18k": {"mean": 0.0, "max": 0.0}, "21k": {"mean": 0.0, "max": 0.0},
+              "22k": {"mean": 0.0, "max": 0.0}, "14k": {"mean": 0.0, "max": 0.0}},
 }
 
 
