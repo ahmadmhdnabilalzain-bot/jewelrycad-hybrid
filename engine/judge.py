@@ -589,6 +589,9 @@ def spec_from_features(f: GeometryFeatures) -> dict:
 ISLAND_MIN_SHARE = 0.02  # an island (spatially separate part) carries >= 2 % of the surface; smaller is debris
 LAID_FLAT_MIN_PARTS = 3  # the 3 training bracelets lay out 5-9 islands; every training ring has 1-2
 PART_TYPE_TOL = 0.15  # islands within ±15 % in surface share and in each sorted extent are one part type
+PART_SHAPE_RES = 96  # top-view raster of one island for the part-type shape check, scaled to the island
+PART_SHAPE_MIN = 0.95  # top-view agreement for one part type: identical cast copies 1.00 (glbr0031 halves); links of
+# one size with a different stone shape 0.56-0.905 (glbr0013 round/heart/emerald/pear/oval rows, glbr0020 mixed links)
 
 
 @dataclass
@@ -602,10 +605,38 @@ class PartLayout:
         return {"n_parts": self.n_parts, "laid_flat": self.laid_flat, "types": self.types}
 
 
+def _top_mask(q: np.ndarray, res: int = PART_SHAPE_RES) -> np.ndarray:
+    """Top-view occupancy of one island (canonical +z up), centred, on its own in-plane principal axes and scaled
+    to its largest extent: seat openings and outlines, without position, rotation or size."""
+    xy = q[:, :2] - q[:, :2].mean(0)
+    _, v = np.linalg.eigh(np.cov(xy.T) + 1e-12 * np.eye(2))
+    xy = xy @ v[:, ::-1]
+    half = float(np.abs(xy).max()) or 1.0
+    ij = np.clip(np.rint((xy / half + 1) / 2 * (res - 1)).astype(int), 0, res - 1)
+    m = np.zeros((res, res), bool)
+    m[ij[:, 1], ij[:, 0]] = True
+    return ndimage.binary_closing(m, iterations=1)
+
+
+def _mask_agreement(a: np.ndarray, b: np.ndarray) -> float:
+    """Shape agreement of two top masks, 0-1: the smaller of the two one-pixel-tolerant coverages, best over the
+    four axis flips (the principal axes have no sign; a mirrored copy is the same part type)."""
+    best = 0.0
+    da = ndimage.binary_dilation(a, iterations=1)
+    for fy in (1, -1):
+        for fx in (1, -1):
+            bb = b[::fy, ::fx]
+            db = ndimage.binary_dilation(bb, iterations=1)
+            best = max(best, min((a & db).sum() / max(a.sum(), 1), (bb & da).sum() / max(bb.sum(), 1)))
+    return float(best)
+
+
 def part_layout(pts: np.ndarray) -> PartLayout:
     """Spatially separate parts of a piece (cast parts laid out flat or apart). Designer files overlap many
     shells inside one part (rg154 has 37 connected components but 1 island), so parts are found as islands of a
-    voxel occupancy at 1/400 of the largest extent, not as mesh components."""
+    voxel occupancy at 1/400 of the largest extent, not as mesh components. One part type needs the same surface
+    share, extents AND top-view shape (#96: the glbr0013 rows of round, heart, emerald, pear and oval links share
+    one size, so size alone made them one type and the judge saw only the round row)."""
     span = float(np.ptp(pts, axis=0).max()) or 1.0
     vox = span / 400
     ij = np.floor((pts - pts.min(0)) / vox).astype(int) + 1
@@ -619,21 +650,23 @@ def part_layout(pts: np.ndarray) -> PartLayout:
     info = []
     for i in keep:
         q = pts[pl == i]
-        info.append((int(i), float(share[i]), np.sort(np.ptp(q, axis=0))[::-1]))
+        info.append((int(i), float(share[i]), np.sort(np.ptp(q, axis=0))[::-1], _top_mask(q)))
     info.sort(key=lambda t: -t[1])
     types: list = []
-    for i, sh, ext in info:
+    for i, sh, ext, top in info:
         for t in types:
             if abs(sh - t["share"]) <= PART_TYPE_TOL * t["share"] and \
-                    np.all(np.abs(ext - t["_ext"]) <= PART_TYPE_TOL * np.maximum(t["_ext"], 1e-9)):
+                    np.all(np.abs(ext - t["_ext"]) <= PART_TYPE_TOL * np.maximum(t["_ext"], 1e-9)) and \
+                    _mask_agreement(top, t["_top"]) >= PART_SHAPE_MIN:
                 t["members"].append(i)
                 break
         else:
-            types.append({"members": [i], "share": sh, "_ext": ext})
+            types.append({"members": [i], "share": sh, "_ext": ext, "_top": top})
     for n, t in enumerate(types):
         t["type"] = chr(ord("A") + n) if n < 26 else f"T{n}"
         t["count"] = len(t["members"])
         t["extents"] = [round(float(x), 3) for x in t.pop("_ext")]
+        del t["_top"]
         t["share"] = round(t["share"], 4)
     return PartLayout(len(keep), len(keep) >= LAID_FLAT_MIN_PARTS, types, labels)
 
@@ -720,19 +753,23 @@ def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
 def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: int = 384, metal: str = "yellow",
                   copies: int = 3) -> tuple[Image.Image, list]:
     """Judge-sheet panels for a laid-flat piece (#96), from canonical points (+z up, so the top view looks down
-    -z): an assembled strip of `copies` top views of the main part (the most repeated part type) in a row, and
-    one top-down close-up per distinct part type, each cropped to that part: [(caption, image)]."""
+    -z): a strip of `copies` real parts in a row (members of the most repeated part type, then the next largest
+    islands; never one part pasted several times, since the parts of a mixed-shape bracelet differ), and one
+    top-down close-up per distinct part type, each cropped to that part: [(caption, image)]."""
     main = max(layout.types, key=lambda t: (t["count"], t["share"]))
     top = view_rotation(0, 0, 0)
 
-    def one(t, px):
-        sel = layout.labels == t["members"][0]
+    def one(island, px):
+        sel = layout.labels == island
         return Image.fromarray(render_points(pts[sel], nrm[sel], top, px, metal=metal)[0])
-    tile = one(main, size * 3 // 4)
-    strip = Image.new("RGB", (tile.width * copies, tile.height), "white")
-    for i in range(copies):
+    rest = [i for t in layout.types for i in t["members"] if i not in main["members"]]
+    row = (main["members"] + rest)[:copies]
+    row += row[:1] * (copies - len(row))  # fewer islands than copies: repeat the main part
+    tiles = [one(i, size * 3 // 4) for i in row]
+    strip = Image.new("RGB", (tiles[0].width * copies, tiles[0].height), "white")
+    for i, tile in enumerate(tiles):
         strip.paste(tile, (i * tile.width, 0))
-    return strip, [(f"PART {t['type']}  x{t['count']}", one(t, size)) for t in layout.types]
+    return strip, [(f"PART {t['type']}  x{t['count']}", one(t["members"][0], size)) for t in layout.types]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -889,9 +926,11 @@ assembled. Instead:
 4. The scores for the piece are the MEAN over part types of each criterion (piece_type: the minimum).
    Report the per-part scores in "parts"; the engine computes the mean.
 Piece type of a laid-flat part is the category of the assembled piece (a bracelet link is a bracelet).
-When the sheet carries PART close-ups (one top-down close-up per distinct part type, and an assembled strip of
-the main part in a row), score each part type from its close-up: seat count, seat shapes and the outline of
-that part. Never score a part type from the overview, where hinges and connectors dominate.
+When the sheet carries PART close-ups (one top-down close-up per distinct part type, and a strip of real parts
+in a row), score each part type from its close-up: seat count, seat shapes and the outline of that part. Never
+score a part type from the overview, where hinges and connectors dominate. Parts of one size that carry
+different stone shapes are different part types: a mixed-shape piece's stone layout is all its close-ups
+together, not any single one.
 
 PAIRS. When the photo shows a pair or several copies (earrings, cufflinks), the reference panel is cropped to one
 copy; compare the candidate with that one copy.
