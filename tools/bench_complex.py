@@ -357,7 +357,7 @@ def judge_sheet(mesh, photo, path, label, metal='yellow'):
     # laid-flat multi-part pieces (#96): one top-down close-up per part type below the views, so the judge scores
     # the part types and not the hinges that dominate the overview
     layout = J.part_layout(pts)
-    closes = J.part_closeups(pts, nrm, layout, 384, metal)[1][:6] if layout.laid_flat else []
+    closes = J.part_closeups(pts, nrm, layout, 384, metal)[1][:9] if layout.laid_flat else []
     rows = (len(closes) + 2) // 3
     canvas = Image.new('RGB', (576 + 3 * 288, 576 + 30 + rows * 410), 'white')
     canvas.paste(ref, ((576 - ref.width) // 2, 30 + (576 - ref.height) // 2))
