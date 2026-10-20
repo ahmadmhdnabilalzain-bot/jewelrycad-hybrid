@@ -1,7 +1,7 @@
-"""Phase 0: image-to-3D for the blind holdout photos via Tripo v3.
+"""Phase 0: image-to-3D for the blind holdout photos via Tripo V3.
 
 usage: uv run python tools/tripo_generate.py [--only H1] [--model v3.1-20260211]
-API: https://developers.tripo3d.com/en/docs/generation-image-to-model (checked 2026-10-20)
+API: https://developers.tripo3d.ai (V3; V2→V3 migration guide checked 2026-10-20)
 Reads TRIPO_API_KEY from the environment or .env (never printed). Writes phase0/tripo/<H>.glb + <H>.task.json.
 Skips designs whose GLB already exists, so reruns don't spend credits.
 """
@@ -16,12 +16,18 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = ROOT / 'data' / 'holdout' / 'photos'  # from release blind-holdout-v1/holdout_photos.zip
 OUT = ROOT / 'phase0' / 'tripo'
-BASE = 'https://openapi.tripo3d.com/v3'
+# A key works in exactly one region: international first, then China mainland (guide §1, B.1).
+BASES = ['https://openapi.tripo3d.ai/v3', 'https://openapi.tripo3d.com/v3']
+RETRY_CODES = {1007, 2000}  # rate limit, concurrency cap; never retry 1004/2008/2010 (guide §8)
 HOLDOUT = {  # from analysis/BLIND_HOLDOUT.md
     'H1': 'Ring083.png', 'H2': '1-165-@R-viwe4.png', 'H3': '1-240-@R-viwe2.png',
     'H4': 'GLBR-0023-01@R-viwe4.png', 'H5': '12-10013P-01@R-viwe1.png',
     'H6': 'Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg', 'H7': '001-3.jpg',
 }
+
+
+class TripoError(Exception):
+    pass
 
 
 def api_key():
@@ -35,34 +41,61 @@ def api_key():
     sys.exit('TRIPO_API_KEY not set (env var or .env)')
 
 
-def check(r):
-    body = r.json() if r.headers.get('content-type', '').startswith('application/json') else {}
-    if r.status_code != 200 or body.get('code') != 0:
-        sys.exit(f'Tripo error HTTP {r.status_code}: {json.dumps(body)[:500] or r.text[:500]}')
-    return body['data']
+def call(method, url, hdr, tries=5, **kw):
+    """One API call; backoff on 1007/2000/429/5xx, fail fast on everything else."""
+    timeout = kw.pop('timeout', 120)
+    for attempt in range(tries):
+        r = requests.request(method, url, headers=hdr, timeout=timeout, **kw)
+        try:
+            body = r.json()
+        except ValueError:
+            body = {}
+        if r.status_code == 200 and body.get('code') == 0:
+            return body['data']
+        if r.status_code == 401:  # auth failure is detected by HTTP status, not body code (§1)
+            raise TripoError(f'401 unauthorized at {url} (wrong key or wrong region)')
+        retry = r.status_code == 429 or r.status_code >= 500 or body.get('code') in RETRY_CODES
+        if not retry or attempt == tries - 1:
+            raise TripoError(f'HTTP {r.status_code} code {body.get("code")}: {body.get("message")} '
+                             f'| suggestion: {body.get("suggestion")} | request_id: {body.get("request_id")}')
+        time.sleep(2 ** attempt * 3)
 
 
-def generate(hid, photo, model, hdr):
-    up = check(requests.post(f'{BASE}/files', headers=hdr, files={'file': photo.open('rb')}, timeout=120))
-    task = check(requests.post(f'{BASE}/generation/image-to-model', headers=hdr, timeout=60,
-                               # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail
-                               json={'input': up['file_token'], 'model': model, 'texture': False,
-                                     'pbr': False, 'geometry_quality': 'detailed'}))
+def pick_base(hdr):
+    """Checklist step 1: balance probe decides the region."""
+    for base in BASES:
+        try:
+            bal = call('GET', f'{base}/account/balance', hdr, tries=2)
+        except TripoError as e:
+            print(f'{base}: {e}')
+            continue
+        print(f'region {base}: balance {float(bal["balance"])}, frozen {float(bal.get("frozen", 0))}')
+        return base
+    sys.exit('key rejected by both regions')
+
+
+def generate(base, hid, photo, model, hdr):
+    # bytes, not a file handle, so a retried upload isn't empty
+    up = call('POST', f'{base}/files', hdr, files={'file': (photo.name, photo.read_bytes())})
+    task = call('POST', f'{base}/generation/image-to-model', hdr, timeout=60,
+                # geometry only (no texture/pbr), Ultra geometry for fine jewelry detail
+                json={'input': up['file_token'], 'model': model, 'texture': False,
+                      'pbr': False, 'geometry_quality': 'detailed'})
     tid = task['task_id']
     t0 = time.time()
     while True:
-        d = check(requests.get(f'{BASE}/tasks/{tid}', headers=hdr, timeout=60))
+        d = call('GET', f'{base}/tasks/{tid}', hdr, timeout=60)
         if d['status'] == 'success':
             break
-        if d['status'] in ('failed', 'cancelled') or time.time() - t0 > 900:
-            sys.exit(f'{hid}: task {tid} ended {d["status"]}: {json.dumps(d)[:500]}')
+        if d['status'] not in ('queued', 'running') or time.time() - t0 > 1800:  # unknown status = failed (§5.1)
+            # 2008 = moderation, 2018 = queue timeout
+            raise TripoError(f'{hid}: task {tid} {d["status"]} error {d.get("error_code")}: {d.get("error_message")}')
         time.sleep(5)
-    out = d['output']
-    url = out.get('model_url') or out.get('pbr_model_url') or (out.get('model_urls') or [None])[0]
-    (OUT / f'{hid}.glb').write_bytes(requests.get(url, timeout=300).content)  # URLs expire in 5 min
+    # single merged key in V3 (§5.2); signed URL valid ~24 h, downloaded right away anyway
+    (OUT / f'{hid}.glb').write_bytes(requests.get(d['output']['model_url'], timeout=300).content)
     (OUT / f'{hid}.task.json').write_text(json.dumps({'photo': photo.name, 'model': model,
                                                       'seconds': round(time.time() - t0), **d}, indent=1))
-    print(f'{hid}: ok in {time.time() - t0:.0f}s')
+    print(f'{hid}: ok in {time.time() - t0:.0f}s, credits {d.get("credits_consumed")}')
 
 
 if __name__ == '__main__':
@@ -71,9 +104,10 @@ if __name__ == '__main__':
     only = args[args.index('--only') + 1] if '--only' in args else None
     OUT.mkdir(parents=True, exist_ok=True)
     hdr = {'Authorization': f'Bearer {api_key()}'}
+    base = pick_base(hdr)
     for hid, name in HOLDOUT.items():
         if only and hid != only:
             continue
         if (OUT / f'{hid}.glb').exists():
             print(f'{hid}: exists, skipped'); continue
-        generate(hid, PHOTOS / name, model, hdr)
+        generate(base, hid, PHOTOS / name, model, hdr)

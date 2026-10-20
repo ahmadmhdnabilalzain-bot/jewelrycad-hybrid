@@ -9,8 +9,8 @@ on:
       stage:
         description: generate or score
         type: choice
-        options: [generate, score]
-        default: generate
+        options: [probe, generate, score]
+        default: probe
       only:
         description: optional single design, e.g. H1
         required: false
@@ -31,6 +31,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync
+
+      - name: Self-checks (offline, no credits)
+        run: |
+          cd tools
+          uv run python test_measure_stl.py
+          uv run python test_tripo_retry.py
+          uv run python test_score_phase0.py
+
+      - name: Probe (balance + region, no credits)
+        if: inputs.stage == 'probe'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+        run: |
+          uv run python -c "import sys; sys.path.insert(0, 'tools'); import tripo_generate as t; t.pick_base({'Authorization': 'Bearer ' + t.api_key()})"
+          gh release download blind-holdout-v1 -p holdout_photos.zip -D /tmp && unzip -l /tmp/holdout_photos.zip
 
       - name: Fetch existing results
         env:

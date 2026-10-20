@@ -120,10 +120,9 @@ AI quality:
 ### Phase 5: product (≈2 weeks, can overlap with Phase 4)
 - Web upload: photo, category, size, metal; Stripe at $20; a job queue to a GPU worker; email the STL
   and report.
-- Hosting: the GPU worker on Modal or Replicate (Replicate is already authorised in the handover); the
-  API and front-end on Vercel.
-- Keys: Tripo and others go in a local `.env` / host secrets.
-  - GitHub Actions secrets can only be used inside workflows, so they can't be read back here.
+- Hosting: the heavy jobs run on Ubicloud (GitHub Actions now, a worker later); the API and front-end
+  on Vercel.
+- Keys live only as GitHub/host secrets. Nothing stays on the laptop.
 - **Exit:** a stranger completes a paid order, and a real factory casts it.
 
 ### Phase 6: factory loop
@@ -150,10 +149,14 @@ AI quality:
 Per design: image-to-3D ≈ $0.3–1.5 (2–4 candidates), Claude vision ≈ $0.05–0.2, and a few GPU or CPU
 minutes ≈ $0.1–0.5. That leaves ≈ $17+ margin on $20 before payment fees.
 
-## 6. Reuse from the old project
-Reuse:
-- the handbooks and knowledge in `docs/knowledge` (in the handover ZIP)
-- the Ring021 Tripo output (already paid for)
-- the stone and size knowledge
+## 6. Nothing is reused from the Codex project
+Founder decision, 2026-10-20: nothing Codex built is relied on. That covers its code, workflows, Tripo
+outputs, knowledge extracts and conclusions.
 
-Not porting: the LLM-authored B-Rep compiler, the evidence and receipt machinery, the seven-stage ledger.
+The sources of truth are:
+- the raw designer STLs and photos
+- measurements made here and checked independently
+- factory feedback
+
+The founder's original handbooks are input documents, not Codex output. A handbook rule is used only after
+it is checked against the real STLs.
