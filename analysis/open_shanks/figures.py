@@ -4,8 +4,9 @@
      reference size, the shank absorbing the rest within the 0.3 mm gap rule);
   1. body-as-shank (CB05 tiger): the figure scaled by shank.liner_scale_id and a sizing liner fused inside it.
 
-usage: uv run python analysis/open_shanks/figures.py <data_dir> [piece ...]   (data_dir/bench as for run.py)
-Writes analysis/open_shanks/results/figures_<piece>.json."""
+usage: uv run python analysis/open_shanks/figures.py <data_dir> [piece[@us,us...] ...]   (data_dir/bench as for run.py)
+Writes analysis/open_shanks/results/figures_<piece>.json (figures_<piece>@<sizes>.json for a size subset: CB03 takes
+~40 min per size, so its sizes run as separate processes)."""
 import json
 import sys
 import time
@@ -29,7 +30,7 @@ def scaled(m, hole, id_to):
     return out
 
 
-def relief_piece(name, m):
+def relief_piece(name, m, sizes=US):
     style, open_ = RELIEF[name]
     hole = S.find_finger_hole(m)
     sectors, _ = S.detect_sectors(m, hole)
@@ -38,7 +39,7 @@ def relief_piece(name, m):
     row = {'piece': name, 'id_bench': round(hole.id_mm, 4), 'sectors': sectors, 'ref_id': round(S.REF_ID_MM, 3),
            'sizes': []}
     print(name, row, flush=True)
-    for us in US:
+    for us in sizes:
         tgt = S.ring_size_to_id(us=us)
         r = {'us': us, 'target': round(tgt, 4)}
         t0 = time.time()
@@ -94,10 +95,12 @@ def main(argv):
     data = Path(argv[0])
     want = argv[1:] or list(LINER) + list(RELIEF)
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in want:
+    for arg in want:
+        name, _, sub = arg.partition('@')
+        sizes = tuple(float(x) if '.' in x else int(x) for x in sub.split(',')) if sub else US
         m = load([data / 'bench' / f'{name}_repaired.stl'])
-        row = liner_piece(name, m) if name in LINER else relief_piece(name, m)
-        (OUT / f'figures_{name}.json').write_text(json.dumps(row, indent=1, default=str))
+        row = liner_piece(name, m) if name in LINER else relief_piece(name, m, sizes)
+        (OUT / f'figures_{arg}.json').write_text(json.dumps(row, indent=1, default=str))
 
 
 if __name__ == '__main__':
