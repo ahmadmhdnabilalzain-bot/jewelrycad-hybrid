@@ -103,6 +103,7 @@ BEZEL_PROUD = 0.2  # ENGINEERING: the bezel lip stands 0.2 proud of the surround
 BEZEL_EMBED = 0.6  # the bezel cup reaches 0.6 into the metal under the seat (≥ CD-044's 0.15 overlap)
 SEGMENT_FLAT = 0.12  # max deviation of a cell segment from its floor plane before it is split, mm
 MIN_CELL_AREA = 0.3  # mm²
+SKIM = 0.5  # mm: band around a cell in which the AI's raised inlay is cut back to the surrounding level
 CAB_DEPTH = 0.4    # cabochon dome height / width (low cabochon; stone_policy opal depth_pct is 40)
 
 # Colour in the photo → stone type for the policy. Black has no heat-safe stone type in the policy: black
@@ -877,6 +878,10 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan]) -> tuple[list, li
             rings = [np.asarray(gpoly.exterior.coords)[:-1]] + [np.asarray(h.coords)[:-1] for h in gpoly.interiors]
             cs = m3d.CrossSection([rr.tolist() for rr in rings], m3d.FillRule.EvenOdd)
             cutter = _prism(cs, -depth, (top - level) + 0.3)
+            # skim: the AI ridge of the inlay is levelled to the surrounding surface a little beyond the cell,
+            # so no rim of it stays standing (above the level only: the walls between cells are not touched)
+            if top - level > 0.05:
+                cutter = cutter + _prism(cs.offset(SKIM, m3d.JoinType.Round, 2.0, 24), 0.0, (top - level) + 0.3)
             keys = []
             inner = gpoly.buffer(-(KEY["d"] / 2 + 0.25))
             if not inner.is_empty:
