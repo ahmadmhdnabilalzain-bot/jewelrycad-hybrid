@@ -164,7 +164,7 @@ def summarise(paths):
         if r.get('error'):
             out.append(f"| {name} | | | | | | | error: {r['error'][:60]} | | | |")
             continue
-        reading = r.get('reading') or rd.get(PAIR_OF.get(name, ''))
+        reading = r.get('reading') or rd.get(PAIR_OF.get(name, PAIR_OF.get(name.replace('_', ' '), '')))
         plane = r['planes'].get('x') or max(r['planes'].values(), key=lambda q: q['match'])
         s_, k = r.get('self') or {}, (r.get('known_answer') or {}).get('lopsided', {})
         h = s_.get('harm') or r.get('harm') or {}
