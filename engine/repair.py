@@ -54,8 +54,24 @@ def scale_to(mesh, max_extent_mm):
     return mesh
 
 
+def is_closed_2manifold(faces, n_vertices=None):
+    """Every directed edge used once and paired with its reverse, no collapsed triangles: what
+    manifold3d accepts. Checked in numpy first, because manifold3d 3.5.4 can segfault while rejecting
+    some open shells (03.stl panther: a 61-face open debris shell, issue #93)."""
+    f = np.asarray(faces, np.int64)
+    if not len(f) or ((f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 2] == f[:, 0])).any():
+        return False
+    n = int(f.max()) + 1 if n_vertices is None else int(n_vertices)
+    d = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    key = d[:, 0] * n + d[:, 1]
+    return len(np.unique(key)) == len(key) and bool(np.isin(d[:, 1] * n + d[:, 0], key).all())
+
+
 def to_manifold(mesh):
-    """Trimesh → manifold3d.Manifold. Check `.status()`; manifold3d rejects non-2-manifold input."""
+    """Trimesh → manifold3d.Manifold; an empty Manifold (not `_ok`) when the input is not a closed 2-manifold,
+    which is never handed to manifold3d."""
+    if not is_closed_2manifold(mesh.faces, len(mesh.vertices)):
+        return m3.Manifold()
     return m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
                                tri_verts=np.asarray(mesh.faces, np.uint32)))
 
