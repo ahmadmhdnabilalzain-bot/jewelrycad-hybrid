@@ -1,7 +1,7 @@
 {
  "CB14": {
   "id": "CB14",
-  "cache_hit": false,
+  "cache_hit": true,
   "credits": 40.0,
   "spent_total": 40.0,
   "repair": {
