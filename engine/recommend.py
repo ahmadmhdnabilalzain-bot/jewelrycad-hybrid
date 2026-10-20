@@ -186,7 +186,8 @@ BAND_W_OVER_ID = {"wire": 0.054, "fashion_thin": 0.081, "signet_womens": 0.092, 
                   "mens_signet": 0.257, "wide_ornament_band": 0.475}
 # shank families of engine/shank.py (CONVENTIONS §2): bottom W range, T range, default T
 FAMILY = {"thin": ((1.28, 1.62), (1.0, 1.0), 1.00), "classic": ((2.0, 3.4), (1.7, 2.1), 1.76),
-          "wide": ((4.0, 6.1), (1.4, 1.75), 1.58), "openwork": ((3.3, 4.0), (1.25, 1.6), 1.40)}
+          "wide": ((4.0, 6.1), (1.4, 1.75), 1.58), "openwork": ((3.3, 4.0), (1.25, 1.6), 1.40),
+          "pave": ((1.6, 3.4), (1.0, 1.2), 1.20)}
 
 
 def archetype(spec: D.DesignSpec, centre_mm: float | None) -> str:
@@ -218,9 +219,12 @@ def shank_params(spec: D.DesignSpec, id_mm: float, centre_mm: float | None) -> d
     arch = archetype(spec, centre_mm)
     openwork_shank = sh.style == "shank.wire_bundle" or "openwork.lattice" in spec.techniques and \
         sh.width_class in ("wide", "very_wide")
+    pave_shank = sh.style in ("shank.pave", "shank.channel") and \
+        any(g.setting in ("pave", "channel") and g.role in ("accent", "melee") for g in spec.stones)
     fam = ("openwork" if openwork_shank else
            "thin" if arch in ("wire", "fashion_thin") else
-           "wide" if arch in ("mens_signet", "wide_ornament_band") else "classic")
+           "wide" if arch in ("mens_signet", "wide_ornament_band") else
+           "pave" if pave_shank and arch == "solitaire_flat_band" else "classic")
     (wlo, whi), (tlo, thi), t_def = FAMILY[fam]
     src_fam = f"{CONV} §2 ({fam} family; engine/shank.py FAMILIES)"
     out = {"family": V(fam, "", f"archetype '{arch}' → shank family '{fam}'", src_fam),
@@ -234,6 +238,9 @@ def shank_params(spec: D.DesignSpec, id_mm: float, centre_mm: float | None) -> d
     elif fam == "openwork":
         out["width_bottom"] = V(3.6, "mm", "openwork shank → solid sizing segment 3.3-4.0 wide at the bottom",
                                 CONV + " §2 'Openwork/lattice shank'")
+    elif fam == "pave" and sh.width_class == "thin":
+        out["width_bottom"] = V(2.0, "mm", "thin pave shank: the narrowest band that carries the melee row (>= 2.0)",
+                                f"{TAX} shank.pave; B_rosegold_rings C12")
     else:
         w = BAND_W_OVER_ID[arch] * id_mm
         rule = f"bottom W = {BAND_W_OVER_ID[arch]} x ID ({arch})"
@@ -253,6 +260,9 @@ def shank_params(spec: D.DesignSpec, id_mm: float, centre_mm: float | None) -> d
         t = V(1.58 if arch != "mens_signet" else 1.75, "mm", "wide band/signet 1.4-1.75 thick", CONV + " §2")
     elif fam == "openwork":
         t = V(1.40, "mm", "sizing segment 1.25-1.6 thick", CONV + " §2")
+    elif fam == "pave":
+        t = V(1.20, "mm", "pave shank: designers set melee in a band 0.95-1.2 thick (not the plain solitaire "
+              "1.7-2.1)", "analysis/B_rosegold_rings C12 (154/158/168); " + CONV + " §4 shank >= 1.0")
     else:
         t = V(t_def if arch != "split_pear_cocktail" else 1.90, "mm",
               "classic/solitaire shank bottom 1.7-2.1 thick (ADCAD 1.76; cocktail 1.9 mid-range)",
@@ -286,7 +296,7 @@ def shank_params(spec: D.DesignSpec, id_mm: float, centre_mm: float | None) -> d
         out["sizing_segment_arc"] = V(8.0, "mm", "solid sizing segment 7-9 mm of arc", CONV + " §2")
     out["inside_profile"] = V("flat", "", "flat bore on every measured designer ring (court only if the photo "
                               "clearly shows it)", CONV + " §2; " + TAX + " profiles.measured_note")
-    out["edge_round"] = V({"thin": 0.10, "classic": 0.15, "wide": 0.25, "openwork": 0.15}[fam], "mm",
+    out["edge_round"] = V({"thin": 0.10, "classic": 0.15, "wide": 0.25, "openwork": 0.15, "pave": 0.10}[fam], "mm",
                           "edge rounds 0.1 (fashion) - 0.25 (wide)", CONV + " §2; engine/shank.py FAMILIES")
     if sh.open:
         out["open_ends"] = V(True, "", "bypass/open shank: ends are part of the head design (AI mesh), the shank "
