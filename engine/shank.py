@@ -194,6 +194,30 @@ def union(meshes):
     return trimesh.Trimesh(res.vert_properties[:, :3], res.tri_verts, process=True)
 
 
+def solid_bodies(mesh, min_volume_mm3=1e-3):
+    """Volumes of the separate solid bodies (mm3, largest first). Overlapping shells count as ONE body (they are
+    unioned through manifold3d); a part that only touches another (contact area ~0) stays its own body, and so
+    does anything floating. A ring must be one body: a detached head is an uncastable part."""
+    import manifold3d as m3d
+
+    shells = mesh.split(only_watertight=False) if len(mesh.faces) else []
+    mans = []
+    for sh in shells:
+        mm = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(sh.vertices, np.float32),
+                                   tri_verts=np.asarray(sh.faces, np.uint32)))
+        if mm.status() != m3d.Error.NoError:
+            raise ValueError(f'shell is not a manifold: {mm.status()}')
+        mans.append(mm)
+    if not mans:
+        return []
+    whole = m3d.Manifold.batch_boolean(mans, m3d.OpType.Add) if len(mans) > 1 else mans[0]
+    return sorted((b.volume() for b in whole.decompose() if b.volume() > min_volume_mm3), reverse=True)
+
+
+class DetachedError(ValueError):
+    """A resize split the ring into more solid bodies than it had (issue #88)."""
+
+
 # ---------------------------------------------------------------------------------------------
 # Measuring the finger hole
 # ---------------------------------------------------------------------------------------------
@@ -460,7 +484,13 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
 def resize_exact(ring_mesh, target_id_mm, tol_mm=0.005, max_iter=4, blend_deg=35.0):
     """resize_ring, then measure: a rigid head's bore is not on the new circle (shrinking leaves its
     corners outside it, 1 (158): +0.07 mm), so the aim is corrected by the measured error until the
-    measured ID is within tol_mm of the target. The head and shank detection run once, on the input."""
+    measured ID is within tol_mm of the target. The head and shank detection run once, on the input.
+
+    Connectivity is verified (issue #88): the resized ring must not have more solid bodies than the input
+    (`bodies_before` / `bodies_after` in the metadata), else DetachedError. An input that is already more
+    than one body (e.g. a sculpted top resting on a thin shank at a point) is reported, not repaired here:
+    it is the caller's job to fuse it before casting."""
+    before = solid_bodies(ring_mesh)
     hole = find_finger_hole(ring_mesh)
     left, right, tb, head_dir = detect_head(ring_mesh, hole)
     hole = FingerHole(hole.id_mm, hole.axis, hole.center, head_dir)
@@ -476,6 +506,10 @@ def resize_exact(ring_mesh, target_id_mm, tol_mm=0.005, max_iter=4, blend_deg=35
             aim = a1 + (target_id_mm - g1) * (a1 - a0) / (g1 - g0)
         else:
             aim -= got - target_id_mm
+    after = solid_bodies(out)
     out.metadata['resize'].update(id_target=target_id_mm, id_aim=trace[-1][0], id_measured=got, bottom_t=tb,
-                                  iterations=trace)
+                                  iterations=trace, bodies_before=len(before), bodies_after=len(after))
+    if len(after) > len(before):
+        raise DetachedError(f'resize to ID {target_id_mm:.3f} split the ring: {len(before)} solid bodies -> '
+                            f'{len(after)} ({[round(v, 2) for v in after]} mm3)')
     return out
