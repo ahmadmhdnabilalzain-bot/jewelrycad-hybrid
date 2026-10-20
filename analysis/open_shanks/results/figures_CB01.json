@@ -1,0 +1,97 @@
+{
+ "piece": "CB01",
+ "id_bench": 15.71,
+ "sectors": [
+  [
+   290.0,
+   148.0
+  ]
+ ],
+ "ref_id": 16.913,
+ "sizes": [
+  {
+   "us": 5,
+   "target": 15.694,
+   "bench_relief": 0.005,
+   "bench_err": -0.0017,
+   "predicted_bench": 0.006,
+   "scale_id_worst_case": 16.4971,
+   "predicted": 0.3,
+   "scale_id": 16.5192,
+   "figure_vs_ref": 0.9767,
+   "figure_vs_scale_to_order": 1.0526,
+   "relief": 0.277,
+   "err": 0.0006,
+   "bodies": [
+    1,
+    1
+   ],
+   "manifold": true,
+   "cast": "warn",
+   "seconds": 101.1
+  },
+  {
+   "us": 7,
+   "target": 17.3196,
+   "bench_relief": 0.033,
+   "bench_err": -0.0032,
+   "predicted_bench": 0.731,
+   "scale_id_worst_case": 17.0643,
+   "predicted": 0.008,
+   "scale_id": 16.9132,
+   "figure_vs_ref": 1.0,
+   "figure_vs_scale_to_order": 0.9765,
+   "relief": 0.007,
+   "err": -0.0015,
+   "bodies": [
+    1,
+    1
+   ],
+   "manifold": true,
+   "cast": "warn",
+   "seconds": 132.0
+  },
+  {
+   "us": 9,
+   "target": 18.9452,
+   "bench_relief": 0.974,
+   "bench_err": -0.0006,
+   "predicted_bench": 1.528,
+   "scale_id_worst_case": 18.6924,
+   "predicted": 0.3,
+   "scale_id": 17.8186,
+   "figure_vs_ref": 1.0535,
+   "figure_vs_scale_to_order": 0.9405,
+   "relief": 0.0,
+   "err": 0.0005,
+   "bodies": [
+    1,
+    1
+   ],
+   "manifold": true,
+   "cast": "warn",
+   "seconds": 120.4
+  },
+  {
+   "us": 12,
+   "target": 21.3836,
+   "bench_relief": 1.837,
+   "bench_err": 0.0049,
+   "predicted_bench": 2.245,
+   "scale_id_worst_case": 21.1337,
+   "predicted": 0.3,
+   "scale_id": 20.153,
+   "figure_vs_ref": 1.1916,
+   "figure_vs_scale_to_order": 0.9425,
+   "relief": 0.0,
+   "err": -0.0002,
+   "bodies": [
+    1,
+    1
+   ],
+   "manifold": true,
+   "cast": "warn",
+   "seconds": 137.2
+  }
+ ]
+}
