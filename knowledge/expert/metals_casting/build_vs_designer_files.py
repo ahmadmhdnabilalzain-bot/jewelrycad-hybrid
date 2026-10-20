@@ -1,0 +1,140 @@
+"""Builds vs_designer_files.csv: each comparison row pulls source_name/url/confidence from the cited data rows.
+
+Run: python knowledge/expert/metals_casting/build_vs_designer_files.py
+"""
+import csv, sys
+from pathlib import Path
+D = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+rows = {}
+for f in D.glob("*.csv"):
+    if f.name == "vs_designer_files.csv": continue
+    for r in csv.DictReader(open(f, encoding="utf-8")): rows[r["id"]] = r
+C = "analysis/CONVENTIONS.md"; E = "analysis/E_earrings_figurative_casting/notes.md"
+# (id, topic, rule, value, unit, applies_to, designer_value, designer_ref, verdict, engine_decision, [source row ids], note)
+V = [
+("vs.filigree_wire","min_wire","Minimum cast wire (source rules)","0.8 (Shapeways supported); 0.5 Formlabs prong/wall floor; 0.3 deformed in Formlabs test","mm","filigree / lattice infill, gold & silver",
+ "0.22-0.30 constant per piece; EE strands 0.18; 122 p10 0.26",f"{C} §4 rows 1-3; {E} §6 'Min wire / wall'","CONFLICTS",
+ "KEEP designer floor >= 0.25 mm (founder rule: production-proven files win). Flag RISKY in the spec sheet: below every published bureau/resin minimum; needs DLP printer <= 50 um pixel, hot flask (Legor < 0.5 mm: 660-720 C) and thin-section pour temp. Never polish lace as a surface (see finishing).",
+ ["cast.wire.shapeways","resin.design.min_wall","cast.wall.fl_test","cast.flask.wg_thin"],
+ "Sources consider 0.25 risky. E notes §6 itself proposes thicken to >= 0.45 - superseded by CONVENTIONS §4 founder rule. 0.18 strands (EE) are below even the designer floor: flag, do not auto-thicken."),
+("vs.outline_wire","min_wire","Claw / small bezel minimum","0.5","mm","claws, bezels, outline wires",
+ "outline 0.6-0.65; prongs 0.55-0.62 (stones <= 1.6)",f"{C} §3 claw row, §4 gauge hierarchy","AGREES",
+ "Keep designer values; they sit at/above the 0.5 bureau floor.",["cast.wall.cook_claw","cast.wall.stuller_scroll"],"Waisted prong mid 0.51-0.55 is right at the floor: do not taper below 0.5."),
+("vs.structural_wall","min_wall","Minimum structural wall (bureau)","0.8 gold/platinum; 0.6 silver natural","mm","external walls, gold/platinum/silver",
+ "frame/rim 1.2-1.7; rails 2.0; band walls 0.75-1.4",f"{C} §4; {E} §1 drnGNf","AGREES",
+ "Keep. Frames and bands are above the bureau floor; 0.75 rim of drnGNf is a 0.05 shortfall vs 0.8 - within noise, keep.",["cast.wall.cook_struct","cast.wall.mat_au","cast.wall.mat_ag"],""),
+("vs.shank_min","min_wall","Minimum ring shank thickness","1.2 (Stuller, range 1.2-1.7); 1.0 ring band (Materialise)","mm","ring shanks",
+ "thin fashion shank 1.00 thick, 0.9 under the head",f"{C} §2 thin fashion shank, §4 engine floor","CONFLICTS",
+ "KEEP >= 1.0 (designer floor; matches Materialise 1.0). Flag RISKY for the 0.9 section under the head and for 925/Pd-white (soft: 55 / 70-115 HV) where a 1.0 shank bends; suggest 1.2 for silver as an optional upgrade, not a default.",
+ ["cast.shank.stuller","file.wall.imaterialise.gold","alloy.ag925.hv_cast"],"Stuller's 1.2 is a production-house minimum for durability, not castability."),
+("vs.pave_plate","min_wall","Minimum wall / border around pave","0.5 border; 0.8 wall","mm","pave plates under melee",
+ "pave plate 0.40 constant; skin under figurative pave 0.6-0.9",f"{C} §3 pave plate; {E} §6","CONFLICTS",
+ "KEEP 0.40 plate (designer, 11 bodies one collection). Flag RISKY: below the 0.5 border source rule and 0.5 Formlabs floor; a plate this thin is fed through the bead/prong mesh - put a feeder on the plate's frame.",
+ ["cast.pave.border","resin.design.min_wall"],""),
+("vs.hollow_shell","hollowing","Hollow shell wall + drain holes (resin/bureau)","0.7 wall + drain holes (Formlabs, shell parts > 3 mm); escape holes 1 x 4 mm or 2 x 2 mm (Shapeways)","mm","hollow figurative pieces",
+ "hollow shell wall 0.45-0.6, never < 0.3, open or barred back",f"{C} §4 hollow shells; 20.stl","CONFLICTS",
+ "KEEP designer 0.45-0.6 only with an OPEN or barred back (designers never seal). If the engine ever closes a hollow, use >= 0.7 wall and >= 2 escape holes of >= 2 mm (sources).",
+ ["file.shell.formlabs","cast.hollow.escape","resin.cupping.drain"],""),
+("vs.hollow_link_vents","hollowing","Vent / escape hole size for hollow parts","2.0 each (two holes) or 4.0 (one); 2.5 drain hole for printed cavities","mm","hollow links, bands",
+ "hollow links 0.25-0.4 wall + vents; CONVENTIONS proposes thicken to >= 0.4 with >= 0.8 vents for resin",f"{C} §4 hollow links; 91, 20","CONFLICTS",
+ "For cavities the ENGINE creates, use >= 2.0 mm vents (two per cavity) instead of our own 0.8 proposal; designer wall 0.25-0.4 is kept but flagged RISKY. Calibration (PLAN Phase 6): the check must still pass designer files 91 and 20, so measure their vents before making 2.0 a hard rule.",
+ ["cast.hollow.escape","resin.cupping.drain","cast.hollow.core_bridge"],"Vent size is a resin-drain + investment-core-anchor need; both sources ask >= 2 mm."),
+("vs.weight_reduction","hollowing","Weight reduction method","open backs / shells with drain; services reject hollow or interlocked closed parts","text","all heavy pieces",
+ "open backs (U-channels) or openwork, never sealed hollows (7/7 files)",f"{C} §1; {E} §4","AGREES",
+ "Keep open-back policy; it also satisfies bureaus that reject enclosed hollows.",["file.shell.cooksongold","file.shell.sculpteo","file.shell.formlabs"],""),
+("vs.solid_figurative","hollowing","Thick solid sections in castable resin","hollow sections thicker than 4 mm (Castable Wax); shell parts > 3 mm","mm","solid figurative rings (panther, dragon)",
+ "designers leave panther (1.2-3.9 solid) and dragon (4-5 mm core) solid",f"{C} §1 large solid figurative; {E} §4","CONFLICTS",
+ "Engine policy (open-back scoop, 1.0-1.2 wall) is SUPPORTED by Formlabs; designers leave them solid. Offer the scoop as default for > 15 g 18k AND sections > 4 mm; keep solid as an option because designers ship it.",
+ ["resin.cw.max_section","file.shell.formlabs"],"Thick resin sections expand at burnout and crack investment; thick metal makes shrinkage porosity under the sprue."),
+("vs.sprue_button","sprue","Sprue button / reservoir size","button weight ~= pattern weight; reservoir ball ~2 x sprue Ø","ratio","sprue base",
+ "button Ø3.0 -> 2.2, 2.8 tall (14.2 mm3 for a 108 mm3 piece)",f"{C} §6; {E} §3","NEW",
+ "Keep designer geometry for printed trees; sources give only ratios (L confidence). Factory usually adds its own button: ship it as an OPTIONAL separate shell.",
+ ["cast.sprue.button_weight","cast.sprue.reservoir_ball"],"Designer button is far lighter than the 1:1 rule because the printed tree joins a wax main trunk at the factory."),
+("vs.feeder_size","sprue","Feed sprue size vs part section","feed area 70-150 % of attachment area; Pt sprue >= thickest section; printed sprue matches adjacent cross-section","ratio","feeders",
+ "contact Ø1.2-2.4 = 3-4 x local wire; mid bulge 2.3-3.7",f"{C} §6 feeders; {E} §3","AGREES",
+ "Keep: designer contacts are larger than the wire they land on, consistent with all source rules. For thick parts use Ø >= thickest section (Pt rule).",
+ ["cast.sprue.feed_area_ratio","cast.sprue.dia_eq_thickest_pt","resin.tree.sprue_rule"],""),
+("vs.feeder_angle","sprue","Feed sprue angle","45 to the trunk","deg","feeders",
+ "10-45 from the pull direction, median 25",f"{C} §6; {E} §3","AGREES",
+ "Keep 10-45. Sources measure to the vertical trunk, designer from the pull axis - same frame; 45 is the upper end.",["cast.sprue.angle","cast.sprue.angle_powerresins"],""),
+("vs.feeder_landing","sprue","Sprue placement","thickest / heaviest section; feed thick -> thin; avoid thick-thin-thick","text","feeders",
+ "concealed inner faces, 70th-percentile-thick spots, farthest from the hub",f"{C} §6; {E} §3","AGREES",
+ "Keep; add the source rule that a thick island reached only through thin wire needs its OWN feeder (thick-thin-thick).",["cast.sprue.placement_thickest","cast.solid.thin_thick_thin"],""),
+("vs.feeder_count","sprue","Number of feeders","more sprues rather than fewer; 2 gates fixed a hot spot in a 25 mm ring case","count","per shell",
+ ">= 2 per shell, 1 per 4-7 mm of hoop",f"{C} §6; {E} §3","NEW",
+ "Keep designer density (sources give no per-mm number).",["cast.solid.hotspot_case","cast.sprue.placement_thickest"],""),
+("vs.runner_taper","sprue","Gate shape","avoid choke (necked) gates","text","built-in runners",
+ "runner Ø2.0, gates tapering 1.2 -> 0.6-0.7 at the piece",f"{C} §6 built-in runners; EE1/EE2","CONFLICTS",
+ "KEEP designer runners (production-proven) but flag: a gate narrowing to 0.6 at the part is a choke by the source definition; widen the gate end to >= the local section where geometry allows.",
+ ["cast.sprue.no_choke"],""),
+("vs.tree_volume","sprue","Sprue tree mass vs piece","button ~ pattern weight (forum)","ratio","whole printed tree",
+ "tree 1.17 x piece volume",f"{E} §3","AGREES",
+ "Keep 1.0-1.2 x. Low confidence on both sides (n=1 file, forum source).",["cast.sprue.button_weight"],""),
+("vs.print_support_tips","print_support","Support touchpoint size","0.35 (Form 3 default); down to 0.10 manual","mm","resin print supports",
+ "pin tips 0.32-0.5, contact spacing ~1.3",f"{C} §6 print supports; {E} §3","AGREES",
+ "Keep designer tips; keep supports off seats, prongs, display faces.",["resin.supports.touch_form3","resin.supports.touch_min"],""),
+("vs.supports_not_sprues","print_support","Print supports vs sprues","do not use print supports as sprues","text","resin patterns",
+ "supports and sprues are separate overlapping shells; supports go to the opposite face",f"{E} §3, §6","AGREES","Keep separate.",["resin.supports.not_sprues"],""),
+("vs.orientation","print_support","Print orientation","30-45 tilt; signets angled + supported; small light rings may stand vertical","deg","rings, resin",
+ "122 hoops stood upright, axis horizontal, lifted 3.13",f"{E} §3","AGREES","Keep; signet/heavy-top rings must be angled.",["resin.orient.angle","resin.orient.cw40_signet","file.orient.truecast"],""),
+("vs.clearance","clearance","Minimum gap between parts","0.3","mm","interlocked / hinged parts",
+ "close gaps < 0.3 or open to >= 0.3; hinge + 0.3; interlocked rings >= 0.3",f"{C} §5, §7.5","AGREES","Keep 0.3.",["cast.clear.parts","file.detail.sculpteo"],""),
+("vs.interlocked_bureau","clearance","Interlocked parts at bureaus","not processed (Cooksongold), not allowed (Sculpteo)","text","interlocked cast-in-place parts",
+ "122 ships 2 interlocked hoops; 12#10010P interlocked rings",f"{C} §5; {E} §1","CONFLICTS",
+ "Keep interlocked casting for real factories (trees cast fine with 0.3 gap); for online bureaus deliver parts separately + a solder/jump-ring note.",["file.shell.cooksongold","file.shell.sculpteo"],""),
+("vs.seat_hole","min_hole","Minimum hole that casts open","0.4 (Stuller) / 0.5 (Cooksongold); 0.5 Form 4 print hole","mm","stone through-holes, light holes",
+ "through-hole 0.3-0.5 x stone Ø (ring 193: 0.29 x); a1 seat holes Ø0.6-1.0",f"{C} §3 through-hole; {E} §2 a1","CONFLICTS",
+ "Keep ratio, but clamp hole Ø >= 0.4 mm; for melee < 1.3 mm the 0.3 x rule gives < 0.4 and the hole will fill with investment: use 0.4 or a blind seat.",["cast.hole.min_stuller","cast.hole.min_cook","resin.form4.hole"],""),
+("vs.pave_beads","min_wire","Micro-pave prong/bead minimum","0.5","mm","pave beads",
+ "beads Ø0.43-0.65; figurative 0.35-0.45",f"{C} §3 pave beads","CONFLICTS",
+ "KEEP designer beads (they are raised by the setter, not load-bearing as cast). Flag beads < 0.5 as RISKY to fill.",["cast.prong.micropave"],"Source is L confidence."),
+("vs.watertight","file","Watertight / manifold, outward normals, no intersecting triangles","required","text","delivered STL",
+ "most designer files non-manifold, overlapping shells, debris",f"{C} §7 items 1-4, 7","AGREES",
+ "Repair step (manifold3d union, weld, debris removal, flip inverted placeholders) is exactly what bureaus require.",["file.watertight.imaterialise","file.normals.imaterialise","file.bad_edges.imaterialise"],""),
+("vs.one_shell","file","Shells per file","1 per uploaded model (i.materialise); multi-object files not allowed (Sculpteo)","count","delivered STL",
+ "multi-part pieces shipped as separate bodies laid flat in one file",f"{C} §1 multi-part; §7.9","CONFLICTS",
+ "Deliver BOTH: one STL per cast part (bureau-ready) plus the combined layout file (factory practice). Never union separate cast parts.",["file.shell.imaterialise","file.shell.sculpteo"],""),
+("vs.polycount","file","Mesh size limit","1,000,000 triangles / 64 MB (Shapeways); 50 MB (Cooksongold)","triangles","delivered STL",
+ "engine decimates to <= 300-500k faces",f"{C} §7.8","AGREES","Keep <= 500k; stays under every bureau limit.",["file.polycount.shapeways","file.size.cooksongold"],""),
+("vs.mesh_tolerance","file","Chordal tolerance for STL export","0.001 (fine jewelry, Rhino); never 0","mm","STL export",
+ "122 decimated 4x with -1.1 % volume for print",f"{E} §2, §7","NEW",
+ "Export/decimate with <= 0.01 mm deviation (0.001 for display faces when the budget allows).",["file.mesh.rhino_tol","file.mesh.rhino_zero"],""),
+("vs.units","file","File units","mm (all bureaus assume mm)","text","delivered STL / 3DM",
+ "some designer files in cm; engine detects and x10",f"{C} §1 units","AGREES","Always deliver mm, state units in the spec sheet.",["file.format.cooksongold","file.wall.imaterialise.gold"],""),
+("vs.formats","file","Formats accepted","STL + 3DM (Cooksongold); STL/3DM/OBJ/STEP (i.materialise); STL/OBJ/3MF/STEP, no 3DM (Shapeways)","text","delivery",
+ "plan delivers STL + 3DM",f"PLAN.md §2 step 9","AGREES","Keep STL (universal) + 3DM; STEP not needed for mesh-first output.",["file.format.cooksongold","file.format.imaterialise","file.format.shapeways"],""),
+("vs.shrink_comp","shrinkage","Who compensates casting shrinkage","service scales (Cooksongold); caster rule ~1 % Au/Ag, ~2 % Pt for direct-printed patterns; 2 % raw / 3 % polished silver (Sculpteo)","%","ring sizes, fits",
+ "designer files are at nominal size (size label = ID within +/-0.02)",f"{C} §2 size label","AGREES",
+ "Deliver at NOMINAL size, never pre-scaled; spec sheet states 'uncompensated, caster applies shrinkage (typ. 1-2 % Au/Ag, 2 % Pt)'. Optional pre-scaled copy only on factory request.",
+ ["file.shrink.cooksongold","alloy.shrink.allowance.morris","alloy.shrink.allowance.pt","file.shrink.sculpteo"],"Sources disagree on magnitude (1 % to 3 %; forum 4-10 % for CW40) - the factory knows its own chain."),
+("vs.finishing","finishing","Metal removed by finishing","up to 0.2 (Stuller production average); ~0.1 on prongs","mm","all cast surfaces",
+ "designers ship 0.25 filigree, 0.40 pave plates, 0.55 prongs at final size",f"{C} §3-4","NEW",
+ "Treat designer gauges as FINAL (as-shipped CAD = design intent). Do not add allowance to lace/filigree (would destroy the design); add +0.1 only to plain polished surfaces (shank outside, flat faces) as an option. Flag that polishing a 0.25 wire by 0.2 would remove it: filigree must be tumbled/barrel finished, not buffed.",
+ ["cast.finish.stuller_removal","cast.finish.cleanup_prong"],""),
+("vs.density_18k","density","18k yellow density","15.1 (Legor) / 15.32 (Umicore) / 15.58 (Stuller)","g/cm3","weight estimates",
+ "15.5 used; designer PDF weights back-solve to 15.4-15.5",f"{C} §8; analysis/D_classic_rings_sizing/notes.md","AGREES",
+ "Keep 15.5 default; spec sheet shows weight per alloy and notes +/-2 % alloy variation.",["alloy.au18y.density.legor","alloy.au18y.density.umicore","alloy.au18y.density.stuller"],""),
+("vs.density_925","density","925 silver density","10.26 (Legor) / 10.40 (Umicore)","g/cm3","weight estimates",
+ "10.36 used",f"{E} header","AGREES","Keep 10.36.",["alloy.ag925.density.legor","alloy.ag925.density.umicore"],""),
+("vs.stones_in_stl","stone_in_place","Stones in the cast STL","stone-in-place possible only for diamond, CZ, corundum, garnet; flask <= 482-680 C","text","cast STL",
+ "stones never modelled in the cast STL",f"{C} §1","NEW",
+ "Default stays: no stones in the cast STL. Stone-in-place only as an opt-in for heat-safe stones, with girdles not touching and flask <= 630 C; never for emerald, opal, pearl, turquoise etc.",["cast.sip.unsuitable","cast.sip.romanoff","cast.sip.girdle_gap"],""),
+("vs.hallmark_area","regulation","Space for the hallmark","UK laser marks 0.5-6 mm high; flat or gently curved area preferred","mm","pieces above exemption weight (UK gold 1 g, silver 7.78 g)",
+ "no designer file reserves a hallmark area",f"{C} (absent)","NEW",
+ "Reserve a flat >= 3 x 1 mm patch on a concealed face (inner shank / back plate) for pieces over the exemption weight.",["reg.uk.lasermark.size","reg.uk.lasermark.flat","reg.uk.exempt.gold"],"3 x 1 mm patch is our proposal sized to a small laser mark; not a source number."),
+("vs.white_gold_nickel","regulation","Nickel release for EU","0.5 ug/cm2/week skin contact, 0.2 piercing","ug/cm2/week","Ni-white gold, EU market",
+ "metal choice not in designer files","n/a","NEW",
+ "Engine defaults white gold to Pd-white for EU/UK and for any piercing part; Ni-white only outside the EU.",["reg.eu.ni.prolonged","reg.eu.ni.piercing"],""),
+]
+H = ["id","topic","rule","value","unit","applies_to","designer_value","designer_ref","verdict","engine_decision","source_name","source_url","confidence","note"]
+rank = {"H":0,"M":1,"L":2}
+with open(D/"vs_designer_files.csv","w",newline="",encoding="utf-8") as f:
+    w = csv.writer(f, lineterminator="\n"); w.writerow(H)
+    for (i,t,rule,val,unit,app,dv,dref,verdict,dec,src,note) in V:
+        rs = [rows[s] for s in src]  # KeyError = cited row missing
+        names = " | ".join(dict.fromkeys(r["source_name"] for r in rs))
+        urls = " | ".join(dict.fromkeys(r["source_url"] for r in rs))
+        conf = min((r["confidence"] for r in rs), key=lambda c: rank[c])
+        note2 = (note + " " if note else "") + "Source rows: " + ", ".join(src) + "."
+        w.writerow([i,t,rule,val,unit,app,dv,dref,verdict,dec,names,urls,conf,note2])
+print(len(V))

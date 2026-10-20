@@ -1,0 +1,148 @@
+# Variation grammar: which DesignSpec attributes a variation may change while the result is still
+# "the same concept", and which attributes ARE the concept.
+#
+# Model: a design = CONCEPT (invariant signature) + SURFACE (swappable attributes).
+#   concept   - changing it makes a different design. Locked by default.
+#   free      - change freely (any value in the vocabulary).
+#   bounded   - change within the stated limits (relative to the source design).
+#   coupled   - changing it forces a recompute of the listed dependents (never left stale).
+# Evidence: (1) how real design families vary across a line (brand collections below, documented by the
+# houses), (2) how our rose-gold designer builds a family from shared parts (repo.group_rosegold).
+schema_version: 1
+
+attributes:
+  # ---------- always-concept (all piece types) ----------
+  piece_type:          {class: concept, note: "a ring stays a ring; a halo stays a halo"}
+  layout_topology:     {class: concept, note: "number and arrangement of focal elements: 1 centre / 3 in a row / centre+frame / cluster / continuous row / two heads"}
+  silhouette:          {class: concept, note: "outline of the head seen from the top (round, pear, fan, leaf, figure); measured as the head's 2D outline"}
+  signature_motif:     {class: concept, note: "the element people name the design by (screw heads, nail, quatrefoil, panther, sunflower)"}
+  construction_logic:  {class: concept, note: "how it is held together: split vs single shank, bypass, openwork with sizing segment, hollow back"}
+  symmetry:            {class: concept, values: [mirror, polar_n, none]}
+
+  # ---------- surface (what variations change) ----------
+  metal_colour:
+    class: free
+    values: [yellow, white, rose, two_tone, platinum, silver, black_rhodium]
+    note: "render/material change only; weight is recomputed per alloy (metals KB)"
+  stone_colour:
+    class: free
+    note: "any gem or colour at the same cut and size; check hardness for tension/prong exposure (gems KB)"
+  stone_shape:
+    class: bounded
+    limits: "centre stone: may change among shapes with the same seat footprint class (round<->cushion<->oval<->princess at matched width; pear<->marquise<->oval for elongated). Elongation ratio change <= 0.35. A shape change that alters the silhouette (round -> long pear on a round halo) is a concept change."
+    coupled: [head, prongs (V-prongs on points), halo outline, gallery]
+  stone_size:
+    class: bounded
+    limits: "centre +/- 1 calibrated step (or +/-15% diameter); coverage (stone/ID) stays within the source band of proportions.yaml stone_vs_finger"
+    coupled: [head width, halo OD, band width ratio, prong diameter]
+  stone_count:
+    class: bounded
+    limits: "repeated rows: any count that keeps pitch = stone + gap; accent stones +/- 2 each side; focal count is concept (3-stone stays 3)"
+    coupled: [pitch, row length, eternity per-size count]
+  setting_style:
+    class: bounded
+    limits: "prong <-> bezel <-> half-bezel for the CENTRE keeps the concept for solitaire/halo/three-stone; pave <-> channel <-> plain on accent rows. Not for designs whose signature IS the setting (Tiffany 6-prong, Happy Diamonds floating, Mystery Set)."
+  pattern_swap:
+    class: bounded
+    limits: "replace the surface ornament with another of the same scale class and coverage: scroll <-> acanthus <-> floral <-> geometric/Deco <-> granulated field. Relief height stays inside castability (techniques.yaml); coverage area +/-20%."
+  engraving:
+    class: free
+    note: "add/remove/replace inside-band text, monogram on a signet table, bright-cut, Florentine; post_cast techniques never change geometry"
+  texture_finish:
+    class: free
+    values: [high_polish, satin, brushed, hammered, sandblast, florentine, oxidised]
+  milgrain_edges:
+    class: free
+    note: "add/remove on edges and bezels (vintage <-> modern feel); bead >= 0.4 to be modelled"
+  shank_style:
+    class: bounded
+    limits: "plain <-> knife-edge <-> tapered <-> pave <-> twisted keeps the concept for solitaire/halo/three-stone; split/bypass/crossover are concept-level for designs that use them"
+  proportions:
+    class: bounded
+    limits: "each ratio in proportions.yaml may move inside its archetype range, max +/-20% from the source; band width never below engine floors (techniques.yaml castability.engine_floors)"
+    coupled: [weight, head height]
+  size:
+    class: free
+    note: "ring size, chain length, bracelet length are never variation choices: they come from the order (head rigid, shank regenerated)"
+
+# What is concept, per family. Anything not listed falls back to `attributes` above.
+families:
+  ring.solitaire:   {concept: [one focal stone, head type class (prong/bezel), silhouette], surface: [stone_shape, stone_colour, metal_colour, shank_style, milgrain_edges, engraving, setting_style]}
+  ring.three_stone: {concept: [3 focal stones in a row, centre-dominance ratio class], surface: [stone_shape (sides may differ from centre), stone_colour, metal_colour, shank_style, setting_style]}
+  ring.halo:        {concept: [centre + continuous frame, frame count (single/double)], surface: [centre shape (halo follows it), halo stone colour, metal_colour, shank_style]}
+  ring.eternity:    {concept: [continuous identical row, full vs half], surface: [stone_shape, stone_colour, setting_style (shared-prong/channel/bezel), metal_colour]}
+  ring.cluster:     {concept: [grouped stones reading as one form, cluster outline], surface: [stone_colour, metal_colour, petal count +/-1 for floral]}
+  ring.signet:      {concept: [table shape, tapering shank, hollow back], surface: [engraving, pattern_swap of the table, metal_colour, texture_finish]}
+  ring.bypass:      {concept: [two ends passing, two-head balance], surface: [head elements (toi-et-moi stones), stone_colour, metal_colour]}
+  ring.figurative:  {concept: [the figure (species/character, pose)], surface: [stone eyes/colour, pave on/off on the figure, metal_colour, shank_style]}
+  ring.band.wide:   {concept: [band width class, ornament layout (360 deg field + rims)], surface: [pattern_swap, stone_count in the band, metal_colour, texture_finish]}
+  ring.fashion.motif: {concept: [the motif (leaf, scroll, heart), motif count], surface: [stone_colour, pave on/off, metal_colour, wire gauge within limits]}
+  bracelet.tennis:  {concept: [continuous uniform line, link type], surface: [stone_shape, stone_colour, metal_colour, stone size within calibrated steps]}
+  pendant.solitaire: {concept: [one stone + bail], surface: [stone_shape, stone_colour, bail type, metal_colour, halo add/remove is a CONCEPT change]}
+  earring.hoop:     {concept: [hoop form, diameter class], surface: [pave on/off, texture_finish, metal_colour, profile]}
+
+# Real design families: how the houses themselves vary a concept. These are the grammar's evidence.
+examples:
+  - family: cartier.love
+    concept: "flat oval band + row of flat screw-head motifs (+ screw closure)"
+    observed_variations: ["width Classic ~6.1 vs Small ~3.65", "diamonds set in place of some screw heads", "full pave version", "yellow/white/rose gold", "ring version = same motif row on a flat band"]
+    lesson: "metal colour, width (proportion), and stone-for-motif substitution keep the concept"
+    sources: [sothebys.love, opulent.love_fit]
+  - family: cartier.juste_un_clou
+    concept: "nail bent into a circle, head and point passing"
+    observed_variations: ["pave on head and tip", "ring/bracelet/necklace", "oversized and torque versions (2017)"]
+    lesson: "scale and pave accents vary; the nail is the concept"
+    sources: [cartier.jul, twoluxury.jul]
+  - family: cartier.trinity
+    concept: "three interlocked rolling bands"
+    observed_variations: ["tri-colour vs single colour", "2024 cushion-profile bands", "pave bands", "classic/small/large widths"]
+    lesson: "even the band section (round -> cushion) can change while the topology (3 interlocked) holds"
+    sources: [bazaar.trinity100]
+  - family: vca.alhambra
+    concept: "quatrefoil + beaded rim + flat inlaid centre"
+    observed_variations: ["inlay material/colour (MOP, onyx, malachite, carnelian, pave)", "sizes Vintage / Sweet / Magic", "single motif vs 5/10/20 on a chain"]
+    lesson: "stone colour and motif count/size are surface; outline and bead rim are concept"
+    sources: [vca.alhambra_history, sothebys.alhambra]
+  - family: bulgari.serpenti
+    concept: "snake coiling the wrist/finger with triangular head"
+    observed_variations: ["Tubogas coil body vs scale segments vs Viper hex grid", "enamel / pave / plain gold", "eye stone colour"]
+    lesson: "body PATTERN swaps (tubogas <-> scales) while the snake concept holds"
+    sources: [timetide.serpenti, bulgari.serpenti]
+  - family: yurman.cable
+    concept: "helix cable cuff with end caps"
+    observed_variations: ["end-cap stone and colour", "silver vs two-tone", "cable diameter"]
+    lesson: "the caps' stones are surface"
+    sources: [phaidon.yurman]
+  - family: messika.move
+    concept: "sliding bezel diamonds in an open cage"
+    observed_variations: ["Move Uno (1 stone) vs Classic (3)", "Move Noa (pave cage)"]
+    lesson: "accent count and pave on the frame are surface; the sliding-in-cage idea is concept"
+    sources: [messika.move]
+  - family: boucheron.quatre
+    concept: "four stacked bands with four textures"
+    observed_variations: ["metal/PVD/ceramic colour combinations", "Quatre XS slim (2026)", "pave band in place of plain"]
+    lesson: "colours and overall width scale freely; the four-texture stack is concept"
+    sources: [boucheron.quatre]
+  - family: pomellato.nudo
+    concept: "large softly faceted coloured stone in a prong-less collet on a fat band"
+    observed_variations: ["stone species/colour", "Petit / Classic / Maxi sizes", "stacked pair"]
+    lesson: "stone colour and size step are surface"
+    sources: [aeworld.nudo]
+  - family: tiffany.setting
+    concept: "six-prong high-set round solitaire"
+    observed_variations: ["centre carat", "platinum vs gold", "pave band (Tiffany Setting with pave band)"]
+    lesson: "shank decoration and stone size are surface; prong count is concept HERE (it is the signature)"
+    sources: [jurist.tiffany_costco]
+  - family: designer.rosegold_family
+    concept: "one designer's line: shared stock half-shank (1.00 t) + stock tube d2.0, model size US 7"
+    observed_variations: ["head swaps: tube / 7-cluster / halo / pave band / wire motif", "leaves polar-copied x3", "loops vs scrolls"]
+    lesson: "a commercial family keeps the CONSTRUCTION constant and swaps the head motif; our engine's variation step can do the same (pattern_swap on a fixed shank)"
+    sources: [repo.group_rosegold]
+
+# The variation step's checklist (in order):
+procedure:
+  - "1. From the DesignSpec, mark concept attributes for the family (families above); lock them."
+  - "2. Apply the user's request only to free/bounded attributes; reject (explain, do not refuse the user) any request that edits a concept attribute and offer it as 'a new design based on this one'."
+  - "3. Recompute every coupled dependent (head from stone, halo from centre, pitch from count)."
+  - "4. Clamp every ratio to proportions.yaml ranges and techniques.yaml castability.engine_floors."
+  - "5. Re-run brand_markers.yaml matching on the VARIANT (a variation can move toward or away from a branded signature); flag, never block."

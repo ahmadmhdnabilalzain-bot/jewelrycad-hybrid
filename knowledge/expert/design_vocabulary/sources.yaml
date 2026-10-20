@@ -1,0 +1,179 @@
+# Source registry for knowledge/expert/design_vocabulary/*.yaml. Items cite sources by id.
+#
+# access (how we know what the page says; this matters for trust):
+#   snippet  - the URL appeared in web-search results and the number/definition comes from the search
+#              engine's summary of that page. The full page could NOT be fetched from the build sandbox
+#              (WebFetch DNS failure, proxy 403), so re-check against the live page before hard-coding.
+#   repo     - measured by us on the designer training files (analysis/...), the strongest evidence.
+#   gk       - general trade knowledge / arithmetic, no page cited. Lowest trust; a CAD default only.
+# tier: A = GIA, museums, Stuller, Ganoksin, Materialise/Shapeways/Cooksongold/Formlabs, CAD vendors,
+#       auction houses, court records, brand official pages. B = major retailer education pages, trade press.
+#       C = small retailer blogs, forums (PriceScope), marketplace listings.
+schema_version: 1
+sources:
+  # ---------------- repo (measured) ----------------
+  repo.conventions: {title: "CONVENTIONS.md: designer build rules measured on 50 STLs", url: "analysis/CONVENTIONS.md", tier: A, access: repo}
+  repo.group_classic: {title: "GROUP_classic.md: classic ring photo->STL playbook", url: "analysis/pairs/GROUP_classic.md", tier: A, access: repo}
+  repo.group_rosegold: {title: "GROUP_rosegold.md: rose-gold fashion family playbook", url: "analysis/pairs/GROUP_rosegold.md", tier: A, access: repo}
+  repo.group_figurative: {title: "GROUP_figurative.md: figurative ring playbook", url: "analysis/pairs/GROUP_figurative.md", tier: A, access: repo}
+  repo.group_nonring: {title: "GROUP_nonring.md: bracelets, pendants, earrings playbook", url: "analysis/pairs/GROUP_nonring.md", tier: A, access: repo}
+  gk: {title: "General trade knowledge / arithmetic (no page)", url: "", tier: C, access: gk}
+
+  # ---------------- GIA ----------------
+  gia.settings_vs_styles: {title: "GIA 4Cs: Complete Guide to Engagement Ring Settings: Types vs. Styles", url: "https://4cs.gia.edu/en-us/blog/guide-to-ring-settings/", tier: A, access: snippet}
+  gia.melee: {title: "GIA: Design with melee", url: "https://www.gia.edu/UK-EN/design-with-melee", tier: A, access: snippet}
+  gia.shapes_rings: {title: "GIA 4Cs: Guide to diamond shapes in engagement rings (milgrain mention)", url: "https://4cs.gia.edu/en-us/blog/guide-diamond-shapes-engagement-rings/", tier: A, access: snippet}
+  gia.historic_design: {title: "GIA News: Design inspiration from historic jewelry (Victorian phases)", url: "https://www.gia.edu/articles/gia-news-research-design-inspiration-historic-jewelry", tier: A, access: snippet}
+  gia.mourning: {title: "GIA 4Cs: Antique Victorian-era mourning jewelry", url: "https://4cs.gia.edu/en-us/blog/antique-victorian-era-mourning-jewelry/", tier: A, access: snippet}
+  gia.art_nouveau: {title: "GIA 4Cs: Art Nouveau jewelry", url: "https://4cs.gia.edu/en-us/blog/art-nouveau-jewelry/", tier: A, access: snippet}
+  gia.gg_art_nouveau_1986: {title: "Gems & Gemology Winter 1986: Art Nouveau jewelry (Misiorowski)", url: "https://www.gia.edu/gems-gemology/winter-1986-art-nouveau-misiorowski", tier: A, access: snippet}
+  gia.edwardian: {title: "GIA 4Cs: Edwardian engagement rings: get the look", url: "https://4cs.gia.edu/en-us/blog/edwardian-engagement-rings-get-the-look/", tier: A, access: snippet}
+  gia.antique_vintage: {title: "GIA 4Cs: Shop antique & vintage engagement rings", url: "https://4cs.gia.edu/en-us/blog/shop-antique-vintage-engagement-rings/", tier: A, access: snippet}
+  gia.art_deco: {title: "GIA 4Cs: Art Deco engagement ring style", url: "https://4cs.gia.edu/en-us/blog/art-deco-engagement-rings-style/", tier: A, access: snippet}
+  gia.retro: {title: "GIA 4Cs: Vintage engagement rings: Retro style", url: "https://4cs.gia.edu/en-us/blog/vintage-engagement-rings-retro-style/", tier: A, access: snippet}
+  gia.retro_to_abstract: {title: "GIA (S. Thomas): 'Modern' Jewelry: Retro to Abstract (PDF)", url: "https://www.gia.edu/dam/migrated-assets/docs/doc1/SP87A1.pdf", tier: A, access: snippet}
+  gia.negative_space: {title: "GIA: Negative space in jewelry", url: "https://www.gia.edu/UK-EN/jewelry-negative-space", tier: A, access: snippet}
+  gia.georgian_fake: {title: "GIA: How to spot a Georgian fake (Mogavero)", url: "https://www.gia.edu/washington-dc-chapter-spot-georgian-fake-nicholle-mogavero", tier: A, access: snippet}
+  gia.old_mine: {title: "GIA 4Cs: Old mine cut diamond guide", url: "https://4cs.gia.edu/en-us/blog/old-mine-cut-diamond-guide/", tier: A, access: snippet}
+
+  # ---------------- museums / reference ----------------
+  vam.art_nouveau: {title: "V&A: Objects of beauty: Art Nouveau glass and jewellery", url: "https://www.vam.ac.uk/articles/objects-of-beauty-art-nouveau-glass-and-jewellery", tier: A, access: snippet}
+  vam.acanthus_cossin: {title: "V&A: Portrait of the goldsmith (Cossin), scrolling acanthus", url: "https://collections.vam.ac.uk/item/O114105/portrait-of-the-goldsmith-louis-print-cossin-louis/", tier: A, access: snippet}
+  cooperhewitt.acanthus: {title: "Cooper Hewitt: Acanthus in motion", url: "https://www.cooperhewitt.org/2016/06/13/acanthus-in-motion", tier: A, access: snippet}
+  met.plique: {title: "The Met: plique-a-jour object record", url: "https://www.metmuseum.org/art/collection/search/16849", tier: A, access: snippet}
+  met.ornament_scroll: {title: "The Met: goldsmith's ornament plate with scrolls", url: "https://www.metmuseum.org/art/collection/search/378035", tier: A, access: snippet}
+  britannica.bright_cut: {title: "Britannica: bright-cut engraving", url: "https://www.britannica.com/print/article/79535", tier: A, access: snippet}
+  britannica.art_nouveau: {title: "Britannica: Art Nouveau", url: "https://www.britannica.com/art/Art-Nouveau", tier: A, access: snippet}
+  wiki.tension_ring: {title: "Wikipedia: Tension ring", url: "https://en.wikipedia.org/wiki/Tension_ring", tier: B, access: snippet}
+  wiki.brushed_metal: {title: "Wikipedia: Brushed metal", url: "https://en.wikipedia.org/wiki/Brushed_metal", tier: B, access: snippet}
+  staffordshire.filigree: {title: "Archaeology Data Service: Staffordshire Hoard filigree report K920", url: "https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-2457-1/dissemination/pdf/08_Scientific_Reports/Filigree_Reports/K920_Filigree.pdf", tier: A, access: snippet}
+
+  # ---------------- auction houses / antique dealers ----------------
+  sothebys.florentine: {title: "Sotheby's: The A-Z of jewelry: F is for Florentine finish", url: "https://sothebys.com/en/articles/the-a-z-of-jewelry-f-is-for-florentine-finish", tier: A, access: snippet}
+  sothebys.girandole: {title: "Sotheby's: The A-Z of jewelry: G is for girandole earrings", url: "https://www.sothebys.com/en/articles/the-a-z-of-jewelry-g-is-for-girandole-earrings", tier: A, access: snippet}
+  sothebys.retro: {title: "Sotheby's: Retro glamour: jewels from the 1930s and 1940s", url: "https://www.sothebys.com/en/slideshows/retro-glamour-11-jewels-from-the-1930s-and-1940s", tier: A, access: snippet}
+  sothebys.cannetille: {title: "Sotheby's lot: topaz, pearl and gold necklace c.1820 (cannetille)", url: "https://www.sothebys.com/en/buy/auction/2024/fine-jewels-l24051/topaz-pearl-and-gold-necklace-circa-1820", tier: A, access: snippet}
+  christies.deco_lot: {title: "Christie's lot c.1925: platinum, baguette diamonds, calibre emeralds, onyx", url: "https://www.christies.com.cn/lot/lot-1899288", tier: A, access: snippet}
+  lang.granulation: {title: "Lang Antiques: Granulation and its techniques", url: "https://www.langantiques.com/university/granulation-and-its-techniques/", tier: B, access: snippet}
+  lang.edwardian: {title: "Lang Antiques: Edwardian jewelry 1901-1915", url: "https://www.langantiques.com/university/edwardian-jewelry-1901-1915/", tier: B, access: snippet}
+  lang.romantic: {title: "Lang Antiques: Romantic period 1837-1860", url: "https://www.langantiques.com/university/romantic-period-1837-1860/", tier: B, access: snippet}
+  adin.art_deco: {title: "Adin Antique Jewelry: Art Deco jewellery glossary", url: "https://www.antiquejewel.com/glossary/art-deco-jewellery", tier: B, access: snippet}
+  adin.garland: {title: "Adin Antique Jewelry: Garland style jewellery", url: "https://www.antiquejewel.com/glossary/garland-style-jewellery", tier: B, access: snippet}
+  adin.granulation: {title: "Adin: Explanation on granulated gold", url: "https://antiquejewel.com/en/explanation-on-granulated-gold-by-adin-antique-jewelry.htm", tier: B, access: snippet}
+  mozeris.georgian: {title: "Mozeris Fine Antiques: Guide to Georgian jewellery", url: "https://www.mozerisfineantiques.com/blogs/guide-to-georgian-jewellery", tier: B, access: snippet}
+  berganza.1950: {title: "Berganza: Jewellery design periods: 1950s", url: "https://berganza.com/knowledge/jewellery-history/design-periods/1950", tier: B, access: snippet}
+  beladora.midcentury: {title: "Beladora: Mid-century jewelry", url: "https://www.beladora.com/blogs/blog/mid-century-jewelry", tier: B, access: snippet}
+  rapaport.snakes: {title: "Rapaport: Snake charmers (serpent jewelry history)", url: "https://rapaport.com/?p=38681", tier: B, access: snippet}
+  jewelleryeditor.negative_space: {title: "The Jewellery Editor: Negative space, the minimalist trend", url: "https://www.thejewelleryeditor.com/jewellery/article/negative-space-the-minimalist-jewellery-trend/", tier: B, access: snippet}
+
+  # ---------------- casting / CAD / manufacturing guides ----------------
+  shapeways.gold: {title: "Shapeways: Gold material design guidelines", url: "https://shapeways.com/materials/gold", tier: A, access: snippet}
+  shapeways.brass: {title: "Shapeways: Rhodium plated tin brass design guidelines", url: "https://shapeways.com/materials/rhodium-plated-tin-brass", tier: A, access: snippet}
+  cooksongold.print_pdf: {title: "Cooksongold: 3D Precious Metal Printing Design Guidelines (PDF)", url: "https://www.cooksongold.com/downloads/files/Cooksongold%203D%20Precious%20Metal%20Printing%20Design%20Guidelines.pdf", tier: A, access: snippet}
+  cooksongold.casting: {title: "Cooksongold: Precious metal casting design guidelines", url: "https://help.cooksongold.com/kb/guide/en/what-are-the-precious-metal-casting-design-guidelines-X1FhHyZB90/Steps/2749862", tier: A, access: snippet}
+  cooksongold.shanks: {title: "Cooksongold: 7 different types of ring shanks", url: "https://www.cooksongold.com/blog/buying-guide/7-different-types-of-ring-shanks-and-how-to-identify-them/", tier: B, access: snippet}
+  sculpteo.silver: {title: "Sculpteo: Silver (lost wax) design guidelines", url: "https://Sculpteo.com/en/materials/metal-casting-material/silver-material/", tier: A, access: snippet}
+  materialise.gold: {title: "i.materialise: Gold design guide", url: "https://i.materialise.com/materials/gold/design-guide", tier: A, access: snippet}
+  materialise.silver: {title: "Materialise academy: Silver design for AM", url: "https://www.materialise.com/en/academy/industrial/design-am/silver", tier: A, access: snippet}
+  formlabs.jewelry_2017: {title: "Formlabs: Jewelry 3D printing: basic design parameters (PDF, 2017)", url: "https://media.formlabs.com/m/3d8d183d3454c130/original/Jewelry-3D-Printing-Basic-Design-Parameters-Supports-and-Orientation-ENUS-P-.pdf", tier: A, access: snippet}
+  formlabs.casting: {title: "Formlabs: Introduction to casting for 3D printed jewelry patterns", url: "https://formlabs.com/white-papers/introduction-to-casting-for-3d-printed-jewelry-patterns/", tier: A, access: snippet}
+  stuller.cadcam: {title: "Stuller: CAD/CAM Production Standards (PDF mirror)", url: "https://cdn.hackaday.io/files/1657037089437152/CADCAMProductionStandards.pdf", tier: A, access: snippet}
+  rhinoartisan.milgrain: {title: "RhinoArtisan scripting reference: Milgrain", url: "https://rhinoartisan.com/docs/scripting/reference/accessories/milgrain/", tier: A, access: snippet}
+  rhinoartisan.resize: {title: "RhinoArtisan: Resizing setup and protected zone", url: "https://rhinoartisan.com/courses/manufacturing-essentials-v7/resizing-setup-and-protected-zone/", tier: A, access: snippet}
+  cadjs.hinges: {title: "CAD Jewellery Skills: Mechanics: cast hinges", url: "https://www.cadjewelleryskills.com/jewellery-tech-blog-topics/jewellery-learning-resources/mechanics-design-considerations-cast-hinges/", tier: B, access: snippet}
+  jdmis.drafting: {title: "JDMIS learner guide: Types of ring styles and drafting (PDF)", url: "https://learn.jdmis.edu.sg/wp-content/uploads/2023/09/1.1.3-Types-of-Ring-Styles-and-Drafting-LEARNER-GUIDE-ID78.pdf", tier: A, access: snippet}
+  boley.jewelliner: {title: "Boley: JEWELliner XS fibre laser system", url: "https://boley.de/en/shop/10335.jewelliner-xs/1838283377.fibre-laser-system", tier: A, access: snippet}
+  boley.m10: {title: "Boley: M10 jewel engraving machine", url: "https://www.boley.de/en/shop/285.m10-jewel/1838277954.graving-machine", tier: A, access: snippet}
+
+  # ---------------- bench / tool suppliers / Ganoksin ----------------
+  ottofrei.milgrain: {title: "Otto Frei: Round millgrain tools sizes 1-15", url: "https://www.ottofrei.com/products/round-millgrain-tools-sizes-1-15-stone-setting", tier: A, access: snippet}
+  jets.milgrain: {title: "JETS: Millgrain wheel full set 1-15", url: "https://jetsinc.com/stone-setting/millgrain-tools/millgrain-wheel-full-set-of-all-15-milgrain-tools-handle-wooden-storage-box/", tier: A, access: snippet}
+  ganoksin.milgrain_size: {title: "Ganoksin Orchid: What does milgrain size refer to?", url: "https://orchid.ganoksin.com/t/what-does-milgrain-size-refer-to/35015", tier: A, access: snippet}
+  ganoksin.milgrain_tools: {title: "Ganoksin Orchid: Using milgrain tools", url: "https://orchid.ganoksin.com/t/using-milgrain-tools/45463", tier: A, access: snippet}
+  ganoksin.filigree: {title: "Ganoksin: Filigree tutorial (Nenam)", url: "https://www.ganoksin.com/borisat/nenam/filigree1.htm", tier: A, access: snippet}
+  ganoksin.filigree_frame: {title: "Ganoksin Orchid: Filigree frame wire calculation", url: "https://orchid.ganoksin.com/t/filigree-frame-wire-calculation/30717", tier: A, access: snippet}
+  greenlake.filigree: {title: "Greenlake Jewelry: About filigree", url: "https://www.greenlakejewelry.com/about/filigree.aspx", tier: B, access: snippet}
+  ganoksin.granulation: {title: "Ganoksin Orchid: Fine silver granulation part 2", url: "https://orchid.ganoksin.com/t/fine-silver-granulation-part-2-and-illustrations/14812", tier: A, access: snippet}
+  ganoksin.champleve: {title: "Ganoksin Orchid: Champleve cell depth", url: "https://orchid.ganoksin.com/t/champleve-cell-depth/64220", tier: A, access: snippet}
+  ganoksin.plique: {title: "Ganoksin Orchid: Enamels for plique-a-jour", url: "https://orchid.ganoksin.com/t/enamels-for-plique-a-jour/27072", tier: A, access: snippet}
+  ganoksin.cloisonne_wire: {title: "Ganoksin Orchid: Cloisonne wire", url: "https://orchid.ganoksin.com/t/cloisonne-wire/68832", tier: A, access: snippet}
+  ganoksin.prong_guide: {title: "Ganoksin Orchid: Prong diameter guide", url: "https://orchid.ganoksin.com/t/prong-diameter-guide/28578", tier: A, access: snippet}
+  ganoksin.pave_sizes: {title: "Ganoksin Orchid: Stone sizes for pave, micro pave and halo", url: "https://orchid.ganoksin.com/t/what-size-diamond-stones-are-typically-used-for-pave-micro-pave-and-halo-styles-please/57964", tier: A, access: snippet}
+  ganoksin.head_size: {title: "Ganoksin Orchid: Setting non-calibrated stones (head size)", url: "https://orchid.ganoksin.com/t/setting-non-calibrated-stones/28031", tier: A, access: snippet}
+  ganoksin.cuff: {title: "Ganoksin Orchid: Cuff bracelets size standards", url: "https://orchid.ganoksin.com/t/cuff-bracelets-size-standards/40112", tier: A, access: snippet}
+  ganoksin.pendant_proportion: {title: "Ganoksin Orchid: Proportion and size of pendants", url: "https://orchid.ganoksin.com/t/proportion-and-size-of-pendants/30012", tier: A, access: snippet}
+  guild_enamellers.plique: {title: "Guild of Enamellers: Plique-a-jour with Phil Barnes", url: "https://guildofenamellers.org/index.php/technical-articles-2014/just-past-the-sugar-plique-a-jour-with-phil-barnes", tier: A, access: snippet}
+  patek.enamel: {title: "Patek Philippe: Artisans of time: enameling", url: "https://www.patek.com/en/manufacture/artisans-of-time/enameling", tier: A, access: snippet}
+  oremetals.cloisonne: {title: "Ore Metals: Cloisonne strip", url: "https://ore-metals.com/collections/cloisonne-strip", tier: B, access: snippet}
+  halstead.twisted: {title: "Halstead: 16 ga twisted sterling wire", url: "https://www.halsteadbead.com/swg8214", tier: B, access: snippet}
+  patent.rope_chain: {title: "US6311470: rope chain construction", url: "https://patents.google.com/patent/US6311470", tier: A, access: snippet}
+  skyjems.bright_cut: {title: "Skyjems encyclopedia: bright-cut", url: "https://skyjems.ca/pages/encyclopedia-bright-cut", tier: C, access: snippet}
+  skyjems.florentine: {title: "Skyjems encyclopedia: Florentine finish", url: "https://skyjems.ca/pages/encyclopedia-florentine-finish", tier: C, access: snippet}
+  skyjems.guilloche_enamel: {title: "Skyjems encyclopedia: guilloche enamel", url: "https://skyjems.ca/pages/encyclopedia-guilloche-enamel", tier: C, access: snippet}
+  skyjems.basse_taille: {title: "Skyjems encyclopedia: basse-taille", url: "https://skyjems.ca/pages/encyclopedia-basse-taille", tier: C, access: snippet}
+  skyjems.peg_head: {title: "Skyjems encyclopedia: peg head", url: "https://skyjems.ca/pages/encyclopedia-peg-head", tier: C, access: snippet}
+  skyjems.bail: {title: "Skyjems encyclopedia: bail / enhancer bail", url: "https://skyjems.ca/pages/encyclopedia-bail", tier: C, access: snippet}
+  skyjems.acanthus: {title: "Skyjems encyclopedia: acanthus style", url: "https://skyjems.ca/pages/encyclopedia-acanthus-style", tier: C, access: snippet}
+  rose_engine.forum: {title: "Gearotic forum: rose engine barleycorn recipe", url: "https://gearoticmotion.com/GearForum/viewtopic.php?p=14749", tier: C, access: snippet}
+  horopedia.rose_engine: {title: "Horopedia: Rose engine lathe", url: "https://horopedia.org/rose-engine-lathe/", tier: B, access: snippet}
+
+  # ---------------- retailer education (taxonomy definitions, proportions) ----------------
+  brilliantearth.anatomy: {title: "Brilliant Earth: Anatomy of a ring", url: "https://www.brilliantearth.com/news/anatomy-of-a-ring/", tier: B, access: snippet}
+  brilliantearth.cathedral: {title: "Brilliant Earth: Types of cathedral ring settings", url: "https://www.brilliantearth.com/news/types-of-cathedral-ring-settings/", tier: B, access: snippet}
+  brilliantearth.earrings: {title: "Brilliant Earth: Types of earrings", url: "https://www.brilliantearth.com/news/types-of-earrings/", tier: B, access: snippet}
+  brilliantearth.mm_carat: {title: "Brilliant Earth: Diamond mm to carat", url: "https://www.brilliantearth.com/diamond/buying-guide/mm-to-carat/", tier: B, access: snippet}
+  bluenile.hidden_halo: {title: "Blue Nile: Hidden halo engagement rings", url: "https://Bluenile.Com/engagement-rings/styles/hidden-halo", tier: B, access: snippet}
+  bluenile.prongs: {title: "Blue Nile: Ring prong styles", url: "https://www.bluenile.com/blog/diamonds-jewelry/ring-prong-styles", tier: B, access: snippet}
+  bluenile.chains: {title: "Blue Nile: Types of chains", url: "https://www.bluenile.com/blog/fashion/types-of-chains", tier: B, access: snippet}
+  bluenile.necklace_length: {title: "Blue Nile: Necklace length chart", url: "https://www.bluenile.com/blog/fashion/necklace-length-chart", tier: B, access: snippet}
+  bluenile.hoops: {title: "Blue Nile: Hoop earring sizes", url: "https://www.bluenile.com/blog/fashion/hoop-earring-sizes", tier: B, access: snippet}
+  bluenile.band_width: {title: "Blue Nile: Ring band width", url: "https://www.bluenile.com/blog/diamonds-jewelry/ring-band-width", tier: B, access: snippet}
+  gemsociety.band_width: {title: "Gem Society: Engagement ring band widths", url: "https://www.gemsociety.org/article/engagement-ring-band-widths/", tier: B, access: snippet}
+  ritani.eternity: {title: "Ritani: Eternity ring sizing guide", url: "https://www.ritani.com/blogs/education/eternity-ring-sizing-guide-get-the-fit-right", tier: B, access: snippet}
+  ritani.studs: {title: "Ritani: Stud settings: prong vs bezel vs martini", url: "https://www.ritani.com/blogs/education/diamond-stud-settings-explained-prong-vs-bezel-vs-martini", tier: B, access: snippet}
+  ritani.stud_carat: {title: "Ritani: Carat size for diamond stud earrings", url: "https://www.ritani.com/blogs/education/carat-size-for-diamond-stud-earrings-what-you-need-to-know", tier: B, access: snippet}
+  whiteflash.comfort: {title: "Whiteflash: Comfort fit vs standard fit wedding bands", url: "https://www.whiteflash.com/blog/comfort-fit-vs-standard-fit-wedding-bands/", tier: B, access: snippet}
+  lilyarkwright.profiles: {title: "Lily Arkwright: Band profiles", url: "https://lilyarkwright.com/blogs/news/band-profiles", tier: C, access: snippet}
+  thbaker.profiles: {title: "T.H. Baker: Wedding rings shape and fit", url: "https://www.thbaker.co.uk/blog/wedding-rings-shape-and-fit", tier: C, access: snippet}
+  analuisa.shanks: {title: "Ana Luisa: 7 different types of ring shanks", url: "https://www.analuisa.com/blog/7-different-types-of-ring-shanks-design", tier: C, access: snippet}
+  taylorhart.shanks: {title: "Taylor & Hart: Shank styles", url: "https://taylorandhart.com/blog/shank-styles-everything-you-need-to-know-about-engagement-ring-settings", tier: B, access: snippet}
+  mohlondon.heads: {title: "Moh London: Engagement ring head styles", url: "https://mohlondon.com/guidance/engagement-ring-guide/head-style", tier: C, access: snippet}
+  withclarity.heads: {title: "With Clarity: Engagement ring head styles", url: "https://www.withclarity.com/blogs/engagement-ring/engagement-ring-head-styles", tier: C, access: snippet}
+  pricescope.prong_styles: {title: "PriceScope: Prong setting styles", url: "https://www.pricescope.com/education/engagement-rings/prong-setting-styles", tier: C, access: snippet}
+  pricescope.bezel: {title: "PriceScope: Bezel setting", url: "https://pricescope.com/education/engagement-rings/bezel-setting", tier: C, access: snippet}
+  pricescope.halo_melee: {title: "PriceScope: Halos: diamond melee size reference thread", url: "https://www.pricescope.com/community/threads/halos-diamond-melee-size-a-reference-thread.284668", tier: C, access: snippet}
+  pricescope.three_stone: {title: "PriceScope: Three stone ring: how big should side stones be", url: "https://pricescope.com/community/threads/three-stone-ring-how-big-should-sidestones-be.67759", tier: C, access: snippet}
+  pricescope.shank_thin: {title: "PriceScope: When is a shank too thin", url: "https://www.pricescope.com/community/threads/when-is-a-shank-too-thin.32335", tier: C, access: snippet}
+  pricescope.coverage: {title: "PriceScope: Diamond size and ring size", url: "https://www.pricescope.com/community/threads/diamond-size-and-ring-size.198991", tier: C, access: snippet}
+  pricescope.cad_basket: {title: "PriceScope: Please help with my CAD (basket on large finger)", url: "https://www.pricescope.com/community/threads/please-help-with-my-cad.207315", tier: C, access: snippet}
+  robinsons.three_stone: {title: "Robinson's Jewelers: 3-stone ring centre:side ratio", url: "https://robinsonsjewelers.com/blogs/news/for-a-3-stone-engagement-ring-what-is-the-ratio-of-center-stone-to-side-stones", tier: C, access: snippet}
+  robinsons.lariat: {title: "Robinson's Jewelers: Lariat vs Y-necklace", url: "https://robinsonsjewelers.com/blogs/news/what-is-the-difference-between-a-lariat-and-a-y-necklace", tier: C, access: snippet}
+  estatediamond.coverage: {title: "Estate Diamond Jewelry: How big will a diamond look on my finger", url: "https://www.estatediamondjewelry.com/how-big-will-a-diamond-ring-look-on-my-finger/", tier: C, access: snippet}
+  debebians.eternity: {title: "Debebians: Stone sizes for a round diamond eternity ring", url: "https://debebians.com/blogs/debebians-fine-jewelry-blog/stone-sizes-for-a-round-diamond-eternity-ring", tier: C, access: snippet}
+  debebians.thin_bands: {title: "Debebians: Thin diamond wedding bands", url: "https://debebians.com/a/s/blogs/debebians-fine-jewelry-blog/thin-diamond-wedding-bands", tier: C, access: snippet}
+  loveandpromise.band: {title: "Love & Promise: Band width: how thin is too thin", url: "https://www.loveandpromisejewelers.com/blog/band-width-how-thin-is-too-thin/", tier: C, access: snippet}
+  liori.hidden_halo: {title: "Liori: Hidden halo engagement rings", url: "https://lioridiamonds.com/blogs/news/hidden-halo-engagement-rings-why-it-looks-bigger-and-what-it-costs", tier: C, access: snippet}
+  liori.eternity: {title: "Liori: Eternity bands full vs half", url: "https://lioridiamonds.com/blogs/news/eternity-bands-full-vs-half-and-how-to-choose", tier: C, access: snippet}
+  acsilver.bypass: {title: "AC Silver: Bypass ring", url: "https://blog.acsilver.co.uk/2022/02/24/bypass-ring/", tier: C, access: snippet}
+  borsheims.toi_et_moi: {title: "Borsheims: Toi et moi rings", url: "https://borsheims.com/blog/?p=18931", tier: C, access: snippet}
+  hellonoemie.chevron: {title: "Hello Noemie: Chevron ring", url: "https://www.hellonoemie.com/blogs/wearing-noemie/chevron-ring", tier: C, access: snippet}
+  fenton.mens_width: {title: "Fenton: How to find your perfect wedding ring width", url: "https://fentonand.co/blogs/inspiration-and-guides/how-to-find-your-perfect-wedding-ring-width", tier: C, access: snippet}
+  jewelersmutual.bracelets: {title: "Jewelers Mutual: Types of bracelets", url: "https://www.jewelersmutual.com/the-jewelry-box/types-of-bracelets", tier: B, access: snippet}
+  harperkendall.bangle: {title: "Harper Kendall: Gold bangle size guide", url: "https://us.harperkendall.com/blogs/jewellery-knowledge-hub/gold-bangle-size-guide", tier: C, access: snippet}
+  perfectcorp.bangle: {title: "Perfect Corp: Bangle size chart", url: "https://www.perfectcorp.com/business/blog/retail/bangle-size-chart", tier: C, access: snippet}
+  perfectcorp.bracelet: {title: "Perfect Corp: Bracelet size chart", url: "https://www.perfectcorp.com/business/blog/general/bracelet-size-chart", tier: C, access: snippet}
+  missoma.cuff: {title: "Missoma: Cuff & bangle size guide", url: "https://us.missoma.com/pages/cuff-bangle-size-guide", tier: C, access: snippet}
+  struga.chains: {title: "Struga: Men's silver chain styles compared", url: "https://strugadesign.com/blogs/journal/mens-silver-chain-styles-compared-2026", tier: C, access: snippet}
+  kay.chains: {title: "Kay: Different kinds of chains", url: "https://www.kay.com/different-kinds-of-chains", tier: B, access: snippet}
+  usajewels.bails: {title: "USA Jewels: Pendant bail guide", url: "https://www.usajewels.com/blog/?p=557", tier: C, access: snippet}
+  gabrielny.earrings: {title: "Gabriel NY: Different types of earrings and backs", url: "https://www.gabrielny.com/blog/different-types-of-earrings-and-earring-backs/", tier: B, access: snippet}
+  jewelleryroom.earrings: {title: "The Jewellery Room: Earring size guide", url: "https://thejewelleryroom.com/pages/size-guide-earrings", tier: C, access: snippet}
+  jewelleryroom.huggies: {title: "The Jewellery Room: Hoops & huggies size guide", url: "https://thejewelleryroom.com/en-us/pages/size-guide-hoops-huggies", tier: C, access: snippet}
+  oliverbonas.huggies: {title: "Oliver Bonas: What are huggie earrings", url: "https://www.oliverbonas.com/inspiration/what-are-huggie-earrings", tier: C, access: snippet}
+  frank.hoops: {title: "Frank Jewelers: Best hoop earrings: how to choose", url: "https://www.frankjewelers.com/blogs/blog/best-hoop-earrings-how-to-choose", tier: C, access: snippet}
+  halstead.findings: {title: "Halstead: Guide to earring findings", url: "https://www.halsteadbead.com/articles/guide-earring-findings", tier: B, access: snippet}
+  cullen.micropave: {title: "Cullen: Micro pave vs pave", url: "https://cullenjewellery.com/education/lab-grown-diamond-guidance/micro-pave-vs-pave-understanding-the-difference", tier: C, access: snippet}
+  briteco.principles: {title: "BriteCo: Jewelry design principles and history", url: "https://brite.co/education/jewelry-design-principles-and-history/", tier: C, access: snippet}
+  ufes.golden_ratio: {title: "UFES thesis (Dias 2019): golden ratio preference in jewelry", url: "https://gemologia.ufes.br/sites/gemologia.ufes.br/files/field/anexo/tcc_2019-1_gabriela_rossi_dias.pdf", tier: A, access: snippet}
+  nivara.resizing: {title: "Nivara: Diamond ring resizing", url: "https://nivara.diamonds/blogs/jewellery-care-guide/diamond-ring-resizing-how-it-works-what-it-costs-and-when-not-to-do-it", tier: C, access: snippet}
+  skyjems.iso8653: {title: "Skyjems encyclopedia: ISO 8653 ring sizes", url: "https://skyjems.ca/pages/encyclopedia-iso-8653", tier: C, access: snippet}
