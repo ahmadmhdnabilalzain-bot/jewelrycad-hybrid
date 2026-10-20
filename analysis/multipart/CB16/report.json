@@ -1,0 +1,297 @@
+{
+ "id": "CB16",
+ "category": "pendant",
+ "anchor": "head \u2248 20 mm wide (bench reading); drops 1.5\u20132.4 mm from the photo at 0.125 mm/px",
+ "copies_in_mesh": 1,
+ "copy_volumes_mm3": [
+  4021.2
+ ],
+ "tripo_copy_extents_mm": [
+  18.55,
+  40.0,
+  20.8
+ ],
+ "segments": [
+  {
+   "volume": 3847.42,
+   "centre": [
+    -0.0,
+    -6.39,
+    0.0
+   ],
+   "bbox": [
+    -9.28,
+    -20.0,
+    -10.4,
+    9.27,
+    7.21,
+    10.4
+   ]
+  },
+  {
+   "volume": 151.26,
+   "centre": [
+    0.21,
+    12.8,
+    -3.47
+   ],
+   "bbox": [
+    -1.9,
+    5.6,
+    -10.27,
+    2.33,
+    20.0,
+    3.33
+   ]
+  }
+ ],
+ "keep_y_mm": [
+  -14.0,
+  4.6
+ ],
+ "scale": 1.0782,
+ "sculpted_extents_mm": [
+  20.0,
+  20.06,
+  22.43
+ ],
+ "missing_parts": [],
+ "joints": [
+  {
+   "parent": "head",
+   "child": "bail",
+   "kind": "jump_ring",
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 1",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 2",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 3",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 4",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 5",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 6",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 7",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  }
+ ],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 2.2 \u00d7 wire 0.70 mm (OD 3.6)",
+   "karat": 18,
+   "qty": 8
+  }
+ ],
+ "notes": [
+  "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule",
+  "the clip's hinged spring tongue is a bought enhancer-clip option; the loop is cast"
+ ],
+ "cast_parts": [
+  {
+   "name": "head",
+   "bodies": 1,
+   "volume_mm3": 4632.45,
+   "watertight": true
+  },
+  {
+   "name": "bail",
+   "bodies": 1,
+   "volume_mm3": 23.77,
+   "watertight": true
+  },
+  {
+   "name": "drop 1",
+   "bodies": 1,
+   "volume_mm3": 6.64,
+   "watertight": true
+  },
+  {
+   "name": "drop 2",
+   "bodies": 1,
+   "volume_mm3": 7.56,
+   "watertight": true
+  },
+  {
+   "name": "drop 3",
+   "bodies": 1,
+   "volume_mm3": 8.54,
+   "watertight": true
+  },
+  {
+   "name": "drop 4",
+   "bodies": 1,
+   "volume_mm3": 9.56,
+   "watertight": true
+  },
+  {
+   "name": "drop 5",
+   "bodies": 1,
+   "volume_mm3": 8.54,
+   "watertight": true
+  },
+  {
+   "name": "drop 6",
+   "bodies": 1,
+   "volume_mm3": 7.56,
+   "watertight": true
+  },
+  {
+   "name": "drop 7",
+   "bodies": 1,
+   "volume_mm3": 6.64,
+   "watertight": true
+  }
+ ],
+ "min_gap_assembled_mm": 0.349,
+ "flat_layout": {
+  "castings": 9,
+  "bodies": 9,
+  "min_gap_mm": 2.0
+ },
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 9,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "flow": [
+    "3 masses need their own feeder (0 severe)",
+    "1310 abrupt thick-to-thin steps"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 17,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "flow": [
+    "3 masses need their own feeder (0 severe)",
+    "1276 abrupt thick-to-thin steps"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB16_piece_18Y_v1_mm.stl",
+  "stl_light": "CB16_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB16.3dm",
+  "pdf": "CB16_spec.pdf",
+  "manifest": "CB16_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 73.02,
+  "gold_22k_yellow": 83.86,
+  "gold_21k_yellow": 80.37,
+  "gold_14k_yellow": 61.58
+ },
+ "silhouette_iou": 0.593,
+ "part_types": 6,
+ "seconds": 156.5
+}

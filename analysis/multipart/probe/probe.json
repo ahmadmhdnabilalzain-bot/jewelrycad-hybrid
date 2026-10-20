@@ -2281,5 +2281,45 @@
     ]
    ]
   }
+ },
+ "CB10": {
+  "id": "CB10",
+  "copies_read": 1,
+  "photo_px": [
+   768,
+   768
+  ],
+  "copies": {
+   "n": 1,
+   "boxes": [
+    [
+     342,
+     59,
+     658,
+     940
+    ]
+   ],
+   "method": "single"
+  }
+ },
+ "CB23": {
+  "id": "CB23",
+  "copies_read": 1,
+  "photo_px": [
+   768,
+   768
+  ],
+  "copies": {
+   "n": 1,
+   "boxes": [
+    [
+     50,
+     40,
+     722,
+     732
+    ]
+   ],
+   "method": "single"
+  }
  }
 }

@@ -1,0 +1,130 @@
+{
+ "id": "CB18",
+ "category": "earrings",
+ "anchor": "small Hawaii \u2248 42 mm long (listing)",
+ "copies_in_mesh": 2,
+ "copy_volumes_mm3": [
+  82.3,
+  81.4
+ ],
+ "tripo_copy_extents_mm": [
+  15.15,
+  21.71,
+  4.86
+ ],
+ "segments": [
+  {
+   "volume": 82.26
+  }
+ ],
+ "scale": 1.9348,
+ "sculpted_extents_mm": [
+  29.31,
+  42.0,
+  9.4
+ ],
+ "missing_parts": [],
+ "joints": [],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 2.2 \u00d7 wire 0.70 mm (OD 3.6)",
+   "karat": 18,
+   "qty": 0
+  },
+  {
+   "item": "ear post (friction, notched)",
+   "spec": "\u00d80.80 \u00d7 11 mm, 1 notch, hard 18k",
+   "karat": 18,
+   "qty": 2
+  },
+  {
+   "item": "friction ear back",
+   "spec": "5 mm",
+   "karat": 18,
+   "qty": 2
+  },
+  {
+   "item": "omega clip",
+   "spec": "for the ear post",
+   "karat": 18,
+   "qty": 2
+  }
+ ],
+ "notes": [
+  "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule"
+ ],
+ "pair": {
+  "mode": "copy",
+  "mirror_score": 0.0073,
+  "tripo_generations": 1
+ },
+ "cast_parts": [
+  {
+   "name": "E1 chandelier",
+   "bodies": 1,
+   "volume_mm3": 599.53,
+   "watertight": true
+  }
+ ],
+ "min_gap_assembled_mm": 2.0,
+ "flat_layout": {
+  "castings": 2,
+  "bodies": 2,
+  "min_gap_mm": 3.0
+ },
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 2,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "flow": [
+    "9 masses need their own feeder (0 severe)"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 1,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "flow": [
+    "3 masses need their own feeder (0 severe)"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB18_piece_18Y_v1_mm.stl",
+  "stl_light": "CB18_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB18.3dm",
+  "pdf": "CB18_spec.pdf",
+  "manifest": "CB18_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 18.59,
+  "gold_22k_yellow": 21.34,
+  "gold_21k_yellow": 20.46,
+  "gold_14k_yellow": 15.67
+ },
+ "silhouette_iou": 0.467,
+ "part_types": 1,
+ "seconds": 111.2
+}

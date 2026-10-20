@@ -1,0 +1,314 @@
+{
+ "id": "CB17",
+ "category": "earrings",
+ "anchor": "earring \u2248 42 mm long (listing); head 13.6 mm wide = 217 of 670 px of the earring",
+ "copies_in_mesh": 2,
+ "copy_volumes_mm3": [
+  638.0,
+  564.6
+ ],
+ "tripo_copy_extents_mm": [
+  20.51,
+  22.94,
+  26.04
+ ],
+ "segments": [
+  {
+   "volume": 473.64,
+   "centre": [
+    2.71,
+    2.22,
+    -9.07
+   ],
+   "bbox": [
+    -3.02,
+    -8.35,
+    -14.5,
+    8.44,
+    12.8,
+    -3.64
+   ]
+  },
+  {
+   "volume": 51.14,
+   "centre": [
+    7.57,
+    -5.13,
+    2.46
+   ],
+   "bbox": [
+    5.21,
+    -9.11,
+    -6.63,
+    9.94,
+    -1.14,
+    11.54
+   ]
+  },
+  {
+   "volume": 32.41,
+   "centre": [
+    8.83,
+    0.51,
+    -2.74
+   ],
+   "bbox": [
+    5.38,
+    -4.23,
+    -5.82,
+    12.28,
+    5.26,
+    0.35
+   ]
+  },
+  {
+   "volume": 31.07,
+   "centre": [
+    12.04,
+    -2.05,
+    -9.24
+   ],
+   "bbox": [
+    6.58,
+    -5.72,
+    -12.59,
+    17.5,
+    1.63,
+    -5.88
+   ]
+  }
+ ],
+ "keep_y_mm": [
+  3.16,
+  12.8
+ ],
+ "scale": 1.2014,
+ "sculpted_extents_mm": [
+  13.6,
+  11.58,
+  12.99
+ ],
+ "missing_parts": [],
+ "joints": [
+  {
+   "parent": "head",
+   "child": "s1 lacquer bar",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "s1 lacquer bar",
+   "child": "s1 pav\u00e9 link",
+   "kind": "interlock",
+   "parent_child": 0.399
+  },
+  {
+   "parent": "s1 pav\u00e9 link",
+   "child": "s1 pear drop",
+   "kind": "interlock",
+   "parent_child": 0.399
+  },
+  {
+   "parent": "head",
+   "child": "s2 bar",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "s2 bar",
+   "child": "s2 onyx bar",
+   "kind": "interlock",
+   "parent_child": 0.399
+  },
+  {
+   "parent": "s2 onyx bar",
+   "child": "s2 pav\u00e9 link",
+   "kind": "interlock",
+   "parent_child": 0.399
+  },
+  {
+   "parent": "s2 pav\u00e9 link",
+   "child": "s2 pear drop",
+   "kind": "interlock",
+   "parent_child": 0.399
+  },
+  {
+   "parent": "head",
+   "child": "s3 bar",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "s3 bar",
+   "child": "s3 pav\u00e9 link",
+   "kind": "interlock",
+   "parent_child": 0.399
+  },
+  {
+   "parent": "s3 pav\u00e9 link",
+   "child": "s3 pear drop",
+   "kind": "interlock",
+   "parent_child": 0.399
+  }
+ ],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 2.2 \u00d7 wire 0.70 mm (OD 3.6)",
+   "karat": 18,
+   "qty": 6
+  },
+  {
+   "item": "ear post (friction, notched)",
+   "spec": "\u00d80.80 \u00d7 11 mm, 1 notch, hard 18k",
+   "karat": 18,
+   "qty": 2
+  },
+  {
+   "item": "friction ear back",
+   "spec": "5 mm",
+   "karat": 18,
+   "qty": 2
+  },
+  {
+   "item": "clip back",
+   "spec": "for the ear post",
+   "karat": 18,
+   "qty": 2
+  }
+ ],
+ "notes": [
+  "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule"
+ ],
+ "pair": {
+  "mode": "mirror",
+  "mirror_score": 0.0241,
+  "tripo_generations": 1
+ },
+ "cast_parts": [
+  {
+   "name": "E1 head",
+   "bodies": 1,
+   "volume_mm3": 685.1,
+   "watertight": true
+  },
+  {
+   "name": "s1 lacquer bar \u2026 s1 pear drop (interlocked, cast in place)",
+   "bodies": 3,
+   "volume_mm3": 53.2,
+   "watertight": true
+  },
+  {
+   "name": "s2 bar \u2026 s2 pear drop (interlocked, cast in place)",
+   "bodies": 4,
+   "volume_mm3": 67.14,
+   "watertight": true
+  },
+  {
+   "name": "s3 bar \u2026 s3 pear drop (interlocked, cast in place)",
+   "bodies": 3,
+   "volume_mm3": 53.28,
+   "watertight": true
+  }
+ ],
+ "min_gap_assembled_mm": 0.349,
+ "flat_layout": {
+  "castings": 8,
+  "bodies": 22,
+  "min_gap_mm": 2.132
+ },
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 22,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "4 small thin tips/rims (cosmetic)",
+    "6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "7 masses need their own feeder (0 severe)",
+    "591 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "bodies": 14,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "2 small thin tips/rims (cosmetic)",
+    "3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "4 masses need their own feeder (0 severe)",
+    "255 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB17_piece_18Y_v1_mm.stl",
+  "stl_light": "CB17_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB17.3dm",
+  "pdf": "CB17_spec.pdf",
+  "manifest": "CB17_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 26.62,
+  "gold_22k_yellow": 30.57,
+  "gold_21k_yellow": 29.3,
+  "gold_14k_yellow": 22.45
+ },
+ "silhouette_iou": 0.363,
+ "part_types": 6,
+ "seconds": 135.7
+}
