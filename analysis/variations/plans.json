@@ -133,7 +133,7 @@
     "id": "v2",
     "attribute": "stone_shape",
     "title": "Oval-cut centre stone",
-    "change": "change the centre stone from round cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old round outline (same size, same setting style, same count)",
+    "change": "change the centre stone from round cut to oval cut (same size, same setting style, same count)",
     "edits": [
      {
       "attribute": "stone_shape",
@@ -237,7 +237,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old round outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (solitaire ring; a single round centre stone (prong set); reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (solitaire ring; a single round centre stone (prong set); reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    },
@@ -337,7 +337,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (solitaire ring; a single round centre stone (prong set); reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (solitaire ring; a single round centre stone (prong set); reverse tapered shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    }
@@ -476,7 +476,7 @@
     "id": "v2",
     "attribute": "stone_shape",
     "title": "Cushion-cut station stones",
-    "change": "change the station stones from princess cut to cushion cut, a square outline with clearly rounded corners and softly curved sides, clearly different from the old princess outline (same size, same setting style, same count)",
+    "change": "change the station stones from princess cut to cushion cut (same size, same setting style, same count)",
     "edits": [
      {
       "attribute": "stone_shape",
@@ -571,7 +571,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change the station stones from princess cut to cushion cut, a square outline with clearly rounded corners and softly curved sides, clearly different from the old princess outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (tennis bracelet; 28 princess station stones in a line (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the station stones from princess cut to cushion cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (tennis bracelet; 28 princess station stones in a line (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    },
@@ -669,7 +669,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the station stones emerald green gemstones (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (tennis bracelet; 28 princess station stones in a line (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the station stones emerald green gemstones (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (tennis bracelet; 28 princess station stones in a line (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    }
@@ -1167,7 +1167,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (geometric pendant; a single cabochon centre stone (bezel set); motif: quatrefoil), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (geometric pendant; a single cabochon centre stone (bezel set); motif: quatrefoil), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": [
      "brand_resemblance:vca.alhambra (flag only, never blocks; acknowledgment logged at checkout)"
@@ -1441,7 +1441,7 @@
     "id": "v2",
     "attribute": "stone_shape",
     "title": "Oval-cut centre stone",
-    "change": "change the centre stone from round cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old round outline (same size, same setting style, same count)",
+    "change": "change the centre stone from round cut to oval cut (same size, same setting style, same count)",
     "edits": [
      {
       "attribute": "stone_shape",
@@ -1559,7 +1559,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old round outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from round cut to oval cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    },
@@ -1567,7 +1567,7 @@
     "id": "v3",
     "attribute": "stone_colour",
     "title": "Emerald centre stone",
-    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting); the 10 halo stones stay exactly as they are, colourless and in place",
+    "change": "make the centre stone an emerald green gemstone (same cut, same size, same setting)",
     "edits": [
      {
       "attribute": "stone_colour",
@@ -1679,7 +1679,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting); the 10 halo stones stay exactly as they are, colourless and in place. If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (halo ring; a single round centre stone (prong set); 10 round halo stones in a halo (pave set); motif: eye; crossover shank; openwork), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    }
@@ -1821,7 +1821,7 @@
     "id": "v2",
     "attribute": "stone_shape",
     "title": "Oval-cut centre stones",
-    "change": "change the centre stones from emerald cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old emerald outline (same size, same setting style, same count)",
+    "change": "change the centre stones from emerald cut to oval cut (same size, same setting style, same count)",
     "edits": [
      {
       "attribute": "stone_shape",
@@ -1918,7 +1918,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stones from emerald cut to oval cut, a smooth elongated oval outline with no corners, clearly different from the old emerald outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stones from emerald cut to oval cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    },
@@ -2018,7 +2018,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stones emerald green gemstones (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stones emerald green gemstones (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (eternity half ring; 6 emerald centre stones in a row (prong set); shared prong shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid yellow gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    }
@@ -2161,7 +2161,7 @@
     "id": "v2",
     "attribute": "stone_shape",
     "title": "Cushion-cut centre stone",
-    "change": "change the centre stone from princess cut to cushion cut, a square outline with clearly rounded corners and softly curved sides, clearly different from the old princess outline (same size, same setting style, same count)",
+    "change": "change the centre stone from princess cut to cushion cut (same size, same setting style, same count)",
     "edits": [
      {
       "attribute": "stone_shape",
@@ -2267,7 +2267,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from princess cut to cushion cut, a square outline with clearly rounded corners and softly curved sides, clearly different from the old princess outline (same size, same setting style, same count). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (solitaire pendant; a single princess centre stone (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: change the centre stone from princess cut to cushion cut (same size, same setting style, same count). Keep everything else exactly as it is in the image: the same piece (solitaire pendant; a single princess centre stone (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    },
@@ -2369,7 +2369,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (solitaire pendant; a single princess centre stone (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (solitaire pendant; a single princess centre stone (prong set)), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    }
@@ -2505,9 +2505,12 @@
      "notes": "Large pear citrine in a 5-prong basket; scroll wire gallery; wide plain band.",
      "schema_version": 1
     },
-    "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the metal yellow gold. Keep everything else exactly as it is in the image: the same piece (cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
-    "recolour": null,
+    "method": "recolour",
+    "prompt": "",
+    "recolour": {
+     "from": "rose",
+     "to": "yellow"
+    },
     "flags": []
    },
    {
@@ -2612,7 +2615,7 @@
      "schema_version": 1
     },
     "method": "image_edit",
-    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). If a setting is shown empty in the image, show it set with the new stone. Keep everything else exactly as it is in the image: the same piece (cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
+    "prompt": "Edit this jewelry product image. Change ONLY this: make the centre stone an emerald green gemstone (same cut, same size, same setting). Keep everything else exactly as it is in the image: the same piece (cocktail ring; a single pear centre stone (prong set); motif: scroll; plain shank), the same outline and silhouette, the same number, size and arrangement of every element, the same proportions, the same camera angle, lighting and plain background. Photorealistic studio product render of solid rose gold jewelry. No hands, no text, no extra objects.",
     "recolour": null,
     "flags": []
    },
