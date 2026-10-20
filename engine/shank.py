@@ -338,9 +338,7 @@ def _head_extent(pts, hole, bin_deg, margin_deg):
     nb = int(round(360 / bin_deg))
     idx = np.clip(((deg + 180) / bin_deg).astype(int), 0, nb - 1)
     r_out = np.full(nb, -np.inf)
-    r_min = np.full(nb, np.inf)
     np.maximum.at(r_out, idx, r)
-    np.minimum.at(r_min, idx, r)
     centers = -180 + bin_deg * (np.arange(nb) + 0.5)
     bot = (np.abs(centers) > 150) & np.isfinite(r_out)
     tb = float(np.median(r_out[bot]) - r0) if bot.any() else 1.0
@@ -348,7 +346,7 @@ def _head_extent(pts, hole, bin_deg, margin_deg):
     # heads alternate tall prongs and low cradles every few degrees: judge each bin by its +-5 deg window
     from scipy.ndimage import maximum_filter1d
     r_out_w = maximum_filter1d(r_out, size=2 * int(round(5 / bin_deg)) + 1, mode='wrap')
-    headish = ~np.isfinite(r_out) | (r_out_w > thr) | (r_min > r0 + 0.3)
+    headish = ~np.isfinite(r_out) | (r_out_w > thr)
 
     def extent(sign):
         last, miss = 0.0, 0
@@ -368,8 +366,9 @@ def detect_head(mesh, hole, bin_deg=2.0, margin_deg=2.0):
     """Angular extent of the head sector, in deg from the head direction on each side (+s, -s).
 
     The head is where the ring stops looking like a shank: metal (within +-5 deg) reaches higher above
-    the finger than max(1.5 x, +0.8 mm) the bottom thickness, or the bore is missing (open arch under a
-    cathedral head, open C ends). The head direction is then re-centred on the middle of that sector
+    the finger than max(1.5 x, +0.8 mm) the bottom thickness, or there is no metal (open C ends).
+    Cathedral shoulders and the open arch under them count as shank: they must bend with the size,
+    otherwise a rigid pair of shoulders sits wider than the new finger circle. The head direction is then re-centred on the middle of that sector
     (the outermost points can sit off-centre, e.g. one tall claw).
     Returns (left_deg, right_deg, bottom_thickness, head_direction)."""
     pts = _surface_points(mesh, spacing=0.1, cap=300_000)
@@ -387,14 +386,15 @@ def _smoothstep(x):
     return x * x * (3 - 2 * x)
 
 
-def resize_ring(ring_mesh, target_id_mm, blend_deg=20.0, hole=None, head_deg=None):
+def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=None):
     """Resize a ring to target_id_mm keeping the head RIGID (translated only, never scaled).
 
-    Shank: every point keeps its angle and its height above the bore (r -> r + dr), so the section
-    (W x T) is unchanged; only the arc length stretches by ~ID1/ID0. Head sector: translated along
+    Shank: every point keeps its height above the bore (r -> r + dr), so the section (W x T) is
+    unchanged; its angles are spread evenly between the head's new attachment angle and the bottom,
+    so the arc length changes by ~ID1/ID0 (features along the band, e.g. pave holes, stretch with it). Head sector: translated along
     the head direction by `lift` (>= dr, raised further if a curved head underside would otherwise
-    sit inside the new finger circle). Blend zone (blend_deg past each side of the head sector):
-    polar interpolation between the two with a smoothstep weight, clamped to stay outside the bore.
+    sit inside the new finger circle). Blend zone (blend_deg past each side of the head sector): the
+    mismatch between the two at the sector boundary decays with a smoothstep, clamped outside the bore.
 
     Returns a new trimesh with the same faces; mesh.metadata['resize'] holds the numbers.
     """
@@ -411,7 +411,6 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=20.0, hole=None, head_deg=Non
     a, h = hole.axis, hole.head
     side = np.where(phi >= 0, left, right)
     dphi = np.abs(np.degrees(phi)) - side  # <= 0 inside the head sector
-    w = 1 - _smoothstep(dphi / blend_deg)
     in_head = dphi <= 0
 
     # lift: head points must clear the new finger circle: |q + L h| >= r1
@@ -420,11 +419,21 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=20.0, hole=None, head_deg=Non
     need = np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp] if hp.any() else np.array([dr])
     lift = float(max(dr, need.max()))
 
-    # rigid target in polar coordinates
-    xr, yr = qh + lift, qs
-    phi_r, r_r = np.arctan2(yr, xr), np.hypot(xr, yr)
-    phi_n = w * phi_r + (1 - w) * phi
-    r_n = np.maximum(w * r_r + (1 - w) * (r + dr), np.where(w > 0, r1, -np.inf))
+    # Shank: keep the height above the bore (r -> r + dr) and spread the angles evenly between the
+    # bottom and the head's new attachment angle (where its bore corner lands after the lift).
+    # Blend: at the sector boundary, a point at height t above the bore must land exactly where the
+    # rigid head puts it; that mismatch (angle and radius, a function of t) decays to zero over
+    # blend_deg with a smoothstep. Nothing of the rigid motion is extrapolated into the shank.
+    ph = np.radians(side)
+    ph_new = np.arctan2(r0 * np.sin(ph), r0 * np.cos(ph) + lift)
+    k = (np.pi - ph_new) / (np.pi - ph)
+    t = r - r0
+    bx, by = (r0 + t) * np.cos(ph) + lift, (r0 + t) * np.sin(ph)
+    d_ang = np.arctan2(by, bx) - ph_new
+    d_rad = np.hypot(bx, by) - (r1 + t)
+    g = 1 - _smoothstep(dphi / blend_deg)
+    phi_n = np.sign(phi) * (ph_new + (np.abs(phi) - ph) * k + g * d_ang)
+    r_n = np.maximum(r + dr + g * d_rad, r1)
     out = hole.center + np.outer(z, a) + np.outer(r_n * np.cos(phi_n), h) + np.outer(r_n * np.sin(phi_n), s)
     out[in_head] = V[in_head] + lift * h  # exact rigid translation
     res = trimesh.Trimesh(out, np.asarray(ring_mesh.faces), process=False)
