@@ -1,0 +1,204 @@
+{
+ "piece": "CB01",
+ "category": "ring",
+ "faces": 466948,
+ "id_mm": 15.71,
+ "us": 5.02,
+ "family": "open",
+ "gap_deg": 12.0,
+ "overlap_deg": 196.0,
+ "sectors": [
+  [
+   290.0,
+   148.0
+  ]
+ ],
+ "section_t": 2.567,
+ "gap_mm": 2.524720653511333,
+ "manifold_in": true,
+ "bodies_in": 1,
+ "aspect": 1.0,
+ "cast_in": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "fail_reasons": {},
+  "seconds": 17.4
+ },
+ "sizes": [
+  {
+   "size": "US 5",
+   "target": 15.694,
+   "measured": 15.6923,
+   "err": -0.0017,
+   "family": "open",
+   "mode": "offset",
+   "rigid_vertices": 158347,
+   "rigid_err_mm": 8.413408858487514e-16,
+   "lifts": [
+    -0.008
+   ],
+   "gap_before": 2.524720653511333,
+   "gap_after": 2.524720653511333,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     15.694,
+     15.6923
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 16.9
+   },
+   "seconds": 29.0
+  },
+  {
+   "size": "US 7",
+   "target": 17.3196,
+   "measured": 17.3164,
+   "err": -0.0032,
+   "family": "open",
+   "mode": "offset",
+   "rigid_vertices": 158347,
+   "rigid_err_mm": 2.498001805406602e-16,
+   "lifts": [
+    1.104
+   ],
+   "gap_before": 2.524720653511333,
+   "gap_after": 2.524720653511333,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     17.3196,
+     17.6776
+    ],
+    [
+     16.9616,
+     17.3266
+    ],
+    [
+     16.9545,
+     17.3164
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 17.0
+   },
+   "seconds": 37.2
+  },
+  {
+   "size": "US 9",
+   "target": 18.9452,
+   "measured": 18.9446,
+   "err": -0.0006,
+   "family": "open",
+   "mode": "offset",
+   "rigid_vertices": 158347,
+   "rigid_err_mm": 8.881784197001252e-16,
+   "lifts": [
+    2.911
+   ],
+   "gap_before": 2.524720653511333,
+   "gap_after": 2.5247206535113333,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     18.9452,
+     19.1994
+    ],
+    [
+     18.691,
+     18.9595
+    ],
+    [
+     18.6758,
+     18.9446
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 18.5
+   },
+   "seconds": 40.0
+  },
+  {
+   "size": "US 12",
+   "target": 21.3836,
+   "measured": 21.3885,
+   "err": 0.0049,
+   "family": "open",
+   "mode": "offset",
+   "rigid_vertices": 158347,
+   "rigid_err_mm": 8.881784197001252e-16,
+   "lifts": [
+    4.976
+   ],
+   "gap_before": 2.524720653511333,
+   "gap_after": 2.524720653511333,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     21.3836,
+     21.5327
+    ],
+    [
+     21.2345,
+     21.3885
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 23.8
+   },
+   "seconds": 42.0
+  }
+ ],
+ "seconds": 173.9
+}
