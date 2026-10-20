@@ -1,0 +1,65 @@
+{
+ "note": "Recorded vision-judge scores (engine/judge.py RUBRIC v2, 0-4 per criterion) for the lattice/filigree pieces AFTER the issue #73 fix chain (engine/lattice.py enforce_gauges → pad_thin → bridge_bodies → widen_necks). Judge: the Claude session gap-lattice (ledger #35), scoring each calibrated judge sheet (reference photo = the bench-complex-v1 Tripo input, vs point-splat renders of the FIXED mesh: photo-matched view + 4 standard views), with the before/after compare sheet beside it. The engine verdict is judge.rubric_verdict(scores). H7 is not judged against its photo here: the photo is in the sealed blind-holdout release, which this session did not open; its form check is the before/after compare sheet and the Chamfer distance to the pre-fix mesh in analysis/LATTICE_CASTABLE.md.",
+ "judgments": {
+  "CB11": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 2,
+   "details": 2,
+   "extraneous_geometry": false,
+   "verdict": "partial",
+   "reason": "Same openwork lattice oval on a split shank as before the fix, now with even bars (outline class 0.61) and every cell still open; the lattice reads cleaner. Still PARTIAL for the same reasons as the benchmark: the bombé dome is flatter than the photo and the bright-cut facets are not modelled. Gauge enforcement neither helps nor hurts those; they need the envelope regeneration (issue #73 item 3) and bright-cut detail (#76).",
+   "judge": "claude-session (gap-lattice)"
+  },
+  "CB02": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "Two-turn Serpenti coil with tapering tiles and open tile backs, unchanged to the eye: the inner spine that feeds the tiles runs along the skeleton inside them and only fills the necks between tiles, which stay as grooves. Pavé is still a dot texture (stone_layout 2, gap #67), as before.",
+   "judge": "claude-session (gap-lattice)"
+  },
+  "CB18": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 2,
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "Two chandeliers of interlocking circles, as before; circles now at the 0.60 outline gauge (were 0.45-0.59), no visible change in the openwork. The omega clip is still absent and a few circles short, as in the benchmark.",
+   "judge": "claude-session (gap-lattice)"
+  },
+  "CB03": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "Hedgehog pyramid array on the bombé with the bypass, unchanged (the fix added 8 short outline wires, 2.8 mm in all). Face pavé still melted, as before.",
+   "judge": "claude-session (gap-lattice)"
+  },
+  "CB09": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "extraneous_geometry": false,
+   "verdict": "partial",
+   "reason": "Lotus with pavé petals, the right leaf and the segmented two-finger shank, unchanged to the eye (89 short outline wires raised petal rims and shank seams to 0.62). Still PARTIAL for the benchmark's reasons: the lower-left leaf is lost, the back petal layer is flat plates, pavé is dots. The stacked petal layers are issue #73 item 4, not a gauge fix.",
+   "judge": "claude-session (gap-lattice)"
+  }
+ }
+}

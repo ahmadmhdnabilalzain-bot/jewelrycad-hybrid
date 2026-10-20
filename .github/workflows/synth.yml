@@ -97,6 +97,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # the branch may have moved during the run: put the report on its current tip, not on the run's commit
+          mkdir -p /tmp/report && cp -r analysis/SYNTH_RESULTS.md analysis/COVERAGE.md analysis/synth /tmp/report/
+          git fetch --depth=1 origin "$GITHUB_REF_NAME"
+          git checkout -f FETCH_HEAD
+          cp -r /tmp/report/SYNTH_RESULTS.md /tmp/report/COVERAGE.md /tmp/report/synth analysis/
           git add analysis/SYNTH_RESULTS.md analysis/COVERAGE.md analysis/synth
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "synth: per-block results and coverage map (workflow run $GITHUB_RUN_ID)"
