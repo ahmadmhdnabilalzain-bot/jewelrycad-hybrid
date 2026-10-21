@@ -10,6 +10,8 @@ into bumps at a known pitch, the way Tripo returns it.
 4. match(): a pavé group takes the fields; a centre takes the largest dome.
 5. Photo path: a rendered photo of the melted cap (bright specks only where the pavé is) is matched back to
    the mesh, and the sparkle confirms the cap.
+6. Pre-hollow: the 2 mm shell's pavé needs none (its open back reaches the inside); on the solid sphere every
+   melted top sits over ~12 mm of metal, so complex_seats.deep_share calls for one.
 
     uv run python engine/test_seat_detect.py
 """
@@ -94,6 +96,11 @@ def main():
             ok &= check(row["measured"]["ok"], f"measured seat checks pass {row['measured']['problems']}")
             ok &= check(out.report["watertight"] and out.report["bodies"] == 1, "one watertight body")
             ok &= check(len(out.gems) == meas["stones"], "a gem per seat")
+            # 6: pre-hollow only where the pavé sits over more metal than an open back reaches
+            ok &= check(out.report["prehollow"] is None, "shell: no pre-hollow")
+            reach = complex_seats.sp.SURFACE_RULES["back_max"] + 0.33 * want + 0.8
+            share = complex_seats.deep_share(melted_sphere(R, pitch, wall=0), det, reach)
+            ok &= check(share >= complex_seats.PREHOLLOW["deep_share"], f"solid: deep share {share:.2f}")
             # 5: photo path
             ok &= photo_check(m, det)
     smooth = melted_sphere(6.0, None)

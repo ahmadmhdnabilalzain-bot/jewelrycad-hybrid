@@ -84,6 +84,72 @@ def edge_margin(d, spec):
     return d / 2 + min(hi, max(lo, sp.SURFACE_RULES["bead_ratio"] * d)) / 2
 
 
+PREHOLLOW = {
+    "wall_over": 0.4,     # wall under the visible faces = seat depth + skin + this (the cavity under each seat)
+    "deep_share": 0.5,    # pre-hollow when this share of the pavé sits over more metal than the open back reaches
+    "probe": 160,         # melted stone tops probed for that share
+}
+
+
+def deep_share(mesh, det, reach: float) -> float:
+    """Share of the detected melted stone tops (pavé fields) with more than `reach` mm of metal under them along
+    the surface normal: a solid sculpted head (CB16's panther: 17–20 mm) that no open back under a seat reaches."""
+    pts = np.concatenate([det.fields[i].peaks for g in det.groups if g.get("found") == "pave_fields"
+                          for i in g.get("fields", [])] or [np.zeros((0, 3))])
+    if not len(pts):
+        return 0.0
+    pts = pts[np.linspace(0, len(pts) - 1, min(len(pts), PREHOLLOW["probe"])).astype(int)]
+    _c, _d, tri = trimesh.proximity.closest_point(mesh, pts)
+    n = mesh.face_normals[tri]
+    o = pts - 0.05 * n
+    locs, ri, _t = mesh.ray.intersects_location(o, -n, multiple_hits=True)
+    first = np.full(len(pts), np.inf)
+    for (q, i) in zip(locs, ri):
+        t = float((q - o[i]) @ -n[i])
+        if t > 0.1:
+            first[i] = min(first[i], t)
+    return float(np.mean(first > reach))
+
+
+def _remap_fields(det, old: trimesh.Trimesh, new: trimesh.Trimesh):
+    """det with each field's face mask moved to `new` (open_back keeps the visible triangles: a new face takes
+    the label of the old face whose centre it shares, within 10 µm)."""
+    import copy
+    out = copy.copy(det)
+    tree = cKDTree(old.triangles_center)
+    dist, j = tree.query(new.triangles_center)
+    same = dist < 0.01
+    out.fields = []
+    for f in det.fields:
+        g = copy.copy(f)
+        g.face_mask = same & f.face_mask[j]
+        out.fields.append(g)
+    return out
+
+
+def prehollow(mesh, det, spec, karat: int, d: float, skin: float):
+    """A solid figure (no finger bore) whose pavé sits over more metal than an open back reaches is hollowed from
+    its concealed side first, as designers build pavé panther heads (lighten.open_back, GROUP_figurative §4.5:
+    open back channel, rails): a wall of seat depth + skin + PREHOLLOW['wall_over'] stays under every visible
+    face, so each seat's cavity opens into the channel. Returns (mesh, det, report) or None."""
+    import judge
+    import lighten as LG
+    if ring_bore(mesh) is not None:
+        return None
+    pose = ((getattr(det, "report", None) or {}).get("label") or {}).get("pose")
+    back = -judge.view_rotation(pose["azim"], pose["elev"], pose.get("roll", 0.0))[2] if pose else None
+    sd = sp.SURFACE_RULES["seat_depth_ratio_ai"] * d
+    wall = sd + skin + PREHOLLOW["wall_over"]
+    cat = spec.piece.category if spec is not None else None
+    F = LG.prepare(mesh, cat, back=back)
+    r = LG.lighten(F, "open_back", karat=f"{karat}k", version="recommended", wall=wall)
+    rep = {"wall_mm": round(wall, 3), "saved_frac": round(r.saved_frac, 3), "checks": r.checks}
+    if r.checks.get("fallback") or r.saved_frac < 0.02:
+        return None
+    new = LG.to_trimesh(r.manifold)
+    return new, _remap_fields(det, mesh, new), rep
+
+
 def hidden_exit(mesh, det=None):
     """f(points) -> bool: where a cavity under the pavé may open. A ring: on the finger side (within the bore
     radius + 1.5 mm of its axis). Other pieces: the back, the far 45 % of the piece from the photo's camera.
@@ -522,6 +588,17 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     t0 = time.time()
     settings, rows, gem_specs = [], [], []
     photo_mm = photo_mm or {}
+    hollow = None
+    pave_d = [g["width_mm"] for g in det.groups if g.get("found") == "pave_fields" and g.get("width_mm")]
+    if pave_d:
+        reach = sp.SURFACE_RULES["back_max"] + sp.SURFACE_RULES["seat_depth_ratio_ai"] * max(pave_d) + skin
+        share = deep_share(mesh, det, reach)
+        if share >= PREHOLLOW["deep_share"]:
+            ph = prehollow(mesh, det, spec, karat, max(pave_d), skin)
+            hollow = {"deep_share": round(share, 3), **(ph[2] if ph else {"applied": False})}
+            if ph:
+                mesh, det = ph[0], ph[1]
+                hollow["applied"] = True
     exit_ok = hidden_exit(mesh, det)
     bore = ring_bore(mesh)
     for g in det.groups:
@@ -644,6 +721,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                "problems": [p for m in ms for p in m["problems"]]}
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
-           "bodies_in": n_in, "closed_back_fields": closed_back,
+           "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow,
            "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
     return Built(metal, settings, gems, rows, rep)
