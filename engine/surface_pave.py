@@ -786,7 +786,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
-                 fill_sizes=None, conform: bool = True) -> Setting:
+                 fill_sizes=None, conform: bool = True, max_stones: int | None = None,
+                 nearest=None) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -798,7 +799,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     fill_sizes: smaller calibrated sizes for the curvature gaps. None → the calibrated melee
     from 0.8 × D up to D (seats.MELEE_MM); () → one size only.
     conform: skin and clearance as shells that follow S over the whole region (region_shell);
-    False, or a patch that is not a clean manifold, uses per-stone cells (flat discs)."""
+    False, or a patch that is not a clean manifold, uses per-stone cells (flat discs).
+    max_stones: keep at most this many stones, the ones nearest `nearest` (default: the packing seed), so a
+    covering field stops at its stone count where it should (the head first, not wherever the gap fill reached)."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -832,6 +835,11 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     if fill and len(fill_sizes):
         P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
                                          mg - D / 2)
+    if max_stones is not None and len(P) > max_stones:
+        ref = P[0] if nearest is None else np.asarray(nearest, float)
+        near = np.sort(np.argsort(np.linalg.norm(P - ref, axis=1), kind="stable")[:max(0, int(max_stones))])
+        n_lattice, n_main = int(np.sum(near < n_lattice)), int(np.sum(near < n_main))
+        P, N, Dirs, sizes = P[near], N[near], Dirs[near], sizes[near]
     n_total = len(P)
     N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D))
     Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)

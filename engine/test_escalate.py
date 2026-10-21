@@ -108,7 +108,7 @@ def test_pave_cover_budget():
     paved = [r for r in rep['groups'] if r.get('stones')]
     rest = [r for r in rep['groups'] if r.get('skipped') == 'stone count placed']
     n_st = sum(len(st.stones) for st in settings)
-    assert 50 <= n_st < 213 and 0 < len(paved) < 8 and rest, (n_st, rep['groups'])
+    assert n_st == 50 and 0 < len(paved) < 8 and rest, (n_st, rep['groups'])   # gap fill counts: no overshoot
     d = [np.linalg.norm(np.array(r['seed']) - apex) for r in paved + rest]
     assert d[:len(paved)] == sorted(d[:len(paved)]) and max(d[:len(paved)]) <= min(d[len(paved):]) + 1e-6, d
     pos = np.array([f[:3, 3] for st in settings for _, f, _ in st.stones])

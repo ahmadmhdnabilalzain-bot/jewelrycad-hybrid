@@ -181,6 +181,8 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
             kw = {'back': 'keep', 'margin': d / 2 + COVER_EDGE_MARGIN_MM} if cover else {}
+            if cover and want:  # gap fill and smaller melee count too: the head-nearest stones, up to the count
+                kw |= {'max_stones': want - placed, 'nearest': apex}
             st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)
             settings.append(st)
             placed += len(st.stones)
