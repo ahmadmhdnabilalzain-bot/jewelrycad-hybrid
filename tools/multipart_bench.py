@@ -232,6 +232,9 @@ def sculpted_part(cid, work, pr, log):
     if seg.get('mirror_complete'):  # the sculpt stopped at a symmetry line: complete it (PT.mirror_complete)
         head, mc = PT.mirror_complete(head)
         log['mirror_complete'] = mc
+    if seg.get('tilt_deg'):  # Tripo laid the figure back (CB17: the face looked up): turn it about X to the front
+        head = head.rotate([float(seg['tilt_deg']), 0.0, 0.0])
+        log['tilt_deg'] = seg['tilt_deg']
     sc = seg['scale']
     head, k = PT.scale_to(head, sc['mm'], sc['axis'])
     log['scale'] = round(k, 4)
