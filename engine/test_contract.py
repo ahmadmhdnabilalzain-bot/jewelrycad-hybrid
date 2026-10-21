@@ -147,6 +147,7 @@ def fake_guard(status):
               max_tripo_calls=3, **kw):
         assert Path(photo).exists() and size == {"id_mm": 17.83} and karat == 21, (photo, size, karat)
         assert weight_version == "lightest" and stone_type == "moissanite" and max_tripo_calls == 0
+        assert kw.get("design") == "design", kw  # deliverables are design_*, never named after the download
         adir = Path(job_dir) / "attempts" / "00"
         adir.mkdir(parents=True, exist_ok=True)
         rep = {"steps": []}

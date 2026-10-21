@@ -64,7 +64,7 @@ Run [39546364593](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/a
 | Stage | Wall time | Callbacks (all with the bearer secret accepted) | Terminal | Files |
 |---|---|---|---|---|
 | analyze | **3.6 s** from the first callback to the terminal one; 7 s for the whole `contract.py` process (interpreter start, photo download, gate, reading, stone policy, weights); 37 s for the runner job including checkout and `uv sync` (11 s) | 4: `running` "Checking your photo" 0.1 → "Reading your design" 0.4 → "Choosing the stone holders" 0.7 → `done` (8,445 B) | `done` | none (the stage has none) |
-| build | pending | pending | pending | pending |
+| build | **12.3 min** (739 s) from the first callback to the terminal one, on 16 cores; the guarded job delivered on attempt 0 | 15: "Starting your design" → "Reading your design" → "Building the 3D model" → "Cleaning up the 3D model" → "Balancing both sides" → "Fitting the band to your size" → "Adding stone holders" → "Finishing the setting" → "Optimising the gold weight" → "Checking that it casts cleanly in gold" → "Rendering photos of your design" → "Comparing the design with your photo" → "Uploading your renders and files" → `done` (2,393 B) | `done`, `checks.castable` true | 11 assets on the release `job-dev-build-rg154`, linked by API asset URL: render_01–08.png (0.57–1.02 MB each, 6.6 MB in all), metal STL 24.95 MB, 3DM 16.23 MB, spec sheet PDF 0.62 MB |
 
 **analyze, rg154** (US 7, 18k): the result reads *"A rose gold ring (motif) with one round centre stone in a prong
 setting and 11 round accent stones in a pave setting."*
@@ -73,3 +73,14 @@ setting and 11 round accent stones in a pave setting."*
   place, with per-stone holders (centre 2.1 mm, 4 prongs of 0.6 mm; accents 1.15 mm, 3 prongs of 0.53 mm).
 - Analyze is well inside the 1 min target. On a cold 2-core runner the job's start (checkout, `uv sync`) is most of
   what the customer waits for.
+
+**build, rg154** (US 7, 18k, recommended, CZ, cached gate mesh, 0 Tripo credits):
+- The longest steps were repair → symmetry (106 s) and symmetry → shank (328 s), then castability (160 s).
+- `weights`: 18k 2.07 g, 21k 2.28 g, 22k 2.38 g, 14k 1.75 g. Recommended and lightest are equal: rg154 is a thin
+  openwork band (`weight.construction_class` "light"), so there is nothing to scoop out.
+- The deliverables were named `photo_*` on this run, after the downloaded file. They are now `design_*`, as in the
+  contract example (`design_metal.stl`), and the self-check asserts it.
+- Each callback was accepted with the bearer secret. No callback needed a retry.
+
+**After merge:** a `workflow_dispatch` of `engine.yml` from the app (`ENGINE_MODE=github`) runs the `stage` job with
+the same CLI. The `dev` job stays for branch runs.

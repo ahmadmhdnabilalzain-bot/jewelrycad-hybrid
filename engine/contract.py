@@ -443,8 +443,8 @@ def stage_build(photo: Path, params: dict, cb: Callbacks, work: Path, *, publish
     guard = guard or Rt.guarded_job
     karat = karat_of(params)
     size = size_of(params)  # a length or no size goes through as is: the non-ring job path is #208 (PR #216);
-    kw = {}                 # until it merges, run_job refuses it, the guarded job escalates, and the app hears
-                            # `finalizing` (ledger #50), never a failure
+    kw = {'design': 'design'}  # until it merges, run_job refuses it, the guarded job escalates, and the app hears
+                               # `finalizing` (ledger #50), never a failure. Files: design_*.stl/.3dm/_spec.pdf
     hit = recorded(photo, params)
     if hit:  # development: the recorded reading of the customer's photo (launch: the Anthropic reader in run_job)
         kw.update(spec_key=hit[0], understand_provider=_module('understand').RecordedProvider(hit[1]))
@@ -454,7 +454,7 @@ def stage_build(photo: Path, params: dict, cb: Callbacks, work: Path, *, publish
     var = params.get('variation') or None
     if var and var.get('image_url'):  # re-enter at image-to-3D with the chosen variation's image
         tripo_photo = download(var['image_url'], work / 'input' / safe_name(f"variation_{var.get('id', 'v')}.png"))
-        kw['design'] = safe_name(f"{photo.stem}_{var.get('id', 'v')}")
+        kw['design'] = safe_name(f"design_{var.get('id', 'v')}")
     glb = download(params['glb_url'], work / 'input' / 'reuse.glb') if params.get('glb_url') else None
     if vision is None:
         J = _module('judge')
