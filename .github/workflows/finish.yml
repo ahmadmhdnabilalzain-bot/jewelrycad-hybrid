@@ -23,7 +23,7 @@ defaults:
 
 jobs:
   plan:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     outputs:
       calibrate: ${{ steps.p.outputs.calibrate }}
       verify: ${{ steps.p.outputs.verify }}
@@ -44,7 +44,7 @@ jobs:
   calibrate:
     needs: plan
     if: needs.plan.outputs.calibrate == 'true'
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -98,7 +98,7 @@ jobs:
   verify:
     needs: plan
     if: needs.plan.outputs.verify == 'true'
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -147,7 +147,7 @@ jobs:
   publish:
     needs: [plan, calibrate, verify]
     if: always()
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

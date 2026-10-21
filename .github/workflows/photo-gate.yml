@@ -27,7 +27,7 @@ defaults:
 
 jobs:
   shard:
-    runs-on: ubicloud-standard-4-ubuntu-2204
+    runs-on: namespace-profile-jc-4
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -68,7 +68,7 @@ jobs:
   report:
     needs: shard
     if: always()
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

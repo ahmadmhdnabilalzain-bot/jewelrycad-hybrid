@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   self-checks:
-    runs-on: ubicloud-standard-4-ubuntu-2204
+    runs-on: namespace-profile-jc-4
     # the offline suite reached 15-18 min on 2 cores (2026-10-20, 20 cancelled PR #110), then 28+ min that
     # evening, so 30 cancelled PRs #163 and others one test before the end; 4 cores and 45 min left headroom
     # until 2026-10-21, when the suite passed in 43 min and then ran 45+ (PR #213 cancelled in test_surface_pave)
@@ -37,7 +37,7 @@ jobs:
   # The web app (web/): lint, typecheck, then Playwright smoke tests against a production build with the
   # mock engine and mock payments (no secrets needed).
   web:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     defaults:
       run:
