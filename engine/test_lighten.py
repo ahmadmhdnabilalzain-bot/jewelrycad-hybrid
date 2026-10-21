@@ -174,6 +174,31 @@ def test_sealed_void_detected():
     assert not L.castability_regression(v, v)  # an input that already fails the same check is not
 
 
+def test_deep_slab_mouth_square():
+    """#251: a deep AI-style slab (H5's butterfly is 16 mm deep). The recommended scoop's opening used to round the
+    cavity rim at the back face and leave a 0.1 mm knife-edge fillet all around the mouth, which castability FAILs
+    as a web on H5, so the recommended version fell back to the solid metal. The mouth is now square."""
+    slab = m3d.Manifold.cube([20, 16, 10]).translate([-10, -8, -5]) + \
+        m3d.Manifold.sphere(5.0, 64).scale([1, 1, 0.3]).translate([0, 0, 5])
+    f = L.prepare(slab, "pendant", pitch=PITCH)
+    assert f.frame.axis[2] < -0.95, f.frame.axis  # the flat back faces −z
+    r = L.lighten(f, "open_back", "18k", "recommended")
+    assert r.checks["passed"] and r.saved_frac > 0.5, r.summary()
+    v = L.castability_verdict(r.manifold, None, "18k")
+    assert v["checks"]["thickness"] == "pass" and v["checks"]["print"] == "pass", v  # before: warn, rim 0.11 mm
+    # the cavity walls run straight out to the back face: the mouth, 0.15 mm inside the face, is as wide as the
+    # channel at mid-depth (an opening-rounded rim narrows it and leaves the knife edge)
+    tm = L.to_trimesh(r.manifold)
+
+    def channel_width(z):
+        loops = sorted(tm.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).discrete, key=lambda e: -np.ptp(e[:, 0]))
+        assert len(loops) == 2, (z, len(loops))  # the outline and the cavity
+        return float(np.ptp(loops[1][:, 0]))
+    mouth, mid = channel_width(-4.85), channel_width(-2.0)
+    assert mouth >= mid - 0.1, (mouth, mid)
+    print(f"deep slab: recommended saves {100 * r.saved_frac:.0f} %, mouth {mouth:.2f} / mid {mid:.2f} mm, castability {v['verdict']}")
+
+
 def test_versions_castability():
     """versions(): both deliverables go through engine/castability.py and never regress; no new windows on a
     closed design."""
@@ -225,6 +250,7 @@ if __name__ == "__main__":
     test_signet()
     test_thin_band_stays_solid()
     test_pendant_open_back()
+    test_deep_slab_mouth_square()
     test_pendant_openwork_back()
     test_link_hollow_vented()
     test_versions_castability()
