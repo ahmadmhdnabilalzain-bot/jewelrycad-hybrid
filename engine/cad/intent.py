@@ -518,7 +518,6 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
         pav, crown = PAVILION.get(g.shape, 0.44) * W, CROWN.get(g.shape, 0.15) * W
         girdle_min = bandinfo["tt"] * 0.5 + culet + pav  # culet clears the finger and the shank top
         girdle = girdle_min + lift
-        table_z = r0 + girdle + crown
         setting = g.setting
         over = 0.8 if setting == "prong" else 0.5
         top = girdle + crown + (0.6 if setting == "prong" else 0.0) if setting == "prong" else girdle + over
@@ -540,7 +539,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
             elements.append(Element(sname, "setting", "head.bezel", "heads", params, None, _surface("collet"),
                                     list(t.get("hidden", [])), dec))
         else:
-            n = g.prongs or (4 if g.shape in ("princess", "cushion", "emerald", "asscher", "radiant") else 4)
+            n = g.prongs or 4  # the reading counts claws; 4 is the solitaire default (taxonomy head.prong_4)
             pt = tmpl.get("prongs", {}) if tmpl else {}
             params = {"stone": [L, W], "shape": g.shape, "prongs": n,
                       "prong_style": "corner_v" if g.shape in ("princess", "asscher") else "round_claw",
