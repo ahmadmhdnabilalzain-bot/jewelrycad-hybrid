@@ -38,6 +38,8 @@ COVER_MIN_MM2 = 3.0             # a crease-bounded outward patch smaller than th
 COVER_OUTWARD_DEG = 60.0        # outward: face normal within this of the radial direction (away from the finger)
 COVER_FINGER_CLEAR_MM = 0.6     # the finger side stays plain (castability's concealed band: r < r_in + 0.6)
 COVER_CREASE_DEG = 35.0         # tiles split at the grooves between scales (grow_region's crease)
+COVER_SIZING_ARC_DEG = 60.0     # the bottom sizing segment stays plain solid metal (CONVENTIONS §2, lighten's arc):
+#                                 pavé through-holes there broke CB02's solid shank (0.39 mm against the 0.79 floor)
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
 ETA_PER_BLOCK_MIN = 120
@@ -91,10 +93,11 @@ def covers_piece(group) -> bool:
 
 
 def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER_CREASE_DEG):
-    """Face masks of the outward tiles of a ring in the canonical frame (finger axis Y): faces turned away from
-    the finger (within COVER_OUTWARD_DEG of radial), off the finger side, split at creases sharper than
-    `crease_deg` (the grooves between scales, a rim), each at least `min_area` mm2; largest first. Each tile keeps
-    surface_pave's polished rim at its border, as on a Serpenti scale or a pavedome tile."""
+    """Face masks of the outward tiles of a ring in the canonical frame (finger axis Y, head +Z): faces turned
+    away from the finger (within COVER_OUTWARD_DEG of radial), off the finger side and the bottom sizing arc,
+    split at creases sharper than `crease_deg` (the grooves between scales, a rim), each at least `min_area` mm2;
+    largest first. Each tile keeps surface_pave's polished rim at its border, as on a Serpenti scale or a
+    pavedome tile."""
     import scipy.sparse as sps
     from scipy.sparse.csgraph import connected_components
     c, n = mesh.triangles_center, mesh.face_normals
@@ -103,6 +106,7 @@ def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER
     u = rad / np.maximum(r, 1e-9)[:, None]
     r_in = finger_id / 2 if finger_id else float(np.percentile(r, 1))
     ok = (np.einsum('ij,ij->i', n, u) > math.cos(math.radians(COVER_OUTWARD_DEG))) & (r > r_in + COVER_FINGER_CLEAR_MM)
+    ok &= np.degrees(np.arctan2(np.abs(c[:, 0]), -c[:, 2])) > COVER_SIZING_ARC_DEG / 2   # 0° = shank bottom (head +Z)
     adj = mesh.face_adjacency
     a, b = adj[mesh.face_adjacency_angles < math.radians(crease_deg)].T
     keep = ok[a] & ok[b]
