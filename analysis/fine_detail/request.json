@@ -1,1 +1,1 @@
-{"stages": ["generate", "build"], "only": "CB13,CB14,CB08", "note": "run 7: CB13 word sectors + emblem from photo+relief; CB14 h over the panel (no flattening); CB08 halo flatten + bars at the AI's height"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 11 (#76 item 2): CB13 and Stark opt in to the cap band (second word within 0.8-1.0 x the anchor's; Stark FELL is 0.84 x WINTER on the designer file); CB13 spacing capped at 0.3 mm in the build too"}

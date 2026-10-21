@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { createJob, waitForStatus } from "./helpers";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { createJob, PNG, waitForStatus } from "./helpers";
 
 test("health reports mock engine and local storage", async ({ request }) => {
   const h = await (await request.get("/api/health")).json();
@@ -50,28 +50,95 @@ test("engine input URLs must be signed", async ({ request }) => {
   expect((await request.get(`/api/jobs/${job.id}/files/../job.json`)).status()).toBeGreaterThanOrEqual(400);
 });
 
-test("a build the engine could not verify becomes needs_attention: no files, no payment", async ({ request }) => {
+const AUTH = { Authorization: "Bearer test-callback-secret" };
+
+/** A job whose build the test drives by hand: the mock engine is out of the way once a finalizing report lands. */
+async function startBuild(request: APIRequestContext) {
   const job = await (await createJob(request)).json();
   await waitForStatus(request, job.id, "choose");
-  const building = await (
-    await request.post(`/api/jobs/${job.id}/choices`, { data: { karat: "18k", weight_version: "recommended", stone_type: "cz" } })
-  ).json();
+  const choose = await request.post(`/api/jobs/${job.id}/choices`, { data: { karat: "18k", weight_version: "recommended", stone_type: "cz" } });
+  return (await choose.json()) as { id: string; attempt: number };
+}
+
+test("a build the engine is still verifying is finalizing: no failure, no files, no payment, then review", async ({ request }) => {
+  const building = await startBuild(request);
   const res = await request.post("/api/engine/callback", {
     data: {
-      job_id: job.id, stage: "build", attempt: building.attempt, status: "needs_attention",
+      job_id: building.id, stage: "build", attempt: building.attempt, status: "finalizing",
+      message: "Your design is being finalized. Our engine is still perfecting and checking it.",
+      result: { finalizing: { eta_minutes: 240, attempts: 9 } },
+    },
+    headers: AUTH,
+  });
+  expect(await res.json()).toMatchObject({ ok: true, status: "finalizing" });
+  const j = await (await request.get(`/api/jobs/${building.id}`)).json();
+  expect(j.status).toBe("finalizing");
+  expect(j.error).toBeUndefined();
+  expect(j.stale).toBe(false);
+  expect(j.finalizing).toMatchObject({ eta_minutes: 240, attempts: 9 });
+  expect(j.finalizing.eta_at - Date.now()).toBeGreaterThan(230 * 60_000);
+  expect(j.build).toBeUndefined();
+  expect((await request.post(`/api/jobs/${building.id}/checkout`)).status()).toBe(409);
+  expect((await request.post(`/api/jobs/${building.id}/confirm`, { data: { mock: true } })).status()).toBe(409);
+  expect((await request.get(`/api/jobs/${building.id}/files/design_metal.stl`)).status()).toBeGreaterThanOrEqual(400);
+  expect((await request.post(`/api/jobs/${building.id}/retry`)).status()).toBe(409);
+  // the mock engine does not finish an escalated build on its own
+  await new Promise((r) => setTimeout(r, 2500));
+  expect((await (await request.get(`/api/jobs/${building.id}`)).json()).status).toBe("finalizing");
+
+  // later the escalation delivers verified files for the same attempt: the customer reviews as usual
+  const renders = Array.from({ length: 6 }, (_, i) => `render_0${i + 1}.png`);
+  const done = await request.post("/api/engine/callback", {
+    data: {
+      job_id: building.id, stage: "build", attempt: building.attempt, status: "done", step: "Done",
+      result: { renders, deliverables: { stl: "design_metal.stl" }, checks: { castable: true } },
+      files: [
+        ...renders.map((name) => ({ name, data_base64: PNG.toString("base64"), content_type: "image/png" })),
+        { name: "design_metal.stl", data_base64: Buffer.from("solid x\nendsolid x\n").toString("base64") },
+      ],
+    },
+    headers: AUTH,
+  });
+  expect(await done.json()).toMatchObject({ ok: true, status: "review" });
+  const review = await (await request.get(`/api/jobs/${building.id}`)).json();
+  expect(review.build.renders).toEqual(renders);
+  expect(review.finalizing).toBeUndefined();
+  expect((await request.get(`/api/jobs/${building.id}/files/design_metal.stl`)).status()).toBe(402);
+});
+
+test("a legacy needs_attention without photo: true is finalizing, never a failure", async ({ request }) => {
+  const building = await startBuild(request);
+  const res = await request.post("/api/engine/callback", {
+    data: {
+      job_id: building.id, stage: "build", attempt: building.attempt, status: "needs_attention",
       message: "We couldn't make this design to our quality standard automatically. You haven't been charged.",
       result: { needs_attention: { reasons: ["the 3D model didn't match your photo closely enough"], attempts: 4 } },
     },
-    headers: { Authorization: "Bearer test-callback-secret" },
+    headers: AUTH,
+  });
+  expect(await res.json()).toMatchObject({ ok: true, status: "finalizing" });
+  const j = await (await request.get(`/api/jobs/${building.id}`)).json();
+  expect(j.status).toBe("finalizing");
+  expect(j.error).toBeUndefined();
+  expect(j.attention).toBeUndefined();
+  expect(JSON.stringify(j)).not.toContain("couldn't");
+  expect(j.finalizing.eta_minutes).toBe(240);
+  expect((await request.post(`/api/jobs/${building.id}/checkout`)).status()).toBe(409);
+});
+
+test("a photo too poor to use asks for a clearer photo", async ({ request }) => {
+  const job = await (await createJob(request)).json();
+  const res = await request.post("/api/engine/callback", {
+    data: {
+      job_id: job.id, stage: "analyze", attempt: job.attempt, status: "needs_attention",
+      message: "Please upload a sharper photo of the piece. You haven't been charged.",
+      result: { needs_attention: { photo: true, reasons: ["a sharper photo, in focus"] } },
+    },
+    headers: AUTH,
   });
   expect(await res.json()).toMatchObject({ ok: true, status: "needs_attention" });
   const j = await (await request.get(`/api/jobs/${job.id}`)).json();
   expect(j.status).toBe("needs_attention");
-  expect(j.attention.reasons).toEqual(["the 3D model didn't match your photo closely enough"]);
-  expect(j.build).toBeUndefined();
+  expect(j.attention.reasons).toEqual(["a sharper photo, in focus"]);
   expect((await request.post(`/api/jobs/${job.id}/checkout`)).status()).toBe(409);
-  expect((await request.get(`/api/jobs/${job.id}/files/design_metal.stl`)).status()).toBeGreaterThanOrEqual(400);
-  // the mock engine finishing later is ignored: the job stays needs_attention
-  await new Promise((r) => setTimeout(r, 1500));
-  expect((await (await request.get(`/api/jobs/${job.id}`)).json()).status).toBe("needs_attention");
 });

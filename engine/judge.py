@@ -753,6 +753,139 @@ def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
     return FeatureMatch(verdict, round(sum(s.values()) / len(s), 4), s, notes)
 
 
+# Pavé seats on rings and sculpted (non-flat) pieces (#78 item 2). Point splats cannot show them, so they are
+# measured: the piece becomes a height field (rings: the outer radius over an unwrap around the bore; other pieces:
+# one field per ±PCA and ±model axis), the large-scale form is removed (a Gaussian of PIT_DETREND_MM, so a seat on a
+# slope or on a curved bar is still a closed pit), and every closed basin (grayscale hole filling) deeper than
+# PIT_DEPTH_MM is split at its separate minima. A seat cup or through-hole is such a pit; beads, prongs and the
+# plate between beads are not, since the plate drains to the field's edge. Openwork gaps, texture and engraving can
+# also form pits, so the measured count is a FLOOR check only: the judge vetoes a model with far fewer seats than
+# the stones read (`compare_pave_seats`), never one with more. Calibration: analysis/JUDGE_COMPLEX.md §8.
+PIT_PX_MM = 0.08  # height-field cell, as SEAT_PX_MM: a 0.4 mm seat hole (1 mm melee) is 5 cells across
+PIT_DETREND_MM = 1.0  # Gaussian sigma of the removed form: wider than a seat, narrower than a bar or a dome
+PIT_DEPTH_MM = 0.2  # a pit is at least this deep below its spill level (cups 0.3-0.6, through-holes 1-3)
+PIT_DYNAMIC_MM = 0.12  # two minima in one basin are two seats when each is this much deeper than their saddle
+PIT_D_RANGE_MM = (0.2, 10.0)  # equivalent diameter: a 0.2 mm hole (0.5 mm melee) to a large centre seat
+PIT_MAX_ELONG = 2.5  # major / minor axis: engraved lines, slits and gaps between tiles are longer
+PIT_MIN_SOLIDITY = 0.6  # area / convex-hull area: a bar seat between bead pairs is 0.66-0.78, an openwork gap less
+PAVE_SEAT_SETTINGS = ("pave", "channel", "flush")  # settings whose stones sit in a cut seat, not on prongs
+PAVE_SEAT_MIN_READ = 6  # the floor check needs at least this many seat-set stones read (pavé, not a 3-stone row)
+PAVE_SEAT_FLOOR = 1 / 3  # fewer than a third of the read stones measured → DIFFERENT; readers over-count big
+# fields by up to 2.7x (pavedome: 160 read, about 60 seats) and the check must survive that
+
+
+def _pit_fields(pts: np.ndarray) -> list[tuple[str, np.ndarray, np.ndarray, bool]]:
+    """(name, uv mm, height mm, wraps) per height field of a piece: a ring's outer radius unwrapped around its
+    bore (u = arc length at the outer surface, v = along the finger), or each of the 6 ±PCA directions and the 6
+    ±axes of the model's own frame for another piece. A face may lie along any PCA axis (a bar pendant's
+    longest-but-one axis is its face normal), and a bail tilts the PCA frame 22° off the face of a bar pendant
+    (synth C0004: 1 of 6 seats in the PCA fields, 5 in the model's +z), where engine-built models are posed."""
+    sub = pts[:: max(1, len(pts) // 120_000)]
+    bore = find_bore(sub)
+    if bore is not None and classify_bore(sub, bore) != "other":
+        z = bore["axis"] / np.linalg.norm(bore["axis"])
+        e1 = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(z, e1)
+        q = pts - bore["center"]
+        r = np.hypot(q @ e1, q @ e2)
+        u = (np.arctan2(q @ e2, q @ e1) + np.pi) * np.quantile(r, 0.9)
+        return [("ring", np.stack([u, q @ z], 1), r, True)]
+    c, vt = _pca_frame(pts)
+    out = []
+    for frame, q in (("pca", (pts - c) @ vt.T), ("world", pts - c)):
+        for k, ax in enumerate("xyz"):
+            uv = q[:, [i for i in range(3) if i != k]]
+            out += [(f"{frame}+{ax}", uv, q[:, k], False), (f"{frame}-{ax}", uv, -q[:, k], False)]
+    return out
+
+
+def _height_grid(uv: np.ndarray, h: np.ndarray, wrap: bool, px: float = PIT_PX_MM) -> np.ndarray:
+    """Top-most surface per cell (-inf where the field has no metal). Sampling gaps of one cell are filled from
+    their neighbours; real holes stay empty. A ring unwrap is rolled so its seam falls where the field is quietest,
+    never through a pavé field."""
+    ij = np.floor((uv - uv.min(0)) / px).astype(int)
+    H = np.full(ij.max(0) + 1, -np.inf)
+    np.maximum.at(H, (ij[:, 0], ij[:, 1]), h)
+    have = np.isfinite(H)
+    gap = ndimage.binary_closing(have, iterations=1) & ~have
+    H[gap] = ndimage.maximum_filter(H, size=3)[gap]
+    if wrap:
+        s = np.nan_to_num(np.nanstd(np.where(np.isfinite(H), H, np.nan), axis=1), nan=0.0)
+        H = np.roll(H, -int(np.argmin(ndimage.uniform_filter1d(s, 25, mode="wrap"))), axis=0)
+    return H
+
+
+def _pits(H: np.ndarray, wrap: bool, px: float = PIT_PX_MM) -> list[dict]:
+    """Closed pits of a height grid: [{d_mm, elong, depth_mm, solidity}], before the seat filters."""
+    from skimage.measure import regionprops
+    from skimage.morphology import h_maxima, reconstruction
+    from skimage.segmentation import watershed
+    f = np.isfinite(H)
+    if not f.any():
+        return []
+    s = PIT_DETREND_MM / px
+    mode = "wrap" if wrap else "constant"
+    trend = ndimage.gaussian_filter(np.where(f, H, 0.0), s, mode=mode) / np.maximum(
+        ndimage.gaussian_filter(f.astype(float), s, mode=mode), 1e-6)
+    G = np.where(f, H - trend, -np.inf)
+    G[~f] = G[f].min() - 0.5  # holes through the piece are the deepest level (a seat's through-hole)
+    G = np.pad(G, 1, constant_values=G.min())
+    seed = np.full_like(G, G.max())
+    seed[[0, -1], :] = G[[0, -1], :]
+    seed[:, [0, -1]] = G[:, [0, -1]]
+    depth = (reconstruction(seed, G, method="erosion") - G)[1:-1, 1:-1]  # filled basins minus the surface
+    region = depth > PIT_DEPTH_MM
+    markers, n = ndimage.label(h_maxima(depth, PIT_DYNAMIC_MM) & region)
+    if n == 0:
+        return []
+    seg = watershed(-depth, markers, mask=region)
+    out = []
+    for rp in regionprops(seg, intensity_image=depth):
+        out.append({"d_mm": round(2 * math.sqrt(rp.area * px * px / math.pi), 3),
+                    "elong": round(rp.axis_major_length / max(rp.axis_minor_length, 1.0), 3),
+                    "depth_mm": round(float(rp.intensity_max), 3), "solidity": round(float(rp.solidity), 3)})
+    return out
+
+
+def _is_seat_pit(p: dict) -> bool:
+    return (PIT_D_RANGE_MM[0] <= p["d_mm"] <= PIT_D_RANGE_MM[1] and p["elong"] <= PIT_MAX_ELONG
+            and p["solidity"] >= PIT_MIN_SOLIDITY and p["depth_mm"] >= PIT_DEPTH_MM)
+
+
+def pave_seat_layout(pts: np.ndarray, px: float = PIT_PX_MM) -> dict:
+    """Seat-like pits on any piece, rings and sculpted surfaces included (mm points, e.g. SEAT_POINTS samples).
+    count = the most seat pits seen in one field (a seat faces one way; the other fields see its back or its
+    through-hole). Synth: 53/53 pavé, halo, channel and bar models reach their true count (99/99 signet pavé, 6/6
+    bar rows); designer rings: rg154 16 (14 stones in the STL), rg168 13 (11), rg173 8 (8), pavedome 69 (about 57
+    holes) (analysis/JUDGE_COMPLEX.md §8)."""
+    ext = np.ptp(pts, axis=0).max()
+    if not MM_SPAN_RANGE[0] <= ext <= MM_SPAN_RANGE[1]:
+        return {"applicable": False, "count": 0, "fields": {}}
+    fields = {}
+    for name, uv, h, wrap in _pit_fields(pts):
+        fields[name] = sum(_is_seat_pit(p) for p in _pits(_height_grid(uv, h, wrap, px), wrap, px))
+    best = max(fields, key=fields.get)
+    return {"applicable": True, "count": fields[best], "field": best, "fields": fields}
+
+
+def compare_pave_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
+    """Floor check of the seats measured on the candidate (`pave_seat_layout`) against the seat-set stones read
+    from the photo (PAVE_SEAT_SETTINGS). None unless at least PAVE_SEAT_MIN_READ such stones are read. MATCH when
+    the seats reach the read count within the PLAN tolerance (more is fine: other pits count too), DIFFERENT when
+    fewer than PAVE_SEAT_FLOOR of them are there (a pavé surface without cut seats: AI bumps, a missed field),
+    else PARTIAL."""
+    want = sum(int(g.get("count") or 0) for g in stones if str(g.get("setting", "")).lower() in PAVE_SEAT_SETTINGS)
+    if not seats.get("applicable") or want < PAVE_SEAT_MIN_READ:
+        return None
+    got = int(seats["count"])
+    s = {"pave_seats": 1.0 if got >= want or _count_score(got, want) == 1.0 else
+         0.0 if got < PAVE_SEAT_FLOOR * want else 0.5}
+    verdict = {1.0: MATCH, 0.5: PARTIAL, 0.0: DIFFERENT}[s["pave_seats"]]
+    return FeatureMatch(verdict, s["pave_seats"], s, [f"{got} seat pits measured ({seats.get('field')}) vs {want} "
+                                                      f"seat-set stones read"])
+
+
 def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: int = 384, metal: str = "yellow",
                   copies: int = 3) -> tuple[Image.Image, list]:
     """Judge-sheet panels for a laid-flat piece (#96), from canonical points (+z up, so the top view looks down
@@ -1198,7 +1331,8 @@ class DesignVerdict:
 
 def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMatch | None = None,
                        spec: FeatureMatch | None = None, silhouette: dict | None = None,
-                       seats: FeatureMatch | None = None, laid_flat: bool | None = None) -> DesignVerdict:
+                       seats: FeatureMatch | None = None, laid_flat: bool | None = None,
+                       pave_seats: FeatureMatch | None = None) -> DesignVerdict:
     """Combine the available signals.
     - With vision: the rubric decides (it is the only signal calibrated on photo-vs-model pairs). On a laid-flat
       multi-part piece (`laid_flat`, or a judgment scored per part) a vision MATCH needs a geometry signal to
@@ -1209,13 +1343,15 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
     - Vetoes: a piece-type mismatch makes it DIFFERENT; a DIFFERENT feature signal caps a MATCH at PARTIAL.
     The seat signal counts only on laid-flat pieces, where it is validated (3/3 bracelets); on one-piece work it is
     recorded but ignored, since openwork openings read as seats (a pierced key pendant). The silhouette score
-    never decides."""
+    never decides.
+    - `pave_seats` (#78, `compare_pave_seats`) is a floor check for any piece: seat pits measured vs the pavé
+      stones read. Its DIFFERENT (far fewer seats than stones) caps a MATCH at PARTIAL, with or without vision."""
     sig, rules = {}, []
     if vision is not None:
         sig["vision"] = {"verdict": rubric_verdict(vision), "weighted": round(vision.weighted, 3),
                          "scores": vision.scores, "provider": vision.provider,
                          "extraneous_geometry": vision.extraneous_geometry, "gates": vision.gates}
-    for name, x in (("geometry", geometry), ("spec", spec), ("seats", seats)):
+    for name, x in (("geometry", geometry), ("spec", spec), ("seats", seats), ("pave_seats", pave_seats)):
         if x is not None:
             sig[name] = asdict(x)
     if silhouette is not None:
@@ -1224,7 +1360,7 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
     if seats is not None and not multi:
         sig["seats"]["ignored"] = "not a laid-flat piece"
         seats = None
-    feats = [x for x in (geometry, spec, seats) if x is not None]
+    feats = [x for x in (geometry, spec, seats, pave_seats) if x is not None]
     if vision is None and not feats:
         raise ValueError("no signal to judge with")
     rank = {MATCH: 2, PARTIAL: 1, DIFFERENT: 0}

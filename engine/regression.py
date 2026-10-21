@@ -1,6 +1,6 @@
 """The learning loop (founder ledger #49): every hard customer job becomes a regression test.
 
-A job that needed a retry, or ended `needs_attention`, is saved by engine/retry.py as one item:
+A job that needed a retry, or escalated (internal, ledger #50), is saved by engine/retry.py as one item:
 
     <suite>/<id>/item.json        photo hash, order, first and final failing checks, strategies tried, statuses
     <suite>/<id>/photo.<ext>      the customer's photo
@@ -140,7 +140,7 @@ def follow_up_issues(res: dict) -> list[dict]:
     for r in res['results']:
         if r['outcome'] not in ('still_failing', 'regressed'):
             continue
-        what = 'REGRESSED (was delivered)' if r['outcome'] == 'regressed' else 'still needs attention'
+        what = 'REGRESSED (was delivered)' if r['outcome'] == 'regressed' else 'still escalated'
         out.append({'title': f"regression-suite: {r['id']} {what}",
                     'labels': ['follow-up', 'regression'],
                     'body': (f"Regression item `{r['id']}` ({r.get('design')}) {what} on engine "

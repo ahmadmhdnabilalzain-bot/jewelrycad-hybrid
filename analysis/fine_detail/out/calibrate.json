@@ -269,6 +269,19 @@
       0.116
      ]
     }
+   ],
+   "fit_words": [
+    {
+     "free_heights": [
+      1.133,
+      0.664
+     ],
+     "free_scores": [
+      0.474,
+      0.438
+     ],
+     "shared_height": null
+    }
    ]
   },
   "pose": {
@@ -422,7 +435,7 @@
     "grams_18k_yellow_nominal": 15.47
    }
   },
-  "seconds": 246.1
+  "seconds": 260.3
  },
  "CB13": {
   "id": "CB13",

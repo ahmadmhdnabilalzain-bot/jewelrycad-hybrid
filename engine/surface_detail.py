@@ -83,6 +83,9 @@ RULES = {
     # a metal web between two cuts is no taller than it is wide (relief aspect ≤ 1.0): webs narrower than
     # web_min get a shallower cut, never under the shallowest engraving that stays legible (0.15).
     "depth_min": 0.15,
+    # the cap of a second word on one face, as a fraction of the best-supported word's (fit_words): the same size
+    # or a little smaller. Stark (designer file): FELL 0.84 × WINTER; CB13 and the bench signets: equal caps.
+    "secondary_cap": (0.8, 1.0),
     # engraving.hand: 0.1–0.3 (CAD default only); modelled as a cast-in guide cut, chased after casting.
     "hand_depth": float(max(TECHNIQUES["engraving.hand"]["cad_default"]["texture_depth"])),
     "polish_loss": float(max(_WEB["polishing_loss"])),
@@ -95,6 +98,9 @@ RULES = {
     "texture_model_min_depth": 0.10,
     # terrace step of the V profile: the cut walls are stepped every 0.12 mm (polishing rounds them).
     "terrace_step": 0.12,
+    # a raised bar is soft when its wall runs wider than the narrowest castable stroke (90 % → 10 % of its
+    # height): crisp_relief rebuilds only those; a bar whose wall is already a step keeps the AI's sculpt.
+    "soft_wall_min": float(_CAST["engine_floors"]["filigree_lattice_wire"]),
 }
 
 DEFAULT_FONT = {"family": "DejaVu Serif", "weight": "bold"}  # matplotlib's bundled engraving-like caps
@@ -779,6 +785,12 @@ def glyph_monoline(ch: str, font=None, width: float = 0.26, res: int = 160):
     return out
 
 
+def _rings_closer(ra, rb, gap: float) -> bool:
+    """True when two glyphs' outlines come closer than `gap` (mm)."""
+    ca, cb = cross_section(ra), cross_section(rb)
+    return (ca.offset(gap / 2, m3d.JoinType.Round) ^ cb.offset(gap / 2, m3d.JoinType.Round)).area() > 1e-6
+
+
 @dataclass
 class TextLayout:
     """Text set on an arc around (cx, cy) (baseline radius r, centred at angle theta, glyph tops
@@ -797,6 +809,8 @@ class TextLayout:
     score: float = 0.0
     stroke: float | None = None
     offsets: list | None = None  # per-glyph shift along the path (mm): hand-spaced lettering
+    space_max: float | None = None  # cap on how much space() may lengthen the word in total (mm)
+    spaced: float = 0.0  # how much space() has lengthened it so far, over all its calls
 
     def _glyph(self, ch):
         if self.stroke:
@@ -861,26 +875,44 @@ class TextLayout:
             return [np.asarray(p) for p in cs.to_polygons()]
         return out
 
-    def space(self, gap: float, step: float = 0.02, max_shift: float = 0.6) -> float:
+    def space(self, gap: float, step: float = 0.02, max_shift: float | None = None) -> float:
         """Move glyphs apart along the path until every neighbouring pair is ≥ `gap` apart (a metal web
         between two cuts no narrower than they are deep). Letters on an arc crowd at their feet. Returns
-        the largest shift (mm); the text stays centred."""
+        the largest shift (mm); the text stays centred. With `max_shift` (or the layout's `space_max`) the
+        word is lengthened by at most that much in total, so a crowded arc word stays in its sector;
+        min_gap() then tells how wide the webs really are. Without either, each pass is capped at 0.6."""
         self.offsets = list(self.offsets or [0.0] * len(self.text))
         idx = [k for k, ch in enumerate(self.text) if ch != " "]
-        for _ in range(int(max_shift / step)):
+        total = max_shift if max_shift is not None else self.space_max
+        for _ in range(int(0.6 / step) if total is None else 100_000):
             gr = self.glyph_rings()
-            moved = False
-            for a, b in zip(idx[:-1], idx[1:]):
-                ca, cb = cross_section(gr[a]), cross_section(gr[b])
-                if (ca.offset(gap / 2, m3d.JoinType.Round) ^ cb.offset(gap / 2, m3d.JoinType.Round)).area() > 1e-6:
-                    for k in range(b, len(self.text)):
-                        self.offsets[k] += step
-                    moved = True
-            if not moved:
+            crowded = [b for a, b in zip(idx[:-1], idx[1:]) if _rings_closer(gr[a], gr[b], gap)]
+            if not crowded or (total is not None and self.spaced + step * len(crowded) > total + 1e-9):
                 break
+            for b in crowded:
+                for k in range(b, len(self.text)):
+                    self.offsets[k] += step
+            self.spaced += step * len(crowded)
         mean = float(np.mean(self.offsets))
         self.offsets = [o - mean for o in self.offsets]
         return float(np.ptp(self.offsets)) if self.offsets else 0.0
+
+    def min_gap(self, upto: float, tol: float = 0.01) -> float:
+        """The narrowest web between neighbouring glyphs (mm), searched up to `upto`."""
+        gr = self.glyph_rings()
+        idx = [k for k, ch in enumerate(self.text) if ch != " "]
+        pairs = list(zip(idx[:-1], idx[1:]))
+
+        def closer(g):
+            return any(_rings_closer(gr[a], gr[b], g) for a, b in pairs)
+
+        if not closer(upto):
+            return upto
+        lo, hi = 0.0, upto
+        while hi - lo > tol:
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if closer(mid) else (mid, hi)
+        return lo
 
     def to_json(self) -> dict:
         return {"text": self.text, "kind": self.kind, "cx": round(self.cx, 3), "cy": round(self.cy, 3),
@@ -906,12 +938,13 @@ def _dice(a, b):
 
 def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centre=None, font=None,
              sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2,
-             direction_deg: float | None = None) -> TextLayout:
+             direction_deg: float | None = None, height: float | None = None) -> TextLayout:
     """Lay `text` so its raster best matches the photo stroke mask `target` (Dice). Arc: centre, baseline
     radius, mid angle, cap height, side and tracking; line: centre, direction and cap height.
     stroke: monoline stroke width in mm (default letter_stroke of the cap height).
     direction_deg: line layouts only, the reading direction in uv (0 = along +u, −90 = along −v), when the
     reading recorded it; otherwise both directions of the strokes' main axis are tried.
+    height: pin the cap height (mm) instead of fitting it: the shared cap of the words on one face (fit_words).
     A coarse search on a blurred target, then Nelder–Mead on the exact target from the best `n_refine`
     starts of EACH orientation (side / direction): text and its upside-down, reversed twin can score alike
     on the blurred target (S, O, D are near-symmetric); the refined score decides. The fit compares the
@@ -929,6 +962,8 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     if centre is None:
         centre = (float(U[tgt].mean()), float(V[tgt].mean()))
     blur = ndi.gaussian_filter(tgt.astype(float), 2.0) > 0.15  # tolerant target for the coarse search
+    if height is not None:
+        heights = [float(height)]
 
     def score(lay, t=blur):
         return _dice(_raster(lay.rings(), grid), t)
@@ -947,7 +982,7 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
                     lay = TextLayout(text, "arc", cx, cy, float(r0), float(th), float(h), side, 0.12, font)
                     coarse.setdefault(side, []).append((score(lay), lay))
         names = ("cx", "cy", "r", "theta", "height", "tracking")
-        steps = np.array([0.2, 0.2, 0.2, math.radians(4), 0.1, 0.05])
+        steps = [0.2, 0.2, 0.2, math.radians(4), 0.1, 0.05]
     else:
         pts = np.stack([U[tgt], V[tgt]], 1)
         evals, evecs = np.linalg.eigh(np.cov((pts - pts.mean(0)).T))
@@ -961,11 +996,15 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
                 lay = TextLayout(text, "line", cx, cy, 0.0, th0, float(h), "outer", 0.12, font)
                 coarse.setdefault(k, []).append((score(lay), lay))
         names = ("cx", "cy", "theta", "height", "tracking")
-        steps = np.array([0.2, 0.2, math.radians(3), 0.1, 0.05])
+        steps = [0.2, 0.2, math.radians(3), 0.1, 0.05]
+    if height is not None:  # pinned: the simplex leaves the cap height out
+        steps = [st for k, st in zip(names, steps) if k != "height"]
+        names = tuple(k for k in names if k != "height")
+    steps = np.array(steps)
 
     def make(x, x0):
         kw = {k: float(v) for k, v in zip(names, x)}
-        h = max(0.3, kw["height"])
+        h = float(height) if height is not None else max(0.3, kw["height"])
         return TextLayout(text, kind, kw.get("cx", x0.cx), kw.get("cy", x0.cy), kw.get("r", x0.r), kw["theta"],
                           h, x0.side, min(0.6, max(-0.1, kw["tracking"])), font)
 
@@ -1003,6 +1042,37 @@ def _refine_glyphs(lay: TextLayout, score, span: float = 0.35, steps: int = 7, p
                     best, base = sc, base + d
             lay.offsets[k] = base
     return best
+
+
+def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[TextLayout], dict]:
+    """Fit the words that share one face with the cap heights a designer gives an inscription.
+    words: per word the fit_text arguments (text, target, kind, centre, sides, direction_deg, font, exclude).
+    Each word is first fitted freely. A word whose strokes are faint after melting fits too small (Stark's FELL,
+    0.66 against 0.95) or wanders to any size (a faint synthetic FELL: 4.1 against 1.1), so the cap comes from the
+    ANCHOR, the word whose free fit is best supported (glyphs × Dice). Every other word keeps its free cap when
+    that lies within RULES["secondary_cap"] × the anchor's (a second line is set at the anchor's size or a little
+    smaller: Stark's FELL is 0.84 × WINTER on the designer file), and is otherwise refitted with its cap pinned to
+    the nearer end of that band. Pinning every word to the anchor's cap read FELL as EELL on Stark (run 9).
+    shared=False keeps the free fits. Returns (layouts, report)."""
+    def fit(w, **kw):
+        args = {k: w[k] for k in ("kind", "centre", "sides", "direction_deg", "font", "exclude") if k in w}
+        return fit_text(w["text"], w["target"], grid, **args, **kw)
+
+    free = [fit(w) for w in words]
+    rep = {"free_heights": [round(la.height, 3) for la in free], "free_scores": [round(la.score, 3) for la in free]}
+    if not shared or len(words) < 2:
+        rep["shared_height"] = None
+        return free, rep
+    support = [max(1, len(w["text"].replace(" ", ""))) * la.score for w, la in zip(words, free)]
+    k = int(np.argmax(support))
+    h = free[k].height
+    lo, hi = (f * h for f in RULES["secondary_cap"])
+    lays = [la if i == k or lo - 1e-9 <= la.height <= hi + 1e-9 else fit(w, height=min(hi, max(lo, la.height)))
+            for i, (w, la) in enumerate(zip(words, free))]
+    rep.update({"shared_height": round(h, 3), "anchor": words[k]["text"], "band": [round(lo, 3), round(hi, 3)],
+                "heights": [round(la.height, 3) for la in lays],
+                "support": [round(x, 3) for x in support], "scores": [round(la.score, 3) for la in lays]})
+    return lays, rep
 
 
 def _alphabet(text: str) -> str:
@@ -1176,6 +1246,185 @@ def flatten(face: Face, rings=None, fill: float = 0.6, clear: float = 3.0, refin
         [_prism(face, cs.offset(gap, m3d.JoinType.Round), -fill - 0.05, 0.0, refine)]
 
 
+# --- Crisp raised strokes (a monogram the AI kept in place, but soft) ---------------------------------
+
+def _small_holes(mask: np.ndarray, max_cells: int) -> np.ndarray:
+    """The holes of a mask smaller than `max_cells` (sampling pinholes, not real openings)."""
+    holes = ndi.binary_fill_holes(mask) & ~mask
+    lab, k = ndi.label(holes)
+    if not k:
+        return holes
+    size = ndi.sum(holes, lab, range(1, k + 1))
+    return np.isin(lab, np.nonzero(size <= max_cells)[0] + 1)
+
+
+def raised_strokes(hm: np.ndarray, valid: np.ndarray, pitch: float, region: np.ndarray | None = None,
+                   open_mm: float = 2.5, min_height: float = 0.4, min_area: float = 1.0,
+                   seed_mm: float = 0.25, edge_frac: float = 0.5) -> tuple[np.ndarray, np.ndarray]:
+    """Bars that stand proud of a sculpted field (CB08's monogram): the field is the heightmap opened with a
+    disc of `open_mm` (wider than any bar, narrower than the field's own swell), so a bar's height is read
+    against its own surroundings, not one quadric over a sloping sculpt. Each bar is cut at half its own
+    height (the half-maximum edge of a blurred step: where image-to-3D melted the wall to). Thin ribs,
+    texture and the region's edge go (opened at `seed_mm`), and so do bars under `min_height` or
+    `min_area` mm². Returns (label image: 0 = field, k = bar k, the field's height)."""
+    h = _fill_nan(hm)
+    k = max(1, int(round(0.1 / pitch)))  # the wide opening on a 0.1 mm grid
+    fill = float(np.percentile(h[valid], 5)) if valid.any() else 0.0
+    small = np.where(valid, h, fill)[::k, ::k]
+    r = max(1, int(round(open_mm / 2 / (pitch * k))))
+    base = ndi.gaussian_filter(ndi.grey_opening(small, footprint=_disk(r)), r / 3)
+    base = ndi.zoom(base, k, order=1)
+    base = np.pad(base, [(0, max(0, n - b)) for n, b in zip(h.shape, base.shape)], mode="edge")[: h.shape[0], : h.shape[1]]
+    # pinholes (cells no sample reached, single low samples) would eat a bar under the opening below
+    valid = valid | _small_holes(valid, int(round(0.1 / pitch ** 2)))
+    d = np.where(valid, h - base, 0.0)
+    inside = valid if region is None else valid & region
+    m0 = (d > min_height / 2) & inside
+    lab0, n0 = ndi.label(m0)
+    out = np.zeros(h.shape, int)
+    rs = max(1, int(round(seed_mm / pitch)))
+    nk = 0
+    for i in range(1, n0 + 1):
+        ci = lab0 == i
+        pk = float(np.percentile(d[ci], 90))
+        if pk < min_height:
+            continue
+        # half-maximum, then the bars only: ribs, specks and the region's edge are thinner than the seed
+        half = ci & (d > edge_frac * pk)
+        half |= _small_holes(half, int(round(0.05 / pitch ** 2)))
+        core = ndi.binary_opening(half, structure=_disk(rs))
+        lab1, n1 = ndi.label(core)
+        for j in range(1, n1 + 1):
+            cj = lab1 == j
+            if cj.sum() * pitch ** 2 < min_area:
+                continue
+            nk += 1
+            out[cj] = nk
+    return out, base
+
+
+def wall_width(hm: np.ndarray, labels: np.ndarray, base: np.ndarray, pitch: float, reach: float = 1.0) -> list:
+    """How soft each raised bar is: the horizontal run of its wall from 90 % to 10 % of its height above the
+    field (`base`), from the median profile against the signed distance to its outline (inside < 0). A cast
+    bar's wall is a step (one or two cells); image-to-3D melts it over 0.3–1 mm. Per bar: {bar, height_mm,
+    wall_mm}."""
+    d = _fill_nan(hm) - base
+    bars = labels > 0
+    dout, (ii, jj) = ndi.distance_transform_edt(~bars, return_indices=True)
+    near = labels[ii, jj]  # each cell outside belongs to its nearest bar
+    sd = np.where(bars, -ndi.distance_transform_edt(bars), dout) * pitch
+    edges = np.arange(-reach, reach + pitch, pitch)
+    out = []
+    for k in range(1, int(labels.max()) + 1):
+        sel = (near == k) & (np.abs(sd) <= reach) & np.isfinite(d)
+        core = (labels == k) & (sd < -0.15)
+        if not core.any() or not sel.any():
+            continue
+        top = float(np.percentile(d[core], 75))
+        b = np.digitize(sd[sel], edges)
+        prof = np.array([np.median(d[sel][b == i]) if np.any(b == i) else np.nan for i in range(1, len(edges))])
+        x = 0.5 * (edges[:-1] + edges[1:])
+        hi = x[np.isfinite(prof) & (prof >= 0.9 * top)]
+        lo = x[np.isfinite(prof) & (prof <= 0.1 * top) & (x > (hi.max() if len(hi) else -reach))]
+        w = float(lo.min() - hi.max()) if len(hi) and len(lo) else float("nan")
+        out.append({"bar": k, "height_mm": round(top, 3), "wall_mm": round(w, 3)})
+    return out
+
+
+def inpaint_field(hm: np.ndarray, known: np.ndarray, solve: np.ndarray) -> np.ndarray:
+    """The field under removed bars: Laplace's equation over `solve` with the heightmap fixed on the
+    known cells round it (a membrane, so it meets the kept surface with no step and no overshoot)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import spsolve
+    h = _fill_nan(hm)
+    out = h.copy()
+    unk = solve & ~known
+    idx = -np.ones(h.shape, int)
+    idx[unk] = np.arange(int(unk.sum()))
+    n = int(unk.sum())
+    if n == 0:
+        return out
+    ii, jj = np.nonzero(unk)
+    rows, cols, vals = [np.arange(n)], [np.arange(n)], [np.zeros(n)]
+    b = np.zeros(n)
+    for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        ni, nj = ii + di, jj + dj
+        ok = (ni >= 0) & (ni < h.shape[0]) & (nj >= 0) & (nj < h.shape[1])
+        vals[0][ok] += 1.0
+        a, ni, nj = np.nonzero(ok)[0], ni[ok], nj[ok]
+        u = idx[ni, nj] >= 0
+        rows.append(a[u]); cols.append(idx[ni[u], nj[u]]); vals.append(-np.ones(int(u.sum())))
+        np.add.at(b, a[~u], h[ni[~u], nj[~u]])
+    A = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n)).tocsr()
+    out[unk] = spsolve(A, b)
+    return out
+
+
+def _field_warp(face: Face, grid: Grid, F: np.ndarray, up: float = 1.0, down: float = 1.0):
+    """warp_batch for a prism extruded in z: w = F(u, v) + z·up above 0, + z·down below (F on the grid)."""
+    from scipy.interpolate import RegularGridInterpolator
+    U, V = grid.centres()
+    fi = RegularGridInterpolator((V[:, 0], U[0]), F, bounds_error=False, fill_value=None)
+
+    def warp(X):
+        X = np.asarray(X, float)
+        f = fi(np.stack([X[:, 1], X[:, 0]], 1))
+        z = X[:, 2]
+        return face.to3d(X[:, 0], X[:, 1], f + np.where(z > 0, z * up, z * down))
+    return warp
+
+
+def crisp_relief(face: Face, grid: Grid, hm: np.ndarray, labels: np.ndarray, valid: np.ndarray,
+                 halo: float = 0.35, fill: float = 0.6, clear: float = 3.0, embed: float = 0.3,
+                 chamfer: float = 0.05, refine: float = 0.1, gap: float = 0.01) -> tuple[list, list, dict]:
+    """Rebuild soft raised bars as crisp ones on their own field (a sculpt keeps its sculpt).
+
+    The bars and a `halo` round them are cleared; the field under them is a membrane over the kept surface
+    round the halo (`inpaint_field`); each bar is re-set on its own outline (castable: strokes ≥ 0.25,
+    webs ≥ 0.35) with straight walls, a `chamfer` on the top edge, and a flat top at the height the AI gave
+    it above that field (p75 over its core, so the melted shoulders do not lower it). Cutters and slabs
+    follow the field (`_field_warp`), not h, so nothing is cut into or stood above the sloping sculpt.
+    Returns (cutters, retainers, report)."""
+    pitch = grid.pitch
+    bars = labels > 0
+    rh = max(1, int(round(halo / pitch)))
+    zone = ndi.binary_dilation(bars, structure=_disk(rh)) & valid
+    known = valid & ~zone
+    F = inpaint_field(hm, known, ndi.binary_dilation(zone, structure=_disk(2)))
+    F = np.where(zone, ndi.gaussian_filter(F, 1.0), F)
+    h = _fill_nan(hm)
+    zone_rings = mask_to_rings(zone, grid, simplify=0.02)
+    cs = cross_section(zone_rings)
+    cut = m3d.Manifold.extrude(cs, fill + clear).translate((0.0, 0.0, -fill)).refine_to_length(refine)
+    cutters = [cut.warp_batch(_field_warp(face, grid, F))]
+    slab = m3d.Manifold.extrude(cs.offset(gap, m3d.JoinType.Round), fill + 0.05).translate(
+        (0.0, 0.0, -fill - 0.05)).refine_to_length(refine)
+    retainers = [slab.warp_batch(_field_warp(face, grid, F))]
+    rep = {"bars": [], "halo_mm": halo, "zone_mm2": round(float(zone.sum() * pitch ** 2), 2)}
+    for k in range(1, int(labels.max()) + 1):
+        mk = castable_mask(labels == k, pitch)
+        mk = ndi.binary_closing(ndi.binary_opening(mk, structure=_disk(2)), structure=_disk(2))
+        if not mk.any():
+            continue
+        core = ndi.binary_erosion(mk, structure=_disk(max(1, int(round(0.15 / pitch)))))
+        top = float(np.percentile((h - F)[core if core.any() else mk], 75))
+        top = max(top, RULES["relief_height"])  # never lower than a designer's sigil (0.45 proud)
+        rings = mask_to_rings(mk, grid, simplify=0.015)
+        cb = cross_section(rings)
+        steps = max(1, int(round(chamfer / 0.06)))  # a bevelled top edge in ≈ 0.06 terraces (polish rounds them)
+        for inset, z in [(0.0, top - chamfer)] + [(chamfer * i / steps, top - chamfer * (1 - i / steps))
+                                                    for i in range(1, steps + 1)]:
+            c = cb.offset(-inset, m3d.JoinType.Round) if inset > 0 else cb
+            if c.is_empty():
+                continue
+            p = m3d.Manifold.extrude(c, 2.0).translate((0.0, 0.0, -1.0)).refine_to_length(refine)
+            retainers.append(p.warp_batch(_field_warp(face, grid, F, up=z, down=embed)))
+        st = stroke_stats(mk, pitch)
+        rep["bars"].append({"bar": k, "area_mm2": st["area_mm2"], "height_mm": round(top, 3),
+                            "stroke_width_mm": st.get("stroke_width_mm")})
+    return cutters, retainers, rep
+
+
 def milgrain_beads(face: Face, bead_d: float | None = None, inset: float | None = None, rings=None):
     """Milgrain along the face rim: lattice.milgrain bead positions on the footprint outline offset
     inward, half-embedded spheres (ridge = 0.5 × bead, techniques.yaml cad_default)."""
@@ -1218,6 +1467,7 @@ LAYER_DEFAULTS = {
     "motif": {"mode": "intaglio", "technique": "engraving.relief_cast"},
     "groove": {"mode": "intaglio", "technique": "enamel.champleve", "width": 0.4, "depth": 0.4, "inset": 0.3},
     "milgrain": {"technique": "milgrain"},
+    "crisp": {"mode": "relief", "technique": "relief.sigil"},
     "texture": {"mode": "intaglio", "technique": "texture.scale"},
 }
 
@@ -1257,6 +1507,12 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
         kind, tech = lay.get("kind", "motif"), lay.get("technique", "")
         build = technique_build(tech) if tech else "modelled"
         lr = {"kind": kind, "technique": tech, "build": build}
+        if kind == "crisp":  # crisp_relief: its own cutters and slabs, on the field round the bars
+            cutters += lay["cutters"]
+            retainers += lay["retainers"]
+            lr.update({"mode": "relief", **lay.get("report", {})})
+            rep["layers"].append(lr)
+            continue
         if kind == "milgrain":
             beads, info = milgrain_beads(face, lay.get("bead_d"), lay.get("inset"))
             retainers += beads
@@ -1298,7 +1554,12 @@ def build_detail(mesh: trimesh.Trimesh, face: Face, layers: list[dict], flatten_
             if web < RULES["web_min"]:
                 depth = min(depth, max(RULES["depth_min"], web))
             depth = min(depth, RULES["aspect_max"] * L.stroke)
-            lr["spacing_shift_mm"] = round(L.space(min(depth, RULES["web_min"])), 3)
+            gap = min(depth, RULES["web_min"])
+            lr["spacing_shift_mm"] = round(L.space(gap), 3)
+            if L.space_max is not None:  # spacing capped: the cut is no deeper than the webs between letters are wide
+                web_between = L.min_gap(gap)
+                lr["web_between_letters_mm"] = round(web_between, 3)
+                depth = min(depth, max(RULES["depth_min"], web_between))
             rings = L.rings()
         if mode == "intaglio":
             d = min(depth, cap) if np.isfinite(cap) else depth

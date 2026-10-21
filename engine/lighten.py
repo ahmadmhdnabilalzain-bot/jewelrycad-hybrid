@@ -567,7 +567,8 @@ def castability_verdict(man: m3d.Manifold, kind: str | None = None, karat: str |
         from . import castability as C
     tm = to_trimesh(man)
     k = int(str(karat).rstrip("k")) if karat else None
-    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=max_points)
+    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=max_points,
+                       solid=man)
     checks = {n: c.get("verdict") for n, c in (rep.get("checks") or {}).items()}
     return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",
             "checks": checks, "karat_warnings": [w["code"] for w in rep.get("karat_warnings") or []],

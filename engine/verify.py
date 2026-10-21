@@ -171,19 +171,25 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
         raise Unverifiable('no renders to show the judge')
     vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=vision_key)
     sil = (v.step_report('judge') or {}).get('silhouette')
-    seats = None
+    seats = pave = None
+    stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
     if getattr(vj, 'parts', None) and hasattr(J, 'seat_layout'):
         # a laid-flat multi-part piece (#96): a vision MATCH needs geometry to agree, here the seats measured on
         # the delivered STL against the stones read from the photo
-        stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
         pts, _ = J.sample_surface(v.mesh, J.SEAT_POINTS)
         seats = J.compare_seats(J.seat_layout(pts), stones)
-    dv = J.judge_design_match(vision=vj, silhouette=sil, seats=seats)
+    elif hasattr(J, 'pave_seat_layout') and sum(int(g.get('count') or 0) for g in stones
+                                                 if g.get('setting') in J.PAVE_SEAT_SETTINGS) >= J.PAVE_SEAT_MIN_READ:
+        # #78: the renders cannot show pavé seats, so they are measured: far fewer seats than stones read vetoes
+        pts, _ = J.sample_surface(v.mesh, J.SEAT_POINTS)
+        pave = J.compare_pave_seats(J.pave_seat_layout(pts), stones)
+    dv = J.judge_design_match(vision=vj, silhouette=sil, seats=seats, pave_seats=pave)
     flag = bool(getattr(vj, 'extraneous_geometry', False))
     data = {'verdict': dv.verdict, 'weighted': round(vj.weighted, 3), 'scores': vj.scores,
             'provider': vj.provider, 'judge_reason': vj.reason, 'rubric_version': getattr(J, 'RUBRIC_VERSION', 1),
             'extraneous_geometry': flag, 'gates': getattr(vj, 'gates', {}),
-            'seats': dv.signals.get('seats'), 'rules': dv.signals.get('rules', [])}
+            'seats': dv.signals.get('seats'), 'pave_seats': dv.signals.get('pave_seats'),
+            'rules': dv.signals.get('rules', [])}
     if dv.verdict == J.MATCH:
         return PASS, f'vision rubric MATCH (weighted {vj.weighted:.2f}/4)', data
     weak = [k for k, s in vj.scores.items() if k != 'piece_type' and s < 3]

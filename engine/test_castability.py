@@ -145,6 +145,29 @@ rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
 assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
 print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])
 
+# 6b. a caller's own valid manifold (engine/lighten.py) replaces repair-lite's solid only when repair-lite lost metal.
+# The 10 µm weld fused the pinch points of the full 2.38 M-face sunflower and dropped its 271.9 mm3 body as
+# NotManifold: a false 'no closed solid' FAIL on every weight version (analysis/WEIGHT_VARIANTS.md §6)
+import manifold3d as mf  # noqa: E402
+
+from castability import _solid_fallback  # noqa: E402
+
+ball = trimesh.creation.icosphere(subdivisions=3, radius=3.0)
+man = mf.Manifold(mf.Mesh(vert_properties=np.asarray(ball.vertices, np.float32), tri_verts=np.asarray(ball.faces, np.uint32)))
+prep = prepare(ball.triangles, scale=1.0)
+assert _solid_fallback(prep, man) is prep                            # same metal: repair-lite is kept
+lost = {'ok': False, 'reason': 'no closed solid shell', 'open_shells': [], 'debris': [], 'n_input_faces': 9, 'units': 'mm'}
+fb = _solid_fallback(lost, man)
+assert fb['ok'] and fb['solid'] is man and fb['open_shells'] == [] and 'weld' in fb['solid_fallback'], fb
+assert _solid_fallback({**prep, 'scale': 10.0}, man.scale([0.5, 0.5, 0.5]))['solid'] is prep['solid']  # cm input: never
+speck = trimesh.creation.icosphere(subdivisions=1, radius=0.1)        # repair-lite sees only a speck of the metal
+rep, _ = analyse(speck.triangles, kind='pendant', scale=1.0, max_points=200_000, solid=man)
+assert rep['verdict'] != 'fail' and abs(rep['checks']['weight']['volume_mm3'] - man.volume()) < 0.5, rep['checks']['weight']
+assert 'solid_fallback' in rep['repair'], rep['repair']
+rep, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000, solid=man)
+assert 'solid_fallback' not in rep['repair'], rep['repair']
+print('ok solid fallback: used only when repair-lite lost metal,', rep['checks']['weight']['volume_mm3'], 'mm3')
+
 # 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
 # every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give
 import json  # noqa: E402

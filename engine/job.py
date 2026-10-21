@@ -333,12 +333,32 @@ def step_repair(mesh, floor):
     return out, rep
 
 
-def step_canonicalise(mesh, target_id):
+def step_canonicalise(mesh, target_id, spec=None):
     """Finger axis → Y, head → +Z (pipeline.canonicalise), then a uniform scale about the bore centre so the AI
-    finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows."""
+    finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
+    Two exceptions (issue #70), from the DesignSpec shank:
+    - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
+      the reference ring size as far as the figures' relief allows, so a figure keeps one real size across ring
+      sizes; step_shank's resize_shank then brings the bore to the order;
+    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
-    k = target_id / rep['id_mm']
+    goal = target_id
+    sh = spec.shank if spec is not None else None
+    S = module('shank')
+    if sh is not None and S is not None and hasattr(S, 'liner_scale_id'):
+        if sh.style == 'shank.figure':
+            goal, rep['scale_policy'] = S.liner_scale_id(target_id), 'liner'
+        elif sh.open or sh.style in S.STYLE_FAMILY:
+            try:
+                hole = S.find_finger_hole(out)
+                sectors = S.detect_sectors(out, hole)[0]
+                widths = [w for _, w in sectors]  # the worst-case bound: figure_relief_fn under-predicts CB03
+                goal, rep['scale_policy'] = S.nominal_scale_id(target_id, widths), 'nominal'
+                rep.update(rigid_sectors=sectors)
+            except ValueError:
+                pass
+    k = goal / rep['id_mm']
     out.apply_scale(k)
     rep.update(scale=round(k, 5), id_after_scale_mm=round(rep['id_mm'] * k, 4),
                extents_mm=np.round(out.extents, 3).tolist())
@@ -566,10 +586,15 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
     the AI head; only for construction shanks); 'resize': keep the section. Then, only if the finger hole is not
     already the ID, shank.resize_ring bends the shank to it (reverted if it made the ID worse); an open or
     non-circular shank (DesignSpec shank.open, or a bypass/split/crossover/wire-bundle style) goes through
-    shank.resize_shank instead: every head and terminal rigid, the open gap kept (issue #70)."""
+    shank.resize_shank instead: every head and terminal rigid, the open gap kept (issue #70). A figure that is the
+    shank (style shank.figure) keeps its form and gets shank.add_sizing_liner at the exact ID instead."""
     S = _need('shank', 'PR #18')
     construction = spec is None or shank_is_construction(spec)
-    if mode == 'rebuild' and rec is not None and rec.shank and construction:
+    if spec is not None and spec.shank is not None and spec.shank.style == 'shank.figure' \
+            and hasattr(S, 'add_sizing_liner'):  # body-as-shank: the figure stays, a liner sizes it (#70)
+        out, rep = S.add_sizing_liner(mesh, target_id)
+        rep['mode'] = 'liner'
+    elif mode == 'rebuild' and rec is not None and rec.shank and construction:
         out, rep = rebuild_shank(mesh, rec, target_id)
     else:
         man, parts = attach_parts(_manifold(mesh))
@@ -851,6 +876,30 @@ def step_gallery(mesh, centre, rec, karat, target_id):
                   'thin_below_fail_mm2_before': before, 'verdict': 'pass'}
 
 
+def step_recipe(spec, recipe):
+    E = _need('escalate', '#57')
+    out = E.apply_recipe(spec, recipe)
+    return out, {'recipe': recipe, 'settings': [g.setting for g in out.stones]}
+
+
+def step_repair_parts(mesh, floor):
+    E = _need('escalate', '#57')
+    out, rep = E.repair_by_parts(mesh, floor)
+    rep['verdict'] = 'pass' if rep.get('watertight') else 'fail'
+    return out, rep
+
+
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
+    """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM."""
+    E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
+    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
+    gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
+                         tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+    rep.update(gems_added=len(gems), solid=solid_ok(out))
+    rep['verdict'] = 'pass' if rep['solid'] else 'fail'
+    return (out, gems), rep
+
+
 # ---------------------------------------------------------------- 10-14: weight, checks, renders, files
 
 def step_lighten(mesh, karat, version, spec):
@@ -918,12 +967,15 @@ def step_judge(mesh, mask):
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
     founder #35); else understand_provider, else the Anthropic reader. extra_photos: the customer's 2nd and 3rd
-    photos; views: the understanding step's view reading per photo (photo_gate keys), when known."""
+    photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
+    Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
+    (surface_pave, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
+    parts = repair the Tripo mesh part by part."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -969,6 +1021,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          required=False, module_name='understand')
         if spec is not None and spec.piece.category != 'ring':
             raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
+        if recipe and spec is not None:
+            spec = steps.run('recipe', step_recipe, spec, recipe, required=False, module_name='escalate') or spec
         rec = steps.run('recommend', step_recommend, spec, ring_size, karat, required=False, module_name='recommend') \
             if spec is not None else None
         stones = steps.run('stone_options', step_stone_options, spec, rec, karat, stone_type,
@@ -978,10 +1032,14 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                          module_name='tripo_generate')
-        mesh = keep('repair', steps.run('repair', step_repair, mesh, floor, module_name='repair') or mesh)
-        mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, module_name='pipeline') or mesh
+        mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
+                               else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
+        mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
                                           module_name='symmetry') or mesh)
+        regions = list(regions or [])
+        if 'shank' in regions:
+            shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
         mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                           module_name='shank') or mesh)
         detected = steps.run('seat_detect', step_seat_detect, mesh, spec, rec, stones, ring_size, karat, stone_type,
@@ -997,6 +1055,13 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             keep('seats', mesh)
         mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                          required=False, module_name='seats') or mesh)
+        if [r for r in regions if r != 'shank']:
+            rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
+                                required=False, module_name='escalate')
+            if rebuilt is not None:
+                mesh, more = rebuilt
+                gems = gems + more
+                keep('regions', mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
