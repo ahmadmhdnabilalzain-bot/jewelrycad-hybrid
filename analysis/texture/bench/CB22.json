@@ -109,7 +109,7 @@
    "satin"
   ]
  },
- "texture_seconds": 0.2,
+ "texture_seconds": 0.4,
  "changed": false,
  "renders": {
   "before": [
@@ -167,5 +167,5 @@
   "CB22_low_hero.jpg",
   "CB22_low_hero_zoom.jpg"
  ],
- "seconds": 382.5
+ "seconds": 536.0
 }

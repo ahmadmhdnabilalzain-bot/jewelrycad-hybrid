@@ -145,30 +145,30 @@
   },
   "raised_mm": {
    "max": 0.12,
-   "vertices": 684657
+   "vertices": 681745
   },
   "watertight": true,
-  "seconds": 68.4,
+  "seconds": 66.5,
   "castability": {
    "before": "warn",
    "after": "warn",
    "failing_after": []
   }
  },
- "texture_seconds": 143.6,
+ "texture_seconds": 143.1,
  "changed": true,
  "after": {
   "solid": true,
   "faces": 3250952,
-  "volume_mm3": 715.49,
+  "volume_mm3": 715.48,
   "grams_18k": 11.09,
   "castability": "warn",
   "castability_failing": [],
   "wall_p1_mm": 0.235,
-  "ring_id_mm": 17.3146
+  "ring_id_mm": 17.3219
  },
  "measured": {
-  "vertices": 598846,
+  "vertices": 597664,
   "cut_share": 0.0,
   "raised_mm": 0.12,
   "depth_mm": {
@@ -249,5 +249,5 @@
   "CB07_low_hero.jpg",
   "CB07_low_hero_zoom.jpg"
  ],
- "seconds": 1569.9
+ "seconds": 1432.1
 }

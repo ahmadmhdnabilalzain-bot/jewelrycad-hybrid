@@ -98,7 +98,7 @@
    "hand_hammered"
   ]
  },
- "texture_seconds": 0.9,
+ "texture_seconds": 1.0,
  "changed": false,
  "renders": {
   "before": [
@@ -156,5 +156,5 @@
   "N8_low_hero.jpg",
   "N8_low_hero_zoom.jpg"
  ],
- "seconds": 1095.5
+ "seconds": 1249.6
 }
