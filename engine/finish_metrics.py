@@ -195,10 +195,10 @@ SCALES = {  # base radius, sample spacing, element diameter range, min height (m
 }
 
 
-def heights(mesh_or_pts, base_r: float, spacing: float, seed: int = 0, query=None):
+def heights(mesh_or_pts, base_r: float, spacing: float, seed: int = 0, query=None, base_keep=None):
     """Signed height of samples (or of `query` points with normals) above a robust local quadric base fitted on a
     coarse cloud within base_r: positive = standing out (a bead, a scale dome). Returns (points, normals, h, spacing,
-    base normal)."""
+    base normal). base_keep: mask of the base cloud to fit on (known bumps left out, so they do not lift it)."""
     if isinstance(mesh_or_pts, trimesh.Trimesh):
         P, N, s = samples(mesh_or_pts, spacing, seed)
         B, BN, _ = samples(mesh_or_pts, base_r / 7, seed + 7)
@@ -206,6 +206,8 @@ def heights(mesh_or_pts, base_r: float, spacing: float, seed: int = 0, query=Non
         P, N, s, B, BN = mesh_or_pts
     if query is not None:
         P, N = query
+    if base_keep is not None:
+        B, BN = B[base_keep], BN[base_keep]
     tree = cKDTree(B)
     h = np.empty(len(P))
     bn = np.empty_like(N)
@@ -223,26 +225,21 @@ def heights(mesh_or_pts, base_r: float, spacing: float, seed: int = 0, query=Non
     return P, N, h, s, bn
 
 
-def find_elements(mesh: trimesh.Trimesh, scale: str = "beads", seed: int = 0, cloud=None) -> list[dict]:
-    """Bumps of the `scale` family: connected sample sets standing ≥ h_min above the base, round, inside the
-    diameter range. Each: centre (on the base), diameter (area-equivalent), height, n samples, normal."""
-    cfg = SCALES[scale]
-    P, N, h, s, bn = heights(cloud if cloud is not None else mesh, cfg["base_r"], cfg["spacing"], seed)
+def _components(P, h, s, cfg, bn):
+    """Connected sets of samples standing ≥ h_min above the base: round ones inside the diameter range."""
     up = np.flatnonzero(h > cfg["h_min"])
     if len(up) < 3:
         return []
     pairs = cKDTree(P[up]).query_pairs(1.8 * s, output_type="ndarray")
     g = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(up), len(up)))
-    k, lab = connected_components(g, directed=False)
+    _, lab = connected_components(g, directed=False)
     out = []
     order = np.argsort(lab)
-    bounds = np.flatnonzero(np.diff(lab[order])) + 1
-    for grp in np.split(order, bounds):
+    for grp in np.split(order, np.flatnonzero(np.diff(lab[order])) + 1):
         if len(grp) < 6:
             continue
         ids = up[grp]
-        area = len(ids) * s * s
-        d = 2 * np.sqrt(area / np.pi)
+        d = 2 * np.sqrt(len(ids) * s * s / np.pi)
         if not cfg["d"][0] <= d <= cfg["d"][1]:
             continue
         X = P[ids]
@@ -250,13 +247,36 @@ def find_elements(mesh: trimesh.Trimesh, scale: str = "beads", seed: int = 0, cl
         ev = np.linalg.eigvalsh(np.cov((X - c).T))
         if ev[1] < 0.35 * ev[2]:   # elongated: a ridge or a rim, not a bead
             continue
-        top = ids[np.argmax(h[ids])]
         nrm = bn[ids].mean(0)
         nrm /= np.linalg.norm(nrm)
-        out.append({"centre": (c - nrm * float(np.mean(h[ids]))).tolist(), "peak": P[top].tolist(),
-                    "diameter": float(d), "height": float(h[ids].max()), "n": int(len(ids)),
-                    "normal": nrm.tolist()})
+        out.append({"centre": (c - nrm * float(np.mean(h[ids]))).tolist(), "peak": P[ids[np.argmax(h[ids])]].tolist(),
+                    "diameter": float(d), "height": float(h[ids].max()), "n": int(len(ids)), "normal": nrm.tolist()})
     return out
+
+
+def find_elements(mesh: trimesh.Trimesh, scale: str = "beads", seed: int = 0, cloud=None, refine: float = 2.5) -> list[dict]:
+    """Bumps of the `scale` family: connected sample sets standing ≥ h_min above the base, round, inside the
+    diameter range. Found on the coarse cloud, then re-measured on samples `refine`× finer around each bump (a
+    0.4 mm bead is ~50 coarse samples, ±10 % in size; ~300 fine ones). Each: centre (on the base), diameter
+    (area-equivalent), height, n samples, normal."""
+    cfg = SCALES[scale]
+    P, N, h, s, bn = heights(cloud if cloud is not None else mesh, cfg["base_r"], cfg["spacing"], seed)
+    els = _components(P, h, s, cfg, bn)
+    if not els or not refine:
+        return els
+    if cloud is None:
+        B, BN, _ = samples(mesh, cfg["base_r"] / 7, seed + 7)
+    else:
+        B, BN = cloud[3], cloud[4]
+    Pf, Nf, sf = samples(mesh, cfg["spacing"] / refine, seed + 11)
+    cent = np.array([e["centre"] for e in els])
+    reach = np.array([0.75 * e["diameter"] + 2 * s for e in els])
+    d, k = cKDTree(cent).query(Pf, workers=-1)
+    near = d < reach[k]
+    if near.sum() < 10:
+        return els
+    Q, QN, hq, _, bq = heights((None, None, None, B, BN), cfg["base_r"], cfg["spacing"], query=(Pf[near], Nf[near]))
+    return _components(Q, hq, sf, cfg, bq)
 
 
 def family(elements: list[dict], tol: float = 0.35) -> list[dict]:
@@ -291,9 +311,15 @@ def clusters(fam: list[dict], gap: float = 1.0) -> list[list[int]]:
 
 
 def neighbour_spacing(c: np.ndarray) -> np.ndarray:
-    """Centre distances to the 2 nearest elements (a row's two neighbours; in a field, the two closest)."""
-    k = min(3, len(c))
-    return cKDTree(c).query(c, k=k)[0][:, 1:].ravel()
+    """Centre distance to the nearest element, plus to the second nearest when it is a true neighbour (within
+    1.5× the nearest: a row's other side, a field's next cell; not the element two steps along at a row's end)."""
+    if len(c) < 2:
+        return np.zeros(0)
+    d = cKDTree(c).query(c, k=min(3, len(c)))[0]
+    out = [d[:, 1]]
+    if d.shape[1] > 2:
+        out.append(d[d[:, 2] <= 1.5 * d[:, 1], 2])
+    return np.concatenate(out)
 
 
 def regularity(fam: list[dict]) -> dict:

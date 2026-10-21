@@ -1,0 +1,175 @@
+# House-level finish (#197, analysis/FINISH_RESULTS.md): calibrate engine/finish_metrics.py on the designer STLs
+# (training-data-v1) and the raw Tripo GLBs (bench-complex-v1, complex-multiview), then verify engine/finish.py on
+# the cached CB05 tiger, mermaid, panther and dragon meshes with castability, judge signals and Blender renders
+# before/after. 0 Tripo credits: every mesh is cached. Never touches the blind holdout. The publish job commits the
+# results to analysis/finish/ on the branch that ran it.
+# A push that changes this file (or analysis/finish/rerun.txt) runs it on that branch; workflow_dispatch reaches it
+# once it is on main. analysis/finish/rerun.txt: `verify` or `calibrate` limits the run to that half.
+name: finish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/finish-197]
+    paths: [.github/workflows/finish.yml, analysis/finish/rerun.txt]
+
+permissions:
+  contents: write   # the publish job commits analysis/finish/ to the branch
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    outputs:
+      calibrate: ${{ steps.p.outputs.calibrate }}
+      verify: ${{ steps.p.outputs.verify }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: p
+        run: |
+          w=$(cat analysis/finish/rerun.txt 2>/dev/null | grep -v '^#' | tr -d ' \n' || true)
+          echo "calibrate=$([ -z "$w" ] || [ "$w" = calibrate ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "verify=$([ -z "$w" ] || [ "$w" = verify ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  calibrate:
+    needs: plan
+    if: needs.plan.outputs.calibrate == 'true'
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Fetch the training STLs (training-data-v1; never the holdout) and the raw Tripo GLBs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q unar >/dev/null
+          gh release download training-data-v1 -R "$GITHUB_REPOSITORY" -p training_designer_stl.zip -p training_originals.zip -p training.sha256 -D /tmp/td
+          (cd /tmp/td && sha256sum -c --ignore-missing training.sha256)
+          D=/tmp/data
+          mkdir -p $D/designer $D/originals $D/extracted $D/flat $D/glb
+          unzip -q /tmp/td/training_designer_stl.zip -d $D/designer
+          unzip -q /tmp/td/training_originals.zip -d $D/originals
+          for z in $D/originals/*.zip; do unzip -qo "$z" -d "$D/extracted/$(basename "${z%.zip}")"; done
+          find $D/extracted -name '*.rar' -execdir unar -q -f {} \;
+          find $D/designer $D/originals $D/extracted -iname '*.stl' -print0 | while IFS= read -r -d '' f; do
+            p=$(basename "$(dirname "$f")"); b=$(basename "$f"); b="${b%.*}"
+            cp "$f" "$D/flat/$(echo "${p}__${b}" | tr ' /' '__').stl"
+          done
+          ls $D/flat | wc -l
+          for c in CB01 CB02 CB03 CB05 CB08 CB09 CB11 CB13 CB16 CB17 CB18 CB21; do
+            gh release download bench-complex-v1 -R "$GITHUB_REPOSITORY" -p "$c.glb" -D $D/glb
+          done
+          for c in mermaid panther dragon; do
+            gh release download complex-multiview -R "$GITHUB_REPOSITORY" -p "$c-single.glb" -D $D/glb
+          done
+      - name: Calibrate (designer as shipped; Tripo in the job's state before finishing)
+        run: |
+          mkdir -p analysis/finish/out
+          T=""; for g in /tmp/data/glb/*.glb; do n=$(basename "$g" .glb); T="$T --tripo $n=$g"; done
+          uv run python analysis/finish/calibrate.py --designer /tmp/data/flat $T --shard "$SHARD" --shards 7 \
+            --out "analysis/finish/out/calibration-$SHARD.jsonl"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: calibration-${{ matrix.shard }}
+          path: analysis/finish/out/calibration-*.jsonl
+          if-no-files-found: warn
+
+  verify:
+    needs: plan
+    if: needs.plan.outputs.verify == 'true'
+    runs-on: ubicloud-standard-8-ubuntu-2204
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: CB05, release: bench-complex-v1, glb: CB05.glb, photo: CB05.input.png, symmetry: none}
+          - {name: mermaid, release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, symmetry: none}
+          - {name: panther, release: complex-multiview, glb: panther-single.glb, photo: panther.input.png, symmetry: none}
+          - {name: dragon, release: complex-multiview, glb: dragon-single.glb, photo: dragon.input.png, symmetry: mirror}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Blender (bpy wheel)
+        run: bash render/setup.sh
+      - name: Fetch the cached Tripo mesh and its photo (0 credits)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download ${{ matrix.release }} -R "$GITHUB_REPOSITORY" -p "${{ matrix.glb }}" -p "${{ matrix.photo }}" -D /tmp/in
+      - name: Finish, castability, judge signals, renders before/after
+        run: |
+          uv run python analysis/finish/verify.py ${{ matrix.name }} /tmp/in/${{ matrix.glb }} /tmp/in/${{ matrix.photo }} \
+            ${{ matrix.symmetry }} out --render
+          mkdir -p analysis/finish/verify analysis/finish/img
+          cp out/${{ matrix.name }}.json analysis/finish/verify/
+          cp out/img/*.jpg analysis/finish/img/ || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: verify-${{ matrix.name }}
+          path: |
+            analysis/finish/verify/
+            analysis/finish/img/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: meshes-${{ matrix.name }}
+          path: |
+            out/*.stl
+            out/renders/
+          retention-days: 14
+          if-no-files-found: warn
+
+  publish:
+    needs: [calibrate, verify]
+    if: always()
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Merge and commit analysis/finish/ to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -D art -p 'calibration-*' -p 'verify-*' || true
+          mkdir -p analysis/finish/verify analysis/finish/img
+          if ls art/calibration-*/calibration-*.jsonl >/dev/null 2>&1; then
+            cat art/calibration-*/calibration-*.jsonl > analysis/finish/calibration.jsonl
+          fi
+          for d in art/verify-*; do
+            [ -d "$d" ] || continue
+            cp -r "$d"/verify/* analysis/finish/verify/ 2>/dev/null || true
+            cp -r "$d"/img/* analysis/finish/img/ 2>/dev/null || true
+          done
+          echo "$RUN" > analysis/finish/RUN
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/finish
+          git diff --cached --quiet && exit 0
+          git commit -m "finish: calibration + verification results (run $RUN)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

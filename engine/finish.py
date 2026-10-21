@@ -6,15 +6,18 @@ and uneven beads. A house master finishes that metal by hand: polishes the plain
 its edges, re-cuts the edges, ridges, scales and hair, makes a symmetric piece exactly symmetric and evens out the
 beads. `apply` does the same, in this order, every step measured by `engine/finish_metrics.py`:
 
-1. **Mirror polish** (`polish`): bilateral normal filtering (Zheng et al. 2011) over each face's vertex-sharing
-   neighbours: a neighbour counts only if its normal agrees (range σ_r), so the wobble goes and edges stay. The
-   vertices then follow the filtered normals (Sun et al. 2007). Each vertex moves at most POLISH_CAP: the noise
-   amplitude, far under the 0.25 mm detail floor, so no intended feature can be erased.
-2. **Crisp detail** (`sharpen`): on feature faces (normals turning > finish_metrics.FEATURE_DEG within ~0.2 mm:
-   edges, ridges, scale rims, fins, hair strands, feathers) guided normal filtering (Zhang et al. 2015): each face
-   takes the normal of the most consistent patch around it, so a soft transition snaps to its two flanks and the
-   vertices rebuild a crisp crease. Patches are 0.12 mm across, so features ≥ 0.25 mm are kept and re-cut.
-   Each vertex moves at most SHARPEN_CAP.
+1. **Mirror polish** (`polish`): a rolling-guidance normal field at GUIDE_MM (0.3 mm; Zhang et al. 2014 on
+   normals) removes the AI's wobble and its terracing (small, low-contrast steps 0.3–0.5 mm apart that a plain
+   feature-preserving filter would keep as "edges"), while an intended edge, a large turn that persists at that
+   scale, comes back sharp; a short bilateral pass over each face's own neighbours (Zheng et al. 2011), then the
+   vertices follow the normals (Sun et al. 2007). Each vertex moves at most POLISH_CAP.
+2. **Crisp detail** (`sharpen`, `unsharp`): where a face's neighbourhood is two flanks joined by a soft transition
+   (`two_flanks`: 2-means of the normals, within/total dispersion < EDGE_RATIO) the face takes its flank's normal
+   and the vertices rebuild the crease; then a normal-domain unsharp mask on the feature regions (edges, ridges,
+   scale rims, fins, hair strands, feathers: a turn > finish_metrics.FEATURE_DEG within 0.2 mm) concentrates each
+   turn where it is steepest. Uniform curvature (a cheek, a round body) has neither two flanks nor a curvature
+   peak and is left as polished, so nothing is faceted. Features ≥ 0.25 mm are kept and re-cut; each vertex moves
+   at most SHARPEN_CAP.
 3. **Even repeated elements** (`regularise`): beads, milgrain and domed scales found by finish_metrics (bumps on a
    robust local base, one size family, in rows or fields) are rebuilt to one diameter and height (the median, as a
    spherical cap) and, along each row, to an even pitch between the row's ends.
@@ -45,11 +48,10 @@ try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
 except ImportError:  # pragma: no cover
     from . import finish_metrics as FM
 
-POLISH_CAP = 0.04         # mm: Tripo's wobble is 3–8 µm RMS, 0.02–0.04 peak (finish_metrics noise on the bench)
+POLISH_CAP = 0.08         # mm: Tripo's wobble and terraces: 3–8 µm RMS, steps up to ~0.08 (bench panther, CB05)
 SHARPEN_CAP = 0.12        # mm: a soft Tripo edge sits up to ~0.1 mm inside the crisp corner it stands for
 REGULARISE_CAP = 0.30     # mm: a bead moved to an even pitch, a bump raised or lowered to the family's height
 MAX_VOLUME_CHANGE = 0.01  # after the volume restore: anything more means a step took metal away
-PATCH_MM = 0.12           # guided patches: under half the 0.25 mm detail floor
 MIN_EDGE_MM = 0.02        # subdivide no finer
 MAX_EDGE_MM = 0.06        # coarser meshes are subdivided first, so a 0.25 mm feature spans ≥ 4 edges
 
@@ -149,103 +151,210 @@ def protect_mask(mesh: trimesh.Trimesh, protect) -> np.ndarray:
 
 # --- 1. mirror polish ---------------------------------------------------------------------------------------------
 
-def polish(mesh: trimesh.Trimesh, iters: int = 20, sigma_r: float = 0.35, sigma_s: float | None = None,
-           frozen=None, cap: float = POLISH_CAP):
-    """Feature-preserving smoothing: bilateral normal filter + vertex update, every vertex within `cap`."""
+GUIDE_MM = 0.3      # rolling-guidance scale: Tripo's terraces and wobble (steps 0.3–0.5 mm apart, a few degrees) go,
+                    # an intended edge (a large turn that persists at this scale) and features ≥ 0.25 mm stay
+GUIDE_SIGMA_R = 0.3  # range kernel on the guidance normals (chord; 0.3 ≈ 17°)
+
+
+def guidance_normals(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, sigma_r: float = GUIDE_SIGMA_R,
+                     rolls: int = 4, spacing: float | None = None, seed: int = 0):
+    """Rolling-guidance normal field (Zhang et al. 2014, on normals): a Gaussian-smoothed normal field at `scale`,
+    then `rolls` joint-bilateral passes of the raw normals guided by it, so small low-contrast structure (the AI's
+    wobble and terracing) is removed while large edges come back sharp. Computed on area-uniform samples, then
+    each face takes the field at its nearest samples. Returns the face target normals."""
+    spacing = spacing or scale / 4
+    P, N, s = FM.samples(mesh, spacing, seed)
+    tree = cKDTree(P)
+    sig_s = scale / 2
+    G = np.empty_like(N)
+    for c in FM._chunks(len(P), 20000):
+        d, idx, ok = FM._neighbours(tree, P[c], 64, scale)
+        same = ok & (np.einsum("nkj,nj->nk", N[idx], N[c]) > 0.0)
+        w = np.where(same, np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2)), 0)
+        G[c] = _unit((N[idx] * w[..., None]).sum(1) + 1e-12 * N[c])
+    for _ in range(rolls):
+        G2 = np.empty_like(G)
+        for c in FM._chunks(len(P), 20000):
+            d, idx, ok = FM._neighbours(tree, P[c], 64, scale)
+            same = ok & (np.einsum("nkj,nj->nk", N[idx], N[c]) > 0.0)
+            ws = np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2))
+            wr = np.exp(-np.sum((G[idx] - G[c][:, None, :]) ** 2, -1) / (2 * sigma_r ** 2))
+            w = np.where(same, ws * wr, 0)
+            G2[c] = _unit((N[idx] * w[..., None]).sum(1) + 1e-12 * G[c])
+        G = G2
+    C = np.asarray(mesh.triangles_center)
+    Nf = np.asarray(mesh.face_normals)
+    d, idx = tree.query(C, k=4, workers=-1)
+    w = np.exp(-d ** 2 / (2 * s ** 2)) * (np.einsum("nkj,nj->nk", G[idx], Nf) > 0)
+    T = (G[idx] * w[..., None]).sum(1)
+    bad = np.linalg.norm(T, axis=1) < 1e-9
+    T[bad] = Nf[bad]
+    return _unit(T), {"scale_mm": scale, "sigma_r": sigma_r, "rolls": rolls, "samples": len(P)}
+
+
+def bilateral(mesh: trimesh.Trimesh, Nf0, iters: int, sigma_r: float):
+    """Bilateral normal filter over vertex-sharing neighbours (Zheng et al. 2011), starting from normals Nf0."""
     V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
-    N, A = _normals(V0, F)
+    _, A = _normals(V0, F)
     C = V0[F].mean(1)
     r, c = _face_adjacency_vertex(F, len(V0))
-    sigma_s = sigma_s or float(np.linalg.norm(C[r] - C[c], axis=1).mean()) * 1.2
+    sigma_s = float(np.linalg.norm(C[r] - C[c], axis=1).mean()) * 1.2
     ws = (A[c] * np.exp(-np.sum((C[r] - C[c]) ** 2, 1) / (2 * sigma_s ** 2))).astype(np.float32)
     W = csr_matrix((ws, (r, c)), shape=(len(F), len(F)))  # fixed structure; the range weight changes the data
     order = np.lexsort((c, r))
     r, c, ws = r[order], c[order], ws[order]
     W.sort_indices()
-    Nf = N.astype(np.float32)
+    Nf = np.asarray(Nf0, np.float32)
     for _ in range(iters):
         W.data = ws * np.exp(-np.sum((Nf[r] - Nf[c]) ** 2, 1) / (2 * sigma_r ** 2))
         Nf = _unit(W @ Nf).astype(np.float32)
-    Nf = Nf.astype(float)
+    return Nf.astype(float), sigma_s
+
+
+def polish(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, iters: int = 10, sigma_r: float = 0.25,
+           frozen=None, cap: float = POLISH_CAP):
+    """Mirror polish: rolling-guidance target normals at `scale`, a short bilateral pass over the faces' own
+    neighbours, then the vertex update; every vertex within `cap`."""
+    V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
+    N = np.asarray(mesh.face_normals)
+    G, grep = guidance_normals(mesh, scale)
+    Nf, sigma_s = bilateral(mesh, G, iters, sigma_r)
     if frozen is not None:
         Nf[frozen] = N[frozen]
     movable = None if frozen is None else ~np.isin(np.arange(len(V0)), F[frozen].ravel())
-    V = vertex_update(V0, F, Nf, 20, movable)
+    V = vertex_update(V0, F, Nf, 40, movable)
     V, dmax = cap_displacement(V0, V, cap)
     out = trimesh.Trimesh(V, F, process=False)
-    return out, {"iters": iters, "sigma_r": sigma_r, "sigma_s_mm": round(sigma_s, 4),
-                 "max_move_mm": round(min(dmax, cap), 4), "mean_move_mm": round(float(np.linalg.norm(V - V0, axis=1).mean()), 5)}
+    return out, {"guidance": grep, "iters": iters, "sigma_r": sigma_r, "sigma_s_mm": round(sigma_s, 4),
+                 "max_move_mm": round(min(dmax, cap), 4),
+                 "mean_move_mm": round(float(np.linalg.norm(V - V0, axis=1).mean()), 5)}
 
 
 # --- 2. crisp detail ----------------------------------------------------------------------------------------------
 
+def _k_for(mesh: trimesh.Trimesh, radius: float, cap: int = 160) -> int:
+    """Neighbour count that covers `radius` at this mesh's face density (k-nearest alone would shrink the radius on
+    a fine mesh)."""
+    return int(np.clip(1.3 * np.pi * radius ** 2 / max(float(mesh.area_faces.mean()), 1e-12), 16, cap))
+
+
 def feature_faces(mesh: trimesh.Trimesh, radius: float = 0.2, deg: float = FM.FEATURE_DEG) -> np.ndarray:
-    """Faces whose normals turn more than `deg` within `radius` (same skin): edges, ridges, rims, strands."""
-    N = np.asarray(mesh.face_normals)
-    C = np.asarray(mesh.triangles_center)
-    tree = cKDTree(C)
-    out = np.zeros(len(C), bool)
-    for s in FM._chunks(len(C), 20000):
-        _, idx, ok = FM._neighbours(tree, C[s], 48, radius)
-        out[s] = FM._spread(N[s], N, idx, ok) > deg
-    return out
+    """Faces whose normals turn more than `deg` within `radius` (same skin): edges, ridges, rims, strands. Measured
+    on area-uniform samples (radius / 6 apart), so the radius does not depend on the tessellation."""
+    P, PN, _ = FM.samples(mesh, radius / 6)
+    tree = cKDTree(P)
+    sp = np.empty(len(P))
+    for s in FM._chunks(len(P), 20000):
+        _, idx, ok = FM._neighbours(tree, P[s], 128, radius)
+        sp[s] = FM._spread(PN[s], PN, idx, ok)
+    _, near = tree.query(np.asarray(mesh.triangles_center), k=3, workers=-1)
+    return (sp[near] > deg).any(1)
 
 
-def sharpen(mesh: trimesh.Trimesh, mask=None, patch: float = PATCH_MM, iters: int = 3, inner: int = 4,
-            sigma_r: float = 0.25, frozen=None, cap: float = SHARPEN_CAP):
-    """Guided normal filtering on the feature faces (and a 1-patch margin), then the vertex update."""
-    V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
-    N, A = _normals(V0, F)
-    C = V0[F].mean(1)
-    if mask is None:
-        mask = feature_faces(mesh)
-    if frozen is not None:
-        mask = mask & ~frozen
-    if mask.sum() == 0:
-        return mesh, {"feature_faces": 0}
-    tree = cKDTree(C)
-    zone = np.zeros(len(F), bool)
-    zone[mask] = True
-    near = tree.query_ball_point(C[mask], patch, workers=-1, return_length=False)
-    zone[np.unique(np.concatenate([np.asarray(n, np.int64) for n in near]))] = True
-    zi = np.flatnonzero(zone)
-    k = 32
-    d, idx = tree.query(C[zi], k=k, distance_upper_bound=patch, workers=-1)
-    ok = np.isfinite(d)
-    idx = np.where(ok, idx, zi[:, None])
-    sig_s = patch / 2
-    ws = np.where(ok, A[idx] * np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2)), 0.0)
-    Nf = N.copy()
+def two_flanks(N, A, idx, ok, iters: int = 4):
+    """Per face: 2-means of its neighbours' normals (area-weighted, same skin). Returns the two flank normals, the
+    edge ratio (within-cluster dispersion / total dispersion: ≈ 0.25 on a uniformly curved surface, → 0 on a soft
+    edge between two flat flanks) and the angle between the flanks (deg)."""
+    n = N[idx]                                        # (m, k, 3)
+    same = ok & (np.einsum("mkj,mj->mk", n, N[idx[:, 0]]) > 0.0)
+    w = np.where(same, A[idx], 0.0)
+    mean = _unit((n * w[..., None]).sum(1))
+    tot = (w * (1 - np.einsum("mkj,mj->mk", n, mean))).sum(1) / np.maximum(w.sum(1), 1e-18)
+    far = np.argmin(np.where(same, np.einsum("mkj,mj->mk", n, mean), 2.0), 1)
+    c1 = n[np.arange(len(n)), far]
+    c2 = n[np.arange(len(n)), np.argmin(np.where(same, np.einsum("mkj,mj->mk", n, c1), 2.0), 1)]
     for _ in range(iters):
-        # patch consistency of every zone face: the normal dispersion of its patch (same skin)
-        same = ok & (np.einsum("nkj,nj->nk", Nf[idx], Nf[zi]) > 0.3)
-        pm = (Nf[idx] * (ws * same)[..., None]).sum(1)
-        H = 1 - np.linalg.norm(pm, axis=1) / np.maximum((ws * same).sum(1), 1e-18)
-        pmu = _unit(pm)
-        Hall = np.full(len(F), np.inf)
-        Hall[zi] = H
-        Gall = Nf.copy()
-        Gall[zi] = pmu
-        # guidance: the mean normal of the most consistent patch the face belongs to (among its neighbours)
-        cand = np.where(same, Hall[idx], np.inf)
-        best = idx[np.arange(len(zi)), np.argmin(cand, 1)]
-        G = Gall[best]
-        Gz = np.zeros_like(Nf)
-        Gz[zi] = G
-        Gz[~zone] = Nf[~zone]
-        for _ in range(inner):
-            wr = np.exp(-np.sum((G[:, None, :] - Gz[idx]) ** 2, -1) / (2 * sigma_r ** 2))
-            new = _unit((Nf[idx] * (ws * wr * same)[..., None]).sum(1) + 1e-12 * Nf[zi])
-            Nf[zi] = np.where(mask[zi, None], new, Nf[zi])
-    movable = np.zeros(len(V0), bool)
-    movable[F[mask].ravel()] = True
-    if frozen is not None:
-        movable[F[frozen].ravel()] = False
-    V = vertex_update(V0, F, Nf, 25, movable)
+        to1 = np.einsum("mkj,mj->mk", n, c1) >= np.einsum("mkj,mj->mk", n, c2)
+        c1 = _unit((n * (w * to1)[..., None]).sum(1) + 1e-12 * c1)
+        c2 = _unit((n * (w * ~to1)[..., None]).sum(1) + 1e-12 * c2)
+    to1 = np.einsum("mkj,mj->mk", n, c1) >= np.einsum("mkj,mj->mk", n, c2)
+    within = (w * (1 - np.where(to1, np.einsum("mkj,mj->mk", n, c1), np.einsum("mkj,mj->mk", n, c2)))).sum(1) \
+        / np.maximum(w.sum(1), 1e-18)
+    ang = np.degrees(np.arccos(np.clip(np.einsum("mj,mj->m", c1, c2), -1, 1)))
+    return c1, c2, within / np.maximum(tot, 1e-12), ang
+
+
+EDGE_RATIO = 0.18   # 2-means within/total dispersion below this = a soft edge (uniform curvature reads ≈ 0.25)
+EDGE_DEG = 25.0     # flanks at least this far apart
+
+
+def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ratio: float = EDGE_RATIO,
+            min_deg: float = EDGE_DEG, frozen=None, cap: float = SHARPEN_CAP, passes: int = 2):
+    """Re-cut soft edges and ridges: where a face's neighbourhood is two flat flanks joined by a soft transition
+    (`two_flanks`), the face takes the normal of its nearer flank; the vertex update then rebuilds the crease.
+    Uniformly curved metal (a cheek, a round body) has no two flanks and is left as polished."""
+    V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
+    V = V0.copy()
+    total = 0
+    k = k or _k_for(mesh, radius)
+    for _ in range(passes):
+        N, A = _normals(V, F)
+        C = V[F].mean(1)
+        tree = cKDTree(C)
+        Nt = N.copy()
+        snap = np.zeros(len(F), bool)
+        cand = np.flatnonzero(feature_faces(trimesh.Trimesh(V, F, process=False), radius, min_deg))
+        if frozen is not None:
+            cand = cand[~frozen[cand]]
+        for s in FM._chunks(len(cand), 20000):
+            fi = cand[s]
+            d, idx = tree.query(C[fi], k=k, distance_upper_bound=radius, workers=-1)
+            ok = np.isfinite(d)
+            idx = np.where(ok, idx, fi[:, None])
+            c1, c2, r, ang = two_flanks(N, A, idx, ok)
+            edge = (r < ratio) & (ang > min_deg)
+            near1 = np.einsum("mj,mj->m", N[fi], c1) >= np.einsum("mj,mj->m", N[fi], c2)
+            Nt[fi[edge]] = np.where(near1[edge, None], c1[edge], c2[edge])
+            snap[fi[edge]] = True
+        movable = np.zeros(len(V), bool)
+        movable[F[snap].ravel()] = True
+        if frozen is not None:
+            movable[F[frozen].ravel()] = False
+        V = vertex_update(V, F, Nt, 25, movable)
+        total = max(total, int(snap.sum()))
     V, dmax = cap_displacement(V0, V, cap)
+    moved = np.linalg.norm(V - V0, axis=1) > 1e-6
     return trimesh.Trimesh(V, F, process=False), {
-        "feature_faces": int(mask.sum()), "feature_frac": round(float(mask.mean()), 4), "patch_mm": patch,
-        "max_move_mm": round(min(dmax, cap), 4), "mean_move_mm": round(float(np.linalg.norm(V - V0, axis=1)[movable].mean()), 5)}
+        "edge_faces": total, "edge_frac": round(total / len(F), 4), "radius_mm": radius, "passes": passes,
+        "max_move_mm": round(min(dmax, cap), 4),
+        "mean_move_mm": round(float(np.linalg.norm(V - V0, axis=1)[moved].mean()) if moved.any() else 0.0, 5)}
+
+
+def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, radius: float = 0.2, base: float = 0.06,
+            frozen=None, cap: float = SHARPEN_CAP, spacing: float = 0.03, seed: int = 0, passes: int = 2):
+    """Normal-domain unsharp mask on feature regions: n_b + amount·(n_b − n̄_scale), with n_b the normal averaged
+    over `base` (so leftover speckle is not amplified), so the turn of a soft edge or ridge concentrates where it is
+    steepest (a carved, crisp line) and the flanks flatten; then the vertex update."""
+    V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
+    m = mesh
+    for p in range(passes):
+        N = np.asarray(m.face_normals)
+        C = np.asarray(m.triangles_center)
+        feat = feature_faces(m, radius)
+        if frozen is not None:
+            feat &= ~frozen
+        P, PN, s = FM.samples(m, spacing, seed + p)
+        tree = cKDTree(P)
+        fi = np.flatnonzero(feat)
+        Nt = N.copy()
+        for c in FM._chunks(len(fi), 20000):
+            f = fi[c]
+            d, idx, ok = FM._neighbours(tree, C[f], 96, scale)
+            same = ok & (np.einsum("nkj,nj->nk", PN[idx], N[f]) > 0.0)
+            w = np.where(same, np.exp(-np.where(ok, d, 0) ** 2 / (2 * (scale / 2) ** 2)), 0)
+            mean = _unit((PN[idx] * w[..., None]).sum(1) + 1e-12 * N[f])
+            wb = np.where(same & (np.where(ok, d, np.inf) <= base), 1.0, 0.0)
+            nb = _unit((PN[idx] * wb[..., None]).sum(1) + 1e-6 * N[f])
+            Nt[f] = _unit(nb + amount * (nb - mean))
+        movable = np.zeros(len(V0), bool)
+        movable[F[feat].ravel()] = True
+        if frozen is not None:
+            movable[F[frozen].ravel()] = False
+        V = vertex_update(np.asarray(m.vertices, float), F, Nt, 25, movable)
+        V, dmax = cap_displacement(V0, V, cap)
+        m = trimesh.Trimesh(V, F, process=False)
+    return m, {"feature_faces": int(feat.sum()), "scale_mm": scale, "amount": amount, "passes": passes,
+               "max_move_mm": round(min(dmax, cap), 4)}
 
 
 # --- 3. even repeated elements ------------------------------------------------------------------------------------
@@ -313,7 +422,7 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
             even = np.linspace(0, t[-1], len(row))
             new[row] = np.stack([np.interp(even, t, X[:, k]) for k in range(3)], 1)
         # vertices near any old or new element: base height and normal, then the target cap height
-        reach = 0.5 * max(D, max(e["diameter"] for e in members)) + 2 * s
+        reach = 0.8 * max(D, max(e["diameter"] for e in members)) + 2 * s  # the bead's foot is wider than its h_min disc
         vt = cKDTree(V0)
         near = np.unique(np.concatenate([np.asarray(vt.query_ball_point(np.vstack([cent, new]), reach, workers=-1,
                                                                         return_length=False)[i], np.int64)
@@ -322,7 +431,28 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
             near = near[~np.isin(near, np.asarray(mesh.faces)[frozen].ravel())]
         if len(near) == 0:
             continue
-        _, _, h, _, bn = FM.heights(cloud, cfg["base_r"], cfg["spacing"], query=(V0[near], vn[near]))
+        # the base under the beads, fitted on the metal around them only (beads left out would not lift it)
+        foot = cKDTree(np.vstack([cent, new])).query(B, workers=-1)[0] > reach
+        _, _, h, _, bn = FM.heights(cloud, cfg["base_r"], cfg["spacing"], query=(V0[near], vn[near]),
+                                    base_keep=foot if foot.sum() > 50 else None)
+        # each bead's true height and foot diameter above that base (the detection's base sat partly on the beads)
+        Hs, Ds = [], []
+        co = cKDTree(cent)
+        do, ko = co.query(V0[near], workers=-1)
+        for i in range(len(cent)):
+            sel = (ko == i) & (do < reach)
+            if sel.sum() < 8:
+                continue
+            q = V0[near][sel] - cent[i]
+            r = np.linalg.norm(q - np.einsum("ij,j->i", q, nrm[i])[:, None] * nrm[i], axis=1)
+            hi = h[sel]
+            Hi = float(hi.max())
+            if Hi <= cfg["h_min"]:
+                continue
+            Hs.append(Hi)
+            Ds.append(2 * float(np.percentile(r[hi > 0.05 * Hi], 98)))
+        if len(Hs) >= FM.MIN_FAMILY // 2:
+            D, H = float(np.median(Ds)), float(np.median(Hs))
         tgt = np.zeros(len(near))
         ct = cKDTree(new)
         dd, kk = ct.query(V0[near], k=min(3, len(new)))
@@ -330,7 +460,7 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
             q = V0[near] - new[kk[:, j]]
             r = np.linalg.norm(q - np.einsum("ij,ij->i", q, nrm[kk[:, j]])[:, None] * nrm[kk[:, j]], axis=1)
             tgt = np.maximum(tgt, _cap_profile(r, D, H))
-        inside = (h > 0.5 * cfg["h_min"]) | (tgt > 0)
+        inside = (h > 0.01) | (tgt > 0)
         delta = np.where(inside, tgt - np.maximum(h, 0) * (tgt == 0) - h * (tgt > 0), 0.0)
         delta = np.clip(delta, -cap, cap)
         V[near] += delta[:, None] * bn
@@ -439,6 +569,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         m, rep["steps"]["polish"] = polish(m, frozen=frozen)
     if "sharpen" in steps:
         m, rep["steps"]["sharpen"] = sharpen(m, frozen=frozen)
+        m, rep["steps"]["unsharp"] = unsharp(m, frozen=frozen)
     if "regularise" in steps:
         m, rep["steps"]["regularise"] = regularise(m, frozen=frozen)
     m, rep["volume_offset_mm"] = restore_volume(m, vol0, frozen)
