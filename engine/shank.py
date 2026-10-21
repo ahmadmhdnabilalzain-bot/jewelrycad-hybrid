@@ -860,11 +860,14 @@ def classify_shank(mesh=None, hole=None, prof=None, style=None, open_=None, cate
     return out
 
 
-def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=20.0):
+def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=20.0, outer=True):
     """Rigid sectors (start_deg, width_deg) about the finger axis, angle 0 = hole.head, start in [0, 360).
 
     A bin is rigid when metal within +-5 deg rises above max(1.5 T, T + 0.8) over the local bore (T = the
-    median section height, the same rule as detect_head) or when it is empty (an open gap). The bins within
+    median section height, the same rule as detect_head) or when it is empty (an open gap). outer (rings): the
+    same rule on the outer metal's height above the finger circle, H = r_out - r0, as detect_head reads it: a head
+    over an open gallery lifts the bore under it, so its section T stays low while its metal rises well above the
+    finger (H2's marquise cluster: no bin over the T threshold, 70 deg of head by H). The bins within
     end_mm of arc next to a gap are rigid too: they are the ends that hold the gap. Rigid runs closer than
     merge_deg join (a head and a terminal beside it, two terminals across a gap, move as one). Returns
     (sectors, T); no sectors when the rigid part exceeds 2 x ALL_AROUND_DEG (ornament all round: bend all)."""
@@ -877,6 +880,11 @@ def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=
     thr = max(1.5 * tb, tb + 0.8)
     tw = maximum_filter1d(np.nan_to_num(t, nan=-np.inf), size=2 * int(round(5 / bd)) + 1, mode='wrap')
     rigid = (tw > thr) | prof['empty']
+    if outer:
+        h = prof['r_out'] - prof['r0']
+        hb = float(np.nanmedian(h))
+        hw = maximum_filter1d(np.nan_to_num(h, nan=-np.inf), size=2 * int(round(5 / bd)) + 1, mode='wrap')
+        rigid |= hw > max(1.5 * hb, hb + 0.8)
     if prof['empty'].any():
         ext = max(1, int(math.ceil(math.degrees(end_mm / prof['r0']) / bd)))
         e = prof['empty']
@@ -925,7 +933,7 @@ def resize_open(mesh, target_id_mm, hole=None, sectors=None, mode='offset', blen
     hole = hole or find_finger_hole(mesh, id_range=id_range)
     prof = prof or shank_profile(mesh, hole)
     if sectors is None:
-        sectors, _ = detect_sectors(mesh, hole, prof)
+        sectors, _ = detect_sectors(mesh, hole, prof, outer=mode == 'offset')
     sectors = sorted(((a % 360, w) for a, w in sectors), key=lambda x: x[0])
     size_mm = hole.id_mm if size_mm is None else size_mm
     dr, kscale = (target_id_mm - size_mm) / 2, target_id_mm / size_mm
@@ -1091,7 +1099,7 @@ def resize_shank(mesh, target_id_mm, category='ring', style=None, open_=None, to
         return out
     mode = 'scale' if category in ('bangle', 'cuff', 'bracelet') else 'offset'
     before = solid_bodies(mesh)
-    sectors, tb = detect_sectors(mesh, hole, prof)
+    sectors, tb = detect_sectors(mesh, hole, prof, outer=mode == 'offset')
     gap0 = end_gap(mesh, hole, prof)
     if mode == 'scale':  # the cuff's inner oval, re-read on the same wall vertices after each resize: on a bumpy
         # AI surface a fresh fit picks other points each time and wanders by ~0.1 mm, which stalls the refinement

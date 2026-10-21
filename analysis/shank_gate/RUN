@@ -1,3 +1,3 @@
-ids: H2 CB01
-# probe 2: sector diagnostics + fit_section at the bore (H2, CB01)
+ids: H2 CB01 CB02 CB03 CB04 CB09 CB11 ring008 rg154 rg168 rg173 N2 N4
+# probe 3: detect_sectors' bore-referenced head rule, on every gate design that goes through resize_shank
 # A push changing this file runs .github/workflows/shank-gate.yml (#138, #139).

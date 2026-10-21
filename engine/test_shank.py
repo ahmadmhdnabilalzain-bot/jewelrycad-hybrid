@@ -263,3 +263,26 @@ for fam in ('split', 'double', 'bypass'):
         # a crossover is not mirror-symmetric by design: its ends pass side by side
         assert fam == 'bypass' or sym['p95'] <= 0.05, f'{fam} US{us} symmetric profile'
 print('split / double / crossover at US 5-12 ok')
+
+# 9. a head over an open gallery (H2's marquise cluster, #138): the bore rises under it, so its section T stays under
+#    detect_sectors' T threshold on a thick AI band; its outer metal stands far above the finger, so the bore-referenced
+#    rule (outer=True, rings) holds the whole head rigid, and resize_open moves it by one exact translation
+d7 = S.ring_size_to_id(us=7)
+band = S.make_shank(d7, 'classic', 3.0, 1.8, 3.0, 1.8, 60)  # thick band, open 60 deg under the head
+a = np.radians(np.linspace(-36, 36, 73))
+cap = trimesh.creation.extrude_polygon(trimesh.path.polygons.Polygon(
+    np.vstack([np.c_[12.5 * np.sin(a), 12.5 * np.cos(a)], np.c_[10.0 * np.sin(a), 10.0 * np.cos(a)][::-1]])), 3.0)
+cap.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+cap.apply_translation([0, -1.5 - cap.bounds[0, 1], 0])
+gallery = S.union([band, cap])
+h = S.find_finger_hole(gallery)
+t_only = S.detect_sectors(gallery, h, outer=False)[0]
+sec = S.detect_sectors(gallery, h)[0]
+print('gallery head: T rule', t_only, '| T + outer rule', sec)
+assert len(sec) == 1 and sec[0][1] >= 72, 'the whole head is one rigid sector'
+assert max(w for _, w in t_only) < 72, 'the T rule alone misses the middle of the head (the case this guards)'
+out = S.resize_open(gallery, S.ring_size_to_id(us=12), hole=h, sectors=sec)
+top = np.asarray(gallery.vertices)[:, 2] > 10.2  # the head's own metal
+move = np.asarray(out.vertices)[top] - np.asarray(gallery.vertices)[top]
+assert np.abs(move - move[0]).max() < 1e-9, 'the head moves rigidly'
+print('gallery head at US 12: one translation', move[0].round(3))
