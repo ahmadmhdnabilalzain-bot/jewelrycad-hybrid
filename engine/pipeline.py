@@ -120,6 +120,15 @@ def to_canonical(centre, axis, head):
     return T
 
 
+NOMINAL_ID_FRAC = (0.3, 0.95)  # bore / largest extent: a plain band ≈ 0.9, the bench's flower and figure rings ≈ 0.45
+
+
+def nominal_id_range(mesh):
+    """The finger-hole window for a mesh not yet in mm, as fractions of its largest extent."""
+    ext = float(np.max(mesh.extents))
+    return NOMINAL_ID_FRAC[0] * ext, NOMINAL_ID_FRAC[1] * ext
+
+
 def canonicalise(mesh):
     """Move the finger-hole centre to the origin, the finger axis to Y and the head to +Z.
     The rough frame goes first, so shank.find_finger_hole (when merged) starts on a near-world-axis ring,
@@ -132,13 +141,20 @@ def canonicalise(mesh):
     shank = module('shank')
     try:
         h = shank.find_finger_hole(out) if shank is not None else None
-    except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
-        h, source = None, 'rough (no finger hole)'
+    except ValueError:
+        # A Tripo mesh arrives at a nominal size (job.NOMINAL_MM across), not in mm: a ring whose figure or flower
+        # dwarfs its band puts the bore under RING_ID_RANGE's 10 mm there (the launch gate's CB09: 10.37 at
+        # 22 mm), so the hole window is retried relative to the piece's extent (#209)
+        try:
+            h, source = shank.find_finger_hole(out, id_range=nominal_id_range(out)), 'shank (nominal window)'
+        except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
+            h, source = None, 'rough (no finger hole)'
     if h is not None:
         _, _, _, head = shank.detect_head(out, h)
         T1 = to_canonical(np.asarray(h.center, float), np.asarray(h.axis, float), np.asarray(head, float))
         out.apply_transform(T1)
-        T, id_mm, source = T1 @ T, h.id_mm, 'shank'
+        T, id_mm = T1 @ T, h.id_mm
+        source = 'shank' if source == 'rough' else source
     R = T[:3, :3]
     return out, {'source': source, 'id_mm': round(float(id_mm), 4), 'axis_in': np.round(R[1], 4).tolist(),
                  'head_in': np.round(R[2], 4).tolist(), 'extents_mm': np.round(out.extents, 3).tolist()}

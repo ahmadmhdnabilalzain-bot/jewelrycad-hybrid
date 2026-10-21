@@ -101,4 +101,19 @@ finally:
     for k, v in real.items():
         sys.modules.pop(k, None) if v is None else sys.modules.__setitem__(k, v)
 
+
+# a Tripo mesh at the nominal 22 mm (job.NOMINAL_MM) whose head dwarfs its band (#209, the gate's CB09 lotus): the
+# bore is 9.6 there, under RING_ID_RANGE; canonicalise retries the hole window relative to the extent
+small = trimesh.creation.annulus(r_min=4.8, r_max=6.0, height=2.8, sections=256)
+small.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+flower = trimesh.creation.box([22.0, 9.0, 3.0])
+flower.apply_translation([0, 0, 6.0 + 1.3])
+big_head = trimesh.boolean.union([small, flower], engine='manifold')
+big_head.apply_transform(R)
+canon2, rep2 = canonicalise(big_head)
+assert rep2['source'] == 'shank (nominal window)' and abs(rep2['id_mm'] - 9.6) < 0.05, rep2
+assert abs(abs(np.dot(rep2['axis_in'], R[:3, 1])) - 1) < 0.01, rep2  # the finger axis found
+lo, hi = pipeline.nominal_id_range(big_head)
+assert abs(hi / lo - 0.95 / 0.3) < 1e-9 and abs(hi - 0.95 * big_head.extents.max()) < 1e-9
+
 print('pipeline self-check OK')
