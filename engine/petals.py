@@ -172,6 +172,9 @@ FIELD = {
     "hub_margin": 0.3,     # field starts this far outside the hub
     "edge_add": 0.05,      # stone girdle to the field border: the rim is the border and holds the edge
     #                        row like a bezel edge (surface_pave's 0.35 is for a border with no rim)
+    "bead_d": sp.SURFACE_RULES["bead_d_range"][1],  # 0.45, the top of the figurative bead range: at 0.8 melee
+    #                        the 0.4 × D rule gives 0.35 beads, which left 0.35 webs between bead and seat that
+    #                        castability reads as prongs under the 0.5 floor (CB09, #190); 0.45 passes
     "clearance": 0.2,      # cleared above the field: the blade is clean metal (nothing melted to clear),
     #                        and under the 0.3 ring gap so the cut never reaches the blade above
 }
@@ -247,7 +250,7 @@ def field_predicate(rings: list[Ring], i: int, k: int, hub_r: float, stone_d: fl
 
 
 def pave_blades(flower_tm, rings: list[Ring], hub_r: float, stone_d: float, fill_sizes=None,
-                min_area: float = 2.0, keep_out=()) -> tuple[list, list[dict]]:
+                min_area: float = 2.0, keep_out=(), bead_d: float | None = None) -> tuple[list, list[dict]]:
     """surface_pave on every blade's visible field of the built flower (a trimesh in the flower frame).
     Returns the Settings and one report row per blade (ring, blade, field area, stones, sizes, beads)."""
     settings, rows = [], []
@@ -269,7 +272,8 @@ def pave_blades(flower_tm, rings: list[Ring], hub_r: float, stone_d: float, fill
             # seeded at the field's most interior point, rows along the blade
             st = sp.surface_pave(region, stone_d, skin=ring.skin, seat_depth=0.0, clearance=FIELD["clearance"],
                                  back="open", seed_dir=M[:3, 0], fill_sizes=fill_sizes,
-                                 margin=stone_d / 2 + FIELD["edge_add"])
+                                 margin=stone_d / 2 + FIELD["edge_add"],
+                                 bead_d=FIELD["bead_d"] if bead_d is None else bead_d)
             r = st.meta["report"]
             rows.append(dict(row, stones=r["stones"], sizes=r["sizes"], beads=r["beads"],
                              open_back=r.get("open_back_or_through", 0)))
