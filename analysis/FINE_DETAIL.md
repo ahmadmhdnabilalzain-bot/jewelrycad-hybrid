@@ -249,3 +249,41 @@ The result is one watertight body.
 **Item 1 is closed on a measurement, not a rebuild:** CB08's monogram is already crisp where casting needs it.
 The tool stays in the engine for raised bars that are actually melted (a wall over 0.25 mm). It is opt-in through a
 `crisp` layer in a reading.
+
+## 8. Part 3, item 2: a fit score that does not follow the stroke width (`CentrelineScore`)
+
+§6 ended on the fit score: every cap rule lost to the free fits because Dice on the stroke mask is biased by how
+the strokes came back. Measured on the flat signet (WINTER over FELL, both cut at cap 1.10; `test_fit_words.photo`
+with one PIL filter on every word's strokes; free fits, line layouts), the bias goes **the other way** from what §6
+assumed for soft strokes: Dice follows the strokes' area, so fat or soft strokes fit too big.
+
+**The new score** (`surface_detail.CentrelineScore`, `fit_text(metric="centreline")`, `fit_words(metric=)`): the
+font's centre line (`glyph_centreline`: the outline's skeleton, serif spurs pruned, through each glyph's frame) is
+compared with the skeleton of the photo strokes by a truncated two-way chamfer (tau 0.25 mm; the coarse search
+uses 2.5 × tau). A dilation or a blur leaves a skeleton where it is. `w_cover` = 0.85 weighs the photo skeleton the
+layout leaves uncovered over layout lying on no stroke (a hairline the melt lost).
+
+| strokes (seeds 0, 1, 2) | Dice, WINTER / FELL | centre line, WINTER / FELL |
+|---|---|---|
+| as cut | 1.10–1.13 / 1.15–1.18 | 1.13–1.14 / 1.11–1.13 |
+| thinned (5 px min filter) | 1.04–1.05 / 0.95–1.02 | 1.05–1.09 / 0.94–1.07 |
+| thinned (7 px min filter) | 0.99–1.02 / 0.98–1.00 | 1.02–1.11 / **0.82**–1.02 |
+| fat (5 px max filter) | **1.28–1.30 / 1.28–1.29** | 1.18–1.19 / 1.17–1.18 |
+| soft (3 px Gaussian) | **1.25–1.29 / 1.26–1.30** | 1.20–1.21 / 1.16–1.20 |
+| **cap error, 30 fits** | mean 0.118, max 0.204, **15** over 0.12 | mean **0.072**, max 0.284, **2** over 0.12 |
+
+- The centre line wins wherever the strokes are wider or softer than cut, which is how image-to-3D returns relief.
+- Where strokes are thinned until a hairline vanishes, both scores lose that letter's size; the centre line has
+  the one large miss (FELL 0.82, seed 1, 7 px).
+- A word that came back as specks (the faint FELL of `test_fit_words`) has no size for either score to find
+  (centre line 3.25, Dice 4.11 free). `fit_words`' anchor band is what covers it.
+- Tried and dropped: an equal mix of Dice and the centre line (mean 0.100, 12 over 0.12); a longer spur prune on
+  the photo skeleton (0.2 or 0.3 mm, no change).
+
+Known answer (`engine/test_fit_score.py`, CI): as cut, fat and soft photos all fit within 0.12 with the centre
+line, which beats Dice on the fat and soft ones; the soft photo's layouts are engraved, the body stays one
+watertight solid, and both words read back off the built mesh.
+
+**On the real pieces:** CB13 and Stark opt in (`"fit_metric": "centreline"` in `readings.json`; the free fits, no
+shared cap). Run 12 compares them with run 10 (cached meshes, 0 credits). The default stays Dice until those
+pieces read back at least as well as run 10.
