@@ -68,12 +68,18 @@ READINGS = {
     #   field there is ≈ 150 px across inside the rim, and the stones grade from 65–67 px mid-petal (0.45 × the
     #   field's width) to 52–57 px toward the tip and 45–55 px at the base: 1.0–1.4 mm at the build's scale. The
     #   ladder (0.8, 1.0, 1.2) with petals.GRADE's 0.46 × the field's local width reproduces that grading.
+    # - leaves (item 3): TWO leaves (lower left, right), each paved on both halves of a polished midrib from the
+    #   stalk to the tip; leaf stones 35–45 px (0.75–0.95 mm at 0.021 mm/px), smaller than the petals', about
+    #   40 per leaf in view: leaf_mm 0.8, with surface_pave's smaller fill. The AI mesh keeps ONE leaf outside the
+    #   flower's cut (7.7 × 4.0 mm, 32.9 mm² up-facing; the photo's right leaf, ≈ 8 × 4.2); the other is lost
+    #   under the flower (petals.py's docstring: "one leaf was lost"), so only that leaf is paved here.
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
              'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',
-             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3]},
+             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3],
+             'leaf_mm': 0.8, 'n_leaves': 2},
 }
 
 
@@ -224,6 +230,8 @@ def head_lotus(ai, frame, rd):
         if rd['band_under']:
             cut = cut - m3d.Manifold.cylinder(60, r_out + 0.05, r_out + 0.05, 192).translate([0, 0, -30])
         body = seats.trimesh_to_manifold(ai) - cut
+        if stones and rd.get('leaf_mm'):
+            body, rep['leaves'] = pave_leaves(body, T, rc, r_out, rd)
         fused = body + placed
         parts = sorted(fused.decompose(), key=lambda p: -p.volume())
         dropped = float(sum(p.volume() for p in parts[1:]))
@@ -233,6 +241,8 @@ def head_lotus(ai, frame, rd):
                 'band_half_width_mm': 0.0}
         if dropped > 0.25 * fused.volume():
             raise ValueError(f'the flower did not fuse: {len(parts)} bodies, {dropped:.1f} mm³ apart')
+        if 'leaves' in rep:
+            rep['stones'] += rep['leaves']['stones']
         rep.pop('settings', None)  # Setting objects: the stones are in the counts and the 3DM, not the json
         rep['flower_to_ring'] = np.round(T, 5).tolist()
         # the pavé booleans can leave a zero-volume flap (a back-to-back triangle pair hanging on one edge), which
@@ -243,6 +253,23 @@ def head_lotus(ai, frame, rd):
         return seats.manifold_to_trimesh(body), rep, frep
 
     return Env(), build, rd['phases']
+
+
+def pave_leaves(body, T, rc, r_out, rd):
+    """Item 3 of #223: the AI leaves' melted bumps rebuilt as cut pavé (petals.leaf_fields / pave_leaves). A leaf
+    is up-facing (the flower's axis) surface outside the band and outside the flower's cut cylinder."""
+    o, R3 = T[:3, 3], T[:3, :3]
+
+    def keep(p):
+        loc = (p - o) @ R3
+        off_flower = (np.hypot(loc[:, 0], loc[:, 1]) > rc + 0.3) | (loc[:, 2] < -1.3)
+        return off_flower & (np.hypot(p[:, 0], p[:, 1]) > r_out + 0.3)
+
+    tm = seats.manifold_to_trimesh(body)
+    leaves = P.leaf_fields(tm, keep, T[:3, 2])
+    sts, rows = P.pave_leaves(tm, leaves[:rd.get('n_leaves', 2)], T[:3, 2], RC_snap(rd['leaf_mm']))
+    man, chips = SP.apply(body, sts)
+    return man, {'found': len(leaves), 'rows': rows, 'stones': sum(r['stones'] for r in rows), 'chips': chips}
 
 
 SLIVER_MM = 1e-4  # simplify tolerance for the fused lotus (flaps from the pavé booleans)

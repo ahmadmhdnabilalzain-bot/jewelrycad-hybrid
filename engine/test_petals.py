@@ -21,6 +21,10 @@ the upper ring turned half a petal. Each rule is measured back:
 9. Graded pavé (issue #223): the size field never grows from a blade's widest point toward either end, every
    stone is a ladder size (calibrated melee), the largest sit mid-blade and the smallest toward the ends, each
    stone is no larger than the field asks at its centre, and the girdles keep the pavé gap across sizes.
+10. Leaf pavé (issue #223 item 3): two AI-like leaves (a lens slab with a raised midrib and melted bumps) and a
+   stalk are segmented into two leaf fields (the stalk is too small); each leaf gets seats facing up, none on
+   the midrib strip, every size a calibrated melee, at the pavé pitch; the bumps are cleared and each leaf
+   stays one body.
 """
 
 import sys
@@ -36,6 +40,46 @@ import trimesh  # noqa: E402
 import petals as P  # noqa: E402
 import seats  # noqa: E402
 import surface_pave as sp  # noqa: E402
+
+
+def leaf_check():
+    import manifold3d as m3d
+    def leaf(cx, cy, ang):
+        L, W, T = 8.0, 4.4, 1.5
+        cs = m3d.CrossSection([P.outline(L, W)])
+        body = m3d.Manifold.extrude(cs, T).translate([-L / 2, 0, 0])
+        rib = m3d.Manifold.cube([L - 2.0, 0.5, 0.35]).translate([-L / 2 + 1.0, -0.25, T - 0.05])
+        bumps = [m3d.Manifold.sphere(0.4, 24).translate([x, y, T - 0.1])
+                 for x in np.arange(-2.4, 2.5, 1.2) for y in (-1.0, 1.0)]
+        m = m3d.Manifold.batch_boolean([body, rib] + bumps, m3d.OpType.Add)
+        return m.rotate([0, 0, ang]).translate([cx, cy, 0])
+    stalk = m3d.Manifold.cube([3.0, 0.8, 0.8]).translate([-1.5, 8.0, 0])
+    scene = m3d.Manifold.batch_boolean([leaf(-6, 0, 20), leaf(6, 0, -35), stalk], m3d.OpType.Add)
+    tm = seats.manifold_to_trimesh(scene)
+    up = np.array([0, 0, 1.0])
+    leaves = P.leaf_fields(tm, lambda p: np.ones(len(p), bool), up)
+    assert len(leaves) == 2, [(f["area_mm2"], f["length_mm"]) for f in leaves]
+    for f in leaves:
+        assert 6.5 < f["length_mm"] < 8.5 and 3.0 < f["width_mm"] < 5.0, f
+    sts, rows = P.pave_leaves(tm, leaves, up, 0.8)
+    assert len(sts) == 2 and all(r["stones"] >= 8 for r in rows), rows
+    for st, lf in zip(sts, leaves):
+        o = np.array([fr[:3, 3] for fr in st.meta["seat_frames"]])
+        nz = np.array([fr[2, 2] for fr in st.meta["seat_frames"]])
+        assert (nz > 0.9).all(), nz
+        side = np.cross(up, lf["axis"])
+        d = np.asarray(st.meta["sizes"])
+        assert (np.abs((o - lf["centre"]) @ side) > P.LEAF["midrib_half"]).all()  # none on the midrib
+        assert all(np.isclose(seats.MELEE_MM, x).any() for x in d), d
+        nn = np.array([fr[:3, 2] for fr in st.meta["seat_frames"]])
+        assert len(sp.girdle_clashes(o, nn, d, seat_depth=0.0)) == 0  # the girdles keep the pavé gap, tilt and all
+    out, _ = sp.apply(scene, sts)
+    bodies = [b for b in out.decompose() if b.volume() > 1e-3]  # zero-volume boolean slivers aside (regen drops them)
+    assert len(bodies) == 3, len(bodies)  # two leaves and the stalk, no chips left floating
+    # the melted bumps are cleared: nothing stands above the seat tops by more than a bead
+    top = max(float(np.max(np.array([fr[:3, 3] for fr in st.meta["seat_frames"]])[:, 2])) for st in sts)
+    assert seats.manifold_to_trimesh(out).bounds[1][2] < top + 0.8 + 0.6, (seats.manifold_to_trimesh(out).bounds, top)
+    return [r["stones"] for r in rows]
 
 
 def main():
@@ -203,7 +247,8 @@ def main():
     assert (gd >= (gs[:, None] + gs[None]) / 2 + 0.05 - 0.02).all(), gd
     assert min(gst.meta["beads_per_stone"]) >= 2, gst.meta["beads_per_stone"]
 
-    print("test_petals OK", {"graded_sizes": {f"{d:g}": int((gs == d).sum()) for d in sorted(set(gs.tolist()))},"pave_stones": [r["stones"] for r in rows], "fields": n_field,
+    leaf_stones = leaf_check()
+    print("test_petals OK", {"leaf_stones": leaf_stones, "graded_sizes": {f"{d:g}": int((gs == d).sum()) for d in sorted(set(gs.tolist()))},"pave_stones": [r["stones"] for r in rows], "fields": n_field,
                              "fit_axis_err_deg": round(ang, 2), "fit_R": round(fit["R"], 2), "tip": round(tip, 2),"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
                              "volume_mm3": rep["volume_mm3"], "genus": rep["genus"],
                              "blade_mm3": round(blade.volume(), 2), "field_mm2": round(float(area), 2)})

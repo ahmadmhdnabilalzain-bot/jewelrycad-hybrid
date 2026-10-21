@@ -408,3 +408,91 @@ def flower_frame(fit: dict, x_hint=(1.0, 0.0, 0.0)) -> np.ndarray:
     T = np.eye(4)
     T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, np.cross(n, x), n, fit["base"]
     return T
+
+
+# --- Leaf pavé (issue #223 item 3) ----------------------------------------------------------------
+# CB09's leaves stay the AI's (they read right in form), but Tripo melted their pavé into bumps. The photo
+# shows each leaf paved on both halves of a polished midrib (a raised vein from the stalk to the tip, no
+# stones), 0.75–0.95 mm melee (35–45 px at the photo's 0.021 mm/px). A leaf is segmented on the AI mesh as
+# a connected patch of up-facing surface outside the flower and the band; its midrib is the patch's long
+# axis in the top view. surface_pave then lays the stones on it as on any AI surface: seats 0.33 × D under
+# the melted stone tops, the bumps cleared, beads and seats from seats.py.
+
+LEAF = {
+    "link": 0.4,           # samples closer than this belong to the same patch (the 0.3 ring gap splits a leaf from
+    #                        a petal above it only in the top view, not in 3-D, so the flower is cut away first)
+    "min_area": 6.0,       # mm²: a patch smaller than ≈ 2 × 3 mm is a stalk, a rim or a chip, not a leaf
+    "midrib_half": 0.35,   # half-width of the stone-free midrib (the photo's vein, ≈ 20–50 px across)
+    "skin": 0.8,           # the figurative range 0.6–0.9; the AI leaf is ≈ 1.5 thick, 0.8 leaves room for the back
+    "edge_add": 0.15,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
+    #                        surface_pave's 0.35 a 4 mm leaf split by its midrib kept one row a side (14 stones on
+    #                        CB09's leaf against ≈ 40 in the photo)
+}
+
+
+def leaf_fields(tm, keep, up, link: float = LEAF["link"], min_area: float = LEAF["min_area"],
+                midrib_half: float = LEAF["midrib_half"], spacing: float = 0.1, seed: int = 0) -> list[dict]:
+    """The leaves of a piece: tm (trimesh), keep(points) → bool (outside the flower and the band, in the
+    caller's frame), up (the side the stones face). Up-facing surface samples inside `keep` are split into
+    connected patches (link distance); every patch of ≥ min_area is a leaf. Each leaf gets a predicate
+    (its own patch, minus a strip of midrib_half about its long axis in the plane ⟂ up), its centroid, axis,
+    length, width and area. Largest first."""
+    import trimesh
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    n = int(min(2_000_000, max(20_000, tm.area / spacing ** 2)))
+    pts, fid = trimesh.sample.sample_surface(tm, n, seed=seed)
+    pts = np.asarray(pts)
+    sel = np.asarray(keep(pts), bool) & (tm.face_normals[fid] @ up > 0.0)
+    q = pts[sel]
+    if len(q) < 50:
+        return []
+    pairs = cKDTree(q).query_pairs(link, output_type="ndarray")
+    g = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(q), len(q)))
+    nc, lab = connected_components(g, directed=False)
+    per = tm.area / n  # surface area per sample
+    leaves = []
+    for c in range(nc):
+        lp = q[lab == c]
+        area = len(lp) * per
+        if area < min_area:
+            continue
+        cen = lp.mean(0)
+        flat = (lp - cen) - np.outer((lp - cen) @ up, up)
+        ax = np.linalg.svd(flat, full_matrices=False)[2][0]
+        side = np.cross(up, ax)
+        tree = cKDTree(lp)
+
+        def pred(p, tree=tree, cen=cen, ax=ax, side=side):
+            p = np.asarray(p, float)
+            ok = np.asarray(keep(p), bool) & np.isfinite(tree.query(p, distance_upper_bound=link)[0])
+            return ok & (np.abs((p - cen) @ side) > midrib_half)
+
+        along, across = flat @ ax, flat @ side
+        leaves.append({"predicate": pred, "centre": cen, "axis": ax, "area_mm2": round(float(area), 2),
+                       "length_mm": round(float(np.ptp(along)), 2), "width_mm": round(float(np.ptp(across)), 2)})
+    return sorted(leaves, key=lambda f: -f["area_mm2"])
+
+
+def pave_leaves(tm, leaves: list[dict], up, stone_d: float, skin: float = LEAF["skin"], fill_sizes=None,
+                seat_depth: float | None = None, edge_add: float = LEAF["edge_add"]) -> tuple[list, list[dict]]:
+    """surface_pave on every leaf field (leaf_fields) of tm. seat_depth None: an AI surface whose bumps are
+    the melted stone tops (0.33 × D); 0 for clean metal. Returns the Settings and one row per leaf."""
+    settings, rows = [], []
+    for k, lf in enumerate(leaves):
+        row = {"leaf": k, "area_mm2": lf["area_mm2"], "length_mm": lf["length_mm"], "width_mm": lf["width_mm"]}
+        try:
+            region = sp.SurfaceRegion(tm, lf["predicate"], spacing=0.08, smooth=1.0, outward=np.asarray(up, float))
+        except ValueError:
+            rows.append(dict(row, stones=0))
+            continue
+        st = sp.surface_pave(region, stone_d, skin=skin, seat_depth=seat_depth, back="open",
+                             seed_dir=lf["axis"], fill_sizes=fill_sizes, margin=stone_d / 2 + edge_add)
+        r = st.meta["report"]
+        rows.append(dict(row, field_mm2=round(float(region.area), 2), stones=r["stones"], sizes=r["sizes"],
+                         beads=r["beads"], open_back=r.get("open_back_or_through", 0)))
+        if r["stones"]:
+            settings.append(st)
+    return settings, rows
