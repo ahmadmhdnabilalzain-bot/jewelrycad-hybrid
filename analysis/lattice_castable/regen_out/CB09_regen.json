@@ -1,0 +1,280 @@
+{
+ "piece": "CB09",
+ "reading": {
+  "kind": "ring",
+  "build": "petals",
+  "band_under": true,
+  "hub_frac": 0.2,
+  "rings": [
+   {
+    "count": 8,
+    "tilt_deg": 12.0,
+    "phase_deg": 0.0
+   },
+   {
+    "count": 8,
+    "tilt_deg": 30.0,
+    "phase_deg": 22.5,
+    "scale": 0.8
+   }
+  ],
+  "upper_tilts": [
+   20.0,
+   30.0,
+   40.0
+  ]
+ },
+ "frame": {
+  "bore_radius_mm": 6.518,
+  "band_outer_mm": 8.59,
+  "axis": [
+   -0.0548,
+   0.0877,
+   -0.9946
+  ],
+  "seed_axis_off_deg": 15.53,
+  "inner_samples": 43047
+ },
+ "ai_envelope": {
+  "a": 9.464,
+  "c": 9.464,
+  "h": 7.17,
+  "y0": 3.006,
+  "x0": 0.0,
+  "z0": 0.0,
+  "clip_r": 8.64
+ },
+ "before": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "flow": [
+    "10 masses need their own feeder (0 severe)",
+    "127 abrupt thick-to-thin steps"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.301,
+   "p5": 0.355,
+   "p50": 1.478,
+   "p95": 1.986,
+   "max": 2.503
+  },
+  "thin_area_mm2": {
+   "below_fail": 0,
+   "below_warn": 0
+  },
+  "hot_feeders": 11,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 10,
+  "grams_18k": 11.57,
+  "bodies": 1,
+  "genus": 23,
+  "volume_mm3": 746.48
+ },
+ "sweep": [
+  {
+   "value": 20.0,
+   "silhouette_iou": 0.7301
+  },
+  {
+   "value": 30.0,
+   "silhouette_iou": 0.7313
+  },
+  {
+   "value": 40.0,
+   "silhouette_iou": 0.7362
+  }
+ ],
+ "head": {
+  "rings": [
+   {
+    "count": 8,
+    "length": 8.515,
+    "width": 4.163,
+    "tilt_deg": 12.0,
+    "phase_deg": 0.0,
+    "z": 0.0,
+    "r0": 1.136,
+    "cup": 0.5,
+    "curl": 0.6,
+    "skin": 0.6,
+    "lift": 0.0,
+    "gap": null
+   },
+   {
+    "count": 8,
+    "length": 6.812,
+    "width": 2.941,
+    "tilt_deg": 40.0,
+    "phase_deg": 22.5,
+    "z": 0.713,
+    "r0": 1.136,
+    "cup": 0.5,
+    "curl": 0.6,
+    "skin": 0.6,
+    "lift": 0.713,
+    "gap": 0.344
+   }
+  ],
+  "hub_r": 1.8928370201627027,
+  "hub_h": 2.663,
+  "bodies": 1,
+  "genus": 0,
+  "volume_mm3": 224.53,
+  "gap_min": 0.3
+ },
+ "fuse": {
+  "band_half_width_mm": 10.586,
+  "band_under": true,
+  "ai_removed_mm3": 337.95,
+  "dome_mm3": 224.53,
+  "chips_dropped": 7,
+  "dropped_mm3": 3.08,
+  "chips_over_min": 2,
+  "bodies": 1,
+  "genus": 10,
+  "volume_mm3": 626.31
+ },
+ "chosen": 40.0,
+ "regen_raw": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "3 small thin tips/rims (cosmetic)"
+   ],
+   "flow": [
+    "4 masses need their own feeder (1 severe)",
+    "199 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "585 debris triangles/fragments dropped"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.088,
+   "p5": 0.225,
+   "p50": 0.623,
+   "p95": 1.941,
+   "max": 2.692
+  },
+  "thin_area_mm2": {
+   "below_fail": 3.39,
+   "below_warn": 4.81
+  },
+  "hot_feeders": 6,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 4,
+  "grams_18k": 9.71
+ },
+ "steps": {
+  "enforce_gauges": {
+   "pitch": 0.05,
+   "tiles": 4,
+   "skeleton_nodes": 15814,
+   "classes": {
+    "outline": 3588,
+    "infill": 135
+   },
+   "wire_mm": {
+    "outline": 284.0,
+    "infill": 6.5
+   },
+   "t_before_p5_p50": [
+    0.561,
+    0.599
+   ],
+   "wires_added": 795,
+   "seconds": 116.1
+  },
+  "pad_thin": {
+   "thin_samples": 9039,
+   "thin_area_mm2": 18.17,
+   "balls": 3600
+  }
+ },
+ "after": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "reasons": {
+   "flow": [
+    "5 masses need their own feeder (1 severe)",
+    "230 abrupt thick-to-thin steps"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.265,
+   "p5": 0.272,
+   "p50": 0.616,
+   "p95": 1.942,
+   "max": 2.703
+  },
+  "thin_area_mm2": {
+   "below_fail": 0,
+   "below_warn": 0
+  },
+  "hot_feeders": 5,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 5,
+  "grams_18k": 9.86,
+  "bodies": 1,
+  "genus": 11,
+  "volume_mm3": 635.98
+ },
+ "census_after": {
+  "samples": 221927,
+  "wire_area_frac": 0.513,
+  "plate_area_frac": 0.473,
+  "lump_area_frac": 0.014,
+  "wire_peaks": [
+   {
+    "gauge": 0.287,
+    "area_frac": 0.068
+   },
+   {
+    "gauge": 0.637,
+    "area_frac": 0.11
+   },
+   {
+    "gauge": 1.387,
+    "area_frac": 0.109
+   },
+   {
+    "gauge": 1.787,
+    "area_frac": 0.184
+   },
+   {
+    "gauge": 1.912,
+    "area_frac": 0.468
+   }
+  ],
+  "wire_p10_p50_p90": [
+   0.617,
+   1.823,
+   1.949
+  ]
+ },
+ "silhouette_iou": 0.734,
+ "silhouette_iou_ai": 0.826,
+ "seconds": 662.1
+}

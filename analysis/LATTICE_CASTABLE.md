@@ -15,6 +15,13 @@ All of it ran in a cloud session on cached meshes only: no Tripo credits were sp
 **Exit met.** All 6 lattice/filigree/repeated-segment pieces end castable (PASS or WARN), with thickness PASS on
 every one, and the judge verdict unchanged on all 5 judged pieces.
 
+**Items 3–4** (a later PR):
+- **CB11** is rebuilt on a fitted, photo-sized envelope with the photo's net and bright-cut bars. The judge goes
+  **PARTIAL (2.70) → MATCH (3.20)**, with castability WARN (thickness and print pass, nothing under 0.18); see
+  [Regeneration](#regeneration-when-the-ai-got-the-form-wrong-item-3-cb11--match).
+- **Stacked petal rings** with a ≥ 0.3 gap have a builder (`engine/petals.py`). Applying it to CB09 is follow-up
+  work.
+
 | Piece | Castability before | Castability after | Wire peaks before → after (mm, share) | Bodies / genus | 18k g | Form: Chamfer mean / p99 (mm) | Judge before → after |
 |---|---|---|---|---|---|---|---|
 | CB11 | **WARN** (thickness warn, flow warn); p5 0.20; < 0.18: 4.58 mm²; feeders 3 | **WARN** (thickness pass, flow warn); p5 0.28; < 0.18: 0.00 mm²; feeders 2 | 0.46 (41%), 0.96 (12%), 1.11 (14%) → 0.61 (44%), 0.96 (13%), 1.09 (16%) | 1/110 → 1/119 | 4.11 → 4.46 | 0.049 / 0.14 | PARTIAL (2.70) → PARTIAL (2.70) |
@@ -180,19 +187,153 @@ density did not separate them cleanly. It was removed rather than shipped.
 Crisp *pattern* regeneration of a melted region stays `lattice()`'s job, which needs the region and its pattern
 from the photo (issue #73 items 3–4).
 
+## Regeneration when the AI got the form wrong (item 3: CB11 → MATCH)
+
+Gauge enforcement keeps the AI's form. On CB11 that form was wrong: Tripo kept the cells open, but in the bore's own
+frame the bombé came back as a **flat plate, 4.3 mm above its widest section, leaning 12° along the finger**. The
+photo shows a domed oval on a level rim. `engine/envelope.py` rebuilds such a head instead of repairing it. The
+shank stays the AI's; the exact engine shank replaces it later in the job.
+
+| | AI head, gauges enforced (#115) | Regenerated dome + the same gauge chain |
+|---|---|---|
+| Castability | WARN (thickness warn); p5 0.20; < 0.18: 4.58 mm² (before the chain) | **WARN (thickness pass, print pass, flow warn: 1 feeder)**; p5 0.31; < 0.18: **0** |
+| Head | flat plate, 12° tilt, irregular cells | half-ellipsoid cap 8.70 × 12.47 × 6.0 mm, level, its ends cut by the band's cylinder |
+| Net | the AI's | grid, 13 holes across × 11 along (cells 1.79 × 2.72 mm on the surface), bright-cut bars 0.62 × 0.62, rim Ø1.2 |
+| Bodies / genus | 1 / 119 | 1 / 108 |
+| 18k weight | 4.46 g | 5.49 g |
+| Photo silhouette IoU | 0.697 | 0.713 (sweep best 0.729 at 6 mm) |
+| Overhang (AI head left outside the new cap) | – | 0 mm² |
+| **Judge** | **PARTIAL (2.70)** | **MATCH (3.20)**: silhouette 3, motif 3, proportions 3, details 3 |
+
+![CB11 regenerated: judge sheet](lattice_castable/img/CB11_regen_sheet.jpg)
+*CB11 regenerated: the photo vs the rebuilt ring (photo-matched view, then 3/4, front, top, side).*
+
+![CB11: AI (top) vs regenerated (bottom)](lattice_castable/img/CB11_regen_compare.jpg)
+*CB11, AI head with its gauges enforced (top) vs the regenerated dome (bottom): front, 3/4, top.*
+
+**How it works** (`engine/envelope.py`, runner `analysis/lattice_castable/regen.py`):
+
+1. **`bore_frame`: a frame from the bore itself.**
+   - `judge.find_bore` reads the axis off the whole outline, so a big head pulls it over: CB11's seed was **12.4°**
+     off. A "level" dome built in that frame came out tilted, just like the AI's.
+   - The axis is refined on the bore's own surface. Every normal of a cylinder lies ⟂ its axis, so the axis is the
+     least eigenvector of Σ n nᵀ over the inner samples. The centre is an algebraic circle fit.
+   - Result: bore radius 9.28 mm (the seed said 6.81) and band outer radius 10.60.
+2. **`fit_footprint`: the head's footprint on the AI mesh**, at its widest section (y0 = 8.0), centred on the band
+   for a mirror-symmetric design.
+3. **The height comes from the photo.** `choose_height` builds the ring at a cap height of 5, 6, 7 and 8 mm and
+   scores each against the photo's mask (`judge.silhouette_match`): IoU 0.697 / **0.729** / 0.707 / 0.688. The best
+   is 6 mm; on a tie, the lighter one wins.
+4. **`CapEnvelope.clip_r`: the cap rides over the finger.**
+   - A level half-ellipsoid standing at y0 would dip about 2 mm into the finger at its ends: the bore runs along
+     under the dome.
+   - So the cap is cut by the band's outer cylinder. Its rim follows the finger like a saddle, and the rim wire
+     runs along that curve.
+5. **The net from a photo reading** (vision by this session, recorded in `regen.py` `READINGS`).
+   - Zoomed on the dome's centre, the holes sit in aligned rows and columns: about 13 per row and 11 rows. The
+     first reading ("diamond cells") was wrong. The diamond look is the bright-cut twist of each bar, not a
+     staggered net.
+   - Counts survive a 3/4 view; a period read off pixels does not: the photo's autocorrelation gave 54 × 74 px,
+     foreshortened toward the rim.
+   - `cell_sizes` turns the counts and the cap's two principal arc lengths into cell sizes on the surface:
+     1.79 mm across × 2.72 mm along.
+6. **`lattice_dome`.**
+   - The cap is made as a 0.8 shell. `lattice.lattice(..., 'grid', mode='openwork', profile='brightcut')` cuts it
+     through and lays the bars as 0.62 × 0.62 strips, the outline class, with a Ø1.2 rim.
+   - The chart is turned so that "along" in the reading is along the finger (`_chart_turn`: the gradient of z in
+     the conformal chart).
+   - New in `lattice.py`:
+     - the `grid` net: two wire families, each with its own spacing and an optional skew;
+     - the `brightcut` profile: the strip's face rolls ±30° once per cell, so its faces alternate like cut
+       facets;
+     - `diamond`'s crossing angle is now `cross_deg`. Before, `lattice()`'s own `angle_deg` (the pattern rotation)
+       shadowed it, so a diamond net always crossed at 60°.
+7. **`replace_head`: the AI head out, the dome in.**
+   - The AI head is cut away over the footprint's **box**. An ellipse is not enough: AI heads are squarer than
+     their oval, and the elliptic cut left CB11's skirt corners as a 7.7 mm² spur.
+   - The cut also takes the AI's rim where it sags below the base outside the shank bands. The band width is
+     measured on the ring's sides, where there is nothing but shank.
+   - `band_under=False`: the reading says CB11's split shank ends on the dome's rim, so nothing the AI left on top
+     of the finger is kept.
+   - The dome is fused, and only the main body stays. If more than a quarter of the metal would go, the head did
+     not fuse, and `replace_head` raises instead of dropping it.
+8. **#115's gauge chain** (`enforce_gauges`, `pad_thin`) then runs as on every lattice piece.
+   - It raises the AI shank's thin spots and the slivers where a bar meets the rim at a shallow angle.
+   - Regeneration alone was thickness FAIL: the AI's own shank is 0.64 mm thick (proven 0.93), plus 1.31 mm² under
+     0.18. The chain brings it to PASS.
+
+The self-check `engine/test_envelope.py` (offline, about 30 s) works on a synthetic band with a flat, tilted plate
+head. It checks:
+- the rhombus and cell arithmetic round-trip;
+- the footprint is recovered within 3 %;
+- both nets and the bright-cut bars give one watertight body with open cells;
+- the apex sits at the envelope height;
+- with fewer holes counted along, the holes come out longer along the finger;
+- the plate is gone, including its low tilted end. With the end cut disabled, the same check finds the remnant;
+- `bore_frame` recovers a ring turned 14° off every axis (axis error < 0.5°, radius within 0.05 mm);
+- a clipped cap keeps clear of the bore.
+
+## Stacked petal layers (item 4: `engine/petals.py`)
+
+Tripo merges overlapping petals into one lump. On CB09 the lotus's two rings came back as flat, thick slabs. A
+petal is a small, regular part, so it is built:
+
+- **`petal_blade`** builds one petal:
+  - a pointed lens outline, `W/2 · sin(πx/L)^0.75`;
+  - the pavé field as a **0.6 skin**, the thinnest pavé skin the designers ship. The skin alone is the open
+    underside: light, and lit from below;
+  - a polished **rim 0.5 wide, standing 0.35** above the field;
+  - cupped across the width and curled toward the tip.
+- **`flower`** stacks `Ring`s of blades on a hub, each ring with its own count, size, tilt, phase and height.
+  `stack_layers` lifts each upper ring until it clears every ring below it by **≥ 0.3 outside the hub**
+  (`GAP_MIN`: closer petals fuse in the investment). Every blade runs into the hub, so the flower is one body.
+- **The pavé** on each field is `surface_pave`'s job; nothing here re-implements a seat.
+- **The self-check** `engine/test_petals.py` (offline, about 30 s):
+  - A blade is watertight, its outline at the asked size, the rim proud by 0.35, and its volume that of a skin,
+    not a solid.
+  - Two rings of 8 (CB09's reading: 8 + 8, the upper turned 22.5°) collide when built at the same height
+    (gap 0.0). The stack lifts the upper ring 1.05 mm, to a gap of 0.335 measured with manifold's `min_gap`.
+  - The upper ring's tips fall between the lower ring's, and the flower is one body.
+
+**First application to CB09** (`regen.py` `head_petals`, Ubicloud workflow `lattice-regen` run 39516377541, cached
+mesh, 0 credits):
+- What it does: the flower stands on the band's top, sized from the AI footprint (two rings of 8, the upper turned
+  22.5°). The AI's petal slabs are cut away outside the band, and the upper ring's rise is swept against the photo.
+- What works:
+  - one watertight body, genus 11;
+  - both leaves and the between-the-finger shank are kept;
+  - castability WARN, with thickness and print pass and nothing under 0.18;
+  - flow improves to 5 feeders (from 11);
+  - the weight goes from 11.57 to 9.86 g in 18k (open undersides).
+- What does not: **judge PARTIAL**, worse than the AI on the photo (silhouette IoU 0.826 → 0.734).
+  - The rebuilt fields are smooth, where the photo and the AI carry pavé.
+  - The centre has no brilliant and no ring of bezels.
+  - The upper ring stands at 40°, where the photo's lies nearly flat. The silhouette sweep picked 40° on
+    0.730–0.736, which barely separates the candidates, so the rise must come from a reading.
+  - The flower is small against the leaves.
+- Sheets: `lattice_castable/regen_out/CB09_regen_sheet.jpg` and `CB09_ai_sheet.jpg`; judgment `CB09_regen` in
+  `judgments.json`.
+- **So the AI's CB09 stays the delivered form for now.** Follow-up work:
+  - fit the flower's axis and size on the AI flower;
+  - lay `surface_pave` on each blade's field;
+  - add a centre seat with its bezel ring;
+  - read the upper ring's rise from the photo.
+  - All of it is tracked in issue #190.
+
 ## Known limits and next steps
 
-- **CB11 MATCH needs the envelope, not the gauge.**
-  - The dome is flatter than the photo's bombé, and the bright-cut facets are absent.
-  - Fitting the envelope (an ellipsoid cap) and regenerating the lattice on it with `lattice(..., 'diamond')`, plus
-    a bright-cut bar profile, is issue #73 item 3 and #76.
+- **CB11 is MATCH by regeneration (above).** What still differs from the photo:
+  - the openings are clean rectangles between faceted bars, where the photo's read as twisted, arrow-like cells;
+  - the dome is a touch less bulbous.
+  - A finer bright-cut (facets cut into the bar tops, #76) and an arched, non-ellipsoid envelope (a superellipse
+    cap) are the next refinements.
 - **H7's infill pattern is the AI's.**
   - It is now at gauge and castable, but it keeps the AI's irregular coral-like look inside the petals.
   - A designer pattern (scroll or hex filigree, from the photo) in each petal cell needs a region per cell and the
     photo's pattern reading. That is the `lattice()` path, not done here.
-- **CB09's petal layers** (issue #73 item 4: stacked petal blades with a ≥ 0.3 gap) are not built here.
+- **CB09's petal layers.** The builder exists (`engine/petals.py`, above). Its first application is castable but
+  PARTIAL (above). The flower fit, pavé per blade, the centre seat and the rise reading are #190.
   - CB09 is castable as it stands.
-  - The flattened layers are a form problem for the parametric petal builder.
 - **Flow WARN** remains on 5 of the 6 pieces: castability asks for their own feeders on 1–14 masses. That is a
   WARN by design (castable with feeders, as the designers' own files are), not a failure. CB18's flow passes.
 - **Weight:** the fixed pieces are 0–21 % heavier (H7 +0.20 g, CB11 +0.35 g; CB03 and CB09 unchanged), the price
@@ -211,6 +352,8 @@ uv run python tools/bench_complex.py evaluate --work <work>      # repaired mesh
 uv run python analysis/lattice_castable/run.py <work> <out> CB11 H7 CB02 CB18 CB03 CB09
 uv run python analysis/lattice_castable/run.py <work> <out_train> takim6r 5_7 takim6 011
 uv run python analysis/lattice_castable/table.py <out> <out_train> <work>
+uv run python engine/test_envelope.py && uv run python engine/test_petals.py   # offline self-checks
+uv run python analysis/lattice_castable/regen.py <work> <out> CB11  # item 3: <work>/eval/CB11_repaired.stl + photos/CB11.png
 ```
 
-Per-piece results: `analysis/lattice_castable/results/*.json`.
+Per-piece results: `analysis/lattice_castable/results/*.json` (the regeneration: `CB11_regen.json`).
