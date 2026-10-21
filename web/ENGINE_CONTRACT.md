@@ -1,15 +1,16 @@
 # Web app ⇄ engine job contract
 
-How the web app (`web/`, on Vercel) runs the heavy engine job (`.github/workflows/job.yml`, on Ubicloud) and
-gets the results back. **The agent building `job.yml` (p3-end-to-end) implements the engine side of this
-file.** If you need to change it, change this file and `web/lib/engine.ts` in the same PR.
+How the web app (`web/`, on Vercel) runs the heavy engine job (`.github/workflows/engine.yml`, on Ubicloud) and
+gets the results back. The engine side is `engine/contract.py` (issue #132; self-check `engine/test_contract.py`).
+`.github/workflows/job.yml` stays the operator workflow (probe, single jobs, the Phase 3 blind test). If you need
+to change this contract, change this file, `web/lib/engine.ts` and `engine/contract.py` in the same PR.
 
-Until `job.yml` exists, the app runs a built-in mock engine (`ENGINE_MODE=mock`) that follows the same
+Until `engine.yml` is on `main`, the app runs a built-in mock engine (`ENGINE_MODE=mock`) that follows the same
 contract (`web/lib/mock.ts`), so the whole flow works and is tested end to end.
 
 ## 1. The app starts a stage: `workflow_dispatch`
 
-`POST /repos/{GITHUB_REPO}/actions/workflows/job.yml/dispatches`, `ref: ENGINE_REF` (default `main`).
+`POST /repos/{GITHUB_REPO}/actions/workflows/engine.yml/dispatches`, `ref: ENGINE_REF` (default `main`).
 
 | Input | Type | Meaning |
 |---|---|---|
@@ -19,7 +20,7 @@ contract (`web/lib/mock.ts`), so the whole flow works and is tested end to end.
 | `params` | JSON string | Everything else, below |
 | `callback_url` | https URL | Where to POST progress and results (§2) |
 
-`job.yml` should declare exactly these five inputs (all `type: string`, required) and use
+`engine.yml` declares exactly these five inputs (all `type: string`, required) and use
 `concurrency: job-${{ inputs.job_id }}`.
 
 `params` (JSON):
@@ -128,7 +129,7 @@ and `change_requests`.
 ```
 All render and deliverable names must be in `files`. Deliverables are only downloadable after payment.
 
-## 4. Minimal `job.yml` skeleton
+## 4. Minimal `engine.yml` skeleton (the real one: `.github/workflows/engine.yml`)
 
 ```yaml
 on:
