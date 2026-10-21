@@ -350,16 +350,39 @@ def step_repair(mesh, floor):
     return out, rep
 
 
-def step_canonicalise(mesh, target_id, spec=None):
+def hidden_shank(mesh, spec, photo, mask=None):
+    """A ring whose AI mesh has no finger hole at all: Tripo made only what a top or front photo shows (a signet
+    face over an open scoop, the launch gate's CB08). hidden_sides.complete puts the family's convention shank
+    under the face, from the photo-matched pose, and marks it inferred (issue #75). Returns (mesh, report), or
+    None when it does not apply (not a ring, an open shank, no completion that keeps the photo's outline)."""
+    H, PM, J = module('hidden_sides'), module('photo_map'), module('judge')
+    if spec is None or spec.piece.category != 'ring' or None in (H, PM, J):
+        return None
+    rgb, alpha = J.load_rgb(str(photo))
+    pose = PM.fit_pose(mesh, rgb, alpha, mask=mask)
+    out, rep = H.complete(mesh, pose, spec.to_dict())
+    rep.pop('_hole', None)
+    if not rep.get('changed') or not any('shank' in i.get('rule', '') for i in rep['inferred']):
+        return None
+    return out, rep
+
+
+def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
     """Finger axis → Y, head → +Z (pipeline.canonicalise), then a uniform scale about the bore centre so the AI
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
     Two exceptions (issue #70), from the DesignSpec shank:
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
       the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
       real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
-    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses."""
+    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses.
+    photo, mask: the preprocessed photo; when the mesh has no finger hole at all, `hidden_shank` completes it."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
+    if rep['source'].startswith('rough') and photo is not None:
+        done = hidden_shank(mesh, spec, photo, mask)
+        if done is not None:  # the AI made only the face (a top-view signet, CB08): complete it, then frame it
+            out, rep = P.canonicalise(done[0])
+            rep['hidden_sides'] = done[1]
     goal = target_id
     sh = spec.shank if spec is not None else None
     S = module('shank')
@@ -1016,7 +1039,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          module_name='tripo_generate')
         mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
                                else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
-        mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
+        mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, pre, mask,
+                         module_name='pipeline') or mesh
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
                                           module_name='symmetry') or mesh)
         regions = list(regions or [])
