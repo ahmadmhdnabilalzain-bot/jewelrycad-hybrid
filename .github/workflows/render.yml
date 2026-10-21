@@ -34,15 +34,12 @@ on:
       turntable:
         description: turntable frames (single job; 0 = none)
         default: '0'
+  # Cost guard (ledger #56): a push renders only when it changes this request file (was: any render code change).
   push:
     # #194 renders its own before/after set (rebuild.yml, release rebuild-194): its branch must not overwrite the
     # renders-gold-v1 / renders-examples-v1 baselines the comparison is made against
     branches-ignore: [claude/rebuild-194]
-    paths:
-      - engine/render.py
-      - render/**
-      - analysis/render/**
-      - .github/workflows/render.yml
+    paths: [analysis/render/RUN]
 
 permissions:
   contents: write
@@ -71,7 +68,7 @@ defaults:
 
 jobs:
   plan:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 10
     outputs:
       designs: ${{ steps.p.outputs.designs }}
@@ -98,7 +95,7 @@ jobs:
       fail-fast: false
       matrix:
         design: ${{ fromJSON(needs.plan.outputs.designs) }}
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 180
     env:
       DESIGN: ${{ matrix.design }}
@@ -149,7 +146,7 @@ jobs:
   summary:
     needs: [plan, examples]
     if: always() && needs.plan.outputs.examples == 'true'
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -183,7 +180,7 @@ jobs:
       fail-fast: false
       matrix:
         design: ${{ fromJSON(needs.plan.outputs.gold) }}
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 180
     env:
       DESIGN: ${{ matrix.design }}
@@ -235,7 +232,7 @@ jobs:
   gold-summary:
     needs: [plan, gold]
     if: always() && needs.plan.outputs.examples == 'true'
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -270,7 +267,7 @@ jobs:
   single:
     needs: plan
     if: needs.plan.outputs.examples == 'false'
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

@@ -31,7 +31,7 @@ jobs:
   stage:
     if: github.event_name == 'workflow_dispatch'
     # build: the full guarded job (64 GB, like the launch gate); analyze/variations are light
-    runs-on: ${{ inputs.stage == 'build' && 'ubicloud-standard-16-ubuntu-2204' || 'ubicloud-standard-2-ubuntu-2204' }}
+    runs-on: ${{ inputs.stage == 'build' && 'namespace-profile-jc-16' || 'namespace-profile-jc-2' }}
     timeout-minutes: 300
     env:
       # passed via env, never interpolated into shell (script injection)
@@ -101,7 +101,7 @@ jobs:
 
   setup-dev:
     if: github.event_name == 'push'
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 5
     outputs:
       runs: ${{ steps.cfg.outputs.runs }}
@@ -124,7 +124,7 @@ jobs:
 
   dev:
     needs: setup-dev
-    runs-on: ${{ matrix.run.stage == 'build' && 'ubicloud-standard-16-ubuntu-2204' || 'ubicloud-standard-2-ubuntu-2204' }}
+    runs-on: ${{ matrix.run.stage == 'build' && 'namespace-profile-jc-16' || 'namespace-profile-jc-2' }}
     timeout-minutes: 300
     strategy:
       fail-fast: false
