@@ -364,3 +364,46 @@ for the reason above, so the readings are back on Dice and `out/` holds run 15's
 - split the band's strokes at thin necks before labelling, for example an opening by the band's median stroke
   half-width, so that Stark's '[' comes off the letters and the frame filter can drop it;
 - size CB13's SECRET with the S allowed taller than the cap (`ratio` per position, or the first letter exempt).
+
+## 10. Item 2: the frame fused to the word, and Stark on the cleaned fit (runs 17–20, PR #221)
+
+§9's first next step. On Stark the shield's '[' touched WINTER, so the band was a single component and
+`letter_mask` had nothing to separate. Three changes, each found on the real piece. All runs used cached meshes
+and spent 0 credits.
+
+1. **`split_thin`**: before labelling, hairlines thinner than 0.5 × the median centre-line stroke are cut off.
+   The strokes are opened by a disc of that radius; each removed pixel goes back to the nearest kept component
+   only within the disc's reach. A frame's hairline side, or a hairline neck between letters, comes apart.
+2. **In-band take-back**: a component that reaches out of the band, with at least half its strokes inside it,
+   gives back its in-band part, less the reading positions where its ink leaves the band. A letter fused with a
+   frame bar comes back without the bar.
+3. **Dash test on the median centre-line stroke** (run 17 → 18). Stark's melted letters are fat blobs whose
+   widest stroke is about half the cap, so they failed "height ≥ 2 × the widest stroke", and the shield's bar
+   (80 px across against the letters' 42) became the word. The centre line follows `stroke_stats`' rule: the
+   skeleton away from the stroke ends. A 3 × 3 local maximum of the distance also takes a soft stroke's ragged
+   edge, which lets a blurred border line pass as a letter (the synthetic FELL went to 2.07).
+
+On top of these, `fit_text(metric="cleaned")` falls back to Dice when the fitted cap is under
+`RULES["clean_cap_min"]` (0.6) × the height of the letters it kept. That is a word squeezed onto the few letters
+a faint photo kept. `fit_words` reports `clean_fallback` for each word.
+
+**Synthetic (`engine/test_letter_mask.py`):**
+- Case 5, a frame fused to six letters joined by hairline necks (one component): the old behaviour kept 100 % of
+  the frame; the new one keeps 95 % of the letters and 0 % of the frame.
+- Case 6, a faint FELL with only its F: it falls back to Dice; the full word does not.
+- §9's cases: cleaned 1.124 / 1.130 as cut and **1.188** / 1.177 soft (was 1.224 / 1.174).
+
+**Real pieces:**
+
+| run | Stark (cleaned) | CB13 |
+|---|---|---|
+| 10, Dice (default) | WINTER 1.13 / FELL 0.66; P 0.831 / R 0.779; both read back; thickness PASS | SECRET 1.51 / DOORS 1.18; both read back |
+| 17, split + take-back (39541229585) | WINTER 1.23 reads ?INTER; the bar is still kept (the letters failed the dash test); FELL reads FELE | cleaned: SECRET 0.83 / DOORS 1.10 |
+| 18, dash on the centre line (39542410241) | **WINTER 0.805, FELL 0.345; P 0.897 / R 0.792; both read back; thickness PASS** | cleaned: SECRET 0.83 / DOORS 1.10 |
+| 19, faint fallback; CB13 on Dice (39543479510) | as run 18: FELL's kept letters measure 0.475 across, so 0.345 is above the 0.6 guard | Dice: reproduces run 10 |
+
+- **Stark:** `out/stark_letters.png` now keeps WINTER's letters and drops the bar and the side. Precision rose
+  from 0.831 to 0.897 against the designer heightmap, which says WINTER is cut smaller than Dice's 1.13. FELL
+  is too faint in the photo for any score to size it: almost nothing of it comes back.
+- **CB13** stays on Dice. Cleaned sizes SECRET at 0.83 against about 1.3–1.5 by eye, because the tall first S
+  is still dropped.
