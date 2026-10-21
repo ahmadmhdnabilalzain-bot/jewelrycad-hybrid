@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 3,
-  "seconds": 1.2
+  "seconds": 1.4
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -758,5 +758,5 @@
   "flow.hot_feeders": 13,
   "clearance.gap": 0.0368
  },
- "seconds": 17.0
+ "seconds": 24.7
 }
