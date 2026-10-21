@@ -30,27 +30,27 @@
     "sigma_r": 0.25,
     "sigma_s_mm": 0.0677,
     "max_move_mm": 0.08,
-    "mean_move_mm": 0.00836
+    "mean_move_mm": 0.00798
    },
    "sharpen": {
-    "edge_faces": 139108,
-    "edge_frac": 0.0696,
+    "edge_faces": 119930,
+    "edge_frac": 0.06,
     "radius_mm": 0.2,
     "passes": 2,
-    "max_move_mm": 0.1048,
-    "mean_move_mm": 0.00351
+    "max_move_mm": 0.0778,
+    "mean_move_mm": 0.00295
    },
    "unsharp": {
-    "feature_faces": 605036,
+    "feature_faces": 866524,
     "scale_mm": 0.15,
     "amount": 1.5,
     "passes": 2,
-    "max_move_mm": 0.0939
+    "max_move_mm": 0.0886
    },
    "regularise": {
     "beads": {
      "applied": false,
-     "elements": 12,
+     "elements": 17,
      "in_rows": 0,
      "before": {
       "n": 0,
@@ -60,7 +60,7 @@
     },
     "scales": {
      "applied": false,
-     "elements": 12,
+     "elements": 10,
      "in_rows": 0,
      "before": {
       "n": 0,
@@ -72,16 +72,16 @@
    "symmetry": {
     "plane": "x",
     "normal": [
-     0.99857,
+     0.99851,
      0.0,
-     0.05353
+     0.05457
     ],
     "offset": 0.0,
     "score": 0.3973,
-    "rms_mm": 1.1592,
+    "rms_mm": 1.1541,
     "tol_mm": 0.4276,
-    "match": 0.8675,
-    "coarse_mm": 1.7104,
+    "match": 0.8702,
+    "coarse_mm": 1.7105,
     "spec_symmetry": "none",
     "applied": false
    }
@@ -93,11 +93,14 @@
   "protected_faces": 0,
   "before": {
    "noise": {
-    "noise_um": 4.456,
-    "noise_p90_um": 7.558,
-    "plain_frac": 0.3584,
-    "spacing_mm": 0.0462,
-    "radius_mm": 0.3
+    "noise_um": 1.476,
+    "noise_p90_um": 2.673,
+    "plain_frac": 0.3524,
+    "spacing_mm": 0.0324,
+    "radius_mm": 0.12,
+    "plain_r_mm": 0.3,
+    "noise_coarse_um": 4.467,
+    "noise_coarse_p90_um": 7.587
    },
    "edges": {
     "edge_radius_mm": 0.1819,
@@ -133,14 +136,51 @@
     "offset": 0.0
    }
   },
-  "volume_offset_mm": 0.00012,
-  "volume_change": -0.0,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0028,
+   "p1": 0.5519
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.715,
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": 0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.72,
+     "checks": {
+      "thickness": "pass",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": -6e-05,
+  "kept_up_to": "crisp detail",
+  "dropped": [],
+  "volume_change": 0.0,
   "watertight": true,
   "castability": {
    "before": "warn",
    "after": "warn",
    "not_worse": true,
    "why": [],
+   "p1_before": 0.715,
+   "p1_after": 0.72,
    "checks_before": {
     "thickness": "pass",
     "flow": "warn",
@@ -158,16 +198,19 @@
   },
   "after": {
    "noise": {
-    "noise_um": 1.507,
-    "noise_p90_um": 3.153,
-    "plain_frac": 0.6683,
-    "spacing_mm": 0.0462,
-    "radius_mm": 0.3
+    "noise_um": 0.405,
+    "noise_p90_um": 0.954,
+    "plain_frac": 0.5508,
+    "spacing_mm": 0.0321,
+    "radius_mm": 0.12,
+    "plain_r_mm": 0.3,
+    "noise_coarse_um": 1.661,
+    "noise_coarse_p90_um": 3.318
    },
    "edges": {
-    "edge_radius_mm": 0.1388,
-    "edge_radius_p25_mm": 0.0883,
-    "feature_frac": 0.1578,
+    "edge_radius_mm": 0.139,
+    "edge_radius_p25_mm": 0.0909,
+    "feature_frac": 0.207,
     "spacing_mm": 0.0321
    },
    "repeated": {
@@ -187,24 +230,24 @@
    "symmetric": false,
    "symmetry": {
     "plane": "x",
-    "symmetry_rms_mm": 1.1592,
+    "symmetry_rms_mm": 1.1541,
     "score": 0.3973,
-    "match": 0.8675,
+    "match": 0.8702,
     "normal": [
-     0.9986,
+     0.9985,
      0.0,
-     0.0535
+     0.0546
     ],
     "offset": 0.0
    }
   },
   "grade_before": {
-   "noise_um": "fail",
+   "noise_um": "pass",
    "edge_radius_mm": "pass",
    "symmetry_rms_mm": "n/a",
    "cv_size": "n/a",
    "cv_spacing": "n/a",
-   "house_level": false
+   "house_level": true
   },
   "grade_after": {
    "noise_um": "pass",
@@ -215,23 +258,24 @@
    "house_level": true
   },
   "faces_out": 1999936,
-  "seconds": 788.5,
-  "applied": true
+  "seconds": 895.1,
+  "applied": true,
+  "verdict": "pass"
  },
  "judge": {
   "geometry_finished_vs_input": {
    "verdict": "match",
-   "score": 0.9882,
+   "score": 0.9833,
    "scores": {
-    "silhouette": 0.9787,
-    "d2": 0.9907,
-    "proportions": 0.9979,
-    "symmetry": 0.9902,
+    "silhouette": 0.9709,
+    "d2": 0.9924,
+    "proportions": 0.9857,
+    "symmetry": 0.9804,
     "openwork": 1.0
    }
   },
   "silhouette_iou_before": 0.791,
-  "silhouette_iou_after": 0.7903
+  "silhouette_iou_after": 0.7886
  },
  "renders": {
   "before": [
@@ -289,5 +333,5 @@
   "CB05_low_hero.jpg",
   "CB05_low_hero_zoom.jpg"
  ],
- "seconds": 1232.1
+ "seconds": 1517.2
 }
