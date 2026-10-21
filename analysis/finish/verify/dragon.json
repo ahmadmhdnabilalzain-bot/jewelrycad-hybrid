@@ -1,0 +1,308 @@
+{
+ "name": "dragon",
+ "glb": "dragon-single.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 3266312,
+  "frame": "no bore: nominal size",
+  "scale": 1.0,
+  "extents_mm": [
+   17.57,
+   16.94,
+   21.96
+  ],
+  "ring": false
+ },
+ "spec": {
+  "symmetry": "mirror",
+  "ring": false
+ },
+ "finish": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 335581
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0398,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.00951
+   },
+   "sharpen": {
+    "edge_faces": 334431,
+    "edge_frac": 0.1024,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0948,
+    "mean_move_mm": 0.00386
+   },
+   "unsharp": {
+    "feature_faces": 1952041,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.0848
+   },
+   "regularise": {
+    "beads": {
+     "applied": false,
+     "elements": 7,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    },
+    "scales": {
+     "applied": false,
+     "elements": 5,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    }
+   },
+   "symmetry": {
+    "plane": "pca1",
+    "normal": [
+     0.99782,
+     -0.00706,
+     0.06566
+    ],
+    "offset": -0.3419,
+    "score": 0.7128,
+    "rms_mm": 0.2447,
+    "tol_mm": 0.2201,
+    "match": 0.9973,
+    "coarse_mm": 0.8803,
+    "spec_symmetry": "mirror",
+    "keep_side": -1,
+    "half_noise_um": {
+     "1": 0.778,
+     "-1": 0.751
+    },
+    "harm": {
+     "volume_change": 0.00583,
+     "lost_frac": 0.0533,
+     "bodies": [
+      4,
+      7
+     ],
+     "ok": false
+    },
+    "applied": false,
+    "why": "mirroring a half would erase or move metal"
+   }
+  },
+  "ring": false,
+  "spec_symmetry": "mirror",
+  "faces_in": 3266312,
+  "subdivided": 0,
+  "protected_faces": 0,
+  "before": {
+   "noise": {
+    "noise_um": 2.642,
+    "noise_p90_um": 4.88,
+    "plain_frac": 0.1731,
+    "spacing_mm": 0.0462,
+    "radius_mm": 0.3
+   },
+   "edges": {
+    "edge_radius_mm": 0.1007,
+    "edge_radius_p25_mm": 0.0779,
+    "feature_frac": 0.6114,
+    "spacing_mm": 0.03
+   },
+   "repeated": {
+    "beads": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "scales": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "cv_size": null,
+    "cv_spacing": null
+   },
+   "symmetric": true,
+   "symmetry": {
+    "plane": "pca1",
+    "symmetry_rms_mm": 0.2351,
+    "score": 0.7236,
+    "match": 0.998,
+    "normal": [
+     0.9979,
+     -0.0095,
+     0.0646
+    ],
+    "offset": -0.3511
+   }
+  },
+  "volume_offset_mm": 0.0003,
+  "volume_change": -2e-05,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "checks_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "after": {
+   "noise": {
+    "noise_um": 0.751,
+    "noise_p90_um": 4.043,
+    "plain_frac": 0.354,
+    "spacing_mm": 0.0462,
+    "radius_mm": 0.3
+   },
+   "edges": {
+    "edge_radius_mm": 0.1019,
+    "edge_radius_p25_mm": 0.0696,
+    "feature_frac": 0.4244,
+    "spacing_mm": 0.03
+   },
+   "repeated": {
+    "beads": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "scales": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "cv_size": null,
+    "cv_spacing": null
+   },
+   "symmetric": true,
+   "symmetry": {
+    "plane": "pca1",
+    "symmetry_rms_mm": 0.2447,
+    "score": 0.7128,
+    "match": 0.9973,
+    "normal": [
+     0.9978,
+     -0.0071,
+     0.0657
+    ],
+    "offset": -0.3419
+   }
+  },
+  "grade_before": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "fail",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": false
+  },
+  "grade_after": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "fail",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": false
+  },
+  "faces_out": 3266312,
+  "seconds": 884.5,
+  "applied": true
+ },
+ "judge": {
+  "geometry_finished_vs_input": {
+   "verdict": "match",
+   "score": 0.9761,
+   "scores": {
+    "silhouette": 0.9543,
+    "d2": 0.992,
+    "proportions": 0.9988,
+    "symmetry": 0.9592,
+    "openwork": 0.9997
+   }
+  },
+  "silhouette_iou_before": 0.9061,
+  "silhouette_iou_after": 0.9042
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "reject"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "reject"
+   }
+  ]
+ },
+ "images": [
+  "dragon_hero.jpg",
+  "dragon_hero_zoom.jpg",
+  "dragon_three_quarter_left.jpg",
+  "dragon_three_quarter_left_zoom.jpg",
+  "dragon_front.jpg",
+  "dragon_front_zoom.jpg",
+  "dragon_low_hero.jpg",
+  "dragon_low_hero_zoom.jpg"
+ ],
+ "seconds": 1741.7
+}

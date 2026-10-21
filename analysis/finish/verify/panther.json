@@ -1,0 +1,319 @@
+{
+ "name": "panther",
+ "glb": "panther-single.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499982,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.2463,
+  "extents_mm": [
+   24.44,
+   13.41,
+   27.23
+  ],
+  "ring": true
+ },
+ "spec": {
+  "symmetry": "none",
+  "ring": true
+ },
+ "finish": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 309468
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0509,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.00564
+   },
+   "sharpen": {
+    "edge_faces": 159148,
+    "edge_frac": 0.0796,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0957,
+    "mean_move_mm": 0.00313
+   },
+   "unsharp": {
+    "feature_faces": 653321,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.087
+   },
+   "regularise": {
+    "beads": {
+     "applied": false,
+     "elements": 25,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    },
+    "scales": {
+     "applied": true,
+     "elements": 19,
+     "in_rows": 10,
+     "rows": 1,
+     "diameter_mm": 1.7503,
+     "height_mm": 18.2217,
+     "pitch_mm": 1.1047,
+     "before": {
+      "n": 10,
+      "clusters": 1,
+      "diameter_mm": 1.0676,
+      "cv_size": 0.1358,
+      "pitch_mm": 1.1047,
+      "cv_spacing": 0.2534
+     },
+     "target": {
+      "n": 10,
+      "clusters": 1,
+      "diameter_mm": 1.7503,
+      "cv_size": 0.0,
+      "pitch_mm": 1.1192,
+      "cv_spacing": 0.252
+     },
+     "vertices_moved": 34832,
+     "max_move_mm": 0.3
+    }
+   },
+   "symmetry": {
+    "plane": "x",
+    "normal": [
+     0.99604,
+     0.0,
+     -0.08895
+    ],
+    "offset": 0.0,
+    "score": 0.3943,
+    "rms_mm": 0.5742,
+    "tol_mm": 0.272,
+    "match": 0.9254,
+    "coarse_mm": 1.0878,
+    "spec_symmetry": "none",
+    "applied": false
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "none",
+  "faces_in": 499982,
+  "subdivided": 1,
+  "protected_faces": 0,
+  "before": {
+   "noise": {
+    "noise_um": 3.171,
+    "noise_p90_um": 6.029,
+    "plain_frac": 0.3414,
+    "spacing_mm": 0.0462,
+    "radius_mm": 0.3
+   },
+   "edges": {
+    "edge_radius_mm": 0.1547,
+    "edge_radius_p25_mm": 0.1057,
+    "feature_frac": 0.2777,
+    "spacing_mm": 0.03
+   },
+   "repeated": {
+    "beads": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "scales": {
+     "n": 9,
+     "clusters": 2,
+     "diameter_mm": 1.0907,
+     "cv_size": 0.1277,
+     "pitch_mm": 1.1056,
+     "cv_spacing": 0.223
+    },
+    "cv_size": 0.1277,
+    "cv_spacing": 0.223
+   },
+   "symmetric": false,
+   "symmetry": {
+    "plane": "x",
+    "symmetry_rms_mm": 0.5661,
+    "score": 0.4114,
+    "match": 0.9305,
+    "normal": [
+     0.9963,
+     0.0,
+     -0.0856
+    ],
+    "offset": 0.0
+   }
+  },
+  "volume_offset_mm": -0.00283,
+  "volume_change": 0.00044,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "fail",
+   "not_worse": false,
+   "why": [
+    "verdict warn \u2192 fail",
+    "thickness pass \u2192 fail",
+    "print pass \u2192 fail",
+    "thinnest wall p1 0.393 \u2192 0.023 mm"
+   ],
+   "checks_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "fail",
+    "flow": "warn",
+    "print": "fail",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "after": {
+   "noise": {
+    "noise_um": 0.966,
+    "noise_p90_um": 2.377,
+    "plain_frac": 0.5573,
+    "spacing_mm": 0.0462,
+    "radius_mm": 0.3
+   },
+   "edges": {
+    "edge_radius_mm": 0.0719,
+    "edge_radius_p25_mm": 0.0402,
+    "feature_frac": 0.2852,
+    "spacing_mm": 0.03
+   },
+   "repeated": {
+    "beads": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "scales": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "cv_size": null,
+    "cv_spacing": null
+   },
+   "symmetric": false,
+   "symmetry": {
+    "plane": "x",
+    "symmetry_rms_mm": 0.5742,
+    "score": 0.3943,
+    "match": 0.9254,
+    "normal": [
+     0.996,
+     0.0,
+     -0.0889
+    ],
+    "offset": 0.0
+   }
+  },
+  "grade_before": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "n/a",
+   "cv_size": "pass",
+   "cv_spacing": "fail",
+   "house_level": false
+  },
+  "grade_after": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "n/a",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": true
+  },
+  "faces_out": 1999928,
+  "seconds": 491.1,
+  "applied": false,
+  "why": "verdict warn \u2192 fail; thickness pass \u2192 fail; print pass \u2192 fail; thinnest wall p1 0.393 \u2192 0.023 mm"
+ },
+ "judge": {
+  "geometry_finished_vs_input": {
+   "verdict": "match",
+   "score": 1.0,
+   "scores": {
+    "silhouette": 1.0,
+    "d2": 1.0,
+    "proportions": 1.0,
+    "symmetry": 1.0,
+    "openwork": 1.0
+   }
+  },
+  "silhouette_iou_before": 0.5797,
+  "silhouette_iou_after": 0.5797
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "panther_hero.jpg",
+  "panther_hero_zoom.jpg",
+  "panther_three_quarter_left.jpg",
+  "panther_three_quarter_left_zoom.jpg",
+  "panther_front.jpg",
+  "panther_front_zoom.jpg",
+  "panther_low_hero.jpg",
+  "panther_low_hero_zoom.jpg"
+ ],
+ "seconds": 901.8
+}
