@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 12 (#76 item 2): CB13 and Stark opt in to fit_metric centreline (the font's centre line against the photo strokes' skeleton, blind to stroke width); free fits (shared_cap off), compare with run 10"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 11 (#76 item 2): CB13 and Stark opt in to the cap band (second word within 0.8-1.0 x the anchor's; Stark FELL is 0.84 x WINTER on the designer file); CB13 spacing capped at 0.3 mm in the build too"}

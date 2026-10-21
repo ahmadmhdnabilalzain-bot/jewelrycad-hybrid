@@ -284,6 +284,20 @@ Known answer (`engine/test_fit_score.py`, CI): as cut, fat and soft photos all f
 line, which beats Dice on the fat and soft ones; the soft photo's layouts are engraved, the body stays one
 watertight solid, and both words read back off the built mesh.
 
-**On the real pieces:** CB13 and Stark opt in (`"fit_metric": "centreline"` in `readings.json`; the free fits, no
-shared cap). Run 12 compares them with run 10 (cached meshes, 0 credits). The default stays Dice until those
-pieces read back at least as well as run 10.
+**On the real pieces it loses, so it stays opt-in** (`"fit_metric": "centreline"` in a reading; no reading uses
+it). Run 12 (39531339499, cached meshes, 0 credits; its `out/` files are in commit 49174ee, the committed ones are
+run 10's again):
+
+| run | CB13 | Stark |
+|---|---|---|
+| 10, Dice (default) | SECRET 1.51 / DOORS 1.18; both read back (glyph IoU 0.68–0.89) | WINTER 1.13 / FELL 0.66; P 0.831 / R 0.779; both read back; thickness PASS |
+| 12, centre line | SECRET **2.03** / DOORS 1.34: deeper into both crowns; both still read back, glyph IoU down to 0.52–0.88 | WINTER **1.43** reads back **EBNTER**; FELL 0.665 (Dice 0.74); P 0.789 / R 0.790; thickness WARN |
+
+Why: on a real face the word's stroke mask is not only the word. CB13's band holds crown and emblem strokes,
+Stark's region the motif's edges. Weighting the photo skeleton the layout leaves uncovered (w_cover 0.85) makes
+the word grow to cover that clutter. Stark's FELL fits the same size with either score, so 0.66 is what the
+melted strokes really say, not a score bias.
+
+**Next for item 2:** the stroke mask per word has to be cleaned before any score can size it: drop strokes that
+are not letter-like (crown and emblem components by size and shape, or by the motif mask the build already
+keeps), then try the centre line again. A lower w_cover only trades that for the thinned-hairline misses.

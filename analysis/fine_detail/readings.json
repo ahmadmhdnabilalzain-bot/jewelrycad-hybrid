@@ -13,7 +13,6 @@
    "layers": [
     {
      "kind": "lettering",
-     "fit_metric": "centreline",
      "from": "both",
      "mode": "intaglio",
      "around_mm": 0.35,
@@ -179,7 +178,6 @@
    "layers": [
     {
      "kind": "lettering",
-     "fit_metric": "centreline",
      "from": "both",
      "mode": "relief",
      "depth": 0.3,
