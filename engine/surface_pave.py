@@ -797,7 +797,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
                  fill_sizes=None, conform: bool = True, back_exit_ok=None,
-                 back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5) -> Setting:
+                 back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5,
+                 exclude_near=None) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -813,8 +814,10 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     back_exit_ok: optional f(points (n, 3)) -> bool array: where the open back may exit the piece although
     the back is deeper than back_max (up to back_max_hidden): a solid sculpted figure hollowed from a hidden
     side (a ring's finger side, a pendant's back), never through the visible far side of the figure.
-    closed_near: points (n, 3) where the back stays closed (no cavity) for stones within closed_r: a casting
-    defect found there on an earlier build (a thin web left between two cavities)."""
+    closed_near: points (n, 3) where the back stays closed (no cavity) for stones within closed_r (one radius
+    or one per point): a casting defect found there on an earlier build (a thin web left between two
+    cavities), or a seat whose plate measured under 0.40.
+    exclude_near: seat points (n, 3) where no stone is placed (within 0.3): the AI form has no plate there."""
     lo, hi = SURFACE_RULES["skin_range"]
     if not lo - 1e-9 <= skin <= hi + 1e-9:
         raise ValueError(f"skin {skin} outside the designer range {lo}–{hi}")
@@ -856,6 +859,10 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     # girdles are closer together than on S itself
     drop = girdle_clashes(P, N, sizes, seat_depth=sd, pavilion_deg=pavilion_deg)
     keep = np.setdiff1d(np.arange(len(P)), drop)
+    if exclude_near is not None and len(exclude_near):  # seats a finished build found without a plate
+        ex = np.asarray(exclude_near, float).reshape(-1, 3)
+        far = np.linalg.norm((P[keep] - sd * N[keep])[:, None] - ex[None], axis=2).min(1) > 0.3
+        keep = keep[far]
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     seats_pts = P - sd * N
     frames = [seats.frame_at(s, n, d) for s, n, d in zip(seats_pts, N, Dirs)]
@@ -899,7 +906,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             R_loc[i] = float(min(r_i)) if r_i else np.inf
     closed = np.zeros(len(frames), bool)
     if closed_near is not None and len(closed_near):
-        closed = cKDTree(np.asarray(closed_near, float)).query(seats_pts)[0] <= closed_r
+        cn = np.asarray(closed_near, float).reshape(-1, 3)
+        cr = np.broadcast_to(np.asarray(closed_r, float), (len(cn),))
+        closed = (np.linalg.norm(seats_pts[:, None, :] - cn[None], axis=2) <= cr[None]).any(1)
     # which stones get a cavity, decided for all first: a cavity disc (0.7 pitch) reaches under its
     # neighbours, so next to a stone whose back stays closed (a thin tile, a kept-closed spot) or whose seat
     # plane sits more than 0.2 off its own, it shrinks to half a pitch and never eats that stone's skin

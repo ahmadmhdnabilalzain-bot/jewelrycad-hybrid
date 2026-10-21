@@ -194,7 +194,8 @@ def bore_drains(mesh, st, bore, skin, back_max=sp.SURFACE_RULES["back_max"], avo
 
 
 def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=12, spec=None,
-                  exit_ok=None, back="open", only=None, bore=None, closed_near=None):
+                  exit_ok=None, back="open", only=None, bore=None, closed_near=None, closed_r=2.5,
+                  exclude_near=None):
     """surface_pave settings for one pavé group, one per detected field."""
     d = float(d or group["width_mm"])
     r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave")
@@ -213,10 +214,14 @@ def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fie
         st = sp.surface_pave(region, d, skin=skin, back=back, hole_ratio=kw["hole_ratio"],
                              pitch=max(kw.get("pitch") or 0, seats.pave_pitch(d)), margin=edge_margin(d, spec),
                              cone_half_angle_deg=kw["cone_half_angle_deg"], stone_type=stone_type,
-                             back_exit_ok=exit_ok, closed_near=closed_near,
+                             back_exit_ok=exit_ok, closed_near=closed_near, closed_r=closed_r,
+                             exclude_near=exclude_near,
                              pavilion_deg=kw["pavilion_deg"], crown_deg=kw["crown_deg"])
         if st.meta["report"]["stones"]:
             st.meta["field"] = fi
+            st.meta["closed_near"] = (None if closed_near is None else np.asarray(closed_near, float).reshape(-1, 3),
+                                      closed_r)
+            st.meta["exclude_near"] = None if exclude_near is None else np.asarray(exclude_near, float).reshape(-1, 3)
             if back == "open" and bore is not None:
                 bore_drains(mesh, st, bore, skin, avoid=closed_near)
             out.append(st)
@@ -558,6 +563,39 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                   before=cast_before, exit_ok=exit_ok, bore=bore)
         if cast is not None:
             metal, chips = sp.apply(mesh, settings)
+    for _round in range(2 if settings else 0):
+        # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
+        # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
+        changed = False
+        for i, st in enumerate(settings):
+            if st.kind != "surface_pave":
+                continue
+            pu = plate_under(metal, st)
+            shut = st.meta.get("closed") or [False] * len(pu)
+            thin_open = [f[:3, 3] for f, t, c in zip(st.meta["seat_frames"], pu, shut)
+                         if np.isfinite(t) and t < CHECK["plate_min"] and not c]
+            thin_shut = [f[:3, 3] for f, t, c in zip(st.meta["seat_frames"], pu, shut)
+                         if np.isfinite(t) and t < CHECK["plate_min"] and c]
+            if not thin_open and not thin_shut:
+                continue
+            prev_pts, prev_r = st.meta.get("closed_near") or (None, 2.5)
+            n_prev = 0 if prev_pts is None else len(prev_pts)
+            pts = np.array(([] if prev_pts is None else list(prev_pts)) + thin_open).reshape(-1, 3)
+            rr = np.concatenate([np.broadcast_to(np.asarray(prev_r, float), (n_prev,)), np.full(len(thin_open), 0.3)])
+            ex_prev = st.meta.get("exclude_near")
+            ex = np.array(([] if ex_prev is None else list(ex_prev)) + thin_shut).reshape(-1, 3)
+            g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
+            new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec, exit_ok=exit_ok,
+                                    bore=bore, only=[st.meta["field"]], closed_near=pts if len(pts) else None,
+                                    closed_r=rr if len(pts) else 2.5, exclude_near=ex if len(ex) else None)
+            if new:
+                for row in rows:
+                    row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
+                settings[i] = new[0]
+                changed = True
+        if not changed:
+            break
+        metal, chips = sp.apply(mesh, settings)
     # measured on the boolean result: the finish's simplify leaves long triangles on flat areas, and
     # metal_intervals' face gathering grows with the longest edge (CB16 ran out of memory); 5 µm changes nothing
     measured_on = metal
