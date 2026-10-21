@@ -9,6 +9,8 @@
    neighbour (neck ≥ tile / 1.3), so castability's flow check no longer asks for a feeder per tile.
 4. A part cut off by a 0.4 gap (H7's inner flower) is re-joined by bridge_bodies at the infill gauge.
 5. A 0.1 fin the voxel skeleton cannot see is padded to the floor by pad_thin (castability's own field).
+6. A Ø0.42 pin (a bead castability reads as a prong, warn floor 0.50, above pad_thin's 0.25) is padded to its
+   class floor by pad_locations, at castability's own location: thickness warn → pass, one body, a few mm³ added.
 """
 
 import sys
@@ -105,10 +107,21 @@ def main():
     assert rep5["balls"] > 0 and r5["checks"]["thickness"]["thin_area_mm2"]["below_warn"] == 0, (rep5, r5["checks"]["thickness"])
     assert len(out5.decompose()) == 1
 
+    # 6. a Ø0.42 pin read as a thin prong: pad_locations pads it to the prong floor where castability located it
+    pin = m3d.Manifold.cube([4, 4, 2], True) + m3d.Manifold.cylinder(1.0, 0.21, 0.21, 48).translate([0, 0, 1])
+    t6 = cast(pin)[0]["checks"]["thickness"]
+    assert t6["verdict"] == "warn" and any(l["class"] == "prong" for l in t6["locations"]), t6["locations"]
+    out6, rep6 = L.pad_locations(pin, t6["locations"])
+    t6b = cast(out6)[0]["checks"]["thickness"]
+    assert rep6["balls"] > 0 and t6b["verdict"] == "pass" and t6b["thin_area_mm2"]["below_warn"] == 0, (rep6, t6b)
+    assert len(out6.decompose()) == 1 and 0 < out6.volume() - pin.volume() < 1.0
+    assert L.pad_locations(out6, t6b["locations"])[1]["balls"] == 0  # nothing reported, nothing padded
+
     print(f"lattice gauge OK: planted 0.14 → p5 {np.percentile(t, 5):.3f} / p50 {np.median(t):.3f} "
           f"(genus {g0} kept, thickness {rep0['checks']['thickness']['verdict']} → pass); 0.48 bar → "
           f"{np.median(t2):.3f}; tiles on a 0.5 neck: feeders {f3['extremes']['hot_feeders']} → "
-          f"{f4['extremes']['hot_feeders']}, porosity risks {f3['n_porosity_risk']} → 0; bridged {rep4['links']} links; 0.1 fin padded with {rep5['balls']} balls")
+          f"{f4['extremes']['hot_feeders']}, porosity risks {f3['n_porosity_risk']} → 0; bridged {rep4['links']} links; 0.1 fin padded with {rep5['balls']} balls; "
+          f"Ø0.42 prong padded to the prong floor with {rep6['balls']} balls")
 
 
 if __name__ == "__main__":

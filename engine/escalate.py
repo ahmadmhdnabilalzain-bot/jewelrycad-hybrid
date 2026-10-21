@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import copy
 import math
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -32,7 +33,7 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('pave_dome', 'channel_band', 'surface_pave', 'lattice', 'shank', 'findings')
+REGIONS = ('pave_dome', 'channel_band', 'bypass', 'surface_pave', 'lattice', 'shank', 'findings')
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 # a pavé field of this many stones with no field size covers the whole figure (Serpenti scales, a pavé panther, a
 # dome), not a patch at the head top: every outward tile is paved (cover_regions)
@@ -233,10 +234,13 @@ def rebuild_pave_dome(mesh, spec, rec, stone_type='diamond', karat=18, finger_id
     import pave_dome as PD
     import seats as S
     groups = _pave_groups(spec, rec)
-    over = {'stone_d': S.snap_stone(float(groups[0][1]['size']['width']))} if groups else {}
-    p = PD.params_for(float(finger_id), mesh=mesh, **over)
     k = f'{int(karat)}k'
+    over = {'stone_d': max(S.snap_stone(float(groups[0][1]['size']['width'])), PD.melee_floor(k))} if groups else {}
+    p = PD.params_for(float(finger_id), mesh=mesh, **over)
     man, rep = PD.build(p, k)
+    want = sum(int(g.count or 0) for g, _ in groups)
+    if want:  # the photo's stone count sizes the melee (a 1.0 read on a 200-stone dome lays 124: #247)
+        p = replace(p, stone_d=PD.size_for_count(p, rep, want))
     man, stones, prep = PD.pave(man, p, rep, stone_type)
     st = S.Setting('pave', p.stone_d, stones=[S.StoneSlot(d, f, 'pave', stone_type) for d, f in stones],
                    meta={'report': prep})
@@ -278,6 +282,13 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
                     mesh, st, rep = CB.rebuild(mesh, spec, rec, finger_id, karat, stone_type)
                 except CB.NotChannelBand as e:
                     raise NoRegion(str(e)) from e
+            elif r == 'bypass':  # the whole ring: a bypass with jaw-set stones at its ends rebuilt clean (#245)
+                import bypass as BP
+                try:
+                    mesh, st, rep = BP.rebuild(mesh, spec, rec, finger_id, karat, stone_type)
+                except BP.NotBypass as e:
+                    raise NoRegion(str(e)) from e
+                settings = []  # the whole ring is new: the Tripo seats went with it
             elif r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id)
             elif r == 'lattice':
@@ -293,7 +304,7 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
     if not done and [r for r in regions if r != 'shank']:
         raise NoRegion(f'no region rebuilt: {skipped}')
     return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip',
-                              'replaces_ring': any(d.get('region') == 'pave_dome' for d in done)}
+                              'replaces_ring': any(d.get('region') in ('pave_dome', 'bypass') for d in done)}
 
 
 def _channel_band(spec) -> bool:
@@ -304,15 +315,26 @@ def _channel_band(spec) -> bool:
     return CB.plan(spec) is not None
 
 
+def _bypass(spec) -> bool:
+    try:
+        import bypass as BP
+    except ImportError:  # pragma: no cover
+        return False
+    return BP.plan(spec) is not None
+
+
 # regions that rebuild a standard construction as clean CAD on the main path, from the job's first attempt
 # (founder ledger #52: standard parts are rebuilt, the Tripo mesh is kept only for truly sculpted parts)
-MAIN_PATH = ('channel_band',)
+MAIN_PATH = ('channel_band', 'bypass')
 
 
 def main_path_regions(spec) -> list[str]:
-    """The regions job.py rebuilds on every attempt, before any escalation: a centre-less channel eternity is a
-    standard construction, so its first attempt already delivers the clean channel band (#254)."""
-    return ['channel_band'] if spec is not None and _channel_band(spec) else []
+    """The regions job.py rebuilds on every attempt, before any escalation: a centre-less channel eternity (#254)
+    and a bypass ring with jaw-set ends (#245) are standard constructions, so their first attempt already delivers
+    the clean CAD ring."""
+    if spec is None:
+        return []
+    return [r for r, wanted in (('channel_band', _channel_band), ('bypass', _bypass)) if wanted(spec)]
 
 
 def region_targets(spec) -> list[str]:
@@ -322,6 +344,8 @@ def region_targets(spec) -> list[str]:
         out.append('pave_dome')
     elif spec is not None and _channel_band(spec):
         out.append('channel_band')
+    if spec is not None and _bypass(spec):
+        out.append('bypass')
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
     if spec is None or wants_lattice(spec):

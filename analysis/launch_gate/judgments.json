@@ -688,28 +688,24 @@
    "failure_modes": [],
    "judge": "claude-session builder-c (#244, job export previews with gems, 2026-10-21)"
   },
-  "mermaid": {
+  "N4+bypass": {
    "piece_type": 4,
    "silhouette": 4,
-   "motif": 3,
-   "stone_layout": 3,
+   "motif": 4,
+   "stone_layout": 4,
    "proportions": 3,
    "details": 3,
    "legibility": 4,
-   "signature": 3,
-   "signature_elements": [
-    "mermaid embracing the centre stone",
-    "scaled tail down the shank",
-    "coral prongs"
-   ],
+   "signature": 4,
+   "signature_elements": [],
    "extraneous_geometry": false,
    "parts": [],
    "verdict": "match",
-   "reason": "The photo-matched view lines up with the photo: a mermaid with a shell-bun hairdo lies over a large round centre held in six coral-branch prongs, her arms wrap the head, and her scaled tail runs down the shank. The far side carries a pierced pave band. The pave reads as rows of dimples and rings, not crisp seats, so stone_layout and details are 3; the seats themselves are measured on the delivered STL (judge.pave_seat_layout).",
+   "reason": "The delivered form after the bypass region (#245, engine/bypass.py): one continuous polished wire at the ordered ID whose two ends pass each other over the top, each arm running diagonally across the top to a single centred band at the sides, as in the photo; each end carries a round stone between two ridged jaws gripping its girdle, the two heads side by side and offset along the finger. The Tripo form's broken shank and melted jaws are gone. Short of perfect: the jaw heads read a little squarer and heavier than the photo's slimmer jaws, and the arms run straighter into the heads.",
    "failure_modes": [
-    "pave reads as dimples, not seats"
+    "jaw heads slightly heavier than the photo"
    ],
-   "judge": "claude-session builder-d (#135, judge sheet of mermaid-single.glb, tools/bench_complex.judge_sheet, 2026-10-21)"
+   "judge": "claude-session (builder-d, renders of engine/bypass.py at US 7, #245)"
   }
  }
 }

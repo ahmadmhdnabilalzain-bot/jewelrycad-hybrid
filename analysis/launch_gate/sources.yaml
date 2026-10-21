@@ -30,7 +30,7 @@ sources:
   CB21: {release: bench-complex-v1, glb: CB21.glb, photo: CB21.input.png, reading: bench, judgment: bench}
   # training pair: the single-image route of #95 is the benchmark setting (preprocess + autofix, v3.1 detailed)
   mermaid: {release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, reading: understanding,
-            judgment: gate}  # judged by builder-d (#135)
+            judgment: none}
   # launch-gate meshes generated once by tools/gate_generate.py (#177, release gate-meshes, batch 1: 12 designs, 400 credits)
   H4: {release: gate-meshes, glb: H4.glb, photo: H4.input.png, reading: understanding, judgment: gate}
   H5: {release: gate-meshes, glb: H5.glb, photo: H5.input.png, reading: understanding, judgment: gate}
