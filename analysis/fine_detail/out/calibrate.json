@@ -280,6 +280,10 @@
       0.654,
       0.928
      ],
+     "clean_fallback": [
+      false,
+      false
+     ],
      "shared_height": null,
      "metric": "cleaned"
     }
@@ -436,7 +440,7 @@
     "grams_18k_yellow_nominal": 15.47
    }
   },
-  "seconds": 256.3
+  "seconds": 311.1
  },
  "CB13": {
   "id": "CB13",
