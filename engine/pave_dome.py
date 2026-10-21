@@ -228,6 +228,7 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
     metal = _to_ring(m3d.Manifold.batch_boolean(solids, m3d.OpType.Add), R, scale) + _to_ring(shank, R, scale)
     if cavities:
         metal = metal - _to_ring(m3d.Manifold.batch_boolean(cavities, m3d.OpType.Add), R, scale)
+    metal = metal.simplify(L.RULES["simplify_mm"])
     rep = {
         "params": asdict(p), "karat": L.karat_key(karat), "skin": skin, "liner": liner,
         "tiles": [asdict(t) for t in tiles], "hollow_tiles": sum(t.hollow for t in tiles),
@@ -256,38 +257,58 @@ def _ring_frame(R: float, phi_deg: float, y: float, z: float, dzdy: float):
     return S.frame_at(radial * (R + z) + [0.0, y, 0.0], n / np.linalg.norm(n), tangent)
 
 
-def pave_layout(p: DomeParams, rep: dict) -> tuple[list[np.ndarray], list[np.ndarray]]:
-    """Pavé on each hollow tile's crown (seats.py's triangular lattice, pitch = stone + 0.05, 3 shared beads per
-    stone): the patch is the crown between the slits (a bead rim from each slit) and inside the side walls, so
-    every through-hole opens into the tile's cavity. Returns the seat frames (on the crown surface) and the
-    bead frames."""
+def _wall_frame(R: float, phi_deg: float, y: float, z: float, side: float):
+    """4×4 frame on a tile's upright side wall (y = ±w/2): local z = ±Y (outward), local x along the ring."""
+    S = _seats()
+    phi = math.radians(phi_deg)
+    radial = np.array([math.sin(phi), 0.0, math.cos(phi)])
+    tangent = np.array([math.cos(phi), 0.0, -math.sin(phi)])
+    return S.frame_at(radial * (R + z) + [0.0, y, 0.0], [0.0, side, 0.0], tangent)
+
+
+def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """Pavé on each hollow tile (seats.py's triangular lattice, pitch = stone + 0.05, 3 shared beads per stone):
+    on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
+    each upright side wall to a rim above the liner (a1 is paved all over). Every through-hole opens into the
+    tile's cavity. Returns the seat frames (on the metal surface) and the bead frames."""
     S = _seats()
     d, R, skin = p.stone_d, p.R, rep["skin"]
     rim = 0.25
     stones, beads = [], []
+
+    def lay(size_u, size_v, place):
+        if min(size_u, size_v) < d:
+            return
+        st, bd, _downs, _ = S._hex_layout(d, size_u, size_v, d / 2)
+        for pts, out in ((st, stones), (bd, beads)):
+            for u, v in pts:
+                if abs(u) <= size_u / 2 + 1e-6 and abs(v) <= size_v / 2 + 1e-6:  # never in a slit or past an edge
+                    out.append(place(u, v))
+
     for t in rep["tiles"]:
         if not t["hollow"]:
             continue
         h, w = t["height"], t["width"]
         rise = min(0.25 * w, 0.3 * h)
         mid = (t["phi0_deg"] + t["phi1_deg"]) / 2
-        r_top = R + h
-        size_u = math.radians(t["phi1_deg"] - t["phi0_deg"]) * r_top - 2 * rim
-        size_v = w - 2 * skin - 2 * rim  # every hole lands over the cavity
-        if min(size_u, size_v) < d:
-            continue
-        st, bd, _downs, _ = S._hex_layout(d, size_u, size_v, d / 2)
-        for pts, out in ((st, stones), (bd, beads)):
-            for u, v in pts:
-                if abs(u) > size_u / 2 + 1e-6 or abs(v) > size_v / 2 + 1e-6:
-                    continue  # a bead past the patch would stand in a slit or over a side wall
-                z, dz = _crown(h, w, rise, v)
-                # u is arc length on the crown top: at height z the angle is u / (R + z)
-                out.append(_ring_frame(R, mid + math.degrees(u / (R + z)), v, z, dz))
+        span = math.radians(t["phi1_deg"] - t["phi0_deg"])
+
+        def crown(u, v, h=h, w=w, rise=rise, mid=mid):
+            z, dz = _crown(h, w, rise, v)
+            return _ring_frame(R, mid + math.degrees(u / (R + z)), v, z, dz)  # u: arc length at height z
+        lay(span * (R + h) - 2 * rim, w - 2 * skin - 2 * rim, crown)
+        if sides:
+            z_lo, z_hi = rep["liner"] + rim, h - rise - rim
+            for side in (-1.0, 1.0):
+                def wall(u, v, mid=mid, side=side, z_lo=z_lo, z_hi=z_hi, w=w):
+                    z = (z_lo + z_hi) / 2 + v
+                    return _wall_frame(R, mid + math.degrees(u / (R + z)), side * w / 2, z, side)
+                # the arc length at the wall's lowest row: the rows above have more room, never less
+                lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall)
     return stones, beads
 
 
-def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond"):
+def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True):
     """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
     (seats.py cutters and beads, the melee tessellation). The girdle top sits at the crown surface.
     Returns (metal, stones [(d, seat-plane frame)], report)."""
@@ -297,7 +318,7 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
     bead = S._cached("bead", S.bead_diameter(d), S.RULES["bead_height"], tess=S.MELEE_TESS)
-    seat_frames, bead_frames = pave_layout(p, rep)
+    seat_frames, bead_frames = pave_layout(p, rep, sides)
     seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
     cuts = [S.place(cutter, f) for f in seats]
     pins = [S.place(bead, S.offset_frame(f, dz=-seat_drop)) for f in bead_frames]
@@ -306,6 +327,8 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
         out = out - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
     if pins:
         out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
+    # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
+    out = out.simplify(L.RULES["simplify_mm"])
     prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "stone_type": stone_type,
             "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
     return out, [(d, f) for f in seats], prep

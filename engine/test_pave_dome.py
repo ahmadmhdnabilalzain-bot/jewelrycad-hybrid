@@ -4,10 +4,12 @@ the karat floor; the weight stays near the designer's file; the form follows the
 into the cavities; and the dome is far lighter than the same envelope built solid."""
 
 import sys
+import tempfile
 from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lighten as L
@@ -86,7 +88,13 @@ def test_pave_seats_open_into_the_cavity():
     man, rep = P.build(p)
     out, stones, prep = P.pave(man, p, rep)
     assert prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
-    assert 50 <= prep["stones"] <= 160, prep  # a1: ~60 seats at pitch 0.85
+    # delivered as an STL (float32): still watertight after the round trip (the job's verify reads the file)
+    with tempfile.TemporaryDirectory() as tmp:
+        L.to_trimesh(out).export(Path(tmp) / "dome.stl")
+        assert trimesh.load(Path(tmp) / "dome.stl").is_watertight
+    assert 120 <= prep["stones"] <= 260, prep  # crown + both side walls of 12 tiles at pitch 0.85
+    _, _, crown_only = P.pave(man, p, rep, sides=False)
+    assert 50 <= crown_only["stones"] < prep["stones"], crown_only
     assert prep["beads"] >= prep["stones"], prep
     d = p.stone_d
     centres = np.array([f[:3, 3] for _, f in stones])
