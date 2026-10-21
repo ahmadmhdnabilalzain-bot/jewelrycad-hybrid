@@ -96,6 +96,26 @@
    "verdict": "different",
    "reason": "Tripo's fused, splayed pair is unchanged (#68); the heads and several drops now carry seated pavé (125 seats against ~120 read) but the tassel links stay bare metal and the inlays are lost, so the stone pattern is only partly the photo's.",
    "judge": "claude-session (gap-seats-complex)"
+  },
+  "CB16": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 3,
+   "proportions": 2,
+   "details": 1,
+   "legibility": 4,
+   "signature": 2,
+   "signature_elements": [
+    "pavé panther face",
+    "emerald eyes, onyx nose",
+    "onyx-studded collar",
+    "bezel drops"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "different",
+   "reason": "The face and collar now carry seated pavé where the photo shows it (192 seats) and the eyes are placed, but Tripo's head is still a lumpy, oversized form with an oversized ring bail and fused drops (#68).",
+   "judge": "claude-session (gap-seats-complex)"
   }
  }
 }
