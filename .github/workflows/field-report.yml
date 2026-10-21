@@ -31,7 +31,7 @@ defaults:
 jobs:
   run:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'field-report'
-    runs-on: ubicloud-standard-4-ubuntu-2204
+    runs-on: namespace-profile-jc-4
     timeout-minutes: 90
     env:
       ISSUE: ${{ github.event.issue.number || inputs.issue }}
