@@ -218,6 +218,8 @@ class Region:
     material: str = ""
     setting: str = ""
     source: str = "photo"      # "photo" or "mirror" (inferred from the partner, #75)
+    width_px: float = 0.0      # a groove's measured width in the photo
+    why: str = ""              # why a groove fell back to per-piece cells
 
 
 def _blobs(m: np.ndarray, colour: str) -> list[Region]:
@@ -239,6 +241,122 @@ def _blobs(m: np.ndarray, colour: str) -> list[Region]:
         out.append(Region("", colour, full, a, (float(c[0]), float(c[1])), (L, W),
                           float(math.atan2(evec[1, 1], evec[0, 1])), min(1.0, a / (math.pi / 4 * L * W))))
     return out
+
+
+# --- closed grooves (CB13: a black enamel groove framing a signet table) -----------------------------------
+# A framing groove is one closed band, but the photo shows it in pieces: where the polished rim mirrors the light
+# the groove reads gold, and the dark mirror reflections on the shoulders read as black blobs beside it. Cut as
+# found, it becomes a row of fragments plus cells on the shoulders. Instead the band's centre line is fitted as
+# one ellipse (a circle or oval in perspective) through the long dark arcs, and the cell follows the whole loop.
+LOOP_MIN_LEN = 0.25      # an arc that seeds the fit is ≥ 25 % of the piece long (letters and specks are shorter)
+LOOP_TOL = 0.008         # centre-line samples within 0.8 % of the piece of the ellipse are on it
+LOOP_COVER = 0.6         # ≥ 60 % of the ellipse's perimeter lies on dark pixels (the rest is glare)
+LOOP_MIN_AXIS = 0.1      # semi-minor axis ≥ 10 % of the piece: a frame, not a ring-shaped letter
+LOOP_TRIALS = 3000
+
+
+def _conic(q: np.ndarray) -> np.ndarray:
+    x, y = q[:, 0], q[:, 1]
+    return np.linalg.svd(np.c_[x * x, x * y, y * y, x, y, np.ones_like(x)], full_matrices=False)[2][-1]
+
+
+def _conic_dist(c: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """Sampson (first order geometric) distance of points to a conic."""
+    A, B, C, D, E, F = c
+    x, y = q[:, 0], q[:, 1]
+    f = A * x * x + B * x * y + C * y * y + D * x + E * y + F
+    return np.abs(f) / np.maximum(np.hypot(2 * A * x + B * y + D, B * x + 2 * C * y + E), 1e-12)
+
+
+def _ellipse(c: np.ndarray):
+    """(centre, semi-axes, axis directions as columns) of a conic, or None if it is not a real ellipse."""
+    A, B, C, D, E, F = c
+    if B * B - 4 * A * C >= 0:
+        return None
+    ctr = np.linalg.solve(np.array([[2 * A, B], [B, 2 * C]]), [-D, -E])
+    f0 = F + 0.5 * (D * ctr[0] + E * ctr[1])
+    ev, evec = np.linalg.eigh(np.array([[A, B / 2], [B / 2, C]]))
+    if np.any(-f0 / ev <= 0):
+        return None
+    return ctr, np.sqrt(-f0 / ev), evec
+
+
+def ellipse_points(ctr, ax, evec, n: int = 360) -> np.ndarray:
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return ctr + np.c_[ax[0] * np.cos(t), ax[1] * np.sin(t)] @ evec.T
+
+
+def fit_loop(dark: list[Region], mask: np.ndarray, extent: float, seed: int = 0) -> dict | None:
+    """One closed groove through the long dark arcs, or None. Returns the band's pixel mask (centre line ±
+    the measured half width, inside the object), the ellipse (centre, axes, axis directions, in pixels), its
+    width and the share of its perimeter the photo shows dark."""
+    from skimage.morphology import skeletonize
+    arcs = [b for b in dark if b.axes_px[0] >= LOOP_MIN_LEN * extent]
+    if not arcs:
+        return None
+    m = np.zeros(mask.shape, bool)
+    for b in arcs:
+        m |= b.mask
+    ys, xs = np.nonzero(skeletonize(m))
+    if len(xs) < 30:
+        return None
+    pts = np.c_[xs, ys].astype(float)
+    mu, s = pts.mean(0), 1.0 / max(np.ptp(pts), 1.0)
+    q = (pts - mu) * s
+    tol = LOOP_TOL * extent * s
+    rng = np.random.default_rng(seed)
+    best, inl = 0, None
+    for _ in range(LOOP_TRIALS):
+        c = _conic(q[rng.choice(len(q), 6, replace=False)])
+        if _ellipse(c) is None:
+            continue
+        ok = _conic_dist(c, q) < tol
+        if ok.sum() > best:
+            best, inl = int(ok.sum()), ok
+    if inl is None or best < 30:
+        return None
+    e = _ellipse(_conic(q[inl]))
+    if e is None:
+        return None
+    ctr, ax, evec = e[0] / s + mu, e[1] / s, e[2]
+    if ax.min() < LOOP_MIN_AXIS * extent:
+        return None
+    curve = ellipse_points(ctr, ax, evec)
+    h, w = mask.shape
+    ij = np.round(curve).astype(int)
+    inside = (ij[:, 0] >= 0) & (ij[:, 0] < w) & (ij[:, 1] >= 0) & (ij[:, 1] < h)
+    if inside.mean() < 1.0 or mask[ij[:, 1], ij[:, 0]].mean() < 0.95:
+        return None  # a closed groove lies on the piece
+    dist_dark = ndimage.distance_transform_edt(~m)
+    cover = float((dist_dark[ij[:, 1], ij[:, 0]] <= LOOP_TOL * extent).mean())
+    if cover < LOOP_COVER:
+        return None
+    # width: twice the distance to the arc's edge at the centre-line samples on the ellipse
+    half = ndimage.distance_transform_edt(m)[ys[inl], xs[inl]]
+    width = float(max(2.0, 2 * np.median(half)))
+    line = np.zeros(mask.shape, bool)
+    dense = ellipse_points(ctr, ax, evec, int(4 * np.pi * ax.max()))
+    dj = np.round(dense).astype(int)
+    line[np.clip(dj[:, 1], 0, h - 1), np.clip(dj[:, 0], 0, w - 1)] = True
+    band = (ndimage.distance_transform_edt(~line) <= width / 2) & mask
+    return {"band": band, "centre": ctr, "axes": ax, "dirs": evec, "width_px": width, "cover": cover}
+
+
+LOOP_WORDS = ("groove", "framed by", "border")  # not "frame": readings say "small in the frame"
+
+
+def wants_loop(spec: dict) -> bool:
+    """A closed groove is looked for when the reading names one (a groove or frame around a table or field) or
+    the head is a signet table."""
+    notes = (spec.get("notes") or "").lower()
+    head = ((spec.get("head") or {}).get("style") or "")
+    return any(w in notes for w in LOOP_WORDS) or head.startswith("head.signet")
+
+
+def in_loop(loop: dict, xy: np.ndarray) -> np.ndarray:
+    """Whether image points (col, row) lie inside the loop's ellipse (the framed field)."""
+    u = (xy - loop["centre"]) @ loop["dirs"]
+    return (u[:, 0] / loop["axes"][0]) ** 2 + (u[:, 1] / loop["axes"][1]) ** 2 < 1.0
 
 
 def stone_groups(spec: dict) -> list[tuple[int, dict]]:
@@ -324,8 +442,27 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
         if col in stone_cols and mat == "enamel":
             continue  # leftovers of a stone's colour (reflections, the halo of an eye) are not enamel
         edge = mask & ~ndimage.binary_erosion(mask, iterations=max(2, round(0.015 * extent)))
-        for b in blobs.get(col, []):
-            if id(b) in used or (b.mask & taken).any():
+        free = [b for b in blobs.get(col, []) if id(b) not in used and not (b.mask & taken).any()]
+        loop = fit_loop(free, mask, extent) if wants_loop(spec) else None
+        if loop is not None:
+            band = loop["band"]
+            r = _blobs(band, col)
+            # the band can split where it leaves the object mask; it is one groove, so one region
+            b = max(r, key=lambda b: b.area_px) if r else None
+            if b is not None:
+                b.mask = band
+                b.area_px = float(band.sum())
+                b.kind, b.material, b.colour, b.shape = "inlay", mat, col, "groove"
+                b.width_px = loop["width_px"]
+                out.append(b)
+                taken |= band
+            engraved = any(t.startswith("engraving.") for t in spec.get("techniques") or [])
+        for b in free:
+            # with a groove: it takes the arcs on it; outside the frame dark blobs are mirror reflections of the
+            # polished shoulders, and inside it dark strokes are the engraving when the piece is engraved
+            if loop is not None and (engraved or not in_loop(loop, np.array([b.centre_px]))[0]):
+                continue
+            if (b.mask & taken).any():
                 continue
             # an inlay is a band (stripe, groove, link: ≥ 0.1 % of the piece and ≥ 2.5 × as long as wide) or a
             # panel (≥ 0.5 % of the piece), not a dark facet, a letter or a speck; and not a shadow on the outline
@@ -367,6 +504,7 @@ class Plan:
     inlays: list = field(default_factory=list)
     missing: list = field(default_factory=list)   # what the DesignSpec asked for and the photo/mesh did not give
     notes: list = field(default_factory=list)
+    px_per_mm: float | None = None                # photo scale at the pose (a groove's width)
 
 
 def _frame(n: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -443,7 +581,7 @@ def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict, mirror
     hidden_sides' plane through the finger axis and the head); with it, a stone of a pair the photo does not show is
     mirrored from its partner, unless the photo (rgb) shows plain metal where it would be."""
     import judge as J
-    plan = Plan()
+    plan = Plan(px_per_mm=float(pose.px_per_mm))
     ref, _ = J.sample_surface(mesh, 250_000, 5)
     tree = cKDTree(mesh.triangles_center)
     area = mesh.area_faces
@@ -865,7 +1003,131 @@ def _off_pits(poly, keys):
     return (free if not free.is_empty else poly).representative_point()
 
 
-def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan]) -> tuple[list, list]:
+GROOVE_RAYS = 180        # radial profiles around a groove
+GROOVE_DROP = 0.5        # a table edge drops ≥ 0.5 mm into the groove within GROOVE_SPAN (engraving: ≤ 0.3)
+GROOVE_SPAN = 0.4        # mm
+GROOVE_MIN_W = 0.6       # ENGINEERING: a cell narrower than 0.6 leaves no floor inside the 0.2 inset cells keep
+GROOVE_FIT_TOL = 0.15    # mm: table-edge samples further than this from the fitted ellipse are dropped
+
+
+def _profiles(mesh: trimesh.Trimesh, c, x, y, n, p2: np.ndarray) -> np.ndarray:
+    """Height along n of the first surface hit from above at each in-plane point p2 (A, F, 2); NaN off the piece."""
+    top = float(((mesh.vertices - c) @ n).max()) + 1.0
+    org = (c + p2[..., 0, None] * x + p2[..., 1, None] * y + top * n).reshape(-1, 3)
+    from trimesh.ray.ray_triangle import RayMeshIntersector
+    rmi = RayMeshIntersector(mesh)
+    hgt = np.full(len(org), np.nan)
+    for i0 in range(0, len(org), 256):  # in chunks: the broad phase of thousands of rays at once exhausts memory
+        o = org[i0:i0 + 256]
+        loc, ri, _ = rmi.intersects_location(o, np.tile(-n, (len(o), 1)), multiple_hits=False)
+        hgt[i0 + ri] = (loc - c) @ n
+    return hgt.reshape(p2.shape[:2])
+
+
+def groove_cell(mesh: trimesh.Trimesh, ip: InlayPlan, rule: dict, px_per_mm: float | None = None,
+                why: list | None = None):
+    """One continuous champlevé cell along a closed groove (a frame around a signet table, CB13).
+
+    The photo puts the groove only roughly on the mesh (the pose is good to a few tenths of a mm), and a band
+    cut where the photo puts it straddles the table edge and leaves slivers. The AI mesh has the groove as a
+    trench beside the table: radial profiles across the photo band find the table edge (the sharp drop) at each
+    angle; one ellipse through those edges is the groove's inner wall; the cell is the annulus from it outwards,
+    as wide as the photo shows (≥ GROOVE_MIN_W), with one flat floor `depth` below the lower of the two
+    surrounding levels (table and rim) everywhere. Returns (cutter, fill, info), or None when the mesh has no
+    clear edge (the reason is appended to `why`)."""
+    why = [] if why is None else why
+    from shapely.geometry import Polygon
+    P, Nn = ip.points, ip.normals
+    c = P.mean(0)
+    _, _, vt = np.linalg.svd(P - c, full_matrices=False)
+    n = vt[2] * (1.0 if vt[2] @ Nn.mean(0) >= 0 else -1.0)
+    x, y, n = _frame(n, vt[0])
+    uv = np.c_[(P - c) @ x, (P - c) @ y]
+    mu, s = uv.mean(0), 1.0 / max(np.ptp(uv), 1e-6)
+    e = _ellipse(_conic((uv - mu) * s))
+    if e is None:
+        why.append("the photo band is not an ellipse on the mesh")
+        return None
+    ectr, eax, edir = e[0] / s + mu, e[1] / s, e[2]
+    width = max(GROOVE_MIN_W, ip.region.width_px / px_per_mm if px_per_mm else 0.0)
+    # radial profiles from 0.7 to 1.35 of the photo ellipse; first hit from above along -n
+    ts = np.linspace(0, 2 * np.pi, GROOVE_RAYS, endpoint=False)
+    fs = np.linspace(0.7, 1.35, 66)
+    rad = np.c_[eax[0] * np.cos(ts), eax[1] * np.sin(ts)] @ edir.T          # (A, 2) in uv
+    p2 = ectr + fs[None, :, None] * rad[:, None, :]                           # (A, F, 2)
+    hgt = _profiles(mesh, c, x, y, n, p2)
+    edges, levels = [], []
+    for a in range(len(ts)):
+        h = hgt[a]
+        r = np.linalg.norm(rad[a])
+        step = (fs[1] - fs[0]) * r
+        k = max(1, int(round(GROOVE_SPAN / step)))
+        d = h[k:] - h[:-k]
+        hit = np.nonzero(d <= -GROOVE_DROP)[0]
+        if not len(hit):
+            continue
+        # the first deep drop from the table outwards (the outer edge of the piece drops further, letters less)
+        i = int(hit[0] + np.nanargmin(d[hit[0]:hit[0] + k + 1]))
+        T = float(np.nanmedian(h[max(0, i - 4):i + 1]))
+        win = h[i:i + 3 * k + 1]
+        if np.all(np.isnan(win)):
+            continue
+        v = i + int(np.nanargmin(win))
+        mid = (T + h[v]) / 2
+        j = next((jj for jj in range(i, v + 1) if h[jj] < mid), v)
+        outer = h[v:v + int(round((width + 1.0) / step)) + 1]
+        outer = outer[: np.argmax(np.isnan(outer))] if np.isnan(outer).any() else outer
+        if not len(outer) or np.isnan(h[j]):
+            continue
+        edges.append(ectr + fs[j] * rad[a])
+        levels.append(min(T, float(np.nanmax(outer))))
+    if len(edges) < 0.5 * GROOVE_RAYS:
+        why.append(f"a table edge on {len(edges)}/{GROOVE_RAYS} profiles")
+        return None
+    E, lev = np.array(edges), np.array(levels)
+    keep = np.ones(len(E), bool)
+    for _ in range(3):
+        q = (E[keep] - E[keep].mean(0)) * s
+        cc = _conic(q)
+        if _ellipse(cc) is None:
+            why.append("the table edges are not an ellipse")
+            return None
+        res = _conic_dist(cc, (E - E[keep].mean(0)) * s) / s
+        keep = res < GROOVE_FIT_TOL
+        if keep.sum() < 0.5 * GROOVE_RAYS:
+            why.append(f"{int(keep.sum())}/{GROOVE_RAYS} table edges on one ellipse")
+            return None
+    m0 = E[keep].mean(0)
+    ie = _ellipse(_conic((E[keep] - m0) * s))
+    if ie is None:
+        why.append("the table edges are not an ellipse")
+        return None
+    ictr, iax, idir = ie[0] / s + m0, ie[1] / s, ie[2]
+    inner = Polygon(ellipse_points(ictr, iax, idir, 240))
+    ring = inner.buffer(width, join_style=1).difference(inner).simplify(0.01)
+    # one flat floor: at least `depth` below the surrounding level all round (the AI's table and rim wander by a
+    # few tenths, so the cell is a little deeper where they stand higher)
+    level = float(np.median(lev[keep]))
+    depth = rule["depth"]
+    floor = float(np.percentile(lev[keep], 5)) - depth
+    cs = m3d.CrossSection([np.asarray(ring.exterior.coords)[:-1].tolist()] +
+                          [np.asarray(h.coords)[:-1].tolist() for h in ring.interiors], m3d.FillRule.EvenOdd)
+    hi = float(np.nanmax(hgt)) + 0.3
+    cutter = _place(_prism(cs, floor, hi), c, x, y, n)
+    fill = _place(_prism(cs, floor, level), c, x, y, n)
+    probe_uv = ictr + (iax[0] + width / 2) * idir[:, 0]
+    info = {"material": ip.region.material or "enamel", "depth": depth, "wall": rule["wall"],
+            "area_mm2": float(ring.area), "origin": c + floor * n, "normal": n,
+            "probe": c + probe_uv[0] * x + probe_uv[1] * y + level * n, "keys": 0, "groove": True,
+            "width_mm": round(width, 3), "edge_share": round(float(keep.sum()) / GROOVE_RAYS, 3),
+            "edge_fit_mm": round(float(np.median(res[keep])), 3),
+            "depth_below_levels_mm": [round(float(np.percentile(lev[keep] - floor, p)), 3) for p in (5, 50, 95)],
+            "axes_mm": [round(float(v), 3) for v in iax], "src": rule["src"]}
+    return cutter, fill, info
+
+
+def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan],
+                px_per_mm: float | None = None) -> tuple[list, list]:
     """Recessed cells (seats.Setting with cutters) and their fill solids (3DM) for every inlay region."""
     import judge as J
     from shapely.geometry import MultiPoint, Point
@@ -879,7 +1141,20 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan]) -> tuple[list, li
     atree = cKDTree(ap)
     pieces = []  # (plan index, cluster id, samples, normals): one cell = one cluster, stepped in flat pieces
     n_cl = 0
+    settings, fills = [], []
     for k, ip in enumerate(plans):
+        if ip.region.shape == "groove":  # one continuous cell along the groove the mesh has
+            mat = ip.region.material or "enamel"
+            why: list = []
+            g = groove_cell(mesh, ip, rules[mat], px_per_mm, why)
+            ip.region.why = "; ".join(why)
+            if g is not None:
+                cutter, fill, info = g
+                settings.append(seats.Setting(kind=f"inlay_cell_{mat}", stone_d=0.0, cutters=[cutter],
+                                              meta={**info, "region": k, "cell": n_cl}))
+                fills.append((k, n_cl, mat, fill, info["area_mm2"], info["depth"], info["wall"]))
+                n_cl += 1
+                continue
         for cl in _clusters(ip.points):
             if len(cl) < 20:
                 continue
@@ -888,11 +1163,10 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan]) -> tuple[list, li
                 pieces.append((k, n_cl, ip.points[idx], ip.normals[idx]))
             n_cl += 1
     if not pieces:
-        return [], []
+        return settings, fills
     owner = np.concatenate([np.full(len(p[2]), p[1]) for p in pieces])
     every = np.vstack([p[2] for p in pieces])
     etree = cKDTree(every)
-    settings, fills = [], []
     for i, (k, cid, pts, nrm) in enumerate(pieces):
         ip = plans[k]
         mat = ip.region.material or "enamel"
@@ -974,7 +1248,7 @@ def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
         stones.append(gem)
         smeta.append({**meta, "role": st.region.role, "colour": st.region.colour, "measured": st.measured,
                       "centre": [round(float(v), 3) for v in st.centre], "lump": round(st.lump, 3)})
-    cell_settings, fills = inlay_cells(mesh, plan.inlays)
+    cell_settings, fills = inlay_cells(mesh, plan.inlays, plan.px_per_mm)
     settings = stone_settings + cell_settings
     chips = 0
     if settings:  # seats.apply_settings + drop the slivers a cut leaves floating (surface_pave.apply)

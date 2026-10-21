@@ -172,19 +172,26 @@
    "motif": 3,
    "stone_layout": 4,
    "proportions": 4,
-   "details": 2,
+   "details": 3,
    "legibility": 2,
    "signature": 3,
-   "reason": "Signet body and emblem right; the black groove around the table is cut only in fragments and some cells landed in the shoulder shadows; lettering illegible.",
+   "reason": "Signet body and emblem right; the black groove now runs as one continuous champlevé channel along the table edge (one 22 mm² cell, 0.6 wide, 0.5–0.78 deep), and nothing is cut on the shoulders. The lettering is still the AI's and illegible (the fine-detail pass, #76, is not part of this evaluation), so the legibility gate holds it at PARTIAL.",
    "failure_modes": [
-    "groove not continuous",
-    "cells in shoulder shadows",
-    "lettering illegible"
+    "lettering illegible (#76's pass not applied in this run)"
    ],
-   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "judge": "claude-session (builder-a, rubric v3, photo_map-pose sheets + close-ups; local run of tools/inlays_hidden.py evaluate)",
    "verdict": "partial",
    "engine_verdict": "partial",
-   "weighted": 3.5
+   "weighted": 3.6,
+   "previous": {
+    "details": 2,
+    "reason": "Signet body and emblem right; the black groove around the table is cut only in fragments and some cells landed in the shoulder shadows; lettering illegible.",
+    "failure_modes": [
+     "groove not continuous",
+     "cells in shoulder shadows",
+     "lettering illegible"
+    ]
+   }
   },
   "CB16-single": {
    "piece_type": 4,

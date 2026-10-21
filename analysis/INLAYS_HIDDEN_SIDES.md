@@ -11,13 +11,12 @@ seats for pear eyes, and recessed champlevé cells for the enamel.
 
 | Bench pieces with eyes, cabochons or inlays (8) | Result |
 |---|---|
-| CB01, CB04, CB05, CB16 | **Correct holders** |
+| CB01, CB04, CB05, CB13, CB16 | **Correct holders / cells** (CB13 since the closed-groove fit, below) |
 | CB03, CB21 | Partly correct: the first eye is right |
-| CB13, CB17 | Not correct |
+| CB17 | Not correct |
 
-**The exit is not met on four pieces:**
+**The exit is not met on three pieces:**
 - CB03: second eye and nose misplaced
-- CB13: the groove is not a continuous ring
 - CB17: a fused pair defeats the pose
 - CB21: nose missing
 
@@ -83,6 +82,7 @@ Notes on the table:
 | CB09-multiview | front | – | – | – | – → 3 | – → match (match) | WARN → WARN | 8.91 → 8.91 | 0.9473 → 0.9473 |
 | CB09-single | front | – | – | – | 2 → 3 | partial → match (match) | WARN → WARN | 11.57 → 11.57 | 0.9526 → 0.9526 |
 | CB13-single | three_quarter | – | enamel 7 cells, 11.0 mm², 0.5 deep | – | 2 → 2 | partial → partial (partial) | WARN → WARN | 13.85 → 13.66 | 0.9481 → 0.9482 |
+| CB13-single (groove fit, 2026-10-21) | three_quarter | – | enamel **1 continuous groove cell**, 22.0 mm², 0.6 wide, 0.5–0.78 deep | – | 2 → **3** | partial → partial (partial: legibility gate) | WARN → WARN, thickness **PASS** (was WARN) | 13.85 → 13.79 | 0.9481 → 0.9485 |
 | CB16-single | front | eye pear 3.2×3.0 prong; eye pear 3.1×1.2 prong | – | – | 1 → 3 | different → match (match) | WARN → WARN | 62.33 → 62.12 | 0.9407 → 0.9407 |
 | CB17-single | three_quarter | eye pear 0.9×0.6 bezel | onyx 3 cells, 1.6 mm², 0.8 deep | – | 1 → 1 | different → different (different) | WARN → WARN | 18.64 → 18.61 | 0.3923 → 0.3919 |
 | CB21-single | three_quarter | eye pear 1.0×1.0 bezel | – | – | 2 → 3 | match → partial (match) | WARN → WARN | 57.81 → 57.8 | 0.8983 → 0.8985 |
@@ -97,7 +97,7 @@ Notes on the table:
 | CB03 | 2 sapphire eyes, black nose | The visible eye's bezel is right. The second "eye" and the nose landed on a glint and a dark facet of the spikes | ❌ misplaced |
 | CB04 | 4 emerald eyes (two lions) | 3 eye bezels; the 4th eye is hidden | ✅ |
 | CB05 | emerald cabochon in a collet, 2 eyes, enamel stripes | Cabochon cup (3.0, undersized vs ≈ 5), the visible eye's bezel, 14–19 recessed stripe cells 0.5 deep. The far eye is hidden (reading symmetry none); the diamond halo is #67's | ✅ (cabochon size ↓) |
-| CB13 | enamel groove around the table | 7 cells, 11 mm², but in fragments, and some in the shoulder shadows | ❌ not continuous |
+| CB13 | enamel groove around the table | Round 1: 7 cells, 11 mm², in fragments, some in the shoulder shadows. **Now one continuous channel along the table edge** (closed-groove fit, below); nothing on the shoulders | ✅ (lettering is #76's) |
 | CB16 | 2 pear emerald eyes in prongs | Both, in shaped seats with prongs at the points and shoulders | ✅ |
 | CB17 | pear eyes, onyx/lacquer links (pair) | The pair is fused into one object (pose IoU 0.39): one eye, lacquer misread | ❌ needs the pair split first |
 | CB21 | 2 pear eyes, onyx nose | The visible eye's bezel; the nose was not found | ❌ nose missing |
@@ -114,11 +114,10 @@ Notes on the table:
 
 ## Limits and follow-ups
 
-- **Small dark features on textured metal:** spikes, pavé facets and shoulder shadows are still read as stones
-  or enamel sometimes (CB03 nose, CB13 shoulders). The colour classes need a texture/shadow test, or the
+- **Small dark features on textured metal:** spikes and pavé facets are still read as stones sometimes (CB03
+  nose). On a framed piece the groove fit drops the shoulder reflections (CB13). The colour classes need a texture/shadow test, or the
   vision reading's stone positions.
-- **Continuous thin grooves** (CB13) come out fragmented. A groove should be fitted as one closed band and cut
-  at the champlevé numbers.
+- ~~**Continuous thin grooves** (CB13) come out fragmented.~~ Fixed by the closed-groove fit (next section).
 - **Pairs fused into one object** (CB17) defeat the pose. They need the pair split (#71/#78) before stones and
   inlays.
 - **Cabochon size** comes from the AI lump; on CB05 the lump is the rosette's top, so the cup is undersized.
@@ -128,6 +127,41 @@ Notes on the table:
   roll to ±40°. Side and top photos then show a misleading view; `photo_map` searches ±90° and refines at the
   photo's resolution. Moving the judge sheet to `photo_map`'s pose is a small follow-up for the judge.
 
+
+## Closed grooves (CB13, 2026-10-21, builder-a)
+
+A groove framing a signet table is one closed band, but the photo shows it in pieces: where the polished rim
+mirrors the light the groove reads gold, and the dark mirror reflections on the shoulders read as black blobs beside
+it. Cut blob by blob, CB13 got 7 fragments (11 mm²) and cells on the shoulders, and castability thickness went
+PASS → WARN. Now (`engine/inlays.py`):
+
+1. **Photo: one loop** (`fit_loop`, used when the reading names a groove/border or the head is a signet table).
+   RANSAC fits one ellipse to the centre lines of the long dark arcs (≥ 25 % of the piece long). It is accepted
+   only if ≥ 60 % of its perimeter lies on dark pixels, it lies on the piece, and its semi-minor axis is ≥ 10 % of
+   the piece. The band is the ellipse ± the measured half width. Dark blobs outside the frame are mirror
+   reflections and are dropped; inside it they are engraving when the reading has an engraving technique.
+   CB13: one band, 79 % of the loop dark (the right side is glare), no shoulder cells.
+2. **Mesh: the table edge** (`groove_cell`). The pose puts the photo band on the mesh only to a few tenths of a
+   mm, and a band cut there straddles the table edge and leaves slivers (tried: thickness WARN, p5 0.27 mm). So
+   180 radial profiles across the band find the table edge on the AI mesh: the first drop of ≥ 0.5 mm within
+   0.4 mm from the table outwards (engraving is ≤ 0.3 deep; the piece's outer edge comes later). One ellipse
+   through those edges (outliers > 0.15 mm dropped) is the groove's inner wall. CB13: 180/180 edges, median
+   0.044 mm off the ellipse.
+3. **One cell**: the annulus from that wall outwards, as wide as the photo shows (≥ 0.6 mm, so the cell keeps a
+   floor), with one flat floor 0.5 below the lower of the table and rim levels at its shallowest point (0.5–0.78
+   deep round the loop; KB champlevé 0.5–0.7). The fill solid goes on the 3DM Inlays layer as one enamel cell.
+   When the mesh shows no clear edge, the band falls back to the per-piece cells, with the reason recorded.
+
+| CB13 | Round 1 (per blob) | Groove fit |
+|---|---|---|
+| Cells | 7 fragments, 11.0 mm², some on the shoulders | **1 continuous cell, 22.0 mm²** |
+| Castability (after) | WARN; thickness WARN | WARN (flow, as before); **thickness PASS**, p5 0.89 mm |
+| Judge details | 2 | **3** (verdict PARTIAL: the legibility gate, lettering is #76's pass) |
+
+Self-check: `engine/test_inlays_groove.py`. A synthetic tilted signet photo with a groove broken twice by glare,
+two shoulder reflections and engraved strokes. Result: one groove region, the centre line within 0.26 px,
+100 % of the planted groove covered at 1.1× its area, no shoulder or stroke cells, and no loop invented for a
+reading without a groove.
 
 ## How it works
 

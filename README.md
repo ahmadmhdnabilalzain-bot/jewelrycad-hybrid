@@ -179,7 +179,8 @@ live here. Nothing important exists only on someone's laptop.
   - `engine/hidden_sides.py`: a coverage map, a convention shank for hidden or missing shanks, bilateral mirror
     completion, and multiview fusion. Everything inferred is marked so.
   - `engine/photo_map.py`: the photo-matched pose, with roll searched to ±90°.
-  - Bench: holders are correct on 4 of 8 stone/inlay pieces; off-angle photos 4/5 MATCH (CB08 shank inferred);
+  - Bench: holders are correct on 5 of 8 stone/inlay pieces (CB13 groove: one closed cell fitted to the table edge);
+    off-angle photos 4/5 MATCH (CB08 shank inferred);
     castability never regresses. 180 credits.
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
