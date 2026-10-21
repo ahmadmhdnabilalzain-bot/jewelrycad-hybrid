@@ -237,6 +237,8 @@ def _outline(shape, L, W, n=64):
     a, b = L / 2, W / 2
     poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),
                      (-a + k, -b), (a - k, -b)])
+    if shape == 'triangle':  # an inlay cell (a panther's nose), point at +x
+        poly = np.array([(a, 0.0), (-a, b), (-a, -b)])
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[poly, poly[:1]], axis=0), axis=1))]
     u = np.linspace(0, seg[-1], n, endpoint=False)
     closed = np.r_[poly, poly[:1]]

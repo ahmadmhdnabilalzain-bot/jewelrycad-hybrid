@@ -248,8 +248,14 @@ def build_one(mesh, A, rd):
             continue
         # the caps of the words of a reading: opt-in ("shared_cap": true), the second word within 0.8-1.0 x the anchor's
         # (fit_words). Runs 8-9 (#76) pinned every word to one cap and made both real pieces worse, FINE_DETAIL.md §6
-        lays, fit_rep = SD.fit_words(words, g, shared=L.get("shared_cap", False))
+        # the fit score: "dice" (default), "centreline" (blind to stroke width) or "cleaned" (letter_mask first;
+        # FINE_DETAIL.md §8-9), opt-in per reading
+        lays, fit_rep = SD.fit_words(words, g, shared=L.get("shared_cap", False), metric=L.get("fit_metric", "dice"))
+        fit_rep["metric"] = L.get("fit_metric", "dice")
         A.setdefault("fit_words", []).append(fit_rep)
+        for w in words:  # what letter_mask keeps of each word's band, whatever the metric (save_letters, #76 item 2)
+            kw = {k: w[k] for k in ("centre", "direction_deg") if k in w}
+            A.setdefault("letter_masks", []).append((w["target"], SD.letter_mask(w["target"], g, w["kind"], **kw)))
         print("lettering fit", fit_rep, flush=True)
         for w, lay in zip(words, lays):
             taken |= ndi.binary_dilation(SD._raster(lay.rings(), g) | w["target"], iterations=int(round(0.25 / g.pitch)))
@@ -405,11 +411,22 @@ def cast_summary(mesh, path, kind="ring"):
             "summary": cs(rep)}, F
 
 
+def save_letters(A, pid):
+    """<pid>_letters.png: per lettering word, the band's strokes (red) and what letter_mask keeps of them (yellow)."""
+    if not A.get("letter_masks"):
+        return
+    rows = [np.stack([t, k, np.zeros_like(t)], -1)[::-1] for t, k in A["letter_masks"]]
+    w = max(r.shape[1] for r in rows)
+    rows = [np.pad(r, ((0, 4), (0, w - r.shape[1]), (0, 0)), constant_values=0.3) for r in rows]
+    Image.fromarray((np.concatenate(rows, 0) * 255).astype(np.uint8)).save(OUT / f"{pid}_letters.png")
+
+
 def stage_build(data, pid):
     t0 = time.time()
     mesh, rgb, alpha, rd = load_piece(data, pid)
     A = analyse(mesh, rgb, alpha, rd)
     setting, rep, layouts, (st, letters, masks) = build_one(mesh, A, rd)
+    save_letters(A, pid)
     out = SD.apply(mesh, [setting])
     face, g = A["face"], A["grid"]
     res = {"id": pid, "pose": A["pose"].to_json(), "photo_px_per_mm": round(A["ppm"], 2), "build": rep,
@@ -486,6 +503,7 @@ def stage_calibrate(data, pid):
     sig = rd.get("hp_sigma_mm", 0.8) / g.pitch
     A["hp"], A["valid"] = SD.highpass(tex, valid, sig), valid
     setting, rep, layouts, (st, letters, masks) = build_one(melted, A, rd)
+    save_letters(A, pid)
     rebuilt = SD.apply(melted, [setting])
     depth = max([L.get("depth_mm", 0) for L in rep["layers"]] + [0.15])
     meas, smask, hm2 = SD.measure(rebuilt, face, g, min(depth, 0.3), mode=mode)

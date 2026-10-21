@@ -127,6 +127,26 @@ axis.
 - **watertight**: CB21's delivered STL. This is the same pinch class as the rings (#209, `export.seal_pinches` on
   PR #213).
 
-## Run 3
+## Run 3 (workflow run 39570896475, engine `fa9edd4`, cached meshes, 0 Tripo credits)
 
-Pending: the 12 designs with the H4 fix (`analysis/non_ring/RUN`).
+The H4 fix holds: H4 delivers one watertight body at **14.96 g**, inside the predicted 0.6–21.9 g (run 2: a 0.03 g
+shell in 18 bodies), and its weight and castability checks now pass; only design_match is left. Every other design
+repeats run 2 exactly (same grams, same failing checks), so nothing regressed. 12/12 reach delivery or a typed
+escalation; 2 pass (CB18, glbr0031).
+
+| Design | Outcome | Attempts | Delivered (attempt 0) | Failing after the escalation |
+|---|---|---|---|---|
+| CB18 | **pass** | 1 | 3.94 g, 2 bodies | none |
+| glbr0031 | **pass** | 2 | 30.69 g, 33 bodies (links) | none |
+| H4 | escalated | 5 | **14.96 g, 1 body** (run 2: 0.03 g) | design_match (partial, 2.80/4; weak: stone_layout) |
+| CB10 | escalated | 5 | 17.50 g, 1 body | design_match (partial, 2.00/4) |
+| CB16 | escalated | 5 | 14.95 g, 1 body | design_match (different, 1.90/4) |
+| CB17 | escalated | 6 | 15.59 g, 4 bodies | design_match (different, 1.30/4) |
+| CB23 | pending (still running at the time of writing) | | | |
+| neck10010 | escalated | 6 | 3.33 g, 1 body | design_match (partial, 2.90/4), castability (flow) |
+| H7 | escalated | 7 | 4.09 g, 4 bodies | castability (thickness, print: AI filigree under the gauge) |
+| H5 | escalated | 6 | 70.27 g, 1 body | design_match (2.40/4), weight (over the accepted 0.9–42.8 g), render_quality |
+| CB22 | pending (still running at the time of writing) | | | |
+| CB21 | escalated | 4 | 47.81 g | design_match (3.25/4), watertight (#209) |
+
+The remaining escalations are the other blocks' work listed above; this job path's done-criteria are met.

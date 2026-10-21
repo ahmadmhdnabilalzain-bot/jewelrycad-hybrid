@@ -16,6 +16,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      0 photo_gate    photo_gate.check_many            photo QUALITY, the only allowed decline (ledger #50) (PR #65)
      1 preprocess    preprocess.preprocess            background, floor and shadow removal   (PR #31)
      2 understand    understand.understand            photo → DesignSpec                    (PR #30)
+     2b one_copy     preprocess.preprocess(copies=)   several views / a pair → ONE copy to image-to-3D (#228)
      3 recommend     recommend.recommend              every hidden dimension, stone sizes    (PR #30)
      4 stone_options stone_policy.options_for / construction_rules  for the chosen stone type (main)
      5 image_to_3d   tools/tripo_generate.py (V3, international region first), or reused GLBs; with several
@@ -27,6 +28,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    10b castfix      castfix.fix: shank pad, widened necks (thickness/flow FAIL only)       (#135)
     11 castability   castability.analyse                                                    (PR #36)
     12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
                      (judge.render_mesh views) where Blender isn't installed
@@ -229,6 +231,24 @@ def step_preprocess(photo, job_dir, pre=None):
     r = P.preprocess(photo)
     r.image.save(out)
     return (out, r.mask), {**r.info, 'file': 'input/preprocessed.png'}
+
+
+def n_copies(spec) -> int:
+    """How many copies of the piece the photo shows (DesignSpec view.copies; 1 when the reading has no view)."""
+    return int(getattr(getattr(spec, 'view', None), 'copies', 1) or 1)
+
+
+def step_one_copy(photo, job_dir, spec):
+    """The photo shows several copies of the piece (several views, a pair: spec.view.copies >= 2): image-to-3D and
+    the judge get ONE copy (preprocess one_copy), so Tripo builds one piece, not the copies fused (#228)."""
+    copies = n_copies(spec)
+    r = _need('preprocess', 'PR #31').preprocess(photo, copies=copies)
+    if not r.info['copies'].get('kept_xyxy'):  # the whole photo goes on, as before
+        return None, {**r.info, 'verdict': 'n/a', 'note': f'the {copies} copies touch in the photo (one component); '
+                                                           'the mesh side splits them (parts.split_copies)'}
+    out = job_dir / 'input' / 'one_copy.png'
+    r.image.save(out)
+    return (out, r.mask), {**r.info, 'file': 'input/one_copy.png'}
 
 
 def step_understand(photo, spec_key, provider):
@@ -876,6 +896,17 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
+def step_castfix(mesh, grams, karat):
+    """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
+    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow."""
+    CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
+    out, rep = CF.fix(mesh)
+    if rep.get('changed'):
+        grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
+    rep['grams'] = grams
+    return (out, grams), rep
+
+
 def step_castability(mesh, kind='ring'):
     """kind None for non-ring pieces: no shank rule (verify.check_castability does the same)."""
     C = _need('castability', 'PR #36')
@@ -1076,6 +1107,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if n_copies(spec) >= 2:
+            one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
+            if one is not None:
+                pre, mask = one
         non_ring = spec is not None and spec.piece.category != 'ring'
         if non_ring:  # Phase 4 categories (#208): no finger size; the order keeps only a bracelet length / wrist
             report['order']['category'] = spec.piece.category
@@ -1106,6 +1141,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
+        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, required=False,
+                                                module_name='castfix')  # ring-only: shank floor, finger hole
+        if fixed is not None:
+            mesh, grams = fixed
+            keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
                          module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,

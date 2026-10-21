@@ -1,0 +1,101 @@
+{
+ "fivestone": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "glbr0031": {
+  "verdict": "fail",
+  "reason": "no closed solid shell",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "mermaid": {
+  "verdict": "fail",
+  "reason": "no closed solid shell",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "neck10010": {
+  "verdict": "fail",
+  "reason": "no closed solid shell",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "pavedome": {
+  "verdict": "warn",
+  "reason": null,
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "rg112": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "rg154": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "rg168": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "rg173": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "rg193": {
+  "verdict": "warn",
+  "reason": null,
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  }
+ },
+ "rg230": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "ring008": {
+  "verdict": "fail",
+  "reason": "no closed solid larger than 0.01 mm3",
+  "checks": {
+   "print": "fail"
+  }
+ },
+ "scrollband": {
+  "verdict": "fail",
+  "reason": "no closed solid shell",
+  "checks": {
+   "print": "fail"
+  }
+ }
+}

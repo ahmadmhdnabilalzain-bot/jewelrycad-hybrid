@@ -80,7 +80,8 @@ if rp.exists():
         import design_spec as D  # PR #30; validated when merged
     except ImportError:
         D = None
-    for cid in sel:
+    assert set(readings) <= set(cands), 'every reading belongs to a candidate'
+    for cid in sorted(set(sel) | set(readings)):  # the selected photos, and the gate's extra designs (#181)
         r = readings[cid]
         assert isinstance(r['sculpted'], list) and r['engineered'] and r['difficulties'], cid  # sculpted may be empty: pure ornament designs
         spec = r['design_spec']

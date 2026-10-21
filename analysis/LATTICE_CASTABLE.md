@@ -19,8 +19,8 @@ every one, and the judge verdict unchanged on all 5 judged pieces.
 - **CB11** is rebuilt on a fitted, photo-sized envelope with the photo's net and bright-cut bars. The judge goes
   **PARTIAL (2.70) → MATCH (3.20)**, with castability WARN (thickness and print pass, nothing under 0.18); see
   [Regeneration](#regeneration-when-the-ai-got-the-form-wrong-item-3-cb11--match).
-- **Stacked petal rings** with a ≥ 0.3 gap have a builder (`engine/petals.py`). Applying it to CB09 is follow-up
-  work.
+- **Stacked petal rings** with a ≥ 0.3 gap have a builder (`engine/petals.py`). On CB09 it is applied with a flower
+  fit, pavé per blade and the centre (#190): PARTIAL → **MATCH**.
 
 | Piece | Castability before | Castability after | Wire peaks before → after (mm, share) | Bodies / genus | 18k g | Form: Chamfer mean / p99 (mm) | Judge before → after |
 |---|---|---|---|---|---|---|---|
@@ -320,6 +320,66 @@ mesh, 0 credits):
   - read the upper ring's rise from the photo.
   - All of it is tracked in issue #190.
 
+### CB09 rebuilt: flower fit, pavé per blade, centre (issue #190): PARTIAL → MATCH
+
+The first application above was PARTIAL because it read the flower wrong and left it bare. #190 re-read it and
+finished it (Ubicloud `lattice-regen` runs 39540829384 and 39542493158, the second confirming with castability on the manifold; cached `bench-complex-v1` mesh, 0 Tripo credits):
+
+- **The reading** (by the building session, on the photo zoomed on the flower): **five** upper petals over **five**
+  back petals turned half a petal (36°), not 8 + 8. Both rings lie nearly flat (10° and 12°). A petal is 0.38 × the
+  flower's radius wide, with a thin rim (0.3). It is pavé to the rim, about 3 stones across. The centre is a round
+  brilliant, 0.12 × the flower's diameter, in six claws. Five bezel-set melee sit between the upper petals.
+- **Flower fit** (`petals.fit_flower`, `flower_frame`):
+  - a plane is fitted by SVD to the samples off the band, re-selected each round, so the leaves and the stem drop
+    out;
+  - on CB09 the flower stands **20° off the band's up**, centred 2.4 mm along the finger, as in the photo;
+  - only the flower's cylinder is cut from the AI mesh: 1.1 × the AI's radius, so its petal tips go too, and the
+    band is spared. **Both leaves and the shank stay**;
+  - a stem from the hub runs into the band.
+- **Pavé per blade** (`petals.pave_blades`): each blade's field is a `surface_pave.SurfaceRegion`:
+  - the skin's top inside the rim;
+  - minus what a higher ring covers in the top view: no stone is set where nobody sees it, and a cutter under an
+    upper blade would bite it across the 0.3 gap;
+  - minus the centre's keep-out circles.
+  The existing generator sets the stones, beads and seats (seat depth 0 on clean metal, open back through the 0.6
+  skin, clearance 0.2 under the ring gap). There is no new seat code.
+- **Centre** (`petals.centre_settings`):
+  - a `seats.prong_head` with six claws;
+  - a ring of `seats.collet_setting` bezels, clear of the claws by 0.3, sunk 1.0 so their lips sit just above the
+    petals;
+  - the hub top is level with the top ring (`flower(flush=True)`).
+- **Sweep, on the photo silhouette:** the phase first, then the flower's scale as a tie-break.
+  - The sheets are drawn in the known bore frame (`judge_sheet(frame=)`). The judge's own canonical frame tilts
+    on this wide flat head, and with it the photo-matched view.
+  - Phase 18°, scale 1.0.
+
+| | AI (bench) | First pass (#73) | **Rebuilt (#190)** |
+|---|---|---|---|
+| Judge (rubric v3) | PARTIAL 2.70 | PARTIAL 2.70 | **MATCH 3.30** |
+| Silhouette IoU, same bore frame | 0.779 | – | **0.805** |
+| Stones / seat pits measured | melted bumps, no seats | 0 | **77 / 54–67** (two runs; pavé floor: ≥ 42 of the 126 read) |
+| Castability | WARN (flow), thickness pass | WARN (flow), thickness pass | **WARN (flow), thickness pass**, nothing under the warn floor |
+| Bodies / ring gap | 1 / – | 1 / 0.34 | **1 / 0.32** |
+| 18k weight | 11.57 g | 9.86 g | **10.11 g** |
+
+**Found on the way** (each is now a rule in the code):
+- A lens outline with true points casts its tips as 0.38 "prongs". `TIP_R` clamps the half-width at 0.3.
+- At 0.8 melee, the figurative bead rule (0.4 × D) gives 0.35 beads. These left 0.35 webs between bead and seat,
+  which castability reads as thin prongs. The petals use 0.45, the top of the designer range (`FIELD['bead_d']`).
+- A dense, high-genus result (genus 112) can come back from castability's 10 µm weld as a false "no closed solid".
+  The runner now passes the manifold (`cast(..., solid=)`, as in #185).
+- Cutting at the new flower's radius when it is smaller than the AI's left the AI's petal tips as slivers under the
+  fail floor.
+
+**Still short of the photo:**
+- the centre stone reads a little small;
+- the pavé is one size, where the photo's is graduated;
+- the leaves keep the AI's bump pavé. They are outside this issue; `surface_pave` on the leaf blades is the next
+  step.
+
+Judgment: `CB09_lotus190` in `lattice_castable/judgments.json`. Sheets: `lattice_castable/regen_out/CB09_regen_sheet.jpg`
+and `CB09_ai_sheet.jpg`.
+
 ## Known limits and next steps
 
 - **CB11 is MATCH by regeneration (above).** What still differs from the photo:
@@ -331,9 +391,8 @@ mesh, 0 credits):
   - It is now at gauge and castable, but it keeps the AI's irregular coral-like look inside the petals.
   - A designer pattern (scroll or hex filigree, from the photo) in each petal cell needs a region per cell and the
     photo's pattern reading. That is the `lattice()` path, not done here.
-- **CB09's petal layers.** The builder exists (`engine/petals.py`, above). Its first application is castable but
-  PARTIAL (above). The flower fit, pavé per blade, the centre seat and the rise reading are #190.
-  - CB09 is castable as it stands.
+- **CB09's petal layers** are rebuilt and judged MATCH (#190, above). What is left: graduated pavé sizes, a larger
+  centre, and pavé on the leaves.
 - **Flow WARN** remains on 5 of the 6 pieces: castability asks for their own feeders on 1–14 masses. That is a
   WARN by design (castable with feeders, as the designers' own files are), not a failure. CB18's flow passes.
 - **Weight:** the fixed pieces are 0–21 % heavier (H7 +0.20 g, CB11 +0.35 g; CB03 and CB09 unchanged), the price

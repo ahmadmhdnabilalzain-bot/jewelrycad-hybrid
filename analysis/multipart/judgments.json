@@ -1,0 +1,302 @@
+{
+ "note": "Vision-judge scores (engine/judge.py RUBRIC v2, 0-4 per criterion) given by the Claude session that built #68 (ledger #35: dev-time AI runs on Claude sessions), from analysis/multipart/<id>/sheet_assembled.jpg (the assembled hang vs the photo) and sheet_parts.jpg (#96: one close-up per distinct part type + the flat casting layout). 'parts' are the per-part-type scores; the engine aggregates them (judge.aggregate_parts) and applies the #96 rule (parts.judge_piece). Stones are never modelled: seats, cups and prongs stand for them.",
+ "judgments": {
+  "CB18": {
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 4,
+    "motif": 4,
+    "stone_layout": 4,
+    "proportions": 4,
+    "details": 3,
+    "verdict": "match",
+    "reason": "A pair of Hawaii chandeliers, upright, the same graduated cascade of textured circles welded where they cross, the post on the back of the top circle; the omega clip is bought (spec sheet), the wire texture is softer."
+   },
+   "parts": [
+    {
+     "part": "chandelier",
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 4,
+     "details": 3
+    }
+   ]
+  },
+  "CB17": {
+   "sheets": "local run of tools/multipart_bench.py run --only CB17 at fd68a80 (tilt 38, face features + polished ear keepout, mirrored pair), builder-d 2026-10-21",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 3,
+    "stone_layout": 3,
+    "proportions": 3,
+    "details": 2,
+    "verdict": "partial",
+    "reason": "A mirrored pair of three-quarter panther heads facing each other (ears, snout, onyx nose cell, cheek-spot cell, emerald eye seat) on posts, each with three articulated tassels of inlay bars, pavé lozenge links and pavé pear drops: the photo's construction and pose of the heads. Still off: the pavé ribbon collar the tassels hang from is missing, the snout and muzzle are bare metal instead of pavé, the tassels hang straight and narrower than the photo's splayed links."
+   },
+   "parts": [
+    {
+     "part": "head",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "lacquer bar",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 2
+    },
+    {
+     "part": "pavé link",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "pear drop",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 2
+    },
+    {
+     "part": "plain bar",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 2
+    },
+    {
+     "part": "onyx bar",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 2
+    }
+   ],
+   "history": [
+    {
+     "sheets": "workflow run 39477445422",
+     "assembled": {
+      "piece_type": 4,
+      "silhouette": 3,
+      "motif": 2,
+      "stone_layout": 3,
+      "proportions": 3,
+      "details": 2,
+      "verdict": "partial",
+      "reason": "A mirrored pair, each a pavé head on a post with three articulated tassels of inlay bars, pavé lozenge links and pavé pear drops, as the photo; but the head no longer reads as a panther (Tripo's soft sculpt under the rebuilt pavé), and the tassels hang straight and narrower than the photo's splayed, wider links."
+     },
+     "parts": [
+      {
+       "part": "head",
+       "piece_type": 4,
+       "silhouette": 2,
+       "motif": 2,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "lacquer bar",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "pavé link",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 3
+      },
+      {
+       "part": "pear drop",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "plain bar",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 4,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "onyx bar",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      }
+     ]
+    }
+   ]
+  },
+  "CB10": {
+   "sheets": "workflow run 39479258106",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 3,
+    "stone_layout": 1,
+    "proportions": 3,
+    "details": 2,
+    "verdict": "partial",
+    "reason": "A round Ramage medallion of leaf scrolls on its textured bail, the chain bought: the form and motif are right, but the leaves are relief instead of pierced openwork, the small bezel diamonds have no seats, and the lower half is the mirrored upper half (both Tripo sculpts stopped at the diameter)."
+   },
+   "parts": [
+    {
+     "part": "medallion",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 1,
+     "proportions": 3,
+     "details": 2
+    }
+   ]
+  },
+  "CB16": {
+   "sheets": "workflow run 39518398619",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 4,
+    "stone_layout": 3,
+    "proportions": 3,
+    "details": 3,
+    "verdict": "match",
+    "reason": "Pavé panther head with its two pear eyes in closed bezels and the triangular onyx nose cell (face settings, run 17), on the spiked collar, a fringe of seven graduated collet drops on jump rings and a tall clip bail: every element of the photo. Residuals: the collar's round onyx accents between the spikes are studs, not seats; the head is boxier and the drops hang shorter than the photo's; the pavé reads as a beaded field at sheet scale."
+   },
+   "parts": [
+    {
+     "part": "head",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 4,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "clip bail",
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 3,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    },
+    {
+     "part": "collet drop",
+     "piece_type": 4,
+     "silhouette": 4,
+     "motif": 4,
+     "stone_layout": 4,
+     "proportions": 3,
+     "details": 3
+    }
+   ],
+   "history": [
+    {
+     "sheets": "workflow run 39479258106",
+     "assembled": {
+      "piece_type": 4,
+      "silhouette": 3,
+      "motif": 3,
+      "stone_layout": 3,
+      "proportions": 3,
+      "details": 2,
+      "verdict": "partial",
+      "reason": "Pavé panther head on its spiked collar, a fringe of seven graduated collet drops on jump rings and a tall clip bail on a ring: the construction of the photo. The pavé field covers the face, so the emerald eyes and onyx nose have no settings and the face reads less; the head is boxier than the photo's."
+     },
+     "parts": [
+      {
+       "part": "head",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "clip bail",
+       "piece_type": 4,
+       "silhouette": 4,
+       "motif": 3,
+       "stone_layout": 4,
+       "proportions": 3,
+       "details": 3
+      },
+      {
+       "part": "collet drop",
+       "piece_type": 4,
+       "silhouette": 4,
+       "motif": 4,
+       "stone_layout": 4,
+       "proportions": 3,
+       "details": 3
+      }
+     ]
+    }
+   ]
+  },
+  "CB23": {
+   "sheets": "workflow run 39479258106",
+   "assembled": {
+    "piece_type": 4,
+    "silhouette": 3,
+    "motif": 3,
+    "stone_layout": 3,
+    "proportions": 3,
+    "details": 2,
+    "verdict": "partial",
+    "reason": "A line of hinged chevron sprays of marquise, pear and round stones in baskets, as the photo; the hinge posts show between the links from the top and the sprays are sparser than the photo's overlapping field."
+   },
+   "parts": [
+    {
+     "part": "link",
+     "piece_type": 4,
+     "silhouette": 3,
+     "motif": 3,
+     "stone_layout": 3,
+     "proportions": 3,
+     "details": 3
+    }
+   ]
+  }
+ }
+}

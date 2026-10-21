@@ -56,8 +56,10 @@ TRAIN = {'takim6r': 'TAKIM 6 R.stl', 'takim6': 'TAKIM 6.stl', '011': '011.stl', 
 THIN_R = 0.08  # mm per side: 0.28 designer strips → 0.12, inside H7's 0.06–0.25
 
 
-def cast(path, kind):
-    rep, _ = CA.analyse(str(path), kind=kind, max_points=2_000_000)
+def cast(path, kind, solid=None):
+    # solid: the manifold the STL came from. A dense, high-genus result (CB09's pavé lotus, genus > 100) can be
+    # broken by castability's 10 µm weld into a false 'no closed solid' FAIL; with the manifold it falls back (#185)
+    rep, _ = CA.analyse(str(path), kind=kind, max_points=2_000_000, solid=solid)
     c = rep['checks']
     th, fl = c.get('thickness', {}), c.get('flow', {})
     return {'verdict': rep['verdict'], 'checks': {k: v.get('verdict') for k, v in c.items()},
@@ -90,13 +92,13 @@ def fix(man, cfg, out_dir, name, kind):
         man, steps['bridge_bodies'] = L.bridge_bodies(man, max_gap=cfg.get('max_gap', 1.0))
     path = out_dir / f'{name}_fixed.stl'
     seats.manifold_to_trimesh(man).export(path)
-    after = cast(path, kind)
+    after = cast(path, kind, solid=man)
     if after['checks'].get('flow') == 'fail' or (after['hot_feeders'] or 0) > CA.MAX_FEEDERS:
         t = time.time()
         man, steps['widen_necks'] = L.widen_necks(man, pitch=cfg.get('neck_pitch', 0.08))
         steps['widen_necks']['seconds'] = round(time.time() - t, 1)
         seats.manifold_to_trimesh(man).export(path)
-        after = cast(path, kind)
+        after = cast(path, kind, solid=man)
     return man, steps, after
 
 

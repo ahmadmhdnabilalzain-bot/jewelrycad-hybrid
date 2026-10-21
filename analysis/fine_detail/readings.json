@@ -47,7 +47,9 @@
         "outer"
        ]
       }
-     ]
+     ],
+     "fit_metric": "cleaned",
+     "shared_cap": true
     },
     {
      "kind": "motif",
@@ -204,7 +206,9 @@
        ],
        "direction_deg": -90
       }
-     ]
+     ],
+     "fit_metric": "cleaned",
+     "shared_cap": true
     },
     {
      "kind": "motif",
