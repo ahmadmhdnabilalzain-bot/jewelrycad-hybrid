@@ -26,9 +26,12 @@ sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tools'), str(ROOT / 'analysis'
 
 import math  # noqa: E402
 
+import manifold3d as m3d  # noqa: E402
+
 import envelope as E  # noqa: E402
 import petals as P  # noqa: E402
 import seats  # noqa: E402
+import surface_pave as SP  # noqa: E402
 from run import BENCH, cast, census, compare_sheet, fix, shape  # noqa: E402
 
 # Recorded readings (vision by the building session from the bench-complex-v1 input photo, zoomed on the dome's
@@ -43,15 +46,24 @@ READINGS = {
     'CB11': {'kind': 'ring', 'pattern': 'grid', 'holes_along': 11, 'holes_across': 13, 'skew_deg': 0.0,
              'profile': 'brightcut', 'rim': 'plain round rim', 'band_under': False, 'y0': 8.0,
              'heights': [5.0, 6.0, 7.0, 8.0]},
-    # CB09 (item 4): a lotus of two stacked rings of eight pavé petals, the upper ring turned half a petal
-    # (22.5°); Tripo merged the layers into flat plates and lost a leaf. The lower ring lies nearly flat on the
-    # band, the upper one rises; its rise is swept against the photo (upper_tilts), like CB11's cap height.
-    # The shank runs on under the flower (band_under). Sizes come from the AI footprint (its petal tips span the
-    # flower, which survived); the hub (the centre's seat post) is a fifth of the flower's radius.
-    'CB09': {'kind': 'ring', 'build': 'petals', 'band_under': True, 'hub_frac': 0.2,
-             'rings': [{'count': 8, 'tilt_deg': 12.0, 'phase_deg': 0.0},
-                       {'count': 8, 'tilt_deg': 30.0, 'phase_deg': 22.5, 'scale': 0.8}],
-             'upper_tilts': [20.0, 30.0, 40.0]},
+    # CB09 (item 4, first pass, PR #187: two rings of eight blades, rise swept) was judged PARTIAL; issue #190
+    # replaced its reading with the one below (the first reading stays in git history and judgments.json).
+    # CB09 (issue #190): re-read by the building session on the bench-complex-v1 input photo, zoomed on the flower
+    # (builder-a, 2026-10-21). FIVE upper petals (pointing ≈ up, right, lower right, lower left, left) over FIVE
+    # back petals showing between them (turned half a petal, 36°). Both rings lie nearly flat: the upper
+    # petals face the camera with little foreshortening (rise ≈ 8–12°); the back petals show only their outer
+    # halves. A petal's widest point is ≈ 0.38 × the flower's radius (190 px of a 500 px radius); the rim is a
+    # thin polished line (≈ 0.3 of 9.5 mm). The upper petals reach ≈ 0.95 × as far as the back ones. Every
+    # petal is pavé right up to the rim, 1.0–1.3 stones, 2–3 across at the widest. Centre: a round brilliant
+    # ≈ 0.12 × the flower's diameter (2.3 of 19 mm) in claws, ringed by FIVE bezel-set melee (≈ 1.3) at the
+    # bases of the back petals, i.e. between the upper petals; pavé between the bezels. The flower leans off
+    # the band toward a leaf: its frame is fitted on the AI mesh (petals.fit_flower), not centred.
+    'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
+             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
+                       {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
+             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 1.0,
+             'centre_mm': 2.3, 'n_prongs': 4, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
+             'phases': [0.0, 9.0, 18.0, 27.0]},
 }
 
 
@@ -119,6 +131,95 @@ def head_petals(ai, frame, rd):
     return env, build, rd['upper_tilts']
 
 
+def lotus_rings(R, rd, phase):
+    """The reading's rings for a tip radius R; phase turns the whole flower (the reading's phases are relative)."""
+    import recommend as RC
+    centre = RC.snap_stone('round', rd['centre_mm'])['width']
+    bezel = RC.snap_stone('round', rd['bezel_mm'])['width']
+    lay = P.centre_layout(centre, bezel, rd['n_prongs'])
+    hub_r = lay['hub_r']
+    r0 = 0.6 * hub_r
+    rings = []
+    for spec in rd['rings']:
+        t = math.radians(spec['tilt_deg'])
+        L = (spec['reach'] * R - r0) / math.cos(t)
+        rings.append(P.Ring(spec['count'], L, rd['width_frac_R'] * R, tilt_deg=spec['tilt_deg'],
+                            phase_deg=spec['phase_deg'] + phase, r0=r0, rim_w=rd['rim_w']))
+    return rings, lay, centre, bezel
+
+
+def head_lotus(ai, frame, rd):
+    """CB09 (issue #190): the flower's own frame fitted on the AI mesh (axis, base centre, tip radius), the
+    reading's rings built there on a flush hub with a stem down into the band, and only the flower's
+    cylinder cut from the AI, so the leaves and the shank stay. The sweep turns the flower (phase, scored
+    by the photo silhouette); the pavé per blade and the centre are added to the chosen build only."""
+    r_out = frame['band_outer_mm']
+    pts = np.asarray(ai.sample(400_000, return_index=False))
+    fit = P.fit_flower(pts, r_out)
+    T = P.flower_frame(fit)
+    R = fit['R']
+    info = {'fit': {k: (np.round(v, 3).tolist() if isinstance(v, np.ndarray) else round(float(v), 3))
+                    for k, v in fit.items()}}
+
+    class Env:
+        def to_json(self):
+            return info
+
+    def flower_at(phase, stones):
+        rings, lay, centre, bezel = lotus_rings(R, rd, phase)
+        man, rep = P.flower(rings, hub_r=lay['hub_r'], flush=True)
+        # the stem: the hub's core runs down the axis until it is inside the band
+        o, n = T[:3, 3], T[:3, 2]
+        ts = np.linspace(0, 20, 401)
+        q = o[None] - ts[:, None] * n[None]
+        inside = np.hypot(q[:, 0], q[:, 1]) < r_out - 0.5
+        depth = float(ts[np.argmax(inside)]) if inside.any() else 3.0
+        stem_r = 0.6 * lay['hub_r']
+        man = man + m3d.Manifold.cylinder(depth + 0.6, stem_r, stem_r, 64).translate([0, 0, -depth - 0.6])
+        rep['stem'] = {'depth_mm': round(depth, 3), 'r_mm': round(stem_r, 3)}
+        if stones:
+            ko_phase = rd['rings'][0 if rd['bezel_on'] == 'lower' else 1]['phase_deg'] + phase
+            sts, rows = P.pave_blades(seats.manifold_to_trimesh(man), rings, lay['hub_r'],
+                                      RC_snap(rd['pave_mm']), keep_out=P.centre_keep_out(lay, rd['n_bezels'], ko_phase))
+            top = np.eye(4)
+            top[2, 3] = rep['hub_top']
+            cs, crep = P.centre_settings(top, centre, bezel, rd['n_bezels'], ko_phase, rd['n_prongs'])
+            man, chips = SP.apply(man, sts + cs)
+            rep.update(blades=rows, pave_stones=sum(r['stones'] for r in rows), centre=crep, chips=chips,
+                       stones=sum(r['stones'] for r in rows) + 1 + rd['n_bezels'],
+                       settings=sts + cs)
+        return man, rep
+
+    def build(phase, stones=False):
+        man, rep = flower_at(phase, stones)
+        placed = man.transform(T[:3, :])
+        # cut: the flower's cylinder from 1 mm under its base up, sparing the band (the shank runs under it)
+        cyl = m3d.Manifold.cylinder(fit['height'] + 14, R + 0.4, R + 0.4, 128).translate([0, 0, -1.0])
+        cut = cyl.transform(T[:3, :])
+        if rd['band_under']:
+            cut = cut - m3d.Manifold.cylinder(60, r_out + 0.05, r_out + 0.05, 192).translate([0, 0, -30])
+        body = seats.trimesh_to_manifold(ai) - cut
+        fused = body + placed
+        parts = sorted(fused.decompose(), key=lambda p: -p.volume())
+        dropped = float(sum(p.volume() for p in parts[1:]))
+        frep = {'ai_removed_mm3': round(seats.trimesh_to_manifold(ai).volume() - body.volume(), 2),
+                'flower_mm3': round(placed.volume(), 2), 'chips_dropped': len(parts) - 1,
+                'dropped_mm3': round(dropped, 2), 'bodies': 1, 'genus': int(parts[0].genus()),
+                'band_half_width_mm': 0.0}
+        if dropped > 0.25 * fused.volume():
+            raise ValueError(f'the flower did not fuse: {len(parts)} bodies, {dropped:.1f} mm³ apart')
+        rep.pop('settings', None)  # Setting objects: the stones are in the counts and the 3DM, not the json
+        rep['flower_to_ring'] = np.round(T, 5).tolist()
+        return seats.manifold_to_trimesh(parts[0]), rep, frep
+
+    return Env(), build, rd['phases']
+
+
+def RC_snap(d):
+    import recommend as RC
+    return RC.snap_stone('round', d)['width']
+
+
 def run(cid, data, out):
     import bench_complex as B
     rd = READINGS[cid]
@@ -126,7 +227,8 @@ def run(cid, data, out):
     src = data / 'eval' / f'{cid}_repaired.stl'
     ai, frame = canonical(trimesh.load(src, force='mesh'))
     photo = B.photo_of(data, cid)
-    env, build, sweep = (head_petals if rd.get('build') == 'petals' else head_cap)(ai, frame, rd)
+    head = {'petals': head_petals, 'lotus': head_lotus}.get(rd.get('build'), head_cap)
+    env, build, sweep = head(ai, frame, rd)
     res = {'piece': cid, 'reading': rd, 'frame': frame, 'ai_envelope': env.to_json(), 'before': cast(src, rd['kind'])}
     res['before'].update(shape(seats.trimesh_to_manifold(ai)))
     builds = {}
@@ -139,6 +241,8 @@ def run(cid, data, out):
     v, rows = E.choose_height(score, sweep)
     res['sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in rows]
     ring, res['head'], res['fuse'] = builds[v]
+    if rd.get('build') == 'lotus':  # the pavé and the centre go on the chosen build only
+        ring, res['head'], res['fuse'] = build(v, stones=True)
     res['chosen'] = v
     seats.manifold_to_trimesh(seats.trimesh_to_manifold(ring)).export(out / f'{cid}_regen_raw.stl')
     res['regen_raw'] = cast(out / f'{cid}_regen_raw.stl', rd['kind'])
