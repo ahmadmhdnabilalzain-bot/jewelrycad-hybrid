@@ -1051,16 +1051,18 @@ OPENING_OVER = 1.6  # × the largest placed stone
 
 
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
-         detect: bool = True, seats: list[Seat] | None = None) -> tuple[list[Stone], dict]:
+         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
-    seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue)."""
+    seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue).
+    invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
+    placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits)."""
     stones = list(stones or [])
     if seats is None:
         seats = detect_seats(mesh) if detect else []
-    source = "placements" if stones else "detected"
-    if not stones:
+    source = "placements" if stones else "detected" if invent else "none"
+    if not stones and invent:
         stones = [s.stone(material) for s in seats]
-    covered, empty = match(stones, seats)
+    covered, empty = match(stones, seats) if stones else ([], list(range(len(seats))))
     openings = []
     if source == "placements":
         # the design's stones are all known (a rebuilt piece): a "seat" far larger than any of them is an opening

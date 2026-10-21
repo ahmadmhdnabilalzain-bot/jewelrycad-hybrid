@@ -46,6 +46,8 @@ stones, rep = SS.fill(ring, truth[:-3], seats=found)
 assert rep["empty_seats"] == 3, rep
 stones, rep = SS.fill(ring, [], seats=found)  # a designer STL: one stone per seat
 assert rep["source"] == "detected" and len(stones) == len(found) and rep["empty_seats"] == 0
+stones, rep = SS.fill(ring, [], seats=found, invent=False)  # a job's own render never invents stones (#285)
+assert not stones and rep["empty_seats"] == len(found) and rep["source"] == "none", rep
 
 # --- claw heads: a 6-prong 3.0 on the shoulder, a 4-prong 6.5 on a halo ---------------------------------------
 band = shank.make_shank(17.3, "classic", width_bottom=2.6, thickness_bottom=1.8, width_top=4, thickness_top=2.0)

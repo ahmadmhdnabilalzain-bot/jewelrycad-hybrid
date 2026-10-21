@@ -1672,7 +1672,7 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
-               options=OPTIONS, views: list | None = None) -> list[Path]:
+               options=OPTIONS, views: list | None = None, invent_stones: bool = True) -> list[Path]:
     """engine/job.py step 12: the cast mesh + its `export.Stone` gems → two sets of approval renders from the same
     cameras (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and out_dir/metal_only/render_01.png
     … (the metal with its seats, prongs and holes empty by design), hero first, plus render_report.json with every
@@ -1682,11 +1682,12 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     `seat_stones.detect_seats` finds (designer STLs, uploads). `metal` is a job.py gold colour (yellow/rose/white), a
     render key or an export alloy key; `karat` picks the karat alloy. preset defaults to $JOB_RENDER_PRESET or
     "final". `exposure` and `reframe` come from the retry ladder. `vision`: see `vision_provider` (default
-    $JOB_RENDER_VISION); a view the render judge REJECTs is never offered."""
+    $JOB_RENDER_VISION); a view the render judge REJECTs is never offered. invent_stones=False (engine/job.py, #285):
+    only the job's own placements, a seat without one stays empty and fails the gate."""
     import seat_stones as SS
     out_dir = Path(out_dir)
     material = stone_material or (gems[0].material if gems else "diamond")
-    stones, seat_rep = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats)
+    stones, seat_rep = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones)
     vision = vision_provider(vision)
     preset = preset or os.environ.get("JOB_RENDER_PRESET", "final")
     files, reports, approval = [], {}, None

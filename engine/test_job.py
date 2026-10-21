@@ -296,6 +296,19 @@ with tempfile.TemporaryDirectory() as tmp:
     d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7c', glb=glb, rebuild=False, spec_key='T1', extra_photos=[ph2])
     assert json.loads((d / 'job_report.json').read_text())['extra_views'] == ['side.png']
 
+    # 7d. a failed reading escalates before any spend, export or render (#285: W2's invalid reading delivered raw
+    # Tripo metal with invented stones)
+    U = sys.modules['understand']
+    good = U.understand
+    U.understand = lambda *a, **k: (_ for _ in ()).throw(ValueError("invalid DesignSpec: stones[0].role: 'cluster'"))
+    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7d', rebuild=False, spec_key='T1',
+                    generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
+    U.understand = good
+    r = json.loads((d / 'job_report.json').read_text())
+    assert r['status'] == 'escalated' and 'understanding failed' in r['error'], r
+    assert [x['step'] for x in r['steps']][-1] == 'understand', r['steps']
+    assert not list(d.glob('*.stl')) and not list(d.glob('*.3dm')) and not (d / 'renders').exists()
+
     # 8. without the gate module the step is skipped (status partial), never a decline
     saved = sys.modules['photo_gate']
     sys.modules['photo_gate'] = None

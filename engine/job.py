@@ -1042,7 +1042,8 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
     R = module('render')
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             stone_material=_gem_material(stone_type, stone_colour), **(render_kwargs or {}))
+                             stone_material=_gem_material(stone_type, stone_colour), invent_stones=False,
+                             **(render_kwargs or {}))
         rep = json.loads((out_dir / 'render_report.json').read_text())
         opts = rep.get('options', {})
         ws = json.loads((out_dir / 'with_stones' / 'render_report.json').read_text()) if opts else rep
@@ -1246,6 +1247,12 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if steps.records[-1]['status'] == 'failed':
+            # #285: a ring built without its reading is raw AI metal (W2: pink ovals as gold plates); escalate
+            # before any Tripo credit, export or render
+            report['status'] = 'escalated'
+            report['error'] = f"understanding failed: {steps.records[-1]['report']}"
+            return job_dir
         if n_copies(spec) >= 2:
             one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
             if one is not None:
