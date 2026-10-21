@@ -11,6 +11,13 @@ import launch_gate as G  # noqa: E402
 
 def test_plan():
     pl = G.plan()
+    every = G.runnable_ids(pl)
+    assert G.runnable_ids(pl, '') == every and G.runnable_ids(pl, f'{every[1]}, {every[0]}') == every[:2]
+    try:
+        G.runnable_ids(pl, 'no-such-design')
+        raise AssertionError('an unknown id must stop a partial run')
+    except SystemExit:
+        pass
     ids = [d['id'] for d in pl['designs']]
     assert len([d for d in pl['designs'] if d['part'] == 'A']) == 49 and len(set(ids)) == len(ids)
     run = {d['id'] for d in pl['designs'] if d['runnable']}
@@ -33,15 +40,18 @@ def test_fetch_refuses_targets():
 
 
 def test_rebuilt_form_judgments():
-    """#146: a design's judgments carry the judgment of a form the escalation rebuilt ('CB11+envelope'), whatever its
-    Tripo form's source; verify replays it only on an attempt that rebuilt those regions."""
+    """#146/#254: a design's judgments carry the judgment of a form the engine rebuilt ('N1+channel_band'); verify
+    replays it only on an attempt that rebuilt those regions."""
     import judge
-    j = G.judgments_for('CB11', 'bench')
+    j = G.judgments_for('N1', 'gate')
+    assert set(j) == {'N1', 'N1+channel_band'}, set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['N1+channel_band'])) == judge.MATCH
+    assert G.judgments_for('N1', 'none') is None
+    j = G.judgments_for('CB11', 'bench')  # #146: a bench design carries its rebuilt form's judgment too
     assert set(j) == {'CB11', 'CB11+envelope'}, set(j)
     assert judge.rubric_verdict(judge.parse_judgment(j['CB11'])) == judge.PARTIAL
     assert judge.rubric_verdict(judge.parse_judgment(j['CB11+envelope'])) == judge.MATCH
-    assert set(G.judgments_for('CB01', 'bench')) == {'CB01'} and G.judgments_for('CB11', 'none') is None
-    print('rebuilt-form judgments: CB11 carries CB11+envelope')
+    print('rebuilt-form judgments: N1 carries N1+channel_band, CB11 carries CB11+envelope')
 
 
 def test_run_and_report(tmp):

@@ -91,7 +91,11 @@ def load_items(suite) -> list[dict]:
 
 
 def rerun_item(item: dict, out_dir, vision_mode='recorded', guarded=None) -> dict:
-    """Run the item again through the whole guarded job on its cached mesh (0 Tripo calls)."""
+    """Run the item again through the whole guarded job on its cached mesh (0 Tripo calls). A factory field
+    report (kind `field_report`, engine/field_report.py) re-checks its delivered STL instead."""
+    if item.get('kind') == 'field_report':
+        import field_report
+        return field_report.rerun_case(item)
     import retry
     d = Path(item['_dir'])
     guarded = guarded or retry.guarded_job

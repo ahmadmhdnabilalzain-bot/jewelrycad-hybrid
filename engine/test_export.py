@@ -11,6 +11,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
 import yaml
+import export as X
 from export import DENSITY, Stone, deliver, gem_mesh, light_mesh, metal_report, ring_sizes, spec_notes, stl_name
 
 
@@ -134,4 +135,50 @@ with tempfile.TemporaryDirectory() as d:
 big = trimesh.creation.icosphere(subdivisions=7, radius=8)  # 327,680 faces
 lite = light_mesh(big)
 assert len(big.faces) > 300_000 and len(lite.faces) <= 100_000 and abs(lite.volume / big.volume - 1) < 0.01
+
+# two sheets meeting on a bare edge (#209: the gate's H2 after quadric decimation): the STL reads back with that edge
+# on 4 faces, not watertight; seal_pinches fuses it with a thin rod, and the STL reads back as one closed solid
+a = trimesh.creation.box([1.0, 1.0, 1.0])
+b = a.copy()
+b.apply_translation([1.0, 1.0, 0.0])
+pinched = trimesh.Trimesh(np.r_[a.vertices, b.vertices], np.r_[a.faces, b.faces + len(a.vertices)], process=False)
+assert len(X.pinch_edges(pinched)) == 1 and len(X.pinch_edges(a)) == 0
+sealed, rods = X.seal_pinches(pinched)
+assert rods == 1 and len(X.pinch_edges(sealed)) == 0
+with tempfile.TemporaryDirectory() as d:
+    sealed.export(Path(d) / 's.stl')
+    back = trimesh.load(Path(d) / 's.stl')
+    assert back.is_watertight and back.body_count == 1 and 2.0 < back.volume < 2.05, (back.volume, back.body_count)
+# rods can go on exposing new pinches in a crevice (#209: the gate's CB14, 10 left after 135 rods); the later rounds
+# fill each cluster of pinch edges with one ball instead: the same pair, sealed by a ball alone
+assert len(X._pinch_clusters(np.r_[X.pinch_edges(pinched), X.pinch_edges(pinched) + 5.0])) == 2
+balled, n = X.seal_pinches(pinched, rod_rounds=0)
+assert n == 1 and len(X.pinch_edges(balled)) == 0
+with tempfile.TemporaryDirectory() as d:
+    balled.export(Path(d) / 'b.stl')
+    back = trimesh.load(Path(d) / 'b.stl')
+    assert back.is_watertight and back.is_winding_consistent and back.body_count == 1, back.body_count
+    assert 2.0 < back.volume < 2.6, back.volume  # a ball over the whole 1 mm edge: r 0.62, about +0.5 mm3
+# the sealing metal stays out of the finger hole (#209: the gate's CB08, lighten's scoop meets the bore wall on 59
+# bare edges; rods and balls there put the delivered ID 0.87 mm under the order). A pinch on the hole's wall is
+# opened (the rod is cut out, nothing is added); a ball next to the hole is clipped to stay outside it.
+def added_dist(m, hole):
+    """Distance from the hole's axis of the metal sealing added (result minus the pinched pair)."""
+    add = X._manifold(m) - X._manifold(pinched)
+    q = np.asarray(add.to_mesh().vert_properties)[:, :3] - np.asarray(hole['center'])
+    return np.linalg.norm(q - np.outer(q @ np.asarray(hole['axis']), hole['axis']), axis=1)
+
+
+R, u = 3.0, np.array([1.0, -1.0, 0.0]) / np.sqrt(2)  # the hole lies off the pinch edge (x = y = 0.5) on the empty side
+wall = {'id_mm': 2 * R, 'center': tuple(np.array([0.5, 0.5, 0.0]) + R * u), 'axis': (0.0, 0.0, 1.0)}
+opened, n = X.seal_pinches(pinched, bore=wall)
+assert n >= 1 and len(X.pinch_edges(opened)) == 0 and opened.volume < 2.0, (n, opened.volume)  # metal only removed
+near = dict(wall, center=tuple(np.array([0.5, 0.5, 0.0]) + (R + 0.4) * u))  # 0.4 off the wall: a ball r 0.62 reaches in
+clipped, n = X.seal_pinches(pinched, rod_rounds=0, bore=near)
+assert n == 1 and len(X.pinch_edges(clipped)) == 0 and clipped.volume > 2.0
+assert added_dist(clipped, near).min() >= R - 1e-4 and added_dist(balled, near).min() < R - 0.1  # unclipped reaches in
+with tempfile.TemporaryDirectory() as d:
+    clipped.export(Path(d) / 'c.stl')
+    back = trimesh.load(Path(d) / 'c.stl')
+    assert back.is_watertight and back.body_count == 1, back.body_count
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

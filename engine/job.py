@@ -364,16 +364,39 @@ def step_repair(mesh, floor):
     return out, rep
 
 
-def step_canonicalise(mesh, target_id, spec=None):
+def hidden_shank(mesh, spec, photo, mask=None):
+    """A ring whose AI mesh has no finger hole at all: Tripo made only what a top or front photo shows (a signet
+    face over an open scoop, the launch gate's CB08). hidden_sides.complete puts the family's convention shank
+    under the face, from the photo-matched pose, and marks it inferred (issue #75). Returns (mesh, report), or
+    None when it does not apply (not a ring, an open shank, no completion that keeps the photo's outline)."""
+    H, PM, J = module('hidden_sides'), module('photo_map'), module('judge')
+    if spec is None or spec.piece.category != 'ring' or None in (H, PM, J):
+        return None
+    rgb, alpha = J.load_rgb(str(photo))
+    pose = PM.fit_pose(mesh, rgb, alpha, mask=mask)
+    out, rep = H.complete(mesh, pose, spec.to_dict())
+    rep.pop('_hole', None)
+    if not rep.get('changed') or not any('shank' in i.get('rule', '') for i in rep['inferred']):
+        return None
+    return out, rep
+
+
+def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
     """Finger axis → Y, head → +Z (pipeline.canonicalise), then a uniform scale about the bore centre so the AI
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
     Two exceptions (issue #70), from the DesignSpec shank:
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
       the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
       real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
-    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses."""
+    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses.
+    photo, mask: the preprocessed photo; when the mesh has no finger hole at all, `hidden_shank` completes it."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
+    if rep['source'].startswith('rough') and photo is not None:
+        done = hidden_shank(mesh, spec, photo, mask)
+        if done is not None:  # the AI made only the face (a top-view signet, CB08): complete it, then frame it
+            out, rep = P.canonicalise(done[0])
+            rep['hidden_sides'] = done[1]
     goal = target_id
     sh = spec.shank if spec is not None else None
     S = module('shank')
@@ -717,6 +740,16 @@ def _rim(seats, shape, L, W, seat, wall, pavilion_deg):
     return seats.Setting(kind='rim', stone_d=W, bases=[seats.place(collar, seat)], meta={'wall': wall, 'top': top})
 
 
+def girdle_z(seats, shape, d):
+    """Girdle bottom above the seat plane. A cut with no pavilion (a cabochon's flat back) sits on the seat plane:
+    seats has no pavilion depth for it (#209: CB05's cabochon centre stopped the seats step with KeyError)."""
+    if shape == 'round' or not hasattr(seats, 'fancy_girdle_height'):
+        return seats.girdle_height(d)
+    if shape not in getattr(seats, 'PAVILION_REL', {shape: None}):
+        return 0.0
+    return seats.fancy_girdle_height(shape, d)
+
+
 def step_seats(mesh, spec, rec, stones, stone_type, cut):
     """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules, plus the
     gem solids for the 3DM and the spec sheet. AI meshes model the stone as metal: the seat removes that body
@@ -784,8 +817,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
             apex = head_apex(mesh, d)
             seat = seats.frame_at(apex - np.array([0, 0, S.crown_height(stone_type, d)]),
                                   np.array([0.0, 0.0, 1.0]), u)
-        zg = seats.girdle_height(d) if g.shape == 'round' or not hasattr(seats, 'fancy_girdle_height') \
-            else seats.fancy_girdle_height(g.shape, d)
+        zg = girdle_z(seats, g.shape, d)
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, d),
                                  tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
@@ -964,15 +996,18 @@ def step_judge(mesh, mask):
 
 
 def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
-                  regions, parts, mask=None):
+                  regions, parts, pre=None, mask=None):
     """Steps 6-9 for a ring: repair, the finger-hole frame at the ordered ID, symmetry, the exact shank, the centre
     seat, the open gallery and the escalation's rebuilt regions. Returns (mesh, gems, stone_rows)."""
     mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
                            else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
-    mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
+    mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, pre, mask,
+                     module_name='pipeline') or mesh
     mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
                                       module_name='symmetry') or mesh)
-    regions = list(regions or [])
+    E = module('escalate')
+    # standard constructions rebuilt as clean CAD on the first attempt (#254), then the escalation's own regions
+    regions = list(dict.fromkeys([*(E.main_path_regions(spec) if E is not None else []), *(regions or [])]))
     if 'shank' in regions:
         shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
     mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
@@ -1139,7 +1174,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                                cut_seats, karat, floor)
         else:
             mesh, gems, stone_rows = ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats,
-                                                   karat, floor, target_id, shank_mode, regions, parts, mask)
+                                                   karat, floor, target_id, shank_mode, regions, parts, pre, mask)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
@@ -1158,6 +1193,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
+                # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin;
+                # a non-ring piece has none
+                'finger_hole': None if non_ring else {'id_mm': target_id, 'center': (0.0, 0.0, 0.0),
+                                                      'axis': (0.0, 1.0, 0.0)},
                 'warnings': [metal_note] if metal_note else [],
                 'bought_findings': bought,
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"

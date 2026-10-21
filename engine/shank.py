@@ -389,7 +389,10 @@ def _mic_2d(P, start=None, id_range=RING_ID_RANGE):
         gx, gy = np.meshgrid(np.arange(lo[0], hi[0], step), np.arange(lo[1], hi[1], step))
         G = np.c_[gx.ravel(), gy.ravel()]
         dist = tree.query(G)[0]
-        cands = [G[i] for i in np.argsort(-dist)[:400] if dist[i] > 4.0]
+        # seeds well inside the window's smallest hole: 4 mm on the mm windows (r_lo >= 5), lower on a nominal
+        # window (the gate's CB04 at 22 mm across: a 7.8 mm bore, every seed under the old fixed 4 mm, #209)
+        seed = min(4.0, 0.8 * r_lo)
+        cands = [G[i] for i in np.argsort(-dist)[:400] if dist[i] > seed]
     else:
         cands = [np.asarray(start, float)]
     for c0 in cands:

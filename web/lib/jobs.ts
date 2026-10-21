@@ -35,10 +35,11 @@ function isStale(job: Job): boolean {
 
 export function toPublic(job: Job): PublicJob {
   const paid = Boolean(job.payment?.paid_at);
-  const { files: _files, mock: _mock, payment: _payment, build, ...rest } = job;
+  const { files: _files, mock: _mock, payment: _payment, build, field_reports, ...rest } = job;
   void _files; void _mock; void _payment;
   return {
     ...rest,
+    field_reports: field_reports?.map(({ issue: _i, photos: _p, ...r }) => (void _i, void _p, r)),
     build: build && { ...build, deliverables: paid ? build.deliverables : undefined },
     paid,
     price_cents: PRICE_CENTS,
