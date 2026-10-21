@@ -374,7 +374,11 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
         def crown_shift(v, h=h, w=w, rise=rise):
             z = _crown(h, w, rise, v)[0]
             return lean * z / scale * (R + z)  # build's shear, as arc length at height z
-        lay(span * (R + h) - 2 * rim, w - 2 * skin - 2 * rim, crown, crown_shift)
+        # the crown field runs out over the side walls to the bead rim, as a1's rows run to the tile's sides (#260):
+        # inside the walls only (w − 2·skin) left ~0.9 of bare crown each side of a 3-row cluster. An edge stone's
+        # centre may sit over the wall as long as half its through-hole still opens into the cavity.
+        reach = min(w / 2 - rim, w / 2 - skin + d / 2 + S.RULES["hole_ratio"] * d / 4)
+        lay(span * (R + h) - 2 * rim, 2 * reach, crown, crown_shift)
         if sides:
             z_lo, z_hi = rep["liner"] + rim, h - rise - rim
             for side in (-1.0, 1.0):

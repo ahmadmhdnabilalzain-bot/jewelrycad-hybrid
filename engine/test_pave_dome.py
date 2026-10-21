@@ -173,7 +173,7 @@ def test_melee_sized_to_the_read_count():
     man, rep = P.build(p)
     assert P.size_for_count(p, rep, 200) == 0.8
     assert P.size_for_count(p, rep, 60) == 1.0  # a sparse read keeps the recommended stone
-    assert P.size_for_count(p, rep, 140) == 0.9
+    assert P.size_for_count(p, rep, 150) == 0.9  # 0.8 / 0.9 / 1.0 lay 240 / 152 / 132 (crown to the sides, #260)
     q = replace(p, stone_d=P.size_for_count(p, rep, 200))
     out, stones, prep = P.pave(man, q, rep, "cz")
     assert len(stones) >= 150 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
@@ -224,6 +224,22 @@ def test_beads_stand_low_like_a1():
     # larger melee keeps the flat-pavé figure as its ceiling, and the bead pin accepts the low height
     assert S.pave_bead_height(0.8) < S.pave_bead_height(1.0) < S.pave_bead_height(1.2) <= S.RULES["bead_height"]
     assert S.pave_bead_height(2.0) == S.RULES["bead_height"]
+
+
+def test_crown_field_runs_to_the_tile_sides():
+    """#260: a1's stone rows run out to the tile's sides (beads on the edge, the wall pavé below). The crown field
+    may reach over the side walls to the bead rim, so the outer crown stones' girdles stop ≤ 0.45 from the tile's
+    side (a1-like) instead of a 3-row cluster's 1.1; every through-hole still opens into the cavity
+    (test_pave_seats_open_into_the_cavity)."""
+    from dataclasses import replace
+    p = replace(P.params_for(ID), wave=0.0)  # no sway: the frames' y is the tile's own
+    man, rep = P.build(p)
+    crown, _ = P.pave_layout(p, rep, sides=False)
+    y = np.abs([f[1, 3] for f in crown])
+    widest = max(t["width"] for t in rep["tiles"] if t["hollow"])
+    assert widest / 2 - y.max() - p.stone_d / 2 <= 0.45, (y.max(), widest)
+    assert y.max() <= widest / 2 - 0.25 - p.stone_d / 2 + 1e-6  # the bead rim stays
+    assert len(crown) >= 110, len(crown)  # a1's rows to the sides: 74 crown stones inside the walls only
 
 
 if __name__ == "__main__":
