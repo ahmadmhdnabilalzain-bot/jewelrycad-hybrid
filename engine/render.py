@@ -954,6 +954,8 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             cam["dof"] = dof_for(c, hull, preset["size"])
         if mx:
             cam["cyc_matrix"] = cyc_matrix(c, size).tolist()
+            if job.show_stones and by_gem:
+                cam["gem_mask_out"] = str(work / "gem_masks" / f"{n}.png")
         cams.append(cam)
     if job.turntable:
         el = TURNTABLE_ELEVATION[kind]
@@ -1579,7 +1581,9 @@ def develop_matrix(npy: Path, png: Path, cfg: dict, cam: dict, offset: float = 0
             lo, hi = (mid, hi) if v < LIB.BACKGROUND_DISPLAY else (lo, mid)
         exposure = (lo + hi) / 2 + offset
     out = agx_gold(rgb * 2.0 ** exposure, LOOK_CHROMA.get(metal_colour(cfg["metal"]), 1.0))
-    gm = object_masks(cfg, cam, rgb.shape[:2])[0]
+    gm = None
+    if cam.get("gem_mask_out") and Path(cam["gem_mask_out"]).exists():
+        gm = np.asarray(Image.open(cam["gem_mask_out"]).convert("L"), float)[: rgb.shape[0], : rgb.shape[1]] > 127
     if gm is not None and gm.any():
         # the stones keep their own colour: the catalogue chroma is a gold look, and on a diamond it only turns the
         # fire's sampling noise into purple and green speckle

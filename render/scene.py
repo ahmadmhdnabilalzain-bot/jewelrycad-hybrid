@@ -559,6 +559,44 @@ def add_cyc(c: dict):
     return ob
 
 
+def _flat(name: str, value: float):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt, N, L = _nodes(mat)
+    out = N.new("ShaderNodeOutputMaterial")
+    em = N.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (value, value, value, 1.0)
+    em.inputs["Strength"].default_value = 1.0
+    L.new(em.outputs["Emission"], out.inputs["Surface"])
+    return mat
+
+
+def render_gem_mask(path: str, pieces, cyc):
+    """Which pixels show a stone, with occlusion (a stone behind the shank is not one): one sample, no bounces,
+    the stones flat white, the metal and the sweep flat black, the world black. engine/render.py develops the
+    stones without the gold look from this mask."""
+    sc = bpy.context.scene
+    c = sc.cycles
+    keep = (c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces, sc.world)
+    white, black = _flat("mask_white", 1.0), _flat("mask_black", 0.0)
+    saved = []
+    for ob in list(pieces) + ([cyc] if cyc is not None else []):
+        saved.append((ob, list(ob.data.materials)))
+        ob.data.materials.clear()
+        ob.data.materials.append(white if ob.name.startswith("gem_") else black)
+    w = bpy.data.worlds.new("mask_world")
+    sc.world = w
+    c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0
+    set_format(sc, "PNG")
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    for ob, mats in saved:
+        ob.data.materials.clear()
+        for m in mats:
+            ob.data.materials.append(m)
+    c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces, sc.world = keep
+
+
 def shadow_mode(floor, pieces, on: bool):
     floor.is_shadow_catcher = on
     floor.visible_camera = on
@@ -650,6 +688,8 @@ def main():
             set_format(sc, "PNG")
             sc.render.filepath = c["out"]
             bpy.ops.render.render(write_still=True)
+        if c.get("gem_mask_out"):
+            render_gem_mask(c["gem_mask_out"], pieces, cyc)
         if floor is not None and c.get("shadow_out"):
             # soft contact shadow: low frequency, so a small, quick render is enough (upscaled in render.py)
             shadow_mode(floor, pieces, True)
