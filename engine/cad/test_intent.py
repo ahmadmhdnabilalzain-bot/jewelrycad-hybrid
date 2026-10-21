@@ -2,9 +2,14 @@
 
     cd engine/cad && uv run python test_intent.py
 """
+import os
+import sys
+
+# first, before any other import: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+
 import json
 import math
-import sys
 import warnings
 from pathlib import Path
 
