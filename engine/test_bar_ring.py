@@ -193,6 +193,29 @@ def _has(key):
     return key in d.get('readings', d)
 
 
+def test_rebuilt_judgment():
+    """The gate replays fivestone's judgment of the rebuilt form ('fivestone+bar_ring', MATCH) only on an attempt
+    whose regions step rebuilt the bar ring; the Tripo form keeps its own judgment."""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import judge
+    import launch_gate as G
+    import verify as V
+    j = G.judgments_for('fivestone', 'gate')
+    assert {'fivestone', 'fivestone+bar_ring'} <= set(j), set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['fivestone+bar_ring'])) == judge.MATCH
+
+    class View:
+        def __init__(self, rebuilt):
+            self.rep = {'rebuilt': [{'region': r} for r in rebuilt]}
+
+        def step_report(self, name):
+            return self.rep if name == 'regions' else None
+
+    vision = judge.RecordedVisionProvider(j)
+    assert V.judgment_key(View(['bar_ring']), vision, 'fivestone') == 'fivestone+bar_ring'
+    assert V.judgment_key(View([]), vision, 'fivestone') == 'fivestone'
+
+
 if __name__ == '__main__':
     test_plan()
     test_fivestone()
@@ -201,4 +224,5 @@ if __name__ == '__main__':
     test_rows()
     test_region()
     test_shoulders()
+    test_rebuilt_judgment()
     print('bar_ring: all checks pass')
