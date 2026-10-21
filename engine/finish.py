@@ -526,6 +526,10 @@ def castability(mesh, ring=True):
     return rep
 
 
+def _p1(rep: dict):
+    return ((rep.get("checks", {}).get("thickness", {}) or {}).get("thickness_mm") or {}).get("p1")
+
+
 def not_worse(before: dict, after: dict) -> tuple[bool, list]:
     """Castability no worse: the verdict and every check's verdict at most what they were, and the thinnest wall
     (thickness p1) not below its input value by more than 0.02 mm."""
@@ -538,8 +542,7 @@ def not_worse(before: dict, after: dict) -> tuple[bool, list]:
         b, a = str(cb.get("verdict", "")).lower(), str(ca.get("verdict", "")).lower()
         if RANK.get(a, 0) > RANK.get(b, 0):
             why.append(f"{k} {b} → {a}")
-    tb = ((before.get("checks", {}).get("thickness", {}) or {}).get("thickness_mm") or {}).get("p1")
-    ta = ((after.get("checks", {}).get("thickness", {}) or {}).get("thickness_mm") or {}).get("p1")
+    tb, ta = _p1(before), _p1(after)
     if tb is not None and ta is not None and ta < tb - 0.02:
         why.append(f"thinnest wall p1 {tb} → {ta} mm")
     return not why, why
@@ -589,6 +592,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         cb, ca = castability(mesh, ring), castability(m, ring)
         ok, why = not_worse(cb, ca)
         rep["castability"] = {"before": cb.get("verdict"), "after": ca.get("verdict"), "not_worse": ok, "why": why,
+                              "p1_before": _p1(cb), "p1_after": _p1(ca),
                               "checks_before": {k: v.get("verdict") for k, v in (cb.get("checks") or {}).items()},
                               "checks_after": {k: v.get("verdict") for k, v in (ca.get("checks") or {}).items()}}
         if not ok:
