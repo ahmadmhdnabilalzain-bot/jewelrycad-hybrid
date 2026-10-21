@@ -38,6 +38,10 @@ COVER_MIN_MM2 = 3.0             # a crease-bounded outward patch smaller than th
 COVER_OUTWARD_DEG = 60.0        # outward: face normal within this of the radial direction (away from the finger)
 COVER_FINGER_CLEAR_MM = 0.6     # the finger side stays plain (castability's concealed band: r < r_in + 0.6)
 COVER_CREASE_DEG = 35.0         # tiles split at the grooves between scales (grow_region's crease)
+# an AI figure's scale tiles are hollow sheets with thin grooves between them: the open back and seats at the default
+# D/2 + 0.35 from a tile edge left 0.09–0.11 mm webs on CB02 (floor 0.18); solid kept behind the skin and stones
+# D/2 + 0.6 from the edge give castability WARN with #232's castfix (79 stones, PAVE_SEAT_FLOOR met)
+COVER_EDGE_MARGIN_MM = 0.6
 COVER_SIZING_ARC_DEG = 60.0     # the bottom sizing segment stays plain solid metal (CONVENTIONS §2, lighten's arc):
 #                                 pavé through-holes there broke CB02's solid shank (0.39 mm against the 0.79 floor)
 LATTICE_SEED_RADIUS_MM = 5.0
@@ -141,7 +145,8 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
             if mask.sum() < 20:
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
-            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type)
+            kw = {'back': 'keep', 'margin': d / 2 + COVER_EDGE_MARGIN_MM} if cover else {}
+            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)
             settings.append(st)
             rows.append({'group': g.role, 'stone_mm': d, 'seed': np.round(seed, 2).tolist(), 'cover': cover,
                          'stones': len(st.stones), 'report': st.meta.get('report')})
