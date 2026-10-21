@@ -334,6 +334,21 @@ assert R.vision_provider("") is None
 rec = R.RJ.RecordedRenderProvider({"judgments": {}})
 assert R.vision_provider(rec) is rec
 
+def objs_nk(cfg):
+    return all(o["material"].get("nk") for o in cfg["objects"] if o["material"]["type"] == "metal")
+
+
+# physically based gold (#194): the karat alloys' complex IOR gives the measured reflectance order
+f0 = {k: R.conductor_f0(*R.METALS[f"gold_{k}_yellow"]["nk"]) for k in ("14k", "18k", "22k")}
+assert f0["22k"][2] < f0["18k"][2] < f0["14k"][2], "22k deeper, 14k paler (blue reflectance)"
+assert 0.9 < f0["18k"][0] < 1.0 and 0.7 < f0["18k"][1] < 0.85
+assert np.allclose(R.conductor_f0(*R.METALS["gold_18k_white"]["nk"]), 0.77, atol=0.02), "rhodium plated"
+# AgX: monotone, never clips to pure white below a very bright highlight, black stays black
+_ramp = np.c_[np.geomspace(1e-4, 64, 200)][:, [0, 0, 0]]
+_ag = R.agx(_ramp)
+assert np.all(np.diff(_ag[:, 1]) >= -1e-9) and _ag[0].max() < 0.05 and _ag[-1].min() > 0.9
+assert R.agx(np.array([[0.18, 0.18, 0.18]]))[0, 1] < R.agx(np.array([[2.0, 2.0, 2.0]]))[0, 1] < 1.0
+
 # --- the full scene config ---------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -346,7 +361,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sum(n.startswith("turn_") for n in names) == 6
     tt = [c for c in cfg["cameras"] if c["name"].startswith("turn_")]
     assert len({round(c["distance"], 6) for c in tt}) == 1, "turntable keeps one distance"
-    assert cfg["render"]["size"] == 2048 and R.PRESETS["preview"]["samples"] < cfg["render"]["samples"]
+    assert cfg["render"]["size"] >= 3000 and R.PRESETS["preview"]["size"] < cfg["render"]["size"]  # #194: 4000 px
+    _g = cfg["world"]["gradient"]  # dark below and at the horizon (contrasty bands), a soft overhead box above
+    assert cfg["studio"] == "catalogue" and _g["below"] < _g["horizon"] < 0.2 and _g["above"] <= 0.5, "a dark studio"
+    assert objs_nk(cfg), "physically based gold: measured complex IOR"
+    for c in cfg["cameras"][:8]:
+        w, h = c["resolution"]
+        assert max(w, h) == cfg["render"]["size"] and R.ASPECT_RANGE[0] - 0.01 <= w / h <= R.ASPECT_RANGE[1] + 0.01, \
+        c["resolution"]
+        assert c["dof"]["fstop"] > 0 and c["dof"]["focus"] > 0
     objs = {o["name"]: o for o in cfg["objects"]}
     assert set(objs) == {"metal", "gem_diamond", "gem_ruby"}
     assert objs["metal"]["material"]["type"] == "metal" and objs["gem_ruby"]["material"]["density"] > 0
@@ -355,19 +378,27 @@ with tempfile.TemporaryDirectory() as tmp:
     m = np.load(objs["metal"]["mesh"])
     assert abs(m["V"][:, 2].min()) < 1e-4, "metal rests on the floor"
     assert d["V"][:, 2].min() > 0, "stones sit above the floor"
-    assert cfg["floor"] is not None and cfg["world"]["strength"] > 0
+    assert cfg["floor"] is not None
     assert all(Path(c["out"]).suffix == ".png" for c in cfg["cameras"])
+
+    # the legacy high-key studio (#162) is still built on request
+    leg = R.build_scene(R.RenderJob(ring, stones, "gold_14k_yellow", preset="final_2k", studio="legacy"),
+                        tmp / "work2", tmp / "out2")
+    assert leg["studio"] == "legacy" and leg["world"]["strength"] > 0 and leg["render"]["size"] == 2048
+    assert "nk" not in leg["objects"][0]["material"]
 
     # gem / metal silhouettes for render_judge's containment pre-check (#162)
     hero = cfg["cameras"][0]
-    gm, mm = R.object_masks(cfg, hero, 256)
-    assert gm.shape == mm.shape == (256, 256) and gm.any() and mm.any()
+    w, h = hero["resolution"]
+    sz = (round(256 * h / max(w, h)), round(256 * w / max(w, h)))
+    gm, mm = R.object_masks(cfg, hero, sz)
+    assert gm.shape == mm.shape == sz and gm.any() and mm.any()
     assert R.RJ.gem_containment(gm, mm) >= R.RJ.MIN_GEM_CONTAINED, "seated stones sit on the metal"
-    share = mm.mean()
-    assert 0.05 < share < 0.6, share  # framed at FRAMING["area"] of the bounding box, the ring fills less
     ys, xs = np.nonzero(mm)
-    assert abs((xs.mean() + 0.5) / 256 - 0.5) < 0.15 and abs((ys.mean() + 0.5) / 256 - 0.5) < 0.15, "centred by the shift"
-    fg = R.silhouette_mask(d["V"] + 16 * np.asarray(hero["rotation"])[:, 0], d["F"], hero, 256)  # 16 mm to the right
+    fill = (np.ptp(xs) + 1) * (np.ptp(ys) + 1) / (sz[0] * sz[1])
+    assert fill > R.RJ.CATALOGUE_MIN_FILL, fill  # #194: the piece fills the frame (FILL on its tighter side)
+    assert abs((xs.mean() + 0.5) / sz[1] - 0.5) < 0.15 and abs((ys.mean() + 0.5) / sz[0] - 0.5) < 0.15, "centred"
+    fg = R.silhouette_mask(d["V"] + 13 * np.asarray(hero["rotation"])[:, 0], d["F"], hero, sz)  # 13 mm right: off the piece
     assert R.RJ.gem_containment(fg, mm) < 0.5, "a gem moved off the piece floats"
     assert R.object_masks({"objects": [o for o in cfg["objects"] if o["name"] == "metal"]}, hero, 64) == (None, None)
 
@@ -403,13 +434,19 @@ with tempfile.TemporaryDirectory() as tmp:
         rep = R.render(job, tmp / "smoke")
         for v in rep["views"]:
             im = __import__("PIL.Image", fromlist=["Image"]).open(tmp / "smoke" / v["png"])
-            assert im.size == (256, 256) and im.mode == "RGBA", (im.size, im.mode)
+            assert max(im.size) == 256 and im.mode == "RGBA", (im.size, im.mode)
             a = np.asarray(im)[..., 3]
             assert a.max() == 255 and a.min() < 255, "piece opaque, background transparent"
         print("smoke render:", [(v["view"], v["seconds"], v["verdict"]) for v in rep["views"]])
-        files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke")
+        files = R.render_job(ring, stones, tmp / "job", metal="yellow", karat=22, preset="smoke", name="smoke",
+                             views=["hero", "top"])
         jr = json.loads((tmp / "job" / "render_report.json").read_text())
-        assert jr["metal"] == "gold_22k_yellow" and files and files[0].name == "render_01.png", jr
-        print("render_job:", [f.name for f in files], jr["gate"])
+        ws = json.loads((tmp / "job" / "with_stones" / "render_report.json").read_text())
+        mo = json.loads((tmp / "job" / "metal_only" / "render_report.json").read_text())
+        assert ws["metal"] == "gold_22k_yellow" and files and files[0].name == "render_01.png", ws
+        assert set(jr["options"]) == {"with_stones", "metal_only"} and ws["stones"] == len(stones)
+        assert [v["view"] for v in mo["views"]] == [v["view"] for v in ws["views"]][:len(mo["views"])]
+        assert (tmp / "job" / "metal_only" / "render_01.png").exists()
+        print("render_job:", [f.parent.name + "/" + f.name for f in files], jr["verdict"], jr["seats"]["seats_found"])
 
 print("test_render: OK")

@@ -133,6 +133,77 @@ def precheck(img, gem_mask: np.ndarray | None = None, metal_mask: np.ndarray | N
 
 
 # ---------------------------------------------------------------------------------------------------------
+# The catalogue bar of #194 (ledger #52-#54)
+# ---------------------------------------------------------------------------------------------------------
+
+# The founder on renders-gold-v1 (2026-10-21): "the quality itself feels low", "as if it's very small resolution",
+# "the mermaid render has many gaps". The bar a render must now clear, measured, before the vision rubric:
+# - resolution: 3000 px or more on the long side, and the piece itself at least 2500 px across (the gold-v1 mermaid
+#   was 2048 px with the piece 19 % of the frame);
+# - framing: the piece's box fills at least 60 % of the frame;
+# - a sculpted, contrasty metal (a dark studio with softboxes), not a washed, high-key flat gold: the mean luminance
+#   on the piece in 0.45-0.70 (gold-v1 mermaid: 0.765), its p98-p2 range at least 0.75 (gold-v1: 0.675) and at most
+#   20 % of it in near-white highlights (gold-v1: 27 %);
+# - no seat left empty (`seat_check`).
+# Ranges for `judge.judge_render_quality`, set on the catalogue-studio renders of #194 against the gold-v1 set (see
+# analysis/REBUILD_RESULTS.md); they replace the high-key ranges for renders made in that studio.
+CATALOGUE_MIN_LONG_SIDE_PX = 3000
+CATALOGUE_MIN_PIECE_PX = 2500
+CATALOGUE_MIN_FILL = 0.6
+CATALOGUE_RANGES = {
+    "object_luma": (0.45, 0.70),
+    "clip_high": (0.0, 0.03),
+    "clip_low": (0.0, 0.01),
+    "dynamic_range": (0.75, 1.0),
+    "sharpness": (0.15, 0.60),
+    "bg_noise": (0.0, 0.0163),
+    "bg_clutter": (0.0, 0.0038),
+    "fill": (CATALOGUE_MIN_FILL, 0.95),
+    "edge_touch": (0.0, 0.0196),
+    "center_offset": (0.0, 0.08),
+    "highlight": (0.01, 0.20),
+    "saturation": (0.20, 0.65),
+}
+NEUTRAL_SATURATION = (0.0, 0.12)  # white gold (rhodium), platinum, silver
+
+
+def catalogue_ranges(neutral: bool = False) -> dict:
+    r = dict(CATALOGUE_RANGES)
+    if neutral:
+        r["saturation"] = NEUTRAL_SATURATION
+    return r
+
+
+def catalogue_precheck(img) -> PreCheck:
+    """The resolution and framing part of the #194 bar: long side, the piece's own size in pixels, its fill."""
+    rgb, alpha, (w0, h0) = _rgb_alpha(img)
+    mask = J.object_mask(rgb, alpha)
+    vals, fails = {"long_side_px": max(w0, h0)}, []
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        return PreCheck(False, ["empty frame"], vals)
+    piece = int(max(np.ptp(xs), np.ptp(ys)) + 1)
+    fill = float((np.ptp(xs) + 1) * (np.ptp(ys) + 1) / (w0 * h0))
+    vals.update(piece_px=piece, fill=round(fill, 4), object_share=round(float(mask.mean()), 4))
+    if max(w0, h0) < CATALOGUE_MIN_LONG_SIDE_PX:
+        fails.append(f"resolution {max(w0, h0)} px < {CATALOGUE_MIN_LONG_SIDE_PX}")
+    if piece < CATALOGUE_MIN_PIECE_PX:
+        fails.append(f"piece {piece} px across < {CATALOGUE_MIN_PIECE_PX}")
+    if fill < CATALOGUE_MIN_FILL:
+        fails.append(f"piece fills {fill:.0%} of the frame < {CATALOGUE_MIN_FILL:.0%}")
+    return PreCheck(not fails, fails, vals)
+
+
+def seat_check(seats_found: int, stones_placed: int, empty_seats: int, with_stones: bool = True) -> PreCheck:
+    """Founder, 2026-10-21: an empty seat renders as a gap. Seats found on the mesh vs stones placed in them: any
+    empty seat in the with-stones option is not catalogue. The metal-only option shows its seats empty by design."""
+    vals = {"seats_found": seats_found, "stones_placed": stones_placed, "empty_seats": empty_seats}
+    if with_stones and empty_seats > 0:
+        return PreCheck(False, [f"{empty_seats} of {seats_found} seats have no stone"], vals)
+    return PreCheck(True, [], vals)
+
+
+# ---------------------------------------------------------------------------------------------------------
 # Vision rubric
 # ---------------------------------------------------------------------------------------------------------
 
