@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 10:10 UTC)
+## Status (2026-10-21, 11:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -142,7 +142,7 @@ live here. Nothing important exists only on someone's laptop.
   credits, release `gate-meshes`), so 38 of 49 designs are runnable. Part A: **11 pass, 27 escalated, 11 not
   runnable** (run 3: 0 passes); the verdict is still FAIL. The CB04/CB08 MemoryError is fixed (#212): a missed bore
   now fails fast in `job.step_canonicalise` (scale guard 0.25–4×) instead of scaling the ring to 20 m.
-  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208), no photo
+  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208; fixed by #216: all 12 now reach a typed outcome), no photo
   or reading (11, #181), the delivered ring is not watertight (5) and the bore finder misses sculpted rings (3, #209),
   then CB01/CB11/CB13 form, CB02 castability and H6 princess seat.
   **Part C** (ledger #54, #198, #196, `analysis/launch_gate/PART_C.md`): blind engine-vs-designer A/B at
@@ -260,14 +260,20 @@ live here. Nothing important exists only on someone's laptop.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings + watertight
-  delivery (draft PR #213, #209), non-ring customer jobs (draft PR #216, #208, gate lever #1), CB09 lotus residuals
-  (draft PR #226, #223), textures and crisp engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over the
-  whole figure (draft PR #234, #136), pavé dome liner: hollow tiles on a 0.6 liner (draft PR #236, #231), CB11
-  lattice dome rebuilt in the job (draft PR #237, #146), CB01 panther eyes and nose cut in the job (draft PR #242,
-  #136), pavé-dome weight model: a tile dome is not openwork (PR #243, #238).
-  Merged this hour: `castfix`, a job step that repairs a castability thickness/flow FAIL (#232, #135): CB02
-  Serpenti FAIL → WARN locally on the gate mesh (19 feeders, as the proven dragon; shank 1.49 mm; ID 17.313 for
-  17.320; `analysis/CASTFIX.md`).
+  delivery (draft PR #213, #209), CB09 lotus residuals (draft PR #226, #223), textures and crisp engraving (draft
+  PR #233, #141, #143), CB02 Serpenti pavé over the whole figure (draft PR #234, #136), pavé dome liner: hollow tiles
+  on a 0.6 liner (PR #236, #231: weight 10.60 → 7.18 g PASS, castability FAIL → WARN), CB11 lattice dome rebuilt in
+  the job (draft PR #237, #146), CB01 panther eyes and nose cut in the job (draft PR #242, #136), pavé dome melee
+  sized to the read count (draft PR #248, #247), launch-gate per-run release (PR #249), channel eternity bands
+  rebuilt as clean CAD (draft PR #250, #244).
+  Merged this hour:
+  - **Non-ring customer jobs** (#216, #208, gate lever #1): `run_job` dispatches by category through
+    `engine/nonring.py` (cast part cut from the whole-photo Tripo scene, bought chain and ear wires stripped, real
+    size from the class). `non-ring-jobs` run 3 (0 credits): **12/12 reach delivery or a typed escalation, 2 pass**
+    (CB18, glbr0031); H4 delivers 14.96 g (`analysis/NON_RING_JOBS.md`). Left: design_match on the Tripo form (#194,
+    #136), filigree castability (#146, #202), CB21 watertight (#209), H5/CB22 weight over the band (#251).
+  - **Weight model** (#243, #238): a pavé/tile dome is no longer read as openwork, and verify accepts the designer
+    rings' whole leave-one-out range.
   Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#239), factory casting reports → rules +
   regression cases (#133), plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #244, #245).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
