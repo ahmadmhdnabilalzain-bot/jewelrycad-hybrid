@@ -391,6 +391,8 @@ def plan_region(region):
         spec = _spec(ctx)
         if E is not None and spec is not None and region not in E.region_targets(spec):
             raise Unavailable(f'the design has no {region} region')
+        if E is not None and spec is not None and region in getattr(E, 'main_path_regions', lambda s: [])(spec):
+            raise Unavailable(f'the {region} region is rebuilt on every attempt (main path, #254)')
         regions = sorted(set(ctx.base.get('regions') or []) | {region})
         return {'glb': ctx.glb, 'regions': regions, '_note': f'rebuild regions {regions}'}
     return plan

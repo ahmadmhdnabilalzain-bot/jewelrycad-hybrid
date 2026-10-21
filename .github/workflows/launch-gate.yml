@@ -61,6 +61,7 @@ jobs:
     outputs:
       ids: ${{ steps.plan.outputs.ids }}
       vision: ${{ steps.plan.outputs.vision }}
+      partial: ${{ steps.plan.outputs.partial }}
       parts: ${{ steps.plan.outputs.parts }}
       c_ids: ${{ steps.plan.outputs.c_ids }}
     steps:
@@ -92,12 +93,16 @@ jobs:
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN_C' && parts="${parts}c"
             [ -n "$parts" ] || parts="ab"
           fi
-          ids=$(uv run python tools/launch_gate.py plan --out gate/plan.json | tail -1)
+          # a partial re-run (RUN line `only: CB05 CB09 ...`): those designs only; the gate's report and its
+          # follow-up issues are left as the last full run wrote them
+          only=$( { grep -m1 '^only:' analysis/launch_gate/RUN 2>/dev/null || true; } | sed 's/^only://')
+          ids=$(uv run python tools/launch_gate.py plan --out gate/plan.json --only "$only" | tail -1)
+          partial=false; [ -n "$(echo "$only" | tr -d '[:space:],')" ] && partial=true
           c_ids=$(uv run python tools/launch_gate.py c-plan --out gate/c_plan.json | tail -1)
           case "$parts" in *a*) ;; *) ids='[]';; esac
           case "$parts" in *c*) ;; *) c_ids='[]';; esac
-          { echo "ids=$ids"; echo "vision=$v"; echo "parts=$parts"; echo "c_ids=$c_ids"; } >> "$GITHUB_OUTPUT"
-          echo "parts: $parts; runnable A/B: $ids; part C: $c_ids (vision: $v)"
+          { echo "ids=$ids"; echo "vision=$v"; echo "parts=$parts"; echo "c_ids=$c_ids"; echo "partial=$partial"; } >> "$GITHUB_OUTPUT"
+          echo "parts: $parts; runnable A/B: $ids; part C: $c_ids (vision: $v, partial: $partial)"
       - name: Start the run on the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -209,6 +214,7 @@ jobs:
           echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
           cat gate/report/LAUNCH_GATE_REPORT.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish
+        if: needs.plan.outputs.partial != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -227,6 +233,7 @@ jobs:
             gh release upload regression-suite gate/suite.json --clobber
           fi
       - name: Follow-up issues (one per failing building block)
+        if: needs.plan.outputs.partial != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
