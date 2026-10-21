@@ -319,6 +319,38 @@
    "judge": "claude-session blind subagent (Opus 5.5)",
    "run": "39530929612",
    "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "pavedome:engine": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 2,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 1,
+   "legibility": 4,
+   "signature": 2,
+   "extraneous_geometry": true,
+   "verdict": "partial",
+   "reason": "Same idea, a ring with a segmented pave crown, but the model is three overlapping, intersecting copies of the ring (one passes through another), the surfaces are melted and lumpy with no seats you can count, the band is distorted into an oval/teardrop, and the dark slots between ribs are only partly resolved.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "pavedome:designer": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 4,
+   "legibility": 4,
+   "signature": 4,
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "A faithful dome-crown ring: about 11 curved pave rib segments split by open slots, sitting on a smooth band that tapers to the back. Pave seats with beads are clearly modelled. The crown reads slightly taller and more upright than in the photo, and the per-segment seat count is close but hard to confirm exactly.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
   }
  }
 }

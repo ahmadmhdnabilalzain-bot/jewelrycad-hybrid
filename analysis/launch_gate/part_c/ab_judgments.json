@@ -89,6 +89,15 @@
    "judge": "claude-session blind subagent (Opus 5.5)",
    "run": "39530929612",
    "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "pavedome": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A is one clean, continuous ring with even walls, distinct rib segments, crisp slots and pave seats you can read. B is several overlapping, melted copies with lumpy, noisy surfaces and no seats you could set, so it would need a full remodel before casting.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
   }
  },
  "house": {}

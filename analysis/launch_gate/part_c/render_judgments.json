@@ -387,6 +387,49 @@
    "judge": "claude-session blind subagent (Opus 5.5)",
    "run": "39530929612",
    "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "pavedome:engine": {
+   "metal_realism": 2,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 4,
+   "framing": 2,
+   "sharpness": 2,
+   "artefacts": 1,
+   "verdict": "REJECT",
+   "reason": "Three overlapping, intersecting copies of the ring with a melted, noisy surface. It does not read as one castable piece, and the metal is pale and washed out.",
+   "defects": [
+    "several intersecting copies of the piece in one model",
+    "lumpy, melted pave areas with no seats you can make out",
+    "grainy, noisy surface on the shank",
+    "stripe/scan-line artefacts on the inner band",
+    "pale, flat, washed-out gold",
+    "no contact shadow; the composition is scattered rather than a single hero",
+    "background is transparent RGBA (black in a raw viewer)"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "pavedome:designer": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 3,
+   "verdict": "ACCEPTABLE",
+   "reason": "Clean, well-framed hero angle of believable yellow gold with crisp ribs and seats. The pave seats are empty by design, which reads as a field of bare prongs, and the beads are slightly soft and uneven, so it is not catalogue grade.",
+   "defects": [
+    "empty pave seats with bare prong beads (no stones)",
+    "prong beads slightly uneven in size and spacing",
+    "reflections on the shank are a little simple and flat",
+    "background is transparent RGBA (needs compositing on white)"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
   }
  }
 }
