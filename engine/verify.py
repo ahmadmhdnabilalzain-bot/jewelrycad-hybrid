@@ -26,6 +26,9 @@ Every check below must pass. A check that cannot run (a missing file, module or 
     watertight      the delivered STL is one closed, consistently wound solid with a positive volume.
     render_quality  judge.judge_render_quality on every render: all must be "catalogue".
 
+Before the checks, 'job': a job that stopped, or a `partial` one whose reading or recommendation failed, that ran a
+stub or missed a module (undeliverable_steps, #285), fails whatever the checks measure.
+
 The verdict is structured: {passed, failing, checks: [{name, status, reason, data}]}, written to
 `<job_dir>/verify.json` and folded into `job_report.json` by engine/retry.py.
 """
@@ -411,6 +414,28 @@ def check_render_quality(v: JobView, **_):
     return PASS, f'{len(renders)} renders at catalogue quality', data
 
 
+READING_STEPS = ('understand', 'recommend')
+
+
+def undeliverable_steps(steps) -> list[str]:
+    """Why a `partial` job (engine/job.py summarise) is not deliverable, whatever the checks measure (#285, ledger
+    #50): the photo's reading or its recommendation failed or never ran its module (W2: an invalid reading, so no
+    seats, no stones, raw Tripo metal delivered), a step ran a marked stub, or a module was missing. An honest n/a
+    skip ("no stones in the design", "no centre seat cut") and a best-effort step that failed and kept its input
+    (symmetry, castfix, an escalation region that found nothing to rebuild) leave a deliverable job; the checks
+    judge what it delivered."""
+    why = []
+    for s in steps:
+        name, st, rep = s.get('step'), s.get('status'), str(s.get('report') or '')[:160]
+        if st == 'stub':
+            why.append(f'{name} ran a stub ({rep})')
+        elif st == 'skipped' and 'not merged' in rep:
+            why.append(f'{name}: module missing ({rep})')
+        elif name in READING_STEPS and st in ('failed', 'skipped'):
+            why.append(f'{name} {st}: {rep}')
+    return why
+
+
 CHECK_FNS = {'design_match': check_design_match, 'castability': check_castability, 'ring_id': check_ring_id,
              'weight': check_weight, 'stone_seats': check_stone_seats, 'watertight': check_watertight,
              'render_quality': check_render_quality}
@@ -424,6 +449,10 @@ def verify(job_dir, *, photo=None, vision=None, vision_key=None, checks=CHECKS, 
     out = []
     if v.report.get('status') == 'failed':
         out.append(Check('job', FAIL, f"the job stopped: {v.report.get('error', '?')}"))
+    else:
+        why = undeliverable_steps(v.report.get('steps') or [])
+        if why:
+            out.append(Check('job', FAIL, f"the job is partial: {'; '.join(why)}", {'steps': why}))
     for name in checks:
         try:
             status, reason, data = CHECK_FNS[name](v, **kw)
