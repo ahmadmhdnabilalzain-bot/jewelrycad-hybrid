@@ -10,7 +10,10 @@ rebuilt as clean parametric CAD, with proportions taken from the reading, the re
 - the shank: `shank.make_shank` at the exact ordered ID with the measured width and thickness, and the read
   profile (flat, D, knife...);
 - pavé rows on the shoulders: `seats.pave_field` rail rows, a seat, a through-hole (the light holes on the inside
-  of the band) and shared beads per stone.
+  of the band) and shared beads per stone;
+- a bypass band round a leaf (shank.bypass with a cluster, motif leaf or none): the band's two arms drift apart
+  across the finger to meet the tips of a marquise leaf laid diagonally over the top; the leaf is a polished frame
+  round a plate of bead-set stones in staggered rows (`bypass_leaf`).
 
 The Tripo mesh is never part of a rebuilt ring: it gives the head height above the finger, the head's footprint and
 the shank's width and thickness. Parts no block covers (sculpted figures, organic motifs) are not handled here:
@@ -66,6 +69,17 @@ RAIL_EDGE = 0.25  # metal outside the rail beads on each side of a pavé shank
 RAIL_SINK = 0.18  # × stone: a shoulder row's seat plane under the band surface
 CLAW_OVER_GIRDLE = 0.35  # claw tips over the girdle top: they fold over the crown
 BASKET_RAIL = 0.8  # the gallery wire of a claw basket (Ring021: 1.1 at 0.55 above the finger, here thinner)
+# bypass leaf (H2 kind): a leaf frame 0.6 wide standing over a plate of melee, laid at LEAF_ANGLE across the band
+LEAF_ANGLE = 22.0  # deg from the band's direction
+LEAF_FRAME = 0.6  # frame width (a polished ribbon, CONVENTIONS §3 frames 0.8-1.3 thick)
+LEAF_FRAME_OVER = 0.3  # frame top over the plate top (about level with the girdles: it frames, never hides)
+LEAF_RATIO = 2.2  # marquise length / width
+LEAF_TIP_MIN = 0.8  # the smallest tip filler stone (melee steps from 0.8)
+LEAF_PLATE_TOP = 1.0  # plate top over the band's top surface
+LEAF_PLATE_UNDER = 0.55  # plate and frame reach this far under the band's top surface
+LEAF_STONE_WALL = 0.12  # girdle to frame
+BYPASS_DRIFT_DEG = 75.0  # the arms start drifting towards the leaf tips this far from the top
+BYPASS_W, BYPASS_T = 1.7, 1.2  # band width and thickness (thin fashion 1.0 x 1.3-1.6, CONVENTIONS §2)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -86,6 +100,14 @@ def plan(spec) -> dict:
         return out
     head = getattr(spec, "head", None)
     style = getattr(head, "style", None)
+    sh = getattr(spec, "shank", None)
+    if _bypass_leaf(spec):
+        out["head"], out["shank"] = "leaf", "bypass"
+        out["centre"] = next(i for i, g in enumerate(spec.stones) if getattr(g, "arrangement", None) == "cluster")
+        out["not_covered"] = [f"stone group {g.role} {g.count} x {g.shape} {g.setting}"
+                              for i, g in enumerate(spec.stones) if i != out["centre"]]
+        out["covered"] = not out["not_covered"]
+        return out
     for i, g in enumerate(spec.stones):
         if g.role == "centre" and g.count == 1:
             out["centre"] = i
@@ -109,7 +131,6 @@ def plan(spec) -> dict:
                                   + (" and a halo" if out["halo"] is not None else ""))
     else:
         out["not_covered"].append(f"no single centre stone (head {style})")
-    sh = getattr(spec, "shank", None)
     if sh is not None and sh.style in SHANKS and not sh.open:
         out["shank"] = PROFILES.get(getattr(sh, "profile", None), "flat")
     else:
@@ -361,6 +382,169 @@ def shoulder_rails(R_out: float, d: float, n_side: int, start_deg: float, band_w
 # The rebuild
 # ---------------------------------------------------------------------------------------------------------
 
+def _bypass_leaf(spec) -> bool:
+    """A bypass band round one cluster of round stones, with no motif but a leaf."""
+    sh = getattr(spec, "shank", None)
+    if sh is None or sh.style != "shank.bypass":
+        return False
+    cl = [g for g in spec.stones if getattr(g, "arrangement", None) == "cluster"]
+    motifs = set(getattr(spec, "motifs", []) or [])
+    return (len(cl) == 1 and cl[0].shape == "round" and 3 <= int(cl[0].count) <= 14
+            and motifs <= {"custom:leaf", "leaf", "motif.leaf"})
+
+
+def _hull_sweep(sections: list) -> m3d.Manifold:
+    """Union of the hulls of consecutive cross-sections (each an (n, 3) point array): a swept solid."""
+    return m3d.Manifold.batch_boolean([m3d.Manifold.hull_points(np.vstack([a, b]).tolist())
+                                       for a, b in zip(sections, sections[1:])], m3d.OpType.Add)
+
+
+def _octagon(c0, c1, c):
+    """(a, b) corners of a c-chamfered rectangle [c0[0], c1[0]] x [c0[1], c1[1]]."""
+    (a0, b0), (a1, b1) = c0, c1
+    return [(a0, b0 + c), (a0 + c, b0), (a1 - c, b0), (a1, b0 + c), (a1, b1 - c), (a1 - c, b1), (a0 + c, b1),
+            (a0, b1 - c)]
+
+
+def _wrap(R: float):
+    """Flat (x along the band, y along the finger, h out of the band's top surface at radius R) → the ring:
+    the band's top surface is the cylinder of radius R about Y, x its arc length from the top (+Z)."""
+    def f(p):
+        x, y, h = p
+        phi, r = x / R, R + h
+        return (r * math.sin(phi), y, r * math.cos(phi))
+    return f
+
+
+def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: float = BYPASS_W,
+                t: float = BYPASS_T, angle: float = LEAF_ANGLE) -> tuple[m3d.Manifold, Setting]:
+    """A bypass band (inner radius R_in, w x t) and a marquise leaf of n round stones (Ø d) laid at `angle` across
+    its top: (band, leaf setting). The leaf: two staggered rows of stones on a plate, a frame swept round the
+    marquise that holds them (LEAF_STONE_WALL from every girdle), one shared bead in every triangle of touching
+    stones and beads on the frame side to make 3 per stone. The band's arms drift across the finger, from
+    BYPASS_DRIFT_DEG to the leaf, to meet its tips; inside the leaf the band stops (open under the plate)."""
+    Rb = R_in + t
+    wrap = _wrap(Rb)
+    a = math.radians(angle)
+    rot = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+    # stones: two rows along the leaf (p along its length, q across), side by side in columns so the layout is
+    # symmetric about both of the leaf's axes; an odd stone goes on the axis at the middle
+    pitch = S.pave_pitch(d)
+    na = n // 2
+    pts = [((i - (na - 1) / 2) * pitch, sq * pitch / 2) for i in range(na) for sq in (1.0, -1.0)]
+    if n % 2:
+        pts = [(p_ + (pitch / 2 if p_ > 0 else -pitch / 2), q) for p_, q in pts] + [(0.0, 0.0)]
+    P = np.array(pts)
+    # the smallest marquise (LEAF_RATIO) whose inside keeps LEAF_STONE_WALL from every girdle
+    Lm = (np.abs(P[:, 0]).max() + d / 2) * 2
+    while True:
+        Wm = Lm / LEAF_RATIO
+        poly = S.stone_outline("marquise", Lm, Wm)
+        if all(_poly_dist(poly, p) >= d / 2 + LEAF_STONE_WALL for p in P):
+            break
+        Lm *= 1.02
+    # a graduated stone at each tip, on the axis: the largest (0.1 steps from d down to LEAF_TIP_MIN) that fits
+    D = [d] * len(P)
+    for sgn in (-1.0, 1.0):
+        best = None
+        for dd in np.arange(d, LEAF_TIP_MIN - 1e-6, -0.1):
+            for x in np.arange(0.0, Lm / 2, 0.05)[::-1]:
+                c = np.array([sgn * x, 0.0])
+                if (_poly_dist(poly, c) >= dd / 2 + LEAF_STONE_WALL
+                        and all(np.linalg.norm(c - q) >= (dd + e) / 2 + 0.06 for q, e in zip(P, D))):
+                    best = (c, round(float(dd), 2))
+                    break
+            if best:
+                break
+        if best:
+            P = np.vstack([P, best[0]])
+            D.append(best[1])
+    inner = m3d.CrossSection([poly.tolist()])
+    hp, hb, ht = LEAF_PLATE_TOP, -LEAF_PLATE_UNDER, LEAF_PLATE_TOP + LEAF_FRAME_OVER
+
+    def rotate(xy):
+        return np.asarray(xy) @ rot.T
+
+    # plate (flat, then wrapped): the inside of the frame
+    # (its bottom 0.03 over the frame's: coplanar faces leave zero-volume slivers in the union)
+    plate = (inner.offset(0.05, m3d.JoinType.Round).extrude(hp - hb - 0.03).translate((0, 0, hb + 0.03)))
+    plate = plate.transform(np.array([[math.cos(a), -math.sin(a), 0, 0], [math.sin(a), math.cos(a), 0, 0],
+                                      [0, 0, 1, 0]]).tolist())
+    # frame: a chamfered ribbon swept round the marquise, its inner face on the outline
+    mid = inner.offset(LEAF_FRAME / 2, m3d.JoinType.Round).to_polygons()[0]
+    mid = np.array(mid)
+    secs = []
+    for k in range(len(mid) + 1):
+        p0, p1 = mid[(k - 1) % len(mid)], mid[(k + 1) % len(mid)]
+        tg = (p1 - p0) / np.linalg.norm(p1 - p0)
+        nrm = np.array([tg[1], -tg[0]])  # outward for a counter-clockwise outline
+        c = mid[k % len(mid)]
+        oc = _octagon((-LEAF_FRAME / 2, hb), (LEAF_FRAME / 2, ht), 0.22)
+        secs.append(np.array([(*rotate(c + o * nrm), h) for o, h in oc]))
+    frame = _hull_sweep(secs)
+    # fine, even triangles before the bend: long thin ones shade as scratches on a polished plate
+    leaf = (plate + frame).refine_to_length(0.08).warp(wrap)
+    # stones, seats and beads on the wrapped plate top
+    st = Setting(kind="leaf_cluster", stone_d=d)
+    Pw = rotate(P)
+
+    def frame_of(xy, h):
+        phi = xy[0] / Rb
+        nrm3 = (math.sin(phi), 0.0, math.cos(phi))
+        return S.frame_at(wrap((xy[0], xy[1], h)), nrm3, (math.cos(phi), 0.0, -math.sin(phi)))
+
+    cutter = S._cached("seat_cutter", d, hp - hb + 0.3, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
+    for xy, dd in zip(Pw, D):
+        f = frame_of(xy, hp)
+        cut = cutter if dd == d else S._cached("seat_cutter", dd, hp - hb + 0.3, RULES["hole_ratio"], 0.5,
+                                                 RULES["cone_half_angle_deg"])
+        st.cutters.append(S.place(cut, f))
+        st.stones.append(StoneSlot(dd, f, "seat", stone_type))
+    bd = S.bead_diameter(d)
+    # one shared bead at the centre of every square of four stones, then beads on the frame side to make 3
+    beads = [np.array([(i + 0.5 - (na - 1) / 2) * pitch, 0.0]) for i in range(na - 1)]
+    for i, p in enumerate(P):
+        held = sum(np.linalg.norm(b - p) < D[i] / 2 + bd / 2 + 0.1 for b in beads)
+        # out towards the nearer side of the frame (a tip stone: towards its tip)
+        away = np.array([0.0, np.sign(p[1])]) if abs(p[1]) > 0.1 else np.array([np.sign(p[0]) or 1.0, 0.0])
+        for s_ in {1: [0.0], 2: [-50.0, 50.0], 3: [-90.0, 0.0, 90.0]}.get(3 - held, []):
+            r_ = math.radians(s_)
+            u = np.array([away[0] * math.cos(r_) - away[1] * math.sin(r_),
+                          away[0] * math.sin(r_) + away[1] * math.cos(r_)])
+            beads.append(p + u * (D[i] / 2 + bd / 2 - RULES["halo_bead_overlap"] * bd))
+    bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
+    st.retainers.append(m3d.Manifold.batch_boolean([S.place(bead, frame_of(rotate(b), hp)) for b in beads],
+                                                   m3d.OpType.Add))
+    st.bases.append(leaf)
+    # the band: from each leaf tip round the bottom to the other, drifting across the finger near the top
+    tip = rotate(np.array([Lm / 2 + LEAF_FRAME * 0.5, 0.0]))  # +x tip (flat)
+    phi_tip = (tip[0] - 0.9) / Rb  # the arm runs 0.9 mm into the tip
+    phi_s = math.radians(BYPASS_DRIFT_DEG)
+    secs = []
+    for phi in np.linspace(phi_tip, 2 * math.pi - phi_tip, 721):
+        psi = phi if phi <= math.pi else phi - 2 * math.pi  # signed, 0 at the top
+        sgn = 1.0 if psi > 0 else -1.0
+        x = min(1.0, max(0.0, (phi_s - abs(psi)) / (phi_s - phi_tip)))
+        v = sgn * tip[1] * x * x * (3 - 2 * x)
+        oc = _octagon((R_in, v - w / 2), (Rb, v + w / 2), 0.25)
+        secs.append(np.array([(r * math.sin(psi), y, r * math.cos(psi)) for r, y in oc]))
+    band = _hull_sweep(secs)
+    st.meta = {"leaf_length": round(Lm, 3), "leaf_width": round(Lm / LEAF_RATIO, 3), "angle": angle, "stones": len(D),
+               "beads": len(beads), "bead_d": bd, "band_w": w, "band_t": t, "plate_top_r": Rb + hp,
+               "frame_top_r": Rb + ht}
+    return band, st
+
+
+def _poly_dist(poly: np.ndarray, p) -> float:
+    """Distance from p to a closed polygon's boundary, negative outside."""
+    from matplotlib.path import Path as MPath
+    a, b = poly, np.roll(poly, -1, 0)
+    ab = b - a
+    tt = np.clip(((p - a) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
+    dist = np.linalg.norm(a + tt[:, None] * ab - p, axis=1).min()
+    return dist if MPath(poly).contains_point(p) else -dist
+
+
 class NotCovered(ValueError):
     """The reading has parts no building block covers."""
 
@@ -381,6 +565,8 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
         raise NotCovered("; ".join(pl["not_covered"]))
     R = target_id / 2
     meas = measure(mesh, target_id) if mesh is not None else {}
+    if pl["head"] == "leaf":
+        return _rebuild_leaf(pl, spec, rec, R, target_id, stone_type, meas)
     kw = rec.shank_kwargs() | {"id_mm": target_id}
     groups = spec.stones
     # --- shank: constant section where stones are set (a rail needs one radius), measured width
@@ -464,6 +650,28 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
                                                    "section": section, "family": fam},
            "head": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in head.meta.items()
                     if isinstance(v, (int, float, str))},
+           "stones": len(gems), "faces": len(metal.faces)}
+    return metal, gems, rows, rep
+
+
+def _rebuild_leaf(pl, spec, rec, R, target_id, stone_type, meas):
+    import export
+    ci = pl["centre"]
+    g = spec.stones[ci]
+    d = _size(rec.stones[ci])[1]
+    band, st = bypass_leaf(R, d, int(g.count), stone_type)
+    metal = S.apply_settings(S.manifold_to_trimesh(band), [st], max_faces=None)
+    parts = S.trimesh_to_manifold(metal).decompose()
+    if len(parts) > 1:  # zero-volume slivers of the swept frame's hulls
+        metal = S.manifold_to_trimesh(m3d.Manifold.batch_boolean([q for q in parts if q.volume() > 1e-3],
+                                                                 m3d.OpType.Add))
+    gems = [export.Stone("round", (round(dd, 3),), tuple(f[:3, 3] + f[:3, 2] * S.girdle_height(dd)), tuple(f[:3, 2]),
+                         st.kind, None, stone_type) for dd, f, _ in st.stones]
+    rows = [{"role": g.role, "shape": g.shape, "count": int(g.count), "size_mm": [d, d], "setting": g.setting,
+             "cast_in_place": False, "seat": "rebuilt"}]
+    rep = {"plan": pl, "measured": meas, "shank": {"width": st.meta["band_w"], "thickness_top": st.meta["band_t"],
+                                                   "section": "bypass", "family": "thin"},
+           "head": {k: v for k, v in st.meta.items() if isinstance(v, (int, float, str))},
            "stones": len(gems), "faces": len(metal.faces)}
     return metal, gems, rows, rep
 

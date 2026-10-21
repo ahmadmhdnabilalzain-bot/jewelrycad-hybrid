@@ -75,7 +75,10 @@ METALS = {
                     "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6,
                     "keep_hue": 42.0, "catalogue_tone": (40.0, 0.40)},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
-                  "roughness": 0.07, "exposure": 0.0},
+                  "roughness": 0.07, "exposure": 0.0,
+                  # the mass-fraction n,k mix (alloy_nk) leaves 18k rose nearly as yellow as 18k yellow (F0 hue 36.6
+                  # against 41 deg: real alloys' constants do not mix linearly); catalogue rose reads ~19 deg (H2)
+                  "catalogue_tone": (20.0, 0.38)},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
                    "tint": (0.92, 0.92, 0.91), "roughness": 0.06, "exposure": -0.7, "light_size": 0.3,
                    "light_power": 0.2, "world": {"white": 0.75}},

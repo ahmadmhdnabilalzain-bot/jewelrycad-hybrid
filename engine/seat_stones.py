@@ -889,8 +889,20 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
     for i, s in enumerate(seats):
         d = np.linalg.norm(P - s.position, axis=1)
         j = int(np.argmin(d))
-        (covered if d[j] <= tol * max(W[j], s.d) else empty).append(i)
+        if d[j] <= tol * max(W[j], s.d):
+            covered.append(i)
+            continue
+        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
+        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
+        n = s.normal / np.linalg.norm(s.normal)
+        q = P - s.position
+        lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
+        if not (lat < (W + s.d) / 2 - GAP_OVERLAP * s.d).any():
+            empty.append(i)
     return covered, empty
+
+
+GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
 
 
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
