@@ -65,12 +65,13 @@ def test_envelope():
     import seats
     man = seats.trimesh_to_manifold(out)
     assert len(man.decompose()) == 1 and man.genus() >= 20, man.genus()  # open cells, one body
-    # the finger hole is the AI's: nothing inside the bore (surface samples: the bore wall has vertices only at its
-    # edges)
-    v = np.asarray(out.sample(300_000))
-    near = np.abs(v[:, 1]) < 1.5
-    r_min = np.hypot(v[near, 0], v[near, 2]).min()
-    assert r_min > TE.R_BORE - 0.05, r_min
+    # the finger hole is the AI's: no new metal toward the axis (surface samples: the bore wall has vertices only at
+    # its edges; the fixture's shoulder posts already reach r 7.65 at their feet)
+    def r_min(m):
+        v = np.asarray(m.sample(300_000))
+        near = np.abs(v[:, 1]) < 1.5
+        return np.hypot(v[near, 0], v[near, 2]).min()
+    assert r_min(out) > r_min(ai) - 0.05, (r_min(out), r_min(ai))
     print(f"envelope region: dome {rep['height_mm']} mm on R {R}, genus {man.genus()}, one body")
 
 
