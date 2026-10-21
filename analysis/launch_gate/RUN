@@ -1,2 +1,4 @@
 recorded
-# run 4 (#177): 21 gate-meshes designs added (38 runnable), recorded gate judgments
+only: H2 CB07 CB13 CB14 mermaid CB05 CB09
+# run 6 (#209, partial): the ring-delivery fixes on the designs they target; CB04 waits for #212's scale bound.
+# A partial run publishes no gate report and files no follow-up issues; delete the `only:` line for a full run.
