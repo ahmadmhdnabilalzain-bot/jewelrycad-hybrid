@@ -3,15 +3,15 @@
 The customer-facing app: **one photo + main size → choices (karat, weight version, stone type, optional
 variations) → job progress → photoreal renders from 6–8 angles → approve or ask for changes → pay $20 →
 download the metal STL, 3DM and spec sheet PDF.** Next.js App Router on Vercel (Node runtime); the heavy
-engine job runs on Ubicloud through `.github/workflows/job.yml`.
+engine job runs on Ubicloud through `.github/workflows/engine.yml` (`engine/contract.py`).
 
 | File | What |
 |---|---|
-| [`ENGINE_CONTRACT.md`](ENGINE_CONTRACT.md) | Inputs and callbacks between the app and `job.yml` |
+| [`ENGINE_CONTRACT.md`](ENGINE_CONTRACT.md) | Inputs and callbacks between the app and `engine.yml` |
 | [`ENV.md`](ENV.md) | Secrets, settings and the one-time Vercel setup |
 | `app/` | Pages (`/`, `/design/[id]`, placeholder `/terms`, `/privacy`) and the API (`app/api/`) |
 | `lib/engine.ts` | Starts engine stages (GitHub `workflow_dispatch`), verifies and applies callbacks |
-| `lib/mock.ts` | The test engine: same contract, fake renders and files, used until `job.yml` lands |
+| `lib/mock.ts` | The test engine: same contract, fake renders and files, used until `engine.yml` lands |
 | `lib/store.ts` | Jobs and files in Vercel Blob (private), or `web/.data/` locally |
 | `lib/payments.ts` | Stripe Checkout, test keys only |
 | `tests/` | Playwright smoke tests (full flow, payment gate, callback security, phone layout) |

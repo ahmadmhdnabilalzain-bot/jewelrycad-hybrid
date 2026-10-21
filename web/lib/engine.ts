@@ -1,7 +1,7 @@
 // The bridge to the heavy engine job. Two modes:
-// - github: workflow_dispatch of .github/workflows/job.yml on Ubicloud; the job reports back by POSTing
+// - github: workflow_dispatch of .github/workflows/engine.yml on Ubicloud; the job reports back by POSTing
 //   to /api/engine/callback (contract: web/ENGINE_CONTRACT.md)
-// - mock:   a built-in fake engine that advances with time, used in dev, the tests and until job.yml exists
+// - mock:   a built-in fake engine that advances with time, used in dev, the tests and until engine.yml is merged
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { FINALIZING_MESSAGE } from "./copy";
@@ -44,7 +44,7 @@ export function signedFileUrl(base: string, job: Job, name: string, ttlSec = 6 *
   return `${base}/api/engine/file/${job.id}/${encodeURIComponent(name)}?exp=${exp}&sig=${sig}`;
 }
 
-/** Engine parameters for a stage (the `params` input of job.yml, as JSON). */
+/** Engine parameters for a stage (the `params` input of engine.yml, as JSON). */
 export function stageParams(job: Job, stage: Stage, base: string) {
   const c = job.choices;
   const chosen = c?.variation_id ? job.variations?.find((v) => v.id === c.variation_id) : undefined;
@@ -75,7 +75,7 @@ export async function dispatch(job: Job, stage: Stage, base: string): Promise<vo
     return;
   }
   const repo = process.env.GITHUB_REPO || "ahmadmhdnabilalzain-bot/jewelrycad-hybrid";
-  const workflow = process.env.ENGINE_WORKFLOW || "job.yml";
+  const workflow = process.env.ENGINE_WORKFLOW || "engine.yml";
   const ref = process.env.ENGINE_REF || "main";
   const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`, {
     method: "POST",
