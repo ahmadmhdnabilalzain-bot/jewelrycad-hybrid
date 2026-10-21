@@ -47,7 +47,7 @@ assert cl is B and not crep["applied"], "a CAD surface is never smoothed (its ed
 # --- 2. every texture on the band ----------------------------------------------------------------------------
 for kind in ("hammered", "florentine", "rigato", "bark", "diamond_cut", "scale", "fur"):
     out, rep = T.apply_layers(B, [{"kind": kind, "region": "outer"}], ring=True, chart=CHART, bore_r=BORE,
-                              max_faces=1_500_000)
+                              max_faces=800_000)
     h = out.metadata["texture_h"]
     V = np.asarray(out.vertices)
     g = T.check_layer(kind, {})
@@ -78,17 +78,16 @@ assert abs(CHART.period / p - round(CHART.period / p)) < 1e-9 and abs(p - 2.5) <
 # --- 3. the castability cap: a thin band keeps ≥ the floor behind every cut -----------------------------------
 thin = band(ri=9.6, ro=10.46)               # 0.86 thick: a deep texture would leave < 1.0 of shank
 out, rep = T.apply_layers(thin, [{"kind": "bark", "region": "outer"}], ring=True, chart=CHART, bore_r=9.6,
-                          max_faces=1_500_000)
+                          max_faces=600_000)
 r = np.hypot(out.vertices[:, 0], out.vertices[:, 2])
-print(f"thin band: wall cap {rep['wall']}, outer r min {r[r > 10.0].min() if (r > 10).any() else None}")
+print(f"thin band: wall cap {rep['wall']}, depth {rep['depth_mm']}")
 assert rep["wall"]["capped_vertices"] > 0, "the cut is capped on a thin wall"
-outer_v = np.asarray(out.vertices)[T.region_weight(out, "outer", CHART, True, bore_r=9.6) > 0.5]
-assert np.hypot(outer_v[:, 0], outer_v[:, 2]).min() >= 9.6 + 0.8 - 0.06, "≈ the floor stays behind the cut"
+assert rep["depth_mm"]["max"] <= 0.01, "a 0.86 band under the 1.0 shank floor is not cut (rims included)"
 
 # --- 4. grooves: gauge width and depth, read back from the mesh -------------------------------------------------
 lines = [np.stack([np.linspace(-3, 3, 50), np.full(50, y)], 1) for y in (-0.8, 0.0, 0.8)]
 out, rep = T.apply_layers(B, [{"kind": "groove", "region": "outer", "polylines": lines, "width": 0.3, "depth": 0.25}],
-                          ring=True, chart=CHART, bore_r=BORE, max_faces=1_500_000)
+                          ring=True, chart=CHART, bore_r=BORE, max_faces=800_000)
 h = out.metadata["texture_h"]
 print(f"grooves: depth {rep['depth_mm']}, refine {rep['refine']}")
 assert abs(rep["depth_mm"]["max"] - 0.25) < 0.02, "groove depth at the gauge"

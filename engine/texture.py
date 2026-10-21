@@ -644,8 +644,8 @@ def layer_field(kind: str, st: np.ndarray, period, lay: dict):
 def check_layer(kind: str, lay: dict) -> dict:
     """Castability of a layer's gauges against the rules; raises on a gauge no factory can cast. Returns the
     clamped layer."""
-    d = dict(TEXTURES.get(kind, {}), **(CHANNEL if kind == "channel" else GROOVE if kind in ("groove", "scroll")
-                                        else {}), **lay)
+    d = {**TEXTURES.get(kind, {}), **(CHANNEL if kind == "channel" else GROOVE if kind in ("groove", "scroll")
+                                      else {}), **lay}
     if "width" in d:
         d["width"] = max(float(d["width"]), STROKE_MIN)
         if kind in ("groove", "scroll", "channel"):
@@ -737,6 +737,16 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     cut = h < -1e-6
     if wall is None:
         wall = wall_at(out, np.nonzero(cut)[0])
+        # a probe that found no opposite skin near a rim or a corner is unknown, not thick: it takes the nearest
+        # measured wall within 1 mm (only metal with no measured wall anywhere near counts as thick)
+        unk = cut & ~np.isfinite(wall)
+        known = cut & np.isfinite(wall)
+        if unk.any() and known.any():
+            d, j = cKDTree(V[known]).query(V[unk], distance_upper_bound=1.0, workers=-1)
+            ok = np.isfinite(d)
+            fill = np.full(int(unk.sum()), np.inf)
+            fill[ok] = wall[known][j[ok]]
+            wall[unk] = fill
     allow = np.maximum(np.where(np.isfinite(wall), wall, np.inf) - floor, 0)
     capped = cut & (-h > allow + 1e-9)
     h = np.maximum(h, -allow)
