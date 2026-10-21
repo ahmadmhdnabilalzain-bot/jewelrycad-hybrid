@@ -205,13 +205,13 @@
    "proportions": 3,
    "details": 2,
    "verdict": "partial",
-   "reason": "The delivered form after the regions step (#136, engine b7241a5+): pav\u00e9 with real seats, beads and through-holes over the head top and down the back (179 seat pits against 140 read), emerald marquise eye bezels on both sides and the onyx nose bezel cut (job.step_inlays), the bypass shank and polished terminal plain, as in the photo. Still short: the muzzle front and cheeks stay unpaved Tripo texture (the photo paves the whole face), the head modelling stays soft, and the eyes are marquise cups without the photo's polished eyelid rims.",
+   "reason": "The delivered form after the regions step (#136, engine dbf125a): 140 pav\u00e9 stones (the count read) with real seats, beads and through-holes over the crown, brow and muzzle top and down the neck, stopping a quarter of the way down the shoulder as in the photo; the bypass shank and polished terminal plain. The photo pose is now the front view (the front/back tie broken by the nose on the head's plane), so the emerald marquise eye bezels sit on the face either side of the head's plane and the onyx nose bezel at the muzzle tip (before: behind the ears and on the jaw). Still short: the cheeks and lower face stay unpaved Tripo texture (the photo paves the whole face; the stone budget goes to the neck first), the head modelling stays soft, and the eyes are cups without the photo's polished eyelid rims.",
    "failure_modes": [
-    "muzzle front unpaved (nose keep-out and face tiles)",
+    "cheeks and lower face unpaved (stone budget spent on the neck)",
     "head modelling softened",
     "eye bezels lack the eyelid rims"
    ],
-   "judge": "claude-session builder-c (#136, job renders + export previews with gems, 2026-10-21)"
+   "judge": "claude-session builder-c (#136, job export previews with gems, 2026-10-21 11:10 run)"
   }
  }
 }
