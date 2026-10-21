@@ -1029,6 +1029,22 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
     return mesh, gems, stone_rows
 
 
+SEAT_GUARD_MM = 0.8  # metal kept untextured round each placed stone: the seat, its beads and prongs stay crisp
+
+
+def step_texture(mesh, spec, target_id, gems=()):
+    """Textures and band engraving from the reading (engine/texture.py, #141/#143) on the clean surface: never on
+    the bore, nor within SEAT_GUARD_MM of a stone's girdle. texture.step_texture keeps its result only when
+    castability is no worse, so this step can only add the detail, never break the casting."""
+    T = _need('texture', '#233')
+    zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
+
+    def protect(V):   # evaluated on the texture's refined mesh, so the guard is exact however coarse the input
+        return np.logical_or.reduce([np.linalg.norm(V - c, axis=1) <= r for c, r in zones])
+
+    return T.step_texture(mesh, spec, target_id, protect=protect if zones else None)
+
+
 def step_cast_part(mesh, spec, rec):
     N = _need('nonring', '#208')
     cp = N.cast_part(mesh, spec, rec)
@@ -1174,6 +1190,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         else:
             mesh, gems, stone_rows = ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats,
                                                    karat, floor, target_id, shank_mode, regions, parts, pre, mask)
+        mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, required=False,
+                                         module_name='texture') or mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None

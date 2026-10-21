@@ -646,7 +646,7 @@ REGIONS = ("outer", "rails", "flanks", "all", "band_field", "head")
 def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: bool, rail_width: float = 1.2,
                   bore_r: float | None = None, protect=None):
     """Per-vertex weight in [0, 1] for a region name (or a face mask / per-vertex weight array), never on the bore
-    (rings) nor on `protect` (a face mask)."""
+    (rings) nor on `protect` (a face mask, or a function of the vertices → bool, kept exact through refinement)."""
     V = np.asarray(mesh.vertices, float)
     N = np.asarray(mesh.vertex_normals, float)
     nv = len(V)
@@ -704,7 +704,9 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
             inward = nr < -0.7
             bore_r = float(np.percentile(r[inward], 50)) if inward.sum() > 20 else float(r.min())
         w = w * ~((nr < -0.3) & (r < bore_r + BORE_CLEAR))
-    if protect is not None:
+    if callable(protect):   # a zone in space (e.g. round the stone seats): exact on any refinement of the mesh
+        w = w * ~np.asarray(protect(V), bool)
+    elif protect is not None:
         p = np.asarray(protect)
         if p.dtype == bool and len(p) == len(mesh.faces):
             w[np.unique(mesh.faces[p])] = 0.0
@@ -807,8 +809,8 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     # region weights on the refined mesh (cheap to recompute; the mid-points inherit the analytic regions)
     ws = [region_weight(out, (ly.get("region", "outer") if not isinstance(ly.get("region"), np.ndarray)
                               else _lift_mask(mesh, out, ly["region"])), chart if band else None, ring,
-                        ly.get("rail_width", 1.2), bore_r, protect if protect is None or len(protect) != len(mesh.faces)
-                        else _lift_mask(mesh, out, protect)) for ly in geo_layers]
+                        ly.get("rail_width", 1.2), bore_r, protect if protect is None or callable(protect)
+                        or len(protect) != len(mesh.faces) else _lift_mask(mesh, out, protect)) for ly in geo_layers]
     ws = [smooth_weight(out, w, 1) for w in ws]
     if band and (ring or getattr(chart, "bangle", False)):   # after the smoothing: the bore edge is never moved
         zone = bore_zone(out, chart, bore_r)
