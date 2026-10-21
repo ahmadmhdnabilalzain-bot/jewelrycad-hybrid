@@ -15,6 +15,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      0 photo_gate    photo_gate.check_many            photo QUALITY, the only allowed decline (ledger #50) (PR #65)
      1 preprocess    preprocess.preprocess            background, floor and shadow removal   (PR #31)
      2 understand    understand.understand            photo → DesignSpec                    (PR #30)
+     2b one_copy     preprocess.preprocess(copies=)   several views / a pair → ONE copy to image-to-3D (#228)
      3 recommend     recommend.recommend              every hidden dimension, stone sizes    (PR #30)
      4 stone_options stone_policy.options_for / construction_rules  for the chosen stone type (main)
      5 image_to_3d   tools/tripo_generate.py (V3, international region first), or reused GLBs; with several
@@ -219,6 +220,24 @@ def step_preprocess(photo, job_dir, pre=None):
     r = P.preprocess(photo)
     r.image.save(out)
     return (out, r.mask), {**r.info, 'file': 'input/preprocessed.png'}
+
+
+def n_copies(spec) -> int:
+    """How many copies of the piece the photo shows (DesignSpec view.copies; 1 when the reading has no view)."""
+    return int(getattr(getattr(spec, 'view', None), 'copies', 1) or 1)
+
+
+def step_one_copy(photo, job_dir, spec):
+    """The photo shows several copies of the piece (several views, a pair: spec.view.copies >= 2): image-to-3D and
+    the judge get ONE copy (preprocess one_copy), so Tripo builds one piece, not the copies fused (#228)."""
+    copies = n_copies(spec)
+    r = _need('preprocess', 'PR #31').preprocess(photo, copies=copies)
+    if not r.info['copies'].get('kept_xyxy'):  # the whole photo goes on, as before
+        return None, {**r.info, 'verdict': 'n/a', 'note': f'the {copies} copies touch in the photo (one component); '
+                                                           'the mesh side splits them (parts.split_copies)'}
+    out = job_dir / 'input' / 'one_copy.png'
+    r.image.save(out)
+    return (out, r.mask), {**r.info, 'file': 'input/one_copy.png'}
 
 
 def step_understand(photo, spec_key, provider):
@@ -981,6 +1000,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if n_copies(spec) >= 2:
+            one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
+            if one is not None:
+                pre, mask = one
         if spec is not None and spec.piece.category != 'ring':
             raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
         if recipe and spec is not None:
