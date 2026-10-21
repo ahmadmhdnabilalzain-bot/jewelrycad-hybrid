@@ -12,15 +12,19 @@
 #                 → release phase4-nonring (analysis/phase4/holdout_generate.py)
 # score-parts:    only after those cast parts are on phase4-nonring → downloads the sealed targets →
 #                 part-level scores (tools/score_parts.py) onto the same release
+# Launch gate part C (ledger #54, issue #196):
+# score-c:        only after launch-gate part C put EVERY holdout's engine side on release launch-gate (input c_run =
+#                 that launch-gate run id) → downloads the sealed targets → the designer side is measured and rendered
+#                 the same way and compared (tools/launch_gate.py c-score) → c-scored-<run>-<id>.json on launch-gate
 name: phase0
 
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: probe, preprocess, generate, score, generate-parts or score-parts
+        description: probe, preprocess, generate, score, generate-parts, score-parts or score-c
         type: choice
-        options: [probe, preprocess, generate, score, generate-parts, score-parts]
+        options: [probe, preprocess, generate, score, generate-parts, score-parts, score-c]
         default: probe
       variant:
         description: input variant
@@ -31,12 +35,17 @@ on:
         description: optional designs, comma-separated, e.g. H1,H2,H3,H6
         required: false
         default: ''
+      c_run:
+        description: score-c only, the launch-gate run id whose part C engine results are scored
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 env:
   ONLY: ${{ inputs.only }}  # passed via env, never interpolated into shell
+  C_RUN: ${{ inputs.c_run }}
   VARIANT: ${{ inputs.variant }}
   JEWELRY_MODELS: /tmp/models
 
@@ -126,6 +135,34 @@ jobs:
           for r in rows:
               print(f"| {r['id']} | {r['variant']} | {r['chamfer_mm']} | {r['f@0.2']} | {r['f@0.5']} | {r['f@1.0']} | {r['sheet_area_frac']} | {r['ai_triangles']} | {r['ai_watertight']} |")
           PY
+
+      - name: Score launch gate part C (reveals sealed targets, after every holdout's engine side exists)
+        if: inputs.stage == 'score-c'
+        timeout-minutes: 110
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$C_RUN" =~ ^[0-9]+$ ]] || { echo "::error::c_run must be the launch-gate run id"; exit 1; }
+          mkdir -p gate/c_dl gate/c_out gate/c_scored
+          gh release download launch-gate -p "c-plan-$C_RUN.json" -D gate/c_dl --clobber
+          ids=$(jq -r '[.pairs[] | select(.kind == "holdout" and .runnable) | .id] | join(" ")' "gate/c_dl/c-plan-$C_RUN.json")
+          for h in $ids; do  # blind protocol: every holdout's engine side was made before any target is opened
+            gh release download launch-gate -p "c-result-$C_RUN-$h.json" -p "c-$C_RUN-$h.zip" -D gate/c_dl --clobber \
+              || { echo "blind protocol: no part C engine result for $h in run $C_RUN"; exit 1; }
+            mkdir -p "gate/c_out/$h" && unzip -q -o "gate/c_dl/c-$C_RUN-$h.zip" -d "gate/c_out/$h"
+            cp "gate/c_dl/c-result-$C_RUN-$h.json" "gate/c_out/$h/result.json"
+          done
+          bash render/setup.sh
+          gh release download blind-holdout-v1 -p holdout_targets.zip -p holdout_targets.sha256 -D /tmp
+          mkdir -p data/holdout/targets && unzip -q /tmp/holdout_targets.zip -d data/holdout/targets
+          (cd data/holdout && sed 's#blind_holdout/##; s#\*##' /tmp/holdout_targets.sha256 | sha256sum -c -)
+          for h in $ids; do
+            [ "$(jq -r .outcome "gate/c_out/$h/result.json")" = engine_only ] || { echo "$h: no engine output to score"; continue; }
+            uv run python -c "import sys; sys.path.insert(0, 'tools'); import score_phase0 as S; S.load_target(S.TARGET['$h']).export('/tmp/target-$h.stl')"
+            uv run python tools/launch_gate.py c-score --id "$h" --engine "gate/c_out/$h" --designer-stl "/tmp/target-$h.stl" --out "gate/c_scored/$h"
+            cp "gate/c_scored/$h/result.json" "gate/c-scored-$C_RUN-$h.json"
+            gh release upload launch-gate "gate/c-scored-$C_RUN-$h.json" --clobber
+          done
 
       - name: Generate cast parts (Phase 4; photo readings + Tripo GLBs only, no target)
         if: inputs.stage == 'generate-parts'

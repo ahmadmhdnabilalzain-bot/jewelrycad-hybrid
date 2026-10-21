@@ -1,0 +1,104 @@
+{
+ "ab": {
+  "fivestone": {
+   "factory": "B",
+   "buyer": "B",
+   "finish": "B",
+   "reason": "B has smooth, even walls, crisp evenly spaced prongs and a clean bar; A is covered in ripples and lumps and has blobby prong tips that would all need bench work.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "mermaid": {
+   "factory": "B",
+   "buyer": "B",
+   "finish": "B",
+   "reason": "B has crisp coral prongs, an open centre seat, even beads and clean scales; A has a solid plug instead of a seat, melted pave and lumpy figures.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg112": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A has smooth polished shoulders, an even shank and clean-cut piercings; B is covered in streaks and noise with ragged piercings.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg154": {
+   "factory": "B",
+   "buyer": "A",
+   "finish": "B",
+   "reason": "B is cleaner to cast, with crisp prongs and smooth walls; A is closer to the design, with open flat kite frames, so a buyer would prefer its look despite its rippled surface; B wins on finish.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg168": {
+   "factory": "B",
+   "buyer": "B",
+   "finish": "B",
+   "reason": "B has smooth, even walls and crisp prongs; A is rippled and lumpy throughout, although A's cluster head is closer to the design.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg173": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A is clean and even, with crisp prongs and a true bezel. B has a rippled, pitted surface, a lumpy cluster and a kinked shank that would all need rework at the bench.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg193": {
+   "factory": "B",
+   "buyer": "B",
+   "finish": "B",
+   "reason": "B has crisp, even prongs and clean surfaces, ready to cast. A's cluster head is lumpy and fused, which means bench work, although A keeps the leaf vein openwork better.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg230": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A has a smooth polished band, a crisp bezel and even round scroll wires. B is rippled and pitted all over, with lumpy scrolls.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "ring008": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A is clean and crisp with even walls. B has blotchy, pitted surfaces, ragged edges and a melted seat grid.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "scrollband": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A is a true round band with crisp rails and clean, legible scrollwork. B is deformed and melted, with illegible relief, and would need a full remodel.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "pavedome": {
+   "factory": "A",
+   "buyer": "A",
+   "finish": "A",
+   "reason": "A is one clean, continuous ring with even walls, distinct rib segments, crisp slots and pave seats you can read. B is several overlapping, melted copies with lumpy, noisy surfaces and no seats you could set, so it would need a full remodel before casting.",
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  }
+ },
+ "house": {}
+}
