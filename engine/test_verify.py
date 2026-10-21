@@ -167,10 +167,26 @@ def test_no_stones(tmp):
     assert v.passed and 'no stones' in v.get('stone_seats').reason
 
 
+def test_fancy_seat_cut(tmp):
+    """A seat cut for a fancy centre (#81: job.step_seats cuts the AI's metal stone body for every cut) passes when the
+    holder and cast-in-place mode follow the policy, setter-set included; a mode that disagrees still fails.
+    Gate run 5 escalated H6 (cz princess, every other check green) on the old "setter-only" rule."""
+    row = {'role': 'centre', 'shape': 'princess', 'count': 1, 'size_mm': [5.5, 5.5], 'setting': 'prong',
+           'seat': 'cut at the head centre'}
+    for st, cip in (('cz', True), ('diamond_natural', False)):
+        v = V.verify(make_job(tmp / f'princess-{st}', stones=[dict(row, cast_in_place=cip)], stone_type=st),
+                     checks=('stone_seats',))
+        assert v.passed, (st, V.summary(v))
+        v = V.verify(make_job(tmp / f'princess-{st}-bad', stones=[dict(row, cast_in_place=not cip)], stone_type=st),
+                     checks=('stone_seats',))
+        assert v.failing == ['stone_seats'] and 'cast-in-place' in v.get('stone_seats').reason, (st, V.summary(v))
+    print('fancy centre seats: a policy-consistent cut seat passes (cz cast in place, natural diamond setter-set)')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_all_pass, test_each_check_fails, test_castability_warn, test_never_silent,
-                  test_render_quality_real, test_no_stones):
+                  test_render_quality_real, test_no_stones, test_fancy_seat_cut):
             f(t)
     print('test_verify: OK')
