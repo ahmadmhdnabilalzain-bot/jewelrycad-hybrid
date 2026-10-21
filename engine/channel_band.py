@@ -47,6 +47,8 @@ WALL_LARGE = 0.8
 LARGE_STONE = 2.5
 FLOOR = 0.15            # metal under the culet's level before the light hole
 HOLE_RATIO = 0.55       # light hole, × the girdle outline
+HALF_COVER = 0.45       # a half eternity's row: 40–50 % of the band (the trade's "half")
+ASPECT_MAX = 2.5        # a baguette's length ≤ 2.5 × its width
 FLOOR_MARGIN = 0.05     # over the karat band floor: tessellation and lighten's measure must not read under it
 SEGMENTS = 360
 # proportions, × the stone's smaller girdle side: (crown, girdle, pavilion)
@@ -115,6 +117,18 @@ def eternity_stone(id_mm: float, count: int, shape: str, across: float, along: f
         r_g = id_mm / 2 + t - crown
         a = 2 * math.pi * r_g / count - STONE_GAP
     return a - 0.01  # under the exact fit, so the band's floor(circle / pitch) places every stone read
+
+
+def half_eternity_stone(id_mm: float, count: int, shape: str, across: float, karat=18) -> float:
+    """The stone along the channel of a half eternity: the row covers HALF_COVER of the girdle circle (a half
+    eternity runs over the top 40–50 % of the band, so the count read fixes the length of each stone)."""
+    a = across
+    for _ in range(3):
+        crown, girdle, pav = _depths(shape, across, a)
+        t = max(crown + girdle + pav + FLOOR, _floors(karat)[1] + FLOOR_MARGIN)
+        r_g = id_mm / 2 + t - crown
+        a = HALF_COVER * 2 * math.pi * r_g / count - STONE_GAP
+    return min(max(a, across / ASPECT_MAX), across * ASPECT_MAX)
 
 
 def _depths(shape: str, across: float, along: float) -> tuple[float, float, float]:
@@ -232,9 +246,12 @@ def build(id_mm: float, shape: str, across: float, along: float, count: int, ful
     for th in thetas:
         radial = np.array([math.sin(th), math.cos(th), 0.0])
         pos = radial * (r_g - girdle / 2)
-        size = (across,) if shape == "round" else (across, along)
+        tangent = np.array([math.cos(th), -math.sin(th), 0.0])
+        # export.Stone: size (L, W) with x_axis along L, the stone's longer side
+        size = (across,) if shape == "round" else (max(across, along), min(across, along))
+        x_axis = (0.0, 0.0, 1.0) if across >= along else tangent
         gems.append(X.Stone(gshape, size, _vec_to_job(pos), _vec_to_job(radial), "channel",
-                            x_axis=_vec_to_job((0.0, 0.0, 1.0)), material=material))
+                            x_axis=_vec_to_job(x_axis), material=material))
     out = _to_job(band)
     rep = {"region": "channel_band", "full": full, "shape": shape, "stone_mm": [round(across, 3), round(along, 3)],
            "stones_read": count, "stones": len(thetas), "width_mm": round(W, 3), "thickness_mm": round(T, 3),
@@ -286,6 +303,16 @@ def rebuild(mesh, spec, rec, finger_id: float, karat=18, stone_type: str = "diam
             along = sized
             across = sized if p["shape"] not in ("baguette", "tapered_baguette", "emerald") else across
     width, t = _measure(mesh, finger_id / 2)
+    if not p["full"] and width is not None:
+        # a designer sizes the row to the band: the opening is the band less two walls (N3: 5.0 x 2.5 recommended
+        # in a 2.6 mm band); the stone keeps its read proportions
+        wall = max(_floors(karat)[0], WALL_MIN)
+        fit = (width - 2 * wall) / OPEN_RATIO
+        if 0.8 <= fit < across:
+            across, sized = fit, round(fit, 2)
+    if not p["full"] and p["shape"] != "round":
+        # the row's length is the count read over a half band (N3: 11 baguettes along the front, about 160°)
+        along = round(half_eternity_stone(finger_id, p["count"], p["shape"], across, karat), 3)
     # the AI's proportions, clamped: never under the construction minimums, never a slab over twice them
     man, gems, rep = build(finger_id, p["shape"], across, along, p["count"], p["full"], milgrain=p["milgrain"],
                            material=stone_type, karat=karat)
@@ -294,7 +321,7 @@ def rebuild(mesh, spec, rec, finger_id: float, karat=18, stone_type: str = "diam
                                width=min(width or 0.0, 2 * rep["width_min_mm"]),
                                thickness=min(t or 0.0, 1.5 * rep["thickness_min_mm"]),
                                milgrain=p["milgrain"], material=stone_type, karat=karat)
-    rep["stone_from_count_mm"] = sized
+    rep["stone_fitted_mm"] = sized  # from the count read (full) or the band width (half), when smaller
     rep["tripo_width_mm"] = None if width is None else round(width, 3)
     rep["tripo_thickness_mm"] = None if t is None else round(t, 3)
     out = trimesh.Trimesh(*_mesh_arrays(man), process=False)

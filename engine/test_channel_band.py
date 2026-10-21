@@ -59,7 +59,7 @@ def test_full_eternity():
     gems = settings[0].gems
     assert rep['solid'] and mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1, rep
     assert rep['stones'] == rep['stones_read'] == 34 == len(gems), rep           # the count read closes the band
-    assert rep['stone_from_count_mm'] < 2.25 and rep['girdle_gap_mm'] >= C.STONE_GAP - 1e-6, rep
+    assert rep['stone_fitted_mm'] < 2.25 and rep['girdle_gap_mm'] >= C.STONE_GAP - 1e-6, rep
     r, v = radii(mesh)
     assert abs(r.min() * 2 - ID) < 0.02, r.min() * 2                              # the bore is the ordered ID
     assert rep['wall_mm'] >= 0.55 - 1e-6 and rep['thickness_mm'] >= 1.0, rep     # 18k bezel wall, fashion band
@@ -79,7 +79,7 @@ def test_half_eternity():
     assert rep['solid'] and mesh.is_watertight and len(mesh.split(only_watertight=False)) == 1, rep
     assert rep['stones'] == 11 == len(gems) and not rep['full'] and rep['arc_deg'] < 180, rep
     assert rep['milgrain_beads'] > 40, rep
-    assert all(g.shape == 'baguette' and abs(g.x_axis[1]) > 0.99 for g in gems)   # baguettes across the band
+    assert all(g.shape == 'baguette' and abs(g.x_axis[1]) > 0.99 for g in gems)   # 2.6 long across the band
     r, v = radii(mesh)
     bottom = v[:, 2] < -ID / 4                                                     # the back stays a plain band
     assert abs(r[bottom].min() * 2 - ID) < 0.02 and r[bottom].max() <= ID / 2 + rep['thickness_mm'] + 1e-3
@@ -99,7 +99,11 @@ def test_region():
     (out, settings), rep = E.step_regions(tripo, spec, Rec(1.4, 2.6), ['channel_band'], 'diamond', 18, ID)
     assert rep['verdict'] == 'pass' and rep['rebuilt'][0]['region'] == 'channel_band', rep
     assert len(settings[0].gems) == 11 and not settings[0].stones
-    assert rep['rebuilt'][0]['tripo_width_mm'] is not None
+    rb = rep['rebuilt'][0]
+    assert rb['tripo_width_mm'] is not None
+    # sized to the AI band (2.8 wide): opening = band - 2 walls, the baguette's 2.6 x 1.4 proportions kept
+    assert abs(rb['stone_mm'][0] - (2.8 - 2 * 0.55) / 0.93) < 0.02 and rb['width_mm'] <= 2.8 + 1e-3, rb
+    assert 140 <= rb['arc_deg'] <= 175, rb                                          # a half eternity's row
     r, _ = radii(out)
     assert abs(r.min() * 2 - ID) < 0.02
     plain = reading('N3')

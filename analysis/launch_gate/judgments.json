@@ -651,6 +651,42 @@
     "chain truncated to stubs"
    ],
    "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N3+channel_band": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the channel_band region (#244, engine/channel_band.py): a closed flat band at the ordered ID, 11 rectangular step-cut baguettes in a straight channel over the front (about 150 degrees), long side along the channel as in the photo, with a milgrain row along both channel edges and a plain polished back. The open C of the Tripo form is gone. Short of perfect: the band reads slightly narrower than the photo (2.6 vs about 2.8 mm) and light holes show under the stones inside.",
+   "failure_modes": [
+    "band slightly narrow"
+   ],
+   "judge": "claude-session builder-c (#244, job export previews with gems, 2026-10-21)"
+  },
+  "N1+channel_band": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 4,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the channel_band region (#244): a thin full eternity at the ordered ID, 34 square step cuts in a straight channel all round with flat polished walls, each stone in a girdle groove with its table at the wall top, and light holes under every stone with bars between them inside, as in the photo. The fused metal blocks of the Tripo form are replaced by real seats (34 pits measured).",
+   "failure_modes": [],
+   "judge": "claude-session builder-c (#244, job export previews with gems, 2026-10-21)"
   }
  }
 }
