@@ -106,7 +106,15 @@ FINISHES = {
     "brushed": "brushed (directional 1.5–4 µm lines): finish after casting; polished edges",
     "sandblast": "sandblast / glass-bead matte: finish after casting; mask the polished areas",
     "high_polish": "high polish",
+    # chasing on a sculpted figure, or a field the reading cannot bound away from the stones: the master chases it by
+    # hand after casting (techniques.yaml engraving.hand: post_cast). Run 6 cut / raised them on the AI's sculpt and
+    # they read as grain (CB04's lions, CB22's necks, N8's body and jade terminals), so they are notes, not geometry.
+    "hand_fur": "fur: chased by hand on the cast figure (0.15–0.3 mm strokes)",
+    "hand_scale": "scales: chased by hand on the cast body (pitch 2–3 mm)",
+    "hand_hammered": "hammered: by hand on the cast body, the stones and their plates masked",
+    "hand_bark": "bark: chased by hand on the cast surface",
 }
+HAND = {"fur", "scale", "hammered", "bark"}   # textures a master chases by hand on a sculpt (see FINISHES hand_*)
 GROOVE = {"width": 0.30, "depth": 0.25, "profile": "v",
           "source": "building_blocks engraving.groove: depth 0.15–0.50, width 0.25–0.5, aspect ≤ 1, web ≥ 0.35"}
 CHANNEL = {"width": 0.40, "depth": 0.40, "profile": "flat",
@@ -1024,6 +1032,12 @@ def plan_from_spec(spec, ring: bool = True) -> list[dict]:
         for ly in layers:
             if ly["region"] == "outer":
                 ly["region"] = "head"
+    stones = any(t.startswith(("pave", "bezel", "head.")) for t in tech) or any(
+        w in text for w in ("jade", "stone", "diamond", "plaque"))
+    for ly in layers:   # chased by hand: on a sculpted figure, or a guessed region on a piece that carries stones
+        if ly["kind"] in HAND and (figure or "figurative" in text or any(t.startswith("relief.figurative") for t in tech)
+                                   or (not ring and stones and ly["region"] in ("outer", "all"))):
+            ly["kind"] = "hand_" + ly["kind"]
     return layers
 
 

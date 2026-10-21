@@ -165,7 +165,12 @@ plan = T.plan_from_spec(cb07)
 assert [p["kind"] for p in plan] == ["rigato", "satin"] and plan[0]["region"] == "rails", plan
 n8 = {"piece": {"category": "bracelet", "type": "bracelet.cuff"}, "techniques": ["pave.bead_set"],
       "metal": {"finish": ["hammered"]}, "notes": "hammered gold cuff"}
-assert [p["kind"] for p in T.plan_from_spec(n8, ring=False)] == ["hammered"]
+assert [p["kind"] for p in T.plan_from_spec(n8, ring=False)] == ["hand_hammered"], "stones: no guessed field"
+cuff_h = {"piece": {"category": "bracelet", "type": "bracelet.cuff"}, "techniques": ["texture.hammered"],
+          "metal": {"finish": ["hammered"]}, "notes": "plain hammered gold cuff"}
+assert [p["kind"] for p in T.plan_from_spec(cuff_h, ring=False)] == ["hammered"]
+out, rep = T.apply_layers(B, [{"kind": "hand_fur", "region": "head"}], ring=True, chart=CHART, bore_r=BORE)
+assert out is B and "by hand" in rep["notes"][0]
 band_scroll = {"piece": {"category": "ring", "type": "ring.band.wide"}, "shank": {"width_class": "wide"},
                "techniques": ["engraving.hand"], "motifs": ["motif.acanthus"], "metal": {"finish": ["high_polish"]}}
 assert [p["kind"] for p in T.plan_from_spec(band_scroll)] == ["scroll"]
@@ -174,7 +179,8 @@ serpent = {"piece": {"category": "ring", "type": "ring.figurative"}, "techniques
 assert T.plan_from_spec(serpent) == [], "a pavé serpent's scales are tiles (construction), not a chased texture"
 lion = {"piece": {"category": "ring", "type": "ring.figurative"}, "techniques": ["relief.figurative", "engraving.hand"],
         "metal": {"finish": ["high_polish"]}, "notes": "two lions, chased fur all over"}
-assert [(p["kind"], p["region"]) for p in T.plan_from_spec(lion)] == [("fur", "head")], "a figure's fur, not its shank"
+assert [(p["kind"], p["region"]) for p in T.plan_from_spec(lion)] == [("hand_fur", "head")], \
+    "a figure's fur is chased by hand on the figure, never cut into the AI sculpt or its shank"
 w = T.region_weight(B, "head", CHART, True, bore_r=BORE)
 zc = np.asarray(B.vertices)[:, 2]
 assert w[zc < 0].max() == 0 and w[zc > 0.6 * BORE + 0.5].max() > 0.99
