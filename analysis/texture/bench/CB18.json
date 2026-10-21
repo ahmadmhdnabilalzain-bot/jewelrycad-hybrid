@@ -141,7 +141,7 @@
    "vertices": 1224690
   },
   "watertight": true,
-  "seconds": 41.5,
+  "seconds": 40.2,
   "castability": {
    "before": "pass",
    "after": "warn",
@@ -149,7 +149,7 @@
   },
   "kept": "input (castability pass \u2192 warn, failing []: the texture made the casting worse)"
  },
- "texture_seconds": 149.1,
+ "texture_seconds": 141.2,
  "changed": false,
  "renders": {
   "before": [
@@ -207,5 +207,5 @@
   "CB18_low_hero.jpg",
   "CB18_low_hero_zoom.jpg"
  ],
- "seconds": 703.7
+ "seconds": 604.1
 }

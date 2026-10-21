@@ -69,7 +69,7 @@
  },
  "plan": [
   {
-   "kind": "fur",
+   "kind": "hand_fur",
    "region": "outer"
   },
   {
@@ -87,113 +87,33 @@
   "wall_p1_mm": 0.382
  },
  "texture": {
-  "verdict": "pass",
+  "verdict": "warn",
+  "kept": "input (the textured mesh is not a valid solid)",
   "layers": [
    {
-    "kind": "satin",
+    "kind": "hand_fur",
     "build": "finish",
     "region": "head",
     "faces": 350259
    },
    {
-    "kind": "fur",
+    "kind": "satin",
+    "build": "finish",
     "region": "head",
-    "build": "modelled",
-    "gauges": {
-     "pitch": 0.65,
-     "width": 0.3,
-     "depth": 0.2,
-     "length": 1.6,
-     "angle_deg": 90.0
-    },
-    "pitch_used_mm": 0.6488,
-    "vertices": 410318,
-    "source": "chased fur 0.15\u20130.3 deep (bench CB04 reading); stroke 0.25 / web 0.35 floors",
-    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide",
-    "capped_share_if_cut": 0.32,
-    "mode": "raised"
+    "faces": 350259
    }
   ],
   "notes": [
-   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges",
-   "fur: cast at 0.20 mm, re-cut by hand after casting"
+   "fur: chased by hand on the cast figure (0.15\u20130.3 mm strokes)",
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges"
   ],
   "finishes": [
+   "hand_fur",
    "satin"
-  ],
-  "clean": {
-   "applied": true,
-   "iterations": 300,
-   "vertices": 2261,
-   "max_move_mm": 0.069,
-   "volume_change": 0.0
-  },
-  "refine": {
-   "max_edge_mm": 0.032,
-   "length_used_mm": 0.032499999999999994,
-   "faces": [
-    1999856,
-    2679708
-   ]
-  },
-  "wall": {
-   "floor_mm": [],
-   "capped_vertices": 0,
-   "capped_share": 0.0
-  },
-  "depth_mm": {
-   "p50": 0.0,
-   "max": 0.0
-  },
-  "raised_mm": {
-   "max": 0.2,
-   "vertices": 571259
-  },
-  "watertight": true,
-  "seconds": 53.8,
-  "castability": {
-   "before": "warn",
-   "after": "warn",
-   "failing_after": []
-  }
+  ]
  },
- "texture_seconds": 92.9,
- "changed": true,
- "after": {
-  "solid": true,
-  "faces": 2679708,
-  "volume_mm3": 560.0,
-  "grams_18k": 8.68,
-  "castability": "warn",
-  "castability_failing": [],
-  "wall_p1_mm": 0.325
- },
- "measured": {
-  "vertices": 529358,
-  "cut_share": 0.0,
-  "raised_mm": 0.2,
-  "depth_mm": {
-   "p50": 0.104,
-   "p95": 0.183,
-   "max": 0.19
-  },
-  "raster": {
-   "area_mm2": 1.769,
-   "components": 31,
-   "stroke_width_mm": {
-    "p5": 0.06,
-    "p50": 0.1
-   },
-   "thin_fraction_below_0.25": 1.0,
-   "web_area_below_0.35_mm2": 0.056,
-   "window_mm": [
-    -4.0,
-    4.0,
-    -1.18,
-    3.57
-   ]
-  }
- },
+ "texture_seconds": 1.2,
+ "changed": false,
  "renders": {
   "before": [
    {
@@ -250,5 +170,5 @@
   "CB04_low_hero.jpg",
   "CB04_low_hero_zoom.jpg"
  ],
- "seconds": 1089.8
+ "seconds": 1143.4
 }

@@ -81,96 +81,25 @@
   "ring_id_mm": 17.3021
  },
  "texture": {
-  "verdict": "pass",
+  "verdict": "warn",
+  "kept": "input (the textured mesh is not a valid solid)",
   "layers": [
    {
-    "kind": "hammered",
+    "kind": "hand_hammered",
+    "build": "finish",
     "region": "outer",
-    "build": "modelled",
-    "gauges": {
-     "pitch": 2.5,
-     "depth": 0.15
-    },
-    "pitch_used_mm": 2.481,
-    "vertices": 433071,
-    "source": "techniques.yaml texture.hammered: dimple 1.5\u20134, depth 0.05\u20130.15",
-    "capped_share_if_cut": 0.14,
-    "mode": "cut"
+    "faces": 763418
    }
   ],
-  "notes": [],
-  "finishes": [],
-  "clean": {
-   "applied": true,
-   "iterations": 155,
-   "vertices": 63385,
-   "max_move_mm": 0.1,
-   "volume_change": 7e-05
-  },
-  "refine": {
-   "max_edge_mm": 0.08,
-   "length_used_mm": 0.08,
-   "faces": [
-    1999832,
-    2128222
-   ]
-  },
-  "wall": {
-   "floor_mm": [
-    0.6
-   ],
-   "capped_vertices": 74817,
-   "capped_share": 0.14
-  },
-  "depth_mm": {
-   "p50": 0.064,
-   "max": 0.15
-  },
-  "watertight": true,
-  "seconds": 48.2,
-  "castability": {
-   "before": "warn",
-   "after": "warn",
-   "failing_after": []
-  }
+  "notes": [
+   "hammered: by hand on the cast body, the stones and their plates masked"
+  ],
+  "finishes": [
+   "hand_hammered"
+  ]
  },
- "texture_seconds": 98.8,
- "changed": true,
- "after": {
-  "solid": true,
-  "faces": 2128222,
-  "volume_mm3": 934.28,
-  "grams_18k": 14.48,
-  "castability": "warn",
-  "castability_failing": [],
-  "wall_p1_mm": 0.279,
-  "ring_id_mm": 17.305
- },
- "measured": {
-  "vertices": 419461,
-  "cut_share": 1.0,
-  "depth_mm": {
-   "p50": 0.083,
-   "p95": 0.143,
-   "max": 0.15
-  },
-  "raster": {
-   "area_mm2": 25.834,
-   "components": 224,
-   "stroke_width_mm": {
-    "p5": 0.06,
-    "p50": 0.1
-   },
-   "thin_fraction_below_0.25": 0.2368,
-   "web_area_below_0.35_mm2": 5.287,
-   "window_mm": [
-    -4.0,
-    4.0,
-    -4.11,
-    3.89
-   ]
-  }
- },
+ "texture_seconds": 0.9,
+ "changed": false,
  "renders": {
   "before": [
    {
@@ -208,7 +137,7 @@
    {
     "view": "front",
     "png": "front.png",
-    "verdict": "catalogue"
+    "verdict": "reject"
    },
    {
     "view": "low_hero",
@@ -227,5 +156,5 @@
   "N8_low_hero.jpg",
   "N8_low_hero_zoom.jpg"
  ],
- "seconds": 1154.8
+ "seconds": 1095.5
 }

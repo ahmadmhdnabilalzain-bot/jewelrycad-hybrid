@@ -65,7 +65,7 @@
  },
  "plan": [
   {
-   "kind": "scale",
+   "kind": "hand_scale",
    "region": "head"
   },
   {
@@ -84,107 +84,33 @@
   "ring_id_mm": 17.3081
  },
  "texture": {
-  "verdict": "pass",
+  "verdict": "warn",
+  "kept": "input (the textured mesh is not a valid solid)",
   "layers": [
    {
-    "kind": "satin",
+    "kind": "hand_scale",
     "build": "finish",
     "region": "outer",
     "faces": 196676
    },
    {
-    "kind": "scale",
+    "kind": "satin",
+    "build": "finish",
     "region": "outer",
-    "build": "modelled",
-    "gauges": {
-     "pitch": 2.5,
-     "depth": 0.15
-    },
-    "pitch_used_mm": 2.4545,
-    "vertices": 105972,
-    "source": "techniques.yaml texture.scale (designer: pitch 2\u20133, proud 0.37, skin 0.3)",
-    "capped_share_if_cut": 0.046,
-    "mode": "cut"
+    "faces": 196676
    }
   ],
   "notes": [
+   "scales: chased by hand on the cast body (pitch 2\u20133 mm)",
    "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges"
   ],
   "finishes": [
+   "hand_scale",
    "satin"
-  ],
-  "clean": {
-   "applied": true,
-   "iterations": 140,
-   "vertices": 7830,
-   "max_move_mm": 0.094,
-   "volume_change": 8e-05
-  },
-  "refine": {
-   "max_edge_mm": 0.08,
-   "length_used_mm": 0.08,
-   "faces": [
-    500000,
-    519712
-   ]
-  },
-  "wall": {
-   "floor_mm": [
-    0.6
-   ],
-   "capped_vertices": 6084,
-   "capped_share": 0.0463
-  },
-  "depth_mm": {
-   "p50": 0.047,
-   "max": 0.15
-  },
-  "watertight": true,
-  "seconds": 10.2,
-  "castability": {
-   "before": "warn",
-   "after": "warn",
-   "failing_after": [],
-   "retry": "half depth"
-  }
+  ]
  },
- "texture_seconds": 42.7,
- "changed": true,
- "after": {
-  "solid": true,
-  "faces": 519712,
-  "volume_mm3": 141.61,
-  "grams_18k": 2.19,
-  "castability": "warn",
-  "castability_failing": [],
-  "wall_p1_mm": 0.075,
-  "ring_id_mm": 17.3081
- },
- "measured": {
-  "vertices": 106191,
-  "cut_share": 1.0,
-  "depth_mm": {
-   "p50": 0.063,
-   "p95": 0.144,
-   "max": 0.15
-  },
-  "raster": {
-   "area_mm2": 12.455,
-   "components": 51,
-   "stroke_width_mm": {
-    "p5": 0.06,
-    "p50": 0.109
-   },
-   "thin_fraction_below_0.25": 0.1877,
-   "web_area_below_0.35_mm2": 1.395,
-   "window_mm": [
-    -4.0,
-    4.0,
-    -1.67,
-    1.82
-   ]
-  }
- },
+ "texture_seconds": 0.2,
+ "changed": false,
  "renders": {
   "before": [
    {
@@ -212,7 +138,7 @@
    {
     "view": "hero",
     "png": "hero.png",
-    "verdict": "catalogue"
+    "verdict": "reject"
    },
    {
     "view": "three_quarter_left",
@@ -222,7 +148,7 @@
    {
     "view": "front",
     "png": "front.png",
-    "verdict": "catalogue"
+    "verdict": "reject"
    },
    {
     "view": "low_hero",
@@ -241,5 +167,5 @@
   "CB22_low_hero.jpg",
   "CB22_low_hero_zoom.jpg"
  ],
- "seconds": 706.6
+ "seconds": 382.5
 }
