@@ -446,12 +446,24 @@ def _fail_points(rep) -> list:
     return pts
 
 
+def _release():
+    """Return freed memory to the OS between whole-piece rebuilds: the boolean and decimate passes leave glibc
+    arenas several GB large, and CB09's guard round (a 557 k-face lotus, ~500 seats) ran out of 15 GB."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:  # not glibc
+        pass
+
+
 def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back, near=2.5,
-                       before=None, exit_ok=None, bore=None, rounds: int = 2):
+                       before=None, exit_ok=None, bore=None, rounds: int = 2, chips: int = 0):
     """The seats must not add a casting defect. While a castability sub-check FAILs on the seated piece but not
     on the AI form (up to `rounds` times): every pavé field with a stone or a drain within `near` mm of a fail
     location is rebuilt with the back kept closed for those stones only (no cavity or drain there; the skin
-    stays). Returns the castability report of the input, or None if nothing changed."""
+    stays). Returns (the castability report of the input or None if nothing changed, the metal, its chips)."""
     import castability as C
     kind = "ring" if spec is not None and spec.piece.category == "ring" else None
     if before is None:
@@ -459,6 +471,7 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
     changed, pts_all = False, []
     for _ in range(rounds):
         after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
+        _release()
         new_fail = [k for k, c in (after.get("checks") or {}).items()
                     if c.get("verdict") == "fail" and (before.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
         pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail}})
@@ -486,8 +499,10 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
                 hit = changed = True
         if not hit:
             break
-        metal, _chips = sp.apply(mesh, settings)
-    return before if changed else None
+        metal = None
+        _release()
+        metal, chips = sp.apply(mesh, settings)
+    return (before if changed else None), metal, chips
 
 
 def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
@@ -559,10 +574,10 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         metal, chips = sp.apply(mesh, settings)
     cast = None
     if guard and settings:
-        cast = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back,
-                                  before=cast_before, exit_ok=exit_ok, bore=bore)
-        if cast is not None:
-            metal, chips = sp.apply(mesh, settings)
+        _release()
+        cast, metal, chips = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
+                                                closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
+                                                chips=chips)
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
