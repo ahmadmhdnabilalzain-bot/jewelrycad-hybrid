@@ -276,8 +276,9 @@ def run(cid, data, out):
         # the pavé and the centre go on the chosen build only
         ring, res['head'], res['fuse'] = build(v, stones=True, scale=x)
     res['chosen'] = v
-    seats.manifold_to_trimesh(seats.trimesh_to_manifold(ring)).export(out / f'{cid}_regen_raw.stl')
-    res['regen_raw'] = cast(out / f'{cid}_regen_raw.stl', rd['kind'])
+    raw = seats.trimesh_to_manifold(ring)
+    seats.manifold_to_trimesh(raw).export(out / f'{cid}_regen_raw.stl')
+    res['regen_raw'] = cast(out / f'{cid}_regen_raw.stl', rd['kind'], solid=raw)
     # then #115's gauge chain, as on every lattice piece: the AI shank's thin spots and any sliver where a bar
     # or blade meets the rim at a shallow angle are raised to their class
     # the main body only: booleans on a multi-million-triangle AI mesh leave zero-volume shells, which
