@@ -52,6 +52,8 @@ OUTLINE_POWER = {"round": 2.0, "oval": 2.0, "cushion": 3.5, "princess": 8.0, "as
                  "radiant": 6.0}
 SKETCH_MIN_SHARE = 0.6  # the sketch's stone layout is used when it shows at least this share of the reading's count
 SKETCH_PULL = 0.5       # how far a designer slot moves toward the sketch's matched stone
+SKETCH_MISFIT = 0.6     # sketch stones whose best layout fit is off by more than this x stone width are ignored
+ENVELOPE_ASPECT = 1.25  # a sketch head this much longer across (X) than along (Y) lays a cluster across
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -601,9 +603,28 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
         # the sketch's layout in head-local (u = X, v = Y), divided by its consensus scale
         sk = [s for s in (fit.stones if fit else []) if s.group == i]
         share = len(sk) / max(1, g.count)
-        if sk and share >= SKETCH_MIN_SHARE:
-            P = np.array([[s.position[0], s.position[1]] for s in sk]) / k_scale
-            slots, cost, ang = align(slots, P)
+        env = None
+        if fit is not None and fit.head.width_y_mm > 0:
+            env = fit.head.width_x_mm / fit.head.width_y_mm
+        aligned, P, tried = None, None, []
+        geo = [s for s in sk if s.source != "photo"]  # stones the mesh itself shows (domes, plates, their mirrors)
+        for cand, label in ((geo, "mesh"), (sk, "mesh + photo")):
+            if not cand or len(cand) / max(1, g.count) < SKETCH_MIN_SHARE or (tried and len(cand) == tried[-1][0]):
+                continue
+            Pc = np.array([[s.position[0], s.position[1]] for s in cand]) / k_scale
+            al = align(slots, Pc)
+            tried.append((len(cand), label, al[1]))
+            if al[1] <= SKETCH_MISFIT * W:  # the sketch's stones are a cluster a designer would draw
+                aligned, P, sk = al, Pc, cand
+                break
+        if aligned is None and tried:
+            how += "; the sketch's stones misfit any " + f"{g.count}-stone layout (" + ", ".join(
+                f"{n} {lab}: {m:.1f} mm" for n, lab, m in tried) + "): not used"
+        if aligned is None and env is not None and (env > ENVELOPE_ASPECT) == (np.ptp(slots[:, 1]) > np.ptp(slots[:, 0])):
+            slots = slots[:, ::-1].copy()  # lay the cluster along the sketch head's long axis
+            how += f"; laid along the sketch head's long axis (envelope {fit.head.width_x_mm:.1f} x {fit.head.width_y_mm:.1f})"
+        if aligned is not None:
+            slots, cost, ang = aligned
             pairs = _match(slots, P)
             for a, b in pairs:
                 slots[a] = (1 - SKETCH_PULL) * slots[a] + SKETCH_PULL * P[b]
