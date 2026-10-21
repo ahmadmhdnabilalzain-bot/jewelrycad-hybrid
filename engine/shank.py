@@ -1294,7 +1294,12 @@ def nominal_scale_id(target_id_mm, widths_deg=(), ref_id_mm=REF_ID_MM, relief_ma
     """The finger-hole ID to scale an AI piece to before the shank is resized to target_id_mm: as close to the
     reference size as the relief allows (<= relief_max_mm). relief_fn (figure_relief_fn of the actual piece) gives
     the relief its sectors would really get; without it, the worst case of the widest rigid sector (sector_relief:
-    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself."""
+    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself.
+    Never above the order: a figure scaled up past it gains hot-spot masses for nothing (CB09 at US 5, scaled to
+    16.57 for a 15.69 order, failed castability flow with 24 feeders where scaled to the order it warns), so an
+    order at or below the reference keeps the whole piece at the order."""
+    if target_id_mm <= ref_id_mm:
+        return float(target_id_mm)
     w = max(widths_deg, default=0.0)
 
     def rel(s):
