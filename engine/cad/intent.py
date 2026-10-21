@@ -50,6 +50,8 @@ LENGTH_RATIO = {"oval": 1.4, "pear": 1.6, "marquise": 2.0, "emerald": 1.4, "cush
                 "baguette": 2.5}
 OUTLINE_POWER = {"round": 2.0, "oval": 2.0, "cushion": 3.5, "princess": 8.0, "asscher": 8.0, "emerald": 8.0,
                  "radiant": 6.0}
+SOLITAIRE_STONE_MM = 5.0  # a centre this wide is solitaire-class: its shank is the classic one
+SOLITAIRE_T = (1.7, 2.1)  # CONV §2 classic/solitaire shank bottom T
 SKETCH_MIN_SHARE = 0.6  # the sketch's stone layout is used when it shows at least this share of the reading's count
 SKETCH_PULL = 0.5       # how far a designer slot moves toward the sketch's matched stone
 SKETCH_MISFIT = 0.6     # sketch stones whose best layout fit is off by more than this x stone width are ignored
@@ -371,6 +373,21 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     t = scale(cur["t_rel"], tb, tt)
     floor = float(rec.construction["floors"].value["shank"]) if "floors" in rec.construction else 1.0
     t = [max(floor, v) for v in t]
+    main = spec.main_stone()
+    centre_w = None
+    if main is not None and main.role == "centre" and main.arrangement == "single":
+        centre_w = float(rec.stones[spec.stones.index(main)]["size"]["width"])
+    if centre_w and centre_w >= SOLITAIRE_STONE_MM and tb < SOLITAIRE_T[0]:
+        # the pave-shank 0.95-1.2 comes from fashion rings with tiny heads (B_rosegold C12); a solitaire-class
+        # centre needs the classic shank's stiffness under it (CONV §2 classic/solitaire bottom T 1.7-2.1)
+        k_ = SOLITAIRE_T[0] / tb
+        t = [v * k_ for v in t]
+        tb, tt = tb * k_, tt * k_
+        dec_t = Decision(round(tb, 3), "designer", f"a {centre_w:.1f} mm centre on a {S['thickness_bottom'].value} mm "
+                         f"pave band would flex: bottom T raised to {SOLITAIRE_T[0]} (classic/solitaire 1.7-2.1)",
+                         "analysis/CONVENTIONS.md §2", designer=list(SOLITAIRE_T))
+    else:
+        dec_t = None
     dec = {
         "bottom_section": Decision(f"{wb:.2f} W x {tb:.2f} T", "designer", S["width_bottom"].rule + "; " +
                                    S["thickness_bottom"].rule, S["width_bottom"].source,
@@ -381,6 +398,8 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
                           f"'{archetype}' archetype", cur["source"]),
         "edge_round": Decision(float(S["edge_round"]), "designer", S["edge_round"].rule, S["edge_round"].source),
     }
+    if dec_t is not None:
+        dec["bottom_t"] = dec_t
     path = {"theta": ANGLES, "w": [round(v, 3) for v in w], "t": [round(v, 3) for v in t],
             "y": [0.0] * len(ANGLES), "r_in": [r0] * len(ANGLES), "mirror": True}
     elements, joints = [], []
@@ -410,7 +429,7 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     dec["arms"] = Decision(arms_n, by, why, f"grammar.yaml shanks.{style}", photo=said or style, sketch=sk_arms)
     if arms_n == 1:
         elements.append(Element("shank", "shank", style, "shanks",
-                                params={**rec.shank_kwargs(), "style": style, "profile": sh.profile if sh else None},
+                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "profile": sh.profile if sh else None},
                                 path=path, surface=_surface("shank", S), hidden=hidden, decisions=dec))
     else:
         # the wires share the bottom band below the fork and part toward the head
@@ -418,7 +437,7 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
         aw = max(floor, float(tmpl.get("arm_w_over_bottom_w", 0.55)) * wb)
         fork_at = fork if fork is not None else 70.0
         elements.append(Element("shank", "shank", style, "shanks",
-                                params={**rec.shank_kwargs(), "style": style, "arms": arms_n, "fork_deg": fork_at,
+                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "arms": arms_n, "fork_deg": fork_at,
                                         "profile": sh.profile if sh else None},
                                 path=path, surface=_surface("shank", S), hidden=hidden, decisions=dec))
         for i in range(arms_n):
@@ -681,8 +700,8 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
         top = hp_["top_id"] * id_mm
         footprint = (hp_["x_id"] * id_mm, hp_["y_id"] * id_mm)
         outline = None
-        if fit is not None and fit.silhouettes.get("top", {}).get("outline"):
-            o = np.asarray(fit.silhouettes["top"]["outline"], float) / k_scale
+        if fit is not None and fit.silhouettes.get("head_top", {}).get("outline"):
+            o = np.asarray(fit.silhouettes["head_top"]["outline"], float) / k_scale
             outline = np.round(o, 3).tolist()
         motif = ", ".join(spec.motifs) or "openwork"
         elements.append(Element("motif", "ornament" if hs != "head.figurative" else "figure",
@@ -753,7 +772,7 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
     return out
 
 
-def motif_stones(spec, rec, bandinfo, elements, report, used) -> tuple[list, list]:
+def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None) -> tuple[list, list]:
     """Small motifs of stones on the band (W1's five-petal flowers: 5 petals + a centre, shared beads) and outline
     pave on an openwork motif."""
     out, extra = [], []
@@ -798,7 +817,12 @@ def motif_stones(spec, rec, bandinfo, elements, report, used) -> tuple[list, lis
             top = motif.params["top_above_finger"] if motif else 2.0
             if o is None or len(o) < 4:  # no sketch: one wing-sized lobe on +X (0.22 x 0.18 ID semi-axes)
                 o = _outline("oval", 0.22 * 2 * r0, 0.18 * 2 * r0, 400) + [0.24 * 2 * r0, 0.0]
-            # one wing: the +X part of the outline (H3 reading: "one wing outlined with micro-pave")
+            # one wing (H3 reading: "one wing outlined with micro-pave"): the side where the sketch shows the stones
+            side = 1.0
+            if fit is not None:
+                xs = [s_.position[0] for s_ in fit.stones if s_.group == i]
+                side = -1.0 if xs and float(np.mean(xs)) < 0 else 1.0
+            o = o * [side, 1.0]
             on = o[:, 0] > 0.3 * float(np.max(o[:, 0]))
             closed = bool(on.all())
             if not closed:  # start the loop where the wing ends, so the wing's run is one piece
@@ -821,13 +845,13 @@ def motif_stones(spec, rec, bandinfo, elements, report, used) -> tuple[list, lis
                     picks.append(j)
             n = len(picks)
             for x, y in xy[picks]:
-                x, y = float(x), float(y)
+                x, y = float(x) * side, float(y)
                 z = r0 + top - 0.15 * d
                 out.append(StoneIntent(g.shape, (round(d, 3),), (round(x, 4), round(y, 4), round(z, 4)), (0, 0, 1), "pave",
                                        "motif", i))
             used.add(i)
             report.append({"element": f"stones[{i}] outline", "photo": f"{g.count} x {g.shape} on the outline",
-                           "sketch": "the top silhouette's +X wing" if motif and motif.params.get("outline_top") else
+                           "sketch": f"the head's top silhouette, {'+' if side > 0 else '-'}X wing" if motif and motif.params.get("outline_top") else
                            "no sketch: a wing-sized lobe", "intent": f"{n} x {d:.2f} at pitch {pitch:.2f} along a "
                            f"{cum[-1]:.1f} mm outline" + (f" ({g.count - n} fewer than read: the outline is full)"
                                                            if n < g.count else ""),
@@ -925,7 +949,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     used = {s.group for s in hst}
     stones = list(hst)
     stones += band_stones(spec, rec, binfo, hinfo, els, report, used)
-    ms, extra = motif_stones(spec, rec, binfo, els, report, used)
+    ms, extra = motif_stones(spec, rec, binfo, els, report, used, fit)
     stones += ms
     els += extra
     els += ornaments(spec, binfo, els, jts, report)

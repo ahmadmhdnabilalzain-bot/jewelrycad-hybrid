@@ -88,6 +88,8 @@ assert it.expect["head_top"] > c.size_mm[0] * I.PAVILION["round"]  # the culet c
 el = it.element("centre_setting")
 assert el.template == "head.bezel" and "height" in el.decisions and el.decisions["height"].source
 assert it.element("under_gallery").role == "gallery"
+assert it.expect["bottom_t"] >= 1.7 and it.element("shank").decisions["bottom_t"].by == "designer"  # CONV §2 classic
+assert it.element("shank").params["thickness_bottom"] == it.expect["bottom_t"]
 
 # 2. a counted halo that does not fit at the read melee size: the count stays, the melee shrinks
 s2 = spec(stones=[

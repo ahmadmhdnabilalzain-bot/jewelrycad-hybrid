@@ -37,6 +37,7 @@ SAMPLE_SPACING_MM = 0.08  # surface sample spacing for the profile and the stone
 MAX_SAMPLES = 400_000
 FLAT_DOT = 0.985         # normals of two samples of one flat patch (a melted table) agree this well
 FLAT_SHARE = 0.92        # share of a sample's coplanar neighbours (within rho) that must agree: flat
+NEIGHBOURS_SPACING = 6.0   # samples across a flatness radius (bounds the pair count)
 PLANE_TOL = 0.05         # mm off a sample's tangent plane that still counts as its own sheet
 LINK_DOT = 0.97          # neighbouring flat samples join one patch when their normals agree this well
 PATCH_FILL = (0.55, 1.35)  # patch area / its fitted ellipse: a stone outline is a filled oval
@@ -367,6 +368,10 @@ def _flat_patches(pts, nrm, rho, area_per_pt, region):
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
     idx = np.flatnonzero(region)
+    want = area_per_pt / (rho / NEIGHBOURS_SPACING) ** 2  # keep about NEIGHBOURS_SPACING samples across rho
+    if want < 1.0:  # a large stone's rho over a dense cloud: thin it, or the pair list runs out of memory
+        idx = np.random.default_rng(0).choice(idx, size=max(1, int(len(idx) * want)), replace=False)
+        area_per_pt /= want
     if len(idx) < 50:
         return []
     P, N = pts[idx], nrm[idx]
@@ -541,8 +546,11 @@ def assign(cands: list[StoneFit], exp: list[dict]) -> float:
     def fit_at(c, k):
         L, W = (c.size_mm * 2)[:2] if len(c.size_mm) == 1 else c.size_mm
         return max(((c.score * _size_score(L / k, W / k, e), e) for e in exp), key=lambda x: x[0])
-    ks = {1.0} | {round(float(np.clip(min(c.size_mm) / e["w"], *SCALE_RANGE)), 3) for c in cands for e in exp}
-    k = max(sorted(ks), key=lambda k: math.exp(-(math.log(k) / SCALE_PRIOR) ** 2) * sum(fit_at(c, k)[0] for c in cands))
+    # the scale is the mesh's own (domes, plates): photo blobs are foreshortened and noisy, they only follow it
+    voters = [c for c in cands if c.source != "photo"]
+    voters = voters if len(voters) >= 3 else cands
+    ks = {1.0} | {round(float(np.clip(min(c.size_mm) / e["w"], *SCALE_RANGE)), 3) for c in voters for e in exp}
+    k = max(sorted(ks), key=lambda k: math.exp(-(math.log(k) / SCALE_PRIOR) ** 2) * sum(fit_at(c, k)[0] for c in voters))
     for c in cands:
         sc, e = fit_at(c, k)
         L, W = c.size_mm if len(c.size_mm) == 2 else c.size_mm * 2
@@ -677,6 +685,10 @@ def fit(ref, use_photo: bool = True, seed: int = 0) -> Fit:
     prof = profile(pts, id_mm)
     head = head_sector(prof, pts)
     sil = {k: silhouette(pts, list(ax)) for k, ax in VIEWS.items()}
+    th, r, _ = polar(pts)
+    above = (r > prof.r0 + 1.2 * head.bottom_t_mm) & (th <= max(head.left_deg, 10)) & (th >= -max(head.right_deg, 10))
+    if above.sum() > 200:  # the head alone from above (a motif's outline), without the band under it
+        sil["head_top"] = silhouette(pts[above], [0, 1])
     sym = {"x": round(mirror_score(pts, 0, id_mm), 3), "y": round(mirror_score(pts, 1, id_mm), 3)}
     exp = expected_stones(ref.spec, id_mm) if ref.spec is not None else []
     WHY.clear()
