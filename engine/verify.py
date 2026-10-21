@@ -342,8 +342,9 @@ def check_stone_seats(v: JobView, **_):
         if bool(got['cast_in_place']) != bool(want['cast_in_place']):
             problems.append(f"{r.get('role')} {cut}: cast-in-place {got['cast_in_place']} vs policy "
                             f"{want['cast_in_place']}")
-        if 'cut at' in str(r.get('seat', '')) and cut != 'round':
-            problems.append(f"{r.get('role')}: a seat was cut for a fancy {cut} (setter-only)")
+        # A cut seat is right for every cut, fancies included (#81): the AI models the stone as metal, so
+        # job.step_seats cuts the stone body out of the head; setter-set stones get that nominal seat and the setter
+        # cuts the bearing into it. The holder and the cast-in-place mode are what the policy decides (above).
     data = {'stone_type': st, 'stones': checked}
     if seats.get('verdict') == FAIL:
         problems.append('the seated mesh is not watertight')
