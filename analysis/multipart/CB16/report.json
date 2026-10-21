@@ -61,6 +61,13 @@
   "volume_before": 4620.2,
   "volume_after": 1913.3
  },
+ "face_grid": {
+  "box_mm": [
+   20.0,
+   20.06
+  ],
+  "px_per_mm": 20.94
+ },
  "face": [
   {
    "id": "eye L",
@@ -395,5 +402,5 @@
  },
  "silhouette_iou": 0.628,
  "part_types": 6,
- "seconds": 198.3
+ "seconds": 280.1
 }
