@@ -1,5 +1,5 @@
 {
- "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis. Rubric v3 (#78): CB13 carries the legibility gate from its recorded reason; the other 11 carry no gate (no lettering or emblem the reason calls unreadable).",
+ "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis. Rubric v3 (#78): CB13 carries the legibility gate from its recorded reason; the other 11 carry no gate (no lettering or emblem the reason calls unreadable). Keys '<id>+<region>' judge the form an escalation's regions step delivered (verify.judgment_key, #146/#237).",
  "judgments": {
   "CB01": {
    "piece_type": 4,
@@ -196,6 +196,22 @@
     "wire texture faint"
    ],
    "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB01+surface_pave": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "The delivered form after the regions step (#136, engine b7241a5+): pav\u00e9 with real seats, beads and through-holes over the head top and down the back (179 seat pits against 140 read), emerald marquise eye bezels on both sides and the onyx nose bezel cut (job.step_inlays), the bypass shank and polished terminal plain, as in the photo. Still short: the muzzle front and cheeks stay unpaved Tripo texture (the photo paves the whole face), the head modelling stays soft, and the eyes are marquise cups without the photo's polished eyelid rims.",
+   "failure_modes": [
+    "muzzle front unpaved (nose keep-out and face tiles)",
+    "head modelling softened",
+    "eye bezels lack the eyelid rims"
+   ],
+   "judge": "claude-session builder-c (#136, job renders + export previews with gems, 2026-10-21)"
   }
  }
 }
