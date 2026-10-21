@@ -147,8 +147,8 @@ def _union(shapes):
     if not shapes:
         raise ValueError("nothing to union")
     out = shapes[0]
-    if len(shapes) > 1:
-        out = out.fuse(*shapes[1:], glue=False).clean()
+    if len(shapes) > 1:   # a small fuzzy tolerance: tangent contacts (a scroll touching its frame) fuse cleanly
+        out = out.fuse(*shapes[1:], glue=False, tol=1e-4).clean()
     return out
 
 
@@ -245,9 +245,11 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     P = resample(path, pitch / 6, closed)
     T, N, B = frames(P, closed, up)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    twists = None
     if closed:   # a whole number of twists, so the section meets itself
         L = s[-1] + np.linalg.norm(P[0] - P[-1])
-        pitch = L / max(1, round(L / pitch))
+        twists = max(1, round(L / pitch))
+        pitch = L / twists
     secs = []
     for i in range(len(P)):
         a = 2 * math.pi * s[i] / pitch
@@ -260,7 +262,8 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     shape = cq.Solid.makeLoft(secs, ruled=False)
     # an open rope ends flat, as a cut rope does (balls fused onto the lofted end caps make an invalid solid)
     return _part(name, _solid(shape), strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
-                 overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi)
+                 overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi,
+                 twists=twists)
 
 
 def _square(c, n1, n2, a: float, ang: float) -> cq.Wire:
@@ -434,7 +437,7 @@ def filigree_panel(outline, frame_d: float = GAUGE["outline"], infill_d: float =
     from shapely.geometry import Point, Polygon
     O = _pts(outline)[:, :2]
     poly = Polygon(O)
-    inner = poly.buffer(-(frame_d / 2 + infill_d / 2))
+    inner = poly.buffer(-frame_d / 2)        # the scrolls' outer turns run into the frame's wire: joined, not tangent
     if inner.is_empty:
         raise ValueError("the outline is too small for a frame and infill")
     r0 = scroll_r or max(1.0, min(2.0, 0.22 * math.sqrt(inner.area)))
@@ -447,7 +450,7 @@ def filigree_panel(outline, frame_d: float = GAUGE["outline"], infill_d: float =
             c = Point(x, y)
             if not inner.buffer(-r0 + infill_d).contains(c):
                 continue
-            P, _ = scroll_curve(r0 + infill_d / 2, infill_d)       # the outer turn reaches its neighbours
+            P, _ = scroll_curve(r0 + infill_d, infill_d)           # the outer turn overlaps its neighbours by a wire Ø
             ang = (placed * 2.399963) % (2 * math.pi)               # golden-angle turns: no visible repeat
             R = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
             shapes.append(wire(P @ R.T + [x, y, 0], infill_d, step=0.08).shape)
