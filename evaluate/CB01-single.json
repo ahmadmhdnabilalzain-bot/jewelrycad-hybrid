@@ -311,15 +311,15 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.573,
-     "p50_mm": 1.849,
-     "area_below_fail_mm2": 0.8,
+     "p5_mm": 0.586,
+     "p50_mm": 1.845,
+     "area_below_fail_mm2": 0.96,
      "tips_below_fail": 2
     },
     "flow": {
-     "n_porosity_risk": 4,
+     "n_porosity_risk": 5,
      "n_severe": 0,
-     "n_suggested_sprues": 7
+     "n_suggested_sprues": 8
     },
     "print": {
      "reasons": [
@@ -337,5 +337,5 @@
    }
   }
  },
- "seconds": 73.2
+ "seconds": 79.7
 }

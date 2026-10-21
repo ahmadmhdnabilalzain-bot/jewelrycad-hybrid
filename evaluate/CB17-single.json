@@ -153,6 +153,55 @@
    "compact": 0.974
   },
   {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 514,
+   "compact": 0.932
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 556,
+   "compact": 0.949
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 588,
+   "compact": 0.621
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 112,
+   "compact": 0.637
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 105,
+   "compact": 0.77
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 2156,
+   "compact": 0.951
+  },
+  {
+   "kind": "inlay",
+   "colour": "red",
+   "role": "",
+   "area_px": 2479,
+   "compact": 0.964
+  },
+  {
    "kind": "stone",
    "colour": "green",
    "role": "eye",
@@ -163,31 +212,113 @@
    "kind": "inlay",
    "colour": "black",
    "role": "",
-   "area_px": 528,
-   "compact": 0.652
+   "area_px": 460,
+   "compact": 0.738
   },
   {
    "kind": "inlay",
    "colour": "black",
    "role": "",
-   "area_px": 684,
-   "compact": 0.699
+   "area_px": 80,
+   "compact": 0.886
   },
   {
    "kind": "inlay",
    "colour": "black",
    "role": "",
-   "area_px": 445,
-   "compact": 0.866
+   "area_px": 1233,
+   "compact": 0.685
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 492,
+   "compact": 0.835
+  },
+  {
+   "kind": "inlay",
+   "colour": "black",
+   "role": "",
+   "area_px": 1907,
+   "compact": 0.94
+  },
+  {
+   "kind": "inlay",
+   "colour": "red",
+   "role": "",
+   "area_px": 1181,
+   "compact": 0.862
+  },
+  {
+   "kind": "inlay",
+   "colour": "red",
+   "role": "",
+   "area_px": 941,
+   "compact": 0.647
   }
  ],
  "inlays": {
+  "copies": [
+   {
+    "copy": 1,
+    "photo_iou": 0.8026,
+    "view": [
+     -7.75,
+     -45.0,
+     -67.5
+    ],
+    "stones": 2,
+    "inlays": {
+     "onyx": {
+      "cells": 2,
+      "area_mm2": 2.048,
+      "volume_mm3": 1.639,
+      "depth": 0.8,
+      "wall": 0.45
+     },
+     "lacquer": {
+      "cells": 1,
+      "area_mm2": 0.814,
+      "volume_mm3": 0.3967,
+      "depth": 0.5,
+      "wall": 0.45
+     }
+    }
+   },
+   {
+    "copy": 2,
+    "photo_iou": 0.7559,
+    "view": [
+     -19.0,
+     -21.5,
+     -82.5
+    ],
+    "stones": 2,
+    "inlays": {
+     "onyx": {
+      "cells": 2,
+      "area_mm2": 2.708,
+      "volume_mm3": 2.152,
+      "depth": 0.8,
+      "wall": 0.45
+     },
+     "lacquer": {
+      "cells": 1,
+      "area_mm2": 1.876,
+      "volume_mm3": 0.9378,
+      "depth": 0.5,
+      "wall": 0.45
+     }
+    }
+   }
+  ],
   "stones": [
    {
     "shape": "pear",
     "size": [
-     0.9,
-     0.6
+     1.8,
+     1.6
     ],
     "setting": "bezel",
     "cast_in_place": false,
@@ -199,83 +330,271 @@
      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
     ],
-    "seat_z": 0.16805,
+    "seat_z": 0.11480000000000001,
     "wall": 0.517,
-    "inside": 0.032,
-    "hole_d": 0.4,
+    "inside": 0.085,
+    "hole_d": 0.72,
     "role": "eye",
     "colour": "green",
     "measured": [
-     0.936,
-     0.643
+     1.822,
+     1.558
     ],
     "centre": [
-     4.81,
-     -10.172,
-     6.42
+     -7.49,
+     8.371,
+     0.964
     ],
-    "lump": 0.318
+    "lump": 0.516,
+    "copy": 1
+   },
+   {
+    "shape": "pear",
+    "size": [
+     1.8,
+     1.6
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "mirror",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": 0.11480000000000001,
+    "wall": 0.517,
+    "inside": 0.085,
+    "hole_d": 0.72,
+    "role": "eye",
+    "colour": "green",
+    "measured": [
+     1.822,
+     1.558
+    ],
+    "centre": [
+     -10.973,
+     6.861,
+     0.778
+    ],
+    "lump": 0.516,
+    "copy": 1
+   },
+   {
+    "shape": "pear",
+    "size": [
+     1.6,
+     1.6
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "photo",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": 0.11480000000000001,
+    "wall": 0.517,
+    "inside": 0.085,
+    "hole_d": 0.72,
+    "role": "eye",
+    "colour": "green",
+    "measured": [
+     1.631,
+     1.583
+    ],
+    "centre": [
+     -7.649,
+     7.99,
+     7.049
+    ],
+    "lump": 0.321,
+    "copy": 2
+   },
+   {
+    "shape": "pear",
+    "size": [
+     1.8,
+     1.6
+    ],
+    "setting": "bezel",
+    "cast_in_place": false,
+    "stone_type": "emerald",
+    "source": "pair",
+    "notes": [
+     "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+     "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+     "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+     "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+    ],
+    "seat_z": 0.11480000000000001,
+    "wall": 0.517,
+    "inside": 0.085,
+    "hole_d": 0.72,
+    "role": "eye",
+    "colour": "green",
+    "measured": [
+     1.822,
+     1.558
+    ],
+    "centre": [
+     -10.048,
+     6.221,
+     7.072
+    ],
+    "lump": 0.516,
+    "copy": 2
    }
   ],
   "inlays": {
    "onyx": {
-    "cells": 3,
-    "area_mm2": 1.642,
-    "volume_mm3": 1.0218,
+    "cells": 4,
+    "area_mm2": 4.756,
+    "volume_mm3": 3.791,
     "depth": 0.8,
+    "wall": 0.45
+   },
+   "lacquer": {
+    "cells": 2,
+    "area_mm2": 2.69,
+    "volume_mm3": 1.3345,
+    "depth": 0.5,
     "wall": 0.45
    }
   },
   "missing": [
    {
-    "kind": "stone",
-    "role": "eye",
-    "colour": "green",
-    "why": "not on a visible face"
+    "kind": "inlay",
+    "colour": "black",
+    "why": "not on a visible face",
+    "copy": 2
    }
   ],
-  "notes": [],
+  "notes": [
+   "copy 1: black onyx region lies on the red lacquer plaque (70% of it): one plaque, lacquer",
+   "copy 1: eye 1: head mirror plane fitted locally (ball 10.8 mm, error 0.11 mm, 0.24 of a typical plane, 1.9 \u00d7 the sample spacing around the eye)",
+   "copy 1: eye 1: one stone not visible in the photo, mirrored from its partner",
+   "copy 2: black onyx region lies on the red lacquer plaque (69% of it): one plaque, lacquer",
+   "copy 2: eye 1: the head is not bilateral (mirror error 0.10 mm, 0.29 of a typical plane, 3.0 \u00d7 the sample spacing around the eye), far eye not inferred",
+   "copy 2: eye 1: copy 1's head fits this copy's as its mirror image (1.5 \u00d7 the sample spacing; its eye lands 1.09 mm from the seen one)",
+   "copy 2: eye 1: one stone not visible in the photo, borrowed from copy 1"
+  ],
   "chips_dropped": 0,
   "cells": [
    {
     "material": "onyx",
     "depth": 0.8,
     "wall": 0.45,
-    "area_mm2": 0.4832,
+    "area_mm2": 0.3764,
     "keys": 0,
     "region": 0,
     "cell": 0,
-    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 1
    },
    {
     "material": "onyx",
     "depth": 0.8,
     "wall": 0.45,
-    "area_mm2": 0.31200000000000006,
+    "area_mm2": 1.3235999999999999,
+    "keys": 0,
+    "region": 4,
+    "cell": 4,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 1
+   },
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.3488000000000001,
+    "keys": 0,
+    "region": 4,
+    "cell": 4,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 1
+   },
+   {
+    "material": "lacquer",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.4956,
+    "keys": 0,
+    "region": 5,
+    "cell": 5,
+    "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell",
+    "copy": 1
+   },
+   {
+    "material": "lacquer",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 0.31800000000000006,
+    "keys": 0,
+    "region": 5,
+    "cell": 5,
+    "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell",
+    "copy": 1
+   },
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.4164000000000002,
     "keys": 0,
     "region": 1,
     "cell": 1,
-    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 2
    },
    {
     "material": "onyx",
     "depth": 0.8,
     "wall": 0.45,
-    "area_mm2": 0.4128000000000001,
+    "area_mm2": 0.3872,
     "keys": 0,
-    "region": 2,
-    "cell": 2,
-    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+    "region": 1,
+    "cell": 1,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 2
    },
    {
     "material": "onyx",
     "depth": 0.8,
     "wall": 0.45,
-    "area_mm2": 0.4344,
+    "area_mm2": 1.3188000000000002,
     "keys": 0,
     "region": 2,
     "cell": 2,
-    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 2
+   },
+   {
+    "material": "onyx",
+    "depth": 0.8,
+    "wall": 0.45,
+    "area_mm2": 0.5856,
+    "keys": 0,
+    "region": 2,
+    "cell": 2,
+    "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+    "copy": 2
+   },
+   {
+    "material": "lacquer",
+    "depth": 0.5,
+    "wall": 0.45,
+    "area_mm2": 1.8755999999999997,
+    "keys": 0,
+    "region": 4,
+    "cell": 5,
+    "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell",
+    "copy": 2
    }
   ]
  },
@@ -289,13 +608,14 @@
    ]
   ],
   "inlay_materials": {
-   "black": "onyx"
+   "black": "onyx",
+   "red": "lacquer"
   }
  },
  "after": {
-  "photo_iou": 0.3919,
+  "photo_iou": 0.3923,
   "watertight": true,
-  "volume_mm3": 1200.74,
+  "volume_mm3": 1181.31,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -308,19 +628,20 @@
    "summary": {
     "bodies": 2,
     "thickness": {
-     "p5_mm": 0.259,
-     "p50_mm": 1.498,
-     "area_below_fail_mm2": 0.68,
+     "p5_mm": 0.26,
+     "p50_mm": 1.424,
+     "area_below_fail_mm2": 0.67,
      "tips_below_fail": 1
     },
     "flow": {
-     "n_porosity_risk": 17,
+     "n_porosity_risk": 29,
      "n_severe": 0,
-     "n_suggested_sprues": 25
+     "n_suggested_sprues": 38
     },
     "print": {
      "reasons": [
-      "features below 0.20 mm (tips/rims below 0.15 print short)"
+      "features below 0.20 mm (tips/rims below 0.15 print short)",
+      "371 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -329,9 +650,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 18.61
+    "grams_18k_yellow_nominal": 18.31
    }
   }
  },
- "seconds": 51.8
+ "seconds": 115.9
 }

@@ -312,15 +312,15 @@
     "summary": {
      "bodies": 1,
      "thickness": {
-      "p5_mm": 0.573,
-      "p50_mm": 1.849,
-      "area_below_fail_mm2": 0.8,
+      "p5_mm": 0.586,
+      "p50_mm": 1.845,
+      "area_below_fail_mm2": 0.96,
       "tips_below_fail": 2
      },
      "flow": {
-      "n_porosity_risk": 4,
+      "n_porosity_risk": 5,
       "n_severe": 0,
-      "n_suggested_sprues": 7
+      "n_suggested_sprues": 8
      },
      "print": {
       "reasons": [
@@ -338,12 +338,332 @@
     }
    }
   },
-  "seconds": 73.2
+  "seconds": 79.7
  },
  {
   "id": "CB03-single",
-  "error": "ValueError('``target_reduction`` must be between 0 and 1')",
-  "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/tools/inlays_hidden.py\", line 199, in _eval_one\n    return ev.evaluate(job, Path(work))\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/tools/evaluate_inlays_hidden.py\", line 259, in evaluate\n    res = inlays.build(mesh_h, plan, karat=18)\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/engine/inlays.py\", line 1256, in build\n    out, chips = surface_pave.apply(mesh, settings)\n                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/engine/surface_pave.py\", line 941, in apply\n    man = seats.apply_settings(seats.trimesh_to_manifold(metal) if is_tm else metal, settings)\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/engine/seats.py\", line 1322, in apply_settings\n    man, _ = repair.decimate_clean(man, max_faces)\n             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/engine/repair.py\", line 438, in decimate_clean\n    v, f = fast_simplification.simplify(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.int64),\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                        target_reduction=1 - max_faces / len(mesh.faces))\n                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/fast_simplification/utils.py\", line 21, in wrapper\n    return func(*args, **kwargs)\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/fast_simplification/simplify.py\", line 165, in simplify\n    target_count = _check_args(target_reduction, target_count, n_faces)\n  File \"/home/runner/work/jewelrycad-hybrid/jewelrycad-hybrid/.venv/lib/python3.13/site-packages/fast_simplification/simplify.py\", line 27, in _check_args\n    raise ValueError(\"``target_reduction`` must be between 0 and 1\")\nValueError: ``target_reduction`` must be between 0 and 1\n"
+  "cid": "CB03",
+  "route": "single",
+  "category": "ring_figurative",
+  "mesh": "bench-complex-v1 repaired",
+  "view_angle": "three_quarter",
+  "pose": {
+   "view": [
+    327.0,
+    12.75,
+    1.25
+   ],
+   "sil_iou": 0.9317,
+   "photo_iou": 0.9312,
+   "edge": -0.015249646914174624,
+   "alternatives": [
+    {
+     "view": [
+      32.75,
+      -9.0,
+      3.5
+     ],
+     "photo_iou": 0.8958,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      147.25,
+      3.5,
+      -2.0
+     ],
+     "photo_iou": 0.8901,
+     "edge": -1.0
+    },
+    {
+     "view": [
+      327.0,
+      12.75,
+      1.25
+     ],
+     "photo_iou": 0.9312,
+     "edge": -0.0152
+    },
+    {
+     "view": [
+      214.5,
+      -10.0,
+      -3.5
+     ],
+     "photo_iou": 0.9264,
+     "edge": -0.0171
+    }
+   ]
+  },
+  "before": {
+   "photo_iou": 0.9699,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.883,
+      "p50_mm": 1.372,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 2,
+      "n_severe": 0,
+      "n_suggested_sprues": 6
+     },
+     "print": {
+      "reasons": [
+       "4 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 8.9
+    }
+   }
+  },
+  "hidden": {
+   "coverage": {
+    "view_angle": "three_quarter",
+    "pose": {
+     "view": [
+      327.0,
+      12.75,
+      1.25
+     ],
+     "iou": 0.9317,
+     "photo_iou": 0.9312
+    },
+    "parts": {
+     "all": {
+      "visible": 0.184,
+      "foreshortened": 0.011,
+      "hidden": 0.816
+     },
+     "head": {
+      "visible": 0.178,
+      "foreshortened": 0.012,
+      "hidden": 0.822
+     },
+     "shank": {
+      "visible": 0.21,
+      "foreshortened": 0.011,
+      "hidden": 0.79,
+      "arc_seen": 1.0
+     }
+    },
+    "ring": {
+     "id_mm": 14.445,
+     "head_deg": [
+      86.0,
+      86.0
+     ],
+     "hole": "measured",
+     "bottom_thickness": 1.606,
+     "view_vs_head_deg": 76.6
+    }
+   },
+   "inferred": [],
+   "changed": false
+  },
+  "mirror_plane_error_mm": 0.091,
+  "regions": [
+   {
+    "kind": "stone",
+    "colour": "blue",
+    "role": "eye",
+    "area_px": 1685,
+    "compact": 0.634
+   },
+   {
+    "kind": "stone",
+    "colour": "blue",
+    "role": "eye",
+    "area_px": 638,
+    "compact": 0.553
+   },
+   {
+    "kind": "stone",
+    "colour": "black",
+    "role": "accent",
+    "area_px": 570,
+    "compact": 0.628
+   }
+  ],
+  "inlays": {
+   "stones": [
+    {
+     "shape": "round",
+     "size": [
+      0.9,
+      0.9
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "sapphire",
+     "source": "photo",
+     "notes": [
+      "bezel settings are not cast in place (CIP-037/CIP-031): set after casting",
+      "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.14910500000000002,
+     "wall": 0.5,
+     "inside": 0.051,
+     "hole_d": 0.405,
+     "role": "eye",
+     "colour": "blue",
+     "measured": [
+      0.859,
+      0.859
+     ],
+     "centre": [
+      5.373,
+      7.021,
+      1.013
+     ],
+     "lump": 0.386
+    },
+    {
+     "shape": "round",
+     "size": [
+      0.8,
+      0.8
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "sapphire",
+     "source": "photo",
+     "notes": [
+      "bezel settings are not cast in place (CIP-037/CIP-031): set after casting",
+      "Sapphire (natural) pavilion 41.7\u00b0 \u2192 seat cone 48.3\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.15476,
+     "wall": 0.5,
+     "inside": 0.045,
+     "hole_d": 0.4,
+     "role": "eye",
+     "colour": "blue",
+     "measured": [
+      0.606,
+      0.606
+     ],
+     "centre": [
+      5.43,
+      7.23,
+      -0.966
+     ],
+     "lump": 0.227
+    },
+    {
+     "shape": "round",
+     "size": [
+      0.8,
+      0.8
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "onyx",
+     "source": "photo",
+     "notes": [
+      "dyed black chalcedony: the dye does not survive the flask (ENGINEERING); set after casting"
+     ],
+     "seat_z": 0.15476,
+     "wall": 0.5,
+     "inside": 0.045,
+     "hole_d": 0.4,
+     "role": "accent",
+     "colour": "black",
+     "measured": [
+      0.638,
+      0.638
+     ],
+     "centre": [
+      6.966,
+      5.678,
+      -0.064
+     ],
+     "lump": 1.07
+    }
+   ],
+   "inlays": {},
+   "missing": [],
+   "notes": [],
+   "chips_dropped": 0,
+   "cells": []
+  },
+  "expected": {
+   "stone_groups": [
+    [
+     "eye",
+     "round",
+     2,
+     "blue"
+    ],
+    [
+     "accent",
+     "round",
+     1,
+     "black"
+    ]
+   ],
+   "inlay_materials": {}
+  },
+  "after": {
+   "photo_iou": 0.9699,
+   "watertight": true,
+   "volume_mm3": 571.23,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "summary": {
+     "bodies": 1,
+     "thickness": {
+      "p5_mm": 0.863,
+      "p50_mm": 1.358,
+      "area_below_fail_mm2": 0,
+      "tips_below_fail": 0
+     },
+     "flow": {
+      "n_porosity_risk": 1,
+      "n_severe": 0,
+      "n_suggested_sprues": 5
+     },
+     "print": {
+      "reasons": [
+       "397 debris triangles/fragments dropped"
+      ],
+      "islands": 0,
+      "sealed_cavities": 0
+     },
+     "clearance": {
+      "fusing_pairs": 0,
+      "min_gap_mm": null
+     },
+     "grams_18k_yellow_nominal": 8.85
+    }
+   }
+  },
+  "seconds": 109.3
  },
  {
   "id": "CB04-single",
@@ -619,7 +939,7 @@
     }
    }
   },
-  "seconds": 62.1
+  "seconds": 93.5
  },
  {
   "id": "CB05-fused",
@@ -1015,26 +1335,62 @@
       4.427
      ],
      "lump": 0.306
+    },
+    {
+     "shape": "round",
+     "size": [
+      1.0,
+      1.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "mirror",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.14345000000000002,
+     "wall": 0.517,
+     "inside": 0.057,
+     "hole_d": 0.45,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      0.991,
+      0.991
+     ],
+     "centre": [
+      -3.046,
+      5.903,
+      4.398
+     ],
+     "lump": 0.306
     }
    ],
    "inlays": {
     "enamel": {
-     "cells": 16,
-     "area_mm2": 16.132,
-     "volume_mm3": 7.8972,
+     "cells": 10,
+     "area_mm2": 7.494,
+     "volume_mm3": 3.7336,
      "depth": 0.5,
      "wall": 0.45
     }
    },
    "missing": [],
-   "notes": [],
-   "chips_dropped": 2,
+   "notes": [
+    "eye 2: head mirror plane fitted locally (ball 6.0 mm, error 0.05 mm, 0.12 of a typical plane, 1.1 \u00d7 the sample spacing around the eye)",
+    "eye 2: one stone not visible in the photo, mirrored from its partner"
+   ],
+   "chips_dropped": 1,
    "cells": [
     {
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4704,
+     "area_mm2": 0.5976,
      "keys": 0,
      "region": 5,
      "cell": 5,
@@ -1044,67 +1400,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.6716000000000001,
-     "keys": 0,
-     "region": 5,
-     "cell": 5,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.38160000000000005,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.42960000000000004,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.43,
-     "keys": 0,
-     "region": 6,
-     "cell": 7,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3436,
-     "keys": 0,
-     "region": 6,
-     "cell": 7,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.30600000000000005,
-     "keys": 0,
-     "region": 7,
-     "cell": 9,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 1.232,
+     "area_mm2": 0.39280000000000004,
      "keys": 0,
      "region": 8,
      "cell": 10,
@@ -1114,7 +1410,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 1.0460000000000003,
+     "area_mm2": 0.9828000000000001,
      "keys": 0,
      "region": 8,
      "cell": 10,
@@ -1124,7 +1420,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4296,
+     "area_mm2": 0.9456000000000001,
      "keys": 0,
      "region": 10,
      "cell": 12,
@@ -1134,27 +1430,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4424,
-     "keys": 0,
-     "region": 10,
-     "cell": 12,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.9744000000000002,
-     "keys": 0,
-     "region": 10,
-     "cell": 12,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.35200000000000004,
+     "area_mm2": 0.53,
      "keys": 0,
      "region": 11,
      "cell": 13,
@@ -1164,67 +1440,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.404,
-     "keys": 0,
-     "region": 11,
-     "cell": 13,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.7192,
-     "keys": 0,
-     "region": 11,
-     "cell": 13,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.43840000000000007,
-     "keys": 0,
-     "region": 12,
-     "cell": 14,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3056,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3496,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.352,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.8860000000000001,
+     "area_mm2": 0.6176000000000001,
      "keys": 0,
      "region": 13,
      "cell": 16,
@@ -1234,17 +1450,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.43240000000000006,
-     "keys": 0,
-     "region": 14,
-     "cell": 18,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.346,
+     "area_mm2": 0.3032,
      "keys": 0,
      "region": 14,
      "cell": 18,
@@ -1264,7 +1470,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.518,
+     "area_mm2": 0.3852,
      "keys": 0,
      "region": 17,
      "cell": 21,
@@ -1274,7 +1480,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.8988,
+     "area_mm2": 0.8124,
      "keys": 0,
      "region": 17,
      "cell": 21,
@@ -1284,7 +1490,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 1.1016000000000001,
+     "area_mm2": 0.9008000000000003,
      "keys": 0,
      "region": 18,
      "cell": 22,
@@ -1294,27 +1500,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.31120000000000003,
-     "keys": 0,
-     "region": 20,
-     "cell": 24,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3056,
-     "keys": 0,
-     "region": 20,
-     "cell": 24,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5748000000000001,
+     "area_mm2": 0.3436,
      "keys": 0,
      "region": 23,
      "cell": 27,
@@ -1347,35 +1533,34 @@
    }
   },
   "after": {
-   "photo_iou": 0.9452,
+   "photo_iou": 0.9453,
    "watertight": true,
-   "volume_mm3": 1082.13,
+   "volume_mm3": 1090.89,
    "castability": {
     "verdict": "warn",
     "checks": {
      "thickness": "warn",
      "flow": "warn",
-     "print": "warn",
+     "print": "pass",
      "clearance": "pass",
      "weight": "pass"
     },
     "summary": {
      "bodies": 1,
      "thickness": {
-      "p5_mm": 0.407,
-      "p50_mm": 1.84,
+      "p5_mm": 0.41,
+      "p50_mm": 2.039,
       "area_below_fail_mm2": 0,
       "tips_below_fail": 0
      },
      "flow": {
-      "n_porosity_risk": 12,
+      "n_porosity_risk": 13,
       "n_severe": 0,
-      "n_suggested_sprues": 15
+      "n_suggested_sprues": 16
      },
      "print": {
       "reasons": [
-       "features below 0.20 mm (tips/rims below 0.15 print short)",
-       "91 debris triangles/fragments dropped"
+       "156 debris triangles/fragments dropped"
       ],
       "islands": 0,
       "sealed_cavities": 0
@@ -1384,11 +1569,11 @@
       "fusing_pairs": 0,
       "min_gap_mm": null
      },
-     "grams_18k_yellow_nominal": 16.77
+     "grams_18k_yellow_nominal": 16.91
     }
    }
   },
-  "seconds": 82.3
+  "seconds": 107.8
  },
  {
   "id": "CB05-multiview",
@@ -1765,82 +1950,24 @@
    ],
    "inlays": {
     "enamel": {
-     "cells": 19,
-     "area_mm2": 24.896,
-     "volume_mm3": 11.7293,
+     "cells": 9,
+     "area_mm2": 11.969,
+     "volume_mm3": 5.893,
      "depth": 0.5,
      "wall": 0.45
     }
    },
    "missing": [],
-   "notes": [],
-   "chips_dropped": 8,
+   "notes": [
+    "eye 2: the head is not bilateral (mirror error 0.15 mm, 0.33 of a typical plane, 5.8 \u00d7 the sample spacing around the eye), far eye not inferred"
+   ],
+   "chips_dropped": 3,
    "cells": [
     {
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.5824000000000001,
-     "keys": 0,
-     "region": 0,
-     "cell": 0,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.6324000000000001,
-     "keys": 0,
-     "region": 2,
-     "cell": 3,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.6400000000000001,
-     "keys": 0,
-     "region": 2,
-     "cell": 3,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.6172000000000001,
-     "keys": 0,
-     "region": 2,
-     "cell": 3,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.6984,
-     "keys": 0,
-     "region": 2,
-     "cell": 3,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3344,
-     "keys": 0,
-     "region": 3,
-     "cell": 4,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 1.184,
+     "area_mm2": 1.0624,
      "keys": 0,
      "region": 4,
      "cell": 5,
@@ -1850,37 +1977,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.6332000000000001,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5672,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5416000000000001,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.9455999999999999,
+     "area_mm2": 0.744,
      "keys": 0,
      "region": 6,
      "cell": 8,
@@ -1890,7 +1987,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.3836000000000001,
+     "area_mm2": 0.3168000000000001,
      "keys": 0,
      "region": 7,
      "cell": 9,
@@ -1900,37 +1997,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.3684,
-     "keys": 0,
-     "region": 7,
-     "cell": 9,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.4296000000000001,
-     "keys": 0,
-     "region": 7,
-     "cell": 9,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3916,
-     "keys": 0,
-     "region": 7,
-     "cell": 9,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 1.0452000000000001,
+     "area_mm2": 1.0372000000000003,
      "keys": 0,
      "region": 8,
      "cell": 10,
@@ -1940,7 +2007,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 1.2047999999999999,
+     "area_mm2": 1.1616000000000002,
      "keys": 0,
      "region": 8,
      "cell": 10,
@@ -1950,7 +2017,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4592000000000001,
+     "area_mm2": 0.4240000000000001,
      "keys": 0,
      "region": 10,
      "cell": 12,
@@ -1960,7 +2027,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.5200000000000001,
+     "area_mm2": 0.4864,
      "keys": 0,
      "region": 10,
      "cell": 12,
@@ -1970,7 +2037,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.9876,
+     "area_mm2": 0.8724000000000001,
      "keys": 0,
      "region": 10,
      "cell": 12,
@@ -1990,7 +2057,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4264,
+     "area_mm2": 0.4128,
      "keys": 0,
      "region": 10,
      "cell": 12,
@@ -2000,7 +2067,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 1.0748000000000002,
+     "area_mm2": 1.0712000000000004,
      "keys": 0,
      "region": 11,
      "cell": 13,
@@ -2010,7 +2077,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.9224000000000001,
+     "area_mm2": 0.8880000000000002,
      "keys": 0,
      "region": 11,
      "cell": 13,
@@ -2020,7 +2087,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.8127999999999999,
+     "area_mm2": 0.7943999999999999,
      "keys": 0,
      "region": 11,
      "cell": 13,
@@ -2030,7 +2097,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.7295999999999999,
+     "area_mm2": 0.7256,
      "keys": 0,
      "region": 11,
      "cell": 13,
@@ -2040,57 +2107,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4516,
-     "keys": 0,
-     "region": 12,
-     "cell": 14,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.7968000000000002,
-     "keys": 0,
-     "region": 12,
-     "cell": 14,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3652,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.36400000000000005,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.31999999999999995,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.38160000000000005,
+     "area_mm2": 0.31200000000000006,
      "keys": 0,
      "region": 13,
      "cell": 16,
@@ -2110,7 +2127,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.3380000000000001,
+     "area_mm2": 0.31720000000000015,
      "keys": 0,
      "region": 17,
      "cell": 21,
@@ -2120,70 +2137,10 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.39440000000000003,
+     "area_mm2": 0.3288,
      "keys": 0,
      "region": 17,
      "cell": 21,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.7888000000000001,
-     "keys": 0,
-     "region": 17,
-     "cell": 21,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5488000000000001,
-     "keys": 0,
-     "region": 18,
-     "cell": 22,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.4972000000000001,
-     "keys": 0,
-     "region": 18,
-     "cell": 22,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3704,
-     "keys": 0,
-     "region": 20,
-     "cell": 24,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5604000000000002,
-     "keys": 0,
-     "region": 21,
-     "cell": 25,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5728000000000002,
-     "keys": 0,
-     "region": 23,
-     "cell": 27,
      "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
     }
    ]
@@ -2213,9 +2170,9 @@
    }
   },
   "after": {
-   "photo_iou": 0.9423,
+   "photo_iou": 0.9424,
    "watertight": true,
-   "volume_mm3": 1148.93,
+   "volume_mm3": 1159.26,
    "castability": {
     "verdict": "warn",
     "checks": {
@@ -2228,20 +2185,20 @@
     "summary": {
      "bodies": 1,
      "thickness": {
-      "p5_mm": 0.446,
-      "p50_mm": 1.363,
-      "area_below_fail_mm2": 0.28,
+      "p5_mm": 0.591,
+      "p50_mm": 1.613,
+      "area_below_fail_mm2": 0.88,
       "tips_below_fail": 1
      },
      "flow": {
-      "n_porosity_risk": 12,
+      "n_porosity_risk": 9,
       "n_severe": 0,
-      "n_suggested_sprues": 18
+      "n_suggested_sprues": 13
      },
      "print": {
       "reasons": [
        "features below 0.20 mm (tips/rims below 0.15 print short)",
-       "107 debris triangles/fragments dropped"
+       "96 debris triangles/fragments dropped"
       ],
       "islands": 0,
       "sealed_cavities": 0
@@ -2250,11 +2207,11 @@
       "fusing_pairs": 0,
       "min_gap_mm": null
      },
-     "grams_18k_yellow_nominal": 17.81
+     "grams_18k_yellow_nominal": 17.97
     }
    }
   },
-  "seconds": 121.0
+  "seconds": 139.4
  },
  {
   "id": "CB05-single",
@@ -2636,26 +2593,62 @@
       4.427
      ],
      "lump": 0.306
+    },
+    {
+     "shape": "round",
+     "size": [
+      1.0,
+      1.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "mirror",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.14345000000000002,
+     "wall": 0.517,
+     "inside": 0.057,
+     "hole_d": 0.45,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      0.991,
+      0.991
+     ],
+     "centre": [
+      -3.046,
+      5.903,
+      4.398
+     ],
+     "lump": 0.306
     }
    ],
    "inlays": {
     "enamel": {
-     "cells": 16,
-     "area_mm2": 16.132,
-     "volume_mm3": 7.8972,
+     "cells": 10,
+     "area_mm2": 7.494,
+     "volume_mm3": 3.7336,
      "depth": 0.5,
      "wall": 0.45
     }
    },
    "missing": [],
-   "notes": [],
-   "chips_dropped": 2,
+   "notes": [
+    "eye 2: head mirror plane fitted locally (ball 6.0 mm, error 0.05 mm, 0.12 of a typical plane, 1.1 \u00d7 the sample spacing around the eye)",
+    "eye 2: one stone not visible in the photo, mirrored from its partner"
+   ],
+   "chips_dropped": 1,
    "cells": [
     {
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4704,
+     "area_mm2": 0.5976,
      "keys": 0,
      "region": 5,
      "cell": 5,
@@ -2665,67 +2658,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.6716000000000001,
-     "keys": 0,
-     "region": 5,
-     "cell": 5,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.38160000000000005,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.42960000000000004,
-     "keys": 0,
-     "region": 5,
-     "cell": 6,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.43,
-     "keys": 0,
-     "region": 6,
-     "cell": 7,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3436,
-     "keys": 0,
-     "region": 6,
-     "cell": 7,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.30600000000000005,
-     "keys": 0,
-     "region": 7,
-     "cell": 9,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 1.232,
+     "area_mm2": 0.39280000000000004,
      "keys": 0,
      "region": 8,
      "cell": 10,
@@ -2735,7 +2668,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 1.0460000000000003,
+     "area_mm2": 0.9828000000000001,
      "keys": 0,
      "region": 8,
      "cell": 10,
@@ -2745,7 +2678,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4296,
+     "area_mm2": 0.9456000000000001,
      "keys": 0,
      "region": 10,
      "cell": 12,
@@ -2755,27 +2688,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.4424,
-     "keys": 0,
-     "region": 10,
-     "cell": 12,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.9744000000000002,
-     "keys": 0,
-     "region": 10,
-     "cell": 12,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.35200000000000004,
+     "area_mm2": 0.53,
      "keys": 0,
      "region": 11,
      "cell": 13,
@@ -2785,67 +2698,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.404,
-     "keys": 0,
-     "region": 11,
-     "cell": 13,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.7192,
-     "keys": 0,
-     "region": 11,
-     "cell": 13,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.43840000000000007,
-     "keys": 0,
-     "region": 12,
-     "cell": 14,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3056,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3496,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.352,
-     "keys": 0,
-     "region": 13,
-     "cell": 15,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.8860000000000001,
+     "area_mm2": 0.6176000000000001,
      "keys": 0,
      "region": 13,
      "cell": 16,
@@ -2855,17 +2708,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.43240000000000006,
-     "keys": 0,
-     "region": 14,
-     "cell": 18,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.346,
+     "area_mm2": 0.3032,
      "keys": 0,
      "region": 14,
      "cell": 18,
@@ -2885,7 +2728,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.518,
+     "area_mm2": 0.3852,
      "keys": 0,
      "region": 17,
      "cell": 21,
@@ -2895,7 +2738,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.8988,
+     "area_mm2": 0.8124,
      "keys": 0,
      "region": 17,
      "cell": 21,
@@ -2905,7 +2748,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 1.1016000000000001,
+     "area_mm2": 0.9008000000000003,
      "keys": 0,
      "region": 18,
      "cell": 22,
@@ -2915,27 +2758,7 @@
      "material": "enamel",
      "depth": 0.5,
      "wall": 0.45,
-     "area_mm2": 0.31120000000000003,
-     "keys": 0,
-     "region": 20,
-     "cell": 24,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.3056,
-     "keys": 0,
-     "region": 20,
-     "cell": 24,
-     "src": "techniques.yaml enamel.champleve (ganoksin.champleve)"
-    },
-    {
-     "material": "enamel",
-     "depth": 0.5,
-     "wall": 0.45,
-     "area_mm2": 0.5748000000000001,
+     "area_mm2": 0.3436,
      "keys": 0,
      "region": 23,
      "cell": 27,
@@ -2968,35 +2791,34 @@
    }
   },
   "after": {
-   "photo_iou": 0.9452,
+   "photo_iou": 0.9453,
    "watertight": true,
-   "volume_mm3": 1082.13,
+   "volume_mm3": 1090.89,
    "castability": {
     "verdict": "warn",
     "checks": {
      "thickness": "warn",
      "flow": "warn",
-     "print": "warn",
+     "print": "pass",
      "clearance": "pass",
      "weight": "pass"
     },
     "summary": {
      "bodies": 1,
      "thickness": {
-      "p5_mm": 0.407,
-      "p50_mm": 1.84,
+      "p5_mm": 0.41,
+      "p50_mm": 2.039,
       "area_below_fail_mm2": 0,
       "tips_below_fail": 0
      },
      "flow": {
-      "n_porosity_risk": 12,
+      "n_porosity_risk": 13,
       "n_severe": 0,
-      "n_suggested_sprues": 15
+      "n_suggested_sprues": 16
      },
      "print": {
       "reasons": [
-       "features below 0.20 mm (tips/rims below 0.15 print short)",
-       "91 debris triangles/fragments dropped"
+       "156 debris triangles/fragments dropped"
       ],
       "islands": 0,
       "sealed_cavities": 0
@@ -3005,11 +2827,11 @@
       "fusing_pairs": 0,
       "min_gap_mm": null
      },
-     "grams_18k_yellow_nominal": 16.77
+     "grams_18k_yellow_nominal": 16.91
     }
    }
   },
-  "seconds": 55.5
+  "seconds": 72.9
  },
  {
   "id": "CB06-single",
@@ -3228,7 +3050,7 @@
     }
    }
   },
-  "seconds": 75.9
+  "seconds": 101.8
  },
  {
   "id": "CB08-single",
@@ -3453,7 +3275,7 @@
     }
    }
   },
-  "seconds": 129.4
+  "seconds": 142.1
  },
  {
   "id": "CB09-fused",
@@ -3629,7 +3451,7 @@
     }
    }
   },
-  "seconds": 137.5
+  "seconds": 224.7
  },
  {
   "id": "CB09-multiview",
@@ -3806,7 +3628,7 @@
     }
    }
   },
-  "seconds": 197.9
+  "seconds": 233.8
  },
  {
   "id": "CB09-single",
@@ -3963,7 +3785,7 @@
     }
    }
   },
-  "seconds": 142.9
+  "seconds": 148.9
  },
  {
   "id": "CB13-single",
@@ -4195,7 +4017,7 @@
     }
    }
   },
-  "seconds": 102.1
+  "seconds": 94.3
  },
  {
   "id": "CB16-single",
@@ -4427,7 +4249,7 @@
     }
    }
   },
-  "seconds": 76.7
+  "seconds": 66.7
  },
  {
   "id": "CB17-single",
@@ -4584,6 +4406,55 @@
     "compact": 0.974
    },
    {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 514,
+    "compact": 0.932
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 556,
+    "compact": 0.949
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 588,
+    "compact": 0.621
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 112,
+    "compact": 0.637
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 105,
+    "compact": 0.77
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 2156,
+    "compact": 0.951
+   },
+   {
+    "kind": "inlay",
+    "colour": "red",
+    "role": "",
+    "area_px": 2479,
+    "compact": 0.964
+   },
+   {
     "kind": "stone",
     "colour": "green",
     "role": "eye",
@@ -4594,31 +4465,113 @@
     "kind": "inlay",
     "colour": "black",
     "role": "",
-    "area_px": 528,
-    "compact": 0.652
+    "area_px": 460,
+    "compact": 0.738
    },
    {
     "kind": "inlay",
     "colour": "black",
     "role": "",
-    "area_px": 684,
-    "compact": 0.699
+    "area_px": 80,
+    "compact": 0.886
    },
    {
     "kind": "inlay",
     "colour": "black",
     "role": "",
-    "area_px": 445,
-    "compact": 0.866
+    "area_px": 1233,
+    "compact": 0.685
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 492,
+    "compact": 0.835
+   },
+   {
+    "kind": "inlay",
+    "colour": "black",
+    "role": "",
+    "area_px": 1907,
+    "compact": 0.94
+   },
+   {
+    "kind": "inlay",
+    "colour": "red",
+    "role": "",
+    "area_px": 1181,
+    "compact": 0.862
+   },
+   {
+    "kind": "inlay",
+    "colour": "red",
+    "role": "",
+    "area_px": 941,
+    "compact": 0.647
    }
   ],
   "inlays": {
+   "copies": [
+    {
+     "copy": 1,
+     "photo_iou": 0.8026,
+     "view": [
+      -7.75,
+      -45.0,
+      -67.5
+     ],
+     "stones": 2,
+     "inlays": {
+      "onyx": {
+       "cells": 2,
+       "area_mm2": 2.048,
+       "volume_mm3": 1.639,
+       "depth": 0.8,
+       "wall": 0.45
+      },
+      "lacquer": {
+       "cells": 1,
+       "area_mm2": 0.814,
+       "volume_mm3": 0.3967,
+       "depth": 0.5,
+       "wall": 0.45
+      }
+     }
+    },
+    {
+     "copy": 2,
+     "photo_iou": 0.7559,
+     "view": [
+      -19.0,
+      -21.5,
+      -82.5
+     ],
+     "stones": 2,
+     "inlays": {
+      "onyx": {
+       "cells": 2,
+       "area_mm2": 2.708,
+       "volume_mm3": 2.152,
+       "depth": 0.8,
+       "wall": 0.45
+      },
+      "lacquer": {
+       "cells": 1,
+       "area_mm2": 1.876,
+       "volume_mm3": 0.9378,
+       "depth": 0.5,
+       "wall": 0.45
+      }
+     }
+    }
+   ],
    "stones": [
     {
      "shape": "pear",
      "size": [
-      0.9,
-      0.6
+      1.8,
+      1.6
      ],
      "setting": "bezel",
      "cast_in_place": false,
@@ -4630,83 +4583,271 @@
       "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
       "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
      ],
-     "seat_z": 0.16805,
+     "seat_z": 0.11480000000000001,
      "wall": 0.517,
-     "inside": 0.032,
-     "hole_d": 0.4,
+     "inside": 0.085,
+     "hole_d": 0.72,
      "role": "eye",
      "colour": "green",
      "measured": [
-      0.936,
-      0.643
+      1.822,
+      1.558
      ],
      "centre": [
-      4.81,
-      -10.172,
-      6.42
+      -7.49,
+      8.371,
+      0.964
      ],
-     "lump": 0.318
+     "lump": 0.516,
+     "copy": 1
+    },
+    {
+     "shape": "pear",
+     "size": [
+      1.8,
+      1.6
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "mirror",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.11480000000000001,
+     "wall": 0.517,
+     "inside": 0.085,
+     "hole_d": 0.72,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      1.822,
+      1.558
+     ],
+     "centre": [
+      -10.973,
+      6.861,
+      0.778
+     ],
+     "lump": 0.516,
+     "copy": 1
+    },
+    {
+     "shape": "pear",
+     "size": [
+      1.6,
+      1.6
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "photo",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.11480000000000001,
+     "wall": 0.517,
+     "inside": 0.085,
+     "hole_d": 0.72,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      1.631,
+      1.583
+     ],
+     "centre": [
+      -7.649,
+      7.99,
+      7.049
+     ],
+     "lump": 0.321,
+     "copy": 2
+    },
+    {
+     "shape": "pear",
+     "size": [
+      1.8,
+      1.6
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "pair",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.11480000000000001,
+     "wall": 0.517,
+     "inside": 0.085,
+     "hole_d": 0.72,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      1.822,
+      1.558
+     ],
+     "centre": [
+      -10.048,
+      6.221,
+      7.072
+     ],
+     "lump": 0.516,
+     "copy": 2
     }
    ],
    "inlays": {
     "onyx": {
-     "cells": 3,
-     "area_mm2": 1.642,
-     "volume_mm3": 1.0218,
+     "cells": 4,
+     "area_mm2": 4.756,
+     "volume_mm3": 3.791,
      "depth": 0.8,
+     "wall": 0.45
+    },
+    "lacquer": {
+     "cells": 2,
+     "area_mm2": 2.69,
+     "volume_mm3": 1.3345,
+     "depth": 0.5,
      "wall": 0.45
     }
    },
    "missing": [
     {
-     "kind": "stone",
-     "role": "eye",
-     "colour": "green",
-     "why": "not on a visible face"
+     "kind": "inlay",
+     "colour": "black",
+     "why": "not on a visible face",
+     "copy": 2
     }
    ],
-   "notes": [],
+   "notes": [
+    "copy 1: black onyx region lies on the red lacquer plaque (70% of it): one plaque, lacquer",
+    "copy 1: eye 1: head mirror plane fitted locally (ball 10.8 mm, error 0.11 mm, 0.24 of a typical plane, 1.9 \u00d7 the sample spacing around the eye)",
+    "copy 1: eye 1: one stone not visible in the photo, mirrored from its partner",
+    "copy 2: black onyx region lies on the red lacquer plaque (69% of it): one plaque, lacquer",
+    "copy 2: eye 1: the head is not bilateral (mirror error 0.10 mm, 0.29 of a typical plane, 3.0 \u00d7 the sample spacing around the eye), far eye not inferred",
+    "copy 2: eye 1: copy 1's head fits this copy's as its mirror image (1.5 \u00d7 the sample spacing; its eye lands 1.09 mm from the seen one)",
+    "copy 2: eye 1: one stone not visible in the photo, borrowed from copy 1"
+   ],
    "chips_dropped": 0,
    "cells": [
     {
      "material": "onyx",
      "depth": 0.8,
      "wall": 0.45,
-     "area_mm2": 0.4832,
+     "area_mm2": 0.3764,
      "keys": 0,
      "region": 0,
      "cell": 0,
-     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 1
     },
     {
      "material": "onyx",
      "depth": 0.8,
      "wall": 0.45,
-     "area_mm2": 0.31200000000000006,
+     "area_mm2": 1.3235999999999999,
+     "keys": 0,
+     "region": 4,
+     "cell": 4,
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 1
+    },
+    {
+     "material": "onyx",
+     "depth": 0.8,
+     "wall": 0.45,
+     "area_mm2": 0.3488000000000001,
+     "keys": 0,
+     "region": 4,
+     "cell": 4,
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 1
+    },
+    {
+     "material": "lacquer",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.4956,
+     "keys": 0,
+     "region": 5,
+     "cell": 5,
+     "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell",
+     "copy": 1
+    },
+    {
+     "material": "lacquer",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 0.31800000000000006,
+     "keys": 0,
+     "region": 5,
+     "cell": 5,
+     "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell",
+     "copy": 1
+    },
+    {
+     "material": "onyx",
+     "depth": 0.8,
+     "wall": 0.45,
+     "area_mm2": 0.4164000000000002,
      "keys": 0,
      "region": 1,
      "cell": 1,
-     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 2
     },
     {
      "material": "onyx",
      "depth": 0.8,
      "wall": 0.45,
-     "area_mm2": 0.4128000000000001,
+     "area_mm2": 0.3872,
      "keys": 0,
-     "region": 2,
-     "cell": 2,
-     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+     "region": 1,
+     "cell": 1,
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 2
     },
     {
      "material": "onyx",
      "depth": 0.8,
      "wall": 0.45,
-     "area_mm2": 0.4344,
+     "area_mm2": 1.3188000000000002,
      "keys": 0,
      "region": 2,
      "cell": 2,
-     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)"
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 2
+    },
+    {
+     "material": "onyx",
+     "depth": 0.8,
+     "wall": 0.45,
+     "area_mm2": 0.5856,
+     "keys": 0,
+     "region": 2,
+     "cell": 2,
+     "src": "ENGINEERING: plaque \u2265 0.8 flush; wall = bezel base wall (BZ-007/009)",
+     "copy": 2
+    },
+    {
+     "material": "lacquer",
+     "depth": 0.5,
+     "wall": 0.45,
+     "area_mm2": 1.8755999999999997,
+     "keys": 0,
+     "region": 4,
+     "cell": 5,
+     "src": "techniques.yaml enamel.champleve; ENGINEERING: lacquer uses the enamel cell",
+     "copy": 2
     }
    ]
   },
@@ -4720,13 +4861,14 @@
     ]
    ],
    "inlay_materials": {
-    "black": "onyx"
+    "black": "onyx",
+    "red": "lacquer"
    }
   },
   "after": {
-   "photo_iou": 0.3919,
+   "photo_iou": 0.3923,
    "watertight": true,
-   "volume_mm3": 1200.74,
+   "volume_mm3": 1181.31,
    "castability": {
     "verdict": "warn",
     "checks": {
@@ -4739,19 +4881,20 @@
     "summary": {
      "bodies": 2,
      "thickness": {
-      "p5_mm": 0.259,
-      "p50_mm": 1.498,
-      "area_below_fail_mm2": 0.68,
+      "p5_mm": 0.26,
+      "p50_mm": 1.424,
+      "area_below_fail_mm2": 0.67,
       "tips_below_fail": 1
      },
      "flow": {
-      "n_porosity_risk": 17,
+      "n_porosity_risk": 29,
       "n_severe": 0,
-      "n_suggested_sprues": 25
+      "n_suggested_sprues": 38
      },
      "print": {
       "reasons": [
-       "features below 0.20 mm (tips/rims below 0.15 print short)"
+       "features below 0.20 mm (tips/rims below 0.15 print short)",
+       "371 debris triangles/fragments dropped"
       ],
       "islands": 0,
       "sealed_cavities": 0
@@ -4760,11 +4903,11 @@
       "fusing_pairs": 0,
       "min_gap_mm": null
      },
-     "grams_18k_yellow_nominal": 18.61
+     "grams_18k_yellow_nominal": 18.31
     }
    }
   },
-  "seconds": 51.8
+  "seconds": 115.9
  },
  {
   "id": "CB21-single",
@@ -4900,11 +5043,47 @@
       2.641
      ],
      "lump": 0.509
+    },
+    {
+     "shape": "pear",
+     "size": [
+      1.2,
+      1.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "stone_type": "emerald",
+     "source": "mirror",
+     "notes": [
+      "Emerald is fragile: prongs \u00d71.15, \u2265 4 prongs, no tension or thin claws; occasional-wear advice on rings (ST-E03, BZ-060)",
+      "Emerald: not heat safe, set after casting (never cast in place: damaged above about 350 \u00b0C, fillers darken and carbonise)",
+      "Emerald pavilion 43.0\u00b0 \u2192 seat cone 47.0\u00b0 from the axis (the diamond seat is 50\u00b0)",
+      "natural coloured stones are often native-cut (deep, bulged pavilion, off-centre culet): measure the actual stone and recut the seat (ST-015/016)"
+     ],
+     "seat_z": 0.14675,
+     "wall": 0.517,
+     "inside": 0.053,
+     "hole_d": 0.45,
+     "role": "eye",
+     "colour": "green",
+     "measured": [
+      1.205,
+      1.049
+     ],
+     "centre": [
+      2.744,
+      30.409,
+      -2.694
+     ],
+     "lump": 0.509
     }
    ],
    "inlays": {},
    "missing": [],
-   "notes": [],
+   "notes": [
+    "eye 1: head mirror plane fitted locally (ball 5.4 mm, error 0.05 mm, 0.13 of a typical plane, 1.3 \u00d7 the sample spacing around the eye)",
+    "eye 1: one stone not visible in the photo, mirrored from its partner"
+   ],
    "chips_dropped": 0,
    "cells": []
   },
@@ -4926,9 +5105,9 @@
    "inlay_materials": {}
   },
   "after": {
-   "photo_iou": 0.8973,
+   "photo_iou": 0.8971,
    "watertight": true,
-   "volume_mm3": 3736.2,
+   "volume_mm3": 3735.12,
    "castability": {
     "verdict": "warn",
     "checks": {
@@ -4941,18 +5120,20 @@
     "summary": {
      "bodies": 1,
      "thickness": {
-      "p5_mm": 2.071,
-      "p50_mm": 2.736,
+      "p5_mm": 2.045,
+      "p50_mm": 2.738,
       "area_below_fail_mm2": 0,
       "tips_below_fail": 0
      },
      "flow": {
-      "n_porosity_risk": 8,
+      "n_porosity_risk": 9,
       "n_severe": 0,
-      "n_suggested_sprues": 10
+      "n_suggested_sprues": 12
      },
      "print": {
-      "reasons": [],
+      "reasons": [
+       "1 debris triangles/fragments dropped"
+      ],
       "islands": 0,
       "sealed_cavities": 0
      },
@@ -4960,10 +5141,10 @@
       "fusing_pairs": 0,
       "min_gap_mm": null
      },
-     "grams_18k_yellow_nominal": 57.91
+     "grams_18k_yellow_nominal": 57.89
     }
    }
   },
-  "seconds": 65.4
+  "seconds": 87.3
  }
 ]

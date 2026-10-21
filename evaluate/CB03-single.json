@@ -7,63 +7,54 @@
  "view_angle": "three_quarter",
  "pose": {
   "view": [
-   326.75,
-   12.25,
-   1.0
+   327.0,
+   12.75,
+   1.25
   ],
-  "sil_iou": 0.922,
-  "photo_iou": 0.9325,
-  "edge": -0.012024385812160764,
+  "sil_iou": 0.9317,
+  "photo_iou": 0.9312,
+  "edge": -0.015249646914174624,
   "alternatives": [
    {
     "view": [
-     32.0,
+     32.75,
      -9.0,
-     3.25
+     3.5
     ],
-    "photo_iou": 0.8946,
+    "photo_iou": 0.8958,
     "edge": -1.0
    },
    {
     "view": [
-     147.0,
-     5.75,
+     147.25,
+     3.5,
      -2.0
     ],
-    "photo_iou": 0.8951,
+    "photo_iou": 0.8901,
     "edge": -1.0
    },
    {
     "view": [
-     326.75,
-     12.25,
-     1.0
+     327.0,
+     12.75,
+     1.25
     ],
-    "photo_iou": 0.9325,
-    "edge": -0.012
+    "photo_iou": 0.9312,
+    "edge": -0.0152
    },
    {
     "view": [
-     214.0,
-     -8.5,
-     -3.0
+     214.5,
+     -10.0,
+     -3.5
     ],
-    "photo_iou": 0.9247,
-    "edge": -0.0261
-   },
-   {
-    "view": [
-     326.75,
-     12.25,
-     1.0
-    ],
-    "photo_iou": 0.9325,
-    "edge": -0.012
+    "photo_iou": 0.9264,
+    "edge": -0.0171
    }
   ]
  },
  "before": {
-  "photo_iou": 0.9695,
+  "photo_iou": 0.9699,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -76,19 +67,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.879,
-     "p50_mm": 1.38,
+     "p5_mm": 0.883,
+     "p50_mm": 1.372,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 1,
+     "n_porosity_risk": 2,
      "n_severe": 0,
-     "n_suggested_sprues": 4
+     "n_suggested_sprues": 6
     },
     "print": {
      "reasons": [
-      "9 debris triangles/fragments dropped"
+      "4 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -97,7 +88,7 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 8.89
+    "grams_18k_yellow_nominal": 8.9
    }
   }
  },
@@ -106,17 +97,17 @@
    "view_angle": "three_quarter",
    "pose": {
     "view": [
-     326.75,
-     12.25,
-     1.0
+     327.0,
+     12.75,
+     1.25
     ],
-    "iou": 0.922,
-    "photo_iou": 0.9325
+    "iou": 0.9317,
+    "photo_iou": 0.9312
    },
    "parts": {
     "all": {
      "visible": 0.184,
-     "foreshortened": 0.012,
+     "foreshortened": 0.011,
      "hidden": 0.816
     },
     "head": {
@@ -126,26 +117,26 @@
     },
     "shank": {
      "visible": 0.21,
-     "foreshortened": 0.012,
+     "foreshortened": 0.011,
      "hidden": 0.79,
      "arc_seen": 1.0
     }
    },
    "ring": {
-    "id_mm": 14.444,
+    "id_mm": 14.445,
     "head_deg": [
      86.0,
      86.0
     ],
     "hole": "measured",
-    "bottom_thickness": 1.563,
-    "view_vs_head_deg": 79.0
+    "bottom_thickness": 1.606,
+    "view_vs_head_deg": 76.6
    }
   },
   "inferred": [],
   "changed": false
  },
- "mirror_plane_error_mm": 0.085,
+ "mirror_plane_error_mm": 0.091,
  "regions": [
   {
    "kind": "stone",
@@ -158,15 +149,15 @@
    "kind": "stone",
    "colour": "blue",
    "role": "eye",
-   "area_px": 165,
-   "compact": 0.764
+   "area_px": 638,
+   "compact": 0.553
   },
   {
    "kind": "stone",
    "colour": "black",
    "role": "accent",
-   "area_px": 595,
-   "compact": 0.832
+   "area_px": 570,
+   "compact": 0.628
   }
  ],
  "inlays": {
@@ -197,11 +188,11 @@
      0.859
     ],
     "centre": [
-     5.321,
-     6.996,
-     1.03
+     5.373,
+     7.021,
+     1.013
     ],
-    "lump": 0.43
+    "lump": 0.386
    },
    {
     "shape": "round",
@@ -225,15 +216,15 @@
     "role": "eye",
     "colour": "blue",
     "measured": [
-     0.235,
-     0.235
+     0.606,
+     0.606
     ],
     "centre": [
-     1.628,
-     4.413,
-     -7.078
+     5.43,
+     7.23,
+     -0.966
     ],
-    "lump": 0.03
+    "lump": 0.227
    },
    {
     "shape": "round",
@@ -255,15 +246,15 @@
     "role": "accent",
     "colour": "black",
     "measured": [
-     0.446,
-     0.446
+     0.638,
+     0.638
     ],
     "centre": [
-     -0.019,
-     -3.113,
-     8.424
+     6.966,
+     5.678,
+     -0.064
     ],
-    "lump": 0.185
+    "lump": 1.07
    }
   ],
   "inlays": {},
@@ -290,9 +281,9 @@
   "inlay_materials": {}
  },
  "after": {
-  "photo_iou": 0.9675,
+  "photo_iou": 0.9699,
   "watertight": true,
-  "volume_mm3": 572.62,
+  "volume_mm3": 571.23,
   "castability": {
    "verdict": "warn",
    "checks": {
@@ -305,19 +296,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.835,
-     "p50_mm": 1.359,
+     "p5_mm": 0.863,
+     "p50_mm": 1.358,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 2,
+     "n_porosity_risk": 1,
      "n_severe": 0,
-     "n_suggested_sprues": 7
+     "n_suggested_sprues": 5
     },
     "print": {
      "reasons": [
-      "402 debris triangles/fragments dropped"
+      "397 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -326,9 +317,9 @@
      "fusing_pairs": 0,
      "min_gap_mm": null
     },
-    "grams_18k_yellow_nominal": 8.88
+    "grams_18k_yellow_nominal": 8.85
    }
   }
  },
- "seconds": 112.3
+ "seconds": 109.3
 }
