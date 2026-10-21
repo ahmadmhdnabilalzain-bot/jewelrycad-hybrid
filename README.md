@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 05:10 UTC)
+## Status (2026-10-21, 06:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -175,7 +175,10 @@ live here. Nothing important exists only on someone's laptop.
   details 3, castability unchanged (WARN = WARN). Rg112 calibration: precision 0.99 / recall 0.91, depth 0.50 = designer.
   40 of 80 credits (CB14, cached). Part 2 (#182): one cap height per reading and an OCR round trip that checks the cut
   letters are the right ones. CB08's monogram was measured: its walls already read as a step, so it is kept as
-  generated.
+  generated. Part 3 (#211, #221, FINE_DETAIL §8–§11): a cleaned lettering fit (`letter_mask` drops frame bars and
+  motif strokes, splits hairlines, rejoins broken words by the word's length, then a centre-line score sizes the
+  word). Stark: P 0.869 / R 0.796 (Dice 0.831 / 0.779), WINTER / FELL read back. CB13: SECRET 1.16 / DOORS 1.10 inside
+  their ribbons (Dice ran SECRET into the crowns), worst glyph IoU 0.809 (Dice 0.675), castability unchanged. #76 done.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
@@ -247,18 +250,20 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings (draft PR #213, #209),
-  non-ring customer jobs (draft PR #216, #208, gate lever #1), photos + readings for the 11 launch-gate designs that
-  have none (draft PR #217, #181), letter splitting from a fused frame (draft PR #221, #76; the centre-line fit
-  score merged in #211), inlay residuals CB03/CB21/CB17 (draft PR #219, #193), the engine side of the web contract
-  (draft PR #222, #132).
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#131), CB09 lotus residuals (#223: graduated pavé,
-  larger centre, leaf pavé), factory casting reports →
+  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), seat detector (draft PR #124, #113, #67),
+  bore finder on nominal-size sculpted rings + watertight delivery (draft PR #213, #209), non-ring customer jobs
+  (draft PR #216, #208, gate lever #1), inlay residuals CB03/CB21/CB17 (draft PR #219, #193), CB09 lotus residuals
+  (draft PR #226, #223), the stale "setter-only" fancy-seat rule that escalated H6 (draft PR #225, #142).
+  Merged this hour: photos + readings for the 11 launch-gate designs that had none (#217, #181: all 49 part-A designs
+  now runnable, 1,200 of 1,300 gate credits), the engine side of the web contract (#222, #132: `engine.yml` +
+  `engine/contract.py`; real Ubicloud run on rg154: analyze 3.6 s, build 12.3 min, delivered castable on attempt 0,
+  `analysis/ENGINE_CONTRACT_RESULTS.md`), the cleaned lettering fit (#221, #76).
+  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#131), factory casting reports →
   rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
-  smoke tests in CI; it switches to the real engine when `job.yml` lands and the keys in `web/ENV.md` are pasted.
+  smoke tests in CI; it switches to the real engine (`engine.yml`, #222) once the keys in `web/ENV.md` are pasted.
 
 ## Where everything is
 
