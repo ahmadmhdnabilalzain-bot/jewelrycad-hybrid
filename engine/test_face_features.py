@@ -100,12 +100,25 @@ def test_miss():
     assert face["report"][0]["placed"] is False and not face["stones"]
 
 
+def test_plain():
+    """A polished area (the ears): a pavé keepout on the surface, no setting, the head unchanged."""
+    man = head()
+    face = PT.face_features(man, [{"id": "ear", "kind": "plain", "shape": "round", "L": 3.0, "W": 3.0,
+                                   "u": 0.0, "v": 0.3}], karat=18, pave_stone=1.0)
+    assert face["report"][0]["placed"] and face["report"][0]["kind"] == "plain"
+    assert not face["bases"] and not face["cutters"] and not face["stones"]
+    (c, r), = face["keepout"]
+    assert abs(r - (1.5 + 0.3 + 0.5)) < 1e-9 and c[2] > 3  # on the front surface
+    assert abs(PT.apply_face(man, face).volume() - man.volume()) < 1e-6
+
+
 def main():
     test_outlines()
     test_clear_of()
     test_face_features()
     test_miss()
-    print("face_features OK: 2 bezel eyes + 1 inlay nose placed and cut, one watertight body, keepout discs")
+    test_plain()
+    print("face_features OK: 2 bezel eyes + 1 inlay nose placed and cut, one watertight body, keepout discs, a plain keepout")
 
 
 if __name__ == "__main__":

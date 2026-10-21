@@ -1022,7 +1022,8 @@ def face_point(tm, u: float, v: float, size: float):
 def face_features(man: m3d.Manifold, features: list, karat: int = 18, pave_stone: float = 1.0) -> dict:
     """Locate the face features of a sculpted head and build their settings. Each feature (a dict from the
     reading): kind 'stone' (a cut in a closed bezel: shape, L, W, stone_type) or 'inlay' (a cell: shape, L, W,
-    material), at (u, v) on the photo's head box, its length axis turned `angle_deg` in the face plane (0 = +x).
+    material), or 'plain' (a polished area the photo shows unset, e.g. the ears: pavé keepout only), at (u, v) on
+    the photo's head box, its length axis turned `angle_deg` in the face plane (0 = +x).
     Returns {'bases', 'cutters', 'stones' (export.Stone), 'keepout' [(centre, r)], 'report'}; apply_face adds the
     bases then cuts the cutters, after the pavé."""
     tm = S.manifold_to_trimesh(man)
@@ -1034,6 +1035,11 @@ def face_features(man: m3d.Manifold, features: list, karat: int = 18, pave_stone
             out["report"].append({"id": f.get("id"), "placed": False})
             continue
         p, n = hit
+        if f["kind"] == "plain":  # no setting: the melee only keeps off it (a paved thin ear webs at 0.11, CB17)
+            out["keepout"].append((tuple(p), max(L, W) / 2 + FACE["keepout_gap"] + pave_stone / 2))
+            out["report"].append({"id": f.get("id"), "placed": True, "kind": "plain", "size_mm": [L, W],
+                                  "at": np.round(p, 2).tolist()})
+            continue
         a = math.radians(f.get("angle_deg", 0.0))
         frame = S.frame_at(p, n, [math.cos(a), math.sin(a), 0.0])
         outline = feature_outline(f["shape"], L, W)
@@ -1061,7 +1067,7 @@ def face_features(man: m3d.Manifold, features: list, karat: int = 18, pave_stone
             out["stones"].append(Stone(f["shape"], (L, W), tuple(floor), tuple(n), "inlay", tuple(frame[:3, 0]),
                                        f.get("material", "onyx")))
         else:
-            raise ValueError(f"face feature kind {f['kind']!r}: 'stone' or 'inlay'")
+            raise ValueError(f"face feature kind {f['kind']!r}: 'stone', 'inlay' or 'plain'")
         r = max(L, W) / 2 + wall + FACE["keepout_gap"] + pave_stone / 2
         out["keepout"].append((tuple(p), r))
         out["report"].append({"id": f.get("id"), "placed": True, "kind": f["kind"], "shape": f["shape"],

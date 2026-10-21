@@ -402,9 +402,11 @@ def run_one(cid, work, pr, out_dir):
     sides = [asm]
     if pair:
         score = E.mirror_score(head)
-        log['pair'] = {'mode': 'copy' if score < 0.02 else 'mirror', 'mirror_score': round(score, 4),
-                       'tripo_generations': 1}
-        other = PT.mirror_pair(asm) if score >= 0.02 else asm
+        # the reading's pair mode wins: a three-quarter head is near-symmetric in bulk (CB17 0.014) yet the photo's
+        # pair faces each other, so it is a mirror, never a copy
+        mode = pr['segment'].get('pair') or ('copy' if score < 0.02 else 'mirror')
+        log['pair'] = {'mode': mode, 'mirror_score': round(score, 4), 'tripo_generations': 1}
+        other = PT.mirror_pair(asm) if mode == 'mirror' else asm
         bb = asm.metal().bounding_box()
         ob = other.metal().bounding_box()
         shift = (bb[3] - ob[0]) + PAIR_GAP

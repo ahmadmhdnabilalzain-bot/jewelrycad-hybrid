@@ -166,7 +166,8 @@
      0.0,
      0.42
     ],
-    "tilt_deg": 38
+    "tilt_deg": 38,
+    "pair": "mirror"
    },
    "parts": [
     {
@@ -215,9 +216,18 @@
        "v": 0.71,
        "angle_deg": -90,
        "material": "onyx"
+      },
+      {
+       "id": "ear",
+       "kind": "plain",
+       "shape": "round",
+       "L": 3.0,
+       "W": 3.0,
+       "u": -0.15,
+       "v": 0.22
       }
      ],
-     "features_reading": "photo px, left head (0.063 mm/px: head 13.6 mm = 217 px): pear emerald eye 37 x 20 px, its point back towards the ear; the onyx cheek spot 37 x 25 px in a rope border, 63 px (4 mm) behind the eye; the onyx nose tip at the snout. Tripo laid the head back 38 deg (the spot cell's fitted normal was (0, 0.61, 0.77): the face looked up in the hang), so segment.tilt_deg 38 turns it to the front. On the tilted face grid (analysis/multipart/CB17/face_grid.jpg, a three-quarter head turned to -x) the rope ring is at (u -0.05, v 0.53) under the ear, the almond eye under the brow at (u -0.56, v 0.54), 3.5 mm towards the snout, and the nose on the snout tip at (u -0.88, v 0.71)"
+     "features_reading": "photo px, left head (0.063 mm/px: head 13.6 mm = 217 px): pear emerald eye 37 x 20 px, its point back towards the ear; the onyx cheek spot 37 x 25 px in a rope border, 63 px (4 mm) behind the eye; the onyx nose tip at the snout. Tripo laid the head back 38 deg (the spot cell's fitted normal was (0, 0.61, 0.77): the face looked up in the hang), so segment.tilt_deg 38 turns it to the front. On the tilted face grid (analysis/multipart/CB17/face_grid.jpg, a three-quarter head turned to -x) the rope ring is at (u -0.05, v 0.53) under the ear, the almond eye under the brow at (u -0.56, v 0.54), 3.5 mm towards the snout, and the nose on the snout tip at (u -0.88, v 0.71); the ear is polished metal in the photo (no pavé), on the grid at (u -0.15, v 0.22), about 2.8 mm: a plain keepout (paved, its thin shell webbed at 0.11 mm and failed castability)"
     },
     {
      "id": "post",
