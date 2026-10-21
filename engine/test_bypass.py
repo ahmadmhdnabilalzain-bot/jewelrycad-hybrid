@@ -127,9 +127,35 @@ def test_region():
     print('escalate region bypass: Tripo ring replaced at the exact ID; a non-bypass design is skipped')
 
 
+def test_rebuilt_judgment():
+    """The gate replays N4's judgment of the rebuilt form ('N4+bypass', MATCH) only on an attempt whose regions step
+    rebuilt the bypass; the Tripo form keeps its PARTIAL."""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import judge
+    import launch_gate as G
+    import verify as V
+    j = G.judgments_for('N4', 'gate')
+    assert {'N4', 'N4+bypass'} <= set(j), set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['N4'])) == judge.PARTIAL
+    assert judge.rubric_verdict(judge.parse_judgment(j['N4+bypass'])) == judge.MATCH
+
+    class View:
+        def __init__(self, rebuilt):
+            self.rep = {'rebuilt': [{'region': r} for r in rebuilt]}
+
+        def step_report(self, name):
+            return self.rep if name == 'regions' else None
+
+    vision = judge.RecordedVisionProvider(j)
+    assert V.judgment_key(View(['bypass']), vision, 'N4') == 'N4+bypass'
+    assert V.judgment_key(View([]), vision, 'N4') == 'N4'
+    print('rebuilt-form judgment: N4+bypass MATCH replayed only after the bypass region')
+
+
 if __name__ == '__main__':
     test_plan()
     test_n4()
     test_karats_and_sizes()
     test_region()
+    test_rebuilt_judgment()
     print('test_bypass: OK')
