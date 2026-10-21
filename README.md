@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 06:10 UTC)
+## Status (2026-10-21, 08:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -218,6 +218,15 @@ live here. Nothing important exists only on someone's laptop.
   - Bench: holders are correct on 5 of 8 stone/inlay pieces (CB13 groove: one closed cell fitted to the table edge);
     off-angle photos 4/5 MATCH (CB08 shank inferred);
     castability never regresses. 180 credits.
+  - Residuals (#193, PR #219, `analysis/INLAY_RESIDUALS.md`, 0 Tripo credits): CB03 now gets both sapphire eye
+    bezels and the nose seat (not facet glints); CB21 gets its far eye inferred from the head's own mirror plane;
+    the CB17 pair is split into its two earrings (photo IoU 0.41 → 0.80 / 0.76), with both eyes and the onyx and
+    lacquer cells on each copy. Castability WARN → WARN on all three.
+- ✅ **House-level finish on Tripo-kept regions** (#197, ledger #52/#54, PR #206, `analysis/FINISH_RESULTS.md`):
+  `engine/finish.py` (mirror polish, re-cut edges, even beads, guarded symmetry). On CB05, the mermaid, the panther
+  and the dragon: surface noise 1.5–1.9 → 0.33–0.48 µm (designer p90 0.35), edges crisper (CB05 0.182 → 0.139 mm),
+  castability and design unchanged (judge MATCH 0.97–0.98 vs input). 3 of 4 now grade house level; the dragon does
+  not (Tripo fused its two rings, so symmetry was refused).
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -250,15 +259,13 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), seat detector (draft PR #124, #113, #67),
-  bore finder on nominal-size sculpted rings + watertight delivery (draft PR #213, #209), non-ring customer jobs
-  (draft PR #216, #208, gate lever #1), inlay residuals CB03/CB21/CB17 (draft PR #219, #193), CB09 lotus residuals
-  (draft PR #226, #223), the stale "setter-only" fancy-seat rule that escalated H6 (draft PR #225, #142).
-  Merged this hour: photos + readings for the 11 launch-gate designs that had none (#217, #181: all 49 part-A designs
-  now runnable, 1,200 of 1,300 gate credits), the engine side of the web contract (#222, #132: `engine.yml` +
-  `engine/contract.py`; real Ubicloud run on rg154: analyze 3.6 s, build 12.3 min, delivered castable on attempt 0,
-  `analysis/ENGINE_CONTRACT_RESULTS.md`), the cleaned lettering fit (#221, #76).
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#131), factory casting reports →
+  priority), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings + watertight
+  delivery (draft PR #213, #209), non-ring customer jobs (draft PR #216, #208, gate lever #1), CB09 lotus residuals
+  (draft PR #226, #223), one copy of a multi-view/pair photo to Tripo (draft PR #229, #228), castability FAIL repair
+  in the job (draft PR #232, #135), textures and crisp engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over
+  the whole figure (draft PR #234, #136); pavé dome liner strategy (#231) is claimed.
+  Merged this hour: house-level finish (#206, #197) and the inlay residuals (#219, #193).
+  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#230), factory casting reports →
   rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).

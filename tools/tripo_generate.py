@@ -111,13 +111,14 @@ def balance(base, hdr):
     return float(bal['balance'])
 
 
-def preprocess_photo(hid, photo, out):
+def preprocess_photo(hid, photo, out, copies=1):
     """engine/preprocess.py: floor/background removed, cropped, square, transparent. Saved next to the GLB
-    (<H>.input.png + <H>.preprocess.json) so the exact upload is on the release."""
+    (<H>.input.png + <H>.preprocess.json) so the exact upload is on the release. copies >= 2 (the reading's
+    view.copies: several views, a pair): ONE copy is uploaded, so Tripo builds one piece (#228)."""
     import preprocess
     png, info = out / f'{hid}.input.png', out / f'{hid}.preprocess.json'
     if not png.exists():
-        r = preprocess.preprocess(photo)
+        r = preprocess.preprocess(photo, copies=copies)
         r.image.save(png)
         info.write_text(json.dumps({'photo': photo.name, **r.info}, indent=1))
         print(f'{hid}: preprocessed with {r.info["method"]}, {r.info["source_size"]} → {r.info["output_size"]}')

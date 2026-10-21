@@ -380,16 +380,25 @@
    "details": 3,
    "legibility": 4,
    "signature": 4,
-   "signature_elements": [],
-   "extraneous_geometry": true,
-   "parts": [],
-   "verdict": "partial",
-   "reason": "Each ring is the right segmented pavé dome band, but Tripo modelled the photo's three copies as three interlocked rings fused together, so the piece is not one ring.",
-   "failure_modes": [
-    "three photo copies modelled as interlocked rings",
-    "pavé seats as bumps"
+   "signature_elements": [
+    "segmented pavé dome: tiles separated by open slots across the top",
+    "slanted tile edges",
+    "plain tapering band"
    ],
-   "judge": "claude-session (builder-c, gate-meshes, #177)"
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "One ring now (one-copy upload, #228): the segmented pavé dome band with open slots between the tiles, pavé fields on every tile and a plain band tapering to the back, as in the photo's three-quarter view. The tiles' slant is milder than the photo's and the pavé is modelled as beads (seats are cut by the engine), so motif, stone layout and details are 3, not 4.",
+   "failure_modes": [
+    "pavé seats as bumps",
+    "tile slant milder than the photo"
+   ],
+   "judge": "claude-session (builder-d, gate-meshes pavedome_1c.glb, #228)",
+   "supersedes": {
+    "glb": "pavedome.glb",
+    "verdict": "partial",
+    "reason": "Each ring is the right segmented pavé dome band, but Tripo modelled the photo's three copies as three interlocked rings fused together, so the piece is not one ring."
+   }
   },
   "glbr0031": {
    "piece_type": 4,
