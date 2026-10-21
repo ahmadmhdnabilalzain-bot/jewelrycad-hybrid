@@ -96,6 +96,26 @@ def test_renderer_and_silhouette_search():
     assert wrong["iou"] < best["iou"] - 0.15, (wrong, best)
 
 
+def test_silhouette_refine_off_grid():
+    """A photo taken between the bank's poses: the refined search finds it, and a sub-0.1 mm / 0.1° change of the
+    mesh moves the refined IoU far less than the bank step (#223)."""
+    m = solitaire()
+    pts, nrm = J.sample_surface(m, 200_000, 0)
+    _, mask = J.render_points(pts, nrm, J.view_rotation(51, 13, 7), 256)
+    sub = pts[::4]
+    coarse = J.silhouette_match(sub, mask)
+    fine = J.silhouette_refine(sub, mask)
+    assert fine["coarse_iou"] == coarse["iou"], (fine, coarse)
+    true = J._sil_desc(sub, 51, 13, 7)
+    t = J._mask_desc(mask, 64)
+    at_pose = (true & t).sum() / (true | t).sum()  # the photo's own pose (the solitaire's mirror poses tie with it)
+    assert coarse["iou"] < at_pose - 0.2, (coarse, at_pose)  # the bank misses an off-grid pose
+    assert fine["iou"] >= at_pose - 0.005, (fine, at_pose)
+    R = trimesh.transformations.rotation_matrix(math.radians(0.1), [0, 0, 1])[:3, :3]
+    moved = J.silhouette_refine(sub @ R.T + 0.03, mask)
+    assert abs(moved["iou"] - fine["iou"]) < 0.01, (moved, fine)
+
+
 def test_spec_comparison():
     ref = {"piece_type": "ring", "stone_count": 7, "stone_pattern": "cluster", "setting_types": ["prong"],
            "motifs": ["flower"], "symmetric": True}

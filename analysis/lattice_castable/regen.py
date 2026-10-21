@@ -365,8 +365,11 @@ def run(cid, data, out):
     if 'envelope' in res['head']:  # a cap head: how much AI head is left outside it
         res['overhang'] = overhang(ring, E.CapEnvelope(**res['head']['envelope']), res['fuse']['band_half_width_mm'])
     compare_sheet(ai, ring, out / f'{cid}_regen_compare.jpg', cid)
-    info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)', frame=RING)
+    info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)', frame=RING,
+                         refine=True)
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
+    # the bank's 20° pose steps jitter ±0.01 on sub-0.1 mm changes; the refined pose search is stable to them (#223)
+    res['silhouette_refined'] = info['silhouette_refined']
     import judge as J  # the pavé seat floor (#188): seat pits measured vs the bench reading's seat-set stones
     spts = J.sample_surface(ring, J.SEAT_POINTS, 0)[0]
     seat = J.pave_seat_layout(spts)
@@ -394,8 +397,9 @@ def run(cid, data, out):
                                               'rest_field': rest['field'], 'leaves': per_leaf,
                                               'verdict': None if fm2 is None else fm2.verdict,
                                               'notes': None if fm2 is None else fm2.notes})
-    res['silhouette_iou_ai'] = round(float(B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)', frame=RING)
-                                           ['silhouette']['iou']), 3)
+    ai_info = B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)', frame=RING, refine=True)
+    res['silhouette_iou_ai'] = round(float(ai_info['silhouette']['iou']), 3)
+    res['silhouette_refined_ai'] = ai_info['silhouette_refined']
     res['seconds'] = round(time.time() - t0, 1)
     return res
 
