@@ -118,26 +118,26 @@
    ]
   },
   "CB16": {
-   "sheets": "workflow run 39479258106",
+   "sheets": "workflow run 39518398619",
    "assembled": {
     "piece_type": 4,
     "silhouette": 3,
-    "motif": 3,
+    "motif": 4,
     "stone_layout": 3,
     "proportions": 3,
-    "details": 2,
-    "verdict": "partial",
-    "reason": "Pavé panther head on its spiked collar, a fringe of seven graduated collet drops on jump rings and a tall clip bail on a ring: the construction of the photo. The pavé field covers the face, so the emerald eyes and onyx nose have no settings and the face reads less; the head is boxier than the photo's."
+    "details": 3,
+    "verdict": "match",
+    "reason": "Pavé panther head with its two pear eyes in closed bezels and the triangular onyx nose cell (face settings, run 17), on the spiked collar, a fringe of seven graduated collet drops on jump rings and a tall clip bail: every element of the photo. Residuals: the collar's round onyx accents between the spikes are studs, not seats; the head is boxier and the drops hang shorter than the photo's; the pavé reads as a beaded field at sheet scale."
    },
    "parts": [
     {
      "part": "head",
      "piece_type": 4,
      "silhouette": 3,
-     "motif": 3,
+     "motif": 4,
      "stone_layout": 3,
      "proportions": 3,
-     "details": 2
+     "details": 3
     },
     {
      "part": "clip bail",
@@ -156,6 +156,50 @@
      "stone_layout": 4,
      "proportions": 3,
      "details": 3
+    }
+   ],
+   "history": [
+    {
+     "sheets": "workflow run 39479258106",
+     "assembled": {
+      "piece_type": 4,
+      "silhouette": 3,
+      "motif": 3,
+      "stone_layout": 3,
+      "proportions": 3,
+      "details": 2,
+      "verdict": "partial",
+      "reason": "Pavé panther head on its spiked collar, a fringe of seven graduated collet drops on jump rings and a tall clip bail on a ring: the construction of the photo. The pavé field covers the face, so the emerald eyes and onyx nose have no settings and the face reads less; the head is boxier than the photo's."
+     },
+     "parts": [
+      {
+       "part": "head",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "clip bail",
+       "piece_type": 4,
+       "silhouette": 4,
+       "motif": 3,
+       "stone_layout": 4,
+       "proportions": 3,
+       "details": 3
+      },
+      {
+       "part": "collet drop",
+       "piece_type": 4,
+       "silhouette": 4,
+       "motif": 4,
+       "stone_layout": 4,
+       "proportions": 3,
+       "details": 3
+      }
+     ]
     }
    ]
   },

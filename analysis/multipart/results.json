@@ -1,21 +1,21 @@
 {
  "CB16": {
   "verdict": {
-   "verdict": "partial",
+   "verdict": "match",
    "assembled": {
-    "verdict": "partial",
-    "weighted": 2.9
+    "verdict": "match",
+    "weighted": 3.3
    },
    "parts": {
-    "verdict": "partial",
-    "weighted": 3.367,
+    "verdict": "match",
+    "weighted": 3.5,
     "scores": {
      "piece_type": 4.0,
      "silhouette": 3.67,
-     "motif": 3.33,
+     "motif": 3.67,
      "stone_layout": 3.67,
      "proportions": 3.0,
-     "details": 2.67
+     "details": 3.0
     }
    },
    "agreement": {
