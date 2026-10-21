@@ -201,17 +201,17 @@
    "piece_type": 4,
    "silhouette": 3,
    "motif": 3,
-   "stone_layout": 3,
+   "stone_layout": 4,
    "proportions": 3,
    "details": 2,
    "verdict": "partial",
-   "reason": "The delivered form after the regions step (#136, engine dbf125a): 140 pav\u00e9 stones (the count read) with real seats, beads and through-holes over the crown, brow and muzzle top and down the neck, stopping a quarter of the way down the shoulder as in the photo; the bypass shank and polished terminal plain. The photo pose is now the front view (the front/back tie broken by the nose on the head's plane), so the emerald marquise eye bezels sit on the face either side of the head's plane and the onyx nose bezel at the muzzle tip (before: behind the ears and on the jaw). Still short: the cheeks and lower face stay unpaved Tripo texture (the photo paves the whole face; the stone budget goes to the neck first), the head modelling stays soft, and the eyes are cups without the photo's polished eyelid rims.",
+   "reason": "The delivered form after the regions step (#136, engine 16a5e3c): 140 pav\u00e9 stones (the count read) with real seats, beads and through-holes where the photo shows pav\u00e9, mapped through the photo pose and mirrored across the head's plane: crown, brow, both cheeks, the muzzle round the onyx nose bezel and the lower jaw, stopping at the back of the head and the shoulder; the bypass shank and polished terminal plain. The emerald marquise eye bezels sit on the face either side of the head's plane. Still short: the melee reads 1.2 mm on a Tripo head smaller than the photo's, so the field is coarser than the photo's; the head modelling stays soft, and the eyes are cups without the photo's polished eyelid rims.",
    "failure_modes": [
-    "cheeks and lower face unpaved (stone budget spent on the neck)",
+    "melee coarser than the photo's on the smaller AI head",
     "head modelling softened",
     "eye bezels lack the eyelid rims"
    ],
-   "judge": "claude-session builder-c (#136, job export previews with gems, 2026-10-21 11:10 run)"
+   "judge": "claude-session builder-c (#136, job export previews with gems, 2026-10-21 13:10 run)"
   }
  }
 }
