@@ -63,8 +63,13 @@ READINGS = {
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 1.0,
              'centre_mm': 2.3, 'n_prongs': 6, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
-             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2]},
+             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3]},
 }
+
+
+# every mesh here is in the bore frame (canonical: z bore axis, y toward the head, origin on the axis), so every judge
+# sheet uses it rather than re-guessing a head direction per mesh (bench_complex.judge_sheet's frame)
+RING = (np.eye(3), np.zeros(3))
 
 
 def canonical(mesh):
@@ -238,7 +243,7 @@ def run(cid, data, out):
 
     def score(v):
         builds[v] = build(v)
-        info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}')
+        info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}', frame=RING)
         print(f'{cid} sweep {v:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
         return info['silhouette']['iou']
 
@@ -253,7 +258,7 @@ def run(cid, data, out):
         def score_scale(x):
             if x not in scaled:
                 scaled[x] = build(v, scale=x)
-            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}')
+            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}', frame=RING)
             print(f'{cid} scale {x:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
             return info['silhouette']['iou']
 
@@ -276,7 +281,7 @@ def run(cid, data, out):
     if 'envelope' in res['head']:  # a cap head: how much AI head is left outside it
         res['overhang'] = overhang(ring, E.CapEnvelope(**res['head']['envelope']), res['fuse']['band_half_width_mm'])
     compare_sheet(ai, ring, out / f'{cid}_regen_compare.jpg', cid)
-    info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)')
+    info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)', frame=RING)
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
     import judge as J  # the pavé seat floor (#188): seat pits measured vs the bench reading's seat-set stones
     seat = J.pave_seat_layout(J.sample_surface(ring, J.SEAT_POINTS, 0)[0])
@@ -285,7 +290,7 @@ def run(cid, data, out):
     fm = J.compare_pave_seats(seat, stones) if stones else None
     res['pave_seats'] = {'measured': seat.get('count'), 'field': seat.get('field'),
                          'verdict': None if fm is None else fm.verdict, 'notes': None if fm is None else fm.notes}
-    res['silhouette_iou_ai'] = round(float(B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)')
+    res['silhouette_iou_ai'] = round(float(B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)', frame=RING)
                                            ['silhouette']['iou']), 3)
     res['seconds'] = round(time.time() - t0, 1)
     return res
