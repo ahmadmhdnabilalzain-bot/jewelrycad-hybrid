@@ -622,6 +622,26 @@
     "pavé plates lost"
    ],
    "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N5": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "The square C de Cartier frame (two facing C bars with the side loops) around a round stone reads, but the stone is a faceted dome fused into the bars and the chain is a pair of short stubs, not the full chain.",
+   "failure_modes": [
+    "stone fused into the frame",
+    "chain truncated to stubs"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
   }
  }
 }

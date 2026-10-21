@@ -64,3 +64,4 @@ sources:
   N6: {release: gate-meshes, glb: N6.glb, photo: N6.input.png, reading: bench, judgment: gate}
   N7: {release: gate-meshes, glb: N7.glb, photo: N7.input.png, reading: bench, judgment: gate}
   N8: {release: gate-meshes, glb: N8.glb, photo: N8.input.png, reading: bench, judgment: gate}
+  N5: {release: gate-meshes, glb: N5.glb, photo: N5.input.png, reading: bench, judgment: gate}
