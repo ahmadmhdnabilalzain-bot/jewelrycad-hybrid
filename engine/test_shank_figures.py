@@ -2,7 +2,8 @@
 items 3, 2 and 1; offline, plain asserts). Run: uv run python engine/test_shank_figures.py
 
 1. Relief: sector_relief is 0 for no rigid sector and grows with the sector width and the size change;
-   nominal_scale_id keeps the reference size when the relief allows and otherwise lands exactly on the limit;
+   nominal_scale_id never scales above the order, keeps the reference size when the relief allows and otherwise
+   lands exactly on the limit;
    figure_relief_fn (the piece's own sectors) bounds the relief an actual resize leaves.
 2. Two bores: a synthetic two-finger ring (two bands sharing a wall, one head across both) built at US 7 + US 7,
    scaled by two_bore_scale and resized to US 7.5 + US 6.5: each bore within +-0.05 mm (also re-measured from
@@ -33,10 +34,14 @@ for tgt in (US[5], US[7], US[12]):
     rel = S.sector_relief(s / 2, tgt / 2, w)
     assert rel <= S.RELIEF_MAX_MM + 1e-6, (tgt, s, rel)
     assert min(tgt, S.REF_ID_MM) - 1e-9 <= s <= max(tgt, S.REF_ID_MM) + 1e-9
-    if abs(s - S.REF_ID_MM) > 1e-6:
+    assert s <= tgt + 1e-9  # never above the order (a bigger figure is a casting risk for nothing)
+    if tgt <= S.REF_ID_MM:
+        assert s == tgt
+    elif abs(s - S.REF_ID_MM) > 1e-6:
         assert abs(rel - S.RELIEF_MAX_MM) < 1e-3  # pulled toward the order only as far as needed
     print(f'relief: order {tgt:.2f} -> scale the figure to {s:.3f} (ref {S.REF_ID_MM:.2f}), relief {rel:.3f}')
 assert S.nominal_scale_id(US[12], []) == S.REF_ID_MM  # nothing rigid: the reference size
+assert S.nominal_scale_id(US[5], []) == US[5]  # an order below the reference: the order itself
 
 # the piece's own prediction (figure_relief_fn): a between-the-finger ring with big terminals, built at the
 # reference size and ordered at US 12: the policy lands between the reference and the order, the predicted relief
