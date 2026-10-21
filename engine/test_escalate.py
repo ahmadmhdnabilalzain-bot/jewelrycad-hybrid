@@ -60,6 +60,9 @@ def test_pave_cover():
     _, seed_settings, _ = E.rebuild_pave(band(), spec(stones=[NS(**{**whole.__dict__, 'count': 20})]), rec, 'cz', 17.0)
     assert n_st > 2 * sum(len(st.stones) for st in seed_settings), n_st
     assert out.is_watertight, 'the paved figure must stay one closed solid'
+    import job as J
+    rep, _ = J.step_castability(out)   # the job's valid solid is read, never a false 'no closed solid' (#185)
+    assert 'flow' in rep['checks'] and rep.get('reason') is None, rep.get('reason')
     print(f'pavé cover: {n_st} stones on {len(paved)} tiles, finger side plain, watertight')
 
 
