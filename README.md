@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 03:10 UTC)
+## Status (2026-10-21, 04:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -119,12 +119,13 @@ live here. Nothing important exists only on someone's laptop.
   (22 → 16 feeders). On the designers' own filigree, thinned to 0.12, the infill comes back at their 0.287 peak.
   Items 3–4 (#187): openwork dome regeneration on a fitted, photo-sized envelope takes CB11 from **PARTIAL (2.70) to
   MATCH (3.20)**, castability WARN with nothing under 0.18 mm, plus stacked petal layers (`engine/petals.py`).
-- 🔄 **Multi-part, articulated and paired pieces** (#68, `engine/parts.py`, `analysis/MULTIPART.md`): copies found
+- ✅ **Multi-part, articulated and paired pieces** (#68, #118, `engine/parts.py`, `analysis/MULTIPART.md`): copies found
   and split (one generation per pair), the AI mesh segmented at its necks, `DesignSpec.parts`, engineered links,
   drops and hinged cluster links on real findings (every joint ≥ 0.3), the parts laid out flat, pairs mirrored. All 5
   multi-part bench pieces: separate castings, castability WARN (never FAIL), 0 fusing pairs. Judge: CB18 and CB16
   MATCH (CB16 was DIFFERENT; its face is set from the reading: bezel eyes, onyx nose cell, `parts.face_features`);
-  CB17 (was DIFFERENT; head turned to the front, face set, a mirrored facing pair) and CB10/CB23 PARTIAL.
+  CB17 (was DIFFERENT; head turned to the front, face set, a mirrored facing pair) and CB10/CB23 PARTIAL. #68's
+  acceptance is met (merged in #118); the residuals are in the sculpt, not the part system (`MULTIPART.md` §5).
 - ✅ **Self-verification** (ledger #49, #59): `engine/verify.py` gate (7 checks, re-measured, "could not verify" =
   fail), `engine/retry.py` ladder, regression suite (`engine/regression.py`).
 - 🔄 **No customer-facing failure + LAUNCH GATE** (ledger #50, #57, merged in #120): `needs_attention` became an internal
@@ -133,11 +134,18 @@ live here. Nothing important exists only on someone's laptop.
   (`analysis/LAUNCH_GATE.md`, workflow `launch-gate`). First run (`analysis/launch_gate/RESULTS.md`): **FAIL**.
   Part A has 0 of 49 passing: 17 ran and escalated, and 32 have no cached mesh yet. Part B is not assembled. The
   biggest blockers were the missing meshes, then weight (fails on all 10 rings that build, #81), then non-ring jobs
-  (#90). **Run 5** (#180, #177; provisional, 36 of 38 runnable designs reported): 21 meshes were generated (760
-  credits, release `gate-meshes`), so 38 of 49 designs are runnable. Part A has **11 passes** (run 3: 0) and the verdict is still FAIL.
+  (#90). **Run 5** (#180, #177, final rows in #212): 21 meshes were generated (760
+  credits, release `gate-meshes`), so 38 of 49 designs are runnable. Part A: **11 pass, 27 escalated, 11 not
+  runnable** (run 3: 0 passes); the verdict is still FAIL. The CB04/CB08 MemoryError is fixed (#212): a missed bore
+  now fails fast in `job.step_canonicalise` (scale guard 0.25–4×) instead of scaling the ring to 20 m.
   Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208), no photo
   or reading (11, #181), the delivered ring is not watertight (5) and the bore finder misses sculpted rings (3, #209),
   then CB01/CB11/CB13 form, CB02 castability and H6 princess seat.
+  **Part C** (ledger #54, #198, #196, `analysis/launch_gate/PART_C.md`): blind engine-vs-designer A/B at
+  high-jewelry house level, with `engine/finish_metrics.py` (calibrated: 40/40 designer files at the house bar) and
+  `engine/ab_judge.py`. First run on 11 ring pairs: **FAIL**, the designer file is preferred for the factory on 11/11.
+  Engine not worse on surface 0/11 and render 0/11; the biggest gaps are rippled surfaces (#197) and missing stones
+  (#194).
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
   - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
@@ -235,13 +243,12 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), launch gate part C: blind engine-vs-designer
-  A/B (draft PR #198, #196), CB09 lotus petals on the AI mesh (draft PR #207, #190), seat detector (draft PR #124,
-  #113, #67), multi-part pieces (PR #118, #68, ready, waiting on CI), launch gate run 5 final rows + CB04/CB08
-  MemoryError (draft PR #212, #177), bore finder on nominal-size sculpted rings (draft PR #213, #209), lettering
-  centre-line fit score (draft PR #211, #76).
-  Backlog (unclaimed): non-ring job path (#208, gate lever #1), inlay residuals (#193), photos + readings for the 11 launch-gate designs that have none (#181), launch-gate
-  designs without a cached Tripo mesh (#131), the engine side of the web contract (#132), factory casting reports →
+  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), CB09 lotus petals on the AI mesh (draft PR #207,
+  #190), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings (draft PR #213, #209),
+  non-ring customer jobs (draft PR #216, #208, gate lever #1), photos + readings for the 11 launch-gate designs that
+  have none (draft PR #217, #181), lettering centre-line fit score (PR #211, ready) and letter splitting (draft PR
+  #218, #76), inlay residuals CB03/CB21 (draft PR #219, #193).
+  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#131), the engine side of the web contract (#132), factory casting reports →
   rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
