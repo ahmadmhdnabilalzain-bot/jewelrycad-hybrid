@@ -184,8 +184,8 @@ under the warn floor) and passes with the fix (p1 1.27 mm, 0 mm²). `test_lighte
 | H5 | 70.27 g (solid; the scoop was rejected) | **41.29 g** (open back) | 35.93 g | WARN (no regression) | 0.9–42.8 g |
 | CB22 | 70.57 g (as built) | **52.93 g** (figure scoop, wall 1.5 / rail 1.6) | 33.79 g (wall 0.8) | WARN | 1.4–69.3 g |
 
-- CB22's figure ladder: the recommended 1.2 mm wall was rejected for one more porosity-risk mass than the solid
-  (5 against the solid's count), so the 1.5 mm wall is the one used.
+- CB22's figure ladder: the recommended 1.2 mm wall (35 % saved, 5 porosity-risk masses) was rejected for having
+  more porosity-risk masses than the solid, so the 1.5 mm wall (25 % saved, 1 mass) is the one used.
 - **H5 is inside the band, but only just**, because the 16 mm depth is still Tripo's. A flat pavé butterfly
   pendant is 2–3 mm deep. Correcting the depth needs a depth estimate in the photo reading (it has none today),
   so it is left as a follow-up rather than guessed.
