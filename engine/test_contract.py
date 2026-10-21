@@ -189,6 +189,7 @@ names = {f["name"] for f in t["files"]}
 assert len(res["renders"]) == 6 and res["renders"][0] == "render_01.png", res["renders"]
 assert set(res["renders"]) | set(res["deliverables"].values()) <= names, (res, names)
 assert res["deliverables"] == {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "design_spec.pdf"}
+assert "job_report.json" in names and "job_report.json" not in res["deliverables"].values(), names  # #133
 assert res["weights"]["18k"] == {"recommended": {"g": 5.43}, "lightest": {"g": 4.34}}, res["weights"]["18k"]
 assert res["checks"]["castable"] is True and any("weight" in n for n in res["checks"]["notes"])
 assert any("thinner" in n for n in res["checks"]["notes"]), "change requests are carried into the notes"

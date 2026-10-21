@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 10:10 UTC)
+## Status (2026-10-21, 13:15 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -142,7 +142,7 @@ live here. Nothing important exists only on someone's laptop.
   credits, release `gate-meshes`), so 38 of 49 designs are runnable. Part A: **11 pass, 27 escalated, 11 not
   runnable** (run 3: 0 passes); the verdict is still FAIL. The CB04/CB08 MemoryError is fixed (#212): a missed bore
   now fails fast in `job.step_canonicalise` (scale guard 0.25–4×) instead of scaling the ring to 20 m.
-  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208), no photo
+  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208; fixed by #216: all 12 now reach a typed outcome), no photo
   or reading (11, #181), the delivered ring is not watertight (5) and the bore finder misses sculpted rings (3, #209),
   then CB01/CB11/CB13 form, CB02 castability and H6 princess seat.
   **Part C** (ledger #54, #198, #196, `analysis/launch_gate/PART_C.md`): blind engine-vs-designer A/B at
@@ -260,16 +260,27 @@ live here. Nothing important exists only on someone's laptop.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings + watertight
-  delivery (draft PR #213, #209), non-ring customer jobs (draft PR #216, #208, gate lever #1), CB09 lotus residuals
-  (draft PR #226, #223), textures and crisp engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over the
-  whole figure (draft PR #234, #136), pavé dome liner: hollow tiles on a 0.6 liner (draft PR #236, #231), CB11
-  lattice dome rebuilt in the job (draft PR #237, #146), CB01 panther eyes and nose cut in the job (draft PR #242,
-  #136), pavé-dome weight model: a tile dome is not openwork (PR #243, #238).
-  Merged this hour: `castfix`, a job step that repairs a castability thickness/flow FAIL (#232, #135): CB02
-  Serpenti FAIL → WARN locally on the gate mesh (19 feeders, as the proven dragon; shank 1.49 mm; ID 17.313 for
-  17.320; `analysis/CASTFIX.md`).
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#239), factory casting reports → rules +
-  regression cases (#133), plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #244, #245).
+  delivery (draft PR #213, #209), CB09 lotus residuals (draft PR #226, #223), textures and crisp engraving (draft
+  PR #233, #141, #143), CB11 lattice dome rebuilt in the job (draft PR #237, #146), CB01 panther eyes and nose cut
+  in the job (PR #242, #136), pavé dome melee sized to the read count (PR #259, #247), non-ring weight: open-back
+  mouth for H5/CB22 (PR #253, #251: H5 41.3 g, CB22 52.9 g), channel_band on the main path (draft PR #256, #254),
+  bypass / toi-et-moi jaw heads (draft PR #258, #245), factory casting reports (draft PR #257, #133), hollowed
+  cuff render bands (#261).
+  Merged this hour:
+  - **CB02 Serpenti whole-figure pavé** (#234, #136): the covering field is paved tile by tile, and castability
+    reads valid paved solids, so CB02's pavé figure is castable.
+  - **Pavé tile dome builder** (#236, #231): `engine/pave_dome.py` rebuilds a pavé dome the designer's way (hollow
+    tiles on a 0.6 liner, calibrated on a1) as escalate region `pave_dome`. pavedome gate attempt: weight
+    10.60 → **7.18 g PASS**, castability FAIL → **WARN**, ring_id / stone_seats / watertight pass. Left:
+    design_match (#247, PR #259).
+  Merged last hour:
+  - **Channel eternity bands rebuilt as clean CAD** (#250, #244): new escalate region `channel_band`
+    (`engine/channel_band.py`) rebuilds a centre-less channel band at the exact ID. N1: design_match **MATCH**, 34/34
+    seat pits (was 0), castability no longer FAILs, 2.99 g. N3: 11/11 baguette seats on a closed band with milgrain,
+    3.75 g. Left: call it on the main path from the rebuild (#194) so the first attempt delivers (PR #256).
+  - **Launch-gate per-run release** (#249): each run's files go to their own release, under the 1,000-asset cap.
+  Backlog (unclaimed): pavé finish on small melee (#260), launch-gate designs without a cached Tripo mesh (#239),
+  plus the launch-gate block issues (#137, #138, #139, #140, #144–#161, #200–#205, #241).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright

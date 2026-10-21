@@ -7,7 +7,7 @@ Secrets and variables → Actions). **Never commit them.** `web/.env*` is git-ig
 
 | Name | Where | What it is | How to get it |
 |---|---|---|---|
-| `GITHUB_TOKEN` | Vercel | Fine-grained token that starts the engine job and reads its result files | github.com → Settings → Developer settings → Fine-grained tokens → *Generate*: Repository access **Only `jewelrycad-hybrid`**; permissions **Actions: Read and write**, **Contents: Read-only**; expiry 1 year |
+| `GITHUB_TOKEN` | Vercel | Fine-grained token that starts the engine job and reads its result files | github.com → Settings → Developer settings → Fine-grained tokens → *Generate*: Repository access **Only `jewelrycad-hybrid`**; permissions **Actions: Read and write**, **Contents: Read-only**, **Issues: Read and write** (factory casting reports open a `field-report` issue); expiry 1 year |
 | `STRIPE_SECRET_KEY` | Vercel | Stripe **test** key, `sk_test_…` (live keys are refused by the app on purpose) | dashboard.stripe.com → toggle **Test mode** → Developers → API keys → Secret key |
 | `BLOB_READ_WRITE_TOKEN` | Vercel | Storage for photos, renders and files | Set automatically when a Blob store is connected (step 2 below); nothing to paste |
 | `ENGINE_CALLBACK_SECRET` | Vercel **and** GitHub Actions secrets | Shared password the engine job uses to report back | Any long random string (at least 32 characters); paste the **same** value in both places |

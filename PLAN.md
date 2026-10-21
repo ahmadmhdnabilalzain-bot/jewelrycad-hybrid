@@ -259,6 +259,10 @@ Production readiness is proven three ways instead of by a test cast:
    fails a proven file is wrong, not the file.
 3. **Field feedback after launch:** customers' factories report casting problems through the app, and each
    report becomes a new rule and regression test.
+   - Built in #133 (`analysis/FIELD_REPORTS.md`). The web form opens a `field-report` issue, and
+     `engine/field_report.py` with `.github/workflows/field-report.yml` re-checks the delivered file.
+   - Each report gives a rule candidate, guarded against the 47 proven designer files (one that fails any of
+     them is rejected, never applied automatically), and a regression case in `regression-suite`.
 
 ---
 

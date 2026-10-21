@@ -87,6 +87,19 @@ def plan() -> dict:
                                        'frozen_at': fresh.get('frozen_at')}}
 
 
+def runnable_ids(pl: dict, only: str = '') -> list[str]:
+    """The design matrix: every runnable design, or for a partial re-run (RUN's `only:` line, e.g. after a fix
+    for some designs, #209) the runnable ones among `only`. A name that is not a runnable design is an error."""
+    ids = [d['id'] for d in pl['designs'] if d['runnable']]
+    want = [w for w in only.replace(',', ' ').split() if w]
+    if not want:
+        return ids
+    bad = [w for w in want if w not in ids]
+    if bad:
+        raise SystemExit(f'not runnable gate designs: {bad}')
+    return [i for i in ids if i in want]
+
+
 def fetch(design_id: str, dest: Path) -> list[Path]:
     """The cached mesh and its uploaded photo from the release (gh CLI, GH_TOKEN). Targets are refused."""
     s = _yaml(SOURCES)['sources'].get(design_id)
@@ -112,6 +125,18 @@ def readings_for(design_id: str, kind: str) -> dict:
 
 
 def judgments_for(design_id: str, kind: str) -> dict | None:
+    """The design's recorded judgment of its Tripo form, plus any judgment of a form the escalation rebuilt
+    ('<id>+<region>', analysis/launch_gate/judgments.json, #146): verify replays one only on an attempt that rebuilt
+    those regions (verify.judgment_key)."""
+    base = _base_judgment(design_id, kind)
+    if base is None:
+        return None
+    j = json.loads((ROOT / 'analysis' / 'launch_gate' / 'judgments.json').read_text())
+    j = j.get('judgments', j)
+    return base | {k: v for k, v in j.items() if k.startswith(design_id + '+')}
+
+
+def _base_judgment(design_id: str, kind: str) -> dict | None:
     if kind == 'bench':
         j = json.loads((ROOT / 'analysis' / 'bench_complex' / 'judgments.json').read_text())
         j = j.get('judgments', j)
@@ -301,6 +326,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('plan')
     p.add_argument('--out', required=True)
+    p.add_argument('--only', default='', help='a partial re-run: these ids only (space or comma separated)')
     f = sub.add_parser('fetch')
     f.add_argument('--id', required=True)
     f.add_argument('--dir', required=True)
@@ -345,7 +371,7 @@ def main(argv=None):
         pl = plan()
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(pl, indent=1))
-        print(json.dumps([d['id'] for d in pl['designs'] if d['runnable']]))
+        print(json.dumps(runnable_ids(pl, a.only)))
     elif a.cmd == 'fetch':
         print(fetch(a.id, Path(a.dir)))
     elif a.cmd == 'run':
