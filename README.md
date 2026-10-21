@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 06:10 UTC)
+## Status (2026-10-21, 14:15 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -142,7 +142,7 @@ live here. Nothing important exists only on someone's laptop.
   credits, release `gate-meshes`), so 38 of 49 designs are runnable. Part A: **11 pass, 27 escalated, 11 not
   runnable** (run 3: 0 passes); the verdict is still FAIL. The CB04/CB08 MemoryError is fixed (#212): a missed bore
   now fails fast in `job.step_canonicalise` (scale guard 0.25–4×) instead of scaling the ring to 20 m.
-  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208), no photo
+  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208; fixed by #216: all 12 now reach a typed outcome), no photo
   or reading (11, #181), the delivered ring is not watertight (5) and the bore finder misses sculpted rings (3, #209),
   then CB01/CB11/CB13 form, CB02 castability and H6 princess seat.
   **Part C** (ledger #54, #198, #196, `analysis/launch_gate/PART_C.md`): blind engine-vs-designer A/B at
@@ -218,6 +218,15 @@ live here. Nothing important exists only on someone's laptop.
   - Bench: holders are correct on 5 of 8 stone/inlay pieces (CB13 groove: one closed cell fitted to the table edge);
     off-angle photos 4/5 MATCH (CB08 shank inferred);
     castability never regresses. 180 credits.
+  - Residuals (#193, PR #219, `analysis/INLAY_RESIDUALS.md`, 0 Tripo credits): CB03 now gets both sapphire eye
+    bezels and the nose seat (not facet glints); CB21 gets its far eye inferred from the head's own mirror plane;
+    the CB17 pair is split into its two earrings (photo IoU 0.41 → 0.80 / 0.76), with both eyes and the onyx and
+    lacquer cells on each copy. Castability WARN → WARN on all three.
+- ✅ **House-level finish on Tripo-kept regions** (#197, ledger #52/#54, PR #206, `analysis/FINISH_RESULTS.md`):
+  `engine/finish.py` (mirror polish, re-cut edges, even beads, guarded symmetry). On CB05, the mermaid, the panther
+  and the dragon: surface noise 1.5–1.9 → 0.33–0.48 µm (designer p90 0.35), edges crisper (CB05 0.182 → 0.139 mm),
+  castability and design unchanged (judge MATCH 0.97–0.98 vs input). 3 of 4 now grade house level; the dragon does
+  not (Tripo fused its two rings, so symmetry was refused).
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -250,16 +259,30 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), seat detector (draft PR #124, #113, #67),
-  bore finder on nominal-size sculpted rings + watertight delivery (draft PR #213, #209), non-ring customer jobs
-  (draft PR #216, #208, gate lever #1), inlay residuals CB03/CB21/CB17 (draft PR #219, #193), CB09 lotus residuals
-  (draft PR #226, #223), the stale "setter-only" fancy-seat rule that escalated H6 (draft PR #225, #142).
-  Merged this hour: photos + readings for the 11 launch-gate designs that had none (#217, #181: all 49 part-A designs
-  now runnable, 1,200 of 1,300 gate credits), the engine side of the web contract (#222, #132: `engine.yml` +
-  `engine/contract.py`; real Ubicloud run on rg154: analyze 3.6 s, build 12.3 min, delivered castable on attempt 0,
-  `analysis/ENGINE_CONTRACT_RESULTS.md`), the cleaned lettering fit (#221, #76).
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#131), factory casting reports →
-  rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
+  priority), seat detector (draft PR #124, #113, #67), CB09 lotus residuals (draft PR #226, #223), textures and
+  crisp engraving (draft PR #233, #141, #143), CB11 lattice dome rebuilt in the job (draft PR #237, #146), CB01
+  panther eyes and nose cut in the job (draft PR #242, #136), pavé dome melee sized to the read count (PR #259,
+  #247), bypass / toi-et-moi jaw heads (draft PR #258, #245), hollowed cuff render bands (draft PR #262, #261),
+  split and resized shanks at gauge (draft PR #265, #139, #138).
+  Merged this hour:
+  - **Factory casting reports → rule candidates** (#257, #133, Phase 6.3): `engine/field_report.py` re-checks a
+    factory's report on the delivered file and proposes the floor that would have caught it; a candidate that
+    would FAIL any of the 47 production-proven designer files is rejected, and no floor changes by itself.
+    Each report also becomes a regression case. Web: "Report a casting problem" on a paid order.
+  - **Ring delivery blockers** (#213, #209): the finger hole is found on nominal-size sculpted rings (CB09), AI
+    geometry is cleared from the bore (CB05), pinched edges are sealed so the delivered STL is watertight, and a
+    ring with no hole gets the convention signet shank (CB08). Gate: H2, CB07, CB14 and CB08 pass; the rest only
+    fail form or weight checks. CI `self-checks` limit 45 → 75 min.
+  - **Non-ring weight** (#253, #251): the open back's mouth is squared so the recommended scoop survives
+    castability. H5 70.3 → **41.3 g** and CB22 70.6 → **52.9 g**, both weight pass. Left: CB22's hollowed cuff
+    render bands (#261).
+  - **channel_band on the main path** (#256, #254): centre-less channel eternities are rebuilt on attempt 1.
+    N1 MATCH 4.00 and N3 MATCH 3.75 with no escalation, castability WARN, ID error −0.001 mm.
+  Merged last hour:
+  - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
+    10.60 → 7.18 g PASS, castability FAIL → WARN; design_match left in #247, PR #259).
+  Backlog (unclaimed): pavé finish on small melee (#260), launch-gate designs without a cached Tripo mesh (#239),
+  plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright

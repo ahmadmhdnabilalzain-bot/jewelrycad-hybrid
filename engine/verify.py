@@ -18,7 +18,8 @@ Every check below must pass. A check that cannot run (a missing file, module or 
     ring_id         the finger hole of the DELIVERED STL, measured again (shank.measure_id), within ±0.05 mm of
                     the ordered ID. Non-ring pieces: n/a (passes with the reason).
     weight          the delivered grams (weight.exact) inside the range predicted from the photo
-                    (weight.estimate(spec, size)[karat][version] lo..hi, widened by WEIGHT_SLACK).
+                    (weight.check_range: the designer rings' whole leave-one-out range around the estimate, wider
+                    than the quoted lo..hi, so no designer ring fails it; widened by WEIGHT_SLACK).
     stone_seats     every stone row placed by the job matches what stone_policy.construction_rules allows for the
                     chosen stone type (holder not forbidden, cast-in-place decision identical, seats only on
                     supported cuts). A design without stones passes with the reason.
@@ -154,6 +155,20 @@ class JobView:
 
 # ---------------------------------------------------------------- checks
 
+def judgment_key(v: JobView, vision, vision_key):
+    """The recorded judgment this attempt replays. A recorded judgment judges one form; when this attempt rebuilt
+    regions of the piece (the escalation's regions step), its delivered form is a different one, judged on its own
+    under '<key>+<region>[+<region>…]' (#146). The base key stands when no such judgment is recorded, or for a live
+    judge (which sees this attempt's renders anyway)."""
+    rebuilt = sorted({d.get('region') for d in (v.step_report('regions') or {}).get('rebuilt') or []} - {None})
+    data = getattr(vision, 'data', None)
+    if rebuilt and vision_key and isinstance(data, dict):
+        k = '+'.join([vision_key, *rebuilt])
+        if k in data:
+            return k
+    return vision_key
+
+
 def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     J = module('judge')
     if J is None:
@@ -167,7 +182,8 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     renders = v.renders()
     if not renders:
         raise Unverifiable('no renders to show the judge')
-    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=vision_key)
+    key = judgment_key(v, vision, vision_key)
+    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=key)
     sil = (v.step_report('judge') or {}).get('silhouette')
     seats = pave = None
     stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
@@ -184,7 +200,7 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     dv = J.judge_design_match(vision=vj, silhouette=sil, seats=seats, pave_seats=pave)
     flag = bool(getattr(vj, 'extraneous_geometry', False))
     data = {'verdict': dv.verdict, 'weighted': round(vj.weighted, 3), 'scores': vj.scores,
-            'provider': vj.provider, 'judge_reason': vj.reason, 'rubric_version': getattr(J, 'RUBRIC_VERSION', 1),
+            'provider': vj.provider, 'judgment_key': key, 'judge_reason': vj.reason, 'rubric_version': getattr(J, 'RUBRIC_VERSION', 1),
             'extraneous_geometry': flag, 'gates': getattr(vj, 'gates', {}),
             'seats': dv.signals.get('seats'), 'pave_seats': dv.signals.get('pave_seats'),
             'rules': dv.signals.get('rules', [])}
@@ -268,7 +284,8 @@ def check_ring_id(v: JobView, **_):
 
 
 def predicted_range(v: JobView) -> dict:
-    """weight.estimate(spec, size)[karat][version] from the job's photo reading."""
+    """weight.check_range(spec, size, karat, version) from the job's photo reading (#238); an older weight.py
+    without it: the quoted weight.estimate(spec, size)[karat][version]."""
     W = module('weight')
     if W is None:
         raise Unverifiable('engine/weight.py missing (PR #41)')
@@ -277,8 +294,10 @@ def predicted_range(v: JobView) -> dict:
         raise Unverifiable('no DesignSpec reading to predict the weight from')
     size = {'id_mm': v.order['target_id_mm']} if v.order.get('target_id_mm') else None
     colour = v.order.get('gold_colour')
-    est = W.estimate(spec, size, colour=colour)
-    return est[v.order['karat']][v.order.get('weight_version', 'recommended')]
+    ver = v.order.get('weight_version', 'recommended')
+    if hasattr(W, 'check_range'):
+        return W.check_range(spec, size, v.order['karat'], ver, colour)
+    return W.estimate(spec, size, colour=colour)[v.order['karat']][ver]
 
 
 def delivered_grams(v: JobView) -> float:

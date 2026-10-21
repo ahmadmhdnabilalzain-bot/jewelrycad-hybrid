@@ -36,6 +36,15 @@ for r in rows:
     if r['group'] in ('blind-holdout-v1', 'training-data-v1') and not r['blocked']:
         assert r['sha256'] and len(r['sha256']) == 64, r
 ready = [r for r in rows if not r['blocked']]
+
+# --- regen (#228): a design with a mesh, generated again from a one-copy upload, under new file names -------------
+rg = G.plan(regen=['pavedome'])
+assert len(rg) == len(rows) + 1
+pd = rg[-1]
+assert pd['id'] == 'pavedome_1c' and pd['design'] == 'pavedome' and pd['copies'] == 3, pd
+assert pd['group'] == 'training-data-v1' and pd['reading'] == 'understanding' and pd['sha256'] and not pd['blocked']
+assert all(r['copies'] == G.copies_of(G._readings(G.UNDERSTANDING).get(r['id']) or
+                                      G._readings(G.BENCH_READINGS).get(r['id'])) for r in rows)
 # ready may be empty: once every design with a photo has its mesh, only the blocked ones are left
 # every design still missing is blocked for want of a photo or a recorded reading (#181), never silently skipped
 assert all('photo' in r['blocked'] or 'reading' in r['blocked'] for r in rows if r['blocked']), rows
@@ -106,12 +115,25 @@ with tempfile.TemporaryDirectory() as td:
     jf = Path(td) / 'judgments.json'
     jf.write_text(json.dumps({'judgments': {'H9': {'verdict': 'match'}}}))
     assert 'judgment: gate}' in G.source_lines(work, judgments=jf)[0]
+    # a regenerated design: its sources.yaml line keeps the benchmark id and points at the new files
+    rows_now = json.loads((work / 'photos.json').read_text())
+    rows_now.append({'id': 'H9_1c', 'design': 'H9', 'group': 'blind-holdout-v1', 'reading': 'understanding',
+                     'blocked': None, 'file': 'H9.png', 'copies': 3})
+    (work / 'photos.json').write_text(json.dumps(rows_now))
+    (tripo / 'H9_1c.glb').write_bytes(b'glTF')
+    (tripo / 'H9_1c.input.png').write_bytes(b'png')
+    regen_line = [x for x in G.source_lines(work) if 'H9_1c' in x]
+    assert len(regen_line) == 1 and regen_line[0].startswith('  H9: '), regen_line
+    e = yaml.safe_load('sources:\n' + regen_line[0])['sources']['H9']
+    assert e['glb'] == 'H9_1c.glb' and e['photo'] == 'H9_1c.input.png' and e['judgment'] == 'none', e
 
 # --- the recorded judgments of the generated meshes: valid rubric judgments the launch gate can load ---------------
 recorded = json.loads(G.JUDGMENTS.read_text())['judgments']
 for i, v in recorded.items():
     judge.parse_judgment(v)
-    assert L.judgments_for(i, 'gate') == {i: v}
+    if '+' in i:  # a rebuilt form's judgment ('N1+channel_band'): carried with its design's own
+        continue
+    assert L.judgments_for(i, 'gate') == {i: v} | {k: w for k, w in recorded.items() if k.startswith(i + '+')}
 assert L.judgments_for('no-such-design', 'gate') is None
 gate_entries = {k: e for k, e in (G._yaml(G.SOURCES).get('sources') or {}).items() if e.get('judgment') == 'gate'}
 assert set(gate_entries) <= set(recorded), 'every judgment: gate entry has a recorded judgment'

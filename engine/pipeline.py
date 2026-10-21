@@ -120,6 +120,67 @@ def to_canonical(centre, axis, head):
     return T
 
 
+NOMINAL_ID_FRAC = (0.3, 0.95)  # bore / largest extent: a plain band ≈ 0.9, the bench's flower and figure rings ≈ 0.45
+
+
+def nominal_id_range(mesh):
+    """The finger-hole window for a mesh not yet in mm, as fractions of its largest extent."""
+    ext = float(np.max(mesh.extents))
+    return NOMINAL_ID_FRAC[0] * ext, NOMINAL_ID_FRAC[1] * ext
+
+
+BORE_CLEAR_MAX = 0.02  # at most this fraction of the volume may lie inside the band's inner cylinder
+SPLIT_BORE_GAIN = 1.1  # a cleared bore this much larger than the hole found uncleared: that hole was half a split bore
+
+
+def clear_bore(mesh, max_frac=BORE_CLEAR_MAX):
+    """Remove metal standing inside the finger hole: the band's inner cylinder from its inner-surface fit
+    (envelope.bore_frame, which reads the band's own wall, not the projected outline) is subtracted along the
+    finger axis. Returns (mesh, report), or None when there is no band to fit, the cut would take more than
+    `max_frac` of the volume (a mis-fit would carve the band) or would split the piece."""
+    E, seats = module('envelope'), module('seats')
+    if E is None or seats is None:
+        return None
+    try:
+        T, info = E.bore_frame(mesh)
+    except Exception:  # no ring-like inner wall
+        return None
+    # bore_frame's radius fits every axis-facing sample, the intruding part's own included, which pulls it in;
+    # the band's wall is the outermost inward-facing surface under the band's outer radius, so samples well
+    # inside the current radius are trimmed until it settles
+    pts, idx = trimesh.sample.sample_surface_even(mesh, 200_000, seed=0)
+    p = trimesh.transform_points(pts, T)
+    n = mesh.face_normals[idx] @ T[:3, :3].T
+    rr = np.hypot(p[:, 0], p[:, 1])
+    inward = (np.einsum('ij,ij->i', n[:, :2], -p[:, :2] / np.maximum(rr, 1e-9)[:, None]) > 0.7) & \
+        (np.abs(n[:, 2]) < 0.3) & (rr < float(info['band_outer_mm']))
+    c, r = np.zeros(2), float(info['bore_radius_mm'])
+    for _ in range(20):
+        keep = inward & (np.hypot(p[:, 0] - c[0], p[:, 1] - c[1]) > r - 0.25)
+        if keep.sum() < 100:
+            return None
+        x, y = p[keep, 0], p[keep, 1]  # algebraic circle fit, as bore_frame
+        sol = np.linalg.lstsq(np.c_[x, y, np.ones_like(x)], x ** 2 + y ** 2, rcond=None)[0]
+        c_new = sol[:2] / 2
+        r_new = float(np.sqrt(sol[2] + c_new @ c_new))
+        done = abs(r_new - r) < 1e-3 and np.linalg.norm(c_new - c) < 1e-3
+        c, r = c_new, r_new
+        if done:
+            break
+    # cut to the wall's innermost extent, not its mean circle: a sculpted band (CB05's tiger) is lumpy, and only
+    # what stands inside every part of the wall is in the finger's way
+    r = float(np.percentile(np.hypot(p[keep, 0] - c[0], p[keep, 1] - c[1]), 5))
+    cyl = trimesh.creation.cylinder(radius=r, height=4 * float(np.max(mesh.extents)), sections=256)
+    cyl.apply_translation([c[0], c[1], 0.0])
+    cyl.apply_transform(np.linalg.inv(T))  # the bore frame's z is the finger axis
+    man = seats.trimesh_to_manifold(mesh)
+    cut = man - seats.trimesh_to_manifold(cyl)
+    removed = man.volume() - cut.volume()
+    if removed > max_frac * man.volume() or len(cut.decompose()) > len(man.decompose()):
+        return None
+    return seats.manifold_to_trimesh(cut), {'radius': round(r, 4), 'removed_mm3': round(removed, 3)}
+
+
 def canonicalise(mesh):
     """Move the finger-hole centre to the origin, the finger axis to Y and the head to +Z.
     The rough frame goes first, so shank.find_finger_hole (when merged) starts on a near-world-axis ring,
@@ -132,16 +193,37 @@ def canonicalise(mesh):
     shank = module('shank')
     try:
         h = shank.find_finger_hole(out) if shank is not None else None
-    except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
-        h, source = None, 'rough (no finger hole)'
+    except ValueError:
+        # A Tripo mesh arrives at a nominal size (job.NOMINAL_MM across), not in mm: a ring whose figure or flower
+        # dwarfs its band puts the bore under RING_ID_RANGE's 10 mm there (the launch gate's CB09: 10.37 at
+        # 22 mm), so the hole window is retried relative to the piece's extent (#209)
+        try:
+            h, source = shank.find_finger_hole(out, id_range=nominal_id_range(out)), 'shank (nominal window)'
+        except ValueError:
+            h, source = None, 'rough (no finger hole)'
+        # an AI part curled into the finger hole splits it in projection (the gate's CB05 tiger: its tail), and
+        # the nominal window can take one half of the split bore: clear the band's inner cylinder and keep the
+        # cleared bore when there was none, or when it is clearly the larger hole
+        cleared = clear_bore(out)
+        if cleared is not None:
+            try:
+                hc = shank.find_finger_hole(cleared[0], id_range=nominal_id_range(cleared[0]))
+                if h is None or hc.id_mm > SPLIT_BORE_GAIN * h.id_mm:
+                    h, out, source, bore_rep = hc, cleared[0], 'shank (bore cleared)', cleared[1]
+            except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
+                pass
     if h is not None:
         _, _, _, head = shank.detect_head(out, h)
         T1 = to_canonical(np.asarray(h.center, float), np.asarray(h.axis, float), np.asarray(head, float))
         out.apply_transform(T1)
-        T, id_mm, source = T1 @ T, h.id_mm, 'shank'
+        T, id_mm = T1 @ T, h.id_mm
+        source = 'shank' if source == 'rough' else source
     R = T[:3, :3]
-    return out, {'source': source, 'id_mm': round(float(id_mm), 4), 'axis_in': np.round(R[1], 4).tolist(),
-                 'head_in': np.round(R[2], 4).tolist(), 'extents_mm': np.round(out.extents, 3).tolist()}
+    rep = {'source': source, 'id_mm': round(float(id_mm), 4), 'axis_in': np.round(R[1], 4).tolist(),
+           'head_in': np.round(R[2], 4).tolist(), 'extents_mm': np.round(out.extents, 3).tolist()}
+    if source == 'shank (bore cleared)':
+        rep['bore_cleared'] = bore_rep
+    return out, rep
 
 
 # ---------------------------------------------------------------- settings → seats and stones

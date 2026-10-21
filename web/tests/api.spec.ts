@@ -31,6 +31,39 @@ test("production files are locked until payment", async ({ request }) => {
   expect((await request.get(`/api/jobs/${job.id}/files/design_metal.stl`)).status()).toBe(200);
 });
 
+test("casting reports only on delivered orders, validated, with no internal fields", async ({ request }) => {
+  const job = await (await createJob(request)).json();
+  await waitForStatus(request, job.id, "choose");
+  await request.post(`/api/jobs/${job.id}/choices`, { data: { karat: "21k", weight_version: "recommended", stone_type: "cz" } });
+  const report = (fields: Record<string, string | { name: string; mimeType: string; buffer: Buffer }>) =>
+    request.post(`/api/jobs/${job.id}/report`, { multipart: fields });
+  expect((await report({ category: "porosity" })).status()).toBe(409);   // not delivered yet
+  await waitForStatus(request, job.id, "review", 45_000);
+  await request.post(`/api/jobs/${job.id}/review`, { data: { action: "approve" } });
+  await request.post(`/api/jobs/${job.id}/confirm`, { data: { mock: true } });
+  expect((await report({ category: "melted" })).status()).toBe(400);
+  expect((await report({ category: "porosity", karat: "9k" })).status()).toBe(400);
+  expect((await report({ category: "porosity", part: "elsewhere" })).status()).toBe(400);
+  const ok = await report({
+    category: "porosity",
+    part: "head",
+    printer: "Asiga Max",
+    text: "holes under the head, call me at +971 50 123 4567 or a@b.com",
+    photos: { name: "holes.png", mimeType: "image/png", buffer: PNG },
+  });
+  expect(ok.status()).toBe(200);
+  const body = await ok.json();
+  expect(body.report_id).toMatch(/^[0-9a-f]{8}$/);
+  expect(body.field_reports).toHaveLength(1);
+  expect(body.field_reports[0]).toMatchObject({ category: "porosity", karat: "21k", part: "head", printer: "Asiga Max" });
+  expect(body.field_reports[0].text).not.toContain("a@b.com");
+  expect(body.field_reports[0].text).not.toContain("123 4567");
+  expect(body.field_reports[0].issue).toBeUndefined();
+  expect(body.field_reports[0].photos).toBeUndefined();
+  // the report photo is stored with the order but is not a customer-viewable file
+  expect((await request.get(`/api/jobs/${job.id}/files/report-${body.report_id}-1.png`)).status()).toBe(404);
+});
+
 test("engine callbacks need the secret and ignore stale attempts", async ({ request }) => {
   const job = await (await createJob(request)).json();
   const body = { job_id: job.id, stage: "analyze", attempt: job.attempt, status: "running", progress: 0.5, step: "x" };
