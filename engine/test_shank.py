@@ -239,3 +239,27 @@ print('test_shank OK')
 pave = S.make_shank(d7, 'pave')
 assert abs(S.measure_id(pave) - d7) <= 0.05 and pave.is_watertight
 print('pave family ok', round(pave.volume, 1), 'mm3')
+
+# 8. split, double and crossover shanks sized exactly at US 5/7/9/12 (#138, #139): the ID within 0.05, every arm at
+#    its gauge (shank.arm_gauge: W and T kept to 0.03), the split kept (two strands), one body, a symmetric profile (split, double)
+for fam in ('split', 'double', 'bypass'):
+    src = S.make_open_shank(S.ring_size_to_id(us=7), fam, width=1.6, thick=1.2)
+    h0 = S.find_finger_hole(src)
+    g0 = S.arm_gauge(src, h0)
+    assert g0['min_t'] >= S.ARM_MIN_T - 1e-6 and g0['min_w'] >= S.ARM_MIN_W, f'{fam}: synthetic arms under gauge'
+    for us in (5, 12):  # the extremes (US 7 and 9 measured too, in analysis/SHANK_GATE_RESULTS.md); CI time
+        d = S.ring_size_to_id(us=us)
+        out = S.resize_shank(src, d, style={'split': 'shank.split', 'double': 'shank.wire_bundle',
+                                            'bypass': 'shank.crossover'}[fam])
+        h = S.find_finger_hole(out)
+        g = S.arm_gauge(out, h)
+        sym = S.profile_symmetry(out, h)
+        print(f'{fam:6s} US{us:2d}: ID {h.id_mm:.4f} (err {h.id_mm - d:+.4f}), arms {g["strands"]}, '
+              f'W {g["min_w"]:.3f}/{g0["min_w"]:.3f} T {g["min_t"]:.3f}/{g0["min_t"]:.3f}, sym p95 {sym["p95"]:.3f}')
+        assert abs(h.id_mm - d) <= 0.05, f'{fam} US{us} ID'
+        assert g['strands'] == g0['strands'], f'{fam} US{us}: the split / strands changed'
+        assert abs(g['min_w'] - g0['min_w']) <= 0.03 and abs(g['min_t'] - g0['min_t']) <= 0.03, f'{fam} US{us} gauge'
+        assert out.metadata['resize']['bodies_after'] == 1, f'{fam} US{us} one body'
+        # a crossover is not mirror-symmetric by design: its ends pass side by side
+        assert fam == 'bypass' or sym['p95'] <= 0.05, f'{fam} US{us} symmetric profile'
+print('split / double / crossover at US 5-12 ok')
