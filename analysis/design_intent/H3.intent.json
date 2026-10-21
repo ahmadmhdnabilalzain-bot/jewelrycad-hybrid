@@ -1,0 +1,1549 @@
+{
+ "piece": "ring.fashion.motif",
+ "id_mm": 17.32,
+ "karat": 18,
+ "metal": "rose",
+ "symmetry": "none",
+ "elements": [
+  {
+   "name": "shank",
+   "role": "shank",
+   "template": "shank.plain",
+   "component": "shanks",
+   "params": {
+    "id_mm": 17.32,
+    "profile_family": "thin",
+    "width_bottom": 1.43,
+    "thickness_bottom": 1.0,
+    "width_top": 0.9,
+    "thickness_top": 1.0,
+    "edge_round": 0.1,
+    "style": "shank.plain",
+    "profile": "profile.d_shape"
+   },
+   "path": {
+    "theta": [
+     0,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60,
+     65,
+     70,
+     75,
+     80,
+     85,
+     90,
+     95,
+     100,
+     105,
+     110,
+     115,
+     120,
+     125,
+     130,
+     135,
+     140,
+     145,
+     150,
+     155,
+     160,
+     165,
+     170,
+     175,
+     180
+    ],
+    "w": [
+     0.9,
+     0.907,
+     0.914,
+     0.921,
+     0.928,
+     2.411,
+     2.321,
+     1.663,
+     1.669,
+     1.66,
+     1.454,
+     1.39,
+     1.385,
+     1.386,
+     1.388,
+     1.397,
+     1.406,
+     1.417,
+     1.426,
+     1.344,
+     1.328,
+     1.348,
+     1.368,
+     1.386,
+     1.405,
+     1.413,
+     1.422,
+     1.426,
+     1.431,
+     1.434,
+     1.432,
+     1.431,
+     1.429,
+     1.43,
+     1.431,
+     1.43,
+     1.431
+    ],
+    "t": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.439,
+     1.441,
+     1.188,
+     1.042,
+     1.024,
+     1.01,
+     1.01,
+     1.003,
+     1.002,
+     1.001,
+     1.001,
+     1.002,
+     1.002,
+     1.003,
+     1.003,
+     1.004,
+     1.004,
+     1.004,
+     1.004,
+     1.004,
+     1.004,
+     1.003,
+     1.003,
+     1.002,
+     1.001,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "r_in": [
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66
+    ],
+    "mirror": true
+   },
+   "surface": {
+    "edges": "soft",
+    "edge_radius": 0.1,
+    "flow": "continuous",
+    "source": [
+     "CONV §2",
+     "recommend.shank_params"
+    ],
+    "family": "thin"
+   },
+   "hidden": [
+    "flat bore (CONV §2: 7/7 classic, 9/9 rose-gold files)"
+   ],
+   "decisions": {
+    "bottom_section": {
+     "decided": "1.43 W x 1.00 T",
+     "by": "designer",
+     "why": "thin fashion shank: designer stock half-shank 1.43 (thin) / 1.60 (medium), range 1.28-1.62; thin fashion shank 1.00 thick (also the designer floor)",
+     "source": "analysis/CONVENTIONS.md §2 'Thin fashion shank'",
+     "photo": "thin profile.d_shape",
+     "sketch": "1.42 W x 1.10 T",
+     "designer": null
+    },
+    "curve": {
+     "decided": "fashion_taper",
+     "by": "designer",
+     "why": "W and T around the finger follow the designer rings of the 'fashion_thin' archetype",
+     "source": "rings.json median of ['rg154', 'rg158', 'rg168', 'rg173', 'rg180', 'rg188', 'rg190', 'rg193', 'rg230'] outside their heads; grammar.yaml curves.fashion_taper (pairs/rg173, pairs/rg190, pairs/rg193, pairs/rg230, GROUP_rosegold §1) under the head",
+     "photo": null,
+     "sketch": null,
+     "designer": null
+    },
+    "edge_round": {
+     "decided": 0.1,
+     "by": "designer",
+     "why": "edge rounds 0.1 (fashion) - 0.25 (wide)",
+     "source": "analysis/CONVENTIONS.md §2; engine/shank.py FAMILIES",
+     "photo": null,
+     "sketch": null,
+     "designer": null
+    },
+    "arms": {
+     "decided": 1,
+     "by": "designer",
+     "why": "shank.plain: 1 wire(s) by the template",
+     "source": "grammar.yaml shanks.shank.plain",
+     "photo": "shank.plain",
+     "sketch": 1,
+     "designer": null
+    }
+   }
+  },
+  {
+   "name": "motif",
+   "role": "ornament",
+   "template": "head.none_openwork",
+   "component": "ornaments",
+   "params": {
+    "motifs": [
+     "custom:butterfly"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "pave.bead_set"
+    ],
+    "frame": {
+     "outline_wire": [
+      0.6,
+      0.65
+     ],
+     "infill_wire": [
+      0.25,
+      0.3
+     ]
+    },
+    "outline_top": [
+     [
+      15.205,
+      1.672
+     ],
+     [
+      15.205,
+      0.251
+     ],
+     [
+      14.849,
+      0.038
+     ],
+     [
+      13.855,
+      0.038
+     ],
+     [
+      13.713,
+      -0.104
+     ],
+     [
+      9.452,
+      -0.104
+     ],
+     [
+      9.31,
+      -0.246
+     ],
+     [
+      6.469,
+      -0.246
+     ],
+     [
+      6.114,
+      -0.601
+     ],
+     [
+      6.824,
+      -1.311
+     ],
+     [
+      6.824,
+      -1.453
+     ],
+     [
+      7.534,
+      -2.305
+     ],
+     [
+      7.96,
+      -3.158
+     ],
+     [
+      7.96,
+      -3.868
+     ],
+     [
+      8.102,
+      -4.01
+     ],
+     [
+      7.96,
+      -4.152
+     ],
+     [
+      7.96,
+      -4.578
+     ],
+     [
+      7.818,
+      -4.72
+     ],
+     [
+      7.818,
+      -5.146
+     ],
+     [
+      7.534,
+      -5.43
+     ],
+     [
+      7.534,
+      -5.572
+     ],
+     [
+      6.753,
+      -6.212
+     ],
+     [
+      6.469,
+      -6.354
+     ],
+     [
+      6.043,
+      -6.354
+     ],
+     [
+      5.901,
+      -6.496
+     ],
+     [
+      5.759,
+      -6.354
+     ],
+     [
+      5.474,
+      -6.496
+     ],
+     [
+      5.119,
+      -6.141
+     ],
+     [
+      4.977,
+      -5.714
+     ],
+     [
+      4.409,
+      -5.146
+     ],
+     [
+      4.764,
+      -4.649
+     ],
+     [
+      5.19,
+      -4.507
+     ],
+     [
+      5.688,
+      -4.01
+     ],
+     [
+      5.688,
+      -3.726
+     ],
+     [
+      5.83,
+      -3.584
+     ],
+     [
+      5.83,
+      -2.874
+     ],
+     [
+      5.688,
+      -2.732
+     ],
+     [
+      5.545,
+      -2.021
+     ],
+     [
+      5.19,
+      -1.524
+     ],
+     [
+      3.77,
+      -0.246
+     ],
+     [
+      3.415,
+      -0.601
+     ],
+     [
+      3.557,
+      -0.743
+     ],
+     [
+      3.557,
+      -1.737
+     ],
+     [
+      3.131,
+      -2.305
+     ],
+     [
+      3.131,
+      -3.158
+     ],
+     [
+      2.562,
+      -3.868
+     ],
+     [
+      2.562,
+      -4.152
+     ],
+     [
+      2.136,
+      -4.72
+     ],
+     [
+      2.136,
+      -4.862
+     ],
+     [
+      1.355,
+      -5.786
+     ],
+     [
+      0.787,
+      -6.07
+     ],
+     [
+      0.077,
+      -6.78
+     ],
+     [
+      -0.491,
+      -7.064
+     ],
+     [
+      -0.776,
+      -7.064
+     ],
+     [
+      -1.202,
+      -7.348
+     ],
+     [
+      -1.77,
+      -7.348
+     ],
+     [
+      -1.912,
+      -7.49
+     ],
+     [
+      -2.054,
+      -7.348
+     ],
+     [
+      -3.048,
+      -7.348
+     ],
+     [
+      -3.901,
+      -6.922
+     ],
+     [
+      -4.327,
+      -6.922
+     ],
+     [
+      -4.682,
+      -6.567
+     ],
+     [
+      -4.682,
+      -6.425
+     ],
+     [
+      -5.108,
+      -5.857
+     ],
+     [
+      -4.966,
+      -5.714
+     ],
+     [
+      -5.108,
+      -5.572
+     ],
+     [
+      -5.108,
+      -5.288
+     ],
+     [
+      -5.392,
+      -4.72
+     ],
+     [
+      -5.392,
+      -4.01
+     ],
+     [
+      -5.25,
+      -3.868
+     ],
+     [
+      -5.25,
+      -3.584
+     ],
+     [
+      -4.682,
+      -2.874
+     ],
+     [
+      -4.682,
+      -2.589
+     ],
+     [
+      -4.398,
+      -2.305
+     ],
+     [
+      -4.398,
+      -2.163
+     ],
+     [
+      -3.403,
+      -1.169
+     ],
+     [
+      -3.901,
+      -0.672
+     ],
+     [
+      -5.037,
+      -1.24
+     ],
+     [
+      -5.605,
+      -1.24
+     ],
+     [
+      -6.173,
+      -1.524
+     ],
+     [
+      -7.026,
+      -1.524
+     ],
+     [
+      -7.168,
+      -1.666
+     ],
+     [
+      -7.452,
+      -1.666
+     ],
+     [
+      -7.594,
+      -1.524
+     ],
+     [
+      -8.162,
+      -1.808
+     ],
+     [
+      -9.156,
+      -1.808
+     ],
+     [
+      -9.298,
+      -1.95
+     ],
+     [
+      -10.577,
+      -1.95
+     ],
+     [
+      -10.719,
+      -2.092
+     ],
+     [
+      -11.713,
+      -2.092
+     ],
+     [
+      -11.855,
+      -2.234
+     ],
+     [
+      -12.707,
+      -2.234
+     ],
+     [
+      -12.849,
+      -2.376
+     ],
+     [
+      -13.702,
+      -2.376
+     ],
+     [
+      -13.844,
+      -2.518
+     ],
+     [
+      -14.98,
+      -2.518
+     ],
+     [
+      -15.193,
+      -2.163
+     ],
+     [
+      -15.193,
+      -0.885
+     ],
+     [
+      -14.98,
+      -0.672
+     ],
+     [
+      -14.696,
+      -0.672
+     ],
+     [
+      -14.554,
+      -0.53
+     ],
+     [
+      -13.702,
+      -0.53
+     ],
+     [
+      -13.56,
+      -0.672
+     ],
+     [
+      -12.707,
+      -0.53
+     ],
+     [
+      -12.565,
+      -0.672
+     ],
+     [
+      -12.423,
+      -0.53
+     ],
+     [
+      -10.151,
+      -0.53
+     ],
+     [
+      -10.009,
+      -0.388
+     ],
+     [
+      -7.168,
+      -0.388
+     ],
+     [
+      -7.026,
+      -0.246
+     ],
+     [
+      -6.884,
+      -0.388
+     ],
+     [
+      -6.528,
+      -0.033
+     ],
+     [
+      -6.528,
+      0.109
+     ],
+     [
+      -7.807,
+      1.388
+     ],
+     [
+      -7.949,
+      1.814
+     ],
+     [
+      -8.233,
+      2.098
+     ],
+     [
+      -8.233,
+      2.808
+     ],
+     [
+      -8.091,
+      2.95
+     ],
+     [
+      -8.233,
+      3.092
+     ],
+     [
+      -8.233,
+      3.803
+     ],
+     [
+      -8.375,
+      4.087
+     ],
+     [
+      -8.091,
+      4.513
+     ],
+     [
+      -7.949,
+      5.081
+     ],
+     [
+      -7.31,
+      5.578
+     ],
+     [
+      -6.67,
+      6.217
+     ],
+     [
+      -6.67,
+      6.359
+     ],
+     [
+      -5.605,
+      6.857
+     ],
+     [
+      -4.469,
+      6.857
+     ],
+     [
+      -4.327,
+      6.999
+     ],
+     [
+      -3.616,
+      6.999
+     ],
+     [
+      -3.474,
+      6.857
+     ],
+     [
+      -3.048,
+      6.857
+     ],
+     [
+      -2.338,
+      6.43
+     ],
+     [
+      -2.196,
+      6.572
+     ],
+     [
+      -1.912,
+      6.572
+     ],
+     [
+      -0.776,
+      5.578
+     ],
+     [
+      -0.349,
+      5.578
+     ],
+     [
+      0.29,
+      4.939
+     ],
+     [
+      0.148,
+      4.797
+     ],
+     [
+      0.645,
+      4.3
+     ],
+     [
+      0.787,
+      4.442
+     ],
+     [
+      1.071,
+      4.442
+     ],
+     [
+      1.426,
+      4.797
+     ],
+     [
+      2.136,
+      6.217
+     ],
+     [
+      2.918,
+      6.999
+     ],
+     [
+      3.77,
+      7.425
+     ],
+     [
+      4.906,
+      7.425
+     ],
+     [
+      6.043,
+      6.857
+     ],
+     [
+      7.676,
+      5.223
+     ],
+     [
+      7.676,
+      5.081
+     ],
+     [
+      8.244,
+      4.371
+     ],
+     [
+      8.386,
+      3.518
+     ],
+     [
+      8.528,
+      3.376
+     ],
+     [
+      8.386,
+      3.234
+     ],
+     [
+      8.528,
+      3.092
+     ],
+     [
+      8.386,
+      2.808
+     ],
+     [
+      8.528,
+      2.666
+     ],
+     [
+      8.386,
+      2.524
+     ],
+     [
+      8.386,
+      2.24
+     ],
+     [
+      8.102,
+      1.672
+     ],
+     [
+      7.818,
+      1.388
+     ],
+     [
+      8.173,
+      1.033
+     ],
+     [
+      8.599,
+      1.033
+     ],
+     [
+      8.741,
+      1.175
+     ],
+     [
+      9.736,
+      1.175
+     ],
+     [
+      9.878,
+      1.317
+     ],
+     [
+      10.588,
+      1.317
+     ],
+     [
+      10.73,
+      1.459
+     ],
+     [
+      12.009,
+      1.459
+     ],
+     [
+      12.435,
+      1.885
+     ],
+     [
+      13.997,
+      1.885
+     ],
+     [
+      14.281,
+      2.027
+     ],
+     [
+      14.423,
+      1.885
+     ],
+     [
+      14.991,
+      1.885
+     ],
+     [
+      15.205,
+      1.672
+     ]
+    ],
+    "top_above_finger": 3.416
+   },
+   "path": null,
+   "surface": {
+    "edges": "soft",
+    "note": "petals and leaves domed, outlines crisp",
+    "source": [
+     "pairs/rg154",
+     "pairs/rg193"
+    ]
+   },
+   "hidden": [
+    "gauge hierarchy infill 0.25-0.30 -> outline 0.6-0.65 -> frame 1.2-1.7 (CONV §4)"
+   ],
+   "decisions": {
+    "outline": {
+     "decided": "sketch top silhouette",
+     "by": "sketch",
+     "why": "a motif's outline is what the photo shows; its gauges are the designer's",
+     "source": "grammar.yaml heads.head.none_openwork; CONV §4",
+     "photo": null,
+     "sketch": null,
+     "designer": null
+    }
+   }
+  }
+ ],
+ "joints": [
+  {
+   "a": "shank",
+   "b": "motif",
+   "kind": "weld",
+   "theta_deg": null,
+   "params": {
+    "sink": 0.1
+   },
+   "source": "grammar.yaml joints.weld"
+  }
+ ],
+ "stones": [
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    4.764,
+    -4.649,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.6368,
+    -4.0611,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.83,
+    -3.0209,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.5349,
+    -2.0069,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.1739,
+    -1.0174,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.1406,
+    0.0323,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.1073,
+    1.082,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.074,
+    2.1317,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.0407,
+    3.1815,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.0074,
+    4.2312,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    4.974,
+    5.2809,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    4.9407,
+    6.3306,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    4.9074,
+    7.3804,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    5.8682,
+    6.9443,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    6.6544,
+    6.2452,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    7.3968,
+    5.5024,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    8.0216,
+    4.6489,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    8.3646,
+    3.6467,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    8.4579,
+    2.5959,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    8.0528,
+    1.6228,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    9.0104,
+    1.175,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.0
+   ],
+   "position": [
+    10.0519,
+    1.317,
+    11.926
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "pave",
+   "part": "motif",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  }
+ ],
+ "expect": {
+  "id_mm": 17.32,
+  "bottom_w": 1.43,
+  "bottom_t": 1.0,
+  "head_top": 3.416,
+  "head_x": 8.402,
+  "head_y": 7.422,
+  "arms": 1,
+  "stones": 22,
+  "main_stone_mm": 1.0
+ },
+ "report": [
+  {
+   "element": "shank",
+   "photo": "shank.plain, profile.d_shape, thin",
+   "sketch": "bottom 1.42 W x 1.10 T; 1 wire(s); fork None deg",
+   "intent": "1 wire(s), bottom 1.43 x 1.00, head end 0.90 x 1.00, curve 'fashion_taper'",
+   "why": "rings.json median of ['rg154', 'rg158', 'rg168', 'rg173', 'rg180', 'rg188', 'rg190', 'rg193', 'rg230'] outside their heads; grammar.yaml curves.fashion_taper (pairs/rg173, pairs/rg190, pairs/rg193, pairs/rg230, GROUP_rosegold §1) under the head"
+  },
+  {
+   "element": "motif",
+   "photo": "custom:butterfly",
+   "sketch": "top silhouette traced",
+   "intent": "custom:butterfly: outline wire 0.6-0.65, infill 0.25-0.30, top 3.42 above the finger",
+   "why": "CONV §4 gauge hierarchy"
+  },
+  {
+   "element": "stones[0] outline",
+   "photo": "22 x round on the outline",
+   "sketch": "the head's top silhouette, +X wing",
+   "intent": "22 x 1.00 at pitch 1.05 along a 49.2 mm outline",
+   "why": "the reading's arrangement; CONV §3 pitch"
+  }
+ ],
+ "notes": [
+  "sketch stone scale x0.70: sketch layouts used in head-local coordinates ÷ that scale",
+  "fit: stone scale vs the reading: x0.70 (the sketch's stones over the photo's proportion to the finger)",
+  "fit: group 0 (accent round x22): 21 candidates, 21 placed (0 mirrored)"
+ ],
+ "inputs": {
+  "key": "H3",
+  "glb": "H3_canon.ply",
+  "photo": "1-240-@R-viwe2.png",
+  "us": 7.0,
+  "sketch_used": true,
+  "seconds": 86.4
+ }
+}
