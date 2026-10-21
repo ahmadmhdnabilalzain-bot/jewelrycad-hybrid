@@ -112,6 +112,18 @@ def readings_for(design_id: str, kind: str) -> dict:
 
 
 def judgments_for(design_id: str, kind: str) -> dict | None:
+    """The design's recorded judgment of its Tripo form, plus any judgment of a form the escalation rebuilt
+    ('<id>+<region>', analysis/launch_gate/judgments.json, #146): verify replays one only on an attempt that rebuilt
+    those regions (verify.judgment_key)."""
+    base = _base_judgment(design_id, kind)
+    if base is None:
+        return None
+    j = json.loads((ROOT / 'analysis' / 'launch_gate' / 'judgments.json').read_text())
+    j = j.get('judgments', j)
+    return base | {k: v for k, v in j.items() if k.startswith(design_id + '+')}
+
+
+def _base_judgment(design_id: str, kind: str) -> dict | None:
     if kind == 'bench':
         j = json.loads((ROOT / 'analysis' / 'bench_complex' / 'judgments.json').read_text())
         j = j.get('judgments', j)
