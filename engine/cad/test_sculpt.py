@@ -127,7 +127,8 @@ def test_wires():
     pts = np.c_[np.linspace(0, 3, 101), np.zeros(101), np.zeros(101)]
     t = S.tube(pts, np.tile([0, 0, 1.0], (101, 1)), 0.14)
     assert t.is_watertight and t.volume > 0
-    assert abs(t.volume - np.pi * 0.14 ** 2 * 3 * (12 / (2 * np.pi)) * np.sin(2 * np.pi / 12)) < 1e-3
+    prism = 0.5 * 12 * 0.14 ** 2 * np.sin(2 * np.pi / 12)          # the 12-gon section
+    assert 3 * prism < t.volume < 3 * prism + 4 / 3 * np.pi * 0.14 ** 3  # the run + two (faceted) hemispheres
     # imbricated rims on a flat patch: arcs, each of them a crisp, castable round wire, unioned into one solid
     n = 240
     x, y = np.meshgrid(np.linspace(0, 12, n), np.linspace(0, 12, n))

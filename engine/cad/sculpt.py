@@ -907,19 +907,28 @@ WIRE = {"radius": 0.17,          # Ø 0.34: the designer mermaid's scale rims; �
         "sides": 12, "step": 0.03, "dish": 0.06}
 
 
-def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"]) -> trimesh.Trimesh | None:
-    """A closed round wire of radius r swept along a polyline (frames from the surface normals), flat-capped."""
+def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"], cap_rings: int = 4):
+    """A closed round wire of radius r swept along a polyline (frames from the surface normals), with hemispherical
+    end caps (a flat cap is a 90° knife edge: it catches skin and cloth)."""
     if len(pts) < 2:
         return None
     t = np.gradient(pts, axis=0)
     t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
     n = nrm - (nrm * t).sum(1, keepdims=True) * t
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    b = np.cross(t, n)
+    # hemispheres: extra rings beyond each end, shrinking to a pole
+    phi = np.linspace(0, np.pi / 2, cap_rings + 2)[1:-1]
+    C = [pts[0] - t[0] * r * np.sin(f) for f in phi[::-1]] + list(pts) + [pts[-1] + t[-1] * r * np.sin(f) for f in phi]
+    Rr = [r * np.cos(f) for f in phi[::-1]] + [r] * len(pts) + [r * np.cos(f) for f in phi]
+    T = np.vstack([np.repeat(t[:1], cap_rings, 0), t, np.repeat(t[-1:], cap_rings, 0)])
+    Nn = np.vstack([np.repeat(n[:1], cap_rings, 0), n, np.repeat(n[-1:], cap_rings, 0)])
+    C, Rr = np.asarray(C), np.asarray(Rr)
+    B = np.cross(T, Nn)
     ph = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-    ring = pts[:, None] + r * (np.cos(ph)[None, :, None] * n[:, None] + np.sin(ph)[None, :, None] * b[:, None])
-    k = len(pts)
-    V = np.vstack([ring.reshape(-1, 3), pts[[0, -1]]])
+    ring = C[:, None] + Rr[:, None, None] * (np.cos(ph)[None, :, None] * Nn[:, None] + np.sin(ph)[None, :, None] * B[:, None])
+    k = len(C)
+    poles = np.vstack([pts[0] - t[0] * r, pts[-1] + t[-1] * r])
+    V = np.vstack([ring.reshape(-1, 3), poles])
     i = np.arange(k - 1)[:, None] * sides
     j = np.arange(sides)[None]
     a, bb = i + j, i + (j + 1) % sides
@@ -987,6 +996,18 @@ def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
     return lines, C, dish
 
 
+SPECK_MM3 = 0.5   # union slivers below this are not metal anyone designed
+
+
+def _drop_specks(man):
+    import manifold3d as m3d
+    parts = man.decompose()
+    keep = [q for q in parts if q.volume() >= SPECK_MM3]
+    if len(keep) == len(parts) or not keep:
+        return man
+    return m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
+
+
 def wires_manifold(lines, r: float = WIRE["radius"]):
     """All wires as one manifold3d solid (each tube a closed manifold, unioned in one batch)."""
     import manifold3d as m3d
@@ -1051,7 +1072,7 @@ def _flow_on(V_target, V_src, dirs):
 
 def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str | list = "none",
                 cage_mm: float = CAGE_MM, final_edge: float = FINAL_EDGE_MM, pitch: float = PITCH_MM,
-                ring: bool = True, seed: int = 0):
+                ring: bool = True, seed: int = 0, fair: float = FAIR):
     """The reference (mm, FRAME) → a clean jewelry-grade surface. Returns (trimesh, report).
     symmetry: 'mirror' makes the piece exactly mirror-symmetric across the reference's best plane.
     relief: a list of zones from the plan (cad.intent / cad.fit): {kind: scales|strands|hair|feathers,
@@ -1086,7 +1107,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     k = poly.sizes
     stage("cage", vertices=len(poly.V), quads=int((k == 4).sum()), triangles=int((k == 3).sum()))
     log: list = []
-    poly = fit_cage(poly, P, N, levels=2, iters=3, ref_tree=tree, log=log)
+    poly = fit_cage(poly, P, N, levels=2, iters=3, ref_tree=tree, log=log, fair=fair)
     stage("fit_form", **log[-1])
 
     if relief == "auto":  # read, never applied: where relief goes is design intent (the plan's zones)
@@ -1109,11 +1130,11 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         relief_mask_cage = soft[: len(poly.V)] > 0.2           # the first vertices of a subdivision are the cage's
         fair_w = 1.0 + ZONE_FAIR * np.clip(soft[: len(poly.V)] * 2, 0, 1)
         log = []
-        poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
+        poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair)
         stage("fit_base", **log[-1])
     poly.sharp = find_creases(poly, exclude=relief_mask_cage)
     log = []
-    poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
+    poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair)
     stage("fit_creases", creases=len(poly.sharp), **log[-1])
 
     L = _levels_for(cage_mm, final_edge)
@@ -1169,7 +1190,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         if len(parts) > len(base.decompose()):  # a wire that does not touch the figure is dropped, never shipped
             keep = [q for q in parts if not (q ^ base).is_empty()]
             u = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
-        u = u.to_mesh()
+        u = _drop_specks(u).to_mesh()
         out = trimesh.Trimesh(np.asarray(u.vert_properties)[:, :3], np.asarray(u.tri_verts), process=False)
         stage("wires", arcs=len(wire_lines), faces=len(out.faces))
     if plane is not None:
