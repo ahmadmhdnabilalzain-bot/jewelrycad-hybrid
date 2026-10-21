@@ -1346,7 +1346,7 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
             e -= CAT_PROTECT_STEP
             out = develop(lin, e, view)
             out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
-        out = catalogue_levels(out)
+        out = catalogue_shoulder(catalogue_levels(out))
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1358,6 +1358,24 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
 # CAT_LEVELS_RANGE, its luma is stretched about its own mean to that range (at most CAT_LEVELS_MAX x), every channel
 # scaled by the pixel's luma change so the hue stays.
 CAT_LEVELS_RANGE, CAT_LEVELS_MAX = 0.78, 1.25
+
+
+# Highlight shoulder (#194 run 3: the 3alola earring's polished rods and big stone still clipped 4-6 % with the
+# exposure at its CAT_PROTECT_LUMA floor). When more than CAT_CLIP_MAX of the piece is still blown out, the luma
+# from CAT_KNEE to white is mapped onto CAT_KNEE to CAT_WHITE (249/255), as a retoucher's highlight recovery: the
+# speculars stay the brightest thing in the frame, their shape kept, and the mid-tones untouched.
+CAT_KNEE, CAT_WHITE = 0.85, 0.975
+
+
+def catalogue_shoulder(rgba: np.ndarray) -> np.ndarray:
+    obj = rgba[..., 3] > 0.5
+    y = rgba[..., :3] @ LUMA
+    if not obj.any() or (y[obj] > 0.98).mean() <= CAT_CLIP_MAX:
+        return rgba
+    y2 = np.where(y > CAT_KNEE, CAT_KNEE + (np.minimum(y, 1.0) - CAT_KNEE) * (CAT_WHITE - CAT_KNEE) / (1 - CAT_KNEE), y)
+    out = rgba.copy()
+    out[..., :3] = np.clip(rgba[..., :3] * (y2 / np.maximum(y, 1e-6))[..., None], 0, 1)
+    return out
 
 
 def catalogue_levels(rgba: np.ndarray) -> np.ndarray:

@@ -67,7 +67,7 @@ CULET_TO_FINGER = 1.0  # a low head's culet sinks into the shank top, this far o
 # a halo or bezel head sits low: the designer's halo clears the shank by under a millimetre (H1's photo: the halo
 # rests on the shoulders), while Tripo's heads come out tall (H1 9.3 mm above the finger, the top of CONVENTIONS'
 # 3.8-8.5); the girdle goes no higher than this over the lowest girdle the culet allows
-HEAD_LIFT_MAX = 0.8
+HEAD_LIFT_MAX = 0.3
 SHOULDER_GAP = 0.6  # metal between the head's foot and the first shoulder stone
 RAIL_EDGE = 0.25  # metal outside the rail beads on each side of a pavé shank
 RAIL_SINK = 0.18  # × stone: a shoulder row's seat plane under the band surface

@@ -906,9 +906,23 @@ def _not_over_pave(seats: list[Seat]) -> list[Seat]:
             if -PAVILION_D * s.d - 0.5 < h < 0.3 and np.linalg.norm(q - h * n) < 0.45 * s.d \
                     and all(np.linalg.norm(o.position - u.position) > 0.5 * o.d for u in under):
                 under.append(o)
-        if len(under) < OVER_PAVE:
+        if len(under) >= OVER_PAVE:
+            continue
+        # nor in a pavé field: a claw circle through the tips of a pavé-covered figure (the panther bracelet's
+        # heads and ears: 6-8 mm "stones" with 22-56 small seats round them; real claw stones, the mermaid's
+        # included, have at most 9)
+        field = []
+        for o in seats:
+            if (o is not s and o.kind == "cut" and o.d <= 0.45 * s.d
+                    and np.linalg.norm(o.position - s.position) < 1.5 * s.d
+                    and all(np.linalg.norm(o.position - u.position) > 0.5 * o.d for u in field)):
+                field.append(o)
+        if len(field) < CLAW_IN_PAVE:
             out.append(s)
     return out
+
+
+CLAW_IN_PAVE = 15
 
 
 def _facing_front(seats: list[Seat], pts: np.ndarray) -> list[Seat]:
