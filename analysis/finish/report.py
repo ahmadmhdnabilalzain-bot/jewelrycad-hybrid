@@ -84,6 +84,24 @@ def calibration_md():
     return '\n'.join(lines)
 
 
+def gate_md():
+    """The launch gate's own finish metrics (engine/finish_metrics.py, #196), as finish.apply reports them."""
+    lines = ['| Piece | surface noise µm (bar 20) | normal jitter ° (bar 4.5) | edge crispness (↑) | bead size cv | gate house bar before → after |',
+             '|---|---|---|---|---|---|']
+    for p in sorted((HERE / 'verify').glob('*.json')):
+        r = json.loads(p.read_text())
+        g = r['finish'].get('gate_metrics') or {}
+        if not g:
+            continue
+        b, a = g['before']['metrics'], g['after']['metrics']
+        hb, ha = g['before']['house_level'], g['after']['house_level']
+        f = lambda k: f"{b.get(k)} → {a.get(k)}"
+        lines.append(f"| {r['name']} | {f('surface_noise_um')} | {f('normal_jitter_deg')} | {f('edge_crispness')} | "
+                     f"{f('repeated_size_cv')} | {'pass' if hb['passed'] else 'fail (' + ', '.join(hb['failing']) + ')'} → "
+                     f"{'pass' if ha['passed'] else 'fail (' + ', '.join(ha['failing']) + ')'} |")
+    return '\n'.join(lines)
+
+
 def judgments_md():
     import judge as J
     d = json.loads((HERE / 'judgments.json').read_text())['judgments']
@@ -125,3 +143,5 @@ if __name__ == '__main__':
     print(verify_md())
     print()
     print(judgments_md())
+    print()
+    print(gate_md())

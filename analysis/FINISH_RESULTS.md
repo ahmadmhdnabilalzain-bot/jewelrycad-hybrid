@@ -6,7 +6,7 @@
 - even beads;
 - exact symmetry, applied only when the design is symmetric.
 
-It was tested on the cached CB05 tiger, the mermaid, the panther and the dragon (0 Tripo credits, Ubicloud run 39544471515):
+It was tested on the cached CB05 tiger, the mermaid, the panther and the dragon (0 Tripo credits; Ubicloud runs 39544471515 and 39549144706, which reproduce each other exactly):
 - **Surface noise** falls 3.5–5× on all four: 1.5–1.9 µm → 0.33–0.48 µm. That is inside the designer range (house bound 0.6; designer p90 0.35, max 0.95).
 - **Edge radius:** crisper on the three pieces with soft edges: CB05 0.182 → 0.139 mm, mermaid 0.128 → 0.108, panther 0.155 → 0.111. The dragon was already at 0.101 and stays there. All are under the designer p90 of 0.165.
 - **Castability is no worse** on all four: verdict and every check unchanged, thinnest wall within 0.01 mm. The volume is restored to 0.001 %.
@@ -168,6 +168,17 @@ The vision rubric (v3, `engine/judge.py`) is scored on these renders against the
 | panther | PARTIAL | PARTIAL | 2.90 → 2.90 |
 | dragon | PARTIAL | PARTIAL | 2.40 → 2.40 |
 
+The launch gate's own finish metrics (`engine/finish_metrics.py`, #196 part C), reported by `apply` (`report["gate_metrics"]`, run 39549144706):
+
+| Piece | surface noise µm (bar 20) | normal jitter ° (bar 4.5) | edge crispness (↑) | bead size cv | gate house bar before → after |
+|---|---|---|---|---|---|
+| CB05 | 5.2 → 1.82 | 2.2 → 1.21 | 0.302 → 0.399 | None → None | pass → pass |
+| dragon | 5.79 → 4.4 | 5.46 → 2.39 | 0.306 → 0.387 | None → None | fail (normal_jitter_deg) → pass |
+| mermaid | 5.76 → 3.32 | 4.27 → 2.29 | 0.335 → 0.377 | 0.197 → 0.161 | pass → pass |
+| panther | 4.42 → 1.38 | 2.99 → 1.15 | 0.482 → 0.373 | 0.244 → 0.041 | pass → pass |
+
+The dragon fails the gate's house bar before the finish (normal jitter 5.46° > 4.5) and passes after. The other three pass it before and after; the gate's bar is deliberately loose, because part C compares against the designer file of the same design. The panther's gate `edge_crispness` drops 0.48 → 0.37 while `edge_radius_mm` here improves 0.155 → 0.111. The two definitions differ: the gate's counts the share of each edge band that turns within 0.05 mm, while ours measures the turn radius on denoised normals, so the gate also counted Tripo's normal jitter as crisp turns.
+
 Inputs and settings:
 - **Inputs:** the same steps the job runs before this one (`analysis/finish/prep.py`): `job.load_glb`, `job.step_repair` with floor sheets on, then the ring frame at US 7. The ring frame comes from `pipeline.canonicalise`, or from `sculpt.figure_frame`'s bore when a tail crosses it (CB05). The dragon has no bore and keeps the nominal 22 mm.
 - **Spec:** symmetry from the recorded photo readings: CB05, mermaid and panther `none`, dragon `mirror`.
@@ -205,7 +216,7 @@ Each image is the same view of the same mesh, before (left) and after (right). T
   ![dragon hero 2x](finish/img/dragon_hero_zoom.jpg)
   ![dragon three-quarter](finish/img/dragon_three_quarter_left.jpg)
 
-The render judge (`render_quality`) rates CB05, the mermaid and the panther catalogue on all 4 views, before and after. The dragon goes from 2/4 to 3/4. In run 1, before the fold-over fix, the polished dragon was 0/4. The cause is the `sharpness` floor (0.1287), which counts Tripo's surface noise as sharpness: the raw dragon scores 0.129, and the run 1 polish 0.119–0.121. That needs the render owners' attention (#194).
+The render judge (`render_quality`) rates CB05, the mermaid and the panther catalogue on all 4 views, before and after. The dragon is 3/4 after the finish in both runs; before it, 2/4 in run 4 and 3/4 in run 5 (Cycles noise moves views near the floor). In run 1, before the fold-over fix, the polished dragon was 0/4. The cause is the `sharpness` floor (0.1287), which counts Tripo's surface noise as sharpness: the raw dragon scores 0.129, and the run 1 polish 0.119–0.121. That needs the render owners' attention (#194).
 
 
 ## 5. Hook for #194 (`engine/job.py` is theirs)

@@ -94,3 +94,10 @@
 | mermaid | MATCH | MATCH | 3.00 → 3.00 |
 | panther | PARTIAL | PARTIAL | 2.90 → 2.90 |
 | dragon | PARTIAL | PARTIAL | 2.40 → 2.40 |
+
+| Piece | surface noise µm (bar 20) | normal jitter ° (bar 4.5) | edge crispness (↑) | bead size cv | gate house bar before → after |
+|---|---|---|---|---|---|
+| CB05 | 5.2 → 1.82 | 2.2 → 1.21 | 0.302 → 0.399 | None → None | pass → pass |
+| dragon | 5.79 → 4.4 | 5.46 → 2.39 | 0.306 → 0.387 | None → None | fail (normal_jitter_deg) → pass |
+| mermaid | 5.76 → 3.32 | 4.27 → 2.29 | 0.335 → 0.377 | 0.197 → 0.161 | pass → pass |
+| panther | 4.42 → 1.38 | 2.99 → 1.15 | 0.482 → 0.373 | 0.244 → 0.041 | pass → pass |
