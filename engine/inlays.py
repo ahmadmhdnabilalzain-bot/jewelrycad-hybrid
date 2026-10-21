@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import csv
 import math
+import sys
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -103,6 +104,7 @@ BEZEL_PROUD = 0.2  # ENGINEERING: the bezel lip stands 0.2 proud of the surround
 BEZEL_EMBED = 0.6  # the bezel cup reaches 0.6 into the metal under the seat (≥ CD-044's 0.15 overlap)
 SEGMENT_FLAT = 0.12  # max deviation of a cell segment from its floor plane before it is split, mm
 MIN_CELL_AREA = 0.3  # mm²
+SIDE_COS = 0.8  # a face ends where its surface tilts > 37° from the cell (a link's rounded side), below the level
 SKIM = 0.5  # mm: band around a cell in which the AI's raised inlay is cut back to the surrounding level
 CAB_DEPTH = 0.4    # cabochon dome height / width (low cabochon; stone_policy opal depth_pct is 40)
 
@@ -384,9 +386,68 @@ def inlay_materials(spec: dict) -> dict[str, str]:
         col = (g.get("colour") or "").lower()
         if g.get("shape") in ("baguette", "mixed") and col == "black":
             mats["black"] = "onyx"
+            # links of two materials ("onyx / red lacquer bars", CB17): the other colour named with lacquer
+            detail = (g.get("setting_detail") or "").lower()
+            for c in ("red", "blue", "green", "pink", "purple"):
+                if "lacquer" in detail and c in detail:
+                    mats.setdefault(c, "lacquer")
     if any(t in tech for t in ("lacquer", "enamel.cold", "lacquer.inlay")):
         mats.setdefault("black", "lacquer")
     return mats
+
+
+def stone_colour_relaxed(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndarray]:
+    """Weaker colour evidence, used only to complete a stone group the strict classes leave short (#193): a dark
+    navy sapphire seen edge-on reads S ≈ 0.2, a black diamond's facets mirror the metal and read V ≈ 0.35."""
+    H = hsv(rgb)
+    h, s, v = H[..., 0], H[..., 1], H[..., 2]
+    inner = ndimage.binary_erosion(mask, iterations=max(1, round(0.004 * max(mask.shape))))
+    vmed = np.median(v[inner]) if inner.any() else 0.5
+    out = {"black": inner & (v < min(0.45, 0.55 * vmed)) & (s < 0.35)}
+    for name, wins in HUES.items():
+        hm = np.zeros_like(inner)
+        for a, b in wins:
+            hm |= (h >= a) & (h < b)
+        sat = 0.35 if name in ("red", "pink") else 0.2
+        out[name] = inner & hm & (s > sat) & (v > 0.10) & (v < 0.8 * vmed)
+    for k in out:
+        it = max(1, round(0.002 * max(mask.shape)))
+        m = ndimage.binary_closing(ndimage.binary_opening(out[k], iterations=1), iterations=it)
+        out[k] = ndimage.binary_fill_holes(m) & inner
+    return out
+
+
+# a set stone seen at up to ~72° from its axis is foreshortened to ≤ 3.5 × as long as wide (with its bezel shadow); a long
+# cut (pear, marquise, oval, baguette) adds its own ratio. A longer dark sliver is a facet edge or a reflection.
+MAX_ASPECT = {"round": 3.5, "cabochon": 4.0, "pear": 4.5, "marquise": 5.5, "oval": 4.5, "baguette": 8.0,
+              "mixed": 8.0}
+NOSE_WORDS = ("nose", "snout", "muzzle")
+POLISHED = ("onyx", "lacquer")  # inlays cut and polished flush: they take the relaxed colour evidence too (#193)
+
+
+def _is_nose(g: dict) -> bool:
+    return g.get("role") == "nose" or any(w in (g.get("setting_detail") or "").lower() for w in NOSE_WORDS)
+
+
+def _face_ok(b: Region, eyes: list[Region], extent: float) -> bool:
+    """A nose sits with the eyes of its face: below and between a pair (0.3–1.8 eye spacings from their midpoint,
+    and not beyond either eye along the eye line), or within a third of the piece of a single eye. The faceted
+    pyramids of CB03 cast dark facet shadows all over the body; only the nose is in the face."""
+    if not eyes:
+        return True
+    c = np.array(b.centre_px)
+    if len(eyes) == 1:
+        return math.dist(b.centre_px, eyes[0].centre_px) <= 0.35 * extent
+    a, e = np.array(eyes[0].centre_px), np.array(eyes[1].centre_px)
+    s = float(np.linalg.norm(e - a))
+    d = c - (a + e) / 2
+    return 0.3 <= _face_ratio(b, eyes) <= 1.8 and abs(float(d @ (e - a))) / max(s * s, 1e-6) <= 1.0
+
+
+def _face_ratio(b: Region, eyes: list[Region]) -> float:
+    """Distance from the eyes' midpoint in eye spacings (a nose: ≈ 0.6–1.4 on animal and human faces)."""
+    a, e = np.array(eyes[0].centre_px), np.array(eyes[1].centre_px)
+    return float(np.linalg.norm(np.array(b.centre_px) - (a + e) / 2) / max(np.linalg.norm(e - a), 1e-6))
 
 
 def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None = None) -> list[Region]:
@@ -396,21 +457,46 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
     ys, xs = np.nonzero(mask)
     extent = float(max(np.ptp(ys), np.ptp(xs)) + 1) if len(ys) else float(max(mask.shape))
     blobs = {c: _blobs(m, c) for c, m in classes.items()}
-    stone_blobs: dict[str, list] = {}
+    stone_blobs: dict[tuple, list] = {}
+    relaxed = None
     used: set[int] = set()
     taken = np.zeros(mask.shape, bool)
     out: list[Region] = []
-    for gi, g in stone_groups(spec):
+    eyes: list[Region] = []
+    # a nose is placed relative to the eyes, so it goes last
+    groups = sorted(stone_groups(spec), key=lambda t: _is_nose(t[1]))
+    for gi, g in groups:
         col = g["colour"].lower()
         col = {"grey": "black"}.get(col, col)
-        if col not in stone_blobs:
-            stone_blobs[col] = _blobs(_merged(classes.get(col, np.zeros(mask.shape, bool))), col)
-        cands = [b for b in stone_blobs[col] if id(b) not in used and not (b.mask & taken).any()]
-        # a set stone is compact, and not a large part of the piece (≤ 6 % of the object; ≥ 0.01 %)
-        cands = [b for b in cands if b.compact > 0.45 and 1e-4 * obj <= b.area_px <= 0.06 * obj]
+        shape = g.get("shape") or "round"
         n = int(g.get("count") or 1)
-        if n >= 2:  # a pair (eyes): the two most alike in size, then the most compact
-            best, pick = None, []
+        nose = _is_nose(g)
+
+        def candidates(level: str) -> list[Region]:
+            nonlocal relaxed
+            if (col, level) not in stone_blobs:
+                if level == "strict":
+                    m = classes.get(col, np.zeros(mask.shape, bool))
+                else:
+                    relaxed = relaxed if relaxed is not None else stone_colour_relaxed(rgb, mask)
+                    m = relaxed.get(col, np.zeros(mask.shape, bool))
+                stone_blobs[(col, level)] = _blobs(_merged(m), col)
+            cs = [b for b in stone_blobs[(col, level)] if id(b) not in used and not (b.mask & taken).any()]
+            # a set stone is compact, not a large part of the piece (≤ 6 % of the object; ≥ 0.01 %) and not a sliver
+            cs = [b for b in cs if b.compact > 0.45 and 1e-4 * obj <= b.area_px <= 0.06 * obj
+                  and b.axes_px[0] <= MAX_ASPECT.get(shape, 4.5) * max(b.axes_px[1], 1.0)]
+            if nose:
+                cs = [b for b in cs if _face_ok(b, eyes, extent)]
+            return cs
+
+        def choose(cands: list[Region]) -> tuple[list[Region], bool]:
+            """The group's pick, and whether it holds a pair that passes the pair test."""
+            if nose and len(eyes) == 2:  # the dark spot nearest where a nose sits (≈ 1 eye spacing from them)
+                return sorted(cands, key=lambda b: abs(_face_ratio(b, eyes) - 1.0))[:n], False
+            rank = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))
+            if n < 2:
+                return rank[:n], False
+            best, pick = None, []  # a pair (eyes): the two most alike in size, then the most compact
             for i in range(len(cands)):
                 for j in range(i + 1, len(cands)):
                     a, b = cands[i], cands[j]
@@ -422,12 +508,27 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
                     sc = sim * (a.compact + b.compact) * math.log1p(a.area_px + b.area_px)
                     if best is None or sc > best:
                         best, pick = sc, [a, b]
-            if not pick and cands:
-                pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:1]
-            rest = [b for b in sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px)) if b not in pick]
-            pick = (pick + rest)[:n]
-        else:
-            pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:n]
+            paired = bool(pick)
+            if not pick:
+                pick = rank[:1]
+            return (pick + [b for b in rank if b not in pick])[:n], paired
+
+        strict = candidates("strict")
+        pick, _ = choose(strict)
+        # the strict colour leaves the group short (a pair with one eye, a nose with no dark spot in the face): try
+        # the weaker evidence, keeping what the strict pass found, and take it only if it completes more of the
+        # group (a pair only as a pair). A weak blob within one stone diameter of a stone already found is that
+        # stone's reflection in its own collet (CB05), not a second stone.
+        if len(pick) < n:
+            found = out + pick
+            more = [b for b in candidates("relaxed")
+                    if not any((b.mask & p.mask).any() for p in strict)
+                    and all(math.dist(b.centre_px, p.centre_px) > p.axes_px[0] for p in found)]
+            pick2, paired = choose(strict + more)
+            if len(pick2) > len(pick) and all(p in pick2 for p in pick) and (n < 2 or paired):
+                pick = pick2
+        if g.get("role") == "eye":
+            eyes.extend(pick[:2])
         for b in pick:
             used.add(id(b))
             taken |= b.mask
@@ -442,7 +543,11 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
         if col in stone_cols and mat == "enamel":
             continue  # leftovers of a stone's colour (reflections, the halo of an eye) are not enamel
         edge = mask & ~ndimage.binary_erosion(mask, iterations=max(2, round(0.015 * extent)))
-        free = [b for b in blobs.get(col, []) if id(b) not in used and not (b.mask & taken).any()]
+        cand = blobs.get(col, [])
+        if mat in POLISHED:  # a polished plaque mirrors the studio (CB17's onyx reads V 0.3, S 0.25 blue-grey)
+            relaxed = relaxed if relaxed is not None else stone_colour_relaxed(rgb, mask)
+            cand = _blobs(classes.get(col, np.zeros(mask.shape, bool)) | relaxed.get(col, False), col)
+        free = [b for b in cand if id(b) not in used and not (b.mask & taken).any()]
         loop = fit_loop(free, mask, extent) if wants_loop(spec) else None
         if loop is not None:
             band = loop["band"]
@@ -651,54 +756,257 @@ def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict, mirror
         size = snap_size(shape, L, W)
         plan.stones.append(StonePlan(r, c + level * n, n, x, size, (round(L, 3), round(W, 3)), lump,
                                      np.asarray(faces)))
+    _merge_plaques(plan)
     if mirror_plane is not None:
         _mirror_missing(mesh, pose, plan, spec, mirror_plane, rgb)
+    elif figurative(spec):
+        _mirror_head(mesh, pose, plan, spec, rgb)
     return plan
 
 
-def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None):
+PLAQUE_D = 0.3       # mm: samples this close lie on one face…
+PLAQUE_SHARE = 0.5   # …and a region with this share of its samples on another's face is part of that plaque
+
+
+def _merge_plaques(plan: Plan) -> None:
+    """One polished plaque read as two materials (CB17's top bar: red lacquer at its edge, black where it mirrors
+    the dark studio) gives two cells that each keep `wall` from the other, and neither survives. A plaque mirrors
+    black but cannot show a hue it does not have, so when two polished inlay regions lie on one face the black one
+    joins the coloured one (two of one kind: the smaller joins the larger), as one region of its material."""
+    pol = [ip for ip in plan.inlays if (ip.region.material or "") in POLISHED]
+    for a in sorted(pol, key=lambda ip: len(ip.points)):
+        best = None
+        for b in pol:
+            if b is a or b not in plan.inlays or b.region.material == a.region.material:
+                continue
+            share = float((cKDTree(b.points).query(a.points, distance_upper_bound=PLAQUE_D)[0] < PLAQUE_D).mean())
+            a_black, b_black = a.region.colour == "black", b.region.colour == "black"
+            keep_b = (a_black and not b_black) or (a_black == b_black and len(b.points) >= len(a.points))
+            if share >= PLAQUE_SHARE and keep_b and (best is None or share > best[0]):
+                best = (share, b)
+        if best is None:
+            continue
+        share, b = best
+        b.points, b.normals = np.vstack([b.points, a.points]), np.vstack([b.normals, a.normals])
+        plan.inlays.remove(a)
+        plan.notes.append(f"{a.region.colour} {a.region.material} region lies on the {b.region.colour} "
+                          f"{b.region.material} plaque ({share:.0%} of it): one plaque, {b.region.material}")
+
+
+def figurative(spec: dict) -> bool:
+    return any(s.startswith("style.figurative") for s in spec.get("styles") or []) or \
+        "relief.figurative" in (spec.get("techniques") or [])
+
+
+# --- a bilateral head on a piece that is not symmetric as a whole (CB21: a panther head on an open cuff) ---------
+HEAD_R = (3.0, 4.5, 6.0)  # balls around the head searched for its own mirror plane, × the eye's size (a ball must
+HEAD_R_MM = (5.0, 14.0)   # hold both eyes and the head; a smaller one finds a skull's spurious near-symmetry), mm
+PLANE_DIRS = 300        # candidate normals over the half sphere (≈ 6° apart; the best is refined)
+PLANE_ERR = 0.045       # ENGINEERING: a head is bilateral when its mirror error is ≤ 4.5 % of the ball radius…
+PLANE_GAIN = 0.45       # …and ≤ 45 % of a typical plane's (an asymmetric lump has no plane much better than any)
+EYE_NEIGHBOURHOOD = 1.5  # × the eye size: the surface around the seen eye that must mirror onto the far side…
+EYE_LOCAL = 2.5          # …within this × the sample spacing there (best 75 % mean): calibrated in test_inlays_head
+
+
+def _half_sphere(n: int) -> np.ndarray:
+    i = np.arange(n) + 0.5
+    z = i / n
+    phi = i * math.pi * (3 - math.sqrt(5))
+    r = np.sqrt(1 - z * z)
+    return np.c_[r * np.cos(phi), r * np.sin(phi), z]
+
+
+def local_mirror_plane(mesh: trimesh.Trimesh, seed: np.ndarray, r: float, min_off: float = 0.0, iters: int = 3,
+                       pts: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, float, float] | None:
+    """The mirror plane of the figure around `seed` (a stone of a pair, off the plane): the plane whose reflection
+    of the surface within r maps best onto the surface, keeping the stone at least min_off from it (it is one of a
+    pair, not on the plane: a smooth skull alone has many near-symmetries). The error is the mean of the best 75 % of
+    the distances, so the part of the body the ball takes in (a cuff leaving the back of the head) does not decide it;
+    the offset is fitted, not the centroid's.
+    The ball starts on the stone and is re-centred on the stone's foot on the plane (between the pair), so it ends
+    up on the head. Returns (point, normal, median error mm, error / median candidate error) or None when there is
+    too little surface."""
+    if pts is None:
+        import judge as J
+        pts, _ = J.sample_surface(mesh, 300_000, 23)
+    dirs = _half_sphere(PLANE_DIRS)
+    rng = np.random.default_rng(0)
+    cap = 0.25 * r  # a reflected point further than this from the surface is simply "off" (and fast to query)
+
+    def err(P, c, n):
+        if abs(float((seed - c) @ n)) < min_off:
+            return math.inf
+        d = tree.query(P - 2 * np.outer((P - c) @ n, n), distance_upper_bound=cap, workers=-1)[0]
+        d = np.sort(np.minimum(d, cap))
+        return float(d[:int(0.75 * len(d))].mean())
+
+    seed = np.asarray(seed, float)
+    centre, best = seed, None
+    for _ in range(iters):
+        near = pts[np.linalg.norm(pts - centre, axis=1) <= 1.5 * r]
+        near = near[rng.permutation(len(near))[:30_000]]  # ≈ 0.1–0.2 mm apart on a head: enough to tell planes
+        tree = cKDTree(near)
+        P = near[np.linalg.norm(near - centre, axis=1) <= r]
+        if len(P) < 200:
+            return None
+        P = P[rng.permutation(len(P))[:1000]]
+        c0 = np.median(P, axis=0)
+        # coarse: every direction, and offsets around the median (the body the ball takes in pulls the median off)
+        grid = [(err(P, c0 + t * n, n), k, t) for k, n in enumerate(dirs) for t in np.linspace(-0.3 * r, 0.3 * r, 5)]
+        errs = np.array([min(g[0] for g in grid if g[1] == k) for k in range(len(dirs))])
+        e, n, c = math.inf, dirs[0], c0
+        seeds, taken_k = [], set()
+        for g in sorted(grid):  # refine the 4 best distinct directions: the coarse best can be a local minimum
+            if g[1] not in taken_k and math.isfinite(g[0]):
+                seeds.append(g)
+                taken_k.add(g[1])
+            if len(seeds) == 4:
+                break
+        for e1, k, t in seeds:
+            n1, c1 = dirs[k], c0 + t * dirs[k]
+            for step in (0.08, 0.04, 0.02, 0.01, 0.005):  # refine the offset and the normal in turn
+                for _ in range(2):
+                    for tt in np.linspace(-3 * step * r, 3 * step * r, 7):
+                        et = err(P, c1 + tt * n1, n1)
+                        if et < e1:
+                            e1, c1 = et, c1 + tt * n1
+                    x, y, _ = _frame(n1, np.array([1.0, 0, 0]))
+                    for dn in (x, -x, y, -y, x + y, x - y, -x + y, -x - y):
+                        m = (n1 + step * dn) / np.linalg.norm(n1 + step * dn)
+                        em = err(P, c1, m)
+                        if em < e1:
+                            e1, n1 = em, m
+            if e1 < e:
+                e, n, c = e1, n1, c1
+        if not math.isfinite(e):
+            return None
+        best = (c, n, e, e / float(np.median(errs[np.isfinite(errs)])))
+        centre = seed - ((seed - c) @ n) * n
+    return best
+
+
+def _mirror_head(mesh, pose, plan: Plan, spec: dict, rgb=None):
+    """A pair of eyes the photo shows one of, on a figurative head whose piece is not mirror-symmetric as a whole:
+    the head's own plane (`local_mirror_plane`) mirrors the eye, with `_mirror_missing`'s guards."""
+    for gi, g in stone_groups(spec):
+        have = [s for s in plan.stones if s.region.group == gi]
+        if g.get("role") != "eye" or int(g.get("count") or 1) != 2 or len(have) != 1:
+            continue
+        s = have[0]
+        import judge as J
+        pts, _ = J.sample_surface(mesh, 300_000, 23)
+        fits = []
+        for k in HEAD_R:
+            r = float(np.clip(k * max(s.size), *HEAD_R_MM))
+            lp = local_mirror_plane(mesh, s.centre, r, min_off=0.75 * max(s.size), pts=pts)
+            if lp is not None:
+                fits.append((lp[3], r, lp))
+        if not fits:
+            plan.notes.append(f"eye {gi}: too little surface around the head for its mirror plane")
+            continue
+        # each ball's plane, scored on one common set (the surface within the middle ball of the seen eye): the
+        # best plane of a small ball can be a near-symmetry of the skull alone, of a big one a fit to the body
+        rm = float(np.clip(HEAD_R[len(HEAD_R) // 2] * max(s.size), *HEAD_R_MM))
+        common = pts[np.linalg.norm(pts - s.centre, axis=1) <= 1.5 * rm]
+        common = common[np.random.default_rng(1).permutation(len(common))[:30_000]]
+        ctree = cKDTree(common)
+        P = common[np.linalg.norm(common - s.centre, axis=1) <= rm][:2000]
+
+        def score(f):
+            c, n = f[2][0], f[2][1]
+            d = np.minimum(ctree.query(P - 2 * np.outer((P - c) @ n, n), distance_upper_bound=0.25 * rm,
+                                       workers=-1)[0], 0.25 * rm)
+            return float(np.sort(d)[:int(0.75 * len(d))].mean())
+        _, r, (c, n, err, gain) = min(fits, key=score)
+        # where the stone goes: the surface around the seen eye must mirror onto surface like it (a brow, the
+        # socket, the AI's own eye lump), not just the skull's overall symmetry
+        rho = EYE_NEIGHBOURHOOD * max(s.size)
+        Q = pts[np.linalg.norm(pts - s.centre, axis=1) <= rho]
+        Q = Q[np.random.default_rng(2).permutation(len(Q))[:1500]]
+        lt = cKDTree(pts[np.linalg.norm(pts - (s.centre - 2 * ((s.centre - c) @ n) * n), axis=1) <= 2 * rho])
+        dq = np.sort(np.minimum(lt.query(Q - 2 * np.outer((Q - c) @ n, n), distance_upper_bound=rho)[0], rho))
+        # in units of the sample spacing there (the same distance between two samples of one surface), so the test
+        # does not depend on how big the piece is: 300 k samples are ≈ 0.1 mm apart on a cuff, 0.05 on a ring
+        st = cKDTree(pts[np.linalg.norm(pts - s.centre, axis=1) <= 2 * rho])
+        df = np.sort(st.query(Q, k=2)[0][:, 1])
+        floor = max(float(df[:int(0.75 * len(df))].mean()), 1e-6) if len(df) else 1e-6
+        local = float(dq[:int(0.75 * len(dq))].mean()) / floor if len(dq) else math.inf
+        if err > PLANE_ERR * r or gain > PLANE_GAIN or local > EYE_LOCAL:
+            plan.notes.append(f"eye {gi}: the head is not bilateral (mirror error {err:.2f} mm, {gain:.2f} of a "
+                              f"typical plane, {local:.1f} × the sample spacing around the eye), far eye not inferred")
+            continue
+        plan.notes.append(f"eye {gi}: head mirror plane fitted locally (ball {r:.1f} mm, error {err:.2f} mm, "
+                          f"{gain:.2f} of a typical plane, {local:.1f} × the sample spacing around the eye)")
+        _mirror_missing(mesh, pose, plan, spec, (c, n), rgb, groups={gi})
+
+
+def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None, groups: set | None = None):
     """A group the photo shows fewer of than the DesignSpec counts (one eye turned away from the camera) is
     completed by mirroring the stones found across the figure's plane, when the DesignSpec says the figure is
-    mirror-symmetric. A mirrored stone that would sit where the photo shows plain metal is dropped."""
-    if spec.get("symmetry") != "mirror":
+    mirror-symmetric (or, with `groups`, for those groups on a head fitted as bilateral locally). A mirrored stone
+    that would sit where the photo shows plain metal is dropped."""
+    if groups is None and spec.get("symmetry") != "mirror":
         return
     c0, nrm = (np.asarray(v, float) for v in plane)
     nrm = nrm / np.linalg.norm(nrm)
-    classes = colour_classes(rgb, pose.mask) if rgb is not None else None
-    ref = None
+    T = np.eye(4)
+    T[:3, :3] -= 2 * np.outer(nrm, nrm)
+    T[:3, 3] = 2 * (c0 @ nrm) * nrm
+    ctx = {}
     for gi, g in stone_groups(spec):
+        if groups is not None and gi not in groups:
+            continue
         have = [s for s in plan.stones if s.region.group == gi]
         need = int(g.get("count") or 1) - len(have)
         for s in have[:max(0, need)]:
-            p = s.centre - 2 * ((s.centre - c0) @ nrm) * nrm
-            if np.linalg.norm(p - s.centre) < max(s.size):  # on the plane itself: a single central stone
+            if np.linalg.norm(_apply(T, s.centre) - s.centre) < max(s.size):  # on the plane: a single central stone
                 continue
-            closest, dist, tri = trimesh.proximity.closest_point(mesh, p[None])
-            if dist[0] > 1.0:  # no metal there: the plane does not fit this figure
-                plan.notes.append(f"{g.get('role')} {gi}: mirror position is {dist[0]:.1f} mm off the metal, not set")
-                continue
-            if classes is not None:
-                import judge as J
-                if ref is None:
-                    ref, _ = J.sample_surface(mesh, 250_000, 5)
-                if pose.visible(closest, ref=ref)[0] and mesh.face_normals[tri[0]] @ pose.view_dir > 0.1:
-                    (u, v), _ = pose.project(closest)
-                    r = max(2, int(0.5 * min(s.size) * pose.px_per_mm))
-                    win = classes[s.region.colour][max(0, int(v) - r):int(v) + r, max(0, int(u) - r):int(u) + r]
-                    if win.size == 0 or win.mean() < 0.1:
-                        plan.notes.append(f"{g.get('role')} {gi}: the photo shows metal at the mirror position, "
-                                          "not set")
-                        continue
-            mirr = lambda v: v - 2 * (v @ nrm) * nrm  # noqa: E731
-            nn = mesh.face_normals[tri[0]]
-            n = mirr(s.normal)
-            n = n if n @ nn > 0 else nn
-            r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
-                       s.region.role, s.region.shape, s.region.material, s.region.setting, source="mirror")
-            height = float((s.centre - trimesh.proximity.closest_point(mesh, s.centre[None])[0][0]) @ s.normal)
-            plan.stones.append(StonePlan(r, closest[0] + height * n, n, mirr(s.x_axis), s.size, s.measured, s.lump,
-                                         np.array([], int)))
-            plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, mirrored from its partner")
+            _set_mapped(mesh, pose, plan, g, gi, s, mesh, T, rgb, ctx, "mirror", "mirrored from its partner")
+
+
+def _apply(T: np.ndarray, p: np.ndarray) -> np.ndarray:
+    return T[:3, :3] @ p + T[:3, 3]
+
+
+def _set_mapped(mesh, pose, plan: Plan, g: dict, gi: int, s: StonePlan, src_mesh, T: np.ndarray, rgb, ctx: dict,
+                source: str, how: str) -> bool:
+    """Stone `s` of `src_mesh`, carried by the rigid map T (a mirror plane, or a pair's registration; it may be
+    improper), set on `mesh`: on its metal at the same height above it, centred on the AI's lump when there is one
+    of the stone's size, and not where the photo (rgb, through `pose`) shows plain metal."""
+    L = T[:3, :3]
+    closest, dist, tri = trimesh.proximity.closest_point(mesh, _apply(T, s.centre)[None])
+    if dist[0] > 1.0:  # no metal there: the map does not fit this figure
+        plan.notes.append(f"{g.get('role')} {gi}: {source} position is {dist[0]:.1f} mm off the metal, not set")
+        return False
+    if rgb is not None:
+        import judge as J
+        if "classes" not in ctx:
+            ctx["classes"] = colour_classes(rgb, pose.mask)
+            ctx["ref"], _ = J.sample_surface(mesh, 250_000, 5)
+        if pose.visible(closest, ref=ctx["ref"])[0] and mesh.face_normals[tri[0]] @ pose.view_dir > 0.1:
+            u, v = pose.project(closest)[0][0]
+            r = max(2, int(0.5 * min(s.size) * pose.px_per_mm))
+            win = ctx["classes"][s.region.colour][max(0, int(v) - r):int(v) + r, max(0, int(u) - r):int(u) + r]
+            if win.size == 0 or win.mean() < 0.1:
+                plan.notes.append(f"{g.get('role')} {gi}: the photo shows metal at the {source} position, not set")
+                return False
+    nn = mesh.face_normals[tri[0]]
+    n = L @ s.normal
+    n = n if n @ nn > 0 else nn
+    r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
+               s.region.role, s.region.shape, s.region.material, s.region.setting, source=source)
+    height = float((s.centre - trimesh.proximity.closest_point(src_mesh, s.centre[None])[0][0]) @ s.normal)
+    centre, x_axis, faces, why = closest[0] + height * n, L @ s.x_axis, np.array([], int), ""
+    # the AI usually modelled the far eye too: centre on its lump when there is one of the stone's size
+    tree = cKDTree(mesh.triangles_center)
+    bb = _bump(mesh, tree, centre, n, 0.6 * max(s.size) + 0.3)
+    if bb is not None and max(bb[3], bb[4]) <= 1.5 * max(s.size) and \
+            np.linalg.norm(bb[0] - centre) <= 0.5 * max(s.size):
+        centre, n, faces, why = bb[0], bb[1], bb[6], ", centred on the AI's lump"
+        x_axis = x_axis - (x_axis @ n) * n
+    plan.stones.append(StonePlan(r, centre, n, x_axis, s.size, s.measured, s.lump, faces))
+    plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, {how}{why}")
+    return True
 
 
 # --- 3. Geometry ----------------------------------------------------------------------------------------
@@ -1198,6 +1506,15 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan],
             if len(near):
                 op = every[near] - origin
                 others = np.stack([op @ x, op @ y], 1)
+        # and from the face's own edge: where the surface turns down past the level within the cell's depth (a
+        # link's side), so a rim of `wall` frames the plaque instead of a knife edge (CB17's onyx bars: 8 tips)
+        na = np.array(atree.query_ball_point(c, ext + wall + 1.0))
+        if len(na):
+            h = (ap[na] - origin) @ n
+            side = na[(np.abs(an[na] @ n) < SIDE_COS) & (h > -(depth + 0.3)) & (h < -0.05)]
+            if len(side):
+                sp = ap[side] - origin
+                others = np.vstack([others, np.stack([sp @ x, sp @ y], 1)])
         polys = _cell_polys(own, others, wall + SPLAT, wall)
         poly = unary_union(polys) if polys else None
         if poly is None:
@@ -1288,3 +1605,203 @@ def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 
     regions = detect(rgb, pose.mask, spec)
     plan = place(mesh, pose, regions, spec, mirror_plane, rgb)
     return build(mesh, plan, karat), pose, regions, plan
+
+
+# --- several copies in one photo (CB17: a pair of earrings, fused into one object for the pose) ----------------
+COPY_MIN = 0.25  # a photo object or mesh body ≥ 25 % of the largest is a copy; smaller ones are specks or loose links
+COPY_IOU_TIE = 0.03  # per copy: assignments this close in outline IoU are told apart by interior edges (fit_pose's 0.03)
+PAIR_ERR = 0.02  # ENGINEERING: two copies are one design when one registers onto the other (as is or mirrored) with
+#                 a trimmed (75 %) mean surface distance ≤ 2 % of its size; calibrated in test_inlays_pair
+PAIR_SAMPLES = 20_000
+HEAD_FIT = 1.3  # the copy's surface within 1.3 × the donor head's ball takes the head fit (room for the offset)
+
+
+def copies(spec: dict) -> int:
+    return max(1, int((spec.get("view") or {}).get("copies") or 1))
+
+
+def per_copy(spec: dict, n: int) -> dict:
+    """The DesignSpec of one of n copies: the reading counts what the photo shows (a pair's 6 drops = 3 each), so
+    group counts are shared out; a face still has two eyes (the reading's eye pair is the eye each head shows)."""
+    out = {**spec, "view": {**(spec.get("view") or {}), "copies": 1}, "stones": []}
+    for g in spec.get("stones") or []:
+        g = dict(g)
+        if g.get("role") != "eye" and g.get("count"):
+            g["count"] = max(1, math.ceil(int(g["count"]) / n))
+        out["stones"].append(g)
+    return out
+
+
+def split_copies(mesh: trimesh.Trimesh, mask: np.ndarray, n: int):
+    """The photo's n objects and the mesh's n bodies, or None when either is not n separate pieces (one cast piece,
+    a pair touching in the photo). A body under COPY_MIN of the largest joins the nearest copy."""
+    lab, k = ndimage.label(mask)
+    if k < n:
+        return None
+    sizes = ndimage.sum(mask, lab, range(1, k + 1))
+    big = [i + 1 for i in np.argsort(-sizes) if sizes[i] >= COPY_MIN * sizes.max()]
+    if len(big) != n:
+        return None
+    masks = [lab == i for i in big]
+    bodies = mesh.split(only_watertight=False)
+    vol = np.array([abs(float(b.volume)) if b.is_watertight else float(b.area) for b in bodies])
+    order = np.argsort(-vol)
+    main = [int(i) for i in order if vol[i] >= COPY_MIN * vol.max()]
+    if len(main) != n:
+        return None
+    groups = {i: [bodies[i]] for i in main}
+    cent = np.array([bodies[i].centroid for i in main])
+    for i in order:
+        if int(i) not in groups:
+            groups[main[int(np.argmin(np.linalg.norm(cent - bodies[i].centroid, axis=1)))]].append(bodies[i])
+    parts = [trimesh.util.concatenate(groups[i]) if len(groups[i]) > 1 else groups[i][0] for i in main]
+    return parts, masks
+
+
+def pair_map(src: trimesh.Trimesh, dst: trimesh.Trimesh) -> list[tuple[np.ndarray, float, bool]]:
+    """The rigid maps (4 × 4) that lay copy `src` on copy `dst`: a pair of earrings is mirror images (or the same
+    piece twice), so both the body and its mirror image are registered (principal axes × 24 turns, then ICP).
+    Returns [(T, trimmed mean distance / size, mirrored)], the closer first. Two AI copies differ in detail (CB17's
+    fit to 0.8 mm), so this only says whether they are one design; `_head_map` places the eyes."""
+    import judge as J
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    from score_phase0 import align
+    a, _ = J.sample_surface(src, PAIR_SAMPLES, 3)
+    b, _ = J.sample_surface(dst, PAIR_SAMPLES, 4)
+    tree, size = cKDTree(b), float(np.linalg.norm(dst.extents))
+    out = []
+    for mirrored in (False, True):
+        F = np.diag([-1.0 if mirrored else 1.0, 1.0, 1.0, 1.0])
+        F[0, 3] = 2 * a[:, 0].mean() if mirrored else 0.0  # mirror about the body's own centre
+        moved, T = align(a @ F[:3, :3].T + F[:3, 3], b)
+        d = np.sort(tree.query(moved)[0])
+        out.append((T @ F, float(d[:int(0.75 * len(d))].mean()) / size, mirrored))
+    return sorted(out, key=lambda t: t[1])
+
+
+def _head_map(A: np.ndarray, B: np.ndarray, G: np.ndarray, eye: np.ndarray, seen: np.ndarray, r: float):
+    """The pair map refined on the head: the donor's surface within r of its eye `eye`, carried by G and moved so
+    that eye sits on the seen eye, is fitted (ICP) to the copy's surface around `seen`. Returns (T, the fit's
+    trimmed mean distance in units of the sample spacing there: the same measure as `EYE_LOCAL`)."""
+    src = A[np.linalg.norm(A - eye, axis=1) <= r]
+    dst = B[np.linalg.norm(B - seen, axis=1) <= HEAD_FIT * r]
+    if len(src) < 200 or len(dst) < 200:
+        return None, math.inf
+    src = src[np.random.default_rng(7).permutation(len(src))[:6000]] @ G[:3, :3].T + G[:3, 3]
+    T0 = np.eye(4)
+    T0[:3, 3] = seen - _apply(G, eye)
+    T, moved, _ = trimesh.registration.icp(src, dst, initial=T0, max_iterations=60, scale=False)
+    tree = cKDTree(dst)
+    d = np.sort(tree.query(moved)[0])
+    spacing = max(float(np.mean(tree.query(dst[:2000], k=2)[0][:, 1])), 1e-6)
+    return T @ G, float(d[:int(0.75 * len(d))].mean()) / spacing
+
+
+def _lend_pair(parts, records, spec: dict, rgb) -> None:
+    """A copy whose head shows fewer eyes than the face has (copy 2's far eye on CB17: its own head mirrors too
+    loosely to infer it) borrows them from a copy that has the full pair, when the two copies register as one
+    design (`pair_map`) and the donor's head fits onto this copy's head around its seen eye (`_head_map`, as tight
+    as `EYE_LOCAL`). A borrowed stone that lands on an eye the copy already has is that eye, not set again."""
+    import judge as J
+    groups = [(gi, g) for gi, g in stone_groups(spec) if g.get("role") == "eye" and int(g.get("count") or 1) >= 2]
+    for gi, g in groups:
+        count = int(g["count"])
+        have = [[s for s in pl.stones if s.region.group == gi] for _, _, pl in records]
+        donors = sorted((k for k, h in enumerate(have) if len(h) >= count),
+                        key=lambda k: -sum(s.region.source == "photo" for s in have[k]))  # seen eyes first
+        for k, (pose, _, plan) in enumerate(records):
+            if len(have[k]) >= count or not have[k] or not donors:
+                continue  # (a copy showing no eye has no head to fit)
+            d = donors[0]
+            maps = pair_map(parts[d], parts[k])
+            if maps[0][1] > PAIR_ERR:
+                plan.notes.append(f"eye {gi}: copy {d + 1} does not register onto this copy ({maps[0][1]:.3f} of "
+                                  "its size), no eye borrowed")
+                continue
+            seen = have[k][0]
+            A, _ = J.sample_surface(parts[d], 300_000, 5)
+            B, _ = J.sample_surface(parts[k], 300_000, 6)
+            r = float(np.clip(HEAD_R[0] * max(seen.size), *HEAD_R_MM))
+            fits = [(*_head_map(A, B, G, s.centre, seen.centre, r), mirrored, s)
+                    for G, _, mirrored in maps for s in have[d]]
+            T, local, mirrored, own = min(fits, key=lambda f: f[1])
+            if local > EYE_LOCAL:
+                plan.notes.append(f"eye {gi}: copy {d + 1}'s head does not fit this copy's ({local:.1f} × the sample "
+                                  "spacing), no eye borrowed")
+                continue
+            off = float(np.linalg.norm(_apply(T, own.centre) - seen.centre))
+            kind = "its mirror image" if mirrored else "the same piece"
+            plan.notes.append(f"eye {gi}: copy {d + 1}'s head fits this copy's as {kind} ({local:.1f} × the sample "
+                              f"spacing; its eye lands {off:.2f} mm from the seen one)")
+            if off > max(seen.size):
+                plan.notes.append(f"eye {gi}: the fitted eye is not the seen one, no eye borrowed")
+                continue
+            ctx, need = {}, count - len(have[k])
+            for s in have[d]:
+                if need <= 0:
+                    break
+                p = _apply(T, s.centre)
+                if any(np.linalg.norm(p - o.centre) < max(o.size) for o in have[k]):
+                    continue  # the eye this copy already shows
+                if _set_mapped(parts[k], pose, plan, g, gi, s, parts[d], T, rgb, ctx, "pair",
+                               f"borrowed from copy {d + 1}"):
+                    need -= 1
+
+
+def run_copies(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18):
+    """`run` for a photo of n copies (a pair of earrings): each mesh body gets the photo object it matches best
+    (its own pose: one pose cannot fit two pieces, CB17's fused pair scored IoU 0.39), and stones and inlays are
+    found and cut per copy with `per_copy`'s counts. Returns (Result over all copies, [(pose, regions, plan)]), or
+    None when the photo and the mesh do not split into the same number of pieces (then `run` on the whole)."""
+    import itertools
+    import photo_map
+    n = copies(spec)
+    if n < 2:
+        return None
+    mask = photo_map.photo_mask(rgb, alpha)
+    split = split_copies(mesh, mask, n)
+    if split is None:
+        return None
+    parts, masks = split
+    poses = {(i, j): photo_map.fit_pose(p, rgb, alpha, mask=m) for i, p in enumerate(parts) for j, m in enumerate(masks)}
+    # a pair is mirror images: body A turned round has body B's outline, so the outlines tie (synthetic pair: 1.908
+    # both ways); among the assignments whose outlines fit about as well, the one whose interior edges agree
+    for i, p in enumerate(parts):
+        dense = None
+        for j in range(n):
+            if poses[i, j].edge is None:
+                import judge as J
+                dense = dense or J.sample_surface(p, 300_000, 1)
+                poses[i, j].edge = photo_map.edge_score(poses[i, j], rgb, *dense)
+    perms = list(itertools.permutations(range(n)))
+    fit = {q: sum(poses[i, j].photo_iou for i, j in enumerate(q)) for q in perms}
+    perm = max((q for q in perms if fit[q] >= max(fit.values()) - COPY_IOU_TIE * n),
+               key=lambda q: sum(poses[i, j].edge for i, j in enumerate(q)))
+    spec1 = per_copy(spec, n)
+    records = []
+    for i, j in enumerate(perm):
+        pose = poses[i, j]
+        regions = detect(rgb, pose.mask, spec1)
+        records.append((pose, regions, place(parts[i], pose, regions, spec1, None, rgb)))
+    _lend_pair(parts, records, spec1, rgb)
+    results = [build(p, plan, karat) for p, (_, _, plan) in zip(parts, records)]
+    report = {"copies": [], "stones": [], "inlays": {}, "missing": [], "notes": [], "chips_dropped": 0, "cells": []}
+    inl = []
+    for k, (r, (pose, _, _)) in enumerate(zip(results, records), 1):
+        report["copies"].append({"copy": k, "photo_iou": pose.photo_iou, "view": pose.view,
+                                 "stones": len(r.stones), "inlays": r.report["inlays"]})
+        report["stones"] += [{**s, "copy": k} for s in r.report["stones"]]
+        report["missing"] += [{**m, "copy": k} for m in r.report["missing"]]
+        report["notes"] += [f"copy {k}: {t}" for t in r.report["notes"]]
+        report["chips_dropped"] += r.report["chips_dropped"]
+        report["cells"] += [{**c, "copy": k} for c in r.report["cells"]]
+        for mat, b in r.report["inlays"].items():
+            t = report["inlays"].setdefault(mat, {**b, "cells": 0, "area_mm2": 0.0, "volume_mm3": 0.0})
+            t["cells"] += b["cells"]
+            t["area_mm2"] = round(t["area_mm2"] + b["area_mm2"], 3)
+            t["volume_mm3"] = round(t["volume_mm3"] + b["volume_mm3"], 4)
+        inl += [(f"copy {k} {name}", solid, meta) for name, solid, meta in r.inlays]
+    out = trimesh.util.concatenate([r.mesh for r in results])
+    res = Result(out, sum((r.settings for r in results), []), sum((r.stones for r in results), []), inl, report)
+    return res, records
