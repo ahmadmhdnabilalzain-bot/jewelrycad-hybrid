@@ -61,3 +61,41 @@ Run locally with `tools/launch_gate.py run --id CB04`, the bpy wheel and 0 credi
 | watertight | pass: 1 body, 1289 mm³ |
 | castability | WARN: flow only; was WARN on thickness |
 | render_quality | pass: 8 renders at catalogue quality |
+
+## CB05: closed shank, photo guard (#275, PR #277)
+CB05 (tiger, closed plain shank) is on the `shank.resize_ring` path, out of #274's scope.
+- **Its bore is not invented.** The photo looks along the finger and shows a round finger hole (aspect 0.99). Against
+  that hole, the tiger stands **1.13 × ID**. Tripo's form stands 1.03, so it is faithful to the photo.
+- Forcing it to 0.8 needed an 11 mm bore stretched ×1.57 and a 5.8 mm head lift, and the finger hole came out
+  egg-shaped. That breaks the photo.
+
+### The rule (`engine/job.py`, `engine/shank.py`)
+- `job.photo_figure_rise(mask)`: when the photo shows a usable finger hole, the envelope never shrinks the figure
+  below the rise the photo shows (CB05 1.13, CB03 0.60). CB01, CB02, CB04, CB09, CB13 and the mermaid have no usable
+  hole, so the CB04 result above is unchanged.
+- Closed shanks: `resize_ring`'s rigid-head lift is solved into the scale (`closed_figure_goal`, `shank.rigid_lift`),
+  for a closed-shank figure on a bore that really was invented.
+
+### Result: CB05 through the full guarded job
+Run locally on `6cffee1` (main `47ebb90` + #274 merged in) with `tools/launch_gate.py run --id CB05`, the bpy wheel
+and 0 credits. The Actions gate runs were being cancelled (run 16b,
+[39649102577](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39649102577)).
+
+Attempt 0 (2895 s), canonicalise `figure_rise_over_id` 1.027, `photo_figure_rise_over_id` 1.128, scale ×1.750:
+
+| check | result |
+|---|---|
+| ring_id | pass: 17.319 (−0.001) |
+| **weight** | **pass: 29.83 g recommended / 23.01 g lightest (18k); was 53 g in run 7** |
+| stone_seats | pass: 3 rows valid for cz |
+| watertight | pass: 1 body, 1925 mm³ |
+| castability | WARN: flow only (5 masses need their own feeder) |
+| render_quality | pass: 8 renders at catalogue quality |
+| design_match | **fail: 2.70/4 (weak stone_layout, details)** |
+
+`design_match` replays CB05's recorded bench judgment of the Tripo form itself (`analysis/bench_complex/judgments.json`:
+partial; the head was misread from a side view as a frontal rosette, the enamel stripes came out as raised ridges, and the
+cabochon collet merged with the halo). The weight and envelope fix cannot change that. It belongs to the sculpted-form
+fidelity work (`sculpted.organic` #136, `engraving.groove` #143). The escalation ladder has no region for it, so
+attempts 1–4 were "unavailable". The local run was stopped at the 2-hour limit while attempt 5 (`region_surface_pave`)
+was rendering.
