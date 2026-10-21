@@ -1001,13 +1001,15 @@ class CentrelineScore:
 
 def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
                 ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
-                gap: float = 0.9, margin: float = 0.15) -> np.ndarray:
+                gap: float = 0.9, margin: float = 0.15,
+                sparse_len: float = 2.0, sparse_fill: float = 0.3) -> np.ndarray:
     """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
     Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
     (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
     connected component as tall as the cap and centred on the same line: across the reading direction for a line,
     radially about `centre` for an arc. Components under `min_mm2` (specks) or less than `dash` × their stroke
-    width tall (a border line seen along its length, a dot) are left out; of the rest, the letters are the
+    width tall (a border line seen along its length, a dot) or more than `sparse_len` × their height long and
+    under `sparse_fill` full (a frame round the word) are left out; of the rest, the letters are the
     largest set (by area) whose heights lie within `ratio` of one cap and whose mid-heights lie within
     `mid_tol` × cap of one line, and of those the heaviest run along the reading direction with no gap wider
     than `gap` × cap. A border fragment, a spike or an emblem fails one of the three. Every component wholly
@@ -1038,6 +1040,17 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         hts, mid = hi - lo + grid.pitch, (hi + lo) / 2
         width = area / np.maximum(hts, grid.pitch)  # a mean width along the height: ≥ the stroke for a letter
         ok = (area >= min_mm2) & (hts >= dash * np.minimum(sw, width))
+        if kind == "arc":
+            th = np.arctan2(V - cy, U - cx)
+            th0 = math.atan2(np.sin(th[keep]).mean(), np.cos(th[keep]).mean())
+            s_ = np.angle(np.exp(1j * (th - th0))) * float(np.median(h[keep]))  # arc length about the word's middle
+        else:
+            s_ = U * ax[0] + V * ax[1]
+        a0, a1 = ndi.minimum(s_, lab, idx), ndi.maximum(s_, lab, idx)
+        # a frame round the word ('[' of a shield: two bars and a side) can have a letter's height and line, but it
+        # is long and nearly empty; touching letters fill their box (Stark run 15, out/stark_letters.png)
+        sparse = (a1 - a0 > sparse_len * hts) & (area < sparse_fill * (a1 - a0 + grid.pitch) * hts)
+        ok &= ~sparse
         cand = np.flatnonzero(ok)
         if len(cand) < 2:
             return target
@@ -1048,14 +1061,7 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
                 best, sel = float(area[m].sum()), m
         # one word is one run along the reading direction: split the set where the gap between neighbours exceeds
         # gap × cap (a border segment off the word's end has a letter's height and line) and keep the heaviest run
-        if kind == "arc":
-            th = np.arctan2(V - cy, U - cx)
-            th0 = math.atan2(np.sin(th[keep]).mean(), np.cos(th[keep]).mean())
-            s_ = np.angle(np.exp(1j * (th - th0))) * float(np.median(h[keep]))  # arc length about the word's middle
-        else:
-            s_ = U * ax[0] + V * ax[1]
         cap = float(np.median(hts[sel]))
-        a0, a1 = ndi.minimum(s_, lab, idx), ndi.maximum(s_, lab, idx)
         order = np.flatnonzero(sel)[np.argsort(a0[sel])]
         runs, cur, end = [], [order[0]], a1[order[0]]
         for i in order[1:]:
@@ -1069,7 +1075,7 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         # the word's band (cap line to baseline, grown by `margin` × cap) takes back every component wholly inside
         # it that the run reaches with gaps ≤ `gap` × cap: a letter the threshold broke into pieces, a serif
         m = margin * cap
-        band = (lo >= np.median(lo[run]) - m) & (hi <= np.median(hi[run]) + m)
+        band = (lo >= np.median(lo[run]) - m) & (hi <= np.median(hi[run]) + m) & ~sparse
         inside = np.zeros(n, bool)
         inside[run] = True
         s0, s1 = a0[run].min(), a1[run].max()

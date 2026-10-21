@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 15 (#76 item 2): readings back on dice (runs 13-14: 'cleaned' lost on both); the build now saves <pid>_letters.png, what letter_mask keeps of each word's band"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 16 (#76 item 2): 'cleaned' with letter_mask's frame filter (long, nearly empty components: Stark's shield '[')"}

@@ -12,7 +12,9 @@ The engine must:
 1. on the clean photo, letter_mask keeps ≥ 90 % of the word strokes (it removes nothing that is a letter);
 2. with clutter, the raw centre-line score is dragged by more than 0.5 mm on at least one word;
 3. "cleaned" fits every word within 0.15 mm of 1.10 (0.12 is the clean-photo tolerance of test_fit_score;
-   on the soft photo the crown fuses with WINTER's R and still adds 0.13).
+   on the soft photo the crown fuses with WINTER's R and still adds 0.13);
+4. a joined '[' frame round a word (Stark's shield: two bars and a side, out/stark_letters.png of run 15) has a
+   letter's height and line but is long and nearly empty: it is dropped, every letter block is kept.
 """
 
 import sys
@@ -57,7 +59,30 @@ def words_of(mesh, filt=None, kind=None):
     return grid, T.split_lines(face, grid, st, LINES)
 
 
+def bracket():
+    """Six 0.8 × 1.1 mm letter blocks (0.25 mm strokes, a box each) in a row along u, and a joined '[' frame
+    across both ends of the word and a side along it, joined (Stark's shield round WINTER): it has a letter's
+    height and line, so only its length and emptiness tell it apart."""
+    g = SD.Grid((0.0, 0.0), (8.0, 4.0), 0.025)
+    U, V = g.centres()
+    letters = np.zeros(g.shape, bool)
+    for k in range(6):
+        x0 = 1.0 + 1.0 * k
+        box = (U >= x0) & (U <= x0 + 0.8) & (V >= 1.4) & (V <= 2.5)
+        hole = (U >= x0 + 0.25) & (U <= x0 + 0.55) & (V >= 1.65) & (V <= 2.25)
+        letters |= box & ~hole
+    frame = (((np.abs(U - 0.6) <= 0.12) | (np.abs(U - 7.4) <= 0.12)) & (V >= 1.4) & (V <= 2.75)
+             | (np.abs(V - 2.75) <= 0.12) & (U >= 0.6) & (U <= 7.4))
+    return g, letters, frame
+
+
 def main():
+    g, letters, frame = bracket()
+    kept = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0)
+    print("bracket: letters kept", round(float((kept & letters).sum() / letters.sum()), 3),
+          "frame kept", round(float((kept & frame).sum() / frame.sum()), 3), flush=True)
+    assert (kept & letters).sum() == letters.sum() and not (kept & frame).any()
+
     mesh = T.slab()
     grid, words = words_of(mesh)
     for w in words:
