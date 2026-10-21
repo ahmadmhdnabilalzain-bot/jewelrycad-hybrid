@@ -1,5 +1,8 @@
 recorded
 only: mermaid H6
+# run 15 local re-check on aa844da (main 9852dea merged), final preset, 0 credits: mermaid DELIVERED at attempt 1 via
+# retry.plan_regions (design_match vetoed by the pavé-seat signal -> rebuild_region ['surface_pave']), no failing check:
+# MATCH 3.70, ID 17.320, 13.65 g, watertight 880.9 mm3 1 body, castability WARN, 7 catalogue renders.
 # run 15 (#142, partial): mermaid + H6 on the fixed head. Local guarded jobs in a cloud session, 485a48c, 0 credits:
 # H6 delivered at attempt 1; mermaid failed only design_match on every attempt (measured pavé seats 28 vs 150 read, a
 # DIFFERENT signal) and its region_surface_pave rung crashed (KeyError 'cover', fixed here, from #268). With the fix,
