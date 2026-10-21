@@ -155,6 +155,42 @@ def test_d_section():
     print(f'D band: edges {t_edge:.2f} of {T:.2f} (designer 1.27 of 1.70), inside dome {r[edge].min() - ID / 2:.2f}')
 
 
+def outer_t(tm, a_deg):
+    """The band's outer T on the mid plane at `a_deg` from the top (a ray from outside toward the centre)."""
+    t = np.radians(a_deg)
+    d = np.array([np.sin(t), 0.0, np.cos(t)])
+    locs, _, _ = tm.ray.intersects_location([d * 30], [-d])
+    return float(max(locs @ d)) - ID / 2
+
+
+# fivestone's designer STL on the same rays (degrees from the top → T): the bar end at 31.6, the waist, the side
+DESIGNER_T = {36: 1.12, 40: 0.89, 45: 0.84, 50: 0.90, 55: 0.99, 60: 1.10, 70: 1.39, 90: 1.80}
+
+
+def test_waist():
+    """The concave waist outside each bar end (fivestone.md §3, §6 step 3) follows the designer STL ±0.06 on both
+    sides at 18k; 22k keeps it 1.4 × as thick (the flat-part multiplier); the waist never thins the band at the
+    sides or the bottom; the ring stays one closed solid on the exact ID."""
+    man, _g, rep = B.build(ID, D_STONE, 5, section='d')
+    tm = to_trimesh(man)
+    close(rep['bar_end_deg'], 31.6, 'bar end angle', 1.0)
+    for a, t in DESIGNER_T.items():
+        for side in (1, -1):
+            close(outer_t(tm, side * a), t, f'T at {side * a} deg from the top', 0.06)
+    close(rep['waist_mm'], 0.84, 'waist')
+    assert rep['solid'] and rep['bodies'] == 1
+    close(S_ID := float(2 * np.min(np.hypot(tm.vertices[:, 0], tm.vertices[:, 2]))), ID, 'bore', 0.01)
+    flat, _g, rf = B.build(ID, D_STONE, 5, section='d', waist=False)
+    assert rf['waist_mm'] is None and outer_t(to_trimesh(flat), 45) > 1.7, 'waist=False: the constant band'
+    for a in (90, 135, 180):
+        close(outer_t(tm, a), outer_t(to_trimesh(flat), a), f'side/bottom T at {a} deg unchanged', 0.03)
+    m22, _g, r22 = B.build(ID, D_STONE, 5, section='d', karat=22)
+    close(r22['waist_mm'], 0.84 * 1.4, '22k waist')
+    assert outer_t(to_trimesh(m22), 45) >= 0.84 * 1.4 - 0.03
+    print(f'waist: {rep["waist_mm"]} at 18k, {r22["waist_mm"]} at 22k; T 45 deg {outer_t(tm, 45):.2f} '
+          f'(designer 0.84), bar end {rep["bar_end_deg"]} deg (designer 31.6), ID {S_ID:.3f}')
+
+
 def test_rows():
     """The spec sheet follows the rebuilt row: fivestone's read row (5 × 2.1 prong, the seat step's 'placed only')
     becomes the 5 bar-set stones actually seated; a mixed-size rebuild keeps the read rows."""
@@ -239,6 +275,7 @@ if __name__ == '__main__':
     test_karats_and_counts()
     test_fit_and_section()
     test_d_section()
+    test_waist()
     test_rows()
     test_region()
     test_shoulders()

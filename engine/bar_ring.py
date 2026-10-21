@@ -49,6 +49,13 @@ SECTION_OF = {"profile.d_shape": "d", "profile.knife_edge": "knife", "profile.co
 D_SIDE = 0.7             # the D's side height × T: fivestone's shallow dome (1.27 of 1.70 at the edges)
 INSIDE_DOME = 0.07       # fivestone's inside dome at the edges (§3): an exact cylinder bore reflects one flat grey,
                          # the dome gives the inside the designer render's crisp reflection lines
+# the concave waist outside each bar end (fivestone.md §3/§6 step 3), measured on the designer STL on the outer
+# ridge: (degrees past the bar end, T). The bar end sits 31.6 deg from the top there (10.7 bar, base 8.70 over the
+# centre); the waist bottoms at 0.84 13 deg further round, and the band is back to its side T at 90 deg. The
+# varying curvature is what throws the long crisp highlights of the designer render (#241: hero sharpness 0.160
+# on the designer STL, 0.106 on a constant-T band).
+WAIST = ((1.4, 1.52), (4.4, 1.12), (8.4, 0.89), (13.4, 0.84), (18.4, 0.90), (23.4, 0.99), (28.4, 1.10),
+         (38.4, 1.39))
 FLOOR_MARGIN = 0.05
 SIMPLIFY_MM = 0.001      # as engine/bypass.py
 # band shapes that are construction under a bar (job.REBUILD_SHANKS without the stone-set bands)
@@ -121,6 +128,31 @@ def _band_kwargs(rec, bar_w: float, karat) -> dict:
     return kw
 
 
+def _waist_scale(karat) -> float:
+    """The waist's gauge × the karat's flat-part multiplier (engine/karat.py shank_fashion: 1.0 at 14k/18k, 1.25
+    at 21k, 1.40 at 22k): the designer's 0.84 is the floor at 18k, softer golds keep the same stiffness."""
+    try:
+        import karat as K  # noqa: PLC0415
+        return float(K.part_minimum("shank_fashion", int(str(karat).rstrip("k")))) / 1.0
+    except Exception:  # pragma: no cover - karat tables missing
+        return 1.0
+
+
+def waist_knots(a_end: float, tb: float, tt: float, over_top: float, karat=18) -> list:
+    """make_shank t_knots (deg from the bottom, T) for a band with the waist outside the bar ends at `a_end` deg
+    from the top: the side T from the bottom up to 90 deg, the waist past the bar end, and the band up to the rail
+    top (`over_top` over the finger) under the bar's ends, where it meets the shoulders."""
+    k = _waist_scale(karat)
+    d = tt - tb
+    knots = [(-30.0, tb + 0.25 * d), (0.0, tb), (30.0, tb + 0.25 * d), (60.0, tb + 0.75 * d), (90.0, tt)]
+    for off, t in reversed(WAIST):
+        a = 180.0 - a_end - off
+        if a > 90.0 + 1.0:
+            knots.append((a, min(tt, t * k)))
+    knots += [(180.0 - max(0.0, a_end - 3.0), over_top), (180.0, over_top)]
+    return knots
+
+
 def bar_length(stone_d: float, count: int) -> float:
     """seats.bar_head's bar length for this row: n × (stone + gap) + the end allowance."""
     import seats as S  # noqa: PLC0415
@@ -159,7 +191,7 @@ def _box(x0, x1, y0, y1, z0, z1) -> m3d.Manifold:
 
 
 def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, material: str = "diamond",
-          section: str = "flat"):
+          section: str = "flat", waist: bool = True):
     """The bar ring. Returns (manifold in the job frame, export.Stone list, report)."""
     import export as X  # noqa: PLC0415
     import seats as S  # noqa: PLC0415
@@ -176,9 +208,12 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
     if L > 0.95 * id_mm:
         raise NotBarRing(f"a bar {L:.1f} long is wider than the finger ({id_mm:.1f}): not a bar across the top")
     kw = _band_kwargs(rec, W, karat)
+    a_end = float(np.degrees(np.arctan2(L / 2, base_z)))
+    knots = waist_knots(a_end, kw["thickness_bottom"], kw["thickness_top"], top - r_in, karat) if waist else None
     band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, section=section,
                                                d_side=D_SIDE if section == "d" else None,
-                                               inside_dome=INSIDE_DOME if section == "d" else None, **kw))
+                                               inside_dome=INSIDE_DOME if section == "d" else None,
+                                               t_knots=knots, **kw))
     # the band stays under the rail top inside the bar's footprint (the bar is a flat chord below its circle)
     band = band - _box(-L / 2, L / 2, -W, W, top - 1e-3, top + 10.0)
     # the shoulders: metal from the band up to the bar's underside over the bar's whole footprint, so its ends
@@ -198,7 +233,8 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
            "pocket_mm": round(m["pocket"], 3), "rail_mm": round(m["rail_w"], 3), "bead_mm": round(m["bead_d"], 3),
            "beads": len(m["bead_frames"]), "band": {k: round(v, 3) if isinstance(v, float) else v
                                                     for k, v in kw.items()} | {"section": section},
-           "band_floor_mm": _floors(karat)["band"], "volume_mm3": round(body.volume(), 2),
+           "band_floor_mm": _floors(karat)["band"], "bar_end_deg": round(a_end, 2),
+           "waist_mm": None if knots is None else round(min(t for _, t in knots), 3), "volume_mm3": round(body.volume(), 2),
            "solid": body.status() == m3d.Error.NoError, "bodies": len(body.decompose())}
     return body, gems, rep
 
