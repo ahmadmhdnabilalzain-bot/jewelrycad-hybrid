@@ -957,15 +957,17 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
-def step_castfix(mesh, grams, karat, seat_settings=()):
+def step_castfix(mesh, grams, karat, seat_settings=(), kind='ring'):
     """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
     finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow.
     seat_settings: the settings step_seats cut; castfix keeps out of their cutters (#67: it filled CB21's pavé)."""
     CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
     CS = module('complex_seats')
     keep = CS.keep_out(list(seat_settings)) if CS is not None and seat_settings else None
-    out, rep = CF.fix(mesh, keep_out=keep)
+    out, rep = CF.fix(mesh, keep_out=keep, kind=kind)
     rep['keep_out_settings'] = len(seat_settings)
+    if rep.get('changed') and CS is not None:  # the widened spine's float32 copy pinches (CB16): finish it
+        out, rep['finish'] = CS.finish(out)
     if rep.get('changed'):
         grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
     rep['grams'] = grams
@@ -1220,8 +1222,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings,
-                                                required=False, module_name='castfix')  # ring-only: shank floor, finger hole
+        # rings (shank floor, finger hole); a non-ring piece only when its seats were cut: the pavé cavities split a
+        # sculpted head into more hot spots than a sprue tree carries (#67: CB16 32 feeders), widened necks fix it
+        fixed = None if non_ring and not seat_settings else steps.run(
+            'castfix', step_castfix, mesh, grams, karat, seat_settings, None if non_ring else 'ring', required=False,
+            module_name='castfix')
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)

@@ -52,10 +52,10 @@ def _tri(man):
     return trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3].astype(float), np.asarray(m.tri_verts), process=False)
 
 
-def analyse(man):
+def analyse(man, kind='ring'):
     m = man.to_mesh()
     tris = np.asarray(m.vert_properties)[:, :3][np.asarray(m.tri_verts)].astype(np.float64)
-    return CA.analyse(tris, kind='ring', scale=1.0)
+    return CA.analyse(tris, kind=kind, scale=1.0)
 
 
 def summary(rep) -> dict:
@@ -143,14 +143,15 @@ def _better(new, old) -> bool:
     return fn < fo
 
 
-def fix(mesh, max_growth=MAX_GROWTH, keep_out=None):
+def fix(mesh, max_growth=MAX_GROWTH, keep_out=None, kind='ring'):
     """mesh (trimesh, mm, a ring) → (mesh, report). Unchanged unless castability FAILs only on thickness and/or
     flow; each repair is kept only if castability, re-run, is better and the finger circle holds.
-    keep_out: a manifold3d.Manifold (or None) of space the added metal may not enter: the built seats' cutters."""
+    keep_out: a manifold3d.Manifold (or None) of space the added metal may not enter: the built seats' cutters.
+    kind: castability's piece kind ('ring', or None for a pendant / earring: no shank, no finger hole)."""
     import lattice as L
     man = _man(mesh)
     v0 = man.volume()
-    rep0, F0 = analyse(man)
+    rep0, F0 = analyse(man, kind)
     out = {'before': summary(rep0), 'steps': []}
     fails = _fails(rep0)
     if not fails:
@@ -160,12 +161,12 @@ def fix(mesh, max_growth=MAX_GROWTH, keep_out=None):
         out.update(changed=False, after=out['before'], verdict='pass',
                    reason=f"fails {sorted(fails - REPAIRABLE)}: not repairable by added metal")
         return mesh, out
-    hole0 = hole_of(man)
+    hole0 = hole_of(man) if kind == 'ring' else None
     cur, rep, F = man, rep0, F0
 
     def accept(cand, name, srep):
         nonlocal cur, rep, F
-        r2, F2 = analyse(cand)
+        r2, F2 = analyse(cand, kind)
         h2 = hole_of(cand) if hole0 is not None else None
         b2 = None if h2 is None else round(h2.id_mm, 4)
         ok_bore = hole0 is None or (b2 is not None and b2 >= hole0.id_mm - BORE_TOL)

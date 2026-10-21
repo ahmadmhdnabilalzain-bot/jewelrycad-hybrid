@@ -90,9 +90,10 @@ def run_one(k, bench, out, render=True):
                                 photo_mm={x['group']: x['photo_mm'] for x in sizes}, cast_before=before)
     # the job's castfix step (#135) after the seats, kept out of the seats' cutters; the seats are then measured
     # again on the repaired metal
-    fixed, cfix = castfix.fix(built.metal, keep_out=complex_seats.keep_out(built.settings))
+    fixed, cfix = castfix.fix(built.metal, keep_out=complex_seats.keep_out(built.settings), kind=kind)
     cfix = {x: cfix.get(x) for x in ('changed', 'before', 'after', 'added_mm3', 'added_pct', 'verdict', 'reason')}
     if cfix['changed']:
+        fixed, cfix['finish'] = complex_seats.finish(fixed)
         built.metal = fixed
         for row in built.rows:
             g = next((x for x in det.groups if x['group'] == row.get('group')), None)
