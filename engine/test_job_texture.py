@@ -51,3 +51,25 @@ h0 = bare.metadata["texture_h"]
 d0 = np.linalg.norm(np.asarray(bare.vertices) - top, axis=1)
 assert np.abs(h0[d0 < guard - 0.1]).max() > 0.05, "without stones the top is hammered too"
 print("job texture: all checks passed")
+
+# a float32 pinch left by a seat / gallery boolean (one edge on 4 faces; manifold3d still accepts the solid, as on
+# CB07's gate mesh) must not veto the texture: the layer is kept when it opens no new edge
+c1 = trimesh.creation.box((1, 1, 1))
+c1.apply_translation((0.5, 12.0, 0.5))
+c2 = trimesh.creation.box((1, 1, 1))
+c2.apply_translation((-0.5, 12.0, -0.5))
+pV = np.vstack([B.vertices, c1.vertices, c2.vertices])
+n1, n2 = len(B.vertices), len(B.vertices) + len(c1.vertices)
+pF = np.vstack([B.faces, c1.faces + n1, c2.faces + n2])
+for j in range(len(c2.vertices)):   # weld c2's two corners on the shared edge onto c1's: one edge on 4 faces
+    k = np.flatnonzero(np.linalg.norm(c1.vertices - c2.vertices[j], axis=1) < 1e-9)
+    if len(k):
+        pF[pF == n2 + j] = n1 + k[0]
+pinched = trimesh.Trimesh(pV, pF, process=False)
+assert T.bad_edges(pinched) == 1 and not pinched.is_watertight and T.solid_ok(pinched)
+assert T.keeps_solid(pinched, pinched), "a pinch the input already had is no reason to drop the texture"
+assert not T.keeps_solid(B, pinched), "a pinch the texture made is"
+out, rep = T.step_texture(pinched, hammered, 17.32, check_castability=False)
+print(f"pinched input: {rep['verdict']}, broken edges {T.bad_edges(pinched)} → {T.bad_edges(out)}")
+assert out is not pinched and rep["verdict"] == "pass" and T.keeps_solid(pinched, out), rep.get("kept")
+print("job texture: pinch checks passed")

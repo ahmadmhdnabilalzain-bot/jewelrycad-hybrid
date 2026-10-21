@@ -980,6 +980,19 @@ def measure(before: trimesh.Trimesh, after: trimesh.Trimesh, chart, weight=None,
     return out
 
 
+def bad_edges(mesh: trimesh.Trimesh) -> int:
+    """Edges not shared by exactly two faces (open or non-manifold)."""
+    _, c = np.unique(np.sort(np.asarray(mesh.edges), axis=1), axis=0, return_counts=True)
+    return int((c != 2).sum())
+
+
+def keeps_solid(before: trimesh.Trimesh, after: trimesh.Trimesh) -> bool:
+    """The textured mesh is a valid solid that opened no edge. The job's input can carry a float32 pinch (an edge
+    on 4 faces) left by a seat or gallery boolean (CB07's gate mesh): manifold3d accepts it, so it must not veto
+    the layer the way trimesh's is_watertight would."""
+    return solid_ok(after) and (after.is_watertight or bad_edges(after) <= bad_edges(before))
+
+
 def solid_ok(mesh: trimesh.Trimesh) -> bool:
     """A closed, valid solid by manifold3d (CONVENTIONS §7)."""
     import manifold3d as m3d
@@ -1197,7 +1210,7 @@ def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, p
     rep.pop("finish_map_input", None)
     if out is mesh:   # finishes and hand-chasing only: notes for the spec sheet, the geometry untouched
         return mesh, {"verdict": "pass", **rep}
-    solid = rep.get("watertight") and solid_ok(out)
+    solid = keeps_solid(mesh, out)
     if not solid:
         return mesh, {"verdict": "warn", "kept": "input (the textured mesh is not a valid solid)", **rep}
     return out, {"verdict": "pass", **rep}
