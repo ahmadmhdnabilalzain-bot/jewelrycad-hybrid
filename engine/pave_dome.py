@@ -1,0 +1,354 @@
+"""Pavé tile dome: the designer's construction for a tall pavé dome ring (#231; GROUP_figurative "pavedome").
+
+Why a builder and not lightening (measured on `pavedome_1c` at US 7, 18k, #231): the Tripo dome already comes as
+tiles over a tunnel on a liner, but its skin is thick and lumpy: 684 mm³ (10.6 g). Hollowing every tile down to
+the designer's 0.6 floor would leave about 604 mm³ (9.4 g); an open back at that floor about 566 mm³ (8.8 g). The
+gate accepts ≤ 7.0 g, and the designer's own file (a1, ID 16.56) is 413.7 mm³ = 6.4 g. GROUP_figurative §2: this
+piece has "no free sculpt at all: counts, ratios and one drawn motif, arrayed". So it is built, not lightened.
+
+Designer construction (a1 sections; analysis/pairs/pavedome.json `hidden_construction`, GROUP_figurative §1, §4.5):
+- a continuous **liner** band, one skin thick, under the tiles;
+- **tiles**: 12 over 207°, each an **inverted U** (an arched crown on two upright side walls, one skin thick)
+  standing on the liner, cavity up to ~4–5 mm tall. The tiles are **open at their ends into the slits** (0.4–0.6,
+  down to the liner): the cavity is one tunnel along the dome, vented at every slit (no sealed void). Only the
+  dome's two outer ends are closed;
+- the crown: 0.38 × ID above the bore at the top, falling to the shank by about ±125° (a1: 5.1 at ±60°, 3.8 at
+  ±100°); body width 0.27 × ID at the top (a1 4.4–4.6), tapering to the shank;
+- a **solid D-section shank** (a1: 3.1 wide, 1.8–1.95 thick) round the rest of the ring;
+- **pavé** Ø0.8 (a1 pitch 0.85 = stone + 0.05) on each tile's crown and down its side walls: a seat cone + a through-hole into the cavity
+  per stone (the holes are vents too) and 3 shared bead pins per stone (`seats.py` cutters and beads).
+
+The head keeps one real size across ring sizes (`head_scale_id`: the reference US 6.5, never above the order); the
+band absorbs the finger. On the pavedome gate mesh at US 7 (18k, 1.0 mm melee from the recommendation): ~455 mm³ =
+7.05 g, the weight of a1 itself scaled to US 7 (7.06 g, analysis/WEIGHT_VARIANTS.md), against 10.6 g for the
+Tripo dome; one body, no sealed void, castability WARN with thickness PASS (the Tripo mesh FAILs it).
+
+Skin and liner follow the karat floor (`lighten.floors(karat)["wall"]`: 0.6 in 18k/14k, 0.75 / 0.85 in 21k / 22k);
+the designer minimums are the floors and are never undercut. A tile whose cavity section would be under `vent_d`
+(0.8, the resin vent floor) either way stays solid.
+
+Frame: the job's canonical frame: bore centre at the origin, finger axis Y, head toward +Z. Lengths in mm.
+
+    p = params_for(target_id=17.32)                       # photo ratios (designer law)
+    p = params_for(target_id=17.32, mesh=tripo)           # crown height (width ≤ the law) from the Tripo mesh
+    man, rep = build(p, karat="18k")
+    metal, stones, pave_rep = pave(man, p, rep)          # seats + beads; stones = [(d, seat frame 4×4)]
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lighten as L
+
+# --- designer law (pavedome.json, GROUP_figurative §1) ----------------------------------------------------------
+DESIGNER = {
+    "height_over_id": 0.38,      # dome top above the bore top / ID
+    "head_width_over_id": 0.27,  # tile length along the finger / ID (a1 body 4.4–4.6; 0.31 counts the side beads)
+    "shank_width_over_id": 0.19,  # bottom shank width / ID (3.2 on 16.56)
+    "shank_thickness": 1.8,
+    "arc_deg": 207.0,
+    "n_tiles": 12,
+    "slit": 0.5,                 # 0.4–0.6
+    "vent_d": 0.8,               # CONVENTIONS §4: vents ≥ 0.8 for resin (the smallest cavity section kept)
+    "stone_d": 0.8,              # a1: seat pitch 0.85 = stone + 0.05, hole Ø0.40 (≈ 0.45–0.5 × stone)
+    "taper_deg": 125.0,          # the crown falls to the shank by ±125° (a1: 6.4 at the top, 5.1 at ±60°, 3.8 at ±100°)
+    "height_power": 1.0,         # H(φ) = t + (Hmax − t) · cos(π/2 · |φ| / taper) ** p
+    "volume_mm3": 413.7,         # the designer's pavedome, ID 16.56 (6.4 g in 18k)
+    "id_mm": 16.56,
+}
+SHANK_RISE = 0.9  # the D section's arch / its thickness (sides 0.18 upright on 1.8: a1's bottom is about 4.1 mm²,
+                  # rounder than a 0.75 arch's 4.96 mm² at US 7)
+
+
+@dataclass
+class DomeParams:
+    target_id: float
+    height: float          # dome top above the bore surface, mm
+    head_width: float      # tile length along the finger axis at the top, mm
+    shank_width: float
+    shank_thickness: float
+    arc_deg: float
+    n_tiles: int
+    slit: float = DESIGNER["slit"]
+    vent_d: float = DESIGNER["vent_d"]
+    stone_d: float = DESIGNER["stone_d"]
+    height_power: float = DESIGNER["height_power"]
+    taper_deg: float = DESIGNER["taper_deg"]
+
+    @property
+    def R(self) -> float:
+        return self.target_id / 2
+
+
+def head_scale_id(target_id: float) -> float:
+    """The ID the head's photo ratios are applied to: the reference ring size (shank.REF_ID_MM, US 6.5), never above
+    the order. A photo has no absolute scale, and a designer resizes a ring by its shank, never by growing the
+    head (shank.resize_shank keeps heads rigid), so the dome keeps one real size across ring sizes; a smaller
+    order scales the whole piece down (shank.nominal_scale_id's rule)."""
+    import shank
+    return min(float(target_id), shank.REF_ID_MM)
+
+
+def params_for(target_id: float, mesh=None, **over) -> DomeParams:
+    """Designer-law parameters for this finger size; with a canonical-frame `mesh` (the Tripo form), the dome
+    height is measured on it instead (`measure`), clamped to the designer range. The head (height, width, the
+    dome's arc length, the shank section) is sized at `head_scale_id`; only the band follows the finger."""
+    d = DESIGNER
+    s = head_scale_id(target_id)
+    p = DomeParams(target_id=target_id, height=d["height_over_id"] * s, head_width=d["head_width_over_id"] * s,
+                   shank_width=max(d["shank_width_over_id"] * s, 2.0), shank_thickness=d["shank_thickness"],
+                   arc_deg=d["arc_deg"] * s / target_id, n_tiles=d["n_tiles"])
+    if mesh is not None:
+        m = measure(mesh, target_id)
+        # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID), as a ratio of the
+        # mesh's own bore. Its width and arc are not trusted past the designer law: Tripo's blob pavé widens the
+        # dome (pavedome_1c: 5.94 = 0.34 × ID against a1's 0.27; the stones and beads stand proud of the tile
+        # sides) and its head comes out lopsided (117° measured against a1's 207°), and both put the weight back
+        # up (#231: 7.66 g at US 7 with the width at +10 %). So the width can only narrow the law (by ≤ 10 %), and
+        # the arc is the law's.
+        p = replace(p, height=float(np.clip(m["height"] / target_id, 0.25, 0.41)) * s,
+                    head_width=float(np.clip(m["head_width"], 0.9 * p.head_width, p.head_width)))
+    return replace(p, **over)
+
+
+def measure(mesh, target_id: float, bin_deg: float = 3.0) -> dict:
+    """Dome height above the bore, head width (along Y) at the top, and the dome's arc on a canonical-frame mesh.
+    The arc is where the metal stands higher than 1.6 × the bottom shank's height."""
+    v = np.asarray(mesh.vertices if hasattr(mesh, "vertices") else mesh.to_mesh().vert_properties[:, :3], float)
+    phi = np.degrees(np.arctan2(v[:, 0], v[:, 2]))  # 0 = top (+Z)
+    r = np.hypot(v[:, 0], v[:, 2])
+    R = target_id / 2
+    bins = np.arange(-180, 180 + bin_deg, bin_deg)
+    idx = np.digitize(phi, bins) - 1
+    h = np.full(len(bins) - 1, np.nan)
+    for b in np.unique(idx):
+        h[b] = np.percentile(r[idx == b], 98) - R
+    h = np.nan_to_num(h, nan=0.0)
+    centres = (bins[:-1] + bins[1:]) / 2
+    bottom = float(np.median(h[np.abs(np.abs(centres) - 180) < 30]))
+    tall = h > max(1.6 * bottom, bottom + 1.0)
+    arc = float(tall.sum() * bin_deg)
+    top = np.abs(phi) < 15
+    width = float(np.diff(np.percentile(v[top, 1], [1, 99]))[0]) if top.any() else 0.0
+    return {"height": float(h[np.abs(centres) < 15].max()), "head_width": width, "arc_deg": arc,
+            "bottom_height": bottom}
+
+
+# --- geometry ---------------------------------------------------------------------------------------------------
+
+def height_at(p: DomeParams, phi_deg: float) -> float:
+    """Dome height above the bore at angle φ (0 = top); the shank's thickness at the arc's ends."""
+    a = min(abs(phi_deg) / max(p.taper_deg, p.arc_deg / 2), 1.0)
+    return p.shank_thickness + (p.height - p.shank_thickness) * math.cos(math.pi / 2 * a) ** p.height_power
+
+
+def width_at(p: DomeParams, phi_deg: float) -> float:
+    a = min(abs(phi_deg) / max(p.taper_deg, p.arc_deg / 2), 1.0)
+    return p.shank_width + (p.head_width - p.shank_width) * math.cos(math.pi / 2 * a) ** 0.5
+
+
+def tile_section(h: float, w: float, rise: float) -> m3d.CrossSection:
+    """A tile's cross-section in the (y, z) plane, z from the bore surface: a rectangle of width w standing on the
+    bore from z = −0.05 (overlapping nothing below the bore: the bore is cut exactly later) up to h − rise at the
+    side walls, closed by an elliptical arch rising `rise` to the crown at z = h (a1: an inverted U, its walls
+    upright, its crown arched)."""
+    n = 32
+    t = np.linspace(0, math.pi, n)
+    y = (w / 2) * np.cos(t)
+    z = (h - rise) + rise * np.sin(t)
+    pts = np.vstack([[[w / 2, 0.0]], np.column_stack([y, z]), [[-w / 2, 0.0]]])
+    return m3d.CrossSection([pts])  # counter-clockwise: right foot → crown → left foot
+
+
+def _param_extrude(cs: m3d.CrossSection, phi0: float, phi1: float, scale: float) -> m3d.Manifold:
+    """A section in (y, z) extruded over the angle range [phi0, phi1] (radians) in parameter space, where
+    x = φ · scale (scale = a radius, so the refinement below works in mm)."""
+    m = m3d.Manifold.extrude(cs, (phi1 - phi0) * scale).translate([0, 0, phi0 * scale])
+    # (y, z, x) → (x, y, z)
+    return m.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+
+
+def _to_ring(m: m3d.Manifold, R: float, scale: float, edge: float = 0.3) -> m3d.Manifold:
+    """Parameter space (x = φ · scale, y, z above the bore) → the ring frame; refined first so the bend is smooth."""
+    def warp(v: np.ndarray) -> np.ndarray:
+        phi, y, r = v[:, 0] / scale, v[:, 1], R + v[:, 2]
+        return np.column_stack([r * np.sin(phi), y, r * np.cos(phi)])
+    return m.refine_to_length(edge).warp_batch(warp)
+
+
+@dataclass
+class Tile:
+    index: int
+    phi0_deg: float
+    phi1_deg: float
+    height: float
+    width: float
+    hollow: bool
+
+
+def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.Manifold, dict]:
+    """The metal ring (one watertight body, no sealed void) and its report. hollow=False: the same envelope
+    solid (the reference the hollow tiles are weighed against)."""
+    skin = L.floors(karat)["wall"]  # designer 0.6 in 18k, karat-scaled; also the liner
+    liner = skin
+    R, half = p.R, p.arc_deg / 2
+    scale = R + p.height  # φ → mm at the crown (the refinement's yardstick)
+    step = p.arc_deg / p.n_tiles
+    slit_deg = math.degrees(p.slit / (R + liner))  # the slit's width at the liner top (wider above)
+    wall_deg = math.degrees(skin / (R + liner))  # an end wall measured at its narrowest radius
+
+    # shank: the plain band round the rest of the ring, reaching one tile under each end of the dome
+    rest = 360 - p.arc_deg + 2 * step
+    # a D section (a1's bottom: 3.1 wide, 1.95 thick, about 4.1 mm²): low upright sides, an arched back
+    sh = tile_section(p.shank_thickness, p.shank_width, SHANK_RISE * p.shank_thickness)
+    shank = _param_extrude(sh, math.radians(half - step), math.radians(half - step + rest), scale)
+
+    solids, cavities, tiles = [], [], []
+    for i in range(p.n_tiles):
+        a0 = -half + i * step + (slit_deg / 2 if i else 0)
+        a1 = -half + (i + 1) * step - (slit_deg / 2 if i < p.n_tiles - 1 else 0)
+        mid = (a0 + a1) / 2
+        h, w = height_at(p, mid), width_at(p, mid)
+        rise = min(0.25 * w, 0.3 * h)
+        outer = tile_section(h, w, rise)
+        solids.append(_param_extrude(outer, math.radians(a0), math.radians(a1), scale))
+        # the cavity: the section shrunk by the skin, standing on the liner; open into both slits (a1's tiles are
+        # inverted U boxes, open at their ends: the slits vent them), closed only at the dome's two outer ends
+        inner = outer.offset(-skin, m3d.JoinType.Round) ^ m3d.CrossSection.square([w, h]).translate([-w / 2, liner])
+        open_box = False
+        if hollow and not inner.is_empty():
+            b = inner.bounds()
+            # a cavity worth having: at least a vent's width (0.8) each way, so investment flows in and drains
+            if min(b[2] - b[0], b[3] - b[1]) >= p.vent_d:
+                c0 = a0 + wall_deg if i == 0 else a0 - slit_deg
+                c1 = a1 - wall_deg if i == p.n_tiles - 1 else a1 + slit_deg
+                cavities.append(_param_extrude(inner, math.radians(c0), math.radians(c1), scale))
+                open_box = True
+        tiles.append(Tile(i, round(a0, 3), round(a1, 3), round(h, 3), round(w, 3), open_box))
+    # the liner under the dome: one band as wide as the tiles above it
+    for a, b in zip(np.linspace(-half, half, 4 * p.n_tiles + 1)[:-1], np.linspace(-half, half, 4 * p.n_tiles + 1)[1:]):
+        w = width_at(p, (a + b) / 2)
+        cs = m3d.CrossSection.square([w, liner + 0.01]).translate([-w / 2, 0])
+        solids.append(_param_extrude(cs, math.radians(a), math.radians(b) + 1e-4, scale))
+    # warped separately and joined in the ring frame: the shank's far end (φ past 180°) meets the dome's first tile
+    # there, not in parameter space; the cavities go last, so the shank's ends never fill them
+    metal = _to_ring(m3d.Manifold.batch_boolean(solids, m3d.OpType.Add), R, scale) + _to_ring(shank, R, scale)
+    if cavities:
+        metal = metal - _to_ring(m3d.Manifold.batch_boolean(cavities, m3d.OpType.Add), R, scale)
+    metal = metal.simplify(L.RULES["simplify_mm"])
+    rep = {
+        "params": asdict(p), "karat": L.karat_key(karat), "skin": skin, "liner": liner,
+        "tiles": [asdict(t) for t in tiles], "hollow_tiles": sum(t.hollow for t in tiles),
+        "volume_mm3": round(metal.volume(), 2),
+        "bodies": L.n_solids(metal), "sealed_voids": L.n_voids(metal), "genus": metal.genus(),
+        "manifold": metal.status() == m3d.Error.NoError,
+    }
+    return metal, rep
+
+
+def _crown(h: float, w: float, rise: float, y: float) -> tuple[float, float]:
+    """The tile's crown height z(y) above the bore and its slope dz/dy (the elliptical arch of `tile_section`)."""
+    a = w / 2
+    q = max(1 - (y / a) ** 2, 1e-9)
+    return (h - rise) + rise * math.sqrt(q), -rise * (y / a ** 2) / math.sqrt(q)
+
+
+def _ring_frame(R: float, phi_deg: float, y: float, z: float, dzdy: float):
+    """4×4 frame on a tile's crown: origin at (φ, y, z above the bore), local z = the crown's outward normal,
+    local x along the ring (φ)."""
+    S = _seats()
+    phi = math.radians(phi_deg)
+    radial = np.array([math.sin(phi), 0.0, math.cos(phi)])
+    tangent = np.array([math.cos(phi), 0.0, -math.sin(phi)])
+    n = radial - dzdy * np.array([0.0, 1.0, 0.0])
+    return S.frame_at(radial * (R + z) + [0.0, y, 0.0], n / np.linalg.norm(n), tangent)
+
+
+def _wall_frame(R: float, phi_deg: float, y: float, z: float, side: float):
+    """4×4 frame on a tile's upright side wall (y = ±w/2): local z = ±Y (outward), local x along the ring."""
+    S = _seats()
+    phi = math.radians(phi_deg)
+    radial = np.array([math.sin(phi), 0.0, math.cos(phi)])
+    tangent = np.array([math.cos(phi), 0.0, -math.sin(phi)])
+    return S.frame_at(radial * (R + z) + [0.0, y, 0.0], [0.0, side, 0.0], tangent)
+
+
+def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """Pavé on each hollow tile (seats.py's triangular lattice, pitch = stone + 0.05, 3 shared beads per stone):
+    on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
+    each upright side wall to a rim above the liner (a1 is paved all over). Every through-hole opens into the
+    tile's cavity. Returns the seat frames (on the metal surface) and the bead frames."""
+    S = _seats()
+    d, R, skin = p.stone_d, p.R, rep["skin"]
+    rim = 0.25
+    stones, beads = [], []
+
+    def lay(size_u, size_v, place):
+        if min(size_u, size_v) < d:
+            return
+        st, bd, _downs, _ = S._hex_layout(d, size_u, size_v, d / 2)
+        for pts, out in ((st, stones), (bd, beads)):
+            for u, v in pts:
+                if abs(u) <= size_u / 2 + 1e-6 and abs(v) <= size_v / 2 + 1e-6:  # never in a slit or past an edge
+                    out.append(place(u, v))
+
+    for t in rep["tiles"]:
+        if not t["hollow"]:
+            continue
+        h, w = t["height"], t["width"]
+        rise = min(0.25 * w, 0.3 * h)
+        mid = (t["phi0_deg"] + t["phi1_deg"]) / 2
+        span = math.radians(t["phi1_deg"] - t["phi0_deg"])
+
+        def crown(u, v, h=h, w=w, rise=rise, mid=mid):
+            z, dz = _crown(h, w, rise, v)
+            return _ring_frame(R, mid + math.degrees(u / (R + z)), v, z, dz)  # u: arc length at height z
+        lay(span * (R + h) - 2 * rim, w - 2 * skin - 2 * rim, crown)
+        if sides:
+            z_lo, z_hi = rep["liner"] + rim, h - rise - rim
+            for side in (-1.0, 1.0):
+                def wall(u, v, mid=mid, side=side, z_lo=z_lo, z_hi=z_hi, w=w):
+                    z = (z_lo + z_hi) / 2 + v
+                    return _wall_frame(R, mid + math.degrees(u / (R + z)), side * w / 2, z, side)
+                # the arc length at the wall's lowest row: the rows above have more room, never less
+                lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall)
+    return stones, beads
+
+
+def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True):
+    """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
+    (seats.py cutters and beads, the melee tessellation). The girdle top sits at the crown surface.
+    Returns (metal, stones [(d, seat-plane frame)], report)."""
+    S = _seats()
+    d = p.stone_d
+    seat_drop = S.girdle_top(d)  # seat plane under the crown surface: the girdle top is flush
+    depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
+    cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
+    bead = S._cached("bead", S.bead_diameter(d), S.RULES["bead_height"], tess=S.MELEE_TESS)
+    seat_frames, bead_frames = pave_layout(p, rep, sides)
+    seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
+    cuts = [S.place(cutter, f) for f in seats]
+    pins = [S.place(bead, S.offset_frame(f, dz=-seat_drop)) for f in bead_frames]
+    out = metal
+    if cuts:
+        out = out - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+    if pins:
+        out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
+    # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
+    out = out.simplify(L.RULES["simplify_mm"])
+    prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "stone_type": stone_type,
+            "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
+    return out, [(d, f) for f in seats], prep
+
+
+def _seats():
+    import seats as S
+    return S
