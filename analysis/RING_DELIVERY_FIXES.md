@@ -80,11 +80,42 @@ Each of these fails without its fix:
   - a box with no band, where nothing is cleared.
 - `engine/test_export.py`: two cubes sharing an edge, which read back watertight after `seal_pinches`.
 
-## 6. Gate re-run
+## 6. CB14: a crevice the rods never close
 
-Run 6 ([39540143939](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39540143939)) sat in
-`pending` for 40 min with no jobs and was cancelled. Run 7
-([39544015677](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39544015677)) is the same
-partial re-run, with main merged in: H2, CB07, CB13, CB14, mermaid, CB05 and CB09 on cached meshes, 0 credits.
+Gate run 7 left CB14 `watertight` after 4 attempts. Reproduced locally on its cached mesh (base attempt, 0 credits):
+the delivered STL still had 10 pinch edges after 135 rods in 8 rounds, all in one crevice about 0.3 mm across at
+(1.2, −7.6, 9.2). Each rod there exposed new pinches, so the rounds never converged (10 → 8 → 18 → 4 → 8 → …).
 
-_Results: pending._
+**Fix.** `seal_pinches` keeps the rods for the first round. Every later round groups the pinch edges into clusters
+(midpoints within 0.5 mm) and unions one ball per cluster, of radius = the cluster's extent + 0.12 mm × (round + 1).
+On the reproduced CB14 base attempt, the delivered STL reads back watertight: every edge on exactly 2 faces,
+0 degenerate faces, one body, 49 rods + balls, 2058.12 mm³ (+0.07 mm³). Self-check: the pinched cube pair, sealed by
+a ball alone (`engine/test_export.py`).
+
+## 7. CB05: a cabochon centre stopped the seats step
+
+Once CB05 got past canonicalise and shank, every attempt stopped `stone_seats` with `KeyError: 'cabochon'`. The
+cabochon is not a faceted cut, so it is placed rather than seated, and `seats.fancy_girdle_height` then looked up a
+pavilion depth it does not have. `job.girdle_z` puts a flat-backed cut on the seat plane (self-check in
+`engine/test_job.py`).
+
+## 8. Gate re-runs and the Phase 1 exit
+
+**Run 7** ([39544015677](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39544015677),
+main merged in; run 6 sat `pending` with no jobs and was cancelled). Cached meshes, 0 credits.
+
+| Design | Run 5 | Run 7 | Still failing (not #209) |
+|---|---|---|---|
+| H2 | watertight | **pass** (1 attempt) | — |
+| CB07 | watertight | **pass** (1 attempt) | — |
+| CB13 | watertight + design_match | watertight passes | design_match 3.50/4 (details): gate blocker #5 |
+| mermaid | watertight + design_match | watertight passes | design_match: no recorded judgment for the escalated form |
+| CB14 | watertight | watertight (fixed after the run, §6) | — |
+| CB05 | no finger hole | finger hole, shank (ID error −0.000) and watertight pass | stone_seats (fixed after the run, §7); design_match 2.70/4; weight 53 g on 6 of 11 attempts |
+| CB09 | no finger hole | still running when this was written | — |
+
+**Run 8** re-runs CB14 and CB05 with §6 and §7.
+
+**Phase 1 exit** on this branch ([39544027976](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39544027976)):
+**46/46 pass**. Designer meshes take the unchanged absolute hole window first, so the nominal window does not
+move them.

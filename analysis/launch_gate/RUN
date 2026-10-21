@@ -1,4 +1,6 @@
 recorded
-only: H2 CB07 CB13 CB14 mermaid CB05 CB09
-# run 7 (#209, partial; run 6 = 39540143939 sat pending with no jobs and was cancelled; main merged in): the ring-delivery fixes on the designs they target; CB04 waits for #212's scale bound.
+only: CB14 CB05
+# run 8 (#209, partial): CB14 after the ball sealing, CB05 after the cabochon girdle fix. Run 7 = 39544015677
+# (H2, CB07 pass; CB13 and mermaid now watertight); run 6 = 39540143939 was cancelled (pending, no jobs).
+# run 7 (#209, partial; main merged in): the ring-delivery fixes on the designs they target; CB04 waits for #212's scale bound.
 # A partial run publishes no gate report and files no follow-up issues; delete the `only:` line for a full run.

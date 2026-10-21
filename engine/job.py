@@ -684,6 +684,16 @@ def _rim(seats, shape, L, W, seat, wall, pavilion_deg):
     return seats.Setting(kind='rim', stone_d=W, bases=[seats.place(collar, seat)], meta={'wall': wall, 'top': top})
 
 
+def girdle_z(seats, shape, d):
+    """Girdle bottom above the seat plane. A cut with no pavilion (a cabochon's flat back) sits on the seat plane:
+    seats has no pavilion depth for it (#209: CB05's cabochon centre stopped the seats step with KeyError)."""
+    if shape == 'round' or not hasattr(seats, 'fancy_girdle_height'):
+        return seats.girdle_height(d)
+    if shape not in getattr(seats, 'PAVILION_REL', {shape: None}):
+        return 0.0
+    return seats.fancy_girdle_height(shape, d)
+
+
 def step_seats(mesh, spec, rec, stones, stone_type, cut):
     """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules, plus the
     gem solids for the 3DM and the spec sheet. AI meshes model the stone as metal: the seat removes that body
@@ -751,8 +761,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
             apex = head_apex(mesh, d)
             seat = seats.frame_at(apex - np.array([0, 0, S.crown_height(stone_type, d)]),
                                   np.array([0.0, 0.0, 1.0]), u)
-        zg = seats.girdle_height(d) if g.shape == 'round' or not hasattr(seats, 'fancy_girdle_height') \
-            else seats.fancy_girdle_height(g.shape, d)
+        zg = girdle_z(seats, g.shape, d)
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, d),
                                  tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
