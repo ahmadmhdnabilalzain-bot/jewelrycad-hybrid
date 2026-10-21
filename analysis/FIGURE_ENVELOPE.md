@@ -62,40 +62,64 @@ Run locally with `tools/launch_gate.py run --id CB04`, the bpy wheel and 0 credi
 | castability | WARN: flow only; was WARN on thickness |
 | render_quality | pass: 8 renders at catalogue quality |
 
-## CB05: closed shank, photo guard (#275, PR #277)
-CB05 (tiger, closed plain shank) is on the `shank.resize_ring` path, out of #274's scope.
-- **Its bore is not invented.** The photo looks along the finger and shows a round finger hole (aspect 0.99). Against
-  that hole, the tiger stands **1.13 × ID**. Tripo's form stands 1.03, so it is faithful to the photo.
-- Forcing it to 0.8 needed an 11 mm bore stretched ×1.57 and a 5.8 mm head lift, and the finger hole came out
-  egg-shaped. That breaks the photo.
+## Closed shanks and the photo guard (#275, PR #277)
 
-### The rule (`engine/job.py`, `engine/shank.py`)
-- `job.photo_figure_rise(mask)`: when the photo shows a usable finger hole, the envelope never shrinks the figure
-  below the rise the photo shows (CB05 1.13, CB03 0.60). CB01, CB02, CB04, CB09, CB13 and the mermaid have no usable
-  hole, so the CB04 result above is unchanged.
-- Closed shanks: `resize_ring`'s rigid-head lift is solved into the scale (`closed_figure_goal`, `shank.rigid_lift`),
-  for a closed-shank figure on a bore that really was invented.
+### CB05's bore is not invented
+CB05 (David Webb tiger, `shank.plain`) stands **1.03 × ID** on Tripo's bore. But its photo looks along the finger,
+and the finger hole is clearly visible. Measured on the preprocess mask (`job.photo_figure_rise`):
+- the hole is round, with an aspect of 0.99;
+- the tiger stands **1.13 × ID** above it, cabochon included, and spans 1.66 × ID across. Tripo's form spans 1.64.
+
+So Tripo's form is faithful to the photo, and the envelope must not shrink it. Forced to 0.8 anyway (local trial):
+the bore had to start at the 11 mm floor and stretch ×1.57, the head lifted 5.8 mm, and the finger hole came out
+egg-shaped.
+
+**The guard:** the envelope's cap is `max(FIGURE_RISE_MAX, the photo's own rise)`. The photo's rise is measured
+against the largest enclosed background hole, and only when that hole is:
+- round, aspect ≥ 0.7 (a view within about 45° of the finger axis);
+- filled like an ellipse, ≥ 0.8;
+- at least 0.3 of the piece's extent.
+
+Measured on the gate photos:
+
+| photo | finger hole | rise used |
+|---|---|---|
+| CB05 | round, 0.99 | 1.13 → not scaled |
+| CB03 | 0.73 | 0.60 (inside the envelope anyway) |
+| CB01, CB04 (top view), CB09, CB13 | none | — (the envelope applies: CB04 unchanged) |
+| CB02 (an edge-on slit, 0.22), mermaid (0.60) | not round | — |
+
+### Closed shanks with a bore that really is invented
+`resize_ring` keeps the head rigid, but it lifts a wide head by more than the bore grows: the head's underside has to
+clear the new finger circle.
+- Example: CB05 scaled by the plain 0.8 / rise ratio to a 13.5 mm bore needs a 4.39 mm lift for a dr of 1.92 mm. It
+  ends at 0.94 × ID, not 0.8.
+- `job.closed_figure_goal` solves the bore with the lift included (`shank.rigid_lift`, factored out of `resize_ring`
+  unchanged) by bisection.
+- A head that is ornament all around (more than 90° a side) is skipped, because `resize_ring` bends the whole ring.
+- Synthetic closed ring at 1.0 × ID: it lands at **0.805** after `step_shank`'s real resize. The plain ratio would
+  have left it at 0.94.
 
 ### Result: CB05 through the full guarded job
-Run locally on `6cffee1` (main `47ebb90` + #274 merged in) with `tools/launch_gate.py run --id CB05`, the bpy wheel
-and 0 credits. The Actions gate runs were being cancelled (run 16b,
-[39649102577](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39649102577)).
+Run locally with `tools/launch_gate.py run --id CB05`, 0 credits. The partial Actions runs 16 and 16b were cancelled
+during the runner move (ledger #56). There is no Blender on this box, so `render_quality` is stubbed here.
 
-Attempt 0 (2895 s), canonicalise `figure_rise_over_id` 1.027, `photo_figure_rise_over_id` 1.128, scale ×1.750:
+The canonicalise report reads: `figure_rise_over_id` 1.027, `photo_figure_rise_over_id` 1.128, no `figure_envelope`
+scale.
 
-| check | result |
+| check | result (attempts 00–11, identical) |
 |---|---|
+| **weight** | **pass: 29.83 g** (accepted 3.19–31.43); was 53 g in run 7 |
 | ring_id | pass: 17.319 (−0.001) |
-| **weight** | **pass: 29.83 g recommended / 23.01 g lightest (18k); was 53 g in run 7** |
+| watertight | pass: 1 body, 1924.7 mm³ |
 | stone_seats | pass: 3 rows valid for cz |
-| watertight | pass: 1 body, 1925 mm³ |
-| castability | WARN: flow only (5 masses need their own feeder) |
-| render_quality | pass: 8 renders at catalogue quality |
-| design_match | **fail: 2.70/4 (weak stone_layout, details)** |
+| castability | WARN: flow only; thickness passes |
+| design_match | fail: PARTIAL 2.70, the recorded Tripo-form judgment (frontal-rosette head, stripes as ridges); a form problem, not this rule's |
+| render_quality | stub there (no Blender); **pass with Blender** in a second local run on `6cffee1` (main `47ebb90` merged in): 8 renders at catalogue quality, 18k rose, 1540 s |
 
-`design_match` replays CB05's recorded bench judgment of the Tripo form itself (`analysis/bench_complex/judgments.json`:
-partial; the head was misread from a side view as a frontal rosette, the enamel stripes came out as raised ridges, and the
-cabochon collet merged with the halo). The weight and envelope fix cannot change that. It belongs to the sculpted-form
-fidelity work (`sculpted.organic` #136, `engraving.groove` #143). The escalation ladder has no region for it, so
-attempts 1–4 were "unavailable". The local run was stopped at the 2-hour limit while attempt 5 (`region_surface_pave`)
-was rendering.
+The lightest version is 23.01 g. The 53 g of run 7 predates the lightening fixes on main (#253's open-back mouth and
+#273's fit at the bore).
+
+The second local run (bpy wheel, same tree plus main `47ebb90`) gave the same attempt 0: weight 29.83 g, ring_id −0.001,
+watertight, 3 seat rows, castability WARN (flow only), render_quality pass and design_match PARTIAL 2.70. The escalation
+ladder has no region for the form judgment, so attempts 1–4 were "unavailable".
