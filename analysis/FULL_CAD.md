@@ -54,13 +54,23 @@ photo ─► photo_gate ─► understand (DesignSpec) ─► Tripo reference me
 
 | Track | Owner | Files | Scope |
 |---|---|---|---|
-| **A. Orchestrator + types + job integration** | #194 agent | `engine/cad/types.py`, `plan.py`, `assembly.py`, `engine/job.py` | the contract; plan components from the DesignSpec; assemble; replace the Tripo-as-ring path in `job.py`; two-option renders at Matrix/Rhino quality (#58) |
+| **A. Orchestrator + types + job integration** | #194 agent | `engine/cad/types.py`, `plan.py`, `assembly.py`, `engine/job.py` | the contract; plan components from the DesignSpec; assemble; replace the Tripo-as-ring path in `job.py`; delivers the two render options through track R |
 | **B. Heads and settings** | stone-seats agent | `engine/cad/heads.py` (may wrap `seats.py`) | prong/claw (round, oval, cushion, pear, marquise, emerald), bezel, halo (any outline), cluster (packed ovals/rounds with shared claws), basket, gallery rails, cathedral, pavé fields with beads; every stone a real seat |
 | **C. Shanks and bands** | shank agent | `engine/cad/shanks.py` (may wrap `shank.py`) | all styles (plain, split, bypass, crossover, wrap/spiral, multi-row, cuff), profiles (D, flat, knife, comfort), taper, pavé shanks, shoulders; sized exactly |
 | **D. Sculpt for organic figures** | new agent | `engine/cad/sculpt.py` | mermaid/panther/dragon/animals/flowers: quad remesh + subdivision fit to the reference, crisp feature curves, detail (scales, hair, feathers) as procedural relief; never ships raw Tripo |
 | **E. Ornaments** | texture agent | `engine/cad/ornaments.py` | rope / twisted / wheat wire, milgrain, beads/granulation, scrolls/filigree, petals/leaves/flowers, lattice, engraving, textures as exact sweeps and procedural geometry |
 | **F. Reference fitting** | new agent | `engine/cad/fit.py` | from the Tripo mesh + photo: silhouette and path curves, element positions/sizes, symmetry planes, stone centres and sizes (including stones Tripo melted into metal) |
-| **G. Quality gate** | hourly builders | `engine/cad/quality.py`, `render_judge.py` | reject lumpy surfaces, soft edges, fake or floating stones, missing seats, below-floor gauges, detail below the designer (#57), renders below Matrix/Rhino references (#58) |
+| **G. Quality gate** | hourly builder A | `engine/cad/quality.py` | reject lumpy surfaces, soft edges, fake or floating stones, missing seats, below-floor gauges, detail below the designer (#57) |
+| **H. Design intelligence ("reimagine like a designer")** | new agent | `engine/cad/intent.py`, `knowledge/design_grammar/` | the founder: only "30 to 40% of the shape" came through, "the rest is just random lines"; a senior designer "can reimagine the piece, even if the image is not perfect … how the curve looks around the finger, how sharp the surface and smooth it is". Turn the photo + reading into a complete design intent: every element, its curve around the finger, hidden sides, how parts meet, which edges are crisp and which surfaces flow. Learn it from the 50 designer files (their component templates, curves, transitions, proportions) and the expert knowledge base, not from the Tripo mesh |
+| **R. Renders at Matrix Gold / Rhino quality** | new agent | `engine/render.py`, `render/scene.py`, `render/materials/`, `engine/render_judge.py` | the founder: today's renders look "like a picture from Windows 98". Build a studio-grade library like those packages ship, from free and legal sources only (no Matrix Gold / Rhino subscription): CC0 studio HDRIs (Poly Haven), physically measured gold per karat and colour, gem shaders with dispersion/fire per stone type, light-tent and catalogue lighting presets, contact shadows, 4000 px, AgX, denoise. Calibrate render_judge on public Matrix/Rhino catalogue renders |
+
+### The component library (the founder: "get somehow the quality of their library")
+
+Matrix Gold and Rhino ship builder libraries (heads, shanks, pavé, gems, gallery, milgrain…) that designers use as
+starting points. We build our own equivalent library, never copying their files, in tracks B, C and E: every builder
+is parametric, shipped with a catalogue sheet of rendered variants, and validated against the designer files'
+measured dimensions (CONVENTIONS, `analysis/pairs/`). Gem models follow standard published cut proportions
+(Tolkowsky round, standard oval/cushion/pear/marquise/emerald/princess facet layouts).
 
 ## Order of delivery (by product volume)
 
