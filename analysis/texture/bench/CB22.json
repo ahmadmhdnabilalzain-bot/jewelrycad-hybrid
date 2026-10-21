@@ -84,8 +84,7 @@
   "ring_id_mm": 17.3081
  },
  "texture": {
-  "verdict": "warn",
-  "kept": "input (the textured mesh is not a valid solid)",
+  "verdict": "pass",
   "layers": [
    {
     "kind": "hand_scale",
@@ -109,7 +108,7 @@
    "satin"
   ]
  },
- "texture_seconds": 0.4,
+ "texture_seconds": 0.2,
  "changed": false,
  "renders": {
   "before": [
@@ -167,5 +166,5 @@
   "CB22_low_hero.jpg",
   "CB22_low_hero_zoom.jpg"
  ],
- "seconds": 536.0
+ "seconds": 323.0
 }

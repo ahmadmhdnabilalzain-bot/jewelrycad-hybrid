@@ -79,7 +79,7 @@
   "layers": [],
   "note": "signet: the engraving is photo-traced (surface_detail), not planned here"
  },
- "texture_seconds": 4.0,
+ "texture_seconds": 3.8,
  "changed": false,
  "renders": {
   "before": [
@@ -137,5 +137,5 @@
   "CB14_low_hero.jpg",
   "CB14_low_hero_zoom.jpg"
  ],
- "seconds": 1104.8
+ "seconds": 904.6
 }

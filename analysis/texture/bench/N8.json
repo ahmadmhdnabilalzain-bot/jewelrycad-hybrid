@@ -81,8 +81,7 @@
   "ring_id_mm": 17.3021
  },
  "texture": {
-  "verdict": "warn",
-  "kept": "input (the textured mesh is not a valid solid)",
+  "verdict": "pass",
   "layers": [
    {
     "kind": "hand_hammered",
@@ -98,7 +97,7 @@
    "hand_hammered"
   ]
  },
- "texture_seconds": 1.0,
+ "texture_seconds": 0.6,
  "changed": false,
  "renders": {
   "before": [
@@ -156,5 +155,5 @@
   "N8_low_hero.jpg",
   "N8_low_hero_zoom.jpg"
  ],
- "seconds": 1249.6
+ "seconds": 756.4
 }

@@ -148,14 +148,14 @@
    "vertices": 681745
   },
   "watertight": true,
-  "seconds": 66.5,
+  "seconds": 57.6,
   "castability": {
    "before": "warn",
    "after": "warn",
    "failing_after": []
   }
  },
- "texture_seconds": 143.1,
+ "texture_seconds": 116.5,
  "changed": true,
  "after": {
   "solid": true,
@@ -249,5 +249,5 @@
   "CB07_low_hero.jpg",
   "CB07_low_hero_zoom.jpg"
  ],
- "seconds": 1432.1
+ "seconds": 1202.8
 }

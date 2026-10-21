@@ -87,8 +87,7 @@
   "wall_p1_mm": 0.382
  },
  "texture": {
-  "verdict": "warn",
-  "kept": "input (the textured mesh is not a valid solid)",
+  "verdict": "pass",
   "layers": [
    {
     "kind": "hand_fur",
@@ -112,7 +111,7 @@
    "satin"
   ]
  },
- "texture_seconds": 0.8,
+ "texture_seconds": 0.6,
  "changed": false,
  "renders": {
   "before": [
@@ -170,5 +169,5 @@
   "CB04_low_hero.jpg",
   "CB04_low_hero_zoom.jpg"
  ],
- "seconds": 958.6
+ "seconds": 643.2
 }
