@@ -450,13 +450,14 @@ mesh.
 | | v2: chain over the dome | v3: chain on AI metal | **v6: + rails (96f0ebd)** |
 |---|---|---|---|
 | Judgment of the delivered renders | PARTIAL (details 2: lumpy bars, rim balls) | MATCH 3.20 | **MATCH 3.20** (`CB11+envelope`) |
-| `ring_id` (target 17.320) | not measured | 18.169 FAIL | see verify below |
+| `ring_id` (target 17.320) | not measured | 18.169 FAIL | **17.294 pass** (−0.026) |
 | Castability | WARN | WARN | WARN |
 | 18k (recommended / lightest) | – | 5.36 / 5.36 g | 5.67 / 5.67 g (21k 6.24, 22k 6.51, 14k 4.78) |
 | Watertight, bodies | yes, 1 | yes, 1 | yes, 1 |
 
-`render_quality` fails in these local runs only because the session has no Blender (stub renders). The gate's
-Ubicloud runner renders with Cycles.
+`verify` on the v6 delivery, with the gate's recorded judgments: design_match, castability (WARN), ring_id, weight
+(5.67 g, predicted 1.2–6.4), stone_seats and watertight all pass. `render_quality` fails in these local runs only
+because the session has no Blender (stub renders). The gate's Ubicloud runner renders with Cycles.
 
 ![CB11 job, envelope region: photo, then three-quarter, front, top, back, low](lattice_castable/img/CB11_job_envelope.jpg)
 *CB11 delivered by the job with the envelope region (v6). The left image is the photo.*
