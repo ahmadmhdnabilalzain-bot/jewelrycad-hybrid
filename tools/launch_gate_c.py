@@ -1,0 +1,779 @@
+"""LAUNCH GATE part C (founder ledger #54, issue #196, analysis/LAUNCH_GATE.md §5): the engine must be at least as
+good as the designer, at high-jewelry house level, on every axis.
+
+For every photo whose designer STL we have (29 training pairs; the 7 blind holdouts only through the phase0
+`score-c` stage), the engine's job output from the photo (cached Tripo mesh, 0 credits) is measured against the
+designer file, both rendered the same way and both measured the same way:
+
+    axis                   metric (engine vs designer)                                         not worse when
+    fidelity               vision rubric vs the photo (judge.py weighted 0-4), recorded         eng >= des - 0.25
+    surface                finish_metrics surface_noise_um, edge_crispness                      noise <= des*1.25+1 µm; crisp >= des-0.05
+    stone_setting          seats found / stones read, seat Ø and depth CV                       cov >= des-0.10; cv <= des+0.05
+    castability            castability verdict PASS 2 / WARN 1 / FAIL 0                         eng >= des
+    weight                 18k grams, rings normalised to the order's ID; no thickness FAIL      eng <= des*1.10
+    wearability            ID exact (engine order), sharp convex edges on the surface           ID ±0.05; sharp <= des+0.01
+    render                 render judge (recorded rubric mean 1-5; metrics verdict otherwise)   eng >= des - 0.25
+    house_finish           symmetry error (when the designer is symmetric), bead/prong size     sym <= des+0.05 mm;
+                           and spacing CV, seat depth CV; and the absolute house bar             cv <= des+0.05; house PASS
+
+plus a blind A/B judge (engine/ab_judge.py): both pieces unlabelled and in random order; the judge picks the better
+piece for a factory and for a buyer and the better finish. And a house check: our render against public catalogue
+shots of high-jewelry gold pieces (analysis/launch_gate/part_c/house_reference.yaml; a quality reference only).
+
+Part C passes only when every pair ran (not_runnable is a FAILURE, never a skip), no axis is worse beyond its
+tolerance on any pair, every engine output is at the house bar, the judge prefers the designer on <= 50 % of the
+pairs (factory and buyer), and the house check says indistinguishable.
+
+usage (tools/launch_gate.py c-* subcommands, .github/workflows/launch-gate.yml part C jobs):
+    launch_gate.py c-plan    --out gate/c_plan.json
+    launch_gate.py c-fetch   --id rg154 --dir gate/c_in/rg154                    # cached mesh + photo
+    launch_gate.py c-designer --dir gate/designer                               # training designer STLs
+    launch_gate.py c-run     --id rg154 --dir gate/c_in/rg154 --designer gate/designer --out gate/c_out/rg154
+    launch_gate.py c-score   --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out ...  # phase0 score-c only
+    launch_gate.py c-report  --plan gate/c_plan.json --results gate/c_out --out gate/c_report
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'engine'))
+sys.path.insert(0, str(ROOT / 'tools'))
+PART_C = ROOT / 'analysis' / 'launch_gate' / 'part_c'
+PAIRS = PART_C / 'pairs.yaml'
+JUDGMENTS = PART_C / 'judgments.json'              # fidelity: judge.py rubric, keys "<id>:engine" / "<id>:designer"
+RENDER_JUDGMENTS = PART_C / 'render_judgments.json'  # render_judge rubric, same keys
+AB_JUDGMENTS = PART_C / 'ab_judgments.json'        # {"ab": {id: ...}, "house": {id: ...}}
+HOUSE_REFERENCE = PART_C / 'house_reference.yaml'
+READINGS = ROOT / 'analysis' / 'understanding' / 'readings.json'
+RING_SIZE, KARAT, WEIGHT = {'us': 7}, 18, 'recommended'   # the benchmark order (part A)
+MAX_SECONDS = 100 * 60
+MAX_ATTEMPTS = 3
+FAILURES = ('not_runnable', 'crashed', 'no_output')
+MAX_DESIGNER_PREFERRED = 0.50
+
+TOL = {
+    'fidelity': 0.25,            # rubric weighted 0-4
+    'noise_ratio': 1.25, 'noise_abs_um': 1.0,
+    'crispness': 0.05,
+    'seat_coverage': 0.10,
+    'cv': 0.05,
+    'weight_ratio': 1.10,
+    'id_mm': 0.05,
+    'sharp': 0.01,
+    'render': 0.25,              # render rubric mean 1-5
+    'symmetry_mm': 0.05,
+    'symmetric_score': 0.90,     # the designer file counts as symmetric at this mirror score (share within tol)
+}
+CAST_RANK = {'pass': 2, 'warn': 1, 'fail': 0}
+
+
+class NotRunnable(Exception):
+    """No cached mesh, photo or designer file for the pair: a FAILURE of the gate, never a skip."""
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The pairs
+# ---------------------------------------------------------------------------------------------------------
+
+def _yaml(p):
+    return yaml.safe_load(Path(p).read_text())
+
+
+def _norm(name: str) -> str:
+    return name.split('__')[-1].replace('_', ' ').lower()
+
+
+def pair_of_file(name: str) -> str | None:
+    """The training pair a designer STL file name belongs to (None for any other file)."""
+    want = _norm(name)
+    for pid, row in _yaml(PAIRS)['pairs'].items():
+        names = row['stl'] if isinstance(row['stl'], list) else [row['stl']]
+        if want in {_norm(n) for n in names}:
+            return pid
+    return None
+
+
+def plan() -> dict:
+    d = _yaml(PAIRS)
+    rows = []
+    for pid, r in d['pairs'].items():
+        rows.append({'id': pid, 'kind': 'training', 'piece': r['piece'], 'stl': r['stl'], 'source': r['mesh'],
+                     'runnable': r['mesh'] is not None,
+                     'reason': None if r['mesh'] else 'no cached Tripo mesh of this photo (never generated)'})
+    for pid, r in d['holdouts'].items():
+        rows.append({'id': pid, 'kind': 'holdout', 'piece': r['piece'], 'stl': None, 'source': r['mesh'],
+                     'runnable': r['mesh'] is not None, 'reason': None if r['mesh'] else 'no cached Tripo mesh'})
+    return {'pairs': rows, 'tolerances': TOL}
+
+
+def _gh_download(release: str, pattern: str, dest: Path):
+    if 'target' in pattern.lower():
+        raise SystemExit(f'{pattern}: part C never downloads holdout targets outside the phase0 score-c stage')
+    subprocess.run(['gh', 'release', 'download', release, '-p', pattern, '-D', str(dest), '--clobber'], check=True)
+
+
+def fetch(pair_id: str, dest: Path) -> list[Path]:
+    """The cached mesh and its uploaded photo (gh CLI, GH_TOKEN). Targets are refused."""
+    row = next((r for r in plan()['pairs'] if r['id'] == pair_id), None)
+    if row is None or not row['runnable']:
+        raise SystemExit(f'{pair_id}: not runnable')
+    dest.mkdir(parents=True, exist_ok=True)
+    s = row['source']
+    for n in (s['glb'], s['photo']):
+        _gh_download(s['release'], n, dest)
+    return [dest / s['glb'], dest / s['photo']]
+
+
+def designer_stls(extracted: Path, dest: Path) -> dict:
+    """Copy every training pair's designer STL found under `extracted` (training_originals.zip with its nested
+    zips and rars extracted) to dest/<pair>.stl; r46's two cast parts are joined into one file."""
+    import trimesh
+    dest.mkdir(parents=True, exist_ok=True)
+    found = {}
+    files = [p for p in extracted.rglob('*') if p.suffix.lower() == '.stl']
+    for pid, r in _yaml(PAIRS)['pairs'].items():
+        names = r['stl'] if isinstance(r['stl'], list) else [r['stl']]
+        hits = []
+        for n in names:
+            m = [p for p in files if _norm(p.name) == _norm(n)]
+            if pid == 'sunflower':  # '1.stl' also names files inside other vendor zips: the 2.38 M-face original
+                m = sorted(m, key=lambda p: -p.stat().st_size)[:1]
+            if m:
+                hits.append(m[0])
+        if len(hits) != len(names):
+            continue
+        out = dest / f'{pid}.stl'
+        if len(hits) == 1:
+            shutil.copy(hits[0], out)
+        else:
+            trimesh.util.concatenate([trimesh.load(h, force='mesh') for h in hits]).export(out)
+        found[pid] = out.name
+    (dest / 'designer.json').write_text(json.dumps(found, indent=1))
+    return found
+
+
+def extract_training(zip_path: Path, ex: Path) -> Path:
+    """training_originals.zip → ex/originals, its nested vendor zips → ex/extracted/<zip>, rars unpacked in place.
+    unzip exits 1-2 on this archive's non-UTF-8 member names (a warning: every file is extracted), so its exit code
+    is not trusted; an archive that yields no STL at all is the error."""
+    (ex / 'extracted').mkdir(parents=True, exist_ok=True)  # unzip -d makes one level, never the parents
+    subprocess.run(['unzip', '-q', '-o', str(zip_path), '-d', str(ex / 'originals')], check=False)
+    for z in sorted((ex / 'originals').glob('*.zip')):
+        subprocess.run(['unzip', '-q', '-o', str(z), '-d', str(ex / 'extracted' / z.stem)], check=False)
+    for rar in (ex / 'extracted').rglob('*.rar'):
+        subprocess.run(['unar', '-q', '-f', '-o', str(rar.parent), str(rar)], check=False)
+    if not any(p.suffix.lower() == '.stl' for p in ex.rglob('*')):
+        raise RuntimeError(f'{zip_path.name}: nothing extracted')
+    return ex
+
+
+def fetch_designer(dest: Path) -> dict:
+    """Download training-data-v1/training_originals.zip, extract it (nested zips, rars) and keep the pair STLs."""
+    work = dest / '_work'
+    work.mkdir(parents=True, exist_ok=True)
+    _gh_download('training-data-v1', 'training_originals.zip', work)
+    _gh_download('training-data-v1', 'training.sha256', work)
+    subprocess.run(['bash', '-c', 'grep training_originals training.sha256 | sha256sum -c -'],
+                   cwd=work, check=True)
+    ex = extract_training(work / 'training_originals.zip', work / 'x')
+    found = designer_stls(ex, dest)
+    shutil.rmtree(work, ignore_errors=True)
+    return found
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Measuring one piece
+# ---------------------------------------------------------------------------------------------------------
+
+def reading(pair_id: str) -> dict:
+    r = json.loads(READINGS.read_text())['readings'][pair_id]
+    return r.get('spec', r)
+
+
+def stones_read(spec: dict) -> int:
+    """Stones the photo reading counts that sit in a seat (every setting family holds its stone in a seat)."""
+    return int(sum(int(s.get('count') or 0) for s in spec.get('stones') or []))
+
+
+def is_ring(spec: dict) -> bool:
+    return (spec.get('piece') or {}).get('category') == 'ring'
+
+
+def ring_id(mesh) -> float | None:
+    try:
+        import shank
+        return float(shank.measure_id(mesh))
+    except Exception:
+        return None
+
+
+def grams_18k(mesh, volume_mm3: float | None = None) -> float | None:
+    import weight
+    v = volume_mm3 if volume_mm3 is not None else (float(abs(mesh.volume)) if mesh.is_volume else None)
+    return round(weight.weight_g(v, '18k'), 3) if v else None
+
+
+def measure_piece(mesh, spec: dict, stl_path: Path | None = None, castability: bool = True) -> dict:
+    """Every per-axis number of one piece (engine output or designer file), the same way for both."""
+    import finish_metrics as F
+    t0 = time.time()
+    out = {'finish': F.measure(mesh, ring=False)}
+    n_read = stones_read(spec)
+    seats = out['finish'].get('seat_count') or 0
+    out['stones_read'] = n_read
+    out['seat_coverage'] = round(min(1.0, seats / n_read), 3) if n_read else None
+    out['volume_mm3'] = round(float(abs(mesh.volume)), 3) if mesh.is_volume else None
+    out['grams_18k'] = grams_18k(mesh, out['volume_mm3'])
+    if is_ring(spec):
+        out['id_mm'] = ring_id(mesh)
+    if castability:
+        import castability as C
+        try:
+            src = str(stl_path) if stl_path else np.asarray(mesh.triangles, np.float64)
+            rep, _ = C.analyse(src, kind='ring' if is_ring(spec) else 'pendant', scale=1.0 if stl_path is None else None)
+            out['castability'] = {'verdict': rep.get('verdict'),
+                                  'checks': {k: v.get('verdict') for k, v in (rep.get('checks') or {}).items()},
+                                  'reason': rep.get('reason')}
+            # the union volume of the closed solid: a designer file of several shells (stones, parts) still weighs
+            cv = ((rep.get('checks') or {}).get('weight') or {}).get('volume_mm3')
+            if cv:
+                out['volume_mm3'], out['grams_18k'] = cv, grams_18k(mesh, cv)
+        except Exception as e:
+            out['castability'] = {'verdict': 'fail', 'error': f'{type(e).__name__}: {e}'[:300]}
+    out['house'] = F.house_level(out['finish'], castability=(out.get('castability') or {}).get('verdict'))
+    out['seconds'] = round(time.time() - t0, 1)
+    return out
+
+
+def normalised_grams(m: dict, target_id: float | None) -> float | None:
+    """18k grams; a ring at another size is scaled by its mid-band circumference ratio (band ~1.6 mm thick), so a
+    designer ring made at US 5 or 9 is compared with the engine's US 7 at the same size."""
+    g = m.get('grams_18k')
+    if g is None or not target_id or not m.get('id_mm'):
+        return g
+    return round(g * (target_id + 1.6) / (m['id_mm'] + 1.6), 3)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Rendering and sheets
+# ---------------------------------------------------------------------------------------------------------
+
+def render_piece(mesh, gems, out: Path, name: str) -> dict:
+    """Blender (render.render_job, karat gold, the same preset for both pieces); without Blender, judge.render_mesh
+    point-splat views (labelled as such: the render axis then cannot certify catalogue)."""
+    import render as R
+    out.mkdir(parents=True, exist_ok=True)
+    if R.find_blender() is not None:
+        files = R.render_job(mesh, gems, out, metal='yellow', karat='18k', name=name)
+        rep = json.loads((out / 'render_report.json').read_text())
+        return {'renderer': 'blender', 'files': [Path(f).name for f in files],
+                'views': [{k: v.get(k) for k in ('view', 'png', 'verdict')} for v in rep.get('views', [])],
+                'gate': rep.get('gate')}
+    import judge as J
+    from PIL import Image
+    views = {'hero': (35, 25, 0), 'front': (0, 0, 0), 'side': (90, 0, 0), 'top': (0, 89, 0)}
+    files = []
+    for v, im in zip(views, J.render_mesh(mesh, list(views.values()), size=768, n_points=800_000, metal='yellow')):
+        Image.fromarray(im).save(out / f'{v}.png')
+        files.append(f'{v}.png')
+    return {'renderer': 'judge.render_mesh (no Blender)', 'files': files, 'views': [], 'gate': None}
+
+
+def judge_render_files(out: Path, files: list, key: str) -> dict:
+    """render_judge on every view: recorded rubric when one exists for key (else metrics only, max ACCEPTABLE)."""
+    import render_judge as RJ
+    from PIL import Image
+    vision = None
+    if RENDER_JUDGMENTS.exists():
+        d = json.loads(RENDER_JUDGMENTS.read_text())
+        d = d.get('judgments', d)
+        if key in d:
+            vision = RJ.parse_render_judgment(d[key], d[key].get('judge', 'recorded'))
+    vs = []
+    for i, f in enumerate(files):
+        v = RJ.judge_render(Image.open(out / f).convert('RGB'), vision if i == 0 else None)
+        vs.append({'file': f, 'verdict': v.verdict, 'reasons': v.reasons[:5],
+                   'object_noise': (v.signals.get('precheck', {}).get('values') or {}).get('object_noise')})
+    return {'views': vs, 'hero_verdict': vs[0]['verdict'] if vs else None,
+            'vision_mean': round(vision.mean, 3) if vision else None,
+            'vision_verdict': RJ.render_rubric_verdict(vision) if vision else None}
+
+
+def fidelity_sheet(photo: Path, render_dir: Path, files: list, out: Path) -> Path:
+    """Photo first, then up to 4 views: what the vision judge reads for design fidelity."""
+    import render as R
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cells = [photo] + [render_dir / f for f in files[:4]]
+    return R.contact_sheet(cells, out, cols=5, cell=512, labels=['photo'] + [Path(f).stem for f in files[:4]])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The engine side
+# ---------------------------------------------------------------------------------------------------------
+
+def engine_output(job_dir: Path) -> tuple[Path | None, dict]:
+    """The delivered files, or (escalated job) the closest attempt that exported an STL."""
+    import verify as V
+    rep = json.loads((job_dir / 'job_report.json').read_text()) if (job_dir / 'job_report.json').exists() else {}
+    cands = [job_dir / 'delivery'] + [job_dir / 'attempts' / f"{a['attempt']:02d}" for a in sorted(
+        rep.get('attempts', []), key=lambda a: (len((a.get('verify') or {}).get('failing') or ['x'] * 99),
+                                                a.get('attempt', 0)))]
+    for d in cands:
+        if not d.is_dir():
+            continue
+        try:
+            return V.JobView(d).stl_path(), {'dir': str(d.relative_to(job_dir)), 'status': rep.get('status')}
+        except Exception:
+            continue
+    return None, {'status': rep.get('status')}
+
+
+def engine_gems(stl: Path):
+    """The job's gems from its 3DM (render.load_3dm), [] when none."""
+    import render as R
+    for p in sorted(stl.parent.glob('*.3dm')):
+        try:
+            return R.load_3dm(p)[1]
+        except Exception:
+            continue
+    return []
+
+
+def run_engine(pair_id: str, src: Path, out: Path, vision_mode: str = 'recorded') -> dict:
+    """The guarded customer job on the cached mesh (0 Tripo calls), base ladder only (part A runs the escalation)."""
+    import launch_gate as G
+    import retry
+    import understand as U
+    row = next(r for r in plan()['pairs'] if r['id'] == pair_id)
+    s = row['source']
+    glb, photo = src / s['glb'], src / s['photo']
+    if not (glb.exists() and photo.exists()):
+        raise NotRunnable(f'cached mesh or photo missing in {src}')
+    reader = U.RecordedProvider({pair_id: {'spec': reading(pair_id)}})
+    vision = None
+    if vision_mode == 'anthropic':
+        import judge
+        vision = judge.AnthropicVisionProvider()
+    stone = G.pick_stone(reader.read(None, key=pair_id))
+    rep = retry.guarded_job(photo, RING_SIZE, KARAT, WEIGHT, stone, out / 'job', glb=glb, vision=vision,
+                            vision_key=pair_id, max_tripo_calls=0, escalation_tripo_calls=0, escalate=False,
+                            max_attempts=MAX_ATTEMPTS, max_seconds=MAX_SECONDS, record_regression=False,
+                            spec_key=pair_id, understand_provider=reader, design=pair_id)
+    return {'status': rep.get('status'), 'stone_type': stone, 'failing': rep.get('failing', []),
+            'attempts': len(rep.get('attempts', []))}
+
+
+def measure_engine(pair_id: str, out: Path, photo: Path | None) -> dict:
+    import trimesh
+    spec = reading(pair_id)
+    stl, where = engine_output(out / 'job')
+    if stl is None:
+        return {'outcome': 'no_output', 'where': where}
+    mesh = trimesh.load(stl, force='mesh', process=True)
+    gems = engine_gems(stl)
+    res = {'where': where, 'stl': stl.name, 'gems': len(gems)}
+    res['metrics'] = measure_piece(mesh, spec, None)
+    jr = json.loads((out / 'job' / 'job_report.json').read_text())
+    res['order_id_mm'] = (jr.get('order') or {}).get('target_id_mm') or _first_order_id(out / 'job')
+    pkg = out / 'engine_pkg'
+    pkg.mkdir(parents=True, exist_ok=True)
+    shutil.copy(stl, pkg / 'engine.stl')
+    for p in stl.parent.glob('*.3dm'):
+        shutil.copy(p, pkg / 'engine.3dm')
+        break
+    # both render options for the engine (ledger #53): metal + stones, and metal only (the A/B uses metal only:
+    # the designer files carry no stones)
+    res['render_stones'] = render_piece(mesh, gems, out / 'render_engine_stones', f'{pair_id}-engine') if gems \
+        else None
+    res['render'] = render_piece(mesh, [], out / 'render_engine', f'{pair_id}-engine-metal')
+    res['render_judge'] = judge_render_files(out / 'render_engine', res['render']['files'], f'{pair_id}:engine')
+    if photo is not None and res['render']['files']:
+        fidelity_sheet(photo, out / 'render_engine', res['render']['files'], out / 'sheets' / f'{pair_id}_engine.jpg')
+    return res
+
+
+def _first_order_id(job_dir: Path):
+    import job
+    return round(job.target_id_mm(RING_SIZE), 4)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The designer side and the comparison
+# ---------------------------------------------------------------------------------------------------------
+
+def measure_designer(pair_id: str, stl: Path, out: Path, photo: Path | None) -> dict:
+    import finish_metrics as F
+    mesh = F.load(stl)
+    res = {'stl': stl.name, 'metrics': measure_piece(mesh, reading(pair_id), stl)}
+    res['render'] = render_piece(mesh, [], out / 'render_designer', f'{pair_id}-designer')
+    res['render_judge'] = judge_render_files(out / 'render_designer', res['render']['files'], f'{pair_id}:designer')
+    if photo is not None and res['render']['files']:
+        fidelity_sheet(photo, out / 'render_designer', res['render']['files'],
+                       out / 'sheets' / f'{pair_id}_designer.jpg')
+    return res
+
+
+def fidelity_score(key: str) -> float | None:
+    """The recorded vision rubric's weighted score (0-4) for key, None when nothing is recorded."""
+    import judge as J
+    if not JUDGMENTS.exists():
+        return None
+    d = json.loads(JUDGMENTS.read_text())
+    d = d.get('judgments', d)
+    if key not in d:
+        return None
+    return round(J.parse_judgment(d[key], d[key].get('judge', 'recorded')).weighted, 3)
+
+
+def _axis(eng, des, ok, why, **extra):
+    return {'engine': eng, 'designer': des, 'ok': bool(ok), 'why': why} | extra
+
+
+def compare(pair_id: str, eng: dict, des: dict) -> dict:
+    """Per-axis verdicts: engine not worse than the designer beyond TOL. A number the engine side cannot produce
+    (no recorded judgment, no measurement) fails its axis: "could not verify" is never a pass."""
+    e, d = eng['metrics'], des['metrics']
+    ef, df = e['finish'], d['finish']
+    ax = {}
+    fe, fd = fidelity_score(f'{pair_id}:engine'), fidelity_score(f'{pair_id}:designer')
+    ax['fidelity'] = _axis(fe, fd, fe is not None and fd is not None and fe >= fd - TOL['fidelity'],
+                           'no recorded vision judgment' if fe is None or fd is None else
+                           f"rubric {fe} vs {fd} (tol {TOL['fidelity']})")
+    n_e, n_d = ef.get('surface_noise_um'), df.get('surface_noise_um')
+    c_e, c_d = ef.get('edge_crispness'), df.get('edge_crispness')
+    ok_n = n_e is not None and n_d is not None and n_e <= n_d * TOL['noise_ratio'] + TOL['noise_abs_um']
+    ok_c = c_d is None or (c_e is not None and c_e >= c_d - TOL['crispness'])
+    ax['surface'] = _axis({'noise_um': n_e, 'crispness': c_e}, {'noise_um': n_d, 'crispness': c_d}, ok_n and ok_c,
+                          f'noise {n_e} vs {n_d} µm; edge crispness {c_e} vs {c_d}')
+    cov_e, cov_d = e.get('seat_coverage'), d.get('seat_coverage')
+    oks = []
+    if cov_d is not None:
+        oks.append(cov_e is not None and cov_e >= cov_d - TOL['seat_coverage'])
+    for k in ('seat_d_cv', 'seat_depth_cv'):
+        if df.get(k) is not None:
+            oks.append(ef.get(k) is not None and ef[k] <= df[k] + TOL['cv'])
+    ax['stone_setting'] = _axis({'coverage': cov_e, 'seat_d_cv': ef.get('seat_d_cv'), 'seat_depth_cv': ef.get('seat_depth_cv'),
+                                 'seats': ef.get('seat_count')},
+                                {'coverage': cov_d, 'seat_d_cv': df.get('seat_d_cv'), 'seat_depth_cv': df.get('seat_depth_cv'),
+                                 'seats': df.get('seat_count')},
+                                all(oks), f"{e.get('stones_read')} stones read; seats {ef.get('seat_count')} vs "
+                                f"{df.get('seat_count')}" if e.get('stones_read') else 'no stones in the reading')
+    ce, cd = (e.get('castability') or {}).get('verdict'), (d.get('castability') or {}).get('verdict')
+    ax['castability'] = _axis(ce, cd, ce in CAST_RANK and CAST_RANK[ce] >= CAST_RANK.get(cd, 0), f'{ce} vs {cd}')
+    tid = eng.get('order_id_mm')
+    ge, gd = normalised_grams(e, tid), normalised_grams(d, tid)
+    thick_fail = ((e.get('castability') or {}).get('checks') or {}).get('thickness') == 'fail'
+    ax['weight'] = _axis(ge, gd, ge is not None and gd is not None and ge <= gd * TOL['weight_ratio'] and not thick_fail,
+                         f'18k {ge} g vs {gd} g' + (' at the order ID' if tid and e.get('id_mm') else '')
+                         + ('; engine thickness FAIL (under the gauge floor)' if thick_fail else ''))
+    se, sd = ef.get('sharp_edge_share'), df.get('sharp_edge_share')
+    id_ok = True
+    id_why = ''
+    if tid and is_ring(reading(pair_id)):
+        id_ok = e.get('id_mm') is not None and abs(e['id_mm'] - tid) <= TOL['id_mm']
+        id_why = f"; ID {e.get('id_mm')} vs order {tid}"
+    ax['wearability'] = _axis({'sharp': se, 'id_mm': e.get('id_mm')}, {'sharp': sd, 'id_mm': d.get('id_mm')},
+                              id_ok and se is not None and sd is not None and se <= sd + TOL['sharp'],
+                              f'sharp convex edges {se} vs {sd}{id_why}')
+    re, rd = eng['render_judge'], des['render_judge']
+    if re.get('vision_mean') is not None and rd.get('vision_mean') is not None:
+        ok_r = re['vision_mean'] >= rd['vision_mean'] - TOL['render']
+        why = f"render rubric {re['vision_mean']} vs {rd['vision_mean']}"
+    else:
+        rank = {'CATALOGUE': 2, 'ACCEPTABLE': 1, 'REJECT': 0}
+        ok_r = False
+        why = (f"no recorded render judgment (metrics: {re.get('hero_verdict')} vs {rd.get('hero_verdict')}); "
+               "could not verify")
+        if re.get('hero_verdict') and rd.get('hero_verdict') and rank[re['hero_verdict']] < rank[rd['hero_verdict']]:
+            why = f"metrics verdict {re['hero_verdict']} < {rd['hero_verdict']}"
+    ax['render'] = _axis(re.get('vision_mean') or re.get('hero_verdict'), rd.get('vision_mean') or rd.get('hero_verdict'),
+                         ok_r, why)
+    oks, why = [], []
+    if (df.get('symmetry_score') or 0) >= TOL['symmetric_score']:
+        oks.append(ef.get('symmetry_error_mm') is not None
+                   and ef['symmetry_error_mm'] <= df['symmetry_error_mm'] + TOL['symmetry_mm'])
+        why.append(f"symmetry {ef.get('symmetry_error_mm')} vs {df.get('symmetry_error_mm')} mm")
+    for k in ('repeated_size_cv', 'repeated_spacing_cv'):
+        if df.get(k) is not None:
+            oks.append(ef.get(k) is not None and ef[k] <= df[k] + TOL['cv'])
+            why.append(f"{k} {ef.get(k)} vs {df.get(k)}")
+    oks.append(e['house']['passed'])
+    why.append('house bar ' + ('PASS' if e['house']['passed'] else 'FAIL: ' + ', '.join(e['house']['failing'])))
+    ax['house_finish'] = _axis({k: ef.get(k) for k in ('symmetry_error_mm', 'repeated_size_cv', 'repeated_spacing_cv')},
+                               {k: df.get(k) for k in ('symmetry_error_mm', 'repeated_size_cv', 'repeated_spacing_cv')},
+                               all(oks), '; '.join(why), engine_house=e['house'], designer_house=d['house'])
+    return ax
+
+
+def ab(pair_id: str, out: Path, eng: dict, des: dict) -> dict:
+    """The blind A/B sheet (metal-only hero renders) and, when recorded, the judgment decoded with the key."""
+    import ab_judge as A
+    key = A.order(pair_id)
+    side = {'engine': out / 'render_engine' / eng['render']['files'][0],
+            'designer': out / 'render_designer' / des['render']['files'][0]}
+    sheet = A.sheet(side[key['A']], side[key['B']], out / 'sheets' / f'{pair_id}_ab.jpg')
+    return decode_ab(pair_id, {'sheet': sheet.name, 'key': key})
+
+
+def decode_ab(pair_id: str, res: dict) -> dict:
+    """Fold the recorded A/B and house judgments (if any) into an A/B record, decoded with its key."""
+    import ab_judge as A
+    res = {k: v for k, v in res.items() if k in ('sheet', 'key')}
+    key = res['key']
+    sheet = res['sheet']
+    if AB_JUDGMENTS.exists():
+        prov = A.RecordedABProvider(AB_JUDGMENTS)
+        try:
+            j = prov.judge_ab(sheet, pair_id)
+            res |= {'choices': j.choices, 'preferred': j.preferred(key), 'reason': j.reason}
+        except KeyError:
+            pass
+        try:
+            h = prov.judge_house(None, [], pair_id)
+            res['house'] = {'finish': h.finish, 'render': h.render, 'indistinguishable': h.indistinguishable,
+                            'reason': h.reason}
+        except KeyError:
+            pass
+    return res
+
+
+def run(pair_id: str, src: Path, designer_dir: Path | None, out: Path, vision_mode: str = 'recorded',
+        engine_runner=None) -> dict:
+    """One pair: the engine job, both sides measured and rendered, the comparison and the A/B sheet."""
+    row = next((r for r in plan()['pairs'] if r['id'] == pair_id), None)
+    if row is None:
+        raise SystemExit(f'{pair_id}: not a part C pair')
+    out.mkdir(parents=True, exist_ok=True)
+    res = {'id': pair_id, 'kind': row['kind'], 'piece': row['piece']}
+    (out / 'result.json').write_text(json.dumps(res | {'outcome': 'crashed', 'reason': 'killed before it finished'}))
+    t0 = time.time()
+    try:
+        if not row['runnable']:
+            raise NotRunnable(row['reason'])
+        photo = src / row['source']['photo']
+        res['job'] = (engine_runner or run_engine)(pair_id, src, out, vision_mode)
+        res['engine'] = measure_engine(pair_id, out, photo if photo.exists() else None)
+        if res['engine'].get('outcome') == 'no_output':
+            res['outcome'] = 'no_output'
+        elif row['kind'] == 'holdout':
+            res['outcome'] = 'engine_only'   # the designer side: phase0 score-c (blind protocol)
+        else:
+            stl = (designer_dir / f'{pair_id}.stl') if designer_dir else None
+            if stl is None or not stl.exists():
+                raise NotRunnable(f'designer STL for {pair_id} not found in {designer_dir}')
+            res['designer'] = measure_designer(pair_id, stl, out, photo if photo.exists() else None)
+            res['axes'] = compare(pair_id, res['engine'], res['designer'])
+            res['ab'] = ab(pair_id, out, res['engine'], res['designer'])
+            res['outcome'] = 'pass' if all(a['ok'] for a in res['axes'].values()) else 'worse'
+    except NotRunnable as e:
+        res |= {'outcome': 'not_runnable', 'reason': str(e)}
+    except Exception as e:
+        res |= {'outcome': 'crashed', 'reason': f'{type(e).__name__}: {e}'[:400]}
+    res['seconds'] = round(time.time() - t0, 1)
+    (out / 'result.json').write_text(json.dumps(res, indent=1, default=str))
+    return res
+
+
+def score_holdout(pair_id: str, engine_out: Path, designer_stl: Path, out: Path) -> dict:
+    """phase0 score-c: the holdout's designer side, against the engine result made BEFORE the target was opened."""
+    res = json.loads((engine_out / 'result.json').read_text())
+    try:
+        res['designer'] = measure_designer(pair_id, designer_stl, engine_out, None)
+        res['axes'] = compare(pair_id, res['engine'], res['designer'])
+        res['ab'] = ab(pair_id, engine_out, res['engine'], res['designer'])
+        res['outcome'] = 'pass' if all(a['ok'] for a in res['axes'].values()) else 'worse'
+    except Exception as e:
+        res |= {'outcome': 'crashed', 'reason': f'score-c: {type(e).__name__}: {e}'[:400]}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'result.json').write_text(json.dumps(res, indent=1, default=str))
+    return res
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The house reference (quality reference only, never a design to copy)
+# ---------------------------------------------------------------------------------------------------------
+
+def og_image(html: str) -> str | None:
+    """The page's main product image: og:image (either attribute order), else twitter:image."""
+    import re
+    for prop in ('og:image', 'twitter:image'):
+        for pat in (rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]*content=["\']([^"\']+)',
+                    rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']{prop}["\']'):
+            m = re.search(pat, html, re.I)
+            if m:
+                return m.group(1).replace('&amp;', '&')
+    return None
+
+
+def house_images(dest: Path, timeout: float = 30.0) -> list[dict]:
+    """Resolve and download each reference's product image (run time only; kept out of the repo and the releases),
+    with the render judge's deterministic image statistics (resolution, object noise, clipped highlights): the
+    render-calibration numbers of a real high-jewelry catalogue shot. An unreachable page is listed, never dropped."""
+    import http.cookiejar
+    import urllib.request
+    import render_judge as RJ
+    from PIL import Image
+    dest.mkdir(parents=True, exist_ok=True)
+    # a cookie jar: some house sites set a session cookie on a redirect and loop without it (graff.com)
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    hdr = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36',
+           'Accept-Language': 'en'}
+    rows = []
+    for i, r in enumerate(_yaml(HOUSE_REFERENCE)['references']):
+        row = {k: r.get(k) for k in ('house', 'name', 'ref', 'product_page')}
+        try:
+            html = opener.open(urllib.request.Request(r['product_page'], headers=hdr),
+                               timeout=timeout).read().decode('utf-8', 'replace')
+            url = r.get('image_url') or og_image(html)
+            if not url:
+                raise ValueError('no og:image on the page')
+            url = url if url.startswith('http') else 'https:' + url if url.startswith('//') else url
+            data = opener.open(urllib.request.Request(url, headers=hdr), timeout=timeout).read()
+            f = dest / f'ref_{i:02d}.png'
+            Image.open(__import__('io').BytesIO(data)).convert('RGB').save(f)
+            pc = RJ.precheck(Image.open(f))
+            row |= {'image_url': url, 'file': f.name, 'precheck': {'passed': pc.passed, 'values': pc.values}}
+        except Exception as e:
+            row['error'] = f'{type(e).__name__}: {e}'[:200]
+        rows.append(row)
+    (dest / 'house.json').write_text(json.dumps(rows, indent=1, default=str))
+    return rows
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The report
+# ---------------------------------------------------------------------------------------------------------
+
+def refresh(r: dict) -> dict:
+    """Recompute the house grade, the axes and the A/B decode of a stored result from its measurements."""
+    import finish_metrics as F
+    for side in ('engine', 'designer'):
+        m = (r.get(side) or {}).get('metrics')
+        if m:
+            m['house'] = F.house_level(m['finish'], castability=(m.get('castability') or {}).get('verdict'))
+            if r[side].get('render_judge'):  # render judgments recorded after the run apply now
+                r[side]['render_judge'] = _rejudge(r[side]['render_judge'], f"{r['id']}:{side}")
+    if (r.get('engine') or {}).get('metrics') and (r.get('designer') or {}).get('metrics'):
+        r['axes'] = compare(r['id'], r['engine'], r['designer'])
+        if r.get('ab'):
+            r['ab'] = decode_ab(r['id'], r['ab'])
+        if r.get('outcome') in ('pass', 'worse'):
+            r['outcome'] = 'pass' if all(a['ok'] for a in r['axes'].values()) else 'worse'
+    return r
+
+
+def _rejudge(rj: dict, key: str) -> dict:
+    """The stored render-judge summary with a recorded vision rubric applied when one exists now."""
+    import render_judge as RJ
+    if not RENDER_JUDGMENTS.exists():
+        return rj
+    d = json.loads(RENDER_JUDGMENTS.read_text())
+    d = d.get('judgments', d)
+    if key not in d:
+        return rj
+    v = RJ.parse_render_judgment(d[key], d[key].get('judge', 'recorded'))
+    return rj | {'vision_mean': round(v.mean, 3), 'vision_verdict': RJ.render_rubric_verdict(v)}
+
+
+AXES = ('fidelity', 'surface', 'stone_setting', 'castability', 'weight', 'wearability', 'render', 'house_finish')
+
+
+def report(pl: dict, results: Path, out: Path) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    got = {json.loads(f.read_text())['id']: json.loads(f.read_text()) for f in Path(results).glob('*/result.json')}
+    rows = []
+    for p in pl['pairs']:
+        r = got.get(p['id'])
+        if r is None:
+            r = {'id': p['id'], 'kind': p['kind'], 'piece': p['piece'],
+                 'outcome': 'not_runnable' if not p['runnable'] else 'crashed',
+                 'reason': p['reason'] or 'no result: the pair job died (runner lost, memory or time)'}
+        rows.append(r)
+    for r in rows:  # re-judged at report time: the current bar, tolerances and recorded judgments apply
+        refresh(r)
+    compared = [r for r in rows if r.get('axes')]
+    axes = {a: {'ok': sum(r['axes'][a]['ok'] for r in compared), 'n': len(compared)} for a in AXES}
+    judged = [r for r in compared if (r.get('ab') or {}).get('preferred')]
+    pref = {}
+    for q in ('factory', 'buyer', 'finish'):
+        v = [r['ab']['preferred'][q] for r in judged]
+        pref[q] = {'engine': v.count('engine'), 'designer': v.count('designer'), 'tie': v.count('tie'), 'n': len(v),
+                   'designer_share': round(v.count('designer') / len(v), 3) if v else None}
+    house_j = [r['ab']['house'] for r in compared if (r.get('ab') or {}).get('house')]
+    eng_house = [r for r in rows if (r.get('engine') or {}).get('metrics')]
+    counts = {k: sum(r['outcome'] == k for r in rows) for k in
+              ('pass', 'worse', 'engine_only', 'not_runnable', 'crashed', 'no_output')}
+    failures = counts['worse'] + sum(counts[k] for k in FAILURES)
+    ab_ok = bool(judged) and len(judged) == len(compared) and all(
+        pref[q]['designer_share'] is not None and pref[q]['designer_share'] <= MAX_DESIGNER_PREFERRED
+        for q in ('factory', 'buyer'))
+    house_ok = bool(house_j) and len(house_j) == len(compared) and all(h['indistinguishable'] for h in house_j)
+    pending_holdouts = counts['engine_only']
+    verdict = 'PASS' if failures == 0 and pending_holdouts == 0 and ab_ok and house_ok and compared else 'FAIL'
+    res = {'verdict': verdict, 'counts': counts, 'failures': failures, 'axes': axes, 'ab': pref, 'ab_ok': ab_ok,
+           'house_judged': len(house_j), 'house_indistinguishable': sum(h['indistinguishable'] for h in house_j),
+           'house_ok': house_ok,
+           'engine_house_level': {'passed': sum(r['engine']['metrics']['house']['passed'] for r in eng_house),
+                                  'n': len(eng_house)},
+           'results': rows, 'tolerances': pl.get('tolerances', TOL), 'engine_sha': os.environ.get('GITHUB_SHA'),
+           'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+    (out / 'part_c.json').write_text(json.dumps(res, indent=1, default=str))
+    (out / 'PART_C_REPORT.md').write_text(markdown(res))
+    return res
+
+
+def _fmt(v):
+    if isinstance(v, dict):
+        return ', '.join(f'{k} {_fmt(x)}' for k, x in v.items() if x is not None) or '—'
+    return '—' if v is None else str(v)
+
+
+def markdown(res: dict) -> str:
+    c = res['counts']
+    L = [f"# Launch gate part C: **{res['verdict']}**", '',
+         f"Engine `{res.get('engine_sha') or 'local'}`, {res['at']}. Rule (analysis/LAUNCH_GATE.md §5): every pair "
+         "with a designer STL runs, the engine is not worse than the designer on any axis beyond the tolerance, every "
+         "engine output is at the house bar, the blind judge prefers the designer on ≤ 50 % of the pairs, and our "
+         "finish is indistinguishable from the high-jewelry reference. Cached meshes only, 0 Tripo credits.", '',
+         '| Pairs | Not worse on every axis | Worse on an axis | Holdout awaiting score-c | Not runnable | Crashed | '
+         'No engine output | Failures |', '|---|---|---|---|---|---|---|---|',
+         f"| {len(res['results'])} | {c['pass']} | {c['worse']} | {c['engine_only']} | {c['not_runnable']} | "
+         f"{c['crashed']} | {c['no_output']} | **{res['failures']}** |", '',
+         '## Per axis (pairs where the engine is not worse)', '', '| Axis | Not worse | Compared |', '|---|---|---|']
+    L += [f"| {a} | {v['ok']} | {v['n']} |" for a, v in res['axes'].items()]
+    eh = res['engine_house_level']
+    L += ['', f"Engine outputs at the absolute house bar: **{eh['passed']}/{eh['n']}**.", '',
+          '## Blind A/B judge', '', '| Question | Engine preferred | Designer preferred | Tie | Judged | Designer share |',
+          '|---|---|---|---|---|---|']
+    L += [f"| {q} | {v['engine']} | {v['designer']} | {v['tie']} | {v['n']} | {v['designer_share']} |"
+          for q, v in res['ab'].items()]
+    L += ['', f"House reference (finish indistinguishable from VCA / Cartier / Graff / Bulgari catalogue shots): "
+              f"{res['house_indistinguishable']}/{res['house_judged']} judged.", '',
+          '## Per pair', '', '| Pair | Kind | Piece | Outcome | ' + ' | '.join(AXES) + ' | A/B (factory, buyer) |',
+          '|---|---|---|---|' + '---|' * (len(AXES) + 1)]
+    for r in res['results']:
+        ax = r.get('axes') or {}
+        cells = [('✅' if ax[a]['ok'] else '❌') if a in ax else '—' for a in AXES]
+        p = (r.get('ab') or {}).get('preferred') or {}
+        L.append(f"| {r['id']} | {r['kind']} | {r['piece']} | {r['outcome']}"
+                 f"{(': ' + str(r.get('reason'))[:80]) if r.get('reason') else ''} | " + ' | '.join(cells)
+                 + f" | {p.get('factory', '—')}, {p.get('buyer', '—')} |")
+    L += ['', '## Axis detail', '']
+    for r in res['results']:
+        if not r.get('axes'):
+            continue
+        L += [f"### {r['id']}", '', '| Axis | Engine | Designer | Verdict |', '|---|---|---|---|']
+        L += [f"| {a} | {_fmt(v['engine'])} | {_fmt(v['designer'])} | {'not worse' if v['ok'] else 'WORSE'}: {v['why']} |"
+              for a, v in r['axes'].items()]
+        L.append('')
+    return '\n'.join(L) + '\n'

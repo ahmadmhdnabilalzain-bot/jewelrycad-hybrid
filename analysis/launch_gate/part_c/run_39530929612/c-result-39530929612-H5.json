@@ -1,0 +1,27 @@
+{
+ "id": "H5",
+ "kind": "holdout",
+ "piece": "pendant.drop",
+ "job": {
+  "status": "escalated",
+  "stone_type": "cz",
+  "failing": [
+   "job",
+   "design_match",
+   "castability",
+   "weight",
+   "stone_seats",
+   "watertight",
+   "render_quality"
+  ],
+  "attempts": 4
+ },
+ "engine": {
+  "outcome": "no_output",
+  "where": {
+   "status": "escalated"
+  }
+ },
+ "outcome": "no_output",
+ "seconds": 10.3
+}

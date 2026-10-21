@@ -1,0 +1,406 @@
+{
+ "id": "CB16",
+ "category": "pendant",
+ "anchor": "head \u2248 20 mm wide (bench reading); drops 1.5\u20132.4 mm from the photo at 0.125 mm/px",
+ "copies_in_mesh": 1,
+ "copy_volumes_mm3": [
+  4021.2
+ ],
+ "tripo_copy_extents_mm": [
+  18.55,
+  40.0,
+  20.8
+ ],
+ "segments": [
+  {
+   "volume": 3847.42,
+   "centre": [
+    -0.0,
+    -6.39,
+    0.0
+   ],
+   "bbox": [
+    -9.28,
+    -20.0,
+    -10.4,
+    9.27,
+    7.21,
+    10.4
+   ]
+  },
+  {
+   "volume": 151.26,
+   "centre": [
+    0.21,
+    12.8,
+    -3.47
+   ],
+   "bbox": [
+    -1.9,
+    5.6,
+    -10.27,
+    2.33,
+    20.0,
+    3.33
+   ]
+  }
+ ],
+ "keep_y_mm": [
+  -14.0,
+  4.6
+ ],
+ "scale": 1.0782,
+ "sculpted_extents_mm": [
+  20.0,
+  20.06,
+  22.43
+ ],
+ "open_back": {
+  "hollowed": true,
+  "wall": 1.5,
+  "volume_before": 4620.2,
+  "volume_after": 1913.3
+ },
+ "face_grid": {
+  "box_mm": [
+   20.0,
+   20.06
+  ],
+  "px_per_mm": 20.94
+ },
+ "face": [
+  {
+   "id": "eye L",
+   "placed": true,
+   "kind": "stone",
+   "shape": "pear",
+   "size_mm": [
+    3.0,
+    1.6
+   ],
+   "wall": 0.4,
+   "at": [
+    -4.9,
+    -3.41,
+    2.77
+   ],
+   "normal": [
+    -0.455,
+    0.253,
+    0.854
+   ]
+  },
+  {
+   "id": "eye R",
+   "placed": true,
+   "kind": "stone",
+   "shape": "pear",
+   "size_mm": [
+    3.0,
+    1.6
+   ],
+   "wall": 0.4,
+   "at": [
+    5.1,
+    -3.41,
+    2.7
+   ],
+   "normal": [
+    0.463,
+    0.275,
+    0.843
+   ]
+  },
+  {
+   "id": "nose",
+   "placed": true,
+   "kind": "inlay",
+   "shape": "triangle",
+   "size_mm": [
+    2.2,
+    3.6
+   ],
+   "wall": 0.5,
+   "at": [
+    0.0,
+    -5.82,
+    11.03
+   ],
+   "normal": [
+    -0.008,
+    -0.21,
+    0.978
+   ]
+  }
+ ],
+ "pave": {
+  "stones": 321,
+  "stone_d": 1.0,
+  "pitch_rule": 1.05,
+  "front_stones": 2,
+  "gap_fill_stones": 294,
+  "smaller_fill_stones": 25,
+  "girdle_clash_dropped": 0,
+  "beads": 497,
+  "bead_d": 0.4,
+  "bead_height": 0.75,
+  "hole_d": 0.45,
+  "hole_ratio": 0.45,
+  "skin": 0.9,
+  "seat_depth": 0.33,
+  "conforming_shells": true,
+  "open_back_or_through": 3,
+  "blind_holes": 44,
+  "region_area_mm2": 392.71,
+  "density_stones_per_mm2": 0.817,
+  "chips_dropped": 208,
+  "faces": 684464,
+  "decimated": "skipped: would split parts, change the genus or the volume"
+ },
+ "missing_parts": [],
+ "joints": [
+  {
+   "parent": "head",
+   "child": "bail",
+   "kind": "jump_ring",
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 1",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 2",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 3",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 4",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 5",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 6",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  },
+  {
+   "parent": "head",
+   "child": "drop 7",
+   "kind": "jump_ring",
+   "ring": {
+    "id": 2.25,
+    "wire": 0.7,
+    "od": 3.65,
+    "aspect_ratio": 3.21
+   },
+   "ring_parent": 0.349,
+   "ring_child": 0.349,
+   "parent_child": 0.35
+  }
+ ],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 2.2 \u00d7 wire 0.70 mm (OD 3.6)",
+   "karat": 18,
+   "qty": 8
+  }
+ ],
+ "notes": [
+  "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule",
+  "the clip's hinged spring tongue is a bought enhancer-clip option; the loop is cast"
+ ],
+ "cast_parts": [
+  {
+   "name": "head",
+   "bodies": 1,
+   "volume_mm3": 1769.33,
+   "watertight": true
+  },
+  {
+   "name": "bail",
+   "bodies": 1,
+   "volume_mm3": 23.77,
+   "watertight": true
+  },
+  {
+   "name": "drop 1",
+   "bodies": 1,
+   "volume_mm3": 5.67,
+   "watertight": true
+  },
+  {
+   "name": "drop 2",
+   "bodies": 1,
+   "volume_mm3": 6.83,
+   "watertight": true
+  },
+  {
+   "name": "drop 3",
+   "bodies": 1,
+   "volume_mm3": 8.18,
+   "watertight": true
+  },
+  {
+   "name": "drop 4",
+   "bodies": 1,
+   "volume_mm3": 9.68,
+   "watertight": true
+  },
+  {
+   "name": "drop 5",
+   "bodies": 1,
+   "volume_mm3": 8.18,
+   "watertight": true
+  },
+  {
+   "name": "drop 6",
+   "bodies": 1,
+   "volume_mm3": 6.83,
+   "watertight": true
+  },
+  {
+   "name": "drop 7",
+   "bodies": 1,
+   "volume_mm3": 5.67,
+   "watertight": true
+  }
+ ],
+ "min_gap_assembled_mm": 0.349,
+ "flat_layout": {
+  "castings": 9,
+  "bodies": 29,
+  "min_gap_mm": 2.0
+ },
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "wall_p5_mm": 0.37,
+  "bodies": 10,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "1 small thin tips/rims (cosmetic)"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "2 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 4022.6 mm2 excluded"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "wall_p5_mm": 0.386,
+  "bodies": 18,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "print": [
+    "2 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 4022.6 mm2 excluded",
+    "661 debris triangles/fragments dropped"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB16_piece_18Y_v1_mm.stl",
+  "stl_light": "CB16_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB16.3dm",
+  "pdf": "CB16_spec.pdf",
+  "manifest": "CB16_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 28.58,
+  "gold_22k_yellow": 32.83,
+  "gold_21k_yellow": 31.46,
+  "gold_14k_yellow": 24.1
+ },
+ "silhouette_iou": 0.628,
+ "part_types": 6,
+ "seconds": 280.1
+}

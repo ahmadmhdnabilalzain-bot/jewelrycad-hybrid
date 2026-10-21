@@ -31,9 +31,10 @@ CAP = 1.10
 INK = 55  # a crisp cut word, as test_surface_detail draws it
 
 
-def photo(mesh, lines, cap=CAP, seed=0):
+def photo(mesh, lines, cap=CAP, seed=0, filt=None):
     """Top view (column = S·x + 500, row = S·z + 500). lines: (text, z of the line centre in mm, ink grey,
-    faint[, cap]). A faint word is drawn with strokes thinned by a 5 px min filter as well as its own ink level."""
+    faint[, cap]). A faint word is drawn with strokes thinned by a 5 px min filter as well as its own ink level.
+    filt: a PIL filter applied to every word's strokes (how the photo's strokes came back: fatter, softer)."""
     from matplotlib.font_manager import FontProperties, findfont
     W = 1000
     pts, _ = J.sample_surface(mesh, 300_000, 0)
@@ -53,6 +54,8 @@ def photo(mesh, lines, cap=CAP, seed=0):
         ImageDraw.Draw(lay).text((W / 2, W / 2 + S_PX * (zc + c / 2)), text, font=font, fill=255, anchor="ms")
         if faint:
             lay = lay.filter(ImageFilter.MinFilter(5))
+        if filt is not None:
+            lay = lay.filter(filt)
         img.paste(Image.new("L", (W, W), ink), (0, 0), lay)
     img = img.filter(ImageFilter.GaussianBlur(1.2))
     g = np.asarray(img, float) / 255 + np.random.default_rng(seed).normal(0, 0.02, (W, W))
