@@ -382,7 +382,7 @@ and `CB09_ai_sheet.jpg`.
 
 ### CB09 residuals: graded pavé, centre from the photo, leaf pavé (issue #223)
 
-Ubicloud `lattice-regen` runs 39553096787 → 39557138207 → 39559642297 → 39561964016 → **39564148814** on branch
+Ubicloud `lattice-regen` runs 39553096787 → 39557138207 → 39559642297 → 39561964016 → 39564148814 → **39571122571** on branch
 `claude/builder-b-cb09-residuals` (cached `bench-complex-v1` mesh, 0 Tripo credits).
 
 - **Graded pavé per blade** (`surface_pave(size_at=)`, `graded_pack`, `petals.graded_size`):
@@ -408,29 +408,37 @@ Ubicloud `lattice-regen` runs 39553096787 → 39557138207 → 39559642297 → 39
       petals' 0.45 beads;
     - a zero-volume flap from the pavé booleans read as a "nested shell". The fused flower is simplified at
       0.1 µm (b4a460f).
+- **Seat pits with the leaves counted** (`judge.pave_seat_count_along`):
+  - `pave_seat_layout` reads a ring's pavé in one radial field, and the leaves' seats face the flower's way, so it
+    saw 76 of 122 cut seats;
+  - the runner counts each leaf along the flower's axis on the samples within 1 mm of its seats, and the ring field
+    on the rest, so no seat counts twice. The calibrated one-field judge is unchanged, and its count is kept beside.
+- **Lattice row offsets** (`surface_pave` `best_hex_pack`): a seed on a narrow field's centreline sets one row
+  where two staggered rows fit. A flat 2.1 mm strip goes 13 → 17 stones; CB09's blades only 49 → 49–50, as the
+  lens field (10 mm² upper, 7 mm² lower) bounds them.
 
-| | #190 (MATCH 3.30) | **#223, run 39564148814** |
-|---|---|---|
-| Petal pavé | one size, 0.8 | **graded 0.8 / 1.0 / 1.2**, 49 stones |
-| Centre / bezels | 2.3 / 1.3 mm | **2.0 / 1.15 mm** (photo ratios) |
-| Leaves | the AI's melted bumps | **cut pavé on both: 61 + 6 stones**, midrib clear |
-| Stones cut (photo reads 126) | 77 | **122** |
-| Seat pits measured (`judge.pave_seat_layout`) | 54–67 | 76, PARTIAL (one field direction, world +y; the leaves face other ways) |
-| Silhouette IoU, bore frame (AI 0.779) | 0.805 | **0.806** |
-| Castability | WARN (flow) | **WARN (flow only)**; thickness, print, clearance pass; nothing under the warn floor |
-| Bodies / ring gap | 1 / 0.32 | **1 / 0.30** |
-| 18k weight (recommended) | 10.11 g | **9.49 g** |
+| | #190 (MATCH 3.30) | #223, run 39564148814 | **#223, run 39571122571** |
+|---|---|---|---|
+| Petal pavé | one size, 0.8 | graded 0.8 / 1.0 / 1.2, 49 stones | **graded 0.8 / 1.0 / 1.2, 49 stones** |
+| Centre / bezels | 2.3 / 1.3 mm | 2.0 / 1.15 mm (photo ratios) | **2.0 / 1.15 mm** |
+| Leaves | the AI's melted bumps | cut pavé on both: 61 + 6 stones | **cut pavé on both: 59 + 6 stones**, midrib clear |
+| Stones cut (photo reads 126) | 77 | 122 | **120** |
+| Seat pits, one field (`pave_seat_layout`) | 54–67 | 76, PARTIAL | 86, PARTIAL |
+| Seat pits, leaves along their facing | – | – | **110 (85 ring + 22 + 3 leaves), MATCH** (floor: ≥ 101 of 126) |
+| Silhouette IoU, bore frame (AI 0.779) | 0.805 | 0.806 | **0.808** |
+| Castability | WARN (flow) | WARN (flow only) | **WARN (flow only)**; thickness, print, clearance pass; nothing under the warn floor |
+| Bodies / ring gap | 1 / 0.32 | 1 / 0.30 | **1 / 0.32** |
+| 18k weight (recommended) | 10.11 g | 9.49 g | **9.53 g** |
 
-Judgment: `CB09_residuals223` in `lattice_castable/judgments.json`, **MATCH** with the same component scores as
-#190. Stone layout stays 3, for three reasons:
+Judgment: `CB09_residuals223` (run 39564148814) and `CB09_residuals223_r2` (run 39571122571) in
+`lattice_castable/judgments.json`, both **MATCH** with the same component scores as #190. Stone layout stays 3:
 - the leaf pavé reads busy (dense beads), where the photo shows clean stones either side of a bold polished midrib;
-- the leaf beside the band takes only 6 stones;
-- the pit measure sees one field direction.
+- the leaf beside the band takes only 6 stones.
 
 **Still open:**
-- the seat-pit floor counted over every field direction;
 - fewer, larger leaf beads and a wider polished midrib;
-- the lightest-version weight (`lighten.versions`) on the delivered STL.
+- the lightest-version weight (`lighten.versions`, 18k) on the delivered STL: the `Weight versions` step of
+  `lattice-regen` (`weights.py`, asked in `request.json`).
 
 ## Known limits and next steps
 
@@ -444,8 +452,8 @@ Judgment: `CB09_residuals223` in `lattice_castable/judgments.json`, **MATCH** wi
   - A designer pattern (scroll or hex filigree, from the photo) in each petal cell needs a region per cell and the
     photo's pattern reading. That is the `lattice()` path, not done here.
 - **CB09's petal layers** are rebuilt and judged MATCH (#190, above). The graded pavé, the photo-ratio centre and the
-  leaf pavé are done in #223 (above). What is left: the seat-pit count over every field direction, cleaner leaf
-  pavé, and the lightest-version weight.
+  leaf pavé are done in #223 (above), and the pavé seat floor passes with the leaves counted. What is left:
+  cleaner leaf pavé and the lightest-version weight.
 - **Flow WARN** remains on 5 of the 6 pieces: castability asks for their own feeders on 1–14 masses. That is a
   WARN by design (castable with feeders, as the designers' own files are), not a failure. CB18's flow passes.
 - **Weight:** the fixed pieces are 0–21 % heavier (H7 +0.20 g, CB11 +0.35 g; CB03 and CB09 unchanged), the price

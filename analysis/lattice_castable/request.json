@@ -1,1 +1,1 @@
-{"pieces": ["CB09"], "note": "issue #223: leaf seats counted along the leaves' own facing (judge.pave_seat_count_along), blades with lattice row offsets; rerun after the test_petals fix; bump this file to re-run"}
+{"pieces": ["CB09"], "weights": ["18k"], "note": "issue #223: CB09 with the recommended and lightest 18k weight versions (weights.py); bump this file to re-run"}
