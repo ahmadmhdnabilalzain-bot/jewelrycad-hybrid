@@ -1,4 +1,6 @@
 recorded
+only: pavedome
+# run (#260, partial): pavedome after the low beads and the crown field to the tile sides (render judge, weight, castability).
 # run 12 = 39591385376 (#209, partial: CB08 CB14 mermaid H2): CB08, CB14, H2 pass; the only: line is removed,
 # so the next RUN change is a full run. Per-run files: launch-gate-run-<run id> (#249).
 # run 11 (#209, partial): CB08 with the sealing kept out of the finger hole; CB14, mermaid, H2 re-checked (watertight).
