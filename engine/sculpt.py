@@ -533,7 +533,9 @@ def flow_report(man: m3d.Manifold, kind: str, karat: str) -> dict:
                      "abrupt_transitions": (fl.get("transitions") or {}).get("abrupt_count"),
                      "masses": [m for m in fl.get("isolated_masses") or [] if m.get("porosity_risk")]},
             "thickness": {k_: (ch.get("thickness") or {}).get(k_) for k_ in ("verdict",)},
-            "sealed_cavities": ((ch.get("print") or {}).get("sealed_cavities")),
+            # castability's own rule: a sealed cavity of 0.01 mm3 or more (smaller ones are mesh noise, a print warn)
+            "sealed_cavities": sum(1 for cv in (ch.get("print") or {}).get("sealed_cavities") or []
+                                   if cv.get("volume_mm3", 0) >= 0.01),
             "seconds": rep.get("seconds")}
 
 
