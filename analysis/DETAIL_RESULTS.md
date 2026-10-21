@@ -86,9 +86,46 @@ What this shows:
   part). Only `repair.decimate_clean`'s guarded reduction runs above it.
 - CONVENTIONS step 8 is corrected.
 
+**CAD tessellation standard (run 2)**
+- `detail_metrics.CAD_CHORD_MM` 0.005 / `CAD_ANG_DEG` 5 / `CAD_MIN_EDGE_MM` 0.05, with `segments(r, sweep)` for any arc
+  built in code. On small radii (beads, milgrain) the 5° bound may relax to facets ≤ 0.05 mm wide, half the printer's
+  detail edge, while the sag stays ≤ 5 µm.
+- `detail_metrics.cad_quality()` runs at import and sets manifold3d's implicit circles (a sphere, cylinder, revolve
+  or round offset with no explicit count) to that standard. Its defaults (10°, 1 mm edges) made a Ø0.4 bead 4 facets
+  round and a Ø1 sphere 8. Implicit circles stop at 72 facets, so an r 8.6 circle with no count sags 8 µm; the
+  engine's bands pass explicit counts (channel band 360, bypass bore 256).
+- Melee seats and bead pins (`seats.MELEE_TESS`): 0.3 rad → the standard. Findings (`findings.TESS_ANG`): 0.15 rad →
+  5°. Channel-band milgrain: 12 facets → `segments` (24 at Ø0.35).
+- Pavé tile dome (`pave_dome.tile_section`): the arch is sampled by tangent direction, not by its parameter. At 32
+  even steps its 0.6 mm shoulders had 7–16° facets 0.13–0.21 mm wide.
+
+Measured on the designer's pavé dome (a1 parameters, ID 16.56, 174 stones, 372 beads; local, 4 cores):
+
+| Build | Faces | MB | faces/mm² | chord p95 µm | turn p95 ° | detail edge p95 mm | resolvable mm | Peak RSS | Time |
+|---|---|---|---|---|---|---|---|---|---|
+| dome body, before | 63,760 | 3.0 | 45 | 3.25 | 6.95 | 0.164 | 0.49 | | 0.4 s |
+| dome body, arch by tangent | 66,986 | 3.2 | 47 | 4.37 | 5.10 | 0.146 | 0.44 | | 0.4 s |
+| paved, melee 0.3 rad (before) | 399,084 | 19.0 | 225 | 3.09 | 9.71 | 0.056 | 0.17 | 1.0 GB | 4 s |
+| **paved, CAD standard** | 1,098,316 | 52.4 | 620 | **1.00** | 8.04 | **0.026** | **0.08** | 2.3 GB | 19 s |
+
+What this shows:
+- With the standard, the delivered dome is over 4× the designer median's density, and its chord error is 18× lower.
+  Its smallest resolvable feature is 0.08 mm against the designer median's 0.79 mm.
+- The bare dome body is never delivered without its pavé. Its remaining detail-edge reading (0.146) comes from two
+  places, and neither is a tessellation tolerance. One is the diagonals of 0.3 mm extrusion quads. Refining to 0.1 mm
+  triples the faces and leaves the reading at 0.144. The other is boolean slivers where the slits and cavities cut it.
+- `turn_deg` p95 stays near 8° on the paved dome. The seat cutter alone reads 3.2° and a bead 3.4°, so the remainder
+  is the seams where the seat cones and pins meet the curved dome. Those are real intersection edges, not facets of a
+  curve. The printer bar's turn limit therefore needs to leave out boolean seams before it can grade a whole job; it
+  grades single CAD parts today.
+- Cost: 2.7× the faces and 2.3× the memory of the 0.3 rad melee. That is well inside `DELIVER_FACES` (3 M) for a
+  174-stone field. A field of more than ~450 melee would reach the budget, where `repair.decimate_clean`'s guarded
+  reduction takes over.
+
 **Next (resume here)**
-1. Rebuilt-CAD tessellation: H6's rebuilt head gives 119k faces with detail edge 0.12. Bring every CAD tessellation
-   to chord ≤ 0.005 mm and angle ≤ 5° (findings 0.15 rad, seats SHELL 0.3 rad, manifold3d circular segments).
+1. Rebuilt-CAD tessellation on #194's `engine/rebuild.py` (branch `claude/rebuild-194`, not merged). H6's whole
+   ring is rebuilt there at 118,912 faces, with explicit coarse counts: spheres 32, cylinders 48, `_revolve` 192.
+   Once it merges, those counts move to `detail_metrics.segments`. The main-path builders are done (above).
 2. `parts.PAVE_FACES` (200k, the sculpted part before its pavé is rebuilt) still reduces a Tripo-kept region. It was
    set after a 32 GB out-of-memory (#68), so raising it needs a measured run.
 3. Re-run H1/H2/H3/H6 (cached meshes, 0 credits) and record the numbers here.

@@ -48,10 +48,40 @@ DESIGNER = {'faces_per_mm2': 142.2, 'chord_um': 18.46, 'detail_edge_mm': 0.2622,
 # face budget of every deliverable mesh (ledger #57: no decimation of deliverables). Designers ship up to 2.28 M faces
 # (108 MB); a step only reduces a mesh above this, with repair.decimate_clean's guards (same shells, genus, volume).
 DELIVER_FACES = 3_000_000
+# tessellation of every CAD part of a deliverable (issue #280 item 1): facets sag at most CAD_CHORD_MM from the exact
+# surface and turn at most CAD_ANG_DEG between neighbours, finer than a 25-50 um printer resolves
+CAD_CHORD_MM = 0.005
+CAD_ANG_DEG = 5.0
+CAD_MIN_EDGE_MM = 0.05  # on small radii (beads, milgrain) the 5 deg bound may relax to facets this wide: half the
+                        # printer's 0.1 mm detail edge, while the chord stays under CAD_CHORD_MM
 
 
 def stl_mb(faces: int) -> float:
     return (84 + 50 * int(faces)) / 2**20
+
+
+def segments(radius: float, sweep: float = 2 * math.pi, chord: float = CAD_CHORD_MM,
+             ang_deg: float = CAD_ANG_DEG, multiple: int = 1) -> int:
+    """Facets for an arc of `radius` (mm) over `sweep` (rad) at the CAD tessellation standard: each facet sags at
+    most `chord` and turns at most ang_deg, or is at most CAD_MIN_EDGE_MM wide (a Ø0.4 milgrain grain is 28 facets
+    round, not 72). Rounded up to a multiple of `multiple` (4 keeps a circle's quadrants)."""
+    step = max(math.radians(ang_deg), CAD_MIN_EDGE_MM / max(radius, 1e-9))
+    if radius > chord:
+        step = min(step, 2 * math.acos(1 - chord / radius))
+    n = max(1, math.ceil(abs(sweep) / step - 1e-9))
+    return -(-n // multiple) * multiple
+
+
+def cad_quality():
+    """Hold manifold3d's implicit circles (a sphere/cylinder/revolve or round offset without an explicit count) to
+    the CAD standard: at most CAD_ANG_DEG a facet, and edges short enough that small radii (beads, prong tips) keep
+    their chord far under CAD_CHORD_MM. Its defaults (10 deg, 1 mm edges) give a Ø0.4 bead 4 facets round."""
+    import manifold3d as m3d
+    m3d.set_min_circular_angle(CAD_ANG_DEG)
+    m3d.set_min_circular_edge_length(CAD_MIN_EDGE_MM)
+
+
+cad_quality()  # every engine module that builds CAD imports this one (seats, export, repair, parts, pave_dome, ...)
 
 
 def _pct(x, q):

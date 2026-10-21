@@ -58,4 +58,20 @@ assert not fc['pass'] and set(fc['worse']) == {'faces_per_mm2'}, fc
 assert not D.printer_ready(light)['pass']
 assert D.DELIVER_FACES >= 2_276_534  # the largest designer file in training-data-v1 (011.stl)
 
+# 7. the CAD tessellation standard (issue #280 item 1): segments() keeps every facet within CAD_CHORD_MM of the circle
+# and within CAD_ANG_DEG of turn, or at most CAD_MIN_EDGE_MM wide on small radii; manifold3d's implicit circles follow
+import manifold3d as m3d
+
+for r in (0.175, 0.4, 0.6, 1.0, 3.0, 8.6, 12.0):
+    n = D.segments(r, multiple=4)
+    step = 2 * np.pi / n
+    assert r * (1 - np.cos(step / 2)) <= D.CAD_CHORD_MM + 1e-12, (r, n)
+    assert np.degrees(step) <= D.CAD_ANG_DEG + 1e-9 or r * step <= D.CAD_MIN_EDGE_MM + 1e-9, (r, n)
+    assert n % 4 == 0
+assert D.segments(10.0, np.pi) == -(-D.segments(10.0) // 2)   # half the sweep, half the facets
+assert m3d.get_circular_segments(0.2) >= 24                      # manifold3d's default gave a Ø0.4 bead 4 facets
+ball = m3d.Manifold.sphere(0.2)                                  # an implicit sphere at the CAD standard
+mb = D.measure(trimesh.Trimesh(np.asarray(ball.to_mesh().vert_properties)[:, :3], np.asarray(ball.to_mesh().tri_verts)))
+assert D.printer_ready(mb | {'turn_deg': 0.0})['pass'], mb       # chord and detail edge under the printer bar
+
 print('detail_metrics ok')

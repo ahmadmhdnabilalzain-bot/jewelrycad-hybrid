@@ -37,15 +37,15 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
-from detail_metrics import DELIVER_FACES
+from detail_metrics import CAD_ANG_DEG, CAD_CHORD_MM, DELIVER_FACES
 
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
 TESS_ANG = 0.05  # rad
 # Pavé seat cutters and bead pins are placed 50–150× per field. At TESS_ANG every copy is a ~126-gon,
-# so a field reached 1–4 M triangles and repair/castability/judge ran out of memory (issue #85).
-# 0.005 mm chord / 0.3 rad (≈ 21 segments) is below the measured seat accuracy of 0.01–0.06 mm
-# (analysis/SEATS_RESULTS.md).
-MELEE_TESS = (0.005, 0.3)
+# so a field reached 1–4 M triangles and repair/castability/judge ran out of memory (issue #85). It was then 0.3 rad
+# (≈ 21 segments): a Ø0.8 seat's facets 0.12 mm wide, over the printer's 0.1 mm detail edge (issue #280). The CAD
+# standard (5°, ≈ 72 segments) puts a 174-stone dome at 1.1 M faces, 2.2 GB peak (analysis/DETAIL_RESULTS.md §4).
+MELEE_TESS = (CAD_CHORD_MM, math.radians(CAD_ANG_DEG))
 SHELL_TOL = 0.005  # mm chord tolerance of a cylindrical pavé shell (plate and clearance slab)
 MAX_FACES = DELIVER_FACES  # face budget of a set metal mesh: a deliverable, never decimated below the designer scale (#57)
 
