@@ -138,21 +138,38 @@ def test_fit_and_section():
     print(f'fit: 2.1 mm read → {rep["stone_mm"]} mm on an 11 mm Tripo bar; D profile from the reading')
 
 
+# fivestone's designer STL, the section at the bottom (mm off the centre line → outside T, inside rise), #241
+DESIGNER_SECTION = {0.0: (1.69, 0.0), 0.6: (1.60, 0.01), 1.0: (1.42, 0.06), 1.2: (1.29, 0.09)}
+
+
+def section_at_bottom(tm, y):
+    """(outside T, inside rise) of the band's bottom section `y` off the centre line."""
+    locs, _, _ = tm.ray.intersects_location([[0.0, y, 0.0], [0.0, y, -30.0]], [[0, 0, -1.0], [0, 0, 1.0]])
+    r = -locs[locs[:, 2] < 0, 2] - ID / 2
+    return float(r.max()), float(r.min())
+
+
 def test_d_section():
-    """The D band is fivestone's shallow dome (§3: 1.27 of 1.70 at the edges) with a 0.07 inside dome, and the
-    finger hole stays exact (the dome's innermost line is on r_in)."""
+    """The D band is fivestone's section (§3, measured on the designer STL in #241): the outside dome falls to
+    0.6 × T at the sides, the inside is flat at the centre (the exact finger hole), domed 0.07 and rounded over
+    0.25 at its two edges, the bright line along each bore edge of the designer render. The outside's fall from
+    the centre ±0.06 of the designer's (whose bottom T is 1.69 against our 1.75), the inside ±0.04."""
     man, _g, rep = B.build(ID, D_STONE, 5, section='d')
     tm = to_trimesh(man)
-    v = tm.vertices
-    low = v[(v[:, 2] < -ID / 2) & (np.abs(v[:, 0]) < 0.3)]   # the bottom of the band
-    r = -low[:, 2]
-    edge = np.abs(low[:, 1]) > 0.9 * rep['band']['width_bottom'] / 2
-    T = r.max() - ID / 2
-    t_edge = r[edge].max() - ID / 2
-    assert 0.65 <= t_edge / T <= 0.85, (t_edge, T)
-    close(r[edge].min() - ID / 2, B.INSIDE_DOME, 'inside dome at the edges', 0.02)
-    close(r.min(), ID / 2, 'bore', 2e-3)
-    print(f'D band: edges {t_edge:.2f} of {T:.2f} (designer 1.27 of 1.70), inside dome {r[edge].min() - ID / 2:.2f}')
+    t0 = section_at_bottom(tm, 0.0)[0]
+    for y, (t_out, t_in) in DESIGNER_SECTION.items():
+        for s in (1, -1):
+            o, i = section_at_bottom(tm, s * y)
+            close(t0 - o, DESIGNER_SECTION[0.0][0] - t_out, f'outside dome fall at {s * y}', 0.06)
+            close(i, t_in, f'inside rise at {s * y}', 0.04)
+    edge_in = section_at_bottom(tm, rep['band']['width_bottom'] / 2 - 0.03)[1]
+    assert 0.15 <= edge_in <= 0.35, f'inside edge round {edge_in:.2f} (designer 0.25)'
+    close(float(np.min(np.hypot(tm.vertices[:, 0], tm.vertices[:, 2]))), ID / 2, 'bore', 2e-3)
+    flat, _g, _r = B.build(ID, D_STONE, 5, section='d', waist=False)
+    assert section_at_bottom(to_trimesh(flat), 1.2)[1] < 0.07, 'waist=False: no inside round'
+    print(f'D band: outside {[round(section_at_bottom(tm, y)[0], 2) for y in DESIGNER_SECTION]}, inside '
+          f'{[round(section_at_bottom(tm, y)[1], 2) for y in DESIGNER_SECTION]} (designer '
+          f'{list(DESIGNER_SECTION.values())}), inside edge {edge_in:.2f}')
 
 
 def outer_t(tm, a_deg):

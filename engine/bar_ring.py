@@ -46,7 +46,7 @@ LENGTH_TOL = 0.0         # the bar never runs past the Tripo bar (whose rounded 
 STONE_MIN = 1.0
 # the band's section from the reading's profile (engine/shank.py SECTIONS; taxonomy profile.*)
 SECTION_OF = {"profile.d_shape": "d", "profile.knife_edge": "knife", "profile.court": "comfort"}
-D_SIDE = 0.7             # the D's side height × T: fivestone's shallow dome (1.27 of 1.70 at the edges)
+D_SIDE = 0.6             # the D's side height × T: fivestone's dome (1.04 of 1.69 at the very edge, #241)
 INSIDE_DOME = 0.07       # fivestone's inside dome at the edges (§3): an exact cylinder bore reflects one flat grey,
                          # the dome gives the inside the designer render's crisp reflection lines
 # the concave waist outside each bar end (fivestone.md §3/§6 step 3), measured on the designer STL on the outer
@@ -56,6 +56,14 @@ INSIDE_DOME = 0.07       # fivestone's inside dome at the edges (§3): an exact 
 # on the designer STL, 0.106 on a constant-T band).
 WAIST = ((1.4, 1.52), (4.4, 1.12), (8.4, 0.89), (13.4, 0.84), (18.4, 0.90), (23.4, 0.99), (28.4, 1.10),
          (38.4, 1.39))
+# the bar's top edges, rounded as on the designer STL (#241): its rails fall 0.25 at 1.2 and 0.55 at the edge of
+# the 2.8 bar (a quarter ellipse from the pocket wall out, its D carried over the bar), and the bar's end corners
+# are rounded over the 0.6 end wall. A square-edged slab mirrors the studio as large flat planes (white-gold hero
+# highlight share 0.03-0.05 against the designer's 0.19).
+RAIL_DROP = 0.55
+END_ROUND = 0.55
+INSIDE_ROUND = 0.25      # fivestone's inside edges rounded (the inside rises 0.25 at the edge, 0.09 at 0.2 in, #241):
+                         # the bright crisp line along each bore edge in the designer render
 FLOOR_MARGIN = 0.05
 SIMPLIFY_MM = 0.001      # as engine/bypass.py
 # band shapes that are construction under a bar (job.REBUILD_SHANKS without the stone-set bands)
@@ -153,6 +161,27 @@ def waist_knots(a_end: float, tb: float, tt: float, over_top: float, karat=18) -
     return knots
 
 
+def _round_bar(body, bar, L: float, W: float, top: float):
+    """The bar's long top edges rounded as a quarter ellipse from the pocket wall (RAIL_DROP deep at the edge) and
+    its end corners over END_ROUND, the beads put back whole."""
+    m = bar.meta
+    y0 = m["pocket"] / 2
+    a, h = W / 2 - y0, RAIL_DROP
+    big = L + 4.0
+    for s in (1, -1):
+        corner = _box(-big / 2, big / 2, y0 if s > 0 else -W, W if s > 0 else -y0, top - h, top + 2.0)
+        ell = (m3d.Manifold.cylinder(big, 1.0, 1.0, 96, True).rotate([0, 90, 0]).scale([1.0, a, h])
+               .translate([0.0, s * y0, top - h]))
+        body = body - (corner - ell)
+    r = END_ROUND
+    x0 = L / 2 - r
+    for s in (1, -1):
+        corner = _box(x0 if s > 0 else -L / 2 - 2.0, L / 2 + 2.0 if s > 0 else -x0, -W, W, top - r, top + 2.0)
+        cyl = m3d.Manifold.cylinder(2 * W, r, r, 96, True).rotate([90, 0, 0]).translate([s * x0, 0.0, top - r])
+        body = body - (corner - cyl)
+    return body + bar.retainers[0]
+
+
 def bar_length(stone_d: float, count: int) -> float:
     """seats.bar_head's bar length for this row: n × (stone + gap) + the end allowance."""
     import seats as S  # noqa: PLC0415
@@ -213,6 +242,7 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
     band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, section=section,
                                                d_side=D_SIDE if section == "d" else None,
                                                inside_dome=INSIDE_DOME if section == "d" else None,
+                                               inside_round=INSIDE_ROUND if section == "d" and waist else None,
                                                t_knots=knots, **kw))
     # the band stays under the rail top inside the bar's footprint (the bar is a flat chord below its circle)
     band = band - _box(-L / 2, L / 2, -W, W, top - 1e-3, top + 10.0)
@@ -220,6 +250,8 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
     # drop into the band (fivestone.md §6 step 3) and never overhang it as a T (the bore is cut below)
     band = band + _box(-L / 2, L / 2, -W / 2, W / 2, 0.0, base_z + 0.05)
     body = S.apply_settings(band, [bar], max_faces=None)
+    if waist:
+        body = _round_bar(body, bar, L, W, top)
     bore = m3d.Manifold.cylinder(40.0, r_in, r_in, 512).rotate([90, 0, 0]).translate([0, 20.0, 0])
     body = (body - bore).simplify(SIMPLIFY_MM)
     gems = []
