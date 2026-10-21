@@ -2,3 +2,4 @@
 run 2: wall cap at rims fixed
 run 3: local bisection on AI meshes, shank-half floor
 run 4: castability guard, figure-only textures on figurative rings, finish (#197) before texture, no signet flatten
+run 5: raised mode where the wall caps the cut, bangle axis + inside protected, clean cap 0.10

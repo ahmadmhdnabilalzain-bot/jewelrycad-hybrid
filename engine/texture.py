@@ -67,6 +67,7 @@ DEPTH_MIN = SD.RULES["depth_min"]            # 0.15: the shallowest engraving th
 DEPTH_MAX = 0.50                             # engraving.relief_cast cad_default / Rg112 measured
 TEXTURE_MIN = SD.RULES["texture_model_min_depth"]  # 0.10: a shallower texture is a finish, not geometry
 MIN_WALL = 0.8        # metal left behind any cut (web_reference_limits wall 0.8); a ring shank keeps 1.0
+RAISE_SHARE = 0.30    # a layer whose cut the wall would cap on more than this share of its area is raised instead
 WIRE_MIN = 0.6        # a non-ring piece's wire / wall behind a cut: the designers' outline gauge (lattice 0.62)
 SHANK_MIN = float(SD._CAST["engine_floors"]["shank_thickness"])
 CLEAN_CAP = 0.10      # how far the base clean may move a vertex: after #197's polish only fine noise is left (0.3 bulged N8)
@@ -672,7 +673,7 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
                 raise ValueError(f"unknown region {region!r}: one of {REGIONS}, a face mask or a vertex weight")
             if region == "band_field":
                 pass
-    if ring and chart is not None:
+    if chart is not None and (ring or getattr(chart, "bangle", False)):   # never the bore / a bangle's inside
         r, rhat, _ = chart.radial(V)
         nr = np.einsum("ij,ij->i", N, rhat)
         if bore_r is None:
@@ -791,9 +792,11 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     st = chart(V)
     period = chart.period if band else None
     h = np.zeros(len(V))
+    fields = []
     for ly, g, w in zip(geo_layers, gauges, ws):
         hk, pitch = layer_field(ly["kind"], st, period, g)
         hk = hk * w
+        fields.append((hk, g, w))
         h = np.minimum(h, hk)
         lr = {"kind": ly["kind"], "region": ly.get("region", "outer") if isinstance(ly.get("region", "outer"), str)
               else "mask", "build": "modelled",
@@ -828,8 +831,25 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
             fill[ok] = wall[known][j[ok]]
             wall[unk] = fill
     allow = np.maximum(np.where(np.isfinite(wall), wall, np.inf) - floor, 0)
+    # a texture whose cut the wall would mostly cap (Tripo's thin rails, wires, snake bodies) is RAISED instead: the
+    # same pattern, its lands proud by the gauge depth and its lines at the old surface, so the piece reads textured
+    # and no wall gets thinner. Engraving (grooves, channels, scrolls) is always cut.
+    raised = np.zeros(len(V))
+    keep_cut = np.zeros(len(V))
+    for (hk, g, w), lr, ly in zip(fields, rep["layers"][len(finish_layers):], geo_layers):
+        ck = hk < -1e-6
+        share = float((ck & (-hk > allow + 1e-9)).sum() / max(1, ck.sum()))
+        lr["capped_share_if_cut"] = round(share, 3)
+        if share > RAISE_SHARE and ly["kind"] not in ("groove", "channel", "scroll"):
+            raised = np.maximum(raised, (hk + g["depth"]) * w)
+            lr["mode"] = "raised"
+        else:
+            keep_cut = np.minimum(keep_cut, hk)
+            lr["mode"] = "cut"
+    h = keep_cut
+    cut = h < -1e-6
     capped = cut & (-h > allow + 1e-9)
-    h = np.maximum(h, -allow)
+    h = np.maximum(h, -allow) + raised
     rep["wall"] = {"floor_mm": sorted({float(x) for x in np.unique(floor[cut])}) if cut.any() else [],
                    "capped_vertices": int(capped.sum()),
                    "capped_share": round(float(capped.sum() / max(1, cut.sum())), 4)}
@@ -837,7 +857,9 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     out.metadata["texture_h"] = h          # the cut (mm, ≤ 0) per vertex, along texture_n: V − h·n is the base
     out.metadata["texture_n"] = N
     rep["depth_mm"] = {"p50": round(float(np.median(-h[cut])), 3) if cut.any() else 0.0,
-                       "max": round(float(-h.min()), 3)}
+                       "max": round(float(max(0.0, -h.min())), 3)}
+    if (raised > 0).any():
+        rep["raised_mm"] = {"max": round(float(raised.max()), 3), "vertices": int((raised > 1e-6).sum())}
     rep["watertight"] = bool(out.is_watertight)
     rep["seconds"] = round(time.time() - t0, 1)
     rep["finish_map"] = None  # finishes are on the input faces; geometry layers do not change their labels' meaning
@@ -1140,14 +1162,25 @@ def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, p
 
 
 def bangle_chart(mesh: trimesh.Trimesh) -> BandChart:
-    """A bangle or cuff: the axis is the direction of least extent (PCA), the centre the middle of its opening."""
+    """A bangle or cuff: of the three principal axes, the one round which the most surface faces inwards (the
+    wrist opening's lining), centred on the opening. Its inside is protected like a ring's bore."""
     V = np.asarray(mesh.vertices, float)
+    N = np.asarray(mesh.vertex_normals, float)
     c = V.mean(0)
-    _, s, vt = np.linalg.svd(V - c, full_matrices=False)
-    axis = vt[2]
-    d = V - c
-    x, y = d @ vt[0], d @ vt[1]
-    cx, cy = 0.5 * (x.min() + x.max()), 0.5 * (y.min() + y.max())
-    centre = c + cx * vt[0] + cy * vt[1]
-    r = np.hypot(x - cx, y - cy)
-    return BandChart(axis=axis, centre=centre, radius=float(np.percentile(r, 90)), up=vt[0])
+    _, _, vt = np.linalg.svd(V - c, full_matrices=False)
+    best = None
+    for k in range(3):
+        axis, e1, e2 = vt[k], vt[(k + 1) % 3], vt[(k + 2) % 3]
+        d = V - c
+        x, y = d @ e1, d @ e2
+        cx, cy = 0.5 * (x.min() + x.max()), 0.5 * (y.min() + y.max())
+        rx, ry = x - cx, y - cy
+        rr = np.hypot(rx, ry)
+        rhat = (rx[:, None] * e1 + ry[:, None] * e2) / np.maximum(rr, 1e-9)[:, None]
+        inward = float(np.mean(np.einsum("ij,ij->i", N, rhat) < -0.6))
+        if best is None or inward > best[0]:
+            best = (inward, axis, e1, c + cx * e1 + cy * e2, float(np.percentile(rr, 90)))
+    _, axis, e1, centre, radius = best
+    ch = BandChart(axis=axis, centre=centre, radius=radius, up=e1)
+    ch.bangle = True
+    return ch

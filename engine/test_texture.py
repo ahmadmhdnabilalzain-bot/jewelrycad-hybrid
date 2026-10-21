@@ -87,17 +87,33 @@ for kind in ("hammered", "florentine", "rigato", "bark", "diamond_cut", "scale",
 p = T.seamless(2.5, CHART.period)
 assert abs(CHART.period / p - round(CHART.period / p)) < 1e-9 and abs(p - 2.5) < 0.1
 
-# --- 3. the castability cap: a thin band keeps ≥ the floor behind every cut -----------------------------------
-thin = band(ri=9.6, ro=10.46)               # 0.86 thick: a deep texture would leave < 1.0 of shank
+# --- 3. a wall too thin to cut: the texture is raised instead, no wall gets thinner --------------------------------
+thin = band(ri=9.6, ro=10.46)               # 0.86 thick: under the 1.0 band floor on the shank, 0.8 + 0.06 on the head
 out, rep = T.apply_layers(thin, [{"kind": "bark", "region": "outer"}], ring=True, chart=CHART, bore_r=9.6,
                           max_faces=600_000)
-r = np.hypot(out.vertices[:, 0], out.vertices[:, 2])
-print(f"thin band: wall cap {rep['wall']}, depth {rep['depth_mm']}")
-assert rep["wall"]["capped_vertices"] > 0, "the cut is capped on a thin wall"
 h = out.metadata["texture_h"]
-z = np.asarray(T.base_of(out).vertices)[:, 2]
-assert np.abs(h[z < -0.05]).max(initial=0) == 0.0, "the shank half (0.86 < the 1.0 band floor) is not cut, rims included"
-assert rep["depth_mm"]["max"] <= 0.86 - T.MIN_WALL + 0.01, "the head half keeps the 0.8 wall behind the cut"
+print(f"thin band: {rep['layers'][0]['mode']}, capped if cut {rep['layers'][0]['capped_share_if_cut']}, "
+      f"raised {rep.get('raised_mm')}, depth {rep['depth_mm']}")
+assert rep["layers"][0]["mode"] == "raised" and (h >= -1e-12).all(), "nothing is cut into a wall under its floor"
+assert abs(h.max() - T.TEXTURES["bark"]["depth"]) < 0.01, "the pattern stands proud by its gauge"
+assert np.abs(h[np.hypot(*T.base_of(out).vertices[:, [0, 2]].T) < 9.6 + 0.05]).max() == 0.0, "the bore stays exact"
+assert out.is_watertight and T.solid_ok(out)
+# an engraving is always cut (capped by the wall, never raised)
+out, rep = T.apply_layers(thin, [{"kind": "groove", "region": "outer", "width": 0.3, "depth": 0.25,
+                                  "polylines": [np.stack([np.linspace(-3, 3, 30), np.zeros(30)], 1)]}],
+                          ring=True, chart=CHART, bore_r=9.6, max_faces=600_000)
+assert rep["layers"][0]["mode"] == "cut" and (out.metadata["texture_h"] <= 1e-12).all()
+
+# a cuff (axis along x): the bangle chart finds its axis and never touches the inside
+cuff = band(ri=29.0, ro=31.0, w=12.0, seg=128)
+cuff.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
+ch = T.bangle_chart(cuff)
+print(f"bangle chart: axis {np.round(ch.axis, 3)}, radius {ch.radius:.2f}")
+assert abs(abs(ch.axis[0]) - 1) < 1e-3 and getattr(ch, "bangle", False)
+out, rep = T.apply_layers(cuff, [{"kind": "hammered", "region": "outer"}], ring=False, chart=ch, max_faces=900_000)
+r_in = np.hypot(*T.base_of(out).vertices[:, [1, 2]].T)
+assert np.abs(out.metadata["texture_h"][r_in < 29.0 + 0.05]).max() == 0.0, "a bangle's inside is never textured"
+assert rep["depth_mm"]["max"] > 0.1 and T.solid_ok(out)
 
 # --- 4. grooves: gauge width and depth, read back from the mesh -------------------------------------------------
 lines = [np.stack([np.linspace(-3, 3, 50), np.full(50, y)], 1) for y in (-0.8, 0.0, 0.8)]
