@@ -1444,6 +1444,11 @@ def contact_sheet(pngs: list[Path], out: Path, cols: int = 4, cell: int = 512, l
     rows = math.ceil(len(pngs) / cols)
     sheet = Image.new("RGB", (cols * cell, rows * cell), "white")
     dr = ImageDraw.Draw(sheet)
+    from PIL import ImageFont
+    try:
+        font = ImageFont.load_default(size=max(12, cell // 40))  # legible at 1500 px tiles
+    except TypeError:  # Pillow < 10.1
+        font = ImageFont.load_default()
     for i, p in enumerate(pngs):
         im = Image.open(p).convert("RGBA")
         if background:
@@ -1463,7 +1468,7 @@ def contact_sheet(pngs: list[Path], out: Path, cols: int = 4, cell: int = 512, l
         sheet.paste(Image.new("RGB", (cell, cell), bg.getpixel((0, 0))), (x, y))
         sheet.paste(bg, (x + (cell - bg.width) // 2, y + (cell - bg.height) // 2))
         if labels:
-            dr.text((x + 8, y + 6), labels[i], fill=(90, 90, 90))
+            dr.text((x + cell // 60, y + cell // 80), labels[i], fill=(90, 90, 90), font=font)
     sheet.save(out, quality=88)
     return out
 
