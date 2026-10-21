@@ -40,6 +40,7 @@ judge.canonical_frame: rings z = finger axis, +y = head).
 
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -785,6 +786,27 @@ def glyph_monoline(ch: str, font=None, width: float = 0.26, res: int = 160):
     return out
 
 
+def glyph_centreline(ch: str, font=None, res: int = 160, spacing: float = 0.02) -> np.ndarray:
+    """The outline's centre line at cap height 1 (skeleton, serif spurs pruned), as points about `spacing`
+    apart: what a stroke of any width shares with the font, so a fit on it does not care how thick the photo's
+    strokes came back (fit_text metric="centreline")."""
+    from skimage.morphology import skeletonize
+    key = ("centre", ch, tuple(sorted((font or {}).items())), res, spacing)
+    if key in _GLYPH_CACHE:
+        return _GLYPH_CACHE[key]
+    rings, adv = glyph(ch, font)
+    out = np.zeros((0, 2))
+    if rings:
+        g = Grid([-0.1, -0.4], [adv + 0.1, 1.4], 1.0 / res)
+        sk = _prune(skeletonize(_raster(rings, g)), int(0.12 * res))
+        i, j = np.nonzero(sk)
+        P = g.lo + (np.stack([j, i], 1) + 0.5) * g.pitch
+        _, keep = np.unique(np.round(P / spacing).astype(int), axis=0, return_index=True)
+        out = P[np.sort(keep)]
+    _GLYPH_CACHE[key] = out
+    return out
+
+
 def _rings_closer(ra, rb, gap: float) -> bool:
     """True when two glyphs' outlines come closer than `gap` (mm)."""
     ca, cb = cross_section(ra), cross_section(rb)
@@ -846,26 +868,31 @@ class TextLayout:
                 out.append((ch, o, tan, up, a))
         return out
 
+    def _place(self, r, w, o, x, y):
+        """Glyph-local points (cap height 1, left bearing 0, advance w) into uv through the glyph's frame."""
+        p = r * self.height
+        p = p - [w * self.height / 2, 0]
+        if self.kind == "arc":
+            sgn = -1.0 if self.side == "outer" else 1.0
+            ang0 = math.atan2(o[1] - self.cy, o[0] - self.cx)
+            rr = self.r + (p[:, 1] if self.side == "outer" else -p[:, 1])
+            ang = ang0 + sgn * p[:, 0] / self.r
+            return np.stack([self.cx + rr * np.cos(ang), self.cy + rr * np.sin(ang)], 1)
+        return o + p[:, :1] * x + p[:, 1:2] * y
+
     def glyph_rings(self):
         """Rings in uv per glyph (each glyph mapped through its frame; arcs bend it per point)."""
         out = []
         for ch, o, x, y, _ in self.glyph_frames():
             rs, w = self._glyph(ch)
-            one = []
-            for r in rs:
-                p = r * self.height
-                p = p - [w * self.height / 2, 0]
-                if self.kind == "arc":
-                    sgn = -1.0 if self.side == "outer" else 1.0
-                    ang0 = math.atan2(o[1] - self.cy, o[0] - self.cx)
-                    rr = self.r + (p[:, 1] if self.side == "outer" else -p[:, 1])
-                    ang = ang0 + sgn * p[:, 0] / self.r
-                    q = np.stack([self.cx + rr * np.cos(ang), self.cy + rr * np.sin(ang)], 1)
-                else:
-                    q = o + p[:, :1] * x + p[:, 1:2] * y
-                one.append(q)
-            out.append(one)
+            out.append([self._place(r, w, o, x, y) for r in rs])
         return out
+
+    def centreline(self) -> np.ndarray:
+        """The font outline's centre-line points in uv (glyph_centreline through each glyph's frame)."""
+        pts = [self._place(c, glyph(ch, self.font)[1], o, x, y)
+               for ch, o, x, y, _ in self.glyph_frames() for c in [glyph_centreline(ch, self.font)] if len(c)]
+        return np.concatenate(pts) if pts else np.zeros((0, 2))
 
     def rings(self, grow: float = 0.0):
         """All glyph rings in uv."""
@@ -936,15 +963,54 @@ def _dice(a, b):
     return 2 * (a & b).sum() / max(1, a.sum() + b.sum())
 
 
+class CentrelineScore:
+    """A stroke-width-free fit score: the truncated two-way chamfer between the layout's centre line
+    (TextLayout.centreline) and the skeleton of the photo strokes, as 1 − mean distance / tau (1 = on top).
+    Dice on the stroke mask follows the strokes' AREA, so the cap follows how thick they came back: fat or soft
+    strokes fit up to 0.2 mm too big at cap 1.10 (engine/test_fit_score.py). A skeleton stays where it is under a
+    dilation or a blur. w_cover weighs the photo skeleton the layout leaves uncovered against layout over no
+    stroke (a hairline the melt lost): 0.85 over 5 stroke conditions × 3 seeds (FINE_DETAIL.md §8). A word that
+    came back as specks (the faint synthetic FELL) has no size to recover; fit_words' anchor band covers that."""
+
+    def __init__(self, target: np.ndarray, grid: Grid, tau: float = 0.25, w_cover: float = 0.85, prune_mm: float = 0.1):
+        from skimage.morphology import skeletonize
+        sk = _prune(skeletonize(target), max(2, round(prune_mm / grid.pitch)))
+        U, V = grid.centres()
+        self.T = np.stack([U[sk], V[sk]], 1)
+        self.dt = ndi.distance_transform_edt(~sk) * grid.pitch
+        self.grid, self.tau, self.w_cover = grid, float(tau), float(w_cover)
+
+    def widened(self, f: float) -> CentrelineScore:
+        out = copy.copy(self)
+        out.tau = f * self.tau
+        return out
+
+    def __call__(self, lay: TextLayout) -> float:
+        L = lay.centreline()
+        if not len(L) or not len(self.T):
+            return 0.0
+        g, tau = self.grid, self.tau
+        px = g.to_px(L)
+        inside = (px[:, 0] >= 0) & (px[:, 1] >= 0) & (px[:, 0] < g.shape[1]) & (px[:, 1] < g.shape[0])
+        i, j = g.index(L[:, 0], L[:, 1])
+        d_lt = np.where(inside, np.minimum(self.dt[i, j], tau), tau)
+        d_tl = np.minimum(cKDTree(L).query(self.T, distance_upper_bound=tau)[0], tau)
+        w = self.w_cover
+        return float(1.0 - ((1 - w) * d_lt.mean() + w * d_tl.mean()) / tau)
+
+
 def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centre=None, font=None,
              sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2,
-             direction_deg: float | None = None, height: float | None = None) -> TextLayout:
+             direction_deg: float | None = None, height: float | None = None,
+             metric: str = "dice", score_kw: dict | None = None) -> TextLayout:
     """Lay `text` so its raster best matches the photo stroke mask `target` (Dice). Arc: centre, baseline
     radius, mid angle, cap height, side and tracking; line: centre, direction and cap height.
     stroke: monoline stroke width in mm (default letter_stroke of the cap height).
     direction_deg: line layouts only, the reading direction in uv (0 = along +u, −90 = along −v), when the
     reading recorded it; otherwise both directions of the strokes' main axis are tried.
     height: pin the cap height (mm) instead of fitting it: the shared cap of the words on one face (fit_words).
+    metric: "dice" (outline raster against the stroke mask) or "centreline" (CentrelineScore: the font's centre
+    line against the strokes' skeleton, blind to stroke width; the coarse search uses a wider tau).
     A coarse search on a blurred target, then Nelder–Mead on the exact target from the best `n_refine`
     starts of EACH orientation (side / direction): text and its upside-down, reversed twin can score alike
     on the blurred target (S, O, D are near-symmetric); the refined score decides. The fit compares the
@@ -961,12 +1027,21 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
         raise ValueError("no strokes to fit the text to")
     if centre is None:
         centre = (float(U[tgt].mean()), float(V[tgt].mean()))
-    blur = ndi.gaussian_filter(tgt.astype(float), 2.0) > 0.15  # tolerant target for the coarse search
     if height is not None:
         heights = [float(height)]
+    if metric == "centreline":
+        fine = CentrelineScore(tgt, grid, **(score_kw or {}))
+        blur = fine.widened(2.5)  # the same skeleton, tolerant for the coarse search
 
-    def score(lay, t=blur):
-        return _dice(_raster(lay.rings(), grid), t)
+        def score(lay, t=blur):
+            return (fine if t is tgt else t)(lay)
+    elif metric == "dice":
+        blur = ndi.gaussian_filter(tgt.astype(float), 2.0) > 0.15  # tolerant target for the coarse search
+
+        def score(lay, t=blur):
+            return _dice(_raster(lay.rings(), grid), t)
+    else:
+        raise ValueError("metric must be 'dice' or 'centreline'")
 
     coarse = {}  # orientation → [(score, layout)]
     cx, cy = centre
@@ -1044,7 +1119,7 @@ def _refine_glyphs(lay: TextLayout, score, span: float = 0.35, steps: int = 7, p
     return best
 
 
-def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[TextLayout], dict]:
+def fit_words(words: list[dict], grid: Grid, shared: bool = True, metric: str = "dice") -> tuple[list[TextLayout], dict]:
     """Fit the words that share one face with the cap heights a designer gives an inscription.
     words: per word the fit_text arguments (text, target, kind, centre, sides, direction_deg, font, exclude).
     Each word is first fitted freely. A word whose strokes are faint after melting fits too small (Stark's FELL,
@@ -1053,10 +1128,11 @@ def fit_words(words: list[dict], grid: Grid, shared: bool = True) -> tuple[list[
     that lies within RULES["secondary_cap"] × the anchor's (a second line is set at the anchor's size or a little
     smaller: Stark's FELL is 0.84 × WINTER on the designer file), and is otherwise refitted with its cap pinned to
     the nearer end of that band. Pinning every word to the anchor's cap read FELL as EELL on Stark (run 9).
-    shared=False keeps the free fits. Returns (layouts, report)."""
+    shared=False keeps the free fits. metric: fit_text's score ("centreline" is blind to stroke width).
+    Returns (layouts, report)."""
     def fit(w, **kw):
         args = {k: w[k] for k in ("kind", "centre", "sides", "direction_deg", "font", "exclude") if k in w}
-        return fit_text(w["text"], w["target"], grid, **args, **kw)
+        return fit_text(w["text"], w["target"], grid, metric=metric, **args, **kw)
 
     free = [fit(w) for w in words]
     rep = {"free_heights": [round(la.height, 3) for la in free], "free_scores": [round(la.score, 3) for la in free]}
