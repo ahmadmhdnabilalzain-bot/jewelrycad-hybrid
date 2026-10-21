@@ -86,6 +86,10 @@ FINAL_EDGE_MM = 0.05      # delivered edge length: a 0.25 mm feature spans ≥ 5
 CREASE_DEG = 38.0         # cage dihedral above this: a feature curve
 CREASE_SHARPNESS = 2.0    # semi-sharp: crisp for two levels, then rounded (edge radius ≈ CAGE_MM / 8)
 CREASE_RATIO = 2.5        # ... and turn this many times more than the other edges of its faces
+FLANK_R = 0.5             # reference flanks are read within this radius of a cage edge
+FLANK_DEG = 50.0          # ... and must meet at more than this
+FLANK_TIGHT = 8.0         # ... each flat: half of its normals within this many degrees of its mean
+FLANK_CAGE_DEG = 20.0     # cage edges turning less than this are never creases
 MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
 FIT_ITERS = 4
@@ -630,8 +634,39 @@ def dihedral_edges(poly: Poly):
     return E, np.degrees(np.arccos(np.clip(cos, -1, 1)))
 
 
+def ref_flanks(mid, ref_pts, ref_n, tree, radius: float = FLANK_R, min_deg: float = FLANK_DEG,
+               tight: float = FLANK_TIGHT) -> np.ndarray:
+    """Per point: does the reference around it consist of two flat flanks meeting at an edge? 2-means of the
+    reference normals within `radius`; an edge when the two mean normals differ by more than min_deg and each flank
+    is flat (median deviation below `tight` degrees). Tripo rounds a designer's crisp edge over 0.2–0.4 mm, so a cage edge
+    next to it turns gently; its flanks still say it is an edge."""
+    out = np.zeros(len(mid), bool)
+    cos_min = math.cos(math.radians(min_deg))
+    cos_flat = math.cos(math.radians(tight))
+    for i, ids in enumerate(tree.query_ball_point(mid, radius, workers=-1)):
+        if len(ids) < 12:
+            continue
+        nn = ref_n[ids]
+        mu = nn.mean(0)
+        _, _, vt = np.linalg.svd(nn - mu, full_matrices=False)
+        lab = (nn - mu) @ vt[0] > 0                    # seeded on the main axis of the normals' spread
+        for _ in range(4):
+            if lab.all() or (~lab).all():
+                break
+            a, b = nn[lab].mean(0), nn[~lab].mean(0)
+            a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+            lab = (nn @ a) > (nn @ b)
+        if lab.all() or (~lab).all() or min(lab.mean(), 1 - lab.mean()) < 0.2:
+            continue
+        # flat flanks: half of each flank's normals within `tight` degrees of its mean (the rounded band between
+        # two flanks is the outlier, not the rule)
+        flat = np.median(nn[lab] @ a) > cos_flat and np.median(nn[~lab] @ b) > cos_flat
+        out[i] = flat and (a @ b) < cos_min
+    return out
+
+
 def find_creases(poly: Poly, deg: float = CREASE_DEG, min_chain: int = MIN_CHAIN,
-                 sharpness: float = CREASE_SHARPNESS, exclude=None) -> dict:
+                 sharpness: float = CREASE_SHARPNESS, exclude=None, ref=None) -> dict:
     """Feature curves of the fitted cage: edges whose faces meet at more than `deg`, kept when they belong to a
     chain of at least `min_chain` edges (an isolated sharp edge is a sliver, not a fin). Returns {(a, b): s}."""
     E, ang = dihedral_edges(poly)
@@ -642,6 +677,11 @@ def find_creases(poly: Poly, deg: float = CREASE_DEG, min_chain: int = MIN_CHAIN
     f_cnt = np.bincount(fi, minlength=len(poly.F)).astype(float)
     others = (f_sum[ef[:, 0]] + f_sum[ef[:, 1]] - 2 * ang) / np.maximum(f_cnt[ef[:, 0]] + f_cnt[ef[:, 1]] - 2, 1)
     ok = (ang > deg) & (ang > CREASE_RATIO * others)
+    if ref is not None:  # (ref_pts, ref_n, tree): a gently turning cage edge on a rounded-off Tripo edge
+        soft = np.nonzero(~ok & (ang > FLANK_CAGE_DEG))[0]
+        if len(soft):
+            mid = 0.5 * (poly.V[E[soft, 0]] + poly.V[E[soft, 1]])
+            ok[soft[ref_flanks(mid, *ref)]] = True
     if exclude is not None:  # no feature curves inside regenerated relief: its own borders are its crisp lines
         ok &= ~(exclude[E[:, 0]] | exclude[E[:, 1]])
     cand = np.nonzero(ok)[0]
@@ -1143,7 +1183,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         log = []
         poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair)
         stage("fit_base", **log[-1])
-    poly.sharp = find_creases(poly, exclude=relief_mask_cage)
+    poly.sharp = find_creases(poly, exclude=relief_mask_cage, ref=(P, N, tree))
     log = []
     poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair)
     stage("fit_creases", creases=len(poly.sharp), **log[-1])

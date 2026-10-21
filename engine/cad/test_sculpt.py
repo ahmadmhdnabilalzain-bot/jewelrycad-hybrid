@@ -70,14 +70,20 @@ def test_fit_denoises():
     assert r.std() < 0.4 * 0.02, r.std()                          # the 20 µm noise is mostly gone
 
 
-def _soft_box():
-    """A box with Tripo-like soft edges (radius 0.15) and a skin wobble."""
-    import manifold3d as m3d
-    b = m3d.Manifold.cube((4, 3, 2), True)
-    soft = b.refine(8)
-    m = trimesh.Trimesh(np.asarray(soft.to_mesh().vert_properties)[:, :3], np.asarray(soft.to_mesh().tri_verts))
-    sm = trimesh.smoothing.filter_taubin(m.copy(), iterations=10)
-    return sm
+def _soft_box(r=0.15, pitch=0.03):
+    """A 4 x 3 x 2 box whose edges Tripo-style rounded over r = 0.15 (marching cubes of a rounded-box SDF)."""
+    from skimage.measure import marching_cubes
+    half = np.array([2.0, 1.5, 1.0])
+    ax = [np.arange(-h - 0.2, h + 0.2 + pitch, pitch) for h in half]
+    X = np.stack(np.meshgrid(*ax, indexing="ij"), -1)
+    q = np.abs(X) - (half - r)
+    d = np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
+    d[np.abs(d) < 1e-6] = 1e-6                                     # an exact 0 on a node: non-manifold MC faces
+    v, f, _, _ = marching_cubes(d, 0.0, spacing=(pitch,) * 3)
+    m = trimesh.Trimesh(v + np.array([a[0] for a in ax]), f[:, ::-1])
+    if m.volume < 0:
+        m.invert()
+    return m
 
 
 def test_creases_crisp():
@@ -89,6 +95,14 @@ def test_creases_crisp():
     assert len(cr) >= 12, len(cr)                                  # the box's 12 edges are feature curves
     E, ang = S.dihedral_edges(poly)
     assert len(cr) < 0.5 * len(E)                                  # ... and the flat faces are not
+    # the reference's flanks: a rounded box edge reads as an edge, a face centre and a smooth sphere do not
+    tree = S.cKDTree(P)
+    q = np.array([[2.0, 0.0, 1.0], [0.0, 1.5, 1.0], [0.0, 0.0, 1.0], [1.0, 0.5, 1.0]])
+    q = q - ref.vertex_normals[ref.kdtree.query(q)[1]] * 0.02
+    assert S.ref_flanks(q, P, N, tree).tolist() == [True, True, False, False]
+    sph = _noisy_sphere(noise=0.0)
+    Ps, Ns = S._sample(sph, 0.03)
+    assert not S.ref_flanks(Ps[:200], Ps, Ns, S.cKDTree(Ps)).any()
 
 
 def test_relief_strands_and_scales():
