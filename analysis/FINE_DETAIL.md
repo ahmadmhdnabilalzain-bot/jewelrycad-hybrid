@@ -286,7 +286,8 @@ watertight solid, and both words read back off the built mesh.
 
 **On the real pieces it loses, so it stays opt-in** (`"fit_metric": "centreline"` in a reading; no reading uses
 it). Run 12 (39531339499, cached meshes, 0 credits; its `out/` files are in commit 49174ee, the committed ones are
-run 10's again):
+run 10's again; run 39532080514, the default build on this branch's refactored glyph mapping, reproduces run 10
+exactly: the same caps, scores, read-backs and P/R):
 
 | run | CB13 | Stark |
 |---|---|---|
