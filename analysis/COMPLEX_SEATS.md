@@ -227,6 +227,11 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   masses, and the hot-spot feeder count rises past the proven limit (27 on CB21 against 16). CB21 also gets a
   0.09 mm web where a field border meets a groove of the AI surface. The local guard (closed back near the fail
   points, 2 rounds) clears thin webs but not the feeder count, which is a property of the whole field.
+- **castfix after the seats** (merged from main, #135, job step 11b): on CB21 it turns the flow FAIL into WARN
+  (26 → 16 hot-spot feeders), but by adding 222 mm³ of metal of which some lies within one stone diameter of 191
+  of the 205 seats (as close as 0.035 mm to a stone centre): it fills the cavities and seats it should keep.
+  CB21 is therefore not counted as correct, and in the job castfix should treat built seats and their cavities
+  as keep-out (a follow-up to #135). On CB16 castfix changes nothing (41 feeders).
 - **Fused multi-part forms** (CB16's drops, CB17's pair and tassels): one Tripo mesh, so the drops and links stay
   bare or sparse (pitch p50 1.6–2.3 on 1.5 stones). Split parts are #68.
 - **Count and size**: count fit moves the melee 0.2–0.4 mm from the measured width on CB17 and CB21 (1.1 → 1.5)
