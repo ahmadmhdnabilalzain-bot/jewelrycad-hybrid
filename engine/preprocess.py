@@ -239,6 +239,39 @@ def clean_mask(matte: np.ndarray, thr: float = 0.5) -> np.ndarray:
     return m
 
 
+COPY_AREA_RATIO = 0.45  # parts.find_copies: components are copies when the smaller has >= 45 % of the larger's area
+COPY_PAD = 0.03  # loose bits (a drop, a stone) reaching this share of the kept copy's size beyond its box stay with it
+
+
+def one_copy(mask: np.ndarray) -> tuple[np.ndarray, dict]:
+    """The photo shows several copies of the piece (several views of one ring, a pair of earrings: DesignSpec
+    view.copies). Image-to-3D models every copy it sees, fused (pavedome: three views became three interlocked
+    rings, launch gate #228), so only ONE copy goes on, plus the small bits next to it. The kept copy is the one with
+    the most object pixels less its see-through pixels (holes it encloses): a view straight through a ring's bore
+    hides the band's depth, and a three-quarter view shows it (pavedome: the front view has the most pixels, the
+    three-quarter view wins). Copies that touch in the photo stay as they are (one component); the mesh side splits
+    those (parts.split_copies)."""
+    lab, k = ndimage.label(mask)
+    if k < 2:
+        return mask, {"found": int(k), "kept_xyxy": None}
+    areas = ndimage.sum(mask, lab, range(1, k + 1))
+    big = [i + 1 for i in np.argsort(-areas) if areas[i] >= COPY_AREA_RATIO * areas.max()]
+    if len(big) < 2:
+        return mask, {"found": 1, "kept_xyxy": None}
+    def score(lb):
+        c = lab == lb
+        return int(c.sum()) - int((ndimage.binary_fill_holes(c) & ~c).sum())
+    keep = max(big, key=score)
+    ys, xs = np.nonzero(lab == keep)
+    x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    p = int(COPY_PAD * max(x1 - x0, y1 - y0)) + 1
+    near = np.zeros_like(mask)
+    near[max(0, y0 - p):y1 + p, max(0, x0 - p):x1 + p] = True
+    loose = set(np.unique(lab[near])) - set(big) - {0}  # whole small components that reach the kept view
+    out = np.isin(lab, [keep, *loose])
+    return out, {"found": len(big), "kept_xyxy": [int(x0), int(y0), int(x1), int(y1)]}
+
+
 @dataclass
 class Preprocessed:
     image: Image.Image  # square, piece centred, clean background
@@ -247,7 +280,7 @@ class Preprocessed:
 
 
 def preprocess(path_or_img, method: str = "auto", margin: float = 0.08, background: str = "transparent",
-               min_side: int = 0, max_side: int = 4096, download: bool = True) -> Preprocessed:
+               min_side: int = 0, max_side: int = 4096, download: bool = True, copies: int = 1) -> Preprocessed:
     """Photo → square, centred piece on a clean background.
 
     method      mask method (see module docstring)
@@ -256,6 +289,8 @@ def preprocess(path_or_img, method: str = "auto", margin: float = 0.08, backgrou
                 removal has nothing left to misread) or "white" (RGB on pure white)
     min_side    upscale (Lanczos) when the square is smaller; 0 keeps the original resolution
     max_side    downscale when larger (Tripo accepts up to 4096 px)
+    copies      how many copies of the piece the photo shows (DesignSpec view.copies); with >= 2, only ONE copy is
+                kept (one_copy), so image-to-3D builds one piece
     """
     rgb, alpha = load(path_or_img)
     used = method
@@ -280,6 +315,10 @@ def preprocess(path_or_img, method: str = "auto", margin: float = 0.08, backgrou
     mask = clean_mask(matte)
     if not mask.any():
         raise ValueError("no object found")
+    kept, full = None, mask
+    if copies >= 2:
+        mask, kept = one_copy(mask)
+        kept["expected"] = int(copies)
     # soft edge: the matte inside a 2-px band around the binary mask, 1 inside, 0 outside
     edge = ndimage.binary_dilation(mask, iterations=2) & ~ndimage.binary_erosion(mask, iterations=2)
     a = np.where(mask, 1.0, 0.0)
@@ -312,7 +351,9 @@ def preprocess(path_or_img, method: str = "auto", margin: float = 0.08, backgrou
     info = {"method": used, "requested": method, "source_size": [W, H], "crop_xyxy": [int(x0), int(y0), int(x1), int(y1)],
             "square_side": int(side), "output_size": list(im.size), "background": background,
             "had_alpha": alpha is not None, "mask_fraction": round(float(mask.mean()), 4),
-            "removed_halo_fraction": round(float(((alpha if alpha is not None else matte) > 0.02).mean() - mask.mean()), 4)}
+            "removed_halo_fraction": round(float(((alpha if alpha is not None else matte) > 0.02).mean() - full.mean()), 4)}
+    if kept is not None:
+        info["copies"] = kept
     return Preprocessed(im, mask, info)
 
 

@@ -1,4 +1,5 @@
-"""Phase 3: the end-to-end ring job. One photo + ring size + the customer's choices → a factory package.
+"""Phase 3: the end-to-end customer job. One photo + the main size + the customer's choices → a factory package.
+Rings (Phase 3) and, since #208, pendants, necklaces, earrings and bracelets (Phase 4: steps 6-9 differ, below).
 
 usage (library):
     job_dir = run_job('photo.png', 7, karat=18, weight_version='recommended', stone_type='cz', job_dir='jobs/x')
@@ -15,6 +16,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      0 photo_gate    photo_gate.check_many            photo QUALITY, the only allowed decline (ledger #50) (PR #65)
      1 preprocess    preprocess.preprocess            background, floor and shadow removal   (PR #31)
      2 understand    understand.understand            photo → DesignSpec                    (PR #30)
+     2b one_copy     preprocess.preprocess(copies=)   several views / a pair → ONE copy to image-to-3D (#228)
      3 recommend     recommend.recommend              every hidden dimension, stone sizes    (PR #30)
      4 stone_options stone_policy.options_for / construction_rules  for the chosen stone type (main)
      5 image_to_3d   tools/tripo_generate.py (V3, international region first), or reused GLBs; with several
@@ -26,11 +28,18 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    10b castfix      castfix.fix: shank pad, widened necks (thickness/flow FAIL only)       (#135)
     11 castability   castability.analyse                                                    (PR #36)
     12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
                      (judge.render_mesh views) where Blender isn't installed
     13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
     14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
+
+Non-ring pieces (#208, engine/nonring.py) replace steps 6-9: cast_part (the cast part out of the whole-photo AI mesh
+at real size: one earring of the pair, the bought chain or ear wire stripped, a bracelet loop scaled to the ordered
+length) → repair → trim (to the part's hull) → symmetry → findings (pendant.make_pendant, earring.make_earring with
+the pair, a bracelet's bought chain and clasp; tennis/line bracelets: bracelet.line_bracelet) → seats. No bore, no
+shank; the size is optional ({'length_mm': L} or {'wrist_mm': W} for bracelets; a ring size is ignored).
 
 A photo that fails the gate ends the job with status `declined` and `requests`: what to upload next, in plain
 language. That is the only decline; nothing later declines for design complexity. When several photos are given,
@@ -66,6 +75,7 @@ NOMINAL_MM = 22.0       # a Tripo GLB is unitless (~1 across): scaled to this be
 SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it the bore was missed
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
+NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
 
 
 def module(name):
@@ -173,8 +183,11 @@ def metal_key(karat: str, colour: str):
     return yellow, f'{karat} {colour} gold is not a standard alloy here: quoted as {karat} yellow'
 
 
-def target_id_mm(size) -> float:
-    """US number or {'us'|'eu'|'uk'|'id_mm': v} → inner diameter mm (shank.ring_size_to_id when merged)."""
+def target_id_mm(size) -> float | None:
+    """US number or {'us'|'eu'|'uk'|'id_mm': v} → inner diameter mm (shank.ring_size_to_id when merged).
+    None for a non-ring order: no size, or only a bracelet length / wrist."""
+    if size is None or (isinstance(size, dict) and set(size) <= set(NON_RING_SIZE_KEYS)):
+        return None
     spec = size if isinstance(size, dict) else {'us': size}
     shank = module('shank')
     if shank is not None:
@@ -220,6 +233,24 @@ def step_preprocess(photo, job_dir, pre=None):
     return (out, r.mask), {**r.info, 'file': 'input/preprocessed.png'}
 
 
+def n_copies(spec) -> int:
+    """How many copies of the piece the photo shows (DesignSpec view.copies; 1 when the reading has no view)."""
+    return int(getattr(getattr(spec, 'view', None), 'copies', 1) or 1)
+
+
+def step_one_copy(photo, job_dir, spec):
+    """The photo shows several copies of the piece (several views, a pair: spec.view.copies >= 2): image-to-3D and
+    the judge get ONE copy (preprocess one_copy), so Tripo builds one piece, not the copies fused (#228)."""
+    copies = n_copies(spec)
+    r = _need('preprocess', 'PR #31').preprocess(photo, copies=copies)
+    if not r.info['copies'].get('kept_xyxy'):  # the whole photo goes on, as before
+        return None, {**r.info, 'verdict': 'n/a', 'note': f'the {copies} copies touch in the photo (one component); '
+                                                           'the mesh side splits them (parts.split_copies)'}
+    out = job_dir / 'input' / 'one_copy.png'
+    r.image.save(out)
+    return (out, r.mask), {**r.info, 'file': 'input/one_copy.png'}
+
+
 def step_understand(photo, spec_key, provider):
     U = _need('understand', 'PR #30')
     if provider is None and spec_key is None:
@@ -232,8 +263,10 @@ def step_understand(photo, spec_key, provider):
 
 def step_recommend(spec, ring_size, karat):
     R = _need('recommend', 'PR #30')
-    size = ring_size if isinstance(ring_size, dict) else {'us_size': ring_size}
+    size = ring_size if isinstance(ring_size, dict) else {} if ring_size is None else {'us_size': ring_size}
     size = {{'us': 'us_size', 'eu': 'eu_size'}.get(k, k): v for k, v in size.items()}
+    if spec.piece.category != 'ring':  # a ring size in a non-ring order (the gate's one order) is not a size
+        size = {k: v for k, v in size.items() if k in NON_RING_SIZE_KEYS}
     rec = R.recommend(spec, karat=int(karat.rstrip('k')), **size)
     return rec, {'piece': rec.piece, 'id_mm': float(rec.size['id_mm']) if rec.size.get('id_mm') else None,
                  'shank': rec.shank_kwargs(), 'settings': rec.settings(), 'warnings': rec.warnings}
@@ -368,11 +401,11 @@ def step_canonicalise(mesh, target_id, spec=None):
     return out, rep
 
 
-def step_symmetry(mesh, spec):
+def step_symmetry(mesh, spec, ring=True):
     """Tripo makes a symmetric ring lopsided; the designer builds it symmetric. Gated by the photo reading and the
     measured mirror match (symmetry.should_symmetrize); a result that is not watertight is not used."""
     S = _need('symmetry', '#129')
-    out, rep = S.symmetrize(mesh, getattr(spec, 'symmetry', None), ring=True)
+    out, rep = S.symmetrize(mesh, getattr(spec, 'symmetry', None), ring=ring)
     if not rep.get('applied'):
         return mesh, rep | {'verdict': 'n/a'}
     if not rep.get('watertight'):
@@ -845,6 +878,7 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+    gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
     rep.update(gems_added=len(gems), solid=solid_ok(out))
     rep['verdict'] = 'pass' if rep['solid'] else 'fail'
     return (out, gems), rep
@@ -854,7 +888,8 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
 
 def step_lighten(mesh, karat, version, spec):
     L, W = _need('lighten', 'PR #41'), _need('weight', 'PR #41')
-    v = L.versions(mesh, karat=karat, category='ring', piece_type=spec.piece.type if spec else None, spec=spec)
+    v = L.versions(mesh, karat=karat, category=spec.piece.category if spec else 'ring',
+                   piece_type=spec.piece.type if spec else None, spec=spec)
     rec_m, light_m = L.to_trimesh(v['recommended'].manifold), L.to_trimesh(v['lightest'].manifold)
     grams = W.exact(rec_m, light_m)
     chosen = rec_m if version == 'recommended' else light_m
@@ -862,11 +897,23 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
-def step_castability(mesh):
+def step_castfix(mesh, grams, karat):
+    """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
+    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow."""
+    CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
+    out, rep = CF.fix(mesh)
+    if rep.get('changed'):
+        grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
+    rep['grams'] = grams
+    return (out, grams), rep
+
+
+def step_castability(mesh, kind='ring'):
+    """kind None for non-ring pieces: no shank rule (verify.check_castability does the same)."""
     C = _need('castability', 'PR #36')
     # the job's own valid solid: repair-lite's 10 µm weld breaks dense paved manifolds (#185, CB02: 153 seats with
     # through-holes read as 'no closed solid')
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0,  # engine mesh: mm (#89)
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0,  # engine mesh: mm (#89)
                        solid=_manifold(mesh) if solid_ok(mesh) else None)
     return rep, rep
 
@@ -915,6 +962,97 @@ def step_judge(mesh, mask):
     return sil, {'silhouette': sil, 'note': 'automatic signal only; the design verdict is the vision rubric'}
 
 
+def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
+                  regions, parts):
+    """Steps 6-9 for a ring: repair, the finger-hole frame at the ordered ID, symmetry, the exact shank, the centre
+    seat, the open gallery and the escalation's rebuilt regions. Returns (mesh, gems, stone_rows)."""
+    mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
+                           else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
+    mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
+    mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
+                                      module_name='symmetry') or mesh)
+    regions = list(regions or [])
+    if 'shank' in regions:
+        shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
+    mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
+                                   module_name='shank') or mesh)
+    seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
+                       required=False, module_name='seats')
+    gems, stone_rows, centre = [], [], None
+    if seated is not None:
+        mesh, gems, stone_rows, centre = seated
+        keep('seats', mesh)
+    mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
+                                     required=False, module_name='seats') or mesh)
+    if [r for r in regions if r != 'shank']:
+        rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
+                            required=False, module_name='escalate')
+        if rebuilt is not None:
+            mesh, more = rebuilt
+            gems = gems + more
+            keep('regions', mesh)
+    return mesh, gems, stone_rows
+
+
+def step_cast_part(mesh, spec, rec):
+    N = _need('nonring', '#208')
+    cp = N.cast_part(mesh, spec, rec)
+    return cp, cp.report
+
+
+def step_repair_part(cp, floor):
+    N = _need('nonring', '#208')
+    out, rep = N.repair_part(cp, floor)
+    rep = {k: v for k, v in rep.items() if k not in ('floor_sheets',)} | {'floor_sheets': len(rep.get('floor_sheets', []))}
+    rep['verdict'] = 'pass' if rep.get('watertight') and rep.get('solid') else 'fail'
+    return out, rep
+
+
+def step_trim(mesh, hull):
+    N, S = _need('nonring', '#208'), _need('seats', 'main')
+    man, rep = N.trim(mesh, hull)
+    return S.manifold_to_trimesh(man), rep
+
+
+def step_findings(mesh, spec, rec, karat):
+    """The Phase 4 builder of the category: a pendant's bail, an earring's eye or post seat and the pair, a
+    bracelet's bought chain and clasp (engine/pendant.py, earring.py, bracelet.py via engine/nonring.py)."""
+    N, S = _need('nonring', '#208'), _need('seats', 'main')
+    metal, bought, rep = N.build(S.trimesh_to_manifold(mesh), spec, int(karat.rstrip('k')), rec)
+    return (S.manifold_to_trimesh(metal), bought), rep | {'bought': bought}
+
+
+def step_line_bracelet(spec, rec, karat):
+    N, S = _need('nonring', '#208'), _need('seats', 'main')
+    metal, bought, rep = N.line_bracelet(spec, rec, int(karat.rstrip('k')))
+    return (S.manifold_to_trimesh(metal), bought), rep
+
+
+def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor):
+    """Steps 6-9 for pendants, necklaces, earrings and bracelets (#208): the cast part out of the whole-photo AI
+    mesh at real size (engine/nonring.py), repaired at full resolution and trimmed to its hull, symmetry, then the
+    category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
+    links. No bore, no shank. Returns (mesh, gems, stone_rows, bought)."""
+    N = _need('nonring', '#208')
+    if N.is_line_bracelet(spec):
+        mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
+        keep('findings', mesh)
+    else:
+        cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
+        mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
+        mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
+        mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
+                                          module_name='symmetry') or mesh)
+        mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
+        keep('findings', mesh)
+    gems, rows = [], []
+    seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
+                       required=False, module_name='seats')
+    if seated is not None:
+        mesh, gems, rows, _ = seated
+    return mesh, gems, rows, bought
+
+
 # ---------------------------------------------------------------- the job
 
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
@@ -950,7 +1088,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             m.export(job_dir / 'work' / f'{name}.stl')
         return m
     report |= {'design': design, 'photo': photo.name,
-              'order': {'ring_size': ring_size, 'target_id_mm': round(target_id, 4), 'karat': karat,
+              'order': {'ring_size': ring_size, 'target_id_mm': round(target_id, 4) if target_id else None,
+                        'karat': karat,
                         'weight_version': weight_version, 'stone_type': stone_type},
               'steps': steps.records}
     t0 = time.time()
@@ -972,8 +1111,16 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
-        if spec is not None and spec.piece.category != 'ring':
-            raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
+        if n_copies(spec) >= 2:
+            one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
+            if one is not None:
+                pre, mask = one
+        non_ring = spec is not None and spec.piece.category != 'ring'
+        if non_ring:  # Phase 4 categories (#208): no finger size; the order keeps only a bracelet length / wrist
+            report['order']['category'] = spec.piece.category
+            report['order']['target_id_mm'] = target_id = None
+        elif target_id is None:
+            raise ValueError('a ring order needs a ring size')
         if recipe and spec is not None:
             spec = steps.run('recipe', step_recipe, spec, recipe, required=False, module_name='escalate') or spec
         rec = steps.run('recommend', step_recommend, spec, ring_size, karat, required=False, module_name='recommend') \
@@ -985,51 +1132,41 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                          module_name='tripo_generate')
-        mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
-                               else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
-        mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
-        mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
-                                          module_name='symmetry') or mesh)
-        regions = list(regions or [])
-        if 'shank' in regions:
-            shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
-        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
-                                          module_name='shank') or mesh)
-        seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
-                           required=False, module_name='seats')
-        gems, stone_rows, centre = [], [], None
-        if seated is not None:
-            mesh, gems, stone_rows, centre = seated
-            keep('seats', mesh)
-        mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
-                                         required=False, module_name='seats') or mesh)
-        if [r for r in regions if r != 'shank']:
-            rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
-                                required=False, module_name='escalate')
-            if rebuilt is not None:
-                mesh, more = rebuilt
-                gems = gems + more
-                keep('regions', mesh)
+        gems, stone_rows, bought = [], [], []
+        if non_ring:
+            mesh, gems, stone_rows, bought = non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type,
+                                                               cut_seats, karat, floor)
+        else:
+            mesh, gems, stone_rows = ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats,
+                                                   karat, floor, target_id, shank_mode, regions, parts)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        cast = steps.run('castability', step_castability, mesh, module_name='castability')
+        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, required=False,
+                                                module_name='castfix')  # ring-only: shank floor, finger hole
+        if fixed is not None:
+            mesh, grams = fixed
+            keep('castfix', mesh)
+        cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
+                         module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
                             required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
                 'warnings': [metal_note] if metal_note else [],
+                'bought_findings': bought,
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
                           + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"
                              if weights else '')
                           + f"; stones: {stone_type}"
                           + ''.join(f"; {r['count']} x {r['role']} {r['shape']} {r['size_mm'][1]} mm {r['setting']}"
                                     f"{' cast in place' if r['cast_in_place'] else ' set after casting'}"
-                                    for r in stone_rows))}
+                                    for r in stone_rows)
+                          + ''.join(f"; bought, not cast: {b['item']} {b['spec']} x{b.get('qty', 1)}" for b in bought))}
         # castability's measured wall (1st percentile of local thickness); export's own ray estimate is skipped,
         # it needs > 14 GB on a 500k-face AI mesh
         p1 = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {}).get('p1')

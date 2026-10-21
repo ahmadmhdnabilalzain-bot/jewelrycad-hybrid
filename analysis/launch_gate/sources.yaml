@@ -51,7 +51,7 @@ sources:
   rg193: {release: gate-meshes, glb: rg193.glb, photo: rg193.input.png, reading: understanding, judgment: gate}
   rg230: {release: gate-meshes, glb: rg230.glb, photo: rg230.input.png, reading: understanding, judgment: gate}
   scrollband: {release: gate-meshes, glb: scrollband.glb, photo: scrollband.input.png, reading: understanding, judgment: gate}
-  pavedome: {release: gate-meshes, glb: pavedome.glb, photo: pavedome.input.png, reading: understanding, judgment: gate}
+  pavedome: {release: gate-meshes, glb: pavedome_1c.glb, photo: pavedome_1c.input.png, reading: understanding, judgment: gate}  # one-copy upload (#228); was pavedome.glb (3 views → 3 rings)
   glbr0031: {release: gate-meshes, glb: glbr0031.glb, photo: glbr0031.input.png, reading: understanding, judgment: gate}
   neck10010: {release: gate-meshes, glb: neck10010.glb, photo: neck10010.input.png, reading: understanding, judgment: gate}
   CB12: {release: gate-meshes, glb: CB12.glb, photo: CB12.input.png, reading: bench, judgment: gate}
