@@ -80,7 +80,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p analysis/lattice_castable/regen_out
-          cp "$OUT"/*.json "$OUT"/*.jpg analysis/lattice_castable/regen_out/ 2>/dev/null || true
+          cp "$OUT"/*.json "$OUT"/*_regen_sheet.jpg "$OUT"/*_regen_compare.jpg "$OUT"/*_ai_sheet.jpg analysis/lattice_castable/regen_out/ 2>/dev/null || true  # not the sweep sheets
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add analysis/lattice_castable/regen_out || true

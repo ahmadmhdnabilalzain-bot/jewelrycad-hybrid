@@ -75,6 +75,21 @@
    "reason": "Same piece: an oval bombé openwork dome on a split shank. The dome is now level and domed (it was a flat plate leaning 12° along the finger), cut by the band's cylinder so its ends ride over the finger, with a plain round rim, holes in aligned rows and columns (13 across, 11 along) and bright-cut faceted bars. One motif element differs: the photo's openings read as twisted, arrow-like cells, the rebuild's as clean rectangles between faceted bars (motif 3). The dome is a touch lower and less bulbous than the photo (silhouette 3, proportions 3). The shank tops stand under the rim at the shoulders as on the AI mesh; no stray metal (overhang 0 mm²). Judged on the calibrated sheet CB11_regen_sheet.jpg with the compare sheet beside it.",
    "judge": "claude-session (builder-a)",
    "rubric_version": 3
+  },
+  "CB09_regen": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 1,
+   "proportions": 2,
+   "details": 1,
+   "legibility": 3,
+   "signature": 3,
+   "extraneous_geometry": false,
+   "verdict": "partial",
+   "reason": "First application of engine/petals.py to CB09 (lattice-regen run 39516377541). Same piece type and motif: a between-the-finger lotus ring with two leaves on stems, and the flower now reads as two clean stacked rings of 8 lens petals, castable (gap >= 0.3; castability WARN with thickness PASS). It is worse than the AI on the photo, though. The rebuilt petal fields are smooth polished skins where the photo, and the AI's petals, carry pavé. The centre has no round brilliant and no ring of bezel-set stones (stone_layout 1, details 1). The upper ring stands at 40° (the silhouette sweep picked it, 0.730-0.736, which barely discriminates), where the photo's upper petals lie nearly flat, and the flower is smaller than the photo's relative to the leaves (proportions 2). Silhouette IoU 0.826 (AI) -> 0.734. Judged on regen_out/CB09_regen_sheet.jpg beside CB09_ai_sheet.jpg.",
+   "judge": "claude-session (builder-a)",
+   "rubric_version": 3
   }
  },
  "note_regen": "CB11_regen: rubric v3 scores for the dome rebuilt by engine/envelope.py (issue #73 item 3, analysis/lattice_castable/regen.py), judged by the building session (builder-a) on the calibrated judge sheet of the rebuilt ring vs the bench-complex-v1 input photo. The engine verdict is judge.rubric_verdict(scores)."

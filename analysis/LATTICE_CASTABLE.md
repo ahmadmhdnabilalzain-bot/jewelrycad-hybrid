@@ -295,9 +295,30 @@ petal is a small, regular part, so it is built:
     (gap 0.0). The stack lifts the upper ring 1.05 mm, to a gap of 0.335 measured with manifold's `min_gap`.
   - The upper ring's tips fall between the lower ring's, and the flower is one body.
 
-**Not done here:** fitting the flower's centre and axis on the CB09 mesh (its flower faces about +y, tilted, next to
-a leaf and a between-the-finger shank), replacing the AI's petal slabs with the parametric flower, and laying the
-pavé on each blade. That is follow-up work.
+**First application to CB09** (`regen.py` `head_petals`, Ubicloud workflow `lattice-regen` run 39516377541, cached
+mesh, 0 credits):
+- What it does: the flower stands on the band's top, sized from the AI footprint (two rings of 8, the upper turned
+  22.5°). The AI's petal slabs are cut away outside the band, and the upper ring's rise is swept against the photo.
+- What works:
+  - one watertight body, genus 11;
+  - both leaves and the between-the-finger shank are kept;
+  - castability WARN, with thickness and print pass and nothing under 0.18;
+  - flow improves to 5 feeders (from 11);
+  - the weight goes from 11.57 to 9.86 g in 18k (open undersides).
+- What does not: **judge PARTIAL**, worse than the AI on the photo (silhouette IoU 0.826 → 0.734).
+  - The rebuilt fields are smooth, where the photo and the AI carry pavé.
+  - The centre has no brilliant and no ring of bezels.
+  - The upper ring stands at 40°, where the photo's lies nearly flat. The silhouette sweep picked 40° on
+    0.730–0.736, which barely separates the candidates, so the rise must come from a reading.
+  - The flower is small against the leaves.
+- Sheets: `lattice_castable/regen_out/CB09_regen_sheet.jpg` and `CB09_ai_sheet.jpg`; judgment `CB09_regen` in
+  `judgments.json`.
+- **So the AI's CB09 stays the delivered form for now.** Follow-up work:
+  - fit the flower's axis and size on the AI flower;
+  - lay `surface_pave` on each blade's field;
+  - add a centre seat with its bezel ring;
+  - read the upper ring's rise from the photo.
+  - All of it is tracked in issue #190.
 
 ## Known limits and next steps
 
@@ -310,8 +331,8 @@ pavé on each blade. That is follow-up work.
   - It is now at gauge and castable, but it keeps the AI's irregular coral-like look inside the petals.
   - A designer pattern (scroll or hex filigree, from the photo) in each petal cell needs a region per cell and the
     photo's pattern reading. That is the `lattice()` path, not done here.
-- **CB09's petal layers.** The builder exists (`engine/petals.py`, above). Applying it to the CB09 mesh (flower
-  fit, slab replacement, pavé per blade) is follow-up work.
+- **CB09's petal layers.** The builder exists (`engine/petals.py`, above). Its first application is castable but
+  PARTIAL (above). The flower fit, pavé per blade, the centre seat and the rise reading are #190.
   - CB09 is castable as it stands.
 - **Flow WARN** remains on 5 of the 6 pieces: castability asks for their own feeders on 1–14 masses. That is a
   WARN by design (castable with feeders, as the designers' own files are), not a failure. CB18's flow passes.
