@@ -76,6 +76,12 @@ KARATS = (18, 21, 22, 14)
 WEIGHT_VERSIONS = ('recommended', 'lightest')
 NOMINAL_MM = 22.0       # a Tripo GLB is unitless (~1 across): scaled to this before repair, then to the ordered ID
 SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it the bore was missed
+# A figurative head's top above the finger, x ID: the designer files reach 0.25-0.41 for figures and 0.72 for the
+# mermaid's 10 mm centre in claws (analysis/pairs, GROUP_figurative §C). An AI figure standing far above that sits
+# on a bore Tripo invented (a top-view photo shows no finger hole; the gate's CB04 lions: 1.46 x ID, 48 g), so the
+# figure is scaled down to FIGURE_RISE_MAX and the shank resize brings the bore back to the order (#135).
+FIGURE_RISE_MAX = 0.8
+FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (10-30) for the resize to find it
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
@@ -384,6 +390,21 @@ def hidden_shank(mesh, spec, photo, mask=None):
     return out, rep
 
 
+def figure_rise(mesh, id_mm):
+    """A canonical ring's top above its finger hole (bore at the origin, head +Z), as a multiple of the ID."""
+    return (float(np.asarray(mesh.vertices)[:, 2].max()) - id_mm / 2) / id_mm
+
+
+def figure_resizable(spec):
+    """A figurative ring head on a shank that step_shank resizes head-rigid (shank.resize_shank: open, bypass,
+    split... styles), so the figure can be scaled apart from its bore. A figure that is the shank keeps its liner."""
+    S, sh = module('shank'), getattr(spec, 'shank', None)
+    head = getattr(spec, 'head', None)
+    return (spec.piece.category == 'ring' and head is not None and head.style == 'head.figurative'
+            and sh is not None and sh.style != 'shank.figure' and S is not None
+            and (sh.open or sh.style in getattr(S, 'STYLE_FAMILY', ())))
+
+
 def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
     """Finger axis → Y, head → +Z (pipeline.canonicalise), then a uniform scale about the bore centre so the AI
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
@@ -391,7 +412,9 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
       the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
       real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
-    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses.
+    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses;
+    - a figurative head on such a shank standing above FIGURE_RISE_MAX x ID (figure_envelope, #135): the AI bore is
+      not the photo's, so the figure is scaled to the designer envelope and step_shank resizes the bore to the order.
     photo, mask: the preprocessed photo; when the mesh has no finger hole at all, `hidden_shank` completes it."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
@@ -415,6 +438,12 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
                 rep.update(rigid_sectors=sectors)
             except ValueError:
                 pass
+    if spec is not None and figure_resizable(spec) and rep['id_mm'] > 0:
+        rise = figure_rise(out, rep['id_mm'])
+        rep['figure_rise_over_id'] = round(rise, 3)
+        if rise > FIGURE_RISE_MAX:
+            goal = min(goal, max(target_id * FIGURE_RISE_MAX / rise, FIGURE_GOAL_MIN_MM))
+            rep['scale_policy'] = 'figure_envelope'
     k = goal / rep['id_mm'] if rep['id_mm'] > 0 else float('inf')
     if not SCALE_RANGE[0] <= k <= SCALE_RANGE[1]:
         # a missed bore (CB08: the repaired solid closed it, a 0.018 mm rough hole) would scale the ring x962 to
@@ -663,7 +692,10 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
         mesh = _trimesh(man)
         rep = {'mode': 'resize', 'parts': parts}
         if mode == 'fit' and rec is not None and rec.shank:
-            mesh, fit = fit_section(mesh, rec, target_id, width=construction)
+            # from the mesh's own bore, not the order: an open/split ring arrives at shank.nominal_scale_id, below
+            # the order above US 6.5, and measured from target/2 its band was never fitted and its shoulders were
+            # compressed as band, so resize_shank lost the rigid head (#271). A closed ring is already at the order.
+            mesh, fit = fit_section(mesh, rec, float(S.measure_id(mesh)), width=construction)
             rep.update(fit, parts=parts)
         out = mesh
         before = float(S.measure_id(mesh))
@@ -959,10 +991,61 @@ def step_repair_parts(mesh, floor):
     return out, rep
 
 
-def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
-    """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM."""
+INLAY_KEEP_OUT_MM = 0.6  # pavé stays this far outside an inlay stone's girdle (the bezel wall + a bead's room)
+
+
+def step_inlays(mesh, spec, photo, karat):
+    """The coloured stones and colour inlays of the photo (engine/inlays.py, #69): eyes, a cabochon nose, enamel,
+    onyx, lacquer. Tripo models each as metal; each is found in the photo, mapped onto the mesh by the
+    photo-matched pose and cut as its holder (bezel cup, shaped seat) or a keyed cell. The cut is kept only when
+    the piece stays one valid solid. Returns ((mesh, gems, inlay solids, keep-out [(point, radius)], photo-paved
+    points or None), report)."""
+    I = _need('inlays', '#69')
+    if spec is None or photo is None:
+        raise Skip('skipped: no reading or photo')
+    d = spec.to_dict()
+    if not I.stone_groups(d) and not I.inlay_materials(d):  # nothing to cut: the step has run, the piece passes on
+        return (mesh, [], [], [], None), {'verdict': 'n/a', 'reason': 'no coloured stone or inlay in the design'}
+    J = _need('judge', 'main')
+    rgb, alpha = J.load_rgb(str(photo))
+    k = int(karat.rstrip('k'))
+    split = I.run_copies(mesh, rgb, alpha, d, karat=k) if I.copies(d) >= 2 else None
+    pose = plan = None
+    if split is not None:
+        res = split[0]
+    else:
+        res, pose, _, plan = I.run(mesh, rgb, alpha, d, karat=k)
+    rep = {'stones': res.report.get('stones'), 'inlays': res.report.get('inlays'),
+           'missing': res.report.get('missing'), 'notes': res.report.get('notes'),
+           'chips_dropped': res.report.get('chips_dropped'), 'gems_added': len(res.stones)}
+    if not res.stones and not res.inlays:
+        rep['verdict'] = 'skip'
+        return (mesh, [], [], [], None), rep
+    rep['solid'] = solid_ok(res.mesh)
+    if not rep['solid']:  # never trade a closed solid for the holders: the piece goes on uncut
+        rep['verdict'] = 'fail'
+        return (mesh, [], [], [], None), rep
+    keep = [(np.asarray(g.position, float), max(g.size_mm) / 2 + INLAY_KEEP_OUT_MM) for g in res.stones]
+    keep += [(np.asarray(s.centroid, float), float(np.ptp(s.vertices, axis=0).max()) / 2 + INLAY_KEEP_OUT_MM)
+             for _, s, _ in res.inlays]
+    prefer = None
+    E = module('escalate')
+    if pose is not None and E is not None and any(E.covers_piece(g) for g in spec.stones):
+        # a covering pavé field: where the photo shows it, through the pose the holders were placed with (#136)
+        import pave_extent as PE
+        prefer = PE.paved_points(mesh, pose, PE.photo_pave_mask(rgb, pose.mask), getattr(plan, 'head_plane', None))
+        rep['photo_pave_points'] = len(prefer)
+    rep['verdict'] = 'pass'
+    return (res.mesh, list(res.stones), list(res.inlays), keep, prefer), rep
+
+
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_out=(), prefer=None):
+    """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM.
+    keep_out: [(point, radius)] the pavé leaves alone (the inlay holders); prefer: surface points the photo shows
+    paved (step_inlays), paved first."""
     E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
-    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
+    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
+                                          keep_out=keep_out, prefer=prefer)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
@@ -1041,9 +1124,9 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
                        'verdict': 'warn'})
 
 
-def step_export(job_dir, mesh, gems, meta):
+def step_export(job_dir, mesh, gems, meta, inlays=()):
     E = _need('export', 'main')
-    out = E.deliver(job_dir, mesh, gems, meta)
+    out = E.deliver(job_dir, mesh, gems, meta, inlays=inlays)
     return out, {k: [Path(p).name for p in v] if isinstance(v, list) else Path(v).name for k, v in out.items()}
 
 
@@ -1073,10 +1156,10 @@ def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats,
 
 
 def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
-                  regions, parts, pre=None, mask=None, ring_size=None):
+                  regions, parts, pre=None, mask=None, photo=None, ring_size=None):
     """Steps 6-9 for a ring: repair, the finger-hole frame at the ordered ID, symmetry, the exact shank, the stones
-    detected and seated, the open gallery and the escalation's rebuilt regions.
-    Returns (mesh, gems, stone_rows, seat_settings)."""
+    detected and seated, the open gallery, the photo's inlays and the escalation's rebuilt regions.
+    Returns (mesh, gems, stone_rows, inlay_solids, seat_settings)."""
     mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
                            else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
     mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, pre, mask,
@@ -1094,15 +1177,21 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
                                                                     cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                      required=False, module_name='seats') or mesh)
+    inlay_solids, keep_out, prefer = [], [], None
+    inl = steps.run('inlays', step_inlays, mesh, spec, photo, karat, required=False, module_name='inlays')
+    if inl is not None:
+        mesh, more, inlay_solids, keep_out, prefer = inl
+        gems = gems + more
+        keep('inlays', mesh)
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
-                            required=False, module_name='escalate')
+                            keep_out, prefer, required=False, module_name='escalate')
         if rebuilt is not None:
             mesh, more, whole = rebuilt
             gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
             seat_settings = [] if whole else seat_settings
             keep('regions', mesh)
-    return mesh, gems, stone_rows, seat_settings
+    return mesh, gems, stone_rows, inlay_solids, seat_settings
 
 
 def step_cast_part(mesh, spec, rec):
@@ -1241,15 +1330,15 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         report['order']['gold_colour'] = colour
         mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
                          module_name='tripo_generate')
-        gems, stone_rows, bought = [], [], []
+        gems, stone_rows, bought, inlay_solids = [], [], [], []
         if non_ring:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
                                                                               stone_type, cut_seats, karat, floor,
                                                                               ring_size, (pre, mask))
         else:
-            mesh, gems, stone_rows, seat_settings = ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                                  cut_seats, karat, floor, target_id, shank_mode,
-                                                                  regions, parts, pre, mask, ring_size)
+            mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
+                steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
+                regions, parts, pre, mask, photo, ring_size)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
@@ -1287,7 +1376,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         p1 = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {}).get('p1')
         if p1 is not None:
             meta['min_wall_mm'] = p1
-        files = steps.run('export', step_export, job_dir, mesh, gems, meta, module_name='export')
+        files = steps.run('export', step_export, job_dir, mesh, gems, meta, inlay_solids, module_name='export')
         steps.run('judge', step_judge, mesh, mask, required=False, module_name='judge')
         solid = solid_ok(mesh)
         report['output'] = {'solid': solid, 'volume_mm3': round(float(_manifold(mesh).volume()), 3) if solid else None,
