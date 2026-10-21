@@ -372,7 +372,9 @@ def brilliant_mesh(d: float) -> trimesh.Trimesh:
     S = pol(rs, a8, zt - 0.55 * crown)  # star-facet points (lower star tips)
     G = pol(r, a16, zg)  # upper girdle (16)
     Gl = pol(r, a16, -zg)  # lower girdle
-    P = pol(0.55 * r, a8 + np.pi / 8, -zg - 0.55 * pav)  # lower-girdle facet tips (main facets meet here)
+    # lower-girdle facet tips, on the pavilion cone (0.45 r at 0.55 of the depth): a fuller pavilion pokes through
+    # the 40.75° seat every seats.py cutter cuts, and a stone buried in its seat renders black (#194)
+    P = pol(0.45 * r, a8 + np.pi / 8, -zg - 0.55 * pav)
     culet = np.array([[0, 0, -zg - pav]])
     top = np.array([[0, 0, zt]])
     V = np.vstack([T, S, G, Gl, P, culet, top])
@@ -742,8 +744,11 @@ CATALOGUE_RIG = [
     {"name": "strip_right", "pos": (1.0, 0.35, 0.1), "size": (0.22, 1.5), "power": 0.9},
     {"name": "rim", "pos": (0.25, 0.55, -1.0), "size": (0.9, 0.45), "power": 0.6},
     {"name": "front_fill", "pos": (0.0, -0.15, 1.0), "size": (1.1, 0.35), "power": 0.18},
+    # the light tent around the lens: only the stones see it (scene.py add_card gem_only), so they return light
+    # like diamonds photographed through a white tent while the gold keeps its dark bands
+    {"name": "gem_tent", "pos": (0.0, 0.0, 1.08), "size": (1.8, 1.8), "card": True, "level": 1.4, "gem_only": True},
 ]
-CATALOGUE_WORLD = {"gradient": {"below": 0.015, "horizon": 0.035, "above": 0.08, "gem_white": 1.8}}
+CATALOGUE_WORLD = {"gradient": {"below": 0.02, "horizon": 0.08, "above": 0.40, "gem_white": 1.5}}
 CATALOGUE_POWER = 30.0
 
 
@@ -765,7 +770,8 @@ def rig_for(cam: Camera, rig=None, power_scale: float | None = None, size_scale:
         if L.get("card"):
             out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(), "card": True,
                         "size": [s * cam.distance for s in L["size"]], "power": 0.0,
-                        "level": L.get("level", CARD_LEVEL), "soft": list(L.get("soft", (0.0, 0.0)))})
+                        "level": L.get("level", CARD_LEVEL), "soft": list(L.get("soft", (0.0, 0.0))),
+                        "gem_only": bool(L.get("gem_only", False))})
             continue
         out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(),
                     "size": [s * size_scale * cam.distance for s in L["size"]],

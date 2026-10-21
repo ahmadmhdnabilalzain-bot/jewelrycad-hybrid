@@ -77,28 +77,35 @@ def metal_material(name: str, m: dict):
 
 
 def gem_material(name: str, g: dict):
-    """Dispersion approximation: one glass lobe per colour channel with that channel's IOR, summed
-    (R + G + B = white, so energy is kept). Colour by Beer–Lambert volume absorption."""
+    """A clear glass lobe at the D-line IOR carries most of the light (a clean, bright stone); the dispersion
+    ("fire") is a weaker set of lobes, one per colour channel at that channel's IOR (R + G + B = white, so energy
+    is kept). Fire-only lobes at full weight rendered as coloured sampling blotches after the denoiser (#194).
+    Colour by Beer–Lambert volume absorption."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt, N, L = _nodes(mat)
     out = N.new("ShaderNodeOutputMaterial")
-    prev = None
+    fire = float(g.get("fire", 0.25))
+    clear = N.new("ShaderNodeBsdfGlass")
+    clear.distribution = "MULTI_GGX"
+    clear.inputs["Roughness"].default_value = 0.0
+    clear.inputs["IOR"].default_value = g["ior"][1]
+    clear.inputs["Color"].default_value = (1 - fire, 1 - fire, 1 - fire, 1.0)
+    prev = clear.outputs["BSDF"]
     for ch, ior in enumerate(g["ior"]):
+        if fire <= 0:
+            break
         glass = N.new("ShaderNodeBsdfGlass")
         glass.distribution = "MULTI_GGX"
         col = [0.0, 0.0, 0.0, 1.0]
-        col[ch] = 1.0
+        col[ch] = fire
         glass.inputs["Color"].default_value = col
         glass.inputs["Roughness"].default_value = 0.0
         glass.inputs["IOR"].default_value = ior
-        if prev is None:
-            prev = glass.outputs["BSDF"]
-        else:
-            add = N.new("ShaderNodeAddShader")
-            L.new(prev, add.inputs[0])
-            L.new(glass.outputs["BSDF"], add.inputs[1])
-            prev = add.outputs["Shader"]
+        add = N.new("ShaderNodeAddShader")
+        L.new(prev, add.inputs[0])
+        L.new(glass.outputs["BSDF"], add.inputs[1])
+        prev = add.outputs["Shader"]
     L.new(prev, out.inputs["Surface"])
     if g.get("density", 0) > 0:
         absorb = N.new("ShaderNodeVolumeAbsorption")
@@ -141,7 +148,7 @@ def gradient_world(N, L, out, g: dict):
         gt = N.new("ShaderNodeMath")
         gt.operation = "GREATER_THAN"
         gt.inputs[1].default_value = 0.5
-        L.new(lp.outputs["Transmission Depth"], gt.inputs[0])
+        L.new(lp.outputs["Is Transmission Ray"], gt.inputs[0])
         mix = N.new("ShaderNodeMixShader")
         L.new(gt.outputs["Value"], mix.inputs["Fac"])
         L.new(bg.outputs["Background"], mix.inputs[1])
@@ -265,7 +272,7 @@ def dump_linear(exr: str, npy: str):
     Path(exr).unlink()
 
 
-def add_card(name: str, level: float, soft=(0.0, 0.0)):
+def add_card(name: str, level: float, soft=(0.0, 0.0), gem_only: bool = False):
     """A flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level` (dark flags and the
     bright camera card). `soft` (per local axis, a fraction of the half-size) fades the card out towards its
     edges, so a tessellated polished surface mirrors a soft band instead of a jagged hard edge (#162)."""
@@ -280,7 +287,17 @@ def add_card(name: str, level: float, soft=(0.0, 0.0)):
     em = N.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (1, 1, 1, 1)
     em.inputs["Strength"].default_value = level
-    if max(soft) > 0:
+    if gem_only:
+        # the jeweller's light tent around the camera: seen only by rays that leave a stone (light return of the
+        # gems), transparent to the metal's reflections, which keep the dark room
+        lp = N.new("ShaderNodeLightPath")
+        mix = N.new("ShaderNodeMixShader")
+        tr = N.new("ShaderNodeBsdfTransparent")
+        L.new(lp.outputs["Is Transmission Ray"], mix.inputs["Fac"])
+        L.new(tr.outputs["BSDF"], mix.inputs[1])
+        L.new(em.outputs["Emission"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    elif max(soft) > 0:
         # opacity = fx * fy, each falling from 1 to 0 over the outer `soft` of its half-axis (smoothstep)
         coord = N.new("ShaderNodeTexCoord")
         sep = N.new("ShaderNodeSeparateXYZ")
@@ -390,7 +407,8 @@ def main():
             ob = lights.get(lj["name"])
             if lj.get("card"):
                 if ob is None:
-                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0), lj.get("soft", (0.0, 0.0)))
+                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0), lj.get("soft", (0.0, 0.0)),
+                                                      lj.get("gem_only", False))
                 ob.matrix_world = (Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
                                    @ Matrix.Diagonal((lj["size"][0] / 2, lj["size"][1] / 2, 1, 1)))
                 continue
