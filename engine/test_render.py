@@ -159,6 +159,26 @@ for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family")
     assert 0 < R.METALS[k].get("sharpen", 0) <= 0.8, k
 for k in R.NEUTRAL_METALS:
     assert not R.METALS[k].get("sharpen"), k
+# hue of coloured gold (#162, exit rounds 7-9): greener mid-tones pulled to the alloy's hue, luma kept; highlights,
+# pixels already warm enough, stones and neutral metals untouched
+assert abs(R.alloy_hue((0.97, 0.81, 0.45)) - 41.54) < 0.01
+for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
+    assert 41 <= R.METALS[k]["keep_hue"] <= 44, k  # near the karats' own F0 hues, short of rose
+for k in R.NEUTRAL_METALS | {"gold_rose"}:
+    assert not R.METALS[k].get("keep_hue"), k
+_hp = np.ones((1, 5, 4))
+_hp[0, 0, :3] = (0.70, 0.6125, 0.35)  # olive mid-tone (value under HUE_RAMP[0]): hue 45 deg
+_hp[0, 1, :3] = (1.0, 0.97, 0.82)  # highlight core: value at HUE_RAMP[1]
+_hp[0, 2, :3] = (0.80, 0.60, 0.40)  # already warm: hue 30 deg
+_hp[0, 3, :3] = (0.80, 0.70, 0.40)  # olive, but a stone (outside the metal mask)
+_hp[0, 4] = (0.80, 0.70, 0.40, 0.0)  # background
+_hm = np.array([[True, True, True, False, True]])
+_hk = R.keep_hue(_hp, 42.0, _hm)
+assert R.keep_hue(_hp, None) is _hp
+_c0 = _hk[0, 0, :3]
+assert abs(R.alloy_hue(_c0) - 42.0) < 0.05 and abs(_c0 @ R.LUMA - _hp[0, 0, :3] @ R.LUMA) < 1e-9, _c0
+assert np.allclose(_hk[0, 1:], _hp[0, 1:]), "highlight, warm pixel, stone and background unchanged"
+
 
 # --- web contract names and the design gate (render_job's output) --------------------------------------
 with tempfile.TemporaryDirectory() as d:
