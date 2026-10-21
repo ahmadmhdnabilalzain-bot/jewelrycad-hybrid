@@ -158,7 +158,7 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
         raise NoRegion('no pavé region could be packed on this mesh')
     out, dropped = SP.apply(mesh, settings)
     cut = 0.0
-    if finger_id and any(r['cover'] for r in rows):
+    if finger_id and any(r.get('cover') for r in rows):   # a skipped region's row has no 'cover' (mermaid, #135)
         # a skin or bead on a tile near the bore can reach into the finger hole (CB02: ID 17.32 → 15.79 mm)
         out, cut = cut_finger(out, finger_id)
     return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped,
