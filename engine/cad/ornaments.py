@@ -1,0 +1,537 @@
+"""Ornaments library (FULL-CAD track E, issue #292; analysis/FULL_CAD.md): the decorative elements a designer adds
+from a Matrix Gold / Rhino library, built here as exact CadQuery (OCC) solids at the designers' gauges.
+
+Every builder is parametric and deterministic, takes mm, and returns a `Part` (role "ornament") whose `shape` is a
+closed, valid OCC solid; `meta` records the gauges used, where they come from and any spec-sheet note. Paths are
+3-D point lists (a ring's canonical frame or any other); a closed path is periodic (a bezel rim, a band edge).
+
+    wire(path, d)                          round wire swept along a path (the base of every other wire ornament)
+    rope(path, strand_d, strands=2)        twisted strands fused into a rope (sunflower rope, W2's shank)
+    twisted(path, side)                    a square wire twisted along the path (a cable twist)
+    wheat(path, grain_l)                   a wheat / foxtail ear: paired grains in a chevron along the path
+    milgrain(path, bead_d)                 even beads on an edge (bead < 0.4: a spec-sheet note, never geometry)
+    granules(points, d) / granule_pyramid  granulation (0.6 granules, the designers' cast size)
+    scroll(...) / s_scroll(...)            filigree C- and S-scrolls (log spirals, turns ≥ wire + 0.35 apart)
+    filigree_panel(outline, ...)           an outline frame filled with C-scrolls touching the frame
+    leaf(...) / petal(...) / flower(...)   lofted blades (cupped, curled, blunted tip, optional midrib); flowers
+    lattice_panel(outline, pattern, ...)   lattice / openwork wires clipped to an outline, in a frame
+    engrave(solid, curves, normal, ...)    a V graver cut along curves into a solid (no undercut)
+    textured_mesh(mesh, layers)            textures (hammered, florentine, …) on the tessellation: engine/texture.py
+
+Gauges (CONVENTIONS §3–§4, knowledge/expert/design_vocabulary/techniques.yaml; the designer floor wins, ledger #23):
+infill 0.25–0.30 → outline 0.6–0.65 → frame 1.2–1.7; milgrain modelled from 0.4 (cad default 0.5, pitch = bead);
+granules 0.6 at pitch 1.05 d; rope strands 0.5–0.8 at a helix pitch of 3–4 strand Ø, fused 0.10–0.15 d; webs between
+two cut or wire strokes ≥ 0.35; a pavé / blade skin ≥ 0.6, a blade tip blunted to 0.3 half-width.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import cadquery as cq
+import numpy as np
+import trimesh
+
+ENGINE = Path(__file__).resolve().parents[1]
+if str(ENGINE) not in sys.path:
+    sys.path.insert(0, str(ENGINE))
+
+try:  # track A's contract (engine/cad/types.py); until it lands, a compatible stand-in
+    from cad.types import Part  # type: ignore
+except Exception:  # pragma: no cover - replaced when track A lands
+    @dataclass
+    class Part:
+        name: str
+        role: str
+        shape: object
+        stones: list = field(default_factory=list)
+        meta: dict = field(default_factory=dict)
+
+# --- Gauges ----------------------------------------------------------------------------------------------------
+
+GAUGE = {
+    "floor": 0.25,          # filigree / lattice wire the designers ship (engine floor)
+    "infill": 0.28,         # CONVENTIONS §4 infill 0.25–0.30
+    "outline": 0.62,        # 0.60–0.65
+    "frame": 1.4,           # 1.2–1.7
+    "web": 0.35,            # metal between two strokes (engraving.relief_cast web_min)
+    "milgrain_model": 0.4,  # below: hand milgrain after casting, not geometry
+    "milgrain": 0.5,        # cad default bead
+    "granule": 0.6,         # designers cast 0.6 granules (sunflower)
+    "granule_pitch": 1.05,  # × d
+    "rope_strand": (0.5, 0.8),
+    "rope_pitch": (3.0, 4.0),   # × strand d
+    "rope_fuse": 0.12,          # × strand d (0.10–0.15)
+    "skin": 0.6,                # blade / pavé skin
+    "tip": 0.3,                 # blade tip half-width (a sharp point casts as a weak prong)
+    "engrave_depth": (0.15, 0.50),
+    "engrave_width": (0.25, 0.50),
+}
+SOURCE = "CONVENTIONS §3–§4; techniques.yaml milgrain / filigree / granulation / twisted_wire.rope"
+
+
+def _part(name: str, shape, **meta) -> Part:
+    p = Part(name=name, role="ornament", shape=shape)
+    try:
+        p.meta = dict(meta, source=meta.get("source", SOURCE))
+    except Exception:  # a frozen Part from track A: meta travels as an attribute
+        object.__setattr__(p, "meta", dict(meta))
+    return p
+
+
+# --- Path helpers ----------------------------------------------------------------------------------------------
+
+def _pts(path) -> np.ndarray:
+    P = np.asarray(path, float)
+    if P.ndim != 2 or P.shape[1] not in (2, 3) or len(P) < 2:
+        raise ValueError("a path is a list of ≥ 2 points (x, y[, z])")
+    return np.c_[P, np.zeros(len(P))] if P.shape[1] == 2 else P
+
+
+def resample(path, step: float, closed: bool = False) -> np.ndarray:
+    """Points `step` apart (arc length) along a polyline; a closed path wraps."""
+    P = _pts(path)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    L = np.r_[0, np.cumsum(seg)]
+    n = max(2, int(round(L[-1] / step)) + (0 if closed else 1))
+    s = np.linspace(0, L[-1], n, endpoint=not closed)
+    return np.stack([np.interp(s, L, P[:, k]) for k in range(3)], 1)
+
+
+def length(path, closed: bool = False) -> float:
+    P = _pts(path)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    return float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
+
+
+def frames(P: np.ndarray, closed: bool = False, up=None):
+    """Rotation-minimising frames (tangent T, normal N, binormal B) along points P (parallel transport); N starts
+    perpendicular to T, towards `up` when given."""
+    if closed:
+        T = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+    else:
+        T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    a = np.asarray(up, float) if up is not None else (np.array([0, 0, 1.0]) if abs(T[0, 2]) < 0.9 else
+                                                       np.array([1.0, 0, 0]))
+    N = np.zeros_like(P)
+    n = a - (a @ T[0]) * T[0]
+    N[0] = n / np.linalg.norm(n)
+    for i in range(1, len(P)):
+        v = N[i - 1] - (N[i - 1] @ T[i]) * T[i]
+        N[i] = v / np.linalg.norm(v)
+    B = np.cross(T, N)
+    return T, N, B
+
+
+def _vec(p) -> cq.Vector:
+    return cq.Vector(float(p[0]), float(p[1]), float(p[2]))
+
+
+def _spline(P: np.ndarray, closed: bool) -> cq.Wire:
+    return cq.Wire.assembleEdges([cq.Edge.makeSpline([_vec(p) for p in P], periodic=closed)])
+
+
+def _union(shapes):
+    shapes = [s for s in shapes if s is not None]
+    if not shapes:
+        raise ValueError("nothing to union")
+    out = shapes[0]
+    if len(shapes) > 1:
+        out = out.fuse(*shapes[1:], glue=False).clean()
+    return out
+
+
+def _solid(shape):
+    """The one solid of a shape (a compound of one solid is unwrapped)."""
+    if isinstance(shape, cq.Workplane):
+        shape = shape.val()
+    solids = shape.Solids()
+    if len(solids) == 1:
+        return solids[0]
+    return shape
+
+
+# --- Wires -----------------------------------------------------------------------------------------------------
+
+def wire(path, d: float, closed: bool = False, step: float | None = None, name: str = "wire") -> Part:
+    """Round wire of diameter `d` swept along a path (a smooth spline through the points)."""
+    if d < GAUGE["floor"] - 1e-9:
+        raise ValueError(f"wire Ø{d} is under the designers' floor {GAUGE['floor']}")
+    P = resample(path, step or max(d, 0.2), closed)
+    spine = _spline(P, closed)
+    prof = cq.Wire.makeCircle(d / 2, spine.positionAt(0), spine.tangentAt(0))
+    s = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
+    if not closed:  # round ends, as a cut wire is finished
+        s = _union([s, cq.Solid.makeSphere(d / 2, _vec(P[0])), cq.Solid.makeSphere(d / 2, _vec(P[-1]))])
+    return _part(name, _solid(s), d=d, length_mm=round(length(path, closed), 3), closed=closed)
+
+
+def _helix_strands(P: np.ndarray, closed: bool, rho: float, pitch: float, strands: int, up=None):
+    T, N, B = frames(P, closed, up)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    if closed:  # a whole number of twists round a closed path, so the strands meet themselves
+        L = s[-1] + np.linalg.norm(P[0] - P[-1])
+        pitch = L / max(1, round(L / pitch))
+    out = []
+    for k in range(strands):
+        a = 2 * math.pi * (s / pitch + k / strands)
+        out.append(P + rho * (np.cos(a)[:, None] * N + np.sin(a)[:, None] * B))
+    return out, pitch
+
+
+def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = None, closed: bool = False,
+         up=None, name: str = "rope") -> Part:
+    """Strands of Ø`strand_d` twisted round the path at a helix pitch of 3.5 strand Ø (3–4), each strand sunk
+    0.12 strand Ø into its neighbour so the rope casts as one wire (techniques.yaml twisted_wire.rope)."""
+    lo, hi = GAUGE["rope_strand"]
+    if strand_d < GAUGE["floor"]:
+        raise ValueError(f"rope strand Ø{strand_d} under the floor {GAUGE['floor']}")
+    pitch = pitch or 3.5 * strand_d
+    fuse = GAUGE["rope_fuse"] * strand_d
+    rho = (strand_d - fuse) / (2 * math.sin(math.pi / strands)) if strands > 2 else (strand_d - fuse) / 2
+    P = resample(path, min(pitch / 12, 0.15), closed)
+    lines, pitch = _helix_strands(P, closed, rho, pitch, strands, up)
+    parts = [wire(q, strand_d, closed=closed, step=min(pitch / 12, 0.15)).shape for q in lines]
+    core = wire(P, max(GAUGE["floor"], 2 * rho - 0.1 * strand_d), closed=closed).shape if strands > 2 else None
+    shape = _solid(_union(parts + ([core] if core is not None else [])))
+    return _part(name, shape, strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
+                 overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi)
+
+
+def _square(c, n1, n2, a: float, ang: float) -> cq.Wire:
+    ca, sa = math.cos(ang), math.sin(ang)
+    u, v = ca * n1 + sa * n2, -sa * n1 + ca * n2
+    h = a / 2
+    corners = [c + h * (su * u + sv * v) for su, sv in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    return cq.Wire.makePolygon([_vec(p) for p in corners], close=True)
+
+
+def twisted(path, side: float = 0.6, pitch: float | None = None, closed: bool = False, up=None,
+            name: str = "twisted") -> Part:
+    """A square wire `side` wide twisted along the path, one turn every `pitch` (default 4 × side): the edges
+    run as four helices, a cable twist (lofted through square sections, exact)."""
+    if side < GAUGE["floor"]:
+        raise ValueError(f"twisted wire {side} under the floor {GAUGE['floor']}")
+    pitch = pitch or 4.0 * side
+    P = resample(path, pitch / 8, closed)
+    T, N, B = frames(P, closed, up)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    if closed:
+        L = s[-1] + np.linalg.norm(P[0] - P[-1])
+        pitch = L / max(1, round(4 * L / pitch)) * 4    # a whole number of quarter turns: the square meets itself
+    secs = [_square(P[i], N[i], B[i], side, 2 * math.pi * s[i] / pitch) for i in range(len(P))]
+    if closed:
+        secs.append(secs[0])
+    shape = cq.Solid.makeLoft(secs, ruled=False)
+    return _part(name, _solid(shape), side=side, pitch_mm=round(pitch, 4))
+
+
+def _grain(c, axis, l: float, w: float):
+    """An ellipsoidal grain l long, w wide, along `axis`, centred at c (a revolved ellipse: exact)."""
+    e = cq.Workplane("XZ").ellipse(w / 2, l / 2).revolve(360, (0, 0, 0), (0, 1, 0)).val()   # around +Z, l along Z
+    z = np.array([0, 0, 1.0])
+    a = np.asarray(axis, float) / np.linalg.norm(axis)
+    v = np.cross(z, a)
+    ang = math.degrees(math.atan2(np.linalg.norm(v), z @ a))
+    if np.linalg.norm(v) > 1e-9:
+        e = e.rotate(cq.Vector(0, 0, 0), _vec(v), ang)
+    elif z @ a < 0:
+        e = e.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+    return e.translate(_vec(c))
+
+
+def wheat(path, grain_l: float = 1.2, grain_w: float = 0.55, angle_deg: float = 35.0, closed: bool = False,
+          up=None, name: str = "wheat") -> Part:
+    """A wheat ear: grains `grain_l` × `grain_w` in pairs either side of the path, leaning `angle_deg` forward,
+    every 0.55 grain_l, on a core wire, so it reads as a foxtail / wheat braid and casts as one piece."""
+    if grain_w < 2 * GAUGE["floor"]:
+        raise ValueError("a wheat grain under 0.5 mm wide does not cast as a grain")
+    step = 0.55 * grain_l
+    P = resample(path, step, closed)
+    T, N, B = frames(P, closed, up)
+    a = math.radians(angle_deg)
+    off = 0.3 * grain_w
+    grains = []
+    for i in range(len(P)):
+        for sgn in (1, -1):
+            ax = math.cos(a) * T[i] + sgn * math.sin(a) * B[i]
+            grains.append(_grain(P[i] + sgn * off * B[i] + 0.15 * grain_w * N[i] + 0.35 * grain_l * ax, ax,
+                                 grain_l, grain_w))
+    core = wire(P, max(GAUGE["floor"], 0.6 * grain_w), closed=closed).shape
+    shape = _solid(_union([core] + grains))
+    return _part(name, shape, grain_l=grain_l, grain_w=grain_w, angle_deg=angle_deg, grains=len(grains))
+
+
+# --- Beads -----------------------------------------------------------------------------------------------------
+
+def milgrain(path, bead_d: float = GAUGE["milgrain"], closed: bool = True, pitch: float | None = None,
+             sink: float = 0.3, normal=None, name: str = "milgrain") -> Part:
+    """Even beads Ø`bead_d` along an edge, one every `pitch` (default = bead: touching), each sunk `sink` × bead
+    into the edge it sits on (along -`normal`, per point or one vector). Under 0.4 the beads are never modelled:
+    the Part has no shape and its note goes on the spec sheet ('hand milgrain after casting')."""
+    if bead_d < GAUGE["milgrain_model"]:
+        return _part(name, None, bead_d=bead_d,
+                     note=f"hand milgrain Ø{bead_d:.2f} after casting (under {GAUGE['milgrain_model']} it is not modelled)")
+    pitch = pitch or bead_d
+    L = length(path, closed)
+    n = max(2, int(round(L / pitch)) if closed else int(L // pitch) + 1)
+    P = resample(path, L / n if closed else pitch, closed)[: n if closed else None]
+    nv = np.zeros_like(P) if normal is None else np.broadcast_to(np.asarray(normal, float), P.shape)
+    C = P - sink * bead_d * nv
+    beads = [cq.Solid.makeSphere(bead_d / 2, _vec(c), angleDegrees1=-90, angleDegrees2=90) for c in C]
+    used = L / n if closed else pitch
+    return _part(name, _union(beads), bead_d=bead_d, pitch_mm=round(used, 4), beads=len(beads),
+                 pitch_cv=0.0)
+
+
+def granules(points, d: float = GAUGE["granule"], name: str = "granules") -> Part:
+    """Granulation: spheres Ø`d` at the given points (a cast granule under 0.4 does not form)."""
+    if d < GAUGE["milgrain_model"]:
+        raise ValueError(f"granule Ø{d}: fused granulation under 0.4 is not castable")
+    pts = _pts(points)
+    return _part(name, _union([cq.Solid.makeSphere(d / 2, _vec(p)) for p in pts]), d=d, granules=len(pts))
+
+
+def granule_pyramid(rows: int = 4, d: float = GAUGE["granule"], centre=(0, 0, 0), name: str = "granule_pyramid") -> Part:
+    """The Etruscan triangle: `rows` rows of granules, each row one fewer, packed at 1.05 d."""
+    p = GAUGE["granule_pitch"] * d
+    pts = []
+    for r in range(rows):
+        k = rows - r
+        y = r * p * math.sqrt(3) / 2
+        for i in range(k):
+            pts.append((centre[0] + (i - (k - 1) / 2) * p, centre[1] + y, centre[2]))
+    return granules(pts, d, name)
+
+
+# --- Filigree --------------------------------------------------------------------------------------------------
+
+def scroll_curve(r0: float, wire_d: float, turns: float = 1.25, step: float = 0.05, web: float = GAUGE["web"]):
+    """A C-scroll centreline (log spiral from radius r0 inwards) in the XY plane, turns spaced wire_d + web apart,
+    stopping before the eye closes. Returns (points, info)."""
+    sep = wire_d + web
+    if r0 < 1.2 * sep:
+        raise ValueError(f"a scroll of radius {r0} cannot keep {web} webs between {wire_d} turns")
+    b = -math.log(1 - sep / r0) / (2 * math.pi)
+    phi = np.arange(0, turns * 2 * math.pi, step / r0)
+    r = r0 * np.exp(-b * phi)
+    keep = r >= 0.5 * sep + wire_d / 2
+    phi, r = phi[keep], r[keep]
+    P = np.stack([r * np.cos(phi), r * np.sin(phi), np.zeros_like(r)], 1)
+    return P, {"r0": r0, "turn_sep_mm": round(sep, 3), "turns": round(float(phi[-1] / (2 * math.pi)), 3)}
+
+
+def scroll(r0: float = 1.6, wire_d: float = GAUGE["infill"], turns: float = 1.25, flat: bool = False,
+           name: str = "scroll") -> Part:
+    """A filigree C-scroll of Ø`wire_d` wire (round, or `flat`: 1 × 2 aspect, the flattened filigree wire)."""
+    P, info = scroll_curve(r0, wire_d, turns)
+    if not flat:
+        part = wire(P, wire_d, step=0.08, name=name)
+    else:
+        spine = _spline(resample(P, 0.08), False)
+        t0, p0 = spine.tangentAt(0), spine.positionAt(0)
+        w, h = 2 * wire_d, wire_d
+        pl = cq.Plane(origin=p0, xDir=cq.Vector(0, 0, 1).cross(t0), normal=t0)
+        prof = cq.Workplane(pl).rect(h, w).wires().val()
+        s = cq.Solid.sweep(prof, [], spine, makeSolid=True, mode=cq.Vector(0, 0, 1))
+        part = _part(name, _solid(s))
+    part.meta.update(info, wire_d=wire_d, flat=flat)
+    return part
+
+
+def s_scroll(r0: float = 1.4, wire_d: float = GAUGE["infill"], turns: float = 1.1, name: str = "s_scroll") -> Part:
+    """Two opposed C-scrolls joined by an S stroke (the classic filigree S)."""
+    P, info = scroll_curve(r0, wire_d, turns)
+    A = P[::-1] + [r0, 0, 0]                       # the first curl, ending at its outer start
+    Bq = -P + [-r0, 0, 0]                          # the second, point-symmetric
+    S = np.vstack([A, Bq[1:]])
+    part = wire(S, wire_d, step=0.08, name=name)
+    part.meta.update(info, wire_d=wire_d)
+    return part
+
+
+def filigree_panel(outline, frame_d: float = GAUGE["outline"], infill_d: float = GAUGE["infill"],
+                   scroll_r: float | None = None, name: str = "filigree_panel") -> Part:
+    """An outline frame (Ø`frame_d`, closed, in the XY plane) filled with C-scrolls: as many as fit on a hex
+    packing, each turned to touch its neighbours / the frame so the panel casts as one piece."""
+    from shapely.geometry import Point, Polygon
+    O = _pts(outline)[:, :2]
+    poly = Polygon(O)
+    inner = poly.buffer(-(frame_d / 2 + infill_d / 2))
+    if inner.is_empty:
+        raise ValueError("the outline is too small for a frame and infill")
+    r0 = scroll_r or max(1.0, min(2.0, 0.22 * math.sqrt(inner.area)))
+    pitch = 2 * r0
+    minx, miny, maxx, maxy = inner.bounds
+    shapes = [wire(np.c_[O, np.zeros(len(O))], frame_d, closed=True, name="frame").shape]
+    placed = 0
+    for j, y in enumerate(np.arange(miny + r0, maxy, pitch * math.sqrt(3) / 2)):
+        for x in np.arange(minx + r0 + (r0 if j % 2 else 0), maxx, pitch):
+            c = Point(x, y)
+            if not inner.buffer(-r0 + infill_d).contains(c):
+                continue
+            P, _ = scroll_curve(r0 + infill_d / 2, infill_d)       # the outer turn reaches its neighbours
+            ang = (placed * 2.399963) % (2 * math.pi)               # golden-angle turns: no visible repeat
+            R = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
+            shapes.append(wire(P @ R.T + [x, y, 0], infill_d, step=0.08).shape)
+            placed += 1
+    return _part(name, _union(shapes), frame_d=frame_d, infill_d=infill_d, scrolls=placed, scroll_r=round(r0, 3))
+
+
+# --- Blades: leaves, petals, flowers -----------------------------------------------------------------------------
+
+def blade_outline(x: np.ndarray, width: float, p: float = 0.75) -> np.ndarray:
+    """Half-width of a leaf / petal at stations x ∈ [0, 1] (petals.outline's vesica with fuller shoulders), never
+    under the blunted tip."""
+    w = 0.5 * width * np.sin(np.pi * np.clip(x, 0, 1)) ** p
+    return np.maximum(w, GAUGE["tip"] * (x > 0.5) + 0.0)
+
+
+def leaf(length_mm: float = 6.0, width: float = 3.0, thickness: float = GAUGE["skin"], cup: float = 0.35,
+         curl: float = 0.5, midrib: bool = True, sections: int = 14, name: str = "leaf") -> Part:
+    """A blade along +X from the origin: cupped across (`cup` mm at the edges), curling up `curl` mm toward the
+    tip, `thickness` ≥ the 0.6 skin, the tip blunted to 0.3 half-width; with a raised midrib (outline-gauge wire
+    half sunk) when `midrib`. Lofted through cross-sections: exact and smooth."""
+    if thickness < GAUGE["skin"] - 1e-9:
+        raise ValueError(f"a blade under the {GAUGE['skin']} skin does not fill")
+    xs = np.linspace(0.04, 0.98, sections)
+    secs = []
+    for x in xs:
+        hw = max(float(blade_outline(np.array([x]), width)[0]), GAUGE["tip"])
+        y = np.linspace(-hw, hw, 13)
+        z = cup * (y / hw) ** 2 + curl * x ** 2
+        top = np.c_[np.full_like(y, x * length_mm), y, z + thickness / 2]
+        bot = np.c_[np.full_like(y, x * length_mm), y[::-1], z[::-1] - thickness / 2]
+        secs.append(cq.Wire.makePolygon([_vec(p) for p in np.vstack([top, bot])], close=True))
+    shape = cq.Solid.makeLoft(secs, ruled=False)
+    parts = [shape]
+    if midrib:
+        xm = np.linspace(0.06, 0.9, 20)
+        rib = np.c_[xm * length_mm, np.zeros_like(xm), curl * xm ** 2 + thickness / 2]
+        parts.append(wire(rib, GAUGE["outline"] * 0.6 if thickness < 1 else GAUGE["outline"]).shape)
+    return _part(name, _solid(_union(parts)), length_mm=length_mm, width=width, thickness=thickness, cup=cup,
+                 curl=curl, midrib=midrib)
+
+
+def petal(length_mm: float = 4.0, width: float = 2.6, thickness: float = GAUGE["skin"], cup: float = 0.5,
+          curl: float = 0.6, name: str = "petal") -> Part:
+    """A petal: a fuller, more cupped blade without a midrib."""
+    return leaf(length_mm, width, thickness, cup, curl, midrib=False, name=name)
+
+
+def flower(n_petals: int = 5, petal_l: float = 4.0, petal_w: float = 2.6, tilt_deg: float = 20.0,
+           hub_d: float = 2.0, centre_bead: bool = True, layers: int = 1, name: str = "flower") -> Part:
+    """A flower: `n_petals` petals round +Z on a hub, tilted up `tilt_deg`, in `layers` staggered rings (each
+    inner ring shorter and steeper, ≥ 0.3 apart), with a domed centre bead (or a seat for a stone: centre_bead
+    False leaves the hub flat for track B's head)."""
+    shapes = [cq.Solid.makeCylinder(hub_d / 2, 0.8, cq.Vector(0, 0, -0.4))]
+    for L in range(layers):
+        k = 1 - 0.25 * L
+        pt = petal(petal_l * k, petal_w * k).shape
+        for i in range(n_petals):
+            ang = 360.0 * (i + 0.5 * L) / n_petals
+            s = pt.translate(cq.Vector(hub_d / 2 - 0.4, 0, 0.3 * L))
+            s = s.rotate(cq.Vector(hub_d / 2 - 0.4, 0, 0.3 * L), cq.Vector(hub_d / 2 - 0.4, 1, 0.3 * L),
+                         -(tilt_deg + 15 * L))
+            shapes.append(s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), ang))
+    if centre_bead:
+        shapes.append(cq.Solid.makeSphere(0.45 * hub_d, cq.Vector(0, 0, 0.35 * hub_d), angleDegrees1=0,
+                                          angleDegrees2=90))
+    return _part(name, _solid(_union(shapes)), petals=n_petals, layers=layers, petal_l=petal_l, petal_w=petal_w,
+                 hub_d=hub_d)
+
+
+# --- Lattice ---------------------------------------------------------------------------------------------------
+
+def lattice_panel(outline, pattern: str = "diamond", cell: float = 2.0, wire_d: float = GAUGE["infill"],
+                  frame_d: float = GAUGE["outline"], name: str = "lattice_panel") -> Part:
+    """Openwork: lattice.PATTERNS curves (diamond, grid, hex, flower_of_life, scales, hatch) of Ø`wire_d` clipped
+    to a closed XY outline, in an outline-gauge frame; every opening ≥ 0.5 (castability.hole_min)."""
+    import lattice as LT
+    from shapely.geometry import LineString, Polygon
+    O = _pts(outline)[:, :2]
+    poly = Polygon(O)
+    lo, hi = np.array(poly.bounds[:2]), np.array(poly.bounds[2:])
+    if cell - wire_d < 0.5:
+        raise ValueError("lattice openings under 0.5 mm do not cast open")
+    curves, _ = LT.PATTERNS[pattern](lo, hi, cell)
+    clip = poly.buffer(-frame_d / 2)
+    shapes = [wire(np.c_[O, np.zeros(len(O))], frame_d, closed=True, name="frame").shape]
+    n = 0
+    for q in curves:
+        seg = LineString(np.asarray(q)[:, :2]).intersection(clip)
+        geoms = getattr(seg, "geoms", [seg])
+        for g in geoms:
+            if g.is_empty or g.length < 2 * wire_d:
+                continue
+            c = np.asarray(g.coords)
+            # run each wire into the frame so it is joined (half the frame Ø past the clip line)
+            d0 = c[0] - c[1]
+            d1 = c[-1] - c[-2]
+            c = np.vstack([c[0] + frame_d / 2 * d0 / np.linalg.norm(d0), c, c[-1] + frame_d / 2 * d1 / np.linalg.norm(d1)])
+            shapes.append(wire(np.c_[c, np.zeros(len(c))], wire_d, step=0.2).shape)
+            n += 1
+    return _part(name, _union(shapes), pattern=pattern, cell=cell, wire_d=wire_d, frame_d=frame_d, wires=n)
+
+
+# --- Engraving -------------------------------------------------------------------------------------------------
+
+def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float = 0.25, clear: float = 0.5,
+            name: str = "engraved"):
+    """Cut V grooves (a graver's section: `width` at the surface, `depth` deep, aspect ≤ 1) along curves lying on
+    a face whose outward normal is `normal`; the cutter rises `clear` above the curve so it clears the surface.
+    Returns a Part with the cut solid."""
+    w0, w1 = GAUGE["engrave_width"]
+    d0, d1 = GAUGE["engrave_depth"]
+    width = float(np.clip(width, w0, w1))
+    depth = float(np.clip(depth, d0, min(d1, width)))
+    n = np.asarray(normal, float) / np.linalg.norm(normal)
+    if isinstance(solid, Part):
+        solid = solid.shape
+    out = solid
+    cutters = 0
+    for c in curves:
+        P = resample(c, 0.1)
+        spine = _spline(P, False)
+        t = np.asarray(spine.tangentAt(0).toTuple())
+        b = np.cross(t, n)
+        b /= np.linalg.norm(b)
+        p0 = np.asarray(spine.positionAt(0).toTuple())
+        # the V's flanks pass through (±width/2, 0): extend them to the clearance height
+        k = (depth + clear) / depth
+        tri = [p0 - depth * n, p0 - depth * n + k * (b * width / 2 + depth * n),
+               p0 - depth * n + k * (-b * width / 2 + depth * n)]
+        prof = cq.Wire.makePolygon([_vec(p) for p in tri], close=True)
+        cut = cq.Solid.sweep(prof, [], spine, makeSolid=True, mode=_vec(n))
+        out = out.cut(cut)
+        cutters += 1
+    return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters)
+
+
+# --- Textures (on the tessellation) -------------------------------------------------------------------------------
+
+def to_mesh(shape, chord: float = 0.005, angle_deg: float = 5.0) -> trimesh.Trimesh:
+    """A closed triangle mesh of an OCC shape at the export chord (FULL_CAD: chord ≤ 0.005 mm)."""
+    if isinstance(shape, Part):
+        shape = shape.shape
+    v, f = shape.tessellate(chord, math.radians(angle_deg))
+    m = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(f), process=True)
+    if m.volume < 0:
+        m.invert()
+    return m
+
+
+def textured_mesh(mesh, layers, ring: bool = True, **kw):
+    """Textures (hammered, florentine, rigato, bark, diamond-cut, scale, fur; engraving grooves and scrolls) are a
+    surface layer on the exact form: engine/texture.py on its tessellation (castable, bore exact). Returns
+    (mesh, report)."""
+    import texture as TX
+    if not isinstance(mesh, trimesh.Trimesh):
+        mesh = to_mesh(mesh)
+    return TX.apply_layers(mesh, layers, ring=ring, **kw)
