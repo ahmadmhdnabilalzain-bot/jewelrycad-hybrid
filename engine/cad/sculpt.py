@@ -295,7 +295,8 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         T = Sy._frame(plane)
         m.apply_transform(T)
     pitch = _pitch_for(m, pitch)
-    sdf, origin = Sy._sdf(m, pitch, pad=max(3, int(math.ceil(gap / pitch)) + 3))
+    g_max = max([gap] + [g for _, g in close])
+    sdf, origin = Sy._sdf(m, pitch, pad=max(3, int(math.ceil(g_max / pitch)) + 3))
     if plane is not None:
         sdf = 0.5 * (sdf + sdf[::-1])
     closed_n = 0
