@@ -767,7 +767,10 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
         mesh = _trimesh(man)
         rep = {'mode': 'resize', 'parts': parts}
         if mode == 'fit' and rec is not None and rec.shank:
-            mesh, fit = fit_section(mesh, rec, target_id, width=construction)
+            # from the mesh's own bore, not the order: an open/split ring arrives at shank.nominal_scale_id, below
+            # the order above US 6.5, and measured from target/2 its band was never fitted and its shoulders were
+            # compressed as band, so resize_shank lost the rigid head (#271). A closed ring is already at the order.
+            mesh, fit = fit_section(mesh, rec, float(S.measure_id(mesh)), width=construction)
             rep.update(fit, parts=parts)
         out = mesh
         before = float(S.measure_id(mesh))
