@@ -1,0 +1,85 @@
+"""Self-check for engine/inlays.py on a photo of a pair (issue #193 part 2, CB17 panther earrings).
+
+The figurative dome of test_inlays.py (two cabochon eye lumps, raised black stripes) and its mirror image stand side
+by side as two separate bodies, and one synthetic photo shows both, eyes green and stripes black. One pose cannot
+fit two pieces; `run_copies` must split the photo and the mesh into the two copies, give each body its own photo
+object and pose, and find both eyes and the stripe cells on EACH copy:
+- each copy's two seats within 0.3 mm of its planted eyes
+- black cells on both copies
+- the reading's counts shared out per copy (the photo's 6 drops are 3 per earring), a face keeps its 2 eyes
+- a single body, or a photo with one object, is not split (None: the caller runs on the whole)
+Run: uv run python engine/test_inlays_pair.py"""
+import numpy as np
+import trimesh
+
+import inlays
+import judge as J
+import photo_map
+from test_inlays import SPEC, build_piece, synthetic_photo
+
+GAP = 30.0  # mm between the two copies' centres along x (the dome is 25 mm across)
+
+
+def pair():
+    one, eyes = build_piece()
+    M = np.diag([-1.0, 1.0, 1.0, 1.0])  # the partner is the mirror image, as a pair of earrings is
+    M[0, 3] = GAP
+    two = one.copy()
+    two.apply_transform(M)
+    two.fix_normals()
+    eyes2 = (np.c_[eyes, np.ones(len(eyes))] @ M.T)[:, :3]
+    return trimesh.util.concatenate([one, two]), [eyes, eyes2]
+
+
+def main():
+    # the reading's counts are for the photo; a face has two eyes whatever the count of copies
+    spec = {**SPEC, "view": {"angle": "three_quarter", "copies": 2}, "stones": SPEC["stones"] + [
+        {"role": "accent", "shape": "pear", "count": 6, "setting": "bezel", "colour": "black"},
+        {"role": "accent", "shape": "baguette", "count": 6, "setting": "bezel", "colour": "black",
+         "setting_detail": "onyx / red lacquer bars"}]}
+    one = inlays.per_copy(spec, 2)
+    assert [g["count"] for g in one["stones"]] == [2, 3, 3] and one["view"]["copies"] == 1
+    # links of two materials (onyx and red lacquer bars): the red is lacquer, not left for a stone or skipped
+    assert inlays.inlay_materials({**spec, "techniques": ["relief.figurative"]}) == {"black": "onyx", "red": "lacquer"}
+    assert inlays.inlay_materials(SPEC) == {"black": "enamel", "blue": "enamel", "green": "enamel", "red": "enamel",
+                                            "pink": "enamel", "purple": "enamel"}  # unchanged without the detail
+
+    mesh, eyes = pair()
+    assert len(mesh.split(only_watertight=False)) == 2
+    rgb = synthetic_photo(mesh, np.vstack(eyes), view=(15.0, 30.0, 10.0), size=900)
+    mask = photo_map.photo_mask(rgb, None)
+    split = inlays.split_copies(mesh, mask, 2)
+    assert split is not None and len(split[0]) == 2 and len(split[1]) == 2
+
+    # not split: one body (a pair cast as one piece), or a photo where the copies touch
+    single, _ = build_piece()
+    assert inlays.split_copies(single, mask, 2) is None
+    assert inlays.split_copies(mesh, np.ones_like(mask), 2) is None
+    assert inlays.run_copies(single, rgb, None, {**SPEC, "view": {"copies": 1}}) is None
+
+    pair_spec = {**SPEC, "view": {"angle": "three_quarter", "copies": 2}}
+    res, records = inlays.run_copies(mesh, rgb, None, pair_spec, karat=18)
+    for k, (pose, regions, plan) in enumerate(records):
+        print(f"copy {k + 1}: pose {pose.view} photo IoU {pose.photo_iou}; "
+              f"regions {[(r.kind, r.colour, int(r.area_px)) for r in regions]}")
+        assert pose.photo_iou >= 0.8, pose.photo_iou  # each copy's own pose fits its own photo object
+        cs = np.array([s.centre for s in plan.stones])
+        assert len(cs) == 2, len(cs)
+        # each body's stones are its own planted eyes (the photo objects were matched to the right bodies)
+        errs = [min(np.linalg.norm(cs - e, axis=1)) for e in eyes[k]] if \
+            np.linalg.norm(cs.mean(0) - eyes[k].mean(0)) < GAP / 2 else \
+            [min(np.linalg.norm(cs - e, axis=1)) for e in eyes[1 - k]]
+        print(f"  eye seat errors {np.round(errs, 3)} mm")
+        assert max(errs) <= 0.3, errs
+        assert plan.inlays, "stripe cells on every copy"
+    assert len(res.stones) == 4 and len(res.report["copies"]) == 2
+    assert {s["copy"] for s in res.report["stones"]} == {1, 2}
+    assert res.report["inlays"]["enamel"]["cells"] >= 2
+    assert all(c["inlays"] for c in res.report["copies"])
+    parts = res.mesh.split(only_watertight=False)
+    assert len(parts) == 2 and all(p.is_watertight for p in parts), [p.is_watertight for p in parts]
+    print("test_inlays_pair: all checks passed")
+
+
+if __name__ == "__main__":
+    main()

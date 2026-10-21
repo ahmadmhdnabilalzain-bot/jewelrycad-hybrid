@@ -384,6 +384,11 @@ def inlay_materials(spec: dict) -> dict[str, str]:
         col = (g.get("colour") or "").lower()
         if g.get("shape") in ("baguette", "mixed") and col == "black":
             mats["black"] = "onyx"
+            # links of two materials ("onyx / red lacquer bars", CB17): the other colour named with lacquer
+            detail = (g.get("setting_detail") or "").lower()
+            for c in ("red", "blue", "green", "pink", "purple"):
+                if "lacquer" in detail and c in detail:
+                    mats.setdefault(c, "lacquer")
     if any(t in tech for t in ("lacquer", "enamel.cold", "lacquer.inlay")):
         mats.setdefault("black", "lacquer")
     return mats
@@ -1540,3 +1545,108 @@ def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 
     regions = detect(rgb, pose.mask, spec)
     plan = place(mesh, pose, regions, spec, mirror_plane, rgb)
     return build(mesh, plan, karat), pose, regions, plan
+
+
+# --- several copies in one photo (CB17: a pair of earrings, fused into one object for the pose) ----------------
+COPY_MIN = 0.25  # a photo object or mesh body ≥ 25 % of the largest is a copy; smaller ones are specks or loose links
+COPY_IOU_TIE = 0.03  # per copy: assignments this close in outline IoU are told apart by interior edges (fit_pose's 0.03)
+
+
+def copies(spec: dict) -> int:
+    return max(1, int((spec.get("view") or {}).get("copies") or 1))
+
+
+def per_copy(spec: dict, n: int) -> dict:
+    """The DesignSpec of one of n copies: the reading counts what the photo shows (a pair's 6 drops = 3 each), so
+    group counts are shared out; a face still has two eyes (the reading's eye pair is the eye each head shows)."""
+    out = {**spec, "view": {**(spec.get("view") or {}), "copies": 1}, "stones": []}
+    for g in spec.get("stones") or []:
+        g = dict(g)
+        if g.get("role") != "eye" and g.get("count"):
+            g["count"] = max(1, math.ceil(int(g["count"]) / n))
+        out["stones"].append(g)
+    return out
+
+
+def split_copies(mesh: trimesh.Trimesh, mask: np.ndarray, n: int):
+    """The photo's n objects and the mesh's n bodies, or None when either is not n separate pieces (one cast piece,
+    a pair touching in the photo). A body under COPY_MIN of the largest joins the nearest copy."""
+    lab, k = ndimage.label(mask)
+    if k < n:
+        return None
+    sizes = ndimage.sum(mask, lab, range(1, k + 1))
+    big = [i + 1 for i in np.argsort(-sizes) if sizes[i] >= COPY_MIN * sizes.max()]
+    if len(big) != n:
+        return None
+    masks = [lab == i for i in big]
+    bodies = mesh.split(only_watertight=False)
+    vol = np.array([abs(float(b.volume)) if b.is_watertight else float(b.area) for b in bodies])
+    order = np.argsort(-vol)
+    main = [int(i) for i in order if vol[i] >= COPY_MIN * vol.max()]
+    if len(main) != n:
+        return None
+    groups = {i: [bodies[i]] for i in main}
+    cent = np.array([bodies[i].centroid for i in main])
+    for i in order:
+        if int(i) not in groups:
+            groups[main[int(np.argmin(np.linalg.norm(cent - bodies[i].centroid, axis=1)))]].append(bodies[i])
+    parts = [trimesh.util.concatenate(groups[i]) if len(groups[i]) > 1 else groups[i][0] for i in main]
+    return parts, masks
+
+
+def run_copies(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18):
+    """`run` for a photo of n copies (a pair of earrings): each mesh body gets the photo object it matches best
+    (its own pose: one pose cannot fit two pieces, CB17's fused pair scored IoU 0.39), and stones and inlays are
+    found and cut per copy with `per_copy`'s counts. Returns (Result over all copies, [(pose, regions, plan)]), or
+    None when the photo and the mesh do not split into the same number of pieces (then `run` on the whole)."""
+    import itertools
+    import photo_map
+    n = copies(spec)
+    if n < 2:
+        return None
+    mask = photo_map.photo_mask(rgb, alpha)
+    split = split_copies(mesh, mask, n)
+    if split is None:
+        return None
+    parts, masks = split
+    poses = {(i, j): photo_map.fit_pose(p, rgb, alpha, mask=m) for i, p in enumerate(parts) for j, m in enumerate(masks)}
+    # a pair is mirror images: body A turned round has body B's outline, so the outlines tie (synthetic pair: 1.908
+    # both ways); among the assignments whose outlines fit about as well, the one whose interior edges agree
+    for i, p in enumerate(parts):
+        dense = None
+        for j in range(n):
+            if poses[i, j].edge is None:
+                import judge as J
+                dense = dense or J.sample_surface(p, 300_000, 1)
+                poses[i, j].edge = photo_map.edge_score(poses[i, j], rgb, *dense)
+    perms = list(itertools.permutations(range(n)))
+    fit = {q: sum(poses[i, j].photo_iou for i, j in enumerate(q)) for q in perms}
+    perm = max((q for q in perms if fit[q] >= max(fit.values()) - COPY_IOU_TIE * n),
+               key=lambda q: sum(poses[i, j].edge for i, j in enumerate(q)))
+    spec1 = per_copy(spec, n)
+    results, records = [], []
+    for i, j in enumerate(perm):
+        pose = poses[i, j]
+        regions = detect(rgb, pose.mask, spec1)
+        plan = place(parts[i], pose, regions, spec1, None, rgb)
+        results.append(build(parts[i], plan, karat))
+        records.append((pose, regions, plan))
+    report = {"copies": [], "stones": [], "inlays": {}, "missing": [], "notes": [], "chips_dropped": 0, "cells": []}
+    inl = []
+    for k, (r, (pose, _, _)) in enumerate(zip(results, records), 1):
+        report["copies"].append({"copy": k, "photo_iou": pose.photo_iou, "view": pose.view,
+                                 "stones": len(r.stones), "inlays": r.report["inlays"]})
+        report["stones"] += [{**s, "copy": k} for s in r.report["stones"]]
+        report["missing"] += [{**m, "copy": k} for m in r.report["missing"]]
+        report["notes"] += [f"copy {k}: {t}" for t in r.report["notes"]]
+        report["chips_dropped"] += r.report["chips_dropped"]
+        report["cells"] += [{**c, "copy": k} for c in r.report["cells"]]
+        for mat, b in r.report["inlays"].items():
+            t = report["inlays"].setdefault(mat, {**b, "cells": 0, "area_mm2": 0.0, "volume_mm3": 0.0})
+            t["cells"] += b["cells"]
+            t["area_mm2"] = round(t["area_mm2"] + b["area_mm2"], 3)
+            t["volume_mm3"] = round(t["volume_mm3"] + b["volume_mm3"], 4)
+        inl += [(f"copy {k} {name}", solid, meta) for name, solid, meta in r.inlays]
+    out = trimesh.util.concatenate([r.mesh for r in results])
+    res = Result(out, sum((r.settings for r in results), []), sum((r.stones for r in results), []), inl, report)
+    return res, records

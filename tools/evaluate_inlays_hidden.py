@@ -252,11 +252,19 @@ def evaluate(job: dict, work: Path) -> dict:
         c, n, err = hidden_sides.mirror_plane(mesh_h, {'_hole': hole}, pose)
         plane = (c, n)
         out['mirror_plane_error_mm'] = round(err, 3)
-    # stones and inlays
-    regions = inlays.detect(rgb, pose.mask, spec)
-    plan = inlays.place(mesh_h, pose, regions, spec, plane, rgb)
-    detect_overlay(rgb, pose, regions, plan, ev / f'{key}_detect.jpg', key)
-    res = inlays.build(mesh_h, plan, karat=18)
+    # stones and inlays: per copy when the photo shows several (a pair of earrings, #193), else on the whole
+    split = inlays.run_copies(mesh_h, rgb, alpha, spec) if plane is None else None
+    if split is not None:
+        res, records = split
+        regions = [r for _, rs, _ in records for r in rs]
+        for k, (p, rs, pl) in enumerate(records, 1):
+            detect_overlay(rgb, p, rs, pl, ev / f'{key}_detect_copy{k}.jpg', f'{key} copy {k}')
+    else:
+        records = None
+        regions = inlays.detect(rgb, pose.mask, spec)
+        plan = inlays.place(mesh_h, pose, regions, spec, plane, rgb)
+        detect_overlay(rgb, pose, regions, plan, ev / f'{key}_detect.jpg', key)
+        res = inlays.build(mesh_h, plan, karat=18)
     out['regions'] = [{'kind': r.kind, 'colour': r.colour, 'role': r.role, 'area_px': int(r.area_px),
                        'compact': round(r.compact, 3)} for r in regions]
     out['inlays'] = res.report
@@ -268,7 +276,14 @@ def evaluate(job: dict, work: Path) -> dict:
                     'watertight': bool(final.is_watertight), 'volume_mm3': round(float(final.volume), 2)}
     out['after']['castability'] = _cast(final, ev / f'{key}_after.stl', kind)
     try:
-        detail_sheet(final, rgb, pose, res, ev / f'{key}_detail.jpg', key)
+        if records is not None:  # close-ups per copy, each from its own pose
+            at = 0
+            for k, (p, _, pl) in enumerate(records, 1):
+                sub = inlays.Result(final, [], res.stones[at:at + len(pl.stones)], [], {})
+                at += len(pl.stones)
+                detail_sheet(final, rgb, p, sub, ev / f'{key}_detail_copy{k}.jpg', f'{key} copy {k}')
+        else:
+            detail_sheet(final, rgb, pose, res, ev / f'{key}_detail.jpg', key)
     except Exception as e:  # noqa: BLE001 - a missing close-up is not a result
         out['detail_error'] = repr(e)[:300]
     # the 3DM with the gem bodies and the inlay layer
