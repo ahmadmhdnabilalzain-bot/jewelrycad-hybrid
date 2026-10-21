@@ -1038,11 +1038,17 @@ def split_thin(target: np.ndarray, thin: float = 0.5):
     return lab, n
 
 
+def word_length(text: str, font=None, tracking: float = 0.12) -> float:
+    """The word's length in caps as TextLayout sets it (advances plus tracking between letters)."""
+    return float(sum(glyph(ch, font)[1] for ch in text) + tracking * max(0, len(text) - 1))
+
+
 def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
                 ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
                 gap: float = 0.9, margin: float = 0.15,
                 sparse_len: float = 2.0, sparse_fill: float = 0.3, thin: float = 0.5,
-                part_in: float = 0.5, info: dict | None = None) -> np.ndarray:
+                part_in: float = 0.5, length: float | None = None, fill: float = 0.8, over: float = 1.15,
+                long_gap: float = 2.0, info: dict | None = None) -> np.ndarray:
     """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
     Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
     (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
@@ -1058,7 +1064,13 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
     its strokes inside it gives back its in-band part, less the reading positions where its strokes leave the band:
     a letter fused with a frame bar across the word's end (Stark's shield) comes back without the bar. Before labelling, hairlines thinner than `thin` × the
     median stroke are cut off (split_thin): a frame's side line joined to the letters would otherwise make the whole
-    band one component. Scale-free: no fit comes first, so clutter that drags a fit cannot drag the cleaning.
+    band one component. `length` (the word's length in caps at the font's spacing, word_length; None leaves it out):
+    a word whose letters the photo shows faintly breaks into runs with gaps wider than `gap` × cap (CB13's SECRET:
+    its last two letters sit 1.2 cap past the rest, so the run held 4 of its 6 letters and the fit squeezed the
+    word onto them at 0.83). While the run is shorter than `fill` × the word's length, the nearer neighbouring run
+    with a gap ≤ `long_gap` × cap joins it, unless that makes it longer than `over` × the word's length (a border
+    segment off the end of a full word stays out).
+    Scale-free: no fit comes first, so clutter that drags a fit cannot drag the cleaning.
     Returns `target` when nothing qualifies. `info` (a dict) receives "cap_mm", the kept letters' median height."""
     lab, n = split_thin(target, thin) if thin else ndi.label(target, structure=np.ones((3, 3), bool))
     raw, target = target, lab > 0
@@ -1123,7 +1135,20 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
             cur.append(i)
             end = max(end, a1[i])
         runs.append(cur)
-        run = np.array(max(runs, key=lambda r: area[r].sum()))
+        k0 = k1 = max(range(len(runs)), key=lambda j: area[runs[j]].sum())
+        if length:
+            span = lambda j0, j1: max(a1[i] for r in runs[j0:j1 + 1] for i in r) - min(a0[i] for i in runs[j0])
+            while span(k0, k1) < fill * length * cap:
+                gaps = []
+                if k0 > 0:
+                    gaps.append((min(a0[i] for i in runs[k0]) - max(a1[i] for i in runs[k0 - 1]), k0 - 1, k1))
+                if k1 < len(runs) - 1:
+                    gaps.append((min(a0[i] for i in runs[k1 + 1]) - max(a1[i] for i in runs[k1]), k0, k1 + 1))
+                gaps = [x for x in gaps if x[0] <= long_gap * cap and span(x[1], x[2]) <= over * length * cap]
+                if not gaps:
+                    break
+                _, k0, k1 = min(gaps)
+        run = np.array([i for r in runs[k0:k1 + 1] for i in r])
         # the word's band (cap line to baseline, grown by `margin` × cap) takes back every component wholly inside
         # it that the run reaches with gaps ≤ `gap` × cap: a letter the threshold broke into pieces, a serif
         m = margin * cap
@@ -1183,7 +1208,7 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     if not tgt.any():
         raise ValueError("no strokes to fit the text to")
     if metric == "cleaned":  # letter_mask drops the strokes that are not letters, the centre line sizes the word
-        ck = (score_kw or {}).get("clean", {})
+        ck = {"length": word_length(text, font), **(score_kw or {}).get("clean", {})}
         info = {}
         clean = letter_mask(tgt, grid, kind, centre, direction_deg, info=info, **ck)
         lay = fit_text(text, clean, grid, kind, centre, font, sides, heights, None, stroke, n_refine, direction_deg,

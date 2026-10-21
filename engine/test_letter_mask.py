@@ -22,7 +22,11 @@ The engine must:
    split and the in-band take-back switched off (thin=0, part_in=2) it keeps the whole frame (the run-15 state);
 6. a word too faint to clean (Stark's FELL in run 18: one blob of four letters left, fitted at 0.35 against
    letters ≈ 0.75 tall) is fitted under RULES["clean_cap_min"] × its letters' height, so it falls back to the
-   Dice fit of the whole band; a word whose letters survive does not.
+   Dice fit of the whole band; a word whose letters survive does not;
+7. a word broken into two runs by a gap wider than `gap` × cap (CB13's SECRET: its faint last letters sit 1.2 cap
+   past the rest, so the run held 4 of 6 letters and the cleaned fit sized the word at 0.83, FINE_DETAIL §11):
+   given the word's length, letter_mask keeps all six letters; without it, only the first four. A letter-high bar
+   the same gap past the end of a full six-letter word stays out (the run is already as long as the word).
 """
 
 import sys
@@ -96,7 +100,36 @@ def fused_bracket():
     return g, letters, frame
 
 
+def split_word(shift=1.1, bar=False):
+    """bracket()'s six letter blocks on a longer face, the last two moved `shift` mm on (gap 0.2 + shift); with
+    `bar`, the six blocks in place and a 0.25 mm letter-high bar 1.3 mm past the last one (a border segment off the
+    word's end). Returns (grid, letters, bar)."""
+    g = SD.Grid((0.0, 0.0), (10.0, 4.0), 0.025)
+    U, V = g.centres()
+    letters = np.zeros(g.shape, bool)
+    for k in range(6):
+        x0 = 1.0 + 1.0 * k + (shift if k >= 4 and not bar else 0.0)
+        box = (U >= x0) & (U <= x0 + 0.8) & (V >= 1.4) & (V <= 2.5)
+        hole = (U >= x0 + 0.25) & (U <= x0 + 0.55) & (V >= 1.65) & (V <= 2.25)
+        letters |= box & ~hole
+    post = (U >= 8.1) & (U <= 8.35) & (V >= 1.4) & (V <= 2.5) if bar else np.zeros_like(letters)
+    return g, letters, post
+
+
 def main():
+    g, letters, _ = split_word()
+    L = SD.word_length("SECRET")
+    on = SD.letter_mask(letters, g, "line", direction_deg=0.0, length=L)
+    off = SD.letter_mask(letters, g, "line", direction_deg=0.0)
+    kon, koff = float((on & letters).sum() / letters.sum()), float((off & letters).sum() / letters.sum())
+    print("split word: kept with length", round(kon, 3), "without", round(koff, 3), flush=True)
+    assert kon == 1.0 and koff < 0.7, (kon, koff)
+    g, letters, bar = split_word(bar=True)
+    kept = SD.letter_mask(letters | bar, g, "line", direction_deg=0.0, length=L)
+    print("word + bar off its end: letters kept", round(float((kept & letters).sum() / letters.sum()), 3),
+          "bar kept", int((kept & bar).sum()), flush=True)
+    assert (kept & letters).sum() == letters.sum() and not (kept & bar).any()
+
     g, letters, frame = fused_bracket()
     one = SD.ndi.label(letters | frame, structure=np.ones((3, 3), bool))[1]
     old = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0, thin=0, part_in=2)

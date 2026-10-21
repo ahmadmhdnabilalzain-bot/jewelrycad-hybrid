@@ -47,7 +47,9 @@
         "outer"
        ]
       }
-     ]
+     ],
+     "fit_metric": "cleaned",
+     "shared_cap": true
     },
     {
      "kind": "motif",
