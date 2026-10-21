@@ -150,3 +150,67 @@ escalation; 2 pass (CB18, glbr0031).
 | CB21 | escalated | 4 | 47.81 g | design_match (3.25/4), watertight (#209) |
 
 The remaining escalations are the other blocks' work listed above; this job path's done-criteria are met.
+
+## Weight over the band: H5 and CB22 (#251)
+
+**Cause.** `lighten.versions` did find an open back on both pieces. The **recommended** scoop was then rejected by
+castability, and the recommended version, which is the one the gate orders, shipped the solid Tripo metal.
+- **H5.** Tripo models the butterfly as a slab about 16 mm deep, so the cast part is 4,534 mm³ (70.27 g in 18k).
+  - The recommended open back (wall 1.25, `min_depth` 1.0) failed `thickness` and `print`: one 0.10 mm "web" of
+    30 mm² at the back face (z ≈ 4.2).
+  - The lightest one (wall 0.6) passed at 35.94 g, but the gate orders the recommended version.
+- **The web is a knife-edge rim around the whole mouth.** `_clean`'s morphological opening (a ball of radius
+  `min_depth / 2`, 0.5 mm for the recommended version) rounds the cavity's rim where it meets the concealed face.
+  - That leaves a fillet of metal that thins to nothing at the face.
+  - The lightest version's 0.25 mm ball leaves a smaller one, which castability only warns about.
+  - A synthetic 20 × 16 × 10 slab shows the same thing: 20 rim patches of 0.11–0.16 mm, with `thickness` and
+    `print` at WARN.
+
+**Fix (`lighten._square_mouth`).** After the opening, the protected voxels within the opening radius of both the
+air and the cleaned cavity are given back.
+- The channel walls now run straight out to the back face, as a designer's U-channel does.
+- Every wall is still bounded by `_protect`, so the karat floors are unchanged.
+- `engine/sculpt.py` builds its figure scoop with the same `open_back_mask`, so CB22 (a figurative serpent cuff)
+  gets the fix too.
+
+**Self-check:** `test_lighten.test_deep_slab_mouth_square`. On the synthetic slab, the mouth is as wide as the
+channel at mid-depth, and `thickness` and `print` read PASS. It fails on main (thickness p1 0.16 mm, 9.95 mm²
+under the warn floor) and passes with the fix (p1 1.27 mm, 0 mm²). `test_lighten` and `test_sculpt` pass in full.
+
+**Local results** (cached gate meshes, 0 Tripo credits, the job's own `versions()` on the mesh after `seats`, 18k):
+
+| Design | Recommended before (run 3) | Recommended after | Lightest after | Castability | Accepted band |
+|---|---|---|---|---|---|
+| H5 | 70.27 g (solid; the scoop was rejected) | **41.29 g** (open back) | 35.93 g | WARN (no regression) | 0.9–42.8 g |
+| CB22 | 70.57 g (as built) | **52.93 g** (figure scoop, wall 1.5 / rail 1.6) | 33.79 g (wall 0.8) | WARN | 1.4–69.3 g |
+
+- CB22's figure ladder: the recommended 1.2 mm wall (35 % saved, 5 porosity-risk masses) was rejected for having
+  more porosity-risk masses than the solid, so the 1.5 mm wall (25 % saved, 1 mass) is the one used.
+- **H5 is inside the band, but only just**, because the 16 mm depth is still Tripo's. A flat pavé butterfly
+  pendant is 2–3 mm deep. Correcting the depth needs a depth estimate in the photo reading (it has none today),
+  so it is left as a follow-up rather than guessed.
+
+## Run 4 (workflow run 39596380314, engine `b53acfa` = #251's fix, cached meshes, 0 Tripo credits)
+
+**H5 and CB22 now pass `weight`.** The other 10 designs repeat run 3's outcome and failing checks, so nothing
+regressed. 12/12 reach delivery or a typed escalation; 2 pass (CB18, glbr0031).
+
+| Design | Run 3 | Run 4 | Failing after the escalation (run 4) |
+|---|---|---|---|
+| H5 | 70.27 g, weight FAIL | **41.29 g, weight pass** (2,664 mm³, 1 body, castability WARN) | design_match (2.40/4), render_quality (as in run 3) |
+| CB22 | 70.57 g, weight FAIL | **52.93 g, weight pass** (3,415 mm³, 1 body, castability WARN) | render_quality (see below) |
+| CB18, glbr0031 | pass | pass | none |
+| H4, CB10, CB16, CB17, CB23 | escalated | escalated | design_match (as in run 3) |
+| neck10010 | escalated | escalated | design_match, castability (flow) (as in run 3) |
+| H7 | escalated | escalated | castability (as in run 3) |
+| CB21 | escalated | escalated | design_match, watertight (as in run 3) |
+
+**CB22's new failure: `render_quality` on the hollowed cuff.**
+- `render_01`: highlight clipping 0.067–0.068 against ≤ 0.0427; after the rerender, object luma 0.707 against
+  ≥ 0.7067.
+- The failure follows the hollowed metal, not this change:
+  - builder-c's branches, which also deliver CB22 hollowed (53.14 g; runs 39592558121 and 39594940127), fail with
+    the same numbers;
+  - every run that ships the solid cuff (70.57 g) passes.
+- The open back on the wrist side is the designer's build for a cuff; the render's lighting and framing do not yet
+  handle the visible inner channel. Follow-up: #261.
