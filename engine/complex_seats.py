@@ -433,10 +433,26 @@ def budget(mesh: trimesh.Trimesh, max_faces: int = 1_000_000, keep_genus: bool =
 
 def _welds_closed(man) -> bool:
     """castability.prepare's own reading of the mesh (float32 vertices, the precision of the delivered STL):
-    one or more closed solids and no open shell."""
+    one or more closed solids, no open shell, and (almost) no edge pinched by the float32 rounding."""
     import castability as C
-    r = C.prepare(np.asarray(seats.manifold_to_trimesh(man).triangles, np.float64), scale=1.0)
-    return bool(r["ok"]) and not r["open_shells"]
+    tm = seats.manifold_to_trimesh(man)
+    r = C.prepare(np.asarray(tm.triangles, np.float64), scale=1.0)
+    return bool(r["ok"]) and not r["open_shells"] and _pinched_share(tm) <= PINCH_MAX
+
+
+PINCH_MAX = 1e-4  # CB01's delivered STL: 1 edge of 597 k used by 4 faces
+
+
+def _pinched_share(tm: trimesh.Trimesh) -> float:
+    """Share of edges used by more than two faces once the vertices are rounded to float32 and merged, as the
+    delivered STL is read: castability.prepare's exact-duplicate retry passes a mesh whose float32 copy pinches
+    (CB16 pre-hollowed: 10 k such edges, 1 655 bodies and 3 800 mm² of open surface in the STL)."""
+    v = np.asarray(tm.vertices, np.float32)
+    _u, inv = np.unique(v, axis=0, return_inverse=True)
+    f = inv.reshape(-1)[np.asarray(tm.faces)]
+    e = np.sort(f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
+    _e, c = np.unique(e, axis=0, return_counts=True)
+    return float(np.mean(c > 2)) if len(c) else 0.0
 
 
 def finish(metal: trimesh.Trimesh, eps=(0.005, 0.01)) -> tuple[trimesh.Trimesh, dict]:
