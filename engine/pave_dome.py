@@ -18,8 +18,10 @@ Designer construction (a1 sections; analysis/pairs/pavedome.json `hidden_constru
 - **pavé** Ø0.8 (a1 pitch 0.85 = stone + 0.05) on each tile's crown: a seat cone + a through-hole into the cavity
   per stone (the holes are vents too) and 3 shared bead pins per stone (`seats.py` cutters and beads).
 
-Result at the designer's ID 16.56: 432.5 mm³ before pavé (a1 413.7: +4.5 %, a1's walls run 0.46–0.6), one body, no
-sealed void, castability WARN (thickness passes; the Tripo mesh FAILs it). At US 7: 479 mm³ paved = 7.4 g.
+The head keeps one real size across ring sizes (`head_scale_id`: the reference US 6.5, never above the order); the
+band absorbs the finger. On the pavedome gate mesh at US 7 (18k, 1.0 mm melee from the recommendation): ~455 mm³ =
+7.05 g, the weight of a1 itself scaled to US 7 (7.06 g, analysis/WEIGHT_VARIANTS.md), against 10.6 g for the
+Tripo dome; one body, no sealed void, castability WARN with thickness PASS (the Tripo mesh FAILs it).
 
 Skin and liner follow the karat floor (`lighten.floors(karat)["wall"]`: 0.6 in 18k/14k, 0.75 / 0.85 in 21k / 22k);
 the designer minimums are the floors and are never undercut. A tile whose cavity section would be under `vent_d`
@@ -62,7 +64,8 @@ DESIGNER = {
     "volume_mm3": 413.7,         # the designer's pavedome, ID 16.56 (6.4 g in 18k)
     "id_mm": 16.56,
 }
-SHANK_RISE = 0.75  # the D section's arch / its thickness (sides 0.45 upright on 1.8)
+SHANK_RISE = 0.9  # the D section's arch / its thickness (sides 0.18 upright on 1.8: a1's bottom is about 4.1 mm²,
+                  # rounder than a 0.75 arch's 4.96 mm² at US 7)
 
 
 @dataclass
@@ -85,22 +88,34 @@ class DomeParams:
         return self.target_id / 2
 
 
+def head_scale_id(target_id: float) -> float:
+    """The ID the head's photo ratios are applied to: the reference ring size (shank.REF_ID_MM, US 6.5), never above
+    the order. A photo has no absolute scale, and a designer resizes a ring by its shank, never by growing the
+    head (shank.resize_shank keeps heads rigid), so the dome keeps one real size across ring sizes; a smaller
+    order scales the whole piece down (shank.nominal_scale_id's rule)."""
+    import shank
+    return min(float(target_id), shank.REF_ID_MM)
+
+
 def params_for(target_id: float, mesh=None, **over) -> DomeParams:
     """Designer-law parameters for this finger size; with a canonical-frame `mesh` (the Tripo form), the dome
-    height, head width and arc are measured on it instead (`measure`), clamped to the designer ranges."""
+    height is measured on it instead (`measure`), clamped to the designer range. The head (height, width, the
+    dome's arc length, the shank section) is sized at `head_scale_id`; only the band follows the finger."""
     d = DESIGNER
-    p = DomeParams(target_id=target_id, height=d["height_over_id"] * target_id,
-                   head_width=d["head_width_over_id"] * target_id,
-                   shank_width=max(d["shank_width_over_id"] * target_id, 2.0),
-                   shank_thickness=d["shank_thickness"], arc_deg=d["arc_deg"], n_tiles=d["n_tiles"])
+    s = head_scale_id(target_id)
+    p = DomeParams(target_id=target_id, height=d["height_over_id"] * s, head_width=d["head_width_over_id"] * s,
+                   shank_width=max(d["shank_width_over_id"] * s, 2.0), shank_thickness=d["shank_thickness"],
+                   arc_deg=d["arc_deg"] * s / target_id, n_tiles=d["n_tiles"])
     if mesh is not None:
         m = measure(mesh, target_id)
-        # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID). Its width and arc
-        # are not trusted past the designer law: Tripo's blob pavé widens the dome (pavedome_1c: 5.94 = 0.34 × ID
-        # against a1's 0.27) and its head comes out lopsided (117° measured against a1's 207°), and both would
-        # put the weight back up. So the width stays within ±10 % of the law and the arc is the law's.
-        p = replace(p, height=float(np.clip(m["height"], 0.25 * target_id, 0.41 * target_id)),
-                    head_width=float(np.clip(m["head_width"], 0.9 * p.head_width, 1.1 * p.head_width)))
+        # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID), as a ratio of the
+        # mesh's own bore. Its width and arc are not trusted past the designer law: Tripo's blob pavé widens the
+        # dome (pavedome_1c: 5.94 = 0.34 × ID against a1's 0.27; the stones and beads stand proud of the tile
+        # sides) and its head comes out lopsided (117° measured against a1's 207°), and both put the weight back
+        # up (#231: 7.66 g at US 7 with the width at +10 %). So the width can only narrow the law (by ≤ 10 %), and
+        # the arc is the law's.
+        p = replace(p, height=float(np.clip(m["height"] / target_id, 0.25, 0.41)) * s,
+                    head_width=float(np.clip(m["head_width"], 0.9 * p.head_width, p.head_width)))
     return replace(p, **over)
 
 

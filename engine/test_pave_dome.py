@@ -114,7 +114,35 @@ def test_measure_reads_the_dome():
     # a wide, low Tripo-like form: the height follows it, the width stays near the law, the arc is the law's
     wide = P.build(P.params_for(ID, head_width=0.36 * ID, height=0.3 * ID, arc_deg=150))[0]
     w = P.params_for(ID, mesh=L.to_trimesh(wide))
-    assert abs(w.height - 0.3 * ID) < 0.15 and w.head_width <= 1.1 * p.head_width + 1e-9 and w.arc_deg == p.arc_deg, w
+    assert abs(w.height - 0.3 * ID) < 0.15 and w.head_width <= p.head_width + 1e-9 and w.arc_deg == p.arc_deg, w
+
+
+def test_head_keeps_its_size_across_ring_sizes():
+    """Above the reference size (US 6.5) the head is the same metal in mm: height, width, the dome's arc length and
+    the shank section; the band absorbs the finger. Below it, the whole piece follows the order."""
+    import shank
+    ref = shank.REF_ID_MM
+    a, b = P.params_for(ref), P.params_for(19.0)
+    assert abs(a.height - b.height) < 1e-9 and abs(a.head_width - b.head_width) < 1e-9
+    assert abs(a.shank_width - b.shank_width) < 1e-9
+    assert abs(np.radians(a.arc_deg) * a.R - np.radians(b.arc_deg) * b.R) < 1e-9  # the same arc length at the bore
+    small = P.params_for(15.0)
+    assert abs(small.height - 0.38 * 15.0) < 1e-9 and small.arc_deg == P.DESIGNER["arc_deg"]
+    # a ratio measured on the mesh's own bore is applied at the reference size
+    man, _ = P.build(P.params_for(19.0, height=0.33 * 19.0, arc_deg=207.0))
+    q = P.params_for(19.0, mesh=L.to_trimesh(man))
+    assert abs(q.height - 0.33 * ref) < 0.15, q.height
+
+
+def test_weight_at_us7_is_the_designers():
+    """US 7, 18k, 1.0 mm melee: within 3 % of a1 scaled to US 7 (7.06 g = 455.5 mm³, WEIGHT_VARIANTS.md), where the
+    head scaled with the finger (#231) gave 7.66 g."""
+    import shank
+    p = P.params_for(shank.US_ID0 + 7 * shank.US_STEP, stone_d=1.0)
+    man, rep = P.build(p)
+    out, _, prep = P.pave(man, p, rep)
+    assert prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    assert abs(prep["volume_mm3"] - 455.5) < 0.03 * 455.5, prep["volume_mm3"]
 
 
 if __name__ == "__main__":
