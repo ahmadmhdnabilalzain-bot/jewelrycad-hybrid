@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FILE_INFO, FINALIZING_MESSAGE, KARAT_INFO, PIECE_LABEL, PRICE_TIER, WEIGHT_INFO } from "@/lib/copy";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { FILE_INFO, FINALIZING_MESSAGE, KARAT_INFO, PIECE_LABEL, PRICE_TIER, REPORT_CATEGORIES, REPORT_PARTS, WEIGHT_INFO } from "@/lib/copy";
 import { sizeKind, sizeLabel } from "@/lib/sizes";
 import { KARATS, WEIGHT_VERSIONS, type Karat, type PublicJob, type WeightVersion } from "@/lib/types";
 import { SizeInput, defaultSize, type SizeValue } from "./SizeInput";
@@ -487,7 +487,90 @@ function Downloads({ job }: { job: PublicJob }) {
       <div className="actions">
         <Link className="btn btn-ghost" href="/">Design another piece</Link>
       </div>
+      <ReportProblem job={job} />
     </section>
+  );
+}
+
+/** A factory's casting problem on these files → a field report the engine learns from (issue #133). */
+function ReportProblem({ job }: { job: PublicJob }) {
+  const [category, setCategory] = useState("");
+  const [karat, setKarat] = useState<Karat>(job.choices?.karat ?? "18k");
+  const [part, setPart] = useState("");
+  const [printer, setPrinter] = useState("");
+  const [text, setText] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState((job.field_reports?.length ?? 0) > 0);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const form = new FormData();
+    form.set("category", category);
+    form.set("karat", karat);
+    if (part) form.set("part", part);
+    if (printer) form.set("printer", printer);
+    if (text) form.set("text", text);
+    photos.slice(0, 4).forEach((p) => form.append("photos", p));
+    try {
+      const res = await fetch(`/api/jobs/${job.id}/report`, { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      setSent(true);
+      setCategory("");
+      setText("");
+      setPhotos([]);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <details className="report" data-testid="report-problem">
+      <summary>Report a casting problem</summary>
+      {sent && (
+        <div className="notice" role="status" data-testid="report-sent">
+          Thank you. We re-check your file against the problem and use it to improve every future design.
+        </div>
+      )}
+      <form onSubmit={submit}>
+        <label className="label" htmlFor="report-category">What went wrong?</label>
+        <select id="report-category" value={category} onChange={(e) => setCategory(e.target.value)} required>
+          <option value="">Choose…</option>
+          {Object.entries(REPORT_CATEGORIES).map(([k, v]) => (
+            <option key={k} value={k}>{v}</option>
+          ))}
+        </select>
+        <label className="label" htmlFor="report-karat">Gold that was cast</label>
+        <select id="report-karat" value={karat} onChange={(e) => setKarat(e.target.value as Karat)}>
+          {KARATS.map((k) => (
+            <option key={k} value={k}>{KARAT_INFO[k].title}</option>
+          ))}
+        </select>
+        <label className="label" htmlFor="report-part">Where on the piece? (optional)</label>
+        <select id="report-part" value={part} onChange={(e) => setPart(e.target.value)}>
+          <option value="">Not sure</option>
+          {REPORT_PARTS.map((p) => (
+            <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>
+          ))}
+        </select>
+        <label className="label" htmlFor="report-printer">Printer and resin (optional)</label>
+        <input id="report-printer" type="text" value={printer} onChange={(e) => setPrinter(e.target.value)} maxLength={120} placeholder="For example: Asiga Max, castable wax resin" />
+        <label className="label" htmlFor="report-photos">Photos of the problem (up to 4)</label>
+        <input id="report-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setPhotos(Array.from(e.target.files ?? []).slice(0, 4))} />
+        <label className="label" htmlFor="report-text">Anything else? (optional)</label>
+        <textarea id="report-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="What the factory saw, and where." />
+        {error && <div className="error" role="alert">{error}</div>}
+        <div className="actions">
+          <button className="btn btn-gold" type="submit" disabled={busy || !category}>
+            {busy ? "Sending…" : "Send report"}
+          </button>
+        </div>
+      </form>
+    </details>
   );
 }
 

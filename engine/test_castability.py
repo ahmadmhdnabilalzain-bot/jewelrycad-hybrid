@@ -168,6 +168,26 @@ rep, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000, 
 assert 'solid_fallback' not in rep['repair'], rep['repair']
 print('ok solid fallback: used only when repair-lite lost metal,', rep['checks']['weight']['volume_mm3'], 'mm3')
 
+# 6c. no caller solid (job.py, verify.py pass bare triangles): the triangles' own exactly shared vertices give it.
+# On CB02's whole-figure pavé (#136) the weld kept 0.012 of a valid 412.7 mm3 manifold: a false 'no closed solid'
+import castability as C  # noqa: E402
+
+es = C.exact_solid(ball.triangles)
+assert es is not None and abs(es.volume() - man.volume()) < 1e-3, es
+assert C.exact_solid(ball.triangles[:-6]) is None                     # an open surface is not a solid
+real_prepare = C.prepare
+try:
+    C.prepare = lambda tris, scale=None: {**lost, 'scale': scale or 1.0}   # repair-lite lost all the metal
+    rep, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000)
+    assert rep['verdict'] != 'fail' and 'solid_fallback' in rep['repair'], rep.get('reason')
+    assert abs(rep['checks']['weight']['volume_mm3'] - man.volume()) < 0.5, rep['checks']['weight']
+    C.prepare = lambda tris, scale=None: {**lost, 'scale': 10.0}           # cm input: the mm solid is never used
+    rep, _ = analyse(ball.triangles, kind='pendant', max_points=200_000)
+    assert rep['verdict'] == 'fail' and rep['reason'] == 'no closed solid shell', rep.get('reason')
+finally:
+    C.prepare = real_prepare
+print('ok exact solid: recovered when the weld loses a valid manifold, never for an open surface or cm input')
+
 # 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
 # every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give
 import json  # noqa: E402
