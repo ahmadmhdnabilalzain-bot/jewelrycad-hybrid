@@ -54,3 +54,13 @@ sources:
   pavedome: {release: gate-meshes, glb: pavedome.glb, photo: pavedome.input.png, reading: understanding, judgment: gate}
   glbr0031: {release: gate-meshes, glb: glbr0031.glb, photo: glbr0031.input.png, reading: understanding, judgment: gate}
   neck10010: {release: gate-meshes, glb: neck10010.glb, photo: neck10010.input.png, reading: understanding, judgment: gate}
+  CB12: {release: gate-meshes, glb: CB12.glb, photo: CB12.input.png, reading: bench, judgment: gate}
+  CB19: {release: gate-meshes, glb: CB19.glb, photo: CB19.input.png, reading: bench, judgment: gate}
+  CB20: {release: gate-meshes, glb: CB20.glb, photo: CB20.input.png, reading: bench, judgment: gate}
+  N1: {release: gate-meshes, glb: N1.glb, photo: N1.input.png, reading: bench, judgment: gate}
+  N2: {release: gate-meshes, glb: N2.glb, photo: N2.input.png, reading: bench, judgment: gate}
+  N3: {release: gate-meshes, glb: N3.glb, photo: N3.input.png, reading: bench, judgment: gate}
+  N4: {release: gate-meshes, glb: N4.glb, photo: N4.input.png, reading: bench, judgment: gate}
+  N6: {release: gate-meshes, glb: N6.glb, photo: N6.input.png, reading: bench, judgment: gate}
+  N7: {release: gate-meshes, glb: N7.glb, photo: N7.input.png, reading: bench, judgment: gate}
+  N8: {release: gate-meshes, glb: N8.glb, photo: N8.input.png, reading: bench, judgment: gate}
