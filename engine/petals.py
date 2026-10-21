@@ -36,6 +36,8 @@ GAP_MIN = 0.3  # clear gap between stacked petal rings (CONVENTIONS: under 0.3 t
 RIM = {"width": 0.5, "proud": 0.35}  # polished rim around a pavé field: 0.5 wide, standing above the skin
 SKIN = sp.SURFACE_RULES["skin_range"][0]  # 0.6: the thinnest pavé skin the designers ship
 TIP_P = 0.75  # outline exponent: < 1 fuller shoulders and a sharper tip (lotus); 1 a plain vesica
+TIP_R = 0.3  # the lens's points are rounded to this radius: a true point casts as a 0.38 "prong" under the 0.5
+#              prong floor (castability on CB09, issue #190); 0.3 keeps every tip ≥ 0.6 across
 
 
 @dataclass
@@ -74,6 +76,7 @@ def petal_blade(length: float, width: float, cup: float = 0.5, curl: float = 0.6
     if width < 2 * rim_w + 0.6:
         raise ValueError(f"blade {width} mm wide leaves no field inside a {rim_w} rim")
     cs = m3d.CrossSection([outline(length, width)])
+    cs = cs.offset(-TIP_R, m3d.JoinType.Round).offset(TIP_R, m3d.JoinType.Round)  # opening: rounds the two points
     blade = cs.extrude(skin) + (cs - cs.offset(-rim_w, m3d.JoinType.Round)).extrude(skin + rim_proud)
     blade = blade.refine_to_length(step)
     hw = width / 2

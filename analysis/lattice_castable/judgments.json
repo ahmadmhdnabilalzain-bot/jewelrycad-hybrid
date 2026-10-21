@@ -90,6 +90,22 @@
    "reason": "First application of engine/petals.py to CB09 (lattice-regen run 39516377541). Same piece type and motif: a between-the-finger lotus ring with two leaves on stems, and the flower now reads as two clean stacked rings of 8 lens petals, castable (gap >= 0.3; castability WARN with thickness PASS). It is worse than the AI on the photo, though. The rebuilt petal fields are smooth polished skins where the photo, and the AI's petals, carry pavé. The centre has no round brilliant and no ring of bezel-set stones (stone_layout 1, details 1). The upper ring stands at 40° (the silhouette sweep picked it, 0.730-0.736, which barely discriminates), where the photo's upper petals lie nearly flat, and the flower is smaller than the photo's relative to the leaves (proportions 2). Silhouette IoU 0.826 (AI) -> 0.734. Judged on regen_out/CB09_regen_sheet.jpg beside CB09_ai_sheet.jpg.",
    "judge": "claude-session (builder-a)",
    "rubric_version": 3
+  },
+  "CB09_lotus190_r1": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "extraneous_geometry": false,
+   "rubric_version": 3,
+   "judge": "claude-session (builder-a)",
+   "reason": "Issue #190 first full run (lattice-regen run 39532262379, cached mesh, 0 credits), judged on regen_out/CB09_regen_sheet.jpg beside the photo, photo-matched view. The flower now reads as the photo's lotus: five upper pavé petals over five back petals turned half a petal, both nearly flat, pavé to a thin rim on every petal (7-13 stones, 100 in all), a claw-set round centre ringed by five bezel-set melee between the upper petals, both leaves and the two-finger shank kept (motif 4, stone_layout 3). The flower is fitted tilted off the band toward a leaf as in the photo, at 1.2x the AI's tip radius. Still short of the photo: the centre stands a little proud and the bezels are plain tubes, the pave is single-size bands rather than the photo's graduated fill (details 3). The four standard views are rotated because judge.find_bore reads this mesh's bore 25 deg off (r 4.09 vs 6.5), so the silhouette search ran in a tilted frame: IoU 0.746 on the final sheet vs 0.805 for the same build in the sweep, and the AI's 0.826. Not accepted yet: IoU below the AI's and castability thickness WARN (pointed petal tips 0.38, now rounded; a thin AI remnant plate under the flower).",
+   "verdict": "match",
+   "note_verdict": "judge.rubric_verdict(scores) on the form; the issue acceptance (IoU >= 0.826, thickness pass) is not met yet"
   }
  },
  "note_regen": "CB11_regen: rubric v3 scores for the dome rebuilt by engine/envelope.py (issue #73 item 3, analysis/lattice_castable/regen.py), judged by the building session (builder-a) on the calibrated judge sheet of the rebuilt ring vs the bench-complex-v1 input photo. The engine verdict is judge.rubric_verdict(scores)."

@@ -267,7 +267,11 @@ def run(cid, data, out):
     res['regen_raw'] = cast(out / f'{cid}_regen_raw.stl', rd['kind'])
     # then #115's gauge chain, as on every lattice piece: the AI shank's thin spots and any sliver where a bar
     # or blade meets the rim at a shallow angle are raised to their class
-    man, res['steps'], res['after'] = fix(seats.trimesh_to_manifold(ring), BENCH[cid], out, f'{cid}_regen', rd['kind'])
+    # the main body only: booleans on a multi-million-triangle AI mesh leave zero-volume shells, which
+    # castability reads as nested shells and debris (CB09, #190)
+    body = max(seats.trimesh_to_manifold(ring).decompose(), key=lambda p: p.volume())
+    man, res['steps'], res['after'] = fix(body, BENCH[cid], out, f'{cid}_regen', rd['kind'])
+    man = max(man.decompose(), key=lambda p: p.volume())
     ring = seats.manifold_to_trimesh(man)
     path = out / f'{cid}_regen.stl'
     ring.export(path)

@@ -42,7 +42,13 @@ def main():
     tm = seats.manifold_to_trimesh(blade)
     assert tm.is_watertight and len(blade.decompose()) == 1
     lo, hi = tm.bounds
-    assert abs((hi[0] - lo[0]) - L_) < 0.02 and abs((hi[1] - lo[1]) - W_) < 0.05, (lo, hi)
+    # the rounded points (TIP_R) shorten the lens by a little at each end; the width is the asked one
+    assert L_ - 1.0 < (hi[0] - lo[0]) <= L_ + 0.02 and abs((hi[1] - lo[1]) - W_) < 0.05, (lo, hi)
+    # no point thinner than the rounding: the outline 0.15 inside each end is ≥ 2·TIP_R·0.8 wide
+    v = np.asarray(tm.vertices)
+    for end in (lo[0] + 0.15, hi[0] - 0.15):
+        near = v[np.abs(v[:, 0] - end) < 0.05]
+        assert np.ptp(near[:, 1]) > 0.35, (end, np.ptp(near[:, 1]))
     assert abs(hi[2] - (P.SKIN + P.RIM["proud"])) < 1e-6 and abs(lo[2]) < 1e-6, (lo, hi)
     ol = P.outline(L_, W_)
     area = 0.5 * abs(np.dot(ol[:, 0], np.roll(ol[:, 1], -1)) - np.dot(ol[:, 1], np.roll(ol[:, 0], -1)))
