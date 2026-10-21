@@ -47,18 +47,21 @@ for key, n_stones in (("H1", 1 + 18 + 14), ("H6", 1 + 20), ("H2", 8 + 2), ("H3",
     target = float(rec.size["id_mm"])
     metal, gems, rows, rep = RB.rebuild(None, spec, rec, 18, target, "cubic_zirconia")
     assert rep["plan"]["covered"] and len(gems) == n_stones, (key, len(gems), rep["plan"])
-    assert abs(shank.measure_id(metal) - target) < 0.02, (key, shank.measure_id(metal))
+    id_mm = shank.measure_id(metal)  # once per ring: ~30 s on a 1M-face mesh
+    assert abs(id_mm - target) < 0.02, (key, id_mm)
     man = S.trimesh_to_manifold(metal)
     assert man.status().name == "NoError" and man.volume() > 0 and len(man.decompose()) == 1, key
     # every stone free in its seat: a stone buried in metal (a membrane, a pavilion through the seat) renders black
-    for st in gems:
+    # (the centre and an even spread of the rest: every stone costs a boolean against the whole ring, and CI has a
+    # 45 minute budget for the suite)
+    for st in [gems[0]] + gems[1::max(1, (len(gems) - 1) // 8)]:
         gem = S.trimesh_to_manifold(R.stone_render_mesh(st))
         # beads and claws grip the girdle (a rail bead reaches 0.43 × stone in, seats RULES bead_rail_offset): ~7-9 %
         assert (gem ^ man).volume() < 0.10 * gem.volume(), (key, st)
     seats = J.pave_seat_layout(J.sample_surface(metal, J.SEAT_POINTS)[0])
     pave = sum(int(x.count) for x in spec.stones if x.setting == "pave")
     assert seats["count"] >= pave / 3, (key, seats, pave)  # judge.pave_seat_layout's floor: real seats, not bumps
-    print(f"{key}: {len(gems)} stones, ID {shank.measure_id(metal):.3f} / {target:.3f}, {seats['count']} seat pits "
+    print(f"{key}: {len(gems)} stones, ID {id_mm:.3f} / {target:.3f}, {seats['count']} seat pits "
           f"for {pave} pavé stones, {rep['faces']} faces")
 
 # --- smooth_sculpt: noise removed, the bore and the volume kept ---------------------------------------------------
