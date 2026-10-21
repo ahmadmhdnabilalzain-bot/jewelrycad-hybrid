@@ -849,9 +849,11 @@ def _rig_args(mk: str) -> dict:
 
 
 MATRIX_STUDIO = os.environ.get("JOB_RENDER_TENT", LIB.DEFAULT_STUDIO)
-MATRIX_POWER = 60.0  # lamp watts per (camera distance in scene units)^2 for the sweep
+MATRIX_POWER = 95.0  # lamp watts per (camera distance in scene units)^2 for the sweep
 ENVMAP_WIDTH = 2048
-HDRI_WEIGHT = 0.25  # a photographic CC0 studio under the painted tent: real detail in the reflections
+# a photographic CC0 studio under the painted tent (real detail in the reflections); off by default until a
+# runner look-dev round sets it (the HDRIs cannot be fetched in the cloud sessions where the tent was tuned)
+HDRI_WEIGHT = float(os.environ.get("JEWELRY_HDRI_WEIGHT", "0"))
 
 
 def studio_hdri() -> str | None:
@@ -971,8 +973,12 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             c["shadow_out"] = str(work / "shadows" / f"{c['name']}.png")
     if mx:
         np.save(work / "envmap.npy", LIB.tent_envmap(MATRIX_STUDIO, ENVMAP_WIDTH))
-        world = {"envmap": str(work / "envmap.npy"), "strength": 1.0}
-        hd = studio_hdri()
+        world = {"envmap": str(work / "envmap.npy"), "strength": 1.0,
+                 "diffuse_strength": LIB.STUDIOS[MATRIX_STUDIO].get("diffuse_strength", 1.0),
+                 "gem_sectors": LIB.STUDIOS[MATRIX_STUDIO].get("gem_sectors", 0),
+                 "gem_gain": LIB.STUDIOS[MATRIX_STUDIO].get("gem_gain", 1.0),
+                 "gem_dark": LIB.STUDIOS[MATRIX_STUDIO].get("gem_dark", 0.03)}
+        hd = studio_hdri() if HDRI_WEIGHT > 0 else None
         if hd:
             world.update(hdri=hd, hdri_weight=HDRI_WEIGHT)
     world = world if mx else dict(CATALOGUE_WORLD) if cat else {"hdri": default_hdri(), **WORLD, **METALS[mk].get("world", {})}
@@ -1165,11 +1171,12 @@ def agx_curve(v: np.ndarray) -> np.ndarray:
     return np.clip(y, 0, 1) ** 2.2
 
 
-AGX_WHITE_KNEE = 0.78  # display-linear value from which the hottest highlights go towards white (a softbox core)
+AGX_WHITE_KNEE = 0.62  # display-linear value from which the hottest highlights go towards white (a softbox core)
 AGX_WHITE_MAX = 0.85  # how far towards white the brightest pixel goes
 
 
-CATALOGUE_CHROMA = 1.6  # the look's chroma gain (render/library.py LOOK), see agx_gold
+CATALOGUE_CHROMA = 2.8  # the look's initial saturation gain (display values), see agx_gold
+CATALOGUE_SAT_MAX = 0.80  # its saturation ceiling
 
 
 def agx_gold(rgb: np.ndarray, chroma: float = CATALOGUE_CHROMA) -> np.ndarray:
@@ -1183,15 +1190,18 @@ def agx_gold(rgb: np.ndarray, chroma: float = CATALOGUE_CHROMA) -> np.ndarray:
     n = c.max(-1, keepdims=True)
     nd = agx_curve(n)
     out = c / np.maximum(n, 1e-10) * nd
+    out = srgb_encode(out)
     if chroma != 1.0:
-        # the catalogue look: chroma about the pixel's luma in display space, the max channel kept (no clipping)
-        y = (out @ LUMA)[..., None]
-        sat = y + chroma * (out - y)
-        sat = np.maximum(sat, 0)
-        out = sat * (nd / np.maximum(sat.max(-1, keepdims=True), 1e-10))
+        # the catalogue look, on the display values: saturation (1 - min/max) through a soft curve that lifts pale
+        # tones by `chroma` and levels off at CATALOGUE_SAT_MAX, so already deep colours (22k, gold mirrored in gold
+        # in a cavity, a ruby) are not pushed to garish orange-red; hue and the brightest channel are kept
+        mx = out.max(-1, keepdims=True)
+        sat = 1 - out.min(-1, keepdims=True) / np.maximum(mx, 1e-10)
+        s2 = CATALOGUE_SAT_MAX * (1 - np.exp(-chroma * sat / CATALOGUE_SAT_MAX))
+        out = mx - (mx - out) * (s2 / np.maximum(sat, 1e-6))
+    # path to white last: the cores of the softbox reflections go towards white, as on a photograph
     w = (np.clip((nd - AGX_WHITE_KNEE) / (1 - AGX_WHITE_KNEE), 0, 1) ** 2) * AGX_WHITE_MAX
-    out = out * (1 - w) + nd * w
-    return srgb_encode(out)
+    return out * (1 - w) + srgb_encode(nd) * w
 
 
 VIEW = {"catalogue": "agx", "legacy": "khronos"}
@@ -1501,6 +1511,35 @@ def catalogue_levels(rgba: np.ndarray) -> np.ndarray:
     return out
 
 
+def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
+    """The #296 bar for one view of the matrix studio (opaque image, so the masks come from the posed meshes):
+    resolution and the piece's size in pixels (render_judge CATALOGUE_*), no floating stone, no grain, and the look
+    metrics inside render_judge.MATRIX_RANGES (calibrated on public Matrix Gold / Rhino renders). catalogue or
+    reject; the vision rubric is not part of it (no vision provider runs in the render jobs)."""
+    from PIL import Image
+    im = np.asarray(Image.open(png).convert("RGB"))
+    h, w = im.shape[:2]
+    piece = piece_mask(cfg, cam, (h, w))
+    colour = metal_colour(cfg["metal"])
+    lm = RJ.look_metrics(im, mask=piece, neutral=colour == "white")
+    fails = list(RJ.matrix_check(lm, colour).failures)
+    ys, xs = np.nonzero(piece)
+    across = int(max(np.ptp(xs), np.ptp(ys)) + 1) if len(ys) else 0
+    if max(w, h) < RJ.CATALOGUE_MIN_LONG_SIDE_PX:
+        fails.append(f"resolution {max(w, h)} px < {RJ.CATALOGUE_MIN_LONG_SIDE_PX}")
+    if across < RJ.CATALOGUE_MIN_PIECE_PX:
+        fails.append(f"piece {across} px across < {RJ.CATALOGUE_MIN_PIECE_PX}")
+    if stones:
+        gm, mm = object_masks(cfg, cam, (h, w))
+        if gm is not None and gm.any():
+            cont = RJ.gem_containment(gm, mm)
+            lm["gem_contained"] = round(float(cont), 4)
+            if cont < RJ.MIN_GEM_CONTAINED:
+                fails.append(f"gem contained {cont:.3f} < {RJ.MIN_GEM_CONTAINED}")
+    return {"verdict": "catalogue" if not fails else "reject", "failures": fails, "look": lm,
+            "verdict_strict": "catalogue" if not fails else "reject", "piece_px": across}
+
+
 def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
     """Silhouette of every object (metal and stones) in one view."""
     m = np.zeros(tuple(shape), bool)
@@ -1511,6 +1550,9 @@ def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
 
 
 MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure white (the softboxes' cores)
+
+
+LOOK_CHROMA = {"yellow": CATALOGUE_CHROMA, "rose": 1.9, "white": 1.0}  # per gold colour: rose stays soft, white neutral
 
 
 def develop_matrix(npy: Path, png: Path, cfg: dict, cam: dict, offset: float = 0.0,
@@ -1536,7 +1578,15 @@ def develop_matrix(npy: Path, png: Path, cfg: dict, cam: dict, offset: float = 0
             v = float(agx_gold(np.array([[ref, ref, ref]]) * 2.0 ** mid)[0] @ LUMA)
             lo, hi = (mid, hi) if v < LIB.BACKGROUND_DISPLAY else (lo, mid)
         exposure = (lo + hi) / 2 + offset
-    out = agx_gold(rgb * 2.0 ** exposure)
+    out = agx_gold(rgb * 2.0 ** exposure, LOOK_CHROMA.get(metal_colour(cfg["metal"]), 1.0))
+    gm = object_masks(cfg, cam, rgb.shape[:2])[0]
+    if gm is not None and gm.any():
+        # the stones keep their own colour: the catalogue chroma is a gold look, and on a diamond it only turns the
+        # fire's sampling noise into purple and green speckle
+        from scipy import ndimage
+        gm = ndimage.binary_erosion(gm, iterations=1)
+        plain = agx_gold(rgb[gm] * 2.0 ** exposure, 1.0)
+        out[gm] = plain
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGB").save(png)
     return exposure
@@ -1742,7 +1792,9 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
-            if judge:
+            if judge and mx:
+                row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
+            elif judge:
                 ranges, exempt = judge_ranges(cfg["metal"])
                 if cat:
                     ranges, exempt = RJ.catalogue_ranges(metal_family(cfg["metal"]) in NEUTRAL_METALS), []

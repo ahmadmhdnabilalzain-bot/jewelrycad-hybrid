@@ -252,9 +252,53 @@ def envmap_world(N, L, out, w: dict):
         L.new(col, add.inputs[0])
         L.new(sc.outputs["Vector"], add.inputs[1])
         col = add.outputs["Vector"]
+    if w.get("gem_sectors"):
+        # rays leaving a stone: the tent cut into bright and dark sectors around the camera's axis (the jeweller's
+        # black cards between white ones), brighter by gem_gain, so facets alternate crisp white and black instead of
+        # a milky even grey. Mapping output is camera-relative, so the pattern turns with every view.
+        sep = N.new("ShaderNodeSeparateXYZ")
+        L.new(mapping.outputs["Vector"], sep.inputs["Vector"])
+        az = N.new("ShaderNodeMath")
+        az.operation = "ARCTAN2"
+        L.new(sep.outputs["Y"], az.inputs[0])
+        L.new(sep.outputs["X"], az.inputs[1])
+        kk = N.new("ShaderNodeMath")
+        kk.operation = "MULTIPLY"
+        kk.inputs[1].default_value = w["gem_sectors"] / 2
+        L.new(az.outputs["Value"], kk.inputs[0])
+        sn = N.new("ShaderNodeMath")
+        sn.operation = "SINE"
+        L.new(kk.outputs["Value"], sn.inputs[0])
+        band = N.new("ShaderNodeMapRange")
+        band.inputs["From Min"].default_value = -0.15
+        band.inputs["From Max"].default_value = 0.15
+        band.inputs["To Min"].default_value = w.get("gem_dark", 0.03)
+        band.inputs["To Max"].default_value = w.get("gem_gain", 1.5)
+        L.new(sn.outputs["Value"], band.inputs["Value"])
+        lp0 = N.new("ShaderNodeLightPath")
+        fac = N.new("ShaderNodeMapRange")  # 1 on camera/reflection rays, `band` on transmission rays
+        fac.inputs["To Min"].default_value = 1.0
+        L.new(lp0.outputs["Is Transmission Ray"], fac.inputs["Value"])
+        L.new(band.outputs["Result"], fac.inputs["To Max"])
+        gm = N.new("ShaderNodeVectorMath")
+        gm.operation = "SCALE"
+        L.new(col, gm.inputs[0])
+        L.new(fac.outputs["Result"], gm.inputs["Scale"])
+        col = gm.outputs["Vector"]
     bg = N.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = w.get("strength", 1.0)
     L.new(col, bg.inputs["Color"])
+    k = float(w.get("diffuse_strength", 1.0))
+    if k < 1.0:
+        # the sweep (the only diffuse surface) is lit mostly by the lamps above, so the piece casts a real contact
+        # shadow; the tent stays at full strength in every reflection and refraction
+        lp = N.new("ShaderNodeLightPath")
+        st = N.new("ShaderNodeMapRange")
+        st.inputs["To Min"].default_value = w.get("strength", 1.0)
+        st.inputs["To Max"].default_value = w.get("strength", 1.0) * k
+        L.new(lp.outputs["Is Diffuse Ray"], st.inputs["Value"])
+        L.new(st.outputs["Result"], bg.inputs["Strength"])
+    else:
+        bg.inputs["Strength"].default_value = w.get("strength", 1.0)
     L.new(bg.outputs["Background"], out.inputs["Surface"])
     return mapping
 

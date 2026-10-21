@@ -203,17 +203,19 @@ STUDIOS = {
             ("rect", -110.0, -58.0, -30.0, 58.0, 6.0, 7.0),  # left panel, down to the table
             ("rect", 58.0, 102.0, -30.0, 52.0, 7.5, 7.0),   # right panel, down to the table
             ("rect", 140.0, 220.0, 14.0, 34.0, 4.0, 5.0),    # rim strip behind the piece
-            ("rect", -26.0, 26.0, -6.0, 42.0, 0.9, 16.0),    # front fill: the white card around the lens
-            ("rect", -180.0, 180.0, -70.0, -28.0, 0.45, 12.0),  # the table in front of the piece, lit
+            ("rect", 115.0, 245.0, -25.0, 12.0, 0.9, 14.0),  # the tent's back wall, softly lit
+            ("rect", -30.0, 30.0, -34.0, 38.0, 0.6, 14.0),   # front fill: the white card around the lens, to the table
+            ("rect", -180.0, 180.0, -90.0, -34.0, 0.5, 12.0),  # the white table under and around the piece
             ("disc", 0.0, 22.0, 6.0, 0.12, 4.0),             # the camera's dark lens
         ],
         "lamps": [
-            {"name": "lamp_key", "pos": (-0.3, 1.2, 0.5), "size": (1.2, 1.2), "power": 1.0},
+            {"name": "lamp_key", "pos": (-0.25, 1.3, 0.35), "size": (0.6, 0.6), "power": 1.0},
             {"name": "lamp_fill", "pos": (0.6, 0.4, 1.0), "size": (1.0, 1.0), "power": 0.35},
         ],
         # what rays leaving a stone see: the same tent, its panels brighter (the photographer's white cards
         # around a diamond); dark sectors kept, so facets alternate white and black
-        "gem_gain": 1.6,
+        "gem_gain": 2.6, "gem_sectors": 12, "gem_dark": 0.01,
+        "diffuse_strength": 0.25,  # how much of the tent lights the sweep (the rest: the lamps, for the shadow)
     },
 }
 SWEEP_WHITE = 1.6  # the lit sweep's linear radiance with the lamps below (measured on the probe render)
