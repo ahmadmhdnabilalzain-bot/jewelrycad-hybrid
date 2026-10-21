@@ -67,6 +67,10 @@ If the escalation ladder is also spent, the job is **`escalated`**:
    (cached meshes only, 0 credits).
 3. Publishes `LAUNCH_GATE_REPORT.md` + `launch_gate.json` to the release `launch-gate` and to the job summary,
    with the verdict **PASS** or **FAIL**, per-part counts, per-design outcomes and per-building-block failures.
+   Each run's per-design files (`plan-<run>.json`, `result-<run>-<id>.json`, `job-…`, `suite-…`, `c-…`) go to
+   the first release of `launch-gate`, `launch-gate-2`, `launch-gate-3`, … with room for the run. GitHub caps a
+   release at 1000 assets, and `launch-gate` filled on 2026-10-21 (run 11 of #209 failed in `plan`). The plan
+   job's summary names the run's release; `phase0 score-c` looks the run up across all of them.
 4. Opens a `follow-up` issue per failing building block (one per block; an open duplicate is never re-opened).
 
 The workflow exits non-zero when the gate fails; it is not a required PR check (the gate is expected to fail

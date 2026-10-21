@@ -211,3 +211,16 @@ frame, on +Y through the origin, at the ordered ID.
 - the clipped result reads back watertight as one body.
 
 **Run 11** re-runs CB08, plus CB14, mermaid and H2, to confirm their `watertight` passes hold with the new sealing.
+
+## 12. Gate run 11 never ran: the `launch-gate` release was full
+
+Run 11 ([39579892430](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39579892430)) failed
+in `plan` with `HTTP 422: file_count limited to 1000 assets per release`. `launch-gate` held exactly 1000 assets, so
+every later gate run, main's full runs included, would fail the same way.
+
+**Fix.** `launch-gate.yml` now picks a release for each run's own files: the first of `launch-gate`, `launch-gate-2`,
+… whose asset count plus the run's need (3 per A/B design, 2 per part C design, 8 more) stays ≤ 1000, creating the
+next one when needed. The gate's fixed-name report (`launch_gate.json`, `LAUNCH_GATE_REPORT.md`, `part_c.json`,
+`PART_C_REPORT.md`) stays on `launch-gate`, replaced in place (delete, then upload). `phase0 score-c` finds the run's
+`c-plan` on whichever release holds it. No existing asset was removed. The pick loop was checked in bash against a
+stubbed `gh` (full `launch-gate` → creates and uses `launch-gate-2`). Run 12 repeats run 11's designs.

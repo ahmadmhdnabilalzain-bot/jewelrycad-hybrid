@@ -144,10 +144,15 @@ jobs:
         run: |
           [[ "$C_RUN" =~ ^[0-9]+$ ]] || { echo "::error::c_run must be the launch-gate run id"; exit 1; }
           mkdir -p gate/c_dl gate/c_out gate/c_scored
-          gh release download launch-gate -p "c-plan-$C_RUN.json" -D gate/c_dl --clobber
+          # the run's files are on launch-gate or, once that release was full, on launch-gate-2, -3, ...
+          R=""
+          for r in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^launch-gate(-[0-9]+)?$' | sort -V); do
+            gh release download "$r" -p "c-plan-$C_RUN.json" -D gate/c_dl --clobber 2>/dev/null && { R="$r"; break; }
+          done
+          [ -n "$R" ] || { echo "::error::no c-plan-$C_RUN.json on any launch-gate release"; exit 1; }
           ids=$(jq -r '[.pairs[] | select(.kind == "holdout" and .runnable) | .id] | join(" ")' "gate/c_dl/c-plan-$C_RUN.json")
           for h in $ids; do  # blind protocol: every holdout's engine side was made before any target is opened
-            gh release download launch-gate -p "c-result-$C_RUN-$h.json" -p "c-$C_RUN-$h.zip" -D gate/c_dl --clobber \
+            gh release download "$R" -p "c-result-$C_RUN-$h.json" -p "c-$C_RUN-$h.zip" -D gate/c_dl --clobber \
               || { echo "blind protocol: no part C engine result for $h in run $C_RUN"; exit 1; }
             mkdir -p "gate/c_out/$h" && unzip -q -o "gate/c_dl/c-$C_RUN-$h.zip" -d "gate/c_out/$h"
             cp "gate/c_dl/c-result-$C_RUN-$h.json" "gate/c_out/$h/result.json"
@@ -161,7 +166,7 @@ jobs:
             uv run python -c "import sys; sys.path.insert(0, 'tools'); import score_phase0 as S; S.load_target(S.TARGET['$h']).export('/tmp/target-$h.stl')"
             uv run python tools/launch_gate.py c-score --id "$h" --engine "gate/c_out/$h" --designer-stl "/tmp/target-$h.stl" --out "gate/c_scored/$h"
             cp "gate/c_scored/$h/result.json" "gate/c-scored-$C_RUN-$h.json"
-            gh release upload launch-gate "gate/c-scored-$C_RUN-$h.json" --clobber
+            gh release upload "$R" "gate/c-scored-$C_RUN-$h.json" --clobber
           done
 
       - name: Generate cast parts (Phase 4; photo readings + Tripo GLBs only, no target)
