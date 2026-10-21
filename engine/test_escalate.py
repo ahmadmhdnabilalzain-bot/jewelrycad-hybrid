@@ -37,7 +37,7 @@ def test_pave():
 def test_pave_cover():
     """A pavé field over the whole figure (many stones, no field size: a Serpenti) is paved tile by tile on every
     outward face; the finger side and the band's edges stay plain."""
-    m = trimesh.creation.annulus(8.5, 10.5, 6.0, sections=8)   # 8 outward facets meeting at 45° creases: 8 tiles
+    m = trimesh.creation.annulus(8.5, 10.5, 6.0, sections=8)  # 8 facets; the bottom 2 are the sizing arc
     for _ in range(4):
         m = m.subdivide()
     m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
@@ -47,7 +47,7 @@ def test_pave_cover():
     assert not E.covers_piece(NS(role='melee', setting='pave', count=160, arrangement='pave_field',
                                  field_rel=[0.3, 0.2]))
     tiles = E.cover_regions(m, 17.0)
-    assert len(tiles) == 8, len(tiles)
+    assert len(tiles) == 6, len(tiles)
     c, n = m.triangles_center, m.face_normals
     for t in tiles:
         r = np.hypot(c[t, 0], c[t, 2])
@@ -56,7 +56,7 @@ def test_pave_cover():
     out, settings, rep = E.rebuild_pave(m, spec(stones=[whole]), rec, 'cz', 17.0)
     paved = [r for r in rep['groups'] if r.get('stones')]
     n_st = sum(len(st.stones) for st in settings)
-    assert len(paved) == 8 and all(r['cover'] for r in paved), rep['groups']
+    assert len(paved) == 6 and all(r['cover'] for r in paved), rep['groups']
     _, seed_settings, _ = E.rebuild_pave(band(), spec(stones=[NS(**{**whole.__dict__, 'count': 20})]), rec, 'cz', 17.0)
     assert n_st > 2 * sum(len(st.stones) for st in seed_settings), n_st
     assert out.is_watertight, 'the paved figure must stay one closed solid'

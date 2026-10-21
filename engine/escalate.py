@@ -40,10 +40,11 @@ COVER_FINGER_CLEAR_MM = 0.6     # the finger side stays plain (castability's con
 COVER_CREASE_DEG = 35.0         # tiles split at the grooves between scales (grow_region's crease)
 # an AI figure's scale tiles are hollow sheets with thin grooves between them: the open back and seats at the default
 # D/2 + 0.35 from a tile edge left 0.09–0.11 mm webs on CB02 (floor 0.18); solid kept behind the skin and stones
-# D/2 + 0.6 from the edge give castability WARN with #232's castfix (79 stones, PAVE_SEAT_FLOOR met)
+# D/2 + 0.6 from the edge leave the grooves whole
 COVER_EDGE_MARGIN_MM = 0.6
-COVER_SIZING_ARC_DEG = 60.0     # the bottom sizing segment stays plain solid metal (CONVENTIONS §2, lighten's arc):
-#                                 pavé through-holes there broke CB02's solid shank (0.39 mm against the 0.79 floor)
+COVER_SIZING_ARC_DEG = 100.0    # the bottom of the shank stays plain solid metal (lighten's sculpt arc): through-holes
+#                                 there broke CB02's solid shank (0.39 mm, floor 0.79), and at 60° the lower flanks
+#                                 still kept 0.09-0.11 mm webs; at 100° none, castability WARN with #232's castfix
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
 ETA_PER_BLOCK_MIN = 120
