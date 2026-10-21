@@ -1126,7 +1126,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         dish_disp = np.zeros(len(V))
         for z in zones:
             kind = z["kind"]
-            rule = RELIEF["strands" if kind == "hair" else kind]
+            rule = RELIEF.get("strands" if kind == "hair" else kind, RELIEF["scales"])
             m = np.asarray(z["where"](V), bool)
             if not m.any():
                 continue
