@@ -2,6 +2,8 @@
 
     part A  the stratified hard benchmark, analysis/benchmark/benchmark.yaml (49 designs)
     part B  a fresh never-seen complex set of >= 15 designs, analysis/launch_gate/fresh_set.yaml (after the freeze)
+    part C  the engine vs the designer's own file on every photo with a designer STL, at high-jewelry house level
+            (ledger #54, tools/launch_gate_c.py): no axis worse, house bar, blind A/B, house reference
 
 Every design runs as a customer job: photo gate → engine/retry.guarded_job (base ladder + escalation) on its CACHED
 Tripo mesh, max 0 Tripo calls, 0 credits. Outcome per design:
@@ -18,7 +20,17 @@ usage (run by .github/workflows/launch-gate.yml):
     uv run python tools/launch_gate.py run    --id CB01 --dir gate/in/CB01 --out gate/out/CB01 [--vision recorded]
     uv run python tools/launch_gate.py report --plan gate/plan.json --results gate/out --out gate/report
 
-Never downloads holdout targets: `fetch` refuses any asset whose name contains "target".
+part C (tools/launch_gate_c.py):
+    uv run python tools/launch_gate.py c-plan     --out gate/c_plan.json            # prints the runnable pair ids
+    uv run python tools/launch_gate.py c-fetch    --id rg154 --dir gate/c_in/rg154
+    uv run python tools/launch_gate.py c-designer --dir gate/designer               # training designer STLs only
+    uv run python tools/launch_gate.py c-run      --id rg154 --dir gate/c_in/rg154 --designer gate/designer --out gate/c_out/rg154
+    uv run python tools/launch_gate.py c-score    --id H1 --engine gate/c_out/H1 --designer-stl T.stl --out gate/c_scored/H1
+    uv run python tools/launch_gate.py c-house    --dir gate/house                  # reference images (run time only)
+    uv run python tools/launch_gate.py c-report   --plan gate/c_plan.json --results gate/c_out --out gate/c_report
+
+Never downloads holdout targets: `fetch` and `c-fetch` refuse any asset whose name contains "target"; `c-score` runs
+only in the phase0 `score-c` stage, after the engine side of every holdout is on the release.
 """
 from __future__ import annotations
 
@@ -297,7 +309,34 @@ def main(argv=None):
     g.add_argument('--plan', required=True)
     g.add_argument('--results', required=True)
     g.add_argument('--out', required=True)
+    cp = sub.add_parser('c-plan')
+    cp.add_argument('--out', required=True)
+    cp.add_argument('--kind', choices=('training', 'holdout', 'all'), default='all')
+    cf = sub.add_parser('c-fetch')
+    cf.add_argument('--id', required=True)
+    cf.add_argument('--dir', required=True)
+    cd = sub.add_parser('c-designer')
+    cd.add_argument('--dir', required=True)
+    cr = sub.add_parser('c-run')
+    cr.add_argument('--id', required=True)
+    cr.add_argument('--dir', required=True)
+    cr.add_argument('--designer')
+    cr.add_argument('--out', required=True)
+    cr.add_argument('--vision', choices=('recorded', 'anthropic'), default='recorded')
+    cs = sub.add_parser('c-score')
+    cs.add_argument('--id', required=True)
+    cs.add_argument('--engine', required=True)
+    cs.add_argument('--designer-stl', required=True)
+    cs.add_argument('--out', required=True)
+    ch = sub.add_parser('c-house')
+    ch.add_argument('--dir', required=True)
+    cg = sub.add_parser('c-report')
+    cg.add_argument('--plan', required=True)
+    cg.add_argument('--results', required=True)
+    cg.add_argument('--out', required=True)
     a = ap.parse_args(argv)
+    if a.cmd.startswith('c-'):
+        return main_c(a)
     if a.cmd == 'plan':
         pl = plan()
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
@@ -311,6 +350,34 @@ def main(argv=None):
     else:
         res = report(json.loads(Path(a.plan).read_text()), Path(a.results), Path(a.out))
         print((Path(a.out) / 'LAUNCH_GATE_REPORT.md').read_text())
+        return 0 if res['verdict'] == 'PASS' else 1
+    return 0
+
+
+def main_c(a) -> int:
+    """Part C subcommands (tools/launch_gate_c.py)."""
+    import launch_gate_c as C
+    if a.cmd == 'c-plan':
+        pl = C.plan()
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(pl, indent=1))
+        print(json.dumps([r['id'] for r in pl['pairs'] if r['runnable'] and a.kind in ('all', r['kind'])]))
+    elif a.cmd == 'c-fetch':
+        print(C.fetch(a.id, Path(a.dir)))
+    elif a.cmd == 'c-designer':
+        print(json.dumps(C.fetch_designer(Path(a.dir))))
+    elif a.cmd == 'c-run':
+        res = C.run(a.id, Path(a.dir), Path(a.designer) if a.designer else None, Path(a.out), a.vision)
+        print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'reason', 'seconds')}))
+    elif a.cmd == 'c-house':
+        rows = C.house_images(Path(a.dir))
+        print(json.dumps([{k: r.get(k) for k in ('house', 'name', 'file', 'error')} for r in rows], indent=1))
+    elif a.cmd == 'c-score':
+        res = C.score_holdout(a.id, Path(a.engine), Path(a.designer_stl), Path(a.out))
+        print(json.dumps({k: res.get(k) for k in ('id', 'outcome', 'reason')}))
+    else:
+        res = C.report(json.loads(Path(a.plan).read_text()), Path(a.results), Path(a.out))
+        print((Path(a.out) / 'PART_C_REPORT.md').read_text())
         return 0 if res['verdict'] == 'PASS' else 1
     return 0
 
