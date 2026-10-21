@@ -101,10 +101,25 @@ What the three runs show:
   stays WARN;
 - the size case.
 
-## Not done yet (issue #133)
+## Web side
 
-- **Web form** (`web/`): "Report a casting problem" on a delivered order, an API route that stores the report in
-  Vercel Blob and opens the `field-report` issue, and Playwright coverage in mock mode.
+- **The form.** "Report a casting problem" sits under the downloads of a paid order (`components/DesignFlow.tsx`
+  `ReportProblem`).
+- **The API route** is `POST /api/jobs/[id]/report` (`web/lib/reports.ts`). It:
+  - validates the category, karat, part, ≤ 4 photos (≤ 8 MB, JPG/PNG/WebP) and ≤ 5 reports per order;
+  - stores the report and photos with the order;
+  - opens the `field-report` issue. The token needs **Issues: write** (`web/ENV.md`); mock mode records `"mock"`.
+- **What the issue carries.** The photo links are signed for 14 days. Emails and phone numbers are cut from the
+  free text. The browser never sees the issue number or the photo paths.
+- **Playwright** (mock mode, `tests/api.spec.ts`, `tests/flow.spec.ts`):
+  - 409 before payment;
+  - 400 on a bad category, karat or part;
+  - the redaction, and no internal fields in the response;
+  - the flow sends a report after the download.
+
+## Open
+
 - `job_report.json` is not yet published to the job release (`engine/contract.py build_result` publishes the
-  renders and deliverables only). Without it, the re-check uses the order data the report carries: the target ID
-  and the piece type.
+  renders and deliverables only). Until it is, the re-check uses the order data the issue carries: the target
+  ID and the piece type.
+- The prong candidate (0.33 → 0.40, 0 / 47) is evidence for a separate floor PR once a real report confirms it.
