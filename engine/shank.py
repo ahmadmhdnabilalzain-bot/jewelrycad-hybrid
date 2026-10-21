@@ -1609,3 +1609,60 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
                thickened=bool(t_eff > thick), liner_w=round(w, 3), trimmed_mm3=round(trimmed, 3),
                liner_mm3=round(float(liner.volume), 3))
     return out, rep
+
+
+# ---------------------------------------------------------------------------------------------
+# Shank quality measurements (issues #138, #139): each arm's gauge and the profile's symmetry
+# ---------------------------------------------------------------------------------------------
+ARM_MIN_T = MIN_T   # every strand of a split, double or crossover shank at least the designer floor, radially
+ARM_MIN_W = 1.0     # and across (along the finger axis); the thin fashion shank is 1.28-1.62 wide at the bottom
+
+
+def arm_gauge(mesh, hole=None, sectors=None, bin_deg=4.0, split_mm=0.4, cap=400_000):
+    """Every strand's section on the free shank (outside the rigid sectors): per angular bin, the metal is split
+    into strands at axial clearances > split_mm, and each strand's W (along the finger axis) and T (radial, from
+    its innermost to its outermost metal) are read. Returns dict(min_w, min_t, median_w, median_t, strands =
+    the largest strand count over the free bins, bins = [(centre_deg, [(w, t), ...]), ...])."""
+    hole = hole or find_finger_hole(mesh)
+    if sectors is None:
+        sectors = detect_sectors(mesh, hole)[0]
+    P = _surface_points(mesh, spacing=0.08, cap=cap)
+    phi, r, z, _ = _polar(P, hole)
+    theta = np.degrees(phi) % 360
+    free = _locate(theta, sectors) < 0
+    nb = round(360 / bin_deg)
+    k = (theta / bin_deg).astype(int) % nb
+    rows, ws, ts = [], [], []
+    for b in range(nb):
+        sel = free & (k == b)
+        if sel.sum() < 20:
+            continue
+        o = np.argsort(z[sel])
+        zz, rr = z[sel][o], r[sel][o]
+        cut = np.flatnonzero(np.diff(zz) > split_mm)
+        arms = []
+        for zs, rs in zip(np.split(zz, cut + 1), np.split(rr, cut + 1)):
+            if len(zs) < 5:
+                continue
+            arms.append((float(np.ptp(zs)), float(np.ptp(rs))))
+        if arms:
+            rows.append((b * bin_deg + bin_deg / 2, arms))
+            ws += [a[0] for a in arms]
+            ts += [a[1] for a in arms]
+    if not rows:
+        return dict(min_w=None, min_t=None, median_w=None, median_t=None, strands=0, bins=[])
+    return dict(min_w=float(np.min(ws)), min_t=float(np.min(ts)), median_w=float(np.median(ws)),
+                median_t=float(np.median(ts)), strands=max(len(a) for _, a in rows), bins=rows)
+
+
+def profile_symmetry(mesh, hole=None, bin_deg=2.0, prof=None):
+    """How far the shank's outer profile is from mirror-symmetric about the head (mm): the median and the
+    95th percentile of |T(phi) - T(-phi)| over the bins that have metal on both sides."""
+    hole = hole or find_finger_hole(mesh)
+    prof = prof or shank_profile(mesh, hole, bin_deg=bin_deg)
+    t = prof['t']
+    d = np.abs(t - t[::-1])  # bin i is centred at -180 + (i + 0.5) bd: its mirror about 0 is bin nb - 1 - i
+    d = d[np.isfinite(d)]
+    if not len(d):
+        return dict(median=None, p95=None)
+    return dict(median=float(np.median(d)), p95=float(np.percentile(d, 95)))
