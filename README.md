@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-20, 23:10 UTC)
+## Status (2026-10-21, 00:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -173,6 +173,10 @@ live here. Nothing important exists only on someone's laptop.
   - Laid-flat pieces (#174, #96): part types also need the same top-view shape, and long parts get a tilted end
     detail. Blind rounds: **3/3** laid-flat matched pairs MATCH, 0 laid-flat negatives MATCH; training matched pairs
     29/29.
+  - Pavé seat floor check (#188, #78 done, `analysis/JUDGE_COMPLEX.md` §8): `judge.pave_seat_layout` measures seat
+    pits on rings and sculpted pieces; fewer than ⅓ of the read pavé stones measured caps a MATCH at PARTIAL. Synth
+    53/53 MATCH, 5/6 designer pavé readings MATCH (pavedome PARTIAL), 0/59 known-good models vetoed; uncut Tripo pavé
+    meshes 0/8 MATCH, so it catches missing seats.
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -188,7 +192,9 @@ live here. Nothing important exists only on someone's laptop.
 - ✅ **Weight versions** (`engine/lighten.py`, `engine/weight.py`, #41): "recommended" and "lightest possible" per
   karat (18/21/22/14k), every version gated by castability. On 40 designer files × 4 karats there are 0
   castability regressions. Solid builds save 12–18 % in 18k, and the dragon 41 %. The photo estimate is ±36 %
-  (median, rings); exact grams come from the mesh (`analysis/WEIGHT_VARIANTS.md`).
+  (median, rings); exact grams come from the mesh (`analysis/WEIGHT_VARIANTS.md`). The full-res 2.38 M-face
+  sunflower (#186, #185) no longer reads a false castability FAIL ("no closed solid" after the 10 µm weld): 18k
+  4.21 g, 21k 4.64 g, 22k 4.84 g, 14k 3.55 g, WARN at every version, 0 regressions.
 - ✅ **Phase 2 understanding + recommendation** merged (#30; `engine/design_spec.py`, `understand.py`, `recommend.py`):
   - Two independent blind readers of the 29 training photos: piece type 100 %/100 %, stone count 80 %/84 %,
     setting type 78 %/70 % (target ≥ 90 %).
@@ -203,12 +209,11 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** Phase 3b exit render fixes (draft PR #166, #162; round 6: 4/5 CATALOGUE), launch-gate meshes
-  (draft PR #180, #177; gate re-run with 38 runnable designs in progress), castability on dense lighten manifolds +
-  full-res sunflower weight (PR #186, #185, ready), pavé seat-floor check in the judge (PR #188, #78, ready), openwork
-  dome regeneration + stacked petal layers (draft PR #187, #73 items 3–4), fine detail part 2 (draft PR #182, #76),
-  seat detector (draft PR #124, #113, #67).
-  Backlog (unclaimed): multi-part pieces (#68, draft PR #118 idle since 19:18), inlays + hidden sides (#69, #75, draft
-  PR #116 idle since 20:05), #76 remainder (CB08 monogram), photos + readings for the 11 launch-gate designs that
+  (draft PR #180, #177; gate re-run with 38 runnable designs in progress), openwork dome regeneration + stacked petal
+  layers (draft PR #187, #73 items 3–4), fine detail part 2 (draft PR #182, #76), seat detector (draft PR #124, #113,
+  #67), multi-part pieces (draft PR #118, #68, bench results in).
+  Backlog (unclaimed): CB09 lotus petals on the AI mesh (#190), inlays + hidden sides (#69, #75, draft PR #116 idle
+  since 20:05), photos + readings for the 11 launch-gate designs that
   have none (#181), launch-gate designs without a cached Tripo mesh (#131), the engine side of the web contract
   (#132), factory casting reports → rules + regression cases (#133). The 27 launch-gate block issues (#135–#161) came
   from one run whose designs crashed (runner memory); the fix landed with #120, so they are re-judged by the gate
