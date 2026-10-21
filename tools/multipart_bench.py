@@ -133,6 +133,41 @@ KARAT = 18
 PAIR_GAP = 3.0  # earring.PAIR_GAP
 
 
+def face_grid(man, features, path, px=420):
+    """The sculpted part seen from the front (+Z), shaded from its surface normals, with the reading's (u, v) grid
+    (u −1 … 1 left → right, v 0 … 1 top → bottom, every 0.1) and each read feature drawn at its place: where a
+    face feature is read from, and where it landed (parts.face_point uses the same box)."""
+    from PIL import Image, ImageDraw
+    import seats as S
+    tm = S.manifold_to_trimesh(man)
+    lo, hi = tm.bounds
+    w, h = hi[0] - lo[0], hi[1] - lo[1]
+    k = px / max(w, h)
+    W, H = int(w * k), int(h * k)
+    X, Y = np.meshgrid(lo[0] + (np.arange(W) + 0.5) / k, hi[1] - (np.arange(H) + 0.5) / k)
+    org = np.c_[X.ravel(), Y.ravel(), np.full(X.size, hi[2] + 5.0)]
+    loc, idx, tri = tm.ray.intersects_location(org, np.tile([0, 0, -1.0], (len(org), 1)), multiple_hits=False)
+    shade = np.full(X.size, 255.0)
+    shade[idx] = 40 + 200 * np.clip(tm.face_normals[tri] @ np.array([-0.35, 0.45, 0.82]), 0, 1)
+    im = Image.fromarray(shade.reshape(H, W).astype(np.uint8)).convert('RGB')
+    d = ImageDraw.Draw(im)
+    for t in np.round(np.arange(-1, 1.01, 0.1), 1):
+        x = (t + 1) / 2 * W
+        d.line([(x, 0), (x, H)], fill=(255, 120, 0) if t == 0 else (120, 170, 255), width=2 if t == 0 else 1)
+        d.text((x + 2, 2), f'{t:g}', fill=(0, 0, 160))
+    for t in np.round(np.arange(0, 1.01, 0.1), 1):
+        y = t * H
+        d.line([(0, y), (W, y)], fill=(120, 170, 255), width=1)
+        d.text((2, y + 2), f'{t:g}', fill=(0, 0, 160))
+    for f in features or []:
+        x, y = (f['u'] + 1) / 2 * W, f['v'] * H
+        r = max(f['L'], f['W']) / 2 * k
+        d.ellipse([x - r, y - r, x + r, y + r], outline=(0, 170, 60) if f['kind'] == 'stone' else (200, 0, 0), width=3)
+        d.text((x + r + 2, y - 6), f.get('id', ''), fill=(0, 0, 0))
+    im.save(path, quality=88)
+    return {'box_mm': [round(float(w), 2), round(float(h), 2)], 'px_per_mm': round(float(k), 2)}
+
+
 def part_readings() -> dict:
     return json.loads(PART_READINGS.read_text(encoding='utf-8'))['pieces']
 
@@ -209,6 +244,8 @@ def sculpted_part(cid, work, pr, log):
         mark(cid, f"open back {hb.get('volume_before')} → {hb.get('volume_after')} mm3")
     stones = []
     face = None
+    (OUT / cid).mkdir(parents=True, exist_ok=True)
+    log['face_grid'] = face_grid(head, root.get('features'), OUT / cid / 'face_grid.jpg')
     if root.get('features'):  # eyes / nose found on the sculpt before the pavé, so the pavé keeps clear of them
         face = PT.face_features(head, root['features'], KARAT, root.get('pave', {}).get('stone_mm', 1.0))
         log['face'] = face['report']
