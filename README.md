@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 12:10 UTC)
+## Status (2026-10-21, 13:15 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -261,26 +261,25 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings + watertight
   delivery (draft PR #213, #209), CB09 lotus residuals (draft PR #226, #223), textures and crisp engraving (draft
-  PR #233, #141, #143), CB02 Serpenti pavé over the whole figure (draft PR #234, #136), pavé dome liner: hollow tiles
-  on a 0.6 liner (PR #236, #231: weight 10.60 → 7.18 g PASS, castability FAIL → WARN), CB11 lattice dome rebuilt in
-  the job (draft PR #237, #146), CB01 panther eyes and nose cut in the job (draft PR #242, #136), pavé dome melee
-  sized to the read count (PR #248, #247), non-ring weight: open-back mouth for H5/CB22 (draft PR #253, #251),
-  tension heads N4/N5 (#245), factory casting reports (#133).
+  PR #233, #141, #143), CB11 lattice dome rebuilt in the job (draft PR #237, #146), CB01 panther eyes and nose cut
+  in the job (PR #242, #136), pavé dome melee sized to the read count (PR #259, #247), non-ring weight: open-back
+  mouth for H5/CB22 (PR #253, #251: H5 41.3 g, CB22 52.9 g), channel_band on the main path (draft PR #256, #254),
+  bypass / toi-et-moi jaw heads (draft PR #258, #245), factory casting reports (draft PR #257, #133), hollowed
+  cuff render bands (#261).
   Merged this hour:
+  - **CB02 Serpenti whole-figure pavé** (#234, #136): the covering field is paved tile by tile, and castability
+    reads valid paved solids, so CB02's pavé figure is castable.
+  - **Pavé tile dome builder** (#236, #231): `engine/pave_dome.py` rebuilds a pavé dome the designer's way (hollow
+    tiles on a 0.6 liner, calibrated on a1) as escalate region `pave_dome`. pavedome gate attempt: weight
+    10.60 → **7.18 g PASS**, castability FAIL → **WARN**, ring_id / stone_seats / watertight pass. Left:
+    design_match (#247, PR #259).
+  Merged last hour:
   - **Channel eternity bands rebuilt as clean CAD** (#250, #244): new escalate region `channel_band`
     (`engine/channel_band.py`) rebuilds a centre-less channel band at the exact ID. N1: design_match **MATCH**, 34/34
     seat pits (was 0), castability no longer FAILs, 2.99 g. N3: 11/11 baguette seats on a closed band with milgrain,
-    3.75 g. Left: call it on the main path from the rebuild (#194) so the first attempt delivers.
+    3.75 g. Left: call it on the main path from the rebuild (#194) so the first attempt delivers (PR #256).
   - **Launch-gate per-run release** (#249): each run's files go to their own release, under the 1,000-asset cap.
-  Merged last hour:
-  - **Non-ring customer jobs** (#216, #208, gate lever #1): `run_job` dispatches by category through
-    `engine/nonring.py` (cast part cut from the whole-photo Tripo scene, bought chain and ear wires stripped, real
-    size from the class). `non-ring-jobs` run 3 (0 credits): **12/12 reach delivery or a typed escalation, 2 pass**
-    (CB18, glbr0031); H4 delivers 14.96 g (`analysis/NON_RING_JOBS.md`). Left: design_match on the Tripo form (#194,
-    #136), filigree castability (#146, #202), CB21 watertight (#209), H5/CB22 weight over the band (#251).
-  - **Weight model** (#243, #238): a pavé/tile dome is no longer read as openwork, and verify accepts the designer
-    rings' whole leave-one-out range.
-  Backlog (unclaimed): channel_band on the main path (#254), launch-gate designs without a cached Tripo mesh (#239),
+  Backlog (unclaimed): pavé finish on small melee (#260), launch-gate designs without a cached Tripo mesh (#239),
   plus the launch-gate block issues (#137, #138, #139, #140, #144–#161, #200–#205, #241).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
