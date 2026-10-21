@@ -643,8 +643,10 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
         if aligned is None and env is not None and (env > ENVELOPE_ASPECT) == (np.ptp(slots[:, 1]) > np.ptp(slots[:, 0])):
             slots = slots[:, ::-1].copy()  # lay the cluster along the sketch head's long axis
             how += f"; laid along the sketch head's long axis (envelope {fit.head.width_x_mm:.1f} x {fit.head.width_y_mm:.1f})"
+        packed = None
         if aligned is not None:
             slots, cost, ang = aligned
+            packed = slots - slots.mean(0)  # the designer's packing in the sketch's frame (neighbour distances)
             pairs = _match(slots, P)
             for a, b in pairs:
                 slots[a] = (1 - SKETCH_PULL) * slots[a] + SKETCH_PULL * P[b]
@@ -652,6 +654,15 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
             if spec.symmetry == "mirror":  # a designer mirrors the cluster exactly about the finger's mid-plane
                 m = _match(slots * [-1, 1], slots)
                 slots = 0.5 * (slots + np.array([slots[b] * [-1, 1] for _, b in sorted(m)]))
+            # the pull may crowd neighbours: open the layout until every designer neighbour pair is back at its
+            # packing distance (stones never overlap; the sketch moves stones, never into each other)
+            D0 = np.linalg.norm(packed[:, None] - packed[None], axis=2)
+            D1 = np.linalg.norm(slots[:, None] - slots[None], axis=2)
+            nb = (D0 > 0) & (D0 < 1.3 * max(L, W))
+            grow = float(np.max(D0[nb] / np.maximum(D1[nb], 1e-9))) if nb.any() else 1.0
+            if grow > 1.0:
+                slots = slots * grow
+                how += f"; opened x{grow:.2f} so no stones overlap"
             src = "sketch+designer"
             how += (f"; turned {ang:.0f} deg and pulled {SKETCH_PULL:.0%} toward the sketch's {len(sk)} stones "
                     f"(mean misfit {cost:.2f} mm)")

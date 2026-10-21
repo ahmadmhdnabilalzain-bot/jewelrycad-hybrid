@@ -134,7 +134,10 @@ assert len(cl) == 10 and all(s.source == "sketch+designer" for s in cl)
 P = np.array([s.position[:2] for s in cl])
 assert np.ptp(P[:, 0]) > np.ptp(P[:, 1]), np.ptp(P, axis=0)  # oriented like the sketch: across the finger
 assert mirrored(cl, tol=1e-6)
-assert min_gap(cl) > -0.1 * 4.0, min_gap(cl)  # ovals may nest at their ends, never overlap by more
+slots0, _ = I.cluster_slots(10, 5.0, 4.0)
+d0 = np.linalg.norm(slots0[:, None] - slots0[None], axis=2)
+d1 = np.linalg.norm(P[:, None] - P[None], axis=2)
+assert np.min(d1 + np.eye(10) * 99) >= np.min(d0 + np.eye(10) * 99) - 1e-3  # never closer than the designer packs
 assert it.expect["bottom_w"] >= 3.0 and it.report[0]["element"] == "archetype"  # cocktail shank, not a wire
 assert it.expect["arms"] == 2 and it.element("shank").decisions["fork_deg"].by == "sketch"
 assert any(e.template == "ornament.rope" for e in it.elements)

@@ -766,7 +766,7 @@
    ],
    "decisions": {
     "layout": {
-     "decided": "rows [1, 2, 4, 2, 1] (grammar.yaml heads.head.cluster.layouts); turned 90 deg and pulled 50% toward the sketch's 8 stones (mean misfit 1.49 mm)",
+     "decided": "rows [1, 2, 4, 2, 1] (grammar.yaml heads.head.cluster.layouts); opened x1.15 so no stones overlap; turned 90 deg and pulled 50% toward the sketch's 8 stones (mean misfit 1.49 mm)",
      "by": "sketch",
      "why": "10 stones (reading); the sketch shows 8 (100%)",
      "source": "grammar.yaml heads.head.cluster",
@@ -1298,7 +1298,7 @@
    "a": "shank",
    "b": "cluster_gallery",
    "kind": "shoulder_blend",
-   "theta_deg": 46.3,
+   "theta_deg": 49.5,
    "params": {
     "fillet": 0.3
    },
@@ -1333,14 +1333,14 @@
     4.0
    ],
    "position": [
-    9.146,
-    -0.54,
-    10.2225
+    10.5391,
+    -0.6223,
+    9.3398
    ],
    "direction": [
-    0.5058,
-    -0.0299,
-    0.8621
+    0.5598,
+    -0.0331,
+    0.828
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1359,14 +1359,14 @@
     4.0
    ],
    "position": [
-    4.1727,
-    -1.4745,
-    12.2868
+    4.8083,
+    -1.6991,
+    12.0808
    ],
    "direction": [
-    0.2575,
-    -0.091,
-    0.962
+    0.2932,
+    -0.1036,
+    0.9504
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1385,40 +1385,14 @@
     4.0
    ],
    "position": [
-    5.3715,
-    2.6148,
-    11.7702
+    6.1897,
+    3.013,
+    11.3949
    ],
    "direction": [
-    0.3218,
-    0.1566,
-    0.9338
-   ],
-   "setting": "prong",
-   "part": "cluster",
-   "group": 0,
-   "x_axis": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "source": "sketch+designer"
-  },
-  {
-   "shape": "oval",
-   "size_mm": [
-    5.0,
-    4.0
-   ],
-   "position": [
-    0.0,
-    -6.7537,
-    11.4519
-   ],
-   "direction": [
-    0.0,
-    -0.3976,
-    0.9176
+    0.3632,
+    0.1768,
+    0.9148
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1438,13 +1412,13 @@
    ],
    "position": [
     0.0,
-    -2.03,
-    12.7828
+    -7.7824,
+    10.9723
    ],
    "direction": [
     0.0,
-    -0.1291,
-    0.9916
+    -0.4467,
+    0.8947
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1464,13 +1438,13 @@
    ],
    "position": [
     0.0,
-    2.03,
-    12.7828
+    -2.3392,
+    12.7395
    ],
    "direction": [
     0.0,
-    0.1291,
-    0.9916
+    -0.1484,
+    0.9889
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1490,13 +1464,13 @@
    ],
    "position": [
     0.0,
-    5.5533,
-    11.9258
+    2.3392,
+    12.7395
    ],
    "direction": [
     0.0,
-    0.3356,
-    0.942
+    0.1484,
+    0.9889
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1515,14 +1489,14 @@
     4.0
    ],
    "position": [
-    -4.1727,
-    -1.4745,
-    12.2868
+    0.0,
+    6.3992,
+    11.6015
    ],
    "direction": [
-    -0.2575,
-    -0.091,
-    0.962
+    0.0,
+    0.3798,
+    0.9251
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1541,14 +1515,14 @@
     4.0
    ],
    "position": [
-    -5.3715,
-    2.6148,
-    11.7702
+    -4.8083,
+    -1.6991,
+    12.0808
    ],
    "direction": [
-    -0.3218,
-    0.1566,
-    0.9338
+    -0.2932,
+    -0.1036,
+    0.9504
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1567,14 +1541,40 @@
     4.0
    ],
    "position": [
-    -9.146,
-    -0.54,
-    10.2225
+    -6.1897,
+    3.013,
+    11.3949
    ],
    "direction": [
-    -0.5058,
-    -0.0299,
-    0.8621
+    -0.3632,
+    0.1768,
+    0.9148
+   ],
+   "setting": "prong",
+   "part": "cluster",
+   "group": 0,
+   "x_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "source": "sketch+designer"
+  },
+  {
+   "shape": "oval",
+   "size_mm": [
+    5.0,
+    4.0
+   ],
+   "position": [
+    -10.5391,
+    -0.6223,
+    9.3398
+   ],
+   "direction": [
+    -0.5598,
+    -0.0331,
+    0.828
    ],
    "setting": "prong",
    "part": "cluster",
@@ -1592,8 +1592,8 @@
   "bottom_w": 3.81,
   "bottom_t": 1.9,
   "head_top": 5.555,
-  "head_x": 23.292,
-  "head_y": 18.307,
+  "head_x": 26.078,
+  "head_y": 20.182,
   "arms": 2,
   "stones": 10,
   "main_stone_mm": 5.0
@@ -1617,7 +1617,7 @@
    "element": "cluster",
    "photo": "10 x oval prong, ovals in a dense elongated cluster, shared claw prongs",
    "sketch": "8 stones found (dome, dome+photo+photo, dome+photo+photo+photo, mirror), sizes x1.18 the reading's",
-   "intent": "10 x 5.00 x 4.00 oval, rows [1, 2, 4, 2, 1] (grammar.yaml heads.head.cluster.layouts); turned 90 deg and pulled 50% toward the sketch's 8 stones (mean misfit 1.49 mm), footprint 23.3 x 18.3",
+   "intent": "10 x 5.00 x 4.00 oval, rows [1, 2, 4, 2, 1] (grammar.yaml heads.head.cluster.layouts); opened x1.15 so no stones overlap; turned 90 deg and pulled 50% toward the sketch's 8 stones (mean misfit 1.49 mm), footprint 26.1 x 20.2",
    "why": "10 stones (reading); the sketch shows 8 (100%)"
   },
   {
@@ -1640,6 +1640,6 @@
   "photo": "W2_cluster_rope.jpg",
   "us": 7.0,
   "sketch_used": true,
-  "seconds": 75.6
+  "seconds": 79.2
  }
 }
