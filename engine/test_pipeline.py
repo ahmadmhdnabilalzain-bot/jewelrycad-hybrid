@@ -116,4 +116,17 @@ assert abs(abs(np.dot(rep2['axis_in'], R[:3, 1])) - 1) < 0.01, rep2  # the finge
 lo, hi = pipeline.nominal_id_range(big_head)
 assert abs(hi / lo - 0.95 / 0.3) < 1e-9 and abs(hi - 0.95 * big_head.extents.max()) < 1e-9
 
+
+# the same ring with a Ø0.6 rod across its bore (#209, the gate's CB05 tiger: its tail curls inside the finger hole):
+# the projected hole is split, so canonicalise clears the band's inner cylinder and finds the bore behind it
+rod = trimesh.creation.cylinder(radius=0.3, height=12.0, sections=32)
+rod.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
+rod.apply_translation([0, 0, 2.5])
+tailed = trimesh.boolean.union([small, flower, rod], engine='manifold')
+tailed.apply_transform(R)
+canon3, rep3 = canonicalise(tailed)
+assert rep3['source'] == 'shank (bore cleared)' and abs(rep3['id_mm'] - 9.6) < 0.1, rep3
+assert 0.5 < rep3['bore_cleared']['removed_mm3'] < 3.5, rep3  # the rod's span inside the bore, not the band
+assert pipeline.clear_bore(trimesh.creation.box([10.0, 10.0, 10.0])) is None  # no band, nothing cleared
+
 print('pipeline self-check OK')
