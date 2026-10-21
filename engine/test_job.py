@@ -139,7 +139,7 @@ def install_fakes():
         CALLS.append(('symmetry', spec_symmetry))
         return mesh, {'plane': 'x', 'match': 1.0, 'spec_symmetry': spec_symmetry, 'applied': False}
 
-    def analyse(tris, kind=None, scale=None):
+    def analyse(tris, kind=None, scale=None, **_):
         CALLS.append(('castability', kind, len(tris)))
         return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
 
@@ -183,7 +183,7 @@ def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'symmetry', 'shank', 'seats', 'gallery', 'lighten', 'castability', 'render', 'export',
+                     'canonicalise', 'symmetry', 'shank', 'seats', 'gallery', 'inlays', 'lighten', 'castability', 'render', 'export',
                      'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}

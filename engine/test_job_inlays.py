@@ -4,7 +4,7 @@ The job cuts the coloured stones and colour inlays of the photo (engine/inlays.p
 on test_inlays' synthetic dome (two green cabochon eyes planted as lumps, enamel stripes as ridges) the step must
 - set both eyes (gems for the 3DM and renders) and cut the enamel cells (fill solids for the 3DM Inlays layer)
 - keep the piece one valid solid, and hand the pavé a keep-out ball around every holder
-- skip a design with no coloured stone or inlay, and keep the uncut mesh when a cut breaks the solid
+- pass a design with no coloured stone or inlay through unchanged, and keep the uncut mesh when a cut breaks the solid
 Run: uv run python engine/test_job_inlays.py"""
 import tempfile
 from pathlib import Path
@@ -35,11 +35,8 @@ def main():
             assert np.linalg.norm(p - e) < 0.6 and r >= 1.5 + job.INLAY_KEEP_OUT_MM - 0.3, (p, e, r)
 
         plain = DS.from_dict({**T.SPEC, 'techniques': [], 'stones': []})
-        try:
-            job.step_inlays(mesh, plain, photo, '18k')
-            raise AssertionError('a design with no coloured stone or inlay must skip')
-        except job.Skip:
-            pass
+        (out1, gems1, _, keep1), rep1 = job.step_inlays(mesh, plain, photo, '18k')
+        assert rep1['verdict'] == 'n/a' and out1 is mesh and not gems1 and not keep1, rep1
 
         real = inlays.run
         try:   # a cut that breaks the solid: the step keeps the uncut piece
@@ -52,7 +49,7 @@ def main():
         finally:
             inlays.run = real
         assert rep2['verdict'] == 'fail' and out2 is mesh and not gems2 and not keep2, rep2
-    print(f"step_inlays: {len(gems)} eyes set, {len(solids)} enamel cells, solid; plain design skipped; "
+    print(f"step_inlays: {len(gems)} eyes set, {len(solids)} enamel cells, solid; plain design passed through; "
           f"a broken cut keeps the uncut piece")
 
 

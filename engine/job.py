@@ -870,8 +870,8 @@ def step_inlays(mesh, spec, photo, karat):
     if spec is None or photo is None:
         raise Skip('skipped: no reading or photo')
     d = spec.to_dict()
-    if not I.stone_groups(d) and not I.inlay_materials(d):
-        raise Skip('skipped: no coloured stone or inlay in the design')
+    if not I.stone_groups(d) and not I.inlay_materials(d):  # nothing to cut: the step has run, the piece passes on
+        return (mesh, [], [], []), {'verdict': 'n/a', 'reason': 'no coloured stone or inlay in the design'}
     J = _need('judge', 'main')
     rgb, alpha = J.load_rgb(str(photo))
     k = int(karat.rstrip('k'))

@@ -38,6 +38,8 @@ COVER_MIN_MM2 = 3.0             # a crease-bounded outward patch smaller than th
 COVER_OUTWARD_DEG = 60.0        # outward: face normal within this of the radial direction (away from the finger)
 COVER_FINGER_CLEAR_MM = 0.6     # the finger side stays plain (castability's concealed band: r < r_in + 0.6)
 COVER_CREASE_DEG = 35.0         # tiles split at the grooves between scales (grow_region's crease)
+COVER_MM2_PER_D2 = 2.4         # outward area a covering field's stone takes, per (stone Ø)²: CB02 packed 153 stones of
+#                                 1.4 mm on its 638 mm² of tiles (2.13 d², rims and grooves included), + 12 % margin
 COVER_SIZING_ARC_DEG = 60.0     # the bottom sizing segment stays plain solid metal (CONVENTIONS §2, lighten's arc):
 #                                 pavé through-holes there broke CB02's solid shank (0.39 mm against the 0.79 floor)
 LATTICE_SEED_RADIUS_MM = 5.0
@@ -117,6 +119,20 @@ def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER
     return [(lab == i) & ok for i in tiles]
 
 
+def cover_ball(mesh, masks, apex, need_mm2) -> float:
+    """The radius round the head top whose tiles hold `need_mm2` of outward area (inf when all of them hold less):
+    a figure and its plain shank can be one crease-free surface (CB01's panther head runs smooth into the polished
+    bypass), so the stone count, not a crease, says where the pavé stops."""
+    if not masks or need_mm2 <= 0:
+        return math.inf
+    u = np.logical_or.reduce(masks)
+    dist = np.linalg.norm(mesh.triangles_center[u] - apex, axis=1)
+    o = np.argsort(dist)
+    cum = np.cumsum(mesh.area_faces[u][o])
+    k = int(np.searchsorted(cum, need_mm2))
+    return math.inf if k >= len(o) else float(dist[o[k]])
+
+
 def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=()):
     """Melted pavé → real seats, through-holes and beads (surface_pave), one region per pavé group seed, or per
     outward tile when the field covers the whole figure (covers_piece). A covering field is paved tile by tile from
@@ -137,9 +153,12 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
         masks = cover_regions(mesh, finger_id) if cover else \
             [SP.grow_region(mesh, seed, _field_radius(g, finger_id)) for seed in pave_seeds(mesh, g, spec)]
         seeds = [mesh.triangles_center[m].mean(0) for m in masks] if cover else pave_seeds(mesh, g, spec)
-        if cover:  # head first: the tiles nearest the head top, then outward
+        if cover:  # head first: the tiles nearest the head top, then outward, inside the ball the count needs
             order = np.argsort([np.linalg.norm(s - apex) for s in seeds], kind='stable')
             seeds, masks = [seeds[i] for i in order], [masks[i] for i in order]
+            ball = cover_ball(mesh, masks, apex, (g.count or 0) * COVER_MM2_PER_D2 * d * d)
+            masks = [m & (np.linalg.norm(mesh.triangles_center - apex, axis=1) <= ball) for m in masks]
+            rows.append({'group': g.role, 'cover_ball_mm': None if math.isinf(ball) else round(ball, 2)})
         placed, want = 0, int(g.count or 0)
         for seed, mask in zip(seeds, masks):
             if cover and want and placed >= want:

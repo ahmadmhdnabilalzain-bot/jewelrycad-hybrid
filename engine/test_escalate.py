@@ -96,6 +96,9 @@ def test_pave_cover_budget():
     assert d[:len(paved)] == sorted(d[:len(paved)]) and max(d[:len(paved)]) <= min(d[len(paved):]) + 1e-6, d
     pos = np.array([f[:3, 3] for st in settings for _, f, _ in st.stones])
     assert np.linalg.norm(pos - eye, axis=1).min() > 1.5, 'a pavé stone inside the inlay keep-out'
+    ball = next(r['cover_ball_mm'] for r in rep['groups'] if 'cover_ball_mm' in r)
+    assert ball and np.linalg.norm(pos - apex, axis=1).max() <= ball + 1.0, (ball, 'a stone past the head ball')
+    assert E.cover_ball(m, E.cover_regions(m, 17.0), apex, 1e6) == float('inf')   # more than fits: every tile
     assert out.is_watertight
     print(f'pavé cover budget: {n_st} stones on {len(paved)} of 8 tiles, head first, eye kept clear')
 
