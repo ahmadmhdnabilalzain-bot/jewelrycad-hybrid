@@ -1,5 +1,5 @@
 {
- "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis. Rubric v3 (#78): CB13 carries the legibility gate from its recorded reason; the other 11 carry no gate (no lettering or emblem the reason calls unreadable).",
+ "note": "Recorded vision-judge scores for bench-complex-v1 (engine/judge.py RUBRIC, 0-4 per criterion). Judge: the Claude session that built the benchmark (ledger #35), scoring each judge sheet (the reference PHOTO vs point-splat renders of the REPAIRED candidate mesh, photo-matched view + 4 standard views) against the rubric. The engine's verdict is judge.rubric_verdict(scores); the judge's own overall call is 'verdict'. failure_modes are recorded for the gap analysis. Rubric v3 (#78): CB13 carries the legibility gate from its recorded reason; the other 11 carry no gate (no lettering or emblem the reason calls unreadable). Keys '<id>+<region>' judge the form an escalation's regions step delivered (verify.judgment_key, #146/#237).",
  "judgments": {
   "CB01": {
    "piece_type": 4,
@@ -196,6 +196,22 @@
     "wire texture faint"
    ],
    "judge": "claude-session (bench-complex-v1)"
+  },
+  "CB01+surface_pave": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "reason": "The delivered form after the regions step (#136, engine 16a5e3c): 140 pav\u00e9 stones (the count read) with real seats, beads and through-holes where the photo shows pav\u00e9, mapped through the photo pose and mirrored across the head's plane: crown, brow, both cheeks, the muzzle round the onyx nose bezel and the lower jaw, stopping at the back of the head and the shoulder; the bypass shank and polished terminal plain. The emerald marquise eye bezels sit on the face either side of the head's plane. Still short: the melee reads 1.2 mm on a Tripo head smaller than the photo's, so the field is coarser than the photo's; the head modelling stays soft, and the eyes are cups without the photo's polished eyelid rims.",
+   "failure_modes": [
+    "melee coarser than the photo's on the smaller AI head",
+    "head modelling softened",
+    "eye bezels lack the eyelid rims"
+   ],
+   "judge": "claude-session builder-c (#136, job export previews with gems, 2026-10-21 13:10 run)"
   }
  }
 }
