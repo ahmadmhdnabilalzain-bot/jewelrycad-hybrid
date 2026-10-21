@@ -82,27 +82,114 @@
   3.16,
   12.8
  ],
+ "tilt_deg": 38,
  "scale": 1.2014,
  "sculpted_extents_mm": [
   13.6,
-  11.58,
-  12.99
+  13.98,
+  12.57
  ],
  "open_back": {
   "hollowed": true,
   "wall": 1.2,
   "volume_before": 676.7,
-  "volume_after": 394.3
+  "volume_after": 396.0
  },
+ "face_grid": {
+  "box_mm": [
+   13.6,
+   13.98
+  ],
+  "px_per_mm": 30.04
+ },
+ "face": [
+  {
+   "id": "eye",
+   "placed": true,
+   "kind": "stone",
+   "shape": "pear",
+   "size_mm": [
+    2.3,
+    1.3
+   ],
+   "wall": 0.4,
+   "at": [
+    -3.81,
+    -7.55,
+    3.1
+   ],
+   "normal": [
+    -0.521,
+    -0.445,
+    0.728
+   ]
+  },
+  {
+   "id": "cheek spot",
+   "placed": true,
+   "kind": "inlay",
+   "shape": "oval",
+   "size_mm": [
+    2.4,
+    1.8
+   ],
+   "wall": 0.5,
+   "at": [
+    -0.34,
+    -7.41,
+    5.45
+   ],
+   "normal": [
+    -0.008,
+    -0.311,
+    0.95
+   ]
+  },
+  {
+   "id": "nose",
+   "placed": true,
+   "kind": "inlay",
+   "shape": "triangle",
+   "size_mm": [
+    1.4,
+    1.6
+   ],
+   "wall": 0.5,
+   "at": [
+    -5.98,
+    -9.93,
+    -0.01
+   ],
+   "normal": [
+    -0.719,
+    0.142,
+    0.681
+   ]
+  },
+  {
+   "id": "ear",
+   "placed": true,
+   "kind": "plain",
+   "size_mm": [
+    3.0,
+    3.0
+   ],
+   "at": [
+    -1.02,
+    -3.08,
+    5.1
+   ]
+  }
+ ],
  "pave": {
-  "stones": 140,
+  "stones": 89,
   "stone_d": 1.1,
   "pitch_rule": 1.15,
   "front_stones": 2,
-  "gap_fill_stones": 134,
-  "smaller_fill_stones": 4,
+  "gap_fill_stones": 81,
+  "smaller_fill_stones": 6,
   "girdle_clash_dropped": 0,
-  "beads": 212,
+  "beads": 146,
   "bead_d": 0.44,
   "bead_height": 0.75,
   "hole_d": 0.495,
@@ -110,12 +197,12 @@
   "skin": 0.9,
   "seat_depth": 0.363,
   "conforming_shells": false,
-  "open_back_or_through": 63,
-  "blind_holes": 37,
-  "region_area_mm2": 203.74,
-  "density_stones_per_mm2": 0.687,
-  "chips_dropped": 23,
-  "faces": 350362,
+  "open_back_or_through": 50,
+  "blind_holes": 17,
+  "region_area_mm2": 151.87,
+  "density_stones_per_mm2": 0.586,
+  "chips_dropped": 19,
+  "faces": 263190,
   "decimated": "False"
  },
  "missing_parts": [],
@@ -235,15 +322,15 @@
   "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule"
  ],
  "pair": {
-  "mode": "copy",
-  "mirror_score": 0.0137,
+  "mode": "mirror",
+  "mirror_score": 0.015,
   "tripo_generations": 1
  },
  "cast_parts": [
   {
    "name": "E1 head",
    "bodies": 1,
-   "volume_mm3": 354.76,
+   "volume_mm3": 366.51,
    "watertight": true
   },
   {
@@ -269,7 +356,7 @@
  "flat_layout": {
   "castings": 8,
   "bodies": 22,
-  "min_gap_mm": 2.132
+  "min_gap_mm": 2.011
  },
  "castability_flat": {
   "verdict": "warn",
@@ -280,23 +367,23 @@
    "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.135,
+  "wall_p5_mm": 0.182,
   "bodies": 22,
   "fusing_pairs": 0,
   "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "56 small thin tips/rims (cosmetic)",
-    "53 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "25 small thin tips/rims (cosmetic)",
+    "28 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
-    "11 masses need their own feeder (0 severe)",
-    "7 abrupt thick-to-thin steps"
+    "12 masses need their own feeder (0 severe)",
+    "65 abrupt thick-to-thin steps"
    ],
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "14 debris triangles/fragments dropped"
+    "11 debris triangles/fragments dropped"
    ]
   }
  },
@@ -309,23 +396,23 @@
    "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.137,
+  "wall_p5_mm": 0.188,
   "bodies": 14,
   "fusing_pairs": 0,
   "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "35 small thin tips/rims (cosmetic)",
-    "28 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "11 small thin tips/rims (cosmetic)",
+    "15 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
     "5 masses need their own feeder (0 severe)",
-    "2 abrupt thick-to-thin steps"
+    "33 abrupt thick-to-thin steps"
    ],
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "5 debris triangles/fragments dropped"
+    "6 debris triangles/fragments dropped"
    ]
   }
  },
@@ -337,12 +424,12 @@
   "manifest": "CB17_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 16.38,
-  "gold_22k_yellow": 18.81,
-  "gold_21k_yellow": 18.03,
-  "gold_14k_yellow": 13.81
+  "gold_18k_yellow": 16.75,
+  "gold_22k_yellow": 19.23,
+  "gold_21k_yellow": 18.43,
+  "gold_14k_yellow": 14.12
  },
- "silhouette_iou": 0.394,
+ "silhouette_iou": 0.385,
  "part_types": 6,
- "seconds": 212.6
+ "seconds": 478.0
 }

@@ -43,18 +43,18 @@
    "verdict": "partial",
    "assembled": {
     "verdict": "partial",
-    "weighted": 2.6
+    "weighted": 2.9
    },
    "parts": {
     "verdict": "partial",
-    "weighted": 2.858,
+    "weighted": 2.967,
     "scores": {
      "piece_type": 4.0,
-     "silhouette": 2.83,
-     "motif": 2.83,
+     "silhouette": 3.0,
+     "motif": 3.0,
      "stone_layout": 3.17,
      "proportions": 3.0,
-     "details": 2.17
+     "details": 2.33
     }
    },
    "agreement": {
@@ -75,11 +75,11 @@
   "joints": 10,
   "min_joint_gap_mm": 0.349,
   "pair": {
-   "mode": "copy",
-   "mirror_score": 0.0137,
+   "mode": "mirror",
+   "mirror_score": 0.015,
    "tripo_generations": 1
   },
-  "silhouette_iou": 0.394
+  "silhouette_iou": 0.385
  },
  "CB18": {
   "verdict": {

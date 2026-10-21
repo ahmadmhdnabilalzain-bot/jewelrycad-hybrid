@@ -25,26 +25,26 @@
    ]
   },
   "CB17": {
-   "sheets": "workflow run 39477445422",
+   "sheets": "local run of tools/multipart_bench.py run --only CB17 at fd68a80 (tilt 38, face features + polished ear keepout, mirrored pair), builder-d 2026-10-21",
    "assembled": {
     "piece_type": 4,
     "silhouette": 3,
-    "motif": 2,
+    "motif": 3,
     "stone_layout": 3,
     "proportions": 3,
     "details": 2,
     "verdict": "partial",
-    "reason": "A mirrored pair, each a pavé head on a post with three articulated tassels of inlay bars, pavé lozenge links and pavé pear drops, as the photo; but the head no longer reads as a panther (Tripo's soft sculpt under the rebuilt pavé), and the tassels hang straight and narrower than the photo's splayed, wider links."
+    "reason": "A mirrored pair of three-quarter panther heads facing each other (ears, snout, onyx nose cell, cheek-spot cell, emerald eye seat) on posts, each with three articulated tassels of inlay bars, pavé lozenge links and pavé pear drops: the photo's construction and pose of the heads. Still off: the pavé ribbon collar the tassels hang from is missing, the snout and muzzle are bare metal instead of pavé, the tassels hang straight and narrower than the photo's splayed links."
    },
    "parts": [
     {
      "part": "head",
      "piece_type": 4,
-     "silhouette": 2,
-     "motif": 2,
+     "silhouette": 3,
+     "motif": 3,
      "stone_layout": 3,
      "proportions": 3,
-     "details": 2
+     "details": 3
     },
     {
      "part": "lacquer bar",
@@ -90,6 +90,77 @@
      "stone_layout": 3,
      "proportions": 3,
      "details": 2
+    }
+   ],
+   "history": [
+    {
+     "sheets": "workflow run 39477445422",
+     "assembled": {
+      "piece_type": 4,
+      "silhouette": 3,
+      "motif": 2,
+      "stone_layout": 3,
+      "proportions": 3,
+      "details": 2,
+      "verdict": "partial",
+      "reason": "A mirrored pair, each a pavé head on a post with three articulated tassels of inlay bars, pavé lozenge links and pavé pear drops, as the photo; but the head no longer reads as a panther (Tripo's soft sculpt under the rebuilt pavé), and the tassels hang straight and narrower than the photo's splayed, wider links."
+     },
+     "parts": [
+      {
+       "part": "head",
+       "piece_type": 4,
+       "silhouette": 2,
+       "motif": 2,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "lacquer bar",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "pavé link",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 3
+      },
+      {
+       "part": "pear drop",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "plain bar",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 4,
+       "proportions": 3,
+       "details": 2
+      },
+      {
+       "part": "onyx bar",
+       "piece_type": 4,
+       "silhouette": 3,
+       "motif": 3,
+       "stone_layout": 3,
+       "proportions": 3,
+       "details": 2
+      }
+     ]
     }
    ]
   },
