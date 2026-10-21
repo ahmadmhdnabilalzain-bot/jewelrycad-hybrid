@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 02:05 UTC)
+## Status (2026-10-21, 03:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -82,6 +82,7 @@ live here. Nothing important exists only on someone's laptop.
     within ±0.005 mm, 0 Tripo credits. Part 2 (#176): wide rigid figures no longer float (CB01 at US 12: gap
     1.837 → 0.003 mm; CB03 ≤ 0.31 mm at US 5–12, ID exact ≤ 0.0033 mm), a true two-bore resize (both bores within
     0.0003 mm) and a 0.9 mm sizing liner for body-as-shank figures (CB05 tiger, new style `shank.figure`).
+    A figure is never scaled above the order (#192): this fixes CB09's castability FAIL at US 5.
   - ✅ `engine/seats.py` + stone-policy parameters: cups, cones, holes and prongs within 0.01–0.06 mm of the
     designer (`analysis/SEATS_RESULTS.md`).
   - ✅ `engine/castability.py`: 0 of 47 proven designer files fail because of a wrong check; 7/7 raw Tripo
@@ -161,8 +162,10 @@ live here. Nothing important exists only on someone's laptop.
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
   Calibrated render judge (#63, `engine/render_judge.py`, `analysis/RENDER_JUDGE_CALIBRATION.md`): 18/18 designer
-  renders CATALOGUE, 0/36 degraded copies CATALOGUE. On 5 complex gold designs: 2/5 at catalogue quality, so the
-  Phase 3b exit is not met yet (lighting and shading fixes listed there).
+  renders CATALOGUE, 0/36 degraded copies CATALOGUE. **The Phase 3b exit is met** (#166, #162): **5/5** complex gold
+  designs (mermaid, panther, dragon signet, key pendant, drop earring; 18k/21k/22k) at CATALOGUE, after yellow-gold
+  colour, depth, hue and sharpening fixes. The render judge is now in `render_job`'s per-view gate: a REJECTed view
+  is never offered.
 - ✅ **Complex construction** (ledger #48, #95, `analysis/COMPLEX_CONSTRUCTION.md`): `engine/surface_pave.py` (pavé
   on any sculpted region; on the melted a1 dome, 60 stones against the designer's 55–60, hole 0.45, skin 0.6),
   `engine/lattice.py` (openwork, lattice and filigree at the CONVENTIONS gauges; TAKIM 6 R strips 0.31 against the
@@ -227,12 +230,11 @@ live here. Nothing important exists only on someone's laptop.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), house-level finish on Tripo-kept regions (draft PR #206, #197), launch gate part C: blind engine-vs-designer
-  A/B (draft PR #198, #196), Phase 3b exit render fixes (draft PR #166, #162; round 6: 4/5 CATALOGUE), CB09 lotus
-  petals on the AI mesh (draft PR #207, #190), open shanks: no figure scaled above the order (PR #192, #70), seat
-  detector (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68). Gate run 5's final table follows when
-  CB08 and pavedome finish (#177).
-  Backlog (unclaimed): non-ring job path (#208, gate lever #1), watertight delivery + bore finder on sculpted rings
-  (#209), inlay residuals (#193), photos + readings for the 11 launch-gate designs that have none (#181), launch-gate
+  A/B (draft PR #198, #196), CB09 lotus petals on the AI mesh (draft PR #207, #190), seat detector (draft PR #124,
+  #113, #67), multi-part pieces (PR #118, #68, ready, waiting on CI), launch gate run 5 final rows + CB04/CB08
+  MemoryError (draft PR #212, #177), bore finder on nominal-size sculpted rings (draft PR #213, #209), lettering
+  centre-line fit score (draft PR #211, #76).
+  Backlog (unclaimed): non-ring job path (#208, gate lever #1), inlay residuals (#193), photos + readings for the 11 launch-gate designs that have none (#181), launch-gate
   designs without a cached Tripo mesh (#131), the engine side of the web contract (#132), factory casting reports →
   rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
