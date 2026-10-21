@@ -130,8 +130,11 @@ def test_sculpt_mesh_end_to_end():
     bump = 0.07 * np.cos(14 * ang) ** 2 * (np.abs(v[:, 2]) < 1.2)
     rng = np.random.default_rng(1)
     tor.vertices = v + tor.vertex_normals * (bump + rng.normal(0, 0.008, len(v)))[:, None]
-    out, rep = S.sculpt_mesh(tor, symmetry="mirror", ring=False, cage_mm=0.6, final_edge=0.1, pitch=0.08)
+    zone = {"kind": "scales", "where": lambda P: P[:, 2] > 0.6, "pitch": 1.2, "depth": 0.12}
+    out, rep = S.sculpt_mesh(tor, symmetry="mirror", relief=[zone], ring=False, cage_mm=0.6, final_edge=0.1,
+                             pitch=0.08)
     g = rep["guards"]
+    assert rep["stages"]["relief"]["zones"][0]["kind"] == "scales"
     assert g["ok"], g
     assert 0.95 < g["volume_vs_ref"] < 1.05
     # nothing of the reference surface is delivered

@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'analysis' / 'finish'))
+sys.path.insert(0, str(ROOT / 'analysis' / 'sculpt'))
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
 
@@ -111,11 +112,12 @@ def main(argv=None):
         import prep
         ref, info = prep.prepare(glb)
     ring = bool(info.get('ring', True))
+    import zones
     from cad import sculpt as S
     from cad.sculpt import Ref
     sc = S.Sculpt()
     params = sc.fit(Ref(spec={'symmetry': None if sym == '-' else sym}, mesh=ref, photo=photo,
-                        id_mm=17.3 if ring else None), {'ring': ring})
+                        id_mm=17.3 if ring else None), {'ring': ring, 'relief': zones.ZONES.get(name, [])})
     [part] = sc.build(params)
     mo = part.shape.to_mesh()
     sculpt = trimesh.Trimesh(np.asarray(mo.vert_properties)[:, :3], np.asarray(mo.tri_verts), process=False)

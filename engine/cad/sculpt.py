@@ -933,13 +933,17 @@ def _flow_on(V_target, V_src, dirs):
     return dirs[j]
 
 
-def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str | list = "auto",
+def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str | list = "none",
                 cage_mm: float = CAGE_MM, final_edge: float = FINAL_EDGE_MM, pitch: float = PITCH_MM,
                 ring: bool = True, seed: int = 0):
     """The reference (mm, FRAME) → a clean jewelry-grade surface. Returns (trimesh, report).
     symmetry: 'mirror' makes the piece exactly mirror-symmetric across the reference's best plane.
-    relief: 'auto' regenerates the relief the reference carries (scales, strands), 'none' leaves the base polished,
-    or a list of zones {kind, where: callable(points) -> bool, pitch, depth} from the plan (cad.fit / cad.intent)."""
+    relief: a list of zones from the plan (cad.intent / cad.fit): {kind: scales|strands|hair|feathers,
+    where: callable(points) -> bool, pitch, depth, direction: callable(points) -> (n, 3) (optional; default the form's
+    flow)}; the base under each zone is faired smooth and the relief regenerated on it. 'none' (default): the clean
+    polished form. 'auto': also read the relief the reference carries and report it in `relief_suggested`; it is
+    NOT applied, because where scales, hair or plain polish go is design intent, and Tripo's lumpy form reads as
+    relief almost everywhere (the mermaid: 1285 of 2186 mm²)."""
     t0 = time.time()
     rep: dict = {"stages": {}}
 
@@ -967,36 +971,29 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     poly = fit_cage(poly, P, N, levels=2, iters=3, ref_tree=tree, log=log)
     stage("fit_form", **log[-1])
 
-    # relief analysis on the level-2 surface (edge ≈ cage / 4) of a strongly faired fit: the form at ~1 mm, so the
-    # repeated relief the form fit partly absorbed shows in the residual
-    base = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, fair=ANALYSIS_FAIR)
-    an, _ = subdivide(base, 2)
-    aT = an.triangles()
-    avn, _ = poly_normals(an.V, an.F)
-    r = residual(an.V, avn, P, N, tree)
-    zones_out: list[dict] = []
+    zones = relief if isinstance(relief, (list, tuple)) else []
+    if relief == "auto":  # read, never applied: where relief goes is design intent (the plan's zones)
+        base = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, fair=ANALYSIS_FAIR)
+        an, _ = subdivide(base, 2)
+        avn, _ = poly_normals(an.V, an.F)
+        ana = analyse_relief(an.V, an.triangles(), residual(an.V, avn, P, N, tree), cage_mm / 4)
+        rep["relief_suggested"] = ana["zones"]
+        stage("relief_analysis", zones=len(ana["zones"]))
     relief_mask_cage = np.zeros(len(poly.V), bool)
-    if relief != "none":
-        if relief == "auto":
-            ana = analyse_relief(an.V, aT, r, cage_mm / 4)
-            zone = ana["zone"]
-            rep["relief_zones"] = ana["zones"]
-        else:
-            zone = np.zeros(len(an.V), int)
-            for z in relief:
-                zone[np.asarray(z["where"](an.V), bool)] = 1 if z["kind"] == "scales" else 2
-            ana = {"along": _flow_on(an.V, cv, flow[0]), "zone_pitch": np.zeros(len(an.V))}
-            rep["relief_zones"] = [{k_: v for k_, v in z.items() if k_ != "where"} for z in relief]
-        A = mesh_adjacency(aT, len(an.V))
-        soft = diffuse(A, (zone > 0).astype(float), 0.4, cage_mm / 4)
+    fair_w = None
+    if zones:
+        # the base under regenerated relief is a smooth form: a relief zone (+ a margin) is faired hard
+        an, _ = subdivide(poly, 2)
+        aT = an.triangles()
+        zmask = np.zeros(len(an.V), bool)
+        for z in zones:
+            zmask |= np.asarray(z["where"](an.V), bool)
+        soft = diffuse(mesh_adjacency(aT, len(an.V)), zmask.astype(float), 0.4, cage_mm / 4)
         relief_mask_cage = soft[: len(poly.V)] > 0.2           # the first vertices of a subdivision are the cage's
         fair_w = 1.0 + 40.0 * np.clip(soft[: len(poly.V)] * 2, 0, 1)
         log = []
         poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
         stage("fit_base", **log[-1])
-    else:
-        zone = np.zeros(len(an.V), int)
-        fair_w = None
     poly.sharp = find_creases(poly, exclude=relief_mask_cage)
     log = []
     poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
@@ -1007,29 +1004,29 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     V, T = fin.V, fin.triangles()
     Vn, _ = poly_normals(V, fin.F)
     stage("subdivide", levels=L, faces=len(T))
-    if (zone > 0).any():
-        atree = cKDTree(an.V)
-        _, j = atree.query(V, workers=-1)
-        fz = zone[j]
+    if zones:
         A = mesh_adjacency(T, len(V))
-        h = final_edge
         flow_dirs = _flow_on(V, cv, flow[0])
-        zl = []
-        for lab, kind in ((1, "scales"), (2, "strands")):
-            m = fz == lab
+        zl, zones_out = [], []
+        for z in zones:
+            kind = z["kind"]
+            rule = RELIEF["strands" if kind == "hair" else kind]
+            m = np.asarray(z["where"](V), bool)
             if not m.any():
                 continue
-            fade = np.clip(diffuse(A, m.astype(float), RELIEF["fade_mm"], h) * 2 - 0.5, 0, 1)
-            zp = ana["zone_pitch"][j] if relief == "auto" else np.full(len(V), next(
-                (z.get("pitch") for z in relief if (z["kind"] == "scales") == (lab == 1)), 1.2))
-            rule = RELIEF[kind]
-            pz = np.clip(np.where(zp > 0, zp, np.mean(rule["pitch"])), *rule["pitch"])
-            rms = np.median(np.abs(r[zone == lab])) if relief == "auto" else 0.1
-            depth = float(np.clip(2.5 * rms, *rule["depth"]))
-            along = _align_signs(A, flow_dirs if kind == "scales" else ana["along"][j], m)
-            zl.append({"kind": kind, "mask": m, "pitch": pz, "depth": depth, "along": along, "fade": fade})
-            zones_out.append({"kind": kind, "pitch_mm": round(float(np.median(pz[m])), 3), "depth_mm": round(depth, 3),
-                              "vertices": int(m.sum())})
+            fade = np.clip(diffuse(A, m.astype(float), RELIEF["fade_mm"], final_edge) * 2 - 0.5, 0, 1)
+            pz = float(np.clip(z.get("pitch", np.mean(rule["pitch"])), *rule["pitch"]))
+            depth = float(np.clip(z.get("depth", np.mean(rule["depth"])), *rule["depth"]))
+            d = z.get("direction")
+            along = np.asarray(d(V), float) if callable(d) else flow_dirs
+            along = along - (along * Vn).sum(1, keepdims=True) * Vn
+            along /= np.linalg.norm(along, axis=1, keepdims=True) + 1e-12
+            if not callable(d):
+                along = _align_signs(A, along, m)
+            zl.append({"kind": "strands" if kind == "hair" else kind, "mask": m, "pitch": pz, "depth": depth,
+                       "along": along, "fade": fade})
+            zones_out.append({"kind": kind, "pitch_mm": round(pz, 3), "depth_mm": round(depth, 3),
+                              "area_mm2": round(float(m.mean() * fin.to_trimesh().area), 1)})
         disp = synthesize_relief(V, T, Vn, zl, seed=seed, inside=inside)
         V = V + Vn * disp[:, None]
         stage("relief", zones=zones_out)
@@ -1063,7 +1060,7 @@ def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh) -> dict:
 
 class Sculpt:
     """The sculpt component (track D). fit(ref, region) reads what to build; build(params) returns the figure Part.
-    region: {"symmetry": "mirror"|"none", "relief": "auto"|"none"|[zones], "name": ..., "where": callable(points) ->
+    region: {"symmetry": "mirror"|"none", "relief": "none"|"auto"|[zones] (see sculpt_mesh), "name": ..., "where": callable(points) ->
     bool to sculpt only part of the reference (the rest is built by the other tracks)}."""
     name = "sculpt"
 
@@ -1077,13 +1074,13 @@ class Sculpt:
             keep = np.asarray(where(mesh.triangles_center), bool)
             mesh = mesh.submesh([np.nonzero(keep)[0]], append=True)
         sym = region.get("symmetry") or _spec_symmetry(ref.spec)
-        return {"mesh": mesh, "symmetry": sym, "relief": region.get("relief", "auto"),
+        return {"mesh": mesh, "symmetry": sym, "relief": region.get("relief", "none"),
                 "name": region.get("name", "figure"), "ring": ref.id_mm is not None or region.get("ring", True),
                 "karat": getattr(ref, "karat", 18)}
 
     def build(self, params: dict) -> list:
         import manifold3d as m3d
-        out, rep = sculpt_mesh(params["mesh"], symmetry=params.get("symmetry"), relief=params.get("relief", "auto"),
+        out, rep = sculpt_mesh(params["mesh"], symmetry=params.get("symmetry"), relief=params.get("relief", "none"),
                                ring=params.get("ring", True))
         if not rep["guards"]["ok"]:
             raise ValueError(f"sculpt guards failed: {rep['guards']}")
