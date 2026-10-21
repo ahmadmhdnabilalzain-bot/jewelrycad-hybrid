@@ -51,16 +51,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download demo-web-inputs -p "$PHOTO" -D in --clobber
-      - name: Run the customer job (one Tripo generation)
+      - name: Cached GLB and run filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          only=$(jq -r '(.only // []) | join(" ")' analysis/demo/run.json)
+          if [ -n "$only" ] && [[ " $only " != *" $ID "* ]]; then echo "SKIP=1" >> "$GITHUB_ENV"; fi
+          gh release download demo-web-inputs -p "$ID.glb" -D in --clobber 2>/dev/null && echo "GLB=--glb in/$ID.glb" >> "$GITHUB_ENV" || true
+      - name: Run the customer job (one Tripo generation, or the cached GLB)
+        if: env.SKIP != '1'
         env:
           TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
           JOB_RENDER_PRESET: final
         run: |
           read -r -a X <<< "$EXTRA"
           uv run python engine/job.py "in/$PHOTO" --us 7 --karat 18 --weight recommended --stone cz \
-            --budget 40 --spec-key "$ID" --design "$ID" "${X[@]}" --out "jobs/$ID"
+            --budget 40 --spec-key "$ID" --design "$ID" ${GLB:-} "${X[@]}" --out "jobs/$ID"
       - name: Upload
-        if: always()
+        if: always() && env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}

@@ -3379,7 +3379,7 @@
     ],
     "stones": [
      {
-      "role": "cluster",
+      "role": "side",
       "shape": "oval",
       "count": 10,
       "arrangement": "cluster",
