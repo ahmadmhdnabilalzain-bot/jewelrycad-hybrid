@@ -36,7 +36,9 @@ REGIONS = ('surface_pave', 'envelope', 'lattice', 'shank', 'findings')
 ENVELOPE_Y0_FRAC = 8.0 / 9.28
 ENVELOPE_HEIGHT_FRACS = tuple(h / 9.28 for h in (5.0, 6.0, 7.0, 8.0))
 ENVELOPE_ID_TOL_MM = 0.05      # verify's ring_id tolerance
-ENVELOPE_GAUGE_PITCH = 0.04     # #115's gauge chain on the rebuilt ring (lattice_castable/run.py BENCH CB11)
+ENVELOPE_GAUGE_PITCH = 0.04
+RAIL = {'width': 1.2, 'thick': 1.0}  # hidden rails over the finger: the solid-shank floor (castability 1.0 mm)
+RAIL_OVERLAP = 1.5              # mm the rail runs down into the arm it continues     # #115's gauge chain on the rebuilt ring (lattice_castable/run.py BENCH CB11)
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
@@ -166,27 +168,27 @@ def in_cap(P, env, grow=0.3):
 
 
 def arm_rails(ring, R, y_cut, n=300_000):
-    """The shank's arms carried over the finger: for each side of the band's mid-plane (a split shank has two arms), an
-    arc of the arm's own width and thickness (measured where the arms still run, between 0.3 R and y_cut − 0.5),
-    inner face on the bore, over the top from 0.3 R up. envelope.py's frame: z the bore axis, y toward the head.
-    Returns (manifold or None, report)."""
+    """The shank's arms carried over the finger: for each side of the band's mid-plane (a split shank has two arms) a
+    rail of RAIL section at the arm's own position along the finger (measured where the arms still run, between 0.3 R
+    and y_cut), inner face on the bore, over the opening only: from RAIL_OVERLAP below y_cut (fused into the arm) up
+    over the top. envelope.py's frame: z the bore axis, y toward the head. Returns (manifold or None, report)."""
     import manifold3d as m3d
     P = np.asarray(ring.sample(n))
     r = np.hypot(P[:, 0], P[:, 1])
-    arm = (P[:, 1] > 0.3 * R) & (P[:, 1] < y_cut - 0.5) & (r > R - 0.1) & (r < R + 3.0)
+    arm = (P[:, 1] > 0.3 * R) & (P[:, 1] < y_cut) & (r > R - 0.1) & (r < R + 3.0)
+    w, t = RAIL['width'], RAIL['thick']
+    y_lo = y_cut - RAIL_OVERLAP
     out, rows = None, []
     for side in (1, -1):
         q = arm & (side * P[:, 2] > 0.2)
         if q.sum() < 200:
             continue
-        lo, mid, hi = np.percentile(P[q, 2], [5, 50, 95])
-        w = float(np.clip(hi - lo, 0.8, 3.0))
-        t = float(np.clip(np.percentile(r[q], 90) - R, 0.8, 2.0))
-        arc = (m3d.Manifold.cylinder(w, R + t, R + t, 192) - m3d.Manifold.cylinder(w + 1, R, R, 192).translate([0, 0, -0.5]))
-        arc = arc.translate([0, 0, float(mid) - w / 2]) ^ \
-            m3d.Manifold.cube([2 * (R + t) + 2, R + t + 1, w + 2]).translate([-(R + t) - 1, 0.3 * R, float(mid) - w / 2 - 1])
+        mid = float(np.median(P[q, 2]))
+        arc = m3d.Manifold.cylinder(w, R + t, R + t, 192) - m3d.Manifold.cylinder(w + 1, R, R, 192).translate([0, 0, -0.5])
+        arc = arc.translate([0, 0, mid - w / 2]) ^ \
+            m3d.Manifold.cube([2 * (R + t) + 2, R + t + 1 - y_lo, w + 2]).translate([-(R + t) - 1, y_lo, mid - w / 2 - 1])
         out = arc if out is None else out + arc
-        rows.append({'z_mm': round(float(mid), 2), 'width_mm': round(w, 2), 'thick_mm': round(t, 2)})
+        rows.append({'z_mm': round(mid, 2), 'width_mm': w, 'thick_mm': t, 'volume_mm3': round(arc.volume(), 1)})
     return out, rows
 
 
