@@ -97,6 +97,7 @@ print(f"thin band: {rep['layers'][0]['mode']}, capped if cut {rep['layers'][0]['
 assert rep["layers"][0]["mode"] == "raised" and (h >= -1e-12).all(), "nothing is cut into a wall under its floor"
 assert abs(h.max() - T.TEXTURES["bark"]["depth"]) < 0.01, "the pattern stands proud by its gauge"
 assert np.abs(h[np.hypot(*T.base_of(out).vertices[:, [0, 2]].T) < 9.6 + 0.05]).max() == 0.0, "the bore stays exact"
+assert np.abs(h[T.bore_zone(T.base_of(out), CHART, 9.6)]).max() == 0.0, "nor its edge chamfers (the ID reads them)"
 assert out.is_watertight and T.solid_ok(out)
 m = T.measure(T.base_of(out), out, CHART, weight=(np.abs(h) > 0.01).astype(float))
 assert m["raised_mm"] > 0.2 and m["depth_mm"]["max"] > 0.2, "a raised texture reads back from the mesh"

@@ -269,6 +269,22 @@ def clean_region(mesh: trimesh.Trimesh, weight: np.ndarray):
                  "volume_change": round(abs(out.volume) / vol0 - 1, 5) if vol0 else None}
 
 
+BORE_ZONE = 0.50      # the bore and its edge chamfers: anything this close to the bore not clearly facing out
+
+
+def bore_zone(mesh: trimesh.Trimesh, chart: BandChart, bore_r: float | None = None) -> np.ndarray:
+    """Vertices on the bore or its edge chamfers (within BORE_ZONE of the bore radius and not facing clearly
+    outwards): the inscribed-circle ring size reads them, so no texture moves them (run 6: CB07's raised rails
+    spread onto the chamfers and the ID read −0.007 mm)."""
+    V = np.asarray(mesh.vertices, float)
+    r, rhat, _ = chart.radial(V)
+    nr = np.einsum("ij,ij->i", np.asarray(mesh.vertex_normals, float), rhat)
+    if bore_r is None:
+        inward = nr < -0.7
+        bore_r = float(np.percentile(r[inward], 50)) if inward.sum() > 20 else float(r.min())
+    return (r < bore_r + BORE_ZONE) & (nr < 0.35)
+
+
 def smooth_weight(mesh: trimesh.Trimesh, w: np.ndarray, iters: int = 2) -> np.ndarray:
     """A few neighbour-averaging passes on a per-vertex weight (a soft, one-or-two-edge border)."""
     A = _adjacency(np.asarray(mesh.faces), len(w))
@@ -794,6 +810,9 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
                         ly.get("rail_width", 1.2), bore_r, protect if protect is None or len(protect) != len(mesh.faces)
                         else _lift_mask(mesh, out, protect)) for ly in geo_layers]
     ws = [smooth_weight(out, w, 1) for w in ws]
+    if band and (ring or getattr(chart, "bangle", False)):   # after the smoothing: the bore edge is never moved
+        zone = bore_zone(out, chart, bore_r)
+        ws = [w * ~zone for w in ws]
     # 2. the fields
     V = np.asarray(out.vertices, float)
     N = np.asarray(out.vertex_normals, float)

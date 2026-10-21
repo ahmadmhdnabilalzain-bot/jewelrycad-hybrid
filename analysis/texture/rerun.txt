@@ -5,3 +5,4 @@ run 4: castability guard, figure-only textures on figurative rings, finish (#197
 run 5: raised mode where the wall caps the cut, bangle axis + inside protected, clean cap 0.10
 run 6: measure reads raised textures
 run 7: hand-chased notes on figures / stone pieces
+run 8: bore edge chamfers never moved
