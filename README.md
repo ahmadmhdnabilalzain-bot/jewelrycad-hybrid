@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 21:15 UTC)
+## Status (2026-10-21, 23:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -261,11 +261,18 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), textures and crisp engraving (draft PR #233, #141, #143),
   CB11 lattice dome rebuilt in the job (PR #237, #146),
-  hollowed cuff render bands (PR #262, #261), split and resized shanks at gauge (draft PR #265, #139, #138), pavé
+  split and resized shanks at gauge (draft PR #265, #139, #138), pavé
   finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PRs #268 and
   #270, #135, #142), bar rings rebuilt as clean CAD (draft PR #276, #241), figure envelope on closed shanks
   (draft PR #297, #275).
   Merged this hour:
+  - **Hollowed cuff CB22 delivered: highlight priority, measured the judge's way** (#262, #261, #251):
+    `render.develop_png` steps the exposure down while the judged clip (on white, at 1024 px) is over 0.040, never
+    under the luma floor, so CB22's four views land in both bands. `lighten` squares the open-back mouth, so H5's
+    recommended version drops 70.27 → 41.29 g and CB22 weighs 52.93 g. `analysis/NON_RING_JOBS.md` run 5: CB22
+    delivered, the other 11 unchanged; gold render gate 9/9.
+  - **Cost guard** (#278, ledger #56): CI skips draft PRs and cancels superseded runs per PR; regression runs daily,
+    not on every merge; the launch gate runs one design job at a time.
   - **Figurative heads on an invented bore are scaled to the designer envelope** (#274, #135,
     `analysis/FIGURE_ENVELOPE.md`): when the photo hides the finger hole, Tripo invents it, and CB04's lions stood
     1.46 × ID above the finger (designer files 0.25–0.72). `job.step_canonicalise` scales a `head.figurative` ring
