@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Cost guard (ledger #56): a newer push to the same PR or branch cancels the older CI run, so stale runs do not
+# hold Namespace capacity (64 vCPU / 128 GB at once).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   self-checks:
     runs-on: namespace-profile-jc-4
