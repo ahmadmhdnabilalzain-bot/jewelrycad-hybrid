@@ -155,6 +155,23 @@ def wants_envelope(spec) -> bool:
     return 'dome' in spec.piece.type or 'openwork' in (head or '')
 
 
+def in_cap(P, env, grow=0.3):
+    """Points (n, 3) of envelope.py's ring frame inside the cap's half-ellipsoid grown by `grow` mm (and above its
+    base plane less `grow`)."""
+    P = np.asarray(P, float)
+    ell = ((P[:, 0] - env.x0) / (env.a + grow)) ** 2 + ((P[:, 1] - env.y0) / (env.h + grow)) ** 2 + \
+        ((P[:, 2] - env.z0) / (env.c + grow)) ** 2
+    return (ell <= 1.0) & (P[:, 1] >= env.y0 - grow)
+
+
+def thickness_fails(man) -> bool:
+    import castability as CA
+    import seats
+    rep, _ = CA.analyse(np.asarray(seats.manifold_to_trimesh(man).triangles, np.float64), kind='ring', scale=1.0,
+                        solid=man)
+    return (rep.get('checks', {}).get('thickness') or {}).get('verdict') == 'fail'
+
+
 def job_frame(mesh, finger_id):
     """envelope.py's ring frame (z bore axis, y toward the head) from the job's canonical one (finger axis Y, head
     +Z, bore at the origin, scaled to finger_id): known exactly, so it is not re-fitted. envelope.bore_frame's fit
@@ -210,9 +227,16 @@ def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
     else:
         h, rows = heights[1], []
     out, fuse, dome = build(h)
-    man, gauges = L.enforce_gauges(seats.trimesh_to_manifold(out), pitch=ENVELOPE_GAUGE_PITCH, max_class='outline')
-    man, pad = L.pad_thin(man)
+    # #115's gauge chain on the AI metal only: the dome is built at the outline class, and re-voxelising its rolled
+    # bright-cut strips read them as under-class here and there (CB11: 6375 wires, 981 pad balls, lumpy bars)
+    e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
+    man, gauges = L.enforce_gauges(seats.trimesh_to_manifold(out), pitch=ENVELOPE_GAUGE_PITCH, max_class='outline',
+                                   region=lambda P: ~in_cap(P, e))
     man = max(man.decompose(), key=lambda p: p.volume())  # booleans on the AI mesh leave zero-volume shells
+    pad = {'skipped': 'castability thickness passes without it'}
+    if thickness_fails(man):  # the pad pass only when a sliver still fails (a bar meeting the rim at a shallow angle)
+        man, pad = L.pad_thin(man)
+        man = max(man.decompose(), key=lambda p: p.volume())
     out = seats.manifold_to_trimesh(man)
     out.apply_transform(np.linalg.inv(T))
     return out, [], {'region': 'envelope', 'frame': frame, 'height_mm': h,
