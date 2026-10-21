@@ -61,15 +61,80 @@
   "volume_before": 4620.2,
   "volume_after": 1913.3
  },
+ "face": [
+  {
+   "id": "eye L",
+   "placed": true,
+   "kind": "stone",
+   "shape": "pear",
+   "size_mm": [
+    3.0,
+    1.6
+   ],
+   "wall": 0.4,
+   "at": [
+    -4.9,
+    -3.41,
+    2.77
+   ],
+   "normal": [
+    -0.455,
+    0.253,
+    0.854
+   ]
+  },
+  {
+   "id": "eye R",
+   "placed": true,
+   "kind": "stone",
+   "shape": "pear",
+   "size_mm": [
+    3.0,
+    1.6
+   ],
+   "wall": 0.4,
+   "at": [
+    5.1,
+    -3.41,
+    2.7
+   ],
+   "normal": [
+    0.463,
+    0.275,
+    0.843
+   ]
+  },
+  {
+   "id": "nose",
+   "placed": true,
+   "kind": "inlay",
+   "shape": "triangle",
+   "size_mm": [
+    2.2,
+    3.6
+   ],
+   "wall": 0.5,
+   "at": [
+    0.0,
+    -5.82,
+    11.03
+   ],
+   "normal": [
+    -0.008,
+    -0.21,
+    0.978
+   ]
+  }
+ ],
  "pave": {
-  "stones": 414,
+  "stones": 321,
   "stone_d": 1.0,
   "pitch_rule": 1.05,
   "front_stones": 2,
-  "gap_fill_stones": 395,
-  "smaller_fill_stones": 17,
+  "gap_fill_stones": 294,
+  "smaller_fill_stones": 25,
   "girdle_clash_dropped": 0,
-  "beads": 592,
+  "beads": 497,
   "bead_d": 0.4,
   "bead_height": 0.75,
   "hole_d": 0.45,
@@ -77,13 +142,13 @@
   "skin": 0.9,
   "seat_depth": 0.33,
   "conforming_shells": true,
-  "open_back_or_through": 5,
-  "blind_holes": 54,
-  "region_area_mm2": 483.57,
-  "density_stones_per_mm2": 0.856,
-  "chips_dropped": 232,
-  "faces": 790634,
-  "decimated": "skipped: would split parts or change volume"
+  "open_back_or_through": 3,
+  "blind_holes": 44,
+  "region_area_mm2": 392.71,
+  "density_stones_per_mm2": 0.817,
+  "chips_dropped": 208,
+  "faces": 684464,
+  "decimated": "skipped: would split parts, change the genus or the volume"
  },
  "missing_parts": [],
  "joints": [
@@ -210,7 +275,7 @@
   {
    "name": "head",
    "bodies": 1,
-   "volume_mm3": 1724.84,
+   "volume_mm3": 1769.33,
    "watertight": true
   },
   {
@@ -265,7 +330,7 @@
  "min_gap_assembled_mm": 0.349,
  "flat_layout": {
   "castings": 9,
-  "bodies": 33,
+  "bodies": 29,
   "min_gap_mm": 2.0
  },
  "castability_flat": {
@@ -274,25 +339,22 @@
    "thickness": "warn",
    "flow": "pass",
    "print": "warn",
-   "clearance": "warn",
+   "clearance": "pass",
    "weight": "pass"
   },
-  "wall_p5_mm": 0.372,
-  "bodies": 18,
+  "wall_p5_mm": 0.37,
+  "bodies": 10,
   "fusing_pairs": 0,
-  "touching_pairs": 3,
+  "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "thickness": [
-    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    "1 small thin tips/rims (cosmetic)"
    ],
    "print": [
-    "7 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4135.1 mm2 excluded",
-    "705 debris triangles/fragments dropped"
-   ],
-   "clearance": [
-    "1 thin prongs"
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "2 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 4022.6 mm2 excluded"
    ]
   }
  },
@@ -306,15 +368,15 @@
    "weight": "pass"
   },
   "wall_p5_mm": 0.386,
-  "bodies": 26,
+  "bodies": 18,
   "fusing_pairs": 0,
-  "touching_pairs": 3,
+  "touching_pairs": 0,
   "min_gap_mm": null,
   "reasons": {
    "print": [
-    "7 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4135.1 mm2 excluded",
-    "694 debris triangles/fragments dropped"
+    "2 loose islands < 0.3 mm3",
+    "open (zero-thickness) surfaces 4022.6 mm2 excluded",
+    "661 debris triangles/fragments dropped"
    ]
   }
  },
@@ -326,12 +388,12 @@
   "manifest": "CB16_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 27.89,
-  "gold_22k_yellow": 32.03,
-  "gold_21k_yellow": 30.7,
-  "gold_14k_yellow": 23.52
+  "gold_18k_yellow": 28.58,
+  "gold_22k_yellow": 32.83,
+  "gold_21k_yellow": 31.46,
+  "gold_14k_yellow": 24.1
  },
- "silhouette_iou": 0.634,
+ "silhouette_iou": 0.628,
  "part_types": 6,
- "seconds": 187.2
+ "seconds": 198.3
 }

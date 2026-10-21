@@ -7,7 +7,7 @@
     "weighted": 2.9
    },
    "parts": {
-    "verdict": "match",
+    "verdict": "partial",
     "weighted": 3.367,
     "scores": {
      "piece_type": 4.0,
@@ -24,10 +24,10 @@
     "parts_separate": true,
     "joints_clear_0.3": true,
     "castable_flat": true,
-    "clearance_cast_in_place": false,
+    "clearance_cast_in_place": true,
     "silhouette": true
    },
-   "geometry_agrees": false
+   "geometry_agrees": true
   },
   "castability_flat": "warn",
   "clearance_cast_in_place": "pass",
@@ -36,7 +36,7 @@
   "joints": 8,
   "min_joint_gap_mm": 0.349,
   "pair": null,
-  "silhouette_iou": 0.634
+  "silhouette_iou": 0.628
  },
  "CB17": {
   "verdict": {
