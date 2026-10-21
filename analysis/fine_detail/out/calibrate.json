@@ -171,18 +171,18 @@
   },
   "rebuilt": {
    "stroke": {
-    "area_mm2": 14.443,
-    "components": 20,
+    "area_mm2": 15.376,
+    "components": 18,
     "stroke_width_mm": {
-     "p5": 0.175,
+     "p5": 0.166,
      "p50": 0.325
     },
-    "thin_fraction_below_0.25": 0.0301,
-    "web_area_below_0.35_mm2": 1.203
+    "thin_fraction_below_0.25": 0.0288,
+    "web_area_below_0.35_mm2": 1.647
    },
    "mode": "relief",
    "depth_mm": {
-    "p10": 0.101,
+    "p10": 0.099,
     "p50": 0.15,
     "max": 0.3
    }
@@ -203,11 +203,11 @@
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "web_inside_letters_mm": -0.202,
-     "spacing_shift_mm": 1.198,
+     "web_inside_letters_mm": -0.053,
+     "spacing_shift_mm": 0.879,
      "mode": "relief",
      "depth_mm": 0.15,
-     "rings": 4
+     "rings": 7
     },
     {
      "kind": "motif",
@@ -249,24 +249,24 @@
     {
      "text": "FELL",
      "kind": "line",
-     "cx": 1.569,
-     "cy": 0.239,
+     "cx": 1.697,
+     "cy": 0.428,
      "r": 0.0,
-     "theta_deg": -83.59,
-     "height": 0.345,
+     "theta_deg": -83.79,
+     "height": 0.644,
      "side": "outer",
-     "tracking": -0.061,
+     "tracking": -0.1,
      "font": {
       "family": "DejaVu Serif",
       "weight": "bold"
      },
      "stroke": 0.25,
-     "score": 0.928,
+     "score": 0.865,
      "offsets": [
-      -0.599,
-      -0.199,
-      0.2,
-      0.599
+      -0.439,
+      -0.215,
+      0.215,
+      0.439
      ]
     }
    ],
@@ -284,7 +284,24 @@
       false,
       false
      ],
-     "shared_height": null,
+     "shared_height": 0.805,
+     "anchor": "WINTER",
+     "band": [
+      0.644,
+      0.805
+     ],
+     "heights": [
+      0.805,
+      0.644
+     ],
+     "support": [
+      3.922,
+      3.71
+     ],
+     "scores": [
+      0.654,
+      0.865
+     ],
      "metric": "cleaned"
     }
    ]
@@ -303,9 +320,9 @@
    "iou": 0.9448
   },
   "photo_px_per_mm": 22.94,
-  "mask_iou": 0.351,
-  "precision_0.15": 0.897,
-  "recall_0.15": 0.792,
+  "mask_iou": 0.341,
+  "precision_0.15": 0.869,
+  "recall_0.15": 0.796,
   "melted_detail_left": {
    "area_mm2": 18.329,
    "components": 6,
@@ -322,12 +339,12 @@
     "expected": "WINTER",
     "ok": true,
     "glyph_iou": [
-     0.954,
-     0.975,
-     0.975,
-     0.962,
-     0.948,
-     0.954
+     0.957,
+     0.976,
+     0.972,
+     0.943,
+     0.946,
+     0.957
     ]
    },
    {
@@ -335,10 +352,10 @@
     "expected": "FELL",
     "ok": true,
     "glyph_iou": [
-     0.997,
-     1.0,
-     0.989,
-     0.982
+     0.978,
+     0.974,
+     0.971,
+     0.955
     ]
    }
   ],
@@ -357,14 +374,14 @@
     ]
    },
    {
-    "read": "1J??",
+    "read": "????",
     "expected": "FELL",
     "ok": false,
     "glyph_iou": [
-     0.413,
-     0.675,
-     0.164,
-     0.0
+     0.292,
+     0.312,
+     0.254,
+     0.026
     ]
    }
   ],
@@ -416,7 +433,7 @@
    "summary": {
     "bodies": 9,
     "thickness": {
-     "p5_mm": 0.28,
+     "p5_mm": 0.287,
      "p50_mm": 1.6,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
@@ -428,7 +445,7 @@
     },
     "print": {
      "reasons": [
-      "28 debris triangles/fragments dropped"
+      "32 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -440,7 +457,7 @@
     "grams_18k_yellow_nominal": 15.47
    }
   },
-  "seconds": 311.1
+  "seconds": 373.0
  },
  "CB13": {
   "id": "CB13",
