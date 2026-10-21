@@ -338,7 +338,7 @@
     }
    }
   },
-  "seconds": 85.7
+  "seconds": 73.2
  },
  {
   "id": "CB03-single",
@@ -619,7 +619,7 @@
     }
    }
   },
-  "seconds": 72.0
+  "seconds": 62.1
  },
  {
   "id": "CB05-fused",
@@ -1388,7 +1388,7 @@
     }
    }
   },
-  "seconds": 76.1
+  "seconds": 82.3
  },
  {
   "id": "CB05-multiview",
@@ -2254,7 +2254,7 @@
     }
    }
   },
-  "seconds": 127.4
+  "seconds": 121.0
  },
  {
   "id": "CB05-single",
@@ -3009,7 +3009,7 @@
     }
    }
   },
-  "seconds": 65.4
+  "seconds": 55.5
  },
  {
   "id": "CB06-single",
@@ -3228,7 +3228,7 @@
     }
    }
   },
-  "seconds": 84.0
+  "seconds": 75.9
  },
  {
   "id": "CB08-single",
@@ -3453,7 +3453,7 @@
     }
    }
   },
-  "seconds": 130.4
+  "seconds": 129.4
  },
  {
   "id": "CB09-fused",
@@ -3629,7 +3629,7 @@
     }
    }
   },
-  "seconds": 160.4
+  "seconds": 137.5
  },
  {
   "id": "CB09-multiview",
@@ -3806,7 +3806,7 @@
     }
    }
   },
-  "seconds": 204.7
+  "seconds": 197.9
  },
  {
   "id": "CB09-single",
@@ -3963,7 +3963,7 @@
     }
    }
   },
-  "seconds": 141.4
+  "seconds": 142.9
  },
  {
   "id": "CB13-single",
@@ -4195,7 +4195,7 @@
     }
    }
   },
-  "seconds": 119.2
+  "seconds": 102.1
  },
  {
   "id": "CB16-single",
@@ -4427,7 +4427,7 @@
     }
    }
   },
-  "seconds": 93.2
+  "seconds": 76.7
  },
  {
   "id": "CB17-single",
@@ -4764,7 +4764,7 @@
     }
    }
   },
-  "seconds": 83.7
+  "seconds": 51.8
  },
  {
   "id": "CB21-single",
@@ -4964,6 +4964,6 @@
     }
    }
   },
-  "seconds": 97.5
+  "seconds": 65.4
  }
 ]

@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 1.7
+  "seconds": 1.1
  },
  "kind": "bracelet",
  "bbox_mm": [
@@ -418,5 +418,5 @@
  "extremes": {
   "flow.hot_feeders": 7
  },
- "seconds": 36.0
+ "seconds": 22.8
 }
