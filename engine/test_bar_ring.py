@@ -1,0 +1,146 @@
+"""Self-check for engine/bar_ring.py (launch gate #241, block head.bar): fivestone, the gate's five-stone bar ring,
+from its recorded reading, against its designer file (analysis/pairs/fivestone.md). Checks the plan, one closed
+solid at the exact ID, the bar's measures against the designer's, blind seats with metal under every culet, the
+beads, the band's karat floor, other counts and sizes, and the escalate region on a stand-in Tripo mesh."""
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bar_ring as B
+import design_spec as D
+import escalate as E
+import job as J
+
+ROOT = Path(__file__).resolve().parents[1]
+ID = 17.32  # US 7, the gate's order
+D_STONE = 1.5
+
+
+def reading(key):
+    d = json.loads((ROOT / 'analysis' / 'understanding' / 'readings.json').read_text())
+    d = d.get('readings', d)[key]
+    return D.from_dict(d.get('design_spec', d.get('spec', d)))
+
+
+class Rec:
+    def __init__(self, w):
+        self.stones = [{'size': {'width': w, 'length': w}}]
+
+
+def close(a, b, what, tol=0.05):
+    assert abs(a - b) <= tol, f'{what}: {a:.3f} vs {b:.3f} (±{tol})'
+
+
+def metal_at(man, p, s=0.04):
+    c = m3d.Manifold.cube([s, s, s]).translate([float(p[0]) - s / 2, float(p[1]) - s / 2, float(p[2]) - s / 2])
+    return (man ^ c).volume() > 0.5 * s ** 3
+
+
+def to_trimesh(man):
+    m = man.to_mesh()
+    return trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=False)
+
+
+def test_plan():
+    assert B.plan(reading('fivestone')) == {'group': 0, 'count': 5}
+    s = reading('fivestone')
+    s.stones[0].count = 1
+    assert B.plan(s) is None                                   # a solitaire is not a bar row
+    s = reading('fivestone')
+    s.shank.style = 'shank.split'
+    assert B.plan(s) is None                                   # the band must be plain construction
+    s = reading('fivestone')
+    s.stones[0].shape = 'oval'
+    assert B.plan(s) is None
+    s = reading('fivestone')
+    s.stones.append(copy.deepcopy(s.stones[0]))
+    assert B.plan(s) is None                                   # a second stone group
+    print('plan: fivestone = a 5-round bar on a plain band; a solitaire, a split shank, ovals, 2 groups are not')
+
+
+def test_fivestone():
+    man, gems, rep = B.build(ID, D_STONE, 5, karat=18, material='cz')
+    tm = to_trimesh(man)
+    assert rep['solid'] and rep['bodies'] == 1 and tm.is_watertight, rep
+    assert J.solid_ok(tm)
+    # the exact bore: nothing inside r_in, metal right outside it under the finger
+    r = np.hypot(tm.vertices[:, 0], tm.vertices[:, 2])
+    assert r.min() >= ID / 2 - 2e-3, r.min()
+    assert metal_at(man, [0, 0, -(ID / 2 + 0.2)])
+    # the designer's bar (fivestone.md §3): 10.7 long, 2.8 wide incl. the D band (here 2.7), rail top 1.83, pitch 1.9
+    L, W = rep['bar_mm']
+    close(L, 10.7, 'bar length', 0.1)
+    close(W, 2.7, 'bar width', 0.11)
+    close(rep['rail_top_over_bore_mm'], 1.83, 'rail top over the finger', 0.05)
+    close(rep['pitch_mm'], 1.9, 'stone pitch', 0.05)
+    assert rep['beads'] == 12, rep['beads']                     # a pair at every gap and both ends
+    # the band stays under the rail top over the bar: the highest metal is a bead tip, never the band
+    top = ID / 2 + rep['rail_top_over_bore_mm']
+    over = tm.vertices[tm.vertices[:, 2] > top + 1e-3]
+    assert len(over) and np.all(np.abs(over[:, 0]) <= L / 2), 'metal over the rail top outside the bar'
+    # five gems in the pocket, along X, at the seats; each culet over 1.2 of metal, the pocket open above the girdle
+    assert len(gems) == 5 and all(g.setting == 'bar' and g.material == 'cz' for g in gems)
+    xs = sorted(g.position[0] for g in gems)
+    assert np.allclose(np.diff(xs), rep['pitch_mm'], atol=1e-3) and abs(sum(xs)) < 1e-6
+    for g in gems:
+        x, y, z = g.position
+        assert abs(y) < 1e-9 and z > top - 0.1, g.position
+        assert not metal_at(man, [x, 0, z + 0.2]), 'the pocket is closed over a stone'
+        assert metal_at(man, [x, 0, ID / 2 + 0.6]), 'no metal under a culet (blind seat)'
+    print(f'fivestone: one solid, bar {L:.2f} x {W:.2f}, rail top {rep["rail_top_over_bore_mm"]:.2f} over the '
+          f'finger (designer 1.83), pitch {rep["pitch_mm"]:.2f}, 12 beads, 5 gems, {rep["volume_mm3"]:.0f} mm3')
+
+
+def test_karats_and_counts():
+    for karat in (14, 18, 21, 22):
+        man, _g, rep = B.build(ID, D_STONE, 5, karat=karat)
+        assert rep['solid'] and rep['bodies'] == 1
+        assert min(rep['band']['thickness_bottom'], rep['band']['thickness_top']) >= rep['band_floor_mm']
+    for n, d, idmm in ((3, 2.0, 15.7), (7, 1.3, 19.8), (2, 2.5, 16.5)):
+        man, gems, rep = B.build(idmm, d, n)
+        assert rep['solid'] and rep['bodies'] == 1 and len(gems) == n and rep['beads'] == 2 * (n + 1), rep
+    for bad in ((1, 1.5), (10, 1.5), (5, 3.5)):
+        try:
+            B.build(ID, bad[1], bad[0])
+        except B.NotBarRing:
+            continue
+        raise AssertionError(f'{bad}: should be refused')
+    print('karats 14–22 over the band floor; 3, 7 and 2 stones at other sizes; 1, 10 stones and 3.5 mm refused')
+
+
+def test_region():
+    """escalate: bar_ring is a main-path region for fivestone; step_regions replaces the ring and returns gems."""
+    spec = reading('fivestone')
+    assert E.main_path_regions(spec) == ['bar_ring'] and 'bar_ring' in E.region_targets(spec)
+    tripo = trimesh.creation.annulus(ID / 2, ID / 2 + 2.0, 2.8, sections=128)
+    tripo.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    (out, settings), rep = E.step_regions(tripo, spec, Rec(D_STONE), ['bar_ring'], 'cz', 18, ID)
+    assert rep['replaces_ring'] and rep['rebuilt'][0]['region'] == 'bar_ring'
+    assert out.is_watertight and len(settings) == 1 and len(settings[0].gems) == 5
+    try:
+        E.step_regions(tripo, reading('H1') if _has('H1') else None, Rec(D_STONE), ['bar_ring'], 'cz', 18, ID)
+    except E.NoRegion:
+        pass
+    else:
+        raise AssertionError('a non-bar design must skip the region')
+    print('escalate region bar_ring: main path for fivestone, the Tripo ring replaced, 5 gems back')
+
+
+def _has(key):
+    d = json.loads((ROOT / 'analysis' / 'understanding' / 'readings.json').read_text())
+    return key in d.get('readings', d)
+
+
+if __name__ == '__main__':
+    test_plan()
+    test_fivestone()
+    test_karats_and_counts()
+    test_region()
+    print('bar_ring: all checks pass')
