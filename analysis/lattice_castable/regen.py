@@ -282,6 +282,22 @@ def pave_leaves(body, T, rc, r_out, rd):
 
 
 LEAF_PIT_REACH = 1.0  # mm from a leaf seat's centre: its whole pit (cone rim 0.37 × D, the beads) and no more
+
+
+def leaf_facing(xyz, up, min_spread=0.05):
+    """Facing of a paved leaf: the normal of the best plane through its seat centres, turned to `up` (the
+    flower's axis); `up` itself when the seats run in one row (second spread < min_spread × the first)."""
+    x = np.asarray(xyz, float)
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    if len(x) < 4:
+        return up
+    _, sv, vt = np.linalg.svd(x - x.mean(0), full_matrices=False)
+    if sv[1] < min_spread * sv[0]:
+        return up
+    n = vt[2]
+    return n if n @ up >= 0 else -n
+
+
 SLIVER_MM = 1e-4  # simplify tolerance for the fused lotus (flaps from the pavé booleans)
 AI_REACH = 1.1  # the AI flower's petal tips reach past its 99th-percentile radius by up to ≈ 10 %
 
@@ -368,7 +384,10 @@ def run(cid, data, out):
         up = np.asarray(res['head']['flower_to_ring'])[:3, 2]
         near = [np.isfinite(cKDTree(x).query(spts, distance_upper_bound=LEAF_PIT_REACH)[0]) for x in leaf_xyz]
         rest = J.pave_seat_layout(spts[~np.any(near, axis=0)])
-        per_leaf = [J.pave_seat_count_along(spts[m], up) for m in near]
+        # each leaf along its own facing: the normal of its seat centres' best plane (the leaves tilt 30-60° off
+        # the flower's axis, which read 17-22 pits for 61 cut seats, run 39585914189); a leaf whose seats run
+        # in one row has no plane, so it keeps the flower's axis
+        per_leaf = [J.pave_seat_count_along(spts[m], leaf_facing(x, up)) for m, x in zip(near, leaf_xyz)]
         total = {'applicable': True, 'count': rest['count'] + sum(per_leaf), 'field': f"{rest['field']}+leaves"}
         fm2 = J.compare_pave_seats(total, stones) if stones else None
         res['pave_seats'].update(with_leaves={'measured': total['count'], 'rest': rest['count'],

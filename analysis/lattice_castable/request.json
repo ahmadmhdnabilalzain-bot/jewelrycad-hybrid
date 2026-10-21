@@ -1,1 +1,1 @@
-{"pieces": ["CB09"], "weights": ["18k"], "note": "issue #223: CB09 with pad_locations in the fix chain (run 39573962061 read a 1.7 mm² prong patch under the warn floor) and the 18k weight versions; bump this file to re-run"}
+{"pieces": ["CB09"], "weights": [], "note": "issue #223: CB09 with each leaf's seat pits counted along its own facing (leaf_facing); the 18k weight versions are in CB09_weights.json from run 39585914189 (same geometry code); bump this file to re-run"}
