@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 17 (#76 item 2): 'cleaned' with split_thin (hairlines cut before labelling) and the in-band take-back of components fused to a frame bar"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 18 (#76 item 2): 'cleaned' with the dash test on the centre-line stroke (Stark's melted letters are fat blobs) + split_thin + fused-bar take-back"}

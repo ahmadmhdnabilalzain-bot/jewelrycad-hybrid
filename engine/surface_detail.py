@@ -999,6 +999,19 @@ class CentrelineScore:
         return float(1.0 - ((1 - w) * d_lt.mean() + w * d_tl.mean()) / tau)
 
 
+def _centre_line(mask: np.ndarray):
+    """(distance to the background in cells, the strokes' centre line away from the stroke ends): where the
+    inscribed radius is the stroke's half-width (stroke_stats' rule). A 3 × 3 local maximum of the distance would
+    also take a soft stroke's ragged edge and bias a median stroke low (a blurred border line then passes as a
+    letter, test_letter_mask)."""
+    from skimage.morphology import skeletonize
+    dt = ndi.distance_transform_edt(mask)
+    sk = skeletonize(mask)
+    ends = sk & (ndi.convolve(sk.astype(int), np.ones((3, 3), int), mode="constant") == 2)
+    sel = sk & (ndi.distance_transform_edt(~ends) > 2 * dt) if ends.any() else sk
+    return dt, sel
+
+
 def split_thin(target: np.ndarray, thin: float = 0.5):
     """Label `target`'s strokes with hairlines cut off: an opening by a disc of radius `thin` × the median stroke
     half-width (on the strokes' medial ridge) keeps every stroke wider than that disc; each stroke pixel the opening
@@ -1007,8 +1020,7 @@ def split_thin(target: np.ndarray, thin: float = 0.5):
     the disc come apart. Returns (labels, n) like ndimage.label; plain labels when the strokes are too thin (under
     2 px) to resolve a hairline."""
     st = np.ones((3, 3), bool)
-    dt = ndi.distance_transform_edt(target)
-    ridge = target & (dt >= ndi.maximum_filter(dt, 3)) & (dt > 0)
+    dt, ridge = _centre_line(target)
     r = thin * float(np.median(dt[ridge])) if ridge.any() else 0.0
     if r < 1.0:
         return ndi.label(target, structure=st)
@@ -1052,7 +1064,12 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
     U, V = grid.centres()
     idx = np.arange(1, n + 1)
     area = ndi.sum(target, lab, idx) * grid.pitch ** 2
-    sw = 2 * np.asarray(ndi.maximum(ndi.distance_transform_edt(target) * grid.pitch, lab, idx))  # widest stroke
+    dt, ridge = _centre_line(target)
+    dt = dt * grid.pitch
+    # the stroke on the centre line: a melted letter is a fat blob whose WIDEST stroke is half the cap (Stark run
+    # 17), so the widest stroke would call it a dash; the median along its centre line is its typical stroke
+    sw = 2 * np.asarray(ndi.median(dt, np.where(ridge, lab, 0), idx), float)
+    sw = np.where(np.isfinite(sw), sw, 2 * np.asarray(ndi.maximum(dt, lab, idx)))
     keep = target
     for _ in range(2):  # the second pass takes the reading direction from the kept strokes
         if kind == "arc":
