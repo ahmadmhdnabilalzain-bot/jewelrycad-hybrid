@@ -307,6 +307,10 @@ def _cone_capsule(a, b, ra, rb) -> m3d.Manifold:
     return m3d.Manifold.batch_hull([s0, s1])
 
 
+def _crown(W: float) -> float:
+    return W / 2 * (1 - GEM["table"]) * math.tan(math.radians(GEM["crown_deg"]))
+
+
 def _capsule(a, b, r) -> m3d.Manifold:
     s0 = m3d.Manifold.sphere(r, 32).translate(tuple(map(float, a)))
     s1 = m3d.Manifold.sphere(r, 32).translate(tuple(map(float, b)))
@@ -398,8 +402,9 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
         else:
             m, n = None, 0
         pav = W / 2 * math.tan(math.radians(GEM["pavilion_deg"]))
-        # the girdle where the measured head top asks for it, never so low that the culet nears the shank
-        girdle = max(head_top - GEM["girdle"] * W - BEZEL_OVER_GIRDLE, foot_z + pav + CULET_CLEAR + 0.3)
+        # the AI head top is the stone's table (Tripo makes the stone in metal): the girdle a crown height under it,
+        # never so low that the culet nears the shank
+        girdle = max(head_top - GEM["girdle"] * W - _crown(W), foot_z + pav + CULET_CLEAR + 0.3)
         if m:
             head = halo_bezel_head(W, m, n, girdle, foot_z, wt, stone_type)
         else:
@@ -410,7 +415,7 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
         shape = cg.shape if cg.shape != "mixed" else "round"
         pd = float(_val((rec.stones[ci].get("setting") or {}).get("prong_d") or S.prong_diameter(W)))
         pav = S.pavilion_depth(shape, W) if shape != "round" else W / 2 * math.tan(math.radians(GEM["pavilion_deg"]))
-        girdle = max(head_top - GEM["girdle"] * W - CLAW_OVER_GIRDLE, foot_z + pav + CULET_CLEAR + 0.4)
+        girdle = max(head_top - GEM["girdle"] * W - _crown(W), foot_z + pav + CULET_CLEAR + 0.4)
         head = claw_head(shape, L, W, girdle, foot_z, wt, pd, int(cg.prongs or 4), stone_type)
         sets.append(head)
         foot_half = max(L, W) / 2 + pd
