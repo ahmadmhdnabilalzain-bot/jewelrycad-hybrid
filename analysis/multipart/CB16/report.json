@@ -134,14 +134,14 @@
   }
  ],
  "pave": {
-  "stones": 321,
+  "stones": 320,
   "stone_d": 1.0,
   "pitch_rule": 1.05,
   "front_stones": 2,
   "gap_fill_stones": 294,
   "smaller_fill_stones": 25,
-  "girdle_clash_dropped": 0,
-  "beads": 497,
+  "girdle_clash_dropped": 1,
+  "beads": 496,
   "bead_d": 0.4,
   "bead_height": 0.75,
   "hole_d": 0.45,
@@ -152,9 +152,9 @@
   "open_back_or_through": 3,
   "blind_holes": 44,
   "region_area_mm2": 392.71,
-  "density_stones_per_mm2": 0.817,
+  "density_stones_per_mm2": 0.815,
   "chips_dropped": 208,
-  "faces": 684464,
+  "faces": 683074,
   "decimated": "skipped: would split parts, change the genus or the volume"
  },
  "missing_parts": [],
@@ -282,7 +282,7 @@
   {
    "name": "head",
    "bodies": 1,
-   "volume_mm3": 1769.33,
+   "volume_mm3": 1769.32,
    "watertight": true
   },
   {
@@ -361,7 +361,7 @@
    "print": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "2 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4022.6 mm2 excluded"
+    "open (zero-thickness) surfaces 4021.3 mm2 excluded"
    ]
   }
  },
@@ -382,7 +382,7 @@
   "reasons": {
    "print": [
     "2 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4022.6 mm2 excluded",
+    "open (zero-thickness) surfaces 4021.3 mm2 excluded",
     "661 debris triangles/fragments dropped"
    ]
   }
@@ -400,7 +400,7 @@
   "gold_21k_yellow": 31.46,
   "gold_14k_yellow": 24.1
  },
- "silhouette_iou": 0.628,
+ "silhouette_iou": 0.629,
  "part_types": 6,
- "seconds": 280.1
+ "seconds": 199.2
 }
