@@ -76,6 +76,19 @@ export type BuildResult = {
   checks?: { castable?: boolean; notes?: string[] };
 };
 
+/** A factory casting report (lib/reports.ts); `issue` is the internal GitHub issue, never shown to the browser. */
+export type FieldReport = {
+  id: string;
+  at: number;
+  category: string;
+  karat: Karat;
+  printer?: string;
+  part?: string;
+  text?: string;
+  photos: string[]; // job file names
+  issue?: number | "mock";
+};
+
 export type StoredFile = { name: string; path: string; contentType: string; size?: number };
 
 export type Job = {
@@ -103,12 +116,15 @@ export type Job = {
   change_requests: { at: number; text: string }[];
   files: Record<string, StoredFile>;
   payment?: { mode: "stripe" | "mock"; session_id?: string; paid_at?: number; amount_cents: number };
+  /** Casting problems the customer's factory reported on the delivered files (lib/reports.ts, issue #133). */
+  field_reports?: FieldReport[];
   /** Mock engine bookkeeping (ENGINE_MODE=mock). */
   mock?: { stage: Stage; startedAt: number; attempt: number };
 };
 
 /** What the browser sees: no internal paths, deliverables only after payment. */
-export type PublicJob = Omit<Job, "files" | "mock" | "build" | "payment"> & {
+export type PublicJob = Omit<Job, "files" | "mock" | "build" | "payment" | "field_reports"> & {
+  field_reports?: Omit<FieldReport, "issue" | "photos">[];
   build?: Omit<BuildResult, "deliverables"> & { deliverables?: BuildResult["deliverables"] };
   paid: boolean;
   price_cents: number;

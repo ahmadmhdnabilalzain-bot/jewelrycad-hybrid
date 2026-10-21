@@ -35,6 +35,20 @@ BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
 REGIONS = ('pave_dome', 'channel_band', 'surface_pave', 'lattice', 'shank', 'findings')
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
+# a pavé field of this many stones with no field size covers the whole figure (Serpenti scales, a pavé panther, a
+# dome), not a patch at the head top: every outward tile is paved (cover_regions)
+COVER_MIN_STONES = 40
+COVER_MIN_MM2 = 3.0             # a crease-bounded outward patch smaller than this is a rim or a groove wall
+COVER_OUTWARD_DEG = 60.0        # outward: face normal within this of the radial direction (away from the finger)
+COVER_FINGER_CLEAR_MM = 0.6     # the finger side stays plain (castability's concealed band: r < r_in + 0.6)
+COVER_CREASE_DEG = 35.0         # tiles split at the grooves between scales (grow_region's crease)
+# an AI figure's scale tiles are hollow sheets with thin grooves between them: the open back and seats at the default
+# D/2 + 0.35 from a tile edge left 0.09–0.11 mm webs on CB02 (floor 0.18); solid kept behind the skin and stones
+# D/2 + 0.6 from the edge leave the grooves whole
+COVER_EDGE_MARGIN_MM = 0.6
+COVER_SIZING_ARC_DEG = 100.0    # the bottom of the shank stays plain solid metal (lighten's sculpt arc): through-holes
+#                                 there broke CB02's solid shank (0.39 mm, floor 0.79), and at 60° the lower flanks
+#                                 still kept 0.09-0.11 mm webs; at 100° none, castability WARN with #232's castfix
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
 ETA_PER_BLOCK_MIN = 120
@@ -82,9 +96,40 @@ def _field_radius(group, finger_id):
     return PAVE_SEED_RADIUS_MM
 
 
+def covers_piece(group) -> bool:
+    """The pavé field covers the whole figure: many stones and no field size read from the photo."""
+    return group.arrangement == 'pave_field' and not group.field_rel and (group.count or 0) >= COVER_MIN_STONES
+
+
+def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER_CREASE_DEG):
+    """Face masks of the outward tiles of a ring in the canonical frame (finger axis Y, head +Z): faces turned
+    away from the finger (within COVER_OUTWARD_DEG of radial), off the finger side and the bottom sizing arc,
+    split at creases sharper than `crease_deg` (the grooves between scales, a rim), each at least `min_area` mm2;
+    largest first. Each tile keeps surface_pave's polished rim at its border, as on a Serpenti scale or a
+    pavedome tile."""
+    import scipy.sparse as sps
+    from scipy.sparse.csgraph import connected_components
+    c, n = mesh.triangles_center, mesh.face_normals
+    rad = c * np.array([1.0, 0.0, 1.0])
+    r = np.linalg.norm(rad, axis=1)
+    u = rad / np.maximum(r, 1e-9)[:, None]
+    r_in = finger_id / 2 if finger_id else float(np.percentile(r, 1))
+    ok = (np.einsum('ij,ij->i', n, u) > math.cos(math.radians(COVER_OUTWARD_DEG))) & (r > r_in + COVER_FINGER_CLEAR_MM)
+    ok &= np.degrees(np.arctan2(np.abs(c[:, 0]), -c[:, 2])) > COVER_SIZING_ARC_DEG / 2   # 0° = shank bottom (head +Z)
+    adj = mesh.face_adjacency
+    a, b = adj[mesh.face_adjacency_angles < math.radians(crease_deg)].T
+    keep = ok[a] & ok[b]
+    g = sps.coo_matrix((np.ones(keep.sum()), (a[keep], b[keep])), shape=(len(c), len(c)))
+    _, lab = connected_components(g, directed=False)
+    area = np.bincount(lab, weights=mesh.area_faces * ok)
+    tiles = [i for i in np.argsort(-area) if area[i] >= min_area]
+    return [(lab == i) & ok for i in tiles]
+
+
 def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
-    """Melted pavé → real seats, through-holes and beads (surface_pave), one region per pavé group seed.
-    The centre stone's zone is left alone (step_seats owns it). Returns (mesh, settings, report)."""
+    """Melted pavé → real seats, through-holes and beads (surface_pave), one region per pavé group seed, or per
+    outward tile when the field covers the whole figure (covers_piece). The centre stone's zone is left alone
+    (step_seats owns it). Returns (mesh, settings, report)."""
     import surface_pave as SP
     groups = _pave_groups(spec, rec)
     if not groups:
@@ -94,22 +139,43 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
     apex, settings, rows = _apex(mesh), [], []
     for g, e in groups:
         d = float(e['size']['width'])
-        for seed in pave_seeds(mesh, g, spec):
-            mask = SP.grow_region(mesh, seed, _field_radius(g, finger_id))
+        cover = covers_piece(g)
+        masks = cover_regions(mesh, finger_id) if cover else \
+            [SP.grow_region(mesh, seed, _field_radius(g, finger_id)) for seed in pave_seeds(mesh, g, spec)]
+        seeds = [mesh.triangles_center[m].mean(0) for m in masks] if cover else pave_seeds(mesh, g, spec)
+        for seed, mask in zip(seeds, masks):
             if keep_out:
                 far = np.linalg.norm(mesh.triangles_center - apex, axis=1) > keep_out
                 mask &= far
             if mask.sum() < 20:
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
-            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type)
+            kw = {'back': 'keep', 'margin': d / 2 + COVER_EDGE_MARGIN_MM} if cover else {}
+            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)
             settings.append(st)
-            rows.append({'group': g.role, 'stone_mm': d, 'seed': np.round(seed, 2).tolist(),
+            rows.append({'group': g.role, 'stone_mm': d, 'seed': np.round(seed, 2).tolist(), 'cover': cover,
                          'stones': len(st.stones), 'report': st.meta.get('report')})
     if not settings or not any(s.stones for s in settings):
         raise NoRegion('no pavé region could be packed on this mesh')
     out, dropped = SP.apply(mesh, settings)
-    return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped}
+    cut = 0.0
+    if finger_id and any(r['cover'] for r in rows):
+        # a skin or bead on a tile near the bore can reach into the finger hole (CB02: ID 17.32 → 15.79 mm)
+        out, cut = cut_finger(out, finger_id)
+    return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped,
+                           'finger_cut_mm3': round(cut, 3)}
+
+
+def cut_finger(mesh, finger_id):
+    """The finger cylinder (canonical frame: axis Y through the origin, Ø finger_id) cut out of the metal.
+    Returns (mesh, removed mm3)."""
+    import manifold3d as m3d
+    import seats
+    man = seats.trimesh_to_manifold(mesh)
+    h = 4 * float(np.ptp(mesh.vertices, axis=0).max()) + 10.0
+    cyl = m3d.Manifold.cylinder(h, finger_id / 2, finger_id / 2, 256, True).rotate([90.0, 0.0, 0.0])
+    out = man - cyl
+    return seats.manifold_to_trimesh(out), float(man.volume() - out.volume())
 
 
 def wants_lattice(spec) -> str | None:
@@ -240,6 +306,17 @@ def _channel_band(spec) -> bool:
     except ImportError:  # pragma: no cover
         return False
     return CB.plan(spec) is not None
+
+
+# regions that rebuild a standard construction as clean CAD on the main path, from the job's first attempt
+# (founder ledger #52: standard parts are rebuilt, the Tripo mesh is kept only for truly sculpted parts)
+MAIN_PATH = ('channel_band',)
+
+
+def main_path_regions(spec) -> list[str]:
+    """The regions job.py rebuilds on every attempt, before any escalation: a centre-less channel eternity is a
+    standard construction, so its first attempt already delivers the clean channel band (#254)."""
+    return ['channel_band'] if spec is not None and _channel_band(spec) else []
 
 
 def region_targets(spec) -> list[str]:

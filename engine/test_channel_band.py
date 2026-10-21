@@ -116,9 +116,45 @@ def test_region():
     print('escalate region channel_band: Tripo band replaced at the exact ID; a non-channel design is skipped')
 
 
+def test_main_path():
+    """#254: a centre-less channel eternity is rebuilt on the job's first attempt (job.ring_geometry adds the
+    main-path regions), so the escalation ladder does not spend an attempt repeating it; other rings keep the
+    Tripo form until an escalation asks for a region."""
+    import retry as R
+    for key in ('N1', 'N3'):
+        assert E.main_path_regions(reading(key)) == ['channel_band'], key
+    plain = reading('N3')
+    plain.stones[0].setting = 'pave'
+    assert E.main_path_regions(plain) == [] and E.main_path_regions(None) == []
+
+    class Ctx:
+        base, glb, run_params = {}, None, {'regions'}
+    spec_of, real = {}, R._spec
+    R._spec = lambda ctx: spec_of['spec']  # noqa: E731 (the ladder reads the spec from the attempt's report)
+    try:
+        for key in ('N1', 'N3'):
+            spec_of['spec'] = reading(key)
+            try:
+                R.plan_region('channel_band')(Ctx, None)
+                raise AssertionError(f'{key}: the ladder repeats the main-path rebuild')
+            except R.Unavailable as e:
+                assert 'main path' in str(e), e
+        spec_of['spec'] = plain
+        try:
+            R.plan_region('channel_band')(Ctx, None)
+            raise AssertionError('a pavé band has no channel_band region')
+        except R.Unavailable as e:
+            assert 'no channel_band region' in str(e), e
+        assert R.plan_region('surface_pave')(Ctx, None)['regions'] == ['surface_pave']
+    finally:
+        R._spec = real
+    print('main path: N1 and N3 rebuild the channel band on attempt 1; the ladder never repeats it')
+
+
 if __name__ == '__main__':
     test_plan()
     test_full_eternity()
     test_half_eternity()
     test_region()
+    test_main_path()
     print('test_channel_band: OK')

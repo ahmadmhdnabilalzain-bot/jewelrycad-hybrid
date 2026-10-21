@@ -1,0 +1,286 @@
+{
+ "porosity": {
+  "category_label": "Porosity (holes or bubbles in the metal)",
+  "kind": "auto",
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "reasons": {
+    "thickness": [],
+    "flow": [
+     "2 masses need their own feeder (1 severe)",
+     "184 abrupt thick-to-thin steps"
+    ],
+    "print": [],
+    "clearance": [],
+    "weight": []
+   }
+  },
+  "checks_for_category": {
+   "flow": "warn",
+   "thickness": "pass"
+  },
+  "measured": {
+   "feature": "flow.starved_mass",
+   "value": 3.19,
+   "level": "warn",
+   "mass_volume_mm3": 166.2,
+   "severe": true,
+   "starved_masses": 2,
+   "location": {
+    "centre": [
+     -0.44,
+     -10.08,
+     2.94
+    ],
+    "mass_thickness_mm": 5.993,
+    "modulus_mass_mm": 0.999,
+    "modulus_neck_mm": 0.313
+   }
+  },
+  "caught": "warn",
+  "candidate": {
+   "kind": "limit",
+   "feature": "flow.starved_mass",
+   "measured": 3.19,
+   "current": null,
+   "proposed": 3.03,
+   "note": "a starved mass whose modulus is this many times its neck's would FAIL (today: WARN with its own feeder point)",
+   "guard": {
+    "feature": "flow.starved_mass",
+    "proposed": 3.03,
+    "files": 47,
+    "fail": 4,
+    "ok": false,
+    "failing_files": [
+     {
+      "file": "20",
+      "value": 7.18
+     },
+     {
+      "file": "EE1",
+      "value": 3.68
+     },
+     {
+      "file": "91",
+      "value": 3.66
+     },
+     {
+      "file": "5 (7)",
+      "value": 3.58
+     }
+    ],
+    "most_extreme_proven": {
+     "file": "20",
+     "value": 7.18
+    }
+   }
+  },
+  "expect": {
+   "check": "flow.starved_mass",
+   "class": null,
+   "level": "warn",
+   "near_mm": [
+    -0.44,
+    -10.08,
+    2.94
+   ],
+   "value": 3.19
+  },
+  "regression_item": "fr-dryrun-poros-porosity",
+  "seconds": 15.0,
+  "verify": {
+   "castability": {
+    "status": "warn",
+    "reason": "castability WARN: flow: 2 masses need their own feeder (1 severe); flow: 184 abrupt thick-to-thin steps; flow: 2 isolated masses need their own feeder (3 sprue points suggested); flow: 184 abrupt thick-to-thin transitions"
+   },
+   "ring_id": {
+    "status": "pass",
+    "reason": "n/a: a pendant has no finger size"
+   },
+   "watertight": {
+    "status": "pass",
+    "reason": "watertight, 445.113 mm3, 1 bodies"
+   }
+  },
+  "comment": "**Field report: Porosity (holes or bubbles in the metal)** on job `dryrun-porosity` (22k).\n\n- Castability re-run on `design_metal.stl`: **WARN** (thickness pass, flow warn, print pass, clearance pass, weight pass).\n- Checks for this category: flow warn, thickness pass. The engine **flagged it as WARN**.\n- Measured flow.starved_mass: 3.19 at [-0.44, -10.08, 2.94] (level warn).\n- **Rule candidate:** flow.starved_mass (today WARN) FAILs from **3.03** (measured 3.19). Proven-file guard: **4 of 47** designer files would FAIL (e.g. 20 7.18): **rejected**; the case stays at WARN.\n- Regression case `fr-dryrun-poros-porosity`: flow.starved_mass must reach **WARN** on this file (engine/regression.py runs it on every engine change).\n\nNo floor is changed by this run; a candidate is applied only in a PR that carries the guard.\n"
+ },
+ "broken_prong": {
+  "category_label": "Broken or bent prong",
+  "kind": "ring",
+  "castability": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "warn",
+    "weight": "pass"
+   },
+   "reasons": {
+    "thickness": [
+     "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+    ],
+    "flow": [
+     "2 masses need their own feeder (0 severe)",
+     "2 abrupt thick-to-thin steps"
+    ],
+    "print": [],
+    "clearance": [
+     "1 thin prongs"
+    ],
+    "weight": []
+   }
+  },
+  "checks_for_category": {
+   "thickness": "warn",
+   "clearance": "warn"
+  },
+  "measured": {
+   "feature": "thickness.prong",
+   "class": "prong",
+   "warn_mm": 0.5,
+   "fail_mm": 0.33,
+   "value_mm": 0.377,
+   "level": "warn",
+   "location": {
+    "centre": [
+     1.62,
+     1.64,
+     12.83
+    ],
+    "bbox_min": [
+     1.44,
+     1.44,
+     11.87
+    ],
+    "bbox_max": [
+     1.82,
+     1.82,
+     13.6
+    ],
+    "area_mm2": 2.092,
+    "level": "warn",
+    "class": "prong",
+    "thickness_mm": 0.377,
+    "floor_mm": 0.5,
+    "below": "engine floor"
+   }
+  },
+  "caught": "warn",
+  "candidate": {
+   "kind": "floor",
+   "feature": "thickness.prong",
+   "class": "prong",
+   "measured_mm": 0.377,
+   "current_fail_mm": 0.33,
+   "current_warn_mm": 0.5,
+   "proposed_fail_mm": 0.4,
+   "proposed_warn_mm": 0.5,
+   "guard": {
+    "feature": "thickness.prong",
+    "proposed": 0.4,
+    "files": 47,
+    "fail": 0,
+    "ok": true,
+    "failing_files": [],
+    "most_extreme_proven": {
+     "file": "GLBR-0020",
+     "value": 0.497
+    }
+   }
+  },
+  "expect": {
+   "check": "thickness.prong",
+   "class": "prong",
+   "level": "fail",
+   "near_mm": [
+    1.62,
+    1.64,
+    12.83
+   ],
+   "value": 0.377
+  },
+  "regression_item": "fr-dryrun-prong-broken_prong",
+  "seconds": 17.7,
+  "verify": {
+   "castability": {
+    "status": "warn",
+    "reason": "castability WARN: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25); thickness: prong 0.377 mm (floor 0.5); flow: 2 masses need their own feeder (0 severe); flow: 2 abrupt thick-to-thin steps"
+   },
+   "ring_id": {
+    "status": "pass",
+    "reason": "ID 17.195 mm (target 17.195, error -0.000)"
+   },
+   "watertight": {
+    "status": "pass",
+    "reason": "watertight, 357.046 mm3, 1 bodies"
+   }
+  },
+  "comment": "**Field report: Broken or bent prong** on job `dryrun-prong` (18k).\n\n- Castability re-run on `design_metal.stl`: **WARN** (thickness warn, flow warn, print pass, clearance warn, weight pass).\n- Checks for this category: thickness warn, clearance warn. The engine **flagged it as WARN**.\n- Measured thickness.prong: 0.377 mm at [1.62, 1.64, 12.83] (level warn).\n- **Rule candidate:** thickness.prong fail floor 0.33 \u2192 **0.4 mm** (warn 0.5 \u2192 0.5).\n- Proven-file guard: **0 of 47** designer files would FAIL. It may be applied in a PR with this proof.\n- Regression case `fr-dryrun-prong-broken_prong`: thickness.prong must reach **FAIL** on this file (engine/regression.py runs it on every engine change).\n\nNo floor is changed by this run; a candidate is applied only in a PR that carries the guard.\n"
+ },
+ "size_wrong": {
+  "category_label": "Wrong ring size",
+  "kind": "ring",
+  "castability": {
+   "verdict": "pass",
+   "checks": {
+    "thickness": "pass",
+    "flow": "pass",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "reasons": {
+    "thickness": [],
+    "flow": [],
+    "print": [],
+    "clearance": [],
+    "weight": []
+   }
+  },
+  "checks_for_category": {
+   "ring_id": "pass"
+  },
+  "measured": null,
+  "caught": "file_in_tolerance",
+  "candidate": {
+   "kind": "sizing",
+   "check": "ring_id",
+   "measured_mm": 17.1948,
+   "target_mm": 17.1648,
+   "tolerance_mm": 0.05,
+   "proposed": null,
+   "status": "pass",
+   "note": "the delivered ID is within tolerance, so the file was right: look at the casting shrinkage allowance and the factory's sizing (not a castability floor)"
+  },
+  "expect": {
+   "check": "ring_id",
+   "level": "pass",
+   "target_mm": 17.1648
+  },
+  "regression_item": "fr-dryrun-size-size_wrong",
+  "seconds": 16.8,
+  "verify": {
+   "castability": {
+    "status": "pass",
+    "reason": "castability PASS"
+   },
+   "ring_id": {
+    "status": "pass",
+    "reason": "ID 17.195 mm (target 17.165, error +0.030)"
+   },
+   "watertight": {
+    "status": "pass",
+    "reason": "watertight, 358.05 mm3, 1 bodies"
+   }
+  },
+  "comment": "**Field report: Wrong ring size** on job `dryrun-size` (21k).\n\n- Castability re-run on `design_metal.stl`: **PASS** (thickness pass, flow pass, print pass, clearance pass, weight pass).\n- Checks for this category: ring_id pass. The engine **delivered a file inside the size gate**.\n- No floor candidate: the delivered ID is within tolerance, so the file was right: look at the casting shrinkage allowance and the factory's sizing (not a castability floor).\n- Regression case `fr-dryrun-size-size_wrong`: ring_id must stay **PASS** on this file (engine/regression.py runs it on every engine change).\n\nNo floor is changed by this run; a candidate is applied only in a PR that carries the guard.\n"
+ }
+}

@@ -139,7 +139,7 @@ def install_fakes():
         CALLS.append(('symmetry', spec_symmetry))
         return mesh, {'plane': 'x', 'match': 1.0, 'spec_symmetry': spec_symmetry, 'applied': False}
 
-    def analyse(tris, kind=None, scale=None):
+    def analyse(tris, kind=None, scale=None, solid=None):
         CALLS.append(('castability', kind, len(tris)))
         return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
 
@@ -355,6 +355,12 @@ gal_mesh, rep = job.step_gallery(job._trimesh(cut), {'shape': 'princess', 'size_
 assert any(t.get('skipped') == 'severs the head from the shank' for t in rep['tried']), rep
 assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 5.6 - 1.7 - 1e-6, rep
 assert len(job._manifold(gal_mesh).decompose()) == 1
+
+# a flat-backed cabochon centre sits on the seat plane; seats has no pavilion depth for it (#209: CB05, KeyError)
+import seats as _seats  # noqa: E402
+assert job.girdle_z(_seats, 'cabochon', 6.0) == 0.0
+assert job.girdle_z(_seats, 'oval', 6.0) == _seats.fancy_girdle_height('oval', 6.0) > 0
+assert job.girdle_z(_seats, 'round', 6.0) == _seats.girdle_height(6.0)
 
 print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')
