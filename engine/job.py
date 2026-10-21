@@ -1222,11 +1222,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        # rings (shank floor, finger hole); a non-ring piece only when its seats were cut: the pavé cavities split a
-        # sculpted head into more hot spots than a sprue tree carries (#67: CB16 32 feeders), widened necks fix it
-        fixed = None if non_ring and not seat_settings else steps.run(
-            'castfix', step_castfix, mesh, grams, karat, seat_settings, None if non_ring else 'ring', required=False,
-            module_name='castfix')
+        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings,
+                                                required=False, module_name='castfix')  # ring-only: shank floor, finger hole
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)
