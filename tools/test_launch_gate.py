@@ -14,7 +14,7 @@ def test_plan():
     ids = [d['id'] for d in pl['designs']]
     assert len([d for d in pl['designs'] if d['part'] == 'A']) == 49 and len(set(ids)) == len(ids)
     run = {d['id'] for d in pl['designs'] if d['runnable']}
-    assert {'H1', 'CB01', 'mermaid'} <= run and 'H4' in run and 'N1' not in run
+    assert {'H1', 'CB01', 'mermaid'} <= run and 'H4' in run and 'N1' in run  # N1: a new design, meshed in #181
     for d in pl['designs']:  # never a holdout target, and every runnable design has a reading
         if d['runnable']:
             assert 'target' not in json.dumps(d['source']).lower()
@@ -25,11 +25,11 @@ def test_plan():
 
 def test_fetch_refuses_targets():
     try:
-        G.fetch('N1', Path(tempfile.mkdtemp()))
+        G.fetch('N99', Path(tempfile.mkdtemp()))
     except SystemExit as e:
         assert 'not runnable' in str(e)
     else:
-        raise AssertionError('N1 has no cached mesh')
+        raise AssertionError('N99 has no cached mesh')
 
 
 def test_run_and_report(tmp):
@@ -67,7 +67,8 @@ def test_run_and_report(tmp):
     assert a['crashed'] == n_run - 3 and a['not_runnable'] == 49 - n_run + 1, (a, n_run)
     lost = next(r for r in res['results'] if r['id'] == 'CB03')  # runnable, but its job left no result
     assert lost['outcome'] == 'crashed' and 'died' in lost['reason'], lost
-    assert next(r for r in res['results'] if r['id'] == 'N1')['outcome'] == 'not_runnable'
+    unrunnable = {d['id'] for d in G.plan()['designs'] if d['part'] == 'A' and not d['runnable']}
+    assert all(r['outcome'] == 'not_runnable' for r in res['results'] if r['id'] in unrunnable)
     assert not res['parts']['B']['passed'] and res['parts']['B']['assembled'] == '0/15'
     assert 'pave.freeform' in res['failing_blocks'] and 'CB02' not in sum(res['failing_blocks'].values(), [])
     iss = json.loads((tmp / 'rep' / 'issues.json').read_text())

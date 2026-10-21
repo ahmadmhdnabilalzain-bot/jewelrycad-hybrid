@@ -6,11 +6,12 @@ calendar.
 
 ## 1. The rule
 
-The app may launch only when **both** parts pass, on the same engine commit:
+The app may launch only when **all three** parts pass, on the same engine commit (part C, ledger #54, is in §5):
 
 | Part | Set | Pass condition |
 |---|---|---|
 | **A. Stratified hard benchmark** | `analysis/benchmark/benchmark.yaml`, 49 designs: `bench-complex` (21) + blind holdouts H1–H7 (7) + decoded training pairs (13) + new public designs N1–N8 (8). Every building block appears at least 3 times (asserted by `engine/test_synth.py`), all at mermaid level or harder (ledger #48) | **zero failures**: every design whose photo passes the photo gate ends `delivered` by `engine/retry.guarded_job`, with every `engine/verify.py` check passing on the delivered files |
+| **C. At least as good as a top designer** (§5) | every photo whose designer STL we have: 29 training pairs + the 7 blind holdouts (designer side only through phase0 `score-c`) | **no axis worse** than the designer beyond its tolerance on any pair, every engine output at the **house bar**, the blind A/B judge prefers the designer on **≤ 50 %** of the pairs (factory and buyer), and our finish is **indistinguishable** from the high-jewelry reference. Not runnable = failure |
 | **B. Fresh never-seen complex set** | ≥ **15** complex designs, assembled **after the engine freezes** (`analysis/launch_gate/fresh_set.yaml`, release `launch-gate-fresh`). Mermaid level or harder, at least 3 piece types, none of them seen by any earlier run, judgment, calibration or test | **zero failures**, same definition |
 
 Definitions, so nothing can be read loosely:
@@ -73,4 +74,51 @@ until launch).
 
 ## 4. Current numbers
 
-See `analysis/launch_gate/RESULTS.md` (the latest run, honest numbers, nothing excluded).
+See `analysis/launch_gate/RESULTS.md` (parts A and B) and `analysis/launch_gate/PART_C.md` (part C): the latest
+runs, honest numbers, nothing excluded.
+
+## 5. Part C: at least as good as a top designer, at high-jewelry house level (ledger #54, issue #196)
+
+**Founder, 2026-10-21:** "I am expecting perfection from the engine. It should be better than the most senior jewelry
+human designer ever existed", and "think of a designer working for Van Cleef". Part C makes that measurable.
+
+**Pairs.** `analysis/launch_gate/part_c/pairs.yaml`: every photo with a designer STL. The 29 training pairs (release
+`training-data-v1`) and the 7 blind holdouts. A pair whose photo has no cached Tripo mesh is `not_runnable` and counts
+as a **failure**, like part A. Holdouts: the engine side runs in `launch-gate` from the photo only; the designer side
+is measured only in the phase0 `score-c` stage, which refuses to open `holdout_targets.zip` until every holdout's
+engine result is on the release (blind protocol).
+
+**Run.** `tools/launch_gate_c.py` (via `tools/launch_gate.py c-*`, workflow `launch-gate`, input `parts` or a push of
+`analysis/launch_gate/RUN_C`): the guarded customer job on the cached mesh (0 Tripo calls, base ladder), then the
+engine output and the designer file are measured by the same code and rendered by the same Blender scene (karat gold;
+the engine also with its stones, ledger #53; the A/B uses metal only because designer files carry no stones).
+
+**Axes** (engine vs designer; "could not verify" is a fail, never a pass):
+
+| Axis | Metric | Engine not worse when |
+|---|---|---|
+| fidelity | vision rubric vs the photo (`engine/judge.py`, weighted 0–4), both pieces judged | ≥ designer − 0.25 |
+| surface | `finish_metrics` polish residual (µm) and edge crispness | noise ≤ 1.25 × designer + 1 µm; crispness ≥ designer − 0.05 |
+| stone setting | seats found / stones read; seat Ø and depth CV | coverage ≥ designer − 0.10; CV ≤ designer + 0.05 |
+| castability | `engine/castability.py` PASS 2 / WARN 1 / FAIL 0 | ≥ designer |
+| weight | 18k grams, rings normalised to the order's ID; no thickness FAIL | ≤ 1.10 × designer |
+| wearability | ID exact (±0.05 mm of the order); sharp convex edges | sharp share ≤ designer + 0.01 |
+| render | render judge (recorded rubric mean 1–5) | ≥ designer − 0.25 |
+| house finish | symmetry error (when the designer file is symmetric), bead/prong size and spacing CV, the absolute **house bar** | ≤ designer + 0.05 mm / + 0.05; house bar PASS |
+
+**House bar** (`engine/finish_metrics.HOUSE`): calibrated so that every designer file passes and every raw Tripo mesh
+fails (`analysis/launch_gate/part_c/calibrate.py`, numbers in `PART_C.md` §2). `engine/finish.py` (#197) imports the
+same metrics.
+
+**Blind A/B judge** (`engine/ab_judge.py`): the two metal-only hero renders side by side, labelled only A and B, in an
+order fixed by a hash of the pair id (the key never appears on the sheet). The judge picks the better piece for a
+gold factory and for a buyer, and the better finish. During development the judgments are made in Claude sessions
+and recorded (`analysis/launch_gate/part_c/ab_judgments.json`, ledger #35); the launch run uses the API.
+
+**House reference** (`analysis/launch_gate/part_c/house_reference.yaml`): official product pages of 15 gold pieces
+from Van Cleef & Arpels, Cartier, Graff and Bulgari. A quality reference for finish and render only, never a design
+to copy. Only URLs are kept: the workflow resolves the images at run time into a workflow artifact, and never
+publishes them.
+
+**Report** (`c-report`): `PART_C_REPORT.md` + `part_c.json` on the release `launch-gate`. It re-judges every stored
+result at report time, so recorded judgments and a recalibrated bar apply without re-running the pairs.

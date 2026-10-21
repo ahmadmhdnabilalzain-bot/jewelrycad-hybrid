@@ -15,6 +15,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      0 photo_gate    photo_gate.check_many            photo QUALITY, the only allowed decline (ledger #50) (PR #65)
      1 preprocess    preprocess.preprocess            background, floor and shadow removal   (PR #31)
      2 understand    understand.understand            photo → DesignSpec                    (PR #30)
+     2b one_copy     preprocess.preprocess(copies=)   several views / a pair → ONE copy to image-to-3D (#228)
      3 recommend     recommend.recommend              every hidden dimension, stone sizes    (PR #30)
      4 stone_options stone_policy.options_for / construction_rules  for the chosen stone type (main)
      5 image_to_3d   tools/tripo_generate.py (V3, international region first), or reused GLBs; with several
@@ -29,6 +30,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
     10 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42);
                      detected pavé fields → complex_seats (surface_pave seats, beads, skin, open back) (#67)
     11 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    11b castfix      castfix.fix: shank pad, widened necks (thickness/flow FAIL only)       (#135)
     12 castability   castability.analyse                                                    (PR #36)
     13 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
                      (judge.render_mesh views) where Blender isn't installed
@@ -66,6 +68,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 KARATS = (18, 21, 22, 14)
 WEIGHT_VERSIONS = ('recommended', 'lightest')
 NOMINAL_MM = 22.0       # a Tripo GLB is unitless (~1 across): scaled to this before repair, then to the ordered ID
+SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it the bore was missed
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 
@@ -222,6 +225,24 @@ def step_preprocess(photo, job_dir, pre=None):
     return (out, r.mask), {**r.info, 'file': 'input/preprocessed.png'}
 
 
+def n_copies(spec) -> int:
+    """How many copies of the piece the photo shows (DesignSpec view.copies; 1 when the reading has no view)."""
+    return int(getattr(getattr(spec, 'view', None), 'copies', 1) or 1)
+
+
+def step_one_copy(photo, job_dir, spec):
+    """The photo shows several copies of the piece (several views, a pair: spec.view.copies >= 2): image-to-3D and
+    the judge get ONE copy (preprocess one_copy), so Tripo builds one piece, not the copies fused (#228)."""
+    copies = n_copies(spec)
+    r = _need('preprocess', 'PR #31').preprocess(photo, copies=copies)
+    if not r.info['copies'].get('kept_xyxy'):  # the whole photo goes on, as before
+        return None, {**r.info, 'verdict': 'n/a', 'note': f'the {copies} copies touch in the photo (one component); '
+                                                           'the mesh side splits them (parts.split_copies)'}
+    out = job_dir / 'input' / 'one_copy.png'
+    r.image.save(out)
+    return (out, r.mask), {**r.info, 'file': 'input/one_copy.png'}
+
+
 def step_understand(photo, spec_key, provider):
     U = _need('understand', 'PR #30')
     if provider is None and spec_key is None:
@@ -338,8 +359,8 @@ def step_canonicalise(mesh, target_id, spec=None):
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
     Two exceptions (issue #70), from the DesignSpec shank:
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
-      the reference ring size as far as the figures' relief allows, so a figure keeps one real size across ring
-      sizes; step_shank's resize_shank then brings the bore to the order;
+      the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
+      real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
     - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
@@ -358,7 +379,12 @@ def step_canonicalise(mesh, target_id, spec=None):
                 rep.update(rigid_sectors=sectors)
             except ValueError:
                 pass
-    k = goal / rep['id_mm']
+    k = goal / rep['id_mm'] if rep['id_mm'] > 0 else float('inf')
+    if not SCALE_RANGE[0] <= k <= SCALE_RANGE[1]:
+        # a missed bore (CB08: the repaired solid closed it, a 0.018 mm rough hole) would scale the ring x962 to
+        # 20 m, and every later step ran the gate runner out of memory for an hour per attempt: fail fast instead
+        raise ValueError(f"no finger hole found ({rep['source']}: a {rep['id_mm']} mm bore would need a x{k:.3g} "
+                         f'scale to {goal:.2f} mm; accepted x{SCALE_RANGE[0]}-{SCALE_RANGE[1]})')
     out.apply_scale(k)
     rep.update(scale=round(k, 5), id_after_scale_mm=round(rep['id_mm'] * k, 4),
                extents_mm=np.round(out.extents, 3).tolist())
@@ -912,6 +938,17 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
+def step_castfix(mesh, grams, karat):
+    """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
+    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow."""
+    CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
+    out, rep = CF.fix(mesh)
+    if rep.get('changed'):
+        grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
+    rep['grams'] = grams
+    return (out, grams), rep
+
+
 def step_castability(mesh):
     C = _need('castability', 'PR #36')
     rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
@@ -1019,6 +1056,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if n_copies(spec) >= 2:
+            one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
+            if one is not None:
+                pre, mask = one
         if spec is not None and spec.piece.category != 'ring':
             raise ValueError(f'Phase 3 jobs are rings; the photo reads as {spec.piece.type}')
         if recipe and spec is not None:
@@ -1068,6 +1109,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
+        fixed = steps.run('castfix', step_castfix, mesh, grams, karat, required=False, module_name='castfix')
+        if fixed is not None:
+            mesh, grams = fixed
+            keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
                             required=False, module_name='render')

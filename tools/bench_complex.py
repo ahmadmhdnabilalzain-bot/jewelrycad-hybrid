@@ -46,7 +46,7 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like
       'Chrome/126.0 Safari/537.36')
 NOMINAL_MM = {  # largest extent of one piece, from the category (real size comes from the order later)
     'ring_figurative': 24, 'ring_floral_pave': 26, 'ring_openwork': 23, 'ring_signet': 22,
-    'pendant': 40, 'earrings': 35, 'bracelet': 68,
+    'ring_band': 22, 'ring_solitaire': 22, 'pendant': 40, 'earrings': 35, 'bracelet': 68,
 }
 KIND = {'pendant': 'pendant', 'earrings': 'earring', 'bracelet': 'bracelet'}  # castability kind; rings: 'ring'
 MANIFEST_FIELDS = ['id', 'category', 'brand_style', 'why_hard', 'source_url', 'image_url', 'sha256', 'width',
@@ -332,16 +332,23 @@ def stage_tripo(a, probe_only):
 STD_VIEWS = [(35, 25, 0), (0, 0, 0), (0, 80, 0), (90, 0, 0)]  # as analysis/judge_calibration/calibrate.py
 
 
-def judge_sheet(mesh, photo, path, label, metal='yellow'):
-    """The calibrated judge layout: the reference photo, then the photo-matched view and 4 standard views."""
+def judge_sheet(mesh, photo, path, label, metal='yellow', frame=None):
+    """The calibrated judge layout: the reference photo, then the photo-matched view and 4 standard views.
+    frame: (F rows = x, y head, z bore axis; centre) when the caller already knows the ring's frame. A big flat
+    head can pull judge.canonical_frame's head direction 45-90° to one side (the argmax of the radial
+    profile lands on the head's edge), out of reach of the ±40° roll search; comparisons between meshes of
+    one piece (AI vs regenerated, #190) pass the same known frame to every sheet."""
     import numpy as np
     from PIL import Image, ImageDraw
     import judge as J
     pts, nrm = J.sample_surface(mesh, int(9 * 384 * 384), 0)
     feats = J.geometry_features(mesh)
-    bore = J.find_bore(pts) if feats.is_ring else None
-    F = J.canonical_frame(pts, bore)
-    c = bore['center'] if bore is not None else pts.mean(0)
+    if frame is not None:
+        F, c = np.asarray(frame[0], float), np.asarray(frame[1], float)
+    else:
+        bore = J.find_bore(pts) if feats.is_ring else None
+        F = J.canonical_frame(pts, bore)
+        c = bore['center'] if bore is not None else pts.mean(0)
     pts, nrm = (pts - c) @ F.T, nrm @ F.T
     bank = J.silhouette_bank(pts[:: max(1, len(pts) // 60000)])
     rgb, alpha = J.load_rgb(str(photo))

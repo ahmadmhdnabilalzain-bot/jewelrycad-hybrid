@@ -976,6 +976,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                                                  cone_half_angle_deg, tess=seats.MELEE_TESS), f))
 
     sites, snorm, per_stone = bead_sites(seats_pts, N, p, D, bd, None, sizes=sizes)
+    # melee tessellation as seats.pave_field (#85): at the default 0.05 rad a bead is ~17 k faces and a paved
+    # Tripo head reached 3–11 M faces (#68)
     bead = seats._cached("bead", bd, bead_height, RULES["bead_embed"], tess=seats.MELEE_TESS)
     bead_frames = [seats.frame_at(s, n) for s, n in zip(sites, snorm)]
     retainers = [m3d.Manifold.batch_boolean([seats.place(bead, f) for f in bead_frames], m3d.OpType.Add)] \

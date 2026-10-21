@@ -1,0 +1,321 @@
+{
+ "id": "H6",
+ "kind": "holdout",
+ "piece": "ring.solitaire.accented",
+ "job": {
+  "status": "escalated",
+  "stone_type": "cz",
+  "failing": [
+   "design_match",
+   "stone_seats"
+  ],
+  "attempts": 3
+ },
+ "engine": {
+  "where": {
+   "dir": "attempts/00",
+   "status": "escalated"
+  },
+  "stl": "H6_ring_US7_18W_v1_mm.stl",
+  "gems": 1,
+  "metrics": {
+   "finish": {
+    "faces": 336106,
+    "area_mm2": 880.8,
+    "extent_mm": 29.3,
+    "spacing_mm": 0.03,
+    "surface_noise_um": 4.1,
+    "surface_noise_p90_um": 9.93,
+    "normal_jitter_deg": 3.04,
+    "edge_crispness": 0.573,
+    "crisp_edge_share": 0.0284,
+    "edge_share": 0.198,
+    "smooth_share": 0.324,
+    "sharp_edge_share": 0.0143,
+    "repeated_count": 0,
+    "repeated_d_mm": null,
+    "repeated_size_cv": null,
+    "repeated_spacing_cv": null,
+    "seat_count": 136,
+    "seat_d_cv": 0.684,
+    "seat_depth_cv": 0.507,
+    "symmetry_plane": "pca2",
+    "symmetry_score": 0.905,
+    "symmetry_match": 1.0,
+    "symmetry_error_mm": 0.1826
+   },
+   "house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 4.1,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 3.04,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.573,
+      "bar": 0.12,
+      "ok": true
+     },
+     "seat_d_cv": {
+      "value": 0.684,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.507,
+      "bar": 0.45,
+      "ok": false
+     },
+     "sharp_edge_share": {
+      "value": 0.0143,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "seat_d_cv",
+     "seat_depth_cv"
+    ]
+   },
+   "stones_read": 21,
+   "seat_coverage": 1.0,
+   "volume_mm3": 352.462,
+   "grams_18k": 5.463,
+   "id_mm": 17.31879346742184,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "reason": null
+   },
+   "seconds": 92.1
+  },
+  "order_id_mm": 17.3196,
+  "render_stones": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png",
+    "render_08.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "top",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 8,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png",
+    "render_08.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "top",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 8,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render_judge": {
+   "views": [
+    {
+     "file": "render_01.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_02.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_03.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_04.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_05.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_06.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_07.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_08.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0004
+    }
+   ],
+   "hero_verdict": "ACCEPTABLE",
+   "vision_mean": null,
+   "vision_verdict": null
+  }
+ },
+ "outcome": "engine_only",
+ "seconds": 2091.8
+}

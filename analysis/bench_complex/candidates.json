@@ -126,6 +126,9 @@
    "brand_style": "Byzantine openwork filigree ring (grapevine), museum piece",
    "why_hard": "pierced filigree vine with granulation; wire gauge 0.25-0.4; museum photo angle; hidden inside",
    "pages": [
+    "https://www.1stdibs.com/jewelry/rings/more-rings/handcrafted-14-karat-yellow-gold-vine-leaf-filigree-ring/id-j_12490542/",
+    "https://www.1stdibs.com/jewelry/rings/band-rings/neil-lane-diamond-filigree-vine-leaf-motif-band-ring-14-karat-white-gold/id-j_26010132/",
+    "https://www.1stdibs.com/buy/gold-grape-ring/",
     "https://collections.mfa.org/objects/264617/ring-in-openwork-filigree"
    ]
   },
@@ -198,6 +201,9 @@
    "brand_style": "Buccellati Ramage earrings (openwork branch-and-leaf discs and drops)",
    "why_hard": "openwork leaf discs with diamonds, articulated drop; two-tone; lattice regeneration and hinge/jump-ring findings",
    "pages": [
+    "https://www.1stdibs.com/jewelry/earrings/drop-earrings/buccellati-earrings/id-j_19907572/",
+    "https://www.1stdibs.com/buy/buccellati-earrings-flowers/",
+    "https://www.1stdibs.com/buy/buccellati-diamond-earrings/",
     "https://www.the1916company.com/jewelry/buccellati/earrings/jauear006480/",
     "https://www.the1916company.com/jewelry/buccellati/earrings/base-jauear006480/"
    ]
@@ -208,12 +214,11 @@
    "brand_style": "Bulgari Serpenti bracelet (serpent wrap, pavé)",
    "why_hard": "serpent wrap bangle: two coils, pavé head and tail, scale texture along the body; sized by wrist, not by a ring ID",
    "pages": [
-    "https://www.1stdibs.com/jewelry/bracelets/bangles/bulgari-full-pave-diamond-serpenti-bracelet/id-j_12923402",
-    "https://www.1stdibs.com/jewelry/bracelets/cuff-bracelets/bulgari-serpenti-viper-diamond-bracelet/id-j_21120382",
-    "https://www.1stdibs.com/fr/joaillerie/bracelets/bracelets-jonc/bvlgari-serpenti-viper-bracelet-360709/id-j_24663912",
-    "https://www.bulgari.com/en-int/358432.html",
-    "https://www.bulgari.com/en-bg/358432.html",
-    "https://www.bulgari.com/en-gr/358431.html"
+    "https://www.1stdibs.com/jewelry/bracelets/more-bracelets/bulgari-serpenti-full-diamond-pave-white-gold-bracelet-size-medium/id-j_8209472/",
+    "https://www.1stdibs.com/jewelry/bracelets/bangles/158-carat-bvlgari-serpenti-full-diamond-paved-white-gold-twirl-bracelet/id-j_8472592/",
+    "https://www.1stdibs.com/jewelry/bracelets/cuff-bracelets/bulgari-serpenti-viper-diamond-bracelet/id-j_21120382/",
+    "https://www.1stdibs.com/jewelry/bracelets/more-bracelets/bulgari-serpenti-semi-pave-diamond-gold-bracelet/id-j_1665373/",
+    "https://www.1stdibs.com/designs/bulgari-serpenti-bracelet/"
    ]
   },
   {
@@ -244,6 +249,100 @@
    "pages": [
     "https://www.1stdibs.com/jewelry/bracelets/link-bracelets/2010-carats-diamond-platinum-cluster-floral-bracelet/id-j_23939382",
     "https://www.1stdibs.com/jewelry/bracelets/clamper-bracelets/vintage-2275cts-diamond-cluster-platinum-floral-link-bracelet/id-j_14841822"
+   ]
+  },
+  {
+   "id": "N1",
+   "category": "ring_band",
+   "brand_style": "Channel-set round diamond eternity band, knife-edge profile",
+   "why_hard": "continuous channel of calibrated rounds all around the shank: walls must hold every stone and stay above the gauge floor; knife-edge section; full eternity cannot be resized by cutting",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/rings/band-rings/carre-cut-14-carat-channel-set-diamond-wedding-eternity-band-set-platinum/id-j_5536441/",
+    "https://www.1stdibs.com/buy/diamond-platinum-channel-ring/",
+    "https://www.1stdibs.com/buy/vintage-eternity-wedding-bands/"
+   ]
+  },
+  {
+   "id": "N2",
+   "category": "ring_solitaire",
+   "brand_style": "Tension-set diamond solitaire on a square (euro) shank",
+   "why_hard": "stone held only by the spring of the shank ends (notched seats, no prongs); square euro profile; the gap is the design",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/rings/engagement-rings/gelin-abaci-tension-set-diamond-solitaire-ring-14-karat-white-gold-60-carat/id-j_9733922/",
+    "https://www.1stdibs.com/jewelry/rings/solitaire-rings/tension-set-diamond-ring-set-yellow-gold/id-j_18848032/",
+    "https://www.1stdibs.com/buy/tension-set-diamond-ring/"
+   ]
+  },
+  {
+   "id": "N3",
+   "category": "ring_band",
+   "brand_style": "Channel-set baguette diamond half-eternity band, tapered knife edge",
+   "why_hard": "straight baguettes in a rectangular channel over half the band; tapered knife-edge shank behind; channel rails at the gauge floor",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/rings/band-rings/baguette-diamond-half-eternity-band/id-j_958812/",
+    "https://www.1stdibs.com/jewelry/rings/wedding-rings/baguette-cut-diamond-half-eternity-ring/id-j_11877252/",
+    "https://www.1stdibs.com/jewelry/rings/band-rings/18k-gold-channel-baguette-diamond-accents-round-baguette-half-eternity-band-ring/id-j_15559432/",
+    "https://www.1stdibs.com/buy/channel-set-baguette-diamond-band/"
+   ]
+  },
+  {
+   "id": "N4",
+   "category": "ring_solitaire",
+   "brand_style": "Tension ring with bypass ends",
+   "why_hard": "open bypass shank whose two ends grip the stone(s) in tension; asymmetric, non-circular ends; flush/tension seats",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/rings/fashion-rings/tous-white-gold-diamond-bypass-ring/id-j_15980492/",
+    "https://www.1stdibs.com/buy/tension-ring/",
+    "https://www.1stdibs.com/buy/open-bypass-rings/"
+   ]
+  },
+  {
+   "id": "N5",
+   "category": "pendant",
+   "brand_style": "Tension-set diamond pendant on a fixed bail",
+   "why_hard": "a stone held in tension between two metal arms of a pendant frame; fixed bail integral to the frame; thin spring arms at the gauge floor",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/necklaces/pendant-necklaces/vintage-cartier-c-de-cartier-diamond-pendant-chain-18-karat-yellow-gold/id-j_17224762/",
+    "https://diamondsonthekey.com/product/white-gold-diamond-fancy-tension-set-pendant/",
+    "https://www.macys.com/shop/product/diamond-tension-set-18-pendant-necklace-5-8-ct.-t.w.-in-14k-white-yellow-or-rose-gold?ID=6422811",
+    "https://www.1stdibs.com/creators/boodles/jewelry/necklaces/pendant-necklaces/",
+    "https://www.tqdiamonds.com/steven-kretchmer-square-tension-set-pendant-in-18-karat-or-platinum",
+    "https://www.tqdiamonds.com/kretchmer-platinum-drop-tension-set-pendant",
+    "https://www.tqdiamonds.com/kretchmer-platinum-w-24k-inlay-sweet-mango-tension-set-pendant",
+    "https://www.pearlmansjewelers.com/jewelry-designers/steven-kretchmer-jewelry/necklaces/04O3/"
+   ]
+  },
+  {
+   "id": "N6",
+   "category": "earrings",
+   "brand_style": "Basket-set diamond stud earrings (push backs)",
+   "why_hard": "four-prong basket with two circular rails under each stone; post soldered to the basket; a mirrored pair",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/earrings/stud-earrings/203-carat-4-prong-round-diamond-basket-setting-stud-earrings/id-j_20394622/",
+    "https://www.1stdibs.com/jewelry/earrings/more-earrings/145ct-princess-cut-diamond-basket-stud-earrings-14k-gold-4-prong-screw-back/id-j_10539142/",
+    "https://www.1stdibs.com/buy/martini-diamond-setting-studs/"
+   ]
+  },
+  {
+   "id": "N7",
+   "category": "bracelet",
+   "brand_style": "Rope-twist hinged bangle with a diamond-set bar",
+   "why_hard": "twisted rope body (helical strands) around an oval bangle; a set bar/station; hinge and box clasp; sized by wrist",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/bracelets/bangles/vintage-14k-gold-twisted-rope-40-ctw-diamond-hinged-bangle-bracelet/id-j_27295202/",
+    "https://www.1stdibs.com/buy/diamond-hinged-bangle-14-k/",
+    "https://www.1stdibs.com/buy/14-k-gold-hinged-twist-bangle/"
+   ]
+  },
+  {
+   "id": "N8",
+   "category": "bracelet",
+   "brand_style": "Hammered gold cuff with a flat pavé plate",
+   "why_hard": "wide open cuff with hammered facets over the surface and a flat pavé field; open cuff sized by wrist; even pavé on a plane",
+   "pages": [
+    "https://www.1stdibs.com/jewelry/bracelets/cuff-bracelets/david-webb-platinum-18ky-carved-jade-hammered-gold-diamond-cuff-bracelet/id-j_27949562/",
+    "https://www.1stdibs.com/buy/hammered-gold-cuff/",
+    "https://www.1stdibs.com/buy/hammered-gold-cuff-bracelet/"
    ]
   }
  ]

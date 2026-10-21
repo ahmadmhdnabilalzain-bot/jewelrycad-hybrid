@@ -1,0 +1,755 @@
+{
+ "id": "rg154",
+ "kind": "training",
+ "piece": "ring.fashion.motif",
+ "job": {
+  "status": "escalated",
+  "stone_type": "cz",
+  "failing": [
+   "design_match"
+  ],
+  "attempts": 2
+ },
+ "engine": {
+  "where": {
+   "dir": "attempts/00",
+   "status": "escalated"
+  },
+  "stl": "rg154_ring_US7_18R_v1_mm.stl",
+  "gems": 1,
+  "metrics": {
+   "finish": {
+    "faces": 499068,
+    "area_mm2": 455.2,
+    "extent_mm": 21.44,
+    "spacing_mm": 0.03,
+    "surface_noise_um": 5.75,
+    "surface_noise_p90_um": 11.09,
+    "normal_jitter_deg": 3.55,
+    "edge_crispness": 0.257,
+    "crisp_edge_share": 0.0118,
+    "edge_share": 0.183,
+    "smooth_share": 0.235,
+    "sharp_edge_share": 0.0032,
+    "repeated_count": 21,
+    "repeated_d_mm": 0.405,
+    "repeated_size_cv": 0.176,
+    "repeated_spacing_cv": 0.49,
+    "seat_count": 6,
+    "seat_d_cv": 0.417,
+    "seat_depth_cv": 0.373,
+    "symmetry_plane": "pca1",
+    "symmetry_score": 0.783,
+    "symmetry_match": 0.907,
+    "symmetry_error_mm": 0.4449
+   },
+   "house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 5.75,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 3.55,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.257,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.176,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.49,
+      "bar": 0.45,
+      "ok": false
+     },
+     "seat_d_cv": {
+      "value": 0.417,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.373,
+      "bar": 0.45,
+      "ok": true
+     },
+     "sharp_edge_share": {
+      "value": 0.0032,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "repeated_spacing_cv",
+     "seat_d_cv"
+    ]
+   },
+   "stones_read": 12,
+   "seat_coverage": 0.5,
+   "volume_mm3": 133.674,
+   "grams_18k": 2.072,
+   "id_mm": 17.32101913981918,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "reason": null
+   },
+   "seconds": 61.4
+  },
+  "order_id_mm": 17.3196,
+  "render_stones": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png",
+    "render_08.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "top",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 8,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png",
+    "render_08.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "top",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 8,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render_judge": {
+   "views": [
+    {
+     "file": "render_01.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_02.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_03.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_04.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_05.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_06.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_07.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_08.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    }
+   ],
+   "hero_verdict": "ACCEPTABLE",
+   "vision_mean": null,
+   "vision_verdict": null
+  }
+ },
+ "designer": {
+  "stl": "rg154.stl",
+  "metrics": {
+   "finish": {
+    "faces": 74786,
+    "area_mm2": 527.9,
+    "extent_mm": 21.56,
+    "spacing_mm": 0.03,
+    "surface_noise_um": 4.67,
+    "surface_noise_p90_um": 37.3,
+    "normal_jitter_deg": 0.26,
+    "edge_crispness": 0.999,
+    "crisp_edge_share": 0.0779,
+    "edge_share": 0.312,
+    "smooth_share": 0.331,
+    "sharp_edge_share": 0.0489,
+    "repeated_count": 31,
+    "repeated_d_mm": 0.553,
+    "repeated_size_cv": 0.126,
+    "repeated_spacing_cv": 0.583,
+    "seat_count": 16,
+    "seat_d_cv": 0.72,
+    "seat_depth_cv": 0.159,
+    "symmetry_plane": "pca1",
+    "symmetry_score": 0.838,
+    "symmetry_match": 0.925,
+    "symmetry_error_mm": 0.4179
+   },
+   "house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 4.67,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 0.26,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.999,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.126,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.583,
+      "bar": 0.45,
+      "ok": false
+     },
+     "seat_d_cv": {
+      "value": 0.72,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.159,
+      "bar": 0.45,
+      "ok": true
+     },
+     "sharp_edge_share": {
+      "value": 0.0489,
+      "bar": 0.02,
+      "ok": false
+     }
+    },
+    "passed": false,
+    "failing": [
+     "repeated_spacing_cv",
+     "seat_d_cv",
+     "sharp_edge_share"
+    ]
+   },
+   "stones_read": 12,
+   "seat_coverage": 1.0,
+   "volume_mm3": null,
+   "grams_18k": null,
+   "id_mm": 17.283608355514207,
+   "castability": {
+    "verdict": "pass",
+    "checks": {
+     "thickness": "pass",
+     "flow": "pass",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "reason": null
+   },
+   "seconds": 43.1
+  },
+  "render": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png",
+    "render_08.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "top",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 8,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render_judge": {
+   "views": [
+    {
+     "file": "render_01.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_02.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_03.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_04.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_05.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_06.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_07.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_08.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    }
+   ],
+   "hero_verdict": "ACCEPTABLE",
+   "vision_mean": null,
+   "vision_verdict": null
+  }
+ },
+ "axes": {
+  "fidelity": {
+   "engine": null,
+   "designer": null,
+   "ok": false,
+   "why": "no recorded vision judgment"
+  },
+  "surface": {
+   "engine": {
+    "noise_um": 5.75,
+    "crispness": 0.257
+   },
+   "designer": {
+    "noise_um": 4.67,
+    "crispness": 0.999
+   },
+   "ok": false,
+   "why": "noise 5.75 vs 4.67 \u00b5m; edge crispness 0.257 vs 0.999"
+  },
+  "stone_setting": {
+   "engine": {
+    "coverage": 0.5,
+    "seat_d_cv": 0.417,
+    "seat_depth_cv": 0.373,
+    "seats": 6
+   },
+   "designer": {
+    "coverage": 1.0,
+    "seat_d_cv": 0.72,
+    "seat_depth_cv": 0.159,
+    "seats": 16
+   },
+   "ok": false,
+   "why": "12 stones read; seats 6 vs 16"
+  },
+  "castability": {
+   "engine": "warn",
+   "designer": "pass",
+   "ok": false,
+   "why": "warn vs pass"
+  },
+  "weight": {
+   "engine": 2.072,
+   "designer": null,
+   "ok": false,
+   "why": "18k 2.072 g vs None g at the order ID"
+  },
+  "wearability": {
+   "engine": {
+    "sharp": 0.0032,
+    "id_mm": 17.32101913981918
+   },
+   "designer": {
+    "sharp": 0.0489,
+    "id_mm": 17.283608355514207
+   },
+   "ok": true,
+   "why": "sharp convex edges 0.0032 vs 0.0489; ID 17.32101913981918 vs order 17.3196"
+  },
+  "render": {
+   "engine": "ACCEPTABLE",
+   "designer": "ACCEPTABLE",
+   "ok": false,
+   "why": "no recorded render judgment (metrics: ACCEPTABLE vs ACCEPTABLE); could not verify"
+  },
+  "house_finish": {
+   "engine": {
+    "symmetry_error_mm": 0.4449,
+    "repeated_size_cv": 0.176,
+    "repeated_spacing_cv": 0.49
+   },
+   "designer": {
+    "symmetry_error_mm": 0.4179,
+    "repeated_size_cv": 0.126,
+    "repeated_spacing_cv": 0.583
+   },
+   "ok": false,
+   "why": "repeated_size_cv 0.176 vs 0.126; repeated_spacing_cv 0.49 vs 0.583; house bar FAIL: repeated_spacing_cv, seat_d_cv",
+   "engine_house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 5.75,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 3.55,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.257,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.176,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.49,
+      "bar": 0.45,
+      "ok": false
+     },
+     "seat_d_cv": {
+      "value": 0.417,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.373,
+      "bar": 0.45,
+      "ok": true
+     },
+     "sharp_edge_share": {
+      "value": 0.0032,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "repeated_spacing_cv",
+     "seat_d_cv"
+    ]
+   },
+   "designer_house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 4.67,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 0.26,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.999,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.126,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.583,
+      "bar": 0.45,
+      "ok": false
+     },
+     "seat_d_cv": {
+      "value": 0.72,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.159,
+      "bar": 0.45,
+      "ok": true
+     },
+     "sharp_edge_share": {
+      "value": 0.0489,
+      "bar": 0.02,
+      "ok": false
+     }
+    },
+    "passed": false,
+    "failing": [
+     "repeated_spacing_cv",
+     "seat_d_cv",
+     "sharp_edge_share"
+    ]
+   }
+  }
+ },
+ "ab": {
+  "sheet": "rg154_ab.jpg",
+  "key": {
+   "A": "engine",
+   "B": "designer"
+  }
+ },
+ "outcome": "worse",
+ "seconds": 1223.0
+}

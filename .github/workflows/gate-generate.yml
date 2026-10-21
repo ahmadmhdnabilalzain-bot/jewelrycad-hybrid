@@ -8,7 +8,9 @@
 # Outputs: release `gate-meshes` (<id>.glb, .task.json, .input.png, .preprocess.json, photos.json,
 # gate_sources.yaml = the analysis/launch_gate/sources.yaml lines to commit).
 # Triggers: by hand, or a push on a branch that changes analysis/launch_gate/generate.json
-# ({"stage": "probe|generate", "budget": 480, "only": ""}).
+# ({"stage": "probe|generate", "budget": 480, "only": "", "regen": ""}).
+# regen: designs that already have a mesh, generated again from a ONE-copy upload under <id>_1c files (#228:
+# pavedome's photo shows 3 views and Tripo fused them into 3 rings); use with only: <id>_1c.
 name: gate-generate
 
 on:
@@ -25,6 +27,10 @@ on:
         default: '480'
       only:
         description: optional ids, comma-separated
+        required: false
+        default: ''
+      regen:
+        description: optional ids to generate again from a one-copy upload (#228), comma-separated
         required: false
         default: ''
   push:
@@ -66,15 +72,18 @@ jobs:
           IN_STAGE: ${{ inputs.stage }}  # passed via env, never interpolated into shell
           IN_BUDGET: ${{ inputs.budget }}
           IN_ONLY: ${{ inputs.only }}
+          IN_REGEN: ${{ inputs.regen }}
         run: |
-          if [ -n "$IN_STAGE" ]; then stage="$IN_STAGE"; budget="$IN_BUDGET"; only="$IN_ONLY"; else
+          if [ -n "$IN_STAGE" ]; then stage="$IN_STAGE"; budget="$IN_BUDGET"; only="$IN_ONLY"; regen="$IN_REGEN"; else
             f=analysis/launch_gate/generate.json
-            stage=$(jq -r '.stage' $f); budget=$(jq -r '.budget // 480' $f); only=$(jq -r '.only // ""' $f); fi
+            stage=$(jq -r '.stage' $f); budget=$(jq -r '.budget // 480' $f); only=$(jq -r '.only // ""' $f)
+            regen=$(jq -r '.regen // ""' $f); fi
           case "$stage" in probe|generate) ;; *) echo "unknown stage $stage"; exit 1 ;; esac
           [[ "$budget" =~ ^[0-9]+$ ]] && [ "$budget" -le 480 ] || { echo "budget must be an integer <= 480"; exit 1; }
-          [[ "$only" =~ ^[A-Za-z0-9,]*$ ]] || { echo "bad only"; exit 1; }
-          { echo "STAGE=$stage"; echo "BUDGET=$budget"; echo "ONLY=$only"; } >> "$GITHUB_ENV"
-          echo "stage $stage, budget $budget, only '$only'"
+          [[ "$only" =~ ^[A-Za-z0-9_,]*$ ]] || { echo "bad only"; exit 1; }
+          [[ "$regen" =~ ^[A-Za-z0-9,]*$ ]] || { echo "bad regen"; exit 1; }
+          { echo "STAGE=$stage"; echo "BUDGET=$budget"; echo "ONLY=$only"; echo "REGEN=$regen"; } >> "$GITHUB_ENV"
+          echo "stage $stage, budget $budget, only '$only', regen '$regen'"
 
       - name: Earlier outputs (paid tasks are never paid again)
         env:
@@ -108,6 +117,7 @@ jobs:
           mkdir -p "$s/bench" && unzip -q -o /tmp/bc/bench_complex_v1.zip -d "$s/bench"
           if find "$s" -iname '*target*' | grep -q .; then echo "::error::a target-named file in the inputs"; exit 1; fi
           uv run python tools/gate_generate.py photos --work "$WORK" --src "$s" --bench-manifest /tmp/bc/manifest.csv \
+            ${REGEN:+--regen "$REGEN"} \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Tripo (probe, or generate within the caps)
