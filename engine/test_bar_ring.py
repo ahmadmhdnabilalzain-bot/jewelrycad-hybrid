@@ -170,6 +170,24 @@ def test_region():
     print('escalate region bar_ring: main path for fivestone, the Tripo ring replaced, 5 gems back')
 
 
+def test_shoulders():
+    """The bar's ends drop into the band: metal from the band up to the bar under each end, even for a bar long
+    enough that its ends pass beyond the band's top (2.1 mm stones: 14.2 on a 17.3 finger); a bar longer than the
+    finger is refused."""
+    man, _g, rep = B.build(ID, 2.1, 5)
+    assert rep['solid'] and rep['bodies'] == 1
+    x = rep['bar_mm'][0] / 2 - 0.2
+    z_band = np.sqrt((ID / 2 + 1.7) ** 2 - x ** 2)
+    assert all(metal_at(man, [s * x, 0, z]) for s in (-1, 1) for z in np.linspace(z_band, ID / 2 + 1.0, 6))
+    try:
+        B.build(15.0, 3.0, 5)
+    except B.NotBarRing:
+        pass
+    else:
+        raise AssertionError('a bar longer than the finger must be refused')
+    print('shoulders: metal under both bar ends down to the band; a bar longer than the finger refused')
+
+
 def _has(key):
     d = json.loads((ROOT / 'analysis' / 'understanding' / 'readings.json').read_text())
     return key in d.get('readings', d)
@@ -182,4 +200,5 @@ if __name__ == '__main__':
     test_fit_and_section()
     test_rows()
     test_region()
+    test_shoulders()
     print('bar_ring: all checks pass')

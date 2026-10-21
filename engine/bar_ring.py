@@ -170,10 +170,15 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
                      stone_type=material)
     m = bar.meta
     L, W, top = m["bar_l"], m["bar_w"], base_z + m["bar_h"]
+    if L > 0.95 * id_mm:
+        raise NotBarRing(f"a bar {L:.1f} long is wider than the finger ({id_mm:.1f}): not a bar across the top")
     kw = _band_kwargs(rec, W, karat)
     band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, section=section, **kw))
     # the band stays under the rail top inside the bar's footprint (the bar is a flat chord below its circle)
     band = band - _box(-L / 2, L / 2, -W, W, top - 1e-3, top + 10.0)
+    # the shoulders: metal from the band up to the bar's underside over the bar's whole footprint, so its ends
+    # drop into the band (fivestone.md §6 step 3) and never overhang it as a T (the bore is cut below)
+    band = band + _box(-L / 2, L / 2, -W / 2, W / 2, 0.0, base_z + 0.05)
     body = S.apply_settings(band, [bar], max_faces=None)
     bore = m3d.Manifold.cylinder(40.0, r_in, r_in, 512).rotate([90, 0, 0]).translate([0, 20.0, 0])
     body = (body - bore).simplify(SIMPLIFY_MM)
