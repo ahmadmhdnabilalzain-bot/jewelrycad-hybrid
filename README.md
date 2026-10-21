@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 19:10 UTC)
+## Status (2026-10-21, 21:15 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -260,12 +260,24 @@ live here. Nothing important exists only on someone's laptop.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), textures and crisp engraving (draft PR #233, #141, #143),
-  CB11 lattice dome rebuilt in the job (PR #237, #146), CB01 panther eyes and nose cut in the job (PR #242, #136),
+  CB11 lattice dome rebuilt in the job (PR #237, #146),
   hollowed cuff render bands (PR #262, #261), split and resized shanks at gauge (draft PR #265, #139, #138), pavé
   finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PRs #268 and
-  #270, #135, #142), bar rings rebuilt as clean CAD (draft PR #276, #241), figure envelope on invented and closed
-  bores (PR #274 and draft PR #277, #135, #275).
+  #270, #135, #142), bar rings rebuilt as clean CAD (draft PR #276, #241), figure envelope on closed shanks
+  (draft PR #297, #275).
   Merged this hour:
+  - **Figurative heads on an invented bore are scaled to the designer envelope** (#274, #135,
+    `analysis/FIGURE_ENVELOPE.md`): when the photo hides the finger hole, Tripo invents it, and CB04's lions stood
+    1.46 × ID above the finger (designer files 0.25–0.72). `job.step_canonicalise` scales a `head.figurative` ring
+    uniformly, which keeps the photo match, and the head-rigid shank resize restores the exact bore. CB04 delivers on
+    attempt 1: weight **47.98 → 19.98 g** (accepted 3.4–22.4), every check green.
+  - **CB01 panther: the job cuts the photo's eyes and nose and paves where the photo shows pavé** (#242, #136):
+    `job.step_inlays` sets the 2 emerald marquise eyes and the onyx nose as bezels on the head's mirror plane.
+    `engine/pave_extent.py` maps the photo's sparkle onto the mesh, so the 140 stones cover the crown, cheeks, muzzle
+    and jaw, and the shank and terminal stay plain. Castability WARN, 12.37 g in 18k. `CB01+surface_pave` is recorded
+    at 3.10, still partial: eyelid rims and the soft head modelling are left (see #136).
+  - **Ledger #57 recorded** (#281): production-detail STL, with no decimation of deliverables and printer-resolution
+    accuracy. The engine work is #280.
   - **Split, bypass and open rings keep their arm gauge above US 6.5** (#273, #271): `job.step_shank` fits the
     section from the mesh's own bore (`shank.nominal_scale_id`), not from the order, so the band is thinned and the
     shoulders are no longer compressed as band; `resize_shank` keeps the rigid head. New `engine/test_fit_section.py`:
