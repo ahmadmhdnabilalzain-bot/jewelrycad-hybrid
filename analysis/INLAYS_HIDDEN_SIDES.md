@@ -16,9 +16,10 @@ seats for pear eyes, and recessed champlevé cells for the enamel.
 | CB17 | Not correct |
 
 **The exit is not met on three pieces:**
-- CB03: second eye and nose misplaced
-- CB17: a fused pair defeats the pose
-- CB21: nose missing
+- CB03: second eye and nose misplaced (**fixed in #193**: both eyes and the nose, `analysis/INLAY_RESIDUALS.md`)
+- CB17: a fused pair defeats the pose (open, #193 part 2)
+- CB21: nose missing (no nose is visible in the photo, so none is right; the far eye is now inferred from the
+  head's own plane, #193)
 
 **Castability never regresses.** All 15 design/route runs go WARN → WARN, and every output is watertight.
 
