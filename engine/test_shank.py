@@ -286,3 +286,24 @@ top = np.asarray(gallery.vertices)[:, 2] > 10.2  # the head's own metal
 move = np.asarray(out.vertices)[top] - np.asarray(gallery.vertices)[top]
 assert np.abs(move - move[0]).max() < 1e-9, 'the head moves rigidly'
 print('gallery head at US 12: one translation', move[0].round(3))
+
+# 10. speed without changing a result (#138, #139: N4's shank step took 294-810 s an attempt): find_finger_hole is
+#     memoised on the exact mesh content, and _touching skips closest_point for vertices provably out of reach
+import time  # noqa: E402
+ring = S.make_shank(d7, 'classic')
+S._HOLES.clear()
+t0 = time.time(); h1 = S.find_finger_hole(ring); t1 = time.time() - t0
+t0 = time.time(); h2 = S.find_finger_hole(ring); t2 = time.time() - t0
+assert h1.id_mm == h2.id_mm and np.array_equal(h1.axis, h2.axis) and np.array_equal(h1.center, h2.center)
+assert h1.axis is not h2.axis, 'the cache hands out copies'
+assert abs(S._find_finger_hole(ring).id_mm - h1.id_mm) == 0, 'a hit is the measurement itself'
+moved = ring.copy()
+moved.vertices = moved.vertices * 1.05  # same faces, other vertices: measured again
+assert abs(S.find_finger_hole(moved).id_mm - 1.05 * h1.id_mm) < 0.01
+print(f'find_finger_hole: {t1:.2f} s, then {t2:.3f} s from the cache')
+top = ring.bounds[1][2]
+for gap, n in ((1.0, 2), (0.003, 1)):  # a part clear of the band stays its own body; one 3 um off prints fused
+    b = trimesh.creation.box((2, 2, 2))
+    b.apply_translation([0, 0, top + 1 + gap])
+    assert len(S.solid_bodies(trimesh.util.concatenate([ring, b]))) == n, f'touching at {gap} mm'
+print('memoised hole and touching prefilter ok')

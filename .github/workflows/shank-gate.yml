@@ -18,7 +18,7 @@ defaults:
 
 jobs:
   report:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     outputs:
       ids: ${{ steps.ids.outputs.ids }}
@@ -54,8 +54,8 @@ jobs:
   probe:
     needs: report
     if: needs.report.outputs.ids != '[]'
-    runs-on: ubicloud-standard-16-ubuntu-2204  # 64 GB, as the gate's design job
-    timeout-minutes: 330
+    runs-on: namespace-profile-jc-16  # 64 GB, as the gate's design job (ledger #56: Namespace, not Ubicloud)
+    timeout-minutes: 150  # the gate design job's limit (ledger #56 cost guard)
     strategy:
       fail-fast: false
       max-parallel: 6

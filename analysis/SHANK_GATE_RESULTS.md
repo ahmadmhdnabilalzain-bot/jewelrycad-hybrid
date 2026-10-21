@@ -2,7 +2,7 @@
 
 **Status: in progress (draft PR #265).** Every number here is measured on the gate's own CACHED Tripo meshes
 (releases `bench-complex-v1`, `gate-meshes`, `tripo-cache`): 0 Tripo calls, 0 credits. Workflow
-`.github/workflows/shank-gate.yml` (Ubicloud standard-16, every action pinned by SHA), probe
+`.github/workflows/shank-gate.yml` (probe runs 1-2 on Ubicloud standard-16; after ledger #56 on Namespace jc-16; every action pinned by SHA), probe
 `analysis/shank_gate/probe.py`.
 
 ## 1. What the probe measures

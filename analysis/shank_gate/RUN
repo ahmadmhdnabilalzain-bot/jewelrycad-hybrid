@@ -1,5 +1,5 @@
-ids: N4
-profile: yes
-# probe 4: where step_shank's time goes on N4 (294 s at US 7, 810 s at US 12 in probe 1)
-# probe 3 (run 39629174610): detect_sectors' bore-referenced head rule on every resize_shank gate design
+ids: H2 N2 CB09 CB11 CB03 ring008 rg154 rg168 rg173
+# probe 5 (after, Namespace jc-16, ledger #56): the head rule + the memoised hole on the designs it targets
+# (H2, N2, CB09, CB11) and on the resize_shank designs that pass the gate today (CB03, ring008, rg154, rg168, rg173)
+# probes 3-4 never got a runner (Ubicloud suspended, ledger #56)
 # A push changing this file runs .github/workflows/shank-gate.yml (#138, #139).

@@ -259,9 +259,18 @@ def _touching(a, b, tol):
     hi = np.minimum(a.bounds[1], b.bounds[1]) + tol
     if np.any(lo > hi):
         return False
+    from scipy.spatial import cKDTree
     for p, q in ((a, b), (b, a)):
         v = np.asarray(p.vertices)
         v = v[np.all((v >= lo) & (v <= hi), axis=1)]
+        if not len(v):
+            continue
+        # a point farther than tol + q's longest edge from every vertex of q is farther than tol from q's surface
+        # (every point of a triangle is within its longest edge of a vertex): only the rest need closest_point,
+        # the exact query that took 13 s on a 400k-face ring with two loose parts
+        qv = np.asarray(q.vertices)
+        reach = tol + float(q.edges_unique_length.max())
+        v = v[cKDTree(qv).query(v, distance_upper_bound=reach)[0] <= reach]
         # unsigned distance only: signed_distance ray-casts an inside test per vertex, which ran a 32 GB runner
         # out of memory on 1 (193).stl. Separate bodies never overlap, so the unsigned distance is the gap.
         for k in range(0, len(v), 4096):
@@ -410,9 +419,36 @@ def _plane_frame(a, u0):
     return u, np.cross(a, u)
 
 
+_HOLES = {}       # find_finger_hole by mesh content: one job step measures the same mesh up to 5 times
+_HOLES_MAX = 64
+
+
+def _mesh_key(mesh, *extra):
+    import hashlib
+    h = hashlib.blake2b(digest_size=20)
+    h.update(np.ascontiguousarray(mesh.vertices, dtype=np.float64).tobytes())
+    h.update(np.ascontiguousarray(mesh.faces, dtype=np.int64).tobytes())
+    h.update(repr(extra).encode())
+    return h.digest()
+
+
 def find_finger_hole(mesh, refine_axis=True, id_range=RING_ID_RANGE):
     """Finger (or wrist) axis + max inscribed circle over the full width (projection along the axis).
-    id_range: accepted hole diameters (RING_ID_RANGE, BANGLE_ID_RANGE, or None = up to the piece's extent)."""
+    id_range: accepted hole diameters (RING_ID_RANGE, BANGLE_ID_RANGE, or None = up to the piece's extent).
+    Deterministic (fixed sampling seeds), so it is memoised on the mesh's exact vertices and faces: step_shank and
+    resize_shank measured one unchanged mesh up to 5 times, at 30-60 s each on a 500k-face Tripo ring (N4's shank
+    step took 294-810 s an attempt). A miss (no finger hole found) raises and is not cached."""
+    key = _mesh_key(mesh, bool(refine_axis), None if id_range is None else tuple(map(float, id_range)))
+    hit = _HOLES.get(key)
+    if hit is None:
+        hit = _find_finger_hole(mesh, refine_axis, id_range)
+        if len(_HOLES) >= _HOLES_MAX:
+            _HOLES.pop(next(iter(_HOLES)))
+        _HOLES[key] = hit
+    return FingerHole(hit.id_mm, hit.axis.copy(), hit.center.copy(), hit.head.copy())
+
+
+def _find_finger_hole(mesh, refine_axis=True, id_range=RING_ID_RANGE):
     from scipy.optimize import minimize
 
     cand = [np.eye(3)[i] for i in range(3)]
