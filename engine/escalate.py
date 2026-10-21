@@ -321,13 +321,16 @@ def _bypass(spec) -> bool:
 
 # regions that rebuild a standard construction as clean CAD on the main path, from the job's first attempt
 # (founder ledger #52: standard parts are rebuilt, the Tripo mesh is kept only for truly sculpted parts)
-MAIN_PATH = ('channel_band',)
+MAIN_PATH = ('channel_band', 'bypass')
 
 
 def main_path_regions(spec) -> list[str]:
-    """The regions job.py rebuilds on every attempt, before any escalation: a centre-less channel eternity is a
-    standard construction, so its first attempt already delivers the clean channel band (#254)."""
-    return ['channel_band'] if spec is not None and _channel_band(spec) else []
+    """The regions job.py rebuilds on every attempt, before any escalation: a centre-less channel eternity (#254)
+    and a bypass ring with jaw-set ends (#245) are standard constructions, so their first attempt already delivers
+    the clean CAD ring."""
+    if spec is None:
+        return []
+    return [r for r, wanted in (('channel_band', _channel_band), ('bypass', _bypass)) if wanted(spec)]
 
 
 def region_targets(spec) -> list[str]:

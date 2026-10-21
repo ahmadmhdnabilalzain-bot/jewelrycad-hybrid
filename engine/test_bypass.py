@@ -128,6 +128,30 @@ def test_region():
     print('escalate region bypass: Tripo ring replaced at the exact ID; a non-bypass design is skipped')
 
 
+def test_main_path():
+    """A bypass with jaw-set ends is a standard construction (ledger #52): job.ring_geometry rebuilds it on the
+    first attempt, so the ladder never spends an attempt repeating it; N1/N3 keep only their channel band."""
+    import retry as R
+    assert E.main_path_regions(reading('N4')) == ['bypass']
+    assert E.main_path_regions(reading('N1')) == ['channel_band']
+    plain = reading('N4')
+    plain.stones[0].count = 3
+    assert E.main_path_regions(plain) == [] and E.main_path_regions(None) == []
+
+    class Ctx:
+        base, glb, run_params = {}, None, {'regions'}
+    real = R._spec
+    R._spec = lambda ctx: reading('N4')  # noqa: E731
+    try:
+        R.plan_region('bypass')(Ctx, None)
+        raise AssertionError('the ladder repeats the main-path bypass rebuild')
+    except R.Unavailable as e:
+        assert 'main path' in str(e), e
+    finally:
+        R._spec = real
+    print('main path: N4 rebuilt as a clean bypass on attempt 1; the ladder skips the repeat')
+
+
 def test_rebuilt_judgment():
     """The gate replays N4's judgment of the rebuilt form ('N4+bypass', MATCH) only on an attempt whose regions step
     rebuilt the bypass; the Tripo form keeps its PARTIAL."""
@@ -158,5 +182,6 @@ if __name__ == '__main__':
     test_n4()
     test_karats_and_sizes()
     test_region()
+    test_main_path()
     test_rebuilt_judgment()
     print('test_bypass: OK')
