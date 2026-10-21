@@ -109,8 +109,31 @@ def test_prefer():
     print(f'prefer: {(d < 1.0).sum()} of {len(pos)} stones on the photo-paved tile, farthest from the figure')
 
 
+def test_photo_admits():
+    """A head's underside overhangs the band, low and turned to the finger: no outward rule paves it, the photo
+    does (CB01's jaw and chin: 54 mm² of its paved face)."""
+    ring = trimesh.creation.annulus(8.5, 10.5, 6.0, sections=64).apply_transform(
+        trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    head = trimesh.creation.box([12.0, 8.0, 6.0]).apply_translation([0, 0, 13.5])     # z 10.5 → 16.5
+    m = trimesh.boolean.union([ring, head], engine='manifold')
+    v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.5)
+    m = trimesh.Trimesh(v, f)
+    c, n = m.triangles_center, m.face_normals
+    jaw = (n[:, 2] < -0.99) & (np.abs(c[:, 2] - 10.5) < 0.05)                           # the underside, facing down
+    assert jaw.any()
+    plain = np.logical_or.reduce(E.cover_regions(m, 17.0))
+    seen = np.logical_or.reduce(E.cover_regions(m, 17.0, photo=jaw))
+    bore = np.hypot(c[:, 0], c[:, 2]) < 8.5 + 0.3
+    assert plain[jaw].mean() < 0.05 and seen[jaw].mean() > 0.9, (plain[jaw].mean(), seen[jaw].mean())
+    tiles = E.cover_regions(m, 17.0, photo=bore)          # a photo mask on the finger side admits nothing
+    assert not any(t[bore].any() for t in tiles)
+    print(f'photo admits: {seen[jaw].mean():.0%} of the overhanging jaw paved with the photo, '
+          f'{plain[jaw].mean():.0%} without; the bore never')
+
+
 if __name__ == '__main__':
     test_mask()
     test_points()
     test_prefer()
+    test_photo_admits()
     print('test_pave_extent: OK')

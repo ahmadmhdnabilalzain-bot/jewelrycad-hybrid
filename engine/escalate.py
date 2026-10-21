@@ -110,12 +110,14 @@ def covers_piece(group) -> bool:
     return group.arrangement == 'pave_field' and not group.field_rel and (group.count or 0) >= COVER_MIN_STONES
 
 
-def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER_CREASE_DEG):
+def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER_CREASE_DEG, photo=None):
     """Face masks of the outward tiles of a ring in the canonical frame (finger axis Y, head +Z): faces turned
     away from the finger (within COVER_OUTWARD_DEG of radial), and every side of a figure standing proud of the
     band that is not turned to the finger (COVER_FIGURE_PROUD_MM), off the finger side and the bottom sizing arc,
     split at creases sharper than `crease_deg` (the grooves between scales, a rim), each at least `min_area` mm2;
-    largest first. Each tile keeps surface_pave's polished rim at its border, as on a Serpenti scale or a
+    largest first. `photo`: a face mask the photo shows paved (pave_extent), admitted whichever way it faces: a
+    head's jaw and chin overhang the band, low and turned to the finger (CB01: 54 mm² of its paved face). Each
+    tile keeps surface_pave's polished rim at its border, as on a Serpenti scale or a
     pavedome tile."""
     import scipy.sparse as sps
     from scipy.sparse.csgraph import connected_components
@@ -128,6 +130,8 @@ def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER
     ok = ((nu > math.cos(math.radians(COVER_OUTWARD_DEG))) & (r > r_in + COVER_FINGER_CLEAR_MM)) | \
          ((nu > COVER_FIGURE_NU) & (r > r_in + COVER_FIGURE_PROUD_MM)) | \
          ((nu > COVER_FIGURE_NU) & (r > r_in + COVER_FINGER_CLEAR_MM) & _beside_band(c, r, r_in))
+    if photo is not None:  # what the photo shows paved is paved, off the finger side (CB01's jaw and chin)
+        ok |= photo & (r > r_in + COVER_FINGER_CLEAR_MM)
     ok &= np.degrees(np.arctan2(np.abs(c[:, 0]), -c[:, 2])) > COVER_SIZING_ARC_DEG / 2   # 0° = shank bottom (head +Z)
     adj = mesh.face_adjacency
     a, b = adj[mesh.face_adjacency_angles < math.radians(crease_deg)].T
@@ -205,7 +209,11 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
     for g, e in groups:
         d = float(e['size']['width'])
         cover = covers_piece(g)
-        masks = cover_regions(mesh, finger_id) if cover else \
+        seen_px = None
+        if cover and prefer is not None and len(prefer):
+            import pave_extent as PE
+            seen_px = PE.near(mesh, prefer, COVER_PREFER_MM)
+        masks = cover_regions(mesh, finger_id, photo=seen_px) if cover else \
             [SP.grow_region(mesh, seed, _field_radius(g, finger_id)) for seed in pave_seeds(mesh, g, spec)]
         seeds = [mesh.triangles_center[m].mean(0) for m in masks] if cover else pave_seeds(mesh, g, spec)
         origin = cover_origin(mesh, finger_id) if cover else apex
