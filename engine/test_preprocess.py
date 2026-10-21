@@ -124,9 +124,45 @@ def test_clean_mask_keeps_bore():
     print("clean_mask: pinhole filled, bore open")
 
 
+def three_views():
+    """A catalogue layout (pavedome, #228): three separate views of one ring. The upper one looks straight through
+    the bore (the most pixels, but a hole); the lower-left side view is the largest view without a see-through hole.
+    Returns (all views, the lower-left view)."""
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.hypot(yy - 260, xx - 600)
+    front = (r > 145) & (r < 190)
+    left = ((yy - 680) / 80.0) ** 2 + ((xx - 300) / 160.0) ** 2 < 1
+    right = ((yy - 680) / 80.0) ** 2 + ((xx - 900) / 140.0) ** 2 < 1
+    return front | left | right, left
+
+
+def test_one_copy():
+    m, keep = three_views()
+    im = Image.fromarray((np.dstack([metal(m), m.astype(np.float32)]) * 255).astype(np.uint8), "RGBA")
+    every = P.preprocess(im)  # default: the whole photo, as before
+    assert "copies" not in every.info and P.iou(every.mask, m) > 0.99, every.info
+    r = P.preprocess(im, copies=3)
+    assert r.info["copies"]["found"] == 3 and r.info["copies"]["expected"] == 3, r.info
+    assert P.iou(r.mask, keep) > 0.99, P.iou(r.mask, keep)  # the side view, not the see-through front view
+    check_square(r, keep)  # cropped, squared and centred on that one view
+    # a loose bit next to the kept view stays with it; the other views go
+    arr = np.asarray(im).copy()
+    arr[548:597, 280:330] = [200, 160, 60, 255]  # a loose part (a drop) just above the side view
+    r2 = P.preprocess(Image.fromarray(arr), copies=3)
+    assert r2.mask[548:597, 280:330].all() and not r2.mask[:, 700:].any() and not r2.mask[:450].any()
+    # copies that touch (one component) are not split here; the mesh side splits them (parts.split_copies)
+    pair = m.copy()
+    pair[660:700, 300:900] = True
+    pair[400:700, 590:610] = True  # every view touches the next
+    one, info = P.one_copy(pair)
+    assert info["found"] == 1 and info["kept_xyxy"] is None and (one == pair).all(), info
+    print(f"one copy: 3 views -> the side view, out {r.image.size}")
+
+
 if __name__ == "__main__":
     test_alpha_halo()
     test_classical_shadow()
     test_white_background_and_debris()
     test_clean_mask_keeps_bore()
+    test_one_copy()
     print("preprocess: all checks passed")
