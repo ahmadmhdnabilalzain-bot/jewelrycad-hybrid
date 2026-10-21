@@ -6,7 +6,7 @@ Builder: **built** = an engine module builds it · **composed** = built from eng
 
 | block | slot | builder | engine module | understand | recommend | build | repair | castability | render | judge | issues |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `engraving.groove` | ornament | missing | null (synth cuts grooves with SurfacePatch.shell to test the downstrea | · | ⬜ | ⬜ | ✅ | ✅ | ✅ | ✅ | #76 |
+| `engraving.groove` | ornament | built | engine/surface_detail.py build_detail (engrave / emboss / lettering Te | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | #76 |
 | `filigree.scroll` | ornament | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | #73 |
 | `finding.bail` | finding | built | engine/findings.py flat_ring_bail / rabbit_ear_bail / hidden_bail | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  |
 | `finding.ear_hook` | finding | built | engine/findings.py french_hook / lever_back | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |  |
@@ -41,7 +41,7 @@ Builder: **built** = an engine module builds it · **composed** = built from eng
 | `shank.thin` | shank | built | engine/shank.py make_shank(profile_family='thin') | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  |
 | `shank.twisted` | shank | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | #70 |
 | `shank.wide` | shank | built | engine/shank.py make_shank(profile_family='wide') | · | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  |
-| `texture.surface` | ornament | missing | — | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | #76 |
+| `texture.surface` | ornament | built | engine/surface_detail.py texture_strokes (rigato, scale chasing, hamme | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | #76 |
 
 Legend: ✅ passes (≥ 95 % of its cases) · 🟡 partial (60–95 %) · ❌ fails (< 60 %) · ⬜ not covered (no builder, or never synthesised) · · not run yet (module or recorded readings pending).
 

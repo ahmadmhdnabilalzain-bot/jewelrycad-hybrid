@@ -249,3 +249,118 @@ The result is one watertight body.
 **Item 1 is closed on a measurement, not a rebuild:** CB08's monogram is already crisp where casting needs it.
 The tool stays in the engine for raised bars that are actually melted (a wall over 0.25 mm). It is opt-in through a
 `crisp` layer in a reading.
+
+## 8. Part 3, item 2: a fit score that does not follow the stroke width (`CentrelineScore`)
+
+§6 ended on the fit score: every cap rule lost to the free fits because Dice on the stroke mask is biased by how
+the strokes came back. Measured on the flat signet (WINTER over FELL, both cut at cap 1.10; `test_fit_words.photo`
+with one PIL filter on every word's strokes; free fits, line layouts), the bias goes **the other way** from what §6
+assumed for soft strokes: Dice follows the strokes' area, so fat or soft strokes fit too big.
+
+**The new score** (`surface_detail.CentrelineScore`, `fit_text(metric="centreline")`, `fit_words(metric=)`): the
+font's centre line (`glyph_centreline`: the outline's skeleton, serif spurs pruned, through each glyph's frame) is
+compared with the skeleton of the photo strokes by a truncated two-way chamfer (tau 0.25 mm; the coarse search
+uses 2.5 × tau). A dilation or a blur leaves a skeleton where it is. `w_cover` = 0.85 weighs the photo skeleton the
+layout leaves uncovered over layout lying on no stroke (a hairline the melt lost).
+
+| strokes (seeds 0, 1, 2) | Dice, WINTER / FELL | centre line, WINTER / FELL |
+|---|---|---|
+| as cut | 1.10–1.13 / 1.15–1.18 | 1.13–1.14 / 1.11–1.13 |
+| thinned (5 px min filter) | 1.04–1.05 / 0.95–1.02 | 1.05–1.09 / 0.94–1.07 |
+| thinned (7 px min filter) | 0.99–1.02 / 0.98–1.00 | 1.02–1.11 / **0.82**–1.02 |
+| fat (5 px max filter) | **1.28–1.30 / 1.28–1.29** | 1.18–1.19 / 1.17–1.18 |
+| soft (3 px Gaussian) | **1.25–1.29 / 1.26–1.30** | 1.20–1.21 / 1.16–1.20 |
+| **cap error, 30 fits** | mean 0.118, max 0.204, **15** over 0.12 | mean **0.072**, max 0.284, **2** over 0.12 |
+
+- The centre line wins wherever the strokes are wider or softer than cut, which is how image-to-3D returns relief.
+- Where strokes are thinned until a hairline vanishes, both scores lose that letter's size; the centre line has
+  the one large miss (FELL 0.82, seed 1, 7 px).
+- A word that came back as specks (the faint FELL of `test_fit_words`) has no size for either score to find
+  (centre line 3.25, Dice 4.11 free). `fit_words`' anchor band is what covers it.
+- Tried and dropped: an equal mix of Dice and the centre line (mean 0.100, 12 over 0.12); a longer spur prune on
+  the photo skeleton (0.2 or 0.3 mm, no change).
+
+Known answer (`engine/test_fit_score.py`, CI): as cut, fat and soft photos all fit within 0.12 with the centre
+line, which beats Dice on the fat and soft ones; the soft photo's layouts are engraved, the body stays one
+watertight solid, and both words read back off the built mesh.
+
+**On the real pieces it loses, so it stays opt-in** (`"fit_metric": "centreline"` in a reading; no reading uses
+it). Run 12 (39531339499, cached meshes, 0 credits; its `out/` files are in commit 49174ee, the committed ones are
+run 10's again; run 39532080514, the default build on this branch's refactored glyph mapping, reproduces run 10
+exactly: the same caps, scores, read-backs and P/R):
+
+| run | CB13 | Stark |
+|---|---|---|
+| 10, Dice (default) | SECRET 1.51 / DOORS 1.18; both read back (glyph IoU 0.68–0.89) | WINTER 1.13 / FELL 0.66; P 0.831 / R 0.779; both read back; thickness PASS |
+| 12, centre line | SECRET **2.03** / DOORS 1.34: deeper into both crowns; both still read back, glyph IoU down to 0.52–0.88 | WINTER **1.43** reads back **EBNTER**; FELL 0.665 (Dice 0.74); P 0.789 / R 0.790; thickness WARN |
+
+Why: on a real face the word's stroke mask is not only the word. CB13's band holds crown and emblem strokes,
+Stark's region the motif's edges. Weighting the photo skeleton the layout leaves uncovered (w_cover 0.85) makes
+the word grow to cover that clutter. Stark's FELL fits the same size with either score, so 0.66 is what the
+melted strokes really say, not a score bias.
+
+**Next for item 2:** the stroke mask per word has to be cleaned before any score can size it: drop strokes that
+are not letter-like (crown and emblem components by size and shape, or by the motif mask the build already
+keeps), then try the centre line again. A lower w_cover only trades that for the thinned-hairline misses.
+
+## 9. Part 3, item 2: cleaning the word's stroke mask first (`letter_mask`, `fit_metric: "cleaned"`)
+
+§8's next step: drop the strokes in a word's band that are not letters, then let the centre line size the word.
+
+**`surface_detail.letter_mask`** needs no fit first, so clutter that drags a fit cannot drag the cleaning.
+Inscriptions are capitals, so nearly every letter (or run of touching letters) is one component, as tall as the
+cap and centred on one line. The height is measured across the reading direction for a line, and radially about
+the face centre for an arc.
+1. Specks (< 0.02 mm²) and dashes (less than 2 × their stroke width tall) are left out.
+2. It keeps the heaviest set whose heights lie within 1.45× of one cap and whose mid-heights lie within
+   0.35 cap of one line.
+3. Of that set it keeps the heaviest run along the reading direction with no gap over 0.9 cap.
+4. It then takes back every component wholly inside that run's band (grown by 0.15 cap) and chained to it by
+   gaps ≤ 0.9 cap. This covers letters the stroke threshold broke apart: a plain height median kept only 46 % of
+   a clean FELL.
+
+`fit_text(metric="cleaned")` runs `letter_mask` and then the centre-line score on what is left.
+
+**Synthetic (`engine/test_letter_mask.py`, CI):** WINTER over FELL at cap 1.10. A 0.25 mm shield border sits
+0.85 mm off the words; a crown of spikes sits on a bar past WINTER's end. Both are drawn in the word ink.
+
+| photo | Dice | centre line | cleaned | kept |
+|---|---|---|---|---|
+| clean, as cut | — | — | — | 100 % / 100 % |
+| as cut, border | 2.04 / 2.58 | 2.12 / 3.62 | **1.126 / 1.131** | 57 % / 39 % |
+| soft, border + crown | 2.50 / 2.31 | 3.10 / 3.90 | **1.224 / 1.174** | 72 % / 47 % |
+
+On the soft photo the crown fuses with WINTER's R into one component of a letter's height and line, and it still
+adds 0.12.
+
+**On the real pieces it loses again, so the readings stay on Dice.** These runs used cached meshes and spent
+0 credits.
+
+| run | CB13 | Stark |
+|---|---|---|
+| 10, Dice (default) | SECRET 1.51 / DOORS 1.18; both read back | WINTER 1.13 / FELL 0.66; P 0.831 / R 0.779; reads back; thickness PASS |
+| 14, cleaned (39537151323) | SECRET **0.76** / DOORS 1.10; both read back (glyph IoU 0.80–0.87) | WINTER **1.43** reads **EBNTER**, the same as run 12; FELL 0.665; thickness WARN |
+
+- **Stark:** the cleaning changed nothing. Whatever grows WINTER is joined to the letters or has a letter's
+  height and line, for example the shield's inner edge running along the word.
+- **CB13:** SECRET went from too big to too small (0.76 against about 1.3–1.5 by eye on the photo). The
+  cleaning kept only part of each letter, and the centre line sized the word on those parts.
+- Run 13 (39536839644, the first version with a plain height median) gave SECRET 0.754 / DOORS 0.951.
+
+**Run 15** (39537941650) is the default Dice build on this branch, and it reproduces run 10 exactly. It also saved
+`out/<pid>_letters.png`: red is the band's strokes, yellow is what `letter_mask` keeps.
+- **CB13:** the cleaning does its job. It drops the bezel arcs and the crown pieces and keeps the letters. SECRET
+  still sizes at 0.76, so the remaining CB13 problem is the centre-line fit on clean letters, not the mask. It is
+  probably the large first S, which the photo cuts taller than the rest and which the mask drops (red, lower end).
+- **Stark:** everything is yellow. The shield's '[' (a bar across each end of WINTER and the side along it)
+  touches the letters, so the whole band is **one component**, and `letter_mask` returns its input when fewer than
+  two components qualify.
+
+**Run 16** (39539164763) added a filter that drops long, nearly empty components (more than 2 × their height
+long and under 30 % full; `engine/test_letter_mask.py`'s bracket case). It changed nothing on the real pieces,
+for the reason above, so the readings are back on Dice and `out/` holds run 15's files.
+
+**Next for item 2:**
+- split the band's strokes at thin necks before labelling, for example an opening by the band's median stroke
+  half-width, so that Stark's '[' comes off the letters and the frame filter can drop it;
+- size CB13's SECRET with the S allowed taller than the cap (`ratio` per position, or the first letter exempt).
