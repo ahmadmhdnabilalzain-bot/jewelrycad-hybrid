@@ -50,6 +50,18 @@ def test_rebuilt_form_judgments():
     print('rebuilt-form judgments: N1 carries N1+channel_band')
 
 
+def test_every_runnable_design_has_a_judgment():
+    """#135: a runnable design without a recorded judgment can never pass design_match (verify never assumes it);
+    the mermaid ran with judgment 'none' until builder-d judged its Tripo form."""
+    import judge
+    missing = [d['id'] for d in G.plan()['designs'] if d['runnable'] and d['part'] == 'A'
+               and G.judgments_for(d['id'], (d['source'] or {}).get('judgment', 'none')) is None]
+    assert not missing, missing
+    j = G.judgments_for('mermaid', 'gate')
+    assert judge.rubric_verdict(judge.parse_judgment(j['mermaid'])) == judge.MATCH
+    print('every runnable part-A design has a recorded judgment')
+
+
 def test_run_and_report(tmp):
     src = tmp / 'in' / 'CB01'
     src.mkdir(parents=True)
@@ -102,6 +114,7 @@ if __name__ == '__main__':
     test_plan()
     test_fetch_refuses_targets()
     test_rebuilt_form_judgments()
+    test_every_runnable_design_has_a_judgment()
     with tempfile.TemporaryDirectory() as t:
         test_run_and_report(Path(t))
     print('test_launch_gate: OK')

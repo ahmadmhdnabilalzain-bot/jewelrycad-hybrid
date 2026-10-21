@@ -687,6 +687,29 @@
    "reason": "The delivered form after the channel_band region (#244): a thin full eternity at the ordered ID, 34 square step cuts in a straight channel all round with flat polished walls, each stone in a girdle groove with its table at the wall top, and light holes under every stone with bars between them inside, as in the photo. The fused metal blocks of the Tripo form are replaced by real seats (34 pits measured).",
    "failure_modes": [],
    "judge": "claude-session builder-c (#244, job export previews with gems, 2026-10-21)"
+  },
+  "mermaid": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "signature_elements": [
+    "mermaid embracing the centre stone",
+    "scaled tail down the shank",
+    "coral prongs"
+   ],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The photo-matched view lines up with the photo: a mermaid with a shell-bun hairdo lies over a large round centre held in six coral-branch prongs, her arms wrap the head, and her scaled tail runs down the shank. The far side carries a pierced pave band. The pave reads as rows of dimples and rings, not crisp seats, so stone_layout and details are 3; the seats themselves are measured on the delivered STL (judge.pave_seat_layout).",
+   "failure_modes": [
+    "pave reads as dimples, not seats"
+   ],
+   "judge": "claude-session builder-d (#135, judge sheet of mermaid-single.glb, tools/bench_complex.judge_sheet, 2026-10-21)"
   }
  }
 }
