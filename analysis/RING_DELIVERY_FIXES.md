@@ -229,7 +229,7 @@ on `launch-gate-2`). Main fixed the same cap independently in #249 (each run's f
 | CB08 | **pass** (1 attempt): the finger hole, `ring_id`, `watertight`, weight, castability and `design_match` all pass |
 | CB14 | **pass** (1 attempt), with the sealing kept out of the finger hole |
 | H2 | **pass** (1 attempt) |
-| mermaid | still running at the time of writing; its earlier runs left `design_match` only (not #209) |
+| mermaid | finger hole and `watertight` pass; escalated after 8 attempts on `design_match` only (no recorded judgment for the escalated form; not #209) |
 
 The `self-checks` timeout went from 45 to 75 min: the suite passed in 43 min on this branch, then ran past 45 and
 was cancelled in `test_surface_pave` with every earlier test green.
