@@ -17,7 +17,7 @@ env:
 
 jobs:
   publish:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     steps:
       - name: Artifacts → release
