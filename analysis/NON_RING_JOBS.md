@@ -142,11 +142,11 @@ escalation; 2 pass (CB18, glbr0031).
 | CB10 | escalated | 5 | 17.50 g, 1 body | design_match (partial, 2.00/4) |
 | CB16 | escalated | 5 | 14.95 g, 1 body | design_match (different, 1.90/4) |
 | CB17 | escalated | 6 | 15.59 g, 4 bodies | design_match (different, 1.30/4) |
-| CB23 | pending (still running at the time of writing) | | | |
+| CB23 | escalated | 5 | 56.26 g, 1 body | design_match (partial, 2.40/4) |
 | neck10010 | escalated | 6 | 3.33 g, 1 body | design_match (partial, 2.90/4), castability (flow) |
 | H7 | escalated | 7 | 4.09 g, 4 bodies | castability (thickness, print: AI filigree under the gauge) |
 | H5 | escalated | 6 | 70.27 g, 1 body | design_match (2.40/4), weight (over the accepted 0.9–42.8 g), render_quality |
-| CB22 | pending (still running at the time of writing) | | | |
+| CB22 | escalated | 3 | 70.57 g, 1 body | weight (over the accepted 1.4–69.3 g) |
 | CB21 | escalated | 4 | 47.81 g | design_match (3.25/4), watertight (#209) |
 
 The remaining escalations are the other blocks' work listed above; this job path's done-criteria are met.
