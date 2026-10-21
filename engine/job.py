@@ -73,6 +73,12 @@ KARATS = (18, 21, 22, 14)
 WEIGHT_VERSIONS = ('recommended', 'lightest')
 NOMINAL_MM = 22.0       # a Tripo GLB is unitless (~1 across): scaled to this before repair, then to the ordered ID
 SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it the bore was missed
+# A figurative head's top above the finger, x ID: the designer files reach 0.25-0.41 for figures and 0.72 for the
+# mermaid's 10 mm centre in claws (analysis/pairs, GROUP_figurative §C). An AI figure standing far above that sits
+# on a bore Tripo invented (a top-view photo shows no finger hole; the gate's CB04 lions: 1.46 x ID, 48 g), so the
+# figure is scaled down to FIGURE_RISE_MAX and the shank resize brings the bore back to the order (#135).
+FIGURE_RISE_MAX = 0.8
+FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (10-30) for the resize to find it
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
@@ -381,6 +387,21 @@ def hidden_shank(mesh, spec, photo, mask=None):
     return out, rep
 
 
+def figure_rise(mesh, id_mm):
+    """A canonical ring's top above its finger hole (bore at the origin, head +Z), as a multiple of the ID."""
+    return (float(np.asarray(mesh.vertices)[:, 2].max()) - id_mm / 2) / id_mm
+
+
+def figure_resizable(spec):
+    """A figurative ring head on a shank that step_shank resizes head-rigid (shank.resize_shank: open, bypass,
+    split... styles), so the figure can be scaled apart from its bore. A figure that is the shank keeps its liner."""
+    S, sh = module('shank'), getattr(spec, 'shank', None)
+    head = getattr(spec, 'head', None)
+    return (spec.piece.category == 'ring' and head is not None and head.style == 'head.figurative'
+            and sh is not None and sh.style != 'shank.figure' and S is not None
+            and (sh.open or sh.style in getattr(S, 'STYLE_FAMILY', ())))
+
+
 def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
     """Finger axis → Y, head → +Z (pipeline.canonicalise), then a uniform scale about the bore centre so the AI
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
@@ -388,7 +409,9 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
       the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
       real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
-    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses.
+    - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses;
+    - a figurative head on such a shank standing above FIGURE_RISE_MAX x ID (figure_envelope, #135): the AI bore is
+      not the photo's, so the figure is scaled to the designer envelope and step_shank resizes the bore to the order.
     photo, mask: the preprocessed photo; when the mesh has no finger hole at all, `hidden_shank` completes it."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
@@ -412,6 +435,12 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
                 rep.update(rigid_sectors=sectors)
             except ValueError:
                 pass
+    if spec is not None and figure_resizable(spec) and rep['id_mm'] > 0:
+        rise = figure_rise(out, rep['id_mm'])
+        rep['figure_rise_over_id'] = round(rise, 3)
+        if rise > FIGURE_RISE_MAX:
+            goal = min(goal, max(target_id * FIGURE_RISE_MAX / rise, FIGURE_GOAL_MIN_MM))
+            rep['scale_policy'] = 'figure_envelope'
     k = goal / rep['id_mm'] if rep['id_mm'] > 0 else float('inf')
     if not SCALE_RANGE[0] <= k <= SCALE_RANGE[1]:
         # a missed bore (CB08: the repaired solid closed it, a 0.018 mm rough hole) would scale the ring x962 to
