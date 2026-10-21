@@ -78,7 +78,7 @@ jobs:
 
   publish:
     needs: bench
-    if: always()
+    if: ${{ always() && !cancelled() }}   # a cancelled run publishes nothing
     runs-on: ubicloud-standard-2-ubuntu-2204
     timeout-minutes: 20
     steps:
