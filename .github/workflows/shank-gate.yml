@@ -1,0 +1,49 @@
+# Shank gate check (#138 shank.resize, #139 shank.split): prints the latest launch-gate report's per-design checks for
+# the shank designs, then (stage `run`) runs each design's guarded job on its CACHED mesh (0 Tripo calls) and prints
+# the shank measurements (ID error at US 5/7/9/12, arm gauge, symmetry). Triggered by a push changing
+# analysis/shank_gate/RUN on a non-main branch. Never downloads holdout_targets.zip (launch_gate.fetch refuses it).
+name: shank-gate
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: [analysis/shank_gate/RUN]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  report:
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 20
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Designs
+        id: ids
+        run: echo "ids=$(grep -m1 '^ids:' analysis/shank_gate/RUN | sed 's/^ids://' | jq -R -c 'split(" ") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+      - name: Latest gate report, shank designs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dl && gh release download launch-gate -p launch_gate.json -p LAUNCH_GATE_REPORT.md -D dl --clobber
+          cat dl/LAUNCH_GATE_REPORT.md
+          ids=$(grep -m1 '^ids:' analysis/shank_gate/RUN | sed 's/^ids://')
+          run=$(jq -r '.run_id // .run // empty' dl/launch_gate.json); echo "report run: $run"
+          jq -c '.designs // .results // . | if type == "array" then .[] else to_entries[] | .value end' dl/launch_gate.json > dl/rows.jsonl || true
+          for id in $ids; do echo "=== $id"; grep -F "\"$id\"" dl/rows.jsonl | head -c 6000; echo; done
+          rel=$(gh release list --limit 40 --json tagName --jq '.[].tagName' | grep '^launch-gate-run-' | head -3)
+          echo "recent run releases: $rel"
+          for r in $rel; do
+            for id in $ids; do
+              gh release download "$r" -p "job-*-$id.json" -p "result-*-$id.json" -D "dl/$r" --clobber 2>/dev/null || true
+            done
+          done
+          for f in dl/launch-gate-run-*/*.json; do [ -e "$f" ] || continue; echo "=== $f"; jq -c '{outcome, checks, failing, failed_checks, attempts: ([.attempts[]? | {strategy, status, failed: .failed_checks, error}] ), verify}' "$f" 2>/dev/null | head -c 5000 || head -c 3000 "$f"; echo; done
