@@ -1,4 +1,4 @@
-# Inlay residuals from #69 (issue #193): CB03, CB21 (CB05 too) done; CB17 split and set, rims in progress
+# Inlay residuals from #69 (issue #193): CB03, CB21 (CB05 too) and CB17 done
 
 Builder C. Only cached meshes were used (release `bench-complex-v1`, repaired STLs), and 0 Tripo credits were
 spent. The blind holdout was never touched. The vision judge (this Claude session, ledger #35) read the
@@ -11,7 +11,7 @@ detection overlays and the close-up sheets of `tools/evaluate_inlays_hidden.py`.
 | CB03 hedgehog | eye 1 right; "eye 2" on a facet sliver; nose on a black facet shadow on the body | **both sapphire eye bezels and the black-diamond nose seat on the face** (eyes z ≈ ±1.0 across the face plane, nose on the plane ahead of them) | WARN → WARN |
 | CB21 panther cuff | one eye (reading symmetry `none`, so no mirror) | **two eye bezels, the far one inferred** (`source: mirror`) from the head's own plane; no nose holder, which is right (the snout tip is pavé at this angle) | WARN → WARN |
 | CB05 tiger (side view) | one eye | **the hidden far eye inferred** in its socket, from the head's own plane | WARN → WARN |
-| CB17 pair | one fused pose (photo IoU 0.41); one eye; 3 onyx cells, 1.6 mm²; red lacquer read as black | **split into its two earrings**, each with its own pose (photo IoU 0.80 / 0.76). The eye bezel is on each head, and the far eye is inferred on copy 1. **Onyx cells on both copies** (3 + 3, 6.5 mm²) | WARN → WARN, but 2.16 mm² under the fail floor and 4 tips (before: 0.7 mm², 1 tip). Next step below |
+| CB17 pair | one fused pose (photo IoU 0.41); one eye; 3 onyx cells, 1.6 mm²; red lacquer read as black | **split into its two earrings**, each with its own pose (photo IoU 0.80 / 0.76). The eye bezel is on each head, and the far eye is inferred on copy 1. **Onyx cells on both copies** (2 + 2, 4.8 mm²) | WARN → WARN; thin area 0.7 → 0.69 mm², tips 1 → 1 |
 
 On the other bench photos, `inlays.detect` returns the same regions as before. That covers CB01, CB04, CB05, CB06,
 CB08, CB09, CB13, CB16, CB17 and CB21, compared region by region against the #116 code.
@@ -98,26 +98,29 @@ Tripo modelled the pair as **two separate bodies**, and the photo mask has two o
   makes that colour a lacquer inlay. Across the 12 bench photos, only CB17's regions change.
 - **A rim to the face's edge.** Cells kept their wall from other cells only. On CB17's thin links, a cell running to
   the side of a link left a knife rim: castability counted 8 tips and 5.41 mm² under the fail floor. A cell now
-  also keeps `wall` from where the surface turns down past the level within the cell's depth. On a synthetic
-  3 mm link, a full-width onyx region leaves a 0.56 mm rim (before: −0.07, cut through the side). On CB17 this gives
-  4 tips and 2.16 mm².
+  also keeps `wall` from where the surface turns down past the level within the cell's depth and tilts more than
+  37° from the cell (`SIDE_COS` 0.8: a link's side, steep or rounded). On a synthetic 3 mm link, a full-width onyx
+  region leaves a 0.56 mm rim (before: −0.07, cut through the side). A 60° test still left 4 tips (2.16 mm²) where
+  CB17's links round off; at 37° castability is back to the uncut piece's numbers. On the test dome the tilt within
+  the depth window stays under 25°, and its cells are unchanged (51.55 → 51.42 mm²).
 
 | CB17 | Pose (photo IoU) | Eyes | Inlays | Thin (mm² under fail, tips) |
 |---|---|---|---|---|
 | whole (#116) | 0.41 | 1 | onyx 3 cells, 1.6 mm² | 0.7 → 0.7, 1 → 1 |
 | per copy, no rim | 0.80 / 0.76 | 2 + 1 | onyx 3 + 3, 14.6 mm²; lacquer 1 + 1, 3.3 mm² | 0.7 → 5.41, 1 → 8 |
-| per copy, rim (this PR) | 0.80 / 0.76 | 2 + 1 | onyx 3 + 3, 6.5 mm²; lacquer 0 | 0.7 → 2.16, 1 → 4 |
+| per copy, rim at 60° | 0.80 / 0.76 | 2 + 1 | onyx 3 + 3, 6.5 mm²; lacquer 0 | 0.7 → 2.16, 1 → 4 |
+| per copy, rim at 37° (this PR) | 0.80 / 0.76 | 2 + 1 | onyx 2 + 2, 4.8 mm²; lacquer 0 | 0.7 → 0.69, 1 → 1 |
 
-**Still open on CB17:**
-- **3 tips at one spot** (about (−7.5, 4.5, −7.5), 9 mm from any stone). There the link's side rounds off gradually,
-  so the steep-side test (normal within 60° of the face) does not see the edge. The next step is to measure the metal
-  left beside each cell wall directly (ray from the cell wall outward, down to the depth) and pull the outline in
-  where it is under `wall`.
-- **The lacquer cells are eaten by the rim.** The red bars sit on curved, narrow AI links. The fix above should give
-  them back.
-- **Copy 2's far eye** is not inferred. Its head mirrors at 3.0 × the sample spacing around the eye, against
-  `EYE_LOCAL` 2.5 (real bilateral heads read 1.1–1.9, a one-eyed profile head 5.4). The threshold is kept; a pair
-  could instead lend copy 1's seen eye to copy 2 (mirror registration of the two bodies).
+CB13's groove cell is unchanged with the rim (one cell, 21.96 mm², thickness 0 mm² under the fail floor). Copy 1's
+close-up shows both eye bezels on the head, one each side of the nose ridge.
+
+**Still open on CB17** (beyond the issue's acceptance, for a follow-up):
+- **The red lacquer bars get no cell.** They are found in the photo, but they sit on the AI's narrow, curved links,
+  and the rim leaves less than `MIN_CELL_AREA` there. A rebuilt link (a flat bar with its plaque seat, #194's
+  recognize-and-rebuild) is the real fix; cutting deeper into the AI link is not.
+- **Copy 2's far eye is not inferred.** Its head mirrors at 3.0 × the sample spacing around the eye, against
+  `EYE_LOCAL` 2.5 (real bilateral heads read 1.1–1.9, a one-eyed profile head 5.4). The threshold is kept. A pair
+  could instead lend copy 1's eye pair to copy 2 by registering the two bodies as mirror images.
 
 ## Self-checks
 - `engine/test_inlays_face.py` plants the CB03 traps and checks that the detector takes both eyes and the nose,

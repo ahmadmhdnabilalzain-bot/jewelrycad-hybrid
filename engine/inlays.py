@@ -103,6 +103,7 @@ BEZEL_PROUD = 0.2  # ENGINEERING: the bezel lip stands 0.2 proud of the surround
 BEZEL_EMBED = 0.6  # the bezel cup reaches 0.6 into the metal under the seat (≥ CD-044's 0.15 overlap)
 SEGMENT_FLAT = 0.12  # max deviation of a cell segment from its floor plane before it is split, mm
 MIN_CELL_AREA = 0.3  # mm²
+SIDE_COS = 0.8  # a face ends where its surface tilts > 37° from the cell (a link's rounded side), below the level
 SKIM = 0.5  # mm: band around a cell in which the AI's raised inlay is cut back to the surrounding level
 CAB_DEPTH = 0.4    # cabochon dome height / width (low cabochon; stone_policy opal depth_pct is 40)
 
@@ -1465,7 +1466,7 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan],
         na = np.array(atree.query_ball_point(c, ext + wall + 1.0))
         if len(na):
             h = (ap[na] - origin) @ n
-            side = na[(np.abs(an[na] @ n) < 0.5) & (h > -(depth + 0.3)) & (h < -0.05)]
+            side = na[(np.abs(an[na] @ n) < SIDE_COS) & (h > -(depth + 0.3)) & (h < -0.05)]
             if len(side):
                 sp = ap[side] - origin
                 others = np.vstack([others, np.stack([sp @ x, sp @ y], 1)])
