@@ -489,12 +489,15 @@ def _tangent(v, n):
 
 
 def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None, seed_dir=None,
-             fill: bool = True, max_stones: int = 5000, tol: float = 0.005):
+             fill: bool = True, max_stones: int = 5000, tol: float = 0.005, row_offset: float = 0.0):
     """Hex packing on S by an advancing front: each new stone sits at exactly `pitch` (chord) from
     both ends of a front edge, so the packing is the hex lattice on flat S and closes on curved S with
     the few defects the curvature forces. A greedy gap fill follows. Returns positions (n, 3),
     normals (n, 3), lattice directions (n, 3) and the front count. Every pair keeps ≥ pitch − tol;
-    every centre is ≥ margin inside the region border."""
+    every centre is ≥ margin inside the region border. row_offset (× pitch) moves the seed across seed_dir,
+    so the lattice's rows shift sideways: on a narrow field (a petal blade) a seed on the centreline sets one
+    row where two staggered rows fit (offset √3/4, the rows then straddle it). An offset seed outside the
+    margin packs nothing."""
     probes = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
 
     def admissible(p, n):
@@ -526,6 +529,12 @@ def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None
         d0 = _tangent(np.linalg.svd(region.rpts - region.rpts.mean(0), full_matrices=False)[2][0], n0)
         if d0 is None:
             d0 = _tangent(np.array([1.0, 0.3, 0.1]), n0)
+    if row_offset:
+        pr = region.project(p0 + row_offset * pitch * _tangent(np.cross(n0, d0), n0), n0)
+        if pr is None or not admissible(*pr):
+            return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3)), 0
+        p0, n0 = pr
+        d0 = _tangent(d0, n0)
 
     lim = pitch - tol
 
@@ -620,10 +629,11 @@ def hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None
 
 
 def fill_smaller(region: SurfaceRegion, P, N, Dirs, sizes, fill_sizes, gap: float, edge_add: float,
-                 tol: float = 0.005):
+                 tol: float = 0.005, size_at=None):
     """Fill the gaps the curvature leaves with smaller calibrated melee (designers mix sizes: the
     mermaid tail runs 1.0–1.5). A stone of Ø d at q keeps (d + d_j)/2 + gap from every stone j and
-    d/2 + edge_add from the border. Returns the extended P, N, Dirs, sizes."""
+    d/2 + edge_add from the border; with a size field (size_at), never larger than the field there.
+    Returns the extended P, N, Dirs, sizes."""
     P, N, Dirs, sizes = list(P), list(N), list(Dirs), list(sizes)
     cand = region.rpts[::max(1, len(region.rpts) // 40_000)]
     probes = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
@@ -640,6 +650,8 @@ def fill_smaller(region: SurfaceRegion, P, N, Dirs, sizes, fill_sizes, gap: floa
             dist = np.linalg.norm(A - q, axis=1)
             if np.any(dist < (d + S) / 2 + gap - tol) or not region.inside(q, nq):
                 continue
+            if size_at is not None and d > float(size_at(q[None])[0]) + 1e-9:
+                continue
             u = _tangent(np.array([1.0, 0.3, 0.1]), nq)
             v = np.cross(nq, u)
             if not all(region.inside(q + (d / 2 + edge_add) * (a * u + b * v), nq) for a, b in probes):
@@ -648,6 +660,94 @@ def fill_smaller(region: SurfaceRegion, P, N, Dirs, sizes, fill_sizes, gap: floa
             dq = _tangent(Dirs[j], nq)
             P.append(q), N.append(nq), Dirs.append(dq if dq is not None else u), sizes.append(d)
     return np.array(P), np.array(N), np.array(Dirs), np.array(sizes, float)
+
+
+class _Zone(SurfaceRegion):
+    """One size of a graded field: the region where size_at(p) == d, grown by `reach` (the stone's radius plus
+    its border add), minus discs around the stones already placed. hex_pack keeps every centre `reach` inside
+    what it is given, so a centre lands where the field asks for d, a girdle may run over into the next size's
+    band, and every stone placed before keeps (d + d_j)/2 + gap. S and its projection stay the whole region's."""
+
+    def __init__(self, region: SurfaceRegion, size_at, d: float, reach: float, placed, gap: float):
+        self.__dict__.update(region.__dict__)
+        self.parent, self.size_at, self.d, self.reach = region, size_at, d, reach
+        self.placed = np.asarray(placed, float).reshape(-1, 4)  # x, y, z, Ø
+        self.gap = gap
+        self.lab = region.lab.copy()
+        self.lab[self.lab] = self._keep(region.pts[self.lab], region.nrm[self.lab])
+        self.zpts, self.znrm = region.pts[self.lab], region.nrm[self.lab]
+        self.area = region.mesh.area * self.lab.mean()
+
+    def _keep(self, p, n):
+        p, n = np.atleast_2d(p), np.atleast_2d(n)
+        ok = np.zeros(len(p), bool)
+        a = np.cross(n, [1.0, 0.3, 0.1])
+        u = a / np.linalg.norm(a, axis=1, keepdims=True)
+        v = np.cross(n, u)
+        for t in [None] + list(np.linspace(0, 2 * math.pi, 12, endpoint=False)):
+            q = p if t is None else p + self.reach * (math.cos(t) * u + math.sin(t) * v)
+            ok |= np.abs(np.asarray(self.size_at(q), float) - self.d) < 5e-4
+        if len(self.placed):
+            # a probe at `reach` from a new centre must stay off a disc that gives the girdle gap
+            r = self.placed[:, 3] / 2 + self.gap + self.d / 2 - self.reach
+            dist = np.linalg.norm(p[:, None] - self.placed[None, :, :3], axis=2)
+            ok &= (dist >= r[None]).all(1)
+        return ok
+
+    def inside(self, p, n) -> bool:
+        return self.parent.inside(p, n) and bool(self._keep(np.asarray(p, float), np.asarray(n, float))[0])
+
+    def interior_order(self, margin: float, n_max: int = 400):
+        full = (self.rpts, self.rnrm)
+        self.rpts, self.rnrm = self.zpts, self.znrm  # the zone's own samples (projection keeps the full set)
+        try:
+            return SurfaceRegion.interior_order(self, margin, n_max)
+        finally:
+            self.rpts, self.rnrm = full
+
+
+def best_hex_pack(region: SurfaceRegion, pitch: float, margin: float, seed_point=None, seed_dir=None,
+                  fill: bool = True, row_offsets=(0.0,)):
+    """hex_pack at each lattice row offset (× pitch, across seed_dir); the one that sets the most stones (the
+    first on ties)."""
+    best = None
+    for off in row_offsets:
+        r = hex_pack(region, pitch, margin, seed_point, seed_dir, fill, row_offset=off)
+        if best is None or len(r[0]) > len(best[0]):
+            best = r
+    return best
+
+
+def graded_pack(region: SurfaceRegion, size_at, margin_add: float, seed_dir=None, min_samples: int = 50,
+                row_offsets=(0.0,)):
+    """Graded pavé (designers grade the melee along a blade: larger where it is wide, smaller toward the
+    tips). size_at(points) gives the calibrated Ø wanted at each point. Each size is hex-packed at its own
+    pitch, largest first, on its _Zone, so the sizes keep the pavé gap between them and each centre sits where
+    the field asks for its size. row_offsets: lattice row offsets tried per size (best_hex_pack). Returns P, N,
+    Dirs, sizes and the lattice count."""
+    want = np.round(np.asarray(size_at(region.rpts), float), 3)
+    P, N, Dirs, sizes, n_lat = [], [], [], [], 0
+    for d in sorted(set(want.tolist()), reverse=True):
+        if (np.abs(want - d) < 5e-4).sum() < min_samples:
+            continue
+        gap = seats.pave_pitch(d) - d
+        placed = [list(p) + [s] for p, s in zip(P, sizes)]
+        try:
+            zone = _Zone(region, size_at, d, d / 2 + margin_add, placed, gap)
+        except ValueError:
+            continue
+        if zone.lab.sum() < min_samples:
+            continue
+        p_, n_, dirs_, k = best_hex_pack(zone, seats.pave_pitch(d), d / 2 + margin_add, None, seed_dir, True,
+                                         row_offsets)
+        P += list(p_)
+        N += list(n_)
+        Dirs += list(dirs_)
+        sizes += [d] * len(p_)
+        n_lat += k
+    if not P:
+        return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3)), np.zeros(0), 0
+    return np.array(P), np.array(N), np.array(Dirs), np.array(sizes, float), n_lat
 
 
 def girdle_clashes(P, N, stone_d, gap: float = SURFACE_RULES["girdle_gap_min"],
@@ -786,8 +886,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
-                 fill_sizes=None, conform: bool = True, max_stones: int | None = None,
-                 nearest=None) -> Setting:
+                 fill_sizes=None, conform: bool = True, size_at=None, row_offsets=(0.0,),
+                 max_stones: int | None = None, nearest=None) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -800,6 +900,10 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     from 0.8 × D up to D (seats.MELEE_MM); () → one size only.
     conform: skin and clearance as shells that follow S over the whole region (region_shell);
     False, or a patch that is not a clean manifold, uses per-stone cells (flat discs).
+    size_at: optional size field f(points) -> calibrated Ø per point (graded pavé, graded_pack); stone_d
+    is then its largest size, and margin is read as the girdle-to-border add (margin − stone_d/2).
+    row_offsets: lattice row offsets (× pitch, across seed_dir) tried, the most stones kept (best_hex_pack);
+    (0, √3/4) puts two staggered rows on a narrow blade where a centred seed sets one.
     max_stones: keep at most this many stones, the ones nearest `nearest` (a point, or a k x 3 point set: the
     nearest of them; default: the packing seed), so a covering field stops at its stone count where it should (the head first, not wherever the gap fill reached)."""
     lo, hi = SURFACE_RULES["skin_range"]
@@ -819,7 +923,11 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     bd = min(bhi, max(blo, SURFACE_RULES["bead_ratio"] * D)) if bead_d is None else float(bead_d)
     mg = D / 2 + SURFACE_RULES["edge_margin_add"] if margin is None else float(margin)
 
-    P, N, Dirs, n_lattice = hex_pack(region, p, mg, seed_point, seed_dir, fill)
+    if size_at is None:
+        P, N, Dirs, n_lattice = best_hex_pack(region, p, mg, seed_point, seed_dir, fill, row_offsets)
+        sizes = np.full(len(P), D)
+    else:
+        P, N, Dirs, sizes, n_lattice = graded_pack(region, size_at, mg - D / 2, seed_dir, row_offsets=row_offsets)
     if len(P) == 0:  # the region is narrower than one stone and its border
         return Setting(kind="surface_pave", stone_d=D,
                        meta={"seat_frames": [], "sizes": [], "bead_frames": [], "pitch": p, "skin": skin,
@@ -830,11 +938,11 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                                         "region_area_mm2": round(float(region.area), 2)}})
     n_main = len(P)
     if fill_sizes is None:
-        fill_sizes = [s for s in seats.MELEE_MM if 0.8 * D - 1e-9 <= s < D - 1e-9]
-    sizes = np.full(len(P), D)
+        lo_d = D if size_at is None else float(sizes.min())
+        fill_sizes = [s for s in seats.MELEE_MM if 0.8 * lo_d - 1e-9 <= s < D - 1e-9]
     if fill and len(fill_sizes):
         P, N, Dirs, sizes = fill_smaller(region, P, N, Dirs, sizes, fill_sizes, p - D,
-                                         mg - D / 2)
+                                         mg - D / 2, size_at=size_at)
     if max_stones is not None and len(P) > max_stones:
         ref = P[0] if nearest is None else np.asarray(nearest, float)
         dist = cKDTree(ref).query(P)[0] if ref.ndim == 2 else np.linalg.norm(P - ref, axis=1)
