@@ -1,0 +1,745 @@
+{
+ "id": "mermaid",
+ "kind": "training",
+ "piece": "ring.figurative",
+ "job": {
+  "status": "escalated",
+  "stone_type": "cz",
+  "failing": [
+   "design_match",
+   "weight",
+   "watertight"
+  ],
+  "attempts": 2
+ },
+ "engine": {
+  "where": {
+   "dir": "attempts/00",
+   "status": "escalated"
+  },
+  "stl": "mermaid_ring_US7_18W_v1_mm.stl",
+  "gems": 1,
+  "metrics": {
+   "finish": {
+    "faces": 464874,
+    "area_mm2": 2044.8,
+    "extent_mm": 29.91,
+    "spacing_mm": 0.0369,
+    "surface_noise_um": 5.18,
+    "surface_noise_p90_um": 14.59,
+    "normal_jitter_deg": 2.67,
+    "edge_crispness": 0.462,
+    "crisp_edge_share": 0.0299,
+    "edge_share": 0.259,
+    "smooth_share": 0.22,
+    "sharp_edge_share": 0.0116,
+    "repeated_count": 21,
+    "repeated_d_mm": 0.358,
+    "repeated_size_cv": 0.2,
+    "repeated_spacing_cv": 0.6,
+    "seat_count": 785,
+    "seat_d_cv": 0.33,
+    "seat_depth_cv": 0.48,
+    "symmetry_plane": "pca2",
+    "symmetry_score": 0.723,
+    "symmetry_match": 0.953,
+    "symmetry_error_mm": 0.4743
+   },
+   "house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 5.18,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 2.67,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.462,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.2,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.6,
+      "bar": 0.45,
+      "ok": false
+     },
+     "seat_d_cv": {
+      "value": 0.33,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.48,
+      "bar": 0.45,
+      "ok": false
+     },
+     "sharp_edge_share": {
+      "value": 0.0116,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "repeated_spacing_cv",
+     "seat_d_cv",
+     "seat_depth_cv"
+    ]
+   },
+   "stones_read": 151,
+   "seat_coverage": 1.0,
+   "volume_mm3": null,
+   "grams_18k": null,
+   "id_mm": 17.31838644011729,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "warn",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "reason": null
+   },
+   "seconds": 54.3
+  },
+  "order_id_mm": 17.3196,
+  "render_stones": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "reject"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 7,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "reject"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 7,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render_judge": {
+   "views": [
+    {
+     "file": "render_01.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_02.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.289 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_03.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.298 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_04.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.301 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_05.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.309 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_06.png",
+     "verdict": "ACCEPTABLE",
+     "reasons": [
+      "no vision judgment: metrics alone cannot certify catalogue"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_07.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.291 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    }
+   ],
+   "hero_verdict": "ACCEPTABLE",
+   "vision_mean": null,
+   "vision_verdict": null
+  }
+ },
+ "designer": {
+  "stl": "mermaid.stl",
+  "metrics": {
+   "finish": {
+    "faces": 447628,
+    "area_mm2": 2437.8,
+    "extent_mm": 29.83,
+    "spacing_mm": 0.0403,
+    "surface_noise_um": 2.46,
+    "surface_noise_p90_um": 18.63,
+    "normal_jitter_deg": 0.82,
+    "edge_crispness": 0.682,
+    "crisp_edge_share": 0.0776,
+    "edge_share": 0.455,
+    "smooth_share": 0.247,
+    "sharp_edge_share": 0.0136,
+    "repeated_count": 379,
+    "repeated_d_mm": 0.653,
+    "repeated_size_cv": 0.146,
+    "repeated_spacing_cv": 0.301,
+    "seat_count": 433,
+    "seat_d_cv": 1.295,
+    "seat_depth_cv": 0.873,
+    "symmetry_plane": "pca2",
+    "symmetry_score": 0.956,
+    "symmetry_match": 1.0,
+    "symmetry_error_mm": 0.1272
+   },
+   "house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 2.46,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 0.82,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.682,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.146,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.301,
+      "bar": 0.45,
+      "ok": true
+     },
+     "seat_d_cv": {
+      "value": 1.295,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.873,
+      "bar": 0.45,
+      "ok": false
+     },
+     "sharp_edge_share": {
+      "value": 0.0136,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "seat_d_cv",
+     "seat_depth_cv"
+    ]
+   },
+   "stones_read": 151,
+   "seat_coverage": 1.0,
+   "volume_mm3": null,
+   "grams_18k": null,
+   "id_mm": 16.56472422494601,
+   "castability": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "reason": null
+   },
+   "seconds": 34.3
+  },
+  "render": {
+   "renderer": "blender",
+   "files": [
+    "render_01.png",
+    "render_02.png",
+    "render_03.png",
+    "render_04.png",
+    "render_05.png",
+    "render_06.png",
+    "render_07.png",
+    "render_08.png"
+   ],
+   "views": [
+    {
+     "view": "hero",
+     "png": "hero.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "front",
+     "png": "front.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "three_quarter_left",
+     "png": "three_quarter_left.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "side",
+     "png": "side.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "profile",
+     "png": "profile.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "top",
+     "png": "top.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "back_three_quarter",
+     "png": "back_three_quarter.png",
+     "verdict": "catalogue"
+    },
+    {
+     "view": "low_hero",
+     "png": "low_hero.png",
+     "verdict": "catalogue"
+    }
+   ],
+   "gate": {
+    "verdict": "catalogue",
+    "hero": "hero",
+    "approval_views": [
+     "hero",
+     "front",
+     "three_quarter_left",
+     "side",
+     "profile",
+     "top",
+     "back_three_quarter",
+     "low_hero"
+    ],
+    "catalogue_views": 8,
+    "rule": "a hero view and >= 6 catalogue views"
+   }
+  },
+  "render_judge": {
+   "views": [
+    {
+     "file": "render_01.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.325 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_02.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.319 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_03.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.327 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_04.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.330 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_05.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.336 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    },
+    {
+     "file": "render_06.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.328 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_07.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.323 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0
+    },
+    {
+     "file": "render_08.png",
+     "verdict": "REJECT",
+     "reasons": [
+      "saturation=0.319 outside [0.0938, 0.289]"
+     ],
+     "object_noise": 0.0004
+    }
+   ],
+   "hero_verdict": "REJECT",
+   "vision_mean": null,
+   "vision_verdict": null
+  }
+ },
+ "axes": {
+  "fidelity": {
+   "engine": null,
+   "designer": null,
+   "ok": false,
+   "why": "no recorded vision judgment"
+  },
+  "surface": {
+   "engine": {
+    "noise_um": 5.18,
+    "crispness": 0.462
+   },
+   "designer": {
+    "noise_um": 2.46,
+    "crispness": 0.682
+   },
+   "ok": false,
+   "why": "noise 5.18 vs 2.46 \u00b5m; edge crispness 0.462 vs 0.682"
+  },
+  "stone_setting": {
+   "engine": {
+    "coverage": 1.0,
+    "seat_d_cv": 0.33,
+    "seat_depth_cv": 0.48,
+    "seats": 785
+   },
+   "designer": {
+    "coverage": 1.0,
+    "seat_d_cv": 1.295,
+    "seat_depth_cv": 0.873,
+    "seats": 433
+   },
+   "ok": true,
+   "why": "151 stones read; seats 785 vs 433"
+  },
+  "castability": {
+   "engine": "warn",
+   "designer": "warn",
+   "ok": true,
+   "why": "warn vs warn"
+  },
+  "weight": {
+   "engine": null,
+   "designer": null,
+   "ok": false,
+   "why": "18k None g vs None g at the order ID"
+  },
+  "wearability": {
+   "engine": {
+    "sharp": 0.0116,
+    "id_mm": 17.31838644011729
+   },
+   "designer": {
+    "sharp": 0.0136,
+    "id_mm": 16.56472422494601
+   },
+   "ok": true,
+   "why": "sharp convex edges 0.0116 vs 0.0136; ID 17.31838644011729 vs order 17.3196"
+  },
+  "render": {
+   "engine": "ACCEPTABLE",
+   "designer": "REJECT",
+   "ok": false,
+   "why": "no recorded render judgment (metrics: ACCEPTABLE vs REJECT); could not verify"
+  },
+  "house_finish": {
+   "engine": {
+    "symmetry_error_mm": 0.4743,
+    "repeated_size_cv": 0.2,
+    "repeated_spacing_cv": 0.6
+   },
+   "designer": {
+    "symmetry_error_mm": 0.1272,
+    "repeated_size_cv": 0.146,
+    "repeated_spacing_cv": 0.301
+   },
+   "ok": false,
+   "why": "symmetry 0.4743 vs 0.1272 mm; repeated_size_cv 0.2 vs 0.146; repeated_spacing_cv 0.6 vs 0.301; house bar FAIL: repeated_spacing_cv, seat_d_cv, seat_depth_cv",
+   "engine_house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 5.18,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 2.67,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.462,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.2,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.6,
+      "bar": 0.45,
+      "ok": false
+     },
+     "seat_d_cv": {
+      "value": 0.33,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.48,
+      "bar": 0.45,
+      "ok": false
+     },
+     "sharp_edge_share": {
+      "value": 0.0116,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "repeated_spacing_cv",
+     "seat_d_cv",
+     "seat_depth_cv"
+    ]
+   },
+   "designer_house": {
+    "metrics": {
+     "surface_noise_um": {
+      "value": 2.46,
+      "bar": 6.0,
+      "ok": true
+     },
+     "normal_jitter_deg": {
+      "value": 0.82,
+      "bar": 6.0,
+      "ok": true
+     },
+     "edge_crispness": {
+      "value": 0.682,
+      "bar": 0.12,
+      "ok": true
+     },
+     "repeated_size_cv": {
+      "value": 0.146,
+      "bar": 0.25,
+      "ok": true
+     },
+     "repeated_spacing_cv": {
+      "value": 0.301,
+      "bar": 0.45,
+      "ok": true
+     },
+     "seat_d_cv": {
+      "value": 1.295,
+      "bar": 0.25,
+      "ok": false
+     },
+     "seat_depth_cv": {
+      "value": 0.873,
+      "bar": 0.45,
+      "ok": false
+     },
+     "sharp_edge_share": {
+      "value": 0.0136,
+      "bar": 0.02,
+      "ok": true
+     }
+    },
+    "passed": false,
+    "failing": [
+     "seat_d_cv",
+     "seat_depth_cv"
+    ]
+   }
+  }
+ },
+ "ab": {
+  "sheet": "mermaid_ab.jpg",
+  "key": {
+   "A": "engine",
+   "B": "designer"
+  }
+ },
+ "outcome": "worse",
+ "seconds": 1293.0
+}

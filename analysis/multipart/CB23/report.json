@@ -1,0 +1,258 @@
+{
+ "id": "CB23",
+ "category": "bracelet",
+ "anchor": "marquise \u2248 5 \u00d7 2.5 mm (listing: 20 ct, 133 stones); length 177.8 mm (7 in) from the order",
+ "links": 19,
+ "length_mm": 175.66,
+ "ordered_mm": 177.8,
+ "link": {
+  "pitch": 8.6,
+  "hinge": {
+   "length": 6.0,
+   "n": 3,
+   "knuckle_len": 1.767,
+   "od": 2.5,
+   "hole": 1.01,
+   "wall": 0.745,
+   "pin": 0.8,
+   "axial_gap": 0.35,
+   "knuckles": 2
+  },
+  "knuckle_od": 2.5,
+  "stones": 9,
+  "bar": [
+   1.0,
+   0.8
+  ],
+  "hinge_axis_z": -1.35
+ },
+ "clasp": {
+  "box": [
+   10.56,
+   6.0,
+   4.2
+  ],
+  "wall": 0.8,
+  "tongue_thick": 1.56,
+  "tongue_designer_thick": 1.56,
+  "blade": [
+   9.46,
+   3.8
+  ],
+  "stations": 2
+ },
+ "missing_parts": [],
+ "notes": [],
+ "joints": [
+  {
+   "parent": "link 01",
+   "child": "link 02",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 02",
+   "child": "link 03",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 03",
+   "child": "link 04",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 04",
+   "child": "link 05",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 05",
+   "child": "link 06",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 06",
+   "child": "link 07",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 07",
+   "child": "link 08",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 08",
+   "child": "link 09",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 09",
+   "child": "link 10",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 10",
+   "child": "link 11",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 11",
+   "child": "link 12",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 12",
+   "child": "link 13",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 13",
+   "child": "link 14",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 14",
+   "child": "link 15",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 15",
+   "child": "link 16",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 16",
+   "child": "link 17",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 17",
+   "child": "link 18",
+   "kind": "hinge",
+   "parent_child": 0.35
+  },
+  {
+   "parent": "link 18",
+   "child": "link 19",
+   "kind": "hinge",
+   "parent_child": 0.35
+  }
+ ],
+ "bought": [
+  {
+   "item": "hinge pin wire",
+   "spec": "\u00d80.80 \u00d7 8.5 mm, hard 18k",
+   "karat": 18,
+   "qty": 18
+  }
+ ],
+ "cast_parts": [
+  {
+   "name": "link 01",
+   "bodies": 1,
+   "volume_mm3": 120.27,
+   "watertight": true
+  },
+  {
+   "name": "clasp box",
+   "bodies": 1,
+   "volume_mm3": 154.46,
+   "watertight": true
+  },
+  {
+   "name": "clasp tongue",
+   "bodies": 1,
+   "volume_mm3": 83.81,
+   "watertight": true
+  }
+ ],
+ "flat_layout": {
+  "castings": 21,
+  "bodies": 21,
+  "min_gap_mm": 2.0
+ },
+ "min_gap_assembled_mm": 0.35,
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "wall_p5_mm": 0.416,
+  "bodies": 21,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "178 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "38 masses need their own feeder (0 severe)"
+   ],
+   "clearance": [
+    "25 thin prongs"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "wall_p5_mm": 0.413,
+  "bodies": 4,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "63 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "8 masses need their own feeder (0 severe)"
+   ],
+   "clearance": [
+    "25 thin prongs"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB23_piece_18Y_v1_mm.stl",
+  "stl_light": "CB23_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB23.3dm",
+  "pdf": "CB23_spec.pdf",
+  "manifest": "CB23_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 39.11,
+  "gold_22k_yellow": 44.92,
+  "gold_21k_yellow": 43.05,
+  "gold_14k_yellow": 32.98
+ },
+ "silhouette_iou": 0.753,
+ "part_types": 2,
+ "seconds": 188.2
+}

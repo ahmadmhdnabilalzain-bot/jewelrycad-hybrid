@@ -68,9 +68,12 @@ METALS = {
     # see `deepen`); the studio is back at the round-4 setting (4/5)
     # sharpen up to 0.6 (exit round 7): the smooth panther's top view missed the on-white sharpness floor on the
     # published PNG (0.125 < 0.1287); output sharpening, metered per view, lifts the soft views (see `sharpen_meter`)
+    # keep_hue (exit rounds 7-9): the smooth panther flank's mid-tones still read olive/khaki at the right saturation,
+    # because they sit at hue 45.5 deg, greener than the alloy F0's own 41.5; development pulls them to 42 (`keep_hue`)
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
                     "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
-                    "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6},
+                    "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6,
+                    "keep_hue": 42.0},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
@@ -1234,17 +1237,57 @@ def sharpen_meter(rgba: np.ndarray, amount_max: float, target: float = SHARPEN_T
     return round(hi, 3)
 
 
+# Hue of coloured gold (#162, exit rounds 7-9). After colour depth the smooth panther flank had the catalogue
+# saturation (0.48) but its mid-tones sat at hue 45.5 deg (HSV, H = 60 (G - B) / (R - B)), greener than the 18k F0's
+# own 41.5 deg: as a large surface mirrors the dimmer studio the tone mapper and the sRGB curve lift green over red,
+# and a big mid-value area at that hue reads olive/khaki/mustard (vision metal 3, rounds 7-9). `keep_hue` lowers G
+# on the metal's mid-tones and shadows only, towards the metal's `keep_hue` (42 deg for every yellow karat: the
+# karats' own F0 hues span only 41.7-43.3), fully below display value HUE_RAMP[0] and fading out at HUE_RAMP[1] so
+# highlight cores stay as rendered, with each pixel's luma kept: exposure and sharpness are unchanged (panther on
+# white 0.1451 -> 0.1452). Pixels already that warm are left alone, so it never pushes towards rose (round 2's
+# failure); at 40 deg the flank turns tan. Measured on the round-9 PNGs: panther hero mid-tones 45.5 -> 42.7 deg,
+# top 45.4 -> 43.1, mermaid 43.6 -> 42.0, dragon 44.7 -> 42.5, earring 45.7 -> 42.6, pendant 44.7 -> 42.5.
+HUE_RAMP = (0.75, 1.0)
+
+
+def alloy_hue(color) -> float:
+    """HSV hue (degrees) of an RGB colour with R >= G >= B, e.g. a gold F0."""
+    r, g, b = color
+    return 60.0 * (g - b) / max(r - b, 1e-6)
+
+
+def keep_hue(rgba: np.ndarray, hue: float | None, mask: np.ndarray | None = None) -> np.ndarray:
+    """Straight-alpha display RGBA: the warm mid-tones and shadows (R >= G >= B) greener than `hue` get G lowered
+    towards it (luma kept), only where `mask` if given. `hue` None returns it as is."""
+    if hue is None:
+        return rgba
+    out = rgba.copy()
+    c = out[..., :3]
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    v = c.max(-1)
+    ok = (out[..., 3] > 0) & (r >= g) & (g >= b) & (r - b > 0.05)
+    if mask is not None:
+        ok &= mask
+    w = np.clip((HUE_RAMP[1] - v) / (HUE_RAMP[1] - HUE_RAMP[0]), 0.0, 1.0) * ok
+    g2 = g + w * (np.minimum(g, b + hue / 60.0 * (r - b)) - g)
+    c2 = np.stack([r, g2, b], -1)
+    c2 *= ((c @ LUMA) / np.maximum(c2 @ LUMA, 1e-6))[..., None]
+    out[..., :3] = np.clip(c2, 0, 1)
+    return out
+
+
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
                 target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0,
-                view: str = "khronos") -> float:
+                view: str = "khronos", hue: float | None = None, hue_mask: np.ndarray | None = None) -> float:
     """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
-    `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`)."""
+    `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`).
+    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
     e = (meter(lin, base, target, view=view) if metering else base) + offset
-    out = develop(lin, e, view)
+    out = keep_hue(develop(lin, e, view), hue, hue_mask)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1407,8 +1450,9 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     turn = (meter(deepen(lin, mt["color"], t, exposure=e0), base, target), t, e0)
                 depth = (mt["color"], turn[1], None, turn[2]) if turn[1] else None
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
-                                depth=depth, sharp=mt.get("sharpen", 0.0))
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"))
             else:
+                mm = None
                 if mt.get("deepen_sat"):
                     lin = np.load(c["linear_out"])
                     mm = object_masks(cfg, c, lin.shape[:2])[1]  # metal only: stones keep their colour
@@ -1417,7 +1461,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     depth = (mt["color"], t, mm, e0) if t else None
                     depths[c["name"]] = t
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
-                                depth=depth, sharp=mt.get("sharpen", 0.0))
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), hue_mask=mm)
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))

@@ -59,7 +59,8 @@ CUTS = {'round': (0.57, 0.162, 0.03, 0.431), 'oval': (0.55, 0.14, 0.03, 0.43), '
         'princess': (0.70, 0.10, 0.03, 0.60), 'emerald': (0.65, 0.12, 0.03, 0.45),
         'baguette': (0.65, 0.10, 0.03, 0.45)}
 LAYERS = [('Metal', (212, 175, 55)), ('Stones', (185, 225, 255)), ('Findings', (160, 160, 160)),
-          ('Reference', (255, 90, 90))]
+          ('Reference', (255, 90, 90)), ('Inlays', (20, 20, 20))]
+CABOCHON_DOME = 0.4  # dome height / width of a cabochon gem body (engine/inlays.py CAB_DEPTH)
 
 
 @dataclass
@@ -236,6 +237,8 @@ def _outline(shape, L, W, n=64):
     a, b = L / 2, W / 2
     poly = np.array([(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k),
                      (-a + k, -b), (a - k, -b)])
+    if shape == 'triangle':  # an inlay cell (a panther's nose), point at +x
+        poly = np.array([(a, 0.0), (-a, b), (-a, -b)])
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[poly, poly[:1]], axis=0), axis=1))]
     u = np.linspace(0, seg[-1], n, endpoint=False)
     closed = np.r_[poly, poly[:1]]
@@ -251,8 +254,35 @@ def _frame(stone):
     return x, np.cross(d, x), d
 
 
+def cabochon_mesh(stone, n=64, rings=8):
+    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high."""
+    L, W = stone.dims
+    o = _outline('oval', L, W, n)
+    h = CABOCHON_DOME * W
+    lv = [np.c_[o, np.zeros(n)]]
+    for k in range(1, rings):
+        t = k / rings
+        lv.append(np.c_[o * math.sqrt(1 - t * t), np.full(n, h * t)])
+    v = np.vstack(lv + [[(0, 0, h)], [(0, 0, 0)]])
+    top, bot = len(v) - 2, len(v) - 1
+    i = np.arange(n)
+    j = (i + 1) % n
+    f = [np.c_[np.full(n, bot), j, i]]
+    for r in range(rings - 1):
+        a, b = r * n + i, r * n + j
+        f += [np.c_[a, b, a + n], np.c_[b, b + n, a + n]]
+    f.append(np.c_[np.full(n, top), (rings - 1) * n + i, (rings - 1) * n + j])
+    x, y, d = _frame(stone)
+    world = np.asarray(stone.position, float) + v[:, :1] * x + v[:, 1:2] * y + v[:, 2:] * d
+    m = trimesh.Trimesh(world, np.vstack(f), process=True)
+    trimesh.repair.fix_normals(m)
+    return m
+
+
 def gem_mesh(stone, n=64):
     """Closed faceted gem solid (table, crown, girdle, pavilion to a culet point) as a trimesh."""
+    if stone.shape == 'cabochon':
+        return cabochon_mesh(stone, n)
     L, W = stone.dims
     table, crown, girdle, pav = (f * W for f in CUTS.get(stone.shape, CUTS['round']))
     o = _outline(stone.shape, L, W, n)
@@ -358,8 +388,10 @@ def _meta_text(meta, report):
     return t
 
 
-def export_3dm(metal_mesh, stones, findings, meta, path, brep_parts=(), report=None):
-    """Rhino 3DM (version 8, mm). Layers Metal / Stones / Findings / Reference.
+def export_3dm(metal_mesh, stones, findings, meta, path, brep_parts=(), report=None, inlays=()):
+    """Rhino 3DM (version 8, mm). Layers Metal / Stones / Findings / Reference / Inlays.
+    inlays: iterables of (name, trimesh, info) — the enamel, lacquer or onyx that fills a recessed cell
+    (engine/inlays.py), on its own layer with its material, area and volume; never in the cast STL.
     findings and brep_parts: iterables of (name, geometry); findings are trimeshes, brep_parts CadQuery
     shapes (meshed onto Metal::Exact parts, plus a STEP sidecar next to `path` for the exact B-Rep)."""
     path = Path(path)
@@ -393,6 +425,9 @@ def export_3dm(metal_mesh, stones, findings, meta, path, brep_parts=(), report=N
 
     for name, m in findings or ():
         f.Objects.AddMesh(_rhino_mesh(m), _attr(idx['Findings'], name, {'kind': 'finding'}))
+
+    for name, m, info in inlays or ():
+        f.Objects.AddMesh(_rhino_mesh(m), _attr(idx['Inlays'], name, {'kind': 'inlay', **info}))
 
     brep_parts = list(brep_parts or ())
     if brep_parts:
@@ -546,7 +581,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None)
              table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
-    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + list(meta.get('warnings') or ())
+    story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
                                                       + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
     if meta.get('notes'):
         story += [Spacer(1, 3 * MM), Paragraph(f"Notes: {meta['notes']}", st['Normal'])]
@@ -563,9 +598,31 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None)
     return path
 
 
-def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None):
+def inlay_table(inlays):
+    """Inlays grouped by material: cells, area and volume (spec sheet and manifest)."""
+    rows = {}
+    for _, m, info in inlays:
+        r = rows.setdefault(info['material'], {'material': info['material'], 'cells': 0, 'area_mm2': 0.0,
+                                               'volume_mm3': 0.0, 'cell_depth_mm': info.get('depth'),
+                                               'wall_mm': info.get('wall')})
+        r['cells'] += 1
+        r['area_mm2'] = round(r['area_mm2'] + float(info.get('area_mm2', 0.0)), 3)
+        r['volume_mm3'] = round(r['volume_mm3'] + float(m.volume), 4)
+    return list(rows.values())
+
+
+def inlay_lines(meta):
+    """Spec-sheet lines for the inlay cells: material, cells, area, depth (the factory fills them after casting)."""
+    return [f"INLAY {r['material'].upper()}: {r['cells']} recessed cell(s), {r['area_mm2']:.1f} mm², "
+            f"{r['cell_depth_mm']} mm deep, walls ≥ {r['wall_mm']} mm; filled after casting and polishing "
+            "(3DM layer Inlays)" for r in meta.get('inlays') or ()]
+
+
+def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=()):
     """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}."""
     meta = dict(meta or {})
+    if inlays:
+        meta['inlays'] = inlay_table(inlays)
     stones = list(stones)
     job_dir = Path(job_dir)
     stem = stem or str(meta.get('design', 'design')).replace(' ', '_')
@@ -588,7 +645,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                   f'<= {printers.STEP_FACES:,} faces, for JewelCAD / CNC wax)')
     previews = render_views(_preview_meshes(metal_mesh, stones, meta), job_dir / 'previews')
     out = {'stl': export_stl(cast, stl), 'stl_light': export_stl(light, stl_light),
-           '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report),
+           '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays),
            'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts),
            'previews': previews}
     for x in extra:  # same scale as the metal STL
@@ -602,6 +659,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'direction': [round(float(v), 4) for v in s.direction],
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting} for s in stones],
+                **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
                           for k, v in out.items()}}
     if meta.get('printer') is not None:  # absent by default, so the default manifest is unchanged

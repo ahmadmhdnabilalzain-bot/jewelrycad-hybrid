@@ -358,6 +358,7 @@ def _enclosed(P, c, r):
 # or cuff's wrist opening is 40-85 (bracelet.py: oval 60.3 x 50.8, round S/M/L 60.3/66.7/69.9; kids' 45).
 # None derives the window from the piece itself: any hole from 10 mm up to the piece's in-plane extent.
 RING_ID_RANGE = (10.0, 30.0)
+MIC_GRID_MAX = 1_000_000  # seed points of the empty-circle search (_mic_2d)
 BANGLE_ID_RANGE = (40.0, 85.0)
 
 
@@ -382,7 +383,10 @@ def _mic_2d(P, start=None, id_range=RING_ID_RANGE):
     r_lo, r_hi = _r_window(P, id_range)
     if start is None:
         lo, hi = P.min(0), P.max(0)
-        gx, gy = np.meshgrid(np.arange(lo[0], hi[0], 0.5), np.arange(lo[1], hi[1], 0.5))
+        # seed grid at 0.5 mm, coarser when the points span more than ~0.5 m: a mis-scaled mesh (CB08 at x962,
+        # 20 m across) made a 27484 x 27168 grid and ran the gate's 52 GB runner out of memory on every attempt
+        step = max(0.5, float(np.sqrt(np.prod(hi - lo + 1e-9) / MIC_GRID_MAX)))
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0], step), np.arange(lo[1], hi[1], step))
         G = np.c_[gx.ravel(), gy.ravel()]
         dist = tree.query(G)[0]
         cands = [G[i] for i in np.argsort(-dist)[:400] if dist[i] > 4.0]
@@ -1294,7 +1298,12 @@ def nominal_scale_id(target_id_mm, widths_deg=(), ref_id_mm=REF_ID_MM, relief_ma
     """The finger-hole ID to scale an AI piece to before the shank is resized to target_id_mm: as close to the
     reference size as the relief allows (<= relief_max_mm). relief_fn (figure_relief_fn of the actual piece) gives
     the relief its sectors would really get; without it, the worst case of the widest rigid sector (sector_relief:
-    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself."""
+    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself.
+    Never above the order: a figure scaled up past it gains hot-spot masses for nothing (CB09 at US 5, scaled to
+    16.57 for a 15.69 order, failed castability flow with 24 feeders where scaled to the order it warns), so an
+    order at or below the reference keeps the whole piece at the order."""
+    if target_id_mm <= ref_id_mm:
+        return float(target_id_mm)
     w = max(widths_deg, default=0.0)
 
     def rel(s):
