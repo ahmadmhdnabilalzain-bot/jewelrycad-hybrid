@@ -294,6 +294,17 @@ notes. Mid-tone statistics (median hue 45–46°, saturation 0.48 in display val
 design: what separates the panther is how much of its area sits in that band (9–13 % against 0.6 % for the
 earring), a broad mustard field instead of a gradient from bright highlights into rich recesses.
 
+A second builder-b session judged round 7 independently and blind. It agreed on 18 of the 20 views, but it scored
+the panther hero metal realism 4 ("mid-tones lean mustard, dark reflections olive") and the top view 3. That
+would make the panther CATALOGUE (C C C A). The two judges see the same cast and disagree only on its grade, so
+the hero is borderline. The conservative record above stands: **round 7 is 4/5**.
+
+**What is left to fix: hue, not saturation.** The smooth flanks' mid-tone hue is 45.5°, while the textured pieces
+that read as rich gold sit at 41–42° (rounds 5–7). The per-channel F0 filter raises saturation, but after the
+Khronos tone mapper it does not move the hue towards orange. Two ways to warm it: meter a hue target next to
+`deepen_sat`, or use a warmer filter colour, e.g. F0 with more copper. Keep the highlight knee, because it is
+what holds sharpness. The top view's 0.125 also needs about 0.004 more edge contrast.
+
 ## How the engine should use it
 
 ```python
