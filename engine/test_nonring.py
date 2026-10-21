@@ -194,7 +194,8 @@ import understand as U  # noqa: E402
 import job  # noqa: E402
 
 sys.modules.update({'preprocess': fake('preprocess', preprocess=preprocess),
-                    'photo_gate': fake('photo_gate', check_many=check_many), 'render': None})
+                    'photo_gate': fake('photo_gate', check_many=check_many), 'render': None,
+                    'lighten': None})  # weight versions are engine/test_lighten.py's (a 65 mm cuff takes ~15 min)
 reader = U.RecordedProvider({k: {'spec': v} for k, v in READINGS.items()})
 
 
@@ -232,7 +233,6 @@ with tempfile.TemporaryDirectory() as tmp:
             assert steps['findings']['report']['pair'] in ('mirror', 'copy')
         if key == 'T1':
             assert steps['findings']['report']['links'] == 28
-        sheet = ' '.join(p.read_text(errors='ignore') for p in d.glob('*.json'))
         print(key, r['status'], [(x['step'], x['status'], x['verdict']) for x in r['steps']][5:])
 
 print('test_nonring: all checks passed')

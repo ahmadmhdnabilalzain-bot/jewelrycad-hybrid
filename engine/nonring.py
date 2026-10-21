@@ -38,8 +38,6 @@ from scipy import ndimage as ndi
 CELLS = 250                 # analysis grid: the scene's largest extent in voxels
 STRIP_SPAN = 0.5            # a chain is gone once the largest thick body spans < half the scene
 PAIR_RATIO = 0.4            # a second body ≥ 0.4 × the largest is the other earring of the pair
-WIRE_SHRINK = 0.85          # an ear wire is gone once the earring's height drops ≥ 15 % ...
-WIRE_KEEP = 0.6             # ... while ≥ 60 % of its voxels stay (the wire is thin, the drop is not)
 MAX_OPEN = 12               # largest opening radius tried (voxels)
 KEEP_FRAC = 0.05            # bodies below 5 % of the largest are debris
 BOX_MARGIN = 2              # voxels around the part's box when the raw triangles are cropped
@@ -162,20 +160,32 @@ def _second(mask):
     return lab == np.argsort(lab_sizes)[::-1][1] + 1
 
 
-def strip_wire(occ, up=1, kmax=6):
-    """Strip a bought ear wire (hook, lever-back, post) from one earring: the smallest opening that lowers the
-    earring's height (axis `up`) by ≥ 1 − WIRE_SHRINK while keeping ≥ WIRE_KEEP of its voxels."""
-    edt = ndi.distance_transform_edt(occ)
-    h0, n0 = _span(occ)[up], occ.sum()
-    for k in range(1, kmax + 1):
-        core, sizes, _ = _largest(edt > k)
-        if not sizes:
-            break
-        out = _restore(core, occ, k)
-        if _span(out)[up] <= WIRE_SHRINK * h0 and out.sum() >= WIRE_KEEP * n0:
-            return out, {'stripped': True, 'open_vox': k, 'height_frac': round(float(_span(out)[up] / h0), 3),
-                         'kept_frac': round(float(out.sum() / n0), 3)}
-    return occ, {'stripped': False}
+WIRE_SLICE = 0.3            # a slice with < 30 % of the earring's fullest slice is wire (H7's hook arc peaks at 26 %)
+
+
+def strip_wire(occ, up=1):
+    """Strip a bought ear wire (hook, lever-back) from one earring: the run of slices from the top down that hold
+    less than WIRE_SLICE of the fullest slice is the wire; the earring starts at the first full slice. By position,
+    not by gauge: H7's hook is as thin as its own filigree, and a morphological opening took CB17's tassels (the
+    design) instead of its post."""
+    other = tuple(a for a in range(3) if a != up)
+    area = occ.sum(axis=other)
+    ys = np.nonzero(area)[0]
+    full = area.max()
+    top = ys[-1]
+    y = top
+    while y > ys[0] and area[y] < WIRE_SLICE * full:
+        y -= 1
+    h0 = top - ys[0] + 1
+    if top - y < 0.15 * h0:  # no wire worth the name above the drop
+        return occ, {'stripped': False}
+    out = occ.copy()
+    sl = [slice(None)] * 3
+    sl[up] = slice(y + 2, None)  # keep 1 slice of stub: the eye is cast there
+    out[tuple(sl)] = False
+    out, _, _ = _largest(out)
+    return out, {'stripped': True, 'height_frac': round(float(_span(out)[up] / h0), 3),
+                 'kept_frac': round(float(out.sum() / occ.sum()), 3)}
 
 
 # ---------------------------------------------------------------- size and frame
@@ -272,7 +282,7 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     if cat == 'earring':
         mask, rep['pair'] = one_of_pair(mask)
         if finding_types(spec) & set(BOUGHT_WIRE):
-            mask, rep['ear_wire'] = strip_wire(mask)
+            mask, rep['ear_wire'] = strip_wire(mask)  # a post behind the top stays: short, and not above the drop
     elif has_chain(spec):
         mask, rep['chain'] = strip_thin(mask)
     if not mask.any():
