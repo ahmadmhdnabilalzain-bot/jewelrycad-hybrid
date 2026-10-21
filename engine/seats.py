@@ -37,6 +37,8 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
+from detail_metrics import DELIVER_FACES
+
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
 TESS_ANG = 0.05  # rad
 # Pavé seat cutters and bead pins are placed 50–150× per field. At TESS_ANG every copy is a ~126-gon,
@@ -45,7 +47,7 @@ TESS_ANG = 0.05  # rad
 # (analysis/SEATS_RESULTS.md).
 MELEE_TESS = (0.005, 0.3)
 SHELL_TOL = 0.005  # mm chord tolerance of a cylindrical pavé shell (plate and clearance slab)
-MAX_FACES = 500_000  # face budget of a set metal mesh (PLAN step 6: decimate to ≤ 500k)
+MAX_FACES = DELIVER_FACES  # face budget of a set metal mesh: a deliverable, never decimated below the designer scale (#57)
 
 # --- Measured rules -------------------------------------------------------------------------------
 

@@ -88,6 +88,7 @@ import manifold3d as m3d  # noqa: E402
 import bracelet as B  # noqa: E402
 import findings as F  # noqa: E402
 import seats as S  # noqa: E402
+from detail_metrics import DELIVER_FACES  # noqa: E402
 from export import Stone, _outline  # noqa: E402
 
 CL = F.MIN_CLEARANCE  # 0.3: interlocked parts cast in place (CONVENTIONS §5)
@@ -899,7 +900,7 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
 # --- 9. Pavé on the sculpted part (engine/surface_pave.py, #95) ---------------------------------------------
 
 SLIVER_MM = 1e-3  # boolean slivers below this are collapsed (manifold3d simplify keeps the topology)
-PAVED_FACES = 400_000  # face budget of the paved part (a pair stays under export's 1 M cap)
+PAVED_FACES = DELIVER_FACES // 2  # face budget of the paved part, a deliverable (ledger #57); a pair stays in budget
 PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebuilt (the bumps are cleared anyway)
 
 

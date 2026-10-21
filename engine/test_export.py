@@ -111,7 +111,10 @@ with tempfile.TemporaryDirectory() as d:
     stl = Path(out['stl'])
     assert stl.name == 'bar_ring_US7_18Y_v1_mm.stl' and stl.read_bytes()[:5] != b'solid'  # binary
     assert abs(trimesh.load(stl).volume - ring.volume) < 1e-3 * ring.volume  # scale 1.000
-    assert Path(out['stl_light']).name == 'bar_ring_US7_18Y_v1_light_mm.stl'
+    # ledger #57: no reduced copy among the deliverables, and the manifest carries the detail numbers
+    assert 'stl_light' not in out and not list(Path(d).glob('*light*'))
+    dm = json.loads(Path(out['manifest']).read_text())['detail']
+    assert dm['faces'] == len(ring.faces) and 'printer_ready' in dm and 'designer_floor' in dm, dm
     f = rhino3dm.File3dm.Read(str(out['3dm']))
     metal = next(o for o in f.Objects if o.Attributes.Name == 'metal gold_18k_yellow')
     ut = {k: metal.Attributes.GetUserString(k) for k in ('weight_g_gold_22k_yellow', 'weight_g_gold_21k_yellow',
@@ -131,7 +134,7 @@ with tempfile.TemporaryDirectory() as d:
     assert man['scale_applied'] == 1.02 and 'scale 1.020' in man['spec_notes'][0]
     assert abs(man['metal']['volume_mm3'] - ring.volume) < 1e-3 * ring.volume  # weights stay true size
 
-# light STL: <= 100k faces for upload forms
+# light_mesh: an internal analysis copy (never delivered), <= 100k faces
 big = trimesh.creation.icosphere(subdivisions=7, radius=8)  # 327,680 faces
 lite = light_mesh(big)
 assert len(big.faces) > 300_000 and len(lite.faces) <= 100_000 and abs(lite.volume / big.volume - 1) < 0.01

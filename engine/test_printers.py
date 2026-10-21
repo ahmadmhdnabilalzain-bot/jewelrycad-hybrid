@@ -44,13 +44,13 @@ assert P.pixel_check(0.25, 'formlabs_form3')['ok']  # 250 µm filigree vs 2 x 85
 assert not P.pixel_check(0.16, 'formlabs_form3')['ok']
 print('pixel check ok')
 
-# 3. light STL: <= 100k faces and still watertight, from a 327k-face closed mesh
+# 3. light_mesh (an analysis copy, never delivered): <= 100k faces and still watertight, from a 327k-face mesh
 big = trimesh.creation.icosphere(subdivisions=7, radius=10.0)
 assert len(big.faces) > 300_000
 light = light_mesh(big)
 assert len(light.faces) <= 100_000 and light.is_watertight, (len(light.faces), light.is_watertight)
 assert abs(light.volume / big.volume - 1) < 0.01
-print(f'light STL ok: {len(big.faces):,} -> {len(light.faces):,} faces, watertight')
+print(f'light analysis copy ok: {len(big.faces):,} -> {len(light.faces):,} faces, watertight')
 
 # 4. mesh -> STEP / IGES: a closed, valid solid with the mesh volume
 from OCP.BRepCheck import BRepCheck_Analyzer
@@ -78,11 +78,11 @@ with tempfile.TemporaryDirectory() as d:
     b = deliver(d / 'asiga', band, stones, {**base, 'printer': 'asiga_pro4k', 'min_feature_mm': 0.05,
                                              'extra_formats': ['step', 'iges']})
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
-    assert sha(a['stl']) == sha(b['stl']) and sha(a['stl_light']) == sha(b['stl_light'])
+    assert sha(a['stl']) == sha(b['stl']) and 'stl_light' not in a and 'stl_light' not in b
     ma = json.loads(Path(a['manifest']).read_text())
     mb = json.loads(Path(b['manifest']).read_text())
     assert 'printer' not in ma and 'step' not in a and 'iges' not in a and set(ma['files']) == {
-        'stl', 'stl_light', '3dm', 'pdf', 'previews'}, ma['files']
+        'stl', '3dm', 'pdf', 'previews'}, ma['files']
     pc = mb['printer']['pixel_check']
     assert mb['printer']['profile'] == 'asiga_pro4k' and not pc['ok'] and pc['feature_mm'] == 0.05, mb['printer']
     assert mb['printer']['over_upload_limit'] is False and mb['files']['step'].endswith('_mm.step')
