@@ -11,7 +11,34 @@
    9.24,
    23.44
   ],
-  "ring": true
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.2,
+    "p1_after": 0.204,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -1e-05
+  }
  },
  "reading": "understanding",
  "spec": {
@@ -45,8 +72,8 @@
   "grams_18k": 12.66,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.2,
-  "ring_id_mm": 17.3
+  "wall_p1_mm": 0.204,
+  "ring_id_mm": 17.3028
  },
  "texture": {
   "verdict": "pass",
@@ -111,5 +138,5 @@
   "scrollband_low_hero.jpg",
   "scrollband_low_hero_zoom.jpg"
  ],
- "seconds": 440.7
+ "seconds": 1004.7
 }

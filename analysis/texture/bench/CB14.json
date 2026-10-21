@@ -11,7 +11,34 @@
    20.82,
    26.05
   ],
-  "ring": true
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 1.623,
+    "p1_after": 1.661,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.0
+  }
  },
  "reading": "bench",
  "spec": {
@@ -39,84 +66,21 @@
  "plan": [],
  "before": {
   "solid": true,
-  "faces": 499986,
+  "faces": 1999944,
   "volume_mm3": 3358.3,
   "grams_18k": 52.05,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 1.623,
-  "ring_id_mm": 17.3
+  "wall_p1_mm": 1.661,
+  "ring_id_mm": 17.2917
  },
  "texture": {
   "verdict": "pass",
-  "layers": [
-   {
-    "kind": "motif",
-    "technique": "engraving.relief_cast",
-    "build": "modelled",
-    "plate_under_strokes_p10_mm": 2.01,
-    "mode": "intaglio",
-    "depth_mm": 0.25,
-    "scroll": {
-     "web_min_mm": -0.179,
-     "curl_r_mm": 0.836,
-     "leaves": false
-    }
-   }
-  ],
-  "notes": [],
-  "plate_p5_mm": 1.976,
-  "face": {
-   "c": [
-    -0.1308,
-    0.0444,
-    13.9503
-   ],
-   "n": [
-    -0.0282,
-    -0.0019,
-    0.9996
-   ],
-   "e1": [
-    0.0,
-    -1.0,
-    -0.0019
-   ],
-   "coef": [
-    -0.77485,
-    0.00419,
-    -0.00859,
-    0.00789,
-    -9e-05,
-    0.00666
-   ],
-   "lo": [
-    -10.603,
-    -10.577
-   ],
-   "hi": [
-    10.195,
-    10.375
-   ],
-   "residual_mm": 0.073
-  },
-  "flattened": true,
-  "watertight": true
+  "layers": [],
+  "note": "signet: the engraving is photo-traced (surface_detail), not planned here"
  },
- "texture_seconds": 7.4,
- "changed": true,
- "after": {
-  "solid": true,
-  "faces": 377846,
-  "volume_mm3": 3536.94,
-  "grams_18k": 54.82,
-  "castability": "fail",
-  "castability_failing": [
-   "print"
-  ],
-  "wall_p1_mm": 1.766,
-  "ring_id_mm": 17.3005
- },
+ "texture_seconds": 3.8,
+ "changed": false,
  "renders": {
   "before": [
    {
@@ -173,5 +137,5 @@
   "CB14_low_hero.jpg",
   "CB14_low_hero_zoom.jpg"
  ],
- "seconds": 452.9
+ "seconds": 906.5
 }

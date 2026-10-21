@@ -11,7 +11,34 @@
    8.11,
    22.96
   ],
-  "ring": true
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.342,
+    "p1_after": 0.347,
+    "checks_before": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -1e-05
+  }
  },
  "reading": "bench",
  "spec": {
@@ -44,8 +71,8 @@
   "grams_18k": 3.53,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.342,
-  "ring_id_mm": 17.2999
+  "wall_p1_mm": 0.347,
+  "ring_id_mm": 17.3174
  },
  "texture": {
   "verdict": "pass",
@@ -110,5 +137,5 @@
   "CB20_low_hero.jpg",
   "CB20_low_hero_zoom.jpg"
  ],
- "seconds": 304.7
+ "seconds": 590.1
 }

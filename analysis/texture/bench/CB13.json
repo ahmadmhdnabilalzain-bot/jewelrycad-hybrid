@@ -11,7 +11,34 @@
    17.07,
    23.09
   ],
-  "ring": true
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.472,
+    "p1_after": 0.531,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": 0.0
+  }
  },
  "reading": "bench",
  "spec": {
@@ -41,13 +68,13 @@
  "plan": [],
  "before": {
   "solid": true,
-  "faces": 499984,
+  "faces": 1999936,
   "volume_mm3": 1243.47,
   "grams_18k": 19.27,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.472,
-  "ring_id_mm": 17.2998
+  "wall_p1_mm": 0.531,
+  "ring_id_mm": 17.3179
  },
  "texture": {
   "verdict": "pass",
@@ -56,61 +83,66 @@
     "kind": "groove",
     "technique": "enamel.champleve",
     "build": "modelled",
-    "plate_under_strokes_p10_mm": 3.006,
+    "plate_under_strokes_p10_mm": 2.988,
     "mode": "intaglio",
     "depth_mm": 0.4
    }
   ],
   "notes": [],
-  "plate_p5_mm": 2.112,
+  "plate_p5_mm": 2.195,
   "face": {
    "c": [
-    -0.1039,
-    0.27,
-    11.7179
+    -0.113,
+    0.2655,
+    11.7162
    ],
    "n": [
-    -0.0163,
-    -0.0121,
+    -0.0156,
+    -0.0101,
     0.9998
    ],
    "e1": [
     0.0,
     -0.9999,
-    -0.0121
+    -0.0101
    ],
    "coef": [
-    0.44958,
-    0.00934,
-    -0.00544,
+    0.4524,
+    0.00724,
+    -0.00439,
     -0.00822,
-    0.00058,
-    -0.01246
+    0.00065,
+    -0.01251
    ],
    "lo": [
-    -8.489,
-    -9.277
+    -8.526,
+    -9.285
    ],
    "hi": [
-    8.293,
-    9.277
+    8.267,
+    9.282
    ],
    "residual_mm": 0.169
   },
   "flattened": false,
-  "watertight": true
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "failing_after": []
+  }
  },
- "texture_seconds": 13.1,
+ "texture_seconds": 45.2,
  "changed": true,
  "after": {
   "solid": true,
-  "faces": 429658,
-  "volume_mm3": 1238.51,
+  "faces": 371194,
+  "volume_mm3": 1238.44,
   "grams_18k": 19.2,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.475,
-  "ring_id_mm": 17.2997
+  "wall_p1_mm": 0.519,
+  "ring_id_mm": 17.3175
  },
  "renders": {
   "before": [
@@ -168,5 +200,5 @@
   "CB13_low_hero.jpg",
   "CB13_low_hero_zoom.jpg"
  ],
- "seconds": 489.6
+ "seconds": 891.2
 }

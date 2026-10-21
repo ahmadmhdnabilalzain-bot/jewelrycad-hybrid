@@ -11,7 +11,34 @@
    21.97,
    8.24
   ],
-  "ring": false
+  "ring": false,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.395,
+    "p1_after": 0.382,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": 0.0
+  }
  },
  "reading": "bench",
  "spec": {
@@ -52,12 +79,12 @@
  ],
  "before": {
   "solid": true,
-  "faces": 499964,
+  "faces": 1999856,
   "volume_mm3": 537.79,
   "grams_18k": 8.34,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.395
+  "wall_p1_mm": 0.382
  },
  "texture": {
   "verdict": "pass",
@@ -65,12 +92,12 @@
    {
     "kind": "satin",
     "build": "finish",
-    "region": "outer",
-    "faces": 205805
+    "region": "head",
+    "faces": 350259
    },
    {
     "kind": "fur",
-    "region": "outer",
+    "region": "head",
     "build": "modelled",
     "gauges": {
      "pitch": 0.65,
@@ -80,7 +107,7 @@
      "angle_deg": 90.0
     },
     "pitch_used_mm": 0.6488,
-    "vertices": 972370,
+    "vertices": 410318,
     "source": "chased fur 0.15\u20130.3 deep (bench CB04 reading); stroke 0.25 / web 0.35 floors",
     "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide"
    }
@@ -94,68 +121,72 @@
   ],
   "clean": {
    "applied": true,
-   "iterations": 71,
-   "vertices": 13450,
-   "max_move_mm": 0.155,
-   "volume_change": 2e-05
+   "iterations": 300,
+   "vertices": 2261,
+   "max_move_mm": 0.069,
+   "volume_change": 0.0
   },
   "refine": {
    "max_edge_mm": 0.032,
    "length_used_mm": 0.032499999999999994,
    "faces": [
-    499964,
-    2921616
+    1999856,
+    2679708
    ]
   },
   "wall": {
    "floor_mm": [
-    0.8,
-    1.0
+    0.8
    ],
-   "capped_vertices": 110655,
-   "capped_share": 0.2713
+   "capped_vertices": 58818,
+   "capped_share": 0.3195
   },
   "depth_mm": {
-   "p50": 0.021,
+   "p50": 0.013,
    "max": 0.2
   },
   "watertight": true,
-  "seconds": 42.8
+  "seconds": 44.4,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "failing_after": []
+  }
  },
- "texture_seconds": 44.5,
+ "texture_seconds": 71.8,
  "changed": true,
  "after": {
   "solid": true,
-  "faces": 2921616,
-  "volume_mm3": 532.34,
-  "grams_18k": 8.25,
+  "faces": 2679708,
+  "volume_mm3": 535.82,
+  "grams_18k": 8.31,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.317
+  "wall_p1_mm": 0.366
  },
  "measured": {
-  "vertices": 239522,
+  "vertices": 96701,
   "cut_share": 1.0,
   "depth_mm": {
-   "p50": 0.062,
+   "p50": 0.059,
    "p95": 0.175,
    "max": 0.2
   },
   "raised_mm": 0.0,
   "raster": {
-   "area_mm2": 6.097,
-   "components": 187,
+   "area_mm2": 0.756,
+   "components": 30,
    "stroke_width_mm": {
     "p5": 0.06,
-    "p50": 0.077
+    "p50": 0.1
    },
-   "thin_fraction_below_0.25": 0.8323,
-   "web_area_below_0.35_mm2": 1.967,
+   "thin_fraction_below_0.25": 1.0,
+   "web_area_below_0.35_mm2": 0.042,
    "window_mm": [
     -4.0,
     4.0,
-    -3.89,
-    3.82
+    -1.05,
+    3.32
    ]
   }
  },
@@ -215,5 +246,5 @@
   "CB04_low_hero.jpg",
   "CB04_low_hero_zoom.jpg"
  ],
- "seconds": 405.2
+ "seconds": 741.6
 }

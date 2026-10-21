@@ -11,7 +11,34 @@
    19.09,
    28.7
   ],
-  "ring": true
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.661,
+    "p1_after": 0.69,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": 0.0
+  }
  },
  "reading": "bench",
  "spec": {
@@ -41,13 +68,13 @@
  "plan": [],
  "before": {
   "solid": true,
-  "faces": 499980,
+  "faces": 1999920,
   "volume_mm3": 986.69,
   "grams_18k": 15.29,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.661,
-  "ring_id_mm": 17.3002
+  "wall_p1_mm": 0.69,
+  "ring_id_mm": 17.3305
  },
  "texture": {
   "verdict": "pass",
@@ -112,5 +139,5 @@
   "CB03_low_hero.jpg",
   "CB03_low_hero_zoom.jpg"
  ],
- "seconds": 449.4
+ "seconds": 900.8
 }

@@ -11,7 +11,34 @@
    14.12,
    21.99
   ],
-  "ring": false
+  "ring": false,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "pass",
+    "after": "pass",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.346,
+    "p1_after": 0.329,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "pass",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "pass",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.00052
+  }
  },
  "reading": "bench",
  "spec": {
@@ -48,11 +75,11 @@
  "before": {
   "solid": true,
   "faces": 499986,
-  "volume_mm3": 40.85,
+  "volume_mm3": 40.83,
   "grams_18k": 0.63,
   "castability": "pass",
   "castability_failing": [],
-  "wall_p1_mm": 0.346
+  "wall_p1_mm": 0.329
  },
  "texture": {
   "verdict": "pass",
@@ -61,7 +88,7 @@
     "kind": "satin",
     "build": "finish",
     "region": "outer",
-    "faces": 98279
+    "faces": 99030
    },
    {
     "kind": "rigato",
@@ -74,7 +101,7 @@
      "angle_deg": 90.0
     },
     "pitch_used_mm": 0.6014,
-    "vertices": 1373963,
+    "vertices": 1485349,
     "source": "Buccellati rigato: one set of parallel graver lines; stroke 0.25 / web 0.35 floors",
     "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide"
    }
@@ -87,54 +114,72 @@
    "satin"
   ],
   "clean": {
-   "applied": true,
-   "iterations": 134,
-   "vertices": 249807,
-   "max_move_mm": 0.157,
-   "volume_change": 0.06521
+   "applied": false,
+   "why": "the clean moved the volume +0.0668"
   },
   "refine": {
    "max_edge_mm": 0.03,
    "length_used_mm": 0.03,
    "faces": [
     499986,
-    2748298
+    2971070
    ]
   },
   "wall": {
    "floor_mm": [
-    0.8
+    0.6
    ],
-   "capped_vertices": 567343,
-   "capped_share": 0.9971
+   "capped_vertices": 607455,
+   "capped_share": 0.988
   },
   "depth_mm": {
    "p50": 0.0,
    "max": 0.12
   },
   "watertight": true,
-  "seconds": 41.1
+  "seconds": 37.3,
+  "castability": {
+   "before": "pass",
+   "after": "pass",
+   "failing_after": []
+  }
  },
- "texture_seconds": 42.9,
+ "texture_seconds": 65.9,
  "changed": true,
  "after": {
   "solid": true,
-  "faces": 2748298,
-  "volume_mm3": 43.49,
-  "grams_18k": 0.67,
+  "faces": 2971070,
+  "volume_mm3": 40.7,
+  "grams_18k": 0.63,
   "castability": "pass",
   "castability_failing": [],
-  "wall_p1_mm": 0.351
+  "wall_p1_mm": 0.324
  },
  "measured": {
-  "vertices": 1894,
+  "vertices": 11397,
   "cut_share": 1.0,
   "depth_mm": {
-   "p50": 0.059,
-   "p95": 0.108,
+   "p50": 0.041,
+   "p95": 0.103,
    "max": 0.12
   },
-  "raised_mm": 0.0
+  "raised_mm": 0.0,
+  "raster": {
+   "area_mm2": 1.703,
+   "components": 48,
+   "stroke_width_mm": {
+    "p5": 0.06,
+    "p50": 0.077
+   },
+   "thin_fraction_below_0.25": 1.0,
+   "web_area_below_0.35_mm2": 0.273,
+   "window_mm": [
+    -4.01,
+    3.99,
+    -1.76,
+    1.33
+   ]
+  }
  },
  "renders": {
   "before": [
@@ -192,5 +237,5 @@
   "CB18_low_hero.jpg",
   "CB18_low_hero_zoom.jpg"
  ],
- "seconds": 541.4
+ "seconds": 464.6
 }

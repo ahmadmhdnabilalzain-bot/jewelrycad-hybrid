@@ -11,7 +11,13 @@
    13.19,
    26.5
   ],
-  "ring": true
+  "ring": true,
+  "finish": {
+   "applied": false,
+   "why": "print pass \u2192 fail",
+   "castability": null,
+   "volume_change": null
+  }
  },
  "reading": "bench",
  "spec": {
@@ -114,5 +120,5 @@
   "CB02_low_hero.jpg",
   "CB02_low_hero_zoom.jpg"
  ],
- "seconds": 393.8
+ "seconds": 1100.9
 }
