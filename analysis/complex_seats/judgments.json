@@ -1,0 +1,101 @@
+{
+ "note": "Recorded vision-judge scores (engine/judge.py RUBRIC v3) of the SEATED complex-bench pieces: the reference photo (the exact Tripo upload) beside the Blender renders (engine/render.py render_job, preset preview) of the seated metal with its gems (analysis/complex_seats/judge_sheet.py). Judge: this Claude session (ledger #35), agent gap-seats-complex. The sculpt is Tripo's and unchanged by the seats, so silhouette, motif, proportions and details are scored as in analysis/bench_complex/judgments.json unless the renders show otherwise; stone_layout is re-scored on the seats. Not blind: the judge built the seats (disclosed in analysis/COMPLEX_SEATS.md).",
+ "judgments": {
+  "CB03": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "signature_elements": [
+    "pyramid spikes on a bombé",
+    "pavé face",
+    "sapphire eyes"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "Pyramid-spiked bombé, bypass shank and the small face match; the face now carries seated pavé (24 seats as the photo reads) with the two eyes and the nose stone placed; the face is softer than the photo.",
+   "judge": "claude-session (gap-seats-complex)"
+  },
+  "CB05": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 4,
+   "signature": 2,
+   "signature_elements": [
+    "tiger head and body-as-shank",
+    "enamel stripes",
+    "cabochon in a diamond halo"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "partial",
+   "reason": "The halo now reads as a ring of seated stones round the cabochon dome (11 of the photo's ~12) and one eye is seated; the head is still Tripo's rosette-like misreading from the side view and the enamel stripes are raised relief.",
+   "judge": "claude-session (gap-seats-complex)"
+  },
+  "CB01": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "signature_elements": [
+    "pavé panther head",
+    "bypass body",
+    "emerald eyes, onyx nose",
+    "polished terminal"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "partial",
+   "reason": "The head and neck now carry seated pavé with beads (116 seats against ~140 read; a few gaps on the neck where thin-plate seats were left out) and the marquise eyes and the nose are placed; the bypass and polished terminal match; the head is still softer than the photo.",
+   "judge": "claude-session (gap-seats-complex)"
+  },
+  "CB21": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 4,
+   "signature": 3,
+   "signature_elements": [
+    "panther head terminal",
+    "pavé head and tail ends",
+    "polished open cuff band"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "match",
+   "reason": "Open cuff with seated pavé on the head end and the tail end and a polished band between, as in the photo (about 200 seats as read); the head itself carries fewer stones and is smaller and softer than the photo's.",
+   "judge": "claude-session (gap-seats-complex)"
+  },
+  "CB17": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 1,
+   "details": 1,
+   "legibility": 4,
+   "signature": 1,
+   "signature_elements": [
+    "pavé panther heads",
+    "articulated tassels with onyx and red inlays",
+    "pavé pear drops"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "different",
+   "reason": "Tripo's fused, splayed pair is unchanged (#68); the heads and several drops now carry seated pavé (125 seats against ~120 read) but the tassel links stay bare metal and the inlays are lost, so the stone pattern is only partly the photo's.",
+   "judge": "claude-session (gap-seats-complex)"
+  }
+ }
+}

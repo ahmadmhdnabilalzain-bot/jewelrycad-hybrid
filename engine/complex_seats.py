@@ -615,6 +615,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         sts = row.pop("_settings", [])
         if row["role"] and sts and sts[0].kind == "surface_pave":
             ms = [measure(measured_on, s) for s in sts]
+            row["count"] = int(sum(m["stones"] for m in ms))  # after the guards and the thin-seat drops
             row["measured"] = {"fields": ms, "ok": all(m["ok"] for m in ms),
                                "problems": [p for m in ms for p in m["problems"]]}
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])

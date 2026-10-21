@@ -28,6 +28,8 @@ def compact(r):
     rows = []
     for x in r.get('rows', []):
         m = x.get('measured') or {}
+        if m.get('fields'):  # the stones actually seated (after the guards and the thin-seat drops)
+            x = dict(x, count=int(sum(f['stones'] for f in m['fields'])))
         rows.append({k: x.get(k) for k in ('role', 'shape', 'count', 'count_read', 'size_mm', 'setting', 'cast_in_place',
                                             'seat', 'count_fit')}
                     | ({'measured': {'ok': m.get('ok'), 'problems': m.get('problems'),
