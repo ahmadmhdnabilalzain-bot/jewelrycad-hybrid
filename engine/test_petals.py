@@ -9,6 +9,15 @@ the upper ring turned half a petal. Each rule is measured back:
 3. The flower is one body (every blade runs into the hub), and the upper ring's blades sit between
    the lower ring's (half-petal phase) in the top view.
 4. A blade too narrow for its rim is refused.
+5. Field regions (issue #190): a blade's field is its skin top inside the rim, and a lower blade's field
+   leaves out what an upper blade covers in the top view.
+6. Pavé per blade: every blade of a lotus ring carries stones; each seat sits inside its field (the rim's
+   inner edge less half a stone), on the blade's normal, at ≥ the pavé pitch from its neighbours, clear of
+   the centre's keep-out; the set flower is one body.
+7. Centre: a prong-set round brilliant and n bezels on the hub, the bezels' base clear of the centre's
+   prongs by CENTRE['prong_clear'].
+8. fit_flower recovers a tilted, off-centre flower's axis, base and tip radius from surface samples with
+   a band and a leaf in them.
 """
 
 import sys
@@ -17,8 +26,13 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import math  # noqa: E402
+
+import trimesh  # noqa: E402
+
 import petals as P  # noqa: E402
 import seats  # noqa: E402
+import surface_pave as sp  # noqa: E402
 
 
 def main():
@@ -28,7 +42,13 @@ def main():
     tm = seats.manifold_to_trimesh(blade)
     assert tm.is_watertight and len(blade.decompose()) == 1
     lo, hi = tm.bounds
-    assert abs((hi[0] - lo[0]) - L_) < 0.02 and abs((hi[1] - lo[1]) - W_) < 0.05, (lo, hi)
+    # the rounded points (TIP_R) shorten the lens by a little at each end; the width is the asked one
+    assert L_ - 1.0 < (hi[0] - lo[0]) <= L_ + 0.02 and abs((hi[1] - lo[1]) - W_) < 0.05, (lo, hi)
+    # no point thinner than the rounding: the outline 0.15 inside each end is ≥ 2·TIP_R·0.8 wide
+    v = np.asarray(tm.vertices)
+    for end in (lo[0] + 0.15, hi[0] - 0.15):
+        near = v[np.abs(v[:, 0] - end) < 0.05]
+        assert np.ptp(near[:, 1]) > 0.35, (end, np.ptp(near[:, 1]))
     assert abs(hi[2] - (P.SKIN + P.RIM["proud"])) < 1e-6 and abs(lo[2]) < 1e-6, (lo, hi)
     ol = P.outline(L_, W_)
     area = 0.5 * abs(np.dot(ol[:, 0], np.roll(ol[:, 1], -1)) - np.dot(ol[:, 1], np.roll(ol[:, 0], -1)))
@@ -69,7 +89,87 @@ def main():
         raise AssertionError("a 1.2 wide blade with a 0.5 rim was accepted")
     except ValueError:
         pass
-    print("test_petals OK", {"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
+    # 5. field regions: the lower blade's field stops where an upper blade covers it
+    lotus = [P.Ring(5, 7.8, 3.6, tilt_deg=10, phase_deg=36, rim_w=0.3), P.Ring(5, 7.4, 3.5, tilt_deg=12, rim_w=0.3)]
+    lay = P.centre_layout(2.3, 1.3)
+    hub2 = lay["hub_r"]
+    fman, frep = P.flower(lotus, hub_r=hub2, flush=True)
+    ftm = seats.manifold_to_trimesh(fman)
+    pts = np.asarray(ftm.sample(200_000, return_index=False))
+    n_field = {}
+    for i in (0, 1):
+        f = P.field_predicate(lotus, i, 0, hub2, 1.0)(pts)
+        q = P._local(P.blade_matrix(lotus[i], 0), pts[f])
+        assert len(q) > 100, (i, len(q))
+        hw = P.half_width(lotus[i], q[:, 0])
+        assert (np.abs(q[:, 1]) <= hw - lotus[i].rim_w + 1e-6).all() and (q[:, 0] > 0).all()
+        assert (np.abs(q[:, 2] - P.field_top(lotus[i], q[:, 0], q[:, 1])) < P.FIELD["band"]).all()
+        n_field[i] = int(f.sum())
+    assert not P.covered(lotus, 0, pts[P.field_predicate(lotus, 0, 0, hub2, 1.0)(pts)], 0.5 + P.FIELD["cover_margin"]).any()
+    assert n_field[0] < n_field[1], n_field  # the back petal shows only its outer half
+
+    # 6. pavé per blade on one lotus ring (the second ring is covered by the same code path; one keeps CI short)
+    one = [P.Ring(5, 7.4, 3.5, tilt_deg=12, rim_w=0.3)]
+    oman, orep = P.flower(one, hub_r=hub2, flush=True)
+    ko = P.centre_keep_out(lay, 5, 36.0)
+    D = 1.0
+    sts, rows = P.pave_blades(seats.manifold_to_trimesh(oman), one, hub2, D, keep_out=ko)
+    assert len(rows) == 5 and all(r["stones"] >= 5 for r in rows), rows
+    for k, st in enumerate(sts):
+        M = P.blade_matrix(one[0], k)
+        sizes = np.asarray(st.meta["sizes"])
+        o = np.array([f[:3, 3] for f in st.meta["seat_frames"]])
+        z = np.array([f[:3, 2] for f in st.meta["seat_frames"]])
+        q = P._local(M, o)
+        assert (np.abs(q[:, 1]) <= P.half_width(one[0], q[:, 0]) - one[0].rim_w - sizes / 2 + 0.05).all(), k
+        assert (z @ M[:3, 2] > math.cos(math.radians(30))).all(), k
+        d = np.linalg.norm(o[:, None] - o[None], axis=2) + np.eye(len(o)) * 9
+        assert (d >= (sizes[:, None] + sizes[None]) / 2 + 0.05 - 0.02).all(), k
+        for cx, cy, r in ko:
+            assert (np.hypot(o[:, 0] - cx, o[:, 1] - cy) > r + sizes / 2 - 1e-6).all(), k
+
+    # 7. the centre on the hub's top: a claw-set round brilliant and five bezels
+    top = np.eye(4)
+    top[2, 3] = orep["hub_top"]
+    cs, crep = P.centre_settings(top, 2.3, 1.3, 5, 36.0)
+    assert len(cs) == 6 and cs[0].kind == "prong" and all(c.kind == "collet" for c in cs[1:]), [c.kind for c in cs]
+    bz = np.array([f for f in crep["bezel_frames"]])[:, :3, 3]
+    assert np.allclose(np.hypot(bz[:, 0], bz[:, 1]), crep["bezel_ring_r"])
+    assert crep["bezel_ring_r"] - crep["bezel_od"] / 2 - crep["head_r"] >= P.CENTRE["prong_clear"] - 1e-9, crep
+    sunk = P.centre_settings(top, 2.3, 1.3, 5, 36.0, bezel_sink=1.0)[1]
+    assert np.allclose(np.array(sunk["bezel_frames"])[:, 2, 3], orep["hub_top"] - 1.0), sunk["bezel_frames"]
+    set_man, chips = sp.apply(oman, sts + cs)
+    assert len([b for b in set_man.decompose() if b.volume() > 1e-3]) == 1, chips
+    n_stones = sum(len(s.stones) for s in sts + cs)
+    assert n_stones == sum(r["stones"] for r in rows) + 6, n_stones
+
+    # 8. fit_flower: a flower tilted 15° and shifted, on a band, with a leaf hanging below it
+    ring_r, band_outer = 8.5, 10.0
+    band = trimesh.creation.annulus(ring_r, band_outer, height=3.0)  # bore axis z
+    T = np.eye(4)
+    a = math.radians(15)
+    T[:3, :3] = [[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]  # z → tilted up
+    up_to_y = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]])  # flower z → ring y
+    base = np.array([1.0, band_outer + 1.0, 0.8])
+    F = up_to_y @ T
+    F[:3, 3] = base
+    fl = seats.manifold_to_trimesh(fman).copy()
+    fl.apply_transform(F)
+    leaf = trimesh.creation.icosphere(3, 1.0).apply_scale([4.0, 1.0, 2.0]).apply_translation([-11, 6, 0])
+    scene = trimesh.util.concatenate([band, fl, leaf])
+    fit = P.fit_flower(np.asarray(scene.sample(300_000, return_index=False)), band_outer)
+    want = F[:3, 2]
+    ang = math.degrees(math.acos(min(1.0, float(fit["axis"] @ want))))
+    assert ang < 3.0, (ang, fit["axis"], want)
+    tip = float(np.max(np.hypot(*np.asarray(fman.to_mesh().vert_properties)[:, :2].T)))
+    assert abs(fit["R"] - tip) < 0.6, (fit["R"], tip)
+    off = fit["base"] - base
+    assert np.linalg.norm(off - (off @ want) * want) < 0.6 and abs(off @ want) < 0.8, (fit["base"], base)
+    Tf = P.flower_frame(fit)
+    assert abs(Tf[:3, 2] @ Tf[:3, 0]) < 1e-9 and abs(np.linalg.det(Tf[:3, :3]) - 1) < 1e-9
+
+    print("test_petals OK", {"pave_stones": [r["stones"] for r in rows], "fields": n_field,
+                             "fit_axis_err_deg": round(ang, 2), "fit_R": round(fit["R"], 2), "tip": round(tip, 2),"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
                              "volume_mm3": rep["volume_mm3"], "genus": rep["genus"],
                              "blade_mm3": round(blade.volume(), 2), "field_mm2": round(float(area), 2)})
 

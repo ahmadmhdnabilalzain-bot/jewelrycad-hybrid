@@ -1,0 +1,435 @@
+{
+ "name": "CB05",
+ "glb": "CB05.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499984,
+  "frame": "sculpt.figure_frame bore",
+  "scale": 1.9437,
+  "extents_mm": [
+   31.06,
+   20.33,
+   42.77
+  ],
+  "ring": true
+ },
+ "spec": {
+  "symmetry": "none",
+  "ring": true
+ },
+ "finish": {
+  "steps": {
+   "polish": {
+    "guidance": {
+     "scale_mm": 0.3,
+     "sigma_r": 0.3,
+     "rolls": 4,
+     "samples": 559616
+    },
+    "iters": 10,
+    "sigma_r": 0.25,
+    "sigma_s_mm": 0.0677,
+    "max_move_mm": 0.08,
+    "mean_move_mm": 0.00798
+   },
+   "sharpen": {
+    "edge_faces": 119930,
+    "edge_frac": 0.06,
+    "radius_mm": 0.2,
+    "passes": 2,
+    "max_move_mm": 0.0778,
+    "mean_move_mm": 0.00295
+   },
+   "unsharp": {
+    "feature_faces": 866524,
+    "scale_mm": 0.15,
+    "amount": 1.5,
+    "passes": 2,
+    "max_move_mm": 0.0886
+   },
+   "regularise": {
+    "beads": {
+     "applied": false,
+     "elements": 17,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    },
+    "scales": {
+     "applied": false,
+     "elements": 10,
+     "in_rows": 0,
+     "before": {
+      "n": 0,
+      "cv_size": null,
+      "cv_spacing": null
+     }
+    }
+   },
+   "symmetry": {
+    "plane": "x",
+    "normal": [
+     0.99851,
+     0.0,
+     0.05457
+    ],
+    "offset": 0.0,
+    "score": 0.3973,
+    "rms_mm": 1.1541,
+    "tol_mm": 0.4276,
+    "match": 0.8702,
+    "coarse_mm": 1.7105,
+    "spec_symmetry": "none",
+    "applied": false
+   }
+  },
+  "ring": true,
+  "spec_symmetry": "none",
+  "faces_in": 499984,
+  "subdivided": 1,
+  "protected_faces": 0,
+  "before": {
+   "noise": {
+    "noise_um": 1.476,
+    "noise_p90_um": 2.673,
+    "plain_frac": 0.3524,
+    "spacing_mm": 0.0324,
+    "radius_mm": 0.12,
+    "plain_r_mm": 0.3,
+    "noise_coarse_um": 4.467,
+    "noise_coarse_p90_um": 7.587
+   },
+   "edges": {
+    "edge_radius_mm": 0.1819,
+    "edge_radius_p25_mm": 0.1298,
+    "feature_frac": 0.2921,
+    "spacing_mm": 0.0324
+   },
+   "repeated": {
+    "beads": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "scales": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "cv_size": null,
+    "cv_spacing": null
+   },
+   "symmetric": false,
+   "symmetry": {
+    "plane": "x",
+    "symmetry_rms_mm": 1.1473,
+    "score": 0.4025,
+    "match": 0.8723,
+    "normal": [
+     0.9985,
+     0.0,
+     0.0548
+    ],
+    "offset": 0.0
+   }
+  },
+  "wall_mm": {
+   "thin_vertices_frac": 0.0028,
+   "p1": 0.5519
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.715,
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": 0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.72,
+     "checks": {
+      "thickness": "pass",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": -6e-05,
+  "kept_up_to": "crisp detail",
+  "dropped": [],
+  "volume_change": 0.0,
+  "watertight": true,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.715,
+   "p1_after": 0.72,
+   "checks_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "checks_after": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "after": {
+   "noise": {
+    "noise_um": 0.405,
+    "noise_p90_um": 0.954,
+    "plain_frac": 0.5508,
+    "spacing_mm": 0.0321,
+    "radius_mm": 0.12,
+    "plain_r_mm": 0.3,
+    "noise_coarse_um": 1.661,
+    "noise_coarse_p90_um": 3.318
+   },
+   "edges": {
+    "edge_radius_mm": 0.139,
+    "edge_radius_p25_mm": 0.0909,
+    "feature_frac": 0.207,
+    "spacing_mm": 0.0321
+   },
+   "repeated": {
+    "beads": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "scales": {
+     "n": 0,
+     "cv_size": null,
+     "cv_spacing": null
+    },
+    "cv_size": null,
+    "cv_spacing": null
+   },
+   "symmetric": false,
+   "symmetry": {
+    "plane": "x",
+    "symmetry_rms_mm": 1.1541,
+    "score": 0.3973,
+    "match": 0.8702,
+    "normal": [
+     0.9985,
+     0.0,
+     0.0546
+    ],
+    "offset": 0.0
+   }
+  },
+  "grade_before": {
+   "noise_um": "fail",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "n/a",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": false
+  },
+  "grade_after": {
+   "noise_um": "pass",
+   "edge_radius_mm": "pass",
+   "symmetry_rms_mm": "n/a",
+   "cv_size": "n/a",
+   "cv_spacing": "n/a",
+   "house_level": true
+  },
+  "gate_metrics": {
+   "before": {
+    "metrics": {
+     "faces": 499984,
+     "area_mm2": 3147.8,
+     "extent_mm": 42.77,
+     "spacing_mm": 0.0458,
+     "surface_noise_um": 5.2,
+     "surface_noise_p90_um": 9.37,
+     "normal_jitter_deg": 2.2,
+     "edge_crispness": 0.302,
+     "crisp_edge_share": 0.0044,
+     "edge_share": 0.058,
+     "smooth_share": 0.241,
+     "sharp_edge_share": 0.002,
+     "repeated_count": 0,
+     "repeated_d_mm": null,
+     "repeated_size_cv": null,
+     "repeated_spacing_cv": null,
+     "seat_count": 1314,
+     "seat_d_cv": 0.347,
+     "seat_depth_cv": 0.46,
+     "symmetry_plane": "y",
+     "symmetry_score": 0.748,
+     "symmetry_match": 0.911,
+     "symmetry_error_mm": 0.9569
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 5.2,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 2.2,
+       "bar": 4.5,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   },
+   "after": {
+    "metrics": {
+     "faces": 1999936,
+     "area_mm2": 3095.7,
+     "extent_mm": 42.76,
+     "spacing_mm": 0.0454,
+     "surface_noise_um": 1.82,
+     "surface_noise_p90_um": 5.51,
+     "normal_jitter_deg": 1.21,
+     "edge_crispness": 0.399,
+     "crisp_edge_share": 0.0044,
+     "edge_share": 0.044,
+     "smooth_share": 0.66,
+     "sharp_edge_share": 0.001,
+     "repeated_count": 0,
+     "repeated_d_mm": null,
+     "repeated_size_cv": null,
+     "repeated_spacing_cv": null,
+     "seat_count": 1218,
+     "seat_d_cv": 0.333,
+     "seat_depth_cv": 0.473,
+     "symmetry_plane": "y",
+     "symmetry_score": 0.746,
+     "symmetry_match": 0.908,
+     "symmetry_error_mm": 0.9643
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 1.82,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 1.21,
+       "bar": 4.5,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   }
+  },
+  "faces_out": 1999936,
+  "seconds": 1299.8,
+  "applied": true,
+  "verdict": "pass"
+ },
+ "judge": {
+  "geometry_finished_vs_input": {
+   "verdict": "match",
+   "score": 0.9833,
+   "scores": {
+    "silhouette": 0.9709,
+    "d2": 0.9924,
+    "proportions": 0.9857,
+    "symmetry": 0.9804,
+    "openwork": 1.0
+   }
+  },
+  "silhouette_iou_before": 0.791,
+  "silhouette_iou_after": 0.7886
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB05_hero.jpg",
+  "CB05_hero_zoom.jpg",
+  "CB05_three_quarter_left.jpg",
+  "CB05_three_quarter_left_zoom.jpg",
+  "CB05_front.jpg",
+  "CB05_front_zoom.jpg",
+  "CB05_low_hero.jpg",
+  "CB05_low_hero_zoom.jpg"
+ ],
+ "seconds": 2160.6
+}

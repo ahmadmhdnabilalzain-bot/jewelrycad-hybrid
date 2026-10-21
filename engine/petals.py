@@ -36,6 +36,8 @@ GAP_MIN = 0.3  # clear gap between stacked petal rings (CONVENTIONS: under 0.3 t
 RIM = {"width": 0.5, "proud": 0.35}  # polished rim around a pavé field: 0.5 wide, standing above the skin
 SKIN = sp.SURFACE_RULES["skin_range"][0]  # 0.6: the thinnest pavé skin the designers ship
 TIP_P = 0.75  # outline exponent: < 1 fuller shoulders and a sharper tip (lotus); 1 a plain vesica
+TIP_R = 0.3  # the lens's points are blunted to this half-width: a true point casts as a 0.38 "prong" under the 0.5
+#              prong floor (castability on CB09, issue #190); 0.3 keeps every tip ≥ 0.6 across
 
 
 @dataclass
@@ -52,6 +54,7 @@ class Ring:
     cup: float = 0.5
     curl: float = 0.6
     skin: float = SKIN
+    rim_w: float = RIM["width"]  # the photo's rim (CB09 reads ≈ 0.3: a thin polished line around the pavé)
     meta: dict = field(default_factory=dict)
 
     def to_json(self):
@@ -61,7 +64,9 @@ class Ring:
 def outline(length: float, width: float, p: float = TIP_P, n: int = 64) -> np.ndarray:
     """The blade's lens outline in its local plane (x along the blade, 0 → length), counter-clockwise."""
     x = length * (1 - np.cos(np.linspace(0, math.pi, n))) / 2  # denser at the points
-    y = width / 2 * np.sin(math.pi * x / length) ** p
+    # blunt points: the half-width never drops under TIP_R, so each end is a 2·TIP_R edge, not a point (an
+    # opening by offsets rounds them too, but leaves sliver vertices the export merges into open edges)
+    y = np.maximum(width / 2 * np.sin(math.pi * x / length) ** p, TIP_R)
     lower = np.stack([x, -y], 1)  # base → tip along y < 0, then back along y > 0: counter-clockwise
     upper = np.stack([x[::-1], y[::-1]], 1)
     return np.vstack([lower[:-1], upper[:-1]])
@@ -92,7 +97,7 @@ def place(blade: m3d.Manifold, ring: Ring, k: int) -> m3d.Manifold:
 
 
 def ring_solid(ring: Ring) -> m3d.Manifold:
-    blade = petal_blade(ring.length, ring.width, ring.cup, ring.curl, ring.skin)
+    blade = petal_blade(ring.length, ring.width, ring.cup, ring.curl, ring.skin, rim_w=ring.rim_w)
     return m3d.Manifold.batch_boolean([place(blade, ring, k) for k in range(ring.count)], m3d.OpType.Add)
 
 
@@ -131,18 +136,242 @@ def stack_layers(rings: list[Ring], hub_r: float, gap: float = GAP_MIN, step: fl
 
 
 def flower(rings: list[Ring], hub_r: float = 2.0, hub_h: float | None = None,
-           gap: float = GAP_MIN) -> tuple[m3d.Manifold, dict]:
+           gap: float = GAP_MIN, flush: bool = False) -> tuple[m3d.Manifold, dict]:
     """Rings of petals stacked on a hub (the centre stone's head sits on it). Every blade's base runs into
-    the hub, so the flower is one body; the rings stay ≥ gap apart outside it."""
+    the hub, so the flower is one body; the rings stay ≥ gap apart outside it. flush: the hub's top meets
+    the top ring's rim at the hub's edge, so the centre's settings sit down among the petals (the photo's
+    lotus); otherwise it stands 0.4 over every ring."""
     for ring in rings:
         if ring.r0 == 0.0:
             ring.r0 = hub_r * 0.6
     solids, rows = stack_layers(rings, hub_r, gap)
-    top = max(r.z for r in rings) + max(r.skin + RIM["proud"] for r in rings) + 0.4
+    if flush:
+        top = max(r.z + (hub_r - r.r0) * math.tan(math.radians(r.tilt_deg)) + r.skin + RIM["proud"] for r in rings)
+    else:
+        top = max(r.z for r in rings) + max(r.skin + RIM["proud"] for r in rings) + 0.4
     hub_h = hub_h if hub_h is not None else top + 0.6
     hub = m3d.Manifold.cylinder(hub_h, hub_r, hub_r * 0.85, 64).translate([0, 0, -0.6])
     man = m3d.Manifold.batch_boolean(solids + [hub], m3d.OpType.Add)
     rep = {"rings": [dict(r.to_json(), **row) for r, row in zip(rings, rows)], "hub_r": hub_r,
-           "hub_h": round(hub_h, 3), "bodies": len(man.decompose()), "genus": int(man.genus()),
+           "hub_h": round(hub_h, 3), "hub_top": round(hub_h - 0.6, 3), "bodies": len(man.decompose()), "genus": int(man.genus()),
            "volume_mm3": round(man.volume(), 2), "gap_min": gap}
     return man, rep
+
+
+# --- Pavé per blade and the centre (issue #190) -----------------------------------------------------
+# A blade's field is a SurfaceRegion of the built flower: the skin's top inside the rim, minus what a
+# blade of a higher ring covers in the top view (no stone is set where nobody sees it, and a seat cutter
+# under an upper blade would bite its underside across the 0.3 gap). surface_pave lays the stones,
+# beads and seats on it; the cutters and pins are seats.py's. The centre is a prong-set round brilliant
+# on the hub ringed by bezel-set melee (seats.prong_head + seats.collet_setting).
+
+FIELD = {
+    "rim_clear": 0.05,     # field edge inside the rim's inner edge (the round offset leaves a fillet there)
+    "band": 0.15,          # |z − field top| that counts as the field (the rim stands 0.35 proud of it)
+    "cover_margin": 0.3,   # top-view clearance to a blade above, beyond the stone's own radius
+    "hub_margin": 0.3,     # field starts this far outside the hub
+    "edge_add": 0.05,      # stone girdle to the field border: the rim is the border and holds the edge
+    #                        row like a bezel edge (surface_pave's 0.35 is for a border with no rim)
+    "bead_d": sp.SURFACE_RULES["bead_d_range"][1],  # 0.45, the top of the figurative bead range: at 0.8 melee
+    #                        the 0.4 × D rule gives 0.35 beads, which left 0.35 webs between bead and seat that
+    #                        castability reads as prongs under the 0.5 floor (CB09, #190); 0.45 passes
+    "clearance": 0.2,      # cleared above the field: the blade is clean metal (nothing melted to clear),
+    #                        and under the 0.3 ring gap so the cut never reaches the blade above
+}
+CENTRE = {
+    "prong_clear": 0.3,    # centre prongs to the bezels' base (CONVENTIONS §5 casting clearance)
+    "hub_add": 0.15,       # hub edge outside the bezels' centres
+}
+
+
+def blade_matrix(ring: Ring, k: int) -> np.ndarray:
+    """4×4 blade-local → flower transform of blade k, the same motion as place()."""
+    def rz(a):
+        c, s = math.cos(a), math.sin(a)
+        return np.array([[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.0]])
+
+    def ry(a):
+        c, s = math.cos(a), math.sin(a)
+        return np.array([[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1.0]])
+
+    T = np.eye(4)
+    T[:3, 3] = [ring.r0, 0, ring.z]
+    return rz(math.radians(ring.phase_deg + 360.0 * k / ring.count)) @ T @ ry(math.radians(-ring.tilt_deg))
+
+
+def _local(M: np.ndarray, p: np.ndarray) -> np.ndarray:
+    Mi = np.linalg.inv(M)
+    return p @ Mi[:3, :3].T + Mi[:3, 3]
+
+
+def half_width(ring: Ring, x: np.ndarray, p: float = TIP_P) -> np.ndarray:
+    """The blade outline's half-width at x along it (0 outside the blade)."""
+    t = np.clip(x / ring.length, 0.0, 1.0)
+    inside = (x >= 0) & (x <= ring.length)
+    return np.where(inside, np.maximum(ring.width / 2 * np.sin(math.pi * t) ** p, TIP_R), 0.0)
+
+
+def field_top(ring: Ring, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Height of the field (skin top) over the blade's local plane, after petal_blade's cup and curl."""
+    return ring.skin + ring.cup * (y / (ring.width / 2)) ** 2 + ring.curl * (x / ring.length) ** 2
+
+
+def covered(rings: list[Ring], i: int, p: np.ndarray, margin: float) -> np.ndarray:
+    """Points of ring i under a blade of a higher ring in the top view (the blade's outline grown by margin)."""
+    out = np.zeros(len(p), bool)
+    for j in range(i + 1, len(rings)):
+        for k in range(rings[j].count):
+            q = _local(blade_matrix(rings[j], k), p)
+            x = q[:, 0]
+            inside = (x > -margin) & (x < rings[j].length + margin)
+            out |= inside & (np.abs(q[:, 1]) < half_width(rings[j], x) + margin)
+    return out
+
+
+def field_predicate(rings: list[Ring], i: int, k: int, hub_r: float, stone_d: float, keep_out=()):
+    """f(points in the flower frame) → in blade k of ring i's visible pavé field. keep_out: (x, y, r) circles
+    of the top view the field leaves to other settings (the centre's head, the bezels' base)."""
+    ring, M = rings[i], blade_matrix(rings[i], k)
+    rim = ring.rim_w + FIELD["rim_clear"]
+
+    def pred(p):
+        p = np.asarray(p, float)
+        q = _local(M, p)
+        x, y, z = q[:, 0], q[:, 1], q[:, 2]
+        ok = (x > 0) & (x < ring.length) & (np.abs(y) < half_width(ring, x) - rim)
+        ok &= np.abs(z - field_top(ring, x, y)) < FIELD["band"]
+        ok &= np.hypot(p[:, 0], p[:, 1]) > hub_r + FIELD["hub_margin"]
+        for cx, cy, r in keep_out:
+            ok &= np.hypot(p[:, 0] - cx, p[:, 1] - cy) > r + stone_d / 2 + FIELD["edge_add"]
+        if ok.any():
+            ok[ok] &= ~covered(rings, i, p[ok], stone_d / 2 + FIELD["cover_margin"])
+        return ok
+    return pred
+
+
+def pave_blades(flower_tm, rings: list[Ring], hub_r: float, stone_d: float, fill_sizes=None,
+                min_area: float = 2.0, keep_out=(), bead_d: float | None = None) -> tuple[list, list[dict]]:
+    """surface_pave on every blade's visible field of the built flower (a trimesh in the flower frame).
+    Returns the Settings and one report row per blade (ring, blade, field area, stones, sizes, beads)."""
+    settings, rows = [], []
+    for i, ring in enumerate(rings):
+        for k in range(ring.count):
+            M = blade_matrix(ring, k)
+            up = M[:3, 2]
+            row = {"ring": i, "blade": k}
+            try:
+                region = sp.SurfaceRegion(flower_tm, field_predicate(rings, i, k, hub_r, stone_d, keep_out),
+                                          spacing=0.06, smooth=0.8, outward=up)
+            except ValueError:  # the whole field is covered by the ring above
+                rows.append(dict(row, field_mm2=0.0, stones=0))
+                continue
+            row["field_mm2"] = round(float(region.area), 2)
+            if region.area < min_area:
+                rows.append(dict(row, stones=0))
+                continue
+            # seeded at the field's most interior point, rows along the blade
+            st = sp.surface_pave(region, stone_d, skin=ring.skin, seat_depth=0.0, clearance=FIELD["clearance"],
+                                 back="open", seed_dir=M[:3, 0], fill_sizes=fill_sizes,
+                                 margin=stone_d / 2 + FIELD["edge_add"],
+                                 bead_d=FIELD["bead_d"] if bead_d is None else bead_d)
+            r = st.meta["report"]
+            rows.append(dict(row, stones=r["stones"], sizes=r["sizes"], beads=r["beads"],
+                             open_back=r.get("open_back_or_through", 0)))
+            if r["stones"]:
+                settings.append(st)
+    return settings, rows
+
+
+def centre_layout(centre_d: float, bezel_d: float, n_prongs: int = 4) -> dict:
+    """Radii of the centre cluster: the bezels' ring clears the centre's prongs by CENTRE['prong_clear'];
+    the hub reaches just past the bezels' base."""
+    import seats
+    pd = seats.prong_diameter(centre_d)
+    prong_out = centre_d / 2 + pd * (1 - seats.RULES["prong_girdle_overlap"])
+    od = bezel_d + seats.RULES["collet_od_add"]
+    ring_r = prong_out + CENTRE["prong_clear"] + od / 2
+    # the hub carries the centre head and the bezels' inner half; their outer half stands on the blades' bases,
+    # and the blades' pavé runs in between the bezels (the photo's lotus)
+    return {"prong_d": pd, "bezel_od": od, "bezel_ring_r": ring_r, "hub_r": ring_r + CENTRE["hub_add"],
+            "head_r": prong_out, "n_prongs": n_prongs}
+
+
+def centre_keep_out(lay: dict, n_bezels: int, phase_deg: float = 0.0) -> list[tuple]:
+    """Top-view circles of the centre cluster: the centre head and each bezel's base."""
+    out = [(0.0, 0.0, lay["head_r"] + CENTRE["prong_clear"])]
+    for k in range(n_bezels):
+        a = math.radians(phase_deg + 360.0 * k / n_bezels)
+        out.append((lay["bezel_ring_r"] * math.cos(a), lay["bezel_ring_r"] * math.sin(a), lay["bezel_od"] / 2))
+    return out
+
+
+def centre_settings(top_frame: np.ndarray, centre_d: float, bezel_d: float, n_bezels: int,
+                    phase_deg: float = 0.0, n_prongs: int = 4, bezel_sink: float = 0.0) -> tuple[list, dict]:
+    """The centre on the hub's top (top_frame: origin on the hub top, z = the flower's axis): a prong head
+    and n bezel collets on the ring from centre_layout, the first at phase_deg. bezel_sink lowers the
+    collets into the hub (and the blades' bases), so their lips stand just above the petals, not on posts."""
+    import seats
+    lay = centre_layout(centre_d, bezel_d, n_prongs)
+    n_fit = int(2 * math.pi * lay["bezel_ring_r"] // (lay["bezel_od"] + 0.3))
+    if n_bezels > n_fit:
+        raise ValueError(f"{n_bezels} bezels of {bezel_d} do not fit on r {lay['bezel_ring_r']:.2f} (max {n_fit})")
+    st = [seats.prong_head(centre_d, top_frame, n_prongs=n_prongs, start_deg=45.0 if n_prongs == 4 else None)]
+    frames = []
+    for k in range(n_bezels):
+        a = math.radians(phase_deg + 360.0 * k / n_bezels)
+        f = top_frame @ seats._translation(lay["bezel_ring_r"] * math.cos(a), lay["bezel_ring_r"] * math.sin(a),
+                                           -bezel_sink)
+        frames.append(f)
+        st.append(seats.collet_setting(bezel_d, f))
+    return st, dict(lay, centre_d=centre_d, bezel_d=bezel_d, n_bezels=n_bezels, phase_deg=phase_deg, bezel_sink=bezel_sink,
+                    bezel_frames=[np.round(f, 4).tolist() for f in frames])
+
+
+def fit_flower(pts: np.ndarray, band_outer: float, up=(0.0, 1.0, 0.0), slab: float = 2.5, iters: int = 6) -> dict:
+    """The flower's frame on an AI mesh (issue #190 item 1): surface samples `pts` in the ring frame (bore
+    axis z, the head toward +y). The flower is the large flat part standing off the band: the samples
+    outside the band's outer radius, then a plane fitted by SVD to those within `slab` of it and inside
+    its radius, re-selected each round, so the leaves and the stem (below the plane, or past the petal
+    tips) drop out. Returns the axis (plane normal toward the head), the base centre (the plane's centre
+    moved down to the 5th percentile of the flower's heights, where the lowest ring lies), the tip radius
+    (97th percentile of the in-plane distance) and the tilt from the ring's up."""
+    up = np.asarray(up, float)
+    cand = pts[np.hypot(pts[:, 0], pts[:, 1]) > band_outer + 0.4]
+    if len(cand) < 500:
+        raise ValueError("no head off the band")
+    top = cand[cand @ up > np.percentile(cand @ up, 50)]
+    c, n = np.median(top, 0), up
+    rel = top - c
+    R = float(np.percentile(np.linalg.norm(rel - np.outer(rel @ n, n), axis=1), 95))
+    sel = None
+    for _ in range(iters):
+        rel = cand - c
+        h = rel @ n
+        rho = np.linalg.norm(rel - np.outer(h, n), axis=1)
+        sel = (np.abs(h) < slab) & (rho < R)
+        if sel.sum() < 300:
+            raise ValueError("the flower plane fit lost its samples")
+        q = cand[sel]
+        c = q.mean(0)
+        n = np.linalg.svd(q - c, full_matrices=False)[2][2]
+        n = n if n @ up > 0 else -n
+        rel = q - c
+        R = float(np.percentile(np.linalg.norm(rel - np.outer(rel @ n, n), axis=1), 97)) * 1.08
+    rel = cand[sel] - c
+    h = rel @ n
+    rho = np.linalg.norm(rel - np.outer(h, n), axis=1)
+    base = c + float(np.percentile(h, 5)) * n
+    return {"axis": n, "base": base, "centre": c, "R": float(np.percentile(rho, 99)),
+            "height": float(np.percentile(h, 99) - np.percentile(h, 5)), "samples": int(sel.sum()),
+            "tilt_deg": math.degrees(math.acos(min(1.0, float(n @ up))))}
+
+
+def flower_frame(fit: dict, x_hint=(1.0, 0.0, 0.0)) -> np.ndarray:
+    """4×4 flower → ring frame: origin on the fitted base centre, z the fitted axis, x the hint projected
+    onto the flower's plane (the phase of the rings is measured from it)."""
+    n = np.asarray(fit["axis"], float)
+    x = np.asarray(x_hint, float) - (np.asarray(x_hint, float) @ n) * n
+    x /= np.linalg.norm(x)
+    T = np.eye(4)
+    T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = x, np.cross(n, x), n, fit["base"]
+    return T

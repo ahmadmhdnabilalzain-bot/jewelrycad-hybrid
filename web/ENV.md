@@ -17,8 +17,8 @@ Secrets and variables → Actions). **Never commit them.** `web/.env*` is git-ig
 | Name | Default | Meaning |
 |---|---|---|
 | `ENGINE_MODE` | `github` if `GITHUB_TOKEN` is set, else `mock` | `mock` runs the built-in test engine (no real designs) |
-| `GITHUB_REPO` | `ahmadmhdnabilalzain-bot/jewelrycad-hybrid` | Where `job.yml` lives |
-| `ENGINE_WORKFLOW` | `job.yml` | Workflow file name |
+| `GITHUB_REPO` | `ahmadmhdnabilalzain-bot/jewelrycad-hybrid` | Where `engine.yml` lives |
+| `ENGINE_WORKFLOW` | `engine.yml` | Workflow file name |
 | `ENGINE_REF` | `main` | Branch the job runs from |
 | `PUBLIC_APP_URL` | Vercel production URL | Address the engine calls back to. Set it if you use a custom domain |
 | `ALLOW_MOCK_PAYMENTS` | off | `1` = a test "pay" button without Stripe. Dev and tests only; never in production |
@@ -40,7 +40,7 @@ Secrets and variables → Actions). **Never commit them.** `web/.env*` is git-ig
    `"engine":"github","payments":"stripe","storage":"blob"`.
 
 Notes:
-- Until `job.yml` is merged, keep `ENGINE_MODE=mock` in Vercel, or the app tries to start a workflow that does
+- Until `engine.yml` is merged, keep `ENGINE_MODE=mock` in Vercel, or the app tries to start a workflow that does
   not exist yet.
 - Preview deployments sit behind Vercel's login (Deployment Protection), so the engine cannot call back to
   them. Run real engine jobs against the production URL, or add a Protection Bypass for Automation.
