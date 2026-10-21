@@ -115,6 +115,32 @@ _m[:, :48] = True  # metal on the left, a stone on the right keeps its colour
 _dm = R.deepen(smooth, _y, t, _m)
 assert np.allclose(_dm[:, 48:], smooth[:, 48:]) and not np.allclose(_dm[:, :48], smooth[:, :48])
 assert R.deepen_meter(np.zeros((64, 64, 4)), _y, 0.48) == 0.0  # empty view
+
+
+# highlight priority (#261): a view whose judged blown share (on white, at the judge's 1024 px) is over METER_CLIP
+# is developed darker until it is not, never to a judged luma under METER_FLOOR; an ordinary view is left as metered
+def _view(lum_px):
+    img = np.zeros((96, 96, 4))
+    img[24:72, 24:72, :3] = lum_px.reshape(48, 48, 1)
+    img[24:72, 24:72, 3] = 1.0
+    return img
+
+
+_plain = _view(_rng.uniform(0.2, 0.9, 48 * 48))
+_e0 = R.meter(_plain)
+assert R.highlight_priority(_plain, _e0, _e0 - 2) == _e0  # nothing blown: unchanged
+_warm = _view(np.exp(_rng.uniform(np.log(0.3), np.log(4.0), 48 * 48)))  # a continuous spread of highlights
+_e0 = R.meter(_warm)
+_c0, _l0 = R.judged(_warm, _e0)
+_e = R.highlight_priority(_warm, _e0, _e0 - 2)
+_c, _l = R.judged(_warm, _e)
+assert _c0 > R.J.RENDER_RANGES["clip_high"][1], _c0  # blown at the mean-luma exposure...
+assert _e < _e0 and _c <= R.METER_CLIP and R.METER_FLOOR <= _l < _l0, (_e, _c, _l)  # ...in both bands after
+_hot = _view(np.where(_rng.uniform(size=48 * 48) < 0.12, 8.0, _rng.uniform(0.4, 1.2, 48 * 48)))
+_e0 = R.meter(_hot)
+_e = R.highlight_priority(_hot, _e0, _e0 - 2)
+_c, _l = R.judged(_hot, _e)  # 12 % of 8.0-bright specular stays blown at any sane exposure: the floor is the limit
+assert _e < _e0 and _l >= R.METER_FLOOR and R.judged(_hot, _e - R.METER_STEP)[1] < R.METER_FLOOR, (_e, _c, _l)
 # highlight protection: at the view's exposure a bright highlight keeps its colour, a mid-tone is deepened
 _px = np.zeros((1, 2, 4))
 _px[0, :, 3] = 1.0

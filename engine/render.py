@@ -867,6 +867,17 @@ def find_blender() -> list[str] | None:
 
 METER_TARGET = 0.765  # mean display luminance of the piece: the median of the designers' studio renders
 METER_RANGE = 2.0  # stops either side of the metal's base exposure
+# Highlight priority (#261). A piece metered to METER_TARGET can still blow more of its pixels than the judge's
+# clip_high ceiling (0.0427): the hollowed cuff CB22's hero clipped 6.4 % at luma 0.741, and the retry ladder's fixed
+# -0.5 stop then fell under the 0.7067 luma floor. Most of those "blown" pixels are the silhouette: the judge
+# composites the PNG on white and measures at 1024 px, so anti-aliased edge pixels blend into near-white, and an
+# open-backed piece has far more silhouette than a solid one. A straight-colour meter cannot see that (CB22 hero:
+# 3.6 % straight vs 6.4 % judged at the same exposure), so `highlight_priority` measures each candidate exposure
+# with the judge itself (`judged`) and steps the exposure down until the judged blown share is under METER_CLIP,
+# never to a judged mean luminance under METER_FLOOR. Views that do not clip are developed exactly as before.
+METER_CLIP = 0.040  # judged clip_high the develop step allows (ceiling 0.0427; sharpening adds a little after)
+METER_FLOOR = J.RENDER_RANGES["object_luma"][0] + 0.005  # the lowest judged mean luminance it goes to
+METER_STEP = 0.05  # stops per highlight-priority step
 
 
 def khronos_pbr_neutral(rgb: np.ndarray) -> np.ndarray:
@@ -923,6 +934,27 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if lum(mid) < target else (lo, mid)
     return (lo + hi) / 2
+
+
+def judged(linear: np.ndarray, e: float) -> tuple[float, float]:
+    """(clip_high, object_luma) of the view developed at `e`, measured as the judge measures the published PNG."""
+    from PIL import Image
+    d = develop(linear, e)
+    m = J.render_quality_metrics(Image.fromarray(np.clip(d * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA"))
+    return m.get("clip_high", 0.0), m.get("object_luma", 1.0)
+
+
+def highlight_priority(linear: np.ndarray, e: float, lo: float, clip: float = METER_CLIP,
+                       floor: float = METER_FLOOR) -> float:
+    """`e` lowered in METER_STEP stops while the judged blown share is over `clip`, never to a judged mean luminance
+    under `floor` nor below `lo`; `e` itself when the view does not clip."""
+    c, _ = judged(linear, e)
+    while c > clip and e - METER_STEP >= lo:
+        c2, l2 = judged(linear, e - METER_STEP)
+        if l2 < floor:
+            break
+        e, c = e - METER_STEP, c2
+    return e
 
 
 # Colour depth of coloured gold (#162, exit round 5). Every glossy bounce multiplies by the alloy's F0, so deep
@@ -1114,7 +1146,7 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
-    e = (meter(lin, base, target) if metering else base) + offset
+    e = (highlight_priority(lin, meter(lin, base, target), base - METER_RANGE) if metering else base) + offset
     out = lift(keep_hue(develop(lin, e), hue, hue_mask), toe)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
