@@ -1,5 +1,6 @@
 recorded
 only: pavedome
+# run (#260, partial): pavedome re-run on Namespace after main (#272) merged in; run 39646425573 on 1acf6a8 was cancelled before it started.
 # run (#260, partial): pavedome after the phased lattice and the count as seen (a1 0.8, 278 stones); local attempt on 844f6e9: pass.
 # (run 39641036770 on 844f6e9 was cancelled with its plan job still waiting for a runner)
 # run (#260, partial) = 39618854075: pavedome after the low beads and the crown field to the tile sides: pass,
