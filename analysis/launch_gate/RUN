@@ -1,5 +1,10 @@
 recorded
 only: mermaid H6
+# run 15 (#142, partial): mermaid + H6 on the fixed head. Local guarded jobs in a cloud session, 485a48c, 0 credits:
+# H6 delivered at attempt 1; mermaid failed only design_match on every attempt (measured pavé seats 28 vs 150 read, a
+# DIFFERENT signal) and its region_surface_pave rung crashed (KeyError 'cover', fixed here, from #268). With the fix,
+# surface_pave lays 60 stones, 70 pits measured (PARTIAL), and mermaid is DELIVERED (MATCH 3.70, ID 17.322, 14.55 g,
+# castability WARN). rebuild_region now names surface_pave when the pavé-seat signal vetoes design_match.
 # run 14 (#142, partial): mermaid with its first recorded judgment (Tripo form, MATCH 3.70) and H6 after #225's seat rule.
 # run 14 first try = 39625553238: both design jobs lost their Ubicloud runners (account suspended, ledger #56); re-run on Namespace.
 # run 13 (#245, partial): N4 with the bypass rebuilt on the main path (attempt 1; engine/bypass.py, N4+bypass judged MATCH).
