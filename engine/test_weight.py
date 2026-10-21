@@ -99,9 +99,51 @@ def test_fit():
             assert 0 <= cls[k]["mean"] <= cls[k]["max"] < 0.5
 
 
+def _training_rings():
+    """(key, reading, designer ID, the designer's recommended 18k mm³) for the calibration rings."""
+    import json
+    root = Path(__file__).resolve().parents[1]
+    readings = json.loads((root / "analysis" / "understanding" / "readings.json").read_text())["readings"]
+    cal = json.loads((root / "analysis" / "weight_variants" / "estimate_calibration.json").read_text())["pairs"]
+    return [(p["key"], readings[p["key"]]["spec"], p["size_mm"], p["rec_mm3"]) for p in cal
+            if p["key"] in readings and readings[p["key"]]["spec"]["piece"]["category"] == "ring"]
+
+
+def test_dome_is_not_openwork():
+    """#238: a pavé dome's slits read as openwork, but the dome is a tile shell over a liner. a1 (pavedome, 6.41 g
+    at ID 16.56) is inside the quoted band on its own reading, with no slack (it was predicted at 2.3 g)."""
+    rings = {k: (spec, idm, rec) for k, spec, idm, rec in _training_rings()}
+    spec, idm, rec = rings["pavedome"]
+    assert spec["openwork"] and W.is_tile_dome(spec)
+    assert W.ring_features(spec, idm)[3] == 0.0
+    q = W.estimate(spec, {"id_mm": idm})["18k"]["recommended"]
+    assert q["lo"] < W.weight_g(rec, "18k") < q["hi"], (q, W.weight_g(rec, "18k"))
+    # a non-dome pavé head read as openwork keeps the openwork term (ring008: a low pavé cluster, 1.4 g)
+    spec8 = rings["ring008"][0]
+    assert spec8["openwork"] and not W.is_tile_dome(spec8) and W.ring_features(spec8, 18.5)[3] == 1.0
+    # an openwork lattice dome (CB11) is open metal: it keeps the openwork term
+    lattice = {**spec, "techniques": ["openwork.lattice", "engraving.bright_cut"], "stones": [],
+               "head": {"style": "head.none_openwork"}}
+    assert not W.is_tile_dome(lattice) and W.ring_features(lattice, idm)[3] == 1.0
+
+
+def test_check_range_holds_every_designer_ring():
+    """verify.check_weight's range (check_band, + its 10 % slack) holds every designer ring at its own size; the
+    quoted band is inside it. Full-fit predictions: the LOO version is what calibrate_estimate.py reports."""
+    for key, spec, idm, rec in _training_rings():
+        g = W.weight_g(rec, "18k")
+        c = W.check_range(spec, {"id_mm": idm}, "18k")
+        assert c["lo"] <= c["quoted_lo"] + 0.051 and c["quoted_hi"] <= c["hi"] + 0.051, (key, c)
+        assert 0.9 * c["lo"] <= g <= 1.1 * c["hi"], (key, g, c)
+        light = W.check_range(spec, {"id_mm": idm}, "18k", "lightest")
+        assert light["lo"] <= c["lo"] and light["hi"] == c["hi"], (key, light, c)
+
+
 if __name__ == "__main__":
     test_densities()
     test_exact()
     test_estimate()
     test_fit()
+    test_dome_is_not_openwork()
+    test_check_range_holds_every_designer_ring()
     print("test_weight: all passed")

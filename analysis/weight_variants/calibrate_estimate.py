@@ -8,7 +8,10 @@ dimension). Truth: the recommended and lightest volumes engine/lighten.py measur
 Prints the fitted constants for engine/weight.py and writes estimate_calibration.json (per-pair predictions,
 leave-one-out errors).
 
-    uv run python analysis/weight_variants/calibrate_estimate.py <readings.json> <cal_out_dir> <repaired_dir>
+    uv run python analysis/weight_variants/calibrate_estimate.py <readings.json> <cal_out_dir> [<repaired_dir>]
+
+Without <repaired_dir> (the repaired designer STLs), a non-ring's size is the one the last run recorded in
+estimate_calibration.json (its largest dimension does not change between runs).
 """
 import json
 import math
@@ -43,7 +46,10 @@ def pair_id_mm(key):
 
 
 def main():
-    readings_path, cal, rep = sys.argv[1:4]
+    readings_path, cal = sys.argv[1:3]
+    rep = sys.argv[3] if len(sys.argv) > 3 else None
+    prev_out = os.path.join(HERE, "estimate_calibration.json")
+    prev = {p["key"]: p for p in json.load(open(prev_out))["pairs"]} if os.path.exists(prev_out) else {}
     readings = json.load(open(readings_path))["readings"]
     res = {}
     for line in open(os.path.join(cal, "lighten_results.jsonl")):
@@ -67,9 +73,11 @@ def main():
                 size, src = 2 * r18["bore_r"], "inscribed bore"
         elif cat == "bracelet" and "station" not in spec["piece"]["type"]:
             size, src = BRACELET_MM, "standard length (assumed)"
-        else:
+        elif rep:
             ext = trimesh.load(os.path.join(rep, key + ".stl"), force="mesh").extents
             size, src = float(max(ext)), "largest dimension"
+        else:
+            size, src = prev[key]["size_mm"], prev[key]["size_src"]
         rows.append({"key": key, "category": cat, "type": spec["piece"]["type"], "spec": spec, "size": size,
                      "size_src": src, "class": W.construction_class(spec),
                      "rec": r18["recommended"]["volume_mm3"], "designer": r18["designer_mm3"],
@@ -86,6 +94,7 @@ def main():
     # baseline: volume ∝ ID only (one constant), to show the photo features matter
     base = W.loo_errors(X[:, :2], y, 0.0)
     band = [float(np.quantile(loo, 0.1)), float(np.quantile(loo, 0.9))]
+    check_band = [float(loo.min()), float(loo.max())]  # verify.check_weight: no designer ring fails its own weight
 
     # ---- non-rings: one constant per family, leave-one-out where n > 1 ----
     other = {}
@@ -145,6 +154,7 @@ def main():
                   "loo_p90_abs_pct": round(100 * float(np.quantile(np.abs(np.expm1(loo)), 0.9)), 1),
                   "baseline_size_only_median_abs_pct": round(100 * float(np.median(np.abs(np.expm1(base)))), 1),
                   "band_log": [round(b, 3) for b in band],
+                  "check_band_log": [round(b, 3) for b in check_band],
                   "within_band": float(np.mean((loo >= band[0]) & (loo <= band[1])))},
         "nonrings": {"n_pendant_earring": len(pend), "n_line_bracelet": len(br), "n_station": len(stn),
                      **{k: round(v, 5) for k, v in other.items()}, "band_log_abs": round(nonring_band, 3),

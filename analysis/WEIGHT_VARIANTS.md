@@ -382,8 +382,17 @@ Each image shows, from left to right, the designer file, the recommended version
 - **Script:** `weight_variants/calibrate_estimate.py`, which writes `weight_variants/estimate_calibration.json`.
 
 **The model:**
-- **Rings (n = 22):** `log V = log(ID) + 2.34 + 0.551·width_class − 0.616·openwork`. It is a ridge regression
+- **Rings (n = 22):** `log V = log(ID) + 2.36 + 0.549·width_class − 0.720·openwork`. It is a ridge regression
   with λ chosen by leave-one-out. The size exponent is fixed at 1 (the band length is ∝ ID).
+- **A pavé or tile dome is not openwork** (#238, `weight.is_tile_dome`). Its slits read as openings, but they sit
+  over a liner: the dome is a closed tile shell over the finger. Before this rule, pavedome (a1, 6.41 g) was
+  predicted at 2.3 g (−64 %). An openwork lattice dome (CB11: `openwork.lattice`) keeps the openwork term.
+- **Two ranges:**
+  - **The quoted range** is `band`, the 10th–90th percentile of the leave-one-out residuals.
+  - **What `verify.check_weight` accepts** is `check_band`, the whole residual range, through
+    `weight.check_range`. That way no designer ring fails the check on its own construction, which is how
+    castability is calibrated. With the quoted band, 3 of the 22 designer rings failed their own weight check
+    (dragon, pavedome, sunflower).
 - **Features tried and not kept:** head height, centre-stone size, pavé count, and a "sculpted" flag
   (figurative / heraldic / relief) and a filigree flag. The best combination found by search scored 29–30 %
   leave-one-out. But choosing the features *without* the held-out ring (nested leave-one-out) gives **40 %**.
@@ -397,16 +406,17 @@ Each image shows, from left to right, the designer file, the recommended version
 
 | | n | median abs. error | p90 abs. error | in the quoted range |
 |---|---|---|---|---|
-| rings, this model | 22 | **36 %** | 145 % | 73 % (range = 10th–90th percentile of the residuals: −54 % … +143 %) |
+| rings, this model | 22 | **33 %** | 72 % | 73 % (quoted range = 10th–90th percentile of the residuals: −54 % … +72 %; verify accepts the whole range −58 % … +242 %, then ±10 %) |
+| rings, before the tile-dome rule (#238) | 22 | 36 % | 145 % | 73 % |
 | rings, size only (baseline) | 22 | 67 % | | |
 | rings, best searched features (nested LOO) | 22 | 40 % | 123 % | |
 | pendants / earrings / bracelets | 7 | 54–590 % per piece | | indicative only |
 
 **What this means:**
 - **Rings:** the photo gives the order of magnitude, ±⅓ typically, which is a designer's "about 3–4 g" level.
-- **It misses on the heavy sculpted rings:** dragon −67 %, mermaid −60 %, panther −43 %, Stark −43 %. A photo
-  cannot show how deep a solid figure goes.
-- **It also misses on the wide openwork rings:** sunflower +160 %, scroll band +119 %.
+- **It misses on the heavy sculpted rings:** dragon −71 %, mermaid −59 %, panther −42 %, Stark −41 %. A photo
+  cannot show how deep a solid figure goes. pavedome was −64 % before the tile-dome rule; it is now −28 %.
+- **It also misses on the wide openwork rings:** sunflower +132 %, scroll band +122 %.
 - **Non-rings:** too few pairs, too different in kind.
 - **So the web app shows the estimate as a range, and the exact grams of the generated mesh (`weight.exact`)
   replace it** as soon as the 3D exists (Phase 3 job step 10). The spec sheet and the final quote use only the
@@ -416,40 +426,40 @@ Each image shows, from left to right, the designer file, the recommended version
 Example quote (very wide signet at US 7, `weight.quote_text(weight.estimate(spec, 7))`):
 
 ```
-18k: recommended ≈ 14.6 g (6.6–35.4); lightest ≈ 13.9 g (5.5–35.4)
-21k: recommended ≈ 16.0 g (7.3–39.0); lightest ≈ 15.5 g (6.3–39.0)
-22k: recommended ≈ 16.7 g (7.6–40.6); lightest ≈ 16.2 g (5.4–40.6)
-14k: recommended ≈ 12.3 g (5.6–29.8); lightest ≈ 11.7 g (4.6–29.8)
+18k: recommended ≈ 14.8 g (6.7–25.5); lightest ≈ 14.1 g (5.5–25.5)
+21k: recommended ≈ 16.3 g (7.4–28.1); lightest ≈ 15.8 g (6.4–28.1)
+22k: recommended ≈ 17.0 g (7.7–29.3); lightest ≈ 16.6 g (6.8–29.3)
+14k: recommended ≈ 12.5 g (5.7–21.5); lightest ≈ 11.9 g (4.7–21.5)
 ```
 
 ### Per pair: early estimate (photo reading + size) vs measured, leave-one-out
 
 | pair | type | class | size mm (source) | true rec 18k g | est. rec 18k g | error | true light 18k g | est. light 18k g | error |
 |---|---|---|---|---|---|---|---|---|---|
-| rg154 | ring.fashion.motif | light | 17.01 (inscribed bore) | 1.60 | 1.46 | -9% | 1.60 | 1.46 | -9% |
-| rg158 | ring.fashion.motif | light | 16.64 (inscribed bore) | 1.71 | 2.60 | +52% | 1.71 | 2.60 | +52% |
-| rg168 | ring.halo | light | 17.17 (inscribed bore) | 1.85 | 2.67 | +44% | 1.85 | 2.67 | +44% |
-| rg173 | ring.bypass | light | 16.88 (inscribed bore) | 1.33 | 3.08 | +132% | 1.33 | 3.08 | +132% |
-| rg180 | ring.cluster | light | 17.17 (inscribed bore) | 1.98 | 2.65 | +34% | 1.98 | 2.65 | +34% |
-| rg188 | ring.cluster | light | 17.13 (inscribed bore) | 2.01 | 2.91 | +45% | 2.01 | 2.91 | +45% |
-| rg190 | ring.fashion.wire | light | 16.53 (inscribed bore) | 1.48 | 1.43 | -4% | 1.48 | 1.43 | -4% |
-| rg193 | ring.fashion.motif | light | 17.16 (inscribed bore) | 1.67 | 1.47 | -12% | 1.67 | 1.47 | -12% |
-| rg230 | ring.fashion.wire | light | 17.11 (inscribed bore) | 1.23 | 1.53 | +24% | 1.23 | 1.53 | +24% |
-| ring008 | ring.cocktail | light | 18.53 (pair json) | 1.36 | 2.98 | +120% | 1.36 | 2.98 | +120% |
-| ring021 | ring.solitaire | solid | 19.81 (pair json) | 8.36 | 5.32 | -36% | 7.35 | 5.07 | -31% |
-| rg112 | ring.signet | solid | 18.16 (pair json) | 7.16 | 9.02 | +26% | 7.05 | 8.60 | +22% |
-| fivestone | ring.five_stone | light | 17.33 (pair json) | 3.64 | 2.66 | -27% | 3.64 | 2.66 | -27% |
-| adcad323 | ring.eternity.half | solid | 18.15 (pair json) | 4.55 | 5.12 | +12% | 4.55 | 4.88 | +7% |
-| stark | ring.signet.mens | solid | 19.47 (pair json) | 15.48 | 8.89 | -43% | 12.74 | 8.47 | -34% |
-| r46 | ring.cocktail | solid | 17.99 (pair json) | 9.12 | 8.67 | -5% | 7.77 | 8.26 | +6% |
-| dragon | ring.signet | solid | 17.32 (GROUP_figurative) | 17.88 | 5.96 | -67% | 14.83 | 5.68 | -62% |
-| mermaid | ring.figurative | solid | 16.56 (GROUP_figurative) | 10.77 | 4.27 | -60% | 10.72 | 4.07 | -62% |
-| panther | ring.figurative | solid | 18.97 (GROUP_figurative) | 15.26 | 8.64 | -43% | 14.87 | 8.24 | -45% |
-| pavedome | ring.cocktail.dome | light | 16.56 (GROUP_figurative) | 6.41 | 2.29 | -64% | 6.41 | 2.29 | -64% |
-| scrollband | ring.band.wide | solid | 18.94 (GROUP_figurative) | 8.62 | 18.85 | +119% | 8.62 | 17.96 | +108% |
-| sunflower | ring.figurative | light | 18.93 (GROUP_figurative) | 4.21 | 10.94 | +160% | 4.21 | 10.94 | +160% |
-| crossrod | pendant.geometric | solid | 29.55 (largest dimension) | 21.31 | 3.96 | -81% | 21.28 | 3.78 | -82% |
-| earring122 | earring.drop | light | 31.22 (largest dimension) | 1.67 | 11.51 | +588% | 1.67 | 11.51 | +588% |
+| rg154 | ring.fashion.motif | light | 17.01 (inscribed bore) | 1.60 | 1.33 | -17% | 1.60 | 1.33 | -17% |
+| rg158 | ring.fashion.motif | light | 16.64 (inscribed bore) | 1.71 | 2.38 | +39% | 1.71 | 2.38 | +39% |
+| rg168 | ring.halo | light | 17.17 (inscribed bore) | 1.85 | 2.44 | +32% | 1.85 | 2.44 | +32% |
+| rg173 | ring.bypass | light | 16.88 (inscribed bore) | 1.33 | 3.14 | +136% | 1.33 | 3.14 | +136% |
+| rg180 | ring.cluster | light | 17.17 (inscribed bore) | 1.98 | 2.42 | +23% | 1.98 | 2.42 | +23% |
+| rg188 | ring.cluster | light | 17.13 (inscribed bore) | 2.01 | 2.98 | +48% | 2.01 | 2.98 | +48% |
+| rg190 | ring.fashion.wire | light | 16.53 (inscribed bore) | 1.48 | 1.30 | -12% | 1.48 | 1.30 | -12% |
+| rg193 | ring.fashion.motif | light | 17.16 (inscribed bore) | 1.67 | 1.33 | -20% | 1.67 | 1.33 | -20% |
+| rg230 | ring.fashion.wire | light | 17.11 (inscribed bore) | 1.23 | 1.39 | +13% | 1.23 | 1.39 | +13% |
+| ring008 | ring.cocktail | light | 18.53 (pair json) | 1.36 | 2.74 | +102% | 1.36 | 2.74 | +102% |
+| ring021 | ring.solitaire | solid | 19.81 (pair json) | 8.36 | 5.45 | -35% | 7.35 | 5.19 | -29% |
+| rg112 | ring.signet | solid | 18.16 (pair json) | 7.16 | 9.18 | +28% | 7.05 | 8.75 | +24% |
+| fivestone | ring.five_stone | light | 17.33 (pair json) | 3.64 | 2.73 | -25% | 3.64 | 2.73 | -25% |
+| adcad323 | ring.eternity.half | solid | 18.15 (pair json) | 4.55 | 5.22 | +15% | 4.55 | 4.98 | +9% |
+| stark | ring.signet.mens | solid | 19.47 (pair json) | 15.48 | 9.08 | -41% | 12.74 | 8.66 | -32% |
+| r46 | ring.cocktail | solid | 17.99 (pair json) | 9.12 | 8.84 | -3% | 7.77 | 8.42 | +8% |
+| dragon | ring.signet | solid | 17.32 (GROUP_figurative) | 17.88 | 5.23 | -71% | 14.83 | 4.98 | -66% |
+| mermaid | ring.figurative | solid | 16.56 (GROUP_figurative) | 10.77 | 4.39 | -59% | 10.72 | 4.18 | -61% |
+| panther | ring.figurative | solid | 18.97 (GROUP_figurative) | 15.26 | 8.84 | -42% | 14.87 | 8.42 | -43% |
+| pavedome | ring.cocktail.dome | light | 16.56 (GROUP_figurative) | 6.41 | 4.59 | -28% | 6.41 | 4.59 | -28% |
+| scrollband | ring.band.wide | solid | 18.94 (GROUP_figurative) | 8.62 | 19.13 | +122% | 8.62 | 18.23 | +112% |
+| sunflower | ring.figurative | light | 18.93 (GROUP_figurative) | 4.21 | 9.79 | +132% | 4.21 | 9.79 | +132% |
+| crossrod | pendant.geometric | solid | 29.55 (largest dimension) | 21.31 | 3.96 | -81% | 21.28 | 3.77 | -82% |
+| earring122 | earring.drop | light | 31.22 (largest dimension) | 1.67 | 11.52 | +588% | 1.67 | 11.52 | +588% |
 | glbr0013 | bracelet.line.bar_link | solid | 180.0 (standard length (assumed)) | 10.11 | 22.09 | +118% | 10.11 | 21.05 | +108% |
 | glbr0020 | bracelet.station | solid | 60.21 (largest dimension) | 3.55 | 3.55 | +0% | 3.55 | 3.38 | -5% |
 | glbr0031 | bracelet.tennis | solid | 180.0 (standard length (assumed)) | 30.86 | 14.13 | -54% | 30.82 | 13.46 | -56% |
