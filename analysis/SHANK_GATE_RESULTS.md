@@ -60,7 +60,27 @@ shank step, so on N4 the shank alone takes up to 15 × 294–810 s.
 Every ID is within ±0.005 mm, well inside ±0.05, at every size. Every resized piece keeps the number of bodies it came
 in with (N4 is 3 bodies before and after, its jaws are left apart by `attach_parts`).
 
-## 3. Findings
+## 3. After: this branch (`84b1b37`), probe run 5 (39639234343, Namespace jc-8)
+
+| design | gate attempt 0 | shank step (s) before → after | rigid head at US 7 / 9 / 12, before | after | ID error at US 5–12 |
+|---|---|---|---|---|---|
+| H2 | **pass** (as before) | 45 → **14** | 310+58 / 318+14 / **none** | **308+104 / 314+92 / 328+66** | ≤ 0.003 |
+| N2 | **pass** (as before) | 22 → **7** | 324+80 / 326+70 / **none** | 324+80 / 326+70 / none (needs #273, below) | ≤ 0.004 |
+
+- **H2.** Canonicalise now sees the head (330+62; before: none). The resize holds it rigid at every size, where
+  before the whole ring, pavé cluster included, bent at US 12.
+- **N2's tension head.** On the canonical mesh it is under both thresholds: its metal rises only ~3.8 mm on a 3.8 mm
+  Tripo band. Only #273's fit (the band thinned to the recommended 1.76) makes it stand out. With the fit at the
+  bore, the probe holds it at 318+92 at US 12, with arm T 1.94 / 1.93 / 1.92 at US 7 / 9 / 12.
+- **The arm gauge still drifts with the size** on both (H2 1.09 / 1.32 / 1.70, N2 2.05 / 2.79 / 3.80) until #273
+  lands. With it: H2 1.01 / 0.99 / 1.00, N2 1.94 / 1.93 / 1.92.
+- **H2's castability WARN changed wording**, from `wire 0.115` to `solid shank 0.832 < 1.0`. The metal at the bottom
+  is the same: the bottom bins are more than 35° from any sector edge, so the blend does not reach them, and the arm
+  median moved 1.14 → 1.09. What changed is castability's classification: its bottom ±30° zone now meets its 70 %
+  coverage test, so it reads the 1.0 mm thin-family wire as a solid shank (0.83 measured normal to the surface)
+  instead of openwork. Still a WARN, as before.
+
+## 4. Findings
 
 1. **Sizing is exact on every gate shank** (±0.005 mm at US 5–12) and never splits a piece. None of the gate failures
    of these designs is a shank check.
