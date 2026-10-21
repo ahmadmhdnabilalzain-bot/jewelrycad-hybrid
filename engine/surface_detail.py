@@ -999,10 +999,35 @@ class CentrelineScore:
         return float(1.0 - ((1 - w) * d_lt.mean() + w * d_tl.mean()) / tau)
 
 
+def split_thin(target: np.ndarray, thin: float = 0.5):
+    """Label `target`'s strokes with hairlines cut off: an opening by a disc of radius `thin` × the median stroke
+    half-width (on the strokes' medial ridge) keeps every stroke wider than that disc; each stroke pixel the opening
+    removed goes back to the nearest kept component when it lies within the disc's reach of it (letter corners,
+    serif tips), and is dropped otherwise (a hairline frame, a scratch). Two letters joined by a neck thinner than
+    the disc come apart. Returns (labels, n) like ndimage.label; plain labels when the strokes are too thin (under
+    2 px) to resolve a hairline."""
+    st = np.ones((3, 3), bool)
+    dt = ndi.distance_transform_edt(target)
+    ridge = target & (dt >= ndi.maximum_filter(dt, 3)) & (dt > 0)
+    r = thin * float(np.median(dt[ridge])) if ridge.any() else 0.0
+    if r < 1.0:
+        return ndi.label(target, structure=st)
+    k = int(math.ceil(r))
+    yy, xx = np.mgrid[-k:k + 1, -k:k + 1]
+    opened = ndi.binary_opening(target, yy ** 2 + xx ** 2 <= r * r)
+    seeds, n = ndi.label(opened, structure=st)
+    if n == 0:
+        return ndi.label(target, structure=st)
+    d, (iy, ix) = ndi.distance_transform_edt(~opened, return_indices=True)
+    lab = np.where(target & (d <= r + 1.0), seeds[iy, ix], 0)
+    return lab, n
+
+
 def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
                 ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
                 gap: float = 0.9, margin: float = 0.15,
-                sparse_len: float = 2.0, sparse_fill: float = 0.3) -> np.ndarray:
+                sparse_len: float = 2.0, sparse_fill: float = 0.3, thin: float = 0.5,
+                part_in: float = 0.5) -> np.ndarray:
     """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
     Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
     (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
@@ -1014,11 +1039,16 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
     `mid_tol` × cap of one line, and of those the heaviest run along the reading direction with no gap wider
     than `gap` × cap. A border fragment, a spike or an emblem fails one of the three. Every component wholly
     inside that run's band (grown by `margin` × cap) and chained to it by gaps ≤ `gap` × cap is then kept too:
-    letters the stroke threshold broke into pieces. Scale-free: no fit
-    comes first, so clutter that drags a fit cannot drag the cleaning. Returns `target` when nothing qualifies."""
-    lab, n = ndi.label(target, structure=np.ones((3, 3), bool))
+    letters the stroke threshold broke into pieces. A component reaching out of the band with at least `part_in` of
+    its strokes inside it gives back its in-band part, less the reading positions where its strokes leave the band:
+    a letter fused with a frame bar across the word's end (Stark's shield) comes back without the bar. Before labelling, hairlines thinner than `thin` × the
+    median stroke are cut off (split_thin): a frame's side line joined to the letters would otherwise make the whole
+    band one component. Scale-free: no fit comes first, so clutter that drags a fit cannot drag the cleaning.
+    Returns `target` when nothing qualifies."""
+    lab, n = split_thin(target, thin) if thin else ndi.label(target, structure=np.ones((3, 3), bool))
+    raw, target = target, lab > 0
     if n < 2:
-        return target
+        return raw
     U, V = grid.centres()
     idx = np.arange(1, n + 1)
     area = ndi.sum(target, lab, idx) * grid.pitch ** 2
@@ -1053,7 +1083,7 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         ok &= ~sparse
         cand = np.flatnonzero(ok)
         if len(cand) < 2:
-            return target
+            return raw
         best, sel = -1.0, None
         for i in cand:
             m = ok & (np.abs(np.log(hts / hts[i])) <= math.log(ratio)) & (np.abs(mid - mid[i]) <= mid_tol * hts[i])
@@ -1075,7 +1105,10 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         # the word's band (cap line to baseline, grown by `margin` × cap) takes back every component wholly inside
         # it that the run reaches with gaps ≤ `gap` × cap: a letter the threshold broke into pieces, a serif
         m = margin * cap
-        band = (lo >= np.median(lo[run]) - m) & (hi <= np.median(hi[run]) + m) & ~sparse
+        b0, b1 = np.median(lo[run]) - m, np.median(hi[run]) + m
+        band = (lo >= b0) & (hi <= b1) & ~sparse
+        inb = target & (h >= b0) & (h <= b1)
+        part = ~band & ~sparse & (ndi.sum(inb, lab, idx) >= part_in * ndi.sum(target, lab, idx))
         inside = np.zeros(n, bool)
         inside[run] = True
         s0, s1 = a0[run].min(), a1[run].max()
@@ -1085,9 +1118,14 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
                 break
             inside |= add
             s0, s1 = min(s0, a0[add].min()), max(s1, a1[add].max())
+        part &= ~inside & (a0 <= s1 + gap * cap) & (a1 >= s0 - gap * cap)
         new = np.isin(lab, idx[inside])
+        for i in idx[part]:  # its in-band part, less the reading positions where its ink leaves the band (a bar)
+            c = lab == i
+            out = np.round(s_[c & ~inb] / grid.pitch)
+            new |= c & inb & ~np.isin(np.round(s_ / grid.pitch), np.concatenate([out - 1, out, out + 1]))
         if not new.any():
-            return target
+            return raw
         keep = new
     return keep
 

@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 16 (#76 item 2): 'cleaned' with letter_mask's frame filter (long, nearly empty components: Stark's shield '[')"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 17 (#76 item 2): 'cleaned' with split_thin (hairlines cut before labelling) and the in-band take-back of components fused to a frame bar"}

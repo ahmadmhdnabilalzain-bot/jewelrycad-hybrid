@@ -14,7 +14,12 @@ The engine must:
 3. "cleaned" fits every word within 0.15 mm of 1.10 (0.12 is the clean-photo tolerance of test_fit_score;
    on the soft photo the crown fuses with WINTER's R and still adds 0.13);
 4. a joined '[' frame round a word (Stark's shield: two bars and a side, out/stark_letters.png of run 15) has a
-   letter's height and line but is long and nearly empty: it is dropped, every letter block is kept.
+   letter's height and line but is long and nearly empty: it is dropped, every letter block is kept;
+5. the frame FUSED to the word, as on Stark (run 15: the band is one component): thick bars across both ends,
+   each touching an end letter and reaching past the cap line, joined by a hairline side outside the band, and
+   neighbouring letters touching through hairline necks (melted serifs).
+   letter_mask keeps ≥ 93 % of the letters (the necks are cut) and ≤ 5 % of the frame; with the hairline
+   split and the in-band take-back switched off (thin=0, part_in=2) it keeps the whole frame (the run-15 state).
 """
 
 import sys
@@ -76,7 +81,29 @@ def bracket():
     return g, letters, frame
 
 
+def fused_bracket():
+    """bracket()'s six letter blocks with Stark's shield fused to them: 0.25 mm bars across both ends of the word,
+    touching the first and last blocks and reaching 0.6 mm past the cap line, joined there by a 0.08 mm hairline
+    along the word, and 0.08 mm necks between neighbouring blocks (counted with the letters): one component."""
+    g, letters, _ = bracket()
+    U, V = g.centres()
+    letters |= (np.abs(V - 1.95) <= 0.04) & (U >= 1.0) & (U <= 6.8)
+    frame = ((((U >= 0.75) & (U < 1.0)) | ((U > 6.8) & (U <= 7.05))) & (V >= 1.4) & (V <= 3.1)
+             | (np.abs(V - 3.06) <= 0.04) & (U >= 0.75) & (U <= 7.05)) & ~letters
+    return g, letters, frame
+
+
 def main():
+    g, letters, frame = fused_bracket()
+    one = SD.ndi.label(letters | frame, structure=np.ones((3, 3), bool))[1]
+    old = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0, thin=0, part_in=2)
+    kept = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0)
+    lk, fk = float((kept & letters).sum() / letters.sum()), float((kept & frame).sum() / frame.sum())
+    print("fused bracket: components", one, "old frame kept", round(float((old & frame).sum() / frame.sum()), 3),
+          "letters kept", round(lk, 3), "frame kept", round(fk, 3), flush=True)
+    assert one == 1 and (old & frame).sum() == frame.sum()
+    assert lk >= 0.93 and fk <= 0.05, (lk, fk)  # the hairline necks (2 %) are cut by design
+
     g, letters, frame = bracket()
     kept = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0)
     print("bracket: letters kept", round(float((kept & letters).sum() / letters.sum()), 3),
