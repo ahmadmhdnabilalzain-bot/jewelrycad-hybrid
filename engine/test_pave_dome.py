@@ -171,9 +171,10 @@ def test_melee_sized_to_the_read_count():
     from dataclasses import replace
     p = P.params_for(17.32, stone_d=1.0)
     man, rep = P.build(p)
-    # 0.8 / 0.9 / 1.0 lay 278 / 184 / 156 (crown to the sides and the phased lattice, #260): 200 read is 0.9's
-    assert P.size_for_count(p, rep, 200) == 0.9
-    assert P.size_for_count(p, rep, 280) == 0.8
+    # 0.8 / 0.9 / 1.0 lay 278 / 184 / 156 (crown to the sides and the phased lattice, #260); the photo sees the crown
+    # and one side wall, so a 200 read keeps a1's own 0.8
+    assert P.size_for_count(p, rep, 200) == 0.8
+    assert P.size_for_count(p, rep, 150) == 0.9
     assert P.size_for_count(p, rep, 60) == 1.0  # a sparse read keeps the recommended stone
     q = replace(p, stone_d=P.size_for_count(p, rep, 200))
     out, stones, prep = P.pave(man, q, rep, "cz")
@@ -187,7 +188,7 @@ def test_melee_sized_to_the_read_count():
 def test_karat_pave_floors():
     """The karat's pavé rules hold on the dome (engine_defaults.yaml minimums_mm.pave_bead): beads never under
     0.43 / 0.50 / 0.55 in 18k / 21k / 22k, and no micro-pavé below 1.0 mm stones in 22k, so a 200-stone read
-    takes 0.9 in 18k (#260) but 1.0 in 22k, and an 0.8 seat is refused there."""
+    keeps a1's 0.8 in 18k but 1.0 in 22k, and an 0.8 seat is refused there."""
     from dataclasses import replace
     assert P.melee_floor("18k") == 0.8 and P.melee_floor("21k") == 0.8 and P.melee_floor("22k") == 1.0
     for k, floor in (("14k", 0.43), ("18k", 0.43), ("21k", 0.50), ("22k", 0.55)):

@@ -462,13 +462,17 @@ def size_for_count(p: DomeParams, rep: dict, want: int, hi: float | None = None,
     """The melee Ø that lays the stone count read from the photo on these tiles, as the designer sizes a pavé dome
     (pavedome.json: "count stones: tile length = n_rows × 0.9"): of the calibrated melee steps from the karat's
     floor (`melee_floor`: a1's own 0.8, 1.0 in 22k) up to `hi` (the recommendation, else p.stone_d), the one whose
-    layout count is nearest `want`; a tie keeps the larger stone. The tiles do not depend on the stone, so no
-    rebuild is needed."""
+    layout count as the photo sees it (the crown and one side wall) is nearest `want`; a tie keeps the larger stone.
+    The tiles do not depend on the stone, so no rebuild is needed."""
     S = _seats()
     lo = melee_floor(rep.get("karat", "18k"))
     hi = max(float(hi if hi is not None else p.stone_d), lo)
     sizes = [s for s in S.MELEE_MM if lo - 1e-9 <= s <= hi + 1e-9]
-    count = {s: len(pave_layout(replace(p, stone_d=s), rep, sides)[0]) for s in sizes}
+    def seen(s):  # a photo shows the crown and one side wall of each tile, never both walls (#260)
+        q = replace(p, stone_d=s)
+        crown = len(pave_layout(q, rep, sides=False)[0])
+        return crown + (len(pave_layout(q, rep, sides=True)[0]) - crown) / 2 if sides else crown
+    count = {s: seen(s) for s in sizes}
     return min(sizes, key=lambda s: (abs(count[s] - want), -s))
 
 
