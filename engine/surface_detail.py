@@ -999,6 +999,78 @@ class CentrelineScore:
         return float(1.0 - ((1 - w) * d_lt.mean() + w * d_tl.mean()) / tau)
 
 
+def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
+                ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
+                gap: float = 0.9) -> np.ndarray:
+    """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
+    Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
+    (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
+    connected component as tall as the cap and centred on the same line: across the reading direction for a line,
+    radially about `centre` for an arc. Components under `min_mm2` (specks) or less than `dash` × their stroke
+    width tall (a border line seen along its length, a dot) are left out; of the rest, the letters are the
+    largest set (by area) whose heights lie within `ratio` of one cap and whose mid-heights lie within
+    `mid_tol` × cap of one line, and of those the heaviest run along the reading direction with no gap wider
+    than `gap` × cap. A border fragment, a spike or an emblem fails one of the three. Scale-free: no fit
+    comes first, so clutter that drags a fit cannot drag the cleaning. Returns `target` when nothing qualifies."""
+    lab, n = ndi.label(target, structure=np.ones((3, 3), bool))
+    if n < 2:
+        return target
+    U, V = grid.centres()
+    idx = np.arange(1, n + 1)
+    area = ndi.sum(target, lab, idx) * grid.pitch ** 2
+    sw = 2 * np.asarray(ndi.maximum(ndi.distance_transform_edt(target) * grid.pitch, lab, idx))  # widest stroke
+    keep = target
+    for _ in range(2):  # the second pass takes the reading direction from the kept strokes
+        if kind == "arc":
+            cx, cy = centre if centre is not None else (U[keep].mean(), V[keep].mean())
+            h = np.hypot(U - cx, V - cy)
+        else:
+            if direction_deg is not None:
+                d = np.radians(direction_deg)
+                ax = np.array([math.cos(d), math.sin(d)])
+            else:
+                P = np.stack([U[keep], V[keep]], 1)
+                ax = np.linalg.eigh(np.cov((P - P.mean(0)).T))[1][:, 1]
+            h = -U * ax[1] + V * ax[0]  # across the reading direction
+        hi, lo = ndi.maximum(h, lab, idx), ndi.minimum(h, lab, idx)
+        hts, mid = hi - lo + grid.pitch, (hi + lo) / 2
+        width = area / np.maximum(hts, grid.pitch)  # a mean width along the height: ≥ the stroke for a letter
+        ok = (area >= min_mm2) & (hts >= dash * np.minimum(sw, width))
+        cand = np.flatnonzero(ok)
+        if len(cand) < 2:
+            return target
+        best, sel = -1.0, None
+        for i in cand:
+            m = ok & (np.abs(np.log(hts / hts[i])) <= math.log(ratio)) & (np.abs(mid - mid[i]) <= mid_tol * hts[i])
+            if area[m].sum() > best:
+                best, sel = float(area[m].sum()), m
+        # one word is one run along the reading direction: split the set where the gap between neighbours exceeds
+        # gap × cap (a border segment off the word's end has a letter's height and line) and keep the heaviest run
+        if kind == "arc":
+            th = np.arctan2(V - cy, U - cx)
+            th0 = math.atan2(np.sin(th[keep]).mean(), np.cos(th[keep]).mean())
+            s_ = np.angle(np.exp(1j * (th - th0))) * float(np.median(h[keep]))  # arc length about the word's middle
+        else:
+            s_ = U * ax[0] + V * ax[1]
+        cap = float(np.median(hts[sel]))
+        a0, a1 = ndi.minimum(s_, lab, idx), ndi.maximum(s_, lab, idx)
+        order = np.flatnonzero(sel)[np.argsort(a0[sel])]
+        runs, cur, end = [], [order[0]], a1[order[0]]
+        for i in order[1:]:
+            if a0[i] - end > gap * cap:
+                runs.append(cur)
+                cur = []
+            cur.append(i)
+            end = max(end, a1[i])
+        runs.append(cur)
+        best_run = max(runs, key=lambda r: area[r].sum())
+        new = np.isin(lab, idx[best_run])
+        if not new.any():
+            return target
+        keep = new
+    return keep
+
+
 def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centre=None, font=None,
              sides=("outer", "inner"), heights=None, exclude=None, stroke=None, n_refine: int = 2,
              direction_deg: float | None = None, height: float | None = None,
@@ -1010,7 +1082,9 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     reading recorded it; otherwise both directions of the strokes' main axis are tried.
     height: pin the cap height (mm) instead of fitting it: the shared cap of the words on one face (fit_words).
     metric: "dice" (outline raster against the stroke mask) or "centreline" (CentrelineScore: the font's centre
-    line against the strokes' skeleton, blind to stroke width; the coarse search uses a wider tau).
+    line against the strokes' skeleton, blind to stroke width; the coarse search uses a wider tau) or "cleaned"
+    (letter_mask keeps the letter-sized strokes, the centre line sizes the word on those; score_kw["clean"]
+    holds letter_mask's arguments).
     A coarse search on a blurred target, then Nelder–Mead on the exact target from the best `n_refine`
     starts of EACH orientation (side / direction): text and its upside-down, reversed twin can score alike
     on the blurred target (S, O, D are near-symmetric); the refined score decides. The fit compares the
@@ -1025,6 +1099,13 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     tgt = target & (~exclude if exclude is not None else True)
     if not tgt.any():
         raise ValueError("no strokes to fit the text to")
+    if metric == "cleaned":  # letter_mask drops the strokes that are not letters, the centre line sizes the word
+        ck = (score_kw or {}).get("clean", {})
+        clean = letter_mask(tgt, grid, kind, centre, direction_deg, **ck)
+        lay = fit_text(text, clean, grid, kind, centre, font, sides, heights, None, stroke, n_refine, direction_deg,
+                       height, metric="centreline", score_kw={k: v for k, v in (score_kw or {}).items() if k != "clean"})
+        lay.kept_frac = float(clean.sum() / tgt.sum())
+        return lay
     if centre is None:
         centre = (float(U[tgt].mean()), float(V[tgt].mean()))
     if height is not None:
@@ -1041,7 +1122,7 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
         def score(lay, t=blur):
             return _dice(_raster(lay.rings(), grid), t)
     else:
-        raise ValueError("metric must be 'dice' or 'centreline'")
+        raise ValueError("metric must be 'dice', 'centreline' or 'cleaned'")
 
     coarse = {}  # orientation → [(score, layout)]
     cx, cy = centre

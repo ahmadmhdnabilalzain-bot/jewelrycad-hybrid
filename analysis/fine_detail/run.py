@@ -248,7 +248,8 @@ def build_one(mesh, A, rd):
             continue
         # the caps of the words of a reading: opt-in ("shared_cap": true), the second word within 0.8-1.0 x the anchor's
         # (fit_words). Runs 8-9 (#76) pinned every word to one cap and made both real pieces worse, FINE_DETAIL.md §6
-        # the fit score: "dice" (default) or "centreline" (blind to stroke width; FINE_DETAIL.md §8), opt-in per reading
+        # the fit score: "dice" (default), "centreline" (blind to stroke width) or "cleaned" (letter_mask first;
+        # FINE_DETAIL.md §8-9), opt-in per reading
         lays, fit_rep = SD.fit_words(words, g, shared=L.get("shared_cap", False), metric=L.get("fit_metric", "dice"))
         fit_rep["metric"] = L.get("fit_metric", "dice")
         A.setdefault("fit_words", []).append(fit_rep)
