@@ -3,9 +3,13 @@
 The launch gate's CB04/CB08 MemoryError (run 39500670191): the repaired solid closed the bore, canonicalise fell back
 to a 0.018 mm rough hole, the ring was scaled x962 to 20 m and shank._mic_2d built a 27484 x 27168 grid. Now
 step_canonicalise refuses an out-of-range scale (the attempt fails in seconds as a missed bore) and _mic_2d keeps its
-seed grid bounded on any input."""
+seed grid bounded on any input.
+
+5. (#209) A ring whose AI mesh has no finger hole at all, a signet face over an open scoop seen from the top (the
+gate's CB08): with the photo, step_canonicalise completes the hidden shank (hidden_sides) and frames the ring."""
 import resource
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -15,6 +19,7 @@ import trimesh
 sys.path.insert(0, str(Path(__file__).parent))
 import job  # noqa: E402
 import shank as S  # noqa: E402
+import test_hidden_sides as TH  # noqa: E402
 
 ID7 = 11.63 + 0.8128 * 7  # 17.32
 
@@ -59,4 +64,29 @@ ang = rng.uniform(0, 2 * np.pi, 20_000)
 rad = rng.uniform(ID7 / 2, ID7 / 2 + 1.8, 20_000)
 c, r = S._mic_2d(np.c_[rad * np.cos(ang), rad * np.sin(ang)])
 assert np.linalg.norm(c) < 0.2 and abs(2 * r - ID7) < 0.2, (c, r)
+
+# 5. a signet face over an open scoop (no finger hole), with its top-view photo: the hidden shank is completed
+from types import SimpleNamespace  # noqa: E402
+from PIL import Image  # noqa: E402
+face_only = TH.scooped_signet()
+spec_d = {"piece": {"category": "ring", "type": "ring.signet"}, "view": {"angle": "top"}, "symmetry": "none"}  # as
+# test_hidden_sides 1b: the flat section (a D-section's fuller sides cost this synthetic face > PHOTO_TOL of outline)
+spec = SimpleNamespace(piece=SimpleNamespace(category='ring'), shank=None, to_dict=lambda: spec_d)
+# without the photo it fails as case 1 does ('no finger hole found', rough 0.13 mm); hidden_sides' own hole search is
+# skipped as in test_hidden_sides 1b (≈ 1 min, nothing to find)
+measure, TH.H._hole = TH.H._hole, lambda m: None
+try:
+    with tempfile.TemporaryDirectory() as td:
+        photo = Path(td) / 'top.png'
+        Image.fromarray((TH.photo(face_only, (2.0, 3.0, 0.0)) * 255).astype(np.uint8)).save(photo)
+        t = time.time()
+        out, rep = job.step_canonicalise(face_only, ID7, spec, photo)
+finally:
+    TH.H._hole = measure
+print('scooped signet:', rep['source'], rep['id_mm'], 'x', rep['scale'], [i['rule'] for i in rep['hidden_sides']['inferred']],
+      f'({time.time() - t:.0f} s)')
+assert rep['source'].startswith('shank') and abs(rep['id_after_scale_mm'] - ID7) < 1e-3, rep
+assert any(i['rule'].startswith('face without a shank') for i in rep['hidden_sides']['inferred'])
+assert len(out.split(only_watertight=False)) == 1 and out.is_watertight
+assert abs(S.measure_id(out) - ID7) < 0.2
 print('test_scale_guard OK')
