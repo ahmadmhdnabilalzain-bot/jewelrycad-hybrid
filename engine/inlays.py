@@ -610,6 +610,7 @@ class Plan:
     missing: list = field(default_factory=list)   # what the DesignSpec asked for and the photo/mesh did not give
     notes: list = field(default_factory=list)
     px_per_mm: float | None = None                # photo scale at the pose (a groove's width)
+    plane_off: list = field(default_factory=list)  # mm off a bilateral head's plane, per unpaired stone (_onto_plane)
 
 
 def _frame(n: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -938,6 +939,59 @@ def _mirror_head(mesh, pose, plan: Plan, spec: dict, rgb=None):
         plan.notes.append(f"eye {gi}: head mirror plane fitted locally (ball {r:.1f} mm, error {err:.2f} mm, "
                           f"{gain:.2f} of a typical plane, {local:.1f} × the sample spacing around the eye)")
         _mirror_missing(mesh, pose, plan, spec, (c, n), rgb, groups={gi})
+        _onto_plane(mesh, pose, plan, spec, (c, n), s.centre, float(np.clip(HEAD_R[-1] * max(s.size), *HEAD_R_MM)))
+
+
+ON_PLANE_MM = 0.5  # an unpaired stone this far (or half its width) off a bilateral head's plane is not on its axis
+
+
+def _onto_plane(mesh, pose, plan: Plan, spec: dict, plane, head, r: float):
+    """An unpaired stone on a bilateral head (a nose: its group counts one) lies on the head's mirror plane. The
+    photo map can land it on a grazing cheek instead (CB01's onyx nose: 3.8 mm off the plane, read 7.65 × 0.78 mm
+    on the jaw side); it moves to the plane's visible surface that projects nearest to where the photo shows it
+    (the nearest plane surface when there is no pose), centred on the AI's lump there when there is one."""
+    import judge as J
+    c, n = plane
+    single = {gi for gi, g in stone_groups(spec) if int(g.get("count") or 1) == 1 and g.get("role") != "eye"}
+    pts = nrm = None
+    for k, st in enumerate(plan.stones):
+        off = abs(float((st.centre - c) @ n))
+        if st.region.group not in single or np.linalg.norm(st.centre - head) > r:
+            continue
+        plan.plane_off.append(off)
+        if off <= max(ON_PLANE_MM, 0.5 * min(st.size)):
+            continue
+        if pts is None:
+            pts, nrm = J.sample_surface(mesh, 300_000, 29)
+        on = (np.abs((pts - c) @ n) <= 0.15) & (np.linalg.norm(pts - head, axis=1) <= r)
+        if pose is not None:
+            on &= (nrm @ pose.view_dir > 0.1) & pose.visible(pts, ref=pts)
+        if not on.any():
+            plan.notes.append(f"{st.region.role} {st.region.group}: {off:.1f} mm off the head's plane, no visible "
+                              f"plane surface to move it to")
+            continue
+        cand = pts[on]
+        if pose is not None:
+            d = np.linalg.norm(pose.project(cand)[0] - pose.project(st.centre[None])[0][0], axis=1)
+            if d.min() > max(st.size) * pose.px_per_mm:  # nothing on the plane where the photo shows it: the pose
+                plan.notes.append(f"{st.region.role} {st.region.group}: {off:.1f} mm off the head's plane and the "
+                                  f"plane is {d.min():.0f} px from it in the photo, left where the photo put it")
+                continue
+        else:
+            d = np.linalg.norm(cand - st.centre, axis=1)
+        q = cand[int(np.argmin(d))]
+        _, _, tri = trimesh.proximity.closest_point(mesh, q[None])
+        nn = mesh.face_normals[tri[0]]
+        centre, faces, lump = q, np.array([], int), st.lump
+        bb = _bump(mesh, cKDTree(mesh.triangles_center), q, nn, 0.6 * max(st.size) + 0.3)
+        if bb is not None and max(bb[3], bb[4]) <= 1.5 * max(st.size) and \
+                np.linalg.norm(bb[0] - q) <= 0.5 * max(st.size) and abs(float((bb[0] - c) @ n)) <= ON_PLANE_MM:
+            centre, nn, faces, lump = bb[0], bb[1], bb[6], bb[5]
+        x = n - (n @ nn) * nn  # the long axis across the face, square to the plane
+        x = x / (np.linalg.norm(x) or 1.0)
+        plan.stones[k] = StonePlan(st.region, centre, nn, x, st.size, st.measured, lump, faces)
+        plan.notes.append(f"{st.region.role} {st.region.group}: unpaired on a bilateral head, moved {off:.1f} mm "
+                          f"onto its plane")
 
 
 def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None, groups: set | None = None):
@@ -1601,10 +1655,39 @@ def build(mesh: trimesh.Trimesh, plan: Plan, karat: int = 18) -> Result:
 def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18, pose=None, mirror_plane=None):
     """Photo + DesignSpec + repaired mesh → Result (and the pose and regions, for the record)."""
     import photo_map
+    fitted = pose is None
     pose = pose or photo_map.fit_pose(mesh, rgb, alpha)
     regions = detect(rgb, pose.mask, spec)
     plan = place(mesh, pose, regions, spec, mirror_plane, rgb)
+    if fitted and plan.plane_off and max(plan.plane_off) > ON_PLANE_MM:
+        pose, plan = _plane_tiebreak(mesh, pose, regions, spec, mirror_plane, rgb, plan)
     return build(mesh, plan, karat), pose, regions, plan
+
+
+POSE_TIE = 0.01  # photo IoU: poses this close are one silhouette (a ring seen from the front or the back)
+
+
+def _plane_tiebreak(mesh, pose, regions, spec, mirror_plane, rgb, plan):
+    """A ring seen from the front and from behind casts nearly the same outline (CB01: IoU 0.9198 against 0.9177),
+    and the interior edges do not tell them apart on a pavé head, so the photo's eyes and nose can land on the back
+    of the head. On a bilateral head the unpaired stone (the nose) must fall on the head's plane: among the
+    silhouette-tied poses, the one that puts it nearest the plane is the photo's (CB01: 0.8 mm against 3.8)."""
+    import photo_map
+    best = (max(plan.plane_off), pose, plan)
+    for alt in pose.alternatives:
+        view = tuple(alt["view"])
+        if alt.get("photo_iou") is None or alt["photo_iou"] < (pose.photo_iou or 0.0) - POSE_TIE or \
+                photo_map._rot_angle(photo_map.J.view_rotation(*view), photo_map.J.view_rotation(*pose.view)) < 25:
+            continue
+        p2 = photo_map.pose_at(pose, mesh, view)
+        plan2 = place(mesh, p2, regions, spec, mirror_plane, rgb)
+        if plan2.plane_off and max(plan2.plane_off) < best[0] - ON_PLANE_MM:
+            best = (max(plan2.plane_off), p2, plan2)
+    if best[1] is not pose:
+        best[2].notes.append(f"pose: the silhouette-tied view {best[1].view} puts the unpaired stone "
+                             f"{best[0]:.1f} mm off the head's plane, against {max(plan.plane_off):.1f} at "
+                             f"{pose.view}; the photo's")
+    return best[1], best[2]
 
 
 # --- several copies in one photo (CB17: a pair of earrings, fused into one object for the pose) ----------------
