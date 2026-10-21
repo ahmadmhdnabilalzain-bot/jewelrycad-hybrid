@@ -123,6 +123,24 @@ _px[0, 1, :3] = 0.3 * np.array(_y)  # mid-tone
 _k = R.deepen(_px, _y, 1.0, exposure=0.0)
 assert np.allclose(_k[0, 0], _px[0, 0]) and not np.allclose(_k[0, 1], _px[0, 1])
 assert np.allclose(R.deepen(_px, _y, 1.0)[0, 0, :3], _px[0, 0, :3] * np.array(_y) / max(_y))  # no exposure: all
+# output sharpening (#162, exit round 7): crisper internal edges, hue kept, silhouette and background untouched
+_e = np.zeros((40, 2048, 4))
+_e[..., 3] = 1.0
+_e[:, :1024, :3] = np.array([0.55, 0.45, 0.25])  # dark reflection | bright highlight: a hard internal edge
+_e[:, 1024:, :3] = np.array([0.95, 0.85, 0.60])
+_e[:, 1900:, 3] = np.linspace(0.98, 0.0, 148)  # soft silhouette fading into the background
+_s = R.sharpen(_e, 0.6)
+assert R.sharpen(_e, 0.0) is _e
+_g = lambda im: np.abs(np.diff(im[20, 1000:1050, :3] @ R.LUMA)).sum()  # noqa: E731  contrast across the edge
+assert _g(_s) > 1.2 * _g(_e), (_g(_s), _g(_e))
+assert np.allclose(_s[:, 200:800], _e[:, 200:800]) and np.allclose(_s[:, 1300:1800], _e[:, 1300:1800]), "flat areas"
+assert np.allclose(_s[..., 3], _e[..., 3]) and np.allclose(_s[:, 1900:], _e[:, 1900:]), "alpha and silhouette kept"
+_dd = (_s - _e)[20, 1022, :3]
+assert np.allclose(_dd, _dd[0]) and _dd[0] < 0, "one equal RGB offset: the hue is kept"
+for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
+    assert 0 < R.METALS[k].get("sharpen", 0) <= 0.8, k
+for k in R.NEUTRAL_METALS:
+    assert not R.METALS[k].get("sharpen"), k
 
 # --- web contract names and the design gate (render_job's output) --------------------------------------
 with tempfile.TemporaryDirectory() as d:

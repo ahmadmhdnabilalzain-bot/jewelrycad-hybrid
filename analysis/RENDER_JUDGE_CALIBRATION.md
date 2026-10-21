@@ -304,6 +304,28 @@ that read as rich gold sit at 41–42° (rounds 5–7). The per-channel F0 filte
 Khronos tone mapper it does not move the hue towards orange. Two ways to warm it: meter a hue target next to
 `deepen_sat`, or use a warmer filter colour, e.g. F0 with more copper. Keep the highlight knee, because it is
 what holds sharpness. The top view's 0.125 also needs about 0.004 more edge contrast.
+**After round 7: output sharpening** (`render.sharpen`, METALS gold_yellow `"sharpen": 0.6`, inherited by every
+yellow karat). This is a luminance unsharp mask in development: σ = 1.5 px at 2048 px, inside the opaque piece only, with
+one equal RGB offset so the hue is kept. Look-dev: the panther 22k hero and top views rendered locally (bpy 5.1.2, final preset),
+reproducing round 7 exactly (deepen 0.419/0.575, RGBA sharpness 0.1523/0.1424). They were re-developed from the kept linear
+images and measured the way the exit score does: the published PNG with the contact shadow, composited on white.
+
+| variant | hero on white | top on white | look |
+|---|---|---|---|
+| round 7 (knee 0.8) | 0.1307 | 0.1251 ✗ | flank khaki |
+| no knee (round 6) | 0.1199 ✗ | 0.1167 ✗ | same |
+| no knee + sharpen 0.6 | 0.1370 | 0.1333 | same |
+| **knee 0.8 + sharpen 0.6 (pushed)** | **0.1510** | **0.1440** | same; clip_high ≤ 0.0017, no halo at 100 % |
+| no knee + sharpen 0.8 | 0.1426 | 0.1388 | dark reflections start to get outlined |
+
+Colour experiments for the flank, all rejected:
+- deepen_sat 0.52/0.56 reads more mustard; top sharpness falls to 0.127 at 0.56.
+- Extra bounces in the shadows only (linear luma < 0.2) turn the dark bands brown, but the broad flank stays khaki.
+- A display hue rotation of 3–6° towards orange tips the whole piece rose, the round-2 failure.
+
+The flank's colour sits at the metal-realism 3/4 boundary (round 6: vision CATALOGUE on the hero; round 7: 3 and 4 from the two judges). Sharpen covers the top view's missing ~0.004 of edge contrast noted above; a hue target is still open. If
+round 8 still scores it 3, the lever left is the light, not development: a large bright card placed where the
+upper flank mirrors it, so that area becomes a bright gold gradient instead of a mid-value field.
 
 ## How the engine should use it
 

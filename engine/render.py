@@ -66,9 +66,11 @@ METALS = {
     # a smooth surface shows ONE bounce of `color`, display saturation ~0.28 (olive/khaki, cream), while textured
     # pieces compound bounces to ~0.55 (catalogue). Development now adds the missing bounces (`deepen_sat`,
     # see `deepen`); the studio is back at the round-4 setting (4/5)
+    # sharpen 0.6 (exit round 7): the smooth panther's top view missed the on-white sharpness floor on the published
+    # PNG (0.125 < 0.1287); with output sharpening, local look-dev gives hero 0.151 and top 0.144 (see `sharpen`)
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
                     "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
-                    "world": {"white": 0.4}, "deepen_sat": 0.48},
+                    "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
@@ -980,15 +982,39 @@ def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, ma
     return round((lo + hi) / 2, 3)
 
 
+# Output sharpening (#162, exit round 7). A large smooth surface (the panther's flank) mirrors soft studio cards,
+# so its highlight edges are gradients and the view misses the calibrated on-white sharpness floor (0.1287) by
+# 0.004-0.012 on the published PNG, contact shadow included. A luminance unsharp mask in development, the way a
+# product photographer sharpens for output: the same offset on R, G and B (hue kept), only inside the opaque
+# piece (the soft silhouette and the background are untouched). At 0.5-0.6 no halo shows at 100 %; at 1.0 the dark
+# reflections start to get outlined.
+SHARPEN_SIGMA = 1.5 / 2048  # Gaussian sigma as a fraction of the frame width
+
+
+def sharpen(rgba: np.ndarray, amount: float) -> np.ndarray:
+    """Unsharp mask on the luminance of straight-alpha display RGBA in [0, 1]; `amount` 0 returns it as is."""
+    if amount <= 0:
+        return rgba
+    from scipy import ndimage
+    a = rgba[..., 3]
+    y = rgba[..., :3] @ LUMA
+    sigma = SHARPEN_SIGMA * rgba.shape[1]
+    blur = ndimage.gaussian_filter(y * a, sigma) / np.maximum(ndimage.gaussian_filter(a, sigma), 1e-6)
+    out = rgba.copy()
+    out[..., :3] = np.clip(rgba[..., :3] + (amount * (y - blur) * (a > 0.99))[..., None], 0, 1)
+    return out
+
+
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
-                target: float = METER_TARGET, depth: tuple | None = None) -> float:
-    """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`)."""
+                target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0) -> float:
+    """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
+    `sharp`: `sharpen` amount on the developed image."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
     e = (meter(lin, base, target) if metering else base) + offset
-    out = develop(lin, e)
+    out = sharpen(develop(lin, e), sharp)
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
     return e
@@ -1104,7 +1130,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     turn = (meter(deepen(lin, mt["color"], t, exposure=e0), base, target), t, e0)
                 depth = (mt["color"], turn[1], None, turn[2]) if turn[1] else None
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
-                                depth=depth)
+                                depth=depth, sharp=mt.get("sharpen", 0.0))
             else:
                 if mt.get("deepen_sat"):
                     lin = np.load(c["linear_out"])
@@ -1114,7 +1140,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     depth = (mt["color"], t, mm, e0) if t else None
                     depths[c["name"]] = t
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
-                                depth=depth)
+                                depth=depth, sharp=mt.get("sharpen", 0.0))
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
