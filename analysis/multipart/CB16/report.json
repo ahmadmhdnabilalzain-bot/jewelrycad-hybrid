@@ -395,12 +395,12 @@
   "manifest": "CB16_manifest.json"
  },
  "weights_g": {
-  "gold_18k_yellow": 28.66,
-  "gold_22k_yellow": 32.91,
-  "gold_21k_yellow": 31.54,
-  "gold_14k_yellow": 24.16
+  "gold_18k_yellow": 28.58,
+  "gold_22k_yellow": 32.83,
+  "gold_21k_yellow": 31.46,
+  "gold_14k_yellow": 24.1
  },
  "silhouette_iou": 0.628,
  "part_types": 6,
- "seconds": 274.8
+ "seconds": 280.1
 }
