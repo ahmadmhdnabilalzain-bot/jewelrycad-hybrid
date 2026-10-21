@@ -659,8 +659,8 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
         tri = [p0 - depth * n, p0 - depth * n + k * (b * width / 2 + depth * n),
                p0 - depth * n + k * (-b * width / 2 + depth * n)]
         prof = cq.Wire.makePolygon([_vec(p) for p in tri], close=True)
-        try:
-            cut = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False)
+        try:   # an auxiliary spine (the curve lifted along the face normal) keeps the V upright along the curve
+            cut = cq.Solid.sweep(prof, [], spine, makeSolid=True, mode=_spline(P + n, False))
         except Exception:   # a curl tighter than the cutter's half-width: reported, never a broken cut
             failed += 1
             continue
@@ -684,6 +684,12 @@ def to_mesh(shape, chord: float = 0.005, angle_deg: float = 5.0) -> trimesh.Trim
     m.remove_unreferenced_vertices()
     if m.volume < 0:
         m.invert()
+    if not m.is_watertight:   # a pinhole left where OCC's face meshes meet: filled exactly first
+        f = m.copy()
+        trimesh.repair.fill_holes(f)
+        if f.is_watertight and abs(f.volume / m.volume - 1) < 1e-4:
+            f.metadata["holes_filled"] = True
+            return f
     if not m.is_watertight:   # a near-tangent contact in a fused panel (two scroll tubes crossing at a shallow
         # angle) tessellates as non-manifold edges: the project's watertight repair closes it (volume kept)
         import repair as RP

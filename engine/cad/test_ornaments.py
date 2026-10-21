@@ -42,7 +42,7 @@ def refused(fn, what):
 # --- wires ----------------------------------------------------------------------------------------------------
 w = O.wire(LINE, 0.6)
 s = one_solid(w, "wire")
-expect = math.pi * 0.3 ** 2 * L_LINE + 4 / 3 * math.pi * 0.3 ** 3   # tube + the two half-balls at the ends
+expect = math.pi * 0.3 ** 2 * L_LINE   # a tube with flat ends
 print(f"wire: {s.Volume():.3f} mm³ (expected {expect:.3f})")
 assert abs(s.Volume() / expect - 1) < 0.03
 refused(lambda: O.wire(LINE, 0.2), "wire Ø0.2")
@@ -85,8 +85,9 @@ assert wh.meta["grains"] >= 2 * int(L_LINE / (0.55 * 1.2))
 mg = O.milgrain(ring, 0.5)
 s = one_solid(mg, "milgrain")
 L_ring = O.length(ring, True)
-assert mg.meta["beads"] == round(L_ring / 0.5), "touching beads, a whole number round the edge"
-assert abs(mg.meta["pitch_mm"] - 0.5) < 0.02
+pitch = 0.5 - G["milgrain_overlap"]
+assert mg.meta["beads"] == round(L_ring / pitch), "beads overlapping 0.05, a whole number round the edge"
+assert abs(mg.meta["pitch_mm"] - pitch) < 0.02
 small = O.milgrain(ring, 0.3)
 assert small.shape is None and "hand milgrain" in small.meta["note"], "under 0.4: a note, never geometry"
 
