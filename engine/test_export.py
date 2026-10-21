@@ -149,4 +149,14 @@ with tempfile.TemporaryDirectory() as d:
     sealed.export(Path(d) / 's.stl')
     back = trimesh.load(Path(d) / 's.stl')
     assert back.is_watertight and back.body_count == 1 and 2.0 < back.volume < 2.05, (back.volume, back.body_count)
+# rods can go on exposing new pinches in a crevice (#209: the gate's CB14, 10 left after 135 rods); the later rounds
+# fill each cluster of pinch edges with one ball instead: the same pair, sealed by a ball alone
+assert len(X._pinch_clusters(np.r_[X.pinch_edges(pinched), X.pinch_edges(pinched) + 5.0])) == 2
+balled, n = X.seal_pinches(pinched, rod_rounds=0)
+assert n == 1 and len(X.pinch_edges(balled)) == 0
+with tempfile.TemporaryDirectory() as d:
+    balled.export(Path(d) / 'b.stl')
+    back = trimesh.load(Path(d) / 'b.stl')
+    assert back.is_watertight and back.is_winding_consistent and back.body_count == 1, back.body_count
+    assert 2.0 < back.volume < 2.6, back.volume  # a ball over the whole 1 mm edge: r 0.62, about +0.5 mm3
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

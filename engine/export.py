@@ -219,27 +219,47 @@ def pinch_edges(mesh):
     return np.asarray(mesh.vertices)[rep[u[c > 2]]]
 
 
-def seal_pinches(mesh, rounds=8):
-    """The delivered STL must read back as one closed solid (verify.check_watertight): every pinch edge gets a
-    Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d, until none is left (a crevice where sheets touch
-    at many points exposes the next pinch under each rod: the gate's mermaid took 4 rounds). Returns (mesh, rods)."""
+def _pinch_clusters(bad, gap=0.5):
+    """Pinch edges grouped by midpoints closer than gap mm: one crevice is one cluster."""
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    t = cKDTree(bad.mean(axis=1))
+    _, lab = connected_components(t.sparse_distance_matrix(t, gap), directed=False)
+    return [bad[lab == k] for k in range(lab.max() + 1)]
+
+
+def seal_pinches(mesh, rounds=8, rod_rounds=1):
+    """The delivered STL must read back as one closed solid (verify.check_watertight). The first round gives every
+    pinch edge a Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d. A crevice where sheets touch at many
+    points exposes the next pinch under each rod, and more rods can go on doing so: the gate's CB14 still had 10
+    pinches after 135 rods in 8 rounds. So each later round fills every cluster of pinches with one ball that covers
+    it, a little larger each round (CB14: 2 balls, r ≤ 0.48 mm). rod_rounds: how many rounds use rods.
+    Returns (mesh, rods + balls)."""
     rods = 0
-    for _ in range(rounds):
+    for k in range(rounds):
         bad = pinch_edges(mesh)
         if not len(bad):
             break
         man = _manifold(mesh)
-        for a, b in bad:
-            d = b - a
-            L = float(np.linalg.norm(d))
-            rod = manifold3d.Manifold.cylinder(L + 2 * PINCH_ROD_R, PINCH_ROD_R, PINCH_ROD_R, 12)
-            rod = rod.translate([0, 0, -PINCH_ROD_R])
-            z = d / L if L > 0 else np.array([0.0, 0.0, 1.0])
-            x = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
-            x /= np.linalg.norm(x)
-            R = np.c_[x, np.cross(z, x), z]
-            man = man + rod.transform(np.c_[R, a])
-            rods += 1
+        if k < rod_rounds:
+            for a, b in bad:
+                d = b - a
+                L = float(np.linalg.norm(d))
+                rod = manifold3d.Manifold.cylinder(L + 2 * PINCH_ROD_R, PINCH_ROD_R, PINCH_ROD_R, 12)
+                rod = rod.translate([0, 0, -PINCH_ROD_R])
+                z = d / L if L > 0 else np.array([0.0, 0.0, 1.0])
+                x = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
+                x /= np.linalg.norm(x)
+                R = np.c_[x, np.cross(z, x), z]
+                man = man + rod.transform(np.c_[R, a])
+                rods += 1
+        else:
+            for c in _pinch_clusters(bad):
+                pts = c.reshape(-1, 3)
+                o = (pts.min(0) + pts.max(0)) / 2
+                r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
+                man = man + manifold3d.Manifold.sphere(r, 24).translate(o)
+                rods += 1
         out = man.to_mesh()
         mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
     if rods:  # zero-volume shells left by the booleans are debris, not metal (the mermaid kept a 28-face one)
