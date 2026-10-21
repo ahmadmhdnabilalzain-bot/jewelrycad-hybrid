@@ -76,6 +76,7 @@ def main():
     ap.add_argument('--dir', required=True, type=Path)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--skip-job', action='store_true')
+    ap.add_argument('--profile', action='store_true', help='cProfile step_shank at US 7 and 12 (top 25 by cumulative time)')
     a = ap.parse_args()
     import launch_gate as G
     import retry
@@ -147,7 +148,17 @@ def main():
                 except Exception as e:
                     row['symmetry_step'] = f'{type(e).__name__}: {e}'[:200]
                 t1 = time.time()
-                out, rep = J.step_shank(m, target, rec, 'fit', spec)
+                if a.profile and us in (7, 12):
+                    import cProfile
+                    import io
+                    import pstats
+                    pr = cProfile.Profile()
+                    out, rep = pr.runcall(J.step_shank, m, target, rec, 'fit', spec)
+                    buf = io.StringIO()
+                    pstats.Stats(pr, stream=buf).sort_stats('cumtime').print_stats(25)
+                    print(f'[profile] {a.id} US{us} step_shank\n' + buf.getvalue(), flush=True)
+                else:
+                    out, rep = J.step_shank(m, target, rec, 'fit', spec)
                 row['shank_seconds'] = round(time.time() - t1, 1)
                 row.update({k: rep.get(k) for k in ('mode', 'family', 'id_before_mm', 'id_measured_mm', 'id_error_mm',
                                                     'verdict', 'resize', 'sectors', 'lifts_mm', 'lift_mm',

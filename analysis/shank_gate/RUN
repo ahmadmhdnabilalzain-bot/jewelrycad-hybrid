@@ -1,3 +1,5 @@
-ids: H2 CB01 CB02 CB03 CB04 CB09 CB11 ring008 rg154 rg168 rg173 N2 N4
-# probe 3: detect_sectors' bore-referenced head rule, on every gate design that goes through resize_shank
+ids: N4
+profile: yes
+# probe 4: where step_shank's time goes on N4 (294 s at US 7, 810 s at US 12 in probe 1)
+# probe 3 (run 39629174610): detect_sectors' bore-referenced head rule on every resize_shank gate design
 # A push changing this file runs .github/workflows/shank-gate.yml (#138, #139).
