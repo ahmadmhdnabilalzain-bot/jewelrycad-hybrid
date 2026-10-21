@@ -823,7 +823,7 @@
     0.555
    ],
    "wires_added": 18001,
-   "seconds": 175.8
+   "seconds": 128.3
   },
   "pad_thin": {
    "thin_samples": 12968,
@@ -928,5 +928,5 @@
   "roll": 5.0,
   "coarse_iou": 0.779
  },
- "seconds": 980.8
+ "seconds": 815.4
 }

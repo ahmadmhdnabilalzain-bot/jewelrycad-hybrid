@@ -214,3 +214,43 @@ regressed. 12/12 reach delivery or a typed escalation; 2 pass (CB18, glbr0031).
   - every run that ships the solid cuff (70.57 g) passes.
 - The open back on the wrist side is the designer's build for a cuff; the render's lighting and framing do not yet
   handle the visible inner channel. Follow-up: #261.
+
+## Run 5 (workflow run 39615015498, engine `981d082` = #261's fix, cached meshes, 0 Tripo credits)
+
+**CB22 is delivered.** It needs one attempt, with every check passing:
+
+| Check | CB22 result |
+|---|---|
+| weight | 52.93 g |
+| watertight | yes, 3,415 mm³, 1 body |
+| castability | WARN |
+| design_match | MATCH 3.70/4 |
+| render_quality | 7 renders at catalogue quality |
+
+The other 11 designs have the same status and failing checks as run 4. 3 designs now pass: CB18, glbr0031 and CB22.
+
+**Cause (#261).** The judge composites each PNG on white, downscales it to 1024 px and masks alpha > 0.5. The
+anti-aliased silhouette pixels, blended with white, therefore count as "blown". The hollowed cuff has much more
+silhouette than the solid one.
+- On CB22's hero linear buffer at the same exposure, the straight-colour blown share is 3.6 % but the judged share
+  is 6.4 %.
+- The first fix (13f0151) was a highlight-priority meter on straight colour, so it could not see this. CI run
+  39605770423 still failed with clip 0.064, and the retry dropped luma to 0.682.
+
+**Fix.** `render.highlight_priority`, called in `develop_png`, measures each candidate exposure with the judge itself
+(`render.judged`). It steps down 0.05 stop until the judged clip_high is ≤ 0.040, never to a judged luma under the
+floor + 0.005. Views that don't clip are developed as before, and the bands are unchanged.
+
+CB22's views after the fix:
+
+| View | clip_high (ceiling 0.0427) | object_luma (band 0.7067–0.8246) |
+|---|---|---|
+| hero | 0.0381 | 0.724 |
+| three_quarter_left | 0.0368 | 0.716 |
+| side | 0.0322 | 0.736 |
+| front | 0.0390 | 0.753 |
+
+**Gold render gate on `981d082`** (release `renders-gold-claude-builder-a-cuff-render`):
+- 9/9 designs pass, with no new failing view.
+- rg154's top view goes from clip 0.083 to 0.080. Its exposure is held at the luma floor, so it still fails, as it
+  already did on v1.
