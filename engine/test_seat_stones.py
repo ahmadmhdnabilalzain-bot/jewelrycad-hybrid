@@ -1,0 +1,68 @@
+"""Self-check for engine/seat_stones.py (#194): seats found on engine-built seats of known stones.
+
+    cd engine && uv run python test_seat_stones.py
+"""
+import warnings
+
+import numpy as np
+
+import render as R
+import seat_stones as SS
+import seats as S
+import shank
+
+warnings.filterwarnings("ignore")
+
+
+def nearest(found, stone):
+    P = np.array([f.position for f in found])
+    j = int(np.argmin(np.linalg.norm(P - np.asarray(stone.position), axis=1)))
+    return found[j], float(np.linalg.norm(P[j] - np.asarray(stone.position)))
+
+
+# --- pavé on a band: two fields of known melee (1.0 and 1.5 mm) on opposite sides ------------------------------
+band = shank.make_shank(17.3, "classic", width_bottom=6, thickness_bottom=2.2, width_top=6, thickness_top=2.2)
+R0 = 17.3 / 2 + 2.2
+fr = np.eye(4)
+fr[:3, :3] = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]]).T
+sets = [S.pave_field(S.SurfacePatch("cylinder", fr, size_u=10, size_v=4.5, radius=R0), 1.0),
+        S.pave_field(S.SurfacePatch("cylinder", fr @ np.diag([-1, -1, 1, 1]), size_u=10, size_v=4.5, radius=R0), 1.5)]
+ring = S.apply_settings(band, sets)
+truth = [R.stone_from_solid(g) for g in S.stone_solids(sets)]
+found = SS.detect_seats(ring, claws=False, votes=False)
+assert len(found) == len(truth), (len(found), len(truth))
+for t in truth:
+    f, dist = nearest(found, t)
+    d = t.dims[0]
+    assert dist < 0.15 * d, (d, dist)
+    assert abs(f.d / d - 1) < 0.12, (d, f.d)
+    assert float(f.normal @ np.asarray(t.direction)) > 0.97
+print(f"pavé: {len(found)}/{len(truth)} seats, sizes within 12 %, girdles within 0.15 x stone")
+
+# placed stones cover every seat; an empty seat is counted
+stones, rep = SS.fill(ring, truth, seats=found)
+assert rep["empty_seats"] == 0 and rep["seats_found"] == len(truth) and rep["source"] == "placements", rep
+stones, rep = SS.fill(ring, truth[:-3], seats=found)
+assert rep["empty_seats"] == 3, rep
+stones, rep = SS.fill(ring, [], seats=found)  # a designer STL: one stone per seat
+assert rep["source"] == "detected" and len(stones) == len(found) and rep["empty_seats"] == 0
+
+# --- claw heads: a 6-prong 3.0 on the shoulder, a 4-prong 6.5 on a halo ---------------------------------------
+band = shank.make_shank(17.3, "classic", width_bottom=2.6, thickness_bottom=1.8, width_top=4, thickness_top=2.0)
+R1 = 17.3 / 2 + 2.0
+top = S.frame_at([0, 0, R1 - 0.1], [0, 0, 1], [1, 0, 0])
+side = S.frame_at([R1 * np.sin(1.2), 0, R1 * np.cos(1.2) - 0.05], [np.sin(1.2), 0, np.cos(1.2)], [0, 1, 0])
+sets = [S.halo_head(6.5, 1.3, top, centre_prongs=4), S.prong_head(3.0, side, n_prongs=6)]
+ring = S.apply_settings(band, sets)
+truth = [R.stone_from_solid(g) for g in S.stone_solids(sets)]
+found = SS.detect_seats(ring)
+for d in (6.5, 3.0):
+    t = next(t for t in truth if abs(t.dims[0] - d) < 1e-6)
+    f, dist = nearest(found, t)
+    assert f.kind == "claw" and abs(f.d / d - 1) < 0.06 and dist < 0.1 * d, (d, f.to_json(), dist)
+    assert float(f.normal @ np.asarray(t.direction)) > 0.98
+halo = [t for t in truth if abs(t.dims[0] - 1.3) < 1e-6]
+hit = sum(nearest(found, t)[1] < 0.5 * 1.3 for t in halo)
+assert hit >= 0.8 * len(halo), (hit, len(halo))
+print(f"claws: 6.5 and 3.0 centres found by their claws, halo {hit}/{len(halo)}")
+print("test_seat_stones: OK")

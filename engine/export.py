@@ -600,7 +600,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                 'stone_placements': [{'name': s.name, 'shape': s.shape, 'size_mm': list(s.dims),
                                       'position': [round(float(v), 4) for v in s.position],
                                       'direction': [round(float(v), 4) for v in s.direction],
-                                      'setting': s.setting} for s in stones],
+                                      'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
+                                      'material': s.material, 'setting': s.setting} for s in stones],
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
                           for k, v in out.items()}}
     if meta.get('printer') is not None:  # absent by default, so the default manifest is unchanged

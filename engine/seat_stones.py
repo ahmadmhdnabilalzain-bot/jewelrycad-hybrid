@@ -72,6 +72,7 @@ CLAW_MAX_GAP_DEG = 150.0
 # on seats.prong_head heads
 CLAW_STONE_RATIO = 1.0  # stone d = 2 R_tips × this − TIP_INSET × prong d
 TIP_INSET = 0.55
+CLAW_HEAD_ONLY_MM = 4.0  # a clawed stone this big sits on a ring's head (accent claws on the shoulders are smaller)
 CLAW_MAX_ELONG = 1.55  # the longest common fancy cuts held in claws (oval 1.3-1.5, pear 1.5)
 CLAW_TIP_MIN_MM = 0.45  # a claw holding a stone over 3 mm is at least 0.6-0.85 thick (CONVENTIONS §3)
 CLAW_DROP_MAX = 0.45  # × stone: how far under the tip plane the girdle may sit
@@ -257,24 +258,29 @@ def _room(tree: cKDTree, pts: np.ndarray, centre, normal, d, below=PAVILION_ROOM
     return float(np.mean(~np.isfinite(dist)))
 
 
-STONE_CLEAR = 0.88  # share of probe points inside the stone's body that must be metal free
+STONE_CLEAR = 0.85  # share of probe points inside the stone's body that must be metal free
 
 
-def _stone_clear(tree: cKDTree, girdle, normal, d) -> float:
-    """Share of probe points inside a stone of width d at this girdle (crown and pavilion, inset from the girdle by
-    a setting's grip) that have no metal within 0.06 × d: a stone never runs through the band or a neighbour."""
+def _stone_clear(tree: cKDTree, girdle, normal, d, frac: float = 0.6) -> float:
+    """Share of probe points inside a stone of width d at this girdle that have no metal within 0.035 × d: a stone
+    never runs through the band or a neighbour. The probes sit at 60 % of the body's own radius at each height
+    (crown, girdle, pavilion): beads and claws grip the girdle by a third of their width, and a cut seat hugs the
+    pavilion along its length."""
     n = np.asarray(normal, float)
     a = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
     a /= np.linalg.norm(a)
     b = np.cross(n, a)
     probes = []
-    for h, r in ((0.10, 0.2), (0.03, 0.3), (-0.08, 0.28), (-0.20, 0.18), (-0.32, 0.08)):
+    tp = math.tan(math.radians(40.75))
+    for h in (0.10, 0.03, -0.08, -0.20, -0.32):
+        body = 0.5 - 0.62 * max(h - 0.015, 0) if h > 0 else 0.5 + h / tp  # crown 34.5° to the table, pavilion 40.75°
+        r = frac * max(body, 0.02)
         for k in range(8):
             t = 2 * math.pi * k / 8
             probes.append(np.asarray(girdle) + d * (h * n + r * (math.cos(t) * a + math.sin(t) * b)))
         probes.append(np.asarray(girdle) + d * h * n)
     P = np.array(probes)
-    dist, _ = tree.query(P, k=1, distance_upper_bound=max(0.06 * d, 0.04))
+    dist, _ = tree.query(P, k=1, distance_upper_bound=max(0.035 * d, 0.03))
     return float(np.mean(~np.isfinite(dist)))
 
 
@@ -610,17 +616,29 @@ def _claw_heads(tips: list, tree: cKDTree, pts: np.ndarray, centroid: np.ndarray
             _why("claw", "size", d=d, n=len(P))
             continue
         tip_plane = c + cc @ basis
-        # the stone rests on its seat inside the claws: the lowest girdle height under the tips at which its body is
-        # clear of metal (engine prong heads hold the girdle level with the tips; designer claws rise over the crown)
-        girdle, room = None, 0.0
-        for drop in np.linspace(CLAW_DROP_MAX * d, 0.0, 13):
+        # the stone rests on its seat inside the claws (engine prong heads hold the girdle level with the tips;
+        # designer claws rise over the crown)
+        # lowered from the tips until it meets its seat: within the first run of heights where the body is clear,
+        # the lowest one at which the pavilion's outer part is still clear too
+        girdle, room, tried, snug = None, 0.0, [], None
+        for drop in np.linspace(0.0, CLAW_DROP_MAX * d, 13):
             g = tip_plane - drop * nrm
             clear = _stone_clear(tree, g, nrm, d)
+            tried.append(round(clear, 2))
             if clear >= STONE_CLEAR:
-                girdle, room = g, clear
+                if girdle is None:
+                    girdle, room = g, clear
+                if _stone_clear(tree, g, nrm, d, frac=0.85) >= STONE_CLEAR:
+                    snug = g
+            elif girdle is not None:
                 break
-        if girdle is None or (d > 3.0 and (len(P) < 4 or pd < CLAW_TIP_MIN_MM)):
-            _why("claw", "body", d=d, n=len(P), x=tip_plane[0], y=tip_plane[1], z=tip_plane[2])
+        if snug is not None:
+            girdle = snug
+        big = d > 3.0
+        if girdle is None or (big and (len(P) < 4 or pd < CLAW_TIP_MIN_MM + 0.03 * d)) or \
+                (d > CLAW_HEAD_ONLY_MM and not _on_head(girdle, nrm, pts)):
+            _why("claw", "body", d=d, n=len(P), x=tip_plane[0], y=tip_plane[1], z=tip_plane[2], best=max(tried),
+                 nz=nrm[2], first=tried[0])
             continue
         heads.append(Seat("claw", girdle, nrm, d, L, xdir, score=len(P) + room - 2 * irregular - 2 * mixed,
                           info={"tips": len(P), "tip_d_mm": round(pd, 3), "room": round(room, 2)}))
@@ -645,7 +663,7 @@ def _dedupe(seats: list[Seat]) -> list[Seat]:
     cuts = [s for s in seats if s.kind == "cut"]
     kept: list[Seat] = []
     for s in sorted(seats, key=_priority):
-        if s.kind == "claw" and any(np.linalg.norm(c.position - s.position) < 0.5 * (c.d + s.d)
+        if s.kind == "claw" and any(np.linalg.norm(c.position - s.position) < 0.5 * max(c.d, s.d) and c.d > 0.5 * s.d
                                     and abs(c.normal @ s.normal) < math.cos(math.radians(25)) for c in cuts):
             continue
         clash = any(np.linalg.norm(k.position - s.position) < 0.5 * (k.d + s.d) - 0.05 for k in kept)
@@ -662,6 +680,8 @@ HEAD_STEP_MM = 0.1
 HEAD_DEPTH_MM = 7.0
 HEAD_D_MM = (2.5, 14.0)
 HEAD_ROUND = 0.8  # hole area / area of its fitted circle (a round seat; an oval one by its ellipse)
+CUP_OPENING = 0.75  # a head opening narrower than this × the claw circle's stone is a cup under the claws (the
+# claws give the stone); a wider one is a collar or bezel the stone rests in (the opening gives it)
 CENTRE_CLAW_MM = 1.5  # claw circles this close to the centre stone are its own claws
 HEAD_TILTS = (0, 10, 20)  # degrees off the canonical head direction
 HEAD_OFFSET_MM = 4.0  # the seat's centre lies within this of the ring's mid-plane and bore line
@@ -775,14 +795,35 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats += _claw_heads(tips, tree, pts, pts.mean(0))
     head = _head_seat(pts, tree)
     if head is not None:
-        # claws of the centre head (double claws, Y claws) also make small tip circles beside it
-        seats = [s for s in seats if not (s.kind == "claw" and np.linalg.norm(s.position - head.position)
-                                          < 0.5 * (head.d + s.d) + CENTRE_CLAW_MM)]
-        seats.append(head)
+        # claws of the centre head (double claws, Y claws) make tip circles around and beside it; a claw circle that
+        # holds the head's own seat (same place, same axis) gives the stone (the head's opening is the cup inside the
+        # claws), any other one near it is dropped
+        near = [s for s in seats if s.kind == "claw" and np.linalg.norm(s.position - head.position)
+                < 0.5 * (head.d + s.d) + CENTRE_CLAW_MM]
+        same = [s for s in near if np.linalg.norm(s.position - head.position) < 0.25 * s.d
+                and float(s.normal @ head.normal) > math.cos(math.radians(15))
+                and head.info["opening_mm"] < CUP_OPENING * s.d]
+        seats = [s for s in seats if all(s is not x for x in near)]
+        seats.append(max(same, key=lambda s: s.score) if same else head)
     return _dedupe([s for s in seats if not _in_bore(s, pts)])
 
 
 _BORE_CACHE: dict = {}
+HEAD_CONE_DEG = 35.0
+
+
+def _on_head(pos, normal, pts) -> bool:
+    """On a ring: the stone is on the head (within HEAD_CONE_DEG of the head direction, seen from the bore) and
+    faces out of it; any other piece: True."""
+    sub = pts[:: max(1, len(pts) // 120_000)]
+    bore = J.find_bore(sub)
+    if bore is None or J.classify_bore(sub, bore) == "other":
+        return True
+    cf = J.canonical_frame(sub, bore)
+    up = cf[1] / np.linalg.norm(cf[1])
+    q = np.asarray(pos) - np.asarray(bore["center"], float)
+    ang = math.degrees(math.acos(np.clip(q @ up / max(np.linalg.norm(q), 1e-9), -1, 1)))
+    return ang < HEAD_CONE_DEG and float(np.asarray(normal) @ up) > math.cos(math.radians(HEAD_CONE_DEG))
 
 
 def _in_bore(seat: Seat, pts: np.ndarray) -> bool:

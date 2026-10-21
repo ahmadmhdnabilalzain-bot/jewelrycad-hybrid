@@ -23,12 +23,18 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      7 canonicalise  pipeline.canonicalise; scaled so the AI finger hole is the ordered ID   (PR #39 / #18)
      7b symmetry     symmetry.symmetrize: mirror-average the left/right halves when the photo reads `mirror` and
                      the AI mesh has the same motifs on both sides (#129)
+     7c rebuild      rebuild.rebuild: when every part of the reading is a building block (head, shank, shoulder
+                     pavé), the ring is rebuilt as clean CAD with proportions from the photo and the AI mesh, and
+                     steps 8-9b are skipped; otherwise rebuild.smooth_sculpt polishes the AI form it keeps (#194)
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
     11 castability   castability.analyse                                                    (PR #36)
-    12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
-                     (judge.render_mesh views) where Blender isn't installed
+    12 render        render.render_job (Blender Cycles, Phase 3b): renders/with_stones/render_01.png … and
+                     renders/metal_only/render_01.png … (ledger #53), a gem in every seat, hero first, karat gold;
+                     a STUB (judge.render_mesh views) where Blender isn't installed
+    12b wall gate    the measured minimum wall against the designer floor (CONVENTIONS §4); below it the job is
+                     escalated, never delivered (#194)
     13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
     14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
 
@@ -820,6 +826,64 @@ def step_gallery(mesh, centre, rec, karat, target_id):
                   'thin_below_fail_mm2_before': before, 'verdict': 'pass'}
 
 
+def step_rebuild(mesh, spec, rec, karat, target_id, stone_type):
+    """#194: the ring rebuilt from building blocks (engine/rebuild.py), or Skip when the reading has parts no block
+    covers (the AI form is kept for them)."""
+    RB = _need('rebuild', '#194')
+    if spec is None or rec is None:
+        raise Skip('skipped: no reading to rebuild from')
+    pl = RB.plan(spec)
+    if not pl['covered']:  # a normal outcome: the AI form is kept for the parts no block covers
+        return None, {'rebuilt': False, 'plan': pl, 'kept': 'the AI form: ' + '; '.join(pl['not_covered']),
+                      'verdict': 'n/a'}
+    metal, gems, rows, rep = RB.rebuild(mesh, spec, rec, int(karat.rstrip('k')), target_id, _gem_material(stone_type))
+    S = module('shank')
+    measured = float(S.measure_id(metal)) if S is not None else None
+    rep.update(id_target_mm=round(target_id, 4), id_measured_mm=round(measured, 4) if measured else None,
+               solid=solid_ok(metal))
+    rep['verdict'] = 'pass' if rep['solid'] and (measured is None or abs(measured - target_id) <= 0.05) else 'fail'
+    return (metal, gems, rows), rep
+
+
+def step_smooth(mesh, target_id):
+    """The AI form a rebuild keeps (sculpted regions): Taubin smoothing to a polished surface, the finger bore held
+    in place, kept only if it stays one closed solid."""
+    RB = _need('rebuild', '#194')
+    V = np.asarray(mesh.vertices)
+    out = RB.smooth_sculpt(mesh, fixed=np.hypot(V[:, 0], V[:, 2]) < target_id / 2 + 0.15)
+    ok = solid_ok(out)
+    v0, v1 = float(_manifold(mesh).volume()), float(_manifold(out).volume()) if ok else None
+    if not ok:
+        return mesh, {'kept': 'input (the smoothed mesh is not a closed solid)', 'verdict': 'warn'}
+    return out, {'volume_before_mm3': round(v0, 2), 'volume_after_mm3': round(v1, 2), 'verdict': 'pass'}
+
+
+GEM_MATERIAL = {'cz': 'cubic_zirconia', 'diamond_natural': 'diamond', 'diamond_lab': 'diamond',
+                'moissanite': 'moissanite', 'sapphire': 'sapphire', 'lab_corundum': 'sapphire', 'ruby': 'ruby',
+                'amethyst': 'amethyst', 'topaz': 'aquamarine', 'spinel_lab': 'diamond', 'emerald': 'emerald'}
+
+
+def _gem_material(stone_type) -> str:
+    return GEM_MATERIAL.get(str(stone_type), 'diamond')
+
+
+# CONVENTIONS §4: the engine floor is what designers ship: pavé plate 0.40, filigree 0.25 (openwork pieces)
+WALL_FLOOR_SOLID, WALL_FLOOR_OPENWORK = 0.40, 0.25
+
+
+def step_wall_gate(cast, spec):
+    """#194: the measured minimum wall (castability's local thickness, 1st percentile) against the designer floor
+    for this piece. Below it the job is escalated (engine/escalate.py), never delivered."""
+    t = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {})
+    p1 = t.get('p1')
+    if p1 is None:
+        raise ValueError('could not measure the minimum wall: the job cannot be verified')
+    floor = WALL_FLOOR_OPENWORK if getattr(spec, 'openwork', False) else WALL_FLOOR_SOLID
+    ok = float(p1) >= floor
+    return ok, {'min_wall_mm': p1, 'floor_mm': floor, 'p5_mm': t.get('p5'), 'verdict': 'pass' if ok else 'fail',
+                'action': None if ok else 'escalated: the wall is below the designer floor (never delivered)'}
+
+
 def step_recipe(spec, recipe):
     E = _need('escalate', '#57')
     out = E.apply_recipe(spec, recipe)
@@ -866,19 +930,22 @@ RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0
                 'back': (180, 15, 0), 'low': (20, -20, 0)}
 
 
-def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, stone_type='cz'):
     out_dir = job_dir / 'renders'
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             **(render_kwargs or {}))
+                             stone_material=_gem_material(stone_type), **(render_kwargs or {}))
         rep = json.loads((out_dir / 'render_report.json').read_text())
-        gate = rep.get('gate') or {}
-        return files, {'renderer': 'blender', 'metal': rep['metal'], 'preset': rep['preset'],
-                       'render_s': rep['render_s'], 'gate': gate,
-                       'files': [f'renders/{Path(f).name}' for f in files],
-                       'verdict': 'pass' if gate.get('verdict') == 'catalogue' else 'fail'}
+        opts = rep.get('options', {})
+        ws = json.loads((out_dir / 'with_stones' / 'render_report.json').read_text()) if opts else rep
+        return files, {'renderer': 'blender', 'metal': ws.get('metal'), 'preset': ws.get('preset'),
+                       'render_s': ws.get('render_s'), 'options': opts, 'seats': rep.get('seats'),
+                       'gate': ws.get('gate') or {},
+                       'files': [str(Path(f).relative_to(job_dir)) for f in files],
+                       'verdict': 'pass' if rep.get('verdict', (ws.get('gate') or {}).get('verdict')) == 'catalogue'
+                       else 'fail'}
     J = _need('judge', 'main')
     from PIL import Image
     imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, n_points=1_500_000, metal=gold_colour)
@@ -911,7 +978,7 @@ def step_judge(mesh, mask):
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False):
+            render_kwargs=None, regions=None, recipe=None, parts=False, rebuild=True):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -919,7 +986,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
     (surface_pave, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
-    parts = repair the Tripo mesh part by part."""
+    parts = repair the Tripo mesh part by part.
+    rebuild (#194): rebuild every part the building-block library covers as clean CAD (engine/rebuild.py); False
+    keeps the AI form and fits it (the Phase 3 path before #194)."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -984,16 +1053,25 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         regions = list(regions or [])
         if 'shank' in regions:
             shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
-        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
-                                          module_name='shank') or mesh)
-        seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
-                           required=False, module_name='seats')
         gems, stone_rows, centre = [], [], None
-        if seated is not None:
-            mesh, gems, stone_rows, centre = seated
-            keep('seats', mesh)
-        mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
-                                         required=False, module_name='seats') or mesh)
+        rebuilt = steps.run('rebuild', step_rebuild, mesh, spec, rec, karat, target_id, stone_type,
+                            required=False, module_name='rebuild') if rebuild else None
+        if rebuilt is not None:
+            mesh, gems, stone_rows = rebuilt
+            keep('rebuild', mesh)
+        else:
+            if rebuild:
+                mesh = keep('smooth', steps.run('smooth', step_smooth, mesh, target_id, required=False,
+                                                module_name='rebuild') or mesh)
+            mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
+                                              module_name='shank') or mesh)
+            seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
+                               required=False, module_name='seats')
+            if seated is not None:
+                mesh, gems, stone_rows, centre = seated
+                keep('seats', mesh)
+            mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')),
+                                             target_id, required=False, module_name='seats') or mesh)
         if [r for r in regions if r != 'shank']:
             rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
                                 required=False, module_name='escalate')
@@ -1008,7 +1086,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh, grams = light
             keep('lighten', mesh)
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
-        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
+        wall_ok = steps.run('wall_gate', step_wall_gate, cast, spec, required=False, module_name='castability')
+        renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs, stone_type,
                             required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
@@ -1023,6 +1102,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                     for r in stone_rows))}
         # castability's measured wall (1st percentile of local thickness); export's own ray estimate is skipped,
         # it needs > 14 GB on a 500k-face AI mesh
+        if renders:  # ledger #53: both render options in the manifest (the approval step shows them)
+            meta['renders'] = {opt: [str(Path(p).relative_to(job_dir)) for p in renders if Path(p).parent.name == opt]
+                               for opt in ('with_stones', 'metal_only')}
         p1 = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {}).get('p1')
         if p1 is not None:
             meta['min_wall_mm'] = p1
@@ -1036,6 +1118,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                             'files': {k: [str(Path(p).relative_to(job_dir)) for p in v] if isinstance(v, list)
                                       else Path(v).name for k, v in (files or {}).items()}}
         report['status'] = summarise(steps.records)
+        if not wall_ok:  # #194: below the designer floor the job is escalated, never delivered
+            report['status'] = 'escalated'
+            report['delivery'] = 'blocked: minimum wall below the designer floor (CONVENTIONS §4)'
     except Exception as e:
         report['status'] = 'failed'
         report['error'] = f'{type(e).__name__}: {e}'
@@ -1071,13 +1156,14 @@ def main(argv=None):
     ap.add_argument('--budget', type=float, default=TRIPO_CREDITS, help='max Tripo credits for this job')
     ap.add_argument('--no-seats', action='store_true')
     ap.add_argument('--shank-mode', default='fit', choices=('fit', 'rebuild', 'resize'))
+    ap.add_argument('--no-rebuild', action='store_true', help='keep the AI form (the path before #194)')
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
     size = {'us': a.us} if a.us is not None else {'eu': a.eu} if a.eu is not None else {'id_mm': a.id_mm}
     try:
         run_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, spec_key=a.spec_key, design=a.design,
                 tripo_budget=a.budget, cut_seats=not a.no_seats, shank_mode=a.shank_mode,
-                extra_photos=a.extra_photos)
+                extra_photos=a.extra_photos, rebuild=not a.no_rebuild)
     finally:
         rp = Path(a.out) / 'job_report.json'
         if rp.exists():

@@ -86,10 +86,12 @@ def plan(spec) -> dict:
             out["centre"] = i
         elif g.role == "halo":
             out["halo"] = i
-        elif g.setting in ("pave", "channel", "flush", "bead") and g.arrangement in ("row", "single", None):
+        elif g.setting in ("pave", "channel", "flush", "bead") and getattr(g, "arrangement", None) in ("row", "single",
+                                                                                                    None):
             out["pave"].append(i)
         else:
-            out["not_covered"].append(f"stone group {g.role} {g.count} x {g.shape} {g.setting} ({g.arrangement})")
+            out["not_covered"].append(f"stone group {g.role} {g.count} x {g.shape} {g.setting} "
+                                      f"({getattr(g, 'arrangement', None)})")
     c = spec.stones[out["centre"]] if out["centre"] is not None else None
     if c is not None and c.setting == "bezel" and out["halo"] is not None:
         out["head"] = "halo"
@@ -104,7 +106,7 @@ def plan(spec) -> dict:
         out["not_covered"].append(f"no single centre stone (head {style})")
     sh = getattr(spec, "shank", None)
     if sh is not None and sh.style in SHANKS and not sh.open:
-        out["shank"] = PROFILES.get(sh.profile, "flat")
+        out["shank"] = PROFILES.get(getattr(sh, "profile", None), "flat")
     else:
         out["not_covered"].append(f"shank {getattr(sh, 'style', None)}{' (open)' if sh is not None and sh.open else ''}")
     if getattr(spec, "openwork", False):
@@ -269,22 +271,15 @@ def claw_head(shape: str, L: float, W: float, girdle_z: float, foot_z: float, fo
     claws = []
     for (x, y) in posts:
         u = np.array([x, y]) / max(math.hypot(x, y), 1e-9)
-        top = np.array([x, y]) + u * (0.45 * prong_d if cornered else 0.0)
+        top = np.array([x, y]) + u * (0.32 * prong_d if cornered else 0.0)
         bot = u * min(foot_r, math.hypot(*top))
         p0 = np.array([bot[0], bot[1], foot_z - 0.5])
         p1 = np.array([top[0], top[1], girdle_z - 0.6 * pav])
         p2 = np.array([top[0], top[1], tip_z - prong_d / 2])
         r = prong_d / 2
-        if cornered:
-            # a V-claw: two flats hugging the corner, a square post with its corner on the stone's diagonal
-            sq = m3d.CrossSection.square([prong_d * 1.25, prong_d * 1.25], center=True).rotate(45)
-            post = m3d.Manifold.extrude(sq, tip_z - p1[2]).translate((top[0], top[1], p1[2]))
-            post = post.rotate((0, 0, 0))
-            cap = m3d.Manifold.sphere(prong_d * 0.62, 48).translate((top[0], top[1], tip_z - prong_d * 0.35))
-            claws += [post ^ m3d.Manifold.cube([40, 40, tip_z - p1[2] + prong_d * 0.3]).translate(
-                (-20, -20, p1[2])) + cap]
-        else:
-            claws.append(_capsule(p1, p2, r))
+        # round claws with domed tips; on a cornered cut they stand on the stone's diagonal just outside each
+        # corner (the corner tucked into the claw), slightly tapered from the gallery up
+        claws.append(_cone_capsule(p1, p2, r * 1.08, r * 0.95))
         claws.append(_capsule(p0, p1, r * 1.05))
     # gallery rail under the girdle: the stone outline offset out, a ring of BASKET_RAIL section
     rail_z = girdle_z - 0.55 * pav
@@ -304,6 +299,12 @@ def claw_head(shape: str, L: float, W: float, girdle_z: float, foot_z: float, fo
     st.meta = {"tip_z": tip_z, "rail_z": rail_z, "girdle_z": girdle_z, "prong_d": prong_d, "posts": posts,
                "foot_z": foot_z}
     return st
+
+
+def _cone_capsule(a, b, ra, rb) -> m3d.Manifold:
+    s0 = m3d.Manifold.sphere(ra, 32).translate(tuple(map(float, a)))
+    s1 = m3d.Manifold.sphere(rb, 32).translate(tuple(map(float, b)))
+    return m3d.Manifold.batch_hull([s0, s1])
 
 
 def _capsule(a, b, r) -> m3d.Manifold:
@@ -455,13 +456,29 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
 # Regions no block covers: the AI form, smoothed to a polished surface
 # ---------------------------------------------------------------------------------------------------------
 
-def smooth_sculpt(mesh: trimesh.Trimesh, iterations: int = 8, lamb: float = 0.5, nu: float = -0.53) -> trimesh.Trimesh:
+def smooth_sculpt(mesh: trimesh.Trimesh, iterations: int = 8, lamb: float = 0.5, nu: float = -0.53,
+                  fixed: np.ndarray | None = None) -> trimesh.Trimesh:
     """Taubin smoothing (no shrinkage) of a sculpted AI region: removes the surface noise Tripo leaves on plain
-    metal while keeping the form. The volume is restored to within 0.5 % by a uniform offset along the normals."""
-    m = mesh.copy()
-    v0 = float(m.volume) if m.is_volume else None
-    trimesh.smoothing.filter_taubin(m, lamb=lamb, nu=nu, iterations=iterations)
-    if v0 and m.is_volume and abs(m.volume - v0) / v0 > 0.005:
-        dv = v0 - float(m.volume)
-        m.vertices += m.vertex_normals * (dv / max(float(m.area), 1e-9))
-    return m
+    metal while keeping the form. `fixed` (bool per vertex) stays where it is: the finger bore, so the ring size the
+    job measured is kept."""
+    import scipy.sparse as sps
+    V = np.asarray(mesh.vertices, float).copy()
+    F = np.asarray(mesh.faces)
+    n = len(V)
+    e = np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]
+    A = sps.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)).tocsr()
+    A = ((A + A.T) > 0).astype(float)
+    deg = np.asarray(A.sum(1)).ravel()
+    W = sps.diags(1.0 / np.maximum(deg, 1)) @ A
+    move = np.ones(n, bool) if fixed is None else ~np.asarray(fixed, bool)
+    for _ in range(iterations):
+        for k in (lamb, nu):
+            V[move] += k * ((W @ V) - V)[move]
+    out = trimesh.Trimesh(V, F, process=False)
+    # what shrinkage is left goes back as an even offset along the normals (moving vertices only)
+    v0, v1 = float(mesh.volume), float(out.volume)
+    if v0 > 0 and v1 > 0 and abs(v1 - v0) / v0 > 0.002:
+        area = float(out.area_faces.sum())
+        V[move] += out.vertex_normals[move] * ((v0 - v1) / max(area, 1e-9))
+        out = trimesh.Trimesh(V, F, process=False)
+    return out
