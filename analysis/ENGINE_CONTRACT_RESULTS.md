@@ -59,7 +59,17 @@ bearer secret, and ignores stale attempts. It asserts:
   merge.
 - Results are on the release `engine-contract-dev`.
 
-| Stage | Wall time | Callbacks | Terminal | Files |
+Run [39546364593](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39546364593), at head `315fcf7`.
+
+| Stage | Wall time | Callbacks (all with the bearer secret accepted) | Terminal | Files |
 |---|---|---|---|---|
-| analyze | pending | pending | pending | — |
+| analyze | **3.6 s** from the first callback to the terminal one; 7 s for the whole `contract.py` process (interpreter start, photo download, gate, reading, stone policy, weights); 37 s for the runner job including checkout and `uv sync` (11 s) | 4: `running` "Checking your photo" 0.1 → "Reading your design" 0.4 → "Choosing the stone holders" 0.7 → `done` (8,445 B) | `done` | none (the stage has none) |
 | build | pending | pending | pending | pending |
+
+**analyze, rg154** (US 7, 18k): the result reads *"A rose gold ring (motif) with one round centre stone in a prong
+setting and 11 round accent stones in a pave setting."*
+- `piece_type` ring, `needs_size` true, `has_stones` true.
+- Stone options: cz (recommended, `$`), moissanite (`$$`), lab diamond (`$$`) and natural diamond. Each is cast in
+  place, with per-stone holders (centre 2.1 mm, 4 prongs of 0.6 mm; accents 1.15 mm, 3 prongs of 0.53 mm).
+- Analyze is well inside the 1 min target. On a cold 2-core runner the job's start (checkout, `uv sync`) is most of
+  what the customer waits for.
