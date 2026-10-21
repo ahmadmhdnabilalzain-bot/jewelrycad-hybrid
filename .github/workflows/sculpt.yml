@@ -1,0 +1,117 @@
+# Track D proof (#291, analysis/SCULPT_CAD.md): engine/cad/sculpt.py on the cached mermaid, panther, dragon and CB05
+# tiger meshes (0 Tripo credits), finish_metrics and castability against the designer's file of the same design, and
+# Blender renders of the raw reference, the sculpt and the designer file side by side beside the photo. Never touches
+# the blind holdout. Cost guard (ledger #56): 4 jobs on namespace-profile-jc-8, run only by a push that changes
+# analysis/sculpt/RUN (one line: `preview` or `final`, the render preset). The publish job commits analysis/sculpt/out/.
+name: sculpt
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/elegant-tesla-0rm92x, claude/sculpt-291]
+    paths: [analysis/sculpt/RUN]
+
+permissions:
+  contents: write   # the publish job commits analysis/sculpt/out/ to the branch
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: sculpt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: namespace-profile-jc-8
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: mermaid, release: complex-multiview, glb: mermaid-single.glb, photo: mermaid.input.png, designer: mermaid}
+          - {name: panther, release: complex-multiview, glb: panther-single.glb, photo: panther.input.png, designer: '03'}
+          - {name: dragon, release: complex-multiview, glb: dragon-single.glb, photo: dragon.input.png, designer: dragon}
+          - {name: CB05, release: bench-complex-v1, glb: CB05.glb, photo: CB05.input.png, designer: ''}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Blender (bpy wheel)
+        run: bash render/setup.sh
+      - name: Fetch the cached Tripo mesh, its photo and the designer file (0 credits; never the holdout)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download ${{ matrix.release }} -R "$GITHUB_REPOSITORY" -p "${{ matrix.glb }}" -p "${{ matrix.photo }}" -D /tmp/in
+          if [ -n "${{ matrix.designer }}" ]; then
+            sudo apt-get install -y -q unar >/dev/null
+            gh release download training-data-v1 -R "$GITHUB_REPOSITORY" -p training_originals.zip -p training.sha256 -D /tmp/td
+            (cd /tmp/td && sha256sum -c --ignore-missing training.sha256)
+            mkdir -p /tmp/des
+            case "${{ matrix.designer }}" in
+              mermaid) unzip -q /tmp/td/training_originals.zip goddess-of-the-sea.zip -d /tmp/des
+                       unzip -q /tmp/des/goddess-of-the-sea.zip -d /tmp/des/g
+                       (cd /tmp/des/g/CreatorWorld/*/ && unar -q -f *.rar)
+                       find /tmp/des/g -iname '*.stl' -exec cp {} /tmp/des/designer.stl \; ;;
+              *) unzip -q /tmp/td/training_originals.zip "${{ matrix.designer }}.stl" -d /tmp/des
+                 mv "/tmp/des/${{ matrix.designer }}.stl" /tmp/des/designer.stl ;;
+            esac
+            rm -rf /tmp/td
+          fi
+      - name: Sculpt, metrics, castability, renders
+        run: |
+          preset=$(grep -v '^#' analysis/sculpt/RUN | awk 'NF' | head -1)
+          extra=""; [ -f /tmp/des/designer.stl ] && extra="--designer /tmp/des/designer.stl"
+          uv run python analysis/sculpt/run.py ${{ matrix.name }} /tmp/in/${{ matrix.glb }} /tmp/in/${{ matrix.photo }} - out \
+            $extra --render --preset "${preset:-final}"
+          mkdir -p upload/img
+          cp out/${{ matrix.name }}.json upload/
+          cp out/img/${{ matrix.name }}_*.jpg upload/img/ || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: sculpt-${{ matrix.name }}
+          path: upload/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: mesh-${{ matrix.name }}
+          path: out/*_sculpt.stl
+          retention-days: 14
+          if-no-files-found: warn
+
+  publish:
+    needs: proof
+    if: always()
+    runs-on: namespace-profile-jc-2
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Commit analysis/sculpt/out/ to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D art -p 'sculpt-*' || true
+          mkdir -p analysis/sculpt/out/img
+          for d in art/sculpt-*; do
+            [ -d "$d" ] || continue
+            n=${d#art/sculpt-}
+            cp "$d/$n.json" analysis/sculpt/out/ 2>/dev/null || true
+            cp "$d"/img/"${n}"_*.jpg analysis/sculpt/out/img/ 2>/dev/null || true
+          done
+          echo "$GITHUB_RUN_ID" > analysis/sculpt/out/RUN_ID
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/sculpt/out
+          git diff --cached --quiet && exit 0
+          git commit -m "sculpt: proof results (run $GITHUB_RUN_ID)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
