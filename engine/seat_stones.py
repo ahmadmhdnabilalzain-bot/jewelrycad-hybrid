@@ -806,7 +806,75 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
                 and head.info["opening_mm"] < CUP_OPENING * s.d]
         seats = [s for s in seats if all(s is not x for x in near)]
         seats.append(max(same, key=lambda s: s.score) if same else head)
-    return _dedupe([s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree)])
+    seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
+             and _has_bearing(s, tree)]
+    seats = _not_over_pave(seats)
+    return _facing_front(_dedupe(seats), pts)
+
+
+# Figurative pavé pieces (#194, the gold-v1 panther bracelet: 8-10 mm "claw stones" floating over pavé panther
+# heads, a 7.7 x 22 mm "seat" facing down out of an oval link's open back):
+SEAT_MAX_ELONG = 2.2  # length / width: no cut is longer (marquise ~2, emerald 1.3-2); longer is a slot or opening
+OVER_PAVE = 3  # a stone whose girdle disc holds this many smaller seats under it is a head covered in pavé
+FRONT_SHARE = 0.6  # a piece without a finger hole faces where this share of its seats face...
+BACK_COS = -0.5  # ...and a seat facing more than 120 deg away from that is a back opening
+
+
+# A cut seat bears its stone: a cone or ledge inside the girdle line, just under it (seat cone, bezel ledge, collar
+# lip). A through-opening (an openwork wing's loop, a window) has only its straight wall at the rim: no surface
+# within BEARING_R of the axis down to BEARING_DEPTH (#194: H3's butterfly wings read as 4.4 and 5.1 mm "seats").
+BEARING_R = (0.2, 0.15)  # the shell from 0.2 x stone out to the girdle radius less 0.15 mm
+BEARING_DEPTH = 0.6  # mm under the rim (the girdle sits GIRDLE_OVER_RIM × stone over it): a band under an opening is deeper
+
+
+def _has_bearing(seat: Seat, tree: cKDTree) -> bool:
+    if seat.kind != "cut":
+        return True  # claws hold their stone from the side
+    n = seat.normal / np.linalg.norm(seat.normal)
+    d = seat.d
+    r_out = 0.5 * d - BEARING_R[1]
+    h0, h1 = 0.02 * d, GIRDLE_OVER_RIM * d + BEARING_DEPTH
+    near = tree.query_ball_point(seat.position - n * (0.5 * (h0 + h1)), math.hypot(r_out, 0.5 * (h1 - h0)))
+    if not near:
+        return False
+    q = tree.data[near] - seat.position
+    h = -(q @ n)
+    r = np.linalg.norm(q + np.outer(h, n), axis=1)
+    return bool(((h > h0) & (h < h1) & (r > BEARING_R[0] * d) & (r < r_out)).any())
+
+
+def _cut_like(seat: Seat) -> bool:
+    return not seat.length or seat.length <= SEAT_MAX_ELONG * seat.d
+
+
+def _not_over_pave(seats: list[Seat]) -> list[Seat]:
+    out = []
+    for s in seats:
+        n = s.normal / np.linalg.norm(s.normal)
+        under = []
+        for o in seats:
+            if o is s or o.d > 0.5 * s.d:
+                continue
+            q = o.position - s.position
+            h = float(q @ n)  # under the girdle, within the stone's pavilion depth (and a little over it)
+            if -PAVILION_D * s.d - 0.5 < h < 0.3 and np.linalg.norm(q - h * n) < 0.45 * s.d \
+                    and all(np.linalg.norm(o.position - u.position) > 0.5 * o.d for u in under):
+                under.append(o)
+        if len(under) < OVER_PAVE:
+            out.append(s)
+    return out
+
+
+def _facing_front(seats: list[Seat], pts: np.ndarray) -> list[Seat]:
+    if len(seats) < 5 or _bore_of(pts) is not None:
+        return seats  # a ring's seats are ruled by its finger hole (_in_bore)
+    N = np.array([s.normal / np.linalg.norm(s.normal) for s in seats])
+    for axis in np.eye(3):
+        for sgn in (1.0, -1.0):
+            f = sgn * axis
+            if (N @ f > 0.3).mean() >= FRONT_SHARE:
+                return [s for s, nn in zip(seats, N) if nn @ f >= BACK_COS]
+    return seats
 
 
 # A stone is set to be seen: the line out of its table (from just over the crown, SIGHT_MM or SIGHT_D × stone long,
@@ -849,15 +917,19 @@ def _on_head(pos, normal, pts) -> bool:
     return ang < HEAD_CONE_DEG and float(np.asarray(normal) @ up) > math.cos(math.radians(HEAD_CONE_DEG))
 
 
-def _in_bore(seat: Seat, pts: np.ndarray) -> bool:
-    """A ring's stones never sit in its finger hole or face into it."""
+def _bore_of(pts: np.ndarray):
     key = id(pts)
     if key not in _BORE_CACHE:
         _BORE_CACHE.clear()
         sub = pts[:: max(1, len(pts) // 120_000)]
         bore = J.find_bore(sub)
         _BORE_CACHE[key] = bore if bore is not None and J.classify_bore(sub, bore) != "other" else None
-    bore = _BORE_CACHE[key]
+    return _BORE_CACHE[key]
+
+
+def _in_bore(seat: Seat, pts: np.ndarray) -> bool:
+    """A ring's stones never sit in its finger hole or face into it."""
+    bore = _bore_of(pts)
     if bore is None:
         return False
     z = np.asarray(bore["axis"], float)
@@ -905,6 +977,9 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
 GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
 
 
+OPENING_OVER = 1.6  # × the largest placed stone
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
          detect: bool = True, seats: list[Seat] | None = None) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
@@ -916,8 +991,15 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
     if not stones:
         stones = [s.stone(material) for s in seats]
     covered, empty = match(stones, seats)
+    openings = []
+    if source == "placements":
+        # the design's stones are all known (a rebuilt piece): a "seat" far larger than any of them is an opening
+        # of the design (H3's butterfly wing loops read as 3.4-5.7 mm seats round its 1.0 mm stones), not a seat
+        biggest = max(max(s.dims) for s in stones)
+        openings = [i for i in empty if seats[i].d > OPENING_OVER * biggest]
+        empty = [i for i in empty if i not in openings]
     rep = {"source": source, "seats_found": len(seats), "stones_placed": len(stones),
-           "seats_covered": len(covered), "empty_seats": len(empty),
+           "seats_covered": len(covered), "empty_seats": len(empty), "openings": len(openings),
            "empty": [seats[i].to_json() for i in empty][:50],
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
            "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40]}

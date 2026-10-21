@@ -35,10 +35,13 @@ _leaf = ring([g("centre", "prong", 8, arr="cluster")], style="shank.bypass", ope
 assert RB.plan(_leaf)["head"] == "leaf" and RB.plan(_leaf)["covered"]  # H2: a bypass round a leaf cluster
 assert not RB.plan(ring([g("centre", "prong", 8, arr="cluster")], style="shank.bypass",
                         motifs=["custom:butterfly"]))["covered"]
-assert not RB.plan(ring([g("accent", "pave", 22, arr="outline")], openwork=True, motifs=["custom:butterfly"]))["covered"]
+assert RB.plan(ring([g("accent", "pave", 22, arr="outline")], openwork=True,
+                    motifs=["custom:butterfly"]))["head"] == "butterfly"  # H3: an outlined openwork butterfly
+assert not RB.plan(ring([g("accent", "pave", 22, arr="outline")], openwork=True, motifs=["custom:dragon"]))["covered"]
 
 # --- H1 (halo + bezel + shoulder pavé), H6 (princess on claws + pavé) and H2 (bypass leaf) from their readings --
-for key, n_stones in (("H1", 1 + 18 + 14), ("H6", 1 + 20), ("H2", 8 + 2)):  # H2: 8 read + a stone at each tip
+# H2: 8 read + a stone at each tip; H3: the outlined wings' run at the pavé pitch (22 read)
+for key, n_stones in (("H1", 1 + 18 + 14), ("H6", 1 + 20), ("H2", 8 + 2), ("H3", 19)):
     spec = understand.understand(None, key=key, provider=None)
     rec = recommend.recommend(spec, karat=18, us_size=7)
     target = float(rec.size["id_mm"])

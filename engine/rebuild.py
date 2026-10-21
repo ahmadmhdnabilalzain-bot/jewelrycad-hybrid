@@ -13,7 +13,10 @@ rebuilt as clean parametric CAD, with proportions taken from the reading, the re
   of the band) and shared beads per stone;
 - a bypass band round a leaf (shank.bypass with a cluster, motif leaf or none): the band's two arms drift apart
   across the finger to meet the tips of a marquise leaf laid diagonally over the top; the leaf is a polished frame
-  round a plate of bead-set stones in staggered rows (`bypass_leaf`).
+  round a plate of bead-set stones in staggered rows (`bypass_leaf`);
+- an openwork butterfly (motif butterfly, its stones on the wing outlines): four pear-shaped wing outlines meeting
+  at the body, swept as polished ribbons over the band's top, the outlined wings' ribbons carrying a row of
+  bead-set stones (`butterfly_outline`).
 
 The Tripo mesh is never part of a rebuilt ring: it gives the head height above the finger, the head's footprint and
 the shank's width and thickness. Parts no block covers (sculpted figures, organic motifs) are not handled here:
@@ -80,6 +83,13 @@ LEAF_PLATE_UNDER = 0.55  # plate and frame reach this far under the band's top s
 LEAF_STONE_WALL = 0.12  # girdle to frame
 BYPASS_DRIFT_DEG = 75.0  # the arms start drifting towards the leaf tips this far from the top
 BYPASS_W, BYPASS_T = 1.7, 1.2  # band width and thickness (thin fashion 1.0 x 1.3-1.6, CONVENTIONS §2)
+# butterfly (H3 kind): (length, width, direction deg from the band's direction) of the upper and lower wings, the
+# body along the finger; outlined (pavé) wings on one side, plain on the other, as the reading says
+WINGS = ((7.2, 5.6, 40.0), (5.4, 4.3, -50.0))
+WING_RIBBON = 0.9  # plain wing ribbon, top width
+WING_TOP, WING_UNDER = 0.9, 0.6  # ribbon top over the band's top surface; how far under it the wall reaches
+WING_ROLL = -12.0  # the butterfly turned on the band (the photo's view)
+WING_BODY_CLEAR = 1.3  # no stone this close to the body, where the four outlines meet
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -101,6 +111,10 @@ def plan(spec) -> dict:
     head = getattr(spec, "head", None)
     style = getattr(head, "style", None)
     sh = getattr(spec, "shank", None)
+    if _butterfly(spec):
+        out["head"], out["shank"], out["centre"] = "butterfly", PROFILES.get(getattr(sh, "profile", None), "flat"), 0
+        out["covered"] = True
+        return out
     if _bypass_leaf(spec):
         out["head"], out["shank"] = "leaf", "bypass"
         out["centre"] = next(i for i, g in enumerate(spec.stones) if getattr(g, "arrangement", None) == "cluster")
@@ -393,6 +407,117 @@ def _bypass_leaf(spec) -> bool:
             and motifs <= {"custom:leaf", "leaf", "motif.leaf"})
 
 
+def _butterfly(spec) -> bool:
+    sh = getattr(spec, "shank", None)
+    motifs = set(getattr(spec, "motifs", []) or [])
+    st = list(spec.stones)
+    return (sh is not None and sh.style in SHANKS and motifs == {"custom:butterfly"} and len(st) == 1
+            and getattr(st[0], "arrangement", None) == "outline" and st[0].shape == "round")
+
+
+def _resample(poly: np.ndarray, step: float) -> np.ndarray:
+    """A closed polygon resampled every `step` of arc length."""
+    q = np.vstack([poly, poly[:1]])
+    seg = np.linalg.norm(np.diff(q, axis=0), axis=1)
+    s_ = np.concatenate([[0], np.cumsum(seg)])
+    t = np.arange(0, s_[-1], step)
+    return np.stack([np.interp(t, s_, q[:, 0]), np.interp(t, s_, q[:, 1])], 1)
+
+
+def _ribbon(mid: np.ndarray, width: float, hb: float, ht: float, chamfer: float = 0.2) -> m3d.Manifold:
+    """A flat ribbon (wall) swept along a closed centreline: width across, from hb to ht high, chamfered."""
+    secs = []
+    for k in range(len(mid) + 1):
+        p0, p1 = mid[(k - 1) % len(mid)], mid[(k + 1) % len(mid)]
+        tg = (p1 - p0) / np.linalg.norm(p1 - p0)
+        nrm = np.array([tg[1], -tg[0]])
+        c = mid[k % len(mid)]
+        oc = _octagon((-width / 2, hb), (width / 2, ht), chamfer)
+        secs.append(np.array([(*(c + o * nrm), h) for o, h in oc]))
+    return _hull_sweep(secs)
+
+
+def butterfly_outline(R_top: float, d: float, n: int, stone_type: str = "diamond") -> Setting:
+    """An openwork butterfly on a band whose top surface is the cylinder R_top: four pear-shaped wing outlines
+    (WINGS) whose points meet at the body, swept as ribbons; the wings on one side (-x) are outlined with n stones
+    (Ø d) set in a row along their ribbons' tops, two beads in every gap and at the ends (the rail layout, seats
+    RULES bead_rail_offset), the other wings plain polished ribbon."""
+    wrap = _wrap(R_top)
+    roll = math.radians(WING_ROLL)
+    rot = np.array([[math.cos(roll), -math.sin(roll)], [math.sin(roll), math.cos(roll)]])
+    pave_w = d + 0.45
+    wings = []
+    for side in (-1.0, 1.0):
+        for L, W, ang in WINGS:
+            pear = S.stone_outline("pear", L, W) * [-1, 1] + [L / 2, 0]  # point at the origin, round end out
+            a = math.radians(180 - ang if side < 0 else ang)
+            ra = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+            mid = _resample(pear, 0.12) @ ra.T @ rot.T
+            mid = np.roll(mid, -int(np.argmin(np.linalg.norm(mid, axis=1))), axis=0)  # start at the point
+            wings.append((side < 0, mid))
+    hb, ht = -WING_UNDER, WING_TOP
+    body = m3d.Manifold.batch_boolean([_ribbon(mid, pave_w if paved else WING_RIBBON, hb, ht)
+                                       for paved, mid in wings], m3d.OpType.Add)
+    st = Setting(kind="butterfly", stone_d=d)
+    st.bases.append(body.refine_to_length(0.08).warp(wrap))
+    # stones along the outlined wings' centrelines, the row split over both wings by their lengths
+    pitch = S.pave_pitch(d) + 0.05
+    paths = [mid for paved, mid in wings if paved]
+    lens = [np.linalg.norm(np.diff(np.vstack([m, m[:1]]), axis=0), axis=1).sum() for m in paths]
+
+    def frame_of(xy, h, tangent):
+        phi = xy[0] / R_top
+        nrm3 = np.array([math.sin(phi), 0.0, math.cos(phi)])
+        t3 = np.array([tangent[0] * math.cos(phi), tangent[1], -tangent[0] * math.sin(phi)])
+        return S.frame_at(wrap((xy[0], xy[1], h)), nrm3, t3)
+
+    cutter = S._cached("seat_cutter", d, ht - hb + 0.3, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
+    bd = S.bead_diameter(d)
+    bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
+    off = RULES["bead_rail_offset"] * d
+    beads = []
+    placed = []  # (xy, wing) of the stones set so far
+
+    def clear_of_others(xy, own):
+        # never on a plain wing's ribbon; where two outlined wings share their border near the body, one row
+        return (all(np.linalg.norm(m - xy, axis=1).min() > 0.5 * (pave_w + WING_RIBBON) for pv, m in wings if not pv)
+                and all(np.linalg.norm(p_ - xy) >= 0.95 * pitch for p_, w_ in placed if w_ is not own))
+
+    for mid in paths:
+        q = np.vstack([mid, mid[:1]])
+        seg = np.linalg.norm(np.diff(q, axis=0), axis=1)
+        s_ = np.concatenate([[0], np.cumsum(seg)])
+        far = np.linalg.norm(mid, axis=1) >= WING_BODY_CLEAR + d / 2
+        # the open run of the outline away from the body: from the first to the last far point
+        idx = np.flatnonzero(far)
+        a0, a1 = s_[idx[0]], s_[idx[-1]]
+        m = max(1, int((a1 - a0) // pitch) + 1)
+        ts = a0 + (a1 - a0 - (m - 1) * pitch) / 2 + pitch * np.arange(m)
+        at = lambda t_: np.array([np.interp(t_, s_, q[:, 0]), np.interp(t_, s_, q[:, 1])])  # noqa: E731
+        ts = [t_ for t_ in ts if clear_of_others(at(t_), mid)]
+        placed += [(at(t_), mid) for t_ in ts]
+        gaps = sorted({round(g_, 6) for t_ in ts for g_ in (t_ - pitch / 2, t_ + pitch / 2)})
+        for t_ in ts:
+            xy = at(t_)
+            j = min(int(np.searchsorted(s_, t_)), len(mid) - 1)
+            tg = mid[j] - mid[j - 1]
+            f = frame_of(xy, ht, tg / np.linalg.norm(tg))
+            st.cutters.append(S.place(cutter, f))
+            st.stones.append(StoneSlot(d, f, "seat", stone_type))
+        for g_ in gaps:
+            xy = np.array([np.interp(g_, s_, q[:, 0]), np.interp(g_, s_, q[:, 1])])
+            j = min(int(np.searchsorted(s_, g_)), len(mid) - 1)
+            tg = mid[j] - mid[j - 1]
+            tg /= np.linalg.norm(tg)
+            nn = np.array([-tg[1], tg[0]])
+            for sg in (-1, 1):
+                beads.append(S.place(bead, frame_of(xy + sg * off * nn, ht, tg)))
+    st.retainers.append(m3d.Manifold.batch_boolean(beads, m3d.OpType.Add))
+    st.meta = {"wings": [list(w) for w in WINGS], "roll": WING_ROLL, "stones": len(st.stones), "stones_read": n,
+               "bead_d": bd, "ribbon_top_r": R_top + ht, "pave_ribbon": pave_w, "plain_ribbon": WING_RIBBON}
+    return st
+
+
 def _hull_sweep(sections: list) -> m3d.Manifold:
     """Union of the hulls of consecutive cross-sections (each an (n, 3) point array): a swept solid."""
     return m3d.Manifold.batch_boolean([m3d.Manifold.hull_points(np.vstack([a, b]).tolist())
@@ -567,6 +692,8 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
     meas = measure(mesh, target_id) if mesh is not None else {}
     if pl["head"] == "leaf":
         return _rebuild_leaf(pl, spec, rec, R, target_id, stone_type, meas)
+    if pl["head"] == "butterfly":
+        return _rebuild_butterfly(pl, spec, rec, R, target_id, stone_type, meas)
     kw = rec.shank_kwargs() | {"id_mm": target_id}
     groups = spec.stones
     # --- shank: constant section where stones are set (a rail needs one radius), measured width
@@ -671,6 +798,32 @@ def _rebuild_leaf(pl, spec, rec, R, target_id, stone_type, meas):
              "cast_in_place": False, "seat": "rebuilt"}]
     rep = {"plan": pl, "measured": meas, "shank": {"width": st.meta["band_w"], "thickness_top": st.meta["band_t"],
                                                    "section": "bypass", "family": "thin"},
+           "head": {k: v for k, v in st.meta.items() if isinstance(v, (int, float, str))},
+           "stones": len(gems), "faces": len(metal.faces)}
+    return metal, gems, rows, rep
+
+
+def _rebuild_butterfly(pl, spec, rec, R, target_id, stone_type, meas):
+    import export
+    import shank as SH
+    g = spec.stones[0]
+    d = _size(rec.stones[0])[1]
+    kw = rec.shank_kwargs()
+    w, t = max(float(kw["width_bottom"]), 1.3), max(float(kw["thickness_bottom"]), SH.MIN_T)
+    band = SH.make_shank(target_id, kw.get("profile_family", "thin"), width_bottom=w, thickness_bottom=t,
+                         width_top=w, thickness_top=t, edge_round=kw.get("edge_round"), section=pl["shank"])
+    st = butterfly_outline(R + t, d, int(g.count), stone_type)
+    metal = S.apply_settings(band, [st], max_faces=None)
+    parts = S.trimesh_to_manifold(metal).decompose()
+    if len(parts) > 1:  # zero-volume slivers of the swept ribbons' hulls
+        metal = S.manifold_to_trimesh(m3d.Manifold.batch_boolean([q for q in parts if q.volume() > 1e-3],
+                                                                 m3d.OpType.Add))
+    gems = [export.Stone("round", (round(dd, 3),), tuple(f[:3, 3] + f[:3, 2] * S.girdle_height(dd)), tuple(f[:3, 2]),
+                         st.kind, None, stone_type) for dd, f, _ in st.stones]
+    rows = [{"role": g.role, "shape": g.shape, "count": len(gems), "size_mm": [d, d], "setting": g.setting,
+             "cast_in_place": False, "seat": "rebuilt"}]
+    rep = {"plan": pl, "measured": meas, "shank": {"width": w, "thickness_top": t, "section": pl["shank"],
+                                                   "family": kw.get("profile_family")},
            "head": {k: v for k, v in st.meta.items() if isinstance(v, (int, float, str))},
            "stones": len(gems), "faces": len(metal.faces)}
     return metal, gems, rows, rep

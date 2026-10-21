@@ -642,7 +642,9 @@ def frame_camera(points: np.ndarray, name: str, az: float, el: float, framing: d
 # its square frame): the frame takes the piece's own proportions (within ASPECT_RANGE) and the piece's projected box
 # fills FILL of it on its tighter side, so a 4000 px render puts ~3300 px across the piece.
 FILL = 0.84
-ASPECT_RANGE = (0.8, 1.25)
+# from a 1:3 portrait to a 3:1 banner: a bracelet section (54 x 18 mm) in a near-square frame filled 23-36 % of it
+# (#194 run 2), a ring's side view 42-59 %; the long side stays the preset's size
+ASPECT_RANGE = (1 / 3, 3.0)
 
 
 def fit_camera(points: np.ndarray, name: str, az: float, el: float, fill: float = FILL,
@@ -1098,6 +1100,8 @@ def develop(linear: np.ndarray, exposure: float = 0.0, view: str = "khronos") ->
 
 
 CAT_METER_TARGET = 0.56  # catalogue studio: dark bands pull the mean down; the light bands sit near 0.9-0.95
+CAT_CLIP_MAX = 0.025  # share of the piece blown out (> 0.98) a catalogue view may have (render_judge allows 0.03)
+CAT_PROTECT_STEP, CAT_PROTECT_STEPS, CAT_PROTECT_LUMA = 0.15, 8, 0.47
 
 
 def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, span: float = METER_RANGE,
@@ -1330,6 +1334,18 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
     e = (meter(lin, base, target, view=view) if metering else base) + offset
     out = develop(lin, e, view)
     out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
+    if view == "agx" and metering:
+        # expose for the highlights, as a photographer does: polished rods and big stones mirror the key box as
+        # solid white (gold-v1 earring 7-11 % clipped, pendant up to 9 %); step down while too much of the piece
+        # clips, never below CAT_PROTECT_LUMA on its mean
+        for _ in range(CAT_PROTECT_STEPS):
+            y = out[..., :3] @ LUMA
+            obj = out[..., 3] > 0.5
+            if not obj.any() or (y[obj] > 0.98).mean() <= CAT_CLIP_MAX or y[obj].mean() < CAT_PROTECT_LUMA:
+                break
+            e -= CAT_PROTECT_STEP
+            out = develop(lin, e, view)
+            out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)

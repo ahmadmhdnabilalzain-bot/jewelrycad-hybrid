@@ -367,7 +367,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert objs_nk(cfg), "physically based gold: measured complex IOR"
     for c in cfg["cameras"][:8]:
         w, h = c["resolution"]
-        assert max(w, h) == cfg["render"]["size"] and 0.79 <= w / h <= 1.26, c["resolution"]
+        assert max(w, h) == cfg["render"]["size"] and R.ASPECT_RANGE[0] - 0.01 <= w / h <= R.ASPECT_RANGE[1] + 0.01, \
+        c["resolution"]
         assert c["dof"]["fstop"] > 0 and c["dof"]["focus"] > 0
     objs = {o["name"]: o for o in cfg["objects"]}
     assert set(objs) == {"metal", "gem_diamond", "gem_ruby"}
