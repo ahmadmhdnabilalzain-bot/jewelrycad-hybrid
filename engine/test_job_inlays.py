@@ -25,7 +25,7 @@ def main():
         photo = Path(d) / 'photo.png'
         Image.fromarray((rgb * 255).astype(np.uint8)).save(photo)
         spec = DS.from_dict(T.SPEC)
-        (out, gems, solids, keep), rep = job.step_inlays(mesh, spec, photo, '18k')
+        (out, gems, solids, keep, _), rep = job.step_inlays(mesh, spec, photo, '18k')
         assert rep['verdict'] == 'pass' and rep['solid'], rep
         assert len(gems) == 2 and solids, (len(gems), len(solids))
         assert job.solid_ok(out) and out.volume < mesh.volume, 'the holders and cells are cut into the metal'
@@ -35,7 +35,7 @@ def main():
             assert np.linalg.norm(p - e) < 0.6 and r >= 1.5 + job.INLAY_KEEP_OUT_MM - 0.3, (p, e, r)
 
         plain = DS.from_dict({**T.SPEC, 'techniques': [], 'stones': []})
-        (out1, gems1, _, keep1), rep1 = job.step_inlays(mesh, plain, photo, '18k')
+        (out1, gems1, _, keep1, _), rep1 = job.step_inlays(mesh, plain, photo, '18k')
         assert rep1['verdict'] == 'n/a' and out1 is mesh and not gems1 and not keep1, rep1
 
         real = inlays.run
@@ -45,7 +45,7 @@ def main():
                 res.mesh = res.mesh.slice_plane([0, 0, 6.0], [0, 0, 1])   # open: no longer a closed solid
                 return (res, *rest)
             inlays.run = broken
-            (out2, gems2, _, keep2), rep2 = job.step_inlays(mesh, spec, photo, '18k')
+            (out2, gems2, _, keep2, _), rep2 = job.step_inlays(mesh, spec, photo, '18k')
         finally:
             inlays.run = real
         assert rep2['verdict'] == 'fail' and out2 is mesh and not gems2 and not keep2, rep2

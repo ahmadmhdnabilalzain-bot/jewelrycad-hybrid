@@ -611,6 +611,7 @@ class Plan:
     notes: list = field(default_factory=list)
     px_per_mm: float | None = None                # photo scale at the pose (a groove's width)
     plane_off: list = field(default_factory=list)  # mm off a bilateral head's plane, per unpaired stone (_onto_plane)
+    head_plane: tuple | None = None               # (point, normal) of a bilateral head's mirror plane (_mirror_head)
 
 
 def _frame(n: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -938,6 +939,7 @@ def _mirror_head(mesh, pose, plan: Plan, spec: dict, rgb=None):
             continue
         plan.notes.append(f"eye {gi}: head mirror plane fitted locally (ball {r:.1f} mm, error {err:.2f} mm, "
                           f"{gain:.2f} of a typical plane, {local:.1f} × the sample spacing around the eye)")
+        plan.head_plane = (c, n)
         _mirror_missing(mesh, pose, plan, spec, (c, n), rgb, groups={gi})
         _onto_plane(mesh, pose, plan, spec, (c, n), s.centre, float(np.clip(HEAD_R[-1] * max(s.size), *HEAD_R_MM)))
 

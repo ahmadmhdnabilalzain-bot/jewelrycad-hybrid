@@ -879,41 +879,54 @@ def step_inlays(mesh, spec, photo, karat):
     """The coloured stones and colour inlays of the photo (engine/inlays.py, #69): eyes, a cabochon nose, enamel,
     onyx, lacquer. Tripo models each as metal; each is found in the photo, mapped onto the mesh by the
     photo-matched pose and cut as its holder (bezel cup, shaped seat) or a keyed cell. The cut is kept only when
-    the piece stays one valid solid. Returns ((mesh, gems, inlay solids, keep-out [(point, radius)]), report)."""
+    the piece stays one valid solid. Returns ((mesh, gems, inlay solids, keep-out [(point, radius)], photo-paved
+    points or None), report)."""
     I = _need('inlays', '#69')
     if spec is None or photo is None:
         raise Skip('skipped: no reading or photo')
     d = spec.to_dict()
     if not I.stone_groups(d) and not I.inlay_materials(d):  # nothing to cut: the step has run, the piece passes on
-        return (mesh, [], [], []), {'verdict': 'n/a', 'reason': 'no coloured stone or inlay in the design'}
+        return (mesh, [], [], [], None), {'verdict': 'n/a', 'reason': 'no coloured stone or inlay in the design'}
     J = _need('judge', 'main')
     rgb, alpha = J.load_rgb(str(photo))
     k = int(karat.rstrip('k'))
     split = I.run_copies(mesh, rgb, alpha, d, karat=k) if I.copies(d) >= 2 else None
-    res = split[0] if split is not None else I.run(mesh, rgb, alpha, d, karat=k)[0]
+    pose = plan = None
+    if split is not None:
+        res = split[0]
+    else:
+        res, pose, _, plan = I.run(mesh, rgb, alpha, d, karat=k)
     rep = {'stones': res.report.get('stones'), 'inlays': res.report.get('inlays'),
            'missing': res.report.get('missing'), 'notes': res.report.get('notes'),
            'chips_dropped': res.report.get('chips_dropped'), 'gems_added': len(res.stones)}
     if not res.stones and not res.inlays:
         rep['verdict'] = 'skip'
-        return (mesh, [], [], []), rep
+        return (mesh, [], [], [], None), rep
     rep['solid'] = solid_ok(res.mesh)
     if not rep['solid']:  # never trade a closed solid for the holders: the piece goes on uncut
         rep['verdict'] = 'fail'
-        return (mesh, [], [], []), rep
+        return (mesh, [], [], [], None), rep
     keep = [(np.asarray(g.position, float), max(g.size_mm) / 2 + INLAY_KEEP_OUT_MM) for g in res.stones]
     keep += [(np.asarray(s.centroid, float), float(np.ptp(s.vertices, axis=0).max()) / 2 + INLAY_KEEP_OUT_MM)
              for _, s, _ in res.inlays]
+    prefer = None
+    E = module('escalate')
+    if pose is not None and E is not None and any(E.covers_piece(g) for g in spec.stones):
+        # a covering pavé field: where the photo shows it, through the pose the holders were placed with (#136)
+        import pave_extent as PE
+        prefer = PE.paved_points(mesh, pose, PE.photo_pave_mask(rgb, pose.mask), getattr(plan, 'head_plane', None))
+        rep['photo_pave_points'] = len(prefer)
     rep['verdict'] = 'pass'
-    return (res.mesh, list(res.stones), list(res.inlays), keep), rep
+    return (res.mesh, list(res.stones), list(res.inlays), keep, prefer), rep
 
 
-def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_out=()):
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_out=(), prefer=None):
     """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM.
-    keep_out: [(point, radius)] the pavé leaves alone (the inlay holders)."""
+    keep_out: [(point, radius)] the pavé leaves alone (the inlay holders); prefer: surface points the photo shows
+    paved (step_inlays), paved first."""
     E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
-                                          keep_out=keep_out)
+                                          keep_out=keep_out, prefer=prefer)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
@@ -1025,15 +1038,15 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         keep('seats', mesh)
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                      required=False, module_name='seats') or mesh)
-    inlay_solids, keep_out = [], []
+    inlay_solids, keep_out, prefer = [], [], None
     inl = steps.run('inlays', step_inlays, mesh, spec, photo, karat, required=False, module_name='inlays')
     if inl is not None:
-        mesh, more, inlay_solids, keep_out = inl
+        mesh, more, inlay_solids, keep_out, prefer = inl
         gems = gems + more
         keep('inlays', mesh)
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
-                            keep_out, required=False, module_name='escalate')
+                            keep_out, prefer, required=False, module_name='escalate')
         if rebuilt is not None:
             mesh, more, whole = rebuilt
             gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats

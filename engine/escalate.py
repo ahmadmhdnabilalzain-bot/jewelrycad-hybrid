@@ -49,6 +49,8 @@ COVER_FIGURE_WIDE_MM = 0.5      # ... and, round the finger where a figure stand
 COVER_SECTOR_DEG = 10.0
 COVER_MM2_PER_D2 = 2.4         # outward area a covering field's stone takes, per (stone Ø)²: CB02 packed 153 stones of
 #                                 1.4 mm on its 638 mm² of open-back tiles (2.13 d², rims and grooves included), + 12 % margin
+COVER_PREFER_MM = 0.5          # a face this close to a photo-paved surface point is paved in the photo
+COVER_PREFER_MIN = 10          # the photo's pavé must hold this many stones to order the field (else a glint)
 # an AI figure's scale tiles are hollow sheets with thin grooves between them: the open back and seats at the default
 # D/2 + 0.35 from a tile edge left 0.09–0.11 mm webs on CB02 (floor 0.18); solid kept behind the skin and stones
 # D/2 + 0.6 from the edge leave the grooves whole
@@ -179,13 +181,15 @@ def cover_ball(mesh, masks, apex, need_mm2) -> float:
     return math.inf if k >= len(o) else float(dist[o[k]])
 
 
-def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=()):
+def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=(), prefer=None):
     """Melted pavé → real seats, through-holes and beads (surface_pave), one region per pavé group seed, or per
     outward tile when the field covers the whole figure (covers_piece). A covering field is paved tile by tile from
     the head outward until the group's stone count is placed, so a plain shank or a polished terminal past the
     figure stays plain (CB01: a pavé panther head on a polished bypass). The centre stone's zone is left alone
     (step_seats owns it), and so is each keep_out ball [(point, radius)] (the inlay holders: eyes, a nose).
-    Returns (mesh, settings, report)."""
+    `prefer`: surface points the photo shows paved (engine/pave_extent.py). A covering field paves the faces near
+    them first, tile by tile from the figure, then the other tiles by distance while the count lasts: distance
+    alone reached CB01's neck before its cheeks. Returns (mesh, settings, report)."""
     import surface_pave as SP
     groups = _pave_groups(spec, rec)
     if not groups:
@@ -203,8 +207,21 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
         if cover:  # head first: the tiles nearest the figure, then outward, inside the ball the count needs
             order = np.argsort([np.linalg.norm(s - origin) for s in seeds], kind='stable')
             seeds, masks = [seeds[i] for i in order], [masks[i] for i in order]
-            ball = cover_ball(mesh, masks, origin, (g.count or 0) * COVER_MM2_PER_D2 * d * d)
-            masks = [m & (np.linalg.norm(mesh.triangles_center - origin, axis=1) <= ball) for m in masks]
+            need = (g.count or 0) * COVER_MM2_PER_D2 * d * d
+            pref = _photo_paved(mesh, masks, prefer, d)
+            if pref is not None:  # the photo's pavé first: those tiles keep only the faces it shows paved
+                # a tile the photo's pavé only grazes (a 0.5 mm strip past a crease) holds no stone of it
+                seen = [i for i, m in enumerate(masks) if mesh.area_faces[m & pref].sum() >= 2 * COVER_MM2_PER_D2 * d * d]
+                rest = [i for i in range(len(masks)) if i not in seen]
+                need -= float(mesh.area_faces[np.logical_or.reduce([masks[i] & pref for i in seen])].sum())
+                masks = [masks[i] & pref for i in seen] + [masks[i] for i in rest]
+                seeds = [seeds[i] for i in seen] + [seeds[i] for i in rest]
+                rows.append({'group': g.role, 'photo_tiles': len(seen),
+                             'photo_mm2': round(float(mesh.area_faces[pref].sum()), 1)})
+            n_pref = len(seen) if pref is not None else 0
+            ball = cover_ball(mesh, masks[n_pref:], origin, need)
+            masks = masks[:n_pref] + [m & (np.linalg.norm(mesh.triangles_center - origin, axis=1) <= ball)
+                                      for m in masks[n_pref:]]
             rows.append({'group': g.role, 'cover_ball_mm': None if math.isinf(ball) else round(ball, 2)})
         placed, want = 0, int(g.count or 0)
         for seed, mask in zip(seeds, masks):
@@ -239,6 +256,16 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
         out, cut = cut_finger(out, finger_id)
     return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped,
                            'finger_cut_mm3': round(cut, 3)}
+
+
+def _photo_paved(mesh, masks, prefer, d):
+    """Face mask of the cover tiles the photo shows paved (within COVER_PREFER_MM of a `prefer` point), or None
+    when it holds fewer than COVER_PREFER_MIN stones' worth of area (no photo, or a glint): then distance orders."""
+    if prefer is None or not len(prefer) or not masks:
+        return None
+    import pave_extent as PE
+    pref = PE.near(mesh, prefer, COVER_PREFER_MM) & np.logical_or.reduce(masks)
+    return pref if mesh.area_faces[pref].sum() >= COVER_PREFER_MIN * COVER_MM2_PER_D2 * d * d else None
 
 
 def cut_finger(mesh, finger_id):
@@ -333,7 +360,7 @@ def rebuild_findings(mesh, spec, karat=18):
     raise NoRegion(f'findings {made}: job.py places findings on rings only; non-ring jobs are #90')
 
 
-def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None, keep_out=()):
+def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None, keep_out=(), prefer=None):
     """job.py step: rebuild each requested region in turn (shank is job.py's own shank_mode). A region that does
     not exist on the piece is skipped with its reason; if none could be rebuilt the step fails, so the attempt
     is honestly no better. Returns ((mesh, gems_settings), report)."""
@@ -355,7 +382,7 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
                 except CB.NotChannelBand as e:
                     raise NoRegion(str(e)) from e
             elif r == 'surface_pave':
-                mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out)
+                mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out, prefer)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
             elif r == 'findings':
