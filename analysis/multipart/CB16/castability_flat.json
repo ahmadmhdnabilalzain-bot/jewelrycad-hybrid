@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 10,
-  "seconds": 9.5
+  "seconds": 7.7
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -467,5 +467,5 @@
   "flow.hot_feeders": 1,
   "print.cavity_mm3": 0.0
  },
- "seconds": 15.4
+ "seconds": 11.3
 }
