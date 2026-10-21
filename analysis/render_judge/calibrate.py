@@ -218,7 +218,7 @@ def stage_report(a):
     data["results"] = rows
     import render as RD  # metal-aware ranges, as render_job uses them
     rounds = {}
-    for rnd in range(1, 10):
+    for rnd in range(1, 100):
         d, kf, _ = exit_names(rnd)
         if not os.path.exists(os.path.join(a.out, kf)):
             continue

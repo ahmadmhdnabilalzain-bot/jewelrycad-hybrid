@@ -347,6 +347,38 @@ views get 0 and are unchanged. The panther hero gets 0.39, top 0.58, and back_th
 pendant's back_three_quarter gets 0.54. Local panther render, with the shadow, as the exit score measures it: hero 0.142, top 0.136
 (floor 0.1287).
 
+**After round 9: hue** (`render.keep_hue`, METALS gold_yellow `"keep_hue": 42.0`, 3cfd833). The smooth flank had the
+catalogue saturation, but its mid-tones sat at HSV hue 45.5°, greener than the 18k F0's 41.5°. `keep_hue` lowers G
+on the metal's mid-tones and shadows towards 42°, keeping each pixel's luma. It does nothing to highlight cores or to
+pixels that are already warmer, so it cannot tip the piece to rose. Locally the panther hero went from 45.5° to 42.7°,
+with sharpness unchanged. Round 9 (run 39522401817) was never scored: a look-dev session had already seen its
+panther hero, and its assets were overwritten before a blind judge could take them.
+
+**Round 10 had to be rendered twice.** The first render (run 39524788955) was overwritten on `renders-gold-v1` by
+run 39526939369 from another branch, which carries the render path without keep_hue. Since fccced0, `render.yml`
+publishes to `renders-gold-v1` only from main; every other branch publishes to its own release,
+`renders-gold-<branch>`. Round 10 is run 39528826139, published to `renders-gold-claude-builder-b-render-fixes`.
+
+**Round 10, scored blind** (keys `E10_xx`, `exit10_key.json`; all 20 views were judged and recorded before the
+key was opened). **5/5 CATALOGUE: the Phase 3b exit is met.**
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | C C C A | **CATALOGUE** | hero: warm yellow flank, no olive cast (metal 4, the first CATALOGUE hero since round 6). View 04 (high view): the wide flat flank still reads pale beige/khaki and low in contrast (metal 3, lighting 3) |
+| dragon signet | 21k yellow | C C C C | **CATALOGUE** | the known small geometry seam (artefacts 4) |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | side view: the bit's end faces read dark brass (metal 4) |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | none |
+
+The calibration re-ran unchanged: 18/18 positives CATALOGUE, 0/36 negatives CATALOGUE (all 36 REJECT). The metric gate
+for the same run (`gold_summary.md`): 9/9 designs and 65/75 views catalogue.
+
+**Still open (not exit blockers; carried into #194's raised bar, ledger #53):**
+- The panther's high-view flank reads pale (above). The lever left is light, not development: a large bright card
+  that the upper flank mirrors.
+- The dragon's inner shank clips low on 5 views (0.007–0.009 > 0.0058). A floor glow in the main pass, switched off
+  in the shadow pass, is the measured fix (23:25Z note on #162).
+
 ## How the engine should use it
 
 ```python
