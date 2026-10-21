@@ -5,3 +5,4 @@ only: CB04 CB08
 # (H2, CB07 pass; CB13 and mermaid now watertight); run 6 = 39540143939 was cancelled (pending, no jobs).
 # run 7 (#209, partial; main merged in): the ring-delivery fixes on the designs they target; CB04 waits for #212's scale bound.
 # A partial run publishes no gate report and files no follow-up issues; delete the `only:` line for a full run.
+# run 6 (#181): CB12, CB19, CB20, N1-N8 added from gate-meshes (49 of 49 runnable), recorded gate judgments

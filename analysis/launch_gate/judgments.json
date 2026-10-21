@@ -380,16 +380,25 @@
    "details": 3,
    "legibility": 4,
    "signature": 4,
-   "signature_elements": [],
-   "extraneous_geometry": true,
-   "parts": [],
-   "verdict": "partial",
-   "reason": "Each ring is the right segmented pavé dome band, but Tripo modelled the photo's three copies as three interlocked rings fused together, so the piece is not one ring.",
-   "failure_modes": [
-    "three photo copies modelled as interlocked rings",
-    "pavé seats as bumps"
+   "signature_elements": [
+    "segmented pavé dome: tiles separated by open slots across the top",
+    "slanted tile edges",
+    "plain tapering band"
    ],
-   "judge": "claude-session (builder-c, gate-meshes, #177)"
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "One ring now (one-copy upload, #228): the segmented pavé dome band with open slots between the tiles, pavé fields on every tile and a plain band tapering to the back, as in the photo's three-quarter view. The tiles' slant is milder than the photo's and the pavé is modelled as beads (seats are cut by the engine), so motif, stone layout and details are 3, not 4.",
+   "failure_modes": [
+    "pavé seats as bumps",
+    "tile slant milder than the photo"
+   ],
+   "judge": "claude-session (builder-d, gate-meshes pavedome_1c.glb, #228)",
+   "supersedes": {
+    "glb": "pavedome.glb",
+    "verdict": "partial",
+    "reason": "Each ring is the right segmented pavé dome band, but Tripo modelled the photo's three copies as three interlocked rings fused together, so the piece is not one ring."
+   }
   },
   "glbr0031": {
    "piece_type": 4,
@@ -429,6 +438,219 @@
     "key bit simplified"
    ],
    "judge": "claude-session (builder-c, gate-meshes, #177)"
+  },
+  "CB12": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Wide band with the pierced engraved-leaf vine between two edge rails, plain inside with the hallmark: form, motif and openwork right; the pavé rails are a row of fused beads with no seats.",
+   "failure_modes": [
+    "pavé rails fused into beads"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "CB19": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 3,
+   "signature": 3,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "Oval top + link + pear drop with an open honeycomb lattice is right, but both shells are flat plates (not domed) and the star-set diamonds are bumps; the pair is two copies laid flat.",
+   "failure_modes": [
+    "domed shells flattened",
+    "star seats melted into bumps"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "CB20": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "One-coil Serpenti wrap with graduated trapezoid scales, pointed head and tapering tail, inner chevron links: the form reads; the pavé is a grainy texture with no seats.",
+   "failure_modes": [
+    "pavé fused into texture"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N1": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Thin full-eternity band with a straight channel of square step-cut stones all round and open galleries inside: right; stones are faceted blocks fused to the walls.",
+   "failure_modes": [
+    "stones fused to the channel walls"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N2": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Thick rounded band, tapered ends gripping a round stone in tension: right; the stone is a faceted dome fused to the ends, the gap at the stone reads.",
+   "failure_modes": [
+    "stone fused into the tension ends"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N3": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 2,
+   "details": 3,
+   "legibility": 3,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "The baguette channel with milgrain rims over the top is right, but the band is not closed: the back of the shank is missing, leaving an open C with a step.",
+   "failure_modes": [
+    "shank open at the back"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N4": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 3,
+   "signature": 3,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "Bypass shank with two stones in jaw heads at offset ends reads, but the jaws are rounded blobs and the shank is broken into three pieces with gaps under the finger.",
+   "failure_modes": [
+    "shank broken into pieces",
+    "tension jaws melted"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N6": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Pair of 4-prong basket studs with two rails and threaded posts: right; the stones are dark faceted domes fused into the baskets.",
+   "failure_modes": [
+    "stones fused into the baskets"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N7": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Oval hinged bangle with four square box stations and the rope wire spiralling between them, box clasp at the side: right; the diamonds are bumps in the boxes.",
+   "failure_modes": [
+    "station stones melted into bumps"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N8": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 1,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "Hinged clamper cuff with two round terminals and rope-bordered shoulders reads, but the jade discs are carved metal relief (no stone seat) and the pavé shoulder plates became a braided texture.",
+   "failure_modes": [
+    "jade discs modelled as metal relief",
+    "pavé plates lost"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
+  },
+  "N5": {
+   "piece_type": 4,
+   "silhouette": 2,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "partial",
+   "reason": "The square C de Cartier frame (two facing C bars with the side loops) around a round stone reads, but the stone is a faceted dome fused into the bars and the chain is a pair of short stubs, not the full chain.",
+   "failure_modes": [
+    "stone fused into the frame",
+    "chain truncated to stubs"
+   ],
+   "judge": "claude-session (builder-b, gate-meshes, #181)"
   }
  }
 }

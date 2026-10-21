@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 16 (#76 item 2): 'cleaned' with letter_mask's frame filter (long, nearly empty components: Stark's shield '[')"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 21 (#76 item 2): letter_mask joins a word broken into runs until it is as long as the word (word_length); CB13 on cleaned + shared_cap, Stark re-checked"}

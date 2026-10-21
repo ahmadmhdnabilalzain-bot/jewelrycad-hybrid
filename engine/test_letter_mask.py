@@ -14,7 +14,19 @@ The engine must:
 3. "cleaned" fits every word within 0.15 mm of 1.10 (0.12 is the clean-photo tolerance of test_fit_score;
    on the soft photo the crown fuses with WINTER's R and still adds 0.13);
 4. a joined '[' frame round a word (Stark's shield: two bars and a side, out/stark_letters.png of run 15) has a
-   letter's height and line but is long and nearly empty: it is dropped, every letter block is kept.
+   letter's height and line but is long and nearly empty: it is dropped, every letter block is kept;
+5. the frame FUSED to the word, as on Stark (run 15: the band is one component): thick bars across both ends,
+   each touching an end letter and reaching past the cap line, joined by a hairline side outside the band, and
+   neighbouring letters touching through hairline necks (melted serifs).
+   letter_mask keeps ≥ 93 % of the letters (the necks are cut) and ≤ 5 % of the frame; with the hairline
+   split and the in-band take-back switched off (thin=0, part_in=2) it keeps the whole frame (the run-15 state);
+6. a word too faint to clean (Stark's FELL in run 18: one blob of four letters left, fitted at 0.35 against
+   letters ≈ 0.75 tall) is fitted under RULES["clean_cap_min"] × its letters' height, so it falls back to the
+   Dice fit of the whole band; a word whose letters survive does not;
+7. a word broken into two runs by a gap wider than `gap` × cap (CB13's SECRET: its faint last letters sit 1.2 cap
+   past the rest, so the run held 4 of 6 letters and the cleaned fit sized the word at 0.83, FINE_DETAIL §11):
+   given the word's length, letter_mask keeps all six letters; without it, only the first four. A letter-high bar
+   the same gap past the end of a full six-letter word stays out (the run is already as long as the word).
 """
 
 import sys
@@ -76,7 +88,70 @@ def bracket():
     return g, letters, frame
 
 
+def fused_bracket():
+    """bracket()'s six letter blocks with Stark's shield fused to them: 0.25 mm bars across both ends of the word,
+    touching the first and last blocks and reaching 0.6 mm past the cap line, joined there by a 0.08 mm hairline
+    along the word, and 0.08 mm necks between neighbouring blocks (counted with the letters): one component."""
+    g, letters, _ = bracket()
+    U, V = g.centres()
+    letters |= (np.abs(V - 1.95) <= 0.04) & (U >= 1.0) & (U <= 6.8)
+    frame = ((((U >= 0.75) & (U < 1.0)) | ((U > 6.8) & (U <= 7.05))) & (V >= 1.4) & (V <= 3.1)
+             | (np.abs(V - 3.06) <= 0.04) & (U >= 0.75) & (U <= 7.05)) & ~letters
+    return g, letters, frame
+
+
+def split_word(shift=1.1, bar=False):
+    """bracket()'s six letter blocks on a longer face, the last two moved `shift` mm on (gap 0.2 + shift); with
+    `bar`, the six blocks in place and a 0.25 mm letter-high bar 1.3 mm past the last one (a border segment off the
+    word's end). Returns (grid, letters, bar)."""
+    g = SD.Grid((0.0, 0.0), (10.0, 4.0), 0.025)
+    U, V = g.centres()
+    letters = np.zeros(g.shape, bool)
+    for k in range(6):
+        x0 = 1.0 + 1.0 * k + (shift if k >= 4 and not bar else 0.0)
+        box = (U >= x0) & (U <= x0 + 0.8) & (V >= 1.4) & (V <= 2.5)
+        hole = (U >= x0 + 0.25) & (U <= x0 + 0.55) & (V >= 1.65) & (V <= 2.25)
+        letters |= box & ~hole
+    post = (U >= 8.1) & (U <= 8.35) & (V >= 1.4) & (V <= 2.5) if bar else np.zeros_like(letters)
+    return g, letters, post
+
+
 def main():
+    g, letters, _ = split_word()
+    L = SD.word_length("SECRET")
+    on = SD.letter_mask(letters, g, "line", direction_deg=0.0, length=L)
+    off = SD.letter_mask(letters, g, "line", direction_deg=0.0)
+    kon, koff = float((on & letters).sum() / letters.sum()), float((off & letters).sum() / letters.sum())
+    print("split word: kept with length", round(kon, 3), "without", round(koff, 3), flush=True)
+    assert kon == 1.0 and koff < 0.7, (kon, koff)
+    g, letters, bar = split_word(bar=True)
+    kept = SD.letter_mask(letters | bar, g, "line", direction_deg=0.0, length=L)
+    print("word + bar off its end: letters kept", round(float((kept & letters).sum() / letters.sum()), 3),
+          "bar kept", int((kept & bar).sum()), flush=True)
+    assert (kept & letters).sum() == letters.sum() and not (kept & bar).any()
+
+    g, letters, frame = fused_bracket()
+    one = SD.ndi.label(letters | frame, structure=np.ones((3, 3), bool))[1]
+    old = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0, thin=0, part_in=2)
+    kept = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0)
+    lk, fk = float((kept & letters).sum() / letters.sum()), float((kept & frame).sum() / frame.sum())
+    print("fused bracket: components", one, "old frame kept", round(float((old & frame).sum() / frame.sum()), 3),
+          "letters kept", round(lk, 3), "frame kept", round(fk, 3), flush=True)
+    assert one == 1 and (old & frame).sum() == frame.sum()
+    assert lk >= 0.93 and fk <= 0.05, (lk, fk)  # the hairline necks (2 %) are cut by design
+
+    grid, words = words_of(T.slab())
+    fell = words[1]
+    U, _ = grid.centres()
+    us = U[fell["target"]]
+    faint = fell["target"] & (U <= us.min() + 0.2 * (us.max() - us.min()))  # only the F came back
+    fb = SD.fit_text("FELL", faint, grid, kind="line", metric="cleaned", direction_deg=0.0)  # as Stark records it
+    dice = SD.fit_text("FELL", faint, grid, kind="line", metric="dice", direction_deg=0.0)
+    ok = SD.fit_text("FELL", fell["target"], grid, kind="line", metric="cleaned", direction_deg=0.0)
+    print("faint FELL: fallback", fb.clean_fallback, round(fb.height, 3), "dice", round(dice.height, 3),
+          "| full FELL fallback", ok.clean_fallback, round(ok.height, 3), flush=True)
+    assert fb.clean_fallback and abs(fb.height - dice.height) < 1e-9 and not ok.clean_fallback
+
     g, letters, frame = bracket()
     kept = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0)
     print("bracket: letters kept", round(float((kept & letters).sum() / letters.sum()), 3),
