@@ -401,9 +401,19 @@ a faint photo kept. `fit_words` reports `clean_fallback` for each word.
 | 17, split + take-back (39541229585) | WINTER 1.23 reads ?INTER; the bar is still kept (the letters failed the dash test); FELL reads FELE | cleaned: SECRET 0.83 / DOORS 1.10 |
 | 18, dash on the centre line (39542410241) | **WINTER 0.805, FELL 0.345; P 0.897 / R 0.792; both read back; thickness PASS** | cleaned: SECRET 0.83 / DOORS 1.10 |
 | 19, faint fallback; CB13 on Dice (39543479510) | as run 18: FELL's kept letters measure 0.475 across, so 0.345 is above the 0.6 guard | Dice: reproduces run 10 |
+| **20, + `shared_cap` (39544361860)** | **WINTER 0.805 (anchor), FELL 0.644 (held to 0.8–1.0 × WINTER); P 0.869 / R 0.796; both read back; thickness PASS** | (not re-run; Dice) |
 
 - **Stark:** `out/stark_letters.png` now keeps WINTER's letters and drops the bar and the side. Precision rose
   from 0.831 to 0.897 against the designer heightmap, which says WINTER is cut smaller than Dice's 1.13. FELL
   is too faint in the photo for any score to size it: almost nothing of it comes back.
 - **CB13** stays on Dice. Cleaned sizes SECRET at 0.83 against about 1.3–1.5 by eye, because the tall first S
   is still dropped.
+
+**Decision:** Stark's reading is `fit_metric: "cleaned"` with `shared_cap: true` (run 20). It beats Dice on
+precision and recall, and both words read back. FELL at 0.644 is 0.80 × WINTER, where the designer's ratio is
+0.84. The cap band rejected in §6 (runs 9 and 11) failed because Dice anchored WINTER 0.3 mm too big. With the
+cleaned anchor it holds the faint word to a plausible size. CB13 stays on Dice (run 10). `out/` holds runs 19
+(CB13) and 20 (Stark).
+
+**Next for item 2:** CB13's tall first S. The cleaned mask drops it, so SECRET fits at 0.83. Let a word's first
+letter exceed the cap (an exempt position in `letter_mask`), then try CB13 on cleaned + shared_cap.
