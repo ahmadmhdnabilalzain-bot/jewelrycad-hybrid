@@ -883,7 +883,12 @@ def step_wall_gate(cast, spec):
     if not t or 'thickness_mm' not in t:
         raise ValueError('could not measure the walls: the job cannot be verified')
     locs = t.get('locations') or []
-    bad = [l for l in locs if l.get('level') == 'fail' and l.get('kind') != 'tip']
+    # a fail-graded part, or any non-tip part thinner than its class's fail floor: castability grades a patch by
+    # its median and reports its minimum (run 4: a 0.11 mm skin over H3's finger graded 'warn')
+    import castability
+    floor = {c: v['fail'] for c, v in castability.THRESHOLDS.items() if isinstance(v, dict)}
+    bad = [l for l in locs if l.get('kind') != 'tip' and (l.get('level') == 'fail'
+           or (l.get('class') in floor and float(l['thickness_mm']) < floor[l['class']]))]
     parts = [l for l in locs if l.get('kind') != 'tip']
     shank = t.get('shank') or {}
     ok = not bad and shank.get('verdict') != 'fail'

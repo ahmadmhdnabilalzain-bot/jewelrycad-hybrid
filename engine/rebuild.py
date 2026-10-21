@@ -90,6 +90,7 @@ WINGS = ((7.2, 5.6, 40.0), (5.4, 4.3, -50.0))
 WING_RIBBON = 0.9  # plain wing ribbon, top width
 WING_TOP, WING_UNDER = 0.9, 0.6  # ribbon top over the band's top surface; how far under it the wall reaches
 WING_ROLL = -12.0  # the butterfly turned on the band (the photo's view)
+WING_SEAT_INTO = 0.35  # how far a wing seat may cut into the band under it
 WING_BODY_CLEAR = 1.3  # no stone this close to the body, where the four outlines meet
 
 
@@ -248,7 +249,9 @@ def halo_bezel_head(c: float, m: float, n: int, girdle_z: float, foot_z: float, 
     # cutters: the centre seat (stone body + clearance) and its light hole, the skirt's hollow, its windows,
     # the bevel inside the bezel lip
     seat = _seat_frame_for_girdle(c, girdle_z)
-    depth = girdle_z - max(foot_z - 0.6 - 1.0, floor_z)
+    # from the seat plane (a girdle height under the girdle), never past floor_z (run 4: measured from the girdle,
+    # the cutter went 1.1 mm deeper and left a 0.15 mm skin over the finger under H1's centre)
+    depth = float(seat[2, 3]) - max(foot_z - 0.6 - 1.0, floor_z)
     st.cutters.append(S.place(S._cached("seat_cutter", c, depth, RULES["hole_ratio"], 2.0,
                                         RULES["cone_half_angle_deg"]), seat))
     st.cutters.append(_revolve([(0, zc_top - 0.02), (c / 2 + 0.02, zc_top - 0.02), (c / 2 + 0.02 + BEZEL_BEVEL,
@@ -473,7 +476,9 @@ def butterfly_outline(R_top: float, d: float, n: int, stone_type: str = "diamond
         t3 = np.array([tangent[0] * math.cos(phi), tangent[1], -tangent[0] * math.sin(phi)])
         return S.frame_at(wrap((xy[0], xy[1], h)), nrm3, t3)
 
-    cutter = S._cached("seat_cutter", d, ht - hb + 0.3, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
+    # the seats stop WING_SEAT_INTO the band where a ribbon lies over it (run 4: cut through the ribbon, they left
+    # 0.11 mm of band over the finger under H3's body); over the open, the hole is blind in the ribbon
+    cutter = S._cached("seat_cutter", d, ht + WING_SEAT_INTO, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
     bd = S.bead_diameter(d)
     bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
     off = RULES["bead_rail_offset"] * d
