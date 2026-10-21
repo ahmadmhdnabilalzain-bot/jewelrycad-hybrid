@@ -5,6 +5,7 @@ foot sunk 0.15 into the shank top (CONVENTIONS §1), elongated cuts north-south,
 per variant, both options: with stones and metal only), then laid out on one labelled sheet.
 
     uv run python analysis/cad_heads/catalogue.py <out dir> [--only name,name] [--preset preview|final] [--metal-only]
+        [--closeup]   (the head alone, table to the camera, filling the frame: claws, beads and seats at detail scale)
 """
 import json
 import sys
@@ -120,11 +121,14 @@ def pave_on_band():
     return Assembly([band(width=2.4), mount(p, -p.meta.get('plate', H.HEAD_RULES['plate']), foot_half_x=foot_x(p))])
 
 
-def render_one(name, asm, out, preset, metal_only=False):
+def render_one(name, asm, out, preset, metal_only=False, closeup=False):
+    if closeup:  # the head alone (no band): upright like a pendant, so its thinnest axis (the height) faces the camera
+        asm = Assembly([p for p in asm.parts if p.role != 'shank'])
     mesh = asm.to_mesh()
     stones = [] if metal_only else asm.export_stones()
-    job = R.RenderJob(mesh, stones, R.metal_key('yellow', '18k'), kind='ring', preset=preset, views=['hero'], name=name)
-    d = out / (name + ('_metal' if metal_only else ''))
+    job = R.RenderJob(mesh, stones, R.metal_key('yellow', '18k'), kind='pendant' if closeup else 'ring', preset=preset,
+                      views=['hero'], name=name)
+    d = out / (name + ('_metal' if metal_only else '') + ('_close' if closeup else ''))
     R.render(job, d, judge=False)
     return d / 'hero.png', {'faces': len(mesh.faces), 'watertight': bool(mesh.is_watertight),
                             'bodies': len(mesh.split(only_watertight=False)), 'stones': len(asm.stones())}
@@ -158,6 +162,7 @@ def main(argv):
     only = argv[argv.index('--only') + 1].split(',') if '--only' in argv else None
     preset = argv[argv.index('--preset') + 1] if '--preset' in argv else 'preview'
     metal_only = '--metal-only' in argv
+    closeup = '--closeup' in argv
     cells, report = [], {}
     for name, label, build in variants():
         if only and name not in only:
@@ -165,7 +170,7 @@ def main(argv):
         t = time.time()
         try:
             asm = build()
-            png, info = render_one(name, asm, out, preset, metal_only)
+            png, info = render_one(name, asm, out, preset, metal_only, closeup)
             info['seconds'] = round(time.time() - t, 1)
             cells.append((label, png))
             report[name] = {'label': label, **info}
@@ -175,8 +180,9 @@ def main(argv):
             report[name] = {'label': label, 'error': f'{type(e).__name__}: {e}'}
             cells.append((label + ' (error)', None))
         print(name, report[name], flush=True)
-    sheet(cells, out / ('catalogue_metal.jpg' if metal_only else 'catalogue.jpg'))
-    (out / ('report_metal.json' if metal_only else 'report.json')).write_text(json.dumps(report, indent=1))
+    tag = ('_metal' if metal_only else '') + ('_close' if closeup else '')
+    sheet(cells, out / f'catalogue{tag}.jpg')
+    (out / f'report{tag}.json').write_text(json.dumps(report, indent=1))
 
 
 if __name__ == '__main__':
