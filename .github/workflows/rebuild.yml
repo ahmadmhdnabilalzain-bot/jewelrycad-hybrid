@@ -1,4 +1,4 @@
-# Issue #194 (ledger #52-#54): recognize-and-rebuild + stones in every render, verified at 0 Tripo credits on Ubicloud.
+# Issue #194 (ledger #52-#54): recognize-and-rebuild + stones in every render, verified at 0 Tripo credits on the Namespace runners (Ubicloud until ledger #56).
 # A push that changes analysis/rebuild/run.json runs the stages it names on that branch (a dispatch needs the
 # workflow on main): {"stages": ["jobs", "gold", "score"], "rev": N}.
 # - jobs:  the blind rings H1, H2, H3, H6 through engine/job.py from their holdout PHOTOS (never the targets),
@@ -35,7 +35,7 @@ defaults:
 
 jobs:
   plan:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 10
     outputs:
       stages: ${{ steps.p.outputs.stages }}
@@ -64,7 +64,7 @@ jobs:
   jobs:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.stages), 'jobs')
-    runs-on: ubicloud-standard-30-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 300
     strategy:
       fail-fast: false
@@ -132,7 +132,7 @@ jobs:
   gold:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.stages), 'gold')
-    runs-on: ubicloud-standard-30-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 300
     strategy:
       fail-fast: false
@@ -186,7 +186,7 @@ jobs:
   score:
     needs: [plan, jobs]
     if: always() && contains(fromJSON(needs.plan.outputs.stages), 'score')
-    runs-on: ubicloud-standard-30-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -219,7 +219,7 @@ jobs:
   sheets:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.stages), 'sheets')
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
