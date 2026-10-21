@@ -157,8 +157,19 @@ assert 0 < _k < 0.6 and _on_white(R.sharpen(_soft, _k)) >= 1.02 * _on_white(_sof
 assert R.sharpen_meter(_soft, 0.0) == 0.0
 for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
     assert 0 < R.METALS[k].get("sharpen", 0) <= 0.8, k
-for k in R.NEUTRAL_METALS:
-    assert not R.METALS[k].get("sharpen"), k
+for k in R.NEUTRAL_METALS - {"gold_white"}:
+    assert not R.METALS[k].get("sharpen") and not R.METALS[k].get("lift"), k
+# white gold (#241): metered sharpening and a shadow toe on every karat; the toe lifts only the piece's blacks
+for k in [k for k in R.METALS if k == "gold_white" or R.METALS[k].get("family") == "gold_white"]:
+    assert 0 < R.METALS[k]["sharpen"] <= 0.8 and R.METALS[k]["lift"] == (0.03, 0.08), k
+_lp = np.ones((1, 4, 4))
+_lp[0, :, :3] = [[0.0, 0.0, 0.0], [0.02, 0.02, 0.02], [0.3, 0.3, 0.3], [0.01, 0.01, 0.01]]
+_lp[0, 3, 3] = 0.5  # soft silhouette / shadow: untouched
+_l = R.lift(_lp, (0.03, 0.08))
+assert R.lift(_lp, None) is _lp
+assert np.allclose(_l[0, 0, :3], 0.03) and np.allclose(_l[0, 1, :3], 0.03 + 0.02 * 0.05 / 0.08)
+assert np.allclose(_l[0, 2], _lp[0, 2]) and np.allclose(_l[0, 3], _lp[0, 3])
+assert (_l[0, :3, :3] @ R.LUMA >= 0.02).all()  # no opaque pixel left in the judge's clip_low zone
 # hue of coloured gold (#162, exit rounds 7-9): greener mid-tones pulled to the alloy's hue, luma kept; highlights,
 # pixels already warm enough, stones and neutral metals untouched
 assert abs(R.alloy_hue((0.97, 0.81, 0.45)) - 41.54) < 0.01
