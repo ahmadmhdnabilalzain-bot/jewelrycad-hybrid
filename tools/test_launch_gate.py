@@ -11,6 +11,13 @@ import launch_gate as G  # noqa: E402
 
 def test_plan():
     pl = G.plan()
+    every = G.runnable_ids(pl)
+    assert G.runnable_ids(pl, '') == every and G.runnable_ids(pl, f'{every[1]}, {every[0]}') == every[:2]
+    try:
+        G.runnable_ids(pl, 'no-such-design')
+        raise AssertionError('an unknown id must stop a partial run')
+    except SystemExit:
+        pass
     ids = [d['id'] for d in pl['designs']]
     assert len([d for d in pl['designs'] if d['part'] == 'A']) == 49 and len(set(ids)) == len(ids)
     run = {d['id'] for d in pl['designs'] if d['runnable']}
