@@ -94,7 +94,7 @@ def test_prefer():
     photo = m.triangles_center[far]
     out, settings, rep = E.rebuild_pave(m, s, rec, 'cz', 17.0, prefer=photo)
     row = next(r for r in rep['groups'] if 'photo_tiles' in r)
-    assert row['photo_tiles'] == 1, rep['groups']
+    assert row["photo_tiles"] == 1 and row["photo_stone_mm"] <= 1.2, rep["groups"]
     pos = np.array([f[:3, 3] for st in settings for _, f, _ in st.stones])
     on = PE.near(m, photo, 0.5)
     from scipy.spatial import cKDTree

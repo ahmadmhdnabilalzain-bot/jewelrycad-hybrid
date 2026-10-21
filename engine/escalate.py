@@ -171,14 +171,19 @@ def cover_ball(mesh, masks, apex, need_mm2) -> float:
     """The radius round the head top whose tiles hold `need_mm2` of outward area (inf when all of them hold less):
     a figure and its plain shank can be one crease-free surface (CB01's panther head runs smooth into the polished
     bypass), so the stone count, not a crease, says where the pavé stops."""
+    return _reach(mesh, masks, np.linalg.norm(mesh.triangles_center - apex, axis=1), need_mm2)
+
+
+def _reach(mesh, masks, dist, need_mm2) -> float:
+    """The distance (per face, `dist`) within which the tiles hold `need_mm2` of area (inf when they hold less)."""
     if not masks or need_mm2 <= 0:
         return math.inf
     u = np.logical_or.reduce(masks)
-    dist = np.linalg.norm(mesh.triangles_center[u] - apex, axis=1)
-    o = np.argsort(dist)
+    du = dist[u]
+    o = np.argsort(du)
     cum = np.cumsum(mesh.area_faces[u][o])
     k = int(np.searchsorted(cum, need_mm2))
-    return math.inf if k >= len(o) else float(dist[o[k]])
+    return math.inf if k >= len(o) else float(du[o[k]])
 
 
 def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=(), prefer=None):
@@ -187,9 +192,9 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
     the head outward until the group's stone count is placed, so a plain shank or a polished terminal past the
     figure stays plain (CB01: a pavé panther head on a polished bypass). The centre stone's zone is left alone
     (step_seats owns it), and so is each keep_out ball [(point, radius)] (the inlay holders: eyes, a nose).
-    `prefer`: surface points the photo shows paved (engine/pave_extent.py). A covering field paves the faces near
-    them first, tile by tile from the figure, then the other tiles by distance while the count lasts: distance
-    alone reached CB01's neck before its cheeks. Returns (mesh, settings, report)."""
+    `prefer`: surface points the photo shows paved (engine/pave_extent.py). A covering field then paves those
+    faces and grows out from their edge (the faces nearest them) to the count's area, instead of out from the
+    figure's centre: distance from the centre reached CB01's neck before its cheeks. Returns (mesh, settings, report)."""
     import surface_pave as SP
     groups = _pave_groups(spec, rec)
     if not groups:
@@ -209,20 +214,29 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
             seeds, masks = [seeds[i] for i in order], [masks[i] for i in order]
             need = (g.count or 0) * COVER_MM2_PER_D2 * d * d
             pref = _photo_paved(mesh, masks, prefer, d)
-            if pref is not None:  # the photo's pavé first: those tiles keep only the faces it shows paved
-                # a tile the photo's pavé only grazes (a 0.5 mm strip past a crease) holds no stone of it
+            if pref is None:
+                dist = np.linalg.norm(mesh.triangles_center - origin, axis=1)
+            else:  # the photo's pavé first, then grown out from its edge: the faces nearest it, the count's area
+                from scipy.spatial import cKDTree
+                dist = cKDTree(mesh.triangles_center[pref]).query(mesh.triangles_center, workers=-1)[0]
+                # a tile the photo's pavé only grazes (a 0.5 mm strip past a crease) is not ordered first
                 seen = [i for i, m in enumerate(masks) if mesh.area_faces[m & pref].sum() >= 2 * COVER_MM2_PER_D2 * d * d]
-                rest = [i for i in range(len(masks)) if i not in seen]
-                need -= float(mesh.area_faces[np.logical_or.reduce([masks[i] & pref for i in seen])].sum())
-                masks = [masks[i] & pref for i in seen] + [masks[i] for i in rest]
-                seeds = [seeds[i] for i in seen] + [seeds[i] for i in rest]
-                rows.append({'group': g.role, 'photo_tiles': len(seen),
-                             'photo_mm2': round(float(mesh.area_faces[pref].sum()), 1)})
-            n_pref = len(seen) if pref is not None else 0
-            ball = cover_ball(mesh, masks[n_pref:], origin, need)
-            masks = masks[:n_pref] + [m & (np.linalg.norm(mesh.triangles_center - origin, axis=1) <= ball)
-                                      for m in masks[n_pref:]]
-            rows.append({'group': g.role, 'cover_ball_mm': None if math.isinf(ball) else round(ball, 2)})
+                order = seen + [i for i in range(len(masks)) if i not in seen]
+                masks, seeds = [masks[i] for i in order], [seeds[i] for i in order]
+                # the photo shows the count over its pavé: melee read too big for the AI's figure (CB01: 140 stones
+                # of 1.2 need ≈ 480 mm², its photo-paved head is 155) is set smaller, down to the smallest melee
+                area = float(mesh.area_faces[pref].sum())
+                fit = math.sqrt(area / max(1, g.count or 0) / COVER_MM2_PER_D2)
+                if fit < d:
+                    import seats
+                    d = min(d, seats.snap_stone(max(fit, seats.MELEE_MM[0])))
+                    need = (g.count or 0) * COVER_MM2_PER_D2 * d * d
+                rows.append({'group': g.role, 'photo_tiles': len(seen), 'photo_mm2': round(area, 1),
+                             'photo_stone_mm': d})
+            ball = _reach(mesh, masks, dist, need)
+            masks = [m & (dist <= ball) for m in masks]
+            rows.append({'group': g.role, 'cover_ball_mm' if pref is None else 'photo_reach_mm':
+                         None if math.isinf(ball) else round(ball, 2)})
         placed, want = 0, int(g.count or 0)
         for seed, mask in zip(seeds, masks):
             if cover and want and placed >= want:
