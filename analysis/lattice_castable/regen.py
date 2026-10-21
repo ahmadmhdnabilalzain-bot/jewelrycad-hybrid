@@ -55,14 +55,14 @@ READINGS = {
     # halves. A petal's widest point is ≈ 0.38 × the flower's radius (190 px of a 500 px radius); the rim is a
     # thin polished line (≈ 0.3 of 9.5 mm). The upper petals reach ≈ 0.95 × as far as the back ones. Every
     # petal is pavé right up to the rim, 1.0–1.3 stones, 2–3 across at the widest. Centre: a round brilliant
-    # ≈ 0.12 × the flower's diameter (2.3 of 19 mm) in claws, ringed by FIVE bezel-set melee (≈ 1.3) at the
+    # ≈ 0.12 × the flower's diameter (2.3 of 19 mm) in six claws (as the bench reading), ringed by FIVE bezel-set melee (≈ 1.3) at the
     # bases of the back petals, i.e. between the upper petals; pavé between the bezels. The flower leans off
     # the band toward a leaf: its frame is fitted on the AI mesh (petals.fit_flower), not centred.
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 1.0,
-             'centre_mm': 2.3, 'n_prongs': 4, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
+             'centre_mm': 2.3, 'n_prongs': 6, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
              'phases': [0.0, 9.0, 18.0, 27.0]},
 }
 
@@ -259,6 +259,13 @@ def run(cid, data, out):
     compare_sheet(ai, ring, out / f'{cid}_regen_compare.jpg', cid)
     info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)')
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
+    import judge as J  # the pavé seat floor (#188): seat pits measured vs the bench reading's seat-set stones
+    seat = J.pave_seat_layout(J.sample_surface(ring, J.SEAT_POINTS, 0)[0])
+    bench = json.loads((ROOT / 'analysis' / 'bench_complex' / 'readings.json').read_text())['readings']
+    stones = bench.get(cid, {}).get('design_spec', {}).get('stones', [])
+    fm = J.compare_pave_seats(seat, stones) if stones else None
+    res['pave_seats'] = {'measured': seat.get('count'), 'field': seat.get('field'),
+                         'verdict': None if fm is None else fm.verdict, 'notes': None if fm is None else fm.notes}
     res['silhouette_iou_ai'] = round(float(B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)')
                                            ['silhouette']['iou']), 3)
     res['seconds'] = round(time.time() - t0, 1)
