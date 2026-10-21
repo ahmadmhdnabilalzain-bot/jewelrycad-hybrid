@@ -1,0 +1,213 @@
+{
+ "name": "CB22",
+ "glb": "CB22.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 500000,
+  "frame": "pipeline.canonicalise",
+  "scale": 0.9613,
+  "extents_mm": [
+   21.07,
+   3.59,
+   21.3
+  ],
+  "ring": true
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.cuff",
+   "subtypes": []
+  },
+  "techniques": [
+   "texture.scale",
+   "relief.figurative"
+  ],
+  "motifs": [
+   "motif.serpent"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "satin"
+   ]
+  },
+  "notes": "Open cuff ending in two facing snake heads; scale chasing on the necks, smooth satin body; lozenge stone plaques on the heads, rose-cut diamonds in white collars."
+ },
+ "plan": [
+  {
+   "kind": "scale",
+   "region": "outer"
+  },
+  {
+   "kind": "satin",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 500000,
+  "volume_mm3": 150.09,
+  "grams_18k": 2.33,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.205,
+  "ring_id_mm": 17.2995
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "outer",
+    "faces": 192234
+   },
+   {
+    "kind": "scale",
+    "region": "outer",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 2.5,
+     "depth": 0.3
+    },
+    "pitch_used_mm": 2.4544,
+    "vertices": 102998,
+    "source": "techniques.yaml texture.scale (designer: pitch 2\u20133, proud 0.37, skin 0.3)"
+   }
+  ],
+  "notes": [
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges"
+  ],
+  "finishes": [
+   "satin"
+  ],
+  "clean": {
+   "applied": true,
+   "iterations": 135,
+   "vertices": 20759,
+   "max_move_mm": 0.092,
+   "volume_change": 0.0003
+  },
+  "refine": {
+   "max_edge_mm": 0.08,
+   "length_used_mm": 0.08,
+   "faces": [
+    500000,
+    519596
+   ]
+  },
+  "wall": {
+   "floor_mm": [
+    0.8
+   ],
+   "capped_vertices": 10027,
+   "capped_share": 0.0732
+  },
+  "depth_mm": {
+   "p50": 0.082,
+   "max": 0.3
+  },
+  "watertight": true,
+  "seconds": 6.6
+ },
+ "texture_seconds": 6.7,
+ "changed": true,
+ "after": {
+  "solid": true,
+  "faces": 519596,
+  "volume_mm3": 134.14,
+  "grams_18k": 2.08,
+  "castability": "fail",
+  "castability_failing": [
+   "thickness"
+  ],
+  "wall_p1_mm": 0.05,
+  "ring_id_mm": 17.2996
+ },
+ "measured": {
+  "vertices": 112253,
+  "cut_share": 1.0,
+  "depth_mm": {
+   "p50": 0.111,
+   "p95": 0.284,
+   "max": 0.3
+  },
+  "raised_mm": 0.0,
+  "raster": {
+   "area_mm2": 12.138,
+   "components": 59,
+   "stroke_width_mm": {
+    "p5": 0.06,
+    "p50": 0.109
+   },
+   "thin_fraction_below_0.25": 0.2189,
+   "web_area_below_0.35_mm2": 1.453,
+   "window_mm": [
+    -4.0,
+    4.0,
+    -1.71,
+    1.85
+   ]
+  }
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB22_hero.jpg",
+  "CB22_hero_zoom.jpg",
+  "CB22_three_quarter_left.jpg",
+  "CB22_three_quarter_left_zoom.jpg",
+  "CB22_front.jpg",
+  "CB22_front_zoom.jpg",
+  "CB22_low_hero.jpg",
+  "CB22_low_hero_zoom.jpg"
+ ],
+ "seconds": 260.6
+}
