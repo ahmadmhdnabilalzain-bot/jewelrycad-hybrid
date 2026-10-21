@@ -55,7 +55,7 @@ defaults:
 
 jobs:
   run:
-    runs-on: ubicloud-standard-4-ubuntu-2204
+    runs-on: namespace-profile-jc-4
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

@@ -56,7 +56,7 @@ defaults:
 
 jobs:
   plan:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     outputs:
       ids: ${{ steps.plan.outputs.ids }}
@@ -79,6 +79,8 @@ jobs:
           IN_VISION: ${{ inputs.vision }}  # passed via env, never interpolated into shell
           IN_PARTS: ${{ inputs.parts }}
           BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           v="${IN_VISION:-recorded}"
           if [ -z "$IN_VISION" ] && [ -f analysis/launch_gate/RUN ]; then v=$(head -1 analysis/launch_gate/RUN | tr -d '[:space:]'); fi
@@ -101,6 +103,15 @@ jobs:
           c_ids=$(uv run python tools/launch_gate.py c-plan --out gate/c_plan.json | tail -1)
           case "$parts" in *a*) ;; *) ids='[]';; esac
           case "$parts" in *c*) ;; *) c_ids='[]';; esac
+          # Cost guard (ledger #56): a push starts a FULL part A/B run at most once per 20 h. A hand dispatch and a
+          # partial `only:` re-run always run.
+          if [ "$EVENT" = push ] && [ "$partial" = false ] && [ "$ids" != '[]' ]; then
+            since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            recent=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/launch-gate.yml/runs?created=>$since&status=success&per_page=1" --jq .total_count)
+            if [ "${recent:-0}" -gt 0 ]; then
+              echo "::notice::cost guard: a full gate run already finished in the last 20 h; skipping parts A/B"; ids='[]'
+            fi
+          fi
           { echo "ids=$ids"; echo "vision=$v"; echo "parts=$parts"; echo "c_ids=$c_ids"; echo "partial=$partial"; } >> "$GITHUB_OUTPUT"
           echo "parts: $parts; runnable A/B: $ids; part C: $c_ids (vision: $v, partial: $partial)"
       - name: Start the run on the release
@@ -121,8 +132,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.ids != '[]'
     # 64 GB: a 1.9 M-face Ultra mesh through repair → canonicalise → shank exhausted the 32 GB standard-8 (CB08)
-    runs-on: ubicloud-standard-16-ubuntu-2204
-    timeout-minutes: 330
+    runs-on: namespace-profile-jc-16
+    timeout-minutes: 150  # cost guard (ledger #56): was 330
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -183,7 +194,7 @@ jobs:
   report:
     needs: [plan, design]
     if: always() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'a')
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 30
     outputs:
       verdict: ${{ steps.report.outputs.verdict }}
@@ -254,8 +265,8 @@ jobs:
   c_pair:
     needs: plan
     if: needs.plan.outputs.c_ids != '[]'
-    runs-on: ubicloud-standard-16-ubuntu-2204
-    timeout-minutes: 330
+    runs-on: namespace-profile-jc-16
+    timeout-minutes: 150  # cost guard (ledger #56): was 330
     strategy:
       fail-fast: false
       max-parallel: 7
@@ -306,7 +317,7 @@ jobs:
   c_house:
     needs: plan
     if: contains(needs.plan.outputs.parts, 'c')
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -325,7 +336,7 @@ jobs:
   c_report:
     needs: [plan, c_pair]
     if: always() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'c')
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
