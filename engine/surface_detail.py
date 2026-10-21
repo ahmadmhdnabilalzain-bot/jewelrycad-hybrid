@@ -87,6 +87,9 @@ RULES = {
     # the cap of a second word on one face, as a fraction of the best-supported word's (fit_words): the same size
     # or a little smaller. Stark (designer file): FELL 0.84 × WINTER; CB13 and the bench signets: equal caps.
     "secondary_cap": (0.8, 1.0),
+    # fit_text(metric="cleaned"): a fitted cap under this × the kept letters' measured height means the word was
+    # squeezed onto the few letters a faint photo kept (Stark's FELL, run 18); it falls back to Dice
+    "clean_cap_min": 0.6,
     # engraving.hand: 0.1–0.3 (CAD default only); modelled as a cast-in guide cut, chased after casting.
     "hand_depth": float(max(TECHNIQUES["engraving.hand"]["cad_default"]["texture_depth"])),
     "polish_loss": float(max(_WEB["polishing_loss"])),
@@ -999,10 +1002,53 @@ class CentrelineScore:
         return float(1.0 - ((1 - w) * d_lt.mean() + w * d_tl.mean()) / tau)
 
 
+def _centre_line(mask: np.ndarray):
+    """(distance to the background in cells, the strokes' centre line away from the stroke ends): where the
+    inscribed radius is the stroke's half-width (stroke_stats' rule). A 3 × 3 local maximum of the distance would
+    also take a soft stroke's ragged edge and bias a median stroke low (a blurred border line then passes as a
+    letter, test_letter_mask)."""
+    from skimage.morphology import skeletonize
+    dt = ndi.distance_transform_edt(mask)
+    sk = skeletonize(mask)
+    ends = sk & (ndi.convolve(sk.astype(int), np.ones((3, 3), int), mode="constant") == 2)
+    sel = sk & (ndi.distance_transform_edt(~ends) > 2 * dt) if ends.any() else sk
+    return dt, sel
+
+
+def split_thin(target: np.ndarray, thin: float = 0.5):
+    """Label `target`'s strokes with hairlines cut off: an opening by a disc of radius `thin` × the median stroke
+    half-width (on the strokes' medial ridge) keeps every stroke wider than that disc; each stroke pixel the opening
+    removed goes back to the nearest kept component when it lies within the disc's reach of it (letter corners,
+    serif tips), and is dropped otherwise (a hairline frame, a scratch). Two letters joined by a neck thinner than
+    the disc come apart. Returns (labels, n) like ndimage.label; plain labels when the strokes are too thin (under
+    2 px) to resolve a hairline."""
+    st = np.ones((3, 3), bool)
+    dt, ridge = _centre_line(target)
+    r = thin * float(np.median(dt[ridge])) if ridge.any() else 0.0
+    if r < 1.0:
+        return ndi.label(target, structure=st)
+    k = int(math.ceil(r))
+    yy, xx = np.mgrid[-k:k + 1, -k:k + 1]
+    opened = ndi.binary_opening(target, yy ** 2 + xx ** 2 <= r * r)
+    seeds, n = ndi.label(opened, structure=st)
+    if n == 0:
+        return ndi.label(target, structure=st)
+    d, (iy, ix) = ndi.distance_transform_edt(~opened, return_indices=True)
+    lab = np.where(target & (d <= r + 1.0), seeds[iy, ix], 0)
+    return lab, n
+
+
+def word_length(text: str, font=None, tracking: float = 0.12) -> float:
+    """The word's length in caps as TextLayout sets it (advances plus tracking between letters)."""
+    return float(sum(glyph(ch, font)[1] for ch in text) + tracking * max(0, len(text) - 1))
+
+
 def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
                 ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
                 gap: float = 0.9, margin: float = 0.15,
-                sparse_len: float = 2.0, sparse_fill: float = 0.3) -> np.ndarray:
+                sparse_len: float = 2.0, sparse_fill: float = 0.3, thin: float = 0.5,
+                part_in: float = 0.5, length: float | None = None, fill: float = 0.8, over: float = 1.15,
+                long_gap: float = 2.0, info: dict | None = None) -> np.ndarray:
     """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
     Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
     (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
@@ -1014,15 +1060,31 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
     `mid_tol` × cap of one line, and of those the heaviest run along the reading direction with no gap wider
     than `gap` × cap. A border fragment, a spike or an emblem fails one of the three. Every component wholly
     inside that run's band (grown by `margin` × cap) and chained to it by gaps ≤ `gap` × cap is then kept too:
-    letters the stroke threshold broke into pieces. Scale-free: no fit
-    comes first, so clutter that drags a fit cannot drag the cleaning. Returns `target` when nothing qualifies."""
-    lab, n = ndi.label(target, structure=np.ones((3, 3), bool))
+    letters the stroke threshold broke into pieces. A component reaching out of the band with at least `part_in` of
+    its strokes inside it gives back its in-band part, less the reading positions where its strokes leave the band:
+    a letter fused with a frame bar across the word's end (Stark's shield) comes back without the bar. Before labelling, hairlines thinner than `thin` × the
+    median stroke are cut off (split_thin): a frame's side line joined to the letters would otherwise make the whole
+    band one component. `length` (the word's length in caps at the font's spacing, word_length; None leaves it out):
+    a word whose letters the photo shows faintly breaks into runs with gaps wider than `gap` × cap (CB13's SECRET:
+    its last two letters sit 1.2 cap past the rest, so the run held 4 of its 6 letters and the fit squeezed the
+    word onto them at 0.83). While the run is shorter than `fill` × the word's length, the nearer neighbouring run
+    with a gap ≤ `long_gap` × cap joins it, unless that makes it longer than `over` × the word's length (a border
+    segment off the end of a full word stays out).
+    Scale-free: no fit comes first, so clutter that drags a fit cannot drag the cleaning.
+    Returns `target` when nothing qualifies. `info` (a dict) receives "cap_mm", the kept letters' median height."""
+    lab, n = split_thin(target, thin) if thin else ndi.label(target, structure=np.ones((3, 3), bool))
+    raw, target = target, lab > 0
     if n < 2:
-        return target
+        return raw
     U, V = grid.centres()
     idx = np.arange(1, n + 1)
     area = ndi.sum(target, lab, idx) * grid.pitch ** 2
-    sw = 2 * np.asarray(ndi.maximum(ndi.distance_transform_edt(target) * grid.pitch, lab, idx))  # widest stroke
+    dt, ridge = _centre_line(target)
+    dt = dt * grid.pitch
+    # the stroke on the centre line: a melted letter is a fat blob whose WIDEST stroke is half the cap (Stark run
+    # 17), so the widest stroke would call it a dash; the median along its centre line is its typical stroke
+    sw = 2 * np.asarray(ndi.median(dt, np.where(ridge, lab, 0), idx), float)
+    sw = np.where(np.isfinite(sw), sw, 2 * np.asarray(ndi.maximum(dt, lab, idx)))
     keep = target
     for _ in range(2):  # the second pass takes the reading direction from the kept strokes
         if kind == "arc":
@@ -1053,7 +1115,9 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         ok &= ~sparse
         cand = np.flatnonzero(ok)
         if len(cand) < 2:
-            return target
+            if info is not None and len(cand):  # one letter-like piece: its height is still the word's cap
+                info["cap_mm"] = float(hts[cand[0]])
+            return raw
         best, sel = -1.0, None
         for i in cand:
             m = ok & (np.abs(np.log(hts / hts[i])) <= math.log(ratio)) & (np.abs(mid - mid[i]) <= mid_tol * hts[i])
@@ -1071,11 +1135,27 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
             cur.append(i)
             end = max(end, a1[i])
         runs.append(cur)
-        run = np.array(max(runs, key=lambda r: area[r].sum()))
+        k0 = k1 = max(range(len(runs)), key=lambda j: area[runs[j]].sum())
+        if length:
+            span = lambda j0, j1: max(a1[i] for r in runs[j0:j1 + 1] for i in r) - min(a0[i] for i in runs[j0])
+            while span(k0, k1) < fill * length * cap:
+                gaps = []
+                if k0 > 0:
+                    gaps.append((min(a0[i] for i in runs[k0]) - max(a1[i] for i in runs[k0 - 1]), k0 - 1, k1))
+                if k1 < len(runs) - 1:
+                    gaps.append((min(a0[i] for i in runs[k1 + 1]) - max(a1[i] for i in runs[k1]), k0, k1 + 1))
+                gaps = [x for x in gaps if x[0] <= long_gap * cap and span(x[1], x[2]) <= over * length * cap]
+                if not gaps:
+                    break
+                _, k0, k1 = min(gaps)
+        run = np.array([i for r in runs[k0:k1 + 1] for i in r])
         # the word's band (cap line to baseline, grown by `margin` × cap) takes back every component wholly inside
         # it that the run reaches with gaps ≤ `gap` × cap: a letter the threshold broke into pieces, a serif
         m = margin * cap
-        band = (lo >= np.median(lo[run]) - m) & (hi <= np.median(hi[run]) + m) & ~sparse
+        b0, b1 = np.median(lo[run]) - m, np.median(hi[run]) + m
+        band = (lo >= b0) & (hi <= b1) & ~sparse
+        inb = target & (h >= b0) & (h <= b1)
+        part = ~band & ~sparse & (ndi.sum(inb, lab, idx) >= part_in * ndi.sum(target, lab, idx))
         inside = np.zeros(n, bool)
         inside[run] = True
         s0, s1 = a0[run].min(), a1[run].max()
@@ -1085,10 +1165,17 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
                 break
             inside |= add
             s0, s1 = min(s0, a0[add].min()), max(s1, a1[add].max())
+        part &= ~inside & (a0 <= s1 + gap * cap) & (a1 >= s0 - gap * cap)
         new = np.isin(lab, idx[inside])
+        for i in idx[part]:  # its in-band part, less the reading positions where its ink leaves the band (a bar)
+            c = lab == i
+            out = np.round(s_[c & ~inb] / grid.pitch)
+            new |= c & inb & ~np.isin(np.round(s_ / grid.pitch), np.concatenate([out - 1, out, out + 1]))
         if not new.any():
-            return target
+            return raw
         keep = new
+        if info is not None:
+            info["cap_mm"] = float(cap)
     return keep
 
 
@@ -1121,11 +1208,19 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
     if not tgt.any():
         raise ValueError("no strokes to fit the text to")
     if metric == "cleaned":  # letter_mask drops the strokes that are not letters, the centre line sizes the word
-        ck = (score_kw or {}).get("clean", {})
-        clean = letter_mask(tgt, grid, kind, centre, direction_deg, **ck)
+        ck = {"length": word_length(text, font), **(score_kw or {}).get("clean", {})}
+        info = {}
+        clean = letter_mask(tgt, grid, kind, centre, direction_deg, info=info, **ck)
         lay = fit_text(text, clean, grid, kind, centre, font, sides, heights, None, stroke, n_refine, direction_deg,
                        height, metric="centreline", score_kw={k: v for k, v in (score_kw or {}).items() if k != "clean"})
-        lay.kept_frac = float(clean.sum() / tgt.sum())
+        lay.kept_frac, lay.clean_fallback = float(clean.sum() / tgt.sum()), False
+        if height is None and lay.height < RULES["clean_cap_min"] * info.get("cap_mm", 0.0):
+            # a faint word (Stark's FELL, run 18): too few letters came back to size it on, and the word was
+            # squeezed onto them (0.35 against letters ≈ 0.75 tall). The Dice fit of the whole band is the better guess.
+            kept = lay.kept_frac
+            lay = fit_text(text, target, grid, kind, centre, font, sides, heights, exclude, stroke, n_refine,
+                           direction_deg, height, metric="dice")
+            lay.kept_frac, lay.clean_fallback = kept, True
         return lay
     if centre is None:
         centre = (float(U[tgt].mean()), float(V[tgt].mean()))
@@ -1238,6 +1333,8 @@ def fit_words(words: list[dict], grid: Grid, shared: bool = True, metric: str = 
 
     free = [fit(w) for w in words]
     rep = {"free_heights": [round(la.height, 3) for la in free], "free_scores": [round(la.score, 3) for la in free]}
+    if metric == "cleaned":  # which words were too faint to clean and fell back to Dice
+        rep["clean_fallback"] = [bool(getattr(la, "clean_fallback", False)) for la in free]
     if not shared or len(words) < 2:
         rep["shared_height"] = None
         return free, rep

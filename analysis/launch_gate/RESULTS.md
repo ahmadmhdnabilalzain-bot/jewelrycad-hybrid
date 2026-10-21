@@ -27,7 +27,7 @@ every ring in run 3, now fails only CB03.
 | 5 | **`design_match` partial** | 5: CB01 (2.70/4: stone layout, details), CB11 (2.70/4: silhouette, proportions, details), CB13 (3.50/4: details), mermaid (with watertight; 8 attempts, 69 min), pavedome (3.00/4, extraneous geometry: Tripo modelled the photo's 3 copies as 3 interlocked rings; with weight) | The recorded judgment of the delivered form is partial. |
 | 6 | **`castability`** | CB02 | Thickness + flow FAIL on the Serpenti, as in run 3. |
 | 7 | **`weight`** | 2: CB03, pavedome | CB03: 14.52 g against the predicted 2.3–12.1 g (accepted 2.1–13.3). pavedome: 10.74 g against 1.2–6.4 g (accepted 1.1–7.0), from the extra interlocked rings. |
-| 8 | **`stone_seats`** | H6 | "centre: a seat was cut for a fancy princess (setter-only)": the stone policy says a princess centre is set by hand, but the seat was cut. |
+| 8 | **`stone_seats`** | H6 | "centre: a seat was cut for a fancy princess (setter-only)": the stone policy says a princess centre is set by hand, but the seat was cut. **Fixed (#142):** the rule predated #81, which cuts the AI's metal stone body for every centre cut on purpose; the holder and cast-in-place mode still follow the policy. H6's attempt 0 (run 39543879341) failed only this rule, so it passes on the next gate run. |
 
 ## Next steps, in the order that moves the gate most
 

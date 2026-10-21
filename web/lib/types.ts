@@ -1,4 +1,4 @@
-// Shared types for a design job. The engine contract (what job.yml receives and sends back) is
+// Shared types for a design job. The engine contract (what engine.yml receives and sends back) is
 // documented in web/ENGINE_CONTRACT.md; keep the two in sync.
 
 export const PIECE_TYPES = ["ring", "bracelet", "bangle", "necklace", "pendant", "earrings", "auto"] as const;
