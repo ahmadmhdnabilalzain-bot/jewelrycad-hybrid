@@ -756,11 +756,41 @@ def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict, mirror
         size = snap_size(shape, L, W)
         plan.stones.append(StonePlan(r, c + level * n, n, x, size, (round(L, 3), round(W, 3)), lump,
                                      np.asarray(faces)))
+    _merge_plaques(plan)
     if mirror_plane is not None:
         _mirror_missing(mesh, pose, plan, spec, mirror_plane, rgb)
     elif figurative(spec):
         _mirror_head(mesh, pose, plan, spec, rgb)
     return plan
+
+
+PLAQUE_D = 0.3       # mm: samples this close lie on one face…
+PLAQUE_SHARE = 0.5   # …and a region with this share of its samples on another's face is part of that plaque
+
+
+def _merge_plaques(plan: Plan) -> None:
+    """One polished plaque read as two materials (CB17's top bar: red lacquer at its edge, black where it mirrors
+    the dark studio) gives two cells that each keep `wall` from the other, and neither survives. A plaque mirrors
+    black but cannot show a hue it does not have, so when two polished inlay regions lie on one face the black one
+    joins the coloured one (two of one kind: the smaller joins the larger), as one region of its material."""
+    pol = [ip for ip in plan.inlays if (ip.region.material or "") in POLISHED]
+    for a in sorted(pol, key=lambda ip: len(ip.points)):
+        best = None
+        for b in pol:
+            if b is a or b not in plan.inlays or b.region.material == a.region.material:
+                continue
+            share = float((cKDTree(b.points).query(a.points, distance_upper_bound=PLAQUE_D)[0] < PLAQUE_D).mean())
+            a_black, b_black = a.region.colour == "black", b.region.colour == "black"
+            keep_b = (a_black and not b_black) or (a_black == b_black and len(b.points) >= len(a.points))
+            if share >= PLAQUE_SHARE and keep_b and (best is None or share > best[0]):
+                best = (share, b)
+        if best is None:
+            continue
+        share, b = best
+        b.points, b.normals = np.vstack([b.points, a.points]), np.vstack([b.normals, a.normals])
+        plan.inlays.remove(a)
+        plan.notes.append(f"{a.region.colour} {a.region.material} region lies on the {b.region.colour} "
+                          f"{b.region.material} plaque ({share:.0%} of it): one plaque, {b.region.material}")
 
 
 def figurative(spec: dict) -> bool:

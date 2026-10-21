@@ -10,6 +10,7 @@ object and pose, and find both eyes and the stripe cells on EACH copy:
 - a single body, or a photo with one object, is not split (None: the caller runs on the whole)
 - a copy whose head shows one eye borrows the other from its partner (`pair_map`: the pair's mirror registration),
   within 0.3 mm of where it was; a body of another design lends nothing
+- one polished plaque the photo reads red at its edge and black in its mirror-like centre is one lacquer cell
 - an onyx region the photo shows across a link's full width keeps a rim of `wall` to the link's sides (CB17's bars
   left knife rims: 8 thin tips)
 Run: uv run python engine/test_inlays_pair.py"""
@@ -55,6 +56,37 @@ def link_rim():
     assert hi[1] - lo[1] >= 3.0 - 2 * wall - 0.4, "the cell still fills the face between its rims"
 
 
+def one_plaque():
+    """A polished 10 × 4 plaque the photo reads red at its edge and black where it mirrors the studio (CB17's top
+    bar): the two regions are one lacquer plaque, cut as one cell; read as two, each kept `wall` from the other and
+    neither survived. A separate onyx plaque next to it (metal between them) stays onyx."""
+    bar = trimesh.creation.box((10.0, 4.0, 1.5))
+    v, f = trimesh.remesh.subdivide_to_size(bar.vertices, bar.faces, max_edge=0.2)
+    bar = trimesh.Trimesh(v, f, process=True)
+    pts, nrm = J.sample_surface(bar, 200_000, 0)
+    top = (nrm[:, 2] > 0.99) & (np.abs(pts[:, 1]) < 1.4)
+    red = top & (np.abs(pts[:, 0]) < 4.5) & (np.abs(pts[:, 1]) > 0.5)   # the red edge…
+    black = top & (np.abs(pts[:, 0]) < 4.0) & (np.abs(pts[:, 1]) < 0.7)  # …and the mirrored centre
+    reg = lambda c, m: inlays.Region("inlay", c, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, material=m)  # noqa
+    plan = inlays.Plan(inlays=[inlays.InlayPlan(reg("red", "lacquer"), pts[red], nrm[red]),
+                               inlays.InlayPlan(reg("black", "onyx"), pts[black], nrm[black])])
+    _, before = inlays.inlay_cells(bar, plan.inlays)
+    inlays._merge_plaques(plan)
+    assert [ip.region.material for ip in plan.inlays] == ["lacquer"], plan.notes
+    _, fills = inlays.inlay_cells(bar, plan.inlays)
+    area = sum(f[4] for f in fills)
+    print(f"one plaque: {[(f[2], round(f[4], 2)) for f in before]} -> {[(f[2], round(f[4], 2)) for f in fills]}")
+    assert {f[2] for f in fills} == {"lacquer"} and area >= 9.0 * 2.0, area
+    assert sum(f[4] for f in before) < 0.5 * area, "read as two, the cells ate each other"
+    # an onyx plaque 1.5 mm away (a metal wall between them) is its own plaque
+    far = top & (np.abs(pts[:, 0]) < 4.0) & (np.abs(pts[:, 1]) < 0.7)
+    up = red & (pts[:, 1] > 0)
+    plan = inlays.Plan(inlays=[inlays.InlayPlan(reg("red", "lacquer"), pts[up], nrm[up]),
+                               inlays.InlayPlan(reg("black", "onyx"), pts[far] - [0, 2.2, 0], nrm[far])])
+    inlays._merge_plaques(plan)
+    assert sorted(ip.region.material for ip in plan.inlays) == ["lacquer", "onyx"]
+
+
 def lend(mesh, mask, rgb, spec, records):
     """Copy 2's head shows one eye only (CB17): the full pair is borrowed from copy 1 through the pair's mirror
     registration, onto the eye the AI modelled there; a body that is not the same design lends nothing."""
@@ -89,6 +121,7 @@ def lend(mesh, mask, rgb, spec, records):
 
 def main():
     link_rim()
+    one_plaque()
     # the reading's counts are for the photo; a face has two eyes whatever the count of copies
     spec = {**SPEC, "view": {"angle": "three_quarter", "copies": 2}, "stones": SPEC["stones"] + [
         {"role": "accent", "shape": "pear", "count": 6, "setting": "bezel", "colour": "black"},

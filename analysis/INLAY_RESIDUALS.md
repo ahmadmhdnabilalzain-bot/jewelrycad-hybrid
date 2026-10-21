@@ -11,7 +11,7 @@ detection overlays and the close-up sheets of `tools/evaluate_inlays_hidden.py`.
 | CB03 hedgehog | eye 1 right; "eye 2" on a facet sliver; nose on a black facet shadow on the body | **both sapphire eye bezels and the black-diamond nose seat on the face** (eyes z ≈ ±1.0 across the face plane, nose on the plane ahead of them) | WARN → WARN |
 | CB21 panther cuff | one eye (reading symmetry `none`, so no mirror) | **two eye bezels, the far one inferred** (`source: mirror`) from the head's own plane; no nose holder, which is right (the snout tip is pavé at this angle) | WARN → WARN |
 | CB05 tiger (side view) | one eye | **the hidden far eye inferred** in its socket, from the head's own plane | WARN → WARN |
-| CB17 pair | one fused pose (photo IoU 0.41); one eye; 3 onyx cells, 1.6 mm²; red lacquer read as black | **split into its two earrings**, each with its own pose (photo IoU 0.80 / 0.76). The eye bezel is on each head, and the far eye is inferred on copy 1. **Onyx cells on both copies** (2 + 2, 4.8 mm²) | WARN → WARN; thin area 0.7 → 0.69 mm², tips 1 → 1 |
+| CB17 pair | one fused pose (photo IoU 0.41); one eye; 3 onyx cells, 1.6 mm²; red lacquer read as black | **split into its two earrings**, each with its own pose (photo IoU 0.80 / 0.76). **Both eyes on each head**: copy 1's far eye from its head's own plane, copy 2's borrowed from copy 1 (`source: pair`). **Onyx and lacquer cells on both copies** (onyx 2 + 2, 4.8 mm²; lacquer 1 + 1, 2.7 mm²) | WARN → WARN; thin area 0.70 → 0.67 mm², tips 1 → 1 |
 
 On the other bench photos, `inlays.detect` returns the same regions as before. That covers CB01, CB04, CB05, CB06,
 CB08, CB09, CB13, CB16, CB17 and CB21, compared region by region against the #116 code.
@@ -114,18 +114,51 @@ Tripo modelled the pair as **two separate bodies**, and the photo mask has two o
 CB13's groove cell is unchanged with the rim (one cell, 21.96 mm², thickness 0 mm² under the fail floor). Copy 1's
 close-up shows both eye bezels on the head, one each side of the nose ridge.
 
-**Still open on CB17** (beyond the issue's acceptance, for a follow-up):
-- **The red lacquer bars get no cell.** They are found in the photo, but they sit on the AI's narrow, curved links,
-  and the rim leaves less than `MIN_CELL_AREA` there. A rebuilt link (a flat bar with its plaque seat, #194's
-  recognize-and-rebuild) is the real fix; cutting deeper into the AI link is not.
-- **Copy 2's far eye is not inferred.** Its head mirrors at 3.0 × the sample spacing around the eye, against
-  `EYE_LOCAL` 2.5 (real bilateral heads read 1.1–1.9, a one-eyed profile head 5.4). The threshold is kept. A pair
-  could instead lend copy 1's eye pair to copy 2 by registering the two bodies as mirror images.
+### Copy 2's far eye: borrowed from its partner (`inlays._lend_pair`)
+
+Copy 2's own head mirrors at 3.0 × the sample spacing around the eye, against `EYE_LOCAL` 2.5. Real bilateral heads
+read 1.1–1.9 and a one-eyed profile head 5.4, so the threshold stays. But a pair is one design twice, so copy 1 (which
+has both eyes) lends its pair:
+- **One design?** `pair_map` registers copy 1 onto copy 2 as is and mirrored (principal axes × 24 turns, then ICP),
+  and the trimmed mean distance must be ≤ `PAIR_ERR` (2 % of the size). CB17 reads 0.016; a plain block in copy 1's
+  place reads 0.065; the synthetic mirrored pair reads 0.002.
+- **The head, not the body, places the eye.** The two AI earrings agree only to about 0.8 mm overall, and the global
+  map put the borrowed eye 6.5 mm from copy 2's seen eye (the pair's eyes are 3.8 mm apart). `_head_map` refits on
+  the head: copy 1's surface within 3 × the eye size of each of its eyes, moved so that eye sits on copy 2's seen eye,
+  ICP onto copy 2's head, measured in units of the sample spacing (as `EYE_LOCAL`). On CB17 the mirrored fit reads
+  1.5 × the spacing and the unmirrored one 8–18 ×, so the pair is mirror images, as earrings are.
+- **Guards.** The fit must be ≤ `EYE_LOCAL`, copy 1's matching eye must land within one eye size of the seen eye
+  (1.09 mm on CB17), and the borrowed stone keeps `_mirror_missing`'s metal and photo checks. Those checks are now
+  one path, `_set_mapped`, for mirror planes and pair maps alike.
+- **A latent bug, fixed.** The photo check unpacked `pose.project` wrongly and raised whenever the mapped position
+  was in view. Every earlier mirrored eye was hidden, so it never ran.
+
+### The red lacquer bars: one plaque read as two materials (`inlays._merge_plaques`)
+
+The lacquer was not lost to the links' width. On copy 2, the top middle bar's red edge became a lacquer region and its
+mirror-dark centre an onyx region: 69 % of the onyx samples lie within 0.3 mm of the lacquer's. Each cell kept `wall`
+from the other, and neither survived (3.5 mm² of lacquer → 0). Copy 1 has the same thing (70 %). A polished plaque
+mirrors black but cannot show a hue it does not have, so when two polished regions of different materials lie on one
+face (`PLAQUE_SHARE` ≥ 50 % within `PLAQUE_D` 0.3 mm), the black one joins the coloured one. Plaques with metal
+between them stay apart (the synthetic onyx plaque 1.5 mm away does). Only CB17 has two polished materials among the
+bench readings, so nothing else changes.
+
+| CB17 | Eyes | Inlays | Thin (mm² under fail, tips) |
+|---|---|---|---|
+| per copy, rim at 37° (04:46 run) | 2 + 1 | onyx 2 + 2, 4.8 mm²; lacquer 0 | 0.70 → 0.69, 1 → 1 |
+| **+ eye from the pair, one plaque (this run)** | **2 + 2** | **onyx 2 + 2, 4.8 mm²; lacquer 1 + 1, 2.7 mm²** | **0.70 → 0.67, 1 → 1** |
+
+The delivered mesh is watertight (1,181 mm³). The curved left bar's lacquer still splits into flat pieces under
+`MIN_CELL_AREA` along the AI's narrow, twisted link. A rebuilt link (#194) would give it a full plaque.
 
 ## Self-checks
 - `engine/test_inlays_face.py` plants the CB03 traps and checks that the detector takes both eyes and the nose,
   never the sliver or a facet. It also checks that a hidden nose gives no holder, that the strict path is
   unchanged, and that CB05's collet reflection is never a second eye.
+- `engine/test_inlays_pair.py` also covers the pair loan: with one eye of copy 2 removed, the borrowed eye lands
+  0.007 mm from it, and a block in copy 1's place lends nothing. Its one-plaque case is a polished plaque read red
+  at its edge and black in the centre: it gives one lacquer cell of 22.9 mm², where the two regions gave none, and an
+  onyx plaque 1.5 mm away stays onyx.
 - `engine/test_inlays_pair.py` uses the dome of `test_inlays.py` and its mirror image as two bodies in one photo.
   Each copy's eyes land within 0.05 mm, both copies get stripe cells, the counts are shared out, and neither one body
   nor a touching photo is split. Its link-rim case (a full-width onyx region on a flat link keeps `wall` to the sides)
