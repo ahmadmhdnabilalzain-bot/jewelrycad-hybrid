@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 15:10 UTC)
+## Status (2026-10-21, 16:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,12 +259,19 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), seat detector (draft PR #124, #113, #67), CB09 lotus residuals (draft PR #226, #223), textures and
-  crisp engraving (draft PR #233, #141, #143), CB11 lattice dome rebuilt in the job (draft PR #237, #146), CB01
-  panther eyes and nose cut in the job (PR #242, #136), bypass / toi-et-moi jaw heads (PR #258, #245), hollowed
-  cuff render bands (draft PR #262, #261), split and resized shanks at gauge (draft PR #265, #139, #138), pavé
-  finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PR #268, #135).
+  priority), seat detector (draft PR #124, #113, #67), textures and crisp engraving (draft PR #233, #141, #143),
+  CB11 lattice dome rebuilt in the job (PR #237, #146), CB01 panther eyes and nose cut in the job (PR #242, #136),
+  hollowed cuff render bands (PR #262, #261), split and resized shanks at gauge (draft PR #265, #139, #138), pavé
+  finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PRs #268 and
+  #270, #135, #142).
   Merged this hour:
+  - **Bypass / toi-et-moi rings with jaw heads rebuilt as clean CAD** (#258, #245): escalation region `bypass`
+    builds the ring from primitives at the exact ID (court wire at the karat floor, jaw heads with a girdle
+    groove, a light hole, the culet 0.45 over the bore), instead of Tripo's melted jaws and broken shank. N4's
+    rebuilt form is judged MATCH (4/4/4/4/3/3/4/4).
+  - **CB09 lotus residuals** (#226, #223): graded pavé per blade (`surface_pave(size_at=...)`, two staggered
+    stones 1.0–1.4 mm across the petal), the centre from the photo ratios and pavé on both leaves: 122 stones,
+    castability WARN (flow only), judged MATCH.
   - **Pavé dome passes design_match** (#259, #247): melee sized to the read count (200 read → 0.8 mm, 202 stones),
     a1's S-wave, leaning tile ends and karat pavé rules. Gate attempt on pavedome: design_match PARTIAL → **MATCH**
     (95 seat pits; a1 itself 69), castability WARN, 18k 7.06 g (a1 at US 7: 7.01–7.06), ID and watertight pass.
