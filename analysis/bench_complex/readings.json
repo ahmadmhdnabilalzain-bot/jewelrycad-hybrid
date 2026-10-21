@@ -2025,6 +2025,724 @@
     "length from the order"
    ],
    "scale_anchor": "marquise ≈ 5 × 2.5 mm (listing 20 ct / 133 stones); bracelet length from the order"
+  },
+  "CB12": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band.wide",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat_court",
+     "width_class": "very_wide",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "flush"
+    },
+    "styles": [
+     "style.botanical"
+    ],
+    "motifs": [
+     "custom:vine_leaf"
+    ],
+    "techniques": [
+     "openwork.motif_frame",
+     "engraving.hand",
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 56,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "setting_detail": "bead-set rail, two rows (one per edge) over the top half",
+      "rows": 2,
+      "per_row": 28,
+      "count_visible": 40
+     }
+    ],
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": "white",
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.8,
+    "notes": "Wide (≈ 11 mm) band whose middle is a pierced vine of engraved leaves (veined, overlapping, running diagonally), framed by two white-gold pavé rails along both edges; solid plain inside with a hallmark. Source changed (MFA refuses the runner, BENCHMARK_POLICY rule 1): a vine-leaf openwork band instead of the museum Byzantine grapevine; same blocks (filigree-like vine, pierced openwork, thin wires).",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "leaf vine relief between the rails (leaf veins engraved)"
+   ],
+   "engineered": [
+    "band blank ≈ 11 mm wide, 1.4 mm wall, flat court",
+    "two pavé rails ≈ 1.6 mm wide at both edges",
+    "pierced windows between the leaves (open, not a shell)",
+    "liner: none, the vine is self-supporting"
+   ],
+   "difficulties": [
+    "openwork must stay open: Tripo closes the windows",
+    "leaf stems at ≈ 0.5 mm, near the floor",
+    "two-tone: white rails on yellow body",
+    "engraved veins far below Tripo resolution"
+   ],
+   "scale_anchor": "ring size → ID; band ≈ 11 mm wide; melee ≈ 1.3 mm"
+  },
+  "CB19": {
+   "design_spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.drop",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 2,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [
+     "openwork.lattice",
+     "engraving.hand",
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 26,
+      "arrangement": "scatter",
+      "setting": "pave",
+      "size_mm_est": 1.4,
+      "size_ref": "piece_width",
+      "setting_detail": "star-set into the lattice",
+      "count_visible": 22
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "bezel",
+      "size_mm_est": 2.2,
+      "size_ref": "piece_width",
+      "setting_detail": "link between top and drop"
+     }
+    ],
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "satin",
+      "oxidised"
+     ]
+    },
+    "findings": [
+     {
+      "type": "post",
+      "detail": "with clip"
+     },
+     {
+      "type": "jump_ring",
+      "detail": "drop articulation"
+     }
+    ],
+    "brand_markers": [
+     "Buccellati"
+    ],
+    "confidence": 0.8,
+    "notes": "Buccellati honeycomb ('tulle') lace drop earrings: an oval domed top (≈ 14 × 12 mm) and a large pear drop (≈ 30 × 17 mm), both a pierced honeycomb lattice of hand-engraved cells on a domed shell, scattered star-set diamonds, a bezel diamond at the link; the drop hangs from the top.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_count",
+     "pattern_swap",
+     "texture_finish",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "domed pear and oval shells (overall form)"
+   ],
+   "engineered": [
+    "honeycomb lattice mapped on both shells (cells ≈ 1 mm, bars ≈ 0.4 mm)",
+    "star seats in the lattice",
+    "link bezel + jump ring articulation",
+    "post + clip on the top"
+   ],
+   "difficulties": [
+    "lattice regeneration on a doubly curved shell",
+    "bars at the 0.4 mm wire floor",
+    "articulated drop (two rigid parts)",
+    "a mirrored pair"
+   ],
+   "scale_anchor": "earring ≈ 48 mm long (listing scale); melee ≈ 1.4 mm"
+  },
+  "CB20": {
+   "design_spec": {
+    "piece": {
+     "category": "bracelet",
+     "type": "bracelet.bangle.slip_on",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.figurative_animal"
+    ],
+    "motifs": [
+     "motif.serpent"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "texture.scale"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 900,
+      "arrangement": "pave_field",
+      "setting": "pave",
+      "size_mm_est": 1.3,
+      "size_ref": "piece_width",
+      "count_visible": 500
+     }
+    ],
+    "symmetry": "none",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "brand_markers": [
+     "Bulgari Serpenti"
+    ],
+    "confidence": 0.8,
+    "notes": "Serpenti one-coil wrap: the body coils once and overlaps, head on top, tapering tail below; every scale is a trapezoid pavé plate with polished bevelled rims, graduated from ≈ 12 mm at the head to ≈ 5 mm at the tail; the inside is a sprung chevron of scale links (flexible).",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_count",
+     "stone_size",
+     "texture_finish",
+     "proportions"
+    ]
+   },
+   "sculpted": [
+    "head and the coil path"
+   ],
+   "engineered": [
+    "graduated trapezoid scale plates along a helical spine",
+    "pavé field in each scale (≈ 15-40 stones)",
+    "bevelled rims between scales",
+    "flexible inner spring structure (cast as hinged links)"
+   ],
+   "difficulties": [
+    "≈ 40 articulated scale links: a rigid cast is not wearable",
+    "freeform pavé on every scale",
+    "sizing by wrist on an overlapping coil",
+    "Tripo merges the coils where they overlap"
+   ],
+   "scale_anchor": "wrist ≈ 60 × 50 mm inner; head scale ≈ 12 mm; melee ≈ 1.3 mm"
+  },
+  "N1": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.eternity.full",
+     "subtypes": [
+      "shank.channel"
+     ]
+    },
+    "view": {
+     "angle": "side",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.channel",
+     "profile": "profile.flat",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_band",
+     "gallery": null,
+     "height_class": "flush"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "asscher",
+      "count": 34,
+      "arrangement": "eternity",
+      "setting": "channel",
+      "size_rel": 0.13,
+      "size_ref": "finger_id",
+      "setting_detail": "carré (square step cut), channel all round",
+      "count_visible": 26
+     }
+    ],
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.85,
+    "notes": "Full eternity of carré-cut diamonds in a straight channel, flat polished channel walls, square section ≈ 2.5 wide × 2 mm tall, open under each stone (bars between stones visible inside). The brief said rounds + knife edge; the fetched listing is the carré version (same blocks).",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "channel band: two walls ≈ 0.6 mm, stones touching",
+    "bridges between stones under the girdles",
+    "full eternity: stone count from the circumference"
+   ],
+   "difficulties": [
+    "size changes stone count, not the shank (no resize cut)",
+    "walls at the floor hold the stones",
+    "Tripo blurs the step facets into a groove"
+   ],
+   "scale_anchor": "ring size → ID; carré ≈ 2.2 mm"
+  },
+  "N2": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.tension",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "side",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.d_shape",
+     "width_class": "wide",
+     "taper": "tapered",
+     "open": true
+    },
+    "head": {
+     "style": "head.tension",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "styles": [
+     "style.minimal",
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "tension",
+      "size_rel": 0.32,
+      "size_ref": "finger_id",
+      "setting_detail": "notched shank ends grip the girdle",
+      "count_visible": 1
+     }
+    ],
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.85,
+    "notes": "Gelin Abaci tension solitaire: a thick, rounded (domed D) band ≈ 6 mm wide at the back, tapering slightly to the stone; the two ends hold a 0.60 ct round in notched seats; no prongs, no gallery.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "sprung band with two flat end faces, notches at the girdle",
+    "stone gap from the stone diameter",
+    "thick section for spring force (≥ 4 × 4 mm near the stone)"
+   ],
+   "difficulties": [
+    "tension needs hardened metal: cast + work-hardened; seat tolerance ≈ 0.05 mm",
+    "the gap must not close in repair or resize",
+    "resize changes the spring preload"
+   ],
+   "scale_anchor": "ring size → ID; 0.60 ct round ≈ 5.4 mm"
+  },
+  "N3": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.eternity.half",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.channel",
+     "profile": "profile.flat",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.none_band",
+     "gallery": null,
+     "height_class": "flush"
+    },
+    "styles": [
+     "style.classic",
+     "style.art_deco"
+    ],
+    "motifs": [],
+    "techniques": [
+     "milgrain"
+    ],
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "baguette",
+      "count": 11,
+      "arrangement": "row",
+      "setting": "channel",
+      "size_rel": 0.15,
+      "size_ref": "finger_id",
+      "setting_detail": "straight baguettes across the band",
+      "count_visible": 11
+     }
+    ],
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.85,
+    "notes": "Half-eternity of 11 straight baguettes channel-set across the top, milgrain along both channel edges, plain flat band behind (≈ 2.8 mm wide). The brief's tapered knife edge is not in this listing; the channel + baguettes are.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "rectangular channel over half the band",
+    "milgrain beads ≈ 0.3 mm on both rims",
+    "plain band behind, resizable"
+   ],
+   "difficulties": [
+    "baguette seats need square corners",
+    "milgrain far below Tripo resolution",
+    "channel walls at the floor on a thin band"
+   ],
+   "scale_anchor": "ring size → ID; baguette ≈ 2.6 × 1.4 mm"
+  },
+  "N4": {
+   "design_spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.bypass",
+     "subtypes": [
+      "ring.toi_et_moi"
+     ]
+    },
+    "view": {
+     "angle": "top",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "shank": {
+     "style": "shank.bypass",
+     "profile": "profile.court",
+     "width_class": "thin",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.tension",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "styles": [
+     "style.contemporary"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 2,
+      "arrangement": "single",
+      "setting": "tension",
+      "size_rel": 0.2,
+      "size_ref": "finger_id",
+      "setting_detail": "each stone gripped between two grooved claws at a shank end",
+      "count_visible": 2
+     }
+    ],
+    "symmetry": "polar",
+    "openwork": false,
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "confidence": 0.85,
+    "notes": "Bypass (toi-et-moi) ring: the two shank ends pass each other and each ends in a pair of ridged jaws holding a round diamond (≈ 0.16 ct) by its girdle; polished round-ish wire ≈ 2.2 mm.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "open bypass shank, ends offset ≈ 5 mm",
+    "two jaw heads with girdle grooves",
+    "point symmetry (180°) between the ends"
+   ],
+   "difficulties": [
+    "two tension-type heads on an open shank",
+    "resizing an open shank (both heads rigid)",
+    "grooved jaw ridges below Tripo resolution"
+   ],
+   "scale_anchor": "ring size → ID; stones ≈ 3.5 mm"
+  },
+  "N6": {
+   "design_spec": {
+    "piece": {
+     "category": "earring",
+     "type": "earring.stud.basket",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 2,
+     "photo_kind": "studio_render"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_mm_est": 6.4,
+      "size_ref": "piece_width",
+      "prongs": 4,
+      "setting_detail": "head.basket",
+      "count_visible": 1
+     }
+    ],
+    "head": {
+     "style": "head.basket",
+     "gallery": "gallery.rail",
+     "height_class": "medium"
+    },
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "white",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "post",
+      "detail": "threaded"
+     },
+     {
+      "type": "finding.screw_back"
+     }
+    ],
+    "confidence": 0.9,
+    "notes": "4-prong basket studs, ≈ 1 ct rounds: four round-tipped prongs joined by two rails under the girdle, threaded post from the basket base; the listing says screw backs (the brief's push backs differ only in the finding).",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_shape",
+     "stone_size",
+     "setting_style",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "4-prong basket: prongs ≈ 1.0 mm, two rails",
+    "post ≈ 0.9 mm threaded, 10 mm",
+    "a mirrored pair"
+   ],
+   "difficulties": [
+    "pure engineering: Tripo adds nothing but the proportions",
+    "post and threads are bought findings"
+   ],
+   "scale_anchor": "1 ct round ≈ 6.4 mm; basket ≈ 7 mm"
   }
  }
 }
