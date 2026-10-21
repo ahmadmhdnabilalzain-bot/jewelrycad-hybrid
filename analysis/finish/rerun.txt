@@ -1,2 +1,2 @@
-# re-publish run 4 (its verify artifacts were clobbered by the stale-file upload bug)
-publish 39544471515
+# re-run the verification (adds the launch gate metrics, engine/finish_metrics.py from #196)
+verify

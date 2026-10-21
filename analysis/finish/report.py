@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'engine'))
 import numpy as np  # noqa: E402
 
-import finish_metrics as FM  # noqa: E402
+import finish_surface as FM  # noqa: E402
 
 HERE = ROOT / 'analysis' / 'finish'
 SYM_SCORE = 0.95   # a designer file counts as symmetric by design when its mirror plane scores this and matches 1.0

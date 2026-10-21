@@ -1,6 +1,6 @@
 """Run: uv run python engine/test_finish.py  (offline, synthetic known-answer shapes, a few minutes)
 
-engine/finish.py + engine/finish_metrics.py on shapes whose right answer is known:
+engine/finish.py + engine/finish_surface.py on shapes whose right answer is known:
 - a sharp-edged block with an AI-like wobble: polish removes the noise and keeps the edges;
 - the same block with soft (rounded) edges: sharpen re-cuts them; a sphere (uniform curvature) is not faceted;
 - a row of uneven beads on a plate: regularise evens their size and pitch;
@@ -12,7 +12,7 @@ import trimesh
 from skimage.measure import marching_cubes
 
 import finish as Fi
-import finish_metrics as FM
+import finish_surface as FM
 
 
 def sdf_mesh(f, lo, hi, pitch):

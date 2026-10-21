@@ -1,4 +1,4 @@
-# House-level finish (#197, analysis/FINISH_RESULTS.md): calibrate engine/finish_metrics.py on the designer STLs
+# House-level finish (#197, analysis/FINISH_RESULTS.md): calibrate engine/finish_surface.py on the designer STLs
 # (training-data-v1) and the raw Tripo GLBs (bench-complex-v1, complex-multiview), then verify engine/finish.py on
 # the cached CB05 tiger, mermaid, panther and dragon meshes with castability, judge signals and Blender renders
 # before/after. 0 Tripo credits: every mesh is cached. Never touches the blind holdout. The publish job commits the

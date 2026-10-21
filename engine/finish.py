@@ -4,7 +4,7 @@ The standard parts (heads, halos, pavé, shanks) are rebuilt as clean CAD (#194)
 mermaids, panthers, dragons, organic forms) shows Tripo's skin: a lumpy surface, soft blob detail, a lopsided figure
 and uneven beads. A house master finishes that metal by hand: polishes the plain metal to a mirror without rounding
 its edges, re-cuts the edges, ridges, scales and hair, makes a symmetric piece exactly symmetric and evens out the
-beads. `apply` does the same, in this order, every step measured by `engine/finish_metrics.py`:
+beads. `apply` does the same, in this order, every step measured by `engine/finish_surface.py` (and the result by the launch gate's `engine/finish_surface.py`, #196):
 
 1. **Mirror polish** (`polish`): a rolling-guidance normal field at GUIDE_MM (0.3 mm; Zhang et al. 2014 on
    normals) removes the AI's wobble and its terracing (small, low-contrast steps 0.3–0.5 mm apart that a plain
@@ -14,11 +14,11 @@ beads. `apply` does the same, in this order, every step measured by `engine/fini
 2. **Crisp detail** (`sharpen`, `unsharp`): where a face's neighbourhood is two flanks joined by a soft transition
    (`two_flanks`: 2-means of the normals, within/total dispersion < EDGE_RATIO) the face takes its flank's normal
    and the vertices rebuild the crease; then a normal-domain unsharp mask on the feature regions (edges, ridges,
-   scale rims, fins, hair strands, feathers: a turn > finish_metrics.FEATURE_DEG within 0.2 mm) concentrates each
+   scale rims, fins, hair strands, feathers: a turn > finish_surface.FEATURE_DEG within 0.2 mm) concentrates each
    turn where it is steepest. Uniform curvature (a cheek, a round body) has neither two flanks nor a curvature
    peak and is left as polished, so nothing is faceted. Features ≥ 0.25 mm are kept and re-cut; each vertex moves
    at most SHARPEN_CAP.
-3. **Even repeated elements** (`regularise`): beads, milgrain and domed scales found by finish_metrics (bumps on a
+3. **Even repeated elements** (`regularise`): beads, milgrain and domed scales found by finish_surface (bumps on a
    robust local base, one size family, in rows or fields) are rebuilt to one diameter and height (the median, as a
    spherical cap) and, along each row, to an even pitch between the row's ends.
 4. **Volume**: smoothing shrinks a convex skin slightly; a uniform normal offset restores the input volume, so every
@@ -44,9 +44,9 @@ from scipy.sparse import coo_matrix, csr_matrix
 from scipy.spatial import cKDTree
 
 try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
-    import finish_metrics as FM
+    import finish_surface as FM
 except ImportError:  # pragma: no cover
-    from . import finish_metrics as FM
+    from . import finish_surface as FM
 
 POLISH_CAP = 0.08         # mm: Tripo's wobble and terraces: 3–8 µm RMS, steps up to ~0.08 (bench panther, CB05)
 SHARPEN_CAP = 0.12        # mm: a soft Tripo edge sits up to ~0.1 mm inside the crisp corner it stands for
@@ -550,7 +550,7 @@ def exact_mirror(mesh: trimesh.Trimesh, spec_symmetry, ring: bool = True):
         return mesh, rep | {"applied": False}
     n = np.asarray(pl.normal)
     side = np.sign((mesh.triangles_center @ n) - pl.offset)
-    # the better half: the one with less residual noise after polishing (finish_metrics on each half's faces)
+    # the better half: the one with less residual noise after polishing (finish_surface on each half's faces)
     noise = {}
     for keep in (+1, -1):
         sub = mesh.submesh([np.flatnonzero(side == keep)], append=True)
@@ -599,6 +599,20 @@ def not_worse(before: dict, after: dict) -> tuple[bool, list]:
 
 
 # --- the step -----------------------------------------------------------------------------------------------------
+
+def gate_metrics(before, after, ring, cb=None, ca=None) -> dict:
+    """The launch gate's finish metrics (engine/finish_metrics.py, #196 part C) on the input and the finished mesh,
+    graded against its house bar; {} when that module is not there."""
+    try:
+        import finish_metrics as G
+    except ImportError:
+        return {}
+    out = {}
+    for tag, mesh, c in (("before", before, cb), ("after", after, ca)):
+        mm = G.measure(mesh, ring)
+        out[tag] = {"metrics": mm, "house_level": G.house_level(mm, castability=(c or {}).get("verdict"))}
+    return out
+
 
 def _cast_summary(c: dict) -> dict:
     return {"verdict": c.get("verdict"), "p1": _p1(c),
@@ -701,6 +715,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     if measure:
         rep["after"] = FM.score(m, ring, symmetric=symmetric)
         rep["grade_before"], rep["grade_after"] = FM.grade(rep["before"]), FM.grade(rep["after"])
+        rep["gate_metrics"] = gate_metrics(mesh, m, ring, cb, ca)
     rep["faces_out"] = len(m.faces)
     rep["seconds"] = round(time.time() - t0, 1)
     house = rep.get("grade_after", {}).get("house_level", True)

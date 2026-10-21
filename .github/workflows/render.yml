@@ -2,7 +2,9 @@
 # - examples: the analysis/RENDER_RESULTS.md set from training-data-v1 (never the blind holdout), one runner per
 #   design, scored by the render-quality judge → release "renders-examples-v1".
 # - gold: the karat-gold gate set (analysis/render/gold_gate.py: mermaid, panthers, dragon, bracelets, pendant,
-#   earring in 18k/21k/22k) through render.render_job, as engine/job.py calls it → release "renders-gold-v1".
+#   earring in 18k/21k/22k) through render.render_job, as engine/job.py calls it → release "renders-gold-v1" from
+#   main; a branch publishes to its own release "renders-gold-<branch>" (two branches' runs used to overwrite each
+#   other's assets on the shared release, so a round rendered on one branch could not be scored, #162).
 # - single job: any mesh in the repo or on a release → release "renders-jobs-v1" (one zip per run).
 name: render
 
@@ -51,7 +53,7 @@ concurrency:
 env:
   EXAMPLES: renders-examples-v1
   JOBS: renders-jobs-v1
-  GOLD: renders-gold-v1
+  GOLD: renders-gold-v1  # main; branches: renders-gold-<branch>, set per job by the "Gold release" step
   # inputs reach the shell through env only, never interpolated into scripts
   MESH: ${{ inputs.mesh || 'examples' }}
   METAL: ${{ inputs.metal || 'gold_yellow' }}
@@ -188,6 +190,9 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync
+      - name: Gold release (renders-gold-v1 on main, renders-gold-<branch> elsewhere)
+        run: |
+          [ "$GITHUB_REF_NAME" = main ] || echo "GOLD=renders-gold-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
       - name: Blender (bpy wheel)
         run: bash render/setup.sh
       - name: Fetch designer files (training-data-v1; never the blind holdout)
@@ -215,7 +220,7 @@ jobs:
         run: |
           up() { for i in 1 2 3 4; do gh release upload "$@" && return 0; sleep $((i * 15)); done; return 1; }
           gh release view "$GOLD" >/dev/null 2>&1 || gh release create "$GOLD" --target "$SHA" \
-            --title "renders-gold-v1: Phase 3b karat-gold gate" \
+            --title "$GOLD: Phase 3b karat-gold gate" \
             --notes "Made by .github/workflows/render.yml (gold job) from training-data-v1 designer files. See analysis/RENDER_RESULTS.md." || true
           d="out/$DESIGN"
           cp out/results.json "gold_results_$DESIGN.json"
@@ -235,6 +240,9 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync
+      - name: Gold release (renders-gold-v1 on main, renders-gold-<branch> elsewhere)
+        run: |
+          [ "$GITHUB_REF_NAME" = main ] || echo "GOLD=renders-gold-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')" >> "$GITHUB_ENV"
       - name: Combine the per-design results
         env:
           GH_TOKEN: ${{ github.token }}

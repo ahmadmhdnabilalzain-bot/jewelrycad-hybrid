@@ -22,7 +22,7 @@ The metrics are calibrated on the 49 designer STLs:
 | What | Where |
 |---|---|
 | Module | `engine/finish.py`: `finish.apply(mesh, spec) -> (mesh, report)` |
-| Metrics (shared with #196, launch-gate part C) | `engine/finish_metrics.py`: `score`, `grade`, `HOUSE` |
+| Metrics | `engine/finish_surface.py`: `score`, `grade`, `HOUSE`, calibrated against the whole designer set. The launch gate's own `engine/finish_metrics.py` (#196, part C: engine vs the designer file of the same design) is reported by `apply` too (`report["gate_metrics"]`) |
 | Self-check | `engine/test_finish.py`: synthetic known-answer shapes, plain asserts, about 2 min |
 | Calibration and verification | `analysis/finish/calibrate.py`, `prep.py`, `verify.py`, `report.py`; workflow `finish` (Ubicloud `ubicloud-standard-8`) |
 | Raw results | `analysis/finish/calibration.jsonl`, `analysis/finish/verify/*.json`, renders in `analysis/finish/img/` |
@@ -50,7 +50,7 @@ The building blocks (#194) rebuild the standard parts as clean CAD. What stays T
 
 `spec.protect` (or `protect=`) takes a face mask or the rebuilt CAD parts as a mesh. Those faces are left untouched, so the step can run after #194's rebuild.
 
-## 2. The metrics (`engine/finish_metrics.py`)
+## 2. The metrics (`engine/finish_surface.py`)
 
 All four are measured on area-uniform surface samples with their facet normals. A coarse designer STL and a 2 M-face Tripo mesh are therefore measured the same way.
 
@@ -143,7 +143,7 @@ All four are measured on area-uniform surface samples with their facet normals. 
 **Designer files at house level: 46/49. Raw Tripo GLBs failing: 12/15.**
 
 
-How the bounds were chosen (`finish_metrics.HOUSE`):
+How the bounds were chosen (`finish_surface.HOUSE`):
 - **`noise_um` ≤ 0.6.** Designer median 0.09, p90 0.35. Raw Tripo median 1.53. The fit radius moved from 0.3 to 0.12 mm after run 1: at 0.3 mm, coarse designer exports (10° facets on a 1 mm radius sag 3.8 µm) read up to 3.9 µm, and 19/49 designer files failed. Plain metal is decided at 0.3 mm and must be gently curved, so a 0.25 mm filigree wire never counts as plain.
 - **`edge_radius_mm` ≤ 0.25, `cv_size` ≤ 0.21, `cv_spacing` ≤ 0.26:** the designer maxima, so every designer file is inside. These metrics alone do not separate raw Tripo from designers: some designer pieces are softly polished (1 (190) 0.24, 1 (230) 0.25), and designers grade their pavé and beads on purpose (cv up to 0.20). They catch a finish that leaves Tripo's soft edges, or one that makes beads more uneven.
 - **`cv_spacing`** is measured along rows only (milgrain, bead rows, scale rows). A pavé field's shared beads are not a lattice, and the first version, which used the two nearest neighbours, failed 12 designer pavé files.

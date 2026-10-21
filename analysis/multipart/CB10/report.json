@@ -1,0 +1,143 @@
+{
+ "id": "CB10",
+ "category": "pendant",
+ "anchor": "medallion \u2248 14 mm across (bench reading)",
+ "repair": {
+  "watertight": true,
+  "shells_in": 116,
+  "shells_out": 1,
+  "faces_out": 499992,
+  "path": "voxel-remesh (1 of 1 components)"
+ },
+ "copies_in_mesh": 1,
+ "copy_volumes_mm3": [
+  1848.0
+ ],
+ "tripo_copy_extents_mm": [
+  35.82,
+  39.93,
+  11.35
+ ],
+ "segments": [
+  {
+   "volume": 1847.97
+  }
+ ],
+ "mirror_complete": {
+  "mirrored_band_mm": 17.91,
+  "seam_y": -19.95
+ },
+ "scale": 0.3909,
+ "sculpted_extents_mm": [
+  14.0,
+  22.6,
+  4.44
+ ],
+ "missing_parts": [],
+ "joints": [],
+ "bought": [
+  {
+   "item": "jump ring",
+   "spec": "ID 2.2 \u00d7 wire 0.70 mm (OD 3.6)",
+   "karat": 18,
+   "qty": 0
+  },
+  {
+   "item": "chain",
+   "spec": "wheat chain 457 mm through the cast bail, bought",
+   "karat": 18,
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "jump ring ID 2.25 above the designer 2.1: two in-plane eyes need it for the 0.3 rule"
+ ],
+ "cast_parts": [
+  {
+   "name": "medallion",
+   "bodies": 1,
+   "volume_mm3": 207.56,
+   "watertight": true
+  }
+ ],
+ "min_gap_assembled_mm": 2.0,
+ "flat_layout": {
+  "castings": 1,
+  "bodies": 1,
+  "min_gap_mm": 3.0
+ },
+ "castability_flat": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "wall_p5_mm": 0.2,
+  "bodies": 1,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "1 small thin tips/rims (cosmetic)",
+    "3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "10 masses need their own feeder (0 severe)",
+    "2 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "169 debris triangles/fragments dropped"
+   ]
+  }
+ },
+ "castability_cast_in_place": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "wall_p5_mm": 0.199,
+  "bodies": 1,
+  "fusing_pairs": 0,
+  "touching_pairs": 0,
+  "min_gap_mm": null,
+  "reasons": {
+   "thickness": [
+    "2 small thin tips/rims (cosmetic)",
+    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "7 masses need their own feeder (0 severe)",
+    "1 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "170 debris triangles/fragments dropped"
+   ]
+  }
+ },
+ "files": {
+  "stl": "CB10_piece_18Y_v1_mm.stl",
+  "stl_light": "CB10_piece_18Y_v1_light_mm.stl",
+  "3dm": "CB10.3dm",
+  "pdf": "CB10_spec.pdf",
+  "manifest": "CB10_manifest.json"
+ },
+ "weights_g": {
+  "gold_18k_yellow": 3.22,
+  "gold_22k_yellow": 3.69,
+  "gold_21k_yellow": 3.54,
+  "gold_14k_yellow": 2.71
+ },
+ "silhouette_iou": 0.265,
+ "part_types": 1,
+ "seconds": 92.9
+}

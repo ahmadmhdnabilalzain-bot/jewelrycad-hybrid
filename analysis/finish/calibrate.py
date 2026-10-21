@@ -1,4 +1,4 @@
-"""Calibrate engine/finish_metrics.py (#197): the designer STLs of training-data-v1 must score house level, raw Tripo
+"""Calibrate engine/finish_surface.py (#197): the designer STLs of training-data-v1 must score house level, raw Tripo
 GLBs must fail. Never touches the blind holdout.
 
     uv run python analysis/finish/calibrate.py --designer DIR [--shard i --shards n] --out rows.jsonl
@@ -8,7 +8,7 @@ Designer files are measured as shipped (units fixed by engine/units.py: 7 files 
 in the job's state before finishing (analysis/finish/prep.py: nominal size, repaired, ring frame at US 7), the mesh
 finish.apply receives. Symmetry is not measured here: the designer and raw Tripo symmetry numbers are in
 analysis/symmetry/calibration.json and tripo.json (same symmetry.find_plane), and report.py reads them.
-One row per file: noise, edges and repeated-element metrics (finish_metrics).
+One row per file: noise, edges and repeated-element metrics (finish_surface).
 """
 import argparse
 import json
@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / 'analysis' / 'finish'))
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
 
-import finish_metrics as FM  # noqa: E402
+import finish_surface as FM  # noqa: E402
 
 
 def load_designer(path):

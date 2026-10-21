@@ -1,0 +1,61 @@
+# High-jewelry house reference set for launch gate part C (founder ledger #54, issue #196).
+#
+# PURPOSE: a visual QUALITY reference only: what flawless gold finish (mirror polish, crisp edges, machine-even beads,
+# milgrain and prong tips) and a catalogue render look like at Van Cleef & Arpels, Cartier, Graff and Bulgari. The
+# A/B house check (engine/ab_judge.py HOUSE_RUBRIC) shows the judge our render next to these, and asks about FINISH
+# and RENDER QUALITY only. They are never designs to copy, never used as engine input or training data, and never
+# redistributed: the repository keeps only the official product page URLs. The launch-gate workflow resolves each
+# page's main product image (its og:image) at run time, uses it for that run's judge, and does not publish it.
+#
+# Sources: each product_page was found by a web search restricted to the house's own domain on 2026-10-21 and its
+# page title matched the product. They could not be opened from the development sandbox (its egress proxy refuses
+# these sites), so image_url is resolved by the workflow (tools/launch_gate_c.house_images); a page that cannot be
+# resolved is listed as such in the report, never silently dropped.
+schema_version: 1
+retrieved: 2026-10-21
+references:
+  - {house: Van Cleef & Arpels, name: "Perlée pearls of gold ring, 3 rows", ref: VCARP0X800, metal: 18k yellow gold,
+     product_page: "https://www.vancleefarpels.com/gb/en/collections/jewelry/perlee/vcarp0x800---perlee-pearls-of-gold-ring-3-rows.html",
+     look_at: "three rows of mirror-polished domed gold beads, even spacing and size"}
+  - {house: Van Cleef & Arpels, name: "Perlée pearls of gold ring, small model", ref: VCARPJMG00, metal: 18k yellow gold,
+     product_page: "https://www.vancleefarpels.com/us/en/collections/jewelry/perlee/vcarpjmg00---perlee-pearls-of-gold-ring-small-model.html",
+     look_at: "one row of cast beads, even highlights from bead to bead"}
+  - {house: Van Cleef & Arpels, name: "Perlée signature bracelet, large model", ref: VCARP3K900, metal: 18k yellow gold,
+     product_page: "https://www.vancleefarpels.com/gb/en/collections/jewelry/perlee/vcarp3k900---perlee-signature-bracelet-large-model.html",
+     look_at: "hand mirror polish, bead borders with a crisp engraved signature"}
+  - {house: Van Cleef & Arpels, name: "Perlée signature ring", ref: VCARN32400, metal: 18k rose gold,
+     product_page: "https://www.vancleefarpels.com/us/en/collections/jewelry/perlee/vcarn32400---perlee-signature-ring.html",
+     look_at: "bead rows framing a polished band, clean bead-to-band transition"}
+  - {house: Van Cleef & Arpels, name: "Vintage Alhambra pendant (guilloché)", ref: VCARP4KL00, metal: 18k yellow gold,
+     product_page: "https://www.vancleefarpels.com/vn/en/collections/jewelry/alhambra/vcarp4kl00---vintage-alhambra-pendant.html",
+     look_at: "even gold bead border around the clover, crisp guilloché field"}
+  - {house: Cartier, name: "Juste un Clou ring, classic model", ref: CRB4092600, metal: 18k yellow gold,
+     product_page: "https://www.cartier.com/en-us/jewelry/rings/juste-un-clou/juste-un-clou-ring-classic-model-CRB4092600.html",
+     look_at: "mirror-polished shank, sharp faceted nail head and point"}
+  - {house: Cartier, name: "LOVE ring, classic model", ref: CRB4084600, metal: 18k yellow gold,
+     product_page: "https://www.cartier.com/en-us/jewelry/rings/love/love-ring-classic-model--CRB4084600.html",
+     look_at: "flat polished band, crisply recessed screw heads, clean chamfers"}
+  - {house: Cartier, name: "LOVE bracelet, small model", ref: B6079117, metal: 18k yellow gold,
+     product_page: "https://www.cartier.com/en-us/jewelry/bracelets/love/love-bracelet-small-model-B6079117.html",
+     look_at: "large polished curved surface whose reflections stay even, no ripple"}
+  - {house: Cartier, name: "Clash de Cartier ring, small model", ref: CRB4229800, metal: 18k rose gold,
+     product_page: "https://www.cartier.com/en-us/jewelry/rings/clash-de-cartier/clash-de-cartier-ring-small-model-CRB4229800.html",
+     look_at: "polished studs and pyramid clous, uniform spacing, sharp facets"}
+  - {house: Bulgari, name: "B.zero1 ring, 4 bands", ref: "324309", metal: 18k yellow gold,
+     product_page: "https://www.bulgari.com/en-us/324309.html",
+     look_at: "polished spiral with crisp engraved logo bands"}
+  - {house: Bulgari, name: "Serpenti Viper ring, one coil", ref: "358642", metal: 18k yellow gold,
+     product_page: "https://www.bulgari.com/en-us/jewelry/rings/serpenti-viper-ring-yellow-gold-358642",
+     look_at: "repeating polished scale facets with sharp, regular edges"}
+  - {house: Bulgari, name: "Serpenti Viper bracelet", ref: BR860041, metal: 18k yellow gold,
+     product_page: "https://www.bulgari.com/en-us/jewelry/bracelets/serpenti-viper-bracelet-yellow-gold-br860041",
+     look_at: "faceted scales across a curved surface, even facet reflections"}
+  - {house: Graff, name: "Laurence Graff Signature bangle", ref: RGB605, metal: 18k yellow gold (no stones),
+     product_page: "https://www.graff.com/us-en/jewelry/view-by-collection/laurence-graff-signature/bracelets/laurence-graff-signature-bangle/RGB600ALL_RGB605.html",
+     look_at: "angular faceted profile, crisp edges between mirror-flat planes"}
+  - {house: Graff, name: "Laurence Graff Signature diamond and gold band", ref: RGR952, metal: 18k yellow and white gold, pavé,
+     product_page: "https://www.graff.com/us-en/jewelry/view-by-collection/laurence-graff-signature/rings/RGR952ALL_RGR952ALL.html",
+     look_at: "faceted polished band beside a pavé row, sharp ridges, even beads"}
+  - {house: Graff, name: "Spiral diamond ring", ref: RGR1101, metal: 18k yellow gold, pavé,
+     product_page: "https://www.graff.com/us-en/jewelry/view-by-collection/spiral/rings/spiral-diamond-ring/RGR1105ALL_RGR1101_GR209911.html",
+     look_at: "polished spiral edges framing pavé, beads even along a curve"}
