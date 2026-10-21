@@ -10,6 +10,9 @@ back off the result (the CONVENTIONS numbers are hard-coded here, not read from 
    - one watertight body; gem bodies seated separately (3DM only)
 2. The same dome 'melted' as image-to-3D returns it (a bump per stone), seat depth for an AI surface:
    no melted metal is left standing above the seat plane, except the beads.
+3. A narrow flat strip (2.1 wide, a petal blade's field): a seed on the centreline sets one row of 1.0
+   melee and a gap-filled second; the √3/4 row offset (best_hex_pack) sets two full staggered rows, ≥ 1.25×
+   the stones, with the pitch and the border margin kept.
 """
 
 import math
@@ -109,10 +112,23 @@ def main():
     lateral = np.linalg.norm(rel - np.einsum("ikj,ikj->ik", rel, axis[j])[..., None] * axis[j], axis=2).min(1)
     far = lateral > st2.meta["bead_d"] / 2 + 0.05  # not on a bead pin: melted metal left standing
     assert far.mean() < 0.01, (len(proud), far.mean())
+    # 3. a narrow strip: the lattice row offset puts two staggered rows where a centred seed sets one
+    plate = trimesh.creation.box([12.0, 6.0, 1.0])
+    strip = sp.SurfaceRegion(plate, lambda p: (np.abs(p[:, 1]) < 1.05) & (np.abs(p[:, 0]) < 5.0) & (p[:, 2] > 0.4),
+                             smooth=0.8, outward=[0, 0, 1])
+    pitch, mg = seats.pave_pitch(D), D / 2 + 0.05
+    one = sp.hex_pack(strip, pitch, mg, seed_dir=[1, 0, 0])[0]
+    two = sp.best_hex_pack(strip, pitch, mg, seed_dir=[1, 0, 0],
+                           row_offsets=(0.0, math.sqrt(3) / 4))[0]
+    assert len(two) >= 1.25 * len(one), (len(one), len(two))
+    assert len(np.unique(np.round(two[:, 1], 2))) == 2, np.unique(np.round(two[:, 1], 2))  # two rows
+    assert np.abs(two[:, 1]).max() <= 1.05 - mg + 0.01 and np.abs(two[:, 0]).max() <= 5.0 - mg + 0.01
+    nn = cKDTree(two).query(two, 2)[0][:, 1]
+    assert nn.min() >= pitch - 0.005, nn.min()
     print(f"surface_pave OK: dome {rep['stones']} stones ({rep['sizes']}), pitch {np.median(main_nn):.3f}, "
           f"tilt ≤ {tilt.max():.1f}°, hole {min(ds):.3f}, beads Ø{bd} ({np.mean(bps >= 3):.0%} ≥ 3), "
           f"skin p50 {np.median(skin):.3f}, 1 body; melted: {st2.meta['report']['stones']} stones, "
-          f"no melted metal left above the seats")
+          f"no melted metal left above the seats; strip: {len(one)} → {len(two)} stones with the row offset")
 
 
 if __name__ == "__main__":

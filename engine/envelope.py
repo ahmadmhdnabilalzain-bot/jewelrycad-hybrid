@@ -124,7 +124,7 @@ def fit_footprint(mesh: trimesh.Trimesh, y0: float, band: float = 1.0, n: int = 
     (robust 0.5/99.5 percentiles). Height is left at the AI's apex above y0, a lower bound only; the
     photo decides the real one (choose_height). centred: a mirror-symmetric design sits on the band's
     mid-plane and over the bore, so the AI's drift of the centre is dropped (x0 = z0 = 0)."""
-    pts = np.asarray(mesh.sample(n, return_index=False))
+    pts = np.asarray(mesh.sample(n, return_index=False, seed=0))
     q = pts[pts[:, 1] > y0 - band]
     if len(q) < 100:
         raise ValueError("no head metal above the base plane")
@@ -247,7 +247,7 @@ def replace_head(ai: trimesh.Trimesh, dome: trimesh.Trimesh, env: CapEnvelope, m
     # boxes, not the footprint ellipse: an AI head is often squarer than its fitted oval, and its corners
     # (CB11's skirt at x ≈ 8, z ≈ 2–8) would stay as spurs outside an elliptic cut
     cut = m3d.Manifold.cube([2 * sx, tall, 2 * sz]).translate([env.x0 - sx, env.y0 - 0.2, env.z0 - sz])
-    pts = np.asarray(ai.sample(200_000, return_index=False))
+    pts = np.asarray(ai.sample(200_000, return_index=False, seed=0))
     r_side = env.clip_r or float(np.percentile(np.hypot(pts[:, 0], pts[:, 1]), 5))
     sh = pts[np.abs(pts[:, 1]) < r_side / 2]
     half = float(np.percentile(np.abs(sh[:, 2] - env.z0), 99.5)) + band_pad if len(sh) else env.c
