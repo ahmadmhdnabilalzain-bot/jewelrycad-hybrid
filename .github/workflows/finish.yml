@@ -165,8 +165,9 @@ jobs:
           fi
           for d in art/verify-*; do
             [ -d "$d" ] || continue
-            cp -r "$d"/verify/* analysis/finish/verify/ 2>/dev/null || true
-            cp -r "$d"/img/* analysis/finish/img/ 2>/dev/null || true
+            n=${d#art/verify-}   # only the piece this artifact is named after
+            cp "$d/verify/$n.json" analysis/finish/verify/ 2>/dev/null || true
+            cp "$d"/img/"${n}"_*.jpg analysis/finish/img/ 2>/dev/null || true
           done
           echo "$RUN" > analysis/finish/RUN
           git config user.name "github-actions[bot]"
