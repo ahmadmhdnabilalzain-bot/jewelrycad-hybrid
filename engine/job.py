@@ -864,7 +864,10 @@ def step_lighten(mesh, karat, version, spec):
 
 def step_castability(mesh):
     C = _need('castability', 'PR #36')
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
+    # the job's own valid solid: repair-lite's 10 µm weld breaks dense paved manifolds (#185, CB02: 153 seats with
+    # through-holes read as 'no closed solid')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0,  # engine mesh: mm (#89)
+                       solid=_manifold(mesh) if solid_ok(mesh) else None)
     return rep, rep
 
 
