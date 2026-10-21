@@ -98,6 +98,8 @@ assert rep["layers"][0]["mode"] == "raised" and (h >= -1e-12).all(), "nothing is
 assert abs(h.max() - T.TEXTURES["bark"]["depth"]) < 0.01, "the pattern stands proud by its gauge"
 assert np.abs(h[np.hypot(*T.base_of(out).vertices[:, [0, 2]].T) < 9.6 + 0.05]).max() == 0.0, "the bore stays exact"
 assert out.is_watertight and T.solid_ok(out)
+m = T.measure(T.base_of(out), out, CHART, weight=(np.abs(h) > 0.01).astype(float))
+assert m["raised_mm"] > 0.2 and m["depth_mm"]["max"] > 0.2, "a raised texture reads back from the mesh"
 # an engraving is always cut (capped by the wall, never raised)
 out, rep = T.apply_layers(thin, [{"kind": "groove", "region": "outer", "width": 0.3, "depth": 0.25,
                                   "polylines": [np.stack([np.linspace(-3, 3, 30), np.zeros(30)], 1)]}],

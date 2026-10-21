@@ -918,10 +918,15 @@ def measure(before: trimesh.Trimesh, after: trimesh.Trimesh, chart, weight=None,
     sel = np.ones(len(h), bool) if weight is None else np.asarray(weight) > 0.5
     cut = sel & (h < -0.01)
     out = {"vertices": int(sel.sum()), "cut_share": round(float(cut.sum() / max(1, sel.sum())), 3)}
+    if not sel.any():
+        return out
+    if (h[sel] > 0.01).any():   # a raised texture: its lines are read below its lands
+        out["raised_mm"] = round(float(h[sel].max()), 3)
+        h = np.where(sel, h - h[sel].max(), h)
+        cut = sel & (h < -0.01)
     if cut.any():
         out["depth_mm"] = {"p50": round(float(np.median(-h[cut])), 3), "p95": round(float(np.percentile(-h[cut], 95)), 3),
                            "max": round(float(-h.min()), 3)}
-        out["raised_mm"] = round(float(max(0.0, h.max())), 3)
     st = chart(V0[sel])
     hh = h[sel]
     if window is None:

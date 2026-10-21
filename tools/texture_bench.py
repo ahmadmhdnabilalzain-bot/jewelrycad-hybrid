@@ -123,7 +123,7 @@ def main(argv=None):
             V = np.asarray(tx.vertices)
             chart = T.BandChart(radius=float(np.percentile(np.hypot(V[:, 0], V[:, 2]), 90))) if ring \
                 else T.bangle_chart(tx)
-            row['measured'] = T.measure(T.base_of(tx), tx, chart, weight=(h < -0.01).astype(float))
+            row['measured'] = T.measure(T.base_of(tx), tx, chart, weight=(np.abs(h) > 0.01).astype(float))
     if render:
         import render as R
         rows = {}
