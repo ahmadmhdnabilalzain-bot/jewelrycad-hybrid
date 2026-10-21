@@ -173,14 +173,18 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
             if cover and want and placed >= want:
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'stone count placed'})
                 continue
+            kw = {'back': 'keep', 'margin': d / 2 + COVER_EDGE_MARGIN_MM} if cover else {}
             if centre_out:
                 mask &= np.linalg.norm(mesh.triangles_center - apex, axis=1) > centre_out
+            # a keep-out ball bounds the girdles: surface_pave already keeps each centre its margin from the hole
+            # cut here, so the hole is the ball less (margin − D/2). Cutting the whole ball put CB01's girdles
+            # ≥ 1.2 mm past the nose and eye balls, and its small face (muzzle, cheeks) got no stone
+            add = kw.get('margin', d / 2 + SP.SURFACE_RULES['edge_margin_add']) - d / 2
             for p, r in keep_out:
-                mask &= np.linalg.norm(mesh.triangles_center - np.asarray(p, float), axis=1) > r
+                mask &= np.linalg.norm(mesh.triangles_center - np.asarray(p, float), axis=1) > max(0.0, r - add)
             if mask.sum() < 20:
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
-            kw = {'back': 'keep', 'margin': d / 2 + COVER_EDGE_MARGIN_MM} if cover else {}
             if cover and want:  # gap fill and smaller melee count too: the head-nearest stones, up to the count
                 kw |= {'max_stones': want - placed, 'nearest': apex}
             st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)

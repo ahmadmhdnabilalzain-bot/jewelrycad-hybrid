@@ -112,7 +112,8 @@ def test_pave_cover_budget():
     d = [np.linalg.norm(np.array(r['seed']) - apex) for r in paved + rest]
     assert d[:len(paved)] == sorted(d[:len(paved)]) and max(d[:len(paved)]) <= min(d[len(paved):]) + 1e-6, d
     pos = np.array([f[:3, 3] for st in settings for _, f, _ in st.stones])
-    assert np.linalg.norm(pos - eye, axis=1).min() > 1.5, 'a pavé stone inside the inlay keep-out'
+    near = np.linalg.norm(pos - eye, axis=1).min() - 0.6   # the nearest girdle edge (stone Ø 1.2)
+    assert 1.5 - 0.05 <= near < 1.5 + 0.9, (near, 'a girdle inside the keep-out, or the pavé held off past it')
     ball = next(r['cover_ball_mm'] for r in rep['groups'] if 'cover_ball_mm' in r)
     assert ball and np.linalg.norm(pos - apex, axis=1).max() <= ball + 1.0, (ball, 'a stone past the head ball')
     assert E.cover_ball(m, E.cover_regions(m, 17.0), apex, 1e6) == float('inf')   # more than fits: every tile
