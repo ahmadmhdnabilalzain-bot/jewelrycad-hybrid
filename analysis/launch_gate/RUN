@@ -1,4 +1,6 @@
 recorded
+only: CB04
+# run 15 (#135, partial; #270 is run 14): CB04 with the figure envelope (job.FIGURE_RISE_MAX): the lions stood 1.46 x ID on Tripo's invented bore (48 g).
 # run (#141/#143, partial): local gate jobs on 3aee44f (main 47ebb90 in): CB07 delivered attempt 1 with the rigato rails;
 # CB13 fails only design_match (recorded Tripo-form judgment, predates #233); the only: line is removed.
 # run 14 (#141/#143, partial): the texture step in the job (job.step_texture, seats guarded; a pinch the input had no longer vetoes it), on Namespace.
