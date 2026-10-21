@@ -219,9 +219,10 @@ def pinch_edges(mesh):
     return np.asarray(mesh.vertices)[rep[u[c > 2]]]
 
 
-def seal_pinches(mesh, rounds=3):
+def seal_pinches(mesh, rounds=8):
     """The delivered STL must read back as one closed solid (verify.check_watertight): every pinch edge gets a
-    Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d, until none is left. Returns (mesh, rods)."""
+    Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d, until none is left (a crevice where sheets touch
+    at many points exposes the next pinch under each rod: the gate's mermaid took 4 rounds). Returns (mesh, rods)."""
     rods = 0
     for _ in range(rounds):
         bad = pinch_edges(mesh)
@@ -241,6 +242,11 @@ def seal_pinches(mesh, rounds=3):
             rods += 1
         out = man.to_mesh()
         mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    if rods:  # zero-volume shells left by the booleans are debris, not metal (the mermaid kept a 28-face one)
+        parts = mesh.split(only_watertight=False)
+        keep = [p for p in parts if abs(p.volume) > 1e-3]
+        if 0 < len(keep) < len(parts):
+            mesh = trimesh.util.concatenate(keep)
     return mesh, rods
 
 
