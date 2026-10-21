@@ -808,13 +808,13 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats.append(max(same, key=lambda s: s.score) if same else head)
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
              and _has_bearing(s, tree)]
-    seats = _not_over_pave(seats)
+    seats = _not_over_pave(_not_a_cluster(seats))
     return _facing_front(_dedupe(seats), pts)
 
 
 # Figurative pavé pieces (#194, the gold-v1 panther bracelet: 8-10 mm "claw stones" floating over pavé panther
 # heads, a 7.7 x 22 mm "seat" facing down out of an oval link's open back):
-SEAT_MAX_ELONG = 2.2  # length / width: no cut is longer (marquise ~2, emerald 1.3-2); longer is a slot or opening
+SEAT_MAX_ELONG = 2.6  # length / width: no cut is longer (marquise 1.75-2.5, rg188 2.3); longer is a slot or opening
 OVER_PAVE = 3  # a stone whose girdle disc holds this many smaller seats under it is a head covered in pavé
 FRONT_SHARE = 0.6  # a piece without a finger hole faces where this share of its seats face...
 BACK_COS = -0.5  # ...and a seat facing more than 120 deg away from that is a back opening
@@ -824,6 +824,7 @@ BACK_COS = -0.5  # ...and a seat facing more than 120 deg away from that is a ba
 # lip). A through-opening (an openwork wing's loop, a window) has only its straight wall at the rim: no surface
 # within BEARING_R of the axis down to BEARING_DEPTH (#194: H3's butterfly wings read as 4.4 and 5.1 mm "seats").
 BEARING_R = (0.2, 0.15)  # the shell from 0.2 x stone out to the girdle radius less 0.15 mm
+BEARING_SECTORS = 8
 BEARING_DEPTH = 0.6  # mm under the rim (the girdle sits GIRDLE_OVER_RIM × stone over it): a band under an opening is deeper
 
 
@@ -832,24 +833,69 @@ def _has_bearing(seat: Seat, tree: cKDTree) -> bool:
         return True  # claws hold their stone from the side
     n = seat.normal / np.linalg.norm(seat.normal)
     d = seat.d
-    r_out = 0.5 * d - BEARING_R[1]
+    # (melee: a 0.15 mm margin would leave no shell; a marquise or oval bears out along its length, at its tips)
+    r_out = 0.5 * max(d, seat.length or 0.0) - min(BEARING_R[1], 0.1 * d)
     h0, h1 = 0.02 * d, GIRDLE_OVER_RIM * d + BEARING_DEPTH
     near = tree.query_ball_point(seat.position - n * (0.5 * (h0 + h1)), math.hypot(r_out, 0.5 * (h1 - h0)))
     if not near:
         return False
     q = tree.data[near] - seat.position
     h = -(q @ n)
-    r = np.linalg.norm(q + np.outer(h, n), axis=1)
-    return bool(((h > h0) & (h < h1) & (r > BEARING_R[0] * d) & (r < r_out)).any())
+    rv = q + np.outer(h, n)
+    r = np.linalg.norm(rv, axis=1)
+    ok = (h > h0) & (h < h1) & (r > BEARING_R[0] * d) & (r < r_out)
+    if seat.info.get("source") != "vote" or not ok.any():
+        return bool(ok.any())
+    # a vote (normals converging on an axis) also finds coves: under a halo plate's overhang, where a head meets the
+    # band. A seat bears its stone all round: every one of BEARING_SECTORS sectors has its bearing
+    a = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    a /= np.linalg.norm(a)
+    ang = np.arctan2(rv[ok] @ np.cross(n, a), rv[ok] @ a)
+    return len(np.unique(((ang + np.pi) / (2 * np.pi) * BEARING_SECTORS).astype(int) % BEARING_SECTORS)) \
+        == BEARING_SECTORS
 
 
 def _cut_like(seat: Seat) -> bool:
     return not seat.length or seat.length <= SEAT_MAX_ELONG * seat.d
 
 
+def _not_a_cluster(seats: list[Seat]) -> list[Seat]:
+    """An opening with a smaller seat at its centre and a ring of at least three more round it, all at its level, is
+    a cluster's (rg188's 7-stone flower: a 2.2 mm 'seat' over a 1.3 mm centre cup and six 1.0-1.4 mm cups round it):
+    the cups are the seats, not the opening. A centre stone over its halo has no seat at its own centre."""
+    out = []
+    for s in seats:
+        if s.kind == "cut" and s.d >= 1.6:
+            n = s.normal / np.linalg.norm(s.normal)
+            small = [o for o in seats if o is not s and o.kind == "cut" and o.d <= 0.75 * s.d
+                     and abs(float((o.position - s.position) @ n)) < max(0.6, 0.15 * s.d)]
+
+            def lat(o):
+                q = o.position - s.position
+                return float(np.linalg.norm(q - (q @ n) * n))
+            # a cluster: a seat at the opening's centre with at least three seats touching it (their girdles
+            # within a cluster's pitch), not a centre over a halo several millimetres out
+            def touching(c):  # distinct seats round c, at its level, their girdles within a cluster's pitch
+                got = []
+                for o in small:
+                    q = o.position - c.position
+                    dist = float(np.linalg.norm(q))
+                    if (0.3 * (c.d + o.d) < dist < 0.65 * (c.d + o.d) + 0.2 and abs(float(q @ n)) < 0.3 * c.d
+                            and all(np.linalg.norm(o.position - g.position) > 0.5 * o.d for g in got)):
+                        got.append(o)
+                return len(got)
+            if any(lat(c) < 0.25 * s.d and touching(c) >= 3 for c in small):
+                continue
+        out.append(s)
+    return out
+
+
 def _not_over_pave(seats: list[Seat]) -> list[Seat]:
     out = []
     for s in seats:
+        if s.kind != "claw":  # (a cut seat's own cup and light hole hold detections under it)
+            out.append(s)
+            continue
         n = s.normal / np.linalg.norm(s.normal)
         under = []
         for o in seats:

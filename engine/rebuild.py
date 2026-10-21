@@ -63,6 +63,7 @@ GALLERY_WINDOWS = 8
 GALLERY_CLEAR_DEG = 40  # no window within this of the shank's direction
 GALLERY_WINDOW = 0.65  # window height / skirt height
 CULET_CLEAR = 0.4  # the centre's culet stays this far above the shank
+CULET_TO_FINGER = 1.0  # a low head's culet sinks into the shank top, this far over the finger (rec 0.8, min 0.5)
 # a halo or bezel head sits low: the designer's halo clears the shank by under a millimetre (H1's photo: the halo
 # rests on the shoulders), while Tripo's heads come out tall (H1 9.3 mm above the finger, the top of CONVENTIONS'
 # 3.8-8.5); the girdle goes no higher than this over the lowest girdle the culet allows
@@ -215,10 +216,11 @@ def _seat_frame_for_girdle(d: float, girdle_bottom_z: float) -> np.ndarray:
 # ---------------------------------------------------------------------------------------------------------
 
 def halo_bezel_head(c: float, m: float, n: int, girdle_z: float, foot_z: float, foot_w: float,
-                    stone_type: str = "diamond", bezel_wall: float = BEZEL_WALL) -> Setting:
+                    stone_type: str = "diamond", bezel_wall: float = BEZEL_WALL, floor_z: float = -1e9) -> Setting:
     """A round centre (Ø c) in a full bezel, ringed by n bead-set halo stones (Ø m) on a plate, over a hollow
     windowed gallery skirt that lands on the shank at foot_z with foot_w across (the shank's width there).
-    girdle_z: the centre's girdle bottom. Clean revolved solids; every seat a seat cutter with a through-hole."""
+    girdle_z: the centre's girdle bottom. Clean revolved solids; every seat a seat cutter with a through-hole.
+    floor_z: no cutter reaches below it (a low head's culet sinks into a pocket in the shank top, never through)."""
     zc_top = girdle_z + GEM["girdle"] * c  # girdle top
     crown = c / 2 * (1 - GEM["table"]) * math.tan(math.radians(GEM["crown_deg"]))
     pav = c / 2 * math.tan(math.radians(GEM["pavilion_deg"]))
@@ -246,7 +248,7 @@ def halo_bezel_head(c: float, m: float, n: int, girdle_z: float, foot_z: float, 
     # cutters: the centre seat (stone body + clearance) and its light hole, the skirt's hollow, its windows,
     # the bevel inside the bezel lip
     seat = _seat_frame_for_girdle(c, girdle_z)
-    depth = girdle_z - (foot_z - 0.6) + 1.0
+    depth = girdle_z - max(foot_z - 0.6 - 1.0, floor_z)
     st.cutters.append(S.place(S._cached("seat_cutter", c, depth, RULES["hole_ratio"], 2.0,
                                         RULES["cone_half_angle_deg"]), seat))
     st.cutters.append(_revolve([(0, zc_top - 0.02), (c / 2 + 0.02, zc_top - 0.02), (c / 2 + 0.02 + BEZEL_BEVEL,
@@ -727,12 +729,16 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
         pav = W / 2 * math.tan(math.radians(GEM["pavilion_deg"]))
         # the AI head top is the stone's table (Tripo makes the stone in metal): the girdle a crown height under it,
         # never so low that the culet nears the shank
-        low = foot_z + pav + CULET_CLEAR + 0.3
+        # as low as a designer sets it: the culet sunk into a pocket in the shank top, CULET_TO_FINGER over the
+        # finger, and the halo plate resting on the shank (H1's photo), never lower than the plate allows
+        halo_under = (S.girdle_height(m) + GEM["girdle"] * m + _crown(m)) if m else 0.0
+        low = max(R + CULET_TO_FINGER + pav, foot_z + 0.3 + HALO_PLATE + 0.15 + halo_under)
         girdle = min(max(head_top - GEM["girdle"] * W - _crown(W), low), low + HEAD_LIFT_MAX)
+        floor = R + CULET_TO_FINGER - 0.1
         if m:
-            head = halo_bezel_head(W, m, n, girdle, foot_z, wt, stone_type)
+            head = halo_bezel_head(W, m, n, girdle, foot_z, wt, stone_type, floor_z=floor)
         else:
-            head = halo_bezel_head(W, 0.0, 0, girdle, foot_z, wt, stone_type)
+            head = halo_bezel_head(W, 0.0, 0, girdle, foot_z, wt, stone_type, floor_z=floor)
         sets.append(head)
         foot_half = head.meta["skirt_top_r"]
     else:
