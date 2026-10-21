@@ -902,7 +902,7 @@ def imbricated_scales(V, mask, pitch: float, along=None, seed: int = 0):
 
 # --- feature curves as swept wire (crisp, alias-free: the mesh follows the curve, as a CAD pipe does) ----------
 
-WIRE = {"radius": 0.14,          # Ø 0.28: above the 0.25 mm finest feature (CONVENTIONS §4 filigree 0.22–0.30)
+WIRE = {"radius": 0.17,          # Ø 0.34: the designer mermaid's scale rims; ≥ the 0.25 mm finest feature (CONVENTIONS §4)
         "sides": 12, "step": 0.03, "dish": 0.06}
 
 
@@ -947,21 +947,20 @@ def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
     Ct /= np.linalg.norm(Ct, axis=1, keepdims=True) + 1e-12
     Cb = np.cross(Cn, Ct)
     R = 0.62 * pitch
-    fwd = (C * Ct).sum(1)
     ct = cKDTree(C)
     m = max(24, int(np.ceil(2 * np.pi * R / WIRE["step"])))
     th = np.linspace(0, 2 * np.pi, m, endpoint=False)
     lines = []
     for k in range(len(C)):
         Q = C[k] + R * (np.cos(th)[:, None] * Ct[k] + np.sin(th)[:, None] * Cb[k])
-        nb = [o for o in ct.query_ball_point(C[k], 2 * R) if o != k and fwd[o] > fwd[k]]
+        nb = [o for o in ct.query_ball_point(C[k], 2 * R) if o != k and (C[o] - C[k]) @ Ct[k] > 1e-9]
         vis = np.ones(m, bool)
         for o in nb:
             vis &= np.linalg.norm(Q - C[o], axis=1) >= R
         # project onto the surface: nearest vertex, then its tangent plane
-        _, j = tree.query(Q, workers=-1)
+        dq, j = tree.query(Q, workers=-1)
         Qp = Q - ((Q - V[j]) * Vn[j]).sum(1, keepdims=True) * Vn[j]
-        vis &= mask[j]
+        vis &= mask[j] & (np.linalg.norm(Qp - V[j], axis=1) < 0.25)   # the surface is there (no flying arcs)
         if keep is not None:
             vis &= np.asarray(keep(Qp), bool)
         if not vis.any():
@@ -1161,7 +1160,12 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         import manifold3d as m3d
         wm = wires_manifold(wire_lines)
         base = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(V, np.float32), tri_verts=np.asarray(T, np.uint32)))
-        u = (base + wm).to_mesh()
+        u = base + wm
+        parts = u.decompose()
+        if len(parts) > len(base.decompose()):  # a wire that does not touch the figure is dropped, never shipped
+            keep = [q for q in parts if not (q ^ base).is_empty()]
+            u = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
+        u = u.to_mesh()
         out = trimesh.Trimesh(np.asarray(u.vert_properties)[:, :3], np.asarray(u.tri_verts), process=False)
         stage("wires", arcs=len(wire_lines), faces=len(out.faces))
     if plane is not None:
