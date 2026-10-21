@@ -70,9 +70,9 @@ READINGS = {
     #   ladder (0.8, 1.0, 1.2) with petals.GRADE's 0.46 × the field's local width reproduces that grading.
     # - leaves (item 3): TWO leaves (lower left, right), each paved on both halves of a polished midrib from the
     #   stalk to the tip; leaf stones 35–45 px (0.75–0.95 mm at 0.021 mm/px), smaller than the petals', about
-    #   40 per leaf in view: leaf_mm 0.8, with surface_pave's smaller fill. The AI mesh keeps ONE leaf outside the
-    #   flower's cut (7.7 × 4.0 mm, 32.9 mm² up-facing; the photo's right leaf, ≈ 8 × 4.2); the other is lost
-    #   under the flower (petals.py's docstring: "one leaf was lost"), so only that leaf is paved here.
+    #   40 per leaf in view: leaf_mm 0.8, with surface_pave's smaller fill.
+    #   The AI mesh has both: one outside the flower's cut on the head side (7.7 × 4.0 mm up-facing, ≈ 8 × 4.2
+    #   in the photo; with its stalk the patch reads 9.9 × 6.9) and one beside the band along the finger (6.4 × 4.1).
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
@@ -257,15 +257,21 @@ def head_lotus(ai, frame, rd):
 
 def pave_leaves(body, T, rc, r_out, rd):
     """Item 3 of #223: the AI leaves' melted bumps rebuilt as cut pavé (petals.leaf_fields / pave_leaves). A leaf
-    is up-facing (the flower's axis) surface outside the band and outside the flower's cut cylinder."""
+    is up-facing (the flower's axis) surface outside the band and outside the flower's cut cylinder. The band is
+    a slab of its own width along the finger (measured under the finger), not an endless cylinder: CB09's second
+    leaf hangs beside the band along the finger and was left out by the cylinder (run 39561964016)."""
     o, R3 = T[:3, 3], T[:3, :3]
+    tm = seats.manifold_to_trimesh(body)
+    q = np.asarray(tm.sample(200_000))
+    low = (q[:, 1] < -3) & (np.hypot(q[:, 0], q[:, 1]) < r_out + 0.3)
+    zlo, zhi = np.percentile(q[low, 2], [0.5, 99.5])
 
     def keep(p):
         loc = (p - o) @ R3
         off_flower = (np.hypot(loc[:, 0], loc[:, 1]) > rc + 0.3) | (loc[:, 2] < -1.3)
-        return off_flower & (np.hypot(p[:, 0], p[:, 1]) > r_out + 0.3)
+        band = (np.hypot(p[:, 0], p[:, 1]) < r_out + 0.3) & (p[:, 2] > zlo - 0.3) & (p[:, 2] < zhi + 0.3)
+        return off_flower & ~band
 
-    tm = seats.manifold_to_trimesh(body)
     leaves = P.leaf_fields(tm, keep, T[:3, 2])
     sts, rows = P.pave_leaves(tm, leaves[:rd.get('n_leaves', 2)], T[:3, 2], RC_snap(rd['leaf_mm']))
     man, chips = SP.apply(body, sts)

@@ -459,11 +459,15 @@ def leaf_fields(tm, keep, up, link: float = LEAF["link"], min_area: float = LEAF
         area = len(lp) * per
         if area < min_area:
             continue
-        cen = lp.mean(0)
-        flat = (lp - cen) - np.outer((lp - cen) @ up, up)
-        ax = np.linalg.svd(flat, full_matrices=False)[2][0]
-        side = np.cross(up, ax)
         tree = cKDTree(lp)
+        # the midrib's axis from the blade only: a stalk (≈ 1 mm wide) fills under 70 % of a 1 mm disc, the blade's
+        # interior all of it, so the stalk neither drags the centroid nor turns the axis
+        cover = tree.query_ball_point(lp, 1.0, return_length=True) * per / math.pi
+        blade = lp[cover > 0.7] if (cover > 0.7).sum() >= 50 else lp
+        cen = blade.mean(0)
+        ax = np.linalg.svd((blade - cen) - np.outer((blade - cen) @ up, up), full_matrices=False)[2][0]
+        side = np.cross(up, ax)
+        flat = (lp - cen) - np.outer((lp - cen) @ up, up)
 
         def pred(p, tree=tree, cen=cen, ax=ax, side=side):
             p = np.asarray(p, float)

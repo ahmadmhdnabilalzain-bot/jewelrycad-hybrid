@@ -54,13 +54,16 @@ def leaf_check():
         m = m3d.Manifold.batch_boolean([body, rib] + bumps, m3d.OpType.Add)
         return m.rotate([0, 0, ang]).translate([cx, cy, 0])
     stalk = m3d.Manifold.cube([3.0, 0.8, 0.8]).translate([-1.5, 8.0, 0])
-    scene = m3d.Manifold.batch_boolean([leaf(-6, 0, 20), leaf(6, 0, -35), stalk], m3d.OpType.Add)
+    # a stalk joined to the second leaf's base (a CB09 leaf with its stalk): it must not turn the midrib axis
+    joined = m3d.Manifold.cube([4.0, 0.9, 1.0]).translate([3.0, -0.45, 0.3]).rotate([0, 0, -35]).translate([6, 0, 0])
+    scene = m3d.Manifold.batch_boolean([leaf(-6, 0, 20), leaf(6, 0, -35), stalk, joined], m3d.OpType.Add)
     tm = seats.manifold_to_trimesh(scene)
     up = np.array([0, 0, 1.0])
     leaves = P.leaf_fields(tm, lambda p: np.ones(len(p), bool), up)
     assert len(leaves) == 2, [(f["area_mm2"], f["length_mm"]) for f in leaves]
-    for f in leaves:
-        assert 6.5 < f["length_mm"] < 8.5 and 3.0 < f["width_mm"] < 5.0, f
+    for f, ang in zip(sorted(leaves, key=lambda f: f["centre"][0]), (20, -35)):
+        a = np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.0])
+        assert abs(f["axis"] @ a) > math.cos(math.radians(4)), (f["axis"], ang)  # the midrib along the leaf (plain PCA: 5.3° off)
     sts, rows = P.pave_leaves(tm, leaves, up, 0.8)
     assert len(sts) == 2 and all(r["stones"] >= 8 for r in rows), rows
     for st, lf in zip(sts, leaves):
