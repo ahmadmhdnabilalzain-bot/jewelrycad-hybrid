@@ -80,10 +80,12 @@ CAGE_MM = 0.40            # control cage edge: the form is fitted at this scale,
 FINAL_EDGE_MM = 0.05      # delivered edge length: a 0.25 mm feature spans ≥ 5 edges; chord ≪ 0.005 mm on R ≥ 1
 CREASE_DEG = 38.0         # cage dihedral above this: a feature curve
 CREASE_SHARPNESS = 2.0    # semi-sharp: crisp for two levels, then rounded (edge radius ≈ CAGE_MM / 8)
-MIN_CHAIN = 3             # isolated crease edges are noise, not feature curves
+CREASE_RATIO = 2.5        # ... and turn this many times more than the other edges of its faces
+MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
 FIT_ITERS = 4
 FAIR = 0.08               # fairness weight (relative to the data term)
+ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
 
 
 # =================================================================================================================
@@ -313,8 +315,16 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         out.invert()
     out = Sy._largest_parts(out)
     out.apply_transform(np.linalg.inv(T))
+    Tinv = T.copy()
+
+    def inside(q):
+        """True where the clean volume holds metal (trilinear signed distance < 0)."""
+        qq = np.c_[q, np.ones(len(q))] @ Tinv.T
+        ijk = ((qq[:, :3] - origin) / pitch).T
+        return ndimage.map_coordinates(sdf, ijk, order=1, mode="constant", cval=1.0) < 0
+
     return out, {"pitch_mm": round(pitch, 4), "gap_voxels_closed": closed_n, "mirrored": plane is not None,
-                 "faces": len(out.faces)}
+                 "faces": len(out.faces), "inside": inside}
 
 
 def _vertex_normals(V, F_tri):
@@ -330,16 +340,64 @@ def decimate(mesh: trimesh.Trimesh, edge_mm: float = CAGE_MM):
     error metrics keep vertices on the form's edges and corners, where the cage needs them."""
     import fast_simplification as fs
     target = max(200, int(mesh.area / (math.sqrt(3) / 4 * edge_mm ** 2)))
-    for attempt in range(8):  # a collapse can pinch two sheets onto one edge: retry at a nudged target
-        t = target * (1 + 0.013 * attempt * (-1) ** attempt)
-        red = 1.0 - min(1.0, t / len(mesh.faces))
-        V, F = fs.simplify(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.int32), red, agg=5)
-        out = trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=True)
-        out.remove_unreferenced_vertices()
-        if is_closed_manifold(np.c_[out.faces, -np.ones(len(out.faces), np.int64)]) and \
-                len(out.split(only_watertight=False)) == len(mesh.split(only_watertight=False)):
-            return out
-    raise ValueError("quadric decimation did not give a closed manifold cage")
+    red = 1.0 - min(1.0, target / len(mesh.faces))
+    V, F = fs.simplify(np.asarray(mesh.vertices, np.float32), np.asarray(mesh.faces, np.int32), red, agg=5)
+    out = trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=True)
+    out.remove_unreferenced_vertices()
+    V, F = split_pinches(np.asarray(out.vertices), np.asarray(out.faces))
+    if not is_closed_manifold(np.c_[F, -np.ones(len(F), np.int64)]):
+        raise ValueError("quadric decimation did not give a closed manifold cage")
+    return trimesh.Trimesh(V, F, process=False)
+
+
+def _edge_counts(F):
+    e = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1).reshape(-1, 2), axis=1)
+    u, cnt = np.unique(e, axis=0, return_counts=True)
+    return u, cnt
+
+
+def _split_fans(V: list, F: np.ndarray, v: int, ecount: dict) -> bool:
+    """Give vertex v one copy per fan of its faces connected through its manifold (2-face) edges."""
+    from scipy.sparse.csgraph import connected_components
+    fs_ = np.nonzero((F == v).any(1))[0]
+    idx = {f: i for i, f in enumerate(fs_)}
+    by_edge = {}
+    for f in fs_:
+        for w in F[f]:
+            if w != v and ecount.get((min(v, w), max(v, w)), 0) == 2:
+                by_edge.setdefault((min(v, w), max(v, w)), []).append(idx[f])
+    pairs = [fl for fl in by_edge.values() if len(fl) == 2]
+    g = sp.coo_matrix((np.ones(len(pairs)), ([p[0] for p in pairs], [p[1] for p in pairs])),
+                      shape=(len(fs_), len(fs_)))
+    nc, lab = connected_components(g, directed=False)
+    for comp in range(1, nc):
+        V.append(V[v])
+        for f in fs_[lab == comp]:
+            F[f][F[f] == v] = len(V) - 1
+    return nc > 1
+
+
+def split_pinches(V: np.ndarray, F: np.ndarray):
+    """A collapse can pinch two sheets of a thin neck onto one edge (4 faces on it). One end of such an edge is
+    split into one copy per fan (faces connected through its manifold edges), which makes every edge two-faced;
+    then the other end, now a bowtie, is split the same way. The sheets touch but are separate; the fit pulls them
+    apart."""
+    F = F.copy()
+    Vl = list(np.asarray(V, float))
+    touched = set()
+    for _ in range(64):
+        u, cnt = _edge_counts(F)
+        bad = u[cnt > 2]
+        if len(bad) == 0:
+            break
+        ecount = {(int(a), int(b)): int(c) for (a, b), c in zip(u, cnt)}
+        _split_fans(Vl, F, int(bad[0, 0]), ecount)
+        touched.update(int(x) for x in bad[0])
+    u, cnt = _edge_counts(F)
+    ecount = {(int(a), int(b)): int(c) for (a, b), c in zip(u, cnt)}
+    for v in sorted(touched):
+        _split_fans(Vl, F, v, ecount)
+    return np.asarray(Vl), F
 
 
 def is_closed_manifold(F: np.ndarray) -> bool:
@@ -503,7 +561,7 @@ def _sample(mesh: trimesh.Trimesh, spacing: float, seed: int = 0, cap: int = 3_0
 
 
 def fit_cage(poly: Poly, ref_pts, ref_n, levels: int = 2, iters: int = FIT_ITERS, fair: float = FAIR,
-             max_dist: float = 0.6, ref_tree=None, log=None) -> Poly:
+             max_dist: float = 0.6, ref_tree=None, log=None, fair_w=None) -> Poly:
     """Least-squares fit of the cage's Catmull-Clark surface (at `levels`) to the reference samples. Each iteration:
     forward correspondences (every surface vertex → the nearest reference sample with a compatible normal, target its
     tangent-plane projection) and backward ones (reference samples → the nearest surface vertex), then the cage that
@@ -513,6 +571,8 @@ def fit_cage(poly: Poly, ref_pts, ref_n, levels: int = 2, iters: int = FIT_ITERS
     X = poly.V.copy()
     child, S = subdivide(poly, levels)
     L = fairness(poly)
+    if fair_w is not None:  # per cage vertex: a relief zone is fitted as a smooth base under its regenerated relief
+        L = sp.diags(np.sqrt(np.asarray(fair_w, float))) @ L
     m, n = S.shape
     rng = np.random.default_rng(0)
     back_idx = rng.choice(len(ref_pts), min(len(ref_pts), m), replace=False)
@@ -552,11 +612,20 @@ def dihedral_edges(poly: Poly):
 
 
 def find_creases(poly: Poly, deg: float = CREASE_DEG, min_chain: int = MIN_CHAIN,
-                 sharpness: float = CREASE_SHARPNESS) -> dict:
+                 sharpness: float = CREASE_SHARPNESS, exclude=None) -> dict:
     """Feature curves of the fitted cage: edges whose faces meet at more than `deg`, kept when they belong to a
     chain of at least `min_chain` edges (an isolated sharp edge is a sliver, not a fin). Returns {(a, b): s}."""
     E, ang = dihedral_edges(poly)
-    cand = np.nonzero(ang > deg)[0]
+    # a feature curve concentrates its turn on one edge between two flat flanks: the edge must turn CREASE_RATIO
+    # times more than the other edges of its two faces (a tight but smooth bend turns evenly and stays smooth)
+    _, he_e, ef, (v0, v1, fi, ci) = edge_table(poly.F)
+    f_sum = np.bincount(fi, weights=ang[he_e], minlength=len(poly.F))
+    f_cnt = np.bincount(fi, minlength=len(poly.F)).astype(float)
+    others = (f_sum[ef[:, 0]] + f_sum[ef[:, 1]] - 2 * ang) / np.maximum(f_cnt[ef[:, 0]] + f_cnt[ef[:, 1]] - 2, 1)
+    ok = (ang > deg) & (ang > CREASE_RATIO * others)
+    if exclude is not None:  # no feature curves inside regenerated relief: its own borders are its crisp lines
+        ok &= ~(exclude[E[:, 0]] | exclude[E[:, 1]])
+    cand = np.nonzero(ok)[0]
     if len(cand) == 0:
         return {}
     from scipy.sparse.csgraph import connected_components
@@ -567,3 +636,465 @@ def find_creases(poly: Poly, deg: float = CREASE_DEG, min_chain: int = MIN_CHAIN
     size = np.bincount(comp)
     keep = cand[size[comp] >= min_chain]
     return {(int(a), int(b)): float(sharpness) for a, b in E[keep]}
+
+
+# =================================================================================================================
+# 5. Relief: repeated detail regenerated as exact procedural geometry
+# =================================================================================================================
+
+RELIEF = {
+    "zone_rms_mm": 0.03,        # residual RMS above this (Tripo's skin wobble is 3–8 µm): the reference has relief
+    "zone_min_mm2": 2.0,        # smaller relief patches are plain metal
+    "smooth_mm": 0.8,           # analysis scale of the zone energy and the structure tensor
+    "strand_aniso": 0.45,       # structure-tensor anisotropy above this: oriented ridges (hair, feathers, fins)
+    "fade_mm": 0.5,             # relief fades in over this distance from a zone's border
+    "min_peaks": 8,             # a zone is repeated relief only with at least this many bumps / ridges
+    "scales": {"pitch": (0.9, 2.5), "depth": (0.08, 0.22)},
+    "strands": {"pitch": (0.35, 1.0), "depth": (0.06, 0.18)},
+    "feathers": {"pitch": (0.6, 1.4), "depth": (0.08, 0.2)},
+    "behind_mm": 0.45,          # metal kept behind the deepest relief (CONVENTIONS §4 figure shell 0.45–0.6)
+}
+
+
+def mesh_adjacency(F_tri: np.ndarray, n: int) -> sp.csr_matrix:
+    e = np.vstack([F_tri[:, [0, 1]], F_tri[:, [1, 2]], F_tri[:, [2, 0]]])
+    A = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)).tocsr()
+    A = ((A + A.T) > 0).astype(float)
+    return A
+
+
+def diffuse(A: sp.csr_matrix, x: np.ndarray, sigma_mm: float, h_mm: float) -> np.ndarray:
+    """Gaussian-like smoothing of a per-vertex field by repeated neighbour averaging on the mesh graph (k steps of
+    a lazy random walk spread about h·sqrt(k/2))."""
+    k = max(1, int(round(2 * (sigma_mm / max(h_mm, 1e-6)) ** 2)))
+    deg = np.asarray(A.sum(1)).ravel()
+    W = sp.diags(0.5 / np.maximum(deg, 1)) @ A
+    y = x.astype(float).copy()
+    for _ in range(k):
+        y = 0.5 * y + W @ y
+    return y
+
+
+def face_gradients(V, F_tri, f):
+    """Per-face gradient (3D, in the face plane) of a piecewise-linear vertex field f; returns (grad, area, normal)."""
+    a, b, c = V[F_tri[:, 0]], V[F_tri[:, 1]], V[F_tri[:, 2]]
+    n = np.cross(b - a, c - a)
+    A2 = np.linalg.norm(n, axis=1) + 1e-18
+    nu = n / A2[:, None]
+    g = (np.cross(nu, c - b) * f[F_tri[:, 0], None] + np.cross(nu, a - c) * f[F_tri[:, 1], None]
+         + np.cross(nu, b - a) * f[F_tri[:, 2], None]) / A2[:, None]
+    return g, 0.5 * A2, nu
+
+
+def to_vertices(F_tri, n, X, w):
+    out = np.zeros((n,) + X.shape[1:])
+    wsum = np.zeros(n)
+    for j in range(3):
+        np.add.at(out, F_tri[:, j], X * w.reshape((-1,) + (1,) * (X.ndim - 1)))
+        np.add.at(wsum, F_tri[:, j], w)
+    return out / np.maximum(wsum, 1e-18).reshape((-1,) + (1,) * (X.ndim - 1))
+
+
+def residual(V, Vn, ref_pts, ref_n, tree=None, max_dist: float = 0.4):
+    """Signed height of the reference above the surface along its normal (0 where there is no compatible match)."""
+    tree = tree or cKDTree(ref_pts)
+    d, j = tree.query(V, workers=-1)
+    r = ((ref_pts[j] - V) * Vn).sum(1)
+    ok = (d < max_dist) & ((ref_n[j] * Vn).sum(1) > 0.5)
+    return np.where(ok, r, 0.0)
+
+
+def analyse_relief(V, F_tri, r, h_mm: float, rules: dict = RELIEF) -> dict:
+    """Read the relief the reference carries above the fitted form. Per vertex: zone label (0 plain, 1 scales,
+    2 strands), the relief RMS, the ridge direction (strands run along it) and the pitch, estimated as
+    2π · rms(r) / rms(|∇r|) (exact for a sinusoid; × √2 for isotropic bumps). Zones smaller than zone_min_mm2 are plain."""
+    n = len(V)
+    A = mesh_adjacency(F_tri, n)
+    rl = r - diffuse(A, r, 2.0 * rules["smooth_mm"], h_mm)            # band-pass: no long-wave fit bias
+    e = np.sqrt(np.maximum(diffuse(A, rl ** 2, rules["smooth_mm"], h_mm), 0))
+    g, area, fn = face_gradients(V, F_tri, rl)
+    T = to_vertices(F_tri, n, g[:, :, None] * g[:, None, :], area)
+    T = diffuse(A, T.reshape(n, 9), rules["smooth_mm"], h_mm).reshape(n, 3, 3)
+    gg = np.sqrt(np.maximum(np.trace(T, axis1=1, axis2=2), 1e-18))
+    w, U = np.linalg.eigh(T)                                          # ascending; the normal direction is ~0
+    aniso = (w[:, 2] - w[:, 1]) / (w[:, 2] + w[:, 1] + 1e-18)
+    across = U[:, :, 2]                                                # the gradient direction: across the ridges
+    vn = to_vertices(F_tri, n, fn, area)
+    vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-12
+    along = np.cross(vn, across)
+    along /= np.linalg.norm(along, axis=1, keepdims=True) + 1e-12
+    pitch = 2 * np.pi * e / gg * np.sqrt(2 - np.clip(aniso, 0, 1))   # 2D bumps split |∇r| over two axes: × √2
+    zone = np.where(e > rules["zone_rms_mm"], np.where(aniso > rules["strand_aniso"], 2, 1), 0)
+    # drop small patches (connected components of each label on the mesh graph)
+    from scipy.sparse.csgraph import connected_components
+    varea = to_vertices(F_tri, n, np.ones(len(F_tri)), np.ones(len(F_tri))) * 0 + \
+        np.bincount(F_tri.ravel(), weights=np.repeat(area / 3, 3), minlength=n)
+    tree = cKDTree(V)
+    zpitch = np.zeros(n)
+    stats = []
+    for lab in (1, 2):
+        m = zone == lab
+        if not m.any():
+            continue
+        sub = A[m][:, m]
+        nc, cl = connected_components(sub, directed=False)
+        za = np.bincount(cl, weights=varea[m], minlength=nc)
+        idx = np.nonzero(m)[0]
+        for c in range(nc):
+            mem = idx[cl == c]
+            p = float(np.median(pitch[mem]))
+            # repeated relief, not a one-off form feature (a face, a paw): many peaks of one size over the zone
+            nb = tree.query_ball_point(V[mem], 0.35 * p, workers=-1)
+            peaks = sum(1 for v, ids in zip(mem, nb) if rl[v] > 0 and rl[v] >= rl[ids].max())
+            rep = za[c] >= max(rules["zone_min_mm2"], 4 * p * p) and peaks >= rules["min_peaks"]
+            if not rep:
+                zone[mem] = 0
+                continue
+            zpitch[mem] = p
+            stats.append({"kind": ("scales", "strands")[lab - 1], "area_mm2": round(float(za[c]), 1),
+                          "pitch_mm": round(p, 3), "peaks": int(peaks),
+                          "rms_mm": round(float(np.median(e[mem])), 4)})
+    return {"zone": zone, "zones": stats, "zone_pitch": zpitch, "rms": e, "aniso": aniso, "along": along, "pitch": pitch, "normal": vn,
+            "area": {k: round(float(varea[zone == i].sum()), 1) for i, k in ((0, "plain"), (1, "scales"),
+                                                                             (2, "strands"))}}
+
+
+def _align_signs(A: sp.csr_matrix, D: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Make a line field a vector field inside `mask` (breadth-first from each component's first vertex)."""
+    from scipy.sparse.csgraph import breadth_first_order
+    D = D.copy()
+    seen = ~mask.copy()
+    Am = A.multiply(mask[:, None]).multiply(mask[None, :]).tocsr()
+    for s in np.nonzero(mask)[0]:
+        if seen[s]:
+            continue
+        order, pred = breadth_first_order(Am, s, directed=False, return_predecessors=True)
+        for v in order[1:]:
+            if (D[v] @ D[pred[v]]) < 0:
+                D[v] = -D[v]
+        seen[order] = True
+    return D
+
+
+def stripe_phase(V, F_tri, along, mask, pitch):
+    """A scalar phase φ on the masked region whose gradient is ⟂ `along` with |∇φ| = 1 / pitch (least squares
+    Poisson solve), so frac(φ) cuts strands that run along the field at an even pitch."""
+    n = len(V)
+    A = mesh_adjacency(F_tri, n)
+    D = _align_signs(A, along, mask)
+    g, area, fn = face_gradients(V, F_tri, np.zeros(n))
+    Df = D[F_tri].mean(1)
+    pf = pitch[F_tri].mean(1)
+    target = np.cross(fn, Df) / (np.linalg.norm(Df, axis=1, keepdims=True) + 1e-12) / pf[:, None]
+    fm = mask[F_tri].all(1)
+    # gradient operator G (3 rows per face) for the masked faces
+    Fm = F_tri[fm]
+    a, b, c = V[Fm[:, 0]], V[Fm[:, 1]], V[Fm[:, 2]]
+    nn = np.cross(b - a, c - a)
+    A2 = np.linalg.norm(nn, axis=1) + 1e-18
+    nu = nn / A2[:, None]
+    cols = [np.cross(nu, c - b) / A2[:, None], np.cross(nu, a - c) / A2[:, None], np.cross(nu, b - a) / A2[:, None]]
+    sw = np.sqrt(0.5 * A2)
+    rows, cc, vals = [], [], []
+    for k in range(3):
+        for j in range(3):
+            rows.append(3 * np.arange(len(Fm)) + k)
+            cc.append(Fm[:, j])
+            vals.append(cols[j][:, k] * sw)
+    G = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cc))), shape=(3 * len(Fm), n))
+    rhs = (target[fm] * sw[:, None]).ravel()
+    used = np.unique(Fm)
+    G = G[:, used]
+    M = (G.T @ G + 1e-8 * sp.identity(len(used))).tocsc()
+    phi = np.zeros(n)
+    phi[used] = spsolve(M, G.T @ rhs)
+    return phi
+
+
+def poisson_centres(P, spacing: float, seed: int = 0):
+    """Dart-throwing Poisson-disk subset of the points P at `spacing` (cell centres for scales)."""
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(P))
+    tree = cKDTree(P)
+    taken = np.zeros(len(P), bool)
+    blocked = np.zeros(len(P), bool)
+    for i in order:
+        if blocked[i]:
+            continue
+        taken[i] = True
+        blocked[tree.query_ball_point(P[i], spacing)] = True
+    return np.nonzero(taken)[0]
+
+
+def strand_profile(u, kind: str = "strands", k: float = 6.0):
+    """Height 0..1 across one strand (u = frac(φ) in [0, 1)): a full round crown and a narrow parting with a small
+    rounded bottom (1 − |cos πu|^k: half depth at 0.3 of the pitch for k = 6), band-limited so the parting line stays
+    clean on a 0.05 mm mesh instead of aliasing into a jagged V. Feathers lean their barbs one way."""
+    h = 1 - np.abs(np.cos(np.pi * u)) ** k
+    if kind == "feathers":
+        h = h * (1 - 0.35 * u)
+    return h
+
+
+def scale_profile(b, w):
+    """Height 0..1 of a scale at distance b inside its rim: a rounded rise over w into a domed crown."""
+    t = np.clip(b / w, 0, 1)
+    return 1 - (1 - t) ** 2
+
+
+def lloyd_centres(P, spacing: float, iters: int = 6, seed: int = 0):
+    """Evenly spaced cell centres on a point-sampled surface patch: Poisson-disk darts, then Lloyd relaxation
+    (each centre moves to the mean of the samples nearest to it, snapped back onto the samples)."""
+    sub = P if len(P) <= 150_000 else P[np.random.default_rng(seed).choice(len(P), 150_000, replace=False)]
+    C = sub[poisson_centres(sub, spacing, seed)]
+    st = cKDTree(sub)
+    for _ in range(iters):
+        _, a = cKDTree(C).query(sub, workers=-1)
+        cnt = np.bincount(a, minlength=len(C))
+        M = np.stack([np.bincount(a, sub[:, k], len(C)) for k in range(3)], 1) / np.maximum(cnt, 1)[:, None]
+        C = np.where(cnt[:, None] > 0, sub[st.query(M, workers=-1)[1]], C)
+    return C
+
+
+def imbricated_scales(V, mask, pitch: float, along=None, seed: int = 0):
+    """Fish / dragon scales (height 0..1 per vertex): evenly spaced centres, each scale a disk of radius 0.62·pitch;
+    where disks overlap the scale further along the flow lies on top, so every scale shows as a crescent whose rim
+    is a crisp arc and whose body rises behind it (the designer mermaid's tail). Without a flow the cells are
+    domed Voronoi scales."""
+    h = np.zeros(len(V))
+    idx = np.nonzero(mask)[0]
+    C = lloyd_centres(V[idx], pitch, seed=seed)
+    k = min(6, len(C))
+    d, j = cKDTree(C).query(V[idx], k, workers=-1)
+    d, j = d.reshape(len(idx), k), j.reshape(len(idx), k)
+    R = 0.62 * pitch
+    if along is None or k < 2:
+        b = 0.5 * (d[:, 1] - d[:, 0]) if k >= 2 else R - d[:, 0]
+        h[idx] = scale_profile(np.maximum(b, 0), 0.3 * pitch)
+        return h
+    t = along[idx]
+    fwd_raw = np.einsum("ikj,ij->ik", C[j], t)                   # how far along the flow each candidate centre is
+    fwd = np.where(d < R, fwd_raw, -np.inf)
+    top = np.argmax(fwd, axis=1)
+    top[~np.isfinite(fwd.max(1))] = 0
+    ii = np.arange(len(idx))
+    rim = np.maximum(R - d[ii, top], 0)                          # distance inside the visible scale's rim
+    # the rim of a scale further along (lying over this one) is a groove, not a cliff: dip to 0 within g of it
+    g = max(0.12 * pitch, 2 * FINAL_EDGE_MM)
+    ahead = fwd_raw > fwd_raw[ii, top][:, None]
+    near = np.where(ahead, np.maximum(d - R, 0), np.inf).min(1)
+    seam = np.clip(near / g, 0, 1)
+    h[idx] = scale_profile(rim, 0.45 * pitch) * (seam * (2 - seam))
+    return h
+
+
+def synthesize_relief(V, F_tri, Vn, zones: list[dict], A=None, seed: int = 0, inside=None):
+    """Per-vertex displacement along Vn for the given zones. Each zone: {kind, mask (bool per vertex), pitch
+    (scalar or per vertex), depth, along (n, 3) for strands/feathers, fade (0..1 per vertex)}. The relief is
+    centred on the fitted surface (crowns above, partings below) so the volume and the silhouette stay.
+    `inside`: callable(points) → True where there is metal (the clean volume), so no relief cuts through a wall."""
+    n = len(V)
+    disp = np.zeros(n)
+    for z in zones:
+        m = z["mask"]
+        if not m.any():
+            continue
+        depth = float(z["depth"])
+        pitch = np.broadcast_to(np.asarray(z["pitch"], float), (n,)).copy()
+        fade = z.get("fade", np.ones(n))
+        if z["kind"] in ("strands", "feathers"):
+            phi = stripe_phase(V, F_tri, z["along"], m, pitch)
+            h = strand_profile(phi - np.floor(phi), z["kind"])
+            h -= float(np.mean(strand_profile(np.linspace(0, 1, 101), z["kind"])))
+        else:
+            h = imbricated_scales(V, m, float(np.median(pitch[m])), z.get("along"), seed) - 0.6
+        disp += np.where(m, depth * h * fade, 0.0)
+    if inside is not None:  # never cut deeper than the wall allows: metal must remain behind the deepest point
+        deep = disp < 0
+        if deep.any():
+            q = V[deep] + Vn[deep] * (disp[deep] - RELIEF["behind_mm"])[:, None]
+            ok = inside(q)
+            dd = disp[deep]
+            dd[~ok] = 0.0
+            disp[deep] = dd
+    return disp
+
+
+# =================================================================================================================
+# The pipeline and the Component
+# =================================================================================================================
+
+def _levels_for(cage_edge: float, final_edge: float) -> int:
+    return max(1, int(math.ceil(math.log2(max(cage_edge / final_edge, 1.0)))))
+
+
+def _flow_on(V_target, V_src, dirs):
+    _, j = cKDTree(V_src).query(V_target, workers=-1)
+    return dirs[j]
+
+
+def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str | list = "auto",
+                cage_mm: float = CAGE_MM, final_edge: float = FINAL_EDGE_MM, pitch: float = PITCH_MM,
+                ring: bool = True, seed: int = 0):
+    """The reference (mm, FRAME) → a clean jewelry-grade surface. Returns (trimesh, report).
+    symmetry: 'mirror' makes the piece exactly mirror-symmetric across the reference's best plane.
+    relief: 'auto' regenerates the relief the reference carries (scales, strands), 'none' leaves the base polished,
+    or a list of zones {kind, where: callable(points) -> bool, pitch, depth} from the plan (cad.fit / cad.intent)."""
+    t0 = time.time()
+    rep: dict = {"stages": {}}
+
+    def stage(name, **kw):
+        rep["stages"][name] = {"s": round(time.time() - t0, 1), **kw}
+
+    plane = None
+    if symmetry == "mirror":
+        Sy = _engine("symmetry")
+        name, plane = Sy.detect(ref, ring=ring)[0]
+        rep["mirror_plane"] = {"name": name, "match": round(float(plane.match), 3)}
+    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane)
+    inside = cinfo.pop("inside")
+    stage("clean_volume", **cinfo)
+    P, N = _sample(ref, 0.03, seed)
+    tree = cKDTree(P)
+    cage = decimate(clean, cage_mm)
+    cage = relax(cage, P, N, iters=5)
+    cv, cf = np.asarray(cage.vertices), np.asarray(cage.faces)
+    flow = principal_field(cv, cf, 2.5 * cage_mm)
+    poly = pair_quads(cage, max_dev_deg=40.0, flow=flow)
+    k = poly.sizes
+    stage("cage", vertices=len(poly.V), quads=int((k == 4).sum()), triangles=int((k == 3).sum()))
+    log: list = []
+    poly = fit_cage(poly, P, N, levels=2, iters=3, ref_tree=tree, log=log)
+    stage("fit_form", **log[-1])
+
+    # relief analysis on the level-2 surface (edge ≈ cage / 4) of a strongly faired fit: the form at ~1 mm, so the
+    # repeated relief the form fit partly absorbed shows in the residual
+    base = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, fair=ANALYSIS_FAIR)
+    an, _ = subdivide(base, 2)
+    aT = an.triangles()
+    avn, _ = poly_normals(an.V, an.F)
+    r = residual(an.V, avn, P, N, tree)
+    zones_out: list[dict] = []
+    relief_mask_cage = np.zeros(len(poly.V), bool)
+    if relief != "none":
+        if relief == "auto":
+            ana = analyse_relief(an.V, aT, r, cage_mm / 4)
+            zone = ana["zone"]
+            rep["relief_zones"] = ana["zones"]
+        else:
+            zone = np.zeros(len(an.V), int)
+            for z in relief:
+                zone[np.asarray(z["where"](an.V), bool)] = 1 if z["kind"] == "scales" else 2
+            ana = {"along": _flow_on(an.V, cv, flow[0]), "zone_pitch": np.zeros(len(an.V))}
+            rep["relief_zones"] = [{k_: v for k_, v in z.items() if k_ != "where"} for z in relief]
+        A = mesh_adjacency(aT, len(an.V))
+        soft = diffuse(A, (zone > 0).astype(float), 0.4, cage_mm / 4)
+        relief_mask_cage = soft[: len(poly.V)] > 0.2           # the first vertices of a subdivision are the cage's
+        fair_w = 1.0 + 40.0 * np.clip(soft[: len(poly.V)] * 2, 0, 1)
+        log = []
+        poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
+        stage("fit_base", **log[-1])
+    else:
+        zone = np.zeros(len(an.V), int)
+        fair_w = None
+    poly.sharp = find_creases(poly, exclude=relief_mask_cage)
+    log = []
+    poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
+    stage("fit_creases", creases=len(poly.sharp), **log[-1])
+
+    L = _levels_for(cage_mm, final_edge)
+    fin, _ = subdivide(poly, L)
+    V, T = fin.V, fin.triangles()
+    Vn, _ = poly_normals(V, fin.F)
+    stage("subdivide", levels=L, faces=len(T))
+    if (zone > 0).any():
+        atree = cKDTree(an.V)
+        _, j = atree.query(V, workers=-1)
+        fz = zone[j]
+        A = mesh_adjacency(T, len(V))
+        h = final_edge
+        flow_dirs = _flow_on(V, cv, flow[0])
+        zl = []
+        for lab, kind in ((1, "scales"), (2, "strands")):
+            m = fz == lab
+            if not m.any():
+                continue
+            fade = np.clip(diffuse(A, m.astype(float), RELIEF["fade_mm"], h) * 2 - 0.5, 0, 1)
+            zp = ana["zone_pitch"][j] if relief == "auto" else np.full(len(V), next(
+                (z.get("pitch") for z in relief if (z["kind"] == "scales") == (lab == 1)), 1.2))
+            rule = RELIEF[kind]
+            pz = np.clip(np.where(zp > 0, zp, np.mean(rule["pitch"])), *rule["pitch"])
+            rms = np.median(np.abs(r[zone == lab])) if relief == "auto" else 0.1
+            depth = float(np.clip(2.5 * rms, *rule["depth"]))
+            along = _align_signs(A, flow_dirs if kind == "scales" else ana["along"][j], m)
+            zl.append({"kind": kind, "mask": m, "pitch": pz, "depth": depth, "along": along, "fade": fade})
+            zones_out.append({"kind": kind, "pitch_mm": round(float(np.median(pz[m])), 3), "depth_mm": round(depth, 3),
+                              "vertices": int(m.sum())})
+        disp = synthesize_relief(V, T, Vn, zl, seed=seed, inside=inside)
+        V = V + Vn * disp[:, None]
+        stage("relief", zones=zones_out)
+    out = trimesh.Trimesh(V, T, process=False)
+    if plane is not None:
+        Sy = _engine("symmetry")
+        out = Sy.mirror_half(out, plane)
+        stage("mirror")
+    rep["guards"] = guards(out, ref)
+    rep["provenance"] = ("rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; "
+                         "no reference vertex or face is delivered")
+    rep["seconds"] = round(time.time() - t0, 1)
+    rep["cage"] = poly
+    return out, rep
+
+
+def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh) -> dict:
+    """Closed, consistently oriented, one manifold3d solid, volume close to the reference's."""
+    import manifold3d as m3d
+    man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(out.vertices, np.float32),
+                                tri_verts=np.asarray(out.faces, np.uint32)))
+    vol_ref = abs(float(ref.volume)) if ref.is_watertight else None
+    g = {"watertight": bool(out.is_watertight), "winding_consistent": bool(out.is_winding_consistent),
+         "manifold": man.status().name, "volume_mm3": round(float(man.volume()), 2),
+         "volume_vs_ref": round(float(man.volume()) / vol_ref, 4) if vol_ref else None,
+         "bodies": int(man.decompose().__len__()) if hasattr(man, "decompose") else None}
+    g["ok"] = g["watertight"] and g["winding_consistent"] and g["manifold"] == "NoError" and \
+        (g["volume_vs_ref"] is None or 0.9 < g["volume_vs_ref"] < 1.1)
+    return g
+
+
+class Sculpt:
+    """The sculpt component (track D). fit(ref, region) reads what to build; build(params) returns the figure Part.
+    region: {"symmetry": "mirror"|"none", "relief": "auto"|"none"|[zones], "name": ..., "where": callable(points) ->
+    bool to sculpt only part of the reference (the rest is built by the other tracks)}."""
+    name = "sculpt"
+
+    def fit(self, ref, region: dict | None = None) -> dict:
+        region = dict(region or {})
+        mesh = ref.mesh
+        if mesh is None:
+            raise ValueError("sculpt needs a reference mesh (a 3D sketch of the figure)")
+        where = region.get("where")
+        if where is not None:  # only the figure's faces of the reference
+            keep = np.asarray(where(mesh.triangles_center), bool)
+            mesh = mesh.submesh([np.nonzero(keep)[0]], append=True)
+        sym = region.get("symmetry") or _spec_symmetry(ref.spec)
+        return {"mesh": mesh, "symmetry": sym, "relief": region.get("relief", "auto"),
+                "name": region.get("name", "figure"), "ring": ref.id_mm is not None or region.get("ring", True),
+                "karat": getattr(ref, "karat", 18)}
+
+    def build(self, params: dict) -> list:
+        import manifold3d as m3d
+        out, rep = sculpt_mesh(params["mesh"], symmetry=params.get("symmetry"), relief=params.get("relief", "auto"),
+                               ring=params.get("ring", True))
+        if not rep["guards"]["ok"]:
+            raise ValueError(f"sculpt guards failed: {rep['guards']}")
+        man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(out.vertices, np.float32),
+                                    tri_verts=np.asarray(out.faces, np.uint32)))
+        meta = {k: v for k, v in rep.items() if k != "cage"}
+        return [Part(name=params.get("name", "figure"), role="figure", shape=man, meta=meta)]
+
+
+def _spec_symmetry(spec):
+    if spec is None:
+        return None
+    v = spec.get("symmetry") if isinstance(spec, dict) else getattr(spec, "symmetry", None)
+    return str(v) if v else None

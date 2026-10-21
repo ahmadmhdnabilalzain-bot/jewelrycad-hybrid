@@ -1,0 +1,157 @@
+"""Self-checks of engine/cad/sculpt.py (track D, #291): synthetic known-answer shapes, plain asserts, no network,
+no Tripo. Run from engine/:  uv run python cad/test_sculpt.py"""
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# run from engine/cad (CI): this folder must not shadow the standard library (cad/types.py vs `types`)
+sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != HERE]
+sys.path.insert(0, str(HERE.parent))
+
+import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
+
+from cad import sculpt as S  # noqa: E402
+
+CUBE_V = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float)
+CUBE_F = np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]])
+
+
+def _all_sharp(F, s):
+    E, _, _, _ = S.edge_table(F)
+    return {(int(a), int(b)): s for a, b in E}
+
+
+def test_catmull_clark():
+    smooth, M = S.subdivide(S.Poly(CUBE_V, CUBE_F), 4)
+    m = smooth.to_trimesh()
+    assert m.is_watertight and m.is_winding_consistent
+    assert 0.30 < m.volume < 0.36, m.volume                        # the CC limit of a unit cube is a rounded blob
+    assert np.allclose(M.sum(1), 1.0)                              # affine: every child is a weighted mean
+    sharp, _ = S.subdivide(S.Poly(CUBE_V, CUBE_F, _all_sharp(CUBE_F, 10.0)), 3)
+    assert abs(sharp.to_trimesh().volume - 1.0) < 1e-9            # infinitely sharp creases keep the cube exact
+    semi, _ = S.subdivide(S.Poly(CUBE_V, CUBE_F, _all_sharp(CUBE_F, 2.0)), 4)
+    v = semi.to_trimesh().volume
+    assert 0.9 < v < 1.0, v                                       # semi-sharp: crisp, slightly rounded edges
+    ico = trimesh.creation.icosahedron()
+    tri, _ = S.subdivide(S.Poly(ico.vertices.copy(), np.c_[ico.faces, -np.ones(20, int)]), 3)
+    r = np.linalg.norm(tri.V, axis=1)
+    assert tri.to_trimesh().is_watertight and r.std() / r.mean() < 0.01   # triangles are handled (mixed cages)
+
+
+def test_split_pinches():
+    # two tetrahedra glued on one edge: that edge has 4 faces
+    V = np.array([[0, 0, 0], [0, 0, 1], [1, 0, 0.5], [0, 1, 0.5], [-1, 0, 0.5], [0, -1, 0.5]], float)
+    F = np.array([[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2],
+                  [0, 4, 1], [0, 5, 4], [1, 4, 5], [0, 1, 5]])
+    assert not S.is_closed_manifold(np.c_[F, -np.ones(len(F), int)])
+    V2, F2 = S.split_pinches(V, F)
+    assert S.is_closed_manifold(np.c_[F2, -np.ones(len(F2), int)]) and len(V2) == len(V) + 2
+
+
+def _noisy_sphere(r=3.0, noise=0.02, seed=0):
+    m = trimesh.creation.icosphere(subdivisions=6, radius=r)
+    rng = np.random.default_rng(seed)
+    m.vertices += m.vertex_normals * rng.normal(0, noise, (len(m.vertices), 1))
+    return m
+
+
+def test_fit_denoises():
+    ref = _noisy_sphere()
+    P, N = S._sample(ref, 0.03)
+    cage = S.decimate(trimesh.creation.icosphere(subdivisions=5, radius=3.0), 0.6)
+    poly = S.pair_quads(cage)
+    assert (poly.sizes == 4).sum() > 0.3 * len(poly.F)            # quad-dominant
+    poly = S.fit_cage(poly, P, N, levels=2, iters=3)
+    fin, _ = S.subdivide(poly, 2)
+    r = np.linalg.norm(fin.V, axis=1)
+    assert abs(r.mean() - 3.0) < 0.01, r.mean()                    # the form is kept
+    assert r.std() < 0.006, r.std()                                # the 20 µm noise is gone
+
+
+def _soft_box():
+    """A box with Tripo-like soft edges (radius 0.15) and a skin wobble."""
+    import manifold3d as m3d
+    b = m3d.Manifold.cube((4, 3, 2), True)
+    soft = b.refine(8)
+    m = trimesh.Trimesh(np.asarray(soft.to_mesh().vert_properties)[:, :3], np.asarray(soft.to_mesh().tri_verts))
+    sm = trimesh.smoothing.filter_taubin(m.copy(), iterations=10)
+    return sm
+
+
+def test_creases_crisp():
+    ref = _soft_box()
+    P, N = S._sample(ref, 0.02)
+    cage = S.decimate(ref, 0.4)
+    poly = S.fit_cage(S.pair_quads(cage), P, N, levels=2, iters=2)
+    cr = S.find_creases(poly)
+    assert len(cr) >= 12, len(cr)                                  # the box's 12 edges are feature curves
+    E, ang = S.dihedral_edges(poly)
+    assert len(cr) < 0.5 * len(E)                                  # ... and the flat faces are not
+
+
+def test_relief_strands_and_scales():
+    # a flat patch with ridges (pitch 0.6) on one half and bumps (pitch 1.5) on the other
+    n = 400
+    x, y = np.meshgrid(np.linspace(0, 12, n), np.linspace(0, 6, n // 2))
+    z = np.where(x < 6, 0.05 * np.sin(2 * np.pi * y / 0.6),
+                 0.09 * np.sin(2 * np.pi * x / 1.5) * np.sin(2 * np.pi * y / 1.5))
+    V = np.c_[x.ravel(), y.ravel(), np.zeros(x.size)]
+    idx = np.arange(x.size).reshape(x.shape)
+    a, b, c, d = idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()
+    T = np.vstack([np.c_[a, b, c], np.c_[a, c, d]])
+    ana = S.analyse_relief(V, T, z.ravel(), 12 / n)
+    inner = (V[:, 1] > 1.5) & (V[:, 1] < 4.5)
+    left, right = inner & (V[:, 0] > 1.5) & (V[:, 0] < 4.5), inner & (V[:, 0] > 7.5) & (V[:, 0] < 10.5)
+    assert np.mean(ana["zone"][left] == 2) > 0.8                   # ridges → strands
+    assert np.mean(ana["zone"][right] == 1) > 0.8                  # bumps → scales
+    assert abs(np.median(ana["along"][left][:, 0] ** 2) - 1) < 0.1  # strands run along x
+    assert 0.45 < np.median(ana["pitch"][left]) < 0.8
+    assert 1.2 < np.median(ana["pitch"][right]) < 1.8
+    Vn = np.tile([0, 0, 1.0], (len(V), 1))
+    m = left.copy()
+    disp = S.synthesize_relief(V, T, Vn, [{"kind": "strands", "mask": m, "pitch": 0.6, "depth": 0.1,
+                                           "along": ana["along"]}])
+    prof = disp[m & (np.abs(V[:, 0] - 3) < 0.02)]
+    assert 0.08 < np.ptp(prof) <= 0.1001, np.ptp(prof)             # the regenerated relief has the asked depth
+    sc = S.imbricated_scales(V, right, 1.5, np.tile([1.0, 0, 0], (len(V), 1)))
+    assert sc[right].min() >= 0 and sc[right].max() <= 1 and (sc[right] > 0.5).mean() > 0.3
+    C = S.lloyd_centres(V[right], 1.5)
+    nn = trimesh.points.PointCloud(C).kdtree.query(C, 2)[0][:, 1]
+    assert nn.std() / nn.mean() < 0.2                              # evenly spaced, like a designer's scale grid
+
+
+def test_sculpt_mesh_end_to_end():
+    # a bumpy torus: a stand-in organic figure with relief; symmetric about x = 0
+    tor = trimesh.creation.torus(major_radius=6, minor_radius=1.6, major_sections=160, minor_sections=64)
+    v = tor.vertices
+    ang = np.arctan2(v[:, 1], v[:, 0])
+    bump = 0.07 * np.cos(14 * ang) ** 2 * (np.abs(v[:, 2]) < 1.2)
+    rng = np.random.default_rng(1)
+    tor.vertices = v + tor.vertex_normals * (bump + rng.normal(0, 0.008, len(v)))[:, None]
+    out, rep = S.sculpt_mesh(tor, symmetry="mirror", ring=False, cage_mm=0.6, final_edge=0.1, pitch=0.08)
+    g = rep["guards"]
+    assert g["ok"], g
+    assert 0.95 < g["volume_vs_ref"] < 1.05
+    # nothing of the reference surface is delivered
+    d, _ = trimesh.points.PointCloud(tor.vertices).kdtree.query(out.vertices[:5000])
+    assert np.mean(d < 1e-6) < 0.001
+    # exactly mirror-symmetric across the found plane
+    import symmetry as Sy
+    plane = Sy.detect(out, ring=False)[0][1]
+    assert plane.rms_mm < 0.01, plane.rms_mm
+
+
+def main():
+    t0 = time.time()
+    tests = [v for k, v in globals().items() if k.startswith("test_")]
+    for t in tests:
+        t1 = time.time()
+        t()
+        print(f"ok {t.__name__} {time.time() - t1:.1f}s")
+    print(f"{len(tests)} passed in {time.time() - t0:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
