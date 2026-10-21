@@ -78,3 +78,41 @@ Before the lean, the same ring scored details 2 (weighted 2.9, PARTIAL): the pol
   - The bead pins stand tall and spiky over the 0.8 melee (`seats.RULES["bead_height"]` 0.75 is a ~1.2-stone value).
   - The pavé fields read sparser than the photo's dense glitter.
 - Tracked as a follow-up.
+
+## Finish (#260, builder-c): a1's low beads and full fields
+**Measured on a1** (training-data-v1 `a1.stl`, radial height map): the Ø0.45 beads stand 0.31 over the polished crown
+around 0.8 melee, and the stone rows run out to the tile's sides.
+
+| Change | Before | After |
+|---|---|---|
+| Bead pin over the seat plane (`seats.pave_bead_height`) | the flat-pavé 0.75 (0.64 over the crown) | girdle top + 0.39 × d: 0.42 at 0.8 (a1's 0.31 over the crown) |
+| Crown field | inside the walls (~1.1 bare each side) | over the walls to the bead rim; every through-hole still opens into the cavity |
+| Lattice phase on the leaned tile | centred on the unleaned patch: 2 stones a row where 3 fit | slid to the phase that seats the most (pitch unchanged): crown 124 → 154 at US 7 |
+| Melee for a 200 read (`size_for_count`) | counted on both walls | counted as the photo sees it (crown + one wall): a1's own 0.8 |
+| STL safety | — | beads clipped onto one point fuse; pins at float32 pinch points dropped and re-cut |
+
+At US 7, 0.8: 278 stones, every stone ≥ 3 beads, watertight STL, one body, no sealed void.
+
+**Gate attempt** (local, `JOB_RENDER_PRESET=preview`, Blender 5.1, 0 credits, head `844f6e9`): **pass**, delivered at
+attempt 04 `region_pave_dome`.
+
+| Check | Result |
+|---|---|
+| design_match | MATCH 3.00 (recorded) |
+| castability | WARN (thickness PASS; flow: 2 masses need a feeder) |
+| weight | 6.93 g |
+| ring_id | 17.317 for 17.320 |
+| watertight | 446.9 mm³, 1 body |
+| render_quality | 8/8 catalogue |
+
+**Fresh vision judgment** (builder-c, rubric v3, the renders against `pavedome_1c.input.png`):
+
+| piece_type | silhouette | motif | stone_layout | proportions | details | legibility | signature |
+|---|---|---|---|---|---|---|---|
+| 4 | 3 | 3 | 3 | 3 | **3** | 4 | 3 |
+
+- **Verdict:** MATCH. Details went from 2 to 3: each tile's crown now carries 4–5 dense rows edge to edge, with low, even beads.
+- **Before this change:** a triangular cluster of ~10 stones per tile with bare polished margins.
+- **Still short of the photo:**
+  - the side walls carry small clusters with bare strips between them;
+  - the photo's walls read as continuous glitter.
