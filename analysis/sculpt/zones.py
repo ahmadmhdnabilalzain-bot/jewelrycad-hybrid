@@ -32,8 +32,8 @@ def toward_head(P):
 
 
 ZONES = {
-    # the designer mermaid (goddess of the sea): imbricated tail scales Ø ≈ 1.5 down both shank flanks, plain bottom
-    "mermaid": [{"kind": "scales", "where": shank_flanks(55, 150, 9.3), "pitch": 1.5, "direction": toward_head},
+    # the designer mermaid (goddess of the sea): imbricated tail scales (≈ 1.5 mm visible) down both shank flanks, plain bottom
+    "mermaid": [{"kind": "scales", "where": shank_flanks(55, 150, 9.3), "pitch": 1.2, "direction": toward_head},
                 {"kind": "plain", "where": bore(9.3)}],
     # panther and tiger: polished form (the designer panther is plain polished metal; CB05's stripes are enamel)
     "panther": [],

@@ -315,8 +315,9 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
             add[tuple(idx[keep].T)] = True
         n_add = int(add.sum())
         closed_n += n_add
-        if n_add:  # the closing's own distance (r - d) near the bridged gaps only: elsewhere the exact field stays
-            near = ndimage.binary_dilation(add, iterations=int(math.ceil(2 * g / pitch)))
+        if n_add:  # the closing's own distance (r - d) on the filled voxels (+1): elsewhere the exact field stays,
+            # so no partial fill is cut off at the edge of a band (that left thin fins at the zone borders)
+            near = ndimage.binary_dilation(add, iterations=1)
             c = np.where(grown, r - d_out, np.inf).astype(np.float32)
             sdf = np.where(near, np.minimum(sdf, c), sdf).astype(np.float32)
         del grown, d_out, add
@@ -933,9 +934,12 @@ def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"])
     return m
 
 
+SCALE_R = 0.8   # scale radius / centre spacing: neighbours overlap, so each scale shows as a crescent
+
+
 def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
     """The visible rim arcs of imbricated scales on the surface (V, Vn) inside mask: evenly spaced centres (Lloyd),
-    each scale a disk of radius 0.62·pitch in its tangent plane; an arc point is visible unless a scale further
+    each scale a disk of radius SCALE_R·pitch in its tangent plane (overlapping its neighbours by half); an arc point is visible unless a scale further
     along the flow covers it. Returns (polylines [(points, normals)], centres, dish height per vertex 0..1).
     keep(points) → bool clips the arcs (e.g. to where the zone has fully faded in)."""
     idx = np.nonzero(mask)[0]
@@ -946,7 +950,7 @@ def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
     Ct = Ct - (Ct * Cn).sum(1, keepdims=True) * Cn
     Ct /= np.linalg.norm(Ct, axis=1, keepdims=True) + 1e-12
     Cb = np.cross(Cn, Ct)
-    R = 0.62 * pitch
+    R = SCALE_R * pitch
     ct = cKDTree(C)
     m = max(24, int(np.ceil(2 * np.pi * R / WIRE["step"])))
     th = np.linspace(0, 2 * np.pi, m, endpoint=False)
