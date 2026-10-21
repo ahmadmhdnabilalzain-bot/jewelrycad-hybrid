@@ -1,0 +1,115 @@
+{
+ "name": "scrollband",
+ "glb": "scrollband.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 2742268,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.0547,
+  "extents_mm": [
+   23.11,
+   9.24,
+   23.44
+  ],
+  "ring": true
+ },
+ "reading": "understanding",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.band.wide",
+   "subtypes": []
+  },
+  "techniques": [
+   "relief.repousse_style"
+  ],
+  "motifs": [
+   "motif.acanthus",
+   "motif.fleur_de_lis",
+   "motif.scroll"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "notes": "Wide band with raised rims; white acanthus/fleur-de-lis relief around the band; blue stones in 4-prong settings between ornaments (2 visible, 4 assumed around)."
+ },
+ "plan": [],
+ "before": {
+  "solid": true,
+  "faces": 2742268,
+  "volume_mm3": 816.64,
+  "grams_18k": 12.66,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.2,
+  "ring_id_mm": 17.3
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [],
+  "note": "no texture or band engraving in the design"
+ },
+ "texture_seconds": 0.0,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "scrollband_hero.jpg",
+  "scrollband_hero_zoom.jpg",
+  "scrollband_three_quarter_left.jpg",
+  "scrollband_three_quarter_left_zoom.jpg",
+  "scrollband_front.jpg",
+  "scrollband_front_zoom.jpg",
+  "scrollband_low_hero.jpg",
+  "scrollband_low_hero_zoom.jpg"
+ ],
+ "seconds": 440.7
+}

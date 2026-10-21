@@ -1,0 +1,198 @@
+{
+ "name": "N8",
+ "glb": "N8.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499958,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.1396,
+  "extents_mm": [
+   24.9,
+   9.21,
+   25.02
+  ],
+  "ring": true
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.cuff",
+   "subtypes": [
+    "bracelet.bangle.hinged"
+   ]
+  },
+  "techniques": [
+   "texture.hammered",
+   "pave.bead_set",
+   "twisted_wire.rope"
+  ],
+  "motifs": [],
+  "metal": {
+   "colour": "yellow",
+   "secondary": "platinum",
+   "finish": [
+    "hammered"
+   ]
+  },
+  "notes": "David Webb hinged clamper cuff: hammered 18k body opening at the front, two carved jade discs (\u2248 30 mm) bezel-set at the terminals, flat pav\u00e9 plates in platinum on both shoulders framed by rope-twist borders, diamond caps above and below each jade. The brief's flat pav\u00e9 plate and hammered cuff are the shoulders and body here."
+ },
+ "plan": [
+  {
+   "kind": "hammered",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 499958,
+  "volume_mm3": 972.96,
+  "grams_18k": 15.08,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.42,
+  "ring_id_mm": 17.3025
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "hammered",
+    "region": "outer",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 2.5,
+     "depth": 0.15
+    },
+    "pitch_used_mm": 2.4815,
+    "vertices": 269988,
+    "source": "techniques.yaml texture.hammered: dimple 1.5\u20134, depth 0.05\u20130.15"
+   }
+  ],
+  "notes": [],
+  "finishes": [],
+  "clean": {
+   "applied": true,
+   "iterations": 38,
+   "vertices": 32832,
+   "max_move_mm": 0.284,
+   "volume_change": 8e-05
+  },
+  "refine": {
+   "max_edge_mm": 0.08,
+   "length_used_mm": 0.08,
+   "faces": [
+    499958,
+    959944
+   ]
+  },
+  "wall": {
+   "floor_mm": [
+    0.8
+   ],
+   "capped_vertices": 63040,
+   "capped_share": 0.1867
+  },
+  "depth_mm": {
+   "p50": 0.059,
+   "max": 0.15
+  },
+  "watertight": true,
+  "seconds": 15.6
+ },
+ "texture_seconds": 16.0,
+ "changed": true,
+ "after": {
+  "solid": true,
+  "faces": 959944,
+  "volume_mm3": 936.0,
+  "grams_18k": 14.51,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.305,
+  "ring_id_mm": 17.299
+ },
+ "measured": {
+  "vertices": 254290,
+  "cut_share": 1.0,
+  "depth_mm": {
+   "p50": 0.082,
+   "p95": 0.143,
+   "max": 0.15
+  },
+  "raised_mm": 0.0,
+  "raster": {
+   "area_mm2": 25.686,
+   "components": 104,
+   "stroke_width_mm": {
+    "p5": 0.06,
+    "p50": 0.109
+   },
+   "thin_fraction_below_0.25": 0.2173,
+   "web_area_below_0.35_mm2": 4.848,
+   "window_mm": [
+    -4.0,
+    4.0,
+    -4.11,
+    3.89
+   ]
+  }
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "N8_hero.jpg",
+  "N8_hero_zoom.jpg",
+  "N8_three_quarter_left.jpg",
+  "N8_three_quarter_left_zoom.jpg",
+  "N8_front.jpg",
+  "N8_front_zoom.jpg",
+  "N8_low_hero.jpg",
+  "N8_low_hero_zoom.jpg"
+ ],
+ "seconds": 404.6
+}

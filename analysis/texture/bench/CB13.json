@@ -1,0 +1,172 @@
+{
+ "name": "CB13",
+ "glb": "CB13.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499984,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.1163,
+  "extents_mm": [
+   24.54,
+   17.07,
+   23.09
+  ],
+  "ring": true
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.signet",
+   "subtypes": []
+  },
+  "techniques": [
+   "engraving.hand",
+   "enamel.champleve"
+  ],
+  "motifs": [
+   "custom:skull",
+   "custom:crown",
+   "custom:lettering"
+  ],
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "notes": "Oval signet: an inset engraved (intaglio) table with a skull, crown, stars and the words SECRET DOORS around it, framed by a black enamel groove."
+ },
+ "plan": [],
+ "before": {
+  "solid": true,
+  "faces": 499984,
+  "volume_mm3": 1243.47,
+  "grams_18k": 19.27,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.472,
+  "ring_id_mm": 17.2998
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "groove",
+    "technique": "enamel.champleve",
+    "build": "modelled",
+    "plate_under_strokes_p10_mm": 3.006,
+    "mode": "intaglio",
+    "depth_mm": 0.4
+   }
+  ],
+  "notes": [],
+  "plate_p5_mm": 2.112,
+  "face": {
+   "c": [
+    -0.1039,
+    0.27,
+    11.7179
+   ],
+   "n": [
+    -0.0163,
+    -0.0121,
+    0.9998
+   ],
+   "e1": [
+    0.0,
+    -0.9999,
+    -0.0121
+   ],
+   "coef": [
+    0.44958,
+    0.00934,
+    -0.00544,
+    -0.00822,
+    0.00058,
+    -0.01246
+   ],
+   "lo": [
+    -8.489,
+    -9.277
+   ],
+   "hi": [
+    8.293,
+    9.277
+   ],
+   "residual_mm": 0.169
+  },
+  "flattened": false,
+  "watertight": true
+ },
+ "texture_seconds": 13.1,
+ "changed": true,
+ "after": {
+  "solid": true,
+  "faces": 429658,
+  "volume_mm3": 1238.51,
+  "grams_18k": 19.2,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.475,
+  "ring_id_mm": 17.2997
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB13_hero.jpg",
+  "CB13_hero_zoom.jpg",
+  "CB13_three_quarter_left.jpg",
+  "CB13_three_quarter_left_zoom.jpg",
+  "CB13_front.jpg",
+  "CB13_front_zoom.jpg",
+  "CB13_low_hero.jpg",
+  "CB13_low_hero_zoom.jpg"
+ ],
+ "seconds": 489.6
+}

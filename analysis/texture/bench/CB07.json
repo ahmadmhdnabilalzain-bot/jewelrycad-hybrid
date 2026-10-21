@@ -1,0 +1,218 @@
+{
+ "name": "CB07",
+ "glb": "CB07.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499978,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.1336,
+  "extents_mm": [
+   21.09,
+   9.66,
+   24.91
+  ],
+  "ring": true
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.band.wide",
+   "subtypes": []
+  },
+  "techniques": [
+   "openwork.motif_frame",
+   "engraving.hand",
+   "milgrain"
+  ],
+  "motifs": [
+   "custom:leaf_openwork"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "high_polish",
+    "satin"
+   ]
+  },
+  "notes": "Wide band: two yellow-gold engraved (rigato) rails, between them a white-gold pierced leaf openwork with bezel-set diamonds; large old-cut centre in an engraved bezel."
+ },
+ "plan": [
+  {
+   "kind": "rigato",
+   "region": "rails"
+  },
+  {
+   "kind": "satin",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 499978,
+  "volume_mm3": 701.41,
+  "grams_18k": 10.87,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.26,
+  "ring_id_mm": 17.2993
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "outer",
+    "faces": 179827
+   },
+   {
+    "kind": "rigato",
+    "region": "rails",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 0.6,
+     "width": 0.25,
+     "depth": 0.12,
+     "angle_deg": 60.0
+    },
+    "pitch_used_mm": 0.6012,
+    "vertices": 529069,
+    "source": "Buccellati rigato: one set of parallel graver lines; stroke 0.25 / web 0.35 floors",
+    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide"
+   }
+  ],
+  "notes": [
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges",
+   "rigato: cast at 0.12 mm, re-cut by hand after casting"
+  ],
+  "finishes": [
+   "satin"
+  ],
+  "clean": {
+   "applied": true,
+   "iterations": 33,
+   "vertices": 234,
+   "max_move_mm": 0.093,
+   "volume_change": -0.0
+  },
+  "refine": {
+   "max_edge_mm": 0.03,
+   "length_used_mm": 0.03,
+   "faces": [
+    499978,
+    2129606
+   ]
+  },
+  "wall": {
+   "floor_mm": [
+    0.8,
+    1.0
+   ],
+   "capped_vertices": 121025,
+   "capped_share": 0.3982
+  },
+  "depth_mm": {
+   "p50": 0.013,
+   "max": 0.12
+  },
+  "watertight": true,
+  "seconds": 37.8
+ },
+ "texture_seconds": 38.7,
+ "changed": true,
+ "after": {
+  "solid": true,
+  "faces": 2129606,
+  "volume_mm3": 699.07,
+  "grams_18k": 10.84,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.248,
+  "ring_id_mm": 17.296
+ },
+ "measured": {
+  "vertices": 159251,
+  "cut_share": 1.0,
+  "depth_mm": {
+   "p50": 0.053,
+   "p95": 0.111,
+   "max": 0.12
+  },
+  "raised_mm": 0.0,
+  "raster": {
+   "area_mm2": 1.561,
+   "components": 52,
+   "stroke_width_mm": {
+    "p5": 0.06,
+    "p50": 0.077
+   },
+   "thin_fraction_below_0.25": 1.0,
+   "web_area_below_0.35_mm2": 0.17,
+   "window_mm": [
+    -4.03,
+    3.97,
+    -4.09,
+    3.91
+   ]
+  }
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB07_hero.jpg",
+  "CB07_hero_zoom.jpg",
+  "CB07_three_quarter_left.jpg",
+  "CB07_three_quarter_left_zoom.jpg",
+  "CB07_front.jpg",
+  "CB07_front_zoom.jpg",
+  "CB07_low_hero.jpg",
+  "CB07_low_hero_zoom.jpg"
+ ],
+ "seconds": 471.6
+}

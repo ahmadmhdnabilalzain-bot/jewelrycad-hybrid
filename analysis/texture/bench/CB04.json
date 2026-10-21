@@ -1,0 +1,219 @@
+{
+ "name": "CB04",
+ "glb": "CB04.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499964,
+  "frame": "no bore: nominal size",
+  "scale": 1.0,
+  "extents_mm": [
+   15.36,
+   21.97,
+   8.24
+  ],
+  "ring": false
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.figurative",
+   "subtypes": [
+    "ring.toi_et_moi"
+   ]
+  },
+  "techniques": [
+   "relief.figurative",
+   "engraving.hand",
+   "pave.bead_set"
+  ],
+  "motifs": [
+   "custom:lion"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "high_polish",
+    "satin"
+   ]
+  },
+  "notes": "Two lions, one above the other on a bypass/toi-et-moi ring, chased fur all over, white-metal collar plaques set with diamonds, emerald eyes. Photo is a near-vertical view: shank hardly visible."
+ },
+ "plan": [
+  {
+   "kind": "fur",
+   "region": "outer"
+  },
+  {
+   "kind": "satin",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 499964,
+  "volume_mm3": 537.79,
+  "grams_18k": 8.34,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.395
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "outer",
+    "faces": 205805
+   },
+   {
+    "kind": "fur",
+    "region": "outer",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 0.65,
+     "width": 0.3,
+     "depth": 0.2,
+     "length": 1.6,
+     "angle_deg": 90.0
+    },
+    "pitch_used_mm": 0.6488,
+    "vertices": 972370,
+    "source": "chased fur 0.15\u20130.3 deep (bench CB04 reading); stroke 0.25 / web 0.35 floors",
+    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide"
+   }
+  ],
+  "notes": [
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges",
+   "fur: cast at 0.20 mm, re-cut by hand after casting"
+  ],
+  "finishes": [
+   "satin"
+  ],
+  "clean": {
+   "applied": true,
+   "iterations": 71,
+   "vertices": 13450,
+   "max_move_mm": 0.155,
+   "volume_change": 2e-05
+  },
+  "refine": {
+   "max_edge_mm": 0.032,
+   "length_used_mm": 0.032499999999999994,
+   "faces": [
+    499964,
+    2921616
+   ]
+  },
+  "wall": {
+   "floor_mm": [
+    0.8,
+    1.0
+   ],
+   "capped_vertices": 110655,
+   "capped_share": 0.2713
+  },
+  "depth_mm": {
+   "p50": 0.021,
+   "max": 0.2
+  },
+  "watertight": true,
+  "seconds": 42.8
+ },
+ "texture_seconds": 44.5,
+ "changed": true,
+ "after": {
+  "solid": true,
+  "faces": 2921616,
+  "volume_mm3": 532.34,
+  "grams_18k": 8.25,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.317
+ },
+ "measured": {
+  "vertices": 239522,
+  "cut_share": 1.0,
+  "depth_mm": {
+   "p50": 0.062,
+   "p95": 0.175,
+   "max": 0.2
+  },
+  "raised_mm": 0.0,
+  "raster": {
+   "area_mm2": 6.097,
+   "components": 187,
+   "stroke_width_mm": {
+    "p5": 0.06,
+    "p50": 0.077
+   },
+   "thin_fraction_below_0.25": 0.8323,
+   "web_area_below_0.35_mm2": 1.967,
+   "window_mm": [
+    -4.0,
+    4.0,
+    -3.89,
+    3.82
+   ]
+  }
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB04_hero.jpg",
+  "CB04_hero_zoom.jpg",
+  "CB04_three_quarter_left.jpg",
+  "CB04_three_quarter_left_zoom.jpg",
+  "CB04_front.jpg",
+  "CB04_front_zoom.jpg",
+  "CB04_low_hero.jpg",
+  "CB04_low_hero_zoom.jpg"
+ ],
+ "seconds": 405.2
+}

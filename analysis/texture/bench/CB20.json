@@ -1,0 +1,114 @@
+{
+ "name": "CB20",
+ "glb": "CB20.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 1615008,
+  "frame": "pipeline.canonicalise",
+  "scale": 0.9155,
+  "extents_mm": [
+   20.6,
+   8.11,
+   22.96
+  ],
+  "ring": true
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.bangle.slip_on",
+   "subtypes": []
+  },
+  "techniques": [
+   "pave.bead_set",
+   "texture.scale"
+  ],
+  "motifs": [
+   "motif.serpent"
+  ],
+  "metal": {
+   "colour": "white",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "notes": "Serpenti one-coil wrap: the body coils once and overlaps, head on top, tapering tail below; every scale is a trapezoid pav\u00e9 plate with polished bevelled rims, graduated from \u2248 12 mm at the head to \u2248 5 mm at the tail; the inside is a sprung chevron of scale links (flexible)."
+ },
+ "plan": [],
+ "before": {
+  "solid": true,
+  "faces": 1615008,
+  "volume_mm3": 227.87,
+  "grams_18k": 3.53,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.342,
+  "ring_id_mm": 17.2999
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [],
+  "note": "no texture or band engraving in the design"
+ },
+ "texture_seconds": 0.0,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB20_hero.jpg",
+  "CB20_hero_zoom.jpg",
+  "CB20_three_quarter_left.jpg",
+  "CB20_three_quarter_left_zoom.jpg",
+  "CB20_front.jpg",
+  "CB20_front_zoom.jpg",
+  "CB20_low_hero.jpg",
+  "CB20_low_hero_zoom.jpg"
+ ],
+ "seconds": 304.7
+}
