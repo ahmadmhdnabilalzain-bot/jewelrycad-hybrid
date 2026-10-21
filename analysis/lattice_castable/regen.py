@@ -54,14 +54,15 @@ READINGS = {
     # petals face the camera with little foreshortening (rise ≈ 8–12°); the back petals show only their outer
     # halves. A petal's widest point is ≈ 0.38 × the flower's radius (190 px of a 500 px radius); the rim is a
     # thin polished line (≈ 0.3 of 9.5 mm). The upper petals reach ≈ 0.95 × as far as the back ones. Every
-    # petal is pavé right up to the rim, 1.0–1.3 stones, 2–3 across at the widest. Centre: a round brilliant
+    # petal is pavé right up to the rim, about 3 stones across at the widest, i.e. ≈ 0.27 × the petal's width
+    # (0.8 on the 2.65 mm field inside the rim at the fitted size; run 39534379977 at 1.0 set only 3–6 per petal). Centre: a round brilliant
     # ≈ 0.12 × the flower's diameter (2.3 of 19 mm) in six claws (as the bench reading), ringed by FIVE bezel-set melee (≈ 1.3) at the
     # bases of the back petals, i.e. between the upper petals; pavé between the bezels. The flower leans off
     # the band toward a leaf: its frame is fitted on the AI mesh (petals.fit_flower), not centred.
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
-             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 1.0,
+             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8,
              'centre_mm': 2.3, 'n_prongs': 6, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
              'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3]},
 }
@@ -201,8 +202,12 @@ def head_lotus(ai, frame, rd):
         man, rep = flower_at(phase, stones, Rs)
         rep['tip_r_mm'] = round(Rs, 3)
         placed = man.transform(T[:3, :])
-        # cut: the flower's cylinder from 1 mm under its base up, sparing the band (the shank runs under it)
-        cyl = m3d.Manifold.cylinder(fit['height'] + 14, Rs + 0.4, Rs + 0.4, 128).translate([0, 0, -1.0])
+        # cut: the flower's cylinder from 1 mm under its base up, sparing the band (the shank runs under it). Its
+        # radius covers the AI's own flower too (fit R is its 99th percentile): a cut at a smaller new flower's
+        # radius left the AI's petal tips as sliced slivers under the fail floor (runs 39533490728/39534379977)
+        rc = max(Rs, AI_REACH * R) + 0.4
+        rep['cut_r_mm'] = round(rc, 3)
+        cyl = m3d.Manifold.cylinder(fit['height'] + 14, rc, rc, 128).translate([0, 0, -1.0])
         cut = cyl.transform(T[:3, :])
         if rd['band_under']:
             cut = cut - m3d.Manifold.cylinder(60, r_out + 0.05, r_out + 0.05, 192).translate([0, 0, -30])
@@ -221,6 +226,9 @@ def head_lotus(ai, frame, rd):
         return seats.manifold_to_trimesh(parts[0]), rep, frep
 
     return Env(), build, rd['phases']
+
+
+AI_REACH = 1.1  # the AI flower's petal tips reach past its 99th-percentile radius by up to ≈ 10 %
 
 
 def RC_snap(d):

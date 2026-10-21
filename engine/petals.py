@@ -36,7 +36,7 @@ GAP_MIN = 0.3  # clear gap between stacked petal rings (CONVENTIONS: under 0.3 t
 RIM = {"width": 0.5, "proud": 0.35}  # polished rim around a pavé field: 0.5 wide, standing above the skin
 SKIN = sp.SURFACE_RULES["skin_range"][0]  # 0.6: the thinnest pavé skin the designers ship
 TIP_P = 0.75  # outline exponent: < 1 fuller shoulders and a sharper tip (lotus); 1 a plain vesica
-TIP_R = 0.3  # the lens's points are rounded to this radius: a true point casts as a 0.38 "prong" under the 0.5
+TIP_R = 0.3  # the lens's points are blunted to this half-width: a true point casts as a 0.38 "prong" under the 0.5
 #              prong floor (castability on CB09, issue #190); 0.3 keeps every tip ≥ 0.6 across
 
 
@@ -64,7 +64,9 @@ class Ring:
 def outline(length: float, width: float, p: float = TIP_P, n: int = 64) -> np.ndarray:
     """The blade's lens outline in its local plane (x along the blade, 0 → length), counter-clockwise."""
     x = length * (1 - np.cos(np.linspace(0, math.pi, n))) / 2  # denser at the points
-    y = width / 2 * np.sin(math.pi * x / length) ** p
+    # blunt points: the half-width never drops under TIP_R, so each end is a 2·TIP_R edge, not a point (an
+    # opening by offsets rounds them too, but leaves sliver vertices the export merges into open edges)
+    y = np.maximum(width / 2 * np.sin(math.pi * x / length) ** p, TIP_R)
     lower = np.stack([x, -y], 1)  # base → tip along y < 0, then back along y > 0: counter-clockwise
     upper = np.stack([x[::-1], y[::-1]], 1)
     return np.vstack([lower[:-1], upper[:-1]])
@@ -76,7 +78,6 @@ def petal_blade(length: float, width: float, cup: float = 0.5, curl: float = 0.6
     if width < 2 * rim_w + 0.6:
         raise ValueError(f"blade {width} mm wide leaves no field inside a {rim_w} rim")
     cs = m3d.CrossSection([outline(length, width)])
-    cs = cs.offset(-TIP_R, m3d.JoinType.Round).offset(TIP_R, m3d.JoinType.Round)  # opening: rounds the two points
     blade = cs.extrude(skin) + (cs - cs.offset(-rim_w, m3d.JoinType.Round)).extrude(skin + rim_proud)
     blade = blade.refine_to_length(step)
     hw = width / 2
@@ -203,7 +204,8 @@ def _local(M: np.ndarray, p: np.ndarray) -> np.ndarray:
 def half_width(ring: Ring, x: np.ndarray, p: float = TIP_P) -> np.ndarray:
     """The blade outline's half-width at x along it (0 outside the blade)."""
     t = np.clip(x / ring.length, 0.0, 1.0)
-    return ring.width / 2 * np.sin(math.pi * t) ** p
+    inside = (x >= 0) & (x <= ring.length)
+    return np.where(inside, np.maximum(ring.width / 2 * np.sin(math.pi * t) ** p, TIP_R), 0.0)
 
 
 def field_top(ring: Ring, x: np.ndarray, y: np.ndarray) -> np.ndarray:
