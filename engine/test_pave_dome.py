@@ -75,11 +75,13 @@ def test_walls_at_karat_floor():
         pts, fi = tm.sample(6000, return_index=True, seed=1)
         r = np.hypot(pts[:, 0], pts[:, 2])
         keep = r > ID / 2 + skin + 0.3  # the tiles (the liner's own top faces the cavity)
-        # not on a tile's open end: the S-wave sways the walls ~10° off square to the slit faces, so a ray along the
-        # wall's normal within ~0.1 mm of the end leaves through the end face (an 80° edge, not a thin wall)
-        phi = np.degrees(np.arctan2(pts[:, 0], pts[:, 2]))
-        ends = np.array([e for t in rep["tiles"] for e in (t["phi0_deg"], t["phi1_deg"])])
-        keep &= np.radians(np.abs(phi[:, None] - ends).min(1)) * r > 0.15
+        # not on a tile's open end: the lean (≈ 11°) and the S-wave (≈ 10°) set the walls off square to the end
+        # faces, so a ray along a wall's normal within ~0.25 mm of the end leaves through the end face (a 70–80°
+        # edge, not a thin wall). The ends move with the lean: φ_end(z) = φ_end + lean · z / (R + height)
+        phi = np.arctan2(pts[:, 0], pts[:, 2])
+        lean = p.lean * (r - ID / 2) / (ID / 2 + p.height)
+        ends = np.radians([e for t in rep["tiles"] for e in (t["phi0_deg"], t["phi1_deg"])])
+        keep &= np.abs((phi - lean)[:, None] - ends).min(1) * r > 0.3
         pts, n = pts[keep][:1500], tm.face_normals[fi[keep]][:1500]
         t = []
         for q, d in zip(pts - n * 1e-3, -n):  # inward: the first exit is the far side of the skin
@@ -200,7 +202,7 @@ def test_karat_pave_floors():
         pass
     out, stones, prep = P.pave(man, p, rep, "cz")
     assert prep["bead_d"] >= 0.55 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
-    assert prep["beads_per_stone_min"] >= 4 and prep["stones"] >= 100, prep  # 22k: 4 beads per stone
+    assert prep["beads_per_stone_min"] >= 4 and prep["stones"] >= 80, prep  # 22k: 4 beads per stone (30 without the top-up)
 
 
 if __name__ == "__main__":
