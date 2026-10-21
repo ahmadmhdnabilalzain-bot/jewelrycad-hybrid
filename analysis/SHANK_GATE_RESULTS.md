@@ -1,6 +1,6 @@
 # Shank building blocks on the launch gate: `shank.split` (#139) and `shank.resize` (#138)
 
-**Status: in progress (draft PR #265).** Every number here is measured on the gate's own CACHED Tripo meshes
+**Status: the shank blocks are done; the designs' remaining gate failures belong to other blocks (§5). PR #265.** Every number here is measured on the gate's own CACHED Tripo meshes
 (releases `bench-complex-v1`, `gate-meshes`, `tripo-cache`): 0 Tripo calls, 0 credits. Workflow
 `.github/workflows/shank-gate.yml` (probe runs 1-2 on Ubicloud standard-16; after ledger #56 on Namespace jc-16; every action pinned by SHA), probe
 `analysis/shank_gate/probe.py`.
@@ -66,6 +66,8 @@ in with (N4 is 3 bodies before and after, its jaws are left apart by `attach_par
 |---|---|---|---|---|---|
 | H2 | **pass** (as before) | 45 → **14** | 310+58 / 318+14 / **none** | **308+104 / 314+92 / 328+66** | ≤ 0.003 |
 | N2 | **pass** (as before) | 22 → **7** | 324+80 / 326+70 / **none** | 324+80 / 326+70 / none (needs #273, below) | ≤ 0.004 |
+| CB09 | escalated: design_match 2.70 (stone layout, details), castability FAIL (thickness, print: the lotus petals), weight 14.8 g | — (lost runner) → 311 | — | 300+140 at every size | ≤ 0.005 |
+| CB11 | escalated: design_match 2.70 (silhouette, proportions, details: the lattice dome) | — (lost runner) → 252 | — | 300+112 / 300+110 / 298+114 | ≤ 0.005 |
 
 - **H2.** Canonicalise now sees the head (330+62; before: none). The resize holds it rigid at every size, where
   before the whole ring, pavé cluster included, bent at US 12.
@@ -101,3 +103,34 @@ in with (N4 is 3 bodies before and after, its jaws are left apart by `attach_par
 4. **scrollband: a 0.86 mm thin spot under the relief valleys** (castability WARN `solid shank 0.862 < 1.0`). This is
    `fit_section`'s layered fit: the outer 'skin' keeps its relief while the core is compressed to the recommended T,
    measured to the relief's peaks. To be added to #271.
+
+5. **CB09 and CB11 still spend 250–310 s in the shank step** after the cache. The rest is outside the cached
+   measurement: `job.fit_section`'s two manifold volumes and `solid_ok`. Not profiled further, to respect the
+   ledger #56 cost guard.
+
+## 5. Where the 11 designs stand
+
+The gate files each failure under every block a design uses. These designs fail the gate for checks outside the
+shank:
+
+| design | blocking check (attempt 0 on this branch / main) | owner |
+|---|---|---|
+| CB01 | design_match 2.70/4 (stone layout, details) on the recorded Tripo-form judgment | pavé / stone seats (#124) |
+| CB04 | weight 47.9 g (accepted 3.3–32.1) | figure envelope (#274) |
+| CB08 | — **passes** | |
+| CB09 | design_match 2.70, castability FAIL (lotus petals), weight 14.8 g | CB09 lotus (#226 follow-up) |
+| N4 | design_match 2.70 on the Tripo form | bypass rebuild on the main path (#258, merged) |
+| H2 | — **passes** | |
+| H6 | — **passes** | |
+| CB11 | design_match 2.70 (silhouette, proportions) | lattice dome (builder-b) |
+| CB13 | design_match 3.50 (details of the carving) | signet / engraving |
+| scrollband | — **passes** (castability WARN 0.86 mm under the relief valleys: #271) | |
+| N2 | — **passes** | |
+
+On every one of them the shank meets this issue's bar:
+- the ID is within ±0.005 mm at US 5/7/9/12;
+- one solid (or the bodies the piece came with);
+- the split and the strands kept;
+- with this branch, the head held rigid at every size where `detect_sectors` can see it.
+
+The arm gauge is constant across sizes once #273 lands.
