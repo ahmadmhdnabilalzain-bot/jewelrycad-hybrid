@@ -235,11 +235,17 @@ def head_lotus(ai, frame, rd):
             raise ValueError(f'the flower did not fuse: {len(parts)} bodies, {dropped:.1f} mm³ apart')
         rep.pop('settings', None)  # Setting objects: the stones are in the counts and the 3DM, not the json
         rep['flower_to_ring'] = np.round(T, 5).tolist()
-        return seats.manifold_to_trimesh(parts[0]), rep, frep
+        # the pavé booleans can leave a zero-volume flap (a back-to-back triangle pair hanging on one edge), which
+        # castability reads as a closed shell nested in the solid and a sealed micro-cavity (run 39553096787,
+        # #223); simplify at 0.1 µm drops it and moves the volume by < 0.001 mm³, the genus not at all
+        body = parts[0].simplify(SLIVER_MM)
+        frep['simplified_mm3'] = round(parts[0].volume() - body.volume(), 5)
+        return seats.manifold_to_trimesh(body), rep, frep
 
     return Env(), build, rd['phases']
 
 
+SLIVER_MM = 1e-4  # simplify tolerance for the fused lotus (flaps from the pavé booleans)
 AI_REACH = 1.1  # the AI flower's petal tips reach past its 99th-percentile radius by up to ≈ 10 %
 
 
