@@ -127,13 +127,32 @@ def _main_stone_mm(s: dict, ref_mm: float | None) -> float:
     return best
 
 
+OPEN_TECHNIQUES = ("openwork", "lattice", "filigree", "lace")  # a technique that really pierces the metal
+
+
+def is_tile_dome(spec) -> bool:
+    """A pavé or tile dome (taxonomy `ring.cocktail.dome`: "a dome of pavé or tiles over the finger"; a1's tiles on a
+    liner): a dome piece whose head is a pavé dome or whose stones are pavé, with no piercing technique (an openwork
+    lattice dome such as CB11 is open metal and keeps the openwork term)."""
+    s = _spec_dict(spec)
+    if "dome" not in str(s["piece"].get("type") or "").split("."):
+        return False
+    if any(t.startswith(OPEN_TECHNIQUES) for t in s.get("techniques") or []):
+        return False
+    return (s.get("head") or {}).get("style") == "head.dome_pave" or any(
+        g.get("setting") == "pave" for g in s.get("stones") or [])
+
+
 def ring_features(spec, id_mm: float) -> np.ndarray:
     """Features of the ring model, order = RING_MODEL["features"]. log V = log(ID) + coef · the others: metal grows
     with the band length (∝ ID); the photo tells how wide and how open the build is. Head height, stone size and a
-    solid-mass flag were tried and did not lower the leave-one-out error on 21 rings (WEIGHT_VARIANTS.md)."""
+    solid-mass flag were tried and did not lower the leave-one-out error on 21 rings (WEIGHT_VARIANTS.md).
+    A pavé/tile dome's slits read as openwork, but they sit over a liner: the dome is a closed tile shell over the
+    finger (a1: 6.4 g, predicted 2.3 g with the openwork term, #238), so openwork does not count for it."""
     s = _spec_dict(spec)
     sh = s.get("shank") or {}
-    return np.array([1.0, math.log(id_mm), WIDTH.get(sh.get("width_class"), 1), 1.0 if s.get("openwork") else 0.0])
+    open_ = 1.0 if s.get("openwork") and not is_tile_dome(s) else 0.0
+    return np.array([1.0, math.log(id_mm), WIDTH.get(sh.get("width_class"), 1), open_])
 
 
 def fit_log_linear(X: np.ndarray, y: np.ndarray, ridge: float = 1.0, size_col: int | None = 1,
@@ -165,10 +184,14 @@ def loo_errors(X: np.ndarray, y: np.ndarray, ridge: float = 1.0, **kw) -> np.nda
 # Fitted by analysis/weight_variants/calibrate_estimate.py on the training pairs (recommended volumes measured
 # with engine/lighten.py on the designer STLs; inputs = blind photo readings + the designer's ring size).
 # `band` = the 10th–90th percentile of the leave-one-out log residuals: the quoted range.
+# `check_band` = the whole LOO residual range: what verify.check_weight accepts (`check_range`), so that no designer
+# ring fails the check on its own construction (as castability is calibrated: 0 of 47 designer files FAIL). With the
+# quoted band, 3 of the 22 designer rings (dragon, pavedome, sunflower) failed their own weight (#238).
 RING_MODEL = {
     "features": ["1", "log_id", "width", "openwork"],
-    "coef": [2.3399, 1.0, 0.5512, -0.6164],
-    "band": [-0.786, 0.89],  # LOO median |error| 35.6%, p90 144.7% (n = 22, incl. the mermaid)
+    "coef": [2.3615, 1.0, 0.5489, -0.7196],
+    "band": [-0.787, 0.545],  # LOO median |error| 32.8%, p90 72.4% (n = 22; was 35.6% / 144.7% before the dome rule)
+    "check_band": [-0.859, 1.229],
 }
 # Non-rings: too few training pairs for a regression. Pendants/earrings: V = k · H³ (H = largest dimension, mm);
 # line bracelets: V = c · L · (stone + 1.5)² (L = length); stations: fixed cast part (CONVENTIONS §5).
@@ -239,7 +262,9 @@ def estimate_volume(spec, size=None) -> dict:
         m = OTHER_MODEL.get(cat, OTHER_MODEL["pendant"])
         logv = math.log(m["k"] * L ** 3)
         band = m["band"]
-    return {"mm3": math.exp(logv), "lo": math.exp(logv + band[0]), "hi": math.exp(logv + band[1]), "size_mm": L}
+    chk = RING_MODEL["check_band"] if cat == "ring" else band  # non-rings: the quoted band is already the widest
+    return {"mm3": math.exp(logv), "lo": math.exp(logv + band[0]), "hi": math.exp(logv + band[1]), "size_mm": L,
+            "check_lo": math.exp(logv + chk[0]), "check_hi": math.exp(logv + chk[1])}
 
 
 def estimate(spec, size=None, karats=KARATS, colour: str | None = None) -> dict:
@@ -262,6 +287,20 @@ def estimate(spec, size=None, karats=KARATS, colour: str | None = None) -> dict:
                                "hi": round(g["hi"], 1)},
                   "saving_pct": round(100 * sv["mean"]), "saving_max_pct": round(100 * sv["max"])}
     return out
+
+
+def check_range(spec, size=None, karat: str = "18k", version: str = "recommended", colour: str | None = None) -> dict:
+    """The grams verify.check_weight accepts before its slack: the whole leave-one-out range of the designer rings
+    (`check_band`), wider than the quoted lo..hi. Returns {g, lo, hi, quoted_lo, quoted_hi}."""
+    s = _spec_dict(spec)
+    colour = colour or (s.get("metal") or {}).get("colour") or "yellow"
+    v = estimate_volume(s, size)
+    rho = density(karat, colour if colour in ("yellow", "white", "rose") else "yellow") / 1000
+    sv = SAVING[construction_class(s)][karat]
+    q = estimate(s, size, (karat,), colour)[karat][version]
+    lo = v["check_lo"] * rho * (1 - (sv["max"] if version == "lightest" else 0.0))
+    return {"g": q["g"], "lo": round(lo, 2), "hi": round(v["check_hi"] * rho, 2),
+            "quoted_lo": q["lo"], "quoted_hi": q["hi"]}
 
 
 def quote_text(est: dict, karats=None) -> str:

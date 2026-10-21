@@ -1,7 +1,7 @@
 {
  "file": null,
  "units": "scaled \u00d71",
- "input_faces": 776206,
+ "input_faces": 777570,
  "degenerate_faces": 63,
  "repair": {
   "shells_in": 297,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 18,
-  "seconds": 8.1
+  "seconds": 16.4
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -283,7 +283,7 @@
    "verdict": "warn",
    "reasons": [
     "2 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4021.3 mm2 excluded",
+    "open (zero-thickness) surfaces 4022.6 mm2 excluded",
     "661 debris triangles/fragments dropped"
    ],
    "extremes": {},
@@ -318,15 +318,15 @@
    "nested_shells": [],
    "open_surfaces": [
     {
-     "faces": 669708,
-     "area_mm2": 4021.26,
+     "faces": 671088,
+     "area_mm2": 4022.558,
      "boundary_edges": 9,
      "nonmanifold_edges": 289,
      "extent_mm": 24.256,
      "centre": [
-      -0.134,
+      -0.116,
       -8.454,
-      4.027
+      4.028
      ]
     },
     {
@@ -402,7 +402,7 @@
      ]
     }
    ],
-   "open_surface_area_mm2": 4021.29,
+   "open_surface_area_mm2": 4022.59,
    "debris_dropped": 661,
    "inverted_placeholders_removed": []
   },
@@ -447,5 +447,5 @@
  "extremes": {
   "flow.hot_feeders": 1
  },
- "seconds": 21.5
+ "seconds": 22.9
 }

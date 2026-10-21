@@ -18,7 +18,8 @@ Every check below must pass. A check that cannot run (a missing file, module or 
     ring_id         the finger hole of the DELIVERED STL, measured again (shank.measure_id), within ±0.05 mm of
                     the ordered ID. Non-ring pieces: n/a (passes with the reason).
     weight          the delivered grams (weight.exact) inside the range predicted from the photo
-                    (weight.estimate(spec, size)[karat][version] lo..hi, widened by WEIGHT_SLACK).
+                    (weight.check_range: the designer rings' whole leave-one-out range around the estimate, wider
+                    than the quoted lo..hi, so no designer ring fails it; widened by WEIGHT_SLACK).
     stone_seats     every stone row placed by the job matches what stone_policy.construction_rules allows for the
                     chosen stone type (holder not forbidden, cast-in-place decision identical, seats only on
                     supported cuts); a row whose seats were re-measured on the metal (complex_seats.measure: skin,
@@ -270,7 +271,8 @@ def check_ring_id(v: JobView, **_):
 
 
 def predicted_range(v: JobView) -> dict:
-    """weight.estimate(spec, size)[karat][version] from the job's photo reading."""
+    """weight.check_range(spec, size, karat, version) from the job's photo reading (#238); an older weight.py
+    without it: the quoted weight.estimate(spec, size)[karat][version]."""
     W = module('weight')
     if W is None:
         raise Unverifiable('engine/weight.py missing (PR #41)')
@@ -279,8 +281,10 @@ def predicted_range(v: JobView) -> dict:
         raise Unverifiable('no DesignSpec reading to predict the weight from')
     size = {'id_mm': v.order['target_id_mm']} if v.order.get('target_id_mm') else None
     colour = v.order.get('gold_colour')
-    est = W.estimate(spec, size, colour=colour)
-    return est[v.order['karat']][v.order.get('weight_version', 'recommended')]
+    ver = v.order.get('weight_version', 'recommended')
+    if hasattr(W, 'check_range'):
+        return W.check_range(spec, size, v.order['karat'], ver, colour)
+    return W.estimate(spec, size, colour=colour)[v.order['karat']][ver]
 
 
 def delivered_grams(v: JobView) -> float:

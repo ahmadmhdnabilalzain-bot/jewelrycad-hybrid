@@ -1,7 +1,7 @@
 {
  "file": null,
  "units": "scaled \u00d71",
- "input_faces": 751630,
+ "input_faces": 752994,
  "degenerate_faces": 74,
  "repair": {
   "shells_in": 294,
@@ -12,7 +12,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 10,
-  "seconds": 8.0
+  "seconds": 9.2
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -238,7 +238,7 @@
    "reasons": [
     "features below 0.20 mm (tips/rims below 0.15 print short)",
     "2 loose islands < 0.3 mm3",
-    "open (zero-thickness) surfaces 4021.3 mm2 excluded",
+    "open (zero-thickness) surfaces 4022.6 mm2 excluded",
     "667 debris triangles/fragments dropped",
     "2 sealed micro-cavities < 0.01 mm3"
    ],
@@ -319,15 +319,15 @@
    "nested_shells": [],
    "open_surfaces": [
     {
-     "faces": 669712,
-     "area_mm2": 4021.265,
+     "faces": 671092,
+     "area_mm2": 4022.564,
      "boundary_edges": 9,
      "nonmanifold_edges": 289,
      "extent_mm": 24.256,
      "centre": [
-      10.188,
+      10.206,
       -24.204,
-      14.907
+      14.908
      ]
     },
     {
@@ -415,7 +415,7 @@
      ]
     }
    ],
-   "open_surface_area_mm2": 4021.3,
+   "open_surface_area_mm2": 4022.6,
    "debris_dropped": 667,
    "inverted_placeholders_removed": []
   },
@@ -467,5 +467,5 @@
   "flow.hot_feeders": 1,
   "print.cavity_mm3": 0.0
  },
- "seconds": 19.7
+ "seconds": 14.5
 }
