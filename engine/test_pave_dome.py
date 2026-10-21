@@ -205,6 +205,27 @@ def test_karat_pave_floors():
     assert prep["beads_per_stone_min"] >= 4 and prep["stones"] >= 80, prep  # 22k: 4 beads per stone (30 without the top-up)
 
 
+def test_beads_stand_low_like_a1():
+    """#260: on 0.8 melee a1's Ø0.45 beads stand 0.31 over the polished crown; the flat-pavé 0.75 pin stood 0.64
+    over it and read spiky. The dome's beads stand girdle top + 0.39 × stone over the seat plane: about a1's 0.31
+    over the crown, above the stone's table (they still close over the girdle), and nowhere taller."""
+    import seats as S
+    p = P.params_for(ID)
+    man, rep = P.build(p)
+    out, stones, prep = P.pave(man, p, rep, sides=False)
+    d = p.stone_d
+    over_crown = prep["bead_height"] - S.girdle_top(d)
+    assert 0.27 <= over_crown <= 0.35, prep
+    table = d / 2 * (1 - S.GEM["table"]) * np.tan(np.radians(S.GEM["crown_deg"]))  # over the girdle top (the crown)
+    assert over_crown > table, (over_crown, table)  # the bead top clears the table: the stone is held
+    # measured on the metal: the paved crown stands at most a bead's protrusion over the bare tile's crown
+    top = lambda m: np.hypot(*np.asarray(m.to_mesh().vert_properties)[:, [0, 2]].T).max()
+    assert top(out) - top(man) <= over_crown + 0.02, (top(out), top(man))
+    # larger melee keeps the flat-pavé figure as its ceiling, and the bead pin accepts the low height
+    assert S.pave_bead_height(0.8) < S.pave_bead_height(1.0) < S.pave_bead_height(1.2) <= S.RULES["bead_height"]
+    assert S.pave_bead_height(2.0) == S.RULES["bead_height"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

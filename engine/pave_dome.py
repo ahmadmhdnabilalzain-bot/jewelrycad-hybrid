@@ -457,7 +457,8 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
          bead_d: float | None = None):
     """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
     (seats.py cutters and beads, the melee tessellation; the bead Ø at the karat's floor, `bead_d_for`). The
-    girdle top sits at the crown surface. Returns (metal, stones [(d, seat-plane frame)], report)."""
+    girdle top sits at the crown surface, and each bead stands `seats.pave_bead_height` over the seat plane (a1:
+    0.31 over the crown on 0.8 melee). Returns (metal, stones [(d, seat-plane frame)], report)."""
     S = _seats()
     d = p.stone_d
     karat = rep.get("karat", "18k")
@@ -467,7 +468,8 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     seat_drop = S.girdle_top(d)  # seat plane under the crown surface: the girdle top is flush
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
-    bead = S._cached("bead", bd, S.RULES["bead_height"], tess=S.MELEE_TESS)
+    bead_h = S.pave_bead_height(d)  # a1's low beads (#260), not the flat-pavé 0.75 pin
+    bead = S._cached("bead", bd, bead_h, tess=S.MELEE_TESS)
     seat_frames, bead_frames = pave_layout(p, rep, sides)
     seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
     cuts = [S.place(cutter, f) for f in seats]
@@ -482,6 +484,7 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     per = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
            if seat_frames and bead_frames else [])
     prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "bead_d": round(bd, 3),
+            "bead_height": round(bead_h, 3),
             "beads_per_stone_min": min(per) if per else 0, "stone_type": stone_type,
             "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
     return out, [(d, f) for f in seats], prep
