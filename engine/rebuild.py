@@ -87,10 +87,10 @@ BYPASS_W, BYPASS_T = 1.7, 1.2  # band width and thickness (thin fashion 1.0 x 1.
 # butterfly (H3 kind): (length, width, direction deg from the band's direction) of the upper and lower wings, the
 # body along the finger; outlined (pavé) wings on one side, plain on the other, as the reading says
 WINGS = ((7.2, 5.6, 40.0), (5.4, 4.3, -50.0))
-WING_RIBBON = 0.9  # plain wing ribbon, top width
-WING_TOP, WING_UNDER = 0.9, 0.6  # ribbon top over the band's top surface; how far under it the wall reaches
+WING_RIBBON = 0.75  # plain wing ribbon, top width
+WING_TOP, WING_UNDER = 0.8, 0.4  # ribbon top over the band's top surface; how far under it the wall reaches
 WING_ROLL = -12.0  # the butterfly turned on the band (the photo's view)
-WING_SEAT_INTO = 0.35  # how far a wing seat may cut into the band under it
+WING_SEAT_FLOOR = 0.35  # metal a wing seat leaves under it (CONVENTIONS §4 floors 0.25-0.40)
 WING_BODY_CLEAR = 1.3  # no stone this close to the body, where the four outlines meet
 
 
@@ -476,9 +476,10 @@ def butterfly_outline(R_top: float, d: float, n: int, stone_type: str = "diamond
         t3 = np.array([tangent[0] * math.cos(phi), tangent[1], -tangent[0] * math.sin(phi)])
         return S.frame_at(wrap((xy[0], xy[1], h)), nrm3, t3)
 
-    # the seats stop WING_SEAT_INTO the band where a ribbon lies over it (run 4: cut through the ribbon, they left
-    # 0.11 mm of band over the finger under H3's body); over the open, the hole is blind in the ribbon
-    cutter = S._cached("seat_cutter", d, ht + WING_SEAT_INTO, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
+    # blind seats, WING_SEAT_FLOOR over the ribbon's bottom (run 4: cut through the ribbon they left 0.11 mm of
+    # band over the finger under H3's body): a floating ribbon keeps that floor, the band under one is untouched
+    cutter = S._cached("seat_cutter", d, ht - hb - WING_SEAT_FLOOR, RULES["hole_ratio"], 0.5,
+                       RULES["cone_half_angle_deg"])
     bd = S.bead_diameter(d)
     bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
     off = RULES["bead_rail_offset"] * d
@@ -750,7 +751,10 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
         shape = cg.shape if cg.shape != "mixed" else "round"
         pd = float(_val((rec.stones[ci].get("setting") or {}).get("prong_d") or S.prong_diameter(W)))
         pav = S.pavilion_depth(shape, W) if shape != "round" else W / 2 * math.tan(math.radians(GEM["pavilion_deg"]))
-        girdle = max(head_top - GEM["girdle"] * W - _crown(W), foot_z + pav + CULET_CLEAR + 0.4)
+        # set low as the halo is (H6's photo: the princess sits just over the band, run 4's tall V cathedral read
+        # 'different' against the designer's geometry): the culet sunk into a pocket over the finger
+        low = max(R + CULET_TO_FINGER + pav, foot_z + 0.3)
+        girdle = min(max(head_top - GEM["girdle"] * W - _crown(W), low), low + HEAD_LIFT_MAX)
         head = claw_head(shape, L, W, girdle, foot_z, wt, pd, int(cg.prongs or 4), stone_type)
         sets.append(head)
         foot_half = max(L, W) / 2 + pd

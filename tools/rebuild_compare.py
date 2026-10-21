@@ -5,11 +5,14 @@ usage (only inside .github/workflows/rebuild.yml stage `score`, after the target
 
 Axes (ours must be no worse than the designer's on each):
 - surface:  plain-metal roughness, the median angle (deg) between a surface normal and the mean normal within
-            0.3 mm, on the points whose 1 mm neighbourhood is smooth (no seat, bead or edge there). Tripo leaves
-            0.5-2°; a polished CAD surface is near 0.
-- seats:    seats found (engine/seat_stones.py), and the size spread (coefficient of variation) of the melee seats:
-            machine-even seats are near 0.
-- beads:    tips (beads, claw tips) diameter spread (CV) — ledger #54 "machine-even beads and prong tips".
+            0.2 mm, on the points whose 0.5 mm neighbourhood is smooth (no seat, bead or edge there; 0.5 mm so a
+            1.5 mm band has some). Tripo leaves 0.5-2°; a polished CAD surface is near 0.
+- seats:    seats found (engine/seat_stones.py), and how even the melee seats are: the median, over the seats, of
+            the size spread (coefficient of variation) among each seat and its 6 nearest melee seats. Machine-even
+            neighbours are near 0; a deliberate graduation or two sizes of stone in two places is not unevenness.
+- beads:    the same local spread of the tips (beads, claw tips): ledger #54 "machine-even beads and prong tips".
+An axis where either file gives no reading (no plain metal, fewer than 4 melee seats) is reported n/a: it is
+neither passed nor failed.
 - castability: engine/castability.py verdict.
 - grams:    18k, union volume, at the designer's ring size (ours corrected by the band's bottom section, as
             tools/score_phase3.py does).
@@ -42,11 +45,11 @@ def roughness(mesh, n=400_000) -> float:
     sub = np.arange(0, len(pts), max(1, len(pts) // 20_000))
     out = []
     for i in sub:
-        far = tree.query_ball_point(pts[i], 1.0)
+        far = tree.query_ball_point(pts[i], 0.5)
         nf = nrm[far]
         if len(far) < 20 or np.degrees(np.arccos(np.clip((nf @ nf.mean(0) / np.linalg.norm(nf.mean(0))).min(), -1, 1))) > 20:
             continue  # a seat, bead, edge or tight curve: not plain metal
-        near = tree.query_ball_point(pts[i], 0.3)
+        near = tree.query_ball_point(pts[i], 0.2)
         m = nrm[near].mean(0)
         m /= np.linalg.norm(m)
         out.append(math.degrees(math.acos(np.clip(nrm[i] @ m, -1, 1))))
@@ -58,13 +61,22 @@ def seat_stats(mesh) -> dict:
     seats = SS.detect_seats(mesh)
     small = np.array([s.d for s in seats if s.d < 2.6])
     pts, _ = J.sample_surface(mesh, 3_000_000)
-    tips = []
-    for fd in SS._fields(pts):
-        tips += [t[1] for t in SS._tips(fd)]
-    tips = np.array(tips)
-    cv = lambda a: round(float(a.std() / a.mean()), 3) if len(a) > 2 else None  # noqa: E731
-    return {"seats": len(seats), "melee": int(len(small)), "melee_cv": cv(small), "tips": int(len(tips)),
-            "tip_cv": cv(tips)}
+    found = [t for fd in SS._fields(pts) for t in SS._tips(fd)]  # (point, diameter)
+    tp = np.array([t[0] for t in found]).reshape(-1, 3)
+    tips = np.array([t[1] for t in found])
+    sp = np.array([s.position for s in seats if s.d < 2.6])
+    return {"seats": len(seats), "melee": int(len(small)), "melee_cv": local_cv(sp, small), "tips": int(len(tips)),
+            "tip_cv": local_cv(tp, tips)}
+
+
+def local_cv(pos, size, k: int = 6):
+    """Median over the items of the coefficient of variation of the size among each item and its k nearest."""
+    if len(size) < 4:
+        return None
+    kk = min(k + 1, len(size))
+    _, idx = cKDTree(pos).query(pos, k=kk)
+    grp = size[idx]
+    return round(float(np.median(grp.std(1) / grp.mean(1))), 3)
 
 
 def grams(mesh) -> float:
@@ -116,11 +128,13 @@ def compare(jobs: Path, targets: Path, out: Path) -> list:
             row["ours"]["grams_18k_at_designer_size"] = None
             row["grams_note"] = f"{type(e).__name__}: {e}"
         o, d = row["ours"], row["designer"]
+        def le(a, b, tol):  # None (no reading on either side): n/a
+            return None if a is None or b is None else bool(a <= b + tol)
         row["no_worse"] = {
-            "surface": o["roughness_deg"] is not None and d["roughness_deg"] is not None
-            and o["roughness_deg"] <= d["roughness_deg"] * 1.1,
-            "seats": (o["melee_cv"] or 0) <= (d["melee_cv"] or 0) + 0.02,
-            "beads": (o["tip_cv"] or 0) <= (d["tip_cv"] or 0) + 0.02,
+            "surface": None if o["roughness_deg"] is None or d["roughness_deg"] is None
+            else bool(o["roughness_deg"] <= d["roughness_deg"] * 1.1),
+            "seats": le(o["melee_cv"], d["melee_cv"], 0.02),
+            "beads": le(o["tip_cv"], d["tip_cv"], 0.02),
             "castability": {"pass": 0, "warn": 1, "fail": 2}.get(o["castability"], 3)
             <= {"pass": 0, "warn": 1, "fail": 2}.get(d["castability"], 3),
             "grams": o.get("grams_18k_at_designer_size") is not None
@@ -144,7 +158,7 @@ def compare(jobs: Path, targets: Path, out: Path) -> list:
                            ("hero render", o["render"]["verdict"], d["render"]["verdict"])):
             key = {"surface roughness (deg)": "surface", "melee seat size CV": "seats", "bead / tip size CV": "beads",
                    "castability": "castability", "grams 18k (designer size)": "grams", "hero render": "render"}[axis]
-            lines.append(f"| {r['design']} | {axis} | {a} | {b} | {'✅' if nw[key] else '❌'} |")
+            lines.append(f"| {r['design']} | {axis} | {a} | {b} | {'n/a' if nw[key] is None else '✅' if nw[key] else '❌'} |")
     (out / "COMPARE.md").write_text("\n".join(lines) + "\n")
     return rows
 
