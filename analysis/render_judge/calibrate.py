@@ -9,7 +9,8 @@ Stages (python calibrate.py <stage> --data <dir> --out <dir>):
            → <out>/images/*.png, blinded and shuffled as R01..; key in <out>/key.json
   sheets   blinded review sheets, two images each, with the ordered metal and stones printed (what the
            production provider is told) → <out>/sheets/S01.jpg ...
-  exit     the exit set: the first 4 offered views of 5 complex gold designs → <out>/exit/E01.. + sheets
+  exit     the exit set: the first 4 offered views of 5 complex gold designs → <out>/exit/E01.. + sheets;
+           --round N (re-renders after renderer fixes, #162) → <out>/exitN/EN_01.., shuffled
   report   pre-checks + metric ranges + the recorded vision judgments (judgments.json, keyed R01../E01..)
            → results in judgments.json["results"] / ["exit"], tables printed in markdown
 The vision judgments were made by a Claude session looking at the sheets (ledger #35), blind to the key.
@@ -169,20 +170,31 @@ def stage_sheets(a):
     sheets(sorted(key), os.path.join(a.out, "images"), os.path.join(a.out, "sheets"), labels)
 
 
+def exit_names(rnd: int) -> tuple[str, str, str]:
+    """(image dir, key file, id prefix) of exit round `rnd`: round 1 is E01.. (#63), round N is EN_01.. (#162)."""
+    if rnd == 1:
+        return "exit", "exit_key.json", "E"
+    return f"exit{rnd}", f"exit{rnd}_key.json", f"E{rnd}_"
+
+
 def stage_exit(a):
-    out = ensure(os.path.join(a.out, "exit"))
-    key, n = {}, 0
-    for name, metal in EXIT.items():
-        for v in range(1, EXIT_VIEWS + 1):
-            n += 1
-            eid = f"E{n:02d}"
-            on_white(os.path.join(a.data, "gold", name, name, f"render_{v:02d}.png")).save(
-                os.path.join(out, f"{eid}.png"))
-            key[eid] = {"design": name, "view": f"render_{v:02d}.png", "metal": metal, "stones": False}
-    with open(os.path.join(a.out, "exit_key.json"), "w") as f:
+    """Round 1 in design order (#63). Later rounds (re-renders after renderer fixes, #162) are shuffled with a fixed
+    seed, so the review sheets do not give away which design or view an id is before it is judged."""
+    d, kf, pre = exit_names(a.round)
+    out = ensure(os.path.join(a.out, d))
+    items = [(name, metal, v) for name, metal in EXIT.items() for v in range(1, EXIT_VIEWS + 1)]
+    if a.round > 1:
+        random.Random(162 + a.round).shuffle(items)
+    gold = a.gold or "gold"
+    key = {}
+    for n, (name, metal, v) in enumerate(items, 1):
+        eid = f"{pre}{n:02d}"
+        on_white(os.path.join(a.data, gold, name, name, f"render_{v:02d}.png")).save(os.path.join(out, f"{eid}.png"))
+        key[eid] = {"design": name, "view": f"render_{v:02d}.png", "metal": metal, "stones": False}
+    with open(os.path.join(a.out, kf), "w") as f:
         json.dump(key, f, indent=1)
     labels = {k: f"{v['metal']}, stones: no" for k, v in key.items()}
-    sheets(sorted(key), out, os.path.join(a.out, "exit_sheets"), labels, prefix="X")
+    sheets(sorted(key), out, os.path.join(a.out, f"{d}_sheets"), labels, prefix="X" if a.round == 1 else f"X{a.round}_")
 
 
 def stage_report(a):
@@ -204,17 +216,26 @@ def stage_report(a):
                      "metrics": v.signals.get("metrics", {}).get("verdict"), "scores": vj.scores,
                      "reasons": v.reasons})
     data["results"] = rows
-    ex = []
-    with open(os.path.join(a.out, "exit_key.json")) as f:
-        ekey = json.load(f)
     import render as RD  # metal-aware ranges, as render_job uses them
-    for eid, k in sorted(ekey.items()):
-        p = os.path.join(a.out, "exit", f"{eid}.png")
-        vj = rec.judge_render(None, key=eid)
-        v = R.judge_render(p, vj, ranges=RD.judge_ranges(RD.metal_key("gold_yellow", k["metal"][:2]))[0])
-        ex.append({"id": eid, **k, "verdict": v.verdict, "scores": vj.scores, "reasons": v.reasons,
-                   "precheck": v.signals["precheck"]["failures"]})
-    data["exit"] = ex
+    rounds = {}
+    for rnd in range(1, 100):
+        d, kf, _ = exit_names(rnd)
+        if not os.path.exists(os.path.join(a.out, kf)):
+            continue
+        with open(os.path.join(a.out, kf)) as f:
+            ekey = json.load(f)
+        if not all(eid in rec.data for eid in ekey):
+            print(f"exit round {rnd}: judgments not recorded yet")
+            continue
+        ex = []
+        for eid, k in sorted(ekey.items(), key=lambda kv: (list(EXIT).index(kv[1]["design"]), kv[1]["view"])):
+            p = os.path.join(a.out, d, f"{eid}.png")
+            vj = rec.judge_render(None, key=eid)
+            v = R.judge_render(p, vj, ranges=RD.judge_ranges(RD.metal_key("gold_yellow", k["metal"][:2]))[0])
+            ex.append({"id": eid, **k, "verdict": v.verdict, "scores": vj.scores, "reasons": v.reasons,
+                       "precheck": v.signals["precheck"]["failures"]})
+        rounds[rnd] = ex
+        data["exit" if rnd == 1 else f"exit{rnd}"] = ex
     with open(JUDGMENTS, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
     pos = [r for r in rows if r["set"] == "positive"]
@@ -231,12 +252,13 @@ def stage_report(a):
     for x in ("clip_high", "bg_noise", "object_noise"):
         print(f"precheck {x}: positives max {max(r['pc_values'].get(x, 0) for r in pos):.4f}; noise negatives min "
               f"{min(r['pc_values'].get(x, 0) for r in neg if r['kind'] == 'noise'):.4f}")
-    print("\nexit:")
-    for d in EXIT:
-        vs = [r for r in ex if r["design"] == d]
-        dv = R.design_render_verdict([R.RenderVerdict(r["verdict"], [], {}) for r in vs])
-        print(f"| {d} | {EXIT[d]} | {' '.join(r['verdict'][0] for r in vs)} | {dv} |")
-    for r in rows + ex:
+    for rnd, ex in rounds.items():
+        print(f"\nexit round {rnd}:")
+        for d in EXIT:
+            vs = [r for r in ex if r["design"] == d]
+            dv = R.design_render_verdict([R.RenderVerdict(r["verdict"], [], {}) for r in vs])
+            print(f"| {d} | {EXIT[d]} | {' '.join(r['verdict'][0] for r in vs)} | {dv} |")
+    for r in rows + [r for ex in rounds.values() for r in ex]:
         if r["verdict"] != (R.CATALOGUE if r.get("set") == "positive" or "design" in r else R.REJECT):
             print(r["id"], r.get("set", r.get("design")), r["verdict"], r["reasons"][:4], r["precheck"])
 
@@ -246,5 +268,7 @@ if __name__ == "__main__":
     ap.add_argument("stage", choices=["make", "sheets", "exit", "report"])
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--round", type=int, default=1, help="exit round (1: #63; 2+: re-renders, #162)")
+    ap.add_argument("--gold", default=None, help="exit: renders folder under --data (default gold)")
     a = ap.parse_args()
     {"make": stage_make, "sheets": stage_sheets, "exit": stage_exit, "report": stage_report}[a.stage](a)

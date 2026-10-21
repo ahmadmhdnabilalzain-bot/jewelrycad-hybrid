@@ -63,6 +63,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 KARATS = (18, 21, 22, 14)
 WEIGHT_VERSIONS = ('recommended', 'lightest')
 NOMINAL_MM = 22.0       # a Tripo GLB is unitless (~1 across): scaled to this before repair, then to the ordered ID
+SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it the bore was missed
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 
@@ -335,8 +336,8 @@ def step_canonicalise(mesh, target_id, spec=None):
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
     Two exceptions (issue #70), from the DesignSpec shank:
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
-      the reference ring size as far as the figures' relief allows, so a figure keeps one real size across ring
-      sizes; step_shank's resize_shank then brings the bore to the order;
+      the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
+      real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
     - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
@@ -355,7 +356,12 @@ def step_canonicalise(mesh, target_id, spec=None):
                 rep.update(rigid_sectors=sectors)
             except ValueError:
                 pass
-    k = goal / rep['id_mm']
+    k = goal / rep['id_mm'] if rep['id_mm'] > 0 else float('inf')
+    if not SCALE_RANGE[0] <= k <= SCALE_RANGE[1]:
+        # a missed bore (CB08: the repaired solid closed it, a 0.018 mm rough hole) would scale the ring x962 to
+        # 20 m, and every later step ran the gate runner out of memory for an hour per attempt: fail fast instead
+        raise ValueError(f"no finger hole found ({rep['source']}: a {rep['id_mm']} mm bore would need a x{k:.3g} "
+                         f'scale to {goal:.2f} mm; accepted x{SCALE_RANGE[0]}-{SCALE_RANGE[1]})')
     out.apply_scale(k)
     rep.update(scale=round(k, 5), id_after_scale_mm=round(rep['id_mm'] * k, 4),
                extents_mm=np.round(out.extents, 3).tolist())

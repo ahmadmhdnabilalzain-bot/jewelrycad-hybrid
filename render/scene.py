@@ -108,7 +108,8 @@ def setup_world(w: dict):
     nt, N, L = _nodes(world)
     out = N.new("ShaderNodeOutputWorld")
     white = N.new("ShaderNodeBackground")
-    white.inputs["Color"].default_value = (1, 1, 1, 1)
+    tint = tuple(w.get("tint", (1.0, 1.0, 1.0)))
+    white.inputs["Color"].default_value = (*tint, 1)
     white.inputs["Strength"].default_value = w["white"]
     mapping = None
     if w.get("hdri"):
@@ -120,15 +121,23 @@ def setup_world(w: dict):
         L.new(mapping.outputs["Vector"], tex.inputs["Vector"])
         env = N.new("ShaderNodeBackground")
         env.inputs["Strength"].default_value = w["strength"]
+        col = tex.outputs["Color"]
+        if w.get("tint"):
+            # warm studio (#162): polished yellow gold mirrors the grey studio as olive in its mid-tones
+            mul = N.new("ShaderNodeVectorMath")
+            mul.operation = "MULTIPLY"
+            mul.inputs[1].default_value = tint
+            L.new(col, mul.inputs[0])
+            col = mul.outputs["Vector"]
         if w.get("clamp"):
             # cap the bare bulbs in the HDRI: they only make pinpoint blow-outs and fireflies on polished metal
             cl = N.new("ShaderNodeVectorMath")
             cl.operation = "MINIMUM"
             cl.inputs[1].default_value = (w["clamp"],) * 3
-            L.new(tex.outputs["Color"], cl.inputs[0])
+            L.new(col, cl.inputs[0])
             L.new(cl.outputs["Vector"], env.inputs["Color"])
         else:
-            L.new(tex.outputs["Color"], env.inputs["Color"])
+            L.new(col, env.inputs["Color"])
         add = N.new("ShaderNodeAddShader")
         L.new(env.outputs["Background"], add.inputs[0])
         L.new(white.outputs["Background"], add.inputs[1])
@@ -195,8 +204,10 @@ def dump_linear(exr: str, npy: str):
     Path(exr).unlink()
 
 
-def add_card(name: str, level: float):
-    """A dark flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level`."""
+def add_card(name: str, level: float, soft=(0.0, 0.0)):
+    """A flag: a 2x2 plane only reflection and refraction rays can see, with radiance `level` (dark flags and the
+    bright camera card). `soft` (per local axis, a fraction of the half-size) fades the card out towards its
+    edges, so a tessellated polished surface mirrors a soft band instead of a jagged hard edge (#162)."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
     ob = bpy.data.objects.new(name, me)
@@ -208,7 +219,39 @@ def add_card(name: str, level: float):
     em = N.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (1, 1, 1, 1)
     em.inputs["Strength"].default_value = level
-    L.new(em.outputs["Emission"], out.inputs["Surface"])
+    if max(soft) > 0:
+        # opacity = fx * fy, each falling from 1 to 0 over the outer `soft` of its half-axis (smoothstep)
+        coord = N.new("ShaderNodeTexCoord")
+        sep = N.new("ShaderNodeSeparateXYZ")
+        L.new(coord.outputs["Object"], sep.inputs["Vector"])
+        fac = None
+        for axis, sf in zip(("X", "Y"), soft):
+            ab = N.new("ShaderNodeMath")
+            ab.operation = "ABSOLUTE"
+            L.new(sep.outputs[axis], ab.inputs[0])
+            mr = N.new("ShaderNodeMapRange")
+            mr.interpolation_type = "SMOOTHSTEP"
+            mr.inputs["From Min"].default_value = 1.0 - max(sf, 1e-3)
+            mr.inputs["From Max"].default_value = 1.0
+            mr.inputs["To Min"].default_value = 1.0
+            mr.inputs["To Max"].default_value = 0.0
+            L.new(ab.outputs["Value"], mr.inputs["Value"])
+            if fac is None:
+                fac = mr.outputs["Result"]
+            else:
+                mul = N.new("ShaderNodeMath")
+                mul.operation = "MULTIPLY"
+                L.new(fac, mul.inputs[0])
+                L.new(mr.outputs["Result"], mul.inputs[1])
+                fac = mul.outputs["Value"]
+        mix = N.new("ShaderNodeMixShader")
+        tr = N.new("ShaderNodeBsdfTransparent")
+        L.new(fac, mix.inputs["Fac"])
+        L.new(tr.outputs["BSDF"], mix.inputs[1])
+        L.new(em.outputs["Emission"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    else:
+        L.new(em.outputs["Emission"], out.inputs["Surface"])
     me.materials.append(mat)
     ob.visible_camera = False
     ob.visible_shadow = False
@@ -278,7 +321,7 @@ def main():
             ob = lights.get(lj["name"])
             if lj.get("card"):
                 if ob is None:
-                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0))
+                    ob = lights[lj["name"]] = add_card(lj["name"], lj.get("level", 0.0), lj.get("soft", (0.0, 0.0)))
                 ob.matrix_world = (Matrix.Translation(Vector(lj["location"])) @ Matrix(lj["rotation"]).to_4x4()
                                    @ Matrix.Diagonal((lj["size"][0] / 2, lj["size"][1] / 2, 1, 1)))
                 continue
