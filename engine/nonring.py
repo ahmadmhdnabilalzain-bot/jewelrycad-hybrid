@@ -1,0 +1,386 @@
+"""Non-ring jobs (issue #208, launch gate blocker #1): the cast part of a pendant, necklace, earring or bracelet out
+of a whole-photo Tripo mesh, at real size, in the findings frame, ready for the Phase 4 builders.
+
+Tripo models the whole photo, not the cast part (gate meshes H4, H5, H7, CB10, CB16-CB18, CB21-CB23, glbr0031,
+neck10010): both earrings of a pair, the ear wires, the necklace chain, the full bracelet loop. Chains, ear wires,
+posts and clasps are bought (CONVENTIONS §1, cast_vs_bought), so the job keeps only the cast part:
+
+    1 analysis grid   repair.repair of the whole scene at a coarse pitch (scene / CELLS), voxelised and filled
+    2 the cast part   earrings: one earring of the pair (the largest body; a morphological opening separates two
+                      that touch) and, when the photo reads a bought ear wire, the wire stripped off; necklaces and
+                      pendants with a bought chain in the photo: the chain stripped (the smallest opening after which
+                      the largest thick body no longer spans the scene); bracelets: the whole loop, the chain
+                      stripped for station bracelets
+    3 real size       pendants / earrings: the part's largest dimension = the class size of engine/weight.py
+                      (pendant 25, earring 25, necklace 30 mm: the same size the weight check predicts from);
+                      bracelets: the loop's mean centreline = the ordered length (bangles and cuffs: the inner
+                      perimeter = bracelet.oval_for_wrist's), the one size the photo shows
+    4 frame           findings.py frame: hanging +Y (Tripo's up), face XY, front +Z (the thinner horizontal axis);
+                      bracelets: the loop's axis → Y (bracelet.bangle's frame: the arm axis)
+
+The raw triangles inside the part's box are then scaled and repaired at full resolution by the job (a part is
+never repaired at the scene's coarse pitch), and trimmed to `hull`: the part's voxels dilated past the opening, so
+the chain stub left in the box goes and the part's own fine detail stays.
+
+Tennis and line bracelets are standard parts (ledger #52): bracelet.line_bracelet builds them from the photo's
+stone, one identical link repeated to the ordered length, never from the AI loop.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+from scipy import ndimage as ndi
+
+CELLS = 250                 # analysis grid: the scene's largest extent in voxels
+STRIP_SPAN = 0.5            # a chain is gone once the largest thick body spans < half the scene
+PAIR_RATIO = 0.4            # a second body ≥ 0.4 × the largest is the other earring of the pair
+WIRE_SHRINK = 0.85          # an ear wire is gone once the earring's height drops ≥ 15 % ...
+WIRE_KEEP = 0.6             # ... while ≥ 60 % of its voxels stay (the wire is thin, the drop is not)
+MAX_OPEN = 12               # largest opening radius tried (voxels)
+KEEP_FRAC = 0.05            # bodies below 5 % of the largest are debris
+BOX_MARGIN = 2              # voxels around the part's box when the raw triangles are cropped
+CLASS_SIZE_MM = {'pendant': 25.0, 'earring': 25.0, 'necklace': 30.0}  # engine/weight.py OTHER_MODEL default_size_mm
+BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post', 'finding.hoop')
+LINE_TYPES = ('bracelet.tennis', 'bracelet.line')
+
+
+def category_of(spec) -> str:
+    """'necklace' readings with a pendant type are pendants on a bought chain (H5)."""
+    return spec.piece.category if spec is not None else 'pendant'
+
+
+def finding_types(spec) -> set:
+    return {f.type for f in (getattr(spec, 'findings', None) or [])}
+
+
+def has_chain(spec) -> bool:
+    return any(t.startswith('chain.') for t in finding_types(spec))
+
+
+def is_line_bracelet(spec) -> bool:
+    return spec is not None and spec.piece.category == 'bracelet' and spec.piece.type.startswith(LINE_TYPES)
+
+
+def is_bangle(spec) -> bool:
+    return spec is not None and any(k in spec.piece.type for k in ('bangle', 'cuff'))
+
+
+# ---------------------------------------------------------------- the analysis grid
+
+@dataclass
+class Grid:
+    occ: np.ndarray        # bool (i, j, k), filled
+    origin: np.ndarray     # centre of voxel (0, 0, 0) in mesh units
+    pitch: float
+    report: dict = field(default_factory=dict)
+
+    def points(self, mask) -> np.ndarray:
+        return np.argwhere(mask) * self.pitch + self.origin
+
+    def box(self, mask, margin=BOX_MARGIN):
+        idx = np.argwhere(mask)
+        lo = (idx.min(0) - margin - 0.5) * self.pitch + self.origin
+        hi = (idx.max(0) + margin + 0.5) * self.pitch + self.origin
+        return lo, hi
+
+
+def analysis_grid(mesh: trimesh.Trimesh, cells: int = CELLS, repaired=None) -> Grid:
+    """The scene closed (repair.repair at pitch = extent / cells), voxelised and filled. `repaired` skips the
+    repair (tests, or a mesh that is already a closed solid)."""
+    pitch = float(mesh.extents.max()) / cells
+    rep = {'pitch': round(pitch, 5), 'cells': cells}
+    if repaired is None:
+        import repair as R
+        repaired, rr = R.repair(mesh, floor=True, pitch=pitch)
+        rep['repair'] = {k: rr.get(k) for k in ('watertight', 'shells_out', 'path')}
+    vg = repaired.voxelized(pitch).fill()
+    occ = np.asarray(vg.matrix, bool).copy()
+    origin = np.asarray(vg.indices_to_points(np.zeros((1, 3), int)))[0]
+    rep['voxels'] = int(occ.sum())
+    return Grid(occ, origin, pitch, rep)
+
+
+# ---------------------------------------------------------------- the cast part on the grid
+
+def _largest(mask):
+    lab, n = ndi.label(mask)
+    if n == 0:
+        return np.zeros_like(mask), [], lab
+    sizes = ndi.sum(mask, lab, range(1, n + 1))
+    order = np.argsort(sizes)[::-1]
+    return lab == order[0] + 1, [int(sizes[i]) for i in order], lab
+
+
+def _span(mask) -> np.ndarray:
+    idx = np.argwhere(mask)
+    return (idx.max(0) - idx.min(0) + 1).astype(float) if len(idx) else np.zeros(3)
+
+
+def _restore(core, occ, k):
+    """The core grown back by the opening radius (+1), inside the original solid."""
+    return (ndi.distance_transform_edt(~core) <= k + 1.5) & occ
+
+
+def strip_thin(occ, max_span=STRIP_SPAN, kmax=MAX_OPEN):
+    """Strip a chain: the smallest opening radius k after which the largest thick body spans less than
+    `max_span` of the scene; that body grown back. Returns (mask, report); the mask is `occ` when nothing thin
+    spans the scene."""
+    edt = ndi.distance_transform_edt(occ)
+    full = _span(occ).max()
+    for k in range(1, kmax + 1):
+        core, sizes, _ = _largest(edt > k)
+        if not sizes:
+            break
+        span = _span(core).max() / full
+        if span < max_span:
+            out = _restore(core, occ, k)
+            return out, {'stripped': True, 'open_vox': k, 'span_frac': round(float(span), 3),
+                         'kept_frac': round(float(out.sum() / occ.sum()), 3)}
+    return occ, {'stripped': False, 'note': f'no thin structure spans the scene (opening up to {kmax} voxels)'}
+
+
+def one_of_pair(occ, kmax=4):
+    """One earring of the pair Tripo modelled: the largest body when a second body is ≥ PAIR_RATIO of it (at the
+    smallest opening that separates them). Returns (mask, report); `occ` when no pair is found."""
+    edt = ndi.distance_transform_edt(occ) if kmax else None
+    for k in range(0, kmax + 1):
+        core, sizes, _ = _largest(occ if k == 0 else edt > k)
+        if len(sizes) >= 2 and sizes[1] >= PAIR_RATIO * sizes[0]:
+            out = core if k == 0 else _restore(core, occ, k) & ~_restore(_second(occ if k == 0 else edt > k), occ, k)
+            out, _, _ = _largest(out)
+            return out, {'pair': True, 'open_vox': k, 'ratio': round(sizes[1] / sizes[0], 3)}
+    return occ, {'pair': False}
+
+
+def _second(mask):
+    _, sizes, lab = _largest(mask)
+    lab_sizes = ndi.sum(mask, lab, range(1, lab.max() + 1))
+    return lab == np.argsort(lab_sizes)[::-1][1] + 1
+
+
+def strip_wire(occ, up=1, kmax=6):
+    """Strip a bought ear wire (hook, lever-back, post) from one earring: the smallest opening that lowers the
+    earring's height (axis `up`) by ≥ 1 − WIRE_SHRINK while keeping ≥ WIRE_KEEP of its voxels."""
+    edt = ndi.distance_transform_edt(occ)
+    h0, n0 = _span(occ)[up], occ.sum()
+    for k in range(1, kmax + 1):
+        core, sizes, _ = _largest(edt > k)
+        if not sizes:
+            break
+        out = _restore(core, occ, k)
+        if _span(out)[up] <= WIRE_SHRINK * h0 and out.sum() >= WIRE_KEEP * n0:
+            return out, {'stripped': True, 'open_vox': k, 'height_frac': round(float(_span(out)[up] / h0), 3),
+                         'kept_frac': round(float(out.sum() / n0), 3)}
+    return occ, {'stripped': False}
+
+
+# ---------------------------------------------------------------- size and frame
+
+def loop_axis(points) -> np.ndarray:
+    """The bracelet loop's axis: the direction of least spread (PCA)."""
+    c = points - points.mean(0)
+    w, v = np.linalg.eigh(c.T @ c)
+    return v[:, 0]
+
+
+def loop_radii(points, axis, bins=72) -> dict:
+    """Inner, centreline and outer radius of a loop around `axis`, as medians over angular bins (bins with no
+    metal, a cuff's gap, are skipped)."""
+    a = axis / np.linalg.norm(axis)
+    u = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    w = np.cross(a, u)
+    q = np.c_[points @ u, points @ w]
+    c = (q.max(0) + q.min(0)) / 2
+    d = q - c
+    r, th = np.hypot(d[:, 0], d[:, 1]), np.arctan2(d[:, 1], d[:, 0])
+    b = np.floor((th + np.pi) / (2 * np.pi) * bins).astype(int) % bins
+    rin, rout = [], []
+    for i in range(bins):
+        ri = r[b == i]
+        if len(ri):
+            rin.append(ri.min())
+            rout.append(ri.max())
+    n = len(rout)
+    rin, rout = float(np.median(rin)), float(np.median(rout))
+    return {'inner': rin, 'outer': rout, 'mid': (rin + rout) / 2, 'bins_with_metal': n, 'bins': bins}
+
+
+def bracelet_target(spec, rec=None) -> tuple[str, float]:
+    """(which loop perimeter, mm) the photo's loop is scaled to."""
+    import bracelet as B
+    if is_bangle(spec):
+        a, b = B.oval_for_wrist()
+        return 'inner', B.ellipse_perimeter(a / 2, b / 2)
+    length = None
+    if rec is not None and 'length' in getattr(rec, 'construction', {}):
+        length = float(rec.construction['length'].value)
+    return 'mid', length or 179.0  # recommend.bracelet_params: wrist 160 + 19 mm comfort
+
+
+def rotation_to(a, b) -> np.ndarray:
+    """4x4 rotation taking unit vector a onto b."""
+    a, b = np.asarray(a, float) / np.linalg.norm(a), np.asarray(b, float) / np.linalg.norm(b)
+    return trimesh.geometry.align_vectors(a, b)
+
+
+def face_frame(points) -> np.ndarray:
+    """findings.py frame for a hanging piece: Tripo's +Y stays up; of X and Z, the thinner horizontal spread
+    becomes Z (the face normal)."""
+    ext = np.ptp(points, axis=0)
+    return np.eye(4) if ext[2] <= ext[0] else trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0])
+
+
+# ---------------------------------------------------------------- the job step
+
+@dataclass
+class CastPart:
+    mesh: trimesh.Trimesh          # raw triangles of the part's box, scaled and in the findings frame (unrepaired)
+    hull: m3d.Manifold | None      # the part's voxels, dilated past the opening, same frame; None = keep all
+    transform: np.ndarray          # 4x4 scene → part frame (scale included)
+    report: dict
+
+
+def crop(mesh, lo, hi):
+    c = mesh.triangles_center
+    keep = np.all((c >= lo) & (c <= hi), axis=1)
+    return mesh.submesh([np.where(keep)[0]], append=True)
+
+
+def mask_manifold(grid: Grid, mask) -> m3d.Manifold:
+    """The voxel mask as a closed solid (marching cubes of the padded mask), in mesh units."""
+    from skimage.measure import marching_cubes
+    pad = np.pad(mask.astype(np.float32), 1)
+    v, f, _, _ = marching_cubes(pad, level=0.5)
+    v = (v - 1) * grid.pitch + grid.origin
+    man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(v, np.float32), tri_verts=np.asarray(f[:, ::-1], np.uint32)))
+    if man.status() != m3d.Error.NoError or man.volume() <= 0:
+        man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(v, np.float32), tri_verts=np.asarray(f, np.uint32)))
+    return man
+
+
+def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -> CastPart:
+    """The cast part of a non-ring piece out of the whole-photo AI mesh (see the module docstring)."""
+    cat = category_of(spec)
+    grid = grid or analysis_grid(mesh)
+    rep = {'category': cat, 'type': spec.piece.type if spec is not None else None, 'grid': grid.report}
+    mask = grid.occ
+    if cat == 'earring':
+        mask, rep['pair'] = one_of_pair(mask)
+        if finding_types(spec) & set(BOUGHT_WIRE):
+            mask, rep['ear_wire'] = strip_wire(mask)
+    elif has_chain(spec):
+        mask, rep['chain'] = strip_thin(mask)
+    if not mask.any():
+        raise ValueError(f'no cast part left in the {cat} mesh')
+    pts = grid.points(mask)
+    if cat == 'bracelet':
+        axis = loop_axis(grid.points(grid.occ))
+        radii = loop_radii(grid.points(grid.occ), axis)
+        which, target = bracelet_target(spec, rec)
+        scale = target / (2 * math.pi * radii[which])
+        R = rotation_to(axis, [0, 1.0, 0])
+        rep['size'] = {'policy': f'loop {which} perimeter = {target:.1f} mm', 'radii_units': {
+            k: round(v, 4) if isinstance(v, float) else v for k, v in radii.items()}}
+    else:
+        R = face_frame(pts)
+        ext = np.ptp((pts @ R[:3, :3].T), axis=0) + grid.pitch
+        target = CLASS_SIZE_MM.get(cat, CLASS_SIZE_MM['pendant'])
+        scale = target / float(ext.max())
+        rep['size'] = {'policy': f'largest dimension = {target} mm (the {cat} class size, engine/weight.py)'}
+    T = trimesh.transformations.scale_matrix(scale) @ R
+    lo, hi = grid.box(mask)
+    part = crop(mesh, lo, hi) if mask is not grid.occ else mesh.copy()
+    part.apply_transform(T)
+    hull = None
+    if mask is not grid.occ:
+        grown = ndi.binary_dilation(mask, iterations=2) & grid.occ
+        hull = mask_manifold(grid, grown).transform(T[:3, :].tolist())
+    rep['size'] |= {'scale_mm_per_unit': round(float(scale), 4),
+                    'extents_mm': np.round(np.ptp(pts @ T[:3, :3].T, axis=0), 2).tolist()}
+    rep['kept_voxels_frac'] = round(float(mask.sum() / grid.occ.sum()), 3)
+    return CastPart(part, hull, T, rep)
+
+
+def trim(mesh: trimesh.Trimesh, hull: m3d.Manifold | None, keep_frac=KEEP_FRAC):
+    """The repaired part inside its hull; bodies below keep_frac of the largest dropped."""
+    import seats as S
+    man = S.trimesh_to_manifold(mesh)
+    if hull is not None:
+        man = man ^ hull
+    parts = sorted(man.decompose(), key=lambda p: -p.volume())
+    if not parts or parts[0].volume() <= 0:
+        raise ValueError('the cast part is empty after trimming to its hull')
+    kept = [p for p in parts if p.volume() >= keep_frac * parts[0].volume()]
+    out = kept[0]
+    for p in kept[1:]:
+        out = out + p
+    return out, {'bodies_in': len(parts), 'bodies_kept': len(kept), 'volume_mm3': round(out.volume(), 2)}
+
+
+# ---------------------------------------------------------------- findings (the builders)
+
+def earring_finding(spec) -> str:
+    t = finding_types(spec)
+    if 'finding.french_hook' in t:
+        return 'french_hook'
+    if 'finding.lever_back' in t:
+        return 'lever_back'
+    if t & {'post', 'finding.post', 'finding.omega'} or (spec is not None and 'stud' in spec.piece.type):
+        return 'post'
+    return 'drop_eye'
+
+
+def pendant_bail(spec) -> str:
+    t = finding_types(spec)
+    if 'bail.v_rabbit_ear' in t:
+        return 'rabbit_ear'
+    if 'bail.hidden' in t:
+        return 'hidden'
+    if any(x.startswith('bail.') for x in t):
+        return 'none'  # the AI modelled the piece's own bail
+    return 'drop_eye'
+
+
+def build(man: m3d.Manifold, spec, karat: int, rec=None):
+    """The category builder on the trimmed cast part → (metal manifold, bought list, report)."""
+    import bracelet as B
+    import earring as E
+    import pendant as P
+    cat = category_of(spec)
+    if cat == 'earring':
+        e = E.make_earring(man, finding=earring_finding(spec), karat=karat)
+        metal = e.left + e.right
+        return metal, e.bought, {'builder': 'earring.make_earring', **e.dims, 'notes': e.notes}
+    if cat in ('pendant', 'necklace'):
+        chain_mm = P.CHAIN_DEFAULT_MM if cat == 'pendant' else 457.2
+        p = P.make_pendant(man, bail=pendant_bail(spec), chain_length=chain_mm, karat=karat)
+        return p.metal, p.bought, {'builder': 'pendant.make_pendant', **p.dims, 'notes': p.notes}
+    if cat == 'bracelet':
+        bought = []
+        t = finding_types(spec)
+        if has_chain(spec):
+            bb = man.bounding_box()
+            length = bracelet_target(spec, rec)[1]
+            bought.append(B.station_chain(float(max(bb[3] - bb[0], bb[5] - bb[2])), length))
+        if 'clasp.lobster' in t:
+            bought.append({'item': 'lobster clasp', 'spec': '10.25 mm', 'qty': 1})
+        return man, bought, {'builder': 'AI loop at the ordered size', 'bodies': len(man.decompose())}
+    raise ValueError(f'no builder for category {cat!r}')
+
+
+def line_bracelet(spec, rec, karat: int):
+    """Tennis / line bracelet from the photo's main stone, rebuilt as standard links (bracelet.line_bracelet)."""
+    import bracelet as B
+    st = spec.main_stone()
+    shape = st.shape if st is not None and st.shape in ('princess', 'round', 'emerald', 'oval', 'cushion',
+                                                         'asscher', 'radiant') else 'princess'
+    d = float((st.size_mm_est if st is not None else None) or 5.0)
+    length = bracelet_target(spec, rec)[1]
+    lb = B.line_bracelet(length, stone_mm=d, shape=shape, karat=karat)
+    return lb.metal(), [], {'builder': 'bracelet.line_bracelet', 'links': lb.n_links, 'length_mm': lb.length_mm,
+                                'ordered_mm': lb.ordered_mm, 'stone': [shape, d], 'notes': lb.notes}
