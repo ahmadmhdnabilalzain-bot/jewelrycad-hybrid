@@ -212,15 +212,24 @@ frame, on +Y through the origin, at the ordered ID.
 
 **Run 11** re-runs CB08, plus CB14, mermaid and H2, to confirm their `watertight` passes hold with the new sealing.
 
-## 12. Gate run 11 never ran: the `launch-gate` release was full
+## 12. Gate run 11 never ran: the `launch-gate` release was full; gate run 12
 
 Run 11 ([39579892430](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39579892430)) failed
-in `plan` with `HTTP 422: file_count limited to 1000 assets per release`. `launch-gate` held exactly 1000 assets, so
-every later gate run, main's full runs included, would fail the same way.
+in `plan` with `HTTP 422: file_count limited to 1000 assets per release`: `launch-gate` held exactly 1000 assets.
+This branch first sent each run's files to the first `launch-gate[-N]` release with room (run 12's per-run files are
+on `launch-gate-2`). Main fixed the same cap independently in #249 (each run's files on its own release
+`launch-gate-run-<run id>`), and the main merge keeps main's version; this branch adds only the partial-run
+`only:` logic on top.
 
-**Fix.** `launch-gate.yml` now picks a release for each run's own files: the first of `launch-gate`, `launch-gate-2`,
-… whose asset count plus the run's need (3 per A/B design, 2 per part C design, 8 more) stays ≤ 1000, creating the
-next one when needed. The gate's fixed-name report (`launch_gate.json`, `LAUNCH_GATE_REPORT.md`, `part_c.json`,
-`PART_C_REPORT.md`) stays on `launch-gate`, replaced in place (delete, then upload). `phase0 score-c` finds the run's
-`c-plan` on whichever release holds it. No existing asset was removed. The pick loop was checked in bash against a
-stubbed `gh` (full `launch-gate` → creates and uses `launch-gate-2`). Run 12 repeats run 11's designs.
+**Gate run 12** ([39591385376](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39591385376),
+`bb0ed46`, cached meshes, 0 credits):
+
+| Design | Result |
+|---|---|
+| CB08 | **pass** (1 attempt): the finger hole, `ring_id`, `watertight`, weight, castability and `design_match` all pass |
+| CB14 | **pass** (1 attempt), with the sealing kept out of the finger hole |
+| H2 | **pass** (1 attempt) |
+| mermaid | still running at the time of writing; its earlier runs left `design_match` only (not #209) |
+
+The `self-checks` timeout went from 45 to 75 min: the suite passed in 43 min on this branch, then ran past 45 and
+was cancelled in `test_surface_pave` with every earlier test green.

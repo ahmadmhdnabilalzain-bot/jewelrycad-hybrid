@@ -1,7 +1,6 @@
 recorded
-only: CB08 CB14 mermaid H2
-# run 12 (#209, partial): run 11 again; run 11 = 39579892430 failed in plan (launch-gate held 1000 assets),
-# so per-run files now go to the first launch-gate[-N] release with room.
+# run 12 = 39591385376 (#209, partial: CB08 CB14 mermaid H2): CB08, CB14, H2 pass; the only: line is removed,
+# so the next RUN change is a full run. Per-run files: launch-gate-run-<run id> (#249).
 # run 11 (#209, partial): CB08 with the sealing kept out of the finger hole; CB14, mermaid, H2 re-checked (watertight).
 # run 10 = 39570209650: CB08 delivered for the first time; only ring_id failed (16.449 against 17.320).
 # run 10 (#209, partial): CB08 after the hidden-shank completion in step_canonicalise (Tripo made only the face).
