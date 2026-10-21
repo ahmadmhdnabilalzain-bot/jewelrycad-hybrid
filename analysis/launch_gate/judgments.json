@@ -712,6 +712,25 @@
    ],
    "judge": "claude-session (builder-b, CB11 job with regions=['envelope'], engine 96f0ebd, #146)",
    "rubric_version": 3
+  },
+  "N4+bypass": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the bypass region (#245, engine/bypass.py): one continuous polished wire at the ordered ID whose two ends pass each other over the top, each arm running diagonally across the top to a single centred band at the sides, as in the photo; each end carries a round stone between two ridged jaws gripping its girdle, the two heads side by side and offset along the finger. The Tripo form's broken shank and melted jaws are gone. Short of perfect: the jaw heads read a little squarer and heavier than the photo's slimmer jaws, and the arms run straighter into the heads.",
+   "failure_modes": [
+    "jaw heads slightly heavier than the photo"
+   ],
+   "judge": "claude-session (builder-d, renders of engine/bypass.py at US 7, #245)"
   }
  }
 }

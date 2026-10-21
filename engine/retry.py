@@ -357,6 +357,7 @@ LADDER = (
 
 REGION_TARGETS = {'pave_dome': ('weight', 'castability', 'stone_seats', 'design_match'),
                   'channel_band': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
+                  'bypass': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
                   'surface_pave': ('stone_seats', 'design_match', 'castability'),
                   'envelope': ('design_match', 'castability'),
                   'lattice': ('design_match', 'castability', 'weight'),

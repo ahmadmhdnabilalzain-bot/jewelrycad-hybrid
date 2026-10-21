@@ -59,12 +59,30 @@ READINGS = {
     # ≈ 0.12 × the flower's diameter (2.3 of 19 mm) in six claws (as the bench reading), ringed by FIVE bezel-set melee (≈ 1.3) at the
     # bases of the back petals, i.e. between the upper petals; pavé between the bezels. The flower leans off
     # the band toward a leaf: its frame is fitted on the AI mesh (petals.fit_flower), not centred.
+    # CB09 re-read (issue #223, builder-b, 2026-10-21, on the 1376 px bench-complex-v1 input photo, pixel-measured):
+    # - flower: the five upper petal tips at 414, 423, 416, 420 px from the centre stone (back petals ≈ 398), so
+    #   a tip radius of ≈ 418 px; the centre stone's girdle spans 97 px (both axes). Centre Ø / flower Ø = 0.116,
+    #   at the build's tip radius, not a fixed 2.3 mm: the flower's size is swept, the stone follows it.
+    # - bezel melee: 54–55 px stones, 0.066 of the flower's Ø, their centres ≈ 115 px out (0.275 R).
+    # - pavé (the upper petal pointing up, zoomed 2×): TWO staggered stones across at the widest, not three; the
+    #   field there is ≈ 150 px across inside the rim, and the stones grade from 65–67 px mid-petal (0.45 × the
+    #   field's width) to 52–57 px toward the tip and 45–55 px at the base: 1.0–1.4 mm at the build's scale. The
+    #   ladder (0.8, 1.0, 1.2) with petals.GRADE's 0.46 × the field's local width reproduces that grading.
+    # - leaves (item 3): TWO leaves (lower left, right), each paved on both halves of a polished midrib from the
+    #   stalk to the tip; leaf stones 35–45 px (0.75–0.95 mm at 0.021 mm/px), smaller than the petals', about
+    #   40 per leaf in view: leaf_mm 0.8, with surface_pave's smaller fill.
+    #   The AI mesh has both: one outside the flower's cut on the head side (7.7 × 4.0 mm up-facing, ≈ 8 × 4.2
+    #   in the photo; with its stalk the patch reads 9.9 × 6.9) and one beside the band along the finger (6.4 × 4.1).
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
-             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8,
-             'centre_mm': 2.3, 'n_prongs': 6, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
-             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3]},
+             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
+             'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',
+             # phase and scale scored by judge.silhouette_refine (#223). Local probe on the cached mesh, refined IoU:
+             # phase 0-63 at 9° steps peaks at 9 (0.843; 18 → 0.817, 54 → 0.799), 4.5-13.5 is a 9-12 plateau
+             # (0.840-0.845); at phase 9, scale 0.9 → 0.797, 1.0 → 0.843, 1.1 → 0.854, 1.2 → 0.827 (phase 10.5)
+             'bezel_sink': 1.0, 'phases': [6.0, 7.5, 9.0, 10.5, 12.0], 'scales': [1.0, 1.05, 1.1, 1.15],
+             'sweep_iou': 'refined', 'leaf_mm': 0.8, 'n_leaves': 2},
 }
 
 
@@ -83,7 +101,7 @@ def canonical(mesh):
 def overhang(ring, env, band_half, grow=0.5, below=2.5, n=400_000):
     """Leftover AI head (spurs, skirt corners): surface samples more than `grow` mm outside the new cap,
     above y0 − `below`, outside the shank bands (|z| > band half-width). 0 means the head is all rebuilt."""
-    v = np.asarray(ring.sample(n))
+    v = np.asarray(ring.sample(n, seed=0))
     ell = (v[:, 0] / (env.a + grow)) ** 2 + ((v[:, 1] - env.y0) / (env.h + grow)) ** 2 + (v[:, 2] / (env.c + grow)) ** 2
     hit = (v[:, 1] > env.y0 - below) & (ell > 1.0) & (np.abs(v[:, 2] - env.z0) > band_half)
     return {'samples': int(hit.sum()), 'area_mm2': round(float(hit.mean() * ring.area), 2)}
@@ -140,8 +158,10 @@ def head_petals(ai, frame, rd):
 def lotus_rings(R, rd, phase):
     """The reading's rings for a tip radius R; phase turns the whole flower (the reading's phases are relative)."""
     import recommend as RC
-    centre = RC.snap_stone('round', rd['centre_mm'])['width']
-    bezel = RC.snap_stone('round', rd['bezel_mm'])['width']
+    # sizes from the photo's ratios to the flower's diameter at this tip radius (#223); centre_mm / bezel_mm
+    # (absolute) are the older reading's form
+    centre = RC.snap_stone('round', rd['centre_frac_D'] * 2 * R if 'centre_frac_D' in rd else rd['centre_mm'])['width']
+    bezel = RC.snap_stone('round', rd['bezel_frac_D'] * 2 * R if 'bezel_frac_D' in rd else rd['bezel_mm'])['width']
     lay = P.centre_layout(centre, bezel, rd['n_prongs'])
     hub_r = lay['hub_r']
     r0 = 0.6 * hub_r
@@ -160,7 +180,7 @@ def head_lotus(ai, frame, rd):
     cylinder cut from the AI, so the leaves and the shank stay. The sweep turns the flower (phase, scored
     by the photo silhouette); the pavé per blade and the centre are added to the chosen build only."""
     r_out = frame['band_outer_mm']
-    pts = np.asarray(ai.sample(400_000, return_index=False))
+    pts = np.asarray(ai.sample(400_000, return_index=False, seed=0))
     fit = P.fit_flower(pts, r_out)
     T = P.flower_frame(fit)
     R = fit['R']
@@ -186,7 +206,8 @@ def head_lotus(ai, frame, rd):
         if stones:
             ko_phase = rd['rings'][0 if rd['bezel_on'] == 'lower' else 1]['phase_deg'] + phase
             sts, rows = P.pave_blades(seats.manifold_to_trimesh(man), rings, lay['hub_r'],
-                                      RC_snap(rd['pave_mm']), keep_out=P.centre_keep_out(lay, rd['n_bezels'], ko_phase))
+                                      RC_snap(rd['pave_mm']), keep_out=P.centre_keep_out(lay, rd['n_bezels'], ko_phase),
+                                      ladder=rd.get('pave_ladder'))
             top = np.eye(4)
             top[2, 3] = rep['hub_top']
             cs, crep = P.centre_settings(top, centre, bezel, rd['n_bezels'], ko_phase, rd['n_prongs'],
@@ -212,6 +233,8 @@ def head_lotus(ai, frame, rd):
         if rd['band_under']:
             cut = cut - m3d.Manifold.cylinder(60, r_out + 0.05, r_out + 0.05, 192).translate([0, 0, -30])
         body = seats.trimesh_to_manifold(ai) - cut
+        if stones and rd.get('leaf_mm'):
+            body, rep['leaves'] = pave_leaves(body, T, rc, r_out, rd)
         fused = body + placed
         parts = sorted(fused.decompose(), key=lambda p: -p.volume())
         dropped = float(sum(p.volume() for p in parts[1:]))
@@ -221,13 +244,64 @@ def head_lotus(ai, frame, rd):
                 'band_half_width_mm': 0.0}
         if dropped > 0.25 * fused.volume():
             raise ValueError(f'the flower did not fuse: {len(parts)} bodies, {dropped:.1f} mm³ apart')
+        if 'leaves' in rep:
+            rep['stones'] += rep['leaves']['stones']
         rep.pop('settings', None)  # Setting objects: the stones are in the counts and the 3DM, not the json
         rep['flower_to_ring'] = np.round(T, 5).tolist()
-        return seats.manifold_to_trimesh(parts[0]), rep, frep
+        # the pavé booleans can leave a zero-volume flap (a back-to-back triangle pair hanging on one edge), which
+        # castability reads as a closed shell nested in the solid and a sealed micro-cavity (run 39553096787,
+        # #223); simplify at 0.1 µm drops it and moves the volume by < 0.001 mm³, the genus not at all
+        body = parts[0].simplify(SLIVER_MM)
+        frep['simplified_mm3'] = round(parts[0].volume() - body.volume(), 5)
+        return seats.manifold_to_trimesh(body), rep, frep
 
     return Env(), build, rd['phases']
 
 
+def pave_leaves(body, T, rc, r_out, rd):
+    """Item 3 of #223: the AI leaves' melted bumps rebuilt as cut pavé (petals.leaf_fields / pave_leaves). A leaf
+    is up-facing (the flower's axis) surface outside the band and outside the flower's cut cylinder. The band is
+    a slab of its own width along the finger (measured under the finger), not an endless cylinder: CB09's second
+    leaf hangs beside the band along the finger and was left out by the cylinder (run 39561964016)."""
+    o, R3 = T[:3, 3], T[:3, :3]
+    tm = seats.manifold_to_trimesh(body)
+    q = np.asarray(tm.sample(200_000, seed=0))
+    low = (q[:, 1] < -3) & (np.hypot(q[:, 0], q[:, 1]) < r_out + 0.3)
+    zlo, zhi = np.percentile(q[low, 2], [0.5, 99.5])
+
+    def keep(p):
+        loc = (p - o) @ R3
+        off_flower = (np.hypot(loc[:, 0], loc[:, 1]) > rc + 0.3) | (loc[:, 2] < -1.3)
+        band = (np.hypot(p[:, 0], p[:, 1]) < r_out + 0.3) & (p[:, 2] > zlo - 0.3) & (p[:, 2] < zhi + 0.3)
+        return off_flower & ~band
+
+    leaves = P.leaf_fields(tm, keep, T[:3, 2])
+    sts, rows = P.pave_leaves(tm, leaves[:rd.get('n_leaves', 2)], T[:3, 2], RC_snap(rd['leaf_mm']))
+    man, chips = SP.apply(body, sts)
+    # each leaf's seat centres, for the pit count along the leaf's own facing (run(): pave_seats); dropped from the json
+    seat_xyz = [np.array([f[:3, 3] for f in st.meta['seat_frames']]) for st in sts]
+    return man, {'found': len(leaves), 'rows': rows, 'stones': sum(r['stones'] for r in rows), 'chips': chips,
+                 'seat_xyz': seat_xyz}
+
+
+LEAF_PIT_REACH = 1.0  # mm from a leaf seat's centre: its whole pit (cone rim 0.37 × D, the beads) and no more
+
+
+def leaf_facing(xyz, up, min_spread=0.05):
+    """Facing of a paved leaf: the normal of the best plane through its seat centres, turned to `up` (the
+    flower's axis); `up` itself when the seats run in one row (second spread < min_spread × the first)."""
+    x = np.asarray(xyz, float)
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    if len(x) < 4:
+        return up
+    _, sv, vt = np.linalg.svd(x - x.mean(0), full_matrices=False)
+    if sv[1] < min_spread * sv[0]:
+        return up
+    n = vt[2]
+    return n if n @ up >= 0 else -n
+
+
+SLIVER_MM = 1e-4  # simplify tolerance for the fused lotus (flaps from the pavé booleans)
 AI_REACH = 1.1  # the AI flower's petal tips reach past its 99th-percentile radius by up to ≈ 10 %
 
 
@@ -249,11 +323,20 @@ def run(cid, data, out):
     res['before'].update(shape(seats.trimesh_to_manifold(ai)))
     builds = {}
 
+    # the sweeps score the bank's IoU, or for a reading with 'sweep_iou': 'refined' judge.silhouette_refine's: CB09's
+    # photo pose is ≈ 14° from the bank's nearest, where the bank picked the flower's phase 18° and the refined search
+    # 9° (0.817 vs 0.843, #223)
+    refined = rd.get('sweep_iou') == 'refined'
+
+    def sweep_iou(info):
+        return info['silhouette_refined']['iou'] if refined else info['silhouette']['iou']
+
     def score(v):
         builds[v] = build(v)
-        info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}', frame=RING)
-        print(f'{cid} sweep {v:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
-        return info['silhouette']['iou']
+        info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}', frame=RING,
+                             refine=refined)
+        print(f'{cid} sweep {v:g}: silhouette IoU {sweep_iou(info):.4f}', flush=True)
+        return sweep_iou(info)
 
     v, rows = E.choose_height(score, sweep)
     res['sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in rows]
@@ -266,9 +349,10 @@ def run(cid, data, out):
         def score_scale(x):
             if x not in scaled:
                 scaled[x] = build(v, scale=x)
-            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}', frame=RING)
-            print(f'{cid} scale {x:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
-            return info['silhouette']['iou']
+            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}', frame=RING,
+                                 refine=refined)
+            print(f'{cid} scale {x:g}: silhouette IoU {sweep_iou(info):.4f}', flush=True)
+            return sweep_iou(info)
 
         x, srows = E.choose_height(score_scale, rd['scales'])
         res['scale_sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in srows]
@@ -294,17 +378,41 @@ def run(cid, data, out):
     if 'envelope' in res['head']:  # a cap head: how much AI head is left outside it
         res['overhang'] = overhang(ring, E.CapEnvelope(**res['head']['envelope']), res['fuse']['band_half_width_mm'])
     compare_sheet(ai, ring, out / f'{cid}_regen_compare.jpg', cid)
-    info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)', frame=RING)
+    info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)', frame=RING,
+                         refine=True)
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
+    # the bank's 20° pose steps jitter ±0.01 on sub-0.1 mm changes; the refined pose search is stable to them (#223)
+    res['silhouette_refined'] = info['silhouette_refined']
     import judge as J  # the pavé seat floor (#188): seat pits measured vs the bench reading's seat-set stones
-    seat = J.pave_seat_layout(J.sample_surface(ring, J.SEAT_POINTS, 0)[0])
+    spts = J.sample_surface(ring, J.SEAT_POINTS, 0)[0]
+    seat = J.pave_seat_layout(spts)
     bench = json.loads((ROOT / 'analysis' / 'bench_complex' / 'readings.json').read_text())['readings']
     stones = bench.get(cid, {}).get('design_spec', {}).get('stones', [])
     fm = J.compare_pave_seats(seat, stones) if stones else None
     res['pave_seats'] = {'measured': seat.get('count'), 'field': seat.get('field'),
                          'verdict': None if fm is None else fm.verdict, 'notes': None if fm is None else fm.notes}
-    res['silhouette_iou_ai'] = round(float(B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)', frame=RING)
-                                           ['silhouette']['iou']), 3)
+    leaf_xyz = [x for x in res['head'].get('leaves', {}).pop('seat_xyz', []) if len(x)]
+    if leaf_xyz:
+        # the leaves' seats face the flower's way, not the ring's radius, so the ring field sees them obliquely
+        # (76 of 122 cut, run 39564148814): each leaf is counted along that facing on the samples within
+        # LEAF_PIT_REACH of its seats, and the ring field on the rest, so no seat counts twice (#223)
+        from scipy.spatial import cKDTree
+        up = np.asarray(res['head']['flower_to_ring'])[:3, 2]
+        near = [np.isfinite(cKDTree(x).query(spts, distance_upper_bound=LEAF_PIT_REACH)[0]) for x in leaf_xyz]
+        rest = J.pave_seat_layout(spts[~np.any(near, axis=0)])
+        # each leaf along its own facing: the normal of its seat centres' best plane (the leaves tilt 30-60° off
+        # the flower's axis, which read 17-22 pits for 61 cut seats, run 39585914189); a leaf whose seats run
+        # in one row has no plane, so it keeps the flower's axis
+        per_leaf = [J.pave_seat_count_along(spts[m], leaf_facing(x, up)) for m, x in zip(near, leaf_xyz)]
+        total = {'applicable': True, 'count': rest['count'] + sum(per_leaf), 'field': f"{rest['field']}+leaves"}
+        fm2 = J.compare_pave_seats(total, stones) if stones else None
+        res['pave_seats'].update(with_leaves={'measured': total['count'], 'rest': rest['count'],
+                                              'rest_field': rest['field'], 'leaves': per_leaf,
+                                              'verdict': None if fm2 is None else fm2.verdict,
+                                              'notes': None if fm2 is None else fm2.notes})
+    ai_info = B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)', frame=RING, refine=True)
+    res['silhouette_iou_ai'] = round(float(ai_info['silhouette']['iou']), 3)
+    res['silhouette_refined_ai'] = ai_info['silhouette_refined']
     res['seconds'] = round(time.time() - t0, 1)
     return res
 
