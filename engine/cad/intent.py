@@ -466,9 +466,10 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
 
 def _surface(kind: str, S=None) -> dict:
     g = dict(grammar()["surfaces"].get(kind, {}))
-    if kind == "shank" and S is not None:
-        g["edge_radius"] = float(S["edge_round"])
-        g["family"] = S["family"].value
+    if isinstance(g.get("edge_radius"), dict):  # per shank family: this piece's family, else the classic one
+        fam = S["family"].value if S is not None else "classic"
+        g["edge_radius"] = float(S["edge_round"]) if S is not None else g["edge_radius"].get(fam, 0.15)
+        g["family"] = fam
     return g
 
 

@@ -43,7 +43,7 @@ LINK_DOT = 0.97          # neighbouring flat samples join one patch when their n
 PATCH_FILL = (0.55, 1.35)  # patch area / its fitted ellipse: a stone outline is a filled oval
 CREASE_CORE = 0.05        # stone cores: crease depth under 5 % of the stone width
 CREASE_EDGE = 0.12        # a stone grows out to creases this deep (x stone width)
-STEP_UP_MAX = 0.1         # a stone's surroundings fall away: at most 10 % of its rim may be higher
+STEP_UP_MAX = 0.1         # a stone is a bump: at most 10 % of its border may climb 0.05 stone above its core
 TABLE_RADIAL = 0.6       # a melted table's normal vs the outward radial direction (cos): cluster stones tilt, flanks fail
 SIZE_TOL_LOG = 0.45      # stone size vs the reading: score exp(-(ln ratio / tol)^2)
 SCALE_RANGE = (0.5, 2.5)  # consensus scale of the sketch's stones vs the reading's
@@ -498,10 +498,20 @@ def relief_stones(pts, nrm, prof: Profile, head: Head, exp: list[dict]) -> list[
         for p in measure.regionprops(grown):
             sel = top & (lab_at == p.label)
             reg = grown == p.label
-            ring = ndimage.binary_dilation(reg, iterations=3) & ~reg & valid
-            higher = float((surf[ring] > surf[reg].mean()).mean()) if ring.any() else 0.0
-            if higher > STEP_UP_MAX:  # metal steps UP from it: a ledge beside a stone, not a stone
-                _why(f"relief region {p.label}: {higher:.0%} of its rim is higher")
+            # a stone is a bump: its border never climbs above its core (a ledge beside a stone climbs the
+            # stone's wall on one side)
+            core = ndimage.binary_erosion(reg, iterations=max(1, int(0.12 * min(p.bbox[2] - p.bbox[0], p.bbox[3] - p.bbox[1]))))
+            bnd = reg & ~ndimage.binary_erosion(reg, iterations=2)
+            higher = 0.0
+            if core.any() and bnd.any():  # against the region's own tilt: a stone on a dome's slope is still a bump
+                rr, cc = np.nonzero(reg)
+                A = np.c_[rr, cc, np.ones(len(rr))]
+                pl = np.linalg.lstsq(A, surf[rr, cc], rcond=None)[0]
+                res = np.zeros_like(surf)
+                res[rr, cc] = surf[rr, cc] - A @ pl
+                higher = float((res[bnd] > res[core].mean() + 0.05 * w).mean())
+            if higher > STEP_UP_MAX:
+                _why(f"relief region {p.label}: {higher:.0%} of its border climbs above its core")
                 continue
             if p.solidity < 0.8 or sel.sum() < 30:
                 _why(f"relief region {p.label}: solidity {p.solidity:.2f}, {sel.sum()} samples")
