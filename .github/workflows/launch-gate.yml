@@ -79,7 +79,7 @@ jobs:
           case "$v" in recorded|anthropic) ;; *) echo "::error::unknown vision $v"; exit 1;; esac
           parts="$IN_PARTS"
           if [ -z "$parts" ]; then  # a push: the trigger files this push changed decide
-            changed=$(jq -r '[.commits[]? | (.added + .modified)[]] | unique[]' "$GITHUB_EVENT_PATH")
+            changed=$(jq -r '[.commits[]? | ((.added // []) + (.modified // []))[]] | unique[]' "$GITHUB_EVENT_PATH")
             parts=""
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN' && parts="ab"
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN_C' && parts="${parts}c"
