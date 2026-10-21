@@ -18,6 +18,9 @@ the upper ring turned half a petal. Each rule is measured back:
    prongs by CENTRE['prong_clear'].
 8. fit_flower recovers a tilted, off-centre flower's axis, base and tip radius from surface samples with
    a band and a leaf in them.
+9. Graded pavé (issue #223): the size field never grows from a blade's widest point toward either end, every
+   stone is a ladder size (calibrated melee), the largest sit mid-blade and the smallest toward the ends, each
+   stone is no larger than the field asks at its centre, and the girdles keep the pavé gap across sizes.
 """
 
 import sys
@@ -168,7 +171,39 @@ def main():
     Tf = P.flower_frame(fit)
     assert abs(Tf[:3, 2] @ Tf[:3, 0]) < 1e-9 and abs(np.linalg.det(Tf[:3, :3]) - 1) < 1e-9
 
-    print("test_petals OK", {"pave_stones": [r["stones"] for r in rows], "fields": n_field,
+    # 9. graded pavé on one blade of the lotus ring: the size field, then the stones it lays
+    lad = [0.8, 1.0, 1.2]
+    fn = P.graded_size(one[0], 0, lad)
+    M0 = P.blade_matrix(one[0], 0)
+    xs = np.linspace(0, one[0].length, 200)
+    sz = fn(np.c_[xs, np.zeros_like(xs), np.zeros_like(xs), np.ones_like(xs)] @ M0.T[:, :3])
+    imax = int(np.argmax(sz))
+    assert (np.diff(sz[:imax + 1]) >= 0).all() and (np.diff(sz[imax:]) <= 0).all(), sz
+    assert sz.max() == 1.2 and sz.min() == 0.8, (sz.min(), sz.max())
+    try:
+        P.graded_size(one[0], 0, [0.85, 1.0])
+        raise AssertionError("an uncalibrated ladder size was accepted")
+    except ValueError:
+        pass
+    reg = sp.SurfaceRegion(seats.manifold_to_trimesh(oman), P.field_predicate(one, 0, 0, hub2, lad[0], ko),
+                           spacing=0.06, smooth=0.8, outward=M0[:3, 2])
+    gst = sp.surface_pave(reg, lad[-1], skin=one[0].skin, seat_depth=0.0, clearance=P.FIELD["clearance"],
+                          seed_dir=M0[:3, 0], margin=lad[-1] / 2 + P.FIELD["edge_add"], bead_d=P.FIELD["bead_d"],
+                          size_at=fn)
+    gs = np.asarray(gst.meta["sizes"])
+    go = np.array([f[:3, 3] for f in gst.meta["seat_frames"]])
+    gx = P._local(M0, go)[:, 0]
+    assert len(gs) >= 5 and set(gs.tolist()) <= set(lad) and len(set(gs.tolist())) >= 2, gs
+    assert all(np.isclose(seats.MELEE_MM, d).any() for d in gs)
+    assert (gs <= fn(go) + 1e-9).all(), (gs, fn(go))
+    mid = gx[gs == gs.max()].mean()
+    assert abs(mid - xs[sz == sz.max()].mean()) < 1.0, (mid, gx, gs)  # the largest sit mid-blade
+    assert gs[np.argmax(gx)] == gs.min(), (gx, gs)  # the tip stone is the smallest
+    gd = np.linalg.norm(go[:, None] - go[None], axis=2) + np.eye(len(go)) * 9
+    assert (gd >= (gs[:, None] + gs[None]) / 2 + 0.05 - 0.02).all(), gd
+    assert min(gst.meta["beads_per_stone"]) >= 2, gst.meta["beads_per_stone"]
+
+    print("test_petals OK", {"graded_sizes": {f"{d:g}": int((gs == d).sum()) for d in sorted(set(gs.tolist()))},"pave_stones": [r["stones"] for r in rows], "fields": n_field,
                              "fit_axis_err_deg": round(ang, 2), "fit_R": round(fit["R"], 2), "tip": round(tip, 2),"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
                              "volume_mm3": rep["volume_mm3"], "genus": rep["genus"],
                              "blade_mm3": round(blade.volume(), 2), "field_mm2": round(float(area), 2)})

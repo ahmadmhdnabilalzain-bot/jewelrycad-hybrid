@@ -59,11 +59,20 @@ READINGS = {
     # ≈ 0.12 × the flower's diameter (2.3 of 19 mm) in six claws (as the bench reading), ringed by FIVE bezel-set melee (≈ 1.3) at the
     # bases of the back petals, i.e. between the upper petals; pavé between the bezels. The flower leans off
     # the band toward a leaf: its frame is fitted on the AI mesh (petals.fit_flower), not centred.
+    # CB09 re-read (issue #223, builder-b, 2026-10-21, on the 1376 px bench-complex-v1 input photo, pixel-measured):
+    # - flower: the five upper petal tips at 414, 423, 416, 420 px from the centre stone (back petals ≈ 398), so
+    #   a tip radius of ≈ 418 px; the centre stone's girdle spans 97 px (both axes). Centre Ø / flower Ø = 0.116,
+    #   at the build's tip radius, not a fixed 2.3 mm: the flower's size is swept, the stone follows it.
+    # - bezel melee: 54–55 px stones, 0.066 of the flower's Ø, their centres ≈ 115 px out (0.275 R).
+    # - pavé (the upper petal pointing up, zoomed 2×): TWO staggered stones across at the widest, not three; the
+    #   field there is ≈ 150 px across inside the rim, and the stones grade from 65–67 px mid-petal (0.45 × the
+    #   field's width) to 52–57 px toward the tip and 45–55 px at the base: 1.0–1.4 mm at the build's scale. The
+    #   ladder (0.8, 1.0, 1.2) with petals.GRADE's 0.46 × the field's local width reproduces that grading.
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
-             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8,
-             'centre_mm': 2.3, 'n_prongs': 6, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
+             'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
+             'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',
              'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3]},
 }
 
@@ -140,8 +149,10 @@ def head_petals(ai, frame, rd):
 def lotus_rings(R, rd, phase):
     """The reading's rings for a tip radius R; phase turns the whole flower (the reading's phases are relative)."""
     import recommend as RC
-    centre = RC.snap_stone('round', rd['centre_mm'])['width']
-    bezel = RC.snap_stone('round', rd['bezel_mm'])['width']
+    # sizes from the photo's ratios to the flower's diameter at this tip radius (#223); centre_mm / bezel_mm
+    # (absolute) are the older reading's form
+    centre = RC.snap_stone('round', rd['centre_frac_D'] * 2 * R if 'centre_frac_D' in rd else rd['centre_mm'])['width']
+    bezel = RC.snap_stone('round', rd['bezel_frac_D'] * 2 * R if 'bezel_frac_D' in rd else rd['bezel_mm'])['width']
     lay = P.centre_layout(centre, bezel, rd['n_prongs'])
     hub_r = lay['hub_r']
     r0 = 0.6 * hub_r
@@ -186,7 +197,8 @@ def head_lotus(ai, frame, rd):
         if stones:
             ko_phase = rd['rings'][0 if rd['bezel_on'] == 'lower' else 1]['phase_deg'] + phase
             sts, rows = P.pave_blades(seats.manifold_to_trimesh(man), rings, lay['hub_r'],
-                                      RC_snap(rd['pave_mm']), keep_out=P.centre_keep_out(lay, rd['n_bezels'], ko_phase))
+                                      RC_snap(rd['pave_mm']), keep_out=P.centre_keep_out(lay, rd['n_bezels'], ko_phase),
+                                      ladder=rd.get('pave_ladder'))
             top = np.eye(4)
             top[2, 3] = rep['hub_top']
             cs, crep = P.centre_settings(top, centre, bezel, rd['n_bezels'], ko_phase, rd['n_prongs'],
