@@ -126,6 +126,9 @@ def refine(mesh: trimesh.Trimesh, face_mask: np.ndarray, max_edge: float, max_fa
     L = np.linalg.norm(mesh.vertices[E[:, 0]] - mesh.vertices[E[:, 1]], axis=1)
     if np.percentile(L, 99) <= max_edge * 1.05:
         return mesh, fm, None
+    if len(mesh.faces) > LOCAL_REFINE_FACES:   # an AI mesh: well-shaped triangles, refine only the region
+        out, fm2 = bisect_local(mesh, fm, max_edge, max_faces)
+        return out, fm2, float(max_edge)
     # face estimate: the whole surface (refine_to_length is global) in triangles of about length² / 2
     length = max_edge
     while len(mesh.faces) + 2.0 * float(mesh.area) / length ** 2 > max_faces:
@@ -136,6 +139,65 @@ def refine(mesh: trimesh.Trimesh, face_mask: np.ndarray, max_edge: float, max_fa
     out = trimesh.Trimesh(np.asarray(o.vert_properties[:, :3], float), np.asarray(o.tri_verts), process=False)
     _, idx = cKDTree(mesh.triangles_center).query(out.triangles_center, workers=-1)
     return out, fm[idx], float(length)
+
+
+LOCAL_REFINE_FACES = 100_000   # above this a mesh is the AI's (even, well-shaped triangles): refined locally
+
+
+def bisect_local(mesh: trimesh.Trimesh, face_mask: np.ndarray, max_edge: float, max_faces: int = 6_000_000,
+                 rounds: int = 12):
+    """Longest-edge bisection of the faces in `face_mask` until their edges are ≤ `max_edge`, conforming (a face
+    with any split edge also splits its longest one, then becomes 2, 3 or 4 faces), so no T-junction appears and a
+    watertight mesh stays watertight; only the region and a one-face seam round it change. Returns (mesh, mask)."""
+    V = np.asarray(mesh.vertices, float).copy()
+    F = np.asarray(mesh.faces, np.int64).copy()
+    fm = np.asarray(face_mask, bool).copy()
+    for _ in range(rounds):
+        E = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), axis=2)
+        uniq, inv = np.unique(E.reshape(-1, 2), axis=0, return_inverse=True)
+        inv = inv.reshape(-1, 3)
+        length = np.linalg.norm(V[uniq[:, 0]] - V[uniq[:, 1]], axis=1)
+        lf = inv[np.arange(len(F)), np.argmax(length[inv], 1)]
+        mark = np.zeros(len(uniq), bool)
+        mark[lf[fm]] = length[lf[fm]] > max_edge
+        if not mark.any():
+            break
+        while True:  # closure: a face with any split edge splits its longest edge too
+            need = mark[inv].any(1) & ~mark[lf]
+            if not need.any():
+                break
+            mark[lf[need]] = True
+        fmark = mark[inv]
+        k = fmark.sum(1)
+        if len(F) + int((k == 1).sum() + 2 * (k == 2).sum() + 3 * (k == 3).sum()) > max_faces:
+            break
+        mid = np.full(len(uniq), -1, np.int64)
+        mid[mark] = len(V) + np.arange(int(mark.sum()))
+        V = np.vstack([V, 0.5 * (V[uniq[mark, 0]] + V[uniq[mark, 1]])])
+        M = mid[inv]
+        # rotate each face so edge 0 is its longest (always split when the face splits at all)
+        r = np.argmax(length[inv], 1)
+        idx = (np.arange(3)[None, :] + r[:, None]) % 3
+        Fr, Mr, fk = np.take_along_axis(F, idx, 1), np.take_along_axis(M, idx, 1), np.take_along_axis(fmark, idx, 1)
+        v0, v1, v2 = Fr.T
+        m0, m1, m2 = Mr.T
+        out, om = [F[k == 0]], [fm[k == 0]]
+        s = k == 1                                    # only the longest: bisect from the opposite vertex
+        out += [np.stack([v0[s], m0[s], v2[s]], 1), np.stack([m0[s], v1[s], v2[s]], 1)]
+        om += [fm[s]] * 2
+        s = (k == 2) & fk[:, 1]                        # longest + edge 1
+        out += [np.stack([v0[s], m0[s], v2[s]], 1), np.stack([m0[s], v1[s], m1[s]], 1), np.stack([m0[s], m1[s], v2[s]], 1)]
+        om += [fm[s]] * 3
+        s = (k == 2) & fk[:, 2]                        # longest + edge 2
+        out += [np.stack([m0[s], v1[s], v2[s]], 1), np.stack([v0[s], m0[s], m2[s]], 1), np.stack([m0[s], v2[s], m2[s]], 1)]
+        om += [fm[s]] * 3
+        s = k == 3
+        out += [np.stack([v0[s], m0[s], m2[s]], 1), np.stack([m0[s], v1[s], m1[s]], 1),
+                np.stack([m2[s], m1[s], v2[s]], 1), np.stack([m0[s], m1[s], m2[s]], 1)]
+        om += [fm[s]] * 4
+        F = np.concatenate(out)
+        fm = np.concatenate(om)
+    return trimesh.Trimesh(V, F, process=False), fm
 
 
 def _adjacency(F: np.ndarray, n: int) -> sparse.csr_matrix:
@@ -733,7 +795,14 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
             rep["notes"].append(f"{ly['kind']}: cast at {g['depth']:.2f} mm, re-cut by hand after casting")
         rep["layers"].append(lr)
     # 3. the metal behind every cut: ≥ min_wall (a ring's shank ≥ 1.0)
-    floor = float(min_wall if min_wall is not None else (SHANK_MIN if ring else MIN_WALL))
+    # the metal left behind a cut: a ring's shank (the lower half, z < 0 in the canonical frame) keeps the 1.0 band
+    # floor; the head, shoulders and every other piece the 0.8 wall
+    if min_wall is not None:
+        floor = np.full(len(V), float(min_wall))
+    elif ring and band:
+        floor = np.where((V - chart.centre) @ chart.e1 < 0, SHANK_MIN, MIN_WALL)
+    else:
+        floor = np.full(len(V), MIN_WALL)
     cut = h < -1e-6
     if wall is None:
         wall = wall_at(out, np.nonzero(cut)[0])
@@ -750,7 +819,8 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     allow = np.maximum(np.where(np.isfinite(wall), wall, np.inf) - floor, 0)
     capped = cut & (-h > allow + 1e-9)
     h = np.maximum(h, -allow)
-    rep["wall"] = {"floor_mm": floor, "capped_vertices": int(capped.sum()),
+    rep["wall"] = {"floor_mm": sorted({float(x) for x in np.unique(floor[cut])}) if cut.any() else [],
+                   "capped_vertices": int(capped.sum()),
                    "capped_share": round(float(capped.sum() / max(1, cut.sum())), 4)}
     out = trimesh.Trimesh(V + h[:, None] * N, out.faces, process=False)
     out.metadata["texture_h"] = h          # the cut (mm, ≤ 0) per vertex, along texture_n: V − h·n is the base

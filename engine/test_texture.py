@@ -41,6 +41,18 @@ assert abs(R.volume - B.volume) < 1e-4 * B.volume, "refinement does not move the
 assert len(fm2) == len(R.faces) and fm2.any() and not fm2.all()
 R2, _, used2 = T.refine(R, np.ones(len(R.faces), bool), 0.3)
 assert used2 is None and R2 is R, "an already fine mesh is not refined again"
+# an AI mesh (> 100 k even triangles): only the region is bisected, conformingly
+S = trimesh.creation.icosphere(6, radius=8.0)                     # 81 920 faces → subdivided once: 327 680
+S = trimesh.Trimesh(*trimesh.remesh.subdivide(S.vertices, S.faces))
+cap = S.triangles_center[:, 2] > 6.0
+L0 = S.edges_unique_length.mean()
+R3, cap3, _ = T.refine(S, cap, 0.5 * L0)
+E3 = np.sort(R3.faces[cap3][:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1)
+print(f"local bisection: {len(S.faces)} → {len(R3.faces)} faces")
+assert R3.is_watertight and T.solid_ok(R3)
+assert np.linalg.norm(R3.vertices[E3[:, 0]] - R3.vertices[E3[:, 1]], axis=1).max() <= 0.5 * L0 + 1e-9
+far = R3.triangles_center[:, 2] < 4.0
+assert far.sum() == (S.triangles_center[:, 2] < 4.0).sum(), "faces away from the region are untouched"
 cl, crep = T.clean_region(B, outer)
 assert cl is B and not crep["applied"], "a CAD surface is never smoothed (its edges stay exact)"
 
@@ -82,7 +94,10 @@ out, rep = T.apply_layers(thin, [{"kind": "bark", "region": "outer"}], ring=True
 r = np.hypot(out.vertices[:, 0], out.vertices[:, 2])
 print(f"thin band: wall cap {rep['wall']}, depth {rep['depth_mm']}")
 assert rep["wall"]["capped_vertices"] > 0, "the cut is capped on a thin wall"
-assert rep["depth_mm"]["max"] <= 0.01, "a 0.86 band under the 1.0 shank floor is not cut (rims included)"
+h = out.metadata["texture_h"]
+z = np.asarray(T.base_of(out).vertices)[:, 2]
+assert np.abs(h[z < -0.05]).max(initial=0) == 0.0, "the shank half (0.86 < the 1.0 band floor) is not cut, rims included"
+assert rep["depth_mm"]["max"] <= 0.86 - T.MIN_WALL + 0.01, "the head half keeps the 0.8 wall behind the cut"
 
 # --- 4. grooves: gauge width and depth, read back from the mesh -------------------------------------------------
 lines = [np.stack([np.linspace(-3, 3, 50), np.full(50, y)], 1) for y in (-0.8, 0.0, 0.8)]

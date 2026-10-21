@@ -39,7 +39,7 @@ def stats(mesh, ring: bool) -> dict:
         out['volume_mm3'] = round(float(abs(mesh.volume)), 2)
         out['grams_18k'] = round(out['volume_mm3'] * GOLD_18K, 2)
     try:
-        rep = C.analyse(np.asarray(mesh.triangles), kind='ring' if ring else 'other')
+        rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring' if ring else 'other', scale=1.0)
         out['castability'] = rep.get('verdict')
         out['castability_failing'] = [k for k, v in (rep.get('checks') or {}).items()
                                       if isinstance(v, dict) and v.get('verdict') == 'fail']
