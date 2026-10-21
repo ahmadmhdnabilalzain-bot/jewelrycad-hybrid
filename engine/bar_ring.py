@@ -8,7 +8,9 @@ their size and the band's section.
 
 Construction (analysis/pairs/fivestone.md, engine/seats.py `bar_head`):
 - the band: engine/shank.py make_shank at the exact ordered ID with the recommended section, its top width set to
-  the bar's width (fivestone: the band is as wide as the bar, 2.80);
+  the bar's width (fivestone: the band is as wide as the bar, 2.80), its profile the reading's (D, knife, court);
+- the stones: the reading's count; the recommended size, stepped down the calibrated melee sizes until the bar is
+  no longer than the Tripo bar at the exact ID (the photo shows the bar's length; the stone size is an estimate);
 - the bar: seats.bar_head, a straight box (a flat chord, not curved) n × pitch + 1.2 long, its pocket stone + 0.1
   wide between two rails, blind seats over 1.2 of metal, a pair of domed beads at every gap and both ends. Its
   culets sit CULET_OVER_BORE above the finger (fivestone: the seat bottom at r_in + 1.23), so the rail top lands
@@ -40,6 +42,10 @@ STONE_MAX = 3.0          # bead-set bar stones are small (seats ROW bar rules ar
 # the band when no recommendation is given: fivestone's D shank (§3: 2.80 W, 1.70 T bottom, 1.80 at the sides)
 BAND = {"profile_family": "classic", "width_bottom": 2.8, "thickness_bottom": 1.7, "thickness_top": 1.8,
         "edge_round": 0.6}
+LENGTH_TOL = 0.0         # the bar never runs past the Tripo bar (whose rounded ends already read it long: 11.8 vs 10.7)
+STONE_MIN = 1.0
+# the band's section from the reading's profile (engine/shank.py SECTIONS; taxonomy profile.*)
+SECTION_OF = {"profile.d_shape": "d", "profile.knife_edge": "knife", "profile.court": "comfort"}
 FLOOR_MARGIN = 0.05
 SIMPLIFY_MM = 0.001      # as engine/bypass.py
 # band shapes that are construction under a bar (job.REBUILD_SHANKS without the stone-set bands)
@@ -112,11 +118,45 @@ def _band_kwargs(rec, bar_w: float, karat) -> dict:
     return kw
 
 
+def bar_length(stone_d: float, count: int) -> float:
+    """seats.bar_head's bar length for this row: n × (stone + gap) + the end allowance."""
+    import seats as S  # noqa: PLC0415
+    return count * (stone_d + S.bar_gap(stone_d)) + S.ROW["bar_end_add"]
+
+
+def measure_bar(mesh, r_in: float, rise: float = 1.0) -> float | None:
+    """The Tripo bar's length round the ring: the metal more than `rise` over the finger near the top. A plain
+    band of T ≤ 1.9 rises that high only within ±4.3 mm of the top, the bar runs flat to its ends (fivestone ±5.4),
+    so the spread of that metal along X reads the bar."""
+    try:
+        v = np.asarray(mesh.vertices)
+    except AttributeError:
+        return None
+    top = v[(v[:, 2] > r_in + rise) & (np.abs(v[:, 1]) < r_in)]
+    if len(top) < 20:
+        return None
+    return float(np.percentile(top[:, 0], 99.5) - np.percentile(top[:, 0], 0.5))
+
+
+def fit_stone(stone_d: float, count: int, length: float | None) -> float:
+    """The recommended stone, or the largest calibrated melee under it whose bar fits the photo's bar length (the
+    Tripo bar at the exact ID): the stone count and the bar's length are what the photo shows, the stone size is
+    an estimate (fivestone: read 0.12 × ID = 2.1 mm, a 14.2 mm bar; the designer's 1.5 mm makes 10.7)."""
+    import seats as S  # noqa: PLC0415
+    if length is None or bar_length(stone_d, count) <= length * (1 + LENGTH_TOL):
+        return stone_d
+    for d in sorted((m for m in S.MELEE_MM if STONE_MIN <= m < stone_d), reverse=True):
+        if bar_length(d, count) <= length * (1 + LENGTH_TOL):
+            return d
+    return max(STONE_MIN, min(stone_d, min(S.MELEE_MM)))
+
+
 def _box(x0, x1, y0, y1, z0, z1) -> m3d.Manifold:
     return m3d.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
 
 
-def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, material: str = "diamond"):
+def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, material: str = "diamond",
+          section: str = "flat"):
     """The bar ring. Returns (manifold in the job frame, export.Stone list, report)."""
     import export as X  # noqa: PLC0415
     import seats as S  # noqa: PLC0415
@@ -131,7 +171,7 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
     m = bar.meta
     L, W, top = m["bar_l"], m["bar_w"], base_z + m["bar_h"]
     kw = _band_kwargs(rec, W, karat)
-    band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, **kw))
+    band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, section=section, **kw))
     # the band stays under the rail top inside the bar's footprint (the bar is a flat chord below its circle)
     band = band - _box(-L / 2, L / 2, -W, W, top - 1e-3, top + 10.0)
     body = S.apply_settings(band, [bar], max_faces=None)
@@ -147,7 +187,7 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
            "culet_over_bore_mm": CULET_OVER_BORE, "pitch_mm": round(m["pitch"], 3), "gap_mm": round(m["gap"], 3),
            "pocket_mm": round(m["pocket"], 3), "rail_mm": round(m["rail_w"], 3), "bead_mm": round(m["bead_d"], 3),
            "beads": len(m["bead_frames"]), "band": {k: round(v, 3) if isinstance(v, float) else v
-                                                    for k, v in kw.items()},
+                                                    for k, v in kw.items()} | {"section": section},
            "band_floor_mm": _floors(karat)["band"], "volume_mm3": round(body.volume(), 2),
            "solid": body.status() == m3d.Error.NoError, "bodies": len(body.decompose())}
     return body, gems, rep
@@ -164,8 +204,12 @@ def rebuild(mesh, spec, rec, finger_id: float, karat=18, stone_type: str = "diam
     e = rec.stones[p["group"]] if rec is not None and len(rec.stones) > p["group"] else None
     if e is None:
         raise NotBarRing("no recommended stone size")
-    man, gems, rep = build(finger_id, float(e["size"]["width"]), p["count"], rec=rec, karat=karat,
-                           material=stone_type)
+    d_rec = float(e["size"]["width"])
+    length = measure_bar(mesh, finger_id / 2)
+    d = fit_stone(d_rec, p["count"], length)
+    section = SECTION_OF.get(getattr(spec.shank, "profile", None), "flat")
+    man, gems, rep = build(finger_id, d, p["count"], rec=rec, karat=karat, material=stone_type, section=section)
+    rep.update(stone_recommended_mm=round(d_rec, 3), tripo_bar_mm=None if length is None else round(length, 3))
     m = man.to_mesh()
     out = trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3].astype(np.float64),
                           np.asarray(m.tri_verts).astype(np.int64), process=False)

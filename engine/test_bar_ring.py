@@ -115,6 +115,43 @@ def test_karats_and_counts():
     print('karats 14–22 over the band floor; 3, 7 and 2 stones at other sizes; 1, 10 stones and 3.5 mm refused')
 
 
+def test_fit_and_section():
+    """The bar's length from the Tripo bar: fivestone's reading gives 2.1 mm stones (a 14.2 mm bar); its Tripo bar
+    reads 11.8 at US 7, so the row steps down to 1.6 (11.4; the designer's 1.5 makes 10.8). The reading's D profile
+    reaches the band."""
+    close(B.bar_length(1.5, 5), 10.77, 'bar length at 1.5 (designer 10.7)', 0.02)
+    assert B.fit_stone(2.1, 5, 11.77) == 1.6
+    assert B.fit_stone(1.5, 5, 11.77) == 1.5                   # a recommendation that fits is kept
+    assert B.fit_stone(2.1, 5, None) == 2.1                    # no measure: the recommendation stands
+    # measure a stand-in: a 2 mm band plus a flat 11 mm bar on top
+    band = trimesh.creation.annulus(ID / 2, ID / 2 + 1.8, 2.7, sections=256)
+    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    bar = trimesh.creation.box([11.0, 2.7, 1.0])
+    bar.apply_translation([0, 0, ID / 2 + 1.4])
+    L = B.measure_bar(trimesh.util.concatenate([band, bar]), ID / 2)
+    close(L, 11.0, 'measured bar', 0.15)
+    spec = reading('fivestone')
+    tripo = trimesh.util.concatenate([band, bar])
+    _out, settings, rep = B.rebuild(tripo, spec, Rec(2.1), ID, 18, 'cz')
+    assert rep['band']['section'] == 'd' and rep['stone_recommended_mm'] == 2.1 and rep['stone_mm'] < 1.6, rep
+    assert len(settings[0].gems) == 5 and settings[0].gems[0].size_mm == (rep['stone_mm'],)
+    print(f'fit: 2.1 mm read → {rep["stone_mm"]} mm on an 11 mm Tripo bar; D profile from the reading')
+
+
+def test_rows():
+    """The spec sheet follows the rebuilt row: fivestone's read row (5 × 2.1 prong, the seat step's 'placed only')
+    becomes the 5 bar-set stones actually seated; a mixed-size rebuild keeps the read rows."""
+    _m, gems, _r = B.build(ID, 1.6, 5, material='cz')
+    read = [{'role': 'centre', 'shape': 'round', 'count': 5, 'size_mm': [2.1, 2.1], 'setting': 'prong',
+             'cast_in_place': True, 'seat': 'placed only'}]
+    rows = J.rows_from_gems(gems, read)
+    assert rows == [{'role': 'centre', 'shape': 'round', 'count': 5, 'size_mm': [1.6, 1.6], 'setting': 'bar',
+                     'cast_in_place': False, 'seat': 'rebuilt with the ring'}], rows
+    _m, small, _r = B.build(ID, 1.3, 3)
+    assert J.rows_from_gems(gems + small, read) is read
+    print('rows: the sheet lists 5 x 1.6 mm bar-set (set after casting); mixed sizes keep the read rows')
+
+
 def test_region():
     """escalate: bar_ring is a main-path region for fivestone; step_regions replaces the ring and returns gems."""
     spec = reading('fivestone')
@@ -142,5 +179,7 @@ if __name__ == '__main__':
     test_plan()
     test_fivestone()
     test_karats_and_counts()
+    test_fit_and_section()
+    test_rows()
     test_region()
     print('bar_ring: all checks pass')
