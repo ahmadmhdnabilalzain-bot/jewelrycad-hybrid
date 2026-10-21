@@ -102,7 +102,9 @@
     },
     "pitch_used_mm": 2.4545,
     "vertices": 105972,
-    "source": "techniques.yaml texture.scale (designer: pitch 2\u20133, proud 0.37, skin 0.3)"
+    "source": "techniques.yaml texture.scale (designer: pitch 2\u20133, proud 0.37, skin 0.3)",
+    "capped_share_if_cut": 0.046,
+    "mode": "cut"
    }
   ],
   "notes": [
@@ -138,7 +140,7 @@
    "max": 0.15
   },
   "watertight": true,
-  "seconds": 5.8,
+  "seconds": 10.2,
   "castability": {
    "before": "warn",
    "after": "warn",
@@ -146,7 +148,7 @@
    "retry": "half depth"
   }
  },
- "texture_seconds": 23.8,
+ "texture_seconds": 42.7,
  "changed": true,
  "after": {
   "solid": true,
@@ -166,7 +168,6 @@
    "p95": 0.144,
    "max": 0.15
   },
-  "raised_mm": 0.0,
   "raster": {
    "area_mm2": 12.455,
    "components": 51,
@@ -240,5 +241,5 @@
   "CB22_low_hero.jpg",
   "CB22_low_hero_zoom.jpg"
  ],
- "seconds": 349.7
+ "seconds": 706.6
 }

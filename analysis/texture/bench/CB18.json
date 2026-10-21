@@ -82,13 +82,13 @@
   "wall_p1_mm": 0.329
  },
  "texture": {
-  "verdict": "pass",
+  "verdict": "warn",
   "layers": [
    {
     "kind": "satin",
     "build": "finish",
     "region": "outer",
-    "faces": 99030
+    "faces": 96315
    },
    {
     "kind": "rigato",
@@ -100,10 +100,12 @@
      "depth": 0.12,
      "angle_deg": 90.0
     },
-    "pitch_used_mm": 0.6014,
-    "vertices": 1485349,
+    "pitch_used_mm": 0.5992,
+    "vertices": 1166915,
     "source": "Buccellati rigato: one set of parallel graver lines; stroke 0.25 / web 0.35 floors",
-    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide"
+    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide",
+    "capped_share_if_cut": 0.986,
+    "mode": "raised"
    }
   ],
   "notes": [
@@ -115,72 +117,40 @@
   ],
   "clean": {
    "applied": false,
-   "why": "the clean moved the volume +0.0668"
+   "why": "the clean moved the volume +0.0346"
   },
   "refine": {
    "max_edge_mm": 0.03,
    "length_used_mm": 0.03,
    "faces": [
     499986,
-    2971070
+    2728204
    ]
   },
   "wall": {
-   "floor_mm": [
-    0.6
-   ],
-   "capped_vertices": 607455,
-   "capped_share": 0.988
+   "floor_mm": [],
+   "capped_vertices": 0,
+   "capped_share": 0.0
   },
   "depth_mm": {
    "p50": 0.0,
-   "max": 0.12
+   "max": 0.0
+  },
+  "raised_mm": {
+   "max": 0.12,
+   "vertices": 1224690
   },
   "watertight": true,
-  "seconds": 37.3,
+  "seconds": 41.5,
   "castability": {
    "before": "pass",
-   "after": "pass",
+   "after": "warn",
    "failing_after": []
-  }
- },
- "texture_seconds": 65.9,
- "changed": true,
- "after": {
-  "solid": true,
-  "faces": 2971070,
-  "volume_mm3": 40.7,
-  "grams_18k": 0.63,
-  "castability": "pass",
-  "castability_failing": [],
-  "wall_p1_mm": 0.324
- },
- "measured": {
-  "vertices": 11397,
-  "cut_share": 1.0,
-  "depth_mm": {
-   "p50": 0.041,
-   "p95": 0.103,
-   "max": 0.12
   },
-  "raised_mm": 0.0,
-  "raster": {
-   "area_mm2": 1.703,
-   "components": 48,
-   "stroke_width_mm": {
-    "p5": 0.06,
-    "p50": 0.077
-   },
-   "thin_fraction_below_0.25": 1.0,
-   "web_area_below_0.35_mm2": 0.273,
-   "window_mm": [
-    -4.01,
-    3.99,
-    -1.76,
-    1.33
-   ]
-  }
+  "kept": "input (castability pass \u2192 warn, failing []: the texture made the casting worse)"
  },
+ "texture_seconds": 149.1,
+ "changed": false,
  "renders": {
   "before": [
    {
@@ -237,5 +207,5 @@
   "CB18_low_hero.jpg",
   "CB18_low_hero_zoom.jpg"
  ],
- "seconds": 464.6
+ "seconds": 703.7
 }

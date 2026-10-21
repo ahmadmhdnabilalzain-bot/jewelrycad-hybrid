@@ -93,7 +93,9 @@
     },
     "pitch_used_mm": 2.481,
     "vertices": 433071,
-    "source": "techniques.yaml texture.hammered: dimple 1.5\u20134, depth 0.05\u20130.15"
+    "source": "techniques.yaml texture.hammered: dimple 1.5\u20134, depth 0.05\u20130.15",
+    "capped_share_if_cut": 0.14,
+    "mode": "cut"
    }
   ],
   "notes": [],
@@ -102,7 +104,7 @@
    "applied": true,
    "iterations": 155,
    "vertices": 63385,
-   "max_move_mm": 0.132,
+   "max_move_mm": 0.1,
    "volume_change": 7e-05
   },
   "refine": {
@@ -117,51 +119,50 @@
    "floor_mm": [
     0.6
    ],
-   "capped_vertices": 76105,
-   "capped_share": 0.1424
+   "capped_vertices": 74817,
+   "capped_share": 0.14
   },
   "depth_mm": {
    "p50": 0.064,
    "max": 0.15
   },
   "watertight": true,
-  "seconds": 34.4,
+  "seconds": 48.2,
   "castability": {
    "before": "warn",
    "after": "warn",
    "failing_after": []
   }
  },
- "texture_seconds": 65.8,
+ "texture_seconds": 98.8,
  "changed": true,
  "after": {
   "solid": true,
   "faces": 2128222,
-  "volume_mm3": 934.52,
-  "grams_18k": 14.49,
+  "volume_mm3": 934.28,
+  "grams_18k": 14.48,
   "castability": "warn",
   "castability_failing": [],
-  "wall_p1_mm": 0.247,
-  "ring_id_mm": 17.3063
+  "wall_p1_mm": 0.279,
+  "ring_id_mm": 17.305
  },
  "measured": {
-  "vertices": 420007,
+  "vertices": 419461,
   "cut_share": 1.0,
   "depth_mm": {
-   "p50": 0.082,
-   "p95": 0.142,
+   "p50": 0.083,
+   "p95": 0.143,
    "max": 0.15
   },
-  "raised_mm": 0.0,
   "raster": {
-   "area_mm2": 26.801,
-   "components": 210,
+   "area_mm2": 25.834,
+   "components": 224,
    "stroke_width_mm": {
     "p5": 0.06,
     "p50": 0.1
    },
-   "thin_fraction_below_0.25": 0.2257,
-   "web_area_below_0.35_mm2": 5.348,
+   "thin_fraction_below_0.25": 0.2368,
+   "web_area_below_0.35_mm2": 5.287,
    "window_mm": [
     -4.0,
     4.0,
@@ -226,5 +227,5 @@
   "N8_low_hero.jpg",
   "N8_low_hero_zoom.jpg"
  ],
- "seconds": 852.6
+ "seconds": 1154.8
 }

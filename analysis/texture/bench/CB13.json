@@ -132,7 +132,7 @@
    "failing_after": []
   }
  },
- "texture_seconds": 45.2,
+ "texture_seconds": 79.8,
  "changed": true,
  "after": {
   "solid": true,
@@ -200,5 +200,5 @@
   "CB13_low_hero.jpg",
   "CB13_low_hero_zoom.jpg"
  ],
- "seconds": 891.2
+ "seconds": 1485.8
 }
