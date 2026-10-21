@@ -97,15 +97,52 @@ RESULTS_TABLES
 
 ## 5. #113 calibration
 
-STONE_WIDTH
+The stone width is measured, not assumed, and checked where the truth is known:
+
+| mesh | truth | measured | error |
+|---|---|---|---|
+| synthetic melted sphere shell (`test_seat_detect.py`, CI) | 1.1 mm | 1.0 mm | −9 % |
+| synthetic melted sphere shell | 1.3 mm | 1.2 mm | −7.7 % |
+| mermaid ring, Tripo (`complex-multiview`, `mermaid-single.glb`) | designer 1.0–1.3 (leaf 1.1–1.15) | 1.0 (area-weighted 0.98) | within the designer's range |
+
+The melted tops sit slightly closer than the stones (Tripo rounds the girdles together), so the hex pitch reads
+about 0.1 mm short; the snap to the melee table absorbs most of it. On the bench pieces the measured width agrees
+with the photo-ratio size on 3 of the 6 pavé groups (CB05, CB17, CB21: 1.0, 1.1, 1.1) and reads 0.25 small
+(CB01 0.9 vs 1.2), 0.15 large (CB03) and 0.4 large (CB16, a coarse Tripo texture). Where the reading's count and
+the field area disagree with the measured width by more than 15 %, the count fit decides (section 3), within
+0.75–1.35× of the photo size.
+
+The cached `tripo-cache` GLBs are the holdout designs; their true seat sizes are only in the sealed targets, which
+were not opened, so no per-stone accuracy is claimed on them.
 
 ## 6. Vision judge (recorded)
 
-JUDGE_SECTION
+Rubric v3 (`judge.RUBRIC`), scored by this session on a sheet per piece: the Tripo input photo beside the seated
+piece rendered in Blender (gold, stones as gems, `render_seated.py`, `judge_sheet.py`). Recorded in
+`analysis/complex_seats/judgments.json` with the rubric's own verdict (`judge.judge_design_match`) and the judge's
+call. A piece's seats count as **correct** only when all of these hold: verify `stone_seats` PASS (every group
+placed, every field re-measured inside the checks), watertight PASS, castability not made FAIL by the seats, and
+the judge's stone_layout ≥ 3 (the stones are where the photo has them).
+
+JUDGE_TABLE
 
 ## 7. Limits
 
-LIMITS
+- **Solid figurative heads** (CB16, CB17, CB09's petals): Tripo models the head as a solid lump whose back is not
+  hidden, so most seats stay blind and the skin under the pavé is 1.2–2.8 mm instead of 0.6–0.9. Hollowing the
+  head is the shell work of #77; the seat builder does not hollow a form.
+- **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the thick AI head into many small
+  masses, and the hot-spot feeder count rises past the proven limit (27 on CB21 against 16). CB21 also gets a
+  0.09 mm web where a field border meets a groove of the AI surface. The local guard (closed back near the fail
+  points, 2 rounds) clears thin webs but not the feeder count, which is a property of the whole field.
+- **Fused multi-part forms** (CB16's drops, CB17's pair and tassels): one Tripo mesh, so the drops and links stay
+  bare or sparse (pitch p50 1.6–2.3 on 1.5 stones). Split parts are #68.
+- **Count and size**: count fit moves the melee 0.2–0.4 mm from the measured width on CB17 and CB21 (1.1 → 1.5)
+  because Tripo's field is larger than the photo's; the stones are then larger than the designer's. CB16 places
+  166 against ~90 read because the fit window stops at 1.4.
+- **Time and memory**: 15–40 min per piece on 4 cores; CB09 (lotus, the densest field) needs about 9 GB, so pieces
+  run one at a time on the 15 GB runner.
+- **Fancy and cabochon singles** are placed as gems on their point, not seated (stone_policy cuts rounds only).
 
 ## Reproduce
 
