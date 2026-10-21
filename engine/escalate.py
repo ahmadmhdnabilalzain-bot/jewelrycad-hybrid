@@ -165,6 +165,31 @@ def in_cap(P, env, grow=0.3):
     return (ell <= 1.0) & (P[:, 1] >= env.y0 - grow)
 
 
+def arm_rails(ring, R, y_cut, n=300_000):
+    """The shank's arms carried over the finger: for each side of the band's mid-plane (a split shank has two arms), an
+    arc of the arm's own width and thickness (measured where the arms still run, between 0.3 R and y_cut − 0.5),
+    inner face on the bore, over the top from 0.3 R up. envelope.py's frame: z the bore axis, y toward the head.
+    Returns (manifold or None, report)."""
+    import manifold3d as m3d
+    P = np.asarray(ring.sample(n))
+    r = np.hypot(P[:, 0], P[:, 1])
+    arm = (P[:, 1] > 0.3 * R) & (P[:, 1] < y_cut - 0.5) & (r > R - 0.1) & (r < R + 3.0)
+    out, rows = None, []
+    for side in (1, -1):
+        q = arm & (side * P[:, 2] > 0.2)
+        if q.sum() < 200:
+            continue
+        lo, mid, hi = np.percentile(P[q, 2], [5, 50, 95])
+        w = float(np.clip(hi - lo, 0.8, 3.0))
+        t = float(np.clip(np.percentile(r[q], 90) - R, 0.8, 2.0))
+        arc = (m3d.Manifold.cylinder(w, R + t, R + t, 192) - m3d.Manifold.cylinder(w + 1, R, R, 192).translate([0, 0, -0.5]))
+        arc = arc.translate([0, 0, float(mid) - w / 2]) ^ \
+            m3d.Manifold.cube([2 * (R + t) + 2, R + t + 1, w + 2]).translate([-(R + t) - 1, 0.3 * R, float(mid) - w / 2 - 1])
+        out = arc if out is None else out + arc
+        rows.append({'z_mm': round(float(mid), 2), 'width_mm': round(w, 2), 'thick_mm': round(t, 2)})
+    return out, rows
+
+
 def thickness_fails(man) -> bool:
     import castability as CA
     import seats
@@ -213,16 +238,15 @@ def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
     # a split shank ends on the dome's rim (CB11): nothing the AI left on the finger's top is kept
     shank = getattr(spec, 'shank', None)
     band_under = not (shank and shank.style == 'shank.split')
-    builds, domes = {}, {}
+    builds = {}
 
-    def build(h, under=band_under):
-        if (h, under) not in builds:
+    def build(h):
+        if h not in builds:
             e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
-            if h not in domes:
-                domes[h] = EN.lattice_dome(e, net.holes_along, net.holes_across, pattern=net.pattern,
-                                           skew_deg=net.skew_deg, profile=net.profile)
-            builds[h, under] = (*EN.replace_head(ring, domes[h][0], e, band_under=under), domes[h][1])
-        return builds[h, under]
+            dome, rep = EN.lattice_dome(e, net.holes_along, net.holes_across, pattern=net.pattern,
+                                        skew_deg=net.skew_deg, profile=net.profile)
+            builds[h] = (*EN.replace_head(ring, dome, e, band_under=band_under), rep)
+        return builds[h]
     heights = [round(f * R, 2) for f in ENVELOPE_HEIGHT_FRACS]
     if photo_mask is not None:
         h, rows = EN.choose_height(lambda v: J.silhouette_match(build(v)[0], photo_mask)['iou'], heights)
@@ -231,15 +255,22 @@ def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
     out, fuse, dome = build(h)
     id_check = None
     if finger_id and not band_under:
-        # the dome is cut by the band's OUTER cylinder, so without the band under it the finger hole is open on top and
-        # the ring no longer has its ordered size (CB11: ID 18.17 for 17.32): the sized band stays under the dome
+        # the dome is cut by the band's OUTER cylinder and the AI head's underside goes with the head, so the finger
+        # hole can open on top and the ring loses its ordered size (CB11: ID 18.2 for 17.32). The split shank's own
+        # arms then run on over the finger, under the dome, as rails at the exact bore (hidden construction)
         import shank as S
-        back = out.copy()
-        back.apply_transform(np.linalg.inv(T))
-        id_check = {'band_under_false_id_mm': round(float(S.measure_id(back)), 3)}
-        if abs(id_check['band_under_false_id_mm'] - finger_id) > ENVELOPE_ID_TOL_MM:
-            out, fuse, dome = build(h, True)
-            id_check['kept'] = 'band under the dome (the ordered size)'
+
+        def size_of(m):
+            back = m.copy()
+            back.apply_transform(np.linalg.inv(T))
+            return round(float(S.measure_id(back)), 3)
+        id_check = {'id_mm': size_of(out)}
+        if abs(id_check['id_mm'] - finger_id) > ENVELOPE_ID_TOL_MM:
+            rails, id_check['rails'] = arm_rails(ring, R, env.y0 - 0.2)
+            if rails is not None:
+                fused = seats.trimesh_to_manifold(out) + rails
+                out = seats.manifold_to_trimesh(max(fused.decompose(), key=lambda p: p.volume()))
+                id_check['id_mm_with_rails'] = size_of(out)
     # #115's gauge chain on the AI metal only: the dome is built at the outline class, and re-voxelising its rolled
     # bright-cut strips read them as under-class here and there (CB11: 6375 wires, 981 pad balls, lumpy bars)
     e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
