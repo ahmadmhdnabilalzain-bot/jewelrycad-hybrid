@@ -53,7 +53,7 @@ def test_envelope():
              head=NS(style='head.none_openwork'), shank=NS(style='shank.split'))
     assert E.wants_envelope(s) and not E.wants_envelope(spec(openwork=True))
     assert E.region_targets(s)[:2] == ['envelope', 'lattice'], E.region_targets(s)
-    (out, st), r = E.step_regions(ai, s, NS(stones=[]), ['lattice', 'envelope'], 'cz', 18, 17.0)
+    (out, _), r = E.step_regions(ai, s, NS(stones=[]), ['lattice', 'envelope'], 'cz', 18, 17.0)
     rep = r['rebuilt'][0]
     assert [d['region'] for d in r['rebuilt']] == ['envelope'] and 'lattice' in r['skipped'], r
     R = rep['frame']['bore_radius_mm']
@@ -65,10 +65,12 @@ def test_envelope():
     import seats
     man = seats.trimesh_to_manifold(out)
     assert len(man.decompose()) == 1 and man.genus() >= 20, man.genus()  # open cells, one body
-    # the finger hole is the AI's: nothing inside the bore
-    v = out.vertices
+    # the finger hole is the AI's: nothing inside the bore (surface samples: the bore wall has vertices only at its
+    # edges)
+    v = np.asarray(out.sample(300_000))
     near = np.abs(v[:, 1]) < 1.5
-    assert np.hypot(v[near, 0], v[near, 2]).min() > TE.R_BORE - 0.1
+    r_min = np.hypot(v[near, 0], v[near, 2]).min()
+    assert r_min > TE.R_BORE - 0.05, r_min
     print(f"envelope region: dome {rep['height_mm']} mm on R {R}, genus {man.genus()}, one body")
 
 
