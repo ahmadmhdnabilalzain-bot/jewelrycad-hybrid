@@ -54,7 +54,7 @@ jobs:
   probe:
     needs: report
     if: needs.report.outputs.ids != '[]'
-    runs-on: namespace-profile-jc-16  # 64 GB, as the gate's design job (ledger #56: Namespace, not Ubicloud)
+    runs-on: namespace-profile-jc-8  # 32 GB: the probes peaked at 15.6 GB (scrollband); ledger #56 cost guard
     timeout-minutes: 150  # the gate design job's limit (ledger #56 cost guard)
     strategy:
       fail-fast: false
@@ -78,7 +78,7 @@ jobs:
         run: uv run python tools/launch_gate.py fetch --id "$ID" --dir "gate/in/$ID"
       - name: Probe (gate attempt 0 + the shank at US 5/7/9/12, 0 Tripo calls)
         run: |
-          ulimit -v 54000000
+          ulimit -v 30000000  # 30 GB of the 32 GB jc-8
           prof=(); grep -q '^profile: yes' analysis/shank_gate/RUN && prof=(--profile)
           uv run python analysis/shank_gate/probe.py --id "$ID" --dir "gate/in/$ID" --out "gate/probe/$ID" "${prof[@]}" 2>&1 \
             | grep -v '^\s*$' | tail -c 120000
