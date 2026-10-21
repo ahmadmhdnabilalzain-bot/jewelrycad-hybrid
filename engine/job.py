@@ -878,6 +878,7 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
+    gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
     rep.update(gems_added=len(gems), solid=solid_ok(out))
     rep['verdict'] = 'pass' if rep['solid'] else 'fail'
     return (out, gems), rep
