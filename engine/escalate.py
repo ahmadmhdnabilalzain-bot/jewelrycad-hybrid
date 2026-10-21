@@ -223,16 +223,9 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
                 seen = [i for i, m in enumerate(masks) if mesh.area_faces[m & pref].sum() >= 2 * COVER_MM2_PER_D2 * d * d]
                 order = seen + [i for i in range(len(masks)) if i not in seen]
                 masks, seeds = [masks[i] for i in order], [seeds[i] for i in order]
-                # the photo shows the count over its pavé: melee read too big for the AI's figure (CB01: 140 stones
-                # of 1.2 need ≈ 480 mm², its photo-paved head is 155) is set smaller, down to the smallest melee
                 area = float(mesh.area_faces[pref].sum())
-                fit = math.sqrt(area / max(1, g.count or 0) / COVER_MM2_PER_D2)
-                if fit < d:
-                    import seats
-                    d = min(d, seats.snap_stone(max(fit, seats.MELEE_MM[0])))
-                    need = (g.count or 0) * COVER_MM2_PER_D2 * d * d
-                rows.append({'group': g.role, 'photo_tiles': len(seen), 'photo_mm2': round(area, 1),
-                             'photo_stone_mm': d})
+                rows.append({'group': g.role, 'photo_tiles': len(seen), 'photo_mm2': round(area, 1)})
+            near_pts = None if pref is None else mesh.triangles_center[pref]
             ball = _reach(mesh, masks, dist, need)
             masks = [m & (dist <= ball) for m in masks]
             rows.append({'group': g.role, 'cover_ball_mm' if pref is None else 'photo_reach_mm':
@@ -255,7 +248,8 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
             if cover and want:  # gap fill and smaller melee count too: the head-nearest stones, up to the count
-                kw |= {'max_stones': want - placed, 'nearest': origin}
+                # (with the photo: the stones nearest its pavé, else the cap kept the neck before the cheeks)
+                kw |= {'max_stones': want - placed, 'nearest': origin if pref is None else near_pts}
             st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)
             settings.append(st)
             placed += len(st.stones)
