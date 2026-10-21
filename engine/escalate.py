@@ -155,19 +155,34 @@ def wants_envelope(spec) -> bool:
     return 'dome' in spec.piece.type or 'openwork' in (head or '')
 
 
-def rebuild_envelope(mesh, spec, photo_mask=None):
+def job_frame(mesh, finger_id):
+    """envelope.py's ring frame (z bore axis, y toward the head) from the job's canonical one (finger axis Y, head
+    +Z, bore at the origin, scaled to finger_id): known exactly, so it is not re-fitted. envelope.bore_frame's fit
+    reads CB11's split shank 7.5° off and R 9.15 for the exact 8.66. Returns (4×4, frame info)."""
+    T = np.eye(4)
+    T[:3, :3] = [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]  # (x, y, z) → (−x, z, y): a rotation
+    R = finger_id / 2
+    pts = np.asarray(mesh.sample(200_000)) @ T[:3, :3].T
+    rr = np.hypot(pts[:, 0], pts[:, 1])
+    # the band's outer radius, read under the bore (opposite the head), where nothing but the band is
+    under = (pts[:, 1] < -0.5 * R) & (rr > R - 0.2) & (rr < R + 4.0)
+    outer = float(np.percentile(rr[under], 97)) if under.sum() > 50 else R + 1.2
+    return T, {'bore_radius_mm': round(R, 3), 'band_outer_mm': round(outer, 3), 'source': 'job frame'}
+
+
+def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
     """An openwork dome the AI got wrong (CB11: a flat, tilted plate) → the reading's dome and net
     (envelope.lattice_dome), fused in place of the AI head (envelope.replace_head), then #115's gauge chain.
     The cap height is swept against the photo's outline (judge.silhouette_match) when the mask is known.
-    mesh: the job's canonical frame (finger axis Y, head +Z, bore at the origin), returned in the same frame.
-    Returns (mesh, settings, report)."""
+    mesh: the job's canonical frame (finger axis Y, head +Z, bore at the origin, finger_id when known), returned in
+    the same frame. Returns (mesh, settings, report)."""
     import envelope as EN
     import judge as J
     import lattice as L
     import seats
     if not wants_envelope(spec):
         raise NoRegion('no openwork dome with a net reading in the design')
-    T, frame = EN.bore_frame(mesh)
+    T, frame = job_frame(mesh, finger_id) if finger_id else EN.bore_frame(mesh)
     ring = mesh.copy()
     ring.apply_transform(T)
     R = frame['bore_radius_mm']
@@ -235,7 +250,7 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
             if r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id)
             elif r == 'envelope':
-                mesh, st, rep = rebuild_envelope(mesh, spec, photo_mask)
+                mesh, st, rep = rebuild_envelope(mesh, spec, photo_mask, finger_id)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
             elif r == 'findings':
