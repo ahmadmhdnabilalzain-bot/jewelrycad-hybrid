@@ -280,7 +280,8 @@
       0.474,
       0.438
      ],
-     "shared_height": null
+     "shared_height": null,
+     "metric": "dice"
     }
    ]
   },
@@ -435,7 +436,7 @@
     "grams_18k_yellow_nominal": 15.47
    }
   },
-  "seconds": 260.3
+  "seconds": 305.7
  },
  "CB13": {
   "id": "CB13",
