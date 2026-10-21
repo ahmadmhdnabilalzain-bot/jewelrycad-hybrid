@@ -166,6 +166,9 @@ def clear_bore(mesh, max_frac=BORE_CLEAR_MAX):
         c, r = c_new, r_new
         if done:
             break
+    # cut to the wall's innermost extent, not its mean circle: a sculpted band (CB05's tiger) is lumpy, and only
+    # what stands inside every part of the wall is in the finger's way
+    r = float(np.percentile(np.hypot(p[keep, 0] - c[0], p[keep, 1] - c[1]), 5))
     cyl = trimesh.creation.cylinder(radius=r, height=4 * float(np.max(mesh.extents)), sections=256)
     cyl.apply_translation([c[0], c[1], 0.0])
     cyl.apply_transform(np.linalg.inv(T))  # the bore frame's z is the finger axis
