@@ -64,7 +64,7 @@ defaults:
 
 jobs:
   setup:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 5
     outputs:
       stage: ${{ steps.cfg.outputs.stage }}
@@ -96,7 +96,7 @@ jobs:
   probe:
     needs: setup
     if: needs.setup.outputs.stage == 'probe'
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -125,7 +125,7 @@ jobs:
   job:
     needs: setup
     if: needs.setup.outputs.stage == 'job' || needs.setup.outputs.stage == 'blind'
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -212,7 +212,7 @@ jobs:
   score:
     needs: setup
     if: needs.setup.outputs.stage == 'score'
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 90
     env:
       RESULTS: ${{ fromJSON(needs.setup.outputs.params).results }}
