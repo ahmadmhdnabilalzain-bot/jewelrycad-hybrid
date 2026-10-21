@@ -283,8 +283,8 @@ def _prepare(tris, scale, weld_digits):
                                         'centre': c.vertices.mean(0).round(3).tolist(), '_mesh': c})
     # tiny closed debris (CONVENTIONS §7.3) is kept: if it overlaps the body the union absorbs it; else it is an island
     if not solids:
-        return {'ok': False, 'units': units, 'reason': 'no closed solid shell', 'open_shells': open_shells,
-                'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
+        return {'ok': False, 'units': units, 'scale': scale or 1.0, 'reason': 'no closed solid shell',
+                'open_shells': open_shells, 'n_input_faces': len(tris), 'n_degenerate': n_degen, 'debris': debris}
     U = mf.Manifold.batch_boolean([s[0] for s in solids], mf.OpType.Add) if len(solids) > 1 else solids[0][0]
     summed = sum(s[0].volume() for s in solids)
     # a closed shell wholly inside another, not touching it: the union reads it as solid, but even-odd
@@ -1314,6 +1314,24 @@ def _solid_fallback(prep, solid):
             'solid_fallback': f'repair-lite kept {v_rl:.3f} of {solid.volume():.3f} mm3 (weld broke the manifold)'}
 
 
+def exact_solid(tris):
+    """The manifold3d solid of triangles (n,3,3) whose vertices are shared exactly (no weld tolerance), or None
+    when they do not form a valid one. An engine mesh exported or passed as triangles keeps its exact vertex
+    sharing, so this recovers the manifold the 10 µm weld can break (the CB02 whole-figure pavé, #136)."""
+    import manifold3d as mf
+    tris = np.asarray(tris, np.float64)
+    if not len(tris):
+        return None
+    V, inv = np.unique(tris.reshape(-1, 3), axis=0, return_inverse=True)
+    F = inv.reshape(-1, 3)
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    try:
+        man = mf.Manifold(mf.Mesh(vert_properties=V.astype(np.float32), tri_verts=F.astype(np.uint32)))
+    except Exception:
+        return None
+    return man if man.status() == mf.Error.NoError and man.volume() > 0 else None
+
+
 def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
@@ -1326,6 +1344,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
     prep = prepare(tris, scale=scale)
+    if solid is None and prep.get('scale', 1.0) == 1.0 and not (prep.get('ok') and not prep.get('open_shells')):
+        solid = exact_solid(tris)   # only when repair-lite lost something: the weld may have broken a valid solid
     if solid is not None:
         prep = _solid_fallback(prep, solid)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],

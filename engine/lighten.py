@@ -456,8 +456,22 @@ def _line_of_sight(f: Field, cav: np.ndarray) -> np.ndarray:
     return out
 
 
+def _square_mouth(f: Field, raw: np.ndarray, cav: np.ndarray, min_depth: float) -> np.ndarray:
+    """`_clean`'s opening rounds the cavity's rim where it meets the concealed face, which leaves a knife-edge
+    fillet of metal around the whole mouth (0.10 mm on H5's pendant, #251: castability FAILs it as a web). Give back
+    the protected voxels within the opening radius of both the air and the cleaned cavity, so the channel walls
+    run straight out to the concealed face, as a designer's U-channel does."""
+    k = int(math.ceil(min_depth / 2 / f.pitch)) + 1
+    if not cav.any() or k < 2:
+        return cav
+    ball = _ball(k)
+    near = ndimage.binary_dilation(cav, structure=ball) & ndimage.binary_dilation(~f.inside, structure=ball)
+    return cav | (raw & near)
+
+
 def open_back_mask(f: Field, wall: float, rail: float, min_depth: float) -> np.ndarray:
-    cav = _clean(_line_of_sight(f, _protect(f, wall, rail) & f.inside), f, min_depth)
+    raw = _line_of_sight(f, _protect(f, wall, rail) & f.inside)
+    cav = _square_mouth(f, raw, _clean(raw, f, min_depth), min_depth)
     # an open back must open: keep only cavities that reach the air on the concealed side (never a sealed void)
     lab, n = ndimage.label(cav)
     if n:

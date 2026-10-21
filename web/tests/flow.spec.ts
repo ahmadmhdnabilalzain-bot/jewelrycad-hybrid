@@ -57,6 +57,14 @@ test("a customer goes from one photo to downloaded files", async ({ page }) => {
   const pdf = await page.request.get((await page.getByTestId("download-pdf").getAttribute("href"))!);
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await expect(page.getByTestId("download-3dm")).toBeVisible();
+
+  // 7. the factory reports a casting problem (field report, issue #133)
+  await page.getByTestId("report-problem").locator("summary").click();
+  await page.getByLabel("What went wrong?").selectOption("broken_prong");
+  await page.getByLabel("Where on the piece? (optional)").selectOption("prong");
+  await page.getByLabel("Photos of the problem (up to 4)").setInputFiles({ name: "claw.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("button", { name: "Send report" }).click();
+  await expect(page.getByTestId("report-sent")).toBeVisible();
 });
 
 test("'Not sure' lets the engine decide and asks for the size afterwards", async ({ page }) => {

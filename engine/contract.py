@@ -422,6 +422,7 @@ def build_result(report: dict, delivery: Path, karat: str) -> tuple[dict, list[d
     renders = [n for n in (add(r) for r in out.get('renders') or []) if n][:8]
     fl = out.get('files') or {}
     deliverables = {k: add(fl[k]) for k in ('stl', '3dm', 'pdf') if isinstance(fl.get(k), str)}
+    add('job_report.json')  # published, never offered as a download: engine/field_report.py re-checks it (#133)
     grams = out.get('grams') or {}
     weights = {k: {'recommended': {'g': v['recommended']}, 'lightest': {'g': v['lightest']}}
                for k, v in grams.items() if isinstance(v, dict) and 'recommended' in v}

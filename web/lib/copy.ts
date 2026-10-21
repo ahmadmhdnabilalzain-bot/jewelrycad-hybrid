@@ -38,3 +38,17 @@ export const formatGrams = (g?: { g: number; lo?: number; hi?: number }) =>
 export const FINALIZING_MESSAGE =
   "Your design is being finalized. Our engine is still perfecting and checking it; we'll have your renders ready soon. " +
   "You won't be charged until your verified files are ready.";
+
+/** Factory casting-report categories and parts (lib/reports.ts; keep in sync with engine/field_report.py). */
+export const REPORT_CATEGORIES = {
+  porosity: "Porosity (holes or bubbles in the metal)",
+  incomplete_fill: "Incomplete fill (the metal did not reach everywhere)",
+  broken_prong: "Broken or bent prong",
+  stone_loose: "Stone loose or fell out",
+  size_wrong: "Wrong ring size",
+  surface_defect: "Surface defect (rough, pitted, lines)",
+  print_failed: "The resin print failed",
+  other: "Other",
+} as const;
+
+export const REPORT_PARTS = ["prong", "bead", "shank", "band", "filigree", "openwork", "wall", "gallery", "head", "stone", "other"] as const;

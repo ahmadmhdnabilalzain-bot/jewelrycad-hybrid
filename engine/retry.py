@@ -355,7 +355,10 @@ LADDER = (
 
 # ---------------------------------------------------------------- the escalation ladder (issue #57)
 
-REGION_TARGETS = {'surface_pave': ('stone_seats', 'design_match', 'castability'),
+REGION_TARGETS = {'pave_dome': ('weight', 'castability', 'stone_seats', 'design_match'),
+                  'channel_band': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
+                  'bypass': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
+                  'surface_pave': ('stone_seats', 'design_match', 'castability'),
                   'lattice': ('design_match', 'castability', 'weight'),
                   'shank': ('ring_id', 'castability', 'weight', 'design_match'),
                   'findings': ('castability', 'design_match')}
@@ -388,6 +391,8 @@ def plan_region(region):
         spec = _spec(ctx)
         if E is not None and spec is not None and region not in E.region_targets(spec):
             raise Unavailable(f'the design has no {region} region')
+        if E is not None and spec is not None and region in getattr(E, 'main_path_regions', lambda s: [])(spec):
+            raise Unavailable(f'the {region} region is rebuilt on every attempt (main path, #254)')
         regions = sorted(set(ctx.base.get('regions') or []) | {region})
         return {'glb': ctx.glb, 'regions': regions, '_note': f'rebuild regions {regions}'}
     return plan

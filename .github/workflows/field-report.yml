@@ -1,0 +1,80 @@
+# Factory casting reports (PLAN Phase 6.3, issue #133). The web app opens an issue labelled `field-report` for each
+# casting problem a factory reports on a delivered order. This re-checks the delivered STL (release job-<job_id>)
+# with engine/castability.py and engine/verify.py, writes a rule candidate with the 47-file proven guard (a
+# candidate never changes a floor here), adds a regression case to the release `regression-suite`, and comments
+# the result on the issue. The issue body is untrusted text: only its ```json block is parsed and validated
+# (engine/field_report.py validate), and nothing from it reaches the shell.
+name: field-report
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: issue number of the field report
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: field-report-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  run:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'field-report'
+    runs-on: ubicloud-standard-4-ubuntu-2204
+    timeout-minutes: 90
+    env:
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      SUITE_RELEASE: regression-suite
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Self-check (offline)
+        run: cd engine && uv run python test_field_report.py
+      - name: Re-check the delivered job
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "::error::bad issue number"; exit 1; }
+          mkdir -p fr/suite fr/out
+          uv run python engine/field_report.py run --issue "$ISSUE" --out fr/out --suite fr/suite \
+            || { printf 'Field report re-check failed on run %s: see the workflow log.\n' "$GITHUB_RUN_ID" > fr/out/COMMENT.md; echo FAILED=1 >> "$GITHUB_ENV"; }
+          cat fr/out/COMMENT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Add the regression case to the suite
+        if: env.FAILED != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$(ls fr/suite 2>/dev/null)" ] || exit 0
+          uv run python engine/regression.py pack --suite fr/suite --out fr/release
+          gh release view "$SUITE_RELEASE" >/dev/null 2>&1 || gh release create "$SUITE_RELEASE" --title "Regression suite" \
+            --notes "Hard jobs and factory field reports, re-run on every engine change (engine/regression.py)."
+          gh release upload "$SUITE_RELEASE" fr/release/*.zip --clobber
+      - name: Comment on the issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f fr/out/COMMENT.md ] || exit 0
+          { cat fr/out/COMMENT.md; printf '\n---\n_Workflow run %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"; } > /tmp/c.md
+          gh issue comment "$ISSUE" --body-file /tmp/c.md
+          [ -z "${FAILED:-}" ] || exit 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: field-report-${{ env.ISSUE }}
+          path: fr/out
+          if-no-files-found: ignore

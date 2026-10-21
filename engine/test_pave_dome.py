@@ -1,0 +1,212 @@
+"""Self-check for engine/pave_dome.py (offline, synthetic): the designer's pavé tile dome (a1, GROUP_figurative).
+One watertight body, no sealed void; the cavities are open into the slits; the skin and the liner never go under
+the karat floor; the weight stays near the designer's file; the form follows the designer law; pavé seats open
+into the cavities; and the dome is far lighter than the same envelope built solid."""
+
+import sys
+import tempfile
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lighten as L
+import pave_dome as P
+
+ID = 16.56  # the designer's pavedome (a1): 413.7 mm³
+
+
+def _radial_profile(man: m3d.Manifold, wave: float = 0.0) -> dict:
+    v = np.asarray(man.to_mesh().vert_properties)[:, :3]
+    phi = np.degrees(np.arctan2(v[:, 0], v[:, 2]))
+    r = np.hypot(v[:, 0], v[:, 2])
+    y = v[:, 1] - wave * np.sin(np.radians(phi))  # the section, with the S-wave's sway taken out
+    return {"top": r[np.abs(phi) < 10].max(), "bottom": r[np.abs(phi) > 170].max(), "bore": r.min(),
+            "width_top": np.ptp(y[np.abs(phi) < 10]), "sway": np.ptp(v[np.abs(np.abs(phi) - 90) < 5, 1])}
+
+
+def test_designer_law():
+    p = P.params_for(ID)
+    assert abs(p.height - 0.38 * ID) < 1e-9 and p.n_tiles == 12 and p.arc_deg == 207.0
+    assert abs(P.height_at(p, 0) - p.height) < 1e-9
+    assert abs(P.height_at(p, 180) - p.shank_thickness) < 1e-9
+    # a1's crown: 5.1 at ±60°, ~3.8 at ±100° (measured 4.8–5.25 and 3.6–4.0)
+    assert 4.7 < P.height_at(p, 60) < 5.6, P.height_at(p, 60)
+    assert 3.0 < P.height_at(p, 100) < 4.1, P.height_at(p, 100)
+    assert P.width_at(p, 0) > P.width_at(p, 90) > P.width_at(p, 180) - 1e-9
+
+
+def test_build_18k():
+    p = P.params_for(ID)
+    man, rep = P.build(p, "18k")
+    assert rep["manifold"] and rep["bodies"] == 1 and rep["sealed_voids"] == 0, rep
+    assert rep["hollow_tiles"] == p.n_tiles, rep["hollow_tiles"]
+    assert rep["genus"] > 1, rep["genus"]  # the ring + the tunnel through the slits (a sealed void adds none)
+    # within 10 % of the designer's 413.7 mm³ (before pavé), and far below the solid envelope
+    assert 0.9 * P.DESIGNER["volume_mm3"] < rep["volume_mm3"] < 1.1 * P.DESIGNER["volume_mm3"], rep["volume_mm3"]
+    prof = _radial_profile(man, p.wave)
+    assert abs(prof["bore"] - ID / 2) < 0.02, prof  # the exact finger size
+    assert abs(prof["top"] - (ID / 2 + p.height)) < 0.05, prof
+    assert abs(prof["bottom"] - (ID / 2 + p.shank_thickness)) < 0.05, prof
+    assert abs(prof["width_top"] - p.head_width) < 0.05, prof
+    # a1's S-curve: the band sways ±1.3–1.5 along the finger, so at ±90° the two sides sit ~2.8 apart plus a width
+    assert 1.3 < p.wave < 1.5 and prof["sway"] > 2 * 1.3 + P.width_at(p, 90) - 0.1, (p.wave, prof)
+
+
+def test_solid_envelope_is_heavier():
+    """The same dome with no cavities (what Tripo delivers) is about 1.5× the metal."""
+    p = P.params_for(ID)
+    man, _ = P.build(p)
+    solid, srep = P.build(p, "18k", hollow=False)
+    assert srep["hollow_tiles"] == 0 and srep["genus"] == 1  # a plain ring: one handle
+    assert solid.volume() > 1.4 * man.volume(), (solid.volume(), man.volume())
+
+
+def test_walls_at_karat_floor():
+    """Ray thickness of the dome's skin (inward from surface points above the liner) never under the karat floor."""
+    for k in ("18k", "22k"):
+        p = P.params_for(ID)
+        man, rep = P.build(p, k)
+        skin = L.floors(k)["wall"]
+        assert rep["skin"] == skin and rep["liner"] == skin
+        tm = L.to_trimesh(man)
+        pts, fi = tm.sample(6000, return_index=True, seed=1)
+        r = np.hypot(pts[:, 0], pts[:, 2])
+        keep = r > ID / 2 + skin + 0.3  # the tiles (the liner's own top faces the cavity)
+        # not on a tile's open end: the lean (≈ 11°) and the S-wave (≈ 10°) set the walls off square to the end
+        # faces, so a ray along a wall's normal within ~0.25 mm of the end leaves through the end face (a 70–80°
+        # edge, not a thin wall). The ends move with the lean: φ_end(z) = φ_end + lean · z / (R + height)
+        phi = np.arctan2(pts[:, 0], pts[:, 2])
+        lean = p.lean * (r - ID / 2) / (ID / 2 + p.height)
+        ends = np.radians([e for t in rep["tiles"] for e in (t["phi0_deg"], t["phi1_deg"])])
+        keep &= np.abs((phi - lean)[:, None] - ends).min(1) * r > 0.3
+        pts, n = pts[keep][:1500], tm.face_normals[fi[keep]][:1500]
+        t = []
+        for q, d in zip(pts - n * 1e-3, -n):  # inward: the first exit is the far side of the skin
+            hits = man.ray_cast(q, q + 10 * d)
+            if hits:
+                t.append(hits[0].distance * 10)
+        t = np.array(t)
+        assert len(t) > 1000, len(t)
+        assert np.percentile(t, 1) >= skin - 0.02, (k, np.percentile(t, 1), skin)
+
+
+def test_pave_seats_open_into_the_cavity():
+    p = P.params_for(ID)
+    man, rep = P.build(p)
+    out, stones, prep = P.pave(man, p, rep)
+    assert prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    # delivered as an STL (float32): still watertight after the round trip (the job's verify reads the file)
+    with tempfile.TemporaryDirectory() as tmp:
+        L.to_trimesh(out).export(Path(tmp) / "dome.stl")
+        assert trimesh.load(Path(tmp) / "dome.stl").is_watertight
+    assert 120 <= prep["stones"] <= 260, prep  # crown + both side walls of 12 tiles at pitch 0.85
+    _, _, crown_only = P.pave(man, p, rep, sides=False)
+    assert 50 <= crown_only["stones"] < prep["stones"], crown_only
+    assert prep["beads"] >= prep["stones"], prep
+    d = p.stone_d
+    centres = np.array([f[:3, 3] for _, f in stones])
+    # pitch: nearest neighbour = stone + 0.05
+    dd = np.linalg.norm(centres[:, None] - centres[None], axis=2) + np.eye(len(centres)) * 99
+    nn = dd.min(1)
+    assert abs(np.median(nn) - (d + 0.05)) < 0.03, np.median(nn)
+    # each seat's through-hole opens into air below the skin: a point skin + 0.1 under the seat is not metal
+    tm = L.to_trimesh(out)
+    below = np.array([f[:3, 3] - f[:3, 2] * (rep["skin"] + 0.15) for _, f in stones])
+    assert not tm.contains(below).any()
+    # and the girdle sits flush: the seat plane is under the crown surface by the girdle height
+    assert all(np.isfinite(f).all() for _, f in stones)
+
+
+def test_measure_reads_the_dome():
+    p = P.params_for(ID)
+    man, _ = P.build(p)
+    m = P.measure(L.to_trimesh(man), ID)
+    assert abs(m["height"] - p.height) < 0.1, m
+    assert abs(m["head_width"] - p.head_width) < 0.3, m
+    assert abs(m["bottom_height"] - p.shank_thickness) < 0.15, m
+    q = P.params_for(ID, mesh=L.to_trimesh(man))
+    assert abs(q.height - p.height) < 0.1 and abs(q.head_width - p.head_width) < 0.3
+    # a wide, low Tripo-like form: the height follows it, the width stays near the law, the arc is the law's
+    wide = P.build(P.params_for(ID, head_width=0.36 * ID, height=0.3 * ID, arc_deg=150))[0]
+    w = P.params_for(ID, mesh=L.to_trimesh(wide))
+    assert abs(w.height - 0.3 * ID) < 0.15 and w.head_width <= p.head_width + 1e-9 and w.arc_deg == p.arc_deg, w
+
+
+def test_head_keeps_its_size_across_ring_sizes():
+    """Above the reference size (US 6.5) the head is the same metal in mm: height, width, the dome's arc length and
+    the shank section; the band absorbs the finger. Below it, the whole piece follows the order."""
+    import shank
+    ref = shank.REF_ID_MM
+    a, b = P.params_for(ref), P.params_for(19.0)
+    assert abs(a.height - b.height) < 1e-9 and abs(a.head_width - b.head_width) < 1e-9
+    assert abs(a.shank_width - b.shank_width) < 1e-9
+    assert abs(np.radians(a.arc_deg) * a.R - np.radians(b.arc_deg) * b.R) < 1e-9  # the same arc length at the bore
+    small = P.params_for(15.0)
+    assert abs(small.height - 0.38 * 15.0) < 1e-9 and small.arc_deg == P.DESIGNER["arc_deg"]
+    # a ratio measured on the mesh's own bore is applied at the reference size
+    man, _ = P.build(P.params_for(19.0, height=0.33 * 19.0, arc_deg=207.0))
+    q = P.params_for(19.0, mesh=L.to_trimesh(man))
+    assert abs(q.height - 0.33 * ref) < 0.15, q.height
+
+
+def test_weight_at_us7_is_the_designers():
+    """US 7, 18k, 1.0 mm melee: within 3 % of a1 scaled to US 7 (7.06 g = 455.5 mm³, WEIGHT_VARIANTS.md), where the
+    head scaled with the finger (#231) gave 7.66 g."""
+    import shank
+    p = P.params_for(shank.US_ID0 + 7 * shank.US_STEP, stone_d=1.0)
+    man, rep = P.build(p)
+    out, _, prep = P.pave(man, p, rep)
+    assert prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    assert abs(prep["volume_mm3"] - 455.5) < 0.03 * 455.5, prep["volume_mm3"]
+
+
+def test_melee_sized_to_the_read_count():
+    """#247: the gate read 200 stones and recommended 1.0 melee, which lays 124 on the tiles; the judge's pavé-seat
+    floor then measured 57 pits (DIFFERENT, under 200 / 3). The count sizes the melee from the 0.8 floor (a1's own
+    size) up to the recommendation, and the seats measured clear the floor as a1's own file does (69 measured)."""
+    import judge as J
+    from dataclasses import replace
+    p = P.params_for(17.32, stone_d=1.0)
+    man, rep = P.build(p)
+    assert P.size_for_count(p, rep, 200) == 0.8
+    assert P.size_for_count(p, rep, 60) == 1.0  # a sparse read keeps the recommended stone
+    assert P.size_for_count(p, rep, 140) == 0.9
+    q = replace(p, stone_d=P.size_for_count(p, rep, 200))
+    out, stones, prep = P.pave(man, q, rep, "cz")
+    assert len(stones) >= 150 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    assert prep["beads_per_stone_min"] >= 3, prep  # edge stones keep their 3 beads (a bead in a slit is pulled in)
+    pts, _ = J.sample_surface(L.to_trimesh(out), J.SEAT_POINTS)
+    fm = J.compare_pave_seats(J.pave_seat_layout(pts), [{"setting": "pave", "count": 200}])
+    assert fm.verdict != J.DIFFERENT, fm.notes
+
+
+def test_karat_pave_floors():
+    """The karat's pavé rules hold on the dome (engine_defaults.yaml minimums_mm.pave_bead): beads never under
+    0.43 / 0.50 / 0.55 in 18k / 21k / 22k, and no micro-pavé below 1.0 mm stones in 22k, so a 200-stone read
+    keeps a1's 0.8 in 18k but 1.0 in 22k, and an 0.8 seat is refused there."""
+    from dataclasses import replace
+    assert P.melee_floor("18k") == 0.8 and P.melee_floor("21k") == 0.8 and P.melee_floor("22k") == 1.0
+    for k, floor in (("14k", 0.43), ("18k", 0.43), ("21k", 0.50), ("22k", 0.55)):
+        assert P.bead_d_for(0.8, k) >= floor - 1e-9 and P.bead_d_for(1.0, k) >= floor - 1e-9, k
+    assert P.bead_d_for(0.8, "18k") == 0.43  # a1's 0.8 melee keeps the designer bead in 18k
+    p = P.params_for(17.32, stone_d=1.0)
+    man, rep = P.build(p, "22k")
+    assert P.size_for_count(p, rep, 200) == 1.0
+    try:
+        P.pave(man, replace(p, stone_d=0.8), rep, "cz")
+        raise AssertionError("22k micro-pavé was not refused")
+    except ValueError:
+        pass
+    out, stones, prep = P.pave(man, p, rep, "cz")
+    assert prep["bead_d"] >= 0.55 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    assert prep["beads_per_stone_min"] >= 4 and prep["stones"] >= 80, prep  # 22k: 4 beads per stone (30 without the top-up)
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print("ok", name)
