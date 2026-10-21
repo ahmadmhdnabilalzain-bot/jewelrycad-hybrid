@@ -36,7 +36,8 @@
   "scales": [
    1.0,
    1.1,
-   1.2
+   1.2,
+   1.3
   ]
  },
  "frame": {
@@ -53,24 +54,24 @@
  "ai_envelope": {
   "fit": {
    "axis": [
-    -0.352,
+    -0.351,
     0.936,
-    0.006
+    0.007
    ],
    "base": [
-    1.075,
-    9.423,
-    2.339
+    1.091,
+    9.398,
+    2.34
    ],
    "centre": [
-    0.381,
-    11.272,
-    2.352
+    0.394,
+    11.261,
+    2.355
    ],
-   "R": 8.814,
-   "height": 4.223,
-   "samples": 175816.0,
-   "tilt_deg": 20.584
+   "R": 8.818,
+   "height": 4.235,
+   "samples": 175808.0,
+   "tilt_deg": 20.538
   }
  },
  "before": {
@@ -110,29 +111,29 @@
  "sweep": [
   {
    "value": 0.0,
-   "silhouette_iou": 0.782
+   "silhouette_iou": 0.7573
   },
   {
    "value": 9.0,
-   "silhouette_iou": 0.7666
+   "silhouette_iou": 0.7774
   },
   {
    "value": 18.0,
-   "silhouette_iou": 0.7802
+   "silhouette_iou": 0.7929
   },
   {
    "value": 27.0,
-   "silhouette_iou": 0.7837
+   "silhouette_iou": 0.7576
   }
  ],
  "head": {
   "rings": [
    {
     "count": 5,
-    "length": 8.882,
-    "width": 4.019,
+    "length": 7.096,
+    "width": 3.351,
     "tilt_deg": 10.0,
-    "phase_deg": 63.0,
+    "phase_deg": 54.0,
     "z": 0.0,
     "r0": 1.83,
     "cup": 0.5,
@@ -144,159 +145,148 @@
    },
    {
     "count": 5,
-    "length": 8.402,
-    "width": 4.019,
+    "length": 6.694,
+    "width": 3.351,
     "tilt_deg": 12.0,
-    "phase_deg": 27.0,
-    "z": 1.401,
+    "phase_deg": 18.0,
+    "z": 1.404,
     "r0": 1.83,
     "cup": 0.5,
     "curl": 0.6,
     "skin": 0.6,
     "rim_w": 0.3,
-    "lift": 1.401,
-    "gap": 0.33
+    "lift": 1.404,
+    "gap": 0.321
    }
   ],
   "hub_r": 3.05,
-  "hub_h": 3.21,
-  "hub_top": 2.61,
+  "hub_h": 3.213,
+  "hub_top": 2.613,
   "bodies": 1,
   "genus": 0,
-  "volume_mm3": 235.43,
+  "volume_mm3": 183.35,
   "gap_min": 0.3,
   "stem": {
-   "depth_mm": 1.65,
+   "depth_mm": 1.6,
    "r_mm": 1.83
   },
   "blades": [
    {
     "ring": 0,
     "blade": 0,
-    "field_mm2": 11.52,
-    "stones": 7,
+    "field_mm2": 6.56,
+    "stones": 3,
     "sizes": {
-     "0.9": 3,
-     "1": 4
+     "1": 3
     },
-    "beads": 17,
-    "open_back": 7
+    "beads": 7,
+    "open_back": 3
    },
    {
     "ring": 0,
     "blade": 1,
-    "field_mm2": 11.01,
-    "stones": 8,
+    "field_mm2": 6.44,
+    "stones": 3,
     "sizes": {
-     "0.8": 1,
-     "0.9": 2,
-     "1": 5
+     "1": 3
     },
-    "beads": 15,
-    "open_back": 8
+    "beads": 8,
+    "open_back": 3
    },
    {
     "ring": 0,
     "blade": 2,
-    "field_mm2": 10.82,
-    "stones": 7,
+    "field_mm2": 6.58,
+    "stones": 3,
     "sizes": {
-     "0.9": 2,
-     "1": 5
+     "1": 3
     },
-    "beads": 15,
-    "open_back": 7
+    "beads": 8,
+    "open_back": 3
    },
    {
     "ring": 0,
     "blade": 3,
-    "field_mm2": 11.22,
-    "stones": 7,
+    "field_mm2": 6.44,
+    "stones": 3,
     "sizes": {
-     "0.9": 2,
-     "1": 5
+     "1": 3
     },
-    "beads": 17,
-    "open_back": 7
+    "beads": 8,
+    "open_back": 3
    },
    {
     "ring": 0,
     "blade": 4,
-    "field_mm2": 11.35,
-    "stones": 7,
+    "field_mm2": 6.24,
+    "stones": 3,
     "sizes": {
-     "0.9": 2,
-     "1": 5
+     "1": 3
     },
-    "beads": 16,
-    "open_back": 7
+    "beads": 8,
+    "open_back": 3
    },
    {
     "ring": 1,
     "blade": 0,
-    "field_mm2": 16.01,
-    "stones": 13,
+    "field_mm2": 9.34,
+    "stones": 5,
     "sizes": {
-     "0.8": 1,
-     "0.9": 1,
-     "1": 11
+     "0.8": 2,
+     "1": 3
     },
-    "beads": 21,
-    "open_back": 13
+    "beads": 9,
+    "open_back": 5
    },
    {
     "ring": 1,
     "blade": 1,
-    "field_mm2": 16.4,
-    "stones": 12,
+    "field_mm2": 9.73,
+    "stones": 4,
     "sizes": {
-     "0.8": 1,
-     "0.9": 1,
-     "1": 10
+     "1": 4
     },
-    "beads": 21,
-    "open_back": 12
+    "beads": 9,
+    "open_back": 4
    },
    {
     "ring": 1,
     "blade": 2,
-    "field_mm2": 15.96,
-    "stones": 13,
+    "field_mm2": 9.42,
+    "stones": 5,
     "sizes": {
      "0.8": 1,
-     "0.9": 1,
-     "1": 11
+     "1": 4
     },
-    "beads": 20,
-    "open_back": 13
+    "beads": 10,
+    "open_back": 5
    },
    {
     "ring": 1,
     "blade": 3,
-    "field_mm2": 16.07,
-    "stones": 13,
+    "field_mm2": 9.49,
+    "stones": 5,
     "sizes": {
      "0.8": 2,
-     "0.9": 1,
-     "1": 10
+     "1": 3
     },
-    "beads": 23,
-    "open_back": 13
+    "beads": 11,
+    "open_back": 5
    },
    {
     "ring": 1,
     "blade": 4,
-    "field_mm2": 16.54,
-    "stones": 13,
+    "field_mm2": 9.63,
+    "stones": 5,
     "sizes": {
-     "0.8": 2,
-     "1": 11
+     "0.8": 1,
+     "1": 4
     },
-    "beads": 21,
-    "open_back": 13
+    "beads": 9,
+    "open_back": 5
    }
   ],
-  "pave_stones": 100,
+  "pave_stones": 39,
   "centre": {
    "prong_d": 0.6,
    "bezel_od": 2.1,
@@ -307,7 +297,7 @@
    "centre_d": 2.3,
    "bezel_d": 1.3,
    "n_bezels": 5,
-   "phase_deg": 63.0,
+   "phase_deg": 54.0,
    "bezel_sink": 1.0,
    "bezel_frames": [
     [
@@ -315,45 +305,19 @@
       1.0,
       0.0,
       0.0,
-      1.3166
+      1.7046
      ],
      [
       0.0,
       1.0,
       0.0,
-      2.5839
+      2.3461
      ],
      [
       0.0,
       0.0,
       1.0,
-      1.61
-     ],
-     [
-      0.0,
-      0.0,
-      0.0,
-      1.0
-     ]
-    ],
-    [
-     [
-      1.0,
-      0.0,
-      0.0,
-      -2.0506
-     ],
-     [
-      0.0,
-      1.0,
-      0.0,
-      2.0506
-     ],
-     [
-      0.0,
-      0.0,
-      1.0,
-      1.61
+      1.613
      ],
      [
       0.0,
@@ -367,45 +331,19 @@
       1.0,
       0.0,
       0.0,
-      -2.5839
+      -1.7046
      ],
      [
       0.0,
       1.0,
       0.0,
-      -1.3166
+      2.3461
      ],
      [
       0.0,
       0.0,
       1.0,
-      1.61
-     ],
-     [
-      0.0,
-      0.0,
-      0.0,
-      1.0
-     ]
-    ],
-    [
-     [
-      1.0,
-      0.0,
-      0.0,
-      0.4537
-     ],
-     [
-      0.0,
-      1.0,
-      0.0,
-      -2.8643
-     ],
-     [
-      0.0,
-      0.0,
-      1.0,
-      1.61
+      1.613
      ],
      [
       0.0,
@@ -419,19 +357,71 @@
       1.0,
       0.0,
       0.0,
-      2.8643
+      -2.7581
      ],
      [
       0.0,
       1.0,
       0.0,
-      -0.4537
+      -0.8961
      ],
      [
       0.0,
       0.0,
       1.0,
-      1.61
+      1.613
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    [
+     [
+      1.0,
+      0.0,
+      0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      -2.9
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      1.613
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    [
+     [
+      1.0,
+      0.0,
+      0.0,
+      2.7581
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      -0.8961
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      1.613
      ],
      [
       0.0,
@@ -442,27 +432,27 @@
     ]
    ]
   },
-  "chips": 0,
-  "stones": 106,
-  "tip_r_mm": 10.577,
+  "chips": 6,
+  "stones": 45,
+  "tip_r_mm": 8.818,
   "flower_to_ring": [
    [
-    0.93618,
-    -0.0,
-    -0.35152,
-    1.07542
+    0.93647,
+    0.0,
+    -0.35075,
+    1.09147
    ],
    [
-    0.35151,
-    0.00693,
-    0.93616,
-    9.42328
+    0.35074,
+    0.00798,
+    0.93644,
+    9.39846
    ],
    [
-    0.00244,
-    -0.99998,
-    0.00649,
-    2.33919
+    0.0028,
+    -0.99997,
+    0.00747,
+    2.34036
    ],
    [
     0.0,
@@ -473,95 +463,35 @@
   ]
  },
  "fuse": {
-  "ai_removed_mm3": 339.41,
-  "flower_mm3": 275.32,
-  "chips_dropped": 2,
-  "dropped_mm3": 0.0,
+  "ai_removed_mm3": 338.41,
+  "flower_mm3": 220.89,
+  "chips_dropped": 5,
+  "dropped_mm3": 0.27,
   "bodies": 1,
-  "genus": 118,
+  "genus": 56,
   "band_half_width_mm": 0.0
  },
  "scale_sweep": [
   {
    "value": 1.0,
-   "silhouette_iou": 0.7837
+   "silhouette_iou": 0.7929
   },
   {
    "value": 1.1,
-   "silhouette_iou": 0.7988
+   "silhouette_iou": 0.7793
   },
   {
    "value": 1.2,
-   "silhouette_iou": 0.8051
+   "silhouette_iou": 0.7606
+  },
+  {
+   "value": 1.3,
+   "silhouette_iou": 0.7356
   }
  ],
- "scale": 1.2,
- "chosen": 27.0,
+ "scale": 1.0,
+ "chosen": 18.0,
  "regen_raw": {
-  "verdict": "warn",
-  "checks": {
-   "thickness": "warn",
-   "flow": "warn",
-   "print": "warn",
-   "clearance": "pass",
-   "weight": "pass"
-  },
-  "reasons": {
-   "thickness": [
-    "2 small thin tips/rims (cosmetic)"
-   ],
-   "flow": [
-    "12 masses need their own feeder (0 severe)",
-    "685 abrupt thick-to-thin steps"
-   ],
-   "print": [
-    "features below 0.20 mm (tips/rims below 0.15 print short)",
-    "2061 debris triangles/fragments dropped"
-   ]
-  },
-  "thickness_mm": {
-   "p1": 0.117,
-   "p5": 0.294,
-   "p50": 0.603,
-   "p95": 1.943,
-   "max": 4.118
-  },
-  "thin_area_mm2": {
-   "below_fail": 1.81,
-   "below_warn": 3.15
-  },
-  "hot_feeders": 13,
-  "hot_feeder_limit": 21.849999999999998,
-  "porosity_risks": 12,
-  "grams_18k": 10.5
- },
- "steps": {
-  "enforce_gauges": {
-   "pitch": 0.05,
-   "tiles": 8,
-   "skeleton_nodes": 24206,
-   "classes": {
-    "outline": 3329,
-    "infill": 1023
-   },
-   "wire_mm": {
-    "outline": 374.2,
-    "infill": 31.7
-   },
-   "t_before_p5_p50": [
-    0.393,
-    0.599
-   ],
-   "wires_added": 1356,
-   "seconds": 148.9
-  },
-  "pad_thin": {
-   "thin_samples": 6696,
-   "thin_area_mm2": 12.69,
-   "balls": 2812
-  }
- },
- "after": {
   "verdict": "warn",
   "checks": {
    "thickness": "warn",
@@ -572,81 +502,147 @@
   },
   "reasons": {
    "thickness": [
+    "4 small thin tips/rims (cosmetic)",
     "2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
    ],
    "flow": [
     "11 masses need their own feeder (0 severe)",
-    "607 abrupt thick-to-thin steps"
+    "677 abrupt thick-to-thin steps"
    ],
    "print": [
-    "1 closed shells nested inside the solid (even-odd slicers print them as sealed cavities)",
-    "2732 debris triangles/fragments dropped"
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "2359 debris triangles/fragments dropped"
    ],
    "clearance": [
     "2 thin prongs"
    ]
   },
   "thickness_mm": {
-   "p1": 0.262,
-   "p5": 0.274,
+   "p1": 0.088,
+   "p5": 0.268,
    "p50": 0.605,
-   "p95": 1.938,
-   "max": 4.082
+   "p95": 1.967,
+   "max": 4.064
   },
   "thin_area_mm2": {
-   "below_fail": 0,
-   "below_warn": 1.23
+   "below_fail": 1.63,
+   "below_warn": 4.64
   },
-  "hot_feeders": 12,
+  "hot_feeders": 15,
   "hot_feeder_limit": 21.849999999999998,
   "porosity_risks": 11,
-  "grams_18k": 10.7,
+  "grams_18k": 9.67
+ },
+ "steps": {
+  "enforce_gauges": {
+   "pitch": 0.05,
+   "tiles": 8,
+   "skeleton_nodes": 20594,
+   "classes": {
+    "outline": 3193,
+    "infill": 1299
+   },
+   "wire_mm": {
+    "outline": 420.7,
+    "infill": 48.4
+   },
+   "t_before_p5_p50": [
+    0.339,
+    0.6
+   ],
+   "wires_added": 2107,
+   "seconds": 195.8
+  },
+  "pad_thin": {
+   "thin_samples": 7820,
+   "thin_area_mm2": 12.45,
+   "balls": 2723
+  }
+ },
+ "after": {
+  "verdict": "fail",
+  "checks": {
+   "thickness": "warn",
+   "flow": "warn",
+   "print": "fail",
+   "clearance": "warn",
+   "weight": "pass"
+  },
+  "reasons": {
+   "thickness": [
+    "63 small thin tips/rims (cosmetic)",
+    "1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   ],
+   "flow": [
+    "14 masses need their own feeder (0 severe)",
+    "805 abrupt thick-to-thin steps"
+   ],
+   "print": [
+    "features below 0.20 mm (tips/rims below 0.15 print short)",
+    "open (zero-thickness) surfaces 0.0 mm2 excluded",
+    "5 closed shells nested inside the solid (even-odd slicers print them as sealed cavities)"
+   ],
+   "clearance": [
+    "44 gaps, min 0.1071 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move"
+   ]
+  },
+  "thickness_mm": {
+   "p1": 0.078,
+   "p5": 0.117,
+   "p50": 0.611,
+   "p95": 1.963,
+   "max": 4.08
+  },
+  "thin_area_mm2": {
+   "below_fail": 26.08,
+   "below_warn": 26.8
+  },
+  "hot_feeders": 15,
+  "hot_feeder_limit": 21.849999999999998,
+  "porosity_risks": 14,
+  "grams_18k": 9.83,
   "bodies": 1,
-  "genus": 133,
-  "volume_mm3": 691.69
+  "genus": 71,
+  "volume_mm3": 637.6
  },
  "census_after": {
-  "samples": 287189,
-  "wire_area_frac": 0.543,
-  "plate_area_frac": 0.43,
-  "lump_area_frac": 0.027,
+  "samples": 219807,
+  "wire_area_frac": 0.569,
+  "plate_area_frac": 0.395,
+  "lump_area_frac": 0.036,
   "wire_peaks": [
    {
     "gauge": 0.287,
-    "area_frac": 0.097
+    "area_frac": 0.079
    },
    {
-    "gauge": 0.387,
-    "area_frac": 0.084
+    "gauge": 0.612,
+    "area_frac": 0.099
    },
    {
-    "gauge": 0.637,
-    "area_frac": 0.163
-   },
-   {
-    "gauge": 1.412,
-    "area_frac": 0.094
+    "gauge": 1.387,
+    "area_frac": 0.104
    },
    {
     "gauge": 1.912,
-    "area_frac": 0.387
+    "area_frac": 0.429
    }
   ],
   "wire_p10_p50_p90": [
-   0.394,
-   1.771,
-   1.976
+   0.42,
+   1.82,
+   1.968
   ]
  },
- "silhouette_iou": 0.746,
+ "silhouette_iou": 0.807,
  "pave_seats": {
-  "measured": 109,
-  "field": "world+y",
-  "verdict": "match",
+  "measured": 59,
+  "field": "ring",
+  "verdict": "partial",
   "notes": [
-   "109 seat pits measured (world+y) vs 126 seat-set stones read"
+   "59 seat pits measured (ring) vs 126 seat-set stones read"
   ]
  },
- "silhouette_iou_ai": 0.826,
- "seconds": 494.1
+ "silhouette_iou_ai": 0.779,
+ "seconds": 738.7
 }
