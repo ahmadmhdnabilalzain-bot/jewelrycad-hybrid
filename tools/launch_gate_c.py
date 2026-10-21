@@ -605,23 +605,26 @@ def house_images(dest: Path, timeout: float = 30.0) -> list[dict]:
     """Resolve and download each reference's product image (run time only; kept out of the repo and the releases),
     with the render judge's deterministic image statistics (resolution, object noise, clipped highlights): the
     render-calibration numbers of a real high-jewelry catalogue shot. An unreachable page is listed, never dropped."""
+    import http.cookiejar
     import urllib.request
     import render_judge as RJ
     from PIL import Image
     dest.mkdir(parents=True, exist_ok=True)
+    # a cookie jar: some house sites set a session cookie on a redirect and loop without it (graff.com)
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     hdr = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36',
            'Accept-Language': 'en'}
     rows = []
     for i, r in enumerate(_yaml(HOUSE_REFERENCE)['references']):
         row = {k: r.get(k) for k in ('house', 'name', 'ref', 'product_page')}
         try:
-            html = urllib.request.urlopen(urllib.request.Request(r['product_page'], headers=hdr),
-                                          timeout=timeout).read().decode('utf-8', 'replace')
+            html = opener.open(urllib.request.Request(r['product_page'], headers=hdr),
+                               timeout=timeout).read().decode('utf-8', 'replace')
             url = r.get('image_url') or og_image(html)
             if not url:
                 raise ValueError('no og:image on the page')
             url = url if url.startswith('http') else 'https:' + url if url.startswith('//') else url
-            data = urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout).read()
+            data = opener.open(urllib.request.Request(url, headers=hdr), timeout=timeout).read()
             f = dest / f'ref_{i:02d}.png'
             Image.open(__import__('io').BytesIO(data)).convert('RGB').save(f)
             pc = RJ.precheck(Image.open(f))
