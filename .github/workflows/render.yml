@@ -34,12 +34,9 @@ on:
       turntable:
         description: turntable frames (single job; 0 = none)
         default: '0'
+  # Cost guard (ledger #56): a push renders only when it changes this request file (was: any render code change).
   push:
-    paths:
-      - engine/render.py
-      - render/**
-      - analysis/render/**
-      - .github/workflows/render.yml
+    paths: [analysis/render/RUN]
 
 permissions:
   contents: write

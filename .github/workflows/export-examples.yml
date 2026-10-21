@@ -4,11 +4,9 @@ name: export-examples
 
 on:
   workflow_dispatch:
+  # Cost guard (ledger #56): a push runs only when it changes this request file (was: any export code change).
   push:
-    paths:
-      - engine/export.py
-      - analysis/export/**
-      - .github/workflows/export-examples.yml
+    paths: [analysis/export/RUN]
 
 permissions:
   contents: write
