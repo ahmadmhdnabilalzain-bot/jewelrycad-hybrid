@@ -46,4 +46,7 @@ jobs:
               gh release download "$r" -p "job-*-$id.json" -p "result-*-$id.json" -D "dl/$r" --clobber 2>/dev/null || true
             done
           done
-          for f in dl/launch-gate-run-*/*.json; do [ -e "$f" ] || continue; echo "=== $f"; jq -c '{outcome, checks, failing, failed_checks, attempts: ([.attempts[]? | {strategy, status, failed: .failed_checks, error}] ), verify}' "$f" 2>/dev/null | head -c 5000 || head -c 3000 "$f"; echo; done
+          for f in dl/launch-gate-run-*/job-*.json; do [ -e "$f" ] || continue; echo "=== $f"
+            jq -c '.attempts[]? | {attempt, strategy, status, run, seconds, note, reason, failing: .verify.failing,
+                   why: ((.verify.checks // {}) | with_entries(select(.value.status != "pass")) | map_values(.reason))}' "$f" | cut -c1-1500
+          done
