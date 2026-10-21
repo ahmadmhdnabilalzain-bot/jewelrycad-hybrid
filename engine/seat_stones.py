@@ -911,7 +911,7 @@ def _not_over_pave(seats: list[Seat]) -> list[Seat]:
         # nor in a pavé field: a claw circle through the tips of a pavé-covered figure (the panther bracelet's heads
         # and ears). Distinct small seats within a stone of its girdle sideways and 0.3-1.0 stone off it along the
         # axis: on the table side, the "stone" faces into the figure's pavé (bracelet 5-12, any real stone 0);
-        # under it, a figure's pavé spreads out to 20 seats where a solitaire's pavé shoulders give 10 (H6)
+        # under it, a figure's pavé spreads out to 20 seats where a solitaire's pavé shoulders give 12 (H6)
         above, below = [], []
         for o in seats:
             if o is s or o.kind != "cut" or o.d > 0.45 * s.d:
@@ -920,17 +920,19 @@ def _not_over_pave(seats: list[Seat]) -> list[Seat]:
             h = float(q @ n)
             if 0.3 * s.d < abs(h) < s.d and np.linalg.norm(q - h * n) < s.d:
                 side = above if h > 0 else below
-                if all(np.linalg.norm(o.position - u.position) > 0.5 * o.d for u in side):
+                # distinct pits (the finders see one pit several times, a little apart)
+                if all(np.linalg.norm(o.position - u.position) > 0.9 * max(o.d, u.d) for u in side):
                     side.append(o)
         lat = [float(np.linalg.norm((o.position - s.position) - ((o.position - s.position) @ n) * n)) for o in below]
         # (a halo under a raised claw centre is a ring: one radius, 0.58-0.60 x stone in the test's halo head)
         field = len(below) >= CLAW_OVER_PAVE and np.ptp(lat) > 0.3 * s.d
+        # (bracelet heads: 13-20 distinct pits under most false circles, a few at 8-12 stay)
         if len(above) < CLAW_FACES_PAVE and not field:
             out.append(s)
     return out
 
 
-CLAW_FACES_PAVE, CLAW_OVER_PAVE = 3, 15
+CLAW_FACES_PAVE, CLAW_OVER_PAVE = 3, 14  # H6's pavé shoulders: 12 under its head
 
 
 def _facing_front(seats: list[Seat], pts: np.ndarray) -> list[Seat]:
