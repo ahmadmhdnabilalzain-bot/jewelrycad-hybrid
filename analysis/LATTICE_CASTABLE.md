@@ -416,3 +416,54 @@ uv run python analysis/lattice_castable/regen.py <work> <out> CB11  # item 3: <w
 ```
 
 Per-piece results: `analysis/lattice_castable/results/*.json` (the regeneration: `CB11_regen.json`).
+
+## CB11 in the customer job: escalation region `envelope` (#146)
+
+The regeneration above ran only in this runner, so the launch gate's CB11 job kept delivering the AI's flat plate. In
+gate run 5 it escalated on `design_match` alone (PARTIAL 2.70) through 7 attempts. The job now has it as an escalation
+region (`engine/escalate.py` `rebuild_envelope`, PR #237):
+
+1. **Net reading.** `DesignSpec.net` carries the net read on the photo: pattern, holes along and across, bar
+   profile. CB11's bench reading records the 11 × 13 grid with bright-cut bars from the re-read above.
+2. **The job's own frame.** The job knows its frame exactly (finger axis Y, head +Z, the ordered ID), so nothing is
+   re-fitted. `bore_frame` read CB11's job mesh 7.5° off, with R 9.15 for the exact 8.66.
+3. **Height.** The base is at 0.862 R and four cap heights (0.54–0.86 R) are scored against the photo's mask. 5.60 mm
+   wins at IoU 0.700.
+4. **Gauge chain on the AI metal only.** Run over the whole ring (v2), #115's chain re-voxelised the parametric
+   bright-cut bars: 6 375 wires and 981 pad balls left lumpy bars and a row of balls on the rim, and the delivery was
+   judged PARTIAL (details 2). With the chain on the AI metal outside the cap: 151–407 wires, and no pad pass because
+   thickness passes without it.
+5. **Ordered size.** The dome is cut by the band's outer cylinder, and CB11's split shank ends on the dome's rim. The
+   AI head's underside, which had closed the finger hole on top, therefore goes with the head: ID 18.20 for 17.32.
+   - Keeping the band under the dome does not help: the closing metal is the head's 25 mm underside, not the band.
+   - So each arm of the split shank runs on over the finger as a hidden rail: 1.2 × 1.0 (the solid-shank floor),
+     19.6 mm³ each, inner face on the exact bore, over the opening only.
+   - A first try with the arms' measured section (3 × 2 over ±72°) weighed 9.84 g.
+6. **Rebuilt-form judgment.** The recorded gate judgments judge the Tripo form, one key per design, so no rebuild could
+   change them. `verify.judgment_key` replays `CB11+envelope` (`analysis/launch_gate/judgments.json`) only on an
+   attempt whose regions step rebuilt the envelope; `launch_gate.judgments_for` carries those keys.
+
+**Results:** CB11 job on the cached `bench-complex-v1` mesh (0 credits), US 7, 18k, with `regions=['envelope']`. The
+steps up to the shank ran once (repair 206 s, canonicalise 723 s, shank 2 887 s on 4 vCPU); later versions replay that
+mesh.
+
+| | v2: chain over the dome | v3: chain on AI metal | **v6: + rails (96f0ebd)** |
+|---|---|---|---|
+| Judgment of the delivered renders | PARTIAL (details 2: lumpy bars, rim balls) | MATCH 3.20 | **MATCH 3.20** (`CB11+envelope`) |
+| `ring_id` (target 17.320) | not measured | 18.169 FAIL | see verify below |
+| Castability | WARN | WARN | WARN |
+| 18k (recommended / lightest) | – | 5.36 / 5.36 g | 5.67 / 5.67 g (21k 6.24, 22k 6.51, 14k 4.78) |
+| Watertight, bodies | yes, 1 | yes, 1 | yes, 1 |
+
+`render_quality` fails in these local runs only because the session has no Blender (stub renders). The gate's
+Ubicloud runner renders with Cycles.
+
+![CB11 job, envelope region: photo, then three-quarter, front, top, back, low](lattice_castable/img/CB11_job_envelope.jpg)
+*CB11 delivered by the job with the envelope region (v6). The left image is the photo.*
+
+![CB11 v2: gauge chain over the dome](lattice_castable/img/CB11_job_envelope_v2_lumpy.jpg)
+*v2, for comparison: the gauge chain over the parametric dome made the bars lumpy (judged PARTIAL).*
+
+**Residuals.** These keep the judgment at 3.20 and not 4:
+- the photo's openings read as arrow- or star-like cells, the rebuild's as rectangles (motif 3);
+- the dome is a little lower and squarer at its ends than the photo's egg-shaped bombé (silhouette 3, proportions 3).

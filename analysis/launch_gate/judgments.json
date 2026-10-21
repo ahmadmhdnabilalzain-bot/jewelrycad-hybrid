@@ -669,12 +669,12 @@
    "extraneous_geometry": false,
    "parts": [],
    "verdict": "match",
-   "reason": "Judged on the DELIVERED piece of a CB11 gate job that rebuilt the envelope region (US 7, 18k; the job's renders front/three_quarter/top/side/low against the uploaded photo), not the Tripo form. Same piece: an oval openwork dome, level on a split shank, its net in aligned rows and columns (13 across, 11 along the finger) of bright-cut bars whose faces alternate in the light, a plain round rim wire, every cell open. One motif element differs: the photo's openings read as arrow/star-like cells between twisted bars, the rebuild's as clean rectangles (motif 3). The dome is a touch lower and squarer at the ends than the photo's egg-shaped bombé (silhouette 3, proportions 3). Bars even and crisp, no lumps or pad balls (the v2 attempt with the gauge chain over the dome had both: judged PARTIAL, details 2); no stray AI metal.",
+   "reason": "Judged on the DELIVERED piece of a CB11 gate job that rebuilt the envelope region (US 7, 18k; the job's renders front/three_quarter/top/side/low against the uploaded photo), not the Tripo form. Same piece: an oval openwork dome, level on a split shank, its net in aligned rows and columns (13 across, 11 along the finger) of bright-cut bars whose faces alternate in the light, a plain round rim wire, every cell open. One motif element differs: the photo's openings read as arrow/star-like cells between twisted bars, the rebuild's as clean rectangles (motif 3). The dome is a touch lower and squarer at the ends than the photo's egg-shaped bombé (silhouette 3, proportions 3). Bars even and crisp, no lumps or pad balls (the v2 attempt with the gauge chain over the dome had both: judged PARTIAL, details 2); no stray AI metal. Re-checked on the 96f0ebd delivery: the same from outside; two 1.2 x 1.0 rails carry the split shank's arms over the finger under the dome (hidden; they keep the ordered size) and read through the cells as the shank running on.",
    "failure_modes": [
     "openings rectangular, not arrow-shaped",
     "dome slightly lower than the photo"
    ],
-   "judge": "claude-session (builder-b, CB11 job with regions=['envelope'], engine abbd5a8, #146)",
+   "judge": "claude-session (builder-b, CB11 job with regions=['envelope'], engine 96f0ebd, #146)",
    "rubric_version": 3
   }
  }
