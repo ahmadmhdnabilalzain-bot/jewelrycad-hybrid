@@ -706,6 +706,26 @@
     "jaw heads slightly heavier than the photo"
    ],
    "judge": "claude-session (builder-d, renders of engine/bypass.py at US 7, #245)"
+  },
+  "CB13+fine_detail": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 3,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the fine_detail step (#135, engine/fine_detail.py on the job's mesh at US 7): the oval signet table, polished bezel and shank are the AI's and match; SECRET now runs up the left side from the small crown and DOORS down the right, glyph tops outward, as crisp 0.25 monoline intaglio letters that read glyph by glyph off the mesh (the AI's form had melted blobs there); the enamel groove ring round the table is cut again. The skull and both crowns are the AI's soft relief and still read. Short of perfect: SECRET's S and E crowd the small lower crown, and the letters are narrower and more even than the photo's hand-cut ones.",
+   "failure_modes": [
+    "SECRET's first letters crowd the small crown",
+    "skull and crowns stay soft relief"
+   ],
+   "judge": "claude-session (builder-d, judge sheet + face hillshade of the job's mesh with fine_detail, #135)"
   }
  }
 }

@@ -22,7 +22,7 @@ import test_surface_detail as TS  # noqa: E402
 
 READING = {'polarity': 'dark', 'flatten': True,
            'layers': [{'kind': 'lettering', 'from': 'photo', 'mode': 'intaglio',
-                       'segments': [{'text': TS.TEXT, 'layout': 'arc', 'band_mm': [2.6, 6.5]}]}]}
+                       'segments': [{'text': TS.TEXT, 'layout': 'arc', 'band_mm': [3.3, 5.5]}]}]}
 
 
 def piece():
