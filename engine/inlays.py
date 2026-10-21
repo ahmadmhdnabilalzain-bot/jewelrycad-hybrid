@@ -389,6 +389,59 @@ def inlay_materials(spec: dict) -> dict[str, str]:
     return mats
 
 
+def stone_colour_relaxed(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndarray]:
+    """Weaker colour evidence, used only to complete a stone group the strict classes leave short (#193): a dark
+    navy sapphire seen edge-on reads S ≈ 0.2, a black diamond's facets mirror the metal and read V ≈ 0.35."""
+    H = hsv(rgb)
+    h, s, v = H[..., 0], H[..., 1], H[..., 2]
+    inner = ndimage.binary_erosion(mask, iterations=max(1, round(0.004 * max(mask.shape))))
+    vmed = np.median(v[inner]) if inner.any() else 0.5
+    out = {"black": inner & (v < min(0.45, 0.55 * vmed)) & (s < 0.35)}
+    for name, wins in HUES.items():
+        hm = np.zeros_like(inner)
+        for a, b in wins:
+            hm |= (h >= a) & (h < b)
+        sat = 0.35 if name in ("red", "pink") else 0.2
+        out[name] = inner & hm & (s > sat) & (v > 0.10) & (v < 0.8 * vmed)
+    for k in out:
+        it = max(1, round(0.002 * max(mask.shape)))
+        m = ndimage.binary_closing(ndimage.binary_opening(out[k], iterations=1), iterations=it)
+        out[k] = ndimage.binary_fill_holes(m) & inner
+    return out
+
+
+# a set stone seen at up to ~72° from its axis is foreshortened to ≤ 3.5 × as long as wide (with its bezel shadow); a long
+# cut (pear, marquise, oval, baguette) adds its own ratio. A longer dark sliver is a facet edge or a reflection.
+MAX_ASPECT = {"round": 3.5, "cabochon": 4.0, "pear": 4.5, "marquise": 5.5, "oval": 4.5, "baguette": 8.0,
+              "mixed": 8.0}
+NOSE_WORDS = ("nose", "snout", "muzzle")
+
+
+def _is_nose(g: dict) -> bool:
+    return g.get("role") == "nose" or any(w in (g.get("setting_detail") or "").lower() for w in NOSE_WORDS)
+
+
+def _face_ok(b: Region, eyes: list[Region], extent: float) -> bool:
+    """A nose sits with the eyes of its face: below and between a pair (0.3–1.8 eye spacings from their midpoint,
+    and not beyond either eye along the eye line), or within a third of the piece of a single eye. The faceted
+    pyramids of CB03 cast dark facet shadows all over the body; only the nose is in the face."""
+    if not eyes:
+        return True
+    c = np.array(b.centre_px)
+    if len(eyes) == 1:
+        return math.dist(b.centre_px, eyes[0].centre_px) <= 0.35 * extent
+    a, e = np.array(eyes[0].centre_px), np.array(eyes[1].centre_px)
+    s = float(np.linalg.norm(e - a))
+    d = c - (a + e) / 2
+    return 0.3 <= _face_ratio(b, eyes) <= 1.8 and abs(float(d @ (e - a))) / max(s * s, 1e-6) <= 1.0
+
+
+def _face_ratio(b: Region, eyes: list[Region]) -> float:
+    """Distance from the eyes' midpoint in eye spacings (a nose: ≈ 0.6–1.4 on animal and human faces)."""
+    a, e = np.array(eyes[0].centre_px), np.array(eyes[1].centre_px)
+    return float(np.linalg.norm(np.array(b.centre_px) - (a + e) / 2) / max(np.linalg.norm(e - a), 1e-6))
+
+
 def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None = None) -> list[Region]:
     """Stones and inlay regions in the photo, as the DesignSpec asks for them."""
     classes = classes or colour_classes(rgb, mask)
@@ -396,21 +449,46 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
     ys, xs = np.nonzero(mask)
     extent = float(max(np.ptp(ys), np.ptp(xs)) + 1) if len(ys) else float(max(mask.shape))
     blobs = {c: _blobs(m, c) for c, m in classes.items()}
-    stone_blobs: dict[str, list] = {}
+    stone_blobs: dict[tuple, list] = {}
+    relaxed = None
     used: set[int] = set()
     taken = np.zeros(mask.shape, bool)
     out: list[Region] = []
-    for gi, g in stone_groups(spec):
+    eyes: list[Region] = []
+    # a nose is placed relative to the eyes, so it goes last
+    groups = sorted(stone_groups(spec), key=lambda t: _is_nose(t[1]))
+    for gi, g in groups:
         col = g["colour"].lower()
         col = {"grey": "black"}.get(col, col)
-        if col not in stone_blobs:
-            stone_blobs[col] = _blobs(_merged(classes.get(col, np.zeros(mask.shape, bool))), col)
-        cands = [b for b in stone_blobs[col] if id(b) not in used and not (b.mask & taken).any()]
-        # a set stone is compact, and not a large part of the piece (≤ 6 % of the object; ≥ 0.01 %)
-        cands = [b for b in cands if b.compact > 0.45 and 1e-4 * obj <= b.area_px <= 0.06 * obj]
+        shape = g.get("shape") or "round"
         n = int(g.get("count") or 1)
-        if n >= 2:  # a pair (eyes): the two most alike in size, then the most compact
-            best, pick = None, []
+        nose = _is_nose(g)
+
+        def candidates(level: str) -> list[Region]:
+            nonlocal relaxed
+            if (col, level) not in stone_blobs:
+                if level == "strict":
+                    m = classes.get(col, np.zeros(mask.shape, bool))
+                else:
+                    relaxed = relaxed if relaxed is not None else stone_colour_relaxed(rgb, mask)
+                    m = relaxed.get(col, np.zeros(mask.shape, bool))
+                stone_blobs[(col, level)] = _blobs(_merged(m), col)
+            cs = [b for b in stone_blobs[(col, level)] if id(b) not in used and not (b.mask & taken).any()]
+            # a set stone is compact, not a large part of the piece (≤ 6 % of the object; ≥ 0.01 %) and not a sliver
+            cs = [b for b in cs if b.compact > 0.45 and 1e-4 * obj <= b.area_px <= 0.06 * obj
+                  and b.axes_px[0] <= MAX_ASPECT.get(shape, 4.5) * max(b.axes_px[1], 1.0)]
+            if nose:
+                cs = [b for b in cs if _face_ok(b, eyes, extent)]
+            return cs
+
+        def choose(cands: list[Region]) -> tuple[list[Region], bool]:
+            """The group's pick, and whether it holds a pair that passes the pair test."""
+            if nose and len(eyes) == 2:  # the dark spot nearest where a nose sits (≈ 1 eye spacing from them)
+                return sorted(cands, key=lambda b: abs(_face_ratio(b, eyes) - 1.0))[:n], False
+            rank = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))
+            if n < 2:
+                return rank[:n], False
+            best, pick = None, []  # a pair (eyes): the two most alike in size, then the most compact
             for i in range(len(cands)):
                 for j in range(i + 1, len(cands)):
                     a, b = cands[i], cands[j]
@@ -422,12 +500,27 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
                     sc = sim * (a.compact + b.compact) * math.log1p(a.area_px + b.area_px)
                     if best is None or sc > best:
                         best, pick = sc, [a, b]
-            if not pick and cands:
-                pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:1]
-            rest = [b for b in sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px)) if b not in pick]
-            pick = (pick + rest)[:n]
-        else:
-            pick = sorted(cands, key=lambda b: -b.compact * math.log1p(b.area_px))[:n]
+            paired = bool(pick)
+            if not pick:
+                pick = rank[:1]
+            return (pick + [b for b in rank if b not in pick])[:n], paired
+
+        strict = candidates("strict")
+        pick, _ = choose(strict)
+        # the strict colour leaves the group short (a pair with one eye, a nose with no dark spot in the face): try
+        # the weaker evidence, keeping what the strict pass found, and take it only if it completes more of the
+        # group (a pair only as a pair). A weak blob within one stone diameter of a stone already found is that
+        # stone's reflection in its own collet (CB05), not a second stone.
+        if len(pick) < n:
+            found = out + pick
+            more = [b for b in candidates("relaxed")
+                    if not any((b.mask & p.mask).any() for p in strict)
+                    and all(math.dist(b.centre_px, p.centre_px) > p.axes_px[0] for p in found)]
+            pick2, paired = choose(strict + more)
+            if len(pick2) > len(pick) and all(p in pick2 for p in pick) and (n < 2 or paired):
+                pick = pick2
+        if g.get("role") == "eye":
+            eyes.extend(pick[:2])
         for b in pick:
             used.add(id(b))
             taken |= b.mask
