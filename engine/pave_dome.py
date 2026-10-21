@@ -342,7 +342,7 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
 
         def inside(q, o):  # never in a slit or past an edge
             u, v = q[0] + o[0], q[1] + o[1]
-            return abs(u - shift(v)) <= size_u / 2 - d / 2 + 1e-6 and abs(v) <= size_v / 2 + 1e-6
+            return abs(u - shift(v)) <= size_u / 2 - d / 2 + 1e-6 and abs(v) <= size_v / 2 - d / 2 + 1e-6
         # the lattice's phase on the leaned field (#260): centred on the unleaned patch, a field shifted ~1.1 along
         # the ring kept 2 stones a row where 3 fit. Slide the whole lattice (pitch unchanged) to the phase that
         # seats the most stones; ties keep the smallest move.
