@@ -1,0 +1,122 @@
+{
+ "E2_01": {
+  "design": "panther_ring",
+  "view": "render_01.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_02": {
+  "design": "panther_ring",
+  "view": "render_04.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_03": {
+  "design": "earring_3alola",
+  "view": "render_01.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_04": {
+  "design": "earring_3alola",
+  "view": "render_02.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_05": {
+  "design": "panther_ring",
+  "view": "render_02.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_06": {
+  "design": "mermaid",
+  "view": "render_03.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E2_07": {
+  "design": "dragon",
+  "view": "render_04.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_08": {
+  "design": "earring_3alola",
+  "view": "render_04.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_09": {
+  "design": "mermaid",
+  "view": "render_01.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E2_10": {
+  "design": "dragon",
+  "view": "render_03.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_11": {
+  "design": "pendant10010",
+  "view": "render_02.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_12": {
+  "design": "pendant10010",
+  "view": "render_01.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_13": {
+  "design": "mermaid",
+  "view": "render_02.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ },
+ "E2_14": {
+  "design": "panther_ring",
+  "view": "render_03.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_15": {
+  "design": "earring_3alola",
+  "view": "render_03.png",
+  "metal": "22k yellow gold",
+  "stones": false
+ },
+ "E2_16": {
+  "design": "pendant10010",
+  "view": "render_04.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_17": {
+  "design": "pendant10010",
+  "view": "render_03.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_18": {
+  "design": "dragon",
+  "view": "render_01.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_19": {
+  "design": "dragon",
+  "view": "render_02.png",
+  "metal": "21k yellow gold",
+  "stones": false
+ },
+ "E2_20": {
+  "design": "mermaid",
+  "view": "render_04.png",
+  "metal": "18k yellow gold",
+  "stones": false
+ }
+}

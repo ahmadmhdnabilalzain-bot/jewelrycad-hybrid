@@ -277,6 +277,8 @@ so its finger hole *was* the order. Now `step_canonicalise` scales an open, bypa
 - the reference sample size, US 6.5 (16.91 mm), when the relief allows it;
 - otherwise, toward the order only until the worst-case `sector_relief` of its widest rigid sector reaches
   **0.3 mm**. That is the gap rule: repair closes gaps under 0.3, so a stand-off below it reads as contact.
+- **never above the order** (#192): an order at or below the reference keeps the whole piece scaled to the order,
+  with no resize and so no relief. Scaling a figure up past its order only adds hot-spot masses (CB09 below).
 
 `step_shank`'s `resize_shank` then takes the bore to the order with the figure rigid. *Relief* below is the
 stand-off a resize adds where the figure touched the finger (`measured_relief`, output minus input), measured on
@@ -286,7 +288,7 @@ the real resize.
 
 | order | relief from the benchmark scale (#119) | scale ID (policy) | figure / scaled-to-order | relief | ID error | bodies | castability |
 |---|---|---|---|---|---|---|---|
-| US 5 (15.69) | 0.005 | 16.497 | 1.051 | 0.204 | +0.0005 | 1 → 1 | warn |
+| US 5 (15.69) | 0.005 | 15.694 (order; was 16.497) | 1.000 | 0 (was 0.204) | −0.0008 | 1 | warn |
 | US 7 (17.32) | 0.033 | 17.064 | 0.985 | 0.009 | +0.0021 | 1 → 1 | warn |
 | US 9 (18.95) | **0.974** | 18.692 | 0.987 | 0.002 | −0.0000 | 1 → 1 | warn |
 | US 12 (21.38) | **1.837** | 21.134 | 0.988 | 0.003 | −0.0001 | 1 → 1 | warn |
@@ -295,7 +297,7 @@ the real resize.
 
 | order | relief from the benchmark scale (#119) | scale ID (policy) | figure / scaled-to-order | relief | ID error | bodies | castability |
 |---|---|---|---|---|---|---|---|
-| US 5 (15.69) | 0.480 | 16.602* | 1.058 | 0.164 | +0.0033 | 1 → 1 | warn |
+| US 5 (15.69) | 0.480 | 15.695 (order; was 16.602*) | 1.000 | 0 (was 0.164) | +0.0007 | 1 | warn |
 | US 7 (17.32) | **0.720** | 16.973 | 0.980 | 0.299 | +0.0014 | 1 → 1 | warn |
 | US 9 (18.95) | **0.927** | 18.602 | 0.982 | 0.313 | −0.0006 | 1 → 1 | warn |
 | US 12 (21.38) | **1.103** | 21.044 | 0.984 | 0.294 | −0.0003 | 1 → 1 | warn |
@@ -303,12 +305,20 @@ the real resize.
 \* The US 5 row ran with the vertex predictor below (16.602; the worst-case policy gives 16.574). It is a smaller
 change, so its relief is no higher.
 
+**CB09 (split shank, 140° sector, benchmark hole 12.24 mm), US 5:** the #176 policy scaled it *up* to 16.574 for the
+15.694 order. After the resize it left **0.324 mm** relief, and castability **failed** on flow: "one part needs 24
+hot-spot feeders, more than any proven file (most proven: dragon 19)", and the scaled piece fails before any resize.
+The same piece scaled to the order is warn, one body, ID exact (`results/figures_us5_at_order.json`;
+`results/figures_CB09@5_above_order.json` holds the failing row). So since #192 every US 5 row above is the piece
+scaled to the order. CB09 at US 7/9/12 under the policy is not measured yet. Those orders lie above the reference,
+where #192 changes nothing.
+
 **What this buys, and what it does not**
 - **Every size now sits on the finger.** The relief is 0.00–0.31 mm, at or inside the gap rule, against up to
   1.84 mm before. The ID is exact (≤ 0.0033 mm), there is one body, and castability is warn throughout.
 - **The figure does not keep one real size.** The worst-case bound lets a 140–148° figure absorb only about
   0.2–0.3 mm of radius. So the policy scales the figure to 98–99 % of "scale the whole piece to the order" (the old
-  job), and to 105 % when the order is below the reference. A figure ordered at US 12 is still about 1.25× the
+  job), and to exactly 100 % when the order is at or below the reference (#192). A figure ordered at US 12 is still about 1.25× the
   US 6.5 one.
 - Keeping it nearer the reference would need a predictor that is right and not just safe. **`figure_relief_fn` is
   not one.** It replays `resize_open`'s lift on the piece's own sector vertices, with no resize:

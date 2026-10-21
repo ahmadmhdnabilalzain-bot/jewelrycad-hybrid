@@ -335,8 +335,8 @@ def step_canonicalise(mesh, target_id, spec=None):
     finger hole is the ordered ID: the photo has no scale, and the finger hole is the one size it shows.
     Two exceptions (issue #70), from the DesignSpec shank:
     - open / bypass / split... shanks with wide rigid figures: the hole is scaled to shank.nominal_scale_id, near
-      the reference ring size as far as the figures' relief allows, so a figure keeps one real size across ring
-      sizes; step_shank's resize_shank then brings the bore to the order;
+      the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
+      real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
     - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)

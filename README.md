@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 00:05 UTC)
+## Status (2026-10-21, 02:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -116,6 +116,8 @@ live here. Nothing important exists only on someone's laptop.
   repeated-segment pieces (H7, CB02, CB03, CB09, CB11, CB18): castable (PASS/WARN), thickness PASS, the judge verdict
   unchanged, and the surface moves by a mean of 0.04–0.05 mm. H7 has 0 mm² under 0.18 (was 79.8); CB02 flow FAIL → WARN
   (22 → 16 feeders). On the designers' own filigree, thinned to 0.12, the infill comes back at their 0.287 peak.
+  Items 3–4 (#187): openwork dome regeneration on a fitted, photo-sized envelope takes CB11 from **PARTIAL (2.70) to
+  MATCH (3.20)**, castability WARN with nothing under 0.18 mm, plus stacked petal layers (`engine/petals.py`).
 - 🔄 **Multi-part, articulated and paired pieces** (#68, `engine/parts.py`, `analysis/MULTIPART.md`): copies found
   and split (one generation per pair), the AI mesh segmented at its necks, `DesignSpec.parts`, engineered links,
   drops and hinged cluster links on real findings (every joint ≥ 0.3), the parts laid out flat, pairs mirrored. All 5
@@ -129,8 +131,12 @@ live here. Nothing important exists only on someone's laptop.
   customer sees "your design is being finalized" plus an ETA and pays only for verified files. Launch gate
   (`analysis/LAUNCH_GATE.md`, workflow `launch-gate`). First run (`analysis/launch_gate/RESULTS.md`): **FAIL**.
   Part A has 0 of 49 passing: 17 ran and escalated, and 32 have no cached mesh yet. Part B is not assembled. The
-  biggest blockers are the missing meshes, then weight (fails on all 10 rings that build, #81), then non-ring jobs
-  (#90). A re-run with 38 runnable designs (21 newly generated meshes, draft PR #180, #177) is in progress.
+  biggest blockers were the missing meshes, then weight (fails on all 10 rings that build, #81), then non-ring jobs
+  (#90). **Run 5** (#180, #177; provisional, 36 of 38 runnable designs reported): 21 meshes were generated (760
+  credits, release `gate-meshes`), so 38 of 49 designs are runnable. Part A has **11 passes** (run 3: 0) and the verdict is still FAIL.
+  Weight now fails only CB03. Blockers, largest first: non-ring pieces cannot be built (12 designs, #208), no photo
+  or reading (11, #181), the delivered ring is not watertight (5) and the bore finder misses sculpted rings (3, #209),
+  then CB01/CB11/CB13 form, CB02 castability and H6 princess seat.
 - ✅ **Generalisation without Tripo spend** (ledger #49, merged in #61):
   - 36 building blocks (`knowledge/coverage/building_blocks.yaml`).
   - 320 free synthetic cases covering all 140 block pairs (`engine/synth.py`, workflow `synth`). Results:
@@ -154,7 +160,9 @@ live here. Nothing important exists only on someone's laptop.
   intaglio and relief engraving on the face from the photo + the AI's soft relief (monoline lettering, stroke ≥ 0.25,
   webs ≥ cut depth, ≥ 0.9 under the cut). CB13 now reads SECRET / DOORS (details 2 → 3, judge match), CB14 and CB08
   details 3, castability unchanged (WARN = WARN). Rg112 calibration: precision 0.99 / recall 0.91, depth 0.50 = designer.
-  40 of 80 credits (CB14, cached).
+  40 of 80 credits (CB14, cached). Part 2 (#182): one cap height per reading and an OCR round trip that checks the cut
+  letters are the right ones. CB08's monogram was measured: its walls already read as a step, so it is kept as
+  generated.
 - ✅ **Phase 3b renders** (#79, `analysis/RENDER_RESULTS.md`): `engine/render.py` + `render/scene.py`, Blender
   Cycles on Ubicloud, rendered from the same mesh that goes into the STL and scored by the render-quality gate.
   6/11 designer designs pass at catalogue quality, 48/83 views; release `renders-examples-v1`.
@@ -183,6 +191,15 @@ live here. Nothing important exists only on someone's laptop.
     pits on rings and sculpted pieces; fewer than ⅓ of the read pavé stones measured caps a MATCH at PARTIAL. Synth
     53/53 MATCH, 5/6 designer pavé readings MATCH (pavedome PARTIAL), 0/59 known-good models vetoed; uncut Tripo pavé
     meshes 0/8 MATCH, so it catches missing seats.
+- ✅ **Stones, inlays and hidden sides** (#69, #75; PR #116, `analysis/INLAYS_HIDDEN_SIDES.md`):
+  - `engine/inlays.py`: eye and cabochon bezels, shaped prong seats, and champlevé cells 0.5 deep with walls
+    ≥ 0.45. They come from the photo + DesignSpec; the inlay material goes on the 3DM `Inlays` layer.
+  - `engine/hidden_sides.py`: a coverage map, a convention shank for hidden or missing shanks, bilateral mirror
+    completion, and multiview fusion. Everything inferred is marked so.
+  - `engine/photo_map.py`: the photo-matched pose, with roll searched to ±90°.
+  - Bench: holders are correct on 5 of 8 stone/inlay pieces (CB13 groove: one closed cell fitted to the table edge);
+    off-angle photos 4/5 MATCH (CB08 shank inferred);
+    castability never regresses. 180 credits.
 - ✅ **Photo-quality gate** (ledger #50, #65, `analysis/PHOTO_GATE.md`): `engine/photo_gate.py`, the only allowed
   decline. Resolution, sharpness, exposure, single piece and framing; no check looks at design complexity, and every
   fail asks for a better photo in plain language.
@@ -214,16 +231,16 @@ live here. Nothing important exists only on someone's laptop.
     model. Rubric v6 counts the grid (rows × stones per row). Blind round v6 on 16 fresh pavé pieces: **15/15** large
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
-- 🔄 **In progress:** Phase 3b exit render fixes (draft PR #166, #162; round 6: 4/5 CATALOGUE), launch-gate meshes
-  (draft PR #180, #177; gate re-run with 38 runnable designs in progress), openwork dome regeneration + stacked petal
-  layers (draft PR #187, #73 items 3–4), fine detail part 2 (draft PR #182, #76), seat detector (draft PR #124, #113,
-  #67), multi-part pieces (draft PR #118, #68, bench results in).
-  Backlog (unclaimed): CB09 lotus petals on the AI mesh (#190), inlays + hidden sides (#69, #75, draft PR #116 idle
-  since 20:05), photos + readings for the 11 launch-gate designs that
-  have none (#181), launch-gate designs without a cached Tripo mesh (#131), the engine side of the web contract
-  (#132), factory casting reports → rules + regression cases (#133). The 27 launch-gate block issues (#135–#161) came
-  from one run whose designs crashed (runner memory); the fix landed with #120, so they are re-judged by the gate
-  re-run.
+- 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
+  priority), house-level finish on Tripo-kept regions (draft PR #206, #197), launch gate part C: blind engine-vs-designer
+  A/B (draft PR #198, #196), Phase 3b exit render fixes (draft PR #166, #162; round 6: 4/5 CATALOGUE), CB09 lotus
+  petals on the AI mesh (draft PR #207, #190), open shanks: no figure scaled above the order (PR #192, #70), seat
+  detector (draft PR #124, #113, #67), multi-part pieces (draft PR #118, #68). Gate run 5's final table follows when
+  CB08 and pavedome finish (#177).
+  Backlog (unclaimed): non-ring job path (#208, gate lever #1), watertight delivery + bore finder on sculpted rings
+  (#209), inlay residuals (#193), photos + readings for the 11 launch-gate designs that have none (#181), launch-gate
+  designs without a cached Tripo mesh (#131), the engine side of the web contract (#132), factory casting reports →
+  rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
