@@ -420,6 +420,7 @@ def stone_colour_relaxed(rgb: np.ndarray, mask: np.ndarray) -> dict[str, np.ndar
 MAX_ASPECT = {"round": 3.5, "cabochon": 4.0, "pear": 4.5, "marquise": 5.5, "oval": 4.5, "baguette": 8.0,
               "mixed": 8.0}
 NOSE_WORDS = ("nose", "snout", "muzzle")
+POLISHED = ("onyx", "lacquer")  # inlays cut and polished flush: they take the relaxed colour evidence too (#193)
 
 
 def _is_nose(g: dict) -> bool:
@@ -540,7 +541,11 @@ def detect(rgb: np.ndarray, mask: np.ndarray, spec: dict, classes: dict | None =
         if col in stone_cols and mat == "enamel":
             continue  # leftovers of a stone's colour (reflections, the halo of an eye) are not enamel
         edge = mask & ~ndimage.binary_erosion(mask, iterations=max(2, round(0.015 * extent)))
-        free = [b for b in blobs.get(col, []) if id(b) not in used and not (b.mask & taken).any()]
+        cand = blobs.get(col, [])
+        if mat in POLISHED:  # a polished plaque mirrors the studio (CB17's onyx reads V 0.3, S 0.25 blue-grey)
+            relaxed = relaxed if relaxed is not None else stone_colour_relaxed(rgb, mask)
+            cand = _blobs(classes.get(col, np.zeros(mask.shape, bool)) | relaxed.get(col, False), col)
+        free = [b for b in cand if id(b) not in used and not (b.mask & taken).any()]
         loop = fit_loop(free, mask, extent) if wants_loop(spec) else None
         if loop is not None:
             band = loop["band"]
@@ -1455,6 +1460,15 @@ def inlay_cells(mesh: trimesh.Trimesh, plans: list[InlayPlan],
             if len(near):
                 op = every[near] - origin
                 others = np.stack([op @ x, op @ y], 1)
+        # and from the face's own edge: where the surface turns down past the level within the cell's depth (a
+        # link's side), so a rim of `wall` frames the plaque instead of a knife edge (CB17's onyx bars: 8 tips)
+        na = np.array(atree.query_ball_point(c, ext + wall + 1.0))
+        if len(na):
+            h = (ap[na] - origin) @ n
+            side = na[(np.abs(an[na] @ n) < 0.5) & (h > -(depth + 0.3)) & (h < -0.05)]
+            if len(side):
+                sp = ap[side] - origin
+                others = np.vstack([others, np.stack([sp @ x, sp @ y], 1)])
         polys = _cell_polys(own, others, wall + SPLAT, wall)
         poly = unary_union(polys) if polys else None
         if poly is None:

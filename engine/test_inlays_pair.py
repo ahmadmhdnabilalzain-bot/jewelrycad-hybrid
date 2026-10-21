@@ -8,11 +8,14 @@ object and pose, and find both eyes and the stripe cells on EACH copy:
 - black cells on both copies
 - the reading's counts shared out per copy (the photo's 6 drops are 3 per earring), a face keeps its 2 eyes
 - a single body, or a photo with one object, is not split (None: the caller runs on the whole)
+- an onyx region the photo shows across a link's full width keeps a rim of `wall` to the link's sides (CB17's bars
+  left knife rims: 8 thin tips)
 Run: uv run python engine/test_inlays_pair.py"""
 import numpy as np
 import trimesh
 
 import inlays
+import seats
 import judge as J
 import photo_map
 from test_inlays import SPEC, build_piece, synthetic_photo
@@ -31,7 +34,27 @@ def pair():
     return trimesh.util.concatenate([one, two]), [eyes, eyes2]
 
 
+def link_rim():
+    """A flat 10 × 3 × 1.2 link whose whole top face the photo shows as onyx: the cell stays `wall` inside it."""
+    bar = trimesh.creation.box((10.0, 3.0, 1.2))
+    v, f = trimesh.remesh.subdivide_to_size(bar.vertices, bar.faces, max_edge=0.2)
+    bar = trimesh.Trimesh(v, f, process=True)
+    pts, nrm = J.sample_surface(bar, 200_000, 0)
+    top = nrm[:, 2] > 0.99
+    reg = inlays.Region("inlay", "black", np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, material="onyx")
+    settings, fills = inlays.inlay_cells(bar, [inlays.InlayPlan(reg, pts[top], nrm[top])])
+    wall = inlays.inlay_rules()["onyx"]["wall"]
+    assert fills, "the cell is cut"
+    lo, hi = np.min([seats.manifold_to_trimesh(f[3]).bounds[0] for f in fills], 0), \
+        np.max([seats.manifold_to_trimesh(f[3]).bounds[1] for f in fills], 0)
+    rim = min(5.0 - hi[0], lo[0] + 5.0, 1.5 - hi[1], lo[1] + 1.5)
+    print(f"link rim {rim:.3f} mm (wall {wall})")
+    assert rim >= wall - 0.05, rim
+    assert hi[1] - lo[1] >= 3.0 - 2 * wall - 0.4, "the cell still fills the face between its rims"
+
+
 def main():
+    link_rim()
     # the reading's counts are for the photo; a face has two eyes whatever the count of copies
     spec = {**SPEC, "view": {"angle": "three_quarter", "copies": 2}, "stones": SPEC["stones"] + [
         {"role": "accent", "shape": "pear", "count": 6, "setting": "bezel", "colour": "black"},
