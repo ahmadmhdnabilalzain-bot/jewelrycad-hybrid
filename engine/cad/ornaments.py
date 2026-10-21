@@ -258,10 +258,7 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     if closed:
         secs.append(secs[0])
     shape = cq.Solid.makeLoft(secs, ruled=False)
-    if not closed:  # the strand ends finished round
-        shape = _union([shape] + [_ball(strand_d / 2, P[e] + rho * (math.cos(2 * math.pi * (s[e] / pitch + j / strands))
-                                                                     * N[e] + math.sin(2 * math.pi * (s[e] / pitch + j / strands)) * B[e]))
-                                  for e in (0, -1) for j in range(strands)])
+    # an open rope ends flat, as a cut rope does (balls fused onto the lofted end caps make an invalid solid)
     return _part(name, _solid(shape), strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
                  overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi)
 
