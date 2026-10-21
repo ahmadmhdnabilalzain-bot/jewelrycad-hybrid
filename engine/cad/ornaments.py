@@ -200,53 +200,69 @@ def _sweep_circle(P: np.ndarray, d: float, closed: bool):
 
 
 def polywire(points, d: float, closed: bool = False, name: str = "polywire") -> Part:
-    """Straight wire segments (cylinders) with a ball at every joint: lattice and openwork bars, exact and robust
-    at sharp corners where a swept spline would fold."""
+    """Straight wire segments with rounded joints (a circle swept along the polyline, 'round' transitions) and
+    ball ends: lattice bars and polygon frames, exact and robust at sharp corners where a spline would fold."""
     if d < GAUGE["floor"] - 1e-9:
         raise ValueError(f"wire Ø{d} is under the designers' floor {GAUGE['floor']}")
     P = _pts(points)
-    if closed:
-        P = np.vstack([P, P[:1]])
-    shapes = []
-    for a, b in zip(P[:-1], P[1:]):
-        v = b - a
-        L = float(np.linalg.norm(v))
-        if L < 1e-6:
-            continue
-        shapes.append(cq.Solid.makeCylinder(d / 2, L, _vec(a), _vec(v / L)))
-    shapes += [_ball(d / 2, p) for p in P]
-    return _part(name, _union(shapes), d=d, segments=len(P) - 1)
+    keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-6]
+    P = P[keep]
+    w = cq.Wire.makePolygon([_vec(p) for p in P], close=closed)
+    prof = cq.Wire.makeCircle(d / 2, w.positionAt(0), w.tangentAt(0))
+    s = cq.Solid.sweep(prof, [], w, makeSolid=True, transitionMode="round")
+    if not closed:
+        s = _union([s, _ball(d / 2, P[0]), _ball(d / 2, P[-1])])
+    return _part(name, _solid(s), d=d, segments=len(P) - (0 if closed else 1))
 
 
-def _helix_strands(P: np.ndarray, closed: bool, rho: float, pitch: float, strands: int, up=None):
-    T, N, B = frames(P, closed, up)
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    if closed:  # a whole number of twists round a closed path, so the strands meet themselves
-        L = s[-1] + np.linalg.norm(P[0] - P[-1])
-        pitch = L / max(1, round(L / pitch))
-    out = []
-    for k in range(strands):
-        a = 2 * math.pi * (s / pitch + k / strands)
-        out.append(P + rho * (np.cos(a)[:, None] * N + np.sin(a)[:, None] * B))
-    return out, pitch
+def rope_section(strands: int, strand_d: float, fuse: float, n: int = 24):
+    """The rope's cross-section: `strands` circles of Ø strand_d round the axis, each sunk `fuse` into its
+    neighbours, as one outline (n points). Returns (xy, rho: the strand centres' radius)."""
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    k = strands
+    rho = (strand_d - fuse) / (2 * math.sin(math.pi / k)) if k > 2 else (strand_d - fuse) / 2
+    poly = unary_union([Point(rho * math.cos(2 * math.pi * i / k), rho * math.sin(2 * math.pi * i / k)).buffer(strand_d / 2, 16)
+                        for i in range(k)])
+    c = np.asarray(poly.exterior.coords)[:-1]
+    return c[np.linspace(0, len(c), n, endpoint=False).astype(int)], rho
 
 
 def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = None, closed: bool = False,
          up=None, name: str = "rope") -> Part:
     """Strands of Ø`strand_d` twisted round the path at a helix pitch of 3.5 strand Ø (3–4), each strand sunk
-    0.12 strand Ø into its neighbour so the rope casts as one wire (techniques.yaml twisted_wire.rope)."""
+    0.12 strand Ø into its neighbours so the rope casts as one wire (techniques.yaml twisted_wire.rope). Built as
+    the fused strands' section lofted as it turns along the path: one exact solid (fusing k helical sweeps in OCC
+    took 11 min for 8 mm and left 16 pieces)."""
     lo, hi = GAUGE["rope_strand"]
     if strand_d < GAUGE["floor"]:
         raise ValueError(f"rope strand Ø{strand_d} under the floor {GAUGE['floor']}")
+    if strands < 2:
+        raise ValueError("a rope has ≥ 2 strands")
     pitch = pitch or 3.5 * strand_d
     fuse = GAUGE["rope_fuse"] * strand_d
-    rho = (strand_d - fuse) / (2 * math.sin(math.pi / strands)) if strands > 2 else (strand_d - fuse) / 2
-    P = resample(path, min(pitch / 12, 0.15), closed)
-    lines, pitch = _helix_strands(P, closed, rho, pitch, strands, up)
-    parts = [wire(q, strand_d, closed=closed, step=min(pitch / 12, 0.15)).shape for q in lines]
-    core = wire(P, max(GAUGE["floor"], 2 * rho - 0.1 * strand_d), closed=closed).shape if strands > 2 else None
-    shape = _solid(_union(parts + ([core] if core is not None else [])))
-    return _part(name, shape, strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
+    xy, rho = rope_section(strands, strand_d, fuse)
+    P = resample(path, pitch / 6, closed)
+    T, N, B = frames(P, closed, up)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    if closed:   # a whole number of twists, so the section meets itself
+        L = s[-1] + np.linalg.norm(P[0] - P[-1])
+        pitch = L / max(1, round(L / pitch))
+    secs = []
+    for i in range(len(P)):
+        a = 2 * math.pi * s[i] / pitch
+        u = math.cos(a) * N[i] + math.sin(a) * B[i]
+        v = -math.sin(a) * N[i] + math.cos(a) * B[i]
+        secs.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([_vec(P[i] + x * u + y * v) for x, y in xy],
+                                                              periodic=True)]))
+    if closed:
+        secs.append(secs[0])
+    shape = cq.Solid.makeLoft(secs, ruled=False)
+    if not closed:  # the strand ends finished round
+        shape = _union([shape] + [_ball(strand_d / 2, P[e] + rho * (math.cos(2 * math.pi * (s[e] / pitch + j / strands))
+                                                                     * N[e] + math.sin(2 * math.pi * (s[e] / pitch + j / strands)) * B[e]))
+                                  for e in (0, -1) for j in range(strands)])
+    return _part(name, _solid(shape), strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
                  overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi)
 
 
@@ -344,8 +360,11 @@ def granules(points, d: float = GAUGE["granule"], name: str = "granules") -> Par
     return _part(name, _union([_ball(d / 2, p) for p in pts]), d=d, granules=len(pts))
 
 
-def granule_pyramid(rows: int = 4, d: float = GAUGE["granule"], centre=(0, 0, 0), name: str = "granule_pyramid") -> Part:
-    """The Etruscan triangle: `rows` rows of granules, each row one fewer, packed at 1.05 d."""
+def granule_pyramid(rows: int = 4, d: float = GAUGE["granule"], centre=(0, 0, 0), plate: float | None = 0.4,
+                    name: str = "granule_pyramid") -> Part:
+    """The Etruscan triangle: `rows` rows of granules, each row one fewer, packed at 1.05 d, on a backing plate
+    `plate` thick (the granules sunk 0.3 d into it, so they cast as one piece; None: the granules alone, for a
+    surface the caller fuses them to)."""
     p = GAUGE["granule_pitch"] * d
     pts = []
     for r in range(rows):
@@ -353,7 +372,16 @@ def granule_pyramid(rows: int = 4, d: float = GAUGE["granule"], centre=(0, 0, 0)
         y = r * p * math.sqrt(3) / 2
         for i in range(k):
             pts.append((centre[0] + (i - (k - 1) / 2) * p, centre[1] + y, centre[2]))
-    return granules(pts, d, name)
+    part = granules(pts, d, name)
+    if plate:
+        from shapely.geometry import MultiPoint
+        hull = MultiPoint([q[:2] for q in pts]).convex_hull.buffer(0.5 * d, 16)
+        xy = np.asarray(hull.exterior.coords)[:-1]
+        z0 = centre[2] - 0.2 * d - plate
+        base = cq.Workplane("XY", origin=(0, 0, z0)).polyline([tuple(q) for q in xy]).close().extrude(plate).val()
+        part.shape = _solid(_union([part.shape, base]))
+        part.meta["plate_mm"] = plate
+    return part
 
 
 # --- Filigree --------------------------------------------------------------------------------------------------
@@ -415,7 +443,7 @@ def filigree_panel(outline, frame_d: float = GAUGE["outline"], infill_d: float =
     r0 = scroll_r or max(1.0, min(2.0, 0.22 * math.sqrt(inner.area)))
     pitch = 2 * r0
     minx, miny, maxx, maxy = inner.bounds
-    shapes = [wire(np.c_[O, np.zeros(len(O))], frame_d, closed=True, name="frame").shape]
+    shapes = [polywire(np.c_[O, np.zeros(len(O))], frame_d, closed=True, name="frame").shape]
     placed = 0
     for j, y in enumerate(np.arange(miny + r0, maxy, pitch * math.sqrt(3) / 2)):
         for x in np.arange(minx + r0 + (r0 if j % 2 else 0), maxx, pitch):
@@ -508,7 +536,7 @@ def lattice_panel(outline, pattern: str = "diamond", cell: float = 2.0, wire_d: 
         raise ValueError("lattice openings under 0.5 mm do not cast open")
     curves, _ = LT.PATTERNS[pattern](lo, hi, cell)
     clip = poly.buffer(-frame_d / 2)
-    shapes = [wire(np.c_[O, np.zeros(len(O))], frame_d, closed=True, name="frame").shape]
+    shapes = [polywire(np.c_[O, np.zeros(len(O))], frame_d, closed=True, name="frame").shape]
     n = 0
     for q in curves:
         seg = LineString(np.asarray(q)[:, :2]).intersection(clip)
