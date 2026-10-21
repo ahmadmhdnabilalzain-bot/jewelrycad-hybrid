@@ -84,7 +84,8 @@ CREASE_RATIO = 2.5        # ... and turn this many times more than the other edg
 MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
 FIT_ITERS = 4
-FAIR = 0.08               # fairness weight (relative to the data term)
+FAIR = 0.3                # fairness weight (relative to the data term): 0.08 keeps more of Tripo's lumps, 0.4 rounds
+                          # small forms (the bench panther, analysis/SCULPT_CAD.md)
 ZONE_FAIR = 1500.0        # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
 ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a zone
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
@@ -1197,12 +1198,24 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         Sy = _engine("symmetry")
         out = Sy.mirror_half(out, plane)
         stage("mirror")
+    out = _as_solid(out)
     rep["guards"] = guards(out, ref)
     rep["provenance"] = ("rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; "
                          "no reference vertex or face is delivered")
     rep["seconds"] = round(time.time() - t0, 1)
     rep["cage"] = poly
     return out, rep
+
+
+def _as_solid(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The delivered mesh as manifold3d sees the solid: welded, specks dropped, one consistent closed surface."""
+    import manifold3d as m3d
+    man = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                                tri_verts=np.asarray(mesh.faces, np.uint32)))
+    if man.status().name != "NoError":
+        return mesh
+    o = _drop_specks(man).to_mesh()
+    return trimesh.Trimesh(np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts), process=False)
 
 
 def guards(out: trimesh.Trimesh, ref: trimesh.Trimesh) -> dict:
