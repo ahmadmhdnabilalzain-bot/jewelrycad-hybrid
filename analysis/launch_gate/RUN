@@ -1,6 +1,7 @@
 recorded
 only: fivestone
-# run 14 (#241, partial): fivestone with the bar ring rebuilt on the main path (attempt 1; engine/bar_ring.py, fivestone+bar_ring judged MATCH).
+# run 16 (#241, partial; #270 is run 14): fivestone with the bar ring rebuilt on the main path, the band's waist outside the bar ends (engine/bar_ring.py WAIST; fivestone+bar_ring judged MATCH).
+# run 15 (#135, partial; #270 is run 14): CB04 with the figure envelope (job.FIGURE_RISE_MAX): the lions stood 1.46 x ID on Tripo's invented bore (48 g).
 # run 13 (#245, partial): N4 with the bypass rebuilt on the main path (attempt 1; engine/bypass.py, N4+bypass judged MATCH).
 # run 12 = 39591385376 (#209, partial: CB08 CB14 mermaid H2): CB08, CB14, H2 pass; the only: line is removed,
 # so the next RUN change is a full run. Per-run files: launch-gate-run-<run id> (#249).
