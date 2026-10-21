@@ -79,6 +79,11 @@ SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it
 # figure is scaled down to FIGURE_RISE_MAX and the shank resize brings the bore back to the order (#135).
 FIGURE_RISE_MAX = 0.8
 FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (10-30) for the resize to find it
+# ...unless the photo itself shows the finger hole and sizes the figure against it (#275: CB05's David Webb tiger, a
+# view along the finger, stands 1.13 x ID in the photo and 1.03 on Tripo's bore; shrinking it would break the photo).
+# The photo's bore: the largest enclosed background hole, round (a view within ~45 deg of the finger axis), filled
+# like an ellipse and at least PHOTO_BORE_MIN of the piece's extent (smaller holes are openwork, CB02's gap 0.22 round)
+PHOTO_BORE_ROUND, PHOTO_BORE_FILL, PHOTO_BORE_MIN = 0.7, 0.8, 0.3
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
@@ -392,14 +397,77 @@ def figure_rise(mesh, id_mm):
     return (float(np.asarray(mesh.vertices)[:, 2].max()) - id_mm / 2) / id_mm
 
 
+def photo_figure_rise(mask):
+    """The piece's top above the finger hole the photo shows, x that hole's ID (along the head direction: from the
+    hole's centre to the mean of the pixels beyond the band), or None when the photo does not show a usable finger hole (a top view: CB04)."""
+    from scipy import ndimage
+    m = np.asarray(mask, bool) if mask is not None else None
+    if m is None or m.ndim != 2 or not m.any():
+        return None
+    lab, n = ndimage.label(~m)
+    border = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    size[0], size[border] = 0, 0  # label 0 is the object itself
+    if n == 0 or size.max() == 0:
+        return None
+    yy, xx = np.nonzero(lab == size.argmax())
+    h, w = np.ptp(yy) + 1, np.ptp(xx) + 1
+    ys, xs = np.nonzero(m)
+    bore = max(h, w)
+    if (min(h, w) / bore < PHOTO_BORE_ROUND or len(yy) / (np.pi / 4 * h * w) < PHOTO_BORE_FILL
+            or bore < PHOTO_BORE_MIN * max(np.ptp(ys), np.ptp(xs))):
+        return None
+    q = np.stack([ys - (yy.max() + yy.min()) / 2, xs - (xx.max() + xx.min()) / 2], 1)
+    far = q[np.hypot(*q.T) > 0.75 * bore]  # past the band: the head; its mean direction is the head direction
+    u = far.mean(0) if len(far) else q[np.hypot(*q.T).argmax()]
+    return float(((q @ (u / np.linalg.norm(u))).max() - bore / 2) / bore)
+
+
 def figure_resizable(spec):
-    """A figurative ring head on a shank that step_shank resizes head-rigid (shank.resize_shank: open, bypass,
-    split... styles), so the figure can be scaled apart from its bore. A figure that is the shank keeps its liner."""
+    """A figurative ring head on a shank that step_shank resizes head-rigid, so the figure can be scaled apart from
+    its bore: shank.resize_shank (open, bypass, split... styles) or, on a closed shank, resize_ring's rigid head
+    (closed_figure_goal checks the head is not ornament all around, #275). A figure that is the shank keeps its liner."""
     S, sh = module('shank'), getattr(spec, 'shank', None)
     head = getattr(spec, 'head', None)
     return (spec.piece.category == 'ring' and head is not None and head.style == 'head.figurative'
-            and sh is not None and sh.style != 'shank.figure' and S is not None
-            and (sh.open or sh.style in getattr(S, 'STYLE_FAMILY', ())))
+            and sh is not None and sh.style != 'shank.figure' and S is not None)
+
+
+def closed_figure_goal(mesh, target_id, rise_max=FIGURE_RISE_MAX, bore_min=FIGURE_GOAL_MIN_MM, ai_bore=None):
+    """The bore to scale a canonical closed-shank figure ring to, so that once shank.resize_ring brings the bore to
+    target_id with the head rigid, the figure stands at rise_max x ID (#275). resize_ring lifts a wide head by more
+    than the bore grows (its underside must clear the new finger circle: CB05's tiger, 75 deg a side, 4.4 mm for
+    1.9 mm), so the plain rise_max / rise ratio would leave it at 0.94; the lift is solved in, by bisection.
+    ai_bore: the canonical mesh's bore (unitless AI scale, outside shank.RING_ID_RANGE: CB05 9.9), searched +-20 %.
+    Returns (bore_mm or None, report); None when resize_ring would bend the whole ring (head > ALL_AROUND_DEG)."""
+    S = module('shank')
+    try:
+        hole = S.find_finger_hole(mesh, id_range=(0.8 * ai_bore, 1.2 * ai_bore) if ai_bore else S.RING_ID_RANGE)
+    except ValueError:
+        return None, {'skipped': 'no finger hole'}
+    left, right, _, h = S.detect_head(mesh, hole)
+    rep = {'head_deg': [round(left, 1), round(right, 1)], 'bore_mm': round(float(hole.id_mm), 4)}
+    if max(left, right) > S.ALL_AROUND_DEG:
+        return None, rep | {'skipped': 'ornament all around: resize_ring bends the whole ring'}
+    hole = S.FingerHole(hole.id_mm, hole.axis, hole.center, h)
+    phi, r, _, _ = S._polar(np.asarray(mesh.vertices, float), hole)
+    qh, qs = r * np.cos(phi), r * np.sin(phi)
+    inh = np.abs(np.degrees(phi)) <= np.where(phi >= 0, left, right)
+    top, qh, qs, r1 = float(qh.max()), qh[inh], qs[inh], target_id / 2
+
+    def rise(bore):
+        k = bore / hole.id_mm
+        return (k * top + S.rigid_lift(k * qh, k * qs, bore / 2, r1) - r1) / target_id
+
+    lo, hi = bore_min, target_id
+    if rise(hi) <= rise_max:
+        return None, rep | {'rise_at_order': round(rise(hi), 3)}
+    if rise(lo) >= rise_max:
+        return lo, rep | {'rise_after': round(rise(lo), 3)}
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if rise(mid) < rise_max else (lo, mid)
+    return lo, rep | {'rise_after': round(rise(lo), 3)}
 
 
 def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
@@ -410,8 +478,10 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
       the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
       real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
     - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses;
-    - a figurative head on such a shank standing above FIGURE_RISE_MAX x ID (figure_envelope, #135): the AI bore is
-      not the photo's, so the figure is scaled to the designer envelope and step_shank resizes the bore to the order.
+    - a figurative head standing above FIGURE_RISE_MAX x ID (figure_envelope, #135) on a head-rigid shank (open,
+      #135; closed, resize_ring's rigid head with its lift solved in, #275): the AI bore is not the photo's, so the
+      figure is scaled to the designer envelope and step_shank resizes the bore to the order. Never below the rise
+      the photo itself shows against a finger hole it sees (photo_figure_rise).
     photo, mask: the preprocessed photo; when the mesh has no finger hole at all, `hidden_shank` completes it."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
@@ -436,11 +506,19 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
             except ValueError:
                 pass
     if spec is not None and figure_resizable(spec) and rep['id_mm'] > 0:
-        rise = figure_rise(out, rep['id_mm'])
+        rise, seen = figure_rise(out, rep['id_mm']), photo_figure_rise(mask)
+        rise_max = max(FIGURE_RISE_MAX, seen or 0.0)
         rep['figure_rise_over_id'] = round(rise, 3)
-        if rise > FIGURE_RISE_MAX:
-            goal = min(goal, max(target_id * FIGURE_RISE_MAX / rise, FIGURE_GOAL_MIN_MM))
+        if seen is not None:
+            rep['photo_figure_rise_over_id'] = round(seen, 3)
+        if rise > rise_max and (sh.open or sh.style in S.STYLE_FAMILY):
+            goal = min(goal, max(target_id * rise_max / rise, FIGURE_GOAL_MIN_MM))
             rep['scale_policy'] = 'figure_envelope'
+        elif rise > rise_max:  # closed: resize_ring's rigid head (#275)
+            bore, rep['figure_envelope'] = closed_figure_goal(out, target_id, rise_max, ai_bore=rep['id_mm'])
+            if bore is not None:
+                goal = min(goal, bore * rep['id_mm'] / rep['figure_envelope']['bore_mm'])
+                rep['scale_policy'] = 'figure_envelope'
     k = goal / rep['id_mm'] if rep['id_mm'] > 0 else float('inf')
     if not SCALE_RANGE[0] <= k <= SCALE_RANGE[1]:
         # a missed bore (CB08: the repaired solid closed it, a 0.018 mm rough hole) would scale the ring x962 to
