@@ -32,6 +32,18 @@ def test_fetch_refuses_targets():
         raise AssertionError('N99 has no cached mesh')
 
 
+def test_rebuilt_form_judgments():
+    """#146: a design's judgments carry the judgment of a form the escalation rebuilt ('CB11+envelope'), whatever its
+    Tripo form's source; verify replays it only on an attempt that rebuilt those regions."""
+    import judge
+    j = G.judgments_for('CB11', 'bench')
+    assert set(j) == {'CB11', 'CB11+envelope'}, set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['CB11'])) == judge.PARTIAL
+    assert judge.rubric_verdict(judge.parse_judgment(j['CB11+envelope'])) == judge.MATCH
+    assert set(G.judgments_for('CB01', 'bench')) == {'CB01'} and G.judgments_for('CB11', 'none') is None
+    print('rebuilt-form judgments: CB11 carries CB11+envelope')
+
+
 def test_run_and_report(tmp):
     src = tmp / 'in' / 'CB01'
     src.mkdir(parents=True)
@@ -83,6 +95,7 @@ def test_run_and_report(tmp):
 if __name__ == '__main__':
     test_plan()
     test_fetch_refuses_targets()
+    test_rebuilt_form_judgments()
     with tempfile.TemporaryDirectory() as t:
         test_run_and_report(Path(t))
     print('test_launch_gate: OK')
