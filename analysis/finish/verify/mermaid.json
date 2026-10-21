@@ -245,10 +245,10 @@
    }
   },
   "grade_before": {
-   "noise_um": "pass",
+   "noise_um": "fail",
    "edge_radius_mm": "pass",
    "symmetry_rms_mm": "n/a",
-   "cv_size": "fail",
+   "cv_size": "pass",
    "cv_spacing": "n/a",
    "house_level": false
   },
@@ -260,8 +260,116 @@
    "cv_spacing": "n/a",
    "house_level": true
   },
+  "gate_metrics": {
+   "before": {
+    "metrics": {
+     "faces": 2101758,
+     "area_mm2": 2186.1,
+     "extent_mm": 30.22,
+     "spacing_mm": 0.0382,
+     "surface_noise_um": 5.76,
+     "surface_noise_p90_um": 14.28,
+     "normal_jitter_deg": 4.27,
+     "edge_crispness": 0.335,
+     "crisp_edge_share": 0.0216,
+     "edge_share": 0.258,
+     "smooth_share": 0.128,
+     "sharp_edge_share": 0.006,
+     "repeated_count": 43,
+     "repeated_d_mm": 0.364,
+     "repeated_size_cv": 0.197,
+     "repeated_spacing_cv": 0.544,
+     "seat_count": 323,
+     "seat_d_cv": 0.261,
+     "seat_depth_cv": 0.613,
+     "symmetry_plane": "y",
+     "symmetry_score": 0.769,
+     "symmetry_match": 0.953,
+     "symmetry_error_mm": 0.465
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 5.76,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 4.27,
+       "bar": 4.5,
+       "ok": true
+      },
+      "repeated_size_cv": {
+       "value": 0.197,
+       "bar": 0.35,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   },
+   "after": {
+    "metrics": {
+     "faces": 2101758,
+     "area_mm2": 2142.4,
+     "extent_mm": 30.2,
+     "spacing_mm": 0.0378,
+     "surface_noise_um": 3.32,
+     "surface_noise_p90_um": 13.16,
+     "normal_jitter_deg": 2.29,
+     "edge_crispness": 0.377,
+     "crisp_edge_share": 0.0205,
+     "edge_share": 0.218,
+     "smooth_share": 0.347,
+     "sharp_edge_share": 0.0086,
+     "repeated_count": 6,
+     "repeated_d_mm": 0.388,
+     "repeated_size_cv": 0.161,
+     "repeated_spacing_cv": 0.85,
+     "seat_count": 303,
+     "seat_d_cv": 0.289,
+     "seat_depth_cv": 0.588,
+     "symmetry_plane": "y",
+     "symmetry_score": 0.769,
+     "symmetry_match": 0.956,
+     "symmetry_error_mm": 0.4554
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 3.32,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 2.29,
+       "bar": 4.5,
+       "ok": true
+      },
+      "repeated_size_cv": {
+       "value": 0.161,
+       "bar": 0.35,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   }
+  },
   "faces_out": 2101758,
-  "seconds": 964.6,
+  "seconds": 929.5,
   "applied": true,
   "verdict": "pass"
  },
@@ -336,5 +444,5 @@
   "mermaid_low_hero.jpg",
   "mermaid_low_hero_zoom.jpg"
  ],
- "seconds": 1736.8
+ "seconds": 1802.3
 }

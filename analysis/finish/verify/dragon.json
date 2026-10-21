@@ -257,7 +257,7 @@
    }
   },
   "grade_before": {
-   "noise_um": "pass",
+   "noise_um": "fail",
    "edge_radius_mm": "pass",
    "symmetry_rms_mm": "fail",
    "cv_size": "n/a",
@@ -272,8 +272,108 @@
    "cv_spacing": "n/a",
    "house_level": false
   },
+  "gate_metrics": {
+   "before": {
+    "metrics": {
+     "faces": 3266312,
+     "area_mm2": 1887.6,
+     "extent_mm": 21.96,
+     "spacing_mm": 0.0355,
+     "surface_noise_um": 5.79,
+     "surface_noise_p90_um": 21.91,
+     "normal_jitter_deg": 5.46,
+     "edge_crispness": 0.306,
+     "crisp_edge_share": 0.0275,
+     "edge_share": 0.359,
+     "smooth_share": 0.121,
+     "sharp_edge_share": 0.0115,
+     "repeated_count": 0,
+     "repeated_d_mm": null,
+     "repeated_size_cv": null,
+     "repeated_spacing_cv": null,
+     "seat_count": 512,
+     "seat_d_cv": 0.441,
+     "seat_depth_cv": 0.635,
+     "symmetry_plane": "pca1",
+     "symmetry_score": 0.724,
+     "symmetry_match": 0.998,
+     "symmetry_error_mm": 0.2351
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 5.79,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 5.46,
+       "bar": 4.5,
+       "ok": false
+      }
+     },
+     "passed": false,
+     "failing": [
+      "normal_jitter_deg"
+     ]
+    }
+   },
+   "after": {
+    "metrics": {
+     "faces": 3266312,
+     "area_mm2": 1828.1,
+     "extent_mm": 22.02,
+     "spacing_mm": 0.0349,
+     "surface_noise_um": 4.4,
+     "surface_noise_p90_um": 18.59,
+     "normal_jitter_deg": 2.39,
+     "edge_crispness": 0.387,
+     "crisp_edge_share": 0.023,
+     "edge_share": 0.238,
+     "smooth_share": 0.361,
+     "sharp_edge_share": 0.0121,
+     "repeated_count": 0,
+     "repeated_d_mm": null,
+     "repeated_size_cv": null,
+     "repeated_spacing_cv": null,
+     "seat_count": 506,
+     "seat_d_cv": 0.472,
+     "seat_depth_cv": 0.61,
+     "symmetry_plane": "pca1",
+     "symmetry_score": 0.717,
+     "symmetry_match": 0.997,
+     "symmetry_error_mm": 0.2403
+    },
+    "house_level": {
+     "metrics": {
+      "castability": {
+       "value": "warn",
+       "bar": "not fail",
+       "ok": true
+      },
+      "surface_noise_um": {
+       "value": 4.4,
+       "bar": 20.0,
+       "ok": true
+      },
+      "normal_jitter_deg": {
+       "value": 2.39,
+       "bar": 4.5,
+       "ok": true
+      }
+     },
+     "passed": true,
+     "failing": []
+    }
+   }
+  },
   "faces_out": 3266312,
-  "seconds": 904.7,
+  "seconds": 1194.2,
   "applied": true,
   "verdict": "warn"
  },
@@ -297,7 +397,7 @@
    {
     "view": "hero",
     "png": "hero.png",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
@@ -307,12 +407,12 @@
    {
     "view": "front",
     "png": "front.png",
-    "verdict": "catalogue"
+    "verdict": "reject"
    },
    {
     "view": "low_hero",
     "png": "low_hero.png",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ],
   "after": [
@@ -329,12 +429,12 @@
    {
     "view": "front",
     "png": "front.png",
-    "verdict": "catalogue"
+    "verdict": "reject"
    },
    {
     "view": "low_hero",
     "png": "low_hero.png",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ]
  },
@@ -348,5 +448,5 @@
   "dragon_low_hero.jpg",
   "dragon_low_hero_zoom.jpg"
  ],
- "seconds": 1630.9
+ "seconds": 2480.2
 }
