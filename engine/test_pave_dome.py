@@ -18,12 +18,13 @@ import pave_dome as P
 ID = 16.56  # the designer's pavedome (a1): 413.7 mm³
 
 
-def _radial_profile(man: m3d.Manifold) -> dict:
+def _radial_profile(man: m3d.Manifold, wave: float = 0.0) -> dict:
     v = np.asarray(man.to_mesh().vert_properties)[:, :3]
     phi = np.degrees(np.arctan2(v[:, 0], v[:, 2]))
     r = np.hypot(v[:, 0], v[:, 2])
+    y = v[:, 1] - wave * np.sin(np.radians(phi))  # the section, with the S-wave's sway taken out
     return {"top": r[np.abs(phi) < 10].max(), "bottom": r[np.abs(phi) > 170].max(), "bore": r.min(),
-            "width_top": np.ptp(v[np.abs(phi) < 10, 1])}
+            "width_top": np.ptp(y[np.abs(phi) < 10]), "sway": np.ptp(v[np.abs(np.abs(phi) - 90) < 5, 1])}
 
 
 def test_designer_law():
@@ -45,11 +46,13 @@ def test_build_18k():
     assert rep["genus"] > 1, rep["genus"]  # the ring + the tunnel through the slits (a sealed void adds none)
     # within 10 % of the designer's 413.7 mm³ (before pavé), and far below the solid envelope
     assert 0.9 * P.DESIGNER["volume_mm3"] < rep["volume_mm3"] < 1.1 * P.DESIGNER["volume_mm3"], rep["volume_mm3"]
-    prof = _radial_profile(man)
+    prof = _radial_profile(man, p.wave)
     assert abs(prof["bore"] - ID / 2) < 0.02, prof  # the exact finger size
     assert abs(prof["top"] - (ID / 2 + p.height)) < 0.05, prof
     assert abs(prof["bottom"] - (ID / 2 + p.shank_thickness)) < 0.05, prof
     assert abs(prof["width_top"] - p.head_width) < 0.05, prof
+    # a1's S-curve: the band sways ±1.3–1.5 along the finger, so at ±90° the two sides sit ~2.8 apart plus a width
+    assert 1.3 < p.wave < 1.5 and prof["sway"] > 2 * 1.3 + P.width_at(p, 90) - 0.1, (p.wave, prof)
 
 
 def test_solid_envelope_is_heavier():
@@ -72,6 +75,11 @@ def test_walls_at_karat_floor():
         pts, fi = tm.sample(6000, return_index=True, seed=1)
         r = np.hypot(pts[:, 0], pts[:, 2])
         keep = r > ID / 2 + skin + 0.3  # the tiles (the liner's own top faces the cavity)
+        # not on a tile's open end: the S-wave sways the walls ~10° off square to the slit faces, so a ray along the
+        # wall's normal within ~0.1 mm of the end leaves through the end face (an 80° edge, not a thin wall)
+        phi = np.degrees(np.arctan2(pts[:, 0], pts[:, 2]))
+        ends = np.array([e for t in rep["tiles"] for e in (t["phi0_deg"], t["phi1_deg"])])
+        keep &= np.radians(np.abs(phi[:, None] - ends).min(1)) * r > 0.15
         pts, n = pts[keep][:1500], tm.face_normals[fi[keep]][:1500]
         t = []
         for q, d in zip(pts - n * 1e-3, -n):  # inward: the first exit is the far side of the skin

@@ -61,6 +61,7 @@ DESIGNER = {
     "stone_d": 0.8,              # a1: seat pitch 0.85 = stone + 0.05, hole Ø0.40 (≈ 0.45–0.5 × stone)
     "taper_deg": 125.0,          # the crown falls to the shank by ±125° (a1: 6.4 at the top, 5.1 at ±60°, 3.8 at ±100°)
     "height_power": 1.0,         # H(φ) = t + (Hmax − t) · cos(π/2 · |φ| / taper) ** p
+    "wave_over_id": 0.085,       # the S-wave: the band sways ±1.3–1.5 along the finger, one period per turn (1.4 / 16.56)
     "volume_mm3": 413.7,         # the designer's pavedome, ID 16.56 (6.4 g in 18k)
     "id_mm": 16.56,
 }
@@ -82,6 +83,7 @@ class DomeParams:
     stone_d: float = DESIGNER["stone_d"]
     height_power: float = DESIGNER["height_power"]
     taper_deg: float = DESIGNER["taper_deg"]
+    wave: float = 0.0      # axial sway y += wave · sin φ (the side views' S-curve); params_for sets the designer's
 
     @property
     def R(self) -> float:
@@ -105,7 +107,7 @@ def params_for(target_id: float, mesh=None, **over) -> DomeParams:
     s = head_scale_id(target_id)
     p = DomeParams(target_id=target_id, height=d["height_over_id"] * s, head_width=d["head_width_over_id"] * s,
                    shank_width=max(d["shank_width_over_id"] * s, 2.0), shank_thickness=d["shank_thickness"],
-                   arc_deg=d["arc_deg"] * s / target_id, n_tiles=d["n_tiles"])
+                   arc_deg=d["arc_deg"] * s / target_id, n_tiles=d["n_tiles"], wave=d["wave_over_id"] * s)
     if mesh is not None:
         m = measure(mesh, target_id)
         # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID), as a ratio of the
@@ -136,8 +138,10 @@ def measure(mesh, target_id: float, bin_deg: float = 3.0) -> dict:
     bottom = float(np.median(h[np.abs(np.abs(centres) - 180) < 30]))
     tall = h > max(1.6 * bottom, bottom + 1.0)
     arc = float(tall.sum() * bin_deg)
-    top = np.abs(phi) < 15
-    width = float(np.diff(np.percentile(v[top, 1], [1, 99]))[0]) if top.any() else 0.0
+    # the width bin by bin and then the median: a band that sways along the finger (a1's S-wave) would read wider
+    # than it is over the whole ±15°
+    ws = [np.ptp(np.percentile(v[idx == b, 1], [1, 99])) for b in np.unique(idx[np.abs(phi) < 15])]
+    width = float(np.median(ws)) if ws else 0.0
     return {"height": float(h[np.abs(centres) < 15].max()), "head_width": width, "arc_deg": arc,
             "bottom_height": bottom}
 
@@ -176,11 +180,13 @@ def _param_extrude(cs: m3d.CrossSection, phi0: float, phi1: float, scale: float)
     return m.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
 
 
-def _to_ring(m: m3d.Manifold, R: float, scale: float, edge: float = 0.3) -> m3d.Manifold:
-    """Parameter space (x = φ · scale, y, z above the bore) → the ring frame; refined first so the bend is smooth."""
+def _to_ring(m: m3d.Manifold, R: float, scale: float, edge: float = 0.3, wave: float = 0.0) -> m3d.Manifold:
+    """Parameter space (x = φ · scale, y, z above the bore) → the ring frame; refined first so the bend is smooth.
+    `wave` sways every section along the finger by wave · sin φ (a1's S-curve); radii are kept, so the bore stays
+    the exact cylinder."""
     def warp(v: np.ndarray) -> np.ndarray:
         phi, y, r = v[:, 0] / scale, v[:, 1], R + v[:, 2]
-        return np.column_stack([r * np.sin(phi), y, r * np.cos(phi)])
+        return np.column_stack([r * np.sin(phi), y + wave * np.sin(phi), r * np.cos(phi)])
     return m.refine_to_length(edge).warp_batch(warp)
 
 
@@ -240,9 +246,11 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
         solids.append(_param_extrude(cs, math.radians(a), math.radians(b) + 1e-4, scale))
     # warped separately and joined in the ring frame: the shank's far end (φ past 180°) meets the dome's first tile
     # there, not in parameter space; the cavities go last, so the shank's ends never fill them
-    metal = _to_ring(m3d.Manifold.batch_boolean(solids, m3d.OpType.Add), R, scale) + _to_ring(shank, R, scale)
+    wv = p.wave
+    metal = (_to_ring(m3d.Manifold.batch_boolean(solids, m3d.OpType.Add), R, scale, wave=wv)
+             + _to_ring(shank, R, scale, wave=wv))
     if cavities:
-        metal = metal - _to_ring(m3d.Manifold.batch_boolean(cavities, m3d.OpType.Add), R, scale)
+        metal = metal - _to_ring(m3d.Manifold.batch_boolean(cavities, m3d.OpType.Add), R, scale, wave=wv)
     metal = metal.simplify(L.RULES["simplify_mm"])
     rep = {
         "params": asdict(p), "karat": L.karat_key(karat), "skin": skin, "liner": liner,
@@ -270,6 +278,20 @@ def _ring_frame(R: float, phi_deg: float, y: float, z: float, dzdy: float):
     tangent = np.array([math.cos(phi), 0.0, -math.sin(phi)])
     n = radial - dzdy * np.array([0.0, 1.0, 0.0])
     return S.frame_at(radial * (R + z) + [0.0, y, 0.0], n / np.linalg.norm(n), tangent)
+
+
+def _sway(f: np.ndarray, wave: float) -> np.ndarray:
+    """A frame laid on the unswayed ring, moved onto the swayed one (`_to_ring`'s y += wave · sin φ): the origin
+    shifts along the finger and the axes follow the map's Jacobian (normals by its inverse transpose)."""
+    if not wave:
+        return f
+    S = _seats()
+    o = f[:3, 3]
+    phi, r = math.atan2(o[0], o[2]), math.hypot(o[0], o[2])
+    J = np.eye(3)
+    J[1] += wave * math.cos(phi) / r * np.array([math.cos(phi), 0.0, -math.sin(phi)])  # ∇(wave · sin φ)
+    n = np.linalg.solve(J.T, f[:3, 2])
+    return S.frame_at(o + [0.0, wave * math.sin(phi), 0.0], n, J @ f[:3, 0])
 
 
 def _wall_frame(R: float, phi_deg: float, y: float, z: float, side: float):
@@ -320,7 +342,7 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
                     return _wall_frame(R, mid + math.degrees(u / (R + z)), side * w / 2, z, side)
                 # the arc length at the wall's lowest row: the rows above have more room, never less
                 lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall)
-    return stones, beads
+    return [_sway(f, p.wave) for f in stones], [_sway(f, p.wave) for f in beads]
 
 
 def size_for_count(p: DomeParams, rep: dict, want: int, hi: float | None = None, sides: bool = True) -> float:
