@@ -114,6 +114,7 @@ def test_region():
     assert 'bypass' in E.region_targets(spec)
     (out, settings), rep = E.step_regions(tripo, spec, Rec(D_STONE), ['bypass'], 'diamond', 18, ID)
     assert rep['verdict'] == 'pass' and rep['rebuilt'][0]['region'] == 'bypass', rep
+    assert rep['replaces_ring'], rep  # the Tripo seats go with the old ring
     assert len(settings[0].gems) == 2 and not settings[0].stones
     rb = rep['rebuilt'][0]
     assert rb['tripo_width_mm'] is not None and abs(rb['wire_mm'][0] - rb['tripo_width_mm']) < 1e-3, rb
