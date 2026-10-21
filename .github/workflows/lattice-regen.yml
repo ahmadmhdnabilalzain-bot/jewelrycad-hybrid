@@ -37,7 +37,7 @@ defaults:
 
 jobs:
   run:
-    runs-on: ubicloud-standard-8-ubuntu-2204
+    runs-on: namespace-profile-jc-8
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -73,6 +73,16 @@ jobs:
 
       - name: Run
         run: uv run python analysis/lattice_castable/regen.py "$DATA" "$OUT" $PIECES
+
+      # optional (#223): the recommended and lightest weight versions (engine/lighten.py) of each delivered STL, for
+      # the karats request.json lists under "weights"; <piece>_weights.json is committed with the other results
+      - name: Weight versions
+        run: |
+          karats=$(jq -r '(.weights // []) | join(" ")' analysis/lattice_castable/request.json)
+          if [ -z "$karats" ]; then echo "no weights asked"; exit 0; fi
+          for c in $PIECES; do
+            uv run python analysis/lattice_castable/weights.py "$OUT/${c}_regen.stl" "$OUT/${c}_weights.json" ring.cluster $karats
+          done
 
       - name: Commit the results to the branch (json, jpg) and upload the STLs
         if: always()

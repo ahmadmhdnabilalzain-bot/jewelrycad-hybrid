@@ -956,3 +956,38 @@ def pad_thin(man: m3d.Manifold, gauge: float = GAUGES["infill"], below: float = 
     out = m3d.Manifold.batch_boolean([man] + balls, m3d.OpType.Add)
     parts = [b for b in out.decompose() if b.volume() > 1e-3]  # zero-volume slivers of the union
     return (m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]), rep
+
+
+def pad_locations(man: m3d.Manifold, locations: list, margin: float = 0.1, extra: float = 0.02,
+                  max_points: int = 1_500_000):
+    """Pad the patches castability reports under the engine floor (its thickness `locations`, below 'engine
+    floor') to their own class floor: a prong-class patch (bead, claw; warn 0.50) is padded to 0.52, a wire to
+    0.27. pad_thin pads below the filigree floor only, so a 0.45 bead read as a prong stays. Only the samples in
+    the patch's box (+ margin) and under its floor get a ball, on their medial centre, so nothing else changes.
+    Returns (manifold, report)."""
+    import castability as CA
+    locs = [l for l in locations if l.get("below") == "engine floor" and l.get("floor_mm")]
+    rep = {"patches": len(locs), "balls": 0}
+    if not locs:
+        return man, rep
+    bodies = [b for b in man.decompose() if b.volume() > 1e-3]
+    F = CA.thickness_field(bodies, max_points=max_points)
+    balls = []
+    for l in locs:
+        fl = float(l["floor_mm"])
+        lo, hi = np.array(l["bbox_min"]) - margin, np.array(l["bbox_max"]) + margin
+        sel = np.all((F["P"] >= lo) & (F["P"] <= hi), axis=1) & (F["T"] < fl) & (F["R"] <= fl / 2 + 0.05) & \
+            (np.linalg.norm(F["C"] - F["P"], axis=1) <= fl / 2 + 0.05)
+        if not sel.any():
+            continue
+        g = fl + extra
+        C = F["C"][sel]
+        _, first = np.unique(np.floor(C / (g / 4)).astype(np.int64), axis=0, return_index=True)
+        ball = m3d.Manifold.sphere(g / 2 / math.cos(math.pi / 16), 16)
+        balls += [ball.translate(list(c)) for c in C[first]]
+    rep["balls"] = len(balls)
+    if not balls:
+        return man, rep
+    out = m3d.Manifold.batch_boolean([man] + balls, m3d.OpType.Add)
+    parts = [b for b in out.decompose() if b.volume() > 1e-3]
+    return (m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]), rep

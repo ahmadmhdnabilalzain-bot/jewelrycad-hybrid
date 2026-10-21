@@ -687,6 +687,25 @@
    "reason": "The delivered form after the channel_band region (#244): a thin full eternity at the ordered ID, 34 square step cuts in a straight channel all round with flat polished walls, each stone in a girdle groove with its table at the wall top, and light holes under every stone with bars between them inside, as in the photo. The fused metal blocks of the Tripo form are replaced by real seats (34 pits measured).",
    "failure_modes": [],
    "judge": "claude-session builder-c (#244, job export previews with gems, 2026-10-21)"
+  },
+  "N4+bypass": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the bypass region (#245, engine/bypass.py): one continuous polished wire at the ordered ID whose two ends pass each other over the top, each arm running diagonally across the top to a single centred band at the sides, as in the photo; each end carries a round stone between two ridged jaws gripping its girdle, the two heads side by side and offset along the finger. The Tripo form's broken shank and melted jaws are gone. Short of perfect: the jaw heads read a little squarer and heavier than the photo's slimmer jaws, and the arms run straighter into the heads.",
+   "failure_modes": [
+    "jaw heads slightly heavier than the photo"
+   ],
+   "judge": "claude-session (builder-d, renders of engine/bypass.py at US 7, #245)"
   }
  }
 }
