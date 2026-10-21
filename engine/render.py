@@ -79,11 +79,13 @@ METALS = {
     # white gold sharpen + lift (#241): the plain polished D band of the rebuilt fivestone bar ring (a clean CAD
     # band, nothing but smooth metal) missed the on-white sharpness floor on 7/8 final views (0.08-0.12 < 0.1287)
     # and mirrored the dark studio as pure black in the crease behind the bar (clip_low 0.006 > 0.0058), so no
-    # hero view was catalogue and the alternate angles were never shot. The yellow family's metered sharpening and
-    # a shadow toe (`lift`) put hero, three-quarter, top and back three-quarter in catalogue (see `lift`)
+    # hero view was catalogue and the alternate angles were never shot. Metered sharpening and a shadow toe
+    # (`lift`) fix both: the toe took clip_low to 0, but at yellow's 0.6 the hero and three-quarter views still
+    # sat at 0.126/0.125 on the final job (maxed out); 0.8 reaches 0.134/0.132 (1.0 starts to outline dark
+    # reflections, see SHARPEN_SIGMA)
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
                    "tint": (0.92, 0.92, 0.91), "roughness": 0.06, "exposure": -0.7, "light_size": 0.3,
-                   "light_power": 0.2, "world": {"white": 0.75}, "sharpen": 0.6, "lift": (0.03, 0.08)},
+                   "light_power": 0.2, "world": {"white": 0.75}, "sharpen": 0.8, "lift": (0.03, 0.08)},
     "platinum": {"label": "platinum 950", "color": (0.67, 0.64, 0.59), "tint": (0.86, 0.84, 0.80),
                  "roughness": 0.07, "exposure": -0.45, "light_size": 0.4, "light_power": 0.35,
                  "world": {"white": 0.6}},
