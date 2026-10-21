@@ -69,7 +69,7 @@ TEXTURE_MIN = SD.RULES["texture_model_min_depth"]  # 0.10: a shallower texture i
 MIN_WALL = 0.8        # metal left behind any cut (web_reference_limits wall 0.8); a ring shank keeps 1.0
 WIRE_MIN = 0.6        # a non-ring piece's wire / wall behind a cut: the designers' outline gauge (lattice 0.62)
 SHANK_MIN = float(SD._CAST["engine_floors"]["shank_thickness"])
-CLEAN_CAP = 0.30      # how far the base clean may move a vertex: Tripo's texture blobs are ~0.1–0.3 mm proud
+CLEAN_CAP = 0.10      # how far the base clean may move a vertex: after #197's polish only fine noise is left (0.3 bulged N8)
 FADE_MM = 0.06        # the texture's border: crisp, one or two mesh edges wide
 BORE_CLEAR = 0.25     # never touch the bore, or anything within this of it
 
