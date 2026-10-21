@@ -1,0 +1,26 @@
+[
+ {
+  "stl": "CB09_regen.stl",
+  "karat": "18k",
+  "piece_type": "ring.cluster",
+  "recommended": {
+   "strategy": "open_back",
+   "grams": 9.48,
+   "grams_in": 9.48,
+   "saved_pct": 0.0,
+   "castability": "warn",
+   "passed": true,
+   "note": null
+  },
+  "lightest": {
+   "strategy": "open_back",
+   "grams": 9.48,
+   "grams_in": 9.48,
+   "saved_pct": 0.0,
+   "castability": "warn",
+   "passed": true,
+   "note": "no lighter safe option than recommended"
+  },
+  "seconds": 3950.5
+ }
+]
