@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import csv
 import math
+import sys
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -918,50 +919,64 @@ def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None, groups:
         return
     c0, nrm = (np.asarray(v, float) for v in plane)
     nrm = nrm / np.linalg.norm(nrm)
-    classes = colour_classes(rgb, pose.mask) if rgb is not None else None
-    ref = None
+    T = np.eye(4)
+    T[:3, :3] -= 2 * np.outer(nrm, nrm)
+    T[:3, 3] = 2 * (c0 @ nrm) * nrm
+    ctx = {}
     for gi, g in stone_groups(spec):
         if groups is not None and gi not in groups:
             continue
         have = [s for s in plan.stones if s.region.group == gi]
         need = int(g.get("count") or 1) - len(have)
         for s in have[:max(0, need)]:
-            p = s.centre - 2 * ((s.centre - c0) @ nrm) * nrm
-            if np.linalg.norm(p - s.centre) < max(s.size):  # on the plane itself: a single central stone
+            if np.linalg.norm(_apply(T, s.centre) - s.centre) < max(s.size):  # on the plane: a single central stone
                 continue
-            closest, dist, tri = trimesh.proximity.closest_point(mesh, p[None])
-            if dist[0] > 1.0:  # no metal there: the plane does not fit this figure
-                plan.notes.append(f"{g.get('role')} {gi}: mirror position is {dist[0]:.1f} mm off the metal, not set")
-                continue
-            if classes is not None:
-                import judge as J
-                if ref is None:
-                    ref, _ = J.sample_surface(mesh, 250_000, 5)
-                if pose.visible(closest, ref=ref)[0] and mesh.face_normals[tri[0]] @ pose.view_dir > 0.1:
-                    (u, v), _ = pose.project(closest)
-                    r = max(2, int(0.5 * min(s.size) * pose.px_per_mm))
-                    win = classes[s.region.colour][max(0, int(v) - r):int(v) + r, max(0, int(u) - r):int(u) + r]
-                    if win.size == 0 or win.mean() < 0.1:
-                        plan.notes.append(f"{g.get('role')} {gi}: the photo shows metal at the mirror position, "
-                                          "not set")
-                        continue
-            mirr = lambda v: v - 2 * (v @ nrm) * nrm  # noqa: E731
-            nn = mesh.face_normals[tri[0]]
-            n = mirr(s.normal)
-            n = n if n @ nn > 0 else nn
-            r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
-                       s.region.role, s.region.shape, s.region.material, s.region.setting, source="mirror")
-            height = float((s.centre - trimesh.proximity.closest_point(mesh, s.centre[None])[0][0]) @ s.normal)
-            centre, x_axis, faces, why = closest[0] + height * n, mirr(s.x_axis), np.array([], int), ""
-            # the AI usually modelled the far eye too: centre on its lump when there is one of the stone's size
-            tree = cKDTree(mesh.triangles_center)
-            bb = _bump(mesh, tree, centre, n, 0.6 * max(s.size) + 0.3)
-            if bb is not None and max(bb[3], bb[4]) <= 1.5 * max(s.size) and \
-                    np.linalg.norm(bb[0] - centre) <= 0.5 * max(s.size):
-                centre, n, faces, why = bb[0], bb[1], bb[6], ", centred on the AI's lump"
-                x_axis = x_axis - (x_axis @ n) * n
-            plan.stones.append(StonePlan(r, centre, n, x_axis, s.size, s.measured, s.lump, faces))
-            plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, mirrored from its partner{why}")
+            _set_mapped(mesh, pose, plan, g, gi, s, mesh, T, rgb, ctx, "mirror", "mirrored from its partner")
+
+
+def _apply(T: np.ndarray, p: np.ndarray) -> np.ndarray:
+    return T[:3, :3] @ p + T[:3, 3]
+
+
+def _set_mapped(mesh, pose, plan: Plan, g: dict, gi: int, s: StonePlan, src_mesh, T: np.ndarray, rgb, ctx: dict,
+                source: str, how: str) -> bool:
+    """Stone `s` of `src_mesh`, carried by the rigid map T (a mirror plane, or a pair's registration; it may be
+    improper), set on `mesh`: on its metal at the same height above it, centred on the AI's lump when there is one
+    of the stone's size, and not where the photo (rgb, through `pose`) shows plain metal."""
+    L = T[:3, :3]
+    closest, dist, tri = trimesh.proximity.closest_point(mesh, _apply(T, s.centre)[None])
+    if dist[0] > 1.0:  # no metal there: the map does not fit this figure
+        plan.notes.append(f"{g.get('role')} {gi}: {source} position is {dist[0]:.1f} mm off the metal, not set")
+        return False
+    if rgb is not None:
+        import judge as J
+        if "classes" not in ctx:
+            ctx["classes"] = colour_classes(rgb, pose.mask)
+            ctx["ref"], _ = J.sample_surface(mesh, 250_000, 5)
+        if pose.visible(closest, ref=ctx["ref"])[0] and mesh.face_normals[tri[0]] @ pose.view_dir > 0.1:
+            u, v = pose.project(closest)[0][0]
+            r = max(2, int(0.5 * min(s.size) * pose.px_per_mm))
+            win = ctx["classes"][s.region.colour][max(0, int(v) - r):int(v) + r, max(0, int(u) - r):int(u) + r]
+            if win.size == 0 or win.mean() < 0.1:
+                plan.notes.append(f"{g.get('role')} {gi}: the photo shows metal at the {source} position, not set")
+                return False
+    nn = mesh.face_normals[tri[0]]
+    n = L @ s.normal
+    n = n if n @ nn > 0 else nn
+    r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
+               s.region.role, s.region.shape, s.region.material, s.region.setting, source=source)
+    height = float((s.centre - trimesh.proximity.closest_point(src_mesh, s.centre[None])[0][0]) @ s.normal)
+    centre, x_axis, faces, why = closest[0] + height * n, L @ s.x_axis, np.array([], int), ""
+    # the AI usually modelled the far eye too: centre on its lump when there is one of the stone's size
+    tree = cKDTree(mesh.triangles_center)
+    bb = _bump(mesh, tree, centre, n, 0.6 * max(s.size) + 0.3)
+    if bb is not None and max(bb[3], bb[4]) <= 1.5 * max(s.size) and \
+            np.linalg.norm(bb[0] - centre) <= 0.5 * max(s.size):
+        centre, n, faces, why = bb[0], bb[1], bb[6], ", centred on the AI's lump"
+        x_axis = x_axis - (x_axis @ n) * n
+    plan.stones.append(StonePlan(r, centre, n, x_axis, s.size, s.measured, s.lump, faces))
+    plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, {how}{why}")
+    return True
 
 
 # --- 3. Geometry ----------------------------------------------------------------------------------------
@@ -1565,6 +1580,10 @@ def run(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 
 # --- several copies in one photo (CB17: a pair of earrings, fused into one object for the pose) ----------------
 COPY_MIN = 0.25  # a photo object or mesh body ≥ 25 % of the largest is a copy; smaller ones are specks or loose links
 COPY_IOU_TIE = 0.03  # per copy: assignments this close in outline IoU are told apart by interior edges (fit_pose's 0.03)
+PAIR_ERR = 0.02  # ENGINEERING: two copies are one design when one registers onto the other (as is or mirrored) with
+#                 a trimmed (75 %) mean surface distance ≤ 2 % of its size; calibrated in test_inlays_pair
+PAIR_SAMPLES = 20_000
+HEAD_FIT = 1.3  # the copy's surface within 1.3 × the donor head's ball takes the head fit (room for the offset)
 
 
 def copies(spec: dict) -> int:
@@ -1609,6 +1628,97 @@ def split_copies(mesh: trimesh.Trimesh, mask: np.ndarray, n: int):
     return parts, masks
 
 
+def pair_map(src: trimesh.Trimesh, dst: trimesh.Trimesh) -> list[tuple[np.ndarray, float, bool]]:
+    """The rigid maps (4 × 4) that lay copy `src` on copy `dst`: a pair of earrings is mirror images (or the same
+    piece twice), so both the body and its mirror image are registered (principal axes × 24 turns, then ICP).
+    Returns [(T, trimmed mean distance / size, mirrored)], the closer first. Two AI copies differ in detail (CB17's
+    fit to 0.8 mm), so this only says whether they are one design; `_head_map` places the eyes."""
+    import judge as J
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    from score_phase0 import align
+    a, _ = J.sample_surface(src, PAIR_SAMPLES, 3)
+    b, _ = J.sample_surface(dst, PAIR_SAMPLES, 4)
+    tree, size = cKDTree(b), float(np.linalg.norm(dst.extents))
+    out = []
+    for mirrored in (False, True):
+        F = np.diag([-1.0 if mirrored else 1.0, 1.0, 1.0, 1.0])
+        F[0, 3] = 2 * a[:, 0].mean() if mirrored else 0.0  # mirror about the body's own centre
+        moved, T = align(a @ F[:3, :3].T + F[:3, 3], b)
+        d = np.sort(tree.query(moved)[0])
+        out.append((T @ F, float(d[:int(0.75 * len(d))].mean()) / size, mirrored))
+    return sorted(out, key=lambda t: t[1])
+
+
+def _head_map(A: np.ndarray, B: np.ndarray, G: np.ndarray, eye: np.ndarray, seen: np.ndarray, r: float):
+    """The pair map refined on the head: the donor's surface within r of its eye `eye`, carried by G and moved so
+    that eye sits on the seen eye, is fitted (ICP) to the copy's surface around `seen`. Returns (T, the fit's
+    trimmed mean distance in units of the sample spacing there: the same measure as `EYE_LOCAL`)."""
+    src = A[np.linalg.norm(A - eye, axis=1) <= r]
+    dst = B[np.linalg.norm(B - seen, axis=1) <= HEAD_FIT * r]
+    if len(src) < 200 or len(dst) < 200:
+        return None, math.inf
+    src = src[np.random.default_rng(7).permutation(len(src))[:6000]] @ G[:3, :3].T + G[:3, 3]
+    T0 = np.eye(4)
+    T0[:3, 3] = seen - _apply(G, eye)
+    T, moved, _ = trimesh.registration.icp(src, dst, initial=T0, max_iterations=60, scale=False)
+    tree = cKDTree(dst)
+    d = np.sort(tree.query(moved)[0])
+    spacing = max(float(np.mean(tree.query(dst[:2000], k=2)[0][:, 1])), 1e-6)
+    return T @ G, float(d[:int(0.75 * len(d))].mean()) / spacing
+
+
+def _lend_pair(parts, records, spec: dict, rgb) -> None:
+    """A copy whose head shows fewer eyes than the face has (copy 2's far eye on CB17: its own head mirrors too
+    loosely to infer it) borrows them from a copy that has the full pair, when the two copies register as one
+    design (`pair_map`) and the donor's head fits onto this copy's head around its seen eye (`_head_map`, as tight
+    as `EYE_LOCAL`). A borrowed stone that lands on an eye the copy already has is that eye, not set again."""
+    import judge as J
+    groups = [(gi, g) for gi, g in stone_groups(spec) if g.get("role") == "eye" and int(g.get("count") or 1) >= 2]
+    for gi, g in groups:
+        count = int(g["count"])
+        have = [[s for s in pl.stones if s.region.group == gi] for _, _, pl in records]
+        donors = sorted((k for k, h in enumerate(have) if len(h) >= count),
+                        key=lambda k: -sum(s.region.source == "photo" for s in have[k]))  # seen eyes first
+        for k, (pose, _, plan) in enumerate(records):
+            if len(have[k]) >= count or not have[k] or not donors:
+                continue  # (a copy showing no eye has no head to fit)
+            d = donors[0]
+            maps = pair_map(parts[d], parts[k])
+            if maps[0][1] > PAIR_ERR:
+                plan.notes.append(f"eye {gi}: copy {d + 1} does not register onto this copy ({maps[0][1]:.3f} of "
+                                  "its size), no eye borrowed")
+                continue
+            seen = have[k][0]
+            A, _ = J.sample_surface(parts[d], 300_000, 5)
+            B, _ = J.sample_surface(parts[k], 300_000, 6)
+            r = float(np.clip(HEAD_R[0] * max(seen.size), *HEAD_R_MM))
+            fits = [(*_head_map(A, B, G, s.centre, seen.centre, r), mirrored, s)
+                    for G, _, mirrored in maps for s in have[d]]
+            T, local, mirrored, own = min(fits, key=lambda f: f[1])
+            if local > EYE_LOCAL:
+                plan.notes.append(f"eye {gi}: copy {d + 1}'s head does not fit this copy's ({local:.1f} × the sample "
+                                  "spacing), no eye borrowed")
+                continue
+            off = float(np.linalg.norm(_apply(T, own.centre) - seen.centre))
+            kind = "its mirror image" if mirrored else "the same piece"
+            plan.notes.append(f"eye {gi}: copy {d + 1}'s head fits this copy's as {kind} ({local:.1f} × the sample "
+                              f"spacing; its eye lands {off:.2f} mm from the seen one)")
+            if off > max(seen.size):
+                plan.notes.append(f"eye {gi}: the fitted eye is not the seen one, no eye borrowed")
+                continue
+            ctx, need = {}, count - len(have[k])
+            for s in have[d]:
+                if need <= 0:
+                    break
+                p = _apply(T, s.centre)
+                if any(np.linalg.norm(p - o.centre) < max(o.size) for o in have[k]):
+                    continue  # the eye this copy already shows
+                if _set_mapped(parts[k], pose, plan, g, gi, s, parts[d], T, rgb, ctx, "pair",
+                               f"borrowed from copy {d + 1}"):
+                    need -= 1
+
+
 def run_copies(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat: int = 18):
     """`run` for a photo of n copies (a pair of earrings): each mesh body gets the photo object it matches best
     (its own pose: one pose cannot fit two pieces, CB17's fused pair scored IoU 0.39), and stones and inlays are
@@ -1639,13 +1749,13 @@ def run_copies(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha, spec: dict, karat:
     perm = max((q for q in perms if fit[q] >= max(fit.values()) - COPY_IOU_TIE * n),
                key=lambda q: sum(poses[i, j].edge for i, j in enumerate(q)))
     spec1 = per_copy(spec, n)
-    results, records = [], []
+    records = []
     for i, j in enumerate(perm):
         pose = poses[i, j]
         regions = detect(rgb, pose.mask, spec1)
-        plan = place(parts[i], pose, regions, spec1, None, rgb)
-        results.append(build(parts[i], plan, karat))
-        records.append((pose, regions, plan))
+        records.append((pose, regions, place(parts[i], pose, regions, spec1, None, rgb)))
+    _lend_pair(parts, records, spec1, rgb)
+    results = [build(p, plan, karat) for p, (_, _, plan) in zip(parts, records)]
     report = {"copies": [], "stones": [], "inlays": {}, "missing": [], "notes": [], "chips_dropped": 0, "cells": []}
     inl = []
     for k, (r, (pose, _, _)) in enumerate(zip(results, records), 1):

@@ -8,6 +8,8 @@ object and pose, and find both eyes and the stripe cells on EACH copy:
 - black cells on both copies
 - the reading's counts shared out per copy (the photo's 6 drops are 3 per earring), a face keeps its 2 eyes
 - a single body, or a photo with one object, is not split (None: the caller runs on the whole)
+- a copy whose head shows one eye borrows the other from its partner (`pair_map`: the pair's mirror registration),
+  within 0.3 mm of where it was; a body of another design lends nothing
 - an onyx region the photo shows across a link's full width keeps a rim of `wall` to the link's sides (CB17's bars
   left knife rims: 8 thin tips)
 Run: uv run python engine/test_inlays_pair.py"""
@@ -51,6 +53,38 @@ def link_rim():
     print(f"link rim {rim:.3f} mm (wall {wall})")
     assert rim >= wall - 0.05, rim
     assert hi[1] - lo[1] >= 3.0 - 2 * wall - 0.4, "the cell still fills the face between its rims"
+
+
+def lend(mesh, mask, rgb, spec, records):
+    """Copy 2's head shows one eye only (CB17): the full pair is borrowed from copy 1 through the pair's mirror
+    registration, onto the eye the AI modelled there; a body that is not the same design lends nothing."""
+    import copy
+    parts, _ = inlays.split_copies(mesh, mask, 2)
+    _, err, mirrored = inlays.pair_map(parts[0], parts[1])[0]
+    print(f"pair map: {err:.4f} of the size, mirrored {mirrored}")
+    assert err <= inlays.PAIR_ERR / 4, err
+    recs = [(p, r, copy.deepcopy(pl)) for p, r, pl in records]
+    plan = recs[1][2]
+    gone = plan.stones.pop(0)  # the eye turned away from the camera
+    spec1 = inlays.per_copy(spec, 2)
+    inlays._lend_pair(parts, recs, spec1, rgb)
+    new = [s for s in plan.stones if s.region.source == "pair"]
+    assert len(new) == 1 and len(plan.stones) == 2, [s.region.source for s in plan.stones]
+    off = float(np.linalg.norm(new[0].centre - gone.centre))
+    print(f"borrowed eye {off:.3f} mm from the eye it replaces; {plan.notes[-2:]}")
+    assert off <= 0.3, off
+    assert float(new[0].normal @ gone.normal) > 0.95
+    assert len(recs[0][2].stones) == 2, "the donor is unchanged"
+    # nothing to borrow from a body of another design (a plain block in copy 1's place)
+    other = trimesh.creation.box(parts[0].extents)
+    other.apply_translation(parts[0].centroid)
+    _, err2, _ = inlays.pair_map(other, parts[1])[0]
+    print(f"block vs copy 2: {err2:.4f} of the size")
+    assert err2 > 2 * inlays.PAIR_ERR, err2
+    recs = [(p, r, copy.deepcopy(pl)) for p, r, pl in records]
+    recs[1][2].stones.pop(0)
+    inlays._lend_pair([other, parts[1]], recs, spec1, rgb)
+    assert len(recs[1][2].stones) == 1 and "does not register" in recs[1][2].notes[-1]
 
 
 def main():
@@ -101,6 +135,7 @@ def main():
     assert all(c["inlays"] for c in res.report["copies"])
     parts = res.mesh.split(only_watertight=False)
     assert len(parts) == 2 and all(p.is_watertight for p in parts), [p.is_watertight for p in parts]
+    lend(mesh, mask, rgb, pair_spec, records)
     print("test_inlays_pair: all checks passed")
 
 
