@@ -592,6 +592,7 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
         if best:
             P = np.vstack([P, best[0]])
             D.append(best[1])
+    poly = S.stone_outline("marquise", Lm, Lm / LEAF_RATIO, n=720)  # smooth: 96 points kink 4 deg on the frame
     inner = m3d.CrossSection([poly.tolist()])
     hp, hb, ht = LEAF_PLATE_TOP, -LEAF_PLATE_UNDER, LEAF_PLATE_TOP + LEAF_FRAME_OVER
 
@@ -600,11 +601,11 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
 
     # plate (flat, then wrapped): the inside of the frame
     # (its bottom 0.03 over the frame's: coplanar faces leave zero-volume slivers in the union)
-    plate = (inner.offset(0.05, m3d.JoinType.Round).extrude(hp - hb - 0.03).translate((0, 0, hb + 0.03)))
+    plate = (inner.offset(0.05, m3d.JoinType.Round, 2.0, 256).extrude(hp - hb - 0.03).translate((0, 0, hb + 0.03)))
     plate = plate.transform(np.array([[math.cos(a), -math.sin(a), 0, 0], [math.sin(a), math.cos(a), 0, 0],
                                       [0, 0, 1, 0]]).tolist())
     # frame: a chamfered ribbon swept round the marquise, its inner face on the outline
-    mid = inner.offset(LEAF_FRAME / 2, m3d.JoinType.Round).to_polygons()[0]
+    mid = inner.offset(LEAF_FRAME / 2, m3d.JoinType.Round, 2.0, 256).to_polygons()[0]
     mid = np.array(mid)
     secs = []
     for k in range(len(mid) + 1):
@@ -635,16 +636,23 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
         st.stones.append(StoneSlot(dd, f, "seat", stone_type))
     bd = S.bead_diameter(d)
     # one shared bead at the centre of every square of four stones, then beads on the frame side to make 3
+    # The frame's lip holds the side of every stone it runs along (counted as one hold), so beads are never set
+    # into the frame wall (run 9: half-buried beads measured uneven against the designer's, 0.29 to 0.17): each
+    # other hold is a whole bead on the plate, clear of the stones and the other beads
     beads = [np.array([(i + 0.5 - (na - 1) / 2) * pitch, 0.0]) for i in range(na - 1)]
+    reach = lambda i: D[i] / 2 + bd / 2 - RULES["halo_bead_overlap"] * bd  # noqa: E731
     for i, p in enumerate(P):
         held = sum(np.linalg.norm(b - p) < D[i] / 2 + bd / 2 + 0.1 for b in beads)
-        # out towards the nearer side of the frame (a tip stone: towards its tip)
-        away = np.array([0.0, np.sign(p[1])]) if abs(p[1]) > 0.1 else np.array([np.sign(p[0]) or 1.0, 0.0])
-        for s_ in {1: [0.0], 2: [-50.0, 50.0], 3: [-90.0, 0.0, 90.0]}.get(3 - held, []):
-            r_ = math.radians(s_)
-            u = np.array([away[0] * math.cos(r_) - away[1] * math.sin(r_),
-                          away[0] * math.sin(r_) + away[1] * math.cos(r_)])
-            beads.append(p + u * (D[i] / 2 + bd / 2 - RULES["halo_bead_overlap"] * bd))
+        held += _poly_dist(poly, p) - D[i] / 2 < LEAF_STONE_WALL + 0.15
+        for a_ in np.radians(np.arange(0, 360, 15)):
+            if held >= 3:
+                break
+            b = p + reach(i) * np.array([math.cos(a_), math.sin(a_)])
+            if (_poly_dist(poly, b) >= bd / 2 + 0.05
+                    and all(np.linalg.norm(b - q) >= reach(j) - 0.02 for j, q in enumerate(P) if j != i)
+                    and all(np.linalg.norm(b - c) >= 0.95 * bd for c in beads)):
+                beads.append(b)
+                held += 1
     bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
     st.retainers.append(m3d.Manifold.batch_boolean([S.place(bead, frame_of(rotate(b), hp)) for b in beads],
                                                    m3d.OpType.Add))
@@ -653,15 +661,24 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
     tip = rotate(np.array([Lm / 2 + LEAF_FRAME * 0.5, 0.0]))  # +x tip (flat)
     phi_tip = (tip[0] - 0.9) / Rb  # the arm runs 0.9 mm into the tip
     phi_s = math.radians(BYPASS_DRIFT_DEG)
-    secs = []
-    for phi in np.linspace(phi_tip, 2 * math.pi - phi_tip, 721):
-        psi = phi if phi <= math.pi else phi - 2 * math.pi  # signed, 0 at the top
-        sgn = 1.0 if psi > 0 else -1.0
+    # shank.make_shank's band (its tessellation polishes; a hull sweep of sections read 0.37 deg rough against the
+    # designer's 0.04), its cross-finger position bent into the arms' drift, cut open under the leaf
+    import warnings
+    import shank as SH
+
+    def drift(psi):
         x = min(1.0, max(0.0, (phi_s - abs(psi)) / (phi_s - phi_tip)))
-        v = sgn * tip[1] * x * x * (3 - 2 * x)
-        oc = _octagon((R_in, v - w / 2), (Rb, v + w / 2), 0.25)
-        secs.append(np.array([(r * math.sin(psi), y, r * math.cos(psi)) for r, y in oc]))
-    band = _hull_sweep(secs)
+        return (1.0 if psi > 0 else -1.0) * tip[1] * x * x * (3 - 2 * x)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # the thin family's designer ranges: this band is the bypass's own
+        ring = SH.make_shank(2 * R_in, "thin", width_bottom=w, thickness_bottom=t, width_top=w, thickness_top=t,
+                             edge_round=0.25)
+    ring = S.trimesh_to_manifold(ring).refine_to_length(0.4).warp(
+        lambda q: (q[0], q[1] + drift(math.atan2(q[0], q[2])), q[2]))
+    far = 3 * Rb
+    wedge = m3d.Manifold.extrude(m3d.CrossSection([[(0.0, 0.0), (far * math.sin(phi_tip), far * math.cos(phi_tip)),
+                                                    (far * math.sin(-phi_tip), far * math.cos(-phi_tip))]]), 4 * Rb)
+    band = ring - wedge.translate((0, 0, -2 * Rb)).rotate((90, 0, 0))
     st.meta = {"leaf_length": round(Lm, 3), "leaf_width": round(Lm / LEAF_RATIO, 3), "angle": angle, "stones": len(D),
                "beads": len(beads), "bead_d": bd, "band_w": w, "band_t": t, "plate_top_r": Rb + hp,
                "frame_top_r": Rb + ht}
@@ -796,17 +813,25 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
     return metal, gems, rows, rep
 
 
+def _drop_slivers(metal: trimesh.Trimesh, rounds: int = 3) -> trimesh.Trimesh:
+    """The swept frames' hulls and the band's cut leave zero-volume slivers, and a mesh round trip can split one off
+    again: drop every part under 0.001 mm3 until the piece is one body."""
+    for _ in range(rounds):
+        parts = S.trimesh_to_manifold(metal).decompose()
+        if len(parts) <= 1:
+            break
+        metal = S.manifold_to_trimesh(m3d.Manifold.batch_boolean([q for q in parts if q.volume() > 1e-3],
+                                                                 m3d.OpType.Add))
+    return metal
+
+
 def _rebuild_leaf(pl, spec, rec, R, target_id, stone_type, meas):
     import export
     ci = pl["centre"]
     g = spec.stones[ci]
     d = _size(rec.stones[ci])[1]
     band, st = bypass_leaf(R, d, int(g.count), stone_type)
-    metal = S.apply_settings(S.manifold_to_trimesh(band), [st], max_faces=None)
-    parts = S.trimesh_to_manifold(metal).decompose()
-    if len(parts) > 1:  # zero-volume slivers of the swept frame's hulls
-        metal = S.manifold_to_trimesh(m3d.Manifold.batch_boolean([q for q in parts if q.volume() > 1e-3],
-                                                                 m3d.OpType.Add))
+    metal = _drop_slivers(S.apply_settings(S.manifold_to_trimesh(band), [st], max_faces=None))
     gems = [export.Stone("round", (round(dd, 3),), tuple(f[:3, 3] + f[:3, 2] * S.girdle_height(dd)), tuple(f[:3, 2]),
                          st.kind, None, stone_type) for dd, f, _ in st.stones]
     rows = [{"role": g.role, "shape": g.shape, "count": int(g.count), "size_mm": [d, d], "setting": g.setting,
@@ -828,11 +853,7 @@ def _rebuild_butterfly(pl, spec, rec, R, target_id, stone_type, meas):
     band = SH.make_shank(target_id, kw.get("profile_family", "thin"), width_bottom=w, thickness_bottom=t,
                          width_top=w, thickness_top=t, edge_round=kw.get("edge_round"), section=pl["shank"])
     st = butterfly_outline(R + t, d, int(g.count), stone_type)
-    metal = S.apply_settings(band, [st], max_faces=None)
-    parts = S.trimesh_to_manifold(metal).decompose()
-    if len(parts) > 1:  # zero-volume slivers of the swept ribbons' hulls
-        metal = S.manifold_to_trimesh(m3d.Manifold.batch_boolean([q for q in parts if q.volume() > 1e-3],
-                                                                 m3d.OpType.Add))
+    metal = _drop_slivers(S.apply_settings(band, [st], max_faces=None))
     gems = [export.Stone("round", (round(dd, 3),), tuple(f[:3, 3] + f[:3, 2] * S.girdle_height(dd)), tuple(f[:3, 2]),
                          st.kind, None, stone_type) for dd, f, _ in st.stones]
     rows = [{"role": g.role, "shape": g.shape, "count": len(gems), "size_mm": [d, d], "setting": g.setting,
