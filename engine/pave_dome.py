@@ -323,6 +323,18 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
     return stones, beads
 
 
+def size_for_count(p: DomeParams, rep: dict, want: int, hi: float | None = None, sides: bool = True) -> float:
+    """The melee Ø that lays the stone count read from the photo on these tiles, as the designer sizes a pavé dome
+    (pavedome.json: "count stones: tile length = n_rows × 0.9"): of the calibrated melee steps from the 0.8 floor
+    (a1's own size) up to `hi` (the recommendation, else p.stone_d), the one whose layout count is nearest `want`;
+    a tie keeps the larger stone. The tiles do not depend on the stone, so no rebuild is needed."""
+    S = _seats()
+    hi = max(float(hi if hi is not None else p.stone_d), S.MELEE_MM[0])
+    sizes = [s for s in S.MELEE_MM if s <= hi + 1e-9]
+    count = {s: len(pave_layout(replace(p, stone_d=s), rep, sides)[0]) for s in sizes}
+    return min(sizes, key=lambda s: (abs(count[s] - want), -s))
+
+
 def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True):
     """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
     (seats.py cutters and beads, the melee tessellation). The girdle top sits at the crown surface.

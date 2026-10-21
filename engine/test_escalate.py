@@ -60,7 +60,7 @@ def test_pave_dome():
              motifs=['custom:ribs'])
     assert E.wants_pave_dome(s) and not E.wants_pave_dome(spec())
     assert E.region_targets(s)[0] == 'pave_dome' and 'pave_dome' not in E.region_targets(spec())
-    rec = NS(stones=[{'size': {'width': 0.8, 'length': 0.8}}])
+    rec = NS(stones=[{'size': {'width': 1.0, 'length': 1.0}}])  # the gate's recommendation: 1.0 melee (#247)
     (mesh, st), r = E.step_regions(band(), s, rec, ['pave_dome', 'surface_pave', 'lattice'], 'cz', 18, 17.32)
     assert r['replaces_ring'] and [d['region'] for d in r['rebuilt']] == ['pave_dome'], r
     assert set(r['skipped']) == {'surface_pave', 'lattice'}, r['skipped']
@@ -69,6 +69,8 @@ def test_pave_dome():
     assert abs(bore - 17.32 / 2) < 0.02, bore
     n = sum(len(x.stones) for x in st)
     assert n >= 50 and r['rebuilt'][0]['pave']['sealed_voids'] == 0, r['rebuilt'][0]['pave']
+    # 200 stones read: the melee is sized to the count (0.8, a1's own), not the recommended 1.0 (124 on the gate dome)
+    assert r['rebuilt'][0]['pave']['stone_d'] == 0.8 and n >= 100, r['rebuilt'][0]['pave']
     print(f'pave_dome region: {n} stones, {mesh.volume:.0f} mm³, bore {2 * bore:.2f}')
 
 

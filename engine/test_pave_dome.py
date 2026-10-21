@@ -153,6 +153,25 @@ def test_weight_at_us7_is_the_designers():
     assert abs(prep["volume_mm3"] - 455.5) < 0.03 * 455.5, prep["volume_mm3"]
 
 
+def test_melee_sized_to_the_read_count():
+    """#247: the gate read 200 stones and recommended 1.0 melee, which lays 124 on the tiles; the judge's pavé-seat
+    floor then measured 57 pits (DIFFERENT, under 200 / 3). The count sizes the melee from the 0.8 floor (a1's own
+    size) up to the recommendation, and the seats measured clear the floor as a1's own file does (69 measured)."""
+    import judge as J
+    from dataclasses import replace
+    p = P.params_for(17.32, stone_d=1.0)
+    man, rep = P.build(p)
+    assert P.size_for_count(p, rep, 200) == 0.8
+    assert P.size_for_count(p, rep, 60) == 1.0  # a sparse read keeps the recommended stone
+    assert P.size_for_count(p, rep, 140) == 0.9
+    q = replace(p, stone_d=P.size_for_count(p, rep, 200))
+    out, stones, prep = P.pave(man, q, rep, "cz")
+    assert len(stones) >= 150 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    pts, _ = J.sample_surface(L.to_trimesh(out), J.SEAT_POINTS)
+    fm = J.compare_pave_seats(J.pave_seat_layout(pts), [{"setting": "pave", "count": 200}])
+    assert fm.verdict != J.DIFFERENT, fm.notes
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
