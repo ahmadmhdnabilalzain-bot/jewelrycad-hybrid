@@ -40,6 +40,10 @@ COVER_FINGER_CLEAR_MM = 0.6     # the finger side stays plain (castability's con
 COVER_CREASE_DEG = 35.0         # tiles split at the grooves between scales (grow_region's crease)
 COVER_FIGURE_PROUD_MM = 3.0     # a figure standing this far above the bore (a head; CB01's band rises ≤ 2.6) is paved on
 COVER_FIGURE_NU = -0.2          # every side not turned to the finger: its muzzle and cheeks face along the band
+COVER_FIGURE_WIDE_MM = 0.5      # ... and, round the finger where a figure stands proud, whatever sticks out past the
+#                                 band's width by this much is the figure too, however low (CB01's cheeks: |y| ≤ 5.7
+#                                 on a band of half-width ≈ 3.0, only 2.5–3.3 mm above the bore)
+COVER_SECTOR_DEG = 10.0
 COVER_MM2_PER_D2 = 2.4         # outward area a covering field's stone takes, per (stone Ø)²: CB02 packed 153 stones of
 #                                 1.4 mm on its 638 mm² of open-back tiles (2.13 d², rims and grooves included), + 12 % margin
 # an AI figure's scale tiles are hollow sheets with thin grooves between them: the open back and seats at the default
@@ -116,7 +120,8 @@ def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER
     r_in = finger_id / 2 if finger_id else float(np.percentile(r, 1))
     nu = np.einsum('ij,ij->i', n, u)
     ok = ((nu > math.cos(math.radians(COVER_OUTWARD_DEG))) & (r > r_in + COVER_FINGER_CLEAR_MM)) | \
-         ((nu > COVER_FIGURE_NU) & (r > r_in + COVER_FIGURE_PROUD_MM))
+         ((nu > COVER_FIGURE_NU) & (r > r_in + COVER_FIGURE_PROUD_MM)) | \
+         ((nu > COVER_FIGURE_NU) & (r > r_in + COVER_FINGER_CLEAR_MM) & _beside_band(c, r, r_in))
     ok &= np.degrees(np.arctan2(np.abs(c[:, 0]), -c[:, 2])) > COVER_SIZING_ARC_DEG / 2   # 0° = shank bottom (head +Z)
     adj = mesh.face_adjacency
     a, b = adj[mesh.face_adjacency_angles < math.radians(crease_deg)].T
@@ -126,6 +131,34 @@ def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER
     area = np.bincount(lab, weights=mesh.area_faces * ok)
     tiles = [i for i in np.argsort(-area) if area[i] >= min_area]
     return [(lab == i) & ok for i in tiles]
+
+
+def _beside_band(c, r, r_in):
+    """Faces past the band's width (finger axis Y) in the sectors round the finger where a figure stands
+    COVER_FIGURE_PROUD_MM proud: a head's cheeks and jaw sides. The band's half-width is the median over the plain
+    sectors; a piece with no plain sector (all figure) or no figure has none."""
+    sec = np.floor(np.degrees(np.arctan2(c[:, 0], c[:, 2])) / COVER_SECTOR_DEG).astype(int)
+    ids, inv = np.unique(sec, return_inverse=True)
+    high = np.zeros(len(ids))
+    np.maximum.at(high, inv, r - r_in)
+    fig = high > COVER_FIGURE_PROUD_MM
+    if fig.all() or not fig.any():
+        return np.zeros(len(c), bool)
+    y = np.abs(c[:, 1])
+    half = float(np.median([np.percentile(y[inv == k], 95) for k in np.flatnonzero(~fig)]))
+    return fig[inv] & (y > half + COVER_FIGURE_WIDE_MM)
+
+
+def cover_origin(mesh, finger_id=None):
+    """Where a covering field starts: the centre of the figure standing COVER_FIGURE_PROUD_MM proud of the bore
+    (area-weighted), else the head top. From the head top, CB01's neck (≈ 9 mm away) came before its chin
+    (≈ 11 mm), so the 140 stones ran down the shoulder and left the muzzle bare."""
+    c = mesh.triangles_center
+    r = np.linalg.norm(c[:, [0, 2]], axis=1)
+    r_in = finger_id / 2 if finger_id else float(np.percentile(r, 1))
+    fig = r > r_in + COVER_FIGURE_PROUD_MM
+    w = mesh.area_faces[fig]
+    return (c[fig] * w[:, None]).sum(0) / w.sum() if w.sum() > 1.0 else _apex(mesh)
 
 
 def cover_ball(mesh, masks, apex, need_mm2) -> float:
@@ -162,11 +195,12 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
         masks = cover_regions(mesh, finger_id) if cover else \
             [SP.grow_region(mesh, seed, _field_radius(g, finger_id)) for seed in pave_seeds(mesh, g, spec)]
         seeds = [mesh.triangles_center[m].mean(0) for m in masks] if cover else pave_seeds(mesh, g, spec)
-        if cover:  # head first: the tiles nearest the head top, then outward, inside the ball the count needs
-            order = np.argsort([np.linalg.norm(s - apex) for s in seeds], kind='stable')
+        origin = cover_origin(mesh, finger_id) if cover else apex
+        if cover:  # head first: the tiles nearest the figure, then outward, inside the ball the count needs
+            order = np.argsort([np.linalg.norm(s - origin) for s in seeds], kind='stable')
             seeds, masks = [seeds[i] for i in order], [masks[i] for i in order]
-            ball = cover_ball(mesh, masks, apex, (g.count or 0) * COVER_MM2_PER_D2 * d * d)
-            masks = [m & (np.linalg.norm(mesh.triangles_center - apex, axis=1) <= ball) for m in masks]
+            ball = cover_ball(mesh, masks, origin, (g.count or 0) * COVER_MM2_PER_D2 * d * d)
+            masks = [m & (np.linalg.norm(mesh.triangles_center - origin, axis=1) <= ball) for m in masks]
             rows.append({'group': g.role, 'cover_ball_mm': None if math.isinf(ball) else round(ball, 2)})
         placed, want = 0, int(g.count or 0)
         for seed, mask in zip(seeds, masks):
@@ -186,7 +220,7 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
             if cover and want:  # gap fill and smaller melee count too: the head-nearest stones, up to the count
-                kw |= {'max_stones': want - placed, 'nearest': apex}
+                kw |= {'max_stones': want - placed, 'nearest': origin}
             st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)
             settings.append(st)
             placed += len(st.stones)

@@ -81,7 +81,7 @@ def test_cover_figure():
     front faces along the band, not away from the finger (CB01's muzzle got no stone)."""
     ring = trimesh.creation.annulus(8.5, 10.5, 6.0, sections=64).apply_transform(
         trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
-    head = trimesh.creation.box([8.0, 6.0, 6.0]).apply_translation([0, 0, 13.0])     # z 10 → 16: 7.5 mm proud
+    head = trimesh.creation.box([8.0, 10.0, 6.0]).apply_translation([0, 0, 13.0])    # z 10 → 16: 7.5 mm proud
     m = trimesh.boolean.union([ring, head], engine='manifold')
     v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge=0.5)
     m = trimesh.Trimesh(v, f)
@@ -90,7 +90,16 @@ def test_cover_figure():
     front = (np.abs(n[:, 0]) > 0.99) & (c[:, 2] > 12.0)                 # the head's front and back: tangential
     band_side = (np.abs(n[:, 1]) > 0.99) & (c[:, 2] < 9.0)               # the band's flat sides stay plain
     assert tiles[front].mean() > 0.95 and not tiles[band_side].any(), (tiles[front].mean(), tiles[band_side].sum())
-    print(f'cover figure: {tiles[front].mean():.0%} of the proud head front paved, band sides plain')
+    # the head's cheeks, wider than the band (|y| 5 on a band of half-width 3) and lower than 3 mm above the bore
+    # near its base (z 10 → 11.4), are the figure too (CB01's cheeks stayed Tripo texture)
+    cheek = (np.abs(n[:, 1]) > 0.99) & (c[:, 2] > 10.2) & (c[:, 2] < 11.4) & (np.abs(c[:, 0]) < 3.5)
+    assert cheek.any() and tiles[cheek].mean() > 0.95, tiles[cheek].mean()
+    # the covering field starts from the figure, not the head top (CB01: the neck came before the chin)
+    o = E.cover_origin(m, 17.0)
+    assert abs(o[0]) < 1.0 and abs(o[1]) < 1.0 and 10.0 < o[2] < 16.0 and o[2] < E._apex(m)[2] - 1.0, o
+    assert np.allclose(E.cover_origin(ring, 17.0), E._apex(ring))   # no figure: the head top
+    print(f'cover figure: {tiles[front].mean():.0%} of the proud head front and {tiles[cheek].mean():.0%} of its '
+          f'low cheeks paved, band sides plain')
 
 
 def test_pave_cover_budget():
