@@ -137,6 +137,11 @@ def _spline(P: np.ndarray, closed: bool) -> cq.Wire:
     return cq.Wire.assembleEdges([cq.Edge.makeSpline([_vec(p) for p in P], periodic=closed)])
 
 
+def _ball(r: float, c) -> cq.Solid:
+    """A whole sphere (cq.Solid.makeSphere's default angles make a hemisphere)."""
+    return cq.Solid.makeSphere(r, _vec(c), angleDegrees1=-90, angleDegrees2=90)
+
+
 def _union(shapes):
     shapes = [s for s in shapes if s is not None]
     if not shapes:
@@ -164,12 +169,53 @@ def wire(path, d: float, closed: bool = False, step: float | None = None, name: 
     if d < GAUGE["floor"] - 1e-9:
         raise ValueError(f"wire Ø{d} is under the designers' floor {GAUGE['floor']}")
     P = resample(path, step or max(d, 0.2), closed)
-    spine = _spline(P, closed)
-    prof = cq.Wire.makeCircle(d / 2, spine.positionAt(0), spine.tangentAt(0))
-    s = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
+    s = _sweep_circle(P, d, closed)
     if not closed:  # round ends, as a cut wire is finished
-        s = _union([s, cq.Solid.makeSphere(d / 2, _vec(P[0])), cq.Solid.makeSphere(d / 2, _vec(P[-1]))])
+        s = _union([s, _ball(d / 2, P[0]), _ball(d / 2, P[-1])])
     return _part(name, _solid(s), d=d, length_mm=round(length(path, closed), 3), closed=closed)
+
+
+def _sweep_circle(P: np.ndarray, d: float, closed: bool):
+    """A circle of Ø d swept along a spline through P; a closed path whose periodic sweep OCC refuses (a tight
+    helix) is swept as two overlapping open halves and fused."""
+    try:
+        spine = _spline(P, closed)
+        prof = cq.Wire.makeCircle(d / 2, spine.positionAt(0), spine.tangentAt(0))
+        s = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False, transitionMode="right")
+        if s.isValid() and s.Volume() > 0:
+            return s
+    except Exception:
+        if not closed:
+            raise
+    n = len(P)
+    k = max(2, n // 20)
+    a = P[: n // 2 + k + 1]
+    b = np.vstack([P[n // 2 - k:], P[: k + 1]])
+    out = []
+    for q in (a, b):
+        sp = _spline(q, False)
+        prof = cq.Wire.makeCircle(d / 2, sp.positionAt(0), sp.tangentAt(0))
+        out.append(cq.Solid.sweep(prof, [], sp, makeSolid=True, isFrenet=False, transitionMode="right"))
+    return _union(out)
+
+
+def polywire(points, d: float, closed: bool = False, name: str = "polywire") -> Part:
+    """Straight wire segments (cylinders) with a ball at every joint: lattice and openwork bars, exact and robust
+    at sharp corners where a swept spline would fold."""
+    if d < GAUGE["floor"] - 1e-9:
+        raise ValueError(f"wire Ø{d} is under the designers' floor {GAUGE['floor']}")
+    P = _pts(points)
+    if closed:
+        P = np.vstack([P, P[:1]])
+    shapes = []
+    for a, b in zip(P[:-1], P[1:]):
+        v = b - a
+        L = float(np.linalg.norm(v))
+        if L < 1e-6:
+            continue
+        shapes.append(cq.Solid.makeCylinder(d / 2, L, _vec(a), _vec(v / L)))
+    shapes += [_ball(d / 2, p) for p in P]
+    return _part(name, _union(shapes), d=d, segments=len(P) - 1)
 
 
 def _helix_strands(P: np.ndarray, closed: bool, rho: float, pitch: float, strands: int, up=None):
@@ -233,8 +279,8 @@ def twisted(path, side: float = 0.6, pitch: float | None = None, closed: bool = 
 
 
 def _grain(c, axis, l: float, w: float):
-    """An ellipsoidal grain l long, w wide, along `axis`, centred at c (a revolved ellipse: exact)."""
-    e = cq.Workplane("XZ").ellipse(w / 2, l / 2).revolve(360, (0, 0, 0), (0, 1, 0)).val()   # around +Z, l along Z
+    """An ellipsoidal grain l long, w wide, along `axis`, centred at c (a scaled sphere: exact B-spline)."""
+    e = _ball(1.0, (0, 0, 0)).transformGeometry(cq.Matrix([[w / 2, 0, 0, 0], [0, w / 2, 0, 0], [0, 0, l / 2, 0]]))
     z = np.array([0, 0, 1.0])
     a = np.asarray(axis, float) / np.linalg.norm(axis)
     v = np.cross(z, a)
@@ -284,7 +330,7 @@ def milgrain(path, bead_d: float = GAUGE["milgrain"], closed: bool = True, pitch
     P = resample(path, L / n if closed else pitch, closed)[: n if closed else None]
     nv = np.zeros_like(P) if normal is None else np.broadcast_to(np.asarray(normal, float), P.shape)
     C = P - sink * bead_d * nv
-    beads = [cq.Solid.makeSphere(bead_d / 2, _vec(c), angleDegrees1=-90, angleDegrees2=90) for c in C]
+    beads = [_ball(bead_d / 2, c) for c in C]
     used = L / n if closed else pitch
     return _part(name, _union(beads), bead_d=bead_d, pitch_mm=round(used, 4), beads=len(beads),
                  pitch_cv=0.0)
@@ -295,7 +341,7 @@ def granules(points, d: float = GAUGE["granule"], name: str = "granules") -> Par
     if d < GAUGE["milgrain_model"]:
         raise ValueError(f"granule Ø{d}: fused granulation under 0.4 is not castable")
     pts = _pts(points)
-    return _part(name, _union([cq.Solid.makeSphere(d / 2, _vec(p)) for p in pts]), d=d, granules=len(pts))
+    return _part(name, _union([_ball(d / 2, p) for p in pts]), d=d, granules=len(pts))
 
 
 def granule_pyramid(rows: int = 4, d: float = GAUGE["granule"], centre=(0, 0, 0), name: str = "granule_pyramid") -> Part:
@@ -339,7 +385,7 @@ def scroll(r0: float = 1.6, wire_d: float = GAUGE["infill"], turns: float = 1.25
         w, h = 2 * wire_d, wire_d
         pl = cq.Plane(origin=p0, xDir=cq.Vector(0, 0, 1).cross(t0), normal=t0)
         prof = cq.Workplane(pl).rect(h, w).wires().val()
-        s = cq.Solid.sweep(prof, [], spine, makeSolid=True, mode=cq.Vector(0, 0, 1))
+        s = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False)   # a fixed binormal makes a 0-volume sweep
         part = _part(name, _solid(s))
     part.meta.update(info, wire_d=wire_d, flat=flat)
     return part
@@ -441,7 +487,7 @@ def flower(n_petals: int = 5, petal_l: float = 4.0, petal_w: float = 2.6, tilt_d
                          -(tilt_deg + 15 * L))
             shapes.append(s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), ang))
     if centre_bead:
-        shapes.append(cq.Solid.makeSphere(0.45 * hub_d, cq.Vector(0, 0, 0.35 * hub_d), angleDegrees1=0,
+        shapes.append(cq.Solid.makeSphere(0.45 * hub_d, cq.Vector(0, 0, 0.4), angleDegrees1=0,
                                           angleDegrees2=90))
     return _part(name, _solid(_union(shapes)), petals=n_petals, layers=layers, petal_l=petal_l, petal_w=petal_w,
                  hub_d=hub_d)
@@ -475,7 +521,7 @@ def lattice_panel(outline, pattern: str = "diamond", cell: float = 2.0, wire_d: 
             d0 = c[0] - c[1]
             d1 = c[-1] - c[-2]
             c = np.vstack([c[0] + frame_d / 2 * d0 / np.linalg.norm(d0), c, c[-1] + frame_d / 2 * d1 / np.linalg.norm(d1)])
-            shapes.append(wire(np.c_[c, np.zeros(len(c))], wire_d, step=0.2).shape)
+            shapes.append(polywire(np.c_[c, np.zeros(len(c))], wire_d).shape)
             n += 1
     return _part(name, _union(shapes), pattern=pattern, cell=cell, wire_d=wire_d, frame_d=frame_d, wires=n)
 
@@ -508,7 +554,7 @@ def engrave(solid, curves, normal=(0, 0, 1), width: float = 0.30, depth: float =
         tri = [p0 - depth * n, p0 - depth * n + k * (b * width / 2 + depth * n),
                p0 - depth * n + k * (-b * width / 2 + depth * n)]
         prof = cq.Wire.makePolygon([_vec(p) for p in tri], close=True)
-        cut = cq.Solid.sweep(prof, [], spine, makeSolid=True, mode=_vec(n))
+        cut = cq.Solid.sweep(prof, [], spine, makeSolid=True, isFrenet=False)
         out = out.cut(cut)
         cutters += 1
     return _part(name, _solid(out.clean()), width=width, depth=depth, strokes=cutters)
