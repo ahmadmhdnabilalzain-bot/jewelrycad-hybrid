@@ -27,15 +27,19 @@ jobs:
     outputs:
       calibrate: ${{ steps.p.outputs.calibrate }}
       verify: ${{ steps.p.outputs.verify }}
+      run: ${{ steps.p.outputs.run }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - id: p
         run: |
-          w=$(cat analysis/finish/rerun.txt 2>/dev/null | grep -v '^#' | tr -d ' \n' || true)
-          echo "calibrate=$([ -z "$w" ] || [ "$w" = calibrate ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "verify=$([ -z "$w" ] || [ "$w" = verify ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          w=$(cat analysis/finish/rerun.txt 2>/dev/null | grep -v '^#' | awk 'NF' | head -1 || true)
+          mode=$(echo "$w" | awk '{print $1}')
+          echo "calibrate=$([ -z "$mode" ] || [ "$mode" = calibrate ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "verify=$([ -z "$mode" ] || [ "$mode" = verify ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # `publish <run id>`: only re-publish that run's artifacts
+          echo "run=$([ "$mode" = publish ] && echo "$w" | awk '{print $2}' || echo "$GITHUB_RUN_ID")" >> "$GITHUB_OUTPUT"
 
   calibrate:
     needs: plan
@@ -120,16 +124,15 @@ jobs:
         run: |
           uv run python analysis/finish/verify.py ${{ matrix.name }} /tmp/in/${{ matrix.glb }} /tmp/in/${{ matrix.photo }} \
             ${{ matrix.symmetry }} out --render
-          mkdir -p analysis/finish/verify analysis/finish/img
-          cp out/${{ matrix.name }}.json analysis/finish/verify/
-          cp out/img/*.jpg analysis/finish/img/ || true
+          # only this piece's files (the checkout holds the other pieces' older results)
+          mkdir -p upload/verify upload/img
+          cp out/${{ matrix.name }}.json upload/verify/
+          cp out/img/*.jpg upload/img/ || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: verify-${{ matrix.name }}
-          path: |
-            analysis/finish/verify/
-            analysis/finish/img/
+          path: upload/
           if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -142,7 +145,7 @@ jobs:
           if-no-files-found: warn
 
   publish:
-    needs: [calibrate, verify]
+    needs: [plan, calibrate, verify]
     if: always()
     runs-on: ubicloud-standard-2-ubuntu-2204
     timeout-minutes: 20
@@ -153,7 +156,7 @@ jobs:
       - name: Merge and commit analysis/finish/ to the branch
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ github.run_id }}
+          RUN: ${{ needs.plan.outputs.run }}
         run: |
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -D art -p 'calibration-*' -p 'verify-*' || true
           mkdir -p analysis/finish/verify analysis/finish/img
