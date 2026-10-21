@@ -1,7 +1,7 @@
 # The regression suite (founder ledger #49): every customer job that needed a retry or ended needs_attention is an
 # item on the release `regression-suite` (engine/regression.py). This re-runs every item through the guarded job
 # (engine/retry.py: job → verify → retry → needs_attention) on its CACHED Tripo mesh: 0 Tripo calls, 0 credits.
-# It runs on every engine change on main, and on demand. Items that still fail, or that regressed, open a
+# It runs once a day (dispatched by the coordinator) and on demand. Items that still fail, or that regressed, open a
 # `follow-up` issue (one per item; an open duplicate is never re-opened).
 #
 # demo stage (analysis/self_verification/run.json, or dispatch stage=demo): the Phase 0b cached meshes
@@ -11,9 +11,8 @@
 name: regression
 
 on:
-  push:
-    branches: [main]
-    paths: [engine/**, tools/**, pyproject.toml, uv.lock]
+  # cost guard (ledger #56): no longer on every engine merge (32 GB for 20+ min each); the coordinator dispatches it
+  # once a day
   workflow_dispatch:
     inputs:
       stage:
