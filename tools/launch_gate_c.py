@@ -228,7 +228,6 @@ def measure_piece(mesh, spec: dict, stl_path: Path | None = None, castability: b
     import finish_metrics as F
     t0 = time.time()
     out = {'finish': F.measure(mesh, ring=False)}
-    out['house'] = F.house_level(out['finish'])
     n_read = stones_read(spec)
     seats = out['finish'].get('seat_count') or 0
     out['stones_read'] = n_read
@@ -247,6 +246,7 @@ def measure_piece(mesh, spec: dict, stl_path: Path | None = None, castability: b
                                   'reason': rep.get('reason')}
         except Exception as e:
             out['castability'] = {'verdict': 'fail', 'error': f'{type(e).__name__}: {e}'[:300]}
+    out['house'] = F.house_level(out['finish'], castability=(out.get('castability') or {}).get('verdict'))
     out['seconds'] = round(time.time() - t0, 1)
     return out
 
@@ -656,7 +656,7 @@ def refresh(r: dict) -> dict:
     for side in ('engine', 'designer'):
         m = (r.get(side) or {}).get('metrics')
         if m:
-            m['house'] = F.house_level(m['finish'])
+            m['house'] = F.house_level(m['finish'], castability=(m.get('castability') or {}).get('verdict'))
             if r[side].get('render_judge'):  # render judgments recorded after the run apply now
                 r[side]['render_judge'] = _rejudge(r[side]['render_judge'], f"{r['id']}:{side}")
     if (r.get('engine') or {}).get('metrics') and (r.get('designer') or {}).get('metrics'):

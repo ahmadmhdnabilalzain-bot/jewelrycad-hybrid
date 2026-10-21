@@ -64,10 +64,10 @@ def test_symmetry_and_grade():
     m = trimesh.creation.torus(9.0, 1.0, major_sections=128, minor_sections=48)
     s = F.symmetry(m, ring=False)
     assert s['score'] > 0.95 and s['error_mm'] < 0.05, s
-    g = F.house_level({'surface_noise_um': 1.0, 'edge_crispness': 0.5, 'repeated_size_cv': None})
-    assert g['passed'] and set(g['metrics']) == {'surface_noise_um', 'edge_crispness'}, g
-    g = F.house_level({'surface_noise_um': 99.0, 'edge_crispness': 0.01})
-    assert not g['passed'] and set(g['failing']) == {'surface_noise_um', 'edge_crispness'}, g
+    g = F.house_level({'surface_noise_um': 1.0, 'edge_crispness': 0.5, 'repeated_size_cv': None}, castability='warn')
+    assert g['passed'] and set(g['metrics']) == {'surface_noise_um', 'castability'}, g  # crispness: same-design only
+    g = F.house_level({'surface_noise_um': 99.0, 'normal_jitter_deg': 1.0}, castability='fail')
+    assert not g['passed'] and set(g['failing']) == {'surface_noise_um', 'castability'}, g
     print(f"symmetry: torus score {s['score']}, error {s['error_mm']} mm; grading ok")
 
 

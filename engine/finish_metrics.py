@@ -23,8 +23,10 @@ mm. Lower is better unless stated.
     sharp_edge_share     wearability: share of the surface that turns more than 45 deg within 0.05 mm on a convex
                          (outward) crease: knife edges that catch skin and cloth (read on the contact zone by part C).
 
-`measure(mesh)` returns all of them; `house_level(m)` grades them against HOUSE (thresholds set on the calibration in
-analysis/launch_gate/PART_C.md §2: every designer file passes, every raw Tripo mesh fails). #197 (engine/finish.py)
+`measure(mesh)` returns all of them; `house_level(m, castability=...)` grades them against HOUSE (set on the
+calibration in analysis/launch_gate/PART_C.md §2: every designer file passes, every raw Tripo mesh fails; the surface
+metrics alone do NOT separate them, because a raw Tripo surface is smooth at 0.25 mm: the castable-solid requirement
+does, and part C judges finish against the designer file of the same design). #197 (engine/finish.py)
 imports this module to check its own output.
 
 usage:
@@ -57,18 +59,18 @@ CAP_ANISO = 3.0            # k1/k2 below this: a dome, not a rolled edge
 CAP_D = (0.30, 1.30)       # cap patch diameter window, mm
 CAP_RES = 0.004            # quadric residual (mm) below this: a smooth dome
 
-# House-level thresholds (analysis/launch_gate/PART_C.md §2). None = not graded as an absolute bar (the design decides
-# it; part C compares engine and designer on it instead).
+# House-level bar (analysis/launch_gate/PART_C.md §2): no worse than the worst production-proven designer file on each
+# design-independent metric (40 designer files: the 29 decoded pairs + training_designer_stl.zip), with a small margin,
+# AND a castable closed solid (engine/castability.py not FAIL: 0 of 47 designer files, every raw Tripo mesh fails).
+# The design-dependent metrics (edge crispness: 0.04 on 011's filigree, 1.0 on a plain band; seat and spacing CVs;
+# sharp edges; symmetry) are not an absolute bar: part C grades them against the designer file of the SAME design.
 HOUSE = {
-    "surface_noise_um": 6.0,
-    "normal_jitter_deg": 6.0,
-    "edge_crispness": 0.12,
-    "repeated_size_cv": 0.25,
-    "repeated_spacing_cv": 0.45,
-    "seat_d_cv": 0.25,
-    "seat_depth_cv": 0.45,
-    "sharp_edge_share": 0.02,
+    "surface_noise_um": 20.0,      # designer max 19.3 (the 2.38 M-face sunflower); next 11.7 (011)
+    "normal_jitter_deg": 4.5,      # designer max 4.05 (sunflower)
+    "repeated_size_cv": 0.35,      # designer max 0.336 (rg230's graduated curls)
 }
+RELATIVE = ("edge_crispness", "crisp_edge_share", "sharp_edge_share", "repeated_spacing_cv", "seat_d_cv",
+            "seat_depth_cv", "symmetry_error_mm")
 HIGHER_IS_BETTER = {"edge_crispness"}
 
 
@@ -292,10 +294,13 @@ def measure(mesh: trimesh.Trimesh, ring: bool | None = None, seed: int = 0, part
     return out
 
 
-def house_level(m: dict, house: dict = HOUSE) -> dict:
+def house_level(m: dict, house: dict = HOUSE, castability: str | None = None) -> dict:
     """Grade measured metrics against the house bar: {metric: {value, bar, ok}} and `passed` (every graded metric
-    that could be measured is at the bar; an unmeasurable one, e.g. no beads on a plain band, is not graded)."""
+    that could be measured is at the bar; an unmeasurable one, e.g. no beads on a plain band, is not graded).
+    castability: the piece's engine/castability.py verdict when known; FAIL fails the bar (not a castable solid)."""
     rows = {}
+    if castability is not None:
+        rows["castability"] = {"value": castability, "bar": "not fail", "ok": castability != "fail"}
     for k, bar in house.items():
         v = m.get(k)
         if v is None or bar is None:

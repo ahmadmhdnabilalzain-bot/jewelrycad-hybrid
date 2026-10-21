@@ -12,7 +12,7 @@ Holdout designer files are never read here (blind protocol). 0 Tripo credits: ca
 
 usage:
     uv run python analysis/launch_gate/part_c/calibrate.py measure --designer DIR [--extra DIR] [--tripo DIR] --out rows.jsonl
-    uv run python analysis/launch_gate/part_c/calibrate.py table rows.jsonl [...] > table.md
+    uv run python analysis/launch_gate/part_c/calibrate.py table rows.jsonl [--tripo-castability tc.json] > table.md
 """
 from __future__ import annotations
 
@@ -70,28 +70,41 @@ def measure(designer_dir: Path, tripo_dir: Path | None, out: Path, jobs: int = 3
             print(r['kind'], r['name'], r.get('error') or r['house']['failing'], flush=True)
 
 
-def table(paths) -> str:
+def cast_verdict(kind, name, tripo_cast: dict):
+    """Designer files: analysis/CASTABILITY_CALIBRATION.md (0 of 47 FAIL, every designer file here included);
+    raw Tripo meshes: measured by `castability` below (tripo_castability.json)."""
+    if kind == 'designer':
+        return 'not fail'
+    return (tripo_cast.get(name) or {}).get('verdict')
+
+
+def table(paths, tripo_cast: dict | None = None) -> str:
     import finish_metrics as F
+    tripo_cast = tripo_cast or {}
     rows = {}
     for p in paths:
         for r in map(json.loads, Path(p).read_text().splitlines()):
             rows[(r['kind'], r['name'])] = r
-    cols = list(F.HOUSE)
-    L = ['| Kind | File | ' + ' | '.join(cols) + ' | House level |', '|---|---|' + '---|' * (len(cols) + 1)]
+    cols = list(F.HOUSE) + ['edge_crispness', 'crisp_edge_share', 'sharp_edge_share']
+    L = ['| Kind | File | ' + ' | '.join(cols) + ' | castability | House level |',
+         '|---|---|' + '---|' * (len(cols) + 2)]
     for (kind, name), r in sorted(rows.items()):
         if 'error' in r:
             L.append(f'| {kind} | {name} | ' + ' | '.join('—' for _ in cols) + f" | error: {r['error'][:80]} |")
             continue
-        h = F.house_level(r)
+        cv = cast_verdict(kind, name, tripo_cast)
+        h = F.house_level(r, castability=None if cv in (None, 'not fail') else cv)
         cells = []
         for c in cols:
             v = r.get(c)
             cells.append('—' if v is None else (f'**{v}**' if c in h['failing'] else f'{v}'))
+        cells.append(f'**{cv}**' if 'castability' in h['failing'] else str(cv or '—'))
         L.append(f'| {kind} | {name} | ' + ' | '.join(cells) + f" | {'PASS' if h['passed'] else 'FAIL'} |")
     by = {}
-    for (kind, _), r in rows.items():
+    for (kind, name), r in rows.items():
         if 'error' not in r:
-            by.setdefault(kind, []).append(F.house_level(r)['passed'])
+            cv = cast_verdict(kind, name, tripo_cast)
+            by.setdefault(kind, []).append(F.house_level(r, castability=None if cv in (None, 'not fail') else cv)['passed'])
     L += ['', ' · '.join(f'{k}: {sum(v)}/{len(v)} house level' for k, v in sorted(by.items()))]
     return '\n'.join(L) + '\n'
 
@@ -109,12 +122,14 @@ def main(argv=None):
     m.add_argument('--only', nargs='*')
     t = sub.add_parser('table')
     t.add_argument('rows', nargs='+')
+    t.add_argument('--tripo-castability', help='JSON {pair: {verdict}} of the raw Tripo meshes')
     a = ap.parse_args(argv)
     if a.cmd == 'measure':
         measure(Path(a.designer), Path(a.tripo) if a.tripo else None, Path(a.out), a.jobs, a.only,
                 Path(a.extra) if a.extra else None)
     else:
-        print(table(a.rows), end='')
+        tc = json.loads(Path(a.tripo_castability).read_text()) if a.tripo_castability else {}
+        print(table(a.rows, tc), end='')
     return 0
 
 
