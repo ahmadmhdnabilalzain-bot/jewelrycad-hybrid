@@ -869,6 +869,19 @@ def pave_seat_layout(pts: np.ndarray, px: float = PIT_PX_MM) -> dict:
     return {"applicable": True, "count": fields[best], "field": best, "fields": fields}
 
 
+def pave_seat_count_along(pts: np.ndarray, up, px: float = PIT_PX_MM) -> int:
+    """Seat pits of one surface patch seen along its own facing `up` (a figurative ring's leaf, whose seats face
+    the head's way, not the ring's radius): pave_seat_layout's pit raster and seat filters on the height field of
+    `pts` along `up`. For pavé that faces several ways, a caller adds each such patch's count to the main field's
+    count over the rest of the piece, so no seat is counted twice (#223)."""
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    e1 = np.cross(up, [1.0, 0, 0] if abs(up[0]) < 0.9 else [0, 1.0, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(up, e1)
+    uv = np.stack([pts @ e1, pts @ e2], 1)
+    return int(sum(_is_seat_pit(p) for p in _pits(_height_grid(uv, pts @ up, False, px), False, px)))
+
+
 def compare_pave_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
     """Floor check of the seats measured on the candidate (`pave_seat_layout`) against the seat-set stones read
     from the photo (PAVE_SEAT_SETTINGS). None unless at least PAVE_SEAT_MIN_READ such stones are read. MATCH when

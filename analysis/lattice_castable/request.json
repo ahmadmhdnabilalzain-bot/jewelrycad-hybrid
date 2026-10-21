@@ -1,1 +1,1 @@
-{"pieces": ["CB09"], "note": "issue #223 item 3: both leaves (band as a slab, not a cylinder), midrib axis from the blade only; bump this file to re-run"}
+{"pieces": ["CB09"], "note": "issue #223: leaf seats counted along the leaves' own facing (judge.pave_seat_count_along), blades with lattice row offsets; bump this file to re-run"}

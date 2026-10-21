@@ -442,6 +442,13 @@ def test_pave_seats_on_rings_and_curved_pieces():
     bar.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
     blay = J.pave_seat_layout(J.sample_surface(bar, 600_000)[0])
     assert blay["applicable"] and blay["count"] == 6 and blay["field"].startswith(("pca", "world")), blay
+    # the same bar facing an arbitrary way, counted along its own facing (pave_seat_count_along, #223)
+    tilt = trimesh.transformations.rotation_matrix(0.9, [1, 1, 0])
+    bar2 = plate_with_seats(6, 1.6, pitch=2.2)
+    bar2.apply_transform(tilt)
+    face = tilt[:3, :3] @ [0, 0, 1.0]
+    assert J.pave_seat_count_along(J.sample_surface(bar2, 600_000)[0], face) == 6
+    assert J.pave_seat_count_along(J.sample_surface(pave_band(0), 400_000)[0], [0, 1.0, 0]) <= 1  # bumps: none
     # the judge: a vision MATCH with the pavé seats missing is PARTIAL; with them present it stays MATCH
     v = J.parse_judgment(jd())
     assert J.judge_design_match(vision=v, pave_seats=J.compare_pave_seats(lay, read)).verdict == J.MATCH

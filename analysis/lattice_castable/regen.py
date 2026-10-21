@@ -275,9 +275,13 @@ def pave_leaves(body, T, rc, r_out, rd):
     leaves = P.leaf_fields(tm, keep, T[:3, 2])
     sts, rows = P.pave_leaves(tm, leaves[:rd.get('n_leaves', 2)], T[:3, 2], RC_snap(rd['leaf_mm']))
     man, chips = SP.apply(body, sts)
-    return man, {'found': len(leaves), 'rows': rows, 'stones': sum(r['stones'] for r in rows), 'chips': chips}
+    # each leaf's seat centres, for the pit count along the leaf's own facing (run(): pave_seats); dropped from the json
+    seat_xyz = [np.array([f[:3, 3] for f in st.meta['seat_frames']]) for st in sts]
+    return man, {'found': len(leaves), 'rows': rows, 'stones': sum(r['stones'] for r in rows), 'chips': chips,
+                 'seat_xyz': seat_xyz}
 
 
+LEAF_PIT_REACH = 1.0  # mm from a leaf seat's centre: its whole pit (cone rim 0.37 × D, the beads) and no more
 SLIVER_MM = 1e-4  # simplify tolerance for the fused lotus (flaps from the pavé booleans)
 AI_REACH = 1.1  # the AI flower's petal tips reach past its 99th-percentile radius by up to ≈ 10 %
 
@@ -348,12 +352,29 @@ def run(cid, data, out):
     info = B.judge_sheet(ring, photo, out / f'{cid}_regen_sheet.jpg', f'{cid} (head regenerated)', frame=RING)
     res['silhouette_iou'] = round(float(info['silhouette']['iou']), 3)
     import judge as J  # the pavé seat floor (#188): seat pits measured vs the bench reading's seat-set stones
-    seat = J.pave_seat_layout(J.sample_surface(ring, J.SEAT_POINTS, 0)[0])
+    spts = J.sample_surface(ring, J.SEAT_POINTS, 0)[0]
+    seat = J.pave_seat_layout(spts)
     bench = json.loads((ROOT / 'analysis' / 'bench_complex' / 'readings.json').read_text())['readings']
     stones = bench.get(cid, {}).get('design_spec', {}).get('stones', [])
     fm = J.compare_pave_seats(seat, stones) if stones else None
     res['pave_seats'] = {'measured': seat.get('count'), 'field': seat.get('field'),
                          'verdict': None if fm is None else fm.verdict, 'notes': None if fm is None else fm.notes}
+    leaf_xyz = [x for x in res['head'].get('leaves', {}).pop('seat_xyz', []) if len(x)]
+    if leaf_xyz:
+        # the leaves' seats face the flower's way, not the ring's radius, so the ring field sees them obliquely
+        # (76 of 122 cut, run 39564148814): each leaf is counted along that facing on the samples within
+        # LEAF_PIT_REACH of its seats, and the ring field on the rest, so no seat counts twice (#223)
+        from scipy.spatial import cKDTree
+        up = np.asarray(res['head']['flower_to_ring'])[:3, 2]
+        near = [np.isfinite(cKDTree(x).query(spts, distance_upper_bound=LEAF_PIT_REACH)[0]) for x in leaf_xyz]
+        rest = J.pave_seat_layout(spts[~np.any(near, axis=0)])
+        per_leaf = [J.pave_seat_count_along(spts[m], up) for m in near]
+        total = {'applicable': True, 'count': rest['count'] + sum(per_leaf), 'field': f"{rest['field']}+leaves"}
+        fm2 = J.compare_pave_seats(total, stones) if stones else None
+        res['pave_seats'].update(with_leaves={'measured': total['count'], 'rest': rest['count'],
+                                              'rest_field': rest['field'], 'leaves': per_leaf,
+                                              'verdict': None if fm2 is None else fm2.verdict,
+                                              'notes': None if fm2 is None else fm2.notes})
     res['silhouette_iou_ai'] = round(float(B.judge_sheet(ai, photo, out / f'{cid}_ai_sheet.jpg', f'{cid} (AI)', frame=RING)
                                            ['silhouette']['iou']), 3)
     res['seconds'] = round(time.time() - t0, 1)
