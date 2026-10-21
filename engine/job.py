@@ -934,7 +934,14 @@ GEM_MATERIAL = {'cz': 'cubic_zirconia', 'diamond_natural': 'diamond', 'diamond_l
                 'amethyst': 'amethyst', 'topaz': 'aquamarine', 'spinel_lab': 'diamond', 'emerald': 'emerald'}
 
 
-def _gem_material(stone_type) -> str:
+# a coloured simulant (a pink CZ) renders with the look of the coloured stone it stands in for
+SIMULANT_LOOK = {'pink': 'pink_sapphire', 'red': 'ruby', 'blue': 'sapphire', 'green': 'emerald',
+                 'purple': 'amethyst', 'yellow': 'citrine'}
+
+
+def _gem_material(stone_type, colour=None) -> str:
+    if stone_type in ('cz', 'moissanite') and colour in SIMULANT_LOOK:
+        return SIMULANT_LOOK[colour]
     return GEM_MATERIAL.get(str(stone_type), 'diamond')
 
 
@@ -1029,13 +1036,13 @@ RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0
                 'back': (180, 15, 0), 'low': (20, -20, 0)}
 
 
-def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, stone_type='cz'):
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, stone_type='cz', stone_colour=None):
     out_dir = job_dir / 'renders'
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
-                             stone_material=_gem_material(stone_type), **(render_kwargs or {}))
+                             stone_material=_gem_material(stone_type, stone_colour), **(render_kwargs or {}))
         rep = json.loads((out_dir / 'render_report.json').read_text())
         opts = rep.get('options', {})
         ws = json.loads((out_dir / 'with_stones' / 'render_report.json').read_text()) if opts else rep
@@ -1184,7 +1191,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False, rebuild=True):
+            render_kwargs=None, regions=None, recipe=None, parts=False, rebuild=True, stone_colour=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1282,8 +1289,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
                          module_name='castability')
         wall_ok = steps.run('wall_gate', step_wall_gate, cast, spec, required=False, module_name='castability')
+        look = stone_colour or next((g.colour for g in (spec.stones if spec is not None else [])
+                                     if g.role == 'centre'), None)
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs, stone_type,
-                            required=False, module_name='render')
+                            look, required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
@@ -1355,6 +1364,8 @@ def main(argv=None):
     ap.add_argument('--spec-key', help='replay a recorded DesignSpec reading (analysis/understanding/readings.json)')
     ap.add_argument('--design')
     ap.add_argument('--budget', type=float, default=TRIPO_CREDITS, help='max Tripo credits for this job')
+    ap.add_argument('--colour', choices=GOLD_COLOURS, help='gold colour (default: as read from the photo)')
+    ap.add_argument('--stone-colour', help='colour of a CZ / moissanite (pink renders a pink stone)')
     ap.add_argument('--no-seats', action='store_true')
     ap.add_argument('--shank-mode', default='fit', choices=('fit', 'rebuild', 'resize'))
     ap.add_argument('--no-rebuild', action='store_true', help='keep the AI form (the path before #194)')
@@ -1364,7 +1375,8 @@ def main(argv=None):
     try:
         run_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, spec_key=a.spec_key, design=a.design,
                 tripo_budget=a.budget, cut_seats=not a.no_seats, shank_mode=a.shank_mode,
-                extra_photos=a.extra_photos, rebuild=not a.no_rebuild)
+                extra_photos=a.extra_photos, rebuild=not a.no_rebuild,
+                gold_colour=a.colour, stone_colour=a.stone_colour)
     finally:
         rp = Path(a.out) / 'job_report.json'
         if rp.exists():

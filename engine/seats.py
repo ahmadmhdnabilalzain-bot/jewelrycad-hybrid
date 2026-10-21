@@ -1033,7 +1033,10 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     else:
         cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     seat_cuts = [place(cutter, f) for f in seat_frames]
-    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
+    if bead_height < RULES["bead_height_range"][0]:  # a flush row's low domes (rebuild blocks, #194)
+        bead = _cached("prong", round(bd, 4), round(bead_height, 4), RULES["bead_embed"], "straight", tess=MELEE_TESS)
+    else:
+        bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
     st = Setting(kind="pave", stone_d=stone_d,
                  cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
                  + ([] if cast_in_place else seat_cuts),

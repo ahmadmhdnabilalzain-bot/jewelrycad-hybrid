@@ -68,6 +68,11 @@ CULET_TO_FINGER = 1.0  # a low head's culet sinks into the shank top, this far o
 # rests on the shoulders), while Tripo's heads come out tall (H1 9.3 mm above the finger, the top of CONVENTIONS'
 # 3.8-8.5); the girdle goes no higher than this over the lowest girdle the culet allows
 HEAD_LIFT_MAX = 0.3
+# flush bead setting (#194 review: H1's halo and H3's wings stood their stones between 0.75 mm posts, the beads 0.5
+# over the tables): every block's girdle tops sit BEAD_FLUSH under the metal and its beads stop BEAD_PROUD over the
+# tables, so the stones read as a row level with the metal, held by small domes
+BEAD_FLUSH = 0.03
+BEAD_PROUD = 0.05
 SHOULDER_GAP = 0.6  # metal between the head's foot and the first shoulder stone
 RAIL_EDGE = 0.25  # metal outside the rail beads on each side of a pavé shank
 RAIL_SINK = 0.18  # × stone: a shoulder row's seat plane under the band surface
@@ -76,7 +81,7 @@ BASKET_RAIL = 0.8  # the gallery wire of a claw basket (Ring021: 1.1 at 0.55 abo
 # bypass leaf (H2 kind): a leaf frame 0.6 wide standing over a plate of melee, laid at LEAF_ANGLE across the band
 LEAF_ANGLE = 22.0  # deg from the band's direction
 LEAF_FRAME = 0.6  # frame width (a polished ribbon, CONVENTIONS §3 frames 0.8-1.3 thick)
-LEAF_FRAME_OVER = 0.3  # frame top over the plate top (about level with the girdles: it frames, never hides)
+LEAF_FRAME_OVER = 0.15  # frame top over the plate top (about level with the flush stones' tables: it frames, never hides)
 LEAF_RATIO = 2.2  # marquise length / width
 LEAF_TIP_MIN = 0.8  # the smallest tip filler stone (melee steps from 0.8)
 LEAF_PLATE_TOP = 1.0  # plate top over the band's top surface
@@ -201,6 +206,22 @@ def _revolve(profile, segments: int = 192) -> m3d.Manifold:
     return m3d.Manifold.revolve(m3d.CrossSection([pts]), segments)
 
 
+def _flush_sink(d: float) -> float:
+    """How far a flush bead-set stone's seat plane lies under the metal surface."""
+    return S.girdle_top(d) + BEAD_FLUSH
+
+
+def _table_over_seat(d: float) -> float:
+    return S.girdle_top(d) + d / 2 * (1 - GEM["table"]) * math.tan(math.radians(GEM["crown_deg"]))
+
+
+def _low_bead(d: float, bd: float, sink: float) -> m3d.Manifold:
+    """A domed bead standing on the surface, its top BEAD_PROUD over the table of a stone whose seat plane is
+    `sink` under that surface (a bead pin shorter than seats' tall-bead range)."""
+    h = max(_table_over_seat(d) - sink + BEAD_PROUD, 0.3 * bd)
+    return S._cached("prong", round(bd, 4), round(h, 4), RULES["bead_embed"], "straight")
+
+
 def _frame(z: float, x: float = 0.0, y: float = 0.0) -> np.ndarray:
     f = np.eye(4)
     f[:3, 3] = x, y, z
@@ -228,8 +249,8 @@ def halo_bezel_head(c: float, m: float, n: int, girdle_z: float, foot_z: float, 
     r_wall = c / 2 + bezel_wall
     # halo stones: their crown tops under the centre's girdle, their seats in a plate around the bezel
     R_h = max(r_wall + HALO_GAP + m / 2, n * (m + HALO_BEAD_GAP) / (2 * math.pi))
-    plate_top = girdle_z - 0.15 - (S.girdle_height(m) + GEM["girdle"] * m
-                                   + m / 2 * (1 - GEM["table"]) * math.tan(math.radians(GEM["crown_deg"])))
+    sink = _flush_sink(m)
+    plate_top = girdle_z - 0.15 - _table_over_seat(m) + sink
     plate_bot = plate_top - HALO_PLATE
     r_out = R_h + m / 2 + HALO_RIM
     bezel_top = zc_top + BEZEL_OVER_GIRDLE
@@ -278,12 +299,12 @@ def halo_bezel_head(c: float, m: float, n: int, girdle_z: float, foot_z: float, 
     r_in_b, r_out_b = S._ring_beads(R_h, n, m, bd)
     # clearance > 0: a cutter whose top face is coplanar with the plate top leaves a zero-thickness membrane
     # across the opening, and a stone over a membrane renders black
-    cutter = S._cached("seat_cutter", m, HALO_PLATE + 0.1, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
-    bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
+    cutter = S._cached("seat_cutter", m, HALO_PLATE + 0.1, RULES["hole_ratio"], 0.5 + sink, RULES["cone_half_angle_deg"])
+    bead = _low_bead(m, bd, sink)
     frames, beads = [], []
     for i in range(n):
         a = 2 * math.pi * i / n
-        f = _frame(plate_top, R_h * math.cos(a), R_h * math.sin(a))
+        f = _frame(plate_top - sink, R_h * math.cos(a), R_h * math.sin(a))
         frames.append(f)
         st.cutters.append(S.place(cutter, f))
         b = a + math.pi / n
@@ -393,7 +414,7 @@ def shoulder_rails(R_out: float, d: float, n_side: int, start_deg: float, band_w
         f[:3, 0], f[:3, 1], f[:3, 2] = x, y, z
         patch = S.SurfacePatch("cylinder", f, size_u=size_u, size_v=track, radius=R_out - sink)
         out.append(S.pave_field(patch, d, layout="rail", plate=None, hole_depth=depth, stone_type=stone_type,
-                                clearance=sink + 0.6))
+                                clearance=sink + 0.6, bead_height=_table_over_seat(d) + BEAD_PROUD))
     return out
 
 
@@ -478,10 +499,11 @@ def butterfly_outline(R_top: float, d: float, n: int, stone_type: str = "diamond
 
     # blind seats, WING_SEAT_FLOOR over the ribbon's bottom (run 4: cut through the ribbon they left 0.11 mm of
     # band over the finger under H3's body): a floating ribbon keeps that floor, the band under one is untouched
-    cutter = S._cached("seat_cutter", d, ht - hb - WING_SEAT_FLOOR, RULES["hole_ratio"], 0.5,
+    sink = _flush_sink(d)
+    cutter = S._cached("seat_cutter", d, ht - sink - hb - WING_SEAT_FLOOR, RULES["hole_ratio"], 0.5 + sink,
                        RULES["cone_half_angle_deg"])
     bd = S.bead_diameter(d)
-    bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
+    bead = _low_bead(d, bd, sink)
     off = RULES["bead_rail_offset"] * d
     beads = []
     placed = []  # (xy, wing) of the stones set so far
@@ -509,7 +531,7 @@ def butterfly_outline(R_top: float, d: float, n: int, stone_type: str = "diamond
             xy = at(t_)
             j = min(int(np.searchsorted(s_, t_)), len(mid) - 1)
             tg = mid[j] - mid[j - 1]
-            f = frame_of(xy, ht, tg / np.linalg.norm(tg))
+            f = frame_of(xy, ht - sink, tg / np.linalg.norm(tg))
             st.cutters.append(S.place(cutter, f))
             st.stones.append(StoneSlot(d, f, "seat", stone_type))
         for g_ in gaps:
@@ -627,11 +649,11 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
         nrm3 = (math.sin(phi), 0.0, math.cos(phi))
         return S.frame_at(wrap((xy[0], xy[1], h)), nrm3, (math.cos(phi), 0.0, -math.sin(phi)))
 
-    cutter = S._cached("seat_cutter", d, hp - hb + 0.3, RULES["hole_ratio"], 0.5, RULES["cone_half_angle_deg"])
+    sinks = {dd: _flush_sink(dd) for dd in set(D)}
     for xy, dd in zip(Pw, D):
-        f = frame_of(xy, hp)
-        cut = cutter if dd == d else S._cached("seat_cutter", dd, hp - hb + 0.3, RULES["hole_ratio"], 0.5,
-                                                 RULES["cone_half_angle_deg"])
+        f = frame_of(xy, hp - sinks[dd])
+        cut = S._cached("seat_cutter", dd, hp - hb + 0.3, RULES["hole_ratio"], 0.5 + sinks[dd],
+                        RULES["cone_half_angle_deg"])
         st.cutters.append(S.place(cut, f))
         st.stones.append(StoneSlot(dd, f, "seat", stone_type))
     bd = S.bead_diameter(d)
@@ -653,7 +675,7 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
                     and all(np.linalg.norm(b - c) >= 0.95 * bd for c in beads)):
                 beads.append(b)
                 held += 1
-    bead = S._cached("bead", bd, RULES["bead_height"], RULES["bead_embed"])
+    bead = _low_bead(d, bd, sinks[d])
     st.retainers.append(m3d.Manifold.batch_boolean([S.place(bead, frame_of(rotate(b), hp)) for b in beads],
                                                    m3d.OpType.Add))
     st.bases.append(leaf)

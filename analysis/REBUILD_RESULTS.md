@@ -71,6 +71,11 @@ The after columns are the hero view of each option, rendered at 4000 px.
     gets its own tone of 20°.
 - **Stones:** a uniform white card around the lens made every table an even grey. The stones now see a white
   tent overhead in six sectors between dark cards, so facets alternate white and black.
+- **Stones in gold settings (review of the first sheets):** H1's white centre read champagne in its yellow bezel.
+  A ray trace of the CZ brilliant (n 2.17) shows why: at the hero's 22° elevation 48 % of the light leaves through
+  the pavilion (4 % looking straight down), and in the scene those rays met the seat and bezel lit in full gold.
+  Metal seen through a stone now renders as a neutral grey mirror (`render/scene.py` `_seat_shadow`), as the
+  shadowed seat under a real stone reads; all black made the stones dead grey.
 - **Exposure and tone:** exposure is metered on the piece, then stepped down for highlights. A soft shoulder
   maps 0.85–1.0 onto 0.85–0.975 when more than 2.5 % of the piece still clips (the earring and pendant
   clipped 4–11 %). A contrast stretch about the mean applies when the range is under 0.78 (the braided
@@ -93,6 +98,13 @@ The after columns are the hero view of each option, rendered at 4000 px.
   inputs; the targets were never opened outside the score runner. Even so, it means the blocks were made for
   these designs.
 - The general blocks (halo, claws, pavé rails) were not tuned on H data.
+
+**Flush bead setting (review of the first sheets).** The blocks set every girdle at the metal surface under
+0.75 mm bead posts, so the beads stood about 0.5 mm over the tables. On H1's halo and H3's wings, the stones
+hid between rows of pins. Every block (halo, shoulder rails, leaf, butterfly) now sinks its girdle tops
+0.03 mm under the metal (`BEAD_FLUSH`), and its beads stop 0.05 mm over the tables (`BEAD_PROUD`): a 1.6 mm
+halo stone's beads are now 0.26 mm domes instead of 0.75 mm pins. The H2 leaf's frame stands 0.15 mm over
+its plate instead of 0.3, level with the sunk tables.
 
 | ring | how it is built now | before (phase3-jobs-v2) |
 |---|---|---|

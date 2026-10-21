@@ -65,15 +65,38 @@ def metal_material(name: str, m: dict):
         p.inputs["IOR"].default_value = tuple(m["nk"][0])
         p.inputs["Extinction"].default_value = tuple(m["nk"][1])
         p.inputs["Roughness"].default_value = m["roughness"]
-        L.new(p.outputs["BSDF"], out.inputs["Surface"])
+        _seat_shadow(N, L, p.outputs["BSDF"], out)
         return mat
     p = N.new("ShaderNodeBsdfPrincipled")
     p.inputs["Base Color"].default_value = (*m["color"], 1.0)
     p.inputs["Metallic"].default_value = 1.0
     p.inputs["Roughness"].default_value = m["roughness"]
     p.inputs["Specular Tint"].default_value = (*m["tint"], 1.0)  # F82 edge tint for metals
-    L.new(p.outputs["BSDF"], out.inputs["Surface"])
+    _seat_shadow(N, L, p.outputs["BSDF"], out)
     return mat
+
+
+SEAT_GREY = 0.6
+
+
+def _seat_shadow(N, L, bsdf, out):
+    """Metal seen through a stone (its seat, the bezel and the cup under the pavilion) renders as a neutral grey
+    mirror, as the shadowed seat under a real stone reads. Lit by the studio through the stone in full gold, it
+    filled every leaking pavilion ray (half of them at the hero's 22°, CZ) with gold, and a white centre in a yellow
+    bezel read champagne (#194 review, H1); black instead left the stones dead grey."""
+    lp = N.new("ShaderNodeLightPath")
+    gt = N.new("ShaderNodeMath")
+    gt.operation = "GREATER_THAN"
+    gt.inputs[1].default_value = 0.5
+    L.new(lp.outputs["Transmission Depth"], gt.inputs[0])
+    dark = N.new("ShaderNodeBsdfGlossy")
+    dark.inputs["Color"].default_value = (SEAT_GREY, SEAT_GREY, SEAT_GREY, 1.0)
+    dark.inputs["Roughness"].default_value = 0.05
+    mix = N.new("ShaderNodeMixShader")
+    L.new(gt.outputs["Value"], mix.inputs["Fac"])
+    L.new(bsdf, mix.inputs[1])
+    L.new(dark.outputs["BSDF"], mix.inputs[2])
+    L.new(mix.outputs["Shader"], out.inputs["Surface"])
 
 
 def gem_material(name: str, g: dict):
