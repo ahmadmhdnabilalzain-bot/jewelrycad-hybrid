@@ -323,7 +323,7 @@ mesh, 0 credits):
 ### CB09 rebuilt: flower fit, pavé per blade, centre (issue #190): PARTIAL → MATCH
 
 The first application above was PARTIAL because it read the flower wrong and left it bare. #190 re-read it and
-finished it (Ubicloud `lattice-regen` run 39540829384, cached `bench-complex-v1` mesh, 0 Tripo credits):
+finished it (Ubicloud `lattice-regen` runs 39540829384 and 39542493158, the second confirming with castability on the manifold; cached `bench-complex-v1` mesh, 0 Tripo credits):
 
 - **The reading** (by the building session, on the photo zoomed on the flower): **five** upper petals over **five**
   back petals turned half a petal (36°), not 8 + 8. Both rings lie nearly flat (10° and 12°). A petal is 0.38 × the
@@ -357,10 +357,10 @@ finished it (Ubicloud `lattice-regen` run 39540829384, cached `bench-complex-v1`
 |---|---|---|---|
 | Judge (rubric v3) | PARTIAL 2.70 | PARTIAL 2.70 | **MATCH 3.30** |
 | Silhouette IoU, same bore frame | 0.779 | – | **0.805** |
-| Stones / seat pits measured | melted bumps, no seats | 0 | **76 / 67** (pavé floor: ≥ 42 of the 126 read) |
+| Stones / seat pits measured | melted bumps, no seats | 0 | **77 / 54–67** (two runs; pavé floor: ≥ 42 of the 126 read) |
 | Castability | WARN (flow), thickness pass | WARN (flow), thickness pass | **WARN (flow), thickness pass**, nothing under the warn floor |
 | Bodies / ring gap | 1 / – | 1 / 0.34 | **1 / 0.32** |
-| 18k weight | 11.57 g | 9.86 g | **10.12 g** |
+| 18k weight | 11.57 g | 9.86 g | **10.11 g** |
 
 **Found on the way** (each is now a rule in the code):
 - A lens outline with true points casts its tips as 0.38 "prongs". `TIP_R` clamps the half-width at 0.3.
