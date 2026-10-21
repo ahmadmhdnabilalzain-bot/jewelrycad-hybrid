@@ -11,6 +11,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
 import yaml
+import export as X
 from export import DENSITY, Stone, deliver, gem_mesh, light_mesh, metal_report, ring_sizes, spec_notes, stl_name
 
 
@@ -134,4 +135,18 @@ with tempfile.TemporaryDirectory() as d:
 big = trimesh.creation.icosphere(subdivisions=7, radius=8)  # 327,680 faces
 lite = light_mesh(big)
 assert len(big.faces) > 300_000 and len(lite.faces) <= 100_000 and abs(lite.volume / big.volume - 1) < 0.01
+
+# two sheets meeting on a bare edge (#209: the gate's H2 after quadric decimation): the STL reads back with that edge
+# on 4 faces, not watertight; seal_pinches fuses it with a thin rod, and the STL reads back as one closed solid
+a = trimesh.creation.box([1.0, 1.0, 1.0])
+b = a.copy()
+b.apply_translation([1.0, 1.0, 0.0])
+pinched = trimesh.Trimesh(np.r_[a.vertices, b.vertices], np.r_[a.faces, b.faces + len(a.vertices)], process=False)
+assert len(X.pinch_edges(pinched)) == 1 and len(X.pinch_edges(a)) == 0
+sealed, rods = X.seal_pinches(pinched)
+assert rods == 1 and len(X.pinch_edges(sealed)) == 0
+with tempfile.TemporaryDirectory() as d:
+    sealed.export(Path(d) / 's.stl')
+    back = trimesh.load(Path(d) / 's.stl')
+    assert back.is_watertight and back.body_count == 1 and 2.0 < back.volume < 2.05, (back.volume, back.body_count)
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

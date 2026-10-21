@@ -203,6 +203,47 @@ def min_wall_estimate(mesh, samples=3000, seed=0, chunk=100):
     return float(np.percentile(t, 1)) if len(t) else None
 
 
+PINCH_ROD_R = 0.12  # mm: a rod this thick fuses two sheets that meet along a bare edge
+
+
+def pinch_edges(mesh):
+    """Edges shared by more than two faces once the mesh is written as a float32 STL and read back (a
+    reader welds equal vertices): where two sheets meet along a bare edge, e.g. after quadric decimation."""
+    v = np.asarray(mesh.vertices, np.float32)
+    _, inv = np.unique(v, axis=0, return_inverse=True)
+    f = inv.reshape(-1)[np.asarray(mesh.faces)]
+    e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    u, c = np.unique(e, axis=0, return_counts=True)
+    rep = np.zeros(int(inv.max()) + 1, int)  # a vertex per welded index, for the edge's end points
+    rep[inv.reshape(-1)] = np.arange(len(v))
+    return np.asarray(mesh.vertices)[rep[u[c > 2]]]
+
+
+def seal_pinches(mesh, rounds=3):
+    """The delivered STL must read back as one closed solid (verify.check_watertight): every pinch edge gets a
+    Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d, until none is left. Returns (mesh, rods)."""
+    rods = 0
+    for _ in range(rounds):
+        bad = pinch_edges(mesh)
+        if not len(bad):
+            break
+        man = _manifold(mesh)
+        for a, b in bad:
+            d = b - a
+            L = float(np.linalg.norm(d))
+            rod = manifold3d.Manifold.cylinder(L + 2 * PINCH_ROD_R, PINCH_ROD_R, PINCH_ROD_R, 12)
+            rod = rod.translate([0, 0, -PINCH_ROD_R])
+            z = d / L if L > 0 else np.array([0.0, 0.0, 1.0])
+            x = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
+            x /= np.linalg.norm(x)
+            R = np.c_[x, np.cross(z, x), z]
+            man = man + rod.transform(np.c_[R, a])
+            rods += 1
+        out = man.to_mesh()
+        mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
+    return mesh, rods
+
+
 def metal_report(mesh, meta=None):
     """Volume (manifold3d, true size), watertight status, weight for the ordered metal and the comparison
     karats, overall size and minimum wall."""
@@ -630,6 +671,10 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
         printers.profile(meta['printer'])  # unknown names raise before anything is written
     if len(metal_mesh.faces) > MESH['face_cap']:  # hard cap 1M faces / 50 MB; bring it back to the target
         metal_mesh = metal_mesh.simplify_quadric_decimation(face_count=MESH['face_target'])
+    metal_mesh, rods = seal_pinches(metal_mesh)  # decimation can leave two sheets meeting on a bare edge (#209)
+    if rods:
+        meta['pinch_rods'] = rods
+        report = metal_report(metal_mesh, meta)
     f = shrink_factor(meta)
     cast = metal_mesh.copy()
     if f != 1.0:  # on request only, metal STL only: the 3DM, weights and spec sheet stay true size
