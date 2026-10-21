@@ -112,3 +112,29 @@ What would close the gap, in order:
 3. A photo-traced motif on curved bands (`surface_detail` does it on planar tables only): CB05's champlevé stripes,
    CB14's acanthus, scrollband's veining.
 4. The non-ring job path (#208) for CB18, CB20, CB22, N8.
+
+## 5. In the job (21 Oct, builder-c): gap 1 closed
+
+`job.step_texture` now runs after the ring or non-ring geometry (shank, seats, gallery, region rebuilds) and before
+`lighten`. It runs `texture.step_texture` with its castability guard. The metal within the girdle radius +
+`job.SEAT_GUARD_MM` (0.8 mm) of every placed stone is protected. That zone is a function of position, so it stays exact
+on the texture's refined mesh. The weight smoothing fades the texture at most 0.2 mm into the zone, so the metal
+within 0.6 mm of the girdle is never cut (`engine/test_job_texture.py`).
+
+**Bug found on the job path.** On CB07, the job input (after seats and gallery) carries one float32 pinch: an edge on
+4 faces. manifold3d accepts the solid, but the hook required trimesh's `is_watertight`, so the job dropped the rails
+the bench had cut. `texture.keeps_solid` now accepts a valid solid that opens no new broken edge.
+
+Local job inputs: each design's gate job, run up to the texture step (recorded readings, 0 Tripo credits). The rows
+below come from `job.step_texture` on those inputs.
+
+| Design | Layers | Result | Castability | Volume |
+|---|---|---|---|---|
+| CB07 | rigato on the rails (1 stone guarded) + satin note | kept (was dropped: the pinch) | WARN → WARN | 491.0 → 504.7 mm³ (raised, +0.21 g at 18k) |
+| CB13 | signet: enamel channel round the table | kept | WARN → WARN | 1109.1 → 1104.1 mm³ |
+| CB14 | signet table detail | kept | WARN → WARN | 2256.1 → 2256.0 mm³ |
+| scrollband | none in the reading | unchanged | — | — |
+
+CB07's full local gate job, on the head before the pinch fix (texture kept the input), was **delivered** on attempt 1:
+outcome pass, 2858 s on 4 cores. Partial gate run 14 (`only: CB07 CB13 CB14 scrollband CB18 CB22`) checks the full
+job with the texture on Namespace.
