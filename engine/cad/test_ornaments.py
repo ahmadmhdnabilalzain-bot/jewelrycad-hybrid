@@ -26,6 +26,8 @@ def one_solid(p, what):
     assert s is not None and s.isValid(), f"{what}: a valid solid"
     assert len(s.Solids()) == 1, f"{what}: one piece ({len(s.Solids())})"
     assert s.Volume() > 0, f"{what}: positive volume"
+    m = O.to_mesh(s, chord=0.01)
+    assert m.is_watertight and abs(m.volume / s.Volume() - 1) < 0.01, f"{what}: its tessellation is closed and true"
     return s
 
 

@@ -595,7 +595,11 @@ def to_mesh(shape, chord: float = 0.005, angle_deg: float = 5.0) -> trimesh.Trim
     if isinstance(shape, Part):
         shape = shape.shape
     v, f = shape.tessellate(chord, math.radians(angle_deg))
-    m = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(f), process=True)
+    m = trimesh.Trimesh(np.array([p.toTuple() for p in v]), np.array(f), process=False)
+    # OCC meshes each face on its own: the seam vertices agree only to ~1e-9, so merge them at 1e-6 mm
+    m.merge_vertices(digits_vertex=6)
+    m.update_faces(m.nondegenerate_faces())
+    m.remove_unreferenced_vertices()
     if m.volume < 0:
         m.invert()
     return m
