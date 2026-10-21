@@ -96,7 +96,9 @@ if jp.exists():
     import judge as J
     rec = J.RecordedVisionProvider(str(jp))
     for cid in rec.data:
-        assert cid in cands, cid
+        # '<id>+<region>[+…]': the form an escalation's regions step delivered (verify.judgment_key, #136/#146)
+        assert cid.split('+')[0] in cands and all(r in ('surface_pave', 'lattice', 'shank', 'findings', 'envelope')
+                                                  for r in cid.split('+')[1:]), cid
         assert J.rubric_verdict(rec.judge([], None, key=cid)) in (J.MATCH, J.PARTIAL, J.DIFFERENT)
 
 print(f'bench_complex OK: {len(cands)} candidates, {len(sel)} selected')
