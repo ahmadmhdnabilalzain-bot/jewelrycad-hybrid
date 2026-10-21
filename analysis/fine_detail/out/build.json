@@ -3,38 +3,38 @@
   "id": "CB13",
   "pose": {
    "azim_elev_roll": [
-    -1.66,
-    82.16,
-    193.88
+    18.03,
+    82.18,
+    213.5
    ],
-   "px_per_mm": 28.957,
+   "px_per_mm": 29.307,
    "t": [
-    331.58,
-    383.95
+    319.84,
+    388.8
    ],
-   "iou": 0.963
+   "iou": 0.9625
   },
-  "photo_px_per_mm": 21.7,
+  "photo_px_per_mm": 21.01,
   "build": {
    "layers": [
     {
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.611,
-     "web_inside_letters_mm": 0.303,
-     "spacing_shift_mm": 1.34,
+     "plate_under_strokes_p10_mm": 2.627,
+     "web_inside_letters_mm": 0.302,
+     "spacing_shift_mm": 1.16,
      "mode": "intaglio",
-     "depth_mm": 0.303,
+     "depth_mm": 0.302,
      "rings": 7
     },
     {
      "kind": "lettering",
      "technique": "engraving.relief_cast",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.651,
+     "plate_under_strokes_p10_mm": 2.73,
      "web_inside_letters_mm": 0.215,
-     "spacing_shift_mm": 0.545,
+     "spacing_shift_mm": 0.38,
      "mode": "intaglio",
      "depth_mm": 0.215,
      "rings": 9
@@ -43,86 +43,86 @@
      "kind": "motif",
      "technique": "enamel.champleve",
      "build": "modelled",
-     "plate_under_strokes_p10_mm": 2.788,
+     "plate_under_strokes_p10_mm": 2.79,
      "mode": "intaglio",
      "depth_mm": 0.4,
      "rings": 2
     }
    ],
-   "plate_p5_mm": 2.116,
+   "plate_p5_mm": 2.079,
    "notes": [],
    "layouts": [
     {
      "text": "SECRET",
      "kind": "arc",
-     "cx": 0.071,
-     "cy": 0.111,
-     "r": 3.231,
-     "theta_deg": 172.1,
-     "height": 1.514,
+     "cx": 0.036,
+     "cy": 0.089,
+     "r": 3.267,
+     "theta_deg": 171.52,
+     "height": 1.51,
      "side": "outer",
-     "tracking": 0.125,
+     "tracking": 0.133,
      "font": {
       "family": "DejaVu Serif",
       "weight": "bold"
      },
-     "stroke": 0.302838828740426,
-     "score": 0.251,
+     "stroke": 0.3019442155260107,
+     "score": 0.256,
      "offsets": [
-      -0.699,
-      -0.579,
-      -0.049,
-      0.184,
-      0.501,
-      0.641
+      -0.386,
+      -0.286,
+      -0.286,
+      -0.062,
+      0.246,
+      0.774
      ]
     },
     {
      "text": "DOORS",
      "kind": "arc",
-     "cx": -0.125,
-     "cy": 0.066,
-     "r": 3.422,
-     "theta_deg": 353.33,
-     "height": 1.18,
+     "cx": -0.03,
+     "cy": 0.058,
+     "r": 3.315,
+     "theta_deg": 353.89,
+     "height": 1.179,
      "side": "outer",
-     "tracking": 0.131,
+     "tracking": 0.135,
      "font": {
       "family": "DejaVu Serif",
       "weight": "bold"
      },
      "stroke": 0.25,
-     "score": 0.391,
+     "score": 0.404,
      "offsets": [
-      -0.166,
-      -0.164,
-      -0.162,
-      0.114,
-      0.378
+      -0.133,
+      -0.131,
+      -0.128,
+      0.147,
+      0.246
      ]
     }
    ]
   },
   "watertight": true,
   "bodies": 1,
-  "faces": 439068,
-  "volume_change_mm3": -0.376,
+  "faces": 405176,
+  "volume_change_mm3": -0.38,
   "measured": {
    "stroke": {
-    "area_mm2": 100.014,
-    "components": 28,
+    "area_mm2": 100.017,
+    "components": 29,
     "stroke_width_mm": {
      "p5": 0.137,
      "p50": 0.294
     },
-    "thin_fraction_below_0.25": 0.0324,
-    "web_area_below_0.35_mm2": 1.323
+    "thin_fraction_below_0.25": 0.0342,
+    "web_area_below_0.35_mm2": 1.116
    },
    "mode": "intaglio",
    "depth_mm": {
     "p10": 0.215,
-    "p50": 0.383,
-    "max": 1.108
+    "p50": 0.418,
+    "max": 1.11
    }
   },
   "read_back": [
@@ -131,12 +131,12 @@
     "expected": "SECRET",
     "ok": true,
     "glyph_iou": [
-     0.798,
-     0.852,
-     0.827,
-     0.886,
-     0.862,
-     0.675
+     0.844,
+     0.841,
+     0.79,
+     0.845,
+     0.849,
+     0.776
     ]
    },
    {
@@ -144,11 +144,11 @@
     "expected": "DOORS",
     "ok": true,
     "glyph_iou": [
-     0.866,
-     0.819,
-     0.829,
-     0.84,
-     0.818
+     0.858,
+     0.843,
+     0.827,
+     0.847,
+     0.758
     ]
    }
   ],
@@ -164,19 +164,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.888,
-     "p50_mm": 2.168,
+     "p5_mm": 0.946,
+     "p50_mm": 2.185,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 5,
+     "n_porosity_risk": 2,
      "n_severe": 0,
-     "n_suggested_sprues": 6
+     "n_suggested_sprues": 3
     },
     "print": {
      "reasons": [
-      "50 debris triangles/fragments dropped"
+      "21 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -200,19 +200,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.923,
-     "p50_mm": 2.228,
+     "p5_mm": 0.93,
+     "p50_mm": 2.237,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 6,
+     "n_porosity_risk": 3,
      "n_severe": 0,
-     "n_suggested_sprues": 7
+     "n_suggested_sprues": 4
     },
     "print": {
      "reasons": [
-      "56 debris triangles/fragments dropped"
+      "66 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -224,50 +224,50 @@
     "grams_18k_yellow_nominal": 13.85
    }
   },
-  "seconds": 92.2
+  "seconds": 106.6
  },
  "CB08": {
   "id": "CB08",
   "pose": {
    "azim_elev_roll": [
-    185.78,
-    -2.82,
-    -0.56
+    186.02,
+    -0.76,
+    -0.22
    ],
-   "px_per_mm": 31.423,
+   "px_per_mm": 31.381,
    "t": [
-    412.29,
-    436.65
+    411.78,
+    435.66
    ],
    "iou": 0.9686
   },
-  "photo_px_per_mm": 31.33,
+  "photo_px_per_mm": 31.36,
   "build": {
    "layers": [],
-   "plate_p5_mm": 1.384,
+   "plate_p5_mm": 1.38,
    "notes": [],
    "layouts": []
   },
   "watertight": true,
   "bodies": 1,
-  "faces": 440230,
-  "volume_change_mm3": 0.001,
+  "faces": 437376,
+  "volume_change_mm3": 0.0,
   "measured": {
    "stroke": {
-    "area_mm2": 16.6,
-    "components": 16,
+    "area_mm2": 14.196,
+    "components": 13,
     "stroke_width_mm": {
-     "p5": 0.125,
+     "p5": 0.129,
      "p50": 0.428
     },
-    "thin_fraction_below_0.25": 0.0446,
-    "web_area_below_0.35_mm2": 0.254
+    "thin_fraction_below_0.25": 0.0273,
+    "web_area_below_0.35_mm2": 0.178
    },
    "mode": "intaglio",
    "depth_mm": {
-    "p10": 0.05,
-    "p50": 0.168,
-    "max": 0.836
+    "p10": 0.101,
+    "p50": 0.155,
+    "max": 0.86
    }
   },
   "read_back": [],
@@ -283,19 +283,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.458,
-     "p50_mm": 1.804,
+     "p5_mm": 0.46,
+     "p50_mm": 1.817,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
-     "n_porosity_risk": 9,
+     "n_porosity_risk": 10,
      "n_severe": 0,
-     "n_suggested_sprues": 14
+     "n_suggested_sprues": 15
     },
     "print": {
      "reasons": [
-      "34 debris triangles/fragments dropped"
+      "16 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -319,19 +319,19 @@
    "summary": {
     "bodies": 1,
     "thickness": {
-     "p5_mm": 0.44,
-     "p50_mm": 1.81,
+     "p5_mm": 0.465,
+     "p50_mm": 1.811,
      "area_below_fail_mm2": 0,
      "tips_below_fail": 0
     },
     "flow": {
      "n_porosity_risk": 8,
      "n_severe": 0,
-     "n_suggested_sprues": 14
+     "n_suggested_sprues": 12
     },
     "print": {
      "reasons": [
-      "11 debris triangles/fragments dropped"
+      "13 debris triangles/fragments dropped"
      ],
      "islands": 0,
      "sealed_cavities": 0
@@ -343,7 +343,7 @@
     "grams_18k_yellow_nominal": 13.88
    }
   },
-  "seconds": 90.6
+  "seconds": 109.0
  },
  "CB14": {
   "id": "CB14",
@@ -472,6 +472,6 @@
     "grams_18k_yellow_nominal": 24.15
    }
   },
-  "seconds": 76.6
+  "seconds": 90.0
  }
 }
