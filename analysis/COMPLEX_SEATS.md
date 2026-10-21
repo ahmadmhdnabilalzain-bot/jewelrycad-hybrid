@@ -100,6 +100,10 @@ of metal. The detector measures both on the mesh and places them with the photo.
 | `castability` | `prepare` retries an open shell with an exact-duplicate weld (designer files keep the 1e-5 weld) |
 | `verify` | `stone_seats` fails a row whose re-measured seats fail, and a stone group that was never placed |
 | `job` | step `seat_detect` after `shank` (detect → `recommend(seat_mm=…)` → stone rules again, measured vs read recorded); `step_seats` builds the detected pavé fields |
+| `job` | `detect_and_seat` runs seat_detect and seats inside main's `ring_geometry` and `non_ring_geometry`; the cut settings reach castfix |
+| `castfix` | `keep_out` (never adds metal inside the built seats; CB21 lost 191 seats to it); `kind`; a changed result is finished |
+| `lighten` | `lighten(wall=, rail=)`: a thicker wall than the karat floor where the pavé needs it (never thinner) |
+| `complex_seats` | `prehollow` (solid figures, above); `finish` rejects a pinched float32 copy; the castability guard releases memory between rebuilds |
 
 ## 4. Results on the 8 stone pieces
 
@@ -220,18 +224,35 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
 
 ## 7. Limits
 
-- **Solid figurative heads** (CB16, CB17, CB09's petals): Tripo models the head as a solid lump whose back is not
-  hidden, so most seats stay blind and the skin under the pavé is 1.2–2.8 mm instead of 0.6–0.9. Hollowing the
-  head is the shell work of #77; the seat builder does not hollow a form.
-- **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the thick AI head into many small
-  masses, and the hot-spot feeder count rises past the proven limit (27 on CB21 against 16). CB21 also gets a
-  0.09 mm web where a field border meets a groove of the AI surface. The local guard (closed back near the fail
-  points, 2 rounds) clears thin webs but not the feeder count, which is a property of the whole field.
-- **castfix after the seats** (merged from main, #135, job step 11b): on CB21 it turns the flow FAIL into WARN
-  (26 → 16 hot-spot feeders), but by adding 222 mm³ of metal of which some lies within one stone diameter of 191
-  of the 205 seats (as close as 0.035 mm to a stone centre): it fills the cavities and seats it should keep.
-  CB21 is therefore not counted as correct, and in the job castfix should treat built seats and their cavities
-  as keep-out (a follow-up to #135). On CB16 castfix changes nothing (41 feeders).
+- **Solid figurative heads.** Tripo models a panther head as a solid lump: CB16's pavé sat over 17–20 mm of
+  metal, so 170 of its 192 seats stayed blind (skin 1.86). `complex_seats.prehollow` now does what designers do
+  first (GROUP_figurative §4.5: an open back channel under a pavé head). When over half of the melted stone tops
+  sit deeper than an open back reaches, `lighten.open_back` scoops the figure from its concealed side. It leaves
+  seat depth + skin + 0.4 mm under every visible face (CB16: wall 1.66, 32.5 % of the metal saved, lighten's own
+  checks pass), and every seat cavity then opens into the channel. On CB16 the pavé's measured checks now pass:
+  skin p50 0.92, plate ≥ 0.40 under 98 % of the seats, 51 open and 66 blind of 141. CB17 cannot be hollowed
+  this way: its two earrings are fused and splayed, so no single back direction has a line of sight from either
+  head (lighten finds no cavity, and the photo pose fits at IoU 0.64 only). That needs split parts (#68).
+- **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the piece into masses fed through thin
+  necks. Hot-spot feeders rise from 7 to 29 on CB21's cuff and to 32 on the hollowed CB16, against the proven
+  limit of 21.85. CB21's cuff is already thin all over, so a pre-hollow finds nothing to remove. The local
+  guard (closed back near the fail points) clears thin webs but not a whole-field feeder count.
+- **castfix and the seats** (#135, job step 11b, ring-only on main):
+  - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
+    of 191 of the 205 seats.
+  - **Now:** `castfix.fix(keep_out=)` clips only the metal it adds to the seats' cutters, which
+    `complex_seats.keep_out` collects; the beads and prongs inside them stay. The job hands the cut settings to
+    the step.
+  - **Result:** with the seats kept out, castfix no longer improves CB21 (29 feeders) and is not run on it, since
+    a cuff is not a ring.
+  - **Two findings for #135:** castfix grades its own candidates on manifold3d's float32 mesh, which can pinch.
+    On the hollowed CB16 pendant it scored its result as a flow pass at 1 feeder. Cleaned (`finish`: repair
+    remesh), the same metal failed flow and clearance with 29 bodies. So a changed castfix result is now
+    finished before use, castfix takes the piece's castability `kind`, and it stays ring-only as on main.
+- **Pinched float32 STL**: `castability.prepare`'s exact-duplicate retry can pass a mesh whose float32 copy
+  pinches edges. CB16's seated STL had 1.2 % of its edges pinched: 1 655 bodies and 3 800 mm² of open surface.
+  `complex_seats.finish` now also requires ≤ 0.01 % pinched edges, measured as the STL is read, before it keeps
+  a pass.
 - **Fused multi-part forms** (CB16's drops, CB17's pair and tassels): one Tripo mesh, so the drops and links stay
   bare or sparse (pitch p50 1.6–2.3 on 1.5 stones). Split parts are #68.
 - **Count and size**: count fit moves the melee 0.2–0.4 mm from the measured width on CB17 and CB21 (1.1 → 1.5)
@@ -242,6 +263,32 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   piece; it ran out of memory until the guard released the previous build (`complex_seats._release`). Pieces run
   one at a time on the 15 GB runner. Rebuilding only the fields that changed is the obvious next saving.
 - **Fancy and cabochon singles** are placed as gems on their point, not seated (stone_policy cuts rounds only).
+
+## 8. Launch gate and #194
+
+- The latest launch gate lists `pave.freeform` as failing on 12 designs: H2, H5, CB01, CB02, CB03, CB05, CB09,
+  CB16, CB17, CB20, pavedome, mermaid. The gate lists a block for every design that failed anywhere in its job
+  (`tools/launch_gate.py`). It ran main's engine, where `pave.freeform` was `missing` in
+  `knowledge/coverage/building_blocks.yaml` (no builder). This PR registers it (engine seat_detect +
+  complex_seats, self-check `test_seat_detect.py`). On the bench, the pieces whose seats are correct are the ones
+  above; the gate's own verdict per design needs a gate run on this engine.
+- `head.prong` (5 designs) is `seats.prong_head`, which this PR does not touch.
+- **`engine/seat_stones.py` (#194, PR #199, not merged):** this is a detector of *cut* seats (closed pits with a
+  rim and pavilion room, claw tips). It finds them on a finished mesh so the renderer can put a gem in each.
+  `seat_detect` is the step before: it finds *melted* stones (bumps on a Tripo surface) where no seat exists yet.
+  The two do not overlap.
+- **Cross-check, run now from #199's branch:** `seat_stones.detect_seats` on the seated STLs that pass.
+
+  | piece | seats built | seats it finds | built seats it finds (within D/2) | size error p50 |
+  |---|---|---|---|---|
+  | CB03 | 27 | 9 | 2 | 0.05 |
+  | CB05 | 13 | 12 | 10 | 0.41 |
+  | CB01 | 119 | 69 | 51 | 0.21 |
+
+  Most of these seats sit on doubly curved melee fields with beads between them, and #199's rim rule (a closed
+  rim of at least 300° and a circle fit) misses them. For #194 that means the render must take the job's own
+  stone placements whenever the engine cut the seats (`fill(stones=job_stones)`, as its docstring says), never
+  a fresh detection.
 
 ## Reproduce
 
