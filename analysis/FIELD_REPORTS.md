@@ -19,7 +19,7 @@ problem on a delivered order. This loop turns each report into:
    category, signed photo links and no customer PII beyond the order id.
 2. **Re-check.** `.github/workflows/field-report.yml` runs on Ubicloud, on the label or on dispatch, and calls
    `engine/field_report.py`:
-   - It fetches the delivered STL (and `job_report.json` when published) from the job's release `job-<job_id>`.
+   - It fetches the delivered STL and its `job_report.json` from the job's release `job-<job_id>`.
    - It re-runs `castability.analyse` on it, then `verify` (castability, ring_id, watertight) on that same report.
 3. **Category → checks → feature** (`CATEGORIES`):
 
@@ -119,7 +119,7 @@ What the three runs show:
 
 ## Open
 
-- `job_report.json` is not yet published to the job release (`engine/contract.py build_result` publishes the
-  renders and deliverables only). Until it is, the re-check uses the order data the issue carries: the target
-  ID and the piece type.
+- `job_report.json` is now published to the job release with the renders and deliverables
+  (`engine/contract.py build_result`, never offered as a download). Jobs delivered before that have no report
+  there; for them the re-check uses the order data the issue carries: the target ID and the piece type.
 - The prong candidate (0.33 → 0.40, 0 / 47) is evidence for a separate floor PR once a real report confirms it.

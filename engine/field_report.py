@@ -120,8 +120,8 @@ def fetch_issue(number: int, repo=None, token=None) -> dict:
 
 
 def fetch_job(job_id: str, dest, repo=None, token=None) -> Path:
-    """The delivered STL (and job_report.json, when published) from the job's release `job-<job_id>`
-    (web/ENGINE_CONTRACT.md §2) → dest/."""
+    """The delivered STL and job_report.json (contract.build_result publishes both) from the job's release
+    `job-<job_id>` (web/ENGINE_CONTRACT.md §2) → dest/."""
     repo, token = repo or os.environ['GITHUB_REPOSITORY'], token or os.environ['GITHUB_TOKEN']
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
