@@ -242,6 +242,26 @@ def test_crown_field_runs_to_the_tile_sides():
     assert len(crown) >= 110, len(crown)  # a1's rows to the sides: 74 crown stones inside the walls only
 
 
+def test_lattice_phase_fills_the_leaned_tile():
+    """#260: the hex lattice, centred on the unleaned patch, kept 2 stones a row on a crown field shifted ~1.1 along
+    the ring where 3 fit (124 crown stones at the gate's US 7, 0.8 melee). Sliding the lattice to its best phase
+    (pitch unchanged) seats 150+, as many as an unleaned dome holds; no two beads closer than half a bead (two
+    beads clipped onto one edge point left 0.014 mm slivers that broke the float32 STL)."""
+    from scipy.spatial import cKDTree
+    from dataclasses import replace
+    p = P.params_for(17.32, stone_d=0.8)
+    man, rep = P.build(p)
+    crown, beads = P.pave_layout(p, rep, sides=False)
+    flat, _ = P.pave_layout(replace(p, lean=0.0), P.build(replace(p, lean=0.0))[1], sides=False)
+    assert len(crown) >= 150 and len(crown) >= len(flat), (len(crown), len(flat))
+    st, bd = P.pave_layout(p, rep)
+    b = np.array([f[:3, 3] for f in bd])
+    nn = cKDTree(b).query(b, k=2)[0][:, 1]
+    assert nn.min() >= P.bead_d_for(0.8) / 2 - 1e-3, nn.min()
+    s = np.array([f[:3, 3] for f in st])
+    assert cKDTree(s).query(s, k=2)[0][:, 1].min() >= 0.8 + 0.01  # the stones never touch
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

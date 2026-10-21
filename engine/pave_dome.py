@@ -339,8 +339,18 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
         st, bd, downs, _ = S._hex_layout(d, size_u + 2 * reach, size_v, d / 2)
         if need > 3:  # the down triangles too: 6 beads round an inner stone, ≥ 4 at the field's edge
             bd = list(bd) + list(downs)
-        # never in a slit or past an edge
-        st = [q for q in st if abs(q[0] - shift(q[1])) <= size_u / 2 - d / 2 + 1e-6 and abs(q[1]) <= size_v / 2 + 1e-6]
+
+        def inside(q, o):  # never in a slit or past an edge
+            u, v = q[0] + o[0], q[1] + o[1]
+            return abs(u - shift(v)) <= size_u / 2 - d / 2 + 1e-6 and abs(v) <= size_v / 2 + 1e-6
+        # the lattice's phase on the leaned field (#260): centred on the unleaned patch, a field shifted ~1.1 along
+        # the ring kept 2 stones a row where 3 fit. Slide the whole lattice (pitch unchanged) to the phase that
+        # seats the most stones; ties keep the smallest move.
+        pitch = S.pave_pitch(d)
+        phases = [(a * pitch, b * pitch * math.sqrt(3) / 2) for a in np.arange(8) / 8 for b in (0.0, 0.25, 0.5, 0.75)]
+        o = max(phases, key=lambda o: (sum(inside(q, o) for q in st), -math.hypot(*o)))
+        st = [np.asarray(q) + o for q in st if inside(q, o)]
+        bd = [np.asarray(q) + o for q in bd]
 
         def clip(q):
             """A bead past the patch edge (in a slit, or off the tile) is pulled back onto the edge, where the rim
@@ -348,9 +358,15 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
             v = float(np.clip(q[1], -size_v / 2, size_v / 2))
             return np.array([np.clip(q[0], shift(v) - size_u / 2, shift(v) + size_u / 2), v])
         bd = np.unique(np.round([clip(q) for q in bd], 4), axis=0) if len(bd) else np.zeros((0, 2))
+        kept = []  # two beads pulled onto the same edge point (0.014 apart) fuse into one: near-coincident pins
+        for q in bd:  # leave slivers that break the float32 STL
+            if all(np.hypot(*(q - k)) >= bd_d / 2 for k in kept):
+                kept.append(q)
+        bd = np.array(kept) if kept else np.zeros((0, 2))
         if len(st):
             bd = _top_up(np.array(st), bd, need, d, bd_d, clip)
-            per = np.array(S._beads_per_stone(st, list(bd), d, bd_d)) if len(bd) else np.zeros(len(st), int)
+            # 0.02 inside the girdle: on the curved crown a bead held at the 2-D limit can miss in 3-D
+            per = np.array(S._beads_per_stone(st, list(bd), d - 0.04, bd_d)) if len(bd) else np.zeros(len(st), int)
             st = [q for q, n in zip(st, per) if n >= need]  # a stone the beads cannot hold is not set
         if not st:
             return
