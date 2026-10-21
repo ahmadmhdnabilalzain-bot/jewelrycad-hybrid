@@ -67,7 +67,11 @@ def cast(path, kind, solid=None):
             'thickness_mm': th.get('thickness_mm'), 'thin_area_mm2': th.get('thin_area_mm2'),
             'hot_feeders': fl.get('extremes', {}).get('hot_feeders'), 'hot_feeder_limit': fl.get('hot_feeder_limit'),
             'porosity_risks': fl.get('n_porosity_risk'),
-            'grams_18k': c.get('weight', {}).get('grams', {}).get('gold_18k_yellow')}
+            'grams_18k': c.get('weight', {}).get('grams', {}).get('gold_18k_yellow'),
+            'thin_locations': [l for l in th.get('locations', []) if l.get('below') == 'engine floor'][:10]}
+
+
+CA_ORDER = {'pass': 0, 'warn': 1, 'fail': 2}
 
 
 def census(man):
@@ -93,6 +97,24 @@ def fix(man, cfg, out_dir, name, kind):
     path = out_dir / f'{name}_fixed.stl'
     seats.manifold_to_trimesh(man).export(path)
     after = cast(path, kind, solid=man)
+    # pad_thin pads below the filigree floor only; a patch castability still reads under its class's engine
+    # floor (CB09 #223: a 0.45 bead read as a 0.50-floor prong on one run, pass on the next, same code) is
+    # padded to that floor where castability located it, at most twice, kept only when the thin area shrinks
+    for i in range(2):
+        if not after['thin_locations']:
+            break
+        man2, rep = L.pad_locations(man, after['thin_locations'])
+        if not rep['balls']:
+            break
+        seats.manifold_to_trimesh(man2).export(path)
+        after2 = cast(path, kind, solid=man2)
+        rep['below_warn_mm2'] = [after['thin_area_mm2']['below_warn'], after2['thin_area_mm2']['below_warn']]
+        steps[f'pad_locations_{i + 1}'] = rep
+        if after2['thin_area_mm2']['below_warn'] >= after['thin_area_mm2']['below_warn'] or \
+                CA_ORDER[after2['verdict']] > CA_ORDER[after['verdict']]:
+            seats.manifold_to_trimesh(man).export(path)
+            break
+        man, after = man2, after2
     if after['checks'].get('flow') == 'fail' or (after['hot_feeders'] or 0) > CA.MAX_FEEDERS:
         t = time.time()
         man, steps['widen_necks'] = L.widen_necks(man, pitch=cfg.get('neck_pitch', 0.08))

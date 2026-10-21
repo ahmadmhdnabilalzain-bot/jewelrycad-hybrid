@@ -157,3 +157,11 @@ select:focus, input:focus, textarea:focus, button:focus-visible, .option:focus-v
   .card { padding: 18px; border-radius: 12px; }
   .actions .btn { width: 100%; }
 }
+
+/* "Report a casting problem" under the downloads (issue #133) */
+.report { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+.report summary { cursor: pointer; font-weight: 600; color: var(--gold-strong); min-height: 44px; display: flex; align-items: center; }
+.report form { display: grid; gap: 6px; margin-top: 10px; }
+.report form .label { margin: 10px 0 2px; }
+.report select, .report input[type="text"] { width: 100%; }
+.report .notice { margin-top: 8px; }

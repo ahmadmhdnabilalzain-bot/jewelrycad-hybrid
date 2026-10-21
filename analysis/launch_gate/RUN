@@ -1,4 +1,6 @@
 recorded
+only: N4
+# run 13 (#245, partial): N4 with the bypass rebuilt on the main path (attempt 1; engine/bypass.py, N4+bypass judged MATCH).
 # run 12 = 39591385376 (#209, partial: CB08 CB14 mermaid H2): CB08, CB14, H2 pass; the only: line is removed,
 # so the next RUN change is a full run. Per-run files: launch-gate-run-<run id> (#249).
 # run 11 (#209, partial): CB08 with the sealing kept out of the finger hole; CB14, mermaid, H2 re-checked (watertight).
