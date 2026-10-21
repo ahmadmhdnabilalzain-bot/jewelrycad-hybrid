@@ -157,10 +157,13 @@ class JobView:
 
 def judgment_key(v: JobView, vision, vision_key):
     """The recorded judgment this attempt replays. A recorded judgment judges one form; when this attempt rebuilt
-    regions of the piece (the escalation's regions step), its delivered form is a different one, judged on its own
-    under '<key>+<region>[+<region>…]' (#146). The base key stands when no such judgment is recorded, or for a live
+    regions of the piece (the escalation's regions step) or its fine detail (the fine_detail step), its delivered
+    form is a different one, judged on its own under '<key>+<region>[+<region>…]' (#146, #135). The base key stands when no such judgment is recorded, or for a live
     judge (which sees this attempt's renders anyway)."""
-    rebuilt = sorted({d.get('region') for d in (v.step_report('regions') or {}).get('rebuilt') or []} - {None})
+    rebuilt = {d.get('region') for d in (v.step_report('regions') or {}).get('rebuilt') or []} - {None}
+    if (v.step_report('fine_detail') or {}).get('applied'):  # lettering / intaglio rebuilt from the photo (#135)
+        rebuilt.add('fine_detail')
+    rebuilt = sorted(rebuilt)
     data = getattr(vision, 'data', None)
     if rebuilt and vision_key and isinstance(data, dict):
         k = '+'.join([vision_key, *rebuilt])
