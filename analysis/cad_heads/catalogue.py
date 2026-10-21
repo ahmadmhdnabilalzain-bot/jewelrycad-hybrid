@@ -73,6 +73,9 @@ def variants():
     v.append(('cluster_w2', 'cluster: 10 ovals, shared claws', cluster_w2))
     v.append(('cluster_flower', 'cluster: 7 rounds (flower)', cluster_flower))
     v.append(('pave_flat', 'pavé field 1.2 mm, beads', pave_on_band))
+    v.append(('pave_band', 'pavé band: 3 rows of 1.2 over 140°', lambda: Assembly([
+        band(width=4.5, thickness=1.8), H.pave_band(ID_MM, 1.8, 4.5, 140, 1.2)])))
+    v.append(('eternity', 'eternity: 41 × 1.5, beads', lambda: Assembly([H.pave_band(ID_MM, 1.6, 2.6, 360, 1.5)])))
     return v
 
 

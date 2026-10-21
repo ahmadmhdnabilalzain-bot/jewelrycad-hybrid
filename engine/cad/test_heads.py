@@ -7,6 +7,7 @@
    least three sides within 0.15 mm of its girdle (claws, bezel wall, beads) with metal under it (the seat).
 4. Halo (any outline), cluster with shared claws (W2-style 10 ovals), pavé field with beads: the same seat checks
    for every melee; shared claws exist where two girdles meet; beads ≥ the 0.43 floor.
+5. Pavé on a band (3 rows over 140°) and a full eternity: every stone on its radial normal in a real seat.
 
     uv run python engine/cad/test_heads.py
 """
@@ -71,6 +72,10 @@ def seat_checks(asm: Assembly, label: str, sample: int | None = None):
         _cl, dist, _t = trimesh.proximity.closest_point(mt, ring)
         held = ring[dist < 0.15]
         x = np.asarray(s.x_axis) if s.x_axis is not None else np.array([1.0, 0, 0])
+        if abs(x @ d) > 0.9:  # a stone on the side of a band: its normal is along x
+            x = np.array([0.0, 1.0, 0.0])
+        x = x - d * (x @ d)
+        x /= np.linalg.norm(x)
         y = np.cross(d, x)
         ang = np.degrees(np.arctan2((held - c) @ y, (held - c) @ x)) if len(held) else np.array([])
         sides = len(set((ang // 45).astype(int))) if len(ang) else 0
@@ -132,6 +137,11 @@ def main():
     check(pv.meta["bead_d"] >= 0.43 and pv.meta["stones"] >= 20,
           f"pavé: {pv.meta['stones']} stones, {pv.meta['beads']} beads Ø {pv.meta['bead_d']}")
     seat_checks(Assembly([pv]), "pavé field", sample=15)
+    for args, lab in (((17.3, 1.8, 4.5, 140, 1.2), "pavé band 3 rows"), ((17.3, 1.6, 2.6, 360, 1.5), "eternity")):
+        pb = H.pave_band(*args)
+        check(pb.meta["pitch_arc"] >= pb.meta["stone_d"] + 0.05 - 1e-6,
+              f"{lab}: {pb.meta['stones']} stones at arc pitch {pb.meta['pitch_arc']} (≥ stone + 0.05)")
+        seat_checks(Assembly([pb]), lab, sample=12)
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
 

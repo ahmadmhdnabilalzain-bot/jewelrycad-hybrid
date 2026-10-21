@@ -629,6 +629,107 @@ def pave_field(width: float, length: float, stone_d: float, radius: float | None
     return part
 
 
+def _frame_on_band(theta: float, r: float, y: float) -> np.ndarray:
+    """Frame on a band surface (ring frame: finger axis Y): origin at radius r and angle theta in the XZ plane
+    (0 = +Z, the top; +theta toward +X), z = the outward radial normal, x = along the finger axis."""
+    n = np.array([math.sin(theta), 0.0, math.cos(theta)])
+    return seats.frame_at(n * r + np.array([0.0, y, 0.0]), n, (0.0, 1.0, 0.0))
+
+
+def _moved(w: cq.Workplane, frame: np.ndarray) -> cq.Workplane:
+    from OCP.gp import gp_Trsf
+    t = gp_Trsf()
+    t.SetValues(*[float(v) for v in np.asarray(frame, float)[:3].ravel()])
+    loc = cq.Location(t)
+    return cq.Workplane("XY").add([v.moved(loc) for v in w.vals()])
+
+
+def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, stone_d: float, centre_deg: float = 0.0,
+              karat: int = 18, material: str = "diamond", name: str = "pave_band") -> Part:
+    """Pavé on a band, built in the ring frame (finger axis Y, top +Z): the band segment (inner radius id/2,
+    `thickness`, `width` along the finger, `arc_deg` of arc centred `centre_deg` from the top), melee hex-packed in
+    (arc length, y) on its outer surface, each stone in its own seat on the RADIAL normal with a light hole through to
+    the finger side, and beads (on stems) at the lattice's triangle centres and along the two edges. A designer's
+    pavé shank or eternity band; arc_deg = 360 gives a full eternity."""
+    d = float(seats.snap_stone(stone_d))
+    r_in, r_out = id_mm / 2, id_mm / 2 + thickness
+    pitch = seats.pave_pitch(d)
+    bd = seats.bead_diameter(d)
+    edge = bd * 0.6 + 0.1
+    rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
+    full = arc_deg >= 359.9
+    arc_len = math.radians(arc_deg) * r_out
+    per = max(1, int(arc_len // pitch) if full else int((arc_len - 2 * edge - d) // pitch) + 1)
+    if full:
+        pitch_s = arc_len / per  # close the ring evenly
+    else:
+        pitch_s = pitch
+    zs = -0.05
+    sites = []  # (s, y) of stones
+    for r in range(rows):
+        y = (r - (rows - 1) / 2) * pitch * math.sqrt(3) / 2
+        off = pitch_s / 2 if r % 2 else 0.0
+        n = per if full else per - (1 if r % 2 else 0)
+        for i in range(n):
+            sites.append(((i - (n - 1) / 2) * pitch_s + (off if full else 0.0), y))
+    sites = np.asarray(sites, float)
+    # band segment: an annulus along Y, cut to the arc
+    ann = (cq.Workplane("XZ").circle(r_out).circle(r_in).extrude(width / 2, both=True))
+    if not full:
+        half = math.radians(arc_deg) / 2
+        c = math.radians(centre_deg)
+        big = 3 * r_out
+        pts = [(0.0, 0.0)] + [(big * math.sin(c + a), big * math.cos(c + a)) for a in np.linspace(-half, half, 9)]
+        wedge = cq.Workplane("XZ").polyline(pts).close().extrude(width, both=True)
+        ann = ann.intersect(wedge)
+    body = ann
+    stones, cutters = [], []
+    zt = zs + girdle_z("round", d) + proportions("round", d)["girdle"]
+    for s_, y in sites:
+        th = math.radians(centre_deg) + s_ / r_out
+        f = _frame_on_band(th, r_out, y)
+        cutters.append(_moved(seat_cutter("round", d, d, depth=thickness + 0.5, hole_ratio=0.4).translate((0, 0, zs)), f))
+        p = stone("round", d, d, "pave", material, name, (0.0, 0.0), zs)
+        R, t = f[:3, :3], f[:3, 3]
+        stones.append(StonePlacement(p.shape, p.size_mm, tuple(R @ np.asarray(p.position) + t), tuple(R[:, 2]),
+                                     "pave", None, material, name))
+    # beads at the lattice triangle centres (in the unrolled (s, y) plane) and along the band edges
+    from scipy.spatial import Delaunay
+    beads = []
+    if rows == 1:  # one row: a bead each side of every gap, at the edge rails
+        o = _hold_offset(pitch_s / 2, d / 2, bd / 2, seats.RULES["halo_bead_overlap"] * bd)
+        n_g = len(sites) if full else len(sites) - 1
+        for i in range(n_g):
+            mid = (sites[i] + sites[(i + 1) % len(sites)]) / 2
+            if full and i == len(sites) - 1:
+                mid = np.array([sites[i][0] + pitch_s / 2, sites[i][1]])
+            beads += [mid + [0, o], mid - [0, o]]
+    elif len(sites) >= 3:
+        S = sites.copy()
+        if full:  # wrap: add the first column again past the end so the seam gets its beads
+            S = np.r_[S, S + [arc_len, 0.0], S - [arc_len, 0.0]]
+        tri = Delaunay(S)
+        for t_ in tri.simplices:
+            c_ = S[t_].mean(0)
+            if np.max(np.linalg.norm(S[t_] - c_, axis=1)) < pitch * 0.75 and (full and -arc_len / 2 <= c_[0] < arc_len / 2
+                                                                            or not full):
+                beads.append(c_)
+    hy = width / 2 - edge * 0.6
+    for s_, y in (sites if rows > 1 else []):
+        for dy in (1, -1):
+            q = np.array([s_, y + dy * (d / 2 + bd * 0.3)])
+            if abs(q[1]) > hy:
+                q[1] = np.sign(q[1]) * hy
+                if all(np.linalg.norm(q - b) > bd for b in beads):
+                    beads.append(q)
+    for s_, y in beads:
+        th = math.radians(centre_deg) + s_ / r_out
+        body = body.union(_moved(_bead((0.0, 0.0), bd, zt + 0.15, -thickness / 2), _frame_on_band(th, r_out, y)))
+    return Part(name, "setting", body, stones, cutters=cutters,
+                meta={"kind": "pave_band", "stone_d": d, "stones": len(stones), "beads": len(beads), "rows": rows,
+                      "pitch_arc": round(pitch_s, 3), "bead_d": round(bd, 3), "id_mm": id_mm, "arc_deg": arc_deg})
+
+
 def cathedral(shape: str, L: float, W: float, shank_w: float, shank_top_z: float, span: float | None = None,
               thickness: float | None = None, name: str = "cathedral") -> Part:
     """Cathedral arches: two arched shoulders (in the ring's XZ plane, finger axis Y) rising from the shank top at
