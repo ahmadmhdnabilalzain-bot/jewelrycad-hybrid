@@ -763,7 +763,7 @@ PLANE_DIRS = 300        # candidate normals over the half sphere (≈ 6° apart;
 PLANE_ERR = 0.045       # ENGINEERING: a head is bilateral when its mirror error is ≤ 4.5 % of the ball radius…
 PLANE_GAIN = 0.45       # …and ≤ 45 % of a typical plane's (an asymmetric lump has no plane much better than any)
 EYE_NEIGHBOURHOOD = 1.5  # × the eye size: the surface around the seen eye that must mirror onto the far side…
-EYE_LOCAL = 0.025        # …within this × the eye size (best 75 % mean; bilateral 0.01, one-eyed profile 0.045)
+EYE_LOCAL = 2.5          # …within this × the sample spacing there (best 75 % mean): calibrated in test_inlays_head
 
 
 def _half_sphere(n: int) -> np.ndarray:
@@ -883,13 +883,18 @@ def _mirror_head(mesh, pose, plan: Plan, spec: dict, rgb=None):
         Q = Q[np.random.default_rng(2).permutation(len(Q))[:1500]]
         lt = cKDTree(pts[np.linalg.norm(pts - (s.centre - 2 * ((s.centre - c) @ n) * n), axis=1) <= 2 * rho])
         dq = np.sort(np.minimum(lt.query(Q - 2 * np.outer((Q - c) @ n, n), distance_upper_bound=rho)[0], rho))
-        local = float(dq[:int(0.75 * len(dq))].mean()) if len(dq) else math.inf
-        if err > PLANE_ERR * r or gain > PLANE_GAIN or local > EYE_LOCAL * max(s.size):
+        # in units of the sample spacing there (the same distance between two samples of one surface), so the test
+        # does not depend on how big the piece is: 300 k samples are ≈ 0.1 mm apart on a cuff, 0.05 on a ring
+        st = cKDTree(pts[np.linalg.norm(pts - s.centre, axis=1) <= 2 * rho])
+        df = np.sort(st.query(Q, k=2)[0][:, 1])
+        floor = max(float(df[:int(0.75 * len(df))].mean()), 1e-6) if len(df) else 1e-6
+        local = float(dq[:int(0.75 * len(dq))].mean()) / floor if len(dq) else math.inf
+        if err > PLANE_ERR * r or gain > PLANE_GAIN or local > EYE_LOCAL:
             plan.notes.append(f"eye {gi}: the head is not bilateral (mirror error {err:.2f} mm, {gain:.2f} of a "
-                              f"typical plane, {local:.2f} mm around the eye), far eye not inferred")
+                              f"typical plane, {local:.1f} × the sample spacing around the eye), far eye not inferred")
             continue
         plan.notes.append(f"eye {gi}: head mirror plane fitted locally (ball {r:.1f} mm, error {err:.2f} mm, "
-                          f"{gain:.2f} of a typical plane, {local:.2f} mm around the eye)")
+                          f"{gain:.2f} of a typical plane, {local:.1f} × the sample spacing around the eye)")
         _mirror_missing(mesh, pose, plan, spec, (c, n), rgb, groups={gi})
 
 
