@@ -2713,6 +2713,276 @@
    ],
    "judge": "claude-session (blind, recorded, round 7)",
    "verdict": "CATALOGUE"
+  },
+  "E8_01": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "openwork key pendant, three-quarter: rich yellow gold, crisp",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_02": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "bar cluster earring: bright yellow gold, crisp edges",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_03": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "reason": "scaled signet, three-quarter: rich yellow gold",
+   "defects": [
+    "small stair-step on the lower silhouette"
+   ],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_04": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "bar cluster earring: yellow gold, a little pale",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_05": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "smooth animal ring, three-quarter left: yellow gold, flank slightly muted",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_06": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "key pendant, three-quarter: rich yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_07": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "key pendant, front: rich yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_08": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "smooth animal ring, top: yellow gold; wide right flank a little khaki",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_09": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "beaded figure ring, three-quarter: rich yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_10": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "reason": "key pendant, profile: yellow gold",
+   "defects": [
+    "bit end faces read dark olive"
+   ],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_11": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "beaded figure ring, front: rich yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_12": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 3,
+   "reason": "scaled signet, front: rich yellow gold, but a thin vertical seam line at the top centre",
+   "defects": [
+    "visible vertical seam on the front of the head"
+   ],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "ACCEPTABLE"
+  },
+  "E8_13": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "reason": "smooth animal ring, three-quarter: crisper than before, but the big upper flank's mid-tones and dark reflections still read olive/khaki",
+   "defects": [
+    "olive/khaki mid-tones on the wide smooth flank"
+   ],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "ACCEPTABLE"
+  },
+  "E8_14": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "smooth animal ring, front: yellow gold, flank slightly muted",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_15": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "beaded figure ring, side: rich yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_16": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "beaded figure ring, three-quarter back: rich yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_17": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "bar cluster earring: bright yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_18": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "reason": "scaled signet, three-quarter: rich yellow gold",
+   "defects": [
+    "small jagged step on the scale silhouette"
+   ],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_19": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "bar cluster earring: bright yellow gold",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
+  },
+  "E8_20": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 5,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 5,
+   "reason": "scaled signet, side: rich yellow gold, crisp scales and wing",
+   "defects": [],
+   "judge": "claude-session (blind, recorded, round 8)",
+   "verdict": "CATALOGUE"
   }
  },
  "results": [
@@ -7245,6 +7515,407 @@
   },
   {
    "id": "E7_15",
+   "design": "earring_3alola",
+   "view": "render_04.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  }
+ ],
+ "exit8": [
+  {
+   "id": "E8_09",
+   "design": "mermaid",
+   "view": "render_01.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_11",
+   "design": "mermaid",
+   "view": "render_02.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_16",
+   "design": "mermaid",
+   "view": "render_03.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_15",
+   "design": "mermaid",
+   "view": "render_04.png",
+   "metal": "18k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_13",
+   "design": "panther_ring",
+   "view": "render_01.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 3,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "metal_realism=3",
+    "olive/khaki mid-tones on the wide smooth flank"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_14",
+   "design": "panther_ring",
+   "view": "render_02.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_08",
+   "design": "panther_ring",
+   "view": "render_03.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_05",
+   "design": "panther_ring",
+   "view": "render_04.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "sharpness=0.112 outside [0.1287, 0.2944]",
+    "highlight=0.433 outside [0.03, 0.4235]"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_03",
+   "design": "dragon",
+   "view": "render_01.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "small stair-step on the lower silhouette",
+    "clip_low=0.007 outside [0.0, 0.0058]"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_12",
+   "design": "dragon",
+   "view": "render_02.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 3
+   },
+   "reasons": [
+    "artefacts=3",
+    "visible vertical seam on the front of the head"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_18",
+   "design": "dragon",
+   "view": "render_03.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "small jagged step on the scale silhouette",
+    "clip_low=0.007 outside [0.0, 0.0058]"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_20",
+   "design": "dragon",
+   "view": "render_04.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "ACCEPTABLE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [
+    "clip_low=0.007 outside [0.0, 0.0058]"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_07",
+   "design": "pendant10010",
+   "view": "render_01.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_01",
+   "design": "pendant10010",
+   "view": "render_02.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_10",
+   "design": "pendant10010",
+   "view": "render_03.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 4,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 4
+   },
+   "reasons": [
+    "bit end faces read dark olive"
+   ],
+   "precheck": []
+  },
+  {
+   "id": "E8_06",
+   "design": "pendant10010",
+   "view": "render_04.png",
+   "metal": "21k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_02",
+   "design": "earring_3alola",
+   "view": "render_01.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_17",
+   "design": "earring_3alola",
+   "view": "render_02.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_19",
+   "design": "earring_3alola",
+   "view": "render_03.png",
+   "metal": "22k yellow gold",
+   "stones": false,
+   "verdict": "CATALOGUE",
+   "scores": {
+    "metal_realism": 5,
+    "gem_realism": null,
+    "lighting": 5,
+    "background": 5,
+    "framing": 5,
+    "sharpness": 5,
+    "artefacts": 5
+   },
+   "reasons": [],
+   "precheck": []
+  },
+  {
+   "id": "E8_04",
    "design": "earring_3alola",
    "view": "render_04.png",
    "metal": "22k yellow gold",

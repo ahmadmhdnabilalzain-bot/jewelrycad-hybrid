@@ -66,8 +66,8 @@ METALS = {
     # a smooth surface shows ONE bounce of `color`, display saturation ~0.28 (olive/khaki, cream), while textured
     # pieces compound bounces to ~0.55 (catalogue). Development now adds the missing bounces (`deepen_sat`,
     # see `deepen`); the studio is back at the round-4 setting (4/5)
-    # sharpen 0.6 (exit round 7): the smooth panther's top view missed the on-white sharpness floor on the published
-    # PNG (0.125 < 0.1287); with output sharpening, local look-dev gives hero 0.151 and top 0.144 (see `sharpen`)
+    # sharpen up to 0.6 (exit round 7): the smooth panther's top view missed the on-white sharpness floor on the
+    # published PNG (0.125 < 0.1287); output sharpening, metered per view, lifts the soft views (see `sharpen_meter`)
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
                     "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
                     "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6},
@@ -989,6 +989,13 @@ def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, ma
 # piece (the soft silhouette and the background are untouched). At 0.5-0.6 no halo shows at 100 %; at 1.0 the dark
 # reflections start to get outlined.
 SHARPEN_SIGMA = 1.5 / 2048  # Gaussian sigma as a fraction of the frame width
+SHARPEN_CLAMP = (0.03, 0.97)  # display luma the offset never pushes a pixel past (judge clip_low < 0.02, clip_high > 0.98)
+# Metered per view, like the exposure: only a view softer than SHARPEN_TARGET (the judge's sharpness on white, before
+# the contact shadow, which costs ~0.01) is sharpened, and only as much as it needs, up to the metal's `sharpen`.
+# Applied to every view at 0.6 (exit round 8) it crushed the textured dragon's dark reflections (clip_low 0.007 >
+# 0.0058 on 7/8 views) and pushed the pendant over the sharpness ceiling (0.32 > 0.2944); those views measure
+# 0.19-0.23 unsharpened and now get 0.
+SHARPEN_TARGET = 0.145
 
 
 def sharpen(rgba: np.ndarray, amount: float) -> np.ndarray:
@@ -1000,21 +1007,46 @@ def sharpen(rgba: np.ndarray, amount: float) -> np.ndarray:
     y = rgba[..., :3] @ LUMA
     sigma = SHARPEN_SIGMA * rgba.shape[1]
     blur = ndimage.gaussian_filter(y * a, sigma) / np.maximum(ndimage.gaussian_filter(a, sigma), 1e-6)
+    # never into the clip zones: a dark reflection pushed under display luma 0.03 reads as crushed black (the
+    # dragon's inner shank: clip_low 0.007 > 0.0058 in exit round 8), a highlight over 0.97 as blown
+    d = np.clip(amount * (y - blur), np.minimum(0.0, SHARPEN_CLAMP[0] - y), np.maximum(0.0, SHARPEN_CLAMP[1] - y))
     out = rgba.copy()
-    out[..., :3] = np.clip(rgba[..., :3] + (amount * (y - blur) * (a > 0.99))[..., None], 0, 1)
+    out[..., :3] = np.clip(rgba[..., :3] + (d * (a > 0.99))[..., None], 0, 1)
     return out
+
+
+def sharpen_meter(rgba: np.ndarray, amount_max: float, target: float = SHARPEN_TARGET) -> float:
+    """`sharpen` amount in [0, amount_max] at which the view's sharpness on white reaches `target` (0 if it is
+    already there)."""
+    if amount_max <= 0:
+        return 0.0
+
+    def sharp(k):
+        x = sharpen(rgba, k)
+        return J.render_quality_metrics(x[..., :3] * x[..., 3:] + (1 - x[..., 3:]))["sharpness"]
+
+    if sharp(0.0) >= target:
+        return 0.0
+    if sharp(amount_max) <= target:
+        return amount_max
+    lo, hi = 0.0, amount_max
+    for _ in range(6):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if sharp(mid) < target else (lo, mid)
+    return round(hi, 3)
 
 
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
                 target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0) -> float:
     """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
-    `sharp`: `sharpen` amount on the developed image."""
+    `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`)."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
     e = (meter(lin, base, target) if metering else base) + offset
-    out = sharpen(develop(lin, e), sharp)
+    out = develop(lin, e)
+    out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
     return e

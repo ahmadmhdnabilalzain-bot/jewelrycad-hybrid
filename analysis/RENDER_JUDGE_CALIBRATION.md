@@ -327,6 +327,26 @@ The flank's colour sits at the metal-realism 3/4 boundary (round 6: vision CATAL
 round 8 still scores it 3, the lever left is the light, not development: a large bright card placed where the
 upper flank mirrors it, so that area becomes a bright gold gradient instead of a mid-value field.
 
+**Round 8, scored blind** (render.yml run 39519358670, 8e50837: sharpen 0.6 on every view; every asset's timestamp
+falls inside the run; `E8_xx`, all 20 views judged before the key was opened). **3/5, a regression.**
+
+| Design | Gold | Views 01–04 | Design verdict | Remaining faults |
+|---|---|---|---|---|
+| mermaid ring | 18k yellow | C C C C | **CATALOGUE** | none |
+| crouched panther ring | 22k yellow | A C C A | ACCEPTABLE | hero: the flank is still olive/khaki (metal 3; same colour as round 7, only crisper). The 4th offered view is now back_three_quarter, at 0.112 on white |
+| dragon signet | 21k yellow | A A A A | ACCEPTABLE | sharpening pushed the dark inner-shank reflections to black: clip_low 0.007–0.010 on 7/8 views, so the render gate failed; the front also shows the known geometry seam (artefacts 3) |
+| key pendant 12#10010P | 21k yellow | C C C C | **CATALOGUE** | none |
+| 3alola drop earring | 22k yellow | C C C C | **CATALOGUE** | none |
+
+**After round 8: metered sharpening** (`render.sharpen_meter`, `SHARPEN_TARGET = 0.145` on white before the
+shadow). A fixed amount on every view was the mistake: the textured pieces were already crisp (0.19–0.23), and the
+mask crushed their dark reflections and pushed the pendant over the sharpness ceiling. Now each view is sharpened only
+up to the target, with at most the metal's `sharpen` (0.6). The offset also never pushes a pixel under display luma
+0.03 or over 0.97. I re-checked on the round-7 published PNGs: every dragon, mermaid and earring view and the crisp pendant
+views get 0 and are unchanged. The panther hero gets 0.39, top 0.58, and back_three_quarter and low_hero 0.6; the
+pendant's back_three_quarter gets 0.54. Local panther render, with the shadow, as the exit score measures it: hero 0.142, top 0.136
+(floor 0.1287).
+
 ## How the engine should use it
 
 ```python

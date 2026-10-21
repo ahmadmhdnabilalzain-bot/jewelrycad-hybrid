@@ -137,6 +137,24 @@ assert np.allclose(_s[:, 200:800], _e[:, 200:800]) and np.allclose(_s[:, 1300:18
 assert np.allclose(_s[..., 3], _e[..., 3]) and np.allclose(_s[:, 1900:], _e[:, 1900:]), "alpha and silhouette kept"
 _dd = (_s - _e)[20, 1022, :3]
 assert np.allclose(_dd, _dd[0]) and _dd[0] < 0, "one equal RGB offset: the hue is kept"
+_lo, _hi = np.array([0.03, 0.03, 0.03, 1.0]), np.array([0.97, 0.97, 0.97, 1.0])
+_c = np.zeros((40, 2048, 4))
+_c[:, :1024], _c[:, 1024:] = _lo, _hi
+_cs = R.sharpen(_c, 0.8)
+assert _cs[..., :3].min() >= 0.03 - 1e-9 and _cs[..., :3].max() <= 0.97 + 1e-9, "no new crushed or blown pixels"
+# metered per view: a crisp (textured) view gets none, a soft one just enough to reach the target
+_soft = np.ones((1024, 1024, 4))  # sharpen works at frame scale (sigma 0.75 px here)
+_yy, _xx = np.mgrid[:1024, :1024]
+_soft[..., :3] = (0.55 + 0.25 * np.tanh(np.sin(2 * np.pi * _xx / 64) * 6))[..., None] * np.array([1, 0.85, 0.5])
+_crisp = _soft.copy()
+_crisp[..., :3] = np.where(((_xx // 32 + _yy // 32) % 2)[..., None] == 1, 0.85, 0.35) * np.array([1, 0.85, 0.5])
+for _im in (_soft, _crisp):  # a piece on a transparent background
+    _im[np.maximum(abs(_yy - 512), abs(_xx - 512)) > 360] = 0.0
+_on_white = lambda x: R.J.render_quality_metrics(x[..., :3] * x[..., 3:] + 1 - x[..., 3:])["sharpness"]  # noqa: E731
+assert _on_white(_crisp) > R.SHARPEN_TARGET and R.sharpen_meter(_crisp, 0.6) == 0.0
+_k = R.sharpen_meter(_soft, 0.6, target=1.02 * _on_white(_soft))
+assert 0 < _k < 0.6 and _on_white(R.sharpen(_soft, _k)) >= 1.02 * _on_white(_soft) - 1e-6, _k
+assert R.sharpen_meter(_soft, 0.0) == 0.0
 for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
     assert 0 < R.METALS[k].get("sharpen", 0) <= 0.8, k
 for k in R.NEUTRAL_METALS:
