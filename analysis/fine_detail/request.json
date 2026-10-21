@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 19 (#76 item 2): Stark on 'cleaned' with the faint-word fallback to Dice (FELL); CB13 back on dice (cleaned under-sizes SECRET)"}
+{"stages": ["build", "calibrate"], "only": "stark", "note": "run 20 (#76 item 2): Stark 'cleaned' + shared_cap: FELL (too faint to size: 0.345 in run 19) held to 0.8-1.0 x WINTER's cleaned cap"}
