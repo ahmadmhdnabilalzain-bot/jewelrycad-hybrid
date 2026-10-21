@@ -520,7 +520,8 @@ def flow_report(man: m3d.Manifold, kind: str, karat: str) -> dict:
         from . import castability as C
     tm = L.to_trimesh(man)
     k = int(str(karat).rstrip("k"))
-    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=RULES["flow_points"])
+    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, karat=k, max_points=RULES["flow_points"],
+                       solid=man)
     ch = rep.get("checks") or {}
     fl = ch.get("flow") or {}
     return {"source": "engine/castability.py", "verdict": rep["verdict"], "passed": rep["verdict"] != "fail",

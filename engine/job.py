@@ -911,7 +911,10 @@ def step_castfix(mesh, grams, karat):
 def step_castability(mesh, kind='ring'):
     """kind None for non-ring pieces: no shank rule (verify.check_castability does the same)."""
     C = _need('castability', 'PR #36')
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)  # engine mesh: mm (#89)
+    # the job's own valid solid: repair-lite's 10 µm weld breaks dense paved manifolds (#185, CB02: 153 seats with
+    # through-holes read as 'no closed solid')
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0,  # engine mesh: mm (#89)
+                       solid=_manifold(mesh) if solid_ok(mesh) else None)
     return rep, rep
 
 
