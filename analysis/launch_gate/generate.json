@@ -1,1 +1,1 @@
-{"stage": "probe", "budget": 400, "only": "CB12,CB19,CB20,N1,N2,N3,N4,N6,N7,N8"}
+{"stage": "generate", "budget": 400, "only": "CB12,CB19,CB20,N1,N2,N3,N4,N6,N7,N8"}
