@@ -53,6 +53,8 @@ def pair_rings():
 
 def crisp(mesh, id_mm, head):
     """Sharp-edge density (mm per mm²) in the head sector and on the shank."""
+    mesh = mesh.copy()
+    mesh.merge_vertices()  # STL soups have no shared edges until welded
     ang = np.degrees(mesh.face_adjacency_angles)
     e = mesh.face_adjacency_edges
     v = mesh.vertices
