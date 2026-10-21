@@ -302,3 +302,53 @@ melted strokes really say, not a score bias.
 **Next for item 2:** the stroke mask per word has to be cleaned before any score can size it: drop strokes that
 are not letter-like (crown and emblem components by size and shape, or by the motif mask the build already
 keeps), then try the centre line again. A lower w_cover only trades that for the thinned-hairline misses.
+
+## 9. Part 3, item 2: cleaning the word's stroke mask first (`letter_mask`, `fit_metric: "cleaned"`)
+
+§8's next step: drop the strokes in a word's band that are not letters, then let the centre line size the word.
+
+**`surface_detail.letter_mask`** needs no fit first, so clutter that drags a fit cannot drag the cleaning.
+Inscriptions are capitals, so nearly every letter (or run of touching letters) is one component, as tall as the
+cap and centred on one line. The height is measured across the reading direction for a line, and radially about
+the face centre for an arc.
+1. Specks (< 0.02 mm²) and dashes (less than 2 × their stroke width tall) are left out.
+2. It keeps the heaviest set whose heights lie within 1.45× of one cap and whose mid-heights lie within
+   0.35 cap of one line.
+3. Of that set it keeps the heaviest run along the reading direction with no gap over 0.9 cap.
+4. It then takes back every component wholly inside that run's band (grown by 0.15 cap) and chained to it by
+   gaps ≤ 0.9 cap. This covers letters the stroke threshold broke apart: a plain height median kept only 46 % of
+   a clean FELL.
+
+`fit_text(metric="cleaned")` runs `letter_mask` and then the centre-line score on what is left.
+
+**Synthetic (`engine/test_letter_mask.py`, CI):** WINTER over FELL at cap 1.10. A 0.25 mm shield border sits
+0.85 mm off the words; a crown of spikes sits on a bar past WINTER's end. Both are drawn in the word ink.
+
+| photo | Dice | centre line | cleaned | kept |
+|---|---|---|---|---|
+| clean, as cut | — | — | — | 100 % / 100 % |
+| as cut, border | 2.04 / 2.58 | 2.12 / 3.62 | **1.126 / 1.131** | 57 % / 39 % |
+| soft, border + crown | 2.50 / 2.31 | 3.10 / 3.90 | **1.224 / 1.174** | 72 % / 47 % |
+
+On the soft photo the crown fuses with WINTER's R into one component of a letter's height and line, and it still
+adds 0.12.
+
+**On the real pieces it loses again, so the readings stay on Dice.** These runs used cached meshes and spent
+0 credits.
+
+| run | CB13 | Stark |
+|---|---|---|
+| 10, Dice (default) | SECRET 1.51 / DOORS 1.18; both read back | WINTER 1.13 / FELL 0.66; P 0.831 / R 0.779; reads back; thickness PASS |
+| 14, cleaned (39537151323) | SECRET **0.76** / DOORS 1.10; both read back (glyph IoU 0.80–0.87) | WINTER **1.43** reads **EBNTER**, the same as run 12; FELL 0.665; thickness WARN |
+
+- **Stark:** the cleaning changed nothing. Whatever grows WINTER is joined to the letters or has a letter's
+  height and line, for example the shield's inner edge running along the word.
+- **CB13:** SECRET went from too big to too small (0.76 against about 1.3–1.5 by eye on the photo). The
+  cleaning kept only part of each letter, and the centre line sized the word on those parts.
+- Run 13 (39536839644, the first version with a plain height median) gave SECRET 0.754 / DOORS 0.951.
+
+**Next:** run 15 is the default Dice build. It also saves `out/<pid>_letters.png`, which shows what `letter_mask`
+keeps of each word's band (red: the band's strokes, yellow: kept). Read those before the next change. Likely
+fixes:
+- split a component at its thinnest neck when it is taller than the cap line allows (letter + border);
+- measure an arc letter's height along its own upright, not radially.

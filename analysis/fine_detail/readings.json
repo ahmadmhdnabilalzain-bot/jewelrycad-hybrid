@@ -47,8 +47,7 @@
         "outer"
        ]
       }
-     ],
-     "fit_metric": "cleaned"
+     ]
     },
     {
      "kind": "motif",
@@ -205,8 +204,7 @@
        ],
        "direction_deg": -90
       }
-     ],
-     "fit_metric": "cleaned"
+     ]
     },
     {
      "kind": "motif",
