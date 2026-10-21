@@ -76,6 +76,89 @@ assert R.judge_ranges("gold_22k_yellow") == R.judge_ranges("gold_yellow")
 assert R.judge_ranges("gold_21k_white")[1] == ["saturation floor"]
 for k in [k for k in R.METALS if k.startswith("gold_")]:
     assert all(0 < v <= 1 for v in R.METALS[k]["color"] + R.METALS[k]["tint"]), k
+# colour depth (#162, exit round 5): every yellow karat inherits deepen_sat; neutral metals never deepen
+for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
+    assert 0.4 <= R.METALS[k]["deepen_sat"] <= 0.6, k
+for k in R.NEUTRAL_METALS:
+    assert "deepen_sat" not in R.METALS[k], k
+_y = R.METALS["gold_yellow"]["color"]
+_rng = np.random.default_rng(162)
+
+
+def _piece(bounces: float, n: int = 96) -> np.ndarray:
+    """A synthetic metal view: a white studio seen through `bounces` reflections of yellow gold, with a spread of
+    brightness (highlights to shadows), on a transparent background."""
+    img = np.zeros((n, n, 4))
+    lum = _rng.uniform(0.15, 1.6, (n // 2, n // 2, 1))
+    img[n // 4: 3 * n // 4, n // 4: 3 * n // 4, :3] = lum * np.array(_y) ** bounces
+    img[n // 4: 3 * n // 4, n // 4: 3 * n // 4, 3] = 1.0
+    return img
+
+
+def _sat(img, t=0.0, mask=None):
+    d = R.deepen(img, _y, t, mask)
+    m = d[..., 3] > 0.5
+    return R.midtone_saturation(R.develop(d[m][None], R.meter(d, -0.6))[0, :, :3])
+
+
+smooth, textured = _piece(1.0), _piece(2.6)
+assert _sat(smooth) < 0.4 and _sat(textured) > 0.48, (_sat(smooth), _sat(textured))  # olive flank vs rich texture
+t = R.deepen_meter(smooth, _y, 0.48, -0.6)
+assert 0.5 < t < R.DEEPEN_MAX and abs(_sat(smooth, t) - 0.48) < 0.02, t  # metered to the target
+assert R.deepen_meter(textured, _y, 0.48, -0.6) == 0.0  # already deep: unchanged
+assert R.deepen(textured, _y, 0.0) is textured
+hue = lambda c: np.degrees(np.arctan2(np.sqrt(3) * (c[1] - c[2]), 2 * c[0] - c[1] - c[2]))  # noqa: E731
+_d = R.deepen(smooth, _y, t)[48, 48, :3]
+assert hue(_d) < hue(smooth[48, 48, :3]), "extra bounces move yellow towards orange gold, not lemon"
+_m = np.zeros(smooth.shape[:2], bool)
+_m[:, :48] = True  # metal on the left, a stone on the right keeps its colour
+_dm = R.deepen(smooth, _y, t, _m)
+assert np.allclose(_dm[:, 48:], smooth[:, 48:]) and not np.allclose(_dm[:, :48], smooth[:, :48])
+assert R.deepen_meter(np.zeros((64, 64, 4)), _y, 0.48) == 0.0  # empty view
+# highlight protection: at the view's exposure a bright highlight keeps its colour, a mid-tone is deepened
+_px = np.zeros((1, 2, 4))
+_px[0, :, 3] = 1.0
+_px[0, 0, :3] = 2.0 * np.array(_y)  # highlight (display luma well over DEEPEN_KNEE at exposure 0)
+_px[0, 1, :3] = 0.3 * np.array(_y)  # mid-tone
+_k = R.deepen(_px, _y, 1.0, exposure=0.0)
+assert np.allclose(_k[0, 0], _px[0, 0]) and not np.allclose(_k[0, 1], _px[0, 1])
+assert np.allclose(R.deepen(_px, _y, 1.0)[0, 0, :3], _px[0, 0, :3] * np.array(_y) / max(_y))  # no exposure: all
+# output sharpening (#162, exit round 7): crisper internal edges, hue kept, silhouette and background untouched
+_e = np.zeros((40, 2048, 4))
+_e[..., 3] = 1.0
+_e[:, :1024, :3] = np.array([0.55, 0.45, 0.25])  # dark reflection | bright highlight: a hard internal edge
+_e[:, 1024:, :3] = np.array([0.95, 0.85, 0.60])
+_e[:, 1900:, 3] = np.linspace(0.98, 0.0, 148)  # soft silhouette fading into the background
+_s = R.sharpen(_e, 0.6)
+assert R.sharpen(_e, 0.0) is _e
+_g = lambda im: np.abs(np.diff(im[20, 1000:1050, :3] @ R.LUMA)).sum()  # noqa: E731  contrast across the edge
+assert _g(_s) > 1.2 * _g(_e), (_g(_s), _g(_e))
+assert np.allclose(_s[:, 200:800], _e[:, 200:800]) and np.allclose(_s[:, 1300:1800], _e[:, 1300:1800]), "flat areas"
+assert np.allclose(_s[..., 3], _e[..., 3]) and np.allclose(_s[:, 1900:], _e[:, 1900:]), "alpha and silhouette kept"
+_dd = (_s - _e)[20, 1022, :3]
+assert np.allclose(_dd, _dd[0]) and _dd[0] < 0, "one equal RGB offset: the hue is kept"
+_lo, _hi = np.array([0.03, 0.03, 0.03, 1.0]), np.array([0.97, 0.97, 0.97, 1.0])
+_c = np.zeros((40, 2048, 4))
+_c[:, :1024], _c[:, 1024:] = _lo, _hi
+_cs = R.sharpen(_c, 0.8)
+assert _cs[..., :3].min() >= 0.03 - 1e-9 and _cs[..., :3].max() <= 0.97 + 1e-9, "no new crushed or blown pixels"
+# metered per view: a crisp (textured) view gets none, a soft one just enough to reach the target
+_soft = np.ones((1024, 1024, 4))  # sharpen works at frame scale (sigma 0.75 px here)
+_yy, _xx = np.mgrid[:1024, :1024]
+_soft[..., :3] = (0.55 + 0.25 * np.tanh(np.sin(2 * np.pi * _xx / 64) * 6))[..., None] * np.array([1, 0.85, 0.5])
+_crisp = _soft.copy()
+_crisp[..., :3] = np.where(((_xx // 32 + _yy // 32) % 2)[..., None] == 1, 0.85, 0.35) * np.array([1, 0.85, 0.5])
+for _im in (_soft, _crisp):  # a piece on a transparent background
+    _im[np.maximum(abs(_yy - 512), abs(_xx - 512)) > 360] = 0.0
+_on_white = lambda x: R.J.render_quality_metrics(x[..., :3] * x[..., 3:] + 1 - x[..., 3:])["sharpness"]  # noqa: E731
+assert _on_white(_crisp) > R.SHARPEN_TARGET and R.sharpen_meter(_crisp, 0.6) == 0.0
+_k = R.sharpen_meter(_soft, 0.6, target=1.02 * _on_white(_soft))
+assert 0 < _k < 0.6 and _on_white(R.sharpen(_soft, _k)) >= 1.02 * _on_white(_soft) - 1e-6, _k
+assert R.sharpen_meter(_soft, 0.0) == 0.0
+for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
+    assert 0 < R.METALS[k].get("sharpen", 0) <= 0.8, k
+for k in R.NEUTRAL_METALS:
+    assert not R.METALS[k].get("sharpen"), k
 
 # --- web contract names and the design gate (render_job's output) --------------------------------------
 with tempfile.TemporaryDirectory() as d:
@@ -168,6 +251,7 @@ for name, (az, el) in R.VIEWS["ring"].items():
         assert np.isclose(np.linalg.det(Lr), 1)
         if spec.get("card"):
             assert L["card"] and L["power"] == 0
+            assert L["level"] == spec.get("level", R.CARD_LEVEL) and all(0 <= f <= 1 for f in L["soft"])
         else:
             assert np.isclose(L["power"], spec["power"] * R.LIGHT_POWER * np.dot(to_target, to_target))
     # world rotation maps this camera's view direction onto the reference view's
@@ -179,6 +263,15 @@ c1 = R.frame_camera(pts, "t", 0, 20, distance=200.0, center=False)
 assert np.isclose(np.linalg.norm(c1.location - c1.target), 200.0) and c1.shift == (0.0, 0.0)
 
 # --- materials ----------------------------------------------------------------------------------------
+# yellow gold (#162): as saturated as the 18k alloy's F0 (the paler cream read khaki on smooth polished forms), but
+# with more green than it, so deep texture does not compound towards pink over several bounces
+yr, yg, yb = R.METALS["gold_yellow"]["color"]
+f0 = R.alloy_f0(*R.GOLD_ALLOYS["yellow"]["18k"])
+assert yb / yr <= f0[2] / f0[0] + 0.03 and yb / yr < 0.57 / 0.94, "not the pale cream"
+assert f0[1] / f0[0] < yg / yr < 0.81 / 0.94, "between the alloy's green/red and the cream's"
+cards = {L["name"]: L for L in R.LIGHT_RIG if L.get("card")}
+assert cards["card_camera"]["level"] > 10 * R.CARD_LEVEL, "faces turned to the camera mirror a bright card"
+assert cards["card_low"]["level"] > R.CARD_LEVEL, "flat faces mirroring the low card are dark gold, not black"
 assert {k for k in R.METALS if "family" not in R.METALS[k]} == {"gold_yellow", "gold_rose", "gold_white", "platinum",
                                                                  "silver_925"}
 for k in ("gold_14k_yellow", "gold_18k_yellow", "platinum_950", "silver_925", "rose", "white"):
@@ -210,6 +303,17 @@ assert R.design_verdict(V("reject", *["catalogue"] * 7))["verdict"] == "reject",
 assert R.design_verdict(V("catalogue", "reject"))["approval_views"] == ["v0"]
 assert R.design_verdict([])["verdict"] == "reject"
 
+# --- render_job's per-view verdict: a render_judge REJECT is never offered; with vision only CATALOGUE is ----
+_rv = lambda v: R.RJ.RenderVerdict(v, [], {})
+assert R.view_verdict("catalogue", _rv(R.RJ.REJECT), False) == "reject"
+assert R.view_verdict("catalogue", _rv(R.RJ.ACCEPTABLE), False) == "catalogue", "no vision: the metrics decide"
+assert R.view_verdict("reject", _rv(R.RJ.ACCEPTABLE), False) == "reject"
+assert R.view_verdict("catalogue", _rv(R.RJ.ACCEPTABLE), True) == "reject"
+assert R.view_verdict("catalogue", _rv(R.RJ.CATALOGUE), True) == "catalogue"
+assert R.vision_provider("") is None
+rec = R.RJ.RecordedRenderProvider({"judgments": {}})
+assert R.vision_provider(rec) is rec
+
 # --- the full scene config ---------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -233,6 +337,19 @@ with tempfile.TemporaryDirectory() as tmp:
     assert d["V"][:, 2].min() > 0, "stones sit above the floor"
     assert cfg["floor"] is not None and cfg["world"]["strength"] > 0
     assert all(Path(c["out"]).suffix == ".png" for c in cfg["cameras"])
+
+    # gem / metal silhouettes for render_judge's containment pre-check (#162)
+    hero = cfg["cameras"][0]
+    gm, mm = R.object_masks(cfg, hero, 256)
+    assert gm.shape == mm.shape == (256, 256) and gm.any() and mm.any()
+    assert R.RJ.gem_containment(gm, mm) >= R.RJ.MIN_GEM_CONTAINED, "seated stones sit on the metal"
+    share = mm.mean()
+    assert 0.05 < share < 0.6, share  # framed at FRAMING["area"] of the bounding box, the ring fills less
+    ys, xs = np.nonzero(mm)
+    assert abs((xs.mean() + 0.5) / 256 - 0.5) < 0.15 and abs((ys.mean() + 0.5) / 256 - 0.5) < 0.15, "centred by the shift"
+    fg = R.silhouette_mask(d["V"] + 16 * np.asarray(hero["rotation"])[:, 0], d["F"], hero, 256)  # 16 mm to the right
+    assert R.RJ.gem_containment(fg, mm) < 0.5, "a gem moved off the piece floats"
+    assert R.object_masks({"objects": [o for o in cfg["objects"] if o["name"] == "metal"]}, hero, 64) == (None, None)
 
     # export package / manifest input
     man = tmp / "x_manifest.json"

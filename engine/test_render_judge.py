@@ -64,6 +64,10 @@ def test_gem_containment():
     floating[10:30, 160:180] = True  # a gem off the piece
     assert R.gem_containment(gem | floating, metal) < 0.7
     assert R.gem_containment(np.zeros_like(metal), metal) == 1.0
+    crown = np.zeros_like(metal)
+    crown[30:62, 85:115] = True  # a crown standing above the claws: outside the silhouette, but held by it
+    assert R.gem_containment(crown, metal) == 1.0
+    assert abs(R.gem_containment(crown | floating, metal) - 960 / 1360) < 1e-9, "only the floating gem counts against"
 
     img, band = studio()
     gm = np.zeros(band.shape, bool)
