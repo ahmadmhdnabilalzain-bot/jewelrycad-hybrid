@@ -3,7 +3,7 @@
     uv run python tools/texture_bench.py NAME GLB OUT_DIR [--reading bench|understanding] [--render]
 
 1. The mesh the job's texture step would receive: analysis/finish/prep.prepare (job.load_glb, job.step_repair, the
-   ring frame with the bore at US 7) — the same frame #197's finish bench uses.
+   ring frame with the bore at US 7, the same frame #197's finish bench uses), then finish.apply (#197).
 2. The plan from the design's recorded reading (texture.plan_from_spec; signets: texture.apply_signet), exactly as
    the job hook `texture.step_texture` makes it: nothing is tuned per design here.
 3. Before / after: a closed valid solid (manifold3d), castability.analyse (verdict and the failing checks), the ring
@@ -95,6 +95,14 @@ def main(argv=None):
     import prep
     m, info = prep.prepare(glb)
     ring = bool(info['ring'])
+    # the surface the job's texture step receives: #197's house finish first (polish, crisp detail, even beads)
+    import finish
+    try:
+        fin, frep = finish.apply(m, {'symmetry': None, 'ring': ring}, check_castability=True, measure=False)
+        info['finish'] = {k: frep.get(k) for k in ('applied', 'why', 'castability', 'volume_change')}
+        m = fin
+    except Exception as e:  # reported; the bench then textures the repaired mesh
+        info['finish'] = f'error: {type(e).__name__}: {e}'
     m.export(out / f'{name}_in.stl')
     spec = reading(name, kind)
     row = {'name': name, 'glb': Path(glb).name, 'prep': info, 'reading': kind,
@@ -102,7 +110,7 @@ def main(argv=None):
            'plan': [{k: v for k, v in ly.items() if k != 'polylines'} for ly in T.plan_from_spec(spec, ring)]}
     row['before'] = stats(m, ring)
     t = time.time()
-    tx, rep = T.step_texture(m, spec, prep.US7_MM if ring else None)
+    tx, rep = T.step_texture(m, spec, prep.US7_MM if ring else None)   # with its castability guard
     row['texture'] = rep
     row['texture_seconds'] = round(time.time() - t, 1)
     changed = tx is not m

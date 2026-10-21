@@ -1,3 +1,4 @@
 # any change here re-runs the texture workflow on this branch
 run 2: wall cap at rims fixed
 run 3: local bisection on AI meshes, shank-half floor
+run 4: castability guard, figure-only textures on figurative rings, finish (#197) before texture, no signet flatten

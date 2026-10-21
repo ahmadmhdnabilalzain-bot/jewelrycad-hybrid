@@ -154,10 +154,16 @@ assert [p["kind"] for p in T.plan_from_spec(band_scroll)] == ["scroll"]
 serpent = {"piece": {"category": "ring", "type": "ring.figurative"}, "techniques": ["pave.bead_set", "texture.scale"],
            "metal": {"finish": ["high_polish"]}}
 assert T.plan_from_spec(serpent) == [], "a pavé serpent's scales are tiles (construction), not a chased texture"
+lion = {"piece": {"category": "ring", "type": "ring.figurative"}, "techniques": ["relief.figurative", "engraving.hand"],
+        "metal": {"finish": ["high_polish"]}, "notes": "two lions, chased fur all over"}
+assert [(p["kind"], p["region"]) for p in T.plan_from_spec(lion)] == [("fur", "head")], "a figure's fur, not its shank"
+w = T.region_weight(B, "head", CHART, True, bore_r=BORE)
+zc = np.asarray(B.vertices)[:, 2]
+assert w[zc < 0].max() == 0 and w[zc > 0.6 * BORE + 0.5].max() > 0.99
 plain = {"piece": {"category": "ring", "type": "ring.solitaire"}, "techniques": [], "metal": {"finish": ["high_polish"]}}
-out, rep = T.step_texture(B, plain, 17.32)
+out, rep = T.step_texture(B, plain, 17.32, check_castability=False)
 assert out is B and rep["verdict"] == "pass" and not rep["layers"]
-out, rep = T.step_texture(B, band_scroll, 17.32)
+out, rep = T.step_texture(B, band_scroll, 17.32, check_castability=False)
 print(f"hook: {rep['verdict']}, layers {[ly['kind'] for ly in rep['layers']]}, depth {rep.get('depth_mm')}")
 assert rep["verdict"] == "pass" and T.solid_ok(out) and rep["layers"][0]["kind"] == "scroll"
 assert abs(np.hypot(out.vertices[:, 0], out.vertices[:, 2]).min() - np.hypot(B.vertices[:, 0], B.vertices[:, 2]).min()) \

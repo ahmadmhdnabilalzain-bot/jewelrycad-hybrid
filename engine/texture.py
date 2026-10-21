@@ -67,6 +67,7 @@ DEPTH_MIN = SD.RULES["depth_min"]            # 0.15: the shallowest engraving th
 DEPTH_MAX = 0.50                             # engraving.relief_cast cad_default / Rg112 measured
 TEXTURE_MIN = SD.RULES["texture_model_min_depth"]  # 0.10: a shallower texture is a finish, not geometry
 MIN_WALL = 0.8        # metal left behind any cut (web_reference_limits wall 0.8); a ring shank keeps 1.0
+WIRE_MIN = 0.6        # a non-ring piece's wire / wall behind a cut: the designers' outline gauge (lattice 0.62)
 SHANK_MIN = float(SD._CAST["engine_floors"]["shank_thickness"])
 CLEAN_CAP = 0.30      # how far the base clean may move a vertex: Tripo's texture blobs are ~0.1–0.3 mm proud
 FADE_MM = 0.06        # the texture's border: crisp, one or two mesh edges wide
@@ -231,6 +232,7 @@ def clean_base(mesh: trimesh.Trimesh, weight: np.ndarray, iters: int = 30, cap: 
 
 CLEAN_EDGE = 0.10     # a region meshed coarser than this is CAD (#194's rebuild): already clean, never smoothed
 CLEAN_KEEP = 0.40     # the clean stays this far inside the region: its border (a rim, a crease) is kept exact
+CLEAN_MAX_VOLUME = 0.002  # a clean that moves the volume more than this changed the form, not the noise: refused
 
 
 def clean_region(mesh: trimesh.Trimesh, weight: np.ndarray):
@@ -252,6 +254,8 @@ def clean_region(mesh: trimesh.Trimesh, weight: np.ndarray):
     iters = int(np.clip((1.0 / edge) ** 2 / 4, 20, 300))
     out, moved = clean_base(mesh, keep.astype(float), iters=iters)
     vol0 = abs(mesh.volume) if mesh.is_watertight else None
+    if vol0 and abs(abs(out.volume) / vol0 - 1) > CLEAN_MAX_VOLUME:   # thin wires inflate under Taubin: not clean
+        return mesh, {"applied": False, "why": f"the clean moved the volume {abs(out.volume) / vol0 - 1:+.4f}"}
     return out, {"applied": True, "iterations": iters, "vertices": int(keep.sum()), "max_move_mm": round(moved, 3),
                  "volume_change": round(abs(out.volume) / vol0 - 1, 5) if vol0 else None}
 
@@ -548,6 +552,9 @@ def scroll_band(length: float, t0: float, t1: float, repeat: float = 7.0, width:
             leaves = False                               # a crowded band: drop the flicks before shrinking the curls
         elif curls and r0 > 1.3 * sep:
             r0 *= 0.92
+        elif curls:
+            curls, amp = False, 0.45 * A                 # curls do not fit: a vine (stem + flicks)
+            stem = np.stack([s, mid + amp * np.sin(2 * np.pi * s / P)], 1)
         else:
             break                                        # reported: the caller refuses a scroll whose webs fail
     return lines, P, {"web_min_mm": round(w, 3) if np.isfinite(w) else None, "curl_r_mm": round(r0, 3) if curls else None,
@@ -608,7 +615,7 @@ def stroke_webs(polylines, width: float, period=None, step: float = 0.05, joints
 
 # --- Regions --------------------------------------------------------------------------------------------------
 
-REGIONS = ("outer", "rails", "flanks", "all", "band_field")
+REGIONS = ("outer", "rails", "flanks", "all", "band_field", "head")
 
 
 def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: bool, rail_width: float = 1.2,
@@ -634,6 +641,10 @@ def region_weight(mesh: trimesh.Trimesh, region, chart: BandChart | None, ring: 
             flank = np.clip((np.abs(na) - 0.6) / 0.25, 0, 1)
             if region in ("outer", "band_field"):
                 w = outer
+            elif region == "head":   # a figurative ring: the figure above the bore, never the polished shank
+                up = (V - chart.centre) @ chart.e1
+                ref = bore_r if bore_r is not None else float(np.percentile(r, 5))
+                w = outer * np.clip((up - 0.6 * ref) / 0.5, 0, 1)
             elif region == "flanks":
                 w = flank
             elif region == "rails":
@@ -802,7 +813,7 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
     elif ring and band:
         floor = np.where((V - chart.centre) @ chart.e1 < 0, SHANK_MIN, MIN_WALL)
     else:
-        floor = np.full(len(V), MIN_WALL)
+        floor = np.full(len(V), MIN_WALL if ring else WIRE_MIN)
     cut = h < -1e-6
     if wall is None:
         wall = wall_at(out, np.nonzero(cut)[0])
@@ -960,6 +971,7 @@ def plan_from_spec(spec, ring: bool = True) -> list[dict]:
     for words, lay in _KEYWORDS:
         if any(w in text for w in words) and not any(lay["kind"] == x["kind"] for x in layers):
             layers.append(dict(lay))
+    figure = ring and ("figurative" in ptype or any(t.startswith(("relief.figurative", "sculpted")) for t in tech))
     if "texture.hammered" in tech and not any(x["kind"] == "hammered" for x in layers):
         layers.append({"kind": "hammered", "region": "outer"})
     if "texture.florentine" in tech and not any(x["kind"] == "florentine" for x in layers):
@@ -981,6 +993,10 @@ def plan_from_spec(spec, ring: bool = True) -> list[dict]:
     for f in fin:
         if f in ("satin", "brushed", "sandblast"):
             layers.append({"kind": f, "region": "outer"})
+    if figure:   # a figure's texture (fur, scales, hammering) is on the figure; its shank stays polished
+        for ly in layers:
+            if ly["region"] == "outer":
+                ly["region"] = "head"
     return layers
 
 
@@ -988,7 +1004,7 @@ def signet_layers(spec, face) -> tuple[list[dict], bool]:
     """surface_detail layers for a signet table from the reading: an enamel channel round the table
     (enamel.champleve: 0.4 × 0.4, inset 0.3) and, for a scroll / acanthus engraving, a running scroll cut into the
     table (stroke 0.30, depth 0.25, webs ≥ 0.35). Returns (layers, flatten): the table is rebuilt exact only when
-    its engraving is regenerated here (a photo-traced motif or lettering keeps the AI's table: surface_detail's)."""
+    its engraving is regenerated here; never here: a sunk panel or the AI's own motif would be filled (CB14: +2.8 g)."""
     import manifold3d as m3d
     tech = [str(t) for t in (_spec_get(spec, "techniques") or [])]
     motifs = [str(m) for m in (_spec_get(spec, "motifs") or [])]
@@ -1010,11 +1026,11 @@ def signet_layers(spec, face) -> tuple[list[dict], bool]:
                     rings.append(SD._stroke_poly(q, GROOVE["width"]))
             cs = m3d.CrossSection([np.asarray(r) for r in rings], m3d.FillRule.NonZero) ^ foot
             rings = [np.asarray(p) for p in cs.to_polygons()]
-            if rings:
+            web = info["web_min_mm"]
+            if rings and (web is None or web >= WEB_MIN - 1e-6):
                 layers.append({"kind": "motif", "rings": rings, "depth": GROOVE["depth"],
                                "technique": "engraving.relief_cast", "scroll": {k: v for k, v in info.items()
                                                                                 if k != "joints"}})
-                flatten = True
     return layers, flatten
 
 
@@ -1036,7 +1052,47 @@ def apply_signet(mesh: trimesh.Trimesh, spec, up=(0.0, 0.0, 1.0)):
     return out, rep
 
 
-def step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, protect=None, layers=None):
+_RANK = {"pass": 0, "warn": 1, "fail": 2}
+
+
+def castability_of(mesh: trimesh.Trimesh, ring: bool) -> tuple[str, list]:
+    """engine/castability.py's verdict and failing checks (the same call finish.py guards with)."""
+    import castability as C
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind="ring" if ring else None, scale=1.0)
+    failing = [k for k, v in (rep.get("checks") or {}).items() if isinstance(v, dict) and v.get("verdict") == "fail"]
+    return str(rep.get("verdict")), failing
+
+
+def step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, protect=None, layers=None,
+                 check_castability: bool = True):
+    """The job hook; see _step_texture. With check_castability (the default), the result is kept only when
+    castability.analyse is no worse than on the input: a band texture that makes it worse is retried once at half
+    depth, then the input is kept (verdict warn, the reason in the report). Returns (mesh, report)."""
+    out, rep = _step_texture(mesh, spec, target_id, protect, layers)
+    if out is mesh or not check_castability:
+        return out, rep
+    ring = str(_spec_get(spec, "piece", "category") or "ring") == "ring"
+    v0, f0 = castability_of(mesh, ring)
+    v1, f1 = castability_of(out, ring)
+    rep["castability"] = {"before": v0, "after": v1, "failing_after": f1}
+    if _RANK.get(v1, 2) <= _RANK.get(v0, 2) and set(f1) <= set(f0):
+        return out, rep
+    if rep.get("layers") and any(ly.get("build") == "modelled" and "gauges" in ly for ly in rep["layers"]):
+        half = [dict(ly, depth=0.5 * check_layer(ly["kind"], {k: v for k, v in ly.items()
+                                                              if k not in ("kind", "region")}).get("depth", 0.2))
+                for ly in (layers if layers is not None else plan_from_spec(spec, ring)) if ly["kind"] not in FINISHES] \
+            + [ly for ly in (layers if layers is not None else plan_from_spec(spec, ring)) if ly["kind"] in FINISHES]
+        out2, rep2 = _step_texture(mesh, spec, target_id, protect, half)
+        if out2 is not mesh:
+            v2, f2 = castability_of(out2, ring)
+            if _RANK.get(v2, 2) <= _RANK.get(v0, 2) and set(f2) <= set(f0):
+                rep2["castability"] = {"before": v0, "after": v2, "failing_after": f2, "retry": "half depth"}
+                return out2, rep2
+    return mesh, {**rep, "verdict": "warn",
+                  "kept": f"input (castability {v0} → {v1}, failing {f1}: the texture made the casting worse)"}
+
+
+def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, protect=None, layers=None):
     """The job hook (after the seats / regions, before lighten and castability):
 
         mesh = steps.run('texture', T.step_texture, mesh, spec, target_id, required=False, module_name='texture') or mesh
