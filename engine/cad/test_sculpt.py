@@ -122,6 +122,27 @@ def test_relief_strands_and_scales():
     assert nn.std() / nn.mean() < 0.2                              # evenly spaced, like a designer's scale grid
 
 
+def test_wires():
+    # a straight wire: a closed solid of the asked section
+    pts = np.c_[np.linspace(0, 3, 101), np.zeros(101), np.zeros(101)]
+    t = S.tube(pts, np.tile([0, 0, 1.0], (101, 1)), 0.14)
+    assert t.is_watertight and t.volume > 0
+    assert abs(t.volume - np.pi * 0.14 ** 2 * 3 * (12 / (2 * np.pi)) * np.sin(2 * np.pi / 12)) < 1e-3
+    # imbricated rims on a flat patch: arcs, each of them a crisp, castable round wire, unioned into one solid
+    n = 240
+    x, y = np.meshgrid(np.linspace(0, 12, n), np.linspace(0, 12, n))
+    V = np.c_[x.ravel(), y.ravel(), np.zeros(x.size)]
+    Vn = np.tile([0, 0, 1.0], (len(V), 1))
+    mask = (np.abs(V[:, 0] - 6) < 4.5) & (np.abs(V[:, 1] - 6) < 4.5)
+    lines, C, dish = S.scale_rims(V, Vn, mask, 1.5, np.tile([1.0, 0, 0], (len(V), 1)))
+    assert len(C) > 20 and len(lines) >= len(C) * 0.8
+    full = [p for p, _ in lines if len(p) > 0 and np.allclose(p[0], p[-1])]
+    assert len(full) < 0.3 * len(lines)                            # most rims are partly covered: imbrication
+    w = S.wires_manifold(lines)
+    assert w is not None and w.status().name == "NoError" and w.volume() > 0
+    assert 0 <= dish.min() and dish.max() <= 1
+
+
 def test_sculpt_mesh_end_to_end():
     # a bumpy torus: a stand-in organic figure with relief; symmetric about x = 0
     tor = trimesh.creation.torus(major_radius=6, minor_radius=1.6, major_sections=160, minor_sections=64)

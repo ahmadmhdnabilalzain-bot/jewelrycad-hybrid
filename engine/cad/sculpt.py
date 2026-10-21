@@ -85,6 +85,8 @@ MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
 FIT_ITERS = 4
 FAIR = 0.08               # fairness weight (relative to the data term)
+ZONE_FAIR = 1500.0        # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
+ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a zone
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
 
 
@@ -281,7 +283,7 @@ def _pitch_for(mesh: trimesh.Trimesh, pitch: float) -> float:
     return max(pitch, (vol / MAX_VOXELS) ** (1 / 3))
 
 
-def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.0, plane=None):
+def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.0, plane=None, close=()):
     """The reference as a clean closed surface: signed distance on a grid (engine/symmetry._sdf: parity inside test,
     exact distances in a band of 2 voxels), gaps narrower than `gap` closed, mirrored and averaged across `plane`
     (a symmetry.Plane) when given, meshed by marching cubes, specks dropped. Returns (trimesh, info)."""
@@ -297,17 +299,26 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
     if plane is not None:
         sdf = 0.5 * (sdf + sdf[::-1])
     closed_n = 0
-    if gap > 0:  # morphological closing by r = gap / 2: dilate the solid, then erode it back (exact EDT distances)
-        r = 0.5 * gap
+    Tinv = np.linalg.inv(T)
+    jobs = ([(None, gap)] if gap > 0 else []) + [(w, g) for w, g in close if g > 0]
+    for where, g in jobs:  # morphological closing by r = g / 2: dilate the solid, then erode it back (exact EDT)
+        r = 0.5 * g
         grown = sdf < r
-        d_out = ndimage.distance_transform_edt(grown) * pitch      # distance inside the grown solid to its surface
-        closed = d_out > r
-        add = closed & (sdf >= 0)
-        closed_n = int(add.sum())
-        if closed_n:  # the closing's own distance (r - d) near the bridged gaps only: elsewhere the exact field stays
-            near = ndimage.binary_dilation(add, iterations=int(math.ceil(2 * gap / pitch)))
+        d_out = ndimage.distance_transform_edt(grown).astype(np.float32) * pitch
+        add = (d_out > r) & (sdf >= 0)
+        if where is not None and add.any():
+            idx = np.argwhere(add)
+            pts = np.c_[origin + idx * pitch, np.ones(len(idx))] @ Tinv.T
+            keep = np.asarray(where(pts[:, :3]), bool)
+            add[:] = False
+            add[tuple(idx[keep].T)] = True
+        n_add = int(add.sum())
+        closed_n += n_add
+        if n_add:  # the closing's own distance (r - d) near the bridged gaps only: elsewhere the exact field stays
+            near = ndimage.binary_dilation(add, iterations=int(math.ceil(2 * g / pitch)))
             c = np.where(grown, r - d_out, np.inf).astype(np.float32)
             sdf = np.where(near, np.minimum(sdf, c), sdf).astype(np.float32)
+        del grown, d_out, add
     sdf[np.abs(sdf) < 1e-4 * pitch] = 1e-4 * pitch
     v, f, _, _ = marching_cubes(sdf, 0.0, spacing=(pitch, pitch, pitch))
     out = trimesh.Trimesh(v + origin, f[:, ::-1], process=True)
@@ -315,11 +326,11 @@ def clean_volume(mesh: trimesh.Trimesh, pitch: float = PITCH_MM, gap: float = 0.
         out.invert()
     out = Sy._largest_parts(out)
     out.apply_transform(np.linalg.inv(T))
-    Tinv = T.copy()
+    Tfw = T.copy()
 
     def inside(q):
         """True where the clean volume holds metal (trilinear signed distance < 0)."""
-        qq = np.c_[q, np.ones(len(q))] @ Tinv.T
+        qq = np.c_[q, np.ones(len(q))] @ Tfw.T
         ijk = ((qq[:, :3] - origin) / pitch).T
         return ndimage.map_coordinates(sdf, ijk, order=1, mode="constant", cval=1.0) < 0
 
@@ -888,6 +899,107 @@ def imbricated_scales(V, mask, pitch: float, along=None, seed: int = 0):
     return h
 
 
+# --- feature curves as swept wire (crisp, alias-free: the mesh follows the curve, as a CAD pipe does) ----------
+
+WIRE = {"radius": 0.14,          # Ø 0.28: above the 0.25 mm finest feature (CONVENTIONS §4 filigree 0.22–0.30)
+        "sides": 12, "step": 0.03, "dish": 0.06}
+
+
+def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"]) -> trimesh.Trimesh | None:
+    """A closed round wire of radius r swept along a polyline (frames from the surface normals), flat-capped."""
+    if len(pts) < 2:
+        return None
+    t = np.gradient(pts, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+    n = nrm - (nrm * t).sum(1, keepdims=True) * t
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    b = np.cross(t, n)
+    ph = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    ring = pts[:, None] + r * (np.cos(ph)[None, :, None] * n[:, None] + np.sin(ph)[None, :, None] * b[:, None])
+    k = len(pts)
+    V = np.vstack([ring.reshape(-1, 3), pts[[0, -1]]])
+    i = np.arange(k - 1)[:, None] * sides
+    j = np.arange(sides)[None]
+    a, bb = i + j, i + (j + 1) % sides
+    c, d = a + sides, bb + sides
+    F = [np.stack([a, c, bb], -1).reshape(-1, 3), np.stack([bb, c, d], -1).reshape(-1, 3)]
+    s0, s1 = k * sides, k * sides + 1
+    F.append(np.c_[np.full(sides, s0), j[0], (j[0] + 1) % sides])
+    F.append(np.c_[np.full(sides, s1), (k - 1) * sides + (j[0] + 1) % sides, (k - 1) * sides + j[0]])
+    m = trimesh.Trimesh(V, np.vstack(F), process=False)
+    if m.volume < 0:
+        m.invert()
+    return m
+
+
+def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
+    """The visible rim arcs of imbricated scales on the surface (V, Vn) inside mask: evenly spaced centres (Lloyd),
+    each scale a disk of radius 0.62·pitch in its tangent plane; an arc point is visible unless a scale further
+    along the flow covers it. Returns (polylines [(points, normals)], centres, dish height per vertex 0..1).
+    keep(points) → bool clips the arcs (e.g. to where the zone has fully faded in)."""
+    idx = np.nonzero(mask)[0]
+    tree = cKDTree(V)
+    C = lloyd_centres(V[idx], pitch, seed=seed)
+    _, ci = tree.query(C, workers=-1)
+    Cn, Ct = Vn[ci], along[ci]
+    Ct = Ct - (Ct * Cn).sum(1, keepdims=True) * Cn
+    Ct /= np.linalg.norm(Ct, axis=1, keepdims=True) + 1e-12
+    Cb = np.cross(Cn, Ct)
+    R = 0.62 * pitch
+    fwd = (C * Ct).sum(1)
+    ct = cKDTree(C)
+    m = max(24, int(np.ceil(2 * np.pi * R / WIRE["step"])))
+    th = np.linspace(0, 2 * np.pi, m, endpoint=False)
+    lines = []
+    for k in range(len(C)):
+        Q = C[k] + R * (np.cos(th)[:, None] * Ct[k] + np.sin(th)[:, None] * Cb[k])
+        nb = [o for o in ct.query_ball_point(C[k], 2 * R) if o != k and fwd[o] > fwd[k]]
+        vis = np.ones(m, bool)
+        for o in nb:
+            vis &= np.linalg.norm(Q - C[o], axis=1) >= R
+        # project onto the surface: nearest vertex, then its tangent plane
+        _, j = tree.query(Q, workers=-1)
+        Qp = Q - ((Q - V[j]) * Vn[j]).sum(1, keepdims=True) * Vn[j]
+        vis &= mask[j]
+        if keep is not None:
+            vis &= np.asarray(keep(Qp), bool)
+        if not vis.any():
+            continue
+        if vis.all():
+            runs = [np.r_[np.arange(m), 0]]
+        else:  # runs of visible samples, wrapping around the circle
+            start = int(np.nonzero(~vis)[0][0])
+            order = np.roll(np.arange(m), -start)
+            v = vis[order]
+            cuts = np.split(order, np.nonzero(np.diff(v.astype(int)))[0] + 1)
+            runs = [c for c in cuts if vis[c[0]]]
+        for rr in runs:
+            if len(rr) >= 4:
+                lines.append((Qp[rr], Vn[j[rr]]))
+    # the field inside each scale dishes slightly toward its centre (where the designer seats a stone)
+    d, _ = ct.query(V[idx], workers=-1)
+    dish = np.zeros(len(V))
+    dish[idx] = np.clip(1 - (d / R) ** 2, 0, 1)
+    return lines, C, dish
+
+
+def wires_manifold(lines, r: float = WIRE["radius"]):
+    """All wires as one manifold3d solid (each tube a closed manifold, unioned in one batch)."""
+    import manifold3d as m3d
+    parts = []
+    for pts, nrm in lines:
+        t = tube(pts, nrm, r)
+        if t is None:
+            continue
+        mm = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(t.vertices, np.float32),
+                                   tri_verts=np.asarray(t.faces, np.uint32)))
+        if mm.status().name == "NoError" and not mm.is_empty():
+            parts.append(mm)
+    if not parts:
+        return None
+    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+
+
 def synthesize_relief(V, F_tri, Vn, zones: list[dict], A=None, seed: int = 0, inside=None):
     """Per-vertex displacement along Vn for the given zones. Each zone: {kind, mask (bool per vertex), pitch
     (scalar or per vertex), depth, along (n, 3) for strands/feathers, fade (0..1 per vertex)}. The relief is
@@ -955,7 +1067,9 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         Sy = _engine("symmetry")
         name, plane = Sy.detect(ref, ring=ring)[0]
         rep["mirror_plane"] = {"name": name, "match": round(float(plane.match), 3)}
-    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane)
+    zones = relief if isinstance(relief, (list, tuple)) else []
+    close = [(z["where"], z.get("close", ZONE_CLOSE_MM)) for z in zones]
+    clean, cinfo = clean_volume(ref, pitch=pitch, plane=plane, close=close)
     inside = cinfo.pop("inside")
     stage("clean_volume", **cinfo)
     P, N = _sample(ref, 0.03, seed)
@@ -971,7 +1085,6 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     poly = fit_cage(poly, P, N, levels=2, iters=3, ref_tree=tree, log=log)
     stage("fit_form", **log[-1])
 
-    zones = relief if isinstance(relief, (list, tuple)) else []
     if relief == "auto":  # read, never applied: where relief goes is design intent (the plan's zones)
         base = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, fair=ANALYSIS_FAIR)
         an, _ = subdivide(base, 2)
@@ -990,7 +1103,7 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
             zmask |= np.asarray(z["where"](an.V), bool)
         soft = diffuse(mesh_adjacency(aT, len(an.V)), zmask.astype(float), 0.4, cage_mm / 4)
         relief_mask_cage = soft[: len(poly.V)] > 0.2           # the first vertices of a subdivision are the cage's
-        fair_w = 1.0 + 40.0 * np.clip(soft[: len(poly.V)] * 2, 0, 1)
+        fair_w = 1.0 + ZONE_FAIR * np.clip(soft[: len(poly.V)] * 2, 0, 1)
         log = []
         poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w)
         stage("fit_base", **log[-1])
@@ -1008,6 +1121,8 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         A = mesh_adjacency(T, len(V))
         flow_dirs = _flow_on(V, cv, flow[0])
         zl, zones_out = [], []
+        wire_lines: list = []
+        dish_disp = np.zeros(len(V))
         for z in zones:
             kind = z["kind"]
             rule = RELIEF["strands" if kind == "hair" else kind]
@@ -1023,14 +1138,31 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
             along /= np.linalg.norm(along, axis=1, keepdims=True) + 1e-12
             if not callable(d):
                 along = _align_signs(A, along, m)
+            if kind == "plain":  # a smooth polished base, nothing added
+                continue
+            if kind == "scales":  # rims as swept wire + a shallow dish per scale
+                ln, cen, dish = scale_rims(V, Vn, m, pz, along, seed, keep=lambda Q, f=fade: f[
+                    cKDTree(V).query(Q, workers=-1)[1]] > 0.5)
+                wire_lines += ln
+                dish_disp -= WIRE["dish"] * dish * fade
+                zones_out.append({"kind": kind, "pitch_mm": round(pz, 3), "scales": len(cen), "rim_arcs": len(ln),
+                                  "wire_d_mm": 2 * WIRE["radius"]})
+                continue
             zl.append({"kind": "strands" if kind == "hair" else kind, "mask": m, "pitch": pz, "depth": depth,
                        "along": along, "fade": fade})
             zones_out.append({"kind": kind, "pitch_mm": round(pz, 3), "depth_mm": round(depth, 3),
                               "area_mm2": round(float(m.mean() * fin.to_trimesh().area), 1)})
-        disp = synthesize_relief(V, T, Vn, zl, seed=seed, inside=inside)
+        disp = synthesize_relief(V, T, Vn, zl, seed=seed, inside=inside) + dish_disp
         V = V + Vn * disp[:, None]
         stage("relief", zones=zones_out)
     out = trimesh.Trimesh(V, T, process=False)
+    if zones and wire_lines:
+        import manifold3d as m3d
+        wm = wires_manifold(wire_lines)
+        base = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(V, np.float32), tri_verts=np.asarray(T, np.uint32)))
+        u = (base + wm).to_mesh()
+        out = trimesh.Trimesh(np.asarray(u.vert_properties)[:, :3], np.asarray(u.tri_verts), process=False)
+        stage("wires", arcs=len(wire_lines), faces=len(out.faces))
     if plane is not None:
         Sy = _engine("symmetry")
         out = Sy.mirror_half(out, plane)

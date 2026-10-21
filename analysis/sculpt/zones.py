@@ -17,6 +17,13 @@ def shank_flanks(a0, a1, r_min):
     return where
 
 
+def bore(r_max):
+    """The finger side: a plain polished bore."""
+    def where(P):
+        return np.hypot(P[:, 0], P[:, 2]) <= r_max
+    return where
+
+
 def toward_head(P):
     """Along the shank, toward the head (the scale on top is the one nearer the head: rims face the tail tip)."""
     r = np.hypot(P[:, 0], P[:, 2]) + 1e-9
@@ -26,8 +33,8 @@ def toward_head(P):
 
 ZONES = {
     # the designer mermaid (goddess of the sea): imbricated tail scales Ø ≈ 1.5 down both shank flanks, plain bottom
-    "mermaid": [{"kind": "scales", "where": shank_flanks(55, 150, 9.3), "pitch": 1.5, "depth": 0.15,
-                 "direction": toward_head}],
+    "mermaid": [{"kind": "scales", "where": shank_flanks(55, 150, 9.3), "pitch": 1.5, "direction": toward_head},
+                {"kind": "plain", "where": bore(9.3)}],
     # panther and tiger: polished form (the designer panther is plain polished metal; CB05's stripes are enamel)
     "panther": [],
     "CB05": [],
