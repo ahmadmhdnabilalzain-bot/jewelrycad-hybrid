@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 16:10 UTC)
+## Status (2026-10-21, 18:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -265,6 +265,10 @@ live here. Nothing important exists only on someone's laptop.
   finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PRs #268 and
   #270, #135, #142).
   Merged this hour:
+  - **CI moved from Ubicloud to Namespace + a cost guard** (#272, ledger #56): Ubicloud suspended the account, so every
+    workflow now runs on `namespace-profile-jc-2/4/8/16`. The smallest runner that works is used; a full launch-gate run
+    at most once per 20 h; gate jobs time out at 150 min; render/export run only via request files; never 32 vCPU.
+    `self-checks` and `web` are green on jc-4, and the mechanical coordinator runs again.
   - **Bypass / toi-et-moi rings with jaw heads rebuilt as clean CAD** (#258, #245): escalation region `bypass`
     builds the ring from primitives at the exact ID (court wire at the karat floor, jaw heads with a girdle
     groove, a light hole, the culet 0.45 over the bore), instead of Tripo's melted jaws and broken shank. N4's
@@ -291,7 +295,7 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): pavé finish on small melee (#260), launch-gate designs without a cached Tripo mesh (#239),
+  Backlog (unclaimed): CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239),
   plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
@@ -303,7 +307,7 @@ live here. Nothing important exists only on someone's laptop.
 | What | Where |
 |---|---|
 | Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
-| Workflows (always on Ubicloud runners) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
+| Workflows (on Namespace runners since #272; Ubicloud before) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
 | Complex benchmark: 20 photos at mermaid level or harder + manifest, Tripo GLBs, evaluation | release **`bench-complex-v1`** (internal evaluation only; do not redistribute the photos) |
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
@@ -333,6 +337,7 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
 | 2026-10-20 | **AI during development runs on Claude sessions (founder's Max plan), not the API.** Their judgments and readings are recorded as data and replayed by the engine (`RecordedVisionProvider`). The Anthropic API (`AnthropicVisionProvider`) is switched on only at launch (Phase 5) |
 | 2026-10-20 | **Tripo input is preprocessed** (`engine/preprocess.py`: floor/background cut, crop, square, transparent) and sent with `enable_image_autofix`. The floor sheets disappeared; mean ring chamfer 0.60 → 0.39 mm; judge 4/4 rings MATCH (`analysis/PHASE0B_RESULTS.md`) |
+| 2026-10-21 | **CI runs on Namespace, not Ubicloud** (ledger #56, #272), with a cost guard: the smallest runner that works, a full launch gate at most once per 20 h, render/export only via request files |
 
 ## Ground rules for contributors
 
