@@ -139,7 +139,7 @@ def install_fakes():
         CALLS.append(('symmetry', spec_symmetry))
         return mesh, {'plane': 'x', 'match': 1.0, 'spec_symmetry': spec_symmetry, 'applied': False}
 
-    def analyse(tris, kind=None, scale=None, **_):
+    def analyse(tris, kind=None, scale=None, solid=None, **_):
         CALLS.append(('castability', kind, len(tris)))
         return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
 

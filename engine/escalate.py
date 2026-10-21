@@ -29,7 +29,7 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('surface_pave', 'lattice', 'shank', 'findings')
+REGIONS = ('channel_band', 'surface_pave', 'lattice', 'shank', 'findings')
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 # a pavé field of this many stones with no field size covers the whole figure (Serpenti scales, a pavé panther, a
 # dome), not a patch at the head top: every outward tile is paved (cover_regions)
@@ -48,10 +48,11 @@ COVER_MM2_PER_D2 = 2.4         # outward area a covering field's stone takes, pe
 #                                 1.4 mm on its 638 mm² of open-back tiles (2.13 d², rims and grooves included), + 12 % margin
 # an AI figure's scale tiles are hollow sheets with thin grooves between them: the open back and seats at the default
 # D/2 + 0.35 from a tile edge left 0.09–0.11 mm webs on CB02 (floor 0.18); solid kept behind the skin and stones
-# D/2 + 0.6 from the edge give castability WARN with #232's castfix (79 stones, PAVE_SEAT_FLOOR met)
+# D/2 + 0.6 from the edge leave the grooves whole
 COVER_EDGE_MARGIN_MM = 0.6
-COVER_SIZING_ARC_DEG = 60.0     # the bottom sizing segment stays plain solid metal (CONVENTIONS §2, lighten's arc):
-#                                 pavé through-holes there broke CB02's solid shank (0.39 mm against the 0.79 floor)
+COVER_SIZING_ARC_DEG = 100.0    # the bottom of the shank stays plain solid metal (lighten's sculpt arc): through-holes
+#                                 there broke CB02's solid shank (0.39 mm, floor 0.79), and at 60° the lower flanks
+#                                 still kept 0.09-0.11 mm webs; at 100° none, castability WARN with #232's castfix
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
 ETA_PER_BLOCK_MIN = 120
@@ -304,7 +305,13 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
         if r == 'shank':
             continue
         try:
-            if r == 'surface_pave':
+            if r == 'channel_band':  # the whole ring: a centre-less channel eternity rebuilt clean (#244)
+                import channel_band as CB
+                try:
+                    mesh, st, rep = CB.rebuild(mesh, spec, rec, finger_id, karat, stone_type)
+                except CB.NotChannelBand as e:
+                    raise NoRegion(str(e)) from e
+            elif r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
@@ -321,9 +328,19 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
     return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip'}
 
 
+def _channel_band(spec) -> bool:
+    try:
+        import channel_band as CB
+    except ImportError:  # pragma: no cover
+        return False
+    return CB.plan(spec) is not None
+
+
 def region_targets(spec) -> list[str]:
     """The regions this design has, in ladder order (shank always: every ring has one)."""
     out = []
+    if spec is not None and _channel_band(spec):
+        out.append('channel_band')
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
     if spec is None or wants_lattice(spec):
