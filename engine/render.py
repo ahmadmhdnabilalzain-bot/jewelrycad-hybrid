@@ -76,9 +76,14 @@ METALS = {
                     "keep_hue": 42.0},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
+    # white gold sharpen + lift (#241): the plain polished D band of the rebuilt fivestone bar ring (a clean CAD
+    # band, nothing but smooth metal) missed the on-white sharpness floor on 7/8 final views (0.08-0.12 < 0.1287)
+    # and mirrored the dark studio as pure black in the crease behind the bar (clip_low 0.006 > 0.0058), so no
+    # hero view was catalogue and the alternate angles were never shot. The yellow family's metered sharpening and
+    # a shadow toe (`lift`) put hero, three-quarter, top and back three-quarter in catalogue (see `lift`)
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
                    "tint": (0.92, 0.92, 0.91), "roughness": 0.06, "exposure": -0.7, "light_size": 0.3,
-                   "light_power": 0.2, "world": {"white": 0.75}},
+                   "light_power": 0.2, "world": {"white": 0.75}, "sharpen": 0.6, "lift": (0.03, 0.08)},
     "platinum": {"label": "platinum 950", "color": (0.67, 0.64, 0.59), "tint": (0.86, 0.84, 0.80),
                  "roughness": 0.07, "exposure": -0.45, "light_size": 0.4, "light_power": 0.35,
                  "world": {"white": 0.6}},
@@ -1018,6 +1023,25 @@ def sharpen(rgba: np.ndarray, amount: float) -> np.ndarray:
     return out
 
 
+# Shadow toe for white metals (#241). A mirror-polished white band reflects the dark studio as pure black lines
+# (display luma < 0.02, the judge's clip_low) wherever it faces away from the softboxes; a product photographer
+# lifts those to a deep grey in development. `lift` = (floor, knee): display luma in [0, knee] is mapped linearly
+# onto [floor, knee] on the opaque piece only, hue kept; above the knee nothing changes. (0.03, 0.08) on the
+# fivestone band: clip_low 0.0064 -> 0, the reflection still reads as a dark line.
+def lift(rgba: np.ndarray, toe: tuple | None) -> np.ndarray:
+    """Straight-alpha display RGBA with the piece's darkest tones raised onto [floor, knee]; None returns it."""
+    if not toe:
+        return rgba
+    floor, knee = toe
+    y = rgba[..., :3] @ LUMA
+    y2 = floor + y * (knee - floor) / knee
+    dark = (y < knee) & (rgba[..., 3] > 0.99)
+    rgb = np.where((y > 1e-6)[..., None], rgba[..., :3] * (y2 / np.maximum(y, 1e-6))[..., None], floor)
+    out = rgba.copy()
+    out[..., :3] = np.clip(np.where(dark[..., None], rgb, rgba[..., :3]), 0, 1)
+    return out
+
+
 def sharpen_meter(rgba: np.ndarray, amount_max: float, target: float = SHARPEN_TARGET) -> float:
     """`sharpen` amount in [0, amount_max] at which the view's sharpness on white reaches `target` (0 if it is
     already there)."""
@@ -1080,16 +1104,16 @@ def keep_hue(rgba: np.ndarray, hue: float | None, mask: np.ndarray | None = None
 
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
                 target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0,
-                hue: float | None = None, hue_mask: np.ndarray | None = None) -> float:
+                hue: float | None = None, hue_mask: np.ndarray | None = None, toe: tuple | None = None) -> float:
     """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
     `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`).
-    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening."""
+    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening. `toe`: the metal's `lift`."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
     e = (meter(lin, base, target) if metering else base) + offset
-    out = keep_hue(develop(lin, e), hue, hue_mask)
+    out = lift(keep_hue(develop(lin, e), hue, hue_mask), toe)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1206,7 +1230,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     turn = (meter(deepen(lin, mt["color"], t, exposure=e0), base, target), t, e0)
                 depth = (mt["color"], turn[1], None, turn[2]) if turn[1] else None
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
-                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"))
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), toe=mt.get("lift"))
             else:
                 mm = None
                 if mt.get("deepen_sat"):
@@ -1217,7 +1241,8 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     depth = (mt["color"], t, mm, e0) if t else None
                     depths[c["name"]] = t
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
-                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), hue_mask=mm)
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), hue_mask=mm,
+                                toe=mt.get("lift"))
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
