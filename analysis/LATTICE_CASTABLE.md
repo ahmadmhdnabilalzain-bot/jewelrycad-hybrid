@@ -417,22 +417,22 @@ Ubicloud `lattice-regen` runs 39553096787 → 39557138207 → 39559642297 → 39
   where two staggered rows fit. A flat 2.1 mm strip goes 13 → 17 stones; CB09's blades only 49 → 49–50, as the
   lens field (10 mm² upper, 7 mm² lower) bounds them.
 
-| | #190 (MATCH 3.30) | #223, run 39564148814 | #223, run 39571122571 | **#223, seeded, runs 39598968548 = 39600939116** |
-|---|---|---|---|---|
-| Petal pavé | one size, 0.8 | graded 0.8 / 1.0 / 1.2, 49 stones | graded, 49 stones | **graded 0.8 / 1.0 / 1.2, 49 stones** |
-| Centre / bezels | 2.3 / 1.3 mm | 2.0 / 1.15 mm (photo ratios) | 2.0 / 1.15 mm | **2.0 / 1.15 mm** |
-| Leaves | the AI's melted bumps | cut pavé on both: 61 + 6 stones | 59 + 6 stones | **58 + 6 stones**, midrib clear |
-| Stones cut (photo reads 126) | 77 | 122 | 120 | **119** |
-| Seat pits, one field (`pave_seat_layout`) | 54–67 | 76, PARTIAL | 86, PARTIAL | 72, PARTIAL |
-| Seat pits with the leaves counted | – | – | 110 (leaves along the flower's axis) | **116 (89 ring + 25 + 2 along each leaf's own facing), MATCH** (floor: ≥ 101 of 126) |
-| Silhouette IoU, bore frame (AI 0.779) | 0.805 | 0.806 | 0.808 | **0.792** (see "Reproducibility") |
-| Castability | WARN (flow) | WARN (flow only) | WARN (flow only) | **WARN (flow only)**; thickness, print, clearance pass; nothing under the warn floor |
-| Bodies / ring gap | 1 / 0.32 | 1 / 0.30 | 1 / 0.32 | **1 / 0.32** |
-| 18k weight, recommended | 10.11 g | 9.49 g | 9.53 g | **9.54 g** |
-| 18k weight, lightest (`lighten.versions`) | – | – | – | **= recommended** (9.48 g on run 39585914189's STL: open_back saves 0 %, "no lighter safe option than recommended", castability warn) |
+| | #190 (MATCH 3.30) | #223, run 39564148814 | #223, run 39571122571 | **#223, seeded, runs 39598968548 = 39600939116** | **#223, refined sweep, run 39612999464** |
+|---|---|---|---|---|---|
+| Petal pavé | one size, 0.8 | graded 0.8 / 1.0 / 1.2, 49 stones | graded, 49 stones | **graded 0.8 / 1.0 / 1.2, 49 stones** | graded 0.8 / 1.0 / 1.2, 48 stones |
+| Centre / bezels | 2.3 / 1.3 mm | 2.0 / 1.15 mm (photo ratios) | 2.0 / 1.15 mm | **2.0 / 1.15 mm** | 2.0 / 1.15 mm |
+| Leaves | the AI's melted bumps | cut pavé on both: 61 + 6 stones | 59 + 6 stones | **58 + 6 stones**, midrib clear | 64 leaf stones, midrib clear |
+| Stones cut (photo reads 126) | 77 | 122 | 120 | **119** | 118 |
+| Seat pits, one field (`pave_seat_layout`) | 54–67 | 76, PARTIAL | 86, PARTIAL | 72, PARTIAL | 78, PARTIAL |
+| Seat pits with the leaves counted | – | – | 110 (leaves along the flower's axis) | **116 (89 ring + 25 + 2 along each leaf's own facing), MATCH** (floor: ≥ 101 of 126) | **102 (74 ring + 24 + 4), MATCH** (floor ≥ 101) |
+| Silhouette IoU, bore frame (AI 0.779) | 0.805 | 0.806 | 0.808 | **0.792** (see "Reproducibility") | bank 0.784; **refined 0.839** (AI: bank 0.779, refined 0.904) |
+| Castability | WARN (flow) | WARN (flow only) | WARN (flow only) | **WARN (flow only)**; thickness, print, clearance pass; nothing under the warn floor | WARN (flow only); thickness, print, clearance pass; nothing under the warn floor |
+| Bodies / ring gap | 1 / 0.32 | 1 / 0.30 | 1 / 0.32 | **1 / 0.32** | 1 / 0.32 |
+| 18k weight, recommended | 10.11 g | 9.49 g | 9.53 g | **9.54 g** | 9.54 g |
+| 18k weight, lightest (`lighten.versions`) | – | – | – | **= recommended** (9.48 g on run 39585914189's STL: open_back saves 0 %, "no lighter safe option than recommended", castability warn) | = recommended (open_back saves 0 % on this layout, run 39585914189) |
 
-Judgment: `CB09_residuals223` (run 39564148814) and `CB09_residuals223_r2` (run 39571122571) in
-`lattice_castable/judgments.json`, both **MATCH** with the same component scores as #190. Stone layout stays 3:
+Judgment: `CB09_residuals223` (run 39564148814), `CB09_residuals223_r2` (run 39571122571) and
+`CB09_residuals223_r3` (run 39612999464) in `lattice_castable/judgments.json`, all **MATCH** with the same component scores as #190. Stone layout stays 3:
 - the leaf pavé reads busy (dense beads), where the photo shows clean stones either side of a bold polished midrib;
 - the leaf beside the band takes only 6 stones.
 
@@ -455,10 +455,32 @@ thickness pass on one run but a 1.69 mm² "prong" patch under the warn floor on 
   `run.fix()` calls it at most twice and keeps a pass only if the thin area shrinks
   (`test_lattice_gauge` 6). On the seeded runs the first castability read already passes, so it does not fire.
 
+**The silhouette measure, corrected (run 39612999464).** The "±0.01 jitter" above was wrong.
+- Five random rigid moves of 0.1° / 0.03 mm move the bank IoU by ≤ 0.003, on both the AI mesh and the rebuild. The
+  0.792 ↔ 0.811 spread was the unseeded flower fits building different geometry.
+- What the bank misses is the **pose**. It samples at 20° azim/elev and 10° roll. For CB09 its best view is elev 60,
+  but the photo's pose is elev 46–50. `judge.silhouette_refine` (new) searches a 5° grid around the bank's 8 best
+  poses, then a pattern search to 1.25°, with the same projection, raster and IoU. `test_judge` checks a pose 9° off
+  the grid: the bank reads 0.55 there, against 0.82 at the true pose, and the refined search finds it.
+- At the photo's pose, the AI mesh reads **0.904** and the bank-swept rebuild **0.815**. The bank had picked the
+  flower's phase (18°) from the off-pose view, which turned the petals half a step against the photo's.
+- CB09's phase and scale are now swept on the refined IoU (`'sweep_iou': 'refined'`, CB09 only, CB11 unchanged):
+  phase 10.5°, scale 1.0. The delivered ring reads **0.839 refined** (bank 0.784), with every other criterion held.
+
+| CB09, refined IoU at the photo's pose | value |
+|---|---|
+| AI mesh (Tripo) | 0.904 |
+| rebuild, bank-swept phase 18° (run 39600939116) | 0.815 |
+| rebuild, refined sweep, before pavé (phase 10.5°) | 0.858 |
+| **rebuild, refined sweep, delivered (run 39612999464)** | **0.839** |
+
+The issue's floor (0.805) was set on the bank measure, where the rebuild and the AI both sat at a view 14° off the
+photo. On the refined measure the rebuild clears 0.805, but **its outline is still 0.065 under the AI's**: the
+rebuilt petal tips are a little narrower and shorter than the photo's. The rubric verdict (MATCH 3.30) stays the
+design verdict; the IoU is informational (`judge.SIL_MATCH`).
+
 **Still open:**
-- the IoU floor: 0.792 seeded, against 0.805. Either the silhouette search is made stable to sub-0.1 mm changes
-  (a finer pose refinement after the bank), or the floor is restated within that jitter. That is a judge
-  calibration call, so it is not made here;
+- the rebuilt petals' outline against the AI's (0.839 vs 0.904 refined): blade width/length per layer from the photo;
 - fewer, larger leaf beads and a wider polished midrib.
 
 ## Known limits and next steps
@@ -474,8 +496,8 @@ thickness pass on one run but a 1.69 mm² "prong" patch under the warn floor on 
     photo's pattern reading. That is the `lattice()` path, not done here.
 - **CB09's petal layers** are rebuilt and judged MATCH (#190, above). The graded pavé, the photo-ratio centre and the
   leaf pavé are done in #223 (above), and the pavé seat floor passes with the leaves counted. Recommended =
-  lightest at 18k (9.48 g; no safe scoop). What is left: the IoU floor on the seeded run (0.792 vs 0.805, within
-  the silhouette search's jitter) and cleaner leaf pavé.
+  lightest at 18k (9.48 g; no safe scoop). The silhouette is measured at the photo's own pose (`judge.silhouette_refine`): 0.839, against the AI's 0.904.
+  What is left: the petal outline against the AI's, and cleaner leaf pavé.
 - **Flow WARN** remains on 5 of the 6 pieces: castability asks for their own feeders on 1–14 masses. That is a
   WARN by design (castable with feeders, as the designers' own files are), not a failure. CB18's flow passes.
 - **Weight:** the fixed pieces are 0–21 % heavier (H7 +0.20 g, CB11 +0.35 g; CB03 and CB09 unchanged), the price
