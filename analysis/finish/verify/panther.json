@@ -30,22 +30,22 @@
     "sigma_r": 0.25,
     "sigma_s_mm": 0.0509,
     "max_move_mm": 0.08,
-    "mean_move_mm": 0.00564
+    "mean_move_mm": 0.00538
    },
    "sharpen": {
-    "edge_faces": 159148,
-    "edge_frac": 0.0796,
+    "edge_faces": 151017,
+    "edge_frac": 0.0755,
     "radius_mm": 0.2,
     "passes": 2,
-    "max_move_mm": 0.0957,
-    "mean_move_mm": 0.00313
+    "max_move_mm": 0.0504,
+    "mean_move_mm": 0.0024
    },
    "unsharp": {
-    "feature_faces": 653321,
+    "feature_faces": 944359,
     "scale_mm": 0.15,
     "amount": 1.5,
     "passes": 2,
-    "max_move_mm": 0.087
+    "max_move_mm": 0.0697
    },
    "regularise": {
     "beads": {
@@ -59,46 +59,32 @@
      }
     },
     "scales": {
-     "applied": true,
-     "elements": 19,
-     "in_rows": 10,
-     "rows": 1,
-     "diameter_mm": 1.7503,
-     "height_mm": 18.2217,
-     "pitch_mm": 1.1047,
+     "applied": false,
+     "elements": 20,
+     "in_rows": 11,
      "before": {
-      "n": 10,
-      "clusters": 1,
-      "diameter_mm": 1.0676,
-      "cv_size": 0.1358,
-      "pitch_mm": 1.1047,
-      "cv_spacing": 0.2534
-     },
-     "target": {
-      "n": 10,
-      "clusters": 1,
-      "diameter_mm": 1.7503,
-      "cv_size": 0.0,
-      "pitch_mm": 1.1192,
-      "cv_spacing": 0.252
-     },
-     "vertices_moved": 34832,
-     "max_move_mm": 0.3
+      "n": 11,
+      "clusters": 2,
+      "diameter_mm": 1.0302,
+      "cv_size": 0.1354,
+      "cv_spacing": null,
+      "rows": 0
+     }
     }
    },
    "symmetry": {
     "plane": "x",
     "normal": [
-     0.99604,
+     0.99588,
      0.0,
-     -0.08895
+     -0.09066
     ],
     "offset": 0.0,
-    "score": 0.3943,
-    "rms_mm": 0.5742,
-    "tol_mm": 0.272,
-    "match": 0.9254,
-    "coarse_mm": 1.0878,
+    "score": 0.4073,
+    "rms_mm": 0.5765,
+    "tol_mm": 0.2721,
+    "match": 0.9227,
+    "coarse_mm": 1.0886,
     "spec_symmetry": "none",
     "applied": false
    }
@@ -110,11 +96,14 @@
   "protected_faces": 0,
   "before": {
    "noise": {
-    "noise_um": 3.171,
-    "noise_p90_um": 6.029,
-    "plain_frac": 0.3414,
-    "spacing_mm": 0.0462,
-    "radius_mm": 0.3
+    "noise_um": 1.578,
+    "noise_p90_um": 3.385,
+    "plain_frac": 0.3375,
+    "spacing_mm": 0.0241,
+    "radius_mm": 0.12,
+    "plain_r_mm": 0.3,
+    "noise_coarse_um": 3.18,
+    "noise_coarse_p90_um": 6.05
    },
    "edges": {
     "edge_radius_mm": 0.1547,
@@ -133,11 +122,11 @@
      "clusters": 2,
      "diameter_mm": 1.0907,
      "cv_size": 0.1277,
-     "pitch_mm": 1.1056,
-     "cv_spacing": 0.223
+     "cv_spacing": null,
+     "rows": 0
     },
     "cv_size": 0.1277,
-    "cv_spacing": 0.223
+    "cv_spacing": null
    },
    "symmetric": false,
    "symmetry": {
@@ -153,19 +142,51 @@
     "offset": 0.0
    }
   },
-  "volume_offset_mm": -0.00283,
-  "volume_change": 0.00044,
+  "wall_mm": {
+   "thin_vertices_frac": 0.0164,
+   "p1": 0.5078
+  },
+  "castability_input": {
+   "verdict": "warn",
+   "p1": 0.393,
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   }
+  },
+  "ladder": [
+   {
+    "up_to": "crisp detail",
+    "problems": [],
+    "volume_change": 0.0,
+    "castability": {
+     "verdict": "warn",
+     "p1": 0.412,
+     "checks": {
+      "thickness": "pass",
+      "flow": "warn",
+      "print": "pass",
+      "clearance": "pass",
+      "weight": "pass"
+     }
+    }
+   }
+  ],
+  "volume_offset_mm": -0.0,
+  "kept_up_to": "crisp detail",
+  "dropped": [],
+  "volume_change": 0.0,
   "watertight": true,
   "castability": {
    "before": "warn",
-   "after": "fail",
-   "not_worse": false,
-   "why": [
-    "verdict warn \u2192 fail",
-    "thickness pass \u2192 fail",
-    "print pass \u2192 fail",
-    "thinnest wall p1 0.393 \u2192 0.023 mm"
-   ],
+   "after": "warn",
+   "not_worse": true,
+   "why": [],
+   "p1_before": 0.393,
+   "p1_after": 0.412,
    "checks_before": {
     "thickness": "pass",
     "flow": "warn",
@@ -174,51 +195,60 @@
     "weight": "pass"
    },
    "checks_after": {
-    "thickness": "fail",
+    "thickness": "pass",
     "flow": "warn",
-    "print": "fail",
+    "print": "pass",
     "clearance": "pass",
     "weight": "pass"
    }
   },
   "after": {
    "noise": {
-    "noise_um": 0.966,
-    "noise_p90_um": 2.377,
-    "plain_frac": 0.5573,
-    "spacing_mm": 0.0462,
-    "radius_mm": 0.3
+    "noise_um": 0.329,
+    "noise_p90_um": 0.806,
+    "plain_frac": 0.5489,
+    "spacing_mm": 0.0239,
+    "radius_mm": 0.12,
+    "plain_r_mm": 0.3,
+    "noise_coarse_um": 1.101,
+    "noise_coarse_p90_um": 2.519
    },
    "edges": {
-    "edge_radius_mm": 0.0719,
-    "edge_radius_p25_mm": 0.0402,
-    "feature_frac": 0.2852,
+    "edge_radius_mm": 0.1112,
+    "edge_radius_p25_mm": 0.078,
+    "feature_frac": 0.2479,
     "spacing_mm": 0.03
    },
    "repeated": {
     "beads": {
-     "n": 0,
-     "cv_size": null,
-     "cv_spacing": null
+     "n": 11,
+     "clusters": 1,
+     "diameter_mm": 1.0181,
+     "cv_size": 0.0387,
+     "cv_spacing": null,
+     "rows": 0
     },
     "scales": {
-     "n": 0,
-     "cv_size": null,
-     "cv_spacing": null
+     "n": 9,
+     "clusters": 2,
+     "diameter_mm": 1.0243,
+     "cv_size": 0.1426,
+     "cv_spacing": null,
+     "rows": 0
     },
-    "cv_size": null,
+    "cv_size": 0.0387,
     "cv_spacing": null
    },
    "symmetric": false,
    "symmetry": {
     "plane": "x",
-    "symmetry_rms_mm": 0.5742,
-    "score": 0.3943,
-    "match": 0.9254,
+    "symmetry_rms_mm": 0.5765,
+    "score": 0.4073,
+    "match": 0.9227,
     "normal": [
-     0.996,
+     0.9959,
      0.0,
-     -0.0889
+     -0.0907
     ],
     "offset": 0.0
    }
@@ -228,36 +258,36 @@
    "edge_radius_mm": "pass",
    "symmetry_rms_mm": "n/a",
    "cv_size": "pass",
-   "cv_spacing": "fail",
-   "house_level": false
+   "cv_spacing": "n/a",
+   "house_level": true
   },
   "grade_after": {
    "noise_um": "pass",
    "edge_radius_mm": "pass",
    "symmetry_rms_mm": "n/a",
-   "cv_size": "n/a",
+   "cv_size": "pass",
    "cv_spacing": "n/a",
    "house_level": true
   },
   "faces_out": 1999928,
-  "seconds": 491.1,
-  "applied": false,
-  "why": "verdict warn \u2192 fail; thickness pass \u2192 fail; print pass \u2192 fail; thinnest wall p1 0.393 \u2192 0.023 mm"
+  "seconds": 670.3,
+  "applied": true,
+  "verdict": "pass"
  },
  "judge": {
   "geometry_finished_vs_input": {
    "verdict": "match",
-   "score": 1.0,
+   "score": 0.9821,
    "scores": {
-    "silhouette": 1.0,
-    "d2": 1.0,
-    "proportions": 1.0,
-    "symmetry": 1.0,
+    "silhouette": 0.9668,
+    "d2": 0.994,
+    "proportions": 0.9927,
+    "symmetry": 0.9302,
     "openwork": 1.0
    }
   },
   "silhouette_iou_before": 0.5797,
-  "silhouette_iou_after": 0.5797
+  "silhouette_iou_after": 0.5794
  },
  "renders": {
   "before": [
@@ -315,5 +345,5 @@
   "panther_low_hero.jpg",
   "panther_low_hero_zoom.jpg"
  ],
- "seconds": 901.8
+ "seconds": 1231.0
 }
