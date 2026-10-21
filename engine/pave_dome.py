@@ -320,12 +320,11 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
     on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
     each upright side wall to a rim above the liner (a1 is paved all over). Every through-hole opens into the
     tile's cavity. Returns the seat frames (on the metal surface) and the bead frames."""
-    import karat as K
     S = _seats()
     d, R, skin = p.stone_d, p.R, rep["skin"]
     lean, scale = p.lean, R + p.height  # build's shear: x (mm at the crown radius) += lean · z
     rim = 0.25
-    need = K.pave_rules(_k(rep.get("karat", "18k")), d)["beads_per_stone"] or 3  # 4 in 22k
+    need = _beads_needed(rep.get("karat", "18k"), d)  # 4 in 22k
     bd_d = bead_d_for(d, rep.get("karat", "18k"))
     stones, beads = [], []
 
@@ -491,16 +490,29 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     bead_h = S.pave_bead_height(d)  # a1's low beads (#260), not the flat-pavé 0.75 pin
     bead = S._cached("bead", bd, bead_h, tess=S.MELEE_TESS)
     seat_frames, bead_frames = pave_layout(p, rep, sides)
-    seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
-    cuts = [S.place(cutter, f) for f in seats]
-    pins = [S.place(bead, S.offset_frame(f, dz=-seat_drop)) for f in bead_frames]
-    out = metal
-    if cuts:
-        out = out - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
-    if pins:
-        out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
-    # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
-    out = out.simplify(L.RULES["simplify_mm"])
+    for _ in range(4):
+        seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
+        cuts = [S.place(cutter, f) for f in seats]
+        pins = [S.place(bead, S.offset_frame(f, dz=-seat_drop)) for f in bead_frames]
+        out = metal
+        if cuts:
+            out = out - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+        if pins:
+            out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
+        # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
+        out = out.simplify(L.RULES["simplify_mm"])
+        # a pin that just touches a seat or a wall leaves two distinct vertices < 1e-7 apart, which the float32 STL
+        # fuses into a non-manifold edge (#260): drop the pins there, and any stone they leave short, and redo
+        pinch = _float32_pinches(out)
+        if not len(pinch) or not bead_frames:
+            break
+        bc = np.array([f[:3, 3] for f in bead_frames])
+        near = np.linalg.norm(bc[:, None] - pinch[None], axis=2).min(1) < bd / 2 + seat_drop + 0.1
+        bead_frames = [f for f, k in zip(bead_frames, near) if not k]
+        need = _beads_needed(karat, d)
+        held = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
+                if bead_frames else [0] * len(seat_frames))
+        seat_frames = [f for f, n in zip(seat_frames, held) if n >= need]
     per = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
            if seat_frames and bead_frames else [])
     prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "bead_d": round(bd, 3),
@@ -508,6 +520,19 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
             "beads_per_stone_min": min(per) if per else 0, "stone_type": stone_type,
             "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
     return out, [(d, f) for f in seats], prep
+
+
+def _beads_needed(karat, d: float) -> int:
+    """Beads per stone for the karat (karat.pave_rules: 4 in 22k, else 3)."""
+    import karat as K
+    return K.pave_rules(_k(karat), d)["beads_per_stone"] or 3
+
+
+def _float32_pinches(m: m3d.Manifold) -> np.ndarray:
+    """Points where two distinct vertices of `m` fall on one float32 vertex (an STL would fuse them)."""
+    V = np.asarray(m.to_mesh().vert_properties)[:, :3]
+    _, inv, cnt = np.unique(V.astype(np.float32), axis=0, return_inverse=True, return_counts=True)
+    return V[np.isin(inv.reshape(-1), np.where(cnt > 1)[0])]
 
 
 def _seats():
