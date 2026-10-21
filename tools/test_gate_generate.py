@@ -1,7 +1,7 @@
 """Self-check for tools/gate_generate.py (offline, no credits, no network).
 
-- plan: exactly the benchmark designs without a gate source; holdouts first; `new` designs are blocked; every
-  ready design has a recorded reading the gate can load
+- plan: exactly the benchmark designs without a gate source; holdouts first; a `new` design is blocked until it
+  has a recorded bench reading (#181); every ready design has a recorded reading the gate can load
 - resolve_photos: holdout by name, training by sha256 (a renamed copy is found), bench by id only when its
   manifest status is ok; nothing named like a target is ever used
 - the spend caps: never more than MAX_PER_RUN, the run's budget or TOTAL_BUDGET over all runs; cache hits cost 0
@@ -27,8 +27,8 @@ assert {r['id'] for r in rows} == set(bench_ids) - have, 'plan must list exactly
 groups = [G.GROUP_ORDER.index(r['group']) for r in rows]
 assert groups == sorted(groups), 'holdouts first, then bench, training pairs, new'
 for r in rows:
-    if r['group'] == 'new':
-        assert r['blocked'], r
+    if r['group'] in ('bench-complex-v1', 'new'):
+        assert bool(r['blocked']) == (r['id'] not in G._readings(G.BENCH_READINGS)), r
     if not r['blocked']:
         assert r['reading'] in L.READINGS, r
         assert L.readings_for(r['id'], r['reading'])[r['id']]['spec'], r['id']
@@ -53,6 +53,8 @@ with tempfile.TemporaryDirectory() as td:
     (src / 'training' / 'a' / 'b' / 'renamed.png').write_bytes(b'training-photo')
     (src / 'bench' / 'CB98.jpg').write_bytes(b'bench-photo')
     (src / 'bench' / 'CB99.jpg').write_bytes(b'bench-photo-2')
+    (src / 'bench' / 'N10.png').write_bytes(b'new-photo')  # new public designs are fetched into the bench zip
+    (src / 'bench' / 'N11.png').write_bytes(b'new-photo-2')
     sha = G.sha256(src / 'training' / 'a' / 'b' / 'renamed.png')
     test_rows = [
         {'id': 'H9', 'group': 'blind-holdout-v1', 'photo': 'H9.png', 'sha256': None, 'reading': 'understanding',
@@ -66,14 +68,18 @@ with tempfile.TemporaryDirectory() as td:
         {'id': 'CB99', 'group': 'bench-complex-v1', 'photo': 'CB99.*', 'sha256': None, 'reading': 'bench',
          'blocked': None},
         {'id': 'N9', 'group': 'new', 'photo': None, 'sha256': None, 'reading': None, 'blocked': 'no photo'},
+        {'id': 'N10', 'group': 'new', 'photo': 'N10.*', 'sha256': None, 'reading': 'bench', 'blocked': None},
+        {'id': 'N11', 'group': 'new', 'photo': 'N11.*', 'sha256': None, 'reading': 'bench', 'blocked': None},
     ]
-    out = {r['id']: r for r in G.resolve_photos(test_rows, work, src, bench_ok={'CB98'})}
+    out = {r['id']: r for r in G.resolve_photos(test_rows, work, src, bench_ok={'CB98', 'N10'})}
     assert out['H9']['file'] == 'H9.png' and (work / 'photos' / 'H9.png').read_bytes() == b'holdout-photo'
     assert out['tp1']['file'] == 'tp1.png', 'training photos are found by their recorded sha256'
     assert out['tp2']['blocked'] and 'file' not in out['tp2']
     assert out['CB98']['file'] == 'CB98.jpg'
     assert out['CB99']['blocked'], 'a bench photo whose fetch status is not ok is never used'
     assert out['N9']['blocked'] and 'file' not in out['N9']
+    assert out['N10']['file'] == 'N10.png', 'a fetched new design resolves from the bench zip'
+    assert out['N11']['blocked'], 'a new design whose fetch status is not ok is never used'
     assert not any('target' in p.name for p in (work / 'photos').iterdir())
     assert json.loads((work / 'photos.json').read_text())
 
@@ -85,8 +91,8 @@ with tempfile.TemporaryDirectory() as td:
     (tripo / 'H9.task.json').write_text(json.dumps({'credits_consumed': 50}))
     (tripo / 'tp1.task.json').write_text(json.dumps({'cache_hit': 'abc', 'credits_consumed': 40}))
     ready_rows, todo, new = G.queue(work)
-    assert [r['id'] for r in ready_rows] == ['H9', 'tp1', 'CB98']
-    assert todo == ['tp1', 'CB98'] and new == ['CB98'], (todo, new)
+    assert [r['id'] for r in ready_rows] == ['H9', 'tp1', 'CB98', 'N10']
+    assert todo == ['tp1', 'CB98', 'N10'] and new == ['CB98', 'N10'], (todo, new)
     assert G.spent_so_far(tripo) == 50, 'a cache hit costs 0; a paid task its own credits_consumed'
     assert G.queue(work, only=['CB98'])[1] == ['CB98']
 

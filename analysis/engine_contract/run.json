@@ -1,0 +1,14 @@
+{
+ "rev": 1,
+ "note": "#132: one real run of analyze and build through engine/contract.py on Ubicloud, with the contract's five inputs (loopback app). rg154 is a launch-gate ring that delivered in gate run 5; its cached gate mesh is reused (0 Tripo credits).",
+ "runs": [
+  {"job_id": "dev-analyze-rg154", "stage": "analyze", "photo": "gate-meshes/rg154.input.png",
+   "params": {"attempt": 1, "piece_type": "auto", "karat": "18k", "spec_key": "rg154",
+              "size": {"kind": "ring", "system": "US", "value": "7", "inner_diameter_mm": 17.32, "us_size": 7}}},
+  {"job_id": "dev-build-rg154", "stage": "build", "photo": "gate-meshes/rg154.input.png", "glb": "gate-meshes/rg154.glb",
+   "params": {"attempt": 1, "piece_type": "ring", "karat": "18k", "weight_version": "recommended", "stone_type": "cz",
+              "variation": null, "change_requests": [], "spec_key": "rg154",
+              "judgments": "analysis/launch_gate/judgments.json", "judgment_key": "rg154", "max_tripo_calls": 0,
+              "size": {"kind": "ring", "system": "US", "value": "7", "inner_diameter_mm": 17.32, "us_size": 7}}}
+ ]
+}

@@ -1,0 +1,199 @@
+# Phase 5: the web app's engine (web/ENGINE_CONTRACT.md). The app dispatches one stage of a customer's job with
+# exactly the five contract inputs; engine/contract.py runs it and POSTs progress and ONE terminal callback.
+# job.yml stays as it is (operator stages and the Phase 3 blind test).
+#
+# dev: a push that changes analysis/engine_contract/run.json runs the stages it lists on that branch, against a
+#      loopback stand-in for the app (tools/contract_loopback.py serves the photo/GLB and records the callbacks),
+#      through the same CLI and env as a dispatch. Results → release engine-contract-dev. Bump "rev" to rerun.
+name: engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id: {type: string, required: true, description: the design job (UUID)}
+      stage: {type: string, required: true, description: analyze | variations | build}
+      photo_url: {type: string, required: true, description: signed https URL of the customer's photo}
+      params: {type: string, required: true, description: JSON (contract §1)}
+      callback_url: {type: string, required: true, description: where progress and results are POSTed}
+  push:
+    paths: [analysis/engine_contract/run.json]
+
+concurrency: job-${{ inputs.job_id || github.ref }}
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stage:
+    if: github.event_name == 'workflow_dispatch'
+    # build: the full guarded job (64 GB, like the launch gate); analyze/variations are light
+    runs-on: ${{ inputs.stage == 'build' && 'ubicloud-standard-16-ubuntu-2204' || 'ubicloud-standard-2-ubuntu-2204' }}
+    timeout-minutes: 300
+    env:
+      # passed via env, never interpolated into shell (script injection)
+      JOB_ID: ${{ inputs.job_id }}
+      STAGE: ${{ inputs.stage }}
+      PHOTO_URL: ${{ inputs.photo_url }}
+      PARAMS: ${{ inputs.params }}
+      CALLBACK_URL: ${{ inputs.callback_url }}
+      ENGINE_CALLBACK_SECRET: ${{ secrets.ENGINE_CALLBACK_SECRET }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Starting callback (before the install, so the app sees progress at once)
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          p = json.loads(os.environ['PARAMS'] or '{}')
+          body = {'job_id': os.environ['JOB_ID'], 'stage': os.environ['STAGE'], 'attempt': int(p.get('attempt') or 1),
+                  'status': 'running', 'progress': 0.01, 'step': 'Starting the design engine'}
+          req = urllib.request.Request(os.environ['CALLBACK_URL'], json.dumps(body).encode(), method='POST',
+                                       headers={'Content-Type': 'application/json',
+                                                'Authorization': 'Bearer ' + os.environ['ENGINE_CALLBACK_SECRET']})
+          try:
+              print(urllib.request.urlopen(req, timeout=30).status)
+          except Exception as e:  # progress only; the stage itself still runs
+              print('starting callback not delivered:', e)
+          PY
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Blender (bpy wheel, for the build renders)
+        if: inputs.stage == 'build'
+        run: bash render/setup.sh
+      - name: Run the stage
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TRIPO_API_KEY: ${{ secrets.TRIPO_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          ulimit -v 54000000  # a runaway step raises MemoryError inside its attempt, not the runner
+          uv run python engine/contract.py --work "jobs/stage"
+      - name: Failed callback (when the stage died before its terminal callback)
+        if: failure() || cancelled()
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request
+          log = pathlib.Path('jobs/stage/callbacks.json')
+          if log.exists() and (json.loads(log.read_text()).get('terminal') or {}).get('status'):
+              raise SystemExit('terminal callback already sent')
+          p = json.loads(os.environ['PARAMS'] or '{}')
+          body = {'job_id': os.environ['JOB_ID'], 'stage': os.environ['STAGE'], 'attempt': int(p.get('attempt') or 1),
+                  'status': 'failed',
+                  'message': 'Something went wrong on our side while working on your design. Please try again in a few minutes.'}
+          req = urllib.request.Request(os.environ['CALLBACK_URL'], json.dumps(body).encode(), method='POST',
+                                       headers={'Content-Type': 'application/json',
+                                                'Authorization': 'Bearer ' + os.environ['ENGINE_CALLBACK_SECRET']})
+          print(urllib.request.urlopen(req, timeout=30).status)
+          PY
+      - name: Keep the stage log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: engine-${{ inputs.stage }}
+          path: jobs/stage/callbacks.json
+          if-no-files-found: ignore
+
+  setup-dev:
+    if: github.event_name == 'push'
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 5
+    outputs:
+      runs: ${{ steps.cfg.outputs.runs }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: cfg
+        run: |
+          python3 - <<'PY'
+          import json, os
+          runs = json.load(open('analysis/engine_contract/run.json'))['runs']
+          for r in runs:
+              assert r['stage'] in ('analyze', 'variations', 'build'), r
+              assert r['job_id'].replace('-', '').isalnum(), r['job_id']
+              assert 'target' not in r['photo'].lower(), 'a holdout target is never used'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('runs=' + json.dumps(runs) + '\n')
+          PY
+
+  dev:
+    needs: setup-dev
+    runs-on: ${{ matrix.run.stage == 'build' && 'ubicloud-standard-16-ubuntu-2204' || 'ubicloud-standard-2-ubuntu-2204' }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.setup-dev.outputs.runs) }}
+    env:
+      RUN: ${{ toJSON(matrix.run) }}
+      JOB_ID: ${{ matrix.run.job_id }}
+      STAGE: ${{ matrix.run.stage }}
+      RESULTS: engine-contract-dev
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Loopback app (serves the photo, records the callbacks)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dev/in
+          SECRET=$(openssl rand -hex 16); echo "::add-mask::$SECRET"; echo "ENGINE_CALLBACK_SECRET=$SECRET" >> "$GITHUB_ENV"
+          python3 - <<'PY' > dev/assets.txt
+          import json, os
+          r = json.loads(os.environ['RUN'])
+          for k in ('photo', 'glb'):
+              if r.get(k):
+                  print(r[k])
+          PY
+          while read -r a; do gh release download "${a%%/*}" -p "${a#*/}" -D dev/in --clobber; done < dev/assets.txt
+          ENGINE_CALLBACK_SECRET=$SECRET nohup python3 tools/contract_loopback.py --dir dev/in --log dev/callbacks.jsonl --port 8765 > dev/loopback.log 2>&1 &
+          python3 - <<'PY'
+          import json, os
+          r = json.loads(os.environ['RUN'])
+          base = 'http://127.0.0.1:8765/'
+          params = dict(r['params'], stage=r['stage'])
+          if r.get('glb'):
+              params['glb_url'] = base + r['glb'].split('/', 1)[1]
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              f.write(f"PHOTO_URL={base + r['photo'].split('/', 1)[1]}\nCALLBACK_URL={base}callback\n")
+              f.write('PARAMS=' + json.dumps(params) + '\n')
+          PY
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Blender (bpy wheel, for the build renders)
+        if: matrix.run.stage == 'build'
+        run: bash render/setup.sh
+      - name: Run the stage (the dispatch's own CLI and env)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          ulimit -v 54000000
+          uv run python engine/contract.py --work dev/stage
+      - name: Upload the results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$RESULTS" >/dev/null 2>&1 || gh release create "$RESULTS" --prerelease --title "engine contract: dev runs" --notes "Generated by .github/workflows/engine.yml (dev job, loopback app)"
+          python3 - <<'PY'
+          import json, os, pathlib
+          d = pathlib.Path('dev')
+          cbs = [json.loads(l) for l in (d / 'callbacks.jsonl').read_text().splitlines()] if (d / 'callbacks.jsonl').exists() else []
+          stage = json.loads((d / 'stage' / 'callbacks.json').read_text()) if (d / 'stage' / 'callbacks.json').exists() else {}
+          files = sorted((p.name, p.stat().st_size) for p in (d / 'stage' / 'build' / 'delivery').rglob('*') if p.is_file()) \
+              if (d / 'stage' / 'build' / 'delivery').exists() else []
+          out = {'run': json.loads(os.environ['RUN']), 'run_id': os.environ.get('GITHUB_RUN_ID'),
+                 'received': cbs, 'engine': stage, 'delivery_files': files}
+          (d / f"{os.environ['JOB_ID']}.json").write_text(json.dumps(out, indent=1))
+          print(json.dumps({k: out[k] for k in ('received',)}, indent=1)[:4000])
+          PY
+          gh release upload "$RESULTS" "dev/${JOB_ID}.json" --clobber
+          if [ -d dev/stage/build ]; then (cd dev/stage && zip -qr "$GITHUB_WORKSPACE/dev/${JOB_ID}_build.zip" build -x 'build/attempts/*/work/*'); gh release upload "$RESULTS" "dev/${JOB_ID}_build.zip" --clobber; fi
