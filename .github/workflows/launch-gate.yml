@@ -40,7 +40,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: launch-gate-${{ github.ref }}-${{ inputs.parts || 'push' }}
+  group: launch-gate-${{ github.ref }}-${{ inputs.parts || github.sha }}  # a push run never waits on another push
   cancel-in-progress: false
 
 env:

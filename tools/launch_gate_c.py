@@ -162,6 +162,21 @@ def designer_stls(extracted: Path, dest: Path) -> dict:
     return found
 
 
+def extract_training(zip_path: Path, ex: Path) -> Path:
+    """training_originals.zip → ex/originals, its nested vendor zips → ex/extracted/<zip>, rars unpacked in place.
+    unzip exits 1-2 on this archive's non-UTF-8 member names (a warning: every file is extracted), so its exit code
+    is not trusted; an archive that yields no STL at all is the error."""
+    (ex / 'extracted').mkdir(parents=True, exist_ok=True)  # unzip -d makes one level, never the parents
+    subprocess.run(['unzip', '-q', '-o', str(zip_path), '-d', str(ex / 'originals')], check=False)
+    for z in sorted((ex / 'originals').glob('*.zip')):
+        subprocess.run(['unzip', '-q', '-o', str(z), '-d', str(ex / 'extracted' / z.stem)], check=False)
+    for rar in (ex / 'extracted').rglob('*.rar'):
+        subprocess.run(['unar', '-q', '-f', '-o', str(rar.parent), str(rar)], check=False)
+    if not any(p.suffix.lower() == '.stl' for p in ex.rglob('*')):
+        raise RuntimeError(f'{zip_path.name}: nothing extracted')
+    return ex
+
+
 def fetch_designer(dest: Path) -> dict:
     """Download training-data-v1/training_originals.zip, extract it (nested zips, rars) and keep the pair STLs."""
     work = dest / '_work'
@@ -170,12 +185,7 @@ def fetch_designer(dest: Path) -> dict:
     _gh_download('training-data-v1', 'training.sha256', work)
     subprocess.run(['bash', '-c', 'grep training_originals training.sha256 | sha256sum -c -'],
                    cwd=work, check=True)
-    ex = work / 'x'
-    subprocess.run(['unzip', '-q', '-o', str(work / 'training_originals.zip'), '-d', str(ex / 'originals')], check=True)
-    for z in sorted((ex / 'originals').glob('*.zip')):
-        subprocess.run(['unzip', '-q', '-o', str(z), '-d', str(ex / 'extracted' / z.stem)], check=False)
-    for rar in (ex / 'extracted').rglob('*.rar'):
-        subprocess.run(['unar', '-q', '-f', '-o', str(rar.parent), str(rar)], check=False)
+    ex = extract_training(work / 'training_originals.zip', work / 'x')
     found = designer_stls(ex, dest)
     shutil.rmtree(work, ignore_errors=True)
     return found
