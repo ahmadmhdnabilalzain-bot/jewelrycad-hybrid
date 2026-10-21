@@ -61,6 +61,13 @@ def main():
         assert np.linalg.norm(P[i] - P[j]) >= need, (i, j, np.linalg.norm(P[i] - P[j]), need)
     main_nn = cKDTree(P[sizes == D]).query(P[sizes == D], 2)[0][:, 1]
     assert abs(np.median(main_nn) - (D + 0.05)) < 0.01, np.median(main_nn)
+    # max_stones keeps the stones nearest `nearest` (a covering field stops at its count, head first: #136 CB01)
+    edge = P[np.argmax(np.linalg.norm(P[:, :2], axis=1))]
+    cap = sp.surface_pave(sp.SurfaceRegion(host, cap_mask(host), smooth=0.8), D, skin=0.8, seat_depth=0.0,
+                          max_stones=20, nearest=edge)
+    Pc = np.array([f[:3, 3] for f in cap.meta["seat_frames"]])
+    assert 0 < len(Pc) <= 20 and cap.meta["report"]["stones"] == len(Pc), cap.meta["report"]
+    assert np.linalg.norm(Pc - edge, axis=1).max() < np.sort(np.linalg.norm(P - edge, axis=1))[40], "not nearest"
     # seats on the surface, oriented to the local normal
     tilt = np.degrees(np.arccos(np.clip(np.einsum("ij,ij->i", Z, P / np.linalg.norm(P, axis=1, keepdims=True)), -1, 1)))
     assert tilt.max() < 6.0, tilt.max()
