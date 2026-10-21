@@ -1,5 +1,6 @@
 """Run: uv run python engine/test_job.py (offline: Tripo, the photo reader, Blender and the unmerged modules are
 replaced by small fakes; seats, stone_policy and export run for real on a synthetic US 7 ring)."""
+import importlib.util
 import json
 import sys
 import tempfile
@@ -43,11 +44,17 @@ def fake(name, **attrs):
 
 
 CALLS = []
+_s = importlib.util.spec_from_file_location('preprocess_real', Path(__file__).parent / 'preprocess.py')
+REAL_PRE = sys.modules['preprocess_real'] = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(REAL_PRE)
 
 
 def install_fakes():
     """Fakes for the modules still in open PRs, with the call signatures job.py uses."""
-    def preprocess(path):
+    def preprocess(path, copies=1):
+        if copies >= 2:  # the real one-copy crop (#228), classical mask: offline
+            CALLS.append(('one_copy', copies))
+            return REAL_PRE.preprocess(path, method='classical', copies=copies)
         im = Image.open(path).convert('RGBA')
         a = np.asarray(im)[..., :3].min(2) < 200
         return NS(image=im, mask=a, info={'method': 'fake', 'mask_fraction': float(a.mean())})
@@ -297,6 +304,29 @@ with tempfile.TemporaryDirectory() as tmp:
     r, s = check_report(d)
     assert s['photo_gate']['status'] == 'skipped' and r['status'] == 'partial'
 
+    # 9. a photo with three views of the piece (spec view.copies 3, pavedome #228): Tripo and the judge get ONE copy,
+    # the largest view, not the whole photo; the other steps are unchanged
+    im = Image.new('RGB', (600, 400), 'white')
+    for box in ((30, 40, 170, 240), (220, 60, 350, 260), (400, 80, 560, 330)):  # the right one is the largest
+        im.paste((200, 160, 60), box)
+    multi = tmp / 'views.png'
+    im.save(multi)
+    spec = sys.modules['understand'].understand(None)
+    spec.view = NS(copies=3, angle='multi')
+    CALLS.clear()
+    d = job.run_job(multi, 7, 18, 'recommended', 'cz', tmp / 'job9', spec_key='T1', generate=fake_tripo(tri),
+                    tripo_budget=40)
+    del spec.view
+    r = json.loads((d / 'job_report.json').read_text())
+    s = {x['step']: x for x in r['steps']}
+    assert [x['step'] for x in r['steps']][:4] == ['photo_gate', 'preprocess', 'understand', 'one_copy'], r['steps']
+    oc = s['one_copy']['report']
+    assert s['one_copy']['status'] == 'ok' and oc['copies']['found'] == 3, oc
+    x0, y0, x1, y1 = oc['copies']['kept_xyxy']
+    assert abs(x0 - 400) <= 3 and abs(x1 - 560) <= 3 and abs(y1 - 330) <= 3, oc
+    assert ('one_copy', 3) in CALLS and ('tripo', 'one_copy.png', 40) in CALLS, CALLS
+    assert (d / 'input' / 'one_copy.png').exists() and s['judge']['status'] == 'ok'
+
 # 6. attach_parts: a part floating 0.3 mm off the main body is moved onto it and unioned; a far one stays apart
 a = trimesh.creation.box([4, 4, 4])
 b = trimesh.creation.box([2, 2, 2])
@@ -326,5 +356,5 @@ assert any(t.get('skipped') == 'severs the head from the shank' for t in rep['tr
 assert rep.get('removed_mm3', 0) > 0 and rep['floor_depth_mm'] < 5.6 - 1.7 - 1e-6, rep
 assert len(job._manifold(gal_mesh).decompose()) == 1
 
-print('ok: job orchestration, photo gate (decline / second photo), reuse/generate/budget, skipped modules, validation, '
+print('ok: job orchestration, photo gate (decline / second photo), one copy of several views, reuse/generate/budget, skipped modules, validation, '
       'attach_parts, gallery never severs the head')
