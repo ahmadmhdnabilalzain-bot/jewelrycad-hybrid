@@ -589,6 +589,12 @@ def spec_from_features(f: GeometryFeatures) -> dict:
 ISLAND_MIN_SHARE = 0.02  # an island (spatially separate part) carries >= 2 % of the surface; smaller is debris
 LAID_FLAT_MIN_PARTS = 3  # the 3 training bracelets lay out 5-9 islands; every training ring has 1-2
 PART_TYPE_TOL = 0.15  # islands within ±15 % in surface share and in each sorted extent are one part type
+PART_LONG_RATIO = 4.0  # a part this many times longer than wide (in-plane principal axes) also gets a zoomed detail
+# panel: glbr0031 10-box ladders 4.4-5.5; 3-stone glbr0020 links 2.8-3.4 and single-stone links <= 2.9 do not
+PART_DETAIL_WIDTHS = 2.0  # the detail panel shows this many part widths (pins included) from one end: 3-4 seats
+PART_SHAPE_RES = 96  # top-view raster of one island for the part-type shape check, scaled to the island
+PART_SHAPE_MIN = 0.95  # top-view agreement for one part type: identical cast copies 1.00 (glbr0031 halves); links of
+# one size with a different stone shape 0.56-0.905 (glbr0013 round/heart/emerald/pear/oval rows, glbr0020 mixed links)
 
 
 @dataclass
@@ -602,10 +608,38 @@ class PartLayout:
         return {"n_parts": self.n_parts, "laid_flat": self.laid_flat, "types": self.types}
 
 
+def _top_mask(q: np.ndarray, res: int = PART_SHAPE_RES) -> np.ndarray:
+    """Top-view occupancy of one island (canonical +z up), centred, on its own in-plane principal axes and scaled
+    to its largest extent: seat openings and outlines, without position, rotation or size."""
+    xy = q[:, :2] - q[:, :2].mean(0)
+    _, v = np.linalg.eigh(np.cov(xy.T) + 1e-12 * np.eye(2))
+    xy = xy @ v[:, ::-1]
+    half = float(np.abs(xy).max()) or 1.0
+    ij = np.clip(np.rint((xy / half + 1) / 2 * (res - 1)).astype(int), 0, res - 1)
+    m = np.zeros((res, res), bool)
+    m[ij[:, 1], ij[:, 0]] = True
+    return ndimage.binary_closing(m, iterations=1)
+
+
+def _mask_agreement(a: np.ndarray, b: np.ndarray) -> float:
+    """Shape agreement of two top masks, 0-1: the smaller of the two one-pixel-tolerant coverages, best over the
+    four axis flips (the principal axes have no sign; a mirrored copy is the same part type)."""
+    best = 0.0
+    da = ndimage.binary_dilation(a, iterations=1)
+    for fy in (1, -1):
+        for fx in (1, -1):
+            bb = b[::fy, ::fx]
+            db = ndimage.binary_dilation(bb, iterations=1)
+            best = max(best, min((a & db).sum() / max(a.sum(), 1), (bb & da).sum() / max(bb.sum(), 1)))
+    return float(best)
+
+
 def part_layout(pts: np.ndarray) -> PartLayout:
     """Spatially separate parts of a piece (cast parts laid out flat or apart). Designer files overlap many
     shells inside one part (rg154 has 37 connected components but 1 island), so parts are found as islands of a
-    voxel occupancy at 1/400 of the largest extent, not as mesh components."""
+    voxel occupancy at 1/400 of the largest extent, not as mesh components. One part type needs the same surface
+    share, extents AND top-view shape (#96: the glbr0013 rows of round, heart, emerald, pear and oval links share
+    one size, so size alone made them one type and the judge saw only the round row)."""
     span = float(np.ptp(pts, axis=0).max()) or 1.0
     vox = span / 400
     ij = np.floor((pts - pts.min(0)) / vox).astype(int) + 1
@@ -619,21 +653,23 @@ def part_layout(pts: np.ndarray) -> PartLayout:
     info = []
     for i in keep:
         q = pts[pl == i]
-        info.append((int(i), float(share[i]), np.sort(np.ptp(q, axis=0))[::-1]))
+        info.append((int(i), float(share[i]), np.sort(np.ptp(q, axis=0))[::-1], _top_mask(q)))
     info.sort(key=lambda t: -t[1])
     types: list = []
-    for i, sh, ext in info:
+    for i, sh, ext, top in info:
         for t in types:
             if abs(sh - t["share"]) <= PART_TYPE_TOL * t["share"] and \
-                    np.all(np.abs(ext - t["_ext"]) <= PART_TYPE_TOL * np.maximum(t["_ext"], 1e-9)):
+                    np.all(np.abs(ext - t["_ext"]) <= PART_TYPE_TOL * np.maximum(t["_ext"], 1e-9)) and \
+                    _mask_agreement(top, t["_top"]) >= PART_SHAPE_MIN:
                 t["members"].append(i)
                 break
         else:
-            types.append({"members": [i], "share": sh, "_ext": ext})
+            types.append({"members": [i], "share": sh, "_ext": ext, "_top": top})
     for n, t in enumerate(types):
         t["type"] = chr(ord("A") + n) if n < 26 else f"T{n}"
         t["count"] = len(t["members"])
         t["extents"] = [round(float(x), 3) for x in t.pop("_ext")]
+        del t["_top"]
         t["share"] = round(t["share"], 4)
     return PartLayout(len(keep), len(keep) >= LAID_FLAT_MIN_PARTS, types, labels)
 
@@ -717,22 +753,178 @@ def compare_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
     return FeatureMatch(verdict, round(sum(s.values()) / len(s), 4), s, notes)
 
 
+# Pavé seats on rings and sculpted (non-flat) pieces (#78 item 2). Point splats cannot show them, so they are
+# measured: the piece becomes a height field (rings: the outer radius over an unwrap around the bore; other pieces:
+# one field per ±PCA and ±model axis), the large-scale form is removed (a Gaussian of PIT_DETREND_MM, so a seat on a
+# slope or on a curved bar is still a closed pit), and every closed basin (grayscale hole filling) deeper than
+# PIT_DEPTH_MM is split at its separate minima. A seat cup or through-hole is such a pit; beads, prongs and the
+# plate between beads are not, since the plate drains to the field's edge. Openwork gaps, texture and engraving can
+# also form pits, so the measured count is a FLOOR check only: the judge vetoes a model with far fewer seats than
+# the stones read (`compare_pave_seats`), never one with more. Calibration: analysis/JUDGE_COMPLEX.md §8.
+PIT_PX_MM = 0.08  # height-field cell, as SEAT_PX_MM: a 0.4 mm seat hole (1 mm melee) is 5 cells across
+PIT_DETREND_MM = 1.0  # Gaussian sigma of the removed form: wider than a seat, narrower than a bar or a dome
+PIT_DEPTH_MM = 0.2  # a pit is at least this deep below its spill level (cups 0.3-0.6, through-holes 1-3)
+PIT_DYNAMIC_MM = 0.12  # two minima in one basin are two seats when each is this much deeper than their saddle
+PIT_D_RANGE_MM = (0.2, 10.0)  # equivalent diameter: a 0.2 mm hole (0.5 mm melee) to a large centre seat
+PIT_MAX_ELONG = 2.5  # major / minor axis: engraved lines, slits and gaps between tiles are longer
+PIT_MIN_SOLIDITY = 0.6  # area / convex-hull area: a bar seat between bead pairs is 0.66-0.78, an openwork gap less
+PAVE_SEAT_SETTINGS = ("pave", "channel", "flush")  # settings whose stones sit in a cut seat, not on prongs
+PAVE_SEAT_MIN_READ = 6  # the floor check needs at least this many seat-set stones read (pavé, not a 3-stone row)
+PAVE_SEAT_FLOOR = 1 / 3  # fewer than a third of the read stones measured → DIFFERENT; readers over-count big
+# fields by up to 2.7x (pavedome: 160 read, about 60 seats) and the check must survive that
+
+
+def _pit_fields(pts: np.ndarray) -> list[tuple[str, np.ndarray, np.ndarray, bool]]:
+    """(name, uv mm, height mm, wraps) per height field of a piece: a ring's outer radius unwrapped around its
+    bore (u = arc length at the outer surface, v = along the finger), or each of the 6 ±PCA directions and the 6
+    ±axes of the model's own frame for another piece. A face may lie along any PCA axis (a bar pendant's
+    longest-but-one axis is its face normal), and a bail tilts the PCA frame 22° off the face of a bar pendant
+    (synth C0004: 1 of 6 seats in the PCA fields, 5 in the model's +z), where engine-built models are posed."""
+    sub = pts[:: max(1, len(pts) // 120_000)]
+    bore = find_bore(sub)
+    if bore is not None and classify_bore(sub, bore) != "other":
+        z = bore["axis"] / np.linalg.norm(bore["axis"])
+        e1 = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(z, e1)
+        q = pts - bore["center"]
+        r = np.hypot(q @ e1, q @ e2)
+        u = (np.arctan2(q @ e2, q @ e1) + np.pi) * np.quantile(r, 0.9)
+        return [("ring", np.stack([u, q @ z], 1), r, True)]
+    c, vt = _pca_frame(pts)
+    out = []
+    for frame, q in (("pca", (pts - c) @ vt.T), ("world", pts - c)):
+        for k, ax in enumerate("xyz"):
+            uv = q[:, [i for i in range(3) if i != k]]
+            out += [(f"{frame}+{ax}", uv, q[:, k], False), (f"{frame}-{ax}", uv, -q[:, k], False)]
+    return out
+
+
+def _height_grid(uv: np.ndarray, h: np.ndarray, wrap: bool, px: float = PIT_PX_MM) -> np.ndarray:
+    """Top-most surface per cell (-inf where the field has no metal). Sampling gaps of one cell are filled from
+    their neighbours; real holes stay empty. A ring unwrap is rolled so its seam falls where the field is quietest,
+    never through a pavé field."""
+    ij = np.floor((uv - uv.min(0)) / px).astype(int)
+    H = np.full(ij.max(0) + 1, -np.inf)
+    np.maximum.at(H, (ij[:, 0], ij[:, 1]), h)
+    have = np.isfinite(H)
+    gap = ndimage.binary_closing(have, iterations=1) & ~have
+    H[gap] = ndimage.maximum_filter(H, size=3)[gap]
+    if wrap:
+        s = np.nan_to_num(np.nanstd(np.where(np.isfinite(H), H, np.nan), axis=1), nan=0.0)
+        H = np.roll(H, -int(np.argmin(ndimage.uniform_filter1d(s, 25, mode="wrap"))), axis=0)
+    return H
+
+
+def _pits(H: np.ndarray, wrap: bool, px: float = PIT_PX_MM) -> list[dict]:
+    """Closed pits of a height grid: [{d_mm, elong, depth_mm, solidity}], before the seat filters."""
+    from skimage.measure import regionprops
+    from skimage.morphology import h_maxima, reconstruction
+    from skimage.segmentation import watershed
+    f = np.isfinite(H)
+    if not f.any():
+        return []
+    s = PIT_DETREND_MM / px
+    mode = "wrap" if wrap else "constant"
+    trend = ndimage.gaussian_filter(np.where(f, H, 0.0), s, mode=mode) / np.maximum(
+        ndimage.gaussian_filter(f.astype(float), s, mode=mode), 1e-6)
+    G = np.where(f, H - trend, -np.inf)
+    G[~f] = G[f].min() - 0.5  # holes through the piece are the deepest level (a seat's through-hole)
+    G = np.pad(G, 1, constant_values=G.min())
+    seed = np.full_like(G, G.max())
+    seed[[0, -1], :] = G[[0, -1], :]
+    seed[:, [0, -1]] = G[:, [0, -1]]
+    depth = (reconstruction(seed, G, method="erosion") - G)[1:-1, 1:-1]  # filled basins minus the surface
+    region = depth > PIT_DEPTH_MM
+    markers, n = ndimage.label(h_maxima(depth, PIT_DYNAMIC_MM) & region)
+    if n == 0:
+        return []
+    seg = watershed(-depth, markers, mask=region)
+    out = []
+    for rp in regionprops(seg, intensity_image=depth):
+        out.append({"d_mm": round(2 * math.sqrt(rp.area * px * px / math.pi), 3),
+                    "elong": round(rp.axis_major_length / max(rp.axis_minor_length, 1.0), 3),
+                    "depth_mm": round(float(rp.intensity_max), 3), "solidity": round(float(rp.solidity), 3)})
+    return out
+
+
+def _is_seat_pit(p: dict) -> bool:
+    return (PIT_D_RANGE_MM[0] <= p["d_mm"] <= PIT_D_RANGE_MM[1] and p["elong"] <= PIT_MAX_ELONG
+            and p["solidity"] >= PIT_MIN_SOLIDITY and p["depth_mm"] >= PIT_DEPTH_MM)
+
+
+def pave_seat_layout(pts: np.ndarray, px: float = PIT_PX_MM) -> dict:
+    """Seat-like pits on any piece, rings and sculpted surfaces included (mm points, e.g. SEAT_POINTS samples).
+    count = the most seat pits seen in one field (a seat faces one way; the other fields see its back or its
+    through-hole). Synth: 53/53 pavé, halo, channel and bar models reach their true count (99/99 signet pavé, 6/6
+    bar rows); designer rings: rg154 16 (14 stones in the STL), rg168 13 (11), rg173 8 (8), pavedome 69 (about 57
+    holes) (analysis/JUDGE_COMPLEX.md §8)."""
+    ext = np.ptp(pts, axis=0).max()
+    if not MM_SPAN_RANGE[0] <= ext <= MM_SPAN_RANGE[1]:
+        return {"applicable": False, "count": 0, "fields": {}}
+    fields = {}
+    for name, uv, h, wrap in _pit_fields(pts):
+        fields[name] = sum(_is_seat_pit(p) for p in _pits(_height_grid(uv, h, wrap, px), wrap, px))
+    best = max(fields, key=fields.get)
+    return {"applicable": True, "count": fields[best], "field": best, "fields": fields}
+
+
+def compare_pave_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
+    """Floor check of the seats measured on the candidate (`pave_seat_layout`) against the seat-set stones read
+    from the photo (PAVE_SEAT_SETTINGS). None unless at least PAVE_SEAT_MIN_READ such stones are read. MATCH when
+    the seats reach the read count within the PLAN tolerance (more is fine: other pits count too), DIFFERENT when
+    fewer than PAVE_SEAT_FLOOR of them are there (a pavé surface without cut seats: AI bumps, a missed field),
+    else PARTIAL."""
+    want = sum(int(g.get("count") or 0) for g in stones if str(g.get("setting", "")).lower() in PAVE_SEAT_SETTINGS)
+    if not seats.get("applicable") or want < PAVE_SEAT_MIN_READ:
+        return None
+    got = int(seats["count"])
+    s = {"pave_seats": 1.0 if got >= want or _count_score(got, want) == 1.0 else
+         0.0 if got < PAVE_SEAT_FLOOR * want else 0.5}
+    verdict = {1.0: MATCH, 0.5: PARTIAL, 0.0: DIFFERENT}[s["pave_seats"]]
+    return FeatureMatch(verdict, s["pave_seats"], s, [f"{got} seat pits measured ({seats.get('field')}) vs {want} "
+                                                      f"seat-set stones read"])
+
+
 def part_closeups(pts: np.ndarray, nrm: np.ndarray, layout: PartLayout, size: int = 384, metal: str = "yellow",
                   copies: int = 3) -> tuple[Image.Image, list]:
     """Judge-sheet panels for a laid-flat piece (#96), from canonical points (+z up, so the top view looks down
-    -z): an assembled strip of `copies` top views of the main part (the most repeated part type) in a row, and
-    one top-down close-up per distinct part type, each cropped to that part: [(caption, image)]."""
+    -z): a strip of `copies` real parts in a row (members of the most repeated part type, then the next largest
+    islands; never one part pasted several times, since the parts of a mixed-shape bracelet differ), and one
+    top-down close-up per distinct part type, each cropped to that part, plus a tilted detail of one end for a long
+    part: [(caption, image)]."""
     main = max(layout.types, key=lambda t: (t["count"], t["share"]))
     top = view_rotation(0, 0, 0)
 
-    def one(t, px):
-        sel = layout.labels == t["members"][0]
+    def one(island, px):
+        sel = layout.labels == island
         return Image.fromarray(render_points(pts[sel], nrm[sel], top, px, metal=metal)[0])
-    tile = one(main, size * 3 // 4)
-    strip = Image.new("RGB", (tile.width * copies, tile.height), "white")
-    for i in range(copies):
+    def detail(island, px):
+        # a long part (a ladder of 10 box settings) shows each seat at a few pixels: zoom to one end, tilted
+        sel = np.nonzero(layout.labels == island)[0]
+        xy = pts[sel, :2] - pts[sel, :2].mean(0)
+        _, v = np.linalg.eigh(np.cov(xy.T) + 1e-12 * np.eye(2))
+        u, w = xy @ v[:, -1], np.ptp(xy @ v[:, 0])  # along and across the part's in-plane principal axes
+        if np.ptp(u) < PART_LONG_RATIO * max(w, 1e-9):
+            return None
+        end = sel[u <= u.min() + PART_DETAIL_WIDTHS * w]
+        # long axis along the screen x, then tilted 45°: the box walls and corner posts of each seat show
+        R = view_rotation(0, 45, 0) @ view_rotation(0, 0, -math.degrees(math.atan2(v[1, -1], v[0, -1])))
+        return Image.fromarray(render_points(pts[end], nrm[end], R, px, metal=metal)[0])
+    rest = [i for t in layout.types for i in t["members"] if i not in main["members"]]
+    row = (main["members"] + rest)[:copies]
+    row += row[:1] * (copies - len(row))  # fewer islands than copies: repeat the main part
+    tiles = [one(i, size * 3 // 4) for i in row]
+    strip = Image.new("RGB", (tiles[0].width * copies, tiles[0].height), "white")
+    for i, tile in enumerate(tiles):
         strip.paste(tile, (i * tile.width, 0))
-    return strip, [(f"PART {t['type']}  x{t['count']}", one(t, size)) for t in layout.types]
+    closes = []
+    for t in layout.types:
+        closes.append((f"PART {t['type']}  x{t['count']}", one(t["members"][0], size)))
+        zoom = detail(t["members"][0], size)
+        if zoom is not None:
+            closes.append((f"PART {t['type']}  detail: one end, tilted 45", zoom))
+    return strip, closes
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -889,9 +1081,11 @@ assembled. Instead:
 4. The scores for the piece are the MEAN over part types of each criterion (piece_type: the minimum).
    Report the per-part scores in "parts"; the engine computes the mean.
 Piece type of a laid-flat part is the category of the assembled piece (a bracelet link is a bracelet).
-When the sheet carries PART close-ups (one top-down close-up per distinct part type, and an assembled strip of
-the main part in a row), score each part type from its close-up: seat count, seat shapes and the outline of
-that part. Never score a part type from the overview, where hinges and connectors dominate.
+When the sheet carries PART close-ups (one top-down close-up per distinct part type, and a strip of real parts
+in a row), score each part type from its close-up: seat count, seat shapes and the outline of that part. Never
+score a part type from the overview, where hinges and connectors dominate. Parts of one size that carry
+different stone shapes are different part types: a mixed-shape piece's stone layout is all its close-ups
+together, not any single one.
 
 PAIRS. When the photo shows a pair or several copies (earrings, cufflinks), the reference panel is cropped to one
 copy; compare the candidate with that one copy.
@@ -1137,7 +1331,8 @@ class DesignVerdict:
 
 def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMatch | None = None,
                        spec: FeatureMatch | None = None, silhouette: dict | None = None,
-                       seats: FeatureMatch | None = None, laid_flat: bool | None = None) -> DesignVerdict:
+                       seats: FeatureMatch | None = None, laid_flat: bool | None = None,
+                       pave_seats: FeatureMatch | None = None) -> DesignVerdict:
     """Combine the available signals.
     - With vision: the rubric decides (it is the only signal calibrated on photo-vs-model pairs). On a laid-flat
       multi-part piece (`laid_flat`, or a judgment scored per part) a vision MATCH needs a geometry signal to
@@ -1148,13 +1343,15 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
     - Vetoes: a piece-type mismatch makes it DIFFERENT; a DIFFERENT feature signal caps a MATCH at PARTIAL.
     The seat signal counts only on laid-flat pieces, where it is validated (3/3 bracelets); on one-piece work it is
     recorded but ignored, since openwork openings read as seats (a pierced key pendant). The silhouette score
-    never decides."""
+    never decides.
+    - `pave_seats` (#78, `compare_pave_seats`) is a floor check for any piece: seat pits measured vs the pavé
+      stones read. Its DIFFERENT (far fewer seats than stones) caps a MATCH at PARTIAL, with or without vision."""
     sig, rules = {}, []
     if vision is not None:
         sig["vision"] = {"verdict": rubric_verdict(vision), "weighted": round(vision.weighted, 3),
                          "scores": vision.scores, "provider": vision.provider,
                          "extraneous_geometry": vision.extraneous_geometry, "gates": vision.gates}
-    for name, x in (("geometry", geometry), ("spec", spec), ("seats", seats)):
+    for name, x in (("geometry", geometry), ("spec", spec), ("seats", seats), ("pave_seats", pave_seats)):
         if x is not None:
             sig[name] = asdict(x)
     if silhouette is not None:
@@ -1163,7 +1360,7 @@ def judge_design_match(vision: VisionJudgment | None = None, geometry: FeatureMa
     if seats is not None and not multi:
         sig["seats"]["ignored"] = "not a laid-flat piece"
         seats = None
-    feats = [x for x in (geometry, spec, seats) if x is not None]
+    feats = [x for x in (geometry, spec, seats, pave_seats) if x is not None]
     if vision is None and not feats:
         raise ValueError("no signal to judge with")
     rank = {MATCH: 2, PARTIAL: 1, DIFFERENT: 0}

@@ -243,5 +243,87 @@ def pave_budget():
           f"{len(cyl_st.stones)} on a bangle, decimated to {dec.num_tri()}")
 
 
+def centre_stones():
+    """Issue #81: AI-style heads (a solid bezel block with the stone modelled in metal), one per cut, around a
+    carrier band. For every cut fancy_seat removes the planted stone and opens the seat to the stone's own
+    L × W (±0.05) at the girdle, and open_gallery pierces the basket under it. The carrier stays one watertight
+    body that castability passes (no FAIL) and is lighter (one castability run covers all ten heads)."""
+    import castability as C
+
+    hs, wall = 2.5, 0.45  # seat plane above the band top; the 18k bezel-wall minimum (engine_defaults)
+    r_in, t = 24.0, 1.8   # carrier: room for ten heads 36° apart
+    r_out = r_in + t
+    carrier = (m3d.Manifold.cylinder(W, r_out, r_out, 1440) - m3d.Manifold.cylinder(W + 2, r_in, r_in, 1440)
+               .translate([0, 0, -1])).translate([0, 0, -W / 2])
+    sizes = {"round": (6.5, 6.5), "asscher": (5.5, 5.5), "princess": (5.5, 5.5), "cushion": (6.0, 5.5)}
+    ai, done, settings = carrier, carrier, []
+    for i, shape in enumerate(S.FANCY_SHAPES):
+        phi = 2 * math.pi * i / len(S.FANCY_SHAPES)
+        n = [math.cos(phi), math.sin(phi), 0.0]
+        F = S.frame_at(np.multiply(n, r_out), n, [-math.sin(phi), math.cos(phi), 0])
+        seat = S.offset_frame(F, dz=hs)
+        L, Wd = sizes.get(shape, (7.0, 5.0))
+        zg = S.fancy_girdle_height(shape, Wd)
+        # the AI bezel: 1.0 wall, its lip 0.6 over the girdle bottom, filled with the stone modelled in metal
+        head = m3d.Manifold.extrude(S._section(shape, L, Wd, 1.0), hs + zg + 0.6 + 1.2).translate([0, 0, -1.2])
+        planted = S.fancy_body(shape, L, Wd).translate([0, 0, zg])
+        one = carrier + S.place(head, F) + S.place(planted, seat)
+        st = S.fancy_seat(shape, L, Wd, seat, hs, hole_ratio=0.45)
+        gal = S.open_gallery(shape, L, Wd, seat, hs, wall)
+        cut = S.apply_settings(one, [st])
+        out = S.apply_settings(one, [st, gal])
+        for m in (cut, out):
+            assert m.status() == m3d.Error.NoError and len(m.decompose()) == 1, shape
+        left = (cut ^ S.place(planted, seat)).volume()
+        assert left < 1e-3 * planted.volume(), (shape, left)
+        holes = [p for p in contours(out, seat, zg + S.GEM["girdle"] * Wd / 2)
+                 if np.linalg.norm((p.min(0) + p.max(0)) / 2) < 0.05 and np.ptp(p, 0).max() < max(L, Wd) + 0.5]
+        assert holes, f"{shape}: no seat opening at the girdle"
+        got = np.ptp(max(holes, key=lambda p: np.ptp(p, 0).prod()), 0)
+        want = (Wd, Wd) if shape in ("round", "asscher") else (L, Wd)
+        assert np.all(np.abs(got - want) <= 0.05), (shape, got, want)
+        assert gal.meta["windows"] and len(gal.cutters) == 3, shape
+        saved = cut.volume() - out.volume()
+        assert saved > 0.3 * Wd * Wd, (shape, saved)
+        gems = S.stone_solids([st])
+        assert len(gems) == 1 and gems[0].metadata["shape"] == shape and gems[0].is_watertight
+        ai = ai + S.place(head, F) + S.place(planted, seat)
+        settings += [st, gal]
+        print(f"  {shape:9s} {L}×{Wd}: opening {got[0]:.3f}×{got[1]:.3f}, stone {planted.volume():.1f} mm³ removed, "
+              f"gallery −{saved:.1f} mm³")
+    done = S.apply_settings(ai, settings)
+    tm = S.manifold_to_trimesh(done)
+    assert len(done.decompose()) == 1 and tm.is_watertight
+    rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind="pendant", scale=1.0)
+    assert rep["verdict"] != "fail", (rep["verdict"], {k: v.get("reasons") for k, v in rep["checks"].items()})
+    # A head that narrows toward the shank (Tripo's baskets do, H1/H6): the plain prism core breaks through its
+    # flank, the head-following core keeps ≥ wall at every level and stays open to the seat.
+    d, r_top, r_bot, hb = 6.5, 4.25, 2.6, 3.0
+    taper = m3d.Manifold.cylinder(hb, r_bot, r_top, 720)  # local z 0 … hb, seat plane at hb
+    seat = np.eye(4)
+    seat[2, 3] = hb
+    metal = taper + m3d.Manifold.cylinder(1.0, 6.0, 6.0, 720).translate([0, 0, -1.0])  # the shank top
+    st = S.fancy_seat("round", d, d, seat, hb, hole_ratio=0.45)
+    seated = S.apply_settings(metal, [st])
+    prism = S.open_gallery("round", d, d, seat, hb, wall, windows=False)
+    follow = S.open_gallery("round", d, d, seat, hb, wall, windows=False, metal=seated)
+    assert follow.meta.get("following")
+    out_p, out_f = S.apply_settings(seated, [prism]), S.apply_settings(seated, [follow])
+    for z in np.linspace(0.1, hb - 0.1, 12):
+        r_out = r_bot + (r_top - r_bot) * z / hb
+        core = np.asarray(follow.cutters[0].slice(float(z)).to_polygons()[0])
+        assert np.linalg.norm(core, axis=1).max() <= r_out - wall + 0.02, (z, np.linalg.norm(core, axis=1).max())
+    assert len(out_f.decompose()) == 1 and S.manifold_to_trimesh(out_f).is_watertight
+    assert (out_f ^ m3d.Manifold.cylinder(0.5, 0.3, 0.3, 32).translate([0, 0, 0.5])).volume() < 1e-6  # open core
+    assert out_p.volume() < out_f.volume() < seated.volume()
+    broke = (seated ^ prism.cutters[0]).volume() - (seated ^ follow.cutters[0]).volume()
+    print(f"  tapered head: following core −{seated.volume() - out_f.volume():.1f} mm³, ≥ {wall} wall at 12 levels "
+          f"(the prism would cut {broke:.1f} mm³ more, through the flank)")
+    shallow = S.open_gallery("oval", 7.0, 5.0, np.eye(4), 0.1, wall)
+    assert not shallow.cutters and "skipped" in shallow.meta
+    print(f"centre stones OK: {len(S.FANCY_SHAPES)} cuts seated and galleried, {ai.volume() - done.volume():.0f} mm³ "
+          f"removed, castability {rep['verdict']}")
+
 if __name__ == "__main__":
     main()
+    centre_stones()

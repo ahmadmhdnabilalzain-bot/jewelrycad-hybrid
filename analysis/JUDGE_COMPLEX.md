@@ -156,6 +156,48 @@ So geometry alone still never confirms a match (§5).
 - **Tripo H7** (earrings in 4 islands, arbitrary units, so the seat check does not apply): a vision MATCH (3.55 /
   3.30) is now capped at PARTIAL by the agreement rule. This is the intended conservative behaviour.
 
+### 3b. Part types by shape, real-part strips and long-part details (#96 closed)
+
+**Cause of the two PARTIAL pairs.** `part_layout` grouped islands by surface share and extents only.
+- glbr0013 lays out 5 rows of round, heart, emerald, pear and oval links. All the rows are the same size, so they
+  became one part type, and the sheet drew only the round row. The judges' "only oval and round seats" was correct
+  for what they were shown.
+- glbr0020's 5 mixed 3-stone links were likewise one type.
+
+**Fix (`engine/judge.py`):**
+- **Shape typing.** A part type now also needs the same top-view shape. `_top_mask` builds a 96 px occupancy of
+  the island on its own principal axes; `_mask_agreement` is the one-pixel-tolerant coverage, best over the four
+  flips; `PART_SHAPE_MIN` = 0.95.
+  - Identical cast copies score 1.00 (the glbr0031 halves).
+  - Same-size links with a different stone shape score 0.56–0.905.
+  - glbr0013 now has 7 types and glbr0020 has 5. glbr0031 (4) and H7 (2) are unchanged.
+- **Strip.** It shows real parts in a row, never one part pasted 3 times.
+- **Long-part detail.** A part more than 4× longer than wide (`PART_LONG_RATIO`; the glbr0031 ladders are
+  4.4–5.5) also gets a zoomed detail of one end, tilted 45°, so the box walls and corner posts of each seat show.
+- **Sheets.** Up to 9 close-ups (`MAX_CLOSEUPS`).
+- **Rubric text.** A mixed-shape piece's stone layout is all of its close-ups together.
+
+**Blind re-score of the 11 laid-flat sheets** (`judge_calibration/blind_laidflat.py`):
+- Same C ids and the same sealed-mapping protocol.
+- Each round was scored by a fresh judge that saw only the shuffled sheets and the rubric.
+- Rounds A/B used the shape-typed sheets. Rounds C/D used the final sheets, with the long-part details added.
+
+| comparison | #125 A / B | A / B (shape types) | **C / D (final)** |
+|---|---|---|---|
+| glbr0013 matched | PARTIAL 2.40 / 2.53 | MATCH 3.46 / 3.14 | **MATCH 3.41 / 3.33** |
+| glbr0020 matched | PARTIAL 2.80 / 2.80 | MATCH 3.50 / 3.50 | **MATCH 3.30 / 3.00** |
+| glbr0031 matched | MATCH 3.05 / 3.55 | PARTIAL 2.55 / 2.73 | **MATCH 3.26 / 3.35** |
+| 8 laid-flat negatives: MATCH | 0 | 0 | **0** (highest 1.34 / 2.16) |
+| H7 Tripo (agreement rule) | PARTIAL | PARTIAL | PARTIAL |
+
+- **#96 done criteria are met on the final sheets:** 3/3 matched pairs MATCH and 0 laid-flat negatives MATCH.
+- **One-piece sheets are unchanged.** `laid_flat` depends only on the island count. The type split and the detail
+  panel draw only on laid-flat sheets, so the 127 other sheets of rounds A/B stand.
+- **#78 follow-on.** Training matched pairs go 27/29 → **29/29**. The two misses were these laid-flat bracelets.
+- **Margins are narrow.** glbr0020 was exactly 3.00 in round D. glbr0031 moved 2.55–3.55 across six rounds on
+  near-identical sheets. The engine verdict still needs the seat agreement on a laid-flat MATCH, and the seats
+  agree on all three.
+
 ## 4. Rubric v3 (#78)
 
 Two **gates**, scored 0–4 but not weighted. Either one below 3 caps the verdict at PARTIAL.
@@ -253,14 +295,15 @@ Every twin of the same design still MATCHes.
 | #78: training calibration 0 wrong accepted and ≥ 28/29 matched MATCH | ⚠️ 0 wrong accepted; matched 27/29 (round 3 was 26/29, 3b 27/29); the 2 misses are laid flat |
 | #78: complex ring families in `geometry_features` | ✅ CB01, CB05, CB09, CB21 (CB08 has no visible shank) |
 | #96: 0 laid-flat negatives MATCH; geometry agreement before a vision MATCH; a test | ✅ |
-| #96: the 3 laid-flat matched pairs MATCH | ❌ 1/3: glbr0013 and glbr0020 stay PARTIAL by vision (seats agree) |
+| #96: the 3 laid-flat matched pairs MATCH | ❌ 1/3 here; ✅ 3/3 after PR #174 (builder-d, two fresh blind rounds: training matched pairs 29/29) |
+| #78 item 2: the judge checks pavé seats on rings and sculpted pieces | ✅ §8: a measured floor check; 0/59 known-good models vetoed, 5/8 uncut Tripo pavé meshes DIFFERENT and 0/8 MATCH |
 | #87: the synth judge column ✅ for `head.tension`, `piece.bangle` and every head block | ✅ runs 10 and 11 (merged with main): judge 320/320, every block 100 % |
 
 **Still open:**
 - **Laid-flat stone shapes.** Mixed stone shapes on laid-flat links are below what a 384 px point-splat close-up shows.
   Next: Blender close-ups of each part type (`engine/render.py`, #63), or a per-part seat-shape signal that replaces
   the judge's stone-layout score when the seats agree with the reading. That needs its own blind round.
-- **Seat checks on rings and sculpted pavé.**
+- **Seat checks on rings and sculpted pavé:** closed by §8. This is a floor check, not seat-shape recognition.
 
 **Synth run 11** (this branch merged with main, including the #110 builders): judge **320/320**; castability 318/320.
 Run 10, on the branch before the merge, showed castability 282/320. That drop came from main's state at the time and
@@ -277,3 +320,73 @@ blind_complex.py join    --out <o> --mapping <sealed.json> [--name ...]
 ```
 
 `<d>` follows `calibrate.py`, plus `bench/` (the 20 photos) and `bench_stl/` (the repaired STLs).
+
+## 8. Pavé seats on rings and sculpted pieces (#78 item 2)
+
+Point-splat sheets cannot show pavé seats. Before this section, a ring or sculpted piece whose pavé field had no
+seats cut (an AI mesh of bumps, or a field the construction missed) could pass the vision judge, because the
+seats were checked only at construction (`seats.py`, `surface_pave.py`). The judge now **measures** them.
+
+**How it works:** `judge.pave_seat_layout`.
+- **Height fields:**
+  - A ring uses its outer radius, unwrapped around the bore (u = arc length, v = along the finger). The seam goes
+    where the field is quietest.
+  - Any other piece gets 12 fields: the ±PCA directions and the ±axes of the model's own frame. The model frame
+    is needed because a bail tilts a bar pendant's PCA frame by 22° (synth C0004: 1 of 6 seats in the PCA
+    fields, 5 in the model's +z).
+- **Grid and detrend:** a 0.08 mm grid. The form is detrended with a 1 mm Gaussian, so a seat on a slope or a
+  curved bar is still a closed pit.
+- **Pits:**
+  - Closed basins come from grayscale hole filling, and must be deeper than 0.2 mm.
+  - They are split at their separate minima (h-maxima 0.12 mm, watershed).
+  - A seat pit is 0.2–10 mm across (equivalent diameter), elongation ≤ 2.5 and solidity ≥ 0.6.
+  - Count = the most seat pits in one field.
+- **What is and is not a pit:** a seat cup or a through-hole is a closed pit. Beads, prongs and the plate between
+  beads are not, because the plate drains to the field's edge.
+
+**Verdict:** `judge.compare_pave_seats`. It is a **floor check** against the stones read in cut-seat settings
+(`pave`, `channel`, `flush`), and only when at least 6 are read.
+- **MATCH:** the measured seats reach the read count within the PLAN tolerance. More pits than stones is fine,
+  because openwork, prong clusters, grids and texture also make pits.
+- **DIFFERENT:** fewer than ⅓ of the read count. The ⅓ allows for readers who over-count large fields: pavedome
+  was read as 160 stones against about 57 holes.
+- **PARTIAL:** anything in between.
+
+**Where it is used:**
+- In `judge_design_match(pave_seats=…)`, a DIFFERENT caps a vision MATCH at PARTIAL, by the existing "a feature
+  signal is DIFFERENT" rule. Without vision, the weakest signal decides.
+- `verify.check_design_match` measures it on the delivered STL for one-piece work. Laid-flat pieces keep §3's
+  check.
+
+**Calibration** (`analysis/judge_calibration/pave_seats.py`, results in `pave_seats.json`): 138 models measured
+once each, about 4 s per model on 4 cores, with 2 M surface samples. None of the data is holdout data.
+
+| set | models | known answer | result |
+|---|---|---|---|
+| synth (plan.json, no defect) | 105: every pavé, halo and cluster case, plus 3 of each other mix | ground-truth DesignSpec | 53 have ≥ 6 seat-set stones: **53/53 MATCH**, e.g. signet pavé 99/99, 90/90, 110 vs 107; cylindrical 8/8, 32/32; channel 7/7, 9/9; bar rows 6/6; halo 18 → 18–29 |
+| designer STLs (training-data-v1) | 21 | recorded blind readings (`readings_r2.json`); pair notes | 6 readings with ≥ 6 seat-set stones: rg154 16 vs 11 read, rg158 8 vs 6, rg168 13 vs 10, rg173 8 vs 7, ring008 21 vs 16 → MATCH; pavedome 69 vs 160 read (about 57 holes in the STL) → PARTIAL |
+| Tripo, uncut (bench-complex-v1 repaired meshes) | 12 | image-to-3D makes pavé as bumps, never as cut seats | 8 read with pavé: **5 DIFFERENT** (CB01 8/140, CB02 0/160, CB03 0/24, CB09 41/126, CB21 2/200), 3 PARTIAL (CB05 7/12, CB16 43/90, CB17 40/120), **0 MATCH** |
+
+- **Known-good models vetoed: 0/59.**
+- **Smooth negatives:** the synth plain, engraved, signet, tension, bezel and prong models measure 0–4 pits.
+  - Openwork, grids and prong clusters measure 6–43.
+  - That is why the check never confirms pavé; it only catches missing seats.
+- **Crossed:** each reading with ≥ 6 seat-set stones was run against every model whose truth has no seat-set stones
+  (4,010 pairs): 2,448 DIFFERENT, 711 PARTIAL, 851 MATCH.
+  - Every MATCH involves a pitted model (openwork, prong clusters, texture).
+  - The vision rubric still decides those.
+
+**Limits:**
+- The 3 PARTIAL Tripo meshes have bump fields whose interstices close into pits (CB16, CB17) or few stones read
+  (CB05).
+- A missing field shows up as DIFFERENT only when it is most of the read stones.
+- Seat shapes (princess vs round) on curved pieces are not classified.
+
+Reproduce (data: `training_originals.zip`, `bench_repaired_stl.zip`; never the holdout):
+
+```
+uv run python analysis/judge_calibration/pave_seats.py measure --set synth
+uv run python analysis/judge_calibration/pave_seats.py measure --set designer --data <training_originals dir>
+uv run python analysis/judge_calibration/pave_seats.py measure --set tripo --data <bench_repaired_stl dir>
+uv run python analysis/judge_calibration/pave_seats.py report
+```

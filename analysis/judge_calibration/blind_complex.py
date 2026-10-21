@@ -6,8 +6,9 @@ same-family hard negatives (a bench mesh against the photo of the most similar O
 designer STLs against a bench photo of the same family (mermaid STL vs the mermaid signet photo...).
 
 Sheets use the v3 layout (engine/judge.py RUBRIC v3):
-- laid-flat pieces (judge.part_layout: >= 3 islands): the photo-matched panel is replaced by an assembled strip
-  of 3 copies of the main part, and one top-down close-up per distinct part type is added at 384 px (#96)
+- laid-flat pieces (judge.part_layout: >= 3 islands): the photo-matched panel is replaced by a strip of 3 real
+  parts in a row, and one top-down close-up per distinct part type (size AND top-view shape) is added at 384 px,
+  up to MAX_CLOSEUPS (#96)
 - a photo showing a pair or several copies is cropped to one copy when the candidate is one piece (#78)
 
 Same blindness protocol as blind_round3.py: sheets are re-anonymised under a secrets-drawn seed, the sealed
@@ -73,6 +74,7 @@ DESIGNER_VS_BENCH = [("mermaid", "CB08"), ("panther", "CB01"), ("dragon", "CB13"
 READINGS = os.path.join(ROOT, "analysis", "understanding", "readings_r2.json")  # blind reader 2: training + bench
 LABELS = ["matched", "hard_negative", "cross_negative", "tripo", "bench_own", "hard_negative_complex"]
 NEGATIVE = {"hard_negative", "cross_negative", "hard_negative_complex"}
+MAX_CLOSEUPS = 9  # glbr0013 lays out 7 part types (5 stone shapes + the 2 clasp parts); was 6 before shape typing
 
 
 def readings():
@@ -181,11 +183,11 @@ def sheet(a, c, path, banks, rd):
     if lay["laid_flat"]:
         layout = J.PartLayout(lay["n_parts"], True, lay["types"], np.load(os.path.join(out, f"{c['stl']}_islands.npy")))
         strip, closes = J.part_closeups(pts, nrm, layout, 384, metal)
-        closes = closes[:6]
+        closes = closes[:MAX_CLOSEUPS]
         right = [(strip.resize((864, 288)), (576, 30))] + [(v.resize((288, 288)), (576 + i * 288, 318)) for i, v in enumerate(views[:3])]
         rows = (len(closes) + 2) // 3
         H = 30 + 576 + rows * 410
-        title = "CANDIDATE: assembled strip (3 x main part), then 3/4, front, top; below: one close-up per part type"
+        title = "CANDIDATE: strip of 3 parts in a row, then 3/4, front, top; below: one close-up per part type"
     else:
         sil = c["silhouette"]
         matched = _render(pts, nrm, (sil["azim"], sil["elev"], sil["roll"]), 384, metal)

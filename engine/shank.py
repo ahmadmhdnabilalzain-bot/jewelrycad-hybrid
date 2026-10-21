@@ -88,6 +88,9 @@ FAMILIES = {
     'classic':  dict(w=(2.0, 3.4), t=(1.7, 2.1), bottom=(2.07, 1.76), top=(3.55, 2.30), edge=0.15),
     'wide':     dict(w=(4.0, 6.1), t=(1.4, 1.75), bottom=(5.0, 1.58), top=(5.0, 1.58), edge=0.25),
     'openwork': dict(w=(3.3, 4.0), t=(1.25, 1.6), bottom=(3.6, 1.4), top=(3.6, 1.4), edge=0.15),
+    # pavé shank under a solitaire/halo head: B C12 "pavé seats in band/plate 0.95-1.2 thick" (154/158/168),
+    # 168's halo on a 1.60 x 1.01 band; >= 2.0 wide to carry the melee row
+    'pave':     dict(w=(1.6, 3.4), t=(1.0, 1.2), bottom=(2.0, 1.2), top=(2.6, 1.56), edge=0.10),
 }
 OPENWORK_ARC_MM = 8.0  # solid sizing segment: 7-9 mm of arc (CONVENTIONS §2)
 MIN_T = 1.0            # designer floor for any shank
@@ -243,10 +246,35 @@ def union(meshes):
     return trimesh.Trimesh(res.vert_properties[:, :3], res.tri_verts, process=True)
 
 
-def solid_bodies(mesh, min_volume_mm3=1e-3):
+# Bodies closer than this print as one: half the finest XY pixel in printer_profiles.yaml (10 µm). Designer files
+# glue pads face to face on the solid (Ring_StarkHouse: 8-vertex pads within 0.002 mm), and whether manifold3d
+# unions such a zero-volume contact flips with float rounding, so the raw body count is not stable under resize.
+TOUCH_MM = 0.005
+
+
+def _touching(a, b, tol):
+    """True if trimesh bodies a and b come within tol: vertices of either near the other's surface (only the
+    vertices inside the other's tol-grown box are queried)."""
+    lo = np.maximum(a.bounds[0], b.bounds[0]) - tol
+    hi = np.minimum(a.bounds[1], b.bounds[1]) + tol
+    if np.any(lo > hi):
+        return False
+    for p, q in ((a, b), (b, a)):
+        v = np.asarray(p.vertices)
+        v = v[np.all((v >= lo) & (v <= hi), axis=1)]
+        # unsigned distance only: signed_distance ray-casts an inside test per vertex, which ran a 32 GB runner
+        # out of memory on 1 (193).stl. Separate bodies never overlap, so the unsigned distance is the gap.
+        for k in range(0, len(v), 4096):
+            if trimesh.proximity.closest_point(q, v[k:k + 4096])[1].min() <= tol:
+                return True
+    return False
+
+
+def solid_bodies(mesh, min_volume_mm3=1e-3, touch_mm=TOUCH_MM):
     """Volumes of the separate solid bodies (mm3, largest first). Overlapping shells count as ONE body (they are
-    unioned through manifold3d); a part that only touches another (contact area ~0) stays its own body, and so
-    does anything floating. A ring must be one body: a detached head is an uncastable part."""
+    unioned through manifold3d), and so do bodies within touch_mm of each other (they print fused); a part
+    standing clear of the rest (0.01 mm: synth C0028's sculpted top) stays its own body, and so does anything
+    floating. A ring must be one body: a detached head is an uncastable part."""
     import manifold3d as m3d
 
     shells = mesh.split(only_watertight=False) if len(mesh.faces) else []
@@ -260,7 +288,29 @@ def solid_bodies(mesh, min_volume_mm3=1e-3):
     if not mans:
         return []
     whole = m3d.Manifold.batch_boolean(mans, m3d.OpType.Add) if len(mans) > 1 else mans[0]
-    return sorted((b.volume() for b in whole.decompose() if b.volume() > min_volume_mm3), reverse=True)
+    parts = [b for b in whole.decompose() if b.volume() > min_volume_mm3]
+    vols = [b.volume() for b in parts]
+    if len(parts) < 2 or not touch_mm:
+        return sorted(vols, reverse=True)
+    tms = []
+    for b in parts:
+        m = b.to_mesh()
+        tms.append(trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=False))
+    group = list(range(len(parts)))  # union-find over touching pairs
+
+    def root(i):
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts)):
+            if root(i) != root(j) and _touching(tms[i], tms[j], touch_mm):
+                group[root(j)] = root(i)
+    merged = {}
+    for i, v in enumerate(vols):
+        merged[root(i)] = merged.get(root(i), 0.0) + v
+    return sorted(merged.values(), reverse=True)
 
 
 class DetachedError(ValueError):
@@ -439,16 +489,18 @@ def _fit_ellipse(x, y):
     return np.array([x0, y0]), float(ax1), float(ax2), theta
 
 
-def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0):
+def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0, vertices_only=False):
     """Inner opening of a bangle, cuff or ring over its full width: the inscribed ID plus the oval's inner axes.
 
     Around the hole centre, the projected inner wall is the nearest material per bin_deg sector; an ellipse is
     fitted to it (sectors with no material, such as a cuff's gap, drop out and are reported as gap_deg), so a
-    cuff's axes are read across its gap. A round bangle gives major = minor = id_mm; EE1's oval 60.3 x 50.8."""
+    cuff's axes are read across its gap. A round bangle gives major = minor = id_mm; EE1's oval 60.3 x 50.8.
+    vertices_only: read the wall from the mesh vertices alone (no random surface samples), so a deformed copy
+    of the same mesh is measured on the same points; on a bumpy AI surface the sampled fit wanders by ~0.1 mm."""
     hole = find_finger_hole(mesh, id_range=id_range)
     a, u = hole.axis, hole.head
     v = np.cross(a, u)
-    q = _surface_points(mesh) - hole.center
+    q = (np.asarray(mesh.vertices, float) if vertices_only else _surface_points(mesh)) - hole.center
     x, y = q @ u, q @ v
     r = np.hypot(x, y)
     nb = round(360 / bin_deg)
@@ -458,10 +510,32 @@ def measure_inner(mesh, id_range=BANGLE_ID_RANGE, bin_deg=1.0):
     near[k[order]] = order  # the last write per sector is its nearest point
     near = near[near >= 0]
     c, ax1, ax2, th = _fit_ellipse(x[near], y[near])
+    for _ in range(4):  # drop sectors whose nearest metal is not the inner wall (a cuff's terminals seen
+        # through its gap sit well outside the oval) and refit
+        ct, st = math.cos(th), math.sin(th)
+        dx, dy = x[near] - c[0], y[near] - c[1]
+        u_, v_ = dx * ct + dy * st, -dx * st + dy * ct
+        rad = np.hypot(u_, v_)
+        r_fit = 1 / np.sqrt((u_ / np.maximum(rad, 1e-9) / ax1) ** 2 + (v_ / np.maximum(rad, 1e-9) / ax2) ** 2)
+        keep = rad - r_fit < 0.3
+        if keep.all() or keep.sum() < 20:
+            break
+        near = near[keep]
+        c, ax1, ax2, th = _fit_ellipse(x[near], y[near])
     major_dir = math.cos(th) * u + math.sin(th) * v
     return {'id_mm': hole.id_mm, 'major_mm': 2 * ax1, 'minor_mm': 2 * ax2, 'major_dir': major_dir,
             'gap_deg': float((nb - len(near)) * bin_deg), 'axis': a,
-            'center': hole.center + c[0] * u + c[1] * v}
+            'center': hole.center + c[0] * u + c[1] * v,
+            'wall_vertices': near if vertices_only else None, 'frame': (hole.center, u, v)}
+
+
+def inner_oval_on(mesh, wall_vertices, frame):
+    """(major, minor) of the ellipse through the given inner-wall vertices, projected in frame (origin, u, v):
+    measure_inner's oval re-read on the same vertices after they moved (a resize keeps the vertex order)."""
+    o, u, v = frame
+    q = np.asarray(mesh.vertices, float)[wall_vertices] - o
+    _, ax1, ax2, _ = _fit_ellipse(q @ u, q @ v)
+    return 2 * ax1, 2 * ax2
 
 
 # ---------------------------------------------------------------------------------------------
@@ -633,3 +707,893 @@ def resize_exact(ring_mesh, target_id_mm, tol_mm=0.005, max_iter=4, blend_deg=35
         raise DetachedError(f'resize to ID {target_id_mm:.3f} split the ring: {len(before)} solid bodies -> '
                             f'{len(after)} ({[round(v, 2) for v in after]} mm3)')
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Open and non-circular shanks (issue #70): bypass, coil/wrap, between-the-finger, open / toi-et-moi,
+# split, double band, open cuff
+# ---------------------------------------------------------------------------------------------
+# The ring size of every family is still the max inscribed circle of the projection along the finger axis
+# (the finger meets the inner-most surface of every turn, strand or end). What differs is what must stay
+# rigid. resize_open generalises resize_ring from one rigid head to several rigid SECTORS (angular ranges
+# about the finger axis, through every turn and strand):
+#   - sculpted heads and terminals (metal much taller above the bore than the shank section),
+#   - the two ends around an open gap, moved TOGETHER with the terminals between them, so the gap (toi-et-moi,
+#     between-the-finger, open ring, cuff opening) is kept exactly at its designer value.
+# The free arcs between sectors bend exactly like resize_ring's shank: every point keeps its height above the
+# bore and its axial position (so a coil's pitch, a bypass's side clearance, a split's or a double band's
+# strand gap and every section W x T are unchanged); its angle is spread evenly between the sectors' new
+# attachment angles; a smoothstep blend absorbs the height-dependent mismatch at each sector edge.
+# Rings bend by a constant radial offset (the bore stays round); bangles and cuffs ('scale') scale their inner
+# profile, so an oval keeps its aspect and its section.
+OPEN_FAMILIES = ('closed', 'bypass', 'coil', 'between', 'open', 'split', 'double', 'cuff')
+STYLE_FAMILY = {'shank.bypass': 'bypass', 'shank.crossover': 'bypass', 'shank.split': 'split',
+                'shank.wire_bundle': 'double', 'shank.twisted': 'double'}
+GAP_CONVENTIONS = {  # designer and brand conventions for the open gap (mm); kept exactly by the resize
+    'bypass': (1.0, None),   # side clearance where the ends pass (issue #70)
+    'coil': (0.4, None),     # between turns: pitch = section W + gap (casting fill needs >= 0.4, CONVENTIONS §4)
+    'open': (1.0, None),     # toi-et-moi / open ring: the heads must not touch
+    'between': (1.0, None),
+    'cuff': (25.0, 35.0),    # TAKIM 6 27.8; brands 27-35 (knowledge/expert/sizing_findings vs_cuff_gap)
+}
+CUFF_EASE_MM = 9.8  # inner perimeter - wrist of the designer's medium oval (bracelet.oval_for_wrist)
+
+
+def _circ_runs(mask):
+    """(start, length) of the True runs of a circular boolean array."""
+    n = len(mask)
+    if mask.all():
+        return [(0, n)]
+    if not mask.any():
+        return []
+    k0 = int(np.argmin(mask))  # a False bin: start scanning there so no run is cut by the wrap
+    runs, start = [], None
+    for j in range(1, n + 1):
+        i = (k0 + j) % n
+        if mask[i] and start is None:
+            start = j
+        if not mask[i] and start is not None:
+            runs.append(((k0 + start) % n, j - start))
+            start = None
+    return runs
+
+
+def shank_profile(mesh, hole, bin_deg=2.0):
+    """Per angular bin about the finger axis (angle 0 = hole.head): material count, inner and outer radius of the
+    projection, section height T = r_out - r_in, and the number of separate strands at the bore (z clusters of
+    the inner-most material, split at > 0.4 mm). Also the smooth inner profile rho(phi), gaps interpolated."""
+    from scipy.ndimage import median_filter, uniform_filter1d
+
+    P = _surface_points(mesh, spacing=0.08, cap=500_000)
+    phi, r, z, _ = _polar(P, hole)
+    nb = round(360 / bin_deg)
+    k = ((np.degrees(phi) + 180) / bin_deg).astype(int) % nb
+    cnt = np.bincount(k, minlength=nb)
+    r_in = np.full(nb, np.nan)
+    r_out = np.full(nb, np.nan)
+    strands = np.zeros(nb, int)
+    z_lo = np.full(nb, np.nan)  # axial centre of the lowest strand at the bore
+    z_gap = np.zeros(nb)        # largest axial clearance between strands at the bore
+    order = np.argsort(k, kind='stable')
+    bounds = np.searchsorted(k[order], np.arange(nb + 1))
+    for b in range(nb):
+        idx = order[bounds[b]:bounds[b + 1]]
+        if len(idx) < 3:
+            cnt[b] = 0
+            continue
+        rb = r[idx]
+        r_in[b], r_out[b] = rb.min(), rb.max()
+        zz = np.sort(z[idx][rb < rb.min() + 0.5])
+        d = np.diff(zz)
+        cut = np.flatnonzero(d > 0.4)
+        strands[b] = 1 + len(cut)
+        if len(cut):
+            z_lo[b] = 0.5 * (zz[0] + zz[cut[0]])
+            z_gap[b] = d[cut].max()
+    empty = cnt == 0
+    rho = r_in.copy()
+    if empty.any():  # interpolate across gaps, circularly
+        x = np.arange(nb)
+        good = ~empty
+        rho[empty] = np.interp(x[empty], np.r_[x[good] - nb, x[good], x[good] + nb],
+                               np.r_[rho[good], rho[good], rho[good]])
+    rho = uniform_filter1d(median_filter(rho, size=5, mode='wrap'), size=5, mode='wrap')
+    centers = -180 + bin_deg * (np.arange(nb) + 0.5)
+    return dict(bin_deg=bin_deg, centers=centers, count=cnt, empty=empty, r_in=r_in, r_out=r_out,
+                t=r_out - r_in, strands=strands, z_lo=z_lo, z_gap=z_gap, rho=rho, r0=hole.id_mm / 2)
+
+
+def classify_shank(mesh=None, hole=None, prof=None, style=None, open_=None, category='ring'):
+    """Shank family from the geometry (a DesignSpec `shank.style` / `shank.open` refines it):
+    closed (one strand all round), open (an angular gap; 'between' when the gap is flanked by terminals),
+    bypass (two strands over part of the circle, one of them ending), split (two strands that merge),
+    coil (two strands all round whose axial position drifts with angle), double (two strands at constant axial
+    positions all round), cuff (open, wrist-sized)."""
+    prof = prof or shank_profile(mesh, hole)
+    bd = prof['bin_deg']
+    gap_deg = float(prof['empty'].sum() * bd)
+    multi = prof['strands'] >= 2
+    overlap_deg = float(multi.sum() * bd)
+    out = dict(gap_deg=gap_deg, overlap_deg=overlap_deg)
+    if category in ('bangle', 'cuff', 'bracelet'):
+        fam = 'cuff' if gap_deg > 0 else 'closed'
+    elif gap_deg > 0:
+        fam = 'open'
+    elif overlap_deg >= 330:
+        fam = 'double'
+        # coil: the lowest strand's axial centre drifts by about one pitch around the circle (a double band's
+        # strands stay put)
+        zl = prof['z_lo'][multi]
+        pitch = np.nanmedian(prof['z_gap'][multi]) + np.nanmedian(prof['t'])  # rough: clearance + a section
+        if np.isfinite(zl).sum() > 10 and np.nanpercentile(zl, 95) - np.nanpercentile(zl, 5) > 0.3 * pitch:
+            fam = 'coil'
+    elif overlap_deg > 4 * bd:
+        fam = 'bypass'
+        # split: next to the two-strand run, the single strand spans (nearly) both strands' axial range
+        runs = _circ_runs(multi)
+        if runs and mesh is not None and hole is not None:
+            V = _surface_points(mesh, spacing=0.15, cap=150_000)
+            ph, r, z, _ = _polar(V, hole)
+            deg = (np.degrees(ph) + 180) % 360
+            s0, n = max(runs, key=lambda x: x[1])
+            def span(a0, a1):  # noqa: E306
+                sel = (((deg - a0) % 360) < (a1 - a0) % 360) & (r < prof['r0'] + 0.6)
+                return np.ptp(z[sel]) if sel.sum() > 10 else 0.0
+            both = span(s0 * bd, (s0 + n) * bd)
+            ends = [span(((s0 - 3) * bd) % 360, s0 * bd), span(((s0 + n) * bd) % 360, ((s0 + n + 3) * bd) % 360)]
+            if both > 0 and min(ends) >= 0.75 * both:
+                fam = 'split'
+    else:
+        fam = 'closed'
+    if style in STYLE_FAMILY and fam != 'closed':
+        fam = STYLE_FAMILY[style] if fam not in ('coil', 'open', 'cuff') else fam
+    if open_ and fam == 'closed':
+        fam = 'open'
+    out['family'] = fam
+    return out
+
+
+def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=20.0):
+    """Rigid sectors (start_deg, width_deg) about the finger axis, angle 0 = hole.head, start in [0, 360).
+
+    A bin is rigid when metal within +-5 deg rises above max(1.5 T, T + 0.8) over the local bore (T = the
+    median section height, the same rule as detect_head) or when it is empty (an open gap). The bins within
+    end_mm of arc next to a gap are rigid too: they are the ends that hold the gap. Rigid runs closer than
+    merge_deg join (a head and a terminal beside it, two terminals across a gap, move as one). Returns
+    (sectors, T); no sectors when the rigid part exceeds 2 x ALL_AROUND_DEG (ornament all round: bend all)."""
+    from scipy.ndimage import maximum_filter1d
+
+    prof = prof or shank_profile(mesh, hole)
+    bd, nb = prof['bin_deg'], len(prof['t'])
+    t = prof['t']
+    tb = float(np.nanmedian(t))
+    thr = max(1.5 * tb, tb + 0.8)
+    tw = maximum_filter1d(np.nan_to_num(t, nan=-np.inf), size=2 * int(round(5 / bd)) + 1, mode='wrap')
+    rigid = (tw > thr) | prof['empty']
+    if prof['empty'].any():
+        ext = max(1, int(math.ceil(math.degrees(end_mm / prof['r0']) / bd)))
+        e = prof['empty']
+        grown = e.copy()
+        for s in range(1, ext + 1):
+            grown |= np.roll(e, s) | np.roll(e, -s)
+        rigid |= grown
+    # close small free runs between rigid ones
+    free = _circ_runs(~rigid)
+    for s, n in free:
+        if n * bd < merge_deg and len(free) > 0 and rigid.any():
+            rigid[(s + np.arange(n)) % nb] = True
+    if rigid.sum() * bd > 2 * ALL_AROUND_DEG:
+        return [], tb
+    sectors = []
+    for s, n in _circ_runs(rigid):
+        if n * bd < 3 * bd and not prof['empty'][(s + np.arange(n)) % nb].any():
+            continue  # a lone 2-4 deg spike (Tripo noise) is not a head
+        a0 = (s * bd - margin_deg) % 360  # bin s starts at angle -180 + s*bd; shift to [0, 360) with 0 = head
+        sectors.append(((a0 - 180) % 360, n * bd + 2 * margin_deg))
+    return sectors, tb
+
+
+def _locate(theta, sectors):
+    """For angles theta (deg, [0,360)): the index of the sector holding each angle, -1 when free."""
+    sec = np.full(len(theta), -1)
+    for i, (a, w) in enumerate(sectors):
+        sec[((theta - a) % 360) < w] = i
+    return sec
+
+
+def resize_open(mesh, target_id_mm, hole=None, sectors=None, mode='offset', blend_deg=35.0, prof=None,
+                id_range=RING_ID_RANGE, size_mm=None):
+    """Resize an open or non-circular shank to target_id_mm with every sector RIGID (translated only).
+
+    mode 'offset' (rings): the bore stays round, every shank point moves out by dr = r1 - r0 at its height.
+    mode 'scale' (bangles, cuffs): the inner profile rho(phi) scales by r1 / r0 (an oval keeps its aspect).
+    size_mm: the piece's current size that target_id_mm replaces (default the inscribed ID; cuffs and bangles
+    pass the inner oval's minor axis, see piece_size).
+    Sectors: from detect_sectors unless given as [(start_deg, width_deg)] (angle 0 = hole.head).
+    Each sector moves along its bisector by its lift (>= the local radial move, raised further so that none of
+    its metal sits inside the new finger circle). Free arcs between sectors: heights above the bore, axial
+    positions and sections kept; angles spread evenly between the neighbouring sectors' new attachment angles;
+    the height-dependent mismatch at each sector edge decays over blend_deg with a smoothstep.
+    Returns a new trimesh with the same faces; metadata['resize'] holds the numbers and the rigid masks."""
+    hole = hole or find_finger_hole(mesh, id_range=id_range)
+    prof = prof or shank_profile(mesh, hole)
+    if sectors is None:
+        sectors, _ = detect_sectors(mesh, hole, prof)
+    sectors = sorted(((a % 360, w) for a, w in sectors), key=lambda x: x[0])
+    size_mm = hole.id_mm if size_mm is None else size_mm
+    dr, kscale = (target_id_mm - size_mm) / 2, target_id_mm / size_mm
+    r0 = hole.id_mm / 2
+    r1 = r0 + dr if mode == 'offset' else r0 * kscale  # the new inscribed circle: no metal may sit inside it
+    bd, nb = prof['bin_deg'], len(prof['rho'])
+    rho_b = prof['rho']
+
+    def rho_at(theta_deg):  # inner profile at absolute angles (deg from the head, [0,360))
+        x = ((np.asarray(theta_deg) + 180) % 360) / bd - 0.5
+        return np.interp(x, np.arange(-1, nb + 1), np.r_[rho_b[-1], rho_b, rho_b[0]])
+
+    def move_at(theta_deg):  # radial move of the free shank
+        return np.full(np.shape(theta_deg), dr) if mode == 'offset' else (kscale - 1) * rho_at(theta_deg)
+
+    V = np.asarray(mesh.vertices, float)
+    phi, r, z, s_ax = _polar(V, hole)
+    a_ax, h_ax = hole.axis, hole.head
+    theta = np.degrees(phi) % 360
+    sec = _locate(theta, sectors)
+
+    # lift per sector: metal must clear the new finger circle r1 (and move at least the local radial move)
+    lifts, dirs, edges_new = [], [], []
+    for i, (a, w) in enumerate(sectors):
+        c = math.radians(a + w / 2)
+        m_ = sec == i
+        rel = phi[m_] - c
+        qh, qs = r[m_] * np.cos(rel), r[m_] * np.sin(rel)
+        hp = np.abs(qs) < r1
+        need = (np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp]).max() if hp.any() else -np.inf
+        L = float(max(move_at(a + w / 2), need))
+        lifts.append(L)
+        dirs.append(math.cos(c) * h_ax + math.sin(c) * s_ax)
+        new = []  # new attachment angle (deg) of the bore corner at each edge (start, end)
+        for e in (a, a + w):
+            al = math.radians(e) - c
+            re = float(rho_at(e % 360)) if mode == 'scale' else r0
+            new.append(math.degrees(c + math.atan2(re * math.sin(al), re * math.cos(al) + L)))
+        edges_new.append(new)
+
+    out = V.copy()
+    rad_move = move_at(theta)
+    if not sectors:  # all-around ornament or a plain open strand: bend everything
+        r_n = r + rad_move
+        phi_n = phi
+        free = np.ones(len(V), bool)
+    else:
+        free = sec < 0
+        phi_n = phi.copy()
+        r_n = r + rad_move
+        n = len(sectors)
+        for i in range(n):  # free arc i: from the end of sector i to the start of sector i+1
+            a_i, w_i = sectors[i]
+            a_j, _ = sectors[(i + 1) % n]
+            e0 = a_i + w_i
+            span = (a_j - e0) % 360 or 360.0
+            m_ = free & (((theta - e0) % 360) < span)
+            if not m_.any():
+                continue
+            u = ((theta[m_] - e0) % 360) / span  # 0 at this edge, 1 at the next
+            n0 = edges_new[i][1]
+            n1 = edges_new[(i + 1) % n][0]
+            new_span = (n1 - n0) % 360
+            base = n0 + u * new_span
+            # height-dependent residual at each edge: where the rigid sector puts the edge point at height t
+            tt = r[m_] - (rho_at(theta[m_]) if mode == 'scale' else r0)
+            res_ang = np.zeros(m_.sum())
+            res_rad = np.zeros(m_.sum())
+            for (k_sec, edge, end_new, dist) in ((i, e0, n0, u * span), ((i + 1) % n, a_j, n1, (1 - u) * span)):
+                c = math.radians(sectors[k_sec][0] + sectors[k_sec][1] / 2)
+                al = math.radians(edge) - c
+                re = float(rho_at(edge % 360)) if mode == 'scale' else r0
+                bx = (re + tt) * math.cos(al) + lifts[k_sec]
+                by = (re + tt) * math.sin(al)
+                d_ang = np.degrees(np.arctan2(by, bx)) - (end_new - math.degrees(c))
+                d_ang = (d_ang + 180) % 360 - 180
+                d_rad = np.hypot(bx, by) - (re + float(move_at(edge % 360)) + tt)
+                g = 1 - _smoothstep(dist / blend_deg)
+                res_ang += g * d_ang
+                res_rad += g * d_rad
+            phi_n[m_] = np.radians(base + res_ang)
+            r_n[m_] = r[m_] + rad_move[m_] + res_rad
+    if mode == 'offset':
+        r_n = np.where(free, np.maximum(r_n, r1), r_n)
+    q = hole.center + np.outer(z, a_ax) + np.outer(r_n * np.cos(phi_n), h_ax) + np.outer(r_n * np.sin(phi_n), s_ax)
+    out[free] = q[free]
+    rigid_masks = []
+    for i in range(len(sectors)):
+        m_ = sec == i
+        out[m_] = V[m_] + lifts[i] * dirs[i]  # exact rigid translation
+        rigid_masks.append(m_)
+    res = trimesh.Trimesh(out, np.asarray(mesh.faces), process=False)
+    res.metadata['resize'] = dict(id_before=size_mm, id_target=target_id_mm, dr=dr, mode=mode,
+                                  sectors=[(round(a, 2), round(w, 2)) for a, w in sectors],
+                                  lifts=lifts, sector_dirs=[d.tolist() for d in dirs],
+                                  rigid_masks=rigid_masks, axis=a_ax, center=hole.center, head_dir=h_ax,
+                                  blend_deg=blend_deg, stretch=kscale if mode == 'scale' else r1 / r0)
+    return res
+
+
+def end_gap(mesh, hole, prof=None):
+    """The open gap the design keeps (mm): for an angular gap, the chord between the material on either side of
+    it; for two strands over part of the circle (bypass, coil, split, double), the largest axial clearance
+    between the strands at the bore (a bypass's side clearance, a coil's pitch minus its section W).
+    None when there is neither (e.g. toi-et-moi pearls that hide their gap in projection: it sits inside one
+    rigid sector and is kept exactly)."""
+    prof = prof or shank_profile(mesh, hole)
+    bd = prof['bin_deg']
+    P = _surface_points(mesh, spacing=0.08, cap=500_000)
+    phi, r, z, _ = _polar(P, hole)
+    deg = (np.degrees(phi) + 180) % 360
+    runs = _circ_runs(prof['empty'])
+    if runs:
+        from scipy.spatial import cKDTree
+        s, n = max(runs, key=lambda x: x[1])
+        a0, a1 = s * bd, (s + n) * bd
+        left = ((a0 - deg) % 360) < 3 * bd
+        right = ((deg - a1) % 360) < 3 * bd
+        if left.sum() and right.sum():
+            return float(cKDTree(P[left]).query(P[right])[0].min())
+        return None
+    multi = prof['strands'] >= 2
+    if not multi.any():
+        return None
+    return float(prof['z_gap'][multi].max())
+
+
+def piece_size(mesh, category='ring'):
+    """The size a piece is ordered by (mm): rings, the inscribed finger ID (measure_id); bangles and cuffs, the
+    inner oval's minor axis read across any gap (measure_inner), which a cuff's gap would otherwise enlarge."""
+    rng = id_range_for(category)
+    if category in ('bangle', 'cuff', 'bracelet'):  # dense meshes: vertices only, so a resize is measured stably
+        return measure_inner(mesh, id_range=rng, vertices_only=len(mesh.vertices) >= 30_000)['minor_mm']
+    return measure_id(mesh, id_range=rng)
+
+
+def cuff_target_id(wrist_mm, aspect=1.0, ease_mm=CUFF_EASE_MM):
+    """Inner minor axis of a cuff or bangle for a wrist (the size piece_size measures): inner perimeter = wrist + ease, at the
+    piece's own aspect major / minor (the designer medium oval 60.3 x 50.8 fits a 165 mm wrist)."""
+    from scipy.optimize import brentq
+
+    def per(b):
+        a = aspect * b
+        h = ((a - b) / (a + b)) ** 2
+        return math.pi * (a + b) * (1 + 3 * h / (10 + math.sqrt(4 - 3 * h)))
+    return 2 * brentq(lambda b: per(b) - (wrist_mm + ease_mm), 5, 200)
+
+
+def resize_shank(mesh, target_id_mm, category='ring', style=None, open_=None, tol_mm=0.005, max_iter=6,
+                 blend_deg=35.0):
+    """Exact head-rigid resize of any shank family (rings: target = finger ID; bangles/cuffs: the inner oval's
+    minor axis, see piece_size and cuff_target_id). A closed one-strand ring goes through resize_exact unchanged; every
+    other family through resize_open, refined on the measured ID like resize_exact. The open gap
+    (end_gap) is measured before and after; the number of solid bodies must not grow (DetachedError)."""
+    id_range = id_range_for(category)
+    hole = find_finger_hole(mesh, id_range=id_range)
+    prof = shank_profile(mesh, hole)
+    cls = classify_shank(mesh, hole, prof, style=style, open_=open_, category=category)
+    fam = cls['family']
+    if fam == 'closed' and category not in ('bangle', 'cuff', 'bracelet'):
+        out = resize_exact(mesh, target_id_mm, tol_mm=tol_mm, blend_deg=blend_deg)
+        out.metadata['resize'].update(family='closed', **{k: v for k, v in cls.items() if k != 'family'})
+        return out
+    mode = 'scale' if category in ('bangle', 'cuff', 'bracelet') else 'offset'
+    before = solid_bodies(mesh)
+    sectors, tb = detect_sectors(mesh, hole, prof)
+    gap0 = end_gap(mesh, hole, prof)
+    if mode == 'scale':  # the cuff's inner oval, re-read on the same wall vertices after each resize: on a bumpy
+        # AI surface a fresh fit picks other points each time and wanders by ~0.1 mm, which stalls the refinement
+        inner = measure_inner(mesh, id_range=id_range, vertices_only=True)
+        size_of = lambda o: inner_oval_on(o, inner['wall_vertices'], inner['frame'])[1]  # noqa: E731
+    else:
+        size_of = lambda o: piece_size(o, category)  # noqa: E731
+    size0 = size_of(mesh)
+    aim, trace = target_id_mm, []
+    for _ in range(max_iter):
+        out = resize_open(mesh, aim, hole=hole, sectors=sectors, mode=mode, blend_deg=blend_deg, prof=prof,
+                          id_range=id_range, size_mm=size0)
+        got = size_of(out)
+        trace.append((round(aim, 4), round(got, 4)))
+        if abs(got - target_id_mm) <= tol_mm:
+            break
+        if len(trace) > 1 and trace[-1][1] != trace[-2][1]:
+            (a0, g0), (a1, g1) = trace[-2], trace[-1]
+            aim = a1 + (target_id_mm - g1) * (a1 - a0) / (g1 - g0)
+        else:
+            aim -= got - target_id_mm
+    after = solid_bodies(out)
+    hole1 = find_finger_hole(out, id_range=id_range)
+    gap1 = end_gap(out, hole1, shank_profile(out, hole1))
+    out.metadata['resize'].update(id_target=target_id_mm, id_aim=trace[-1][0], id_measured=got, bottom_t=tb,
+                                  iterations=trace, bodies_before=len(before), bodies_after=len(after),
+                                  family=fam, gap_before=gap0, gap_after=gap1,
+                                  **{k: v for k, v in cls.items() if k != 'family'})
+    if len(after) > len(before):
+        raise DetachedError(f'resize to ID {target_id_mm:.3f} split the piece: {len(before)} solid bodies -> '
+                            f'{len(after)}')
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Parametric open-shank families: a section swept along a path, plus sculpted terminals
+# ---------------------------------------------------------------------------------------------
+def _round_rect(w, t, edge=0.15, n_corner=3):
+    """Section polygon (radial u in [0, t], axial v in [-w/2, w/2]), counter-clockwise, inner face at u = 0."""
+    e = min(edge, 0.3 * min(w, t))
+    pts = []
+    for cu, cv, a0 in ((t - e, w / 2 - e, 0), (e, w / 2 - e, 90), (e, -w / 2 + e, 180), (t - e, -w / 2 + e, 270)):
+        for k in range(n_corner + 1):
+            a = math.radians(a0 + 90 * k / n_corner)
+            pts.append((cu + e * math.cos(a), cv + e * math.sin(a)))
+    return np.array(pts)
+
+
+def sweep_section(path, section, closed=False, radial=None):
+    """Watertight tube: `section` (u radial, v along the binormal) swept along `path` (N x 3, finger axis Y). The
+    inner face u = 0 lies on the path. radial: N x 3 outward directions (default: away from the Y axis)."""
+    path = np.asarray(path, float)
+    T = np.gradient(path, axis=0)
+    if closed:
+        T = np.roll(path, -1, 0) - np.roll(path, 1, 0)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    R = np.c_[path[:, 0], np.zeros(len(path)), path[:, 2]] if radial is None else np.asarray(radial, float)
+    R = R - T * np.sum(R * T, 1)[:, None]
+    R /= np.linalg.norm(R, axis=1)[:, None]
+    B = np.cross(T, R)
+    ns, n = len(section), len(path)
+    V = (path[:, None, :] + section[None, :, 0, None] * R[:, None, :] + section[None, :, 1, None] * B[:, None, :])
+    V = V.reshape(-1, 3)
+    F = []
+    rng = range(n) if closed else range(n - 1)
+    for i in rng:
+        j = (i + 1) % n
+        for k in range(ns):
+            k2 = (k + 1) % ns
+            a, b, c, d = i * ns + k, i * ns + k2, j * ns + k2, j * ns + k
+            F += [(a, b, c), (a, c, d)]
+    if not closed:  # fan caps
+        c0, c1 = len(V), len(V) + 1
+        V = np.vstack([V, path[0] + R[0] * section[:, 0].mean(), path[-1] + R[-1] * section[:, 0].mean()])
+        for k in range(ns):
+            k2 = (k + 1) % ns
+            F += [(c0, k2, k), (c1, (n - 1) * ns + k, (n - 1) * ns + k2)]
+    m = trimesh.Trimesh(V, np.array(F), process=True)
+    trimesh.repair.fix_normals(m)
+    return m
+
+
+def _ring_pt(r, theta, y=0.0):
+    """Point on the finger circle: theta from the bottom (-Z) toward +X, finger axis Y."""
+    return np.array([r * math.sin(theta), y, -r * math.cos(theta)])
+
+
+def _terminal(center, radius, outward, lift=0.6):
+    """A sculpted terminal (head, pearl, flower): a sphere resting on the strand, lifted outward."""
+    s = trimesh.creation.icosphere(subdivisions=3, radius=radius)
+    s.apply_translation(np.asarray(center) + np.asarray(outward) * (radius * 0.5 + lift))
+    return s
+
+
+def make_open_shank(id_mm, family, width=2.0, thick=1.6, gap=1.2, overlap_deg=25.0, turns=2.0,
+                    terminal_r=2.6, gap_deg=40.0, n=720):
+    """Synthetic shank of each open/non-circular family, exact inner circle at id_mm (finger axis Y,
+    terminals at the top +Z):
+      bypass   one strand over 360 + overlap_deg, its ends passing side by side with `gap` clearance; a terminal
+               on each end
+      coil     `turns` helical turns, pitch = width + gap; a head on one end
+      between  open C with a gap_deg gap at the top and a large terminal on each end (between-the-finger)
+      open     toi-et-moi: open C, a pearl on each end, `gap` between the pearls
+      split    one strand that splits into two strands (gap apart) over the top half, with a head on top
+      double   two closed strands (gap apart) joined by a head
+      cuff     wrist piece: oval inner (1.2:1, id_mm = minor axis), 27.8 mm gap at the back, terminals at the
+               ends (scale the section to a cuff yourself)
+    Returns one watertight manifold (manifold3d union)."""
+    r = id_mm / 2
+    sec = _round_rect(width, thick)
+    parts = []
+    up = np.array([0, 0, 1.0])
+    if family == 'bypass':
+        span = 2 * math.pi + math.radians(overlap_deg)
+        th0 = math.pi - math.radians(overlap_deg) / 2
+        ts = th0 + span * np.linspace(0, 1, n)
+        off = (width + gap) / 2
+        ys = -off * np.cos(math.pi * np.linspace(0, 1, n))
+        path = np.array([_ring_pt(r, t, y) for t, y in zip(ts, ys)])
+        parts.append(sweep_section(path, sec))
+        for i in (0, -1):
+            out = path[i] * np.array([1, 0, 1]) / r
+            parts.append(_terminal(path[i] + out * thick, terminal_r * 0.8, out))
+    elif family == 'coil':
+        pitch = width + gap
+        ts = np.linspace(0, 2 * math.pi * turns, n)
+        ys = pitch * (ts / (2 * math.pi) - turns / 2)
+        path = np.array([_ring_pt(r, t + math.pi, y) for t, y in zip(ts, ys)])
+        parts.append(sweep_section(path, sec))
+        out = path[-1] * np.array([1, 0, 1]) / r
+        parts.append(_terminal(path[-1] + out * thick, terminal_r * 0.8, out))
+    elif family in ('between', 'open'):
+        g = math.radians(gap_deg) if family == 'between' else None
+        if family == 'open':  # pearls of radius terminal_r with `gap` between them at the top
+            g = 2 * math.asin(min(0.99, (terminal_r + gap / 2) / (r + thick + terminal_r * 0.5)))
+        ts = np.linspace(math.pi + g / 2, 3 * math.pi - g / 2, n)
+        path = np.array([_ring_pt(r, t) for t in ts])
+        parts.append(sweep_section(path, sec))
+        for i in (0, -1):
+            out = path[i] * np.array([1, 0, 1]) / r
+            tr = terminal_r * (1.2 if family == 'between' else 1.0)
+            parts.append(_terminal(path[i] + out * thick, tr, out, lift=0.0 if family == 'open' else 0.6))
+    elif family == 'split':
+        parts.append(sweep_section(np.array([_ring_pt(r, t) for t in np.linspace(-0.6 * math.pi, 0.6 * math.pi, n)]),
+                                   sec))  # the single lower strand, overlapping the two upper strands at the joins
+        off = (width + gap) / 2
+        for sgn in (-1, 1):
+            tt = np.linspace(0.45 * math.pi, 1.55 * math.pi, n)
+            f = np.clip((np.abs(tt - math.pi) - 0.55 * math.pi) / (-0.3 * math.pi), 0, 1)  # 0 at the joins, 1 at top
+            ys = sgn * off * (f * f * (3 - 2 * f))
+            parts.append(sweep_section(np.array([_ring_pt(r, t, y) for t, y in zip(tt, ys)]), sec))
+        parts.append(_terminal(_ring_pt(r + thick, math.pi), terminal_r, up))
+    elif family == 'double':
+        off = (width + gap) / 2
+        ts = np.linspace(0, 2 * math.pi, n, endpoint=False)
+        for sgn in (-1, 1):
+            parts.append(sweep_section(np.array([_ring_pt(r, t, sgn * off) for t in ts]), sec, closed=True))
+        head = trimesh.creation.box(extents=(2 * terminal_r, 2 * off + width, 2.0))
+        head.apply_translation([0, 0, r + thick + 0.6])
+        parts.append(head)
+    elif family == 'cuff':
+        a, b = 1.2 * r, r
+        gap_mm = 27.8
+        per = np.linspace(0, 2 * math.pi, 4 * n)
+        pts = np.c_[a * np.sin(per), np.zeros_like(per), b * np.cos(per)]  # starts at the top (+Z)
+        keep = np.hypot(pts[:, 0], pts[:, 2] + b) > gap_mm / 2  # gap at the back (-Z)
+        idx = np.flatnonzero(keep)
+        path = pts[idx]
+        nrm = np.c_[pts[idx, 0] / a ** 2, np.zeros(len(idx)), pts[idx, 2] / b ** 2]
+        path = np.roll(path, -int(np.argmax(np.diff(idx) > 1)) - 1, 0)  # start right after the gap
+        nrm = np.roll(nrm, -int(np.argmax(np.diff(idx) > 1)) - 1, 0)
+        parts.append(sweep_section(path, sec, radial=nrm))
+        for i in (0, -1):
+            out = nrm[i] / np.linalg.norm(nrm[i])
+            parts.append(_terminal(path[i] + out * thick, terminal_r, out))
+    else:
+        raise ValueError(f'unknown family {family!r}; one of {OPEN_FAMILIES[1:]}')
+    return union(parts)
+
+
+# ---------------------------------------------------------------------------------------------
+# Wide rigid figures, two-bore rings and body-as-shank (issue #70, remaining items 3, 2, 1)
+# ---------------------------------------------------------------------------------------------
+# 3. A rigid sector cannot follow a much bigger (or smaller) finger: its inner arc keeps radius r0 while the
+#    finger circle becomes r1, so after the lift that clears the new circle, the middle (growing) or the ends
+#    (shrinking) stand off the finger by the RELIEF. A photo has no absolute scale (job.NOMINAL_MM is a guess),
+#    so the figure is scaled to a reference ring size (the trade's sample size) and only pulled toward the
+#    ordered size as far as the relief allows: the figure keeps one real size across ring sizes, and the
+#    shank absorbs the rest with every figure still sitting on the finger.
+REF_ID_MM = US_ID0 + US_STEP * 6.5  # US 6.5 = 16.91: the middle of the women's sample sizes (6-7) a photo shows
+RELIEF_MAX_MM = 0.3  # a figure standing off the finger by less than the 0.3 gap rule (repair closes < 0.3) sits on it
+
+
+def sector_relief(r0, r1, width_deg, n=181):
+    """Largest stand-off (mm) of a rigid sector's inner arc (radius r0, width_deg about the finger axis) from the new
+    finger circle r1 after resize_open's lift (>= r1 - r0, raised until no metal is inside r1). A worst case: the
+    sector touches the old circle over its whole width (a figure lying on the finger)."""
+    a = np.radians(np.linspace(-width_deg / 2, width_deg / 2, n))
+    qh, qs = r0 * np.cos(a), r0 * np.sin(a)
+    hp = np.abs(qs) < r1
+    need = float((np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp]).max()) if hp.any() else -np.inf
+    lift = max(r1 - r0, need)
+    return float((np.hypot(qh + lift, qs) - r1).max())
+
+
+def nominal_scale_id(target_id_mm, widths_deg=(), ref_id_mm=REF_ID_MM, relief_max_mm=RELIEF_MAX_MM, relief_fn=None):
+    """The finger-hole ID to scale an AI piece to before the shank is resized to target_id_mm: as close to the
+    reference size as the relief allows (<= relief_max_mm). relief_fn (figure_relief_fn of the actual piece) gives
+    the relief its sectors would really get; without it, the worst case of the widest rigid sector (sector_relief:
+    the sector lying on the finger over its whole width). No sectors (everything bends): the reference itself."""
+    w = max(widths_deg, default=0.0)
+
+    def rel(s):
+        if relief_fn is not None:
+            return relief_fn(s, target_id_mm)
+        return sector_relief(s / 2, target_id_mm / 2, w)
+    if rel(ref_id_mm) <= relief_max_mm:
+        return float(ref_id_mm)
+    ok, bad = float(target_id_mm), float(ref_id_mm)  # rel(target) = 0
+    for _ in range(40):
+        mid = 0.5 * (ok + bad)
+        ok, bad = (mid, bad) if rel(mid) <= relief_max_mm else (ok, mid)
+    return ok
+
+
+def figure_relief_fn(mesh, hole=None, sectors=None, touch_mm=0.3, bin_deg=2.0, cap=60_000):
+    """relief(scale_id, target_id): the relief resize_open would add (measured_relief's definition) if the piece
+    were scaled about its bore centre to finger ID scale_id and then resized to target_id, predicted from the rigid
+    sectors' own vertices (resize_open's lift, then the touching bins' innermost metal). Cheap: no resize is run.
+    NOT a bound: it ignores resize_shank's refinement and where the finger circle settles, and on CB03 it predicted
+    0.30 where the resize left 1.0-1.3 mm (analysis/OPEN_SHANKS.md Part 2). The job uses the worst-case
+    sector_relief; this is a diagnostic."""
+    hole = hole or find_finger_hole(mesh)
+    if sectors is None:
+        sectors, _ = detect_sectors(mesh, hole)
+    V = np.asarray(mesh.vertices, float)
+    phi, r, _, _ = _polar(V, hole)
+    theta = np.degrees(phi) % 360
+    sec = _locate(theta, sectors)
+    r0 = hole.id_mm / 2
+    data = []
+    rng = np.random.default_rng(0)
+    for i, (a, w) in enumerate(sectors):
+        idx = np.flatnonzero(sec == i)
+        if len(idx) > cap:
+            idx = rng.choice(idx, cap, replace=False)
+        c = math.radians(a + w / 2)
+        rel = phi[idx] - c
+        k = ((theta[idx] / bin_deg).astype(int))
+        data.append((r[idx] * np.cos(rel), r[idx] * np.sin(rel), r[idx], k, a + w / 2))
+
+    def relief(scale_id, target_id):
+        f = scale_id / (2 * r0)
+        rs0, r1 = r0 * f, target_id / 2
+        worst = 0.0
+        for qh, qs, rr, k, mid in data:
+            qh, qs, rr = qh * f, qs * f, rr * f
+            hp = np.abs(qs) < r1
+            need = float((np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp]).max()) if hp.any() else -np.inf
+            L = max(r1 - rs0, need)
+            r_out = np.hypot(qh + L, qs)
+            for b in np.unique(k[rr < rs0 + touch_mm]):
+                sel = k == b
+                worst = max(worst, float((r_out[sel].min() - r1) - (rr[sel].min() - rs0)))
+        return worst
+    return relief
+
+
+def measured_relief(src, out, hole1=None, touch_mm=0.3, bin_deg=2.0):
+    """Relief actually added by a resize (mm): over the rigid sectors' bins where the input's metal touched its
+    finger circle (within touch_mm), the largest growth of that metal's stand-off from the finger circle
+    (output stand-off - input stand-off; the AI's own small stand-offs are not counted).
+    out: a resize_open / resize_shank result (metadata['resize'] with the rigid masks); hole1: its finger hole
+    (default find_finger_hole(out))."""
+    md = out.metadata['resize']
+    masks = md.get('rigid_masks') or []
+    if not masks:
+        return 0.0
+    a, c = np.asarray(md['axis'], float), np.asarray(md['center'], float)
+    h = np.asarray(md['head_dir'], float)
+    hole0 = FingerHole(float(md['id_before']), a, c, h)
+    r0 = hole0.id_mm / 2
+    hole1 = hole1 or find_finger_hole(out)
+    r1 = hole1.id_mm / 2
+    V0, V1 = np.asarray(src.vertices, float), np.asarray(out.vertices, float)
+    worst = 0.0
+    for m_ in masks:
+        phi, r_in, _, _ = _polar(V0[m_], hole0)
+        _, r_out, _, _ = _polar(V1[m_], FingerHole(hole1.id_mm, hole1.axis, hole1.center, h))
+        k = ((np.degrees(phi) % 360) / bin_deg).astype(int)
+        for b in np.unique(k[r_in < r0 + touch_mm]):
+            sel = k == b
+            worst = max(worst, float((r_out[sel].min() - r1) - (r_in[sel].min() - r0)))
+    return worst
+
+
+# 2. Two bores side by side (one ring over two fingers): each bore is sized on its own, with everything that
+#    belongs to the other bore (its band, the shared wall, the bridge or head across) one rigid sector.
+def _disc_points(c, r, step=0.25):
+    g = np.arange(-r, r + step, step)
+    gx, gy = np.meshgrid(g, g)
+    G = np.c_[gx.ravel(), gy.ravel()]
+    return np.asarray(c, float) + G[np.hypot(G[:, 0], G[:, 1]) <= r]
+
+
+def find_finger_holes(mesh, n=2, id_range=RING_ID_RANGE):
+    """The n largest finger holes through one piece, sharing the first hole's axis (find_finger_hole); each next
+    hole is the largest enclosed empty circle once the holes found so far are plugged. Ordered along the line
+    between the first two centres (its largest component positive), so 'first' and 'second' are stable."""
+    h1 = find_finger_hole(mesh, id_range=id_range)
+    u, v = _plane_frame(h1.axis, h1.head)
+    P = _surface_points(mesh)
+    P = P[np.random.default_rng(0).choice(len(P), min(len(P), 80_000), replace=False)]
+    Q = (P - h1.center) @ np.c_[u, v]
+    holes = [(np.zeros(2), h1.id_mm / 2)]
+    for _ in range(n - 1):
+        found = _mic_2d(np.vstack([Q] + [_disc_points(c, r) for c, r in holes]), id_range=id_range)
+        if found is None:
+            break
+        c2 = _mic_2d(Q, start=found[0], id_range=id_range)  # refined without the plugs
+        holes.append(c2 if c2 is not None else found)
+    centers = [h1.center + c[0] * u + c[1] * v for c, _ in holes]
+    out = []
+    for i, (c, r) in enumerate(holes):
+        other = centers[1 - i] if len(holes) > 1 else None
+        hd = h1.head if other is None else other - centers[i]
+        hd = hd - h1.axis * (h1.axis @ hd)
+        out.append(FingerHole(2 * float(r), h1.axis, centers[i], hd / np.linalg.norm(hd)))
+    if len(out) > 1:
+        d = out[1].center - out[0].center
+        d = d * np.sign(d[np.argmax(np.abs(d))])
+        out.sort(key=lambda h: float(h.center @ d))
+    return out
+
+
+def bore_id(mesh, hole, id_range=RING_ID_RANGE):
+    """Inscribed ID of one bore (the empty circle grown from hole.center in hole's plane), for pieces with more
+    than one finger hole, where measure_id would read only the largest."""
+    u, v = _plane_frame(hole.axis, hole.head)
+    found = _mic_2d((_surface_points(mesh) - hole.center) @ np.c_[u, v], start=(0.0, 0.0), id_range=id_range)
+    if found is None:
+        raise ValueError('bore not found')
+    return 2 * float(found[1])
+
+
+def _anchored_offset(mesh, hole, other, target_id_mm, blend_mm=1.0):
+    """One bore of a two-bore piece grown or shrunk to target_id_mm by re-offsetting ITS OWN band only.
+
+    The band (metal nearer to this bore's axis than to the other's, up to the band section T above the bore) keeps
+    its height above the bore and its angle, on a new circle of radius r1 internally tangent to the old one at the
+    anchor: the mean direction where the band carries something taller (the head, the shared wall, the other
+    bore). Everything else stays where it is. So the finger meets a true circle all round, and where the band
+    joins the rigid parts it moves by only |dr| * |e(phi) - e(anchor)| (reported as seam_shift_mm); a rigid
+    sector would instead lift the whole head and other bore along one direction and leave its middle or ends off
+    the finger. Above T the move fades out over blend_mm (smoothstep), so the head is never deformed."""
+    prof = shank_profile(mesh, hole)
+    t = prof['t']
+    tb = float(np.nanpercentile(t, 25))  # the plain band (the head and the other bore are the tall bins)
+    tall = np.nan_to_num(t, nan=0.0) > tb + 0.5
+    ang = np.radians(prof['centers'])
+    n_ang = math.atan2(np.sin(ang[tall]).sum(), np.cos(ang[tall]).sum()) if tall.any() else 0.0
+    spread = float(np.degrees(np.abs((ang[tall] - n_ang + math.pi) % (2 * math.pi) - math.pi)).max()) \
+        if tall.any() else 0.0
+    r0, r1 = hole.id_mm / 2, target_id_mm / 2
+    dr = r1 - r0
+    V = np.asarray(mesh.vertices, float)
+    a = hole.axis
+    d_self = np.linalg.norm(np.cross(V - hole.center, a), axis=1)
+    d_other = np.linalg.norm(np.cross(V - other.center, a), axis=1)
+    phi, r, _, s_ax = _polar(V, hole)
+    h = hole.head
+    g = (1 - _smoothstep((r - r0 - tb) / blend_mm)) * (d_self <= d_other)
+    e_phi = np.outer(np.cos(phi), h) + np.outer(np.sin(phi), s_ax)
+    e_n = math.cos(n_ang) * h + math.sin(n_ang) * s_ax
+    out = V + (g * dr)[:, None] * (e_phi - e_n)
+    res = trimesh.Trimesh(out, np.asarray(mesh.faces), process=False)
+    return res, dict(anchor_deg=round(math.degrees(n_ang), 2), spread_deg=round(spread, 2), band_t=round(tb, 3),
+                     seam_shift_mm=round(abs(dr) * 2 * math.sin(math.radians(min(spread, 180.0)) / 2), 4),
+                     moved=int((g > 0).sum()))
+
+
+def resize_two_bore(mesh, target_ids, tol_mm=0.005, max_iter=6):
+    """Size each bore of a two-bore ring (find_finger_holes order) to its own ordered ID, one after the other, with
+    _anchored_offset: each bore's band is re-offset, the head, the shared wall's far side and the other bore stay.
+    Scale the AI piece by two_bore_scale first, so each bore only absorbs a small residual. Bodies must not grow
+    (DetachedError). metadata['resize'] holds both bores."""
+    holes = find_finger_holes(mesh, 2)
+    if len(holes) < 2:
+        raise ValueError('only one finger hole found: not a two-bore piece')
+    before = solid_bodies(mesh)
+    cur, reps = mesh, []
+    for i in (0, 1):
+        hole, other = holes[i], holes[1 - i]
+        size0 = bore_id(cur, hole)
+        hole = FingerHole(size0, hole.axis, hole.center, hole.head)
+        aim, trace = target_ids[i], []
+        for _ in range(max_iter):
+            out, info = _anchored_offset(cur, hole, other, aim)
+            got = bore_id(out, hole)
+            trace.append((round(aim, 4), round(got, 4)))
+            if abs(got - target_ids[i]) <= tol_mm:
+                break
+            if len(trace) > 1 and trace[-1][1] != trace[-2][1]:
+                (a0, g0), (a1, g1) = trace[-2], trace[-1]
+                aim = a1 + (target_ids[i] - g1) * (a1 - a0) / (g1 - g0)
+            else:
+                aim -= got - target_ids[i]
+        reps.append(dict(id_before=size0, id_target=target_ids[i], id_measured=got, iterations=trace, **info))
+        cur = out
+    after = solid_bodies(cur)
+    cur.metadata['resize'] = dict(family='two_bore', bores=reps, bodies_before=len(before), bodies_after=len(after))
+    if len(after) > len(before):
+        raise DetachedError(f'two-bore resize split the piece: {len(before)} solid bodies -> {len(after)}')
+    return cur
+
+
+def two_bore_scale(bore_ids_mm, target_ids_mm):
+    """Uniform scale for a two-bore AI piece before resize_two_bore: the geometric mean of the two bores' target /
+    current ratios, so the residual each bore's resize absorbs (and its relief under the head) is split evenly."""
+    return math.sqrt((target_ids_mm[0] / bore_ids_mm[0]) * (target_ids_mm[1] / bore_ids_mm[1]))
+
+
+def make_two_bore(id1_mm, id2_mm, width=2.0, thick=1.6, head=(4.0, 2.2)):
+    """Synthetic two-bore ring: two bands (finger axis Y) side by side along X sharing a wall `thick` wide at the
+    bottom of the bridge, and an ellipsoid head across both tops (head = (extra half-length, height))."""
+    r1, r2 = id1_mm / 2, id2_mm / 2
+    x1, x2 = -(r1 + thick / 2), r2 + thick / 2
+    sec = _round_rect(width, thick)
+    ts = np.linspace(0, 2 * math.pi, 720, endpoint=False)
+    parts = []
+    for x, r in ((x1, r1), (x2, r2)):
+        p = np.array([_ring_pt(r, t) for t in ts])
+        parts.append(sweep_section(p, sec, closed=True, radial=p))
+        parts[-1].apply_translation([x, 0, 0])
+    rt = max(r1, r2)
+    hx = (x2 - x1) / 2 + head[0]
+    e = trimesh.creation.icosphere(subdivisions=4, radius=1.0)
+    e.apply_scale([hx, width / 2 + 1.0, head[1]])
+    e.apply_translation([(x1 + x2) / 2, 0, rt + thick + 0.5])
+    parts.append(e)
+    return union(parts)
+
+
+# 1. Body-as-shank (CB05 tiger, serpents wrapping the finger): the AI figure IS the shank, so there is no band to
+#    bend. The figure keeps its form; an inner sizing liner (a comfort band 0.8-1.0 thick, its inner face the exact
+#    ordered ID) is fused inside it, and any figure metal inside the ordered bore is trimmed away.
+LINER_T = 0.9      # comfort sizing liner 0.8-1.0 (issue #70)
+LINER_BITE = 0.3   # the liner reaches this far into the figure's innermost metal, so the two fuse over an area
+LINER_W = (1.5, 5.0)  # liner width limits (mm); it never shows beyond the figure's own width at the bore
+
+
+def liner_scale_id(target_id_mm, thick=LINER_T, bite=LINER_BITE):
+    """The finger-hole ID to scale a body-as-shank figure to, so that a liner `thick` thick at target_id_mm reaches
+    `bite` into the figure's innermost metal."""
+    return target_id_mm + 2 * (thick - bite)
+
+
+def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=None, id_range=(5.0, 30.0)):
+    """Fuse an inner sizing liner into a body-as-shank figure: a closed comfort band (round-edged section,
+    inner face exactly at target_id_mm) centred on the figure's metal at the bore, width = the figure's narrow
+    width there (10th percentile over 5 deg bins, within LINER_W) unless given. Figure metal inside the ordered
+    bore is cut away first. When the figure's bore is too wide for the liner to reach `bite` into it, the liner
+    is thickened to reach (reported). Returns (mesh, report)."""
+    import manifold3d as m3d
+
+    hole = find_finger_hole(mesh, id_range=id_range)
+    a = hole.axis
+    u, v = _plane_frame(a, hole.head)
+    rt, rf = target_id_mm / 2, hole.id_mm / 2
+    t_eff = max(thick, rf - rt + bite)
+    t_eff = thick if t_eff < thick + 0.01 else t_eff  # within 0.01: the figure is where liner_scale_id put it
+    P = _surface_points(mesh, spacing=0.1, cap=300_000)
+    q = P - hole.center
+    z = q @ a
+    rr = np.hypot(q @ u, q @ v)
+    near = rr < rt + t_eff + 1.0
+    k = ((np.degrees(np.arctan2(q @ v, q @ u)) % 360) / 5).astype(int)
+    spans, mids = [], []
+    for b in np.unique(k[near]):
+        zz = z[near & (k == b)]
+        if len(zz) > 10:
+            spans.append(np.ptp(zz))
+            mids.append(0.5 * (zz.min() + zz.max()))
+    w = float(np.clip(np.percentile(spans, 10), *LINER_W)) if width is None else float(width)
+    zc = float(np.median(mids))
+    origin = hole.center + zc * a
+    frame = np.eye(4)
+    frame[:3, 0], frame[:3, 1], frame[:3, 2] = u, a, np.cross(u, a)
+    frame[:3, 3] = origin
+    ts = np.linspace(0, 2 * math.pi, 720, endpoint=False)
+    path = np.array([_ring_pt(rt / math.cos(math.pi / 720), t) for t in ts])  # polygon inscribed circle = rt
+    liner = sweep_section(path, _round_rect(w, t_eff, edge=0.45 * t_eff), closed=True, radial=path)
+    liner.apply_transform(frame)
+    trimmed = 0.0
+    fig = mesh
+    if rf < rt:  # figure metal inside the ordered bore: cut it away
+        cyl = trimesh.creation.cylinder(radius=rt / math.cos(math.pi / 256), height=float(np.ptp(z)) + 4,
+                                        sections=256)
+        cframe = frame.copy()
+        cframe[:3, 1], cframe[:3, 2] = np.cross(u, a), a  # trimesh cylinders run along their Z
+        cframe[:3, 3] = hole.center + float(np.median(z)) * a
+        cyl.apply_transform(cframe)
+        man = lambda m_: m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(m_.vertices, np.float32),  # noqa: E731
+                                              tri_verts=np.asarray(m_.faces, np.uint32)))
+        res = (man(mesh) - man(cyl)).to_mesh()
+        fig = trimesh.Trimesh(res.vert_properties[:, :3], res.tri_verts, process=True)
+        trimmed = float(mesh.volume - fig.volume)
+    out = union([fig, liner])
+    rep = dict(figure_id_mm=round(2 * rf, 4), target_id_mm=target_id_mm, liner_t=round(t_eff, 3),
+               thickened=bool(t_eff > thick), liner_w=round(w, 3), trimmed_mm3=round(trimmed, 3),
+               liner_mm3=round(float(liner.volume), 3))
+    return out, rep

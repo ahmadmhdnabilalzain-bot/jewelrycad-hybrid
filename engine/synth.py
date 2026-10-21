@@ -497,11 +497,13 @@ class Builder:
     def head_halo(self):
         h = self.p["head"]
         c, m = h["centre_d"], h["halo_d"]
-        R = (c + m) / 2 + 0.1                      # halo OD = centre + 2 × halo + 0.2 (taxonomy head.halo)
-        n = int(math.floor(2 * math.pi * R / (m + 0.1)))
-        self.truth["halo_od"] = round(c + 2 * m + 0.2, 3)
-        self._cluster([(0.0, 0.0, c)] + [(R * math.cos(2 * math.pi * i / n), R * math.sin(2 * math.pi * i / n), m)
-                                         for i in range(n)], "halo")
+        # seats.halo_head (rg168, #84): the centre in its own raised prong head over a beaded halo plate, nothing
+        # shared; the plate (0.95, halo OD = centre + 2 × halo + 0.2) stands on a post as wide as the plate
+        od = c + 2 * m + 0.2
+        surface, _ = self._mount_z(m, 0.95 - S.RULES["sink"], ped_r=od / 2 - 0.2)
+        st = S.halo_head(c, m, S.frame_at([0, 0, surface], [0, 0, 1], [1, 0, 0]))
+        self.truth["halo_od"] = round(st.meta["halo_od"], 3)
+        self._add_setting(st, 1 + st.meta["n_halo"], clear=False)
 
     def head_channel(self):
         h = self.p["head"]
@@ -835,7 +837,7 @@ def ground_truth_spec(case: dict, p: dict, truth: dict, gems: list) -> dict:
         group("side", "round", h["petals"], "cluster", "prong", h["petal_d"], setting_detail="shared_prong")
     elif hd == "head.halo":
         group("centre", "round", 1, "single", "prong", h["centre_d"], setting_detail="head.halo")
-        group("halo", "round", truth["intended_stones"] - 1, "halo", "prong", h["halo_d"], setting_detail="shared_prong")
+        group("halo", "round", truth["intended_stones"] - 1, "halo", "pave", h["halo_d"], setting_detail="bead_halo")
     elif hd == "head.channel":
         group("side", "round", h["count"], "row", "channel", h["stone_d"])
     elif hd == "head.bar":
@@ -846,7 +848,7 @@ def ground_truth_spec(case: dict, p: dict, truth: dict, gems: list) -> dict:
     if pv and n_pave > 0:
         group("melee", "round", n_pave, "pave_field", "pave", p["pave"]["stone_d"])
     techniques = []
-    if pv or hd == "head.bar":
+    if pv or hd in ("head.bar", "head.halo"):  # the halo melee are bead set in their plate
         techniques.append("pave.bead_set")
     if hd == "head.bezel":
         techniques.append("setting.bezel_tube")

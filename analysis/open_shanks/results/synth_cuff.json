@@ -1,0 +1,173 @@
+{
+ "piece": "synth_cuff",
+ "category": "cuff",
+ "repaired": false,
+ "faces": 81552,
+ "id_mm": 50.4889,
+ "us": null,
+ "family": "cuff",
+ "gap_deg": 40.0,
+ "overlap_deg": 0.0,
+ "sectors": [
+  [
+   314.0,
+   94.0
+  ]
+ ],
+ "section_t": 2.163,
+ "gap_mm": 21.292367935180664,
+ "manifold_in": true,
+ "bodies_in": 1,
+ "aspect": 1.199,
+ "cuff_fit_spread_mm": 0.023576762722562705,
+ "cast_in": {
+  "verdict": "warn",
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "fail_reasons": {},
+  "seconds": 51.9
+ },
+ "sizes": [
+  {
+   "size": "wrist 150",
+   "target": 46.1687,
+   "measured": 46.1687,
+   "err": -0.0,
+   "family": "cuff",
+   "mode": "scale",
+   "rigid_vertices": 5260,
+   "rigid_err_mm": 1.7381929229287607e-15,
+   "lifts": [
+    -2.589
+   ],
+   "gap_before": 21.292367935180664,
+   "gap_after": 21.292367935180664,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     46.1687,
+     46.4044
+    ],
+    [
+     45.933,
+     46.1857
+    ],
+    [
+     45.9147,
+     46.1687
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 42.3
+   },
+   "seconds": 58.3,
+   "inner_major_minor": [
+    55.197,
+    46.172
+   ]
+  },
+  {
+   "size": "wrist 165",
+   "target": 50.5024,
+   "measured": 50.5025,
+   "err": 0.0001,
+   "family": "cuff",
+   "mode": "scale",
+   "rigid_vertices": 5260,
+   "rigid_err_mm": 2.4494295480792516e-15,
+   "lifts": [
+    0.008
+   ],
+   "gap_before": 21.292367935180664,
+   "gap_after": 21.292367935180664,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     50.5024,
+     50.5025
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 38.0
+   },
+   "seconds": 50.2,
+   "inner_major_minor": [
+    60.579,
+    50.526
+   ]
+  },
+  {
+   "size": "wrist 180",
+   "target": 54.8362,
+   "measured": 54.8359,
+   "err": -0.0002,
+   "family": "cuff",
+   "mode": "scale",
+   "rigid_vertices": 5260,
+   "rigid_err_mm": 8.881784197001252e-16,
+   "lifts": [
+    2.579
+   ],
+   "gap_before": 21.292367935180664,
+   "gap_after": 21.292367935180664,
+   "bodies_before": 1,
+   "bodies_after": 1,
+   "iterations": [
+    [
+     54.8362,
+     54.8653
+    ],
+    [
+     54.807,
+     54.8359
+    ]
+   ],
+   "manifold_out": true,
+   "cast_out": {
+    "verdict": "warn",
+    "checks": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "fail_reasons": {},
+    "seconds": 39.9
+   },
+   "seconds": 53.3,
+   "inner_major_minor": [
+    65.704,
+    54.816
+   ]
+  }
+ ],
+ "seconds": 245.5
+}

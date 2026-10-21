@@ -1,0 +1,256 @@
+{
+ "note": "Fine-detail readings (issue #76), recorded by the vision reader (ledger #35: this Claude session) from the inspect sheets in out/, the way judge and understanding readings are recorded. Per piece: where the face is, stroke polarity, and the detail layers (lettering text and layout, motif mode, grooves, milgrain, textures). Numbers not given here come from surface_detail.RULES (techniques.yaml).",
+ "pieces": {
+  "CB13": {
+   "source": "bench",
+   "category": "ring_signet",
+   "metal": "rose",
+   "polarity": "dark",
+   "stages": [
+    "inspect",
+    "build"
+   ],
+   "layers": [
+    {
+     "kind": "lettering",
+     "from": "both",
+     "mode": "intaglio",
+     "around_mm": 0.35,
+     "segments": [
+      {
+       "text": "SECRET",
+       "layout": "arc",
+       "band_mm": [
+        3.0,
+        5.5
+       ],
+       "sector_deg": [
+        125,
+        250
+       ],
+       "sides": [
+        "outer"
+       ]
+      },
+      {
+       "text": "DOORS",
+       "layout": "arc",
+       "band_mm": [
+        3.0,
+        5.5
+       ],
+       "sector_deg": [
+        -70,
+        55
+       ],
+       "sides": [
+        "outer"
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "motif",
+     "from": "relief",
+     "mode": "intaglio",
+     "depth": 0.4,
+     "band_mm": [
+      5.3,
+      7.5
+     ],
+     "technique": "enamel.champleve"
+    }
+   ],
+   "envelope": "median",
+   "flatten": false,
+   "relief_thr_mm": 0.06,
+   "reading": "Oval intaglio table: SECRET up the left side and DOORS down the right (glyph tops outward), skull centre, crown above, small crown below, all cut; a black enamel groove frames the table inside the polished bezel.",
+   "surface_region": {
+    "inset_mm": 1.8
+   },
+   "build_note": "The AI's skull and crowns already match (rubric motif 3); they are kept. Only a 0.35 halo round the re-set lettering is rebuilt, and the lost enamel groove ring (0.4 x 0.4) is cut from the mesh's own soft ring."
+  },
+  "CB08": {
+   "source": "bench",
+   "category": "ring_signet",
+   "metal": "rose",
+   "polarity": "bright",
+   "stages": [
+    "inspect",
+    "build"
+   ],
+   "layers": [
+    {
+     "kind": "crisp",
+     "region_poly_frac": [
+      [
+       0.17,
+       0.72
+      ],
+      [
+       0.5,
+       0.4
+      ],
+      [
+       0.86,
+       0.48
+      ],
+      [
+       0.86,
+       0.66
+      ],
+      [
+       0.62,
+       0.7
+      ],
+      [
+       0.57,
+       0.86
+      ],
+      [
+       0.48,
+       0.93
+      ],
+      [
+       0.17,
+       0.93
+      ]
+     ]
+    }
+   ],
+   "envelope": "lower",
+   "flatten": false,
+   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening). The raised monogram is three letters set diagonally from the lower left to the middle right, each about 1.5 mm proud of the sea; the region polygon holds the three letters and leaves the shell (lower right) and the mermaid's arm out. The face band is 4 mm (#76 item 1): with 2 mm the lower letter fell outside the face.",
+   "surface_region": {
+    "region_frac": [
+     0.45,
+     0.5,
+     1.0,
+     1.0
+    ]
+   },
+   "build_note": "crisp layer (#76 item 1): the letters are found as raised strokes on their own field and their walls measured (surface_detail.wall_width). Only bars whose wall runs wider than RULES['soft_wall_min'] (0.25) are rebuilt by crisp_relief. Runs 6-7 (an emboss, then monoline bars) did not follow the letters; this one rebuilds each letter on its own outline when it is soft.",
+   "face": {
+    "band": 4.0,
+    "max_turn_deg": 55
+   }
+  },
+  "CB11": {
+   "source": "bench",
+   "category": "ring_openwork",
+   "metal": "yellow",
+   "polarity": "dark",
+   "stages": [],
+   "layers": [],
+   "note": "openwork lattice: the bars (p5 0.20) are rebuilt at gauge by issue #73 / PR #115 first; bright-cut is post_cast in techniques.yaml"
+  },
+  "rg112": {
+   "source": "train",
+   "stl": "Rg112Nf.stl",
+   "photo": "Rg112A.png",
+   "polarity": "dark",
+   "calib_mode": "intaglio",
+   "stages": [
+    "inspect",
+    "calibrate"
+   ],
+   "layers": [
+    {
+     "kind": "motif",
+     "mode": "intaglio"
+    }
+   ],
+   "envelope": "upper",
+   "relief_absolute": true,
+   "relief_thr_mm": 0.08,
+   "flatten": true
+  },
+  "stark": {
+   "source": "train",
+   "stl": "Ring_StarkHouse_195.stl",
+   "photo": "Stark_Ring.jpg",
+   "polarity": "bright",
+   "calib_mode": "relief",
+   "stages": [
+    "inspect",
+    "calibrate"
+   ],
+   "layers": [
+    {
+     "kind": "lettering",
+     "from": "both",
+     "mode": "relief",
+     "depth": 0.3,
+     "segments": [
+      {
+       "text": "WINTER",
+       "layout": "line",
+       "region_frac": [
+        0.68,
+        0.08,
+        0.81,
+        0.84
+       ],
+       "direction_deg": -90
+      },
+      {
+       "text": "FELL",
+       "layout": "line",
+       "region_frac": [
+        0.56,
+        0.28,
+        0.68,
+        0.72
+       ],
+       "direction_deg": -90
+      }
+     ]
+    },
+    {
+     "kind": "motif",
+     "from": "relief",
+     "mode": "relief",
+     "depth": 0.3
+    }
+   ],
+   "envelope": "lower",
+   "flatten": {
+    "region_frac": [
+     0.6,
+     0.12,
+     0.96,
+     0.92
+    ]
+   },
+   "reading": "Side cartouche of the Stark ring: raised serif capitals WINTER (right column) and FELL (left column), read along the shank, on a recessed shield field with a raised double border and two rivets. In the face frame (as the sheets show it) both words run top to bottom, glyph tops to the right."
+  },
+  "CB14": {
+   "source": "bench_new",
+   "category": "ring_signet",
+   "metal": "yellow",
+   "polarity": "dark",
+   "stages": [
+    "generate",
+    "inspect",
+    "build"
+   ],
+   "layers": [
+    {
+     "kind": "motif",
+     "from": "relief",
+     "mode": "intaglio",
+     "technique": "engraving.hand",
+     "depth": 0.3
+    }
+   ],
+   "envelope": "upper",
+   "flatten": false,
+   "relief_absolute": false,
+   "relief_thr_mm": 0.04,
+   "reading": "Cushion signet, sunk rose panel hand-engraved with acanthus scrolls: the background is cut away round the scrolls (relief engraving). The AI kept the scrolls' form; the background is cut 0.3 below the scroll tops so their edges are crisp, the scrolls keep their sculpt (no flattening).",
+   "surface_region": {
+    "inset_mm": 1.3
+   }
+  }
+ }
+}

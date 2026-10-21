@@ -1,0 +1,784 @@
+{
+ "meta": {
+  "reader": "Claude session (builder-b, 2026-10-20), ledger #35; vision done by the session and recorded",
+  "rubric_version": 5,
+  "protocol": "24 fresh synthetic pieces from analysis/understanding/blind_v4.py prepare --round 5 --n 24 --seed 598; read from their 3 preview views only (with enlarged crops), before the sealed case list was opened. Disclosure: the reader had read engine/synth.py ground_truth_spec and round v4's cases and truth before this round, so it knows the generator's label conventions and block families; it never saw any v5 case's blocks, seed or parameters.",
+  "renderer": "preview (engine/judge.py render_points), not photoreal; stones render in the metal colour"
+ },
+ "readings": {
+  "W01": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 7,
+      "setting": "pave",
+      "arrangement": "row",
+      "size_rel": 0.1,
+      "field_rel": [
+       0.85
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "bar head: 7 stones counted one by one, a pair of beads between neighbours and at both ends (bead-set row, rule 13e; v5 keeps the eye count)",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W02": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.halo"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.27
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 20,
+      "setting": "prong",
+      "arrangement": "halo",
+      "size_rel": 0.05
+     }
+    ],
+    "openwork": false,
+    "notes": "claw halo on posts around a round centre; 20 shared claw tips counted around the top view = 20 halo stones (prong vs beaded halo ambiguous; posts rise from below the girdle so prong); centre's own claws hidden",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W03": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 7,
+      "setting": "channel",
+      "arrangement": "row",
+      "size_rel": 0.1
+     }
+    ],
+    "openwork": false,
+    "notes": "7 stones girdle to girdle between two rails, no metal between them (channel, rule 13c)",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W04": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "cluster_hex",
+      "size_rel": 0.1
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 6,
+      "setting": "prong",
+      "arrangement": "cluster",
+      "size_rel": 0.1
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 80,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.055,
+      "field_rel": [
+       1.3,
+       0.25
+      ]
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 80,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.055,
+      "field_rel": [
+       1.3,
+       0.25
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "1+6 claw cluster; both shoulders bead-set pave almost down to the bottom of the band, ~4 rows; field extents estimated from the front view",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W05": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 5,
+      "setting": "channel",
+      "arrangement": "row",
+      "size_rel": 0.09
+     }
+    ],
+    "openwork": false,
+    "notes": "5 stones in a channel between rails",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W06": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.signet"
+    },
+    "stones": [],
+    "openwork": false,
+    "notes": "signet table with parallel engraved grooves; no stones",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W07": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 12,
+      "setting": "pave",
+      "arrangement": "row",
+      "size_rel": 0.07,
+      "field_rel": [
+       0.95
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "single bead-set row across the top: 13 bead pairs, 12 stones between them, counted in the top view",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W08": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "bezel",
+      "arrangement": "single",
+      "size_mm_est": 9.0,
+      "size_ref": "piece_width"
+     }
+    ],
+    "openwork": true,
+    "notes": "large round stone in a rubover bezel over a square lattice frame, bail on top"
+   }
+  },
+  "W09": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "bezel",
+      "arrangement": "single",
+      "size_rel": 0.17
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 45,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.055,
+      "field_rel": [
+       1.1,
+       0.2
+      ]
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 45,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.055,
+      "field_rel": [
+       1.1,
+       0.2
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "bezel tube solitaire; bead-set pave shoulders, ~3 rows, down about a third of the band on each side",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W10": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.halo"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.15
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 18,
+      "setting": "prong",
+      "arrangement": "halo",
+      "size_rel": 0.04
+     }
+    ],
+    "openwork": false,
+    "notes": "small claw halo on posts; 18 claw tips around the top view = 18 halo stones; beaded rim on the centre",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W11": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 7,
+      "setting": "channel",
+      "arrangement": "row",
+      "size_rel": 0.08
+     }
+    ],
+    "openwork": false,
+    "notes": "7 stones in a channel between rails",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W12": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.2,
+      "prongs": 4
+     }
+    ],
+    "openwork": false,
+    "notes": "4-claw round solitaire on a square plate with a pierced gallery",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W13": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.tension"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "tension",
+      "arrangement": "single",
+      "size_rel": 0.11
+     }
+    ],
+    "openwork": false,
+    "notes": "stone gripped between the two ends of an open shank",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W14": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.geometric"
+    },
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 130,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.06,
+      "field_rel": [
+       0.9,
+       0.9
+      ],
+      "size_mm_est": 1.0,
+      "size_ref": "piece_width"
+     }
+    ],
+    "openwork": false,
+    "notes": "square plate fully bead-set, ~12 columns x ~11 rows hex-packed; extents in plate widths"
+   }
+  },
+  "W15": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "bezel",
+      "arrangement": "single",
+      "size_rel": 0.2
+     }
+    ],
+    "openwork": false,
+    "notes": "round stone in a bezel tube",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W16": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 3,
+      "setting": "pave",
+      "arrangement": "row",
+      "size_rel": 0.12,
+      "field_rel": [
+       0.5
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "bar head, 3 stones with beads between and at the ends",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W17": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "cluster",
+      "size_rel": 0.1
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 5,
+      "setting": "prong",
+      "arrangement": "cluster",
+      "size_rel": 0.1
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 50,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.05,
+      "field_rel": [
+       1.3,
+       0.15
+      ]
+     },
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 50,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.05,
+      "field_rel": [
+       1.3,
+       0.15
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "claw cluster 1+5 (five around the centre, not six; checked in the top view); bead-set shoulders ~2 rows almost to the bottom",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W18": {
+   "spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.medallion"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_mm_est": 9.0,
+      "size_ref": "piece_width"
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 20,
+      "setting": "prong",
+      "arrangement": "halo",
+      "size_mm_est": 1.4,
+      "size_ref": "piece_width"
+     }
+    ],
+    "openwork": false,
+    "notes": "round disc pendant, large centre with a claw halo on long posts (side view); ~20 halo stones; prong vs beaded ambiguous"
+   }
+  },
+  "W19": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 5,
+      "setting": "pave",
+      "arrangement": "row",
+      "size_rel": 0.1,
+      "field_rel": [
+       0.65
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "bar head, 5 stones, bead pairs between and at the ends",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W20": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "cluster",
+      "size_rel": 0.1
+     },
+     {
+      "role": "side",
+      "shape": "round",
+      "count": 5,
+      "setting": "prong",
+      "arrangement": "cluster",
+      "size_rel": 0.1
+     }
+    ],
+    "openwork": false,
+    "notes": "claw cluster 1+5 on a disc plate (top view shows five around the centre)",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W21": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.18,
+      "prongs": 3
+     }
+    ],
+    "openwork": false,
+    "notes": "3-claw round solitaire on a thin band",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W22": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.solitaire"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.27,
+      "prongs": 4
+     }
+    ],
+    "openwork": false,
+    "notes": "4-claw round solitaire, court band",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.court",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W23": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.halo"
+    },
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "setting": "prong",
+      "arrangement": "single",
+      "size_rel": 0.18
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 20,
+      "setting": "prong",
+      "arrangement": "halo",
+      "size_rel": 0.04
+     }
+    ],
+    "openwork": false,
+    "notes": "claw halo on posts, ~20 claw tips around the top view",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  },
+  "W24": {
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.band"
+    },
+    "stones": [
+     {
+      "role": "melee",
+      "shape": "round",
+      "count": 32,
+      "setting": "pave",
+      "arrangement": "pave_field",
+      "size_rel": 0.07,
+      "field_rel": [
+       0.68,
+       0.29
+      ]
+     }
+    ],
+    "openwork": false,
+    "notes": "rectangular bead-set field on the top of a wide band, ~4 staggered rows of ~8 stones",
+    "shank": {
+     "style": "shank.plain",
+     "profile": "profile.flat",
+     "width_class": "medium",
+     "taper": "none",
+     "open": false
+    }
+   }
+  }
+ }
+}

@@ -47,11 +47,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
 
 def run_job_next(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
                  glb=None, generate=None, cut_seats=True, regions=None, lighten_walls=None, holder=None,
-                 render_kwargs=None):
-    """A run_job that also takes the knobs the ladder can use (regions, walls, holder, render)."""
+                 render_kwargs=None, recipe=None, parts=False):
+    """A run_job that also takes the knobs the ladders can use (regions, walls, holder, render, recipe, parts)."""
     write_job(job_dir, photo, glb, generate, weight_version=weight_version, cut_seats=cut_seats,
               regions=regions or [], lighten_walls=lighten_walls or '', holder=holder or '',
-              render=json.dumps(render_kwargs or {}))
+              render=json.dumps(render_kwargs or {}), recipe=recipe or '', parts=bool(parts))
 
 
 def gate(rule):
@@ -111,24 +111,31 @@ def test_design_retry(tmp):
 
 def test_budget_and_fallback(tmp):
     """Everything keeps failing with a Tripo budget of 1: Tripo strategies are skipped, the free ones run (or are
-    logged unavailable), then needs_attention: no delivery, no charge, a plain message."""
+    logged unavailable), then the escalation, then `escalated`: no delivery, no charge, "being finalized"."""
     photo, cache = setup(tmp)
     rule = lambda r: (['design_match', 'castability'], {})  # noqa: E731
     rep = R.guarded_job(photo, 7, job_dir=tmp / 'j3', runner=run_job, cache=cache, verifier=gate(rule),
                         max_tripo_calls=1)
     names = [(a['strategy'], a['status']) for a in rep['attempts']]
-    assert rep['tripo']['calls'] == 1 and len(TRIPO) == 1, rep['tripo']
-    assert not any(n.startswith(('reprocess', 'tripo_')) for n, _ in names), names
+    base = [(n, st) for (n, st), a in zip(names, rep['attempts']) if a.get('phase') != 'escalation']
+    assert not any(n.startswith(('reprocess', 'tripo_')) for n, _ in base), names
+    assert rep['tripo']['calls'] == 2 and len(TRIPO) == 2 and TRIPO[-1].get('multiview'), rep['tripo']
     assert ('rebuild_region', 'unavailable') in names            # run_job has no `regions` yet
     assert ('switch_holder', 'failed') in names                  # cut_seats=False exists today
     un = next(a for a in rep['attempts'] if a['strategy'] == 'rebuild_region')
     assert 'regions' in un['reason'] and un['tripo_calls'] == 0
-    assert rep['status'] == 'needs_attention' and rep['deliver'] is False and rep['charge'] is False
+    assert rep['status'] == 'escalated' and rep['deliver'] is False and rep['charge'] is False
     assert not (tmp / 'j3' / 'delivery').exists()
-    assert set(rep['failing']) == {'design_match', 'castability'} and rep['customer_message']
+    assert set(rep['failing']) == {'design_match', 'castability'} and rep['customer_status'] == 'finalizing'
+    # the escalation ran: multiview was within its own budget (1 more call), every unavailable knob logged
+    esc = [a for a in rep['attempts'] if a.get('phase') == 'escalation']
+    assert esc and esc[0]['strategy'] == 'tripo_multiview' and rep['escalation']['ladder'][0] == 'tripo_multiview'
+    assert all(a['status'] == 'unavailable' for a in esc[1:]), esc  # the current run_job: no regions/recipe/parts
     cb = R.callback_body(rep, 'job-1', attempt=3)
-    assert cb['status'] == 'needs_attention' and 'charged' in cb['message'] and 'files' not in cb
-    assert cb['result']['needs_attention']['reasons']
+    assert cb['status'] == 'finalizing' and 'finalized' in cb['message'] and 'files' not in cb
+    assert cb['result']['finalizing']['eta_minutes'] >= 60
+    assert not any(w in cb['message'].lower() for w in ("couldn't", 'cannot', 'failed', 'sorry'))
+    assert rep['follow_up']['labels'] == ['follow-up', 'escalation'] and 'building block' in rep['follow_up']['title']
     print('fallback:', names, '→', rep['status'])
 
 
@@ -152,7 +159,7 @@ def test_ladder_targets(tmp):
     rule = lambda r: (['weight'], {'weight': {'side': 'over'}})  # noqa: E731
     rep = R.guarded_job(photo, 7, job_dir=tmp / 'j6', runner=run_job_next, cache=cache, verifier=gate(rule))
     assert 'conservative_walls' not in [a['strategy'] for a in rep['attempts']]
-    assert rep['status'] == 'needs_attention'
+    assert rep['status'] == 'escalated'
 
     # castability fails and the weight is over: walls are still tried, for castability (the H3/H6 demo case)
     rule = lambda r: ((['castability', 'weight'], {'weight': {'side': 'over'}})  # noqa: E731
@@ -185,10 +192,10 @@ def test_attempt_cap(tmp):
     photo, cache = setup(tmp)
     rule = lambda r: (list(V.CHECKS), {})  # noqa: E731
     rep = R.guarded_job(photo, 7, job_dir=tmp / 'j9', runner=run_job_next, cache=cache, verifier=gate(rule),
-                        max_attempts=3, max_tripo_calls=10)
+                        max_attempts=3, max_tripo_calls=10, max_escalation_attempts=2)
     ran = [a for a in rep['attempts'] if a['status'] != 'unavailable']
-    assert len(ran) == 3 and rep['status'] == 'needs_attention'
-    print(f'attempt cap: {len(ran)} runs, then needs_attention')
+    assert len(ran) == 3 + 2 and rep['status'] == 'escalated', [(a['strategy'], a['phase']) for a in ran]
+    print(f'attempt cap: {len(ran)} runs (3 base + 2 escalation), then escalated')
 
 
 def test_crash_is_a_failed_attempt(tmp):
@@ -199,8 +206,8 @@ def test_crash_is_a_failed_attempt(tmp):
         raise RuntimeError('repair exploded')
     rep = R.guarded_job(photo, 7, job_dir=tmp / 'j10', runner=boom, cache=cache, max_tripo_calls=0,
                         verifier=lambda d, **k: V.verify(d, write=False))
-    assert rep['status'] == 'needs_attention' and 'repair exploded' in rep['attempts'][0]['run']
-    print('a crashing run_job → needs_attention, never a delivery')
+    assert rep['status'] == 'escalated' and 'repair exploded' in rep['attempts'][0]['run']
+    print('a crashing run_job → escalated, never a delivery')
 
 
 def test_signature_matches_job(tmp):
@@ -211,7 +218,7 @@ def test_signature_matches_job(tmp):
         return
     params = set(inspect.signature(J.run_job).parameters)
     assert {'photo', 'ring_size', 'karat', 'weight_version', 'stone_type', 'job_dir', 'glb', 'generate',
-            'cut_seats'} <= params, params
+            'cut_seats', 'regions', 'recipe', 'parts', 'render_kwargs'} <= params, params
 
 
 def test_regression_loop(tmp):
@@ -224,7 +231,7 @@ def test_regression_loop(tmp):
     iid = regression.record(tmp / 'r1', rep, photo, glbs=R._all_glbs(tmp / 'r1', None),
                             judgment={'piece_type': 4}, suite=suite)
     item = json.loads((suite / iid / 'item.json').read_text())
-    assert item['status'] == 'needs_attention' and item['failing_first'] == ['design_match']
+    assert item['status'] == 'escalated' and item['failing_first'] == ['design_match']
     assert item['meshes'] and all((suite / iid / m).exists() for m in item['meshes'])
     assert item['photo_sha256'] == R.sha256_file(photo) and item['judged_from_recording']
     # the same photo + order again overwrites, never duplicates
@@ -246,7 +253,7 @@ def test_regression_loop(tmp):
     assert res['summary']['fixed'] == 1 and regression.follow_up_issues(res) == []
 
     def still_broken(photo, *a, **kw):
-        return {'status': 'needs_attention', 'failing': ['design_match'], 'attempts': [{}, {}]}
+        return {'status': 'escalated', 'failing': ['design_match'], 'attempts': [{}, {}]}
     res = regression.run_suite(suite2, tmp / 'res2', vision_mode='none', guarded=still_broken)
     issues = json.loads((tmp / 'res2' / 'issues.json').read_text())
     assert res['summary']['still_failing'] == 1 and len(issues) == 1
@@ -291,11 +298,83 @@ def test_photo_declined(tmp):
     print('declined photo: stopped at attempt 0, no retry, no charge, the request is the message')
 
 
+def test_escalation_ladder(tmp):
+    """With a run_job that takes the escalation knobs: base ladder spent → multiview → regions one at a time (a
+    region that helped stays in) → recipes → split into parts; the first passing attempt is delivered."""
+    photo, cache = setup(tmp)
+    # design_match passes only when the pavé AND lattice regions are both rebuilt (cumulative, sticky)
+    def rule(r):
+        regs = r['kw']['regions']
+        failing = [c for c, ok in (('design_match', 'surface_pave' in regs and 'lattice' in regs),
+                                   ('stone_seats', 'surface_pave' in regs)) if not ok]
+        return failing, {}
+    glb = tmp / 'cached.glb'  # a cached mesh, like the regression and launch-gate runs
+    glb.write_bytes(b'glTF{}')
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'e1', runner=run_job_next, cache=cache, verifier=gate(rule),
+                        max_tripo_calls=0, glb=glb)
+    names = [a['strategy'] for a in rep['attempts'] if a['status'] != 'unavailable']
+    assert rep['status'] == 'delivered', names
+    assert 'region_surface_pave' in names and names[-1] == 'region_lattice', names
+    last = rep['attempts'][-1]
+    assert last['phase'] == 'escalation' and 'surface_pave' in last['note'] and 'lattice' in last['note']
+    assert rep['tripo']['calls'] == 0, 'max_tripo_calls=0 keeps the escalation free (multiview skipped)'
+    assert 'tripo_multiview' not in names
+
+    # nothing helps: every escalation strategy runs once, then escalated; recipes come from recipes.yaml
+    E = R.module('escalate')
+    spec = NS(piece=NS(category='ring', type='ring.halo'), stones=[])
+    alts = E.alternative_recipes(spec)
+    assert alts and 'halo' not in alts and all(E.recipes()[a]['piece'] == 'ring' for a in alts), alts
+    ladder = [s.name for s in R.escalation_ladder(spec)]
+    assert ladder[0] == 'tripo_multiview' and ladder[-1] == 'split_parts' and f'recipe_{alts[0]}' in ladder
+    rep = R.guarded_job(photo, 8, job_dir=tmp / 'e2', runner=run_job_next, cache=cache,
+                        verifier=gate(lambda r: (['castability'], {})), max_tripo_calls=0, max_escalation_attempts=20,
+                        glb=glb)
+    ran = [a['strategy'] for a in rep['attempts'] if a.get('phase') == 'escalation']
+    assert {'region_shank', 'split_parts'} <= set(ran) and rep['status'] == 'escalated', ran
+
+    # a later attempt that breaks more never hides the closest one: failing = the best attempt's
+    def worse_late(r):
+        return (['castability', 'ring_id', 'watertight'] if r['kw']['parts'] else ['castability']), {}
+    rep = R.guarded_job(photo, 9, job_dir=tmp / 'e3', runner=run_job_next, cache=cache, verifier=gate(worse_late),
+                        max_tripo_calls=0, max_escalation_attempts=20, glb=glb)
+    assert rep['attempts'][-1]['strategy'] == 'split_parts' and len(rep['failing_last']) == 3
+    assert rep['failing'] == ['castability'] and rep['best_attempt'] == 0, rep['failing']
+    assert rep['follow_up']['block'] and rep['eta_minutes'] > 0
+    print('escalation:', ' → '.join(names), '| nothing helps →', rep['status'])
+
+
+def test_escalate_helpers(tmp):
+    """recipes.yaml → alternative recipes and the settings they change; the follow-up block; mesh split in parts."""
+    import trimesh
+    E = R.module('escalate')
+    spec = NS(piece=NS(category='ring', type='ring.solitaire'), notes='',
+              stones=[NS(role='centre', setting='prong', count=1), NS(role='melee', setting='prong', count=20)])
+    out = E.apply_recipe(spec, 'pave_band')
+    assert [g.setting for g in out.stones] == ['pave', 'pave'] and spec.stones[0].setting == 'prong'
+    assert 'solitaire' not in E.alternative_recipes(spec)
+    rep = {'failing': ['stone_seats'], 'attempts': [{}], 'design': 'CB09'}
+    assert E.follow_up_issue(rep, ['piece.ring', 'pave.freeform'])['block'] == 'pave.freeform'
+    assert E.failing_block(['ring_id'], []) .startswith('shank.')
+    two = trimesh.util.concatenate([trimesh.creation.box((2, 2, 2)),
+                                    trimesh.creation.box((2, 2, 2)).apply_translation((5, 0, 0))])
+    assert len(E.split_parts(two)) == 2
+    one = trimesh.creation.cylinder(1.0, 10.0)
+    assert len(E.split_parts(one)) == 2
+    fixed, frep = E.repair_by_parts(two, floor=False, repair_fn=lambda m, floor: (m, {'watertight': True}))
+    assert frep['watertight'] and abs(fixed.volume - 16.0) < 1e-6, frep
+    assert E.region_targets(NS(stones=[NS(setting='pave')], motifs=['motif.lattice'], techniques=[], styles=[],
+                                openwork=False, piece=NS(category='ring'), findings=[])) == \
+        ['surface_pave', 'lattice', 'shank']
+    print('escalate helpers: recipes, follow-up block, split in parts')
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
                   test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
-                  test_regression_loop, test_guarded_records_regression, test_photo_declined):
+                  test_regression_loop, test_guarded_records_regression, test_photo_declined,
+                  test_escalation_ladder, test_escalate_helpers):
             f(t)
     print('test_retry: OK')

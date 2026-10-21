@@ -1,0 +1,728 @@
+{
+ "rg112": {
+  "id": "rg112",
+  "designer": {
+   "stroke": {
+    "area_mm2": 35.359,
+    "components": 20,
+    "stroke_width_mm": {
+     "p5": 0.183,
+     "p50": 0.486
+    },
+    "thin_fraction_below_0.25": 0.0237,
+    "web_area_below_0.35_mm2": 0.729
+   },
+   "depth_mm": {
+    "p50": 0.501,
+    "p90": 0.501
+   }
+  },
+  "rebuilt": {
+   "stroke": {
+    "area_mm2": 32.541,
+    "components": 7,
+    "stroke_width_mm": {
+     "p5": 0.231,
+     "p50": 0.547
+    },
+    "thin_fraction_below_0.25": 0.0073,
+    "web_area_below_0.35_mm2": 0.123
+   },
+   "mode": "intaglio",
+   "depth_mm": {
+    "p10": 0.419,
+    "p50": 0.499,
+    "max": 0.499
+   }
+  },
+  "build": {
+   "layers": [
+    {
+     "kind": "motif",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "plate_under_strokes_p10_mm": 1.399,
+     "depth_capped_by_plate": true,
+     "mode": "intaglio",
+     "depth_mm": 0.499,
+     "rings": 10
+    }
+   ],
+   "plate_p5_mm": 1.397,
+   "notes": [],
+   "layouts": []
+  },
+  "pose": {
+   "azim_elev_roll": [
+    234.01,
+    41.58,
+    23.3
+   ],
+   "px_per_mm": 30.206,
+   "t": [
+    320.09,
+    373.62
+   ],
+   "iou": 0.9023
+  },
+  "photo_px_per_mm": 29.36,
+  "mask_iou": 0.71,
+  "precision_0.15": 0.991,
+  "recall_0.15": 0.912,
+  "melted_detail_left": {
+   "area_mm2": 32.591,
+   "components": 10,
+   "stroke_width_mm": {
+    "p5": 0.219,
+    "p50": 0.692
+   },
+   "thin_fraction_below_0.25": 0.009,
+   "web_area_below_0.35_mm2": 0.148
+  },
+  "read_back": [],
+  "read_designer_with_layout": [],
+  "castability_designer": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.329,
+     "p50_mm": 1.167,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 11
+    },
+    "print": {
+     "reasons": [],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 7.16
+   }
+  },
+  "castability_rebuilt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.885,
+     "p50_mm": 1.285,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 7
+    },
+    "print": {
+     "reasons": [],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 7.25
+   }
+  },
+  "seconds": 312.5
+ },
+ "stark": {
+  "id": "stark",
+  "designer": {
+   "stroke": {
+    "area_mm2": 15.576,
+    "components": 15,
+    "stroke_width_mm": {
+     "p5": 0.125,
+     "p50": 0.225
+    },
+    "thin_fraction_below_0.25": 0.2051,
+    "web_area_below_0.35_mm2": 2.074
+   },
+   "depth_mm": {
+    "p50": 0.154,
+    "p90": 0.198
+   }
+  },
+  "rebuilt": {
+   "stroke": {
+    "area_mm2": 15.947,
+    "components": 12,
+    "stroke_width_mm": {
+     "p5": 0.125,
+     "p50": 0.325
+    },
+    "thin_fraction_below_0.25": 0.0363,
+    "web_area_below_0.35_mm2": 1.829
+   },
+   "mode": "relief",
+   "depth_mm": {
+    "p10": 0.095,
+    "p50": 0.2,
+    "max": 0.3
+   }
+  },
+  "build": {
+   "layers": [
+    {
+     "kind": "lettering",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "web_inside_letters_mm": 0.192,
+     "spacing_shift_mm": 1.124,
+     "mode": "relief",
+     "depth_mm": 0.192,
+     "rings": 7
+    },
+    {
+     "kind": "lettering",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "web_inside_letters_mm": -0.043,
+     "spacing_shift_mm": 0.503,
+     "mode": "relief",
+     "depth_mm": 0.15,
+     "rings": 7
+    },
+    {
+     "kind": "motif",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "mode": "relief",
+     "depth_mm": 0.3,
+     "rings": 5
+    }
+   ],
+   "plate_p5_mm": 1.433,
+   "notes": [],
+   "layouts": [
+    {
+     "text": "WINTER",
+     "kind": "line",
+     "cx": 2.763,
+     "cy": 0.852,
+     "r": 0.0,
+     "theta_deg": -91.08,
+     "height": 1.133,
+     "side": "outer",
+     "tracking": 0.097,
+     "font": {
+      "family": "DejaVu Serif",
+      "weight": "bold"
+     },
+     "stroke": 0.25,
+     "score": 0.474,
+     "offsets": [
+      -0.706,
+      -0.177,
+      0.083,
+      0.154,
+      0.419,
+      0.226
+     ]
+    },
+    {
+     "text": "FELL",
+     "kind": "line",
+     "cx": 1.721,
+     "cy": -0.009,
+     "r": 0.0,
+     "theta_deg": -89.29,
+     "height": 0.664,
+     "side": "outer",
+     "tracking": 0.154,
+     "font": {
+      "family": "DejaVu Serif",
+      "weight": "bold"
+     },
+     "stroke": 0.25,
+     "score": 0.438,
+     "offsets": [
+      -0.29,
+      -0.039,
+      0.213,
+      0.116
+     ]
+    }
+   ],
+   "fit_words": [
+    {
+     "free_heights": [
+      1.133,
+      0.664
+     ],
+     "free_scores": [
+      0.474,
+      0.438
+     ],
+     "shared_height": null
+    }
+   ]
+  },
+  "pose": {
+   "azim_elev_roll": [
+    138.53,
+    30.61,
+    -20.34
+   ],
+   "px_per_mm": 26.738,
+   "t": [
+    370.53,
+    415.2
+   ],
+   "iou": 0.9448
+  },
+  "photo_px_per_mm": 22.94,
+  "mask_iou": 0.337,
+  "precision_0.15": 0.831,
+  "recall_0.15": 0.779,
+  "melted_detail_left": {
+   "area_mm2": 18.329,
+   "components": 6,
+   "stroke_width_mm": {
+    "p5": 0.225,
+    "p50": 0.451
+   },
+   "thin_fraction_below_0.25": 0.0129,
+   "web_area_below_0.35_mm2": 0.355
+  },
+  "read_back": [
+   {
+    "read": "WINTER",
+    "expected": "WINTER",
+    "ok": true,
+    "glyph_iou": [
+     0.359,
+     0.973,
+     0.775,
+     0.719,
+     0.749,
+     0.744
+    ]
+   },
+   {
+    "read": "FELL",
+    "expected": "FELL",
+    "ok": true,
+    "glyph_iou": [
+     0.954,
+     0.928,
+     0.735,
+     0.757
+    ]
+   }
+  ],
+  "read_designer_with_layout": [
+   {
+    "read": "?N???W",
+    "expected": "WINTER",
+    "ok": false,
+    "glyph_iou": [
+     0.229,
+     0.378,
+     0.296,
+     0.282,
+     0.264,
+     0.359
+    ]
+   },
+   {
+    "read": "?A??",
+    "expected": "FELL",
+    "ok": false,
+    "glyph_iou": [
+     0.349,
+     0.352,
+     0.217,
+     0.315
+    ]
+   }
+  ],
+  "castability_designer": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 9,
+    "thickness": {
+     "p5_mm": 0.275,
+     "p50_mm": 1.6,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 17
+    },
+    "print": {
+     "reasons": [
+      "9 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 15.48
+   }
+  },
+  "castability_rebuilt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 9,
+    "thickness": {
+     "p5_mm": 0.271,
+     "p50_mm": 1.599,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 0,
+     "n_severe": 0,
+     "n_suggested_sprues": 18
+    },
+    "print": {
+     "reasons": [
+      "31 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 15.47
+   }
+  },
+  "seconds": 260.3
+ },
+ "CB13": {
+  "id": "CB13",
+  "designer": {
+   "stroke": {
+    "area_mm2": 1.312,
+    "components": 7,
+    "stroke_width_mm": {
+     "p5": 0.102,
+     "p50": 0.317
+    },
+    "thin_fraction_below_0.25": 0.1553,
+    "web_area_below_0.35_mm2": 0.007
+   },
+   "depth_mm": {
+    "p50": 0.169,
+    "p90": 0.258
+   }
+  },
+  "rebuilt": {
+   "stroke": {
+    "area_mm2": 1.614,
+    "components": 1,
+    "stroke_width_mm": {
+     "p5": 0.225,
+     "p50": 0.275
+    },
+    "thin_fraction_below_0.25": 0.0097,
+    "web_area_below_0.35_mm2": 0.014
+   },
+   "mode": "intaglio",
+   "depth_mm": {
+    "p10": 0.453,
+    "p50": 0.453,
+    "max": 0.453
+   }
+  },
+  "build": {
+   "layers": [
+    {
+     "kind": "motif",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "mode": "intaglio",
+     "depth_mm": 0.5,
+     "rings": 1
+    }
+   ],
+   "plate_p5_mm": 2.472,
+   "notes": [],
+   "layouts": []
+  },
+  "pose": {
+   "azim_elev_roll": [
+    17.59,
+    82.16,
+    213.06
+   ],
+   "px_per_mm": 29.324,
+   "t": [
+    320.36,
+    388.45
+   ],
+   "iou": 0.9631
+  },
+  "photo_px_per_mm": 28.46,
+  "mask_iou": 0.468,
+  "precision_0.15": 0.965,
+  "recall_0.15": 0.963,
+  "melted_detail_left": {
+   "area_mm2": 1.331,
+   "components": 6,
+   "stroke_width_mm": {
+    "p5": 0.096,
+    "p50": 0.294
+   },
+   "thin_fraction_below_0.25": 0.162,
+   "web_area_below_0.35_mm2": 0.011
+  },
+  "castability_designer": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.946,
+     "p50_mm": 2.185,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 2,
+     "n_severe": 0,
+     "n_suggested_sprues": 3
+    },
+    "print": {
+     "reasons": [
+      "21 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.85
+   }
+  },
+  "castability_rebuilt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.812,
+     "p50_mm": 2.23,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 2,
+     "n_severe": 0,
+     "n_suggested_sprues": 3
+    },
+    "print": {
+     "reasons": [],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.87
+   }
+  },
+  "seconds": 100.9
+ },
+ "CB08": {
+  "id": "CB08",
+  "designer": {
+   "stroke": {
+    "area_mm2": 0.621,
+    "components": 1,
+    "stroke_width_mm": {
+     "p5": 0.237,
+     "p50": 0.275
+    },
+    "thin_fraction_below_0.25": 0.0383,
+    "web_area_below_0.35_mm2": 0.001
+   },
+   "depth_mm": {
+    "p50": 0.155,
+    "p90": 0.193
+   }
+  },
+  "rebuilt": {
+   "stroke": {
+    "area_mm2": 0.0
+   },
+   "mode": "intaglio"
+  },
+  "build": {
+   "layers": [
+    {
+     "kind": "motif",
+     "technique": "engraving.relief_cast",
+     "build": "modelled",
+     "mode": "relief",
+     "depth_mm": 0.45,
+     "rings": 0
+    }
+   ],
+   "plate_p5_mm": 3.626,
+   "notes": [],
+   "layouts": []
+  },
+  "pose": {
+   "azim_elev_roll": [
+    186.11,
+    9.85,
+    -0.45
+   ],
+   "px_per_mm": 31.573,
+   "t": [
+    409.38,
+    432.27
+   ],
+   "iou": 0.9538
+  },
+  "photo_px_per_mm": 32.44,
+  "mask_iou": 0.0,
+  "precision_0.15": 0.0,
+  "recall_0.15": 0.0,
+  "melted_detail_left": {
+   "area_mm2": 0.403,
+   "components": 1,
+   "stroke_width_mm": {
+    "p5": 0.075,
+    "p50": 0.137
+   },
+   "thin_fraction_below_0.25": 0.3106,
+   "web_area_below_0.35_mm2": 0.007
+  },
+  "castability_designer": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.46,
+     "p50_mm": 1.817,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 10,
+     "n_severe": 0,
+     "n_suggested_sprues": 15
+    },
+    "print": {
+     "reasons": [
+      "16 debris triangles/fragments dropped"
+     ],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.88
+   }
+  },
+  "castability_rebuilt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "summary": {
+    "bodies": 1,
+    "thickness": {
+     "p5_mm": 0.469,
+     "p50_mm": 1.812,
+     "area_below_fail_mm2": 0,
+     "tips_below_fail": 0
+    },
+    "flow": {
+     "n_porosity_risk": 8,
+     "n_severe": 0,
+     "n_suggested_sprues": 13
+    },
+    "print": {
+     "reasons": [],
+     "islands": 0,
+     "sealed_cavities": 0
+    },
+    "clearance": {
+     "fusing_pairs": 0,
+     "min_gap_mm": null
+    },
+    "grams_18k_yellow_nominal": 13.89
+   }
+  },
+  "seconds": 60.2
+ }
+}

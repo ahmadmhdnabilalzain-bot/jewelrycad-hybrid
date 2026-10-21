@@ -187,9 +187,30 @@ def test_stone_type_changes_holders():
             assert v.rule and v.source, path
 
 
+def test_pave_shank_under_a_solitaire():
+    """A solitaire or halo on a pave shank gets the designers' pave band (B C12: 0.95-1.2 thick), not the plain
+    solitaire 1.7-2.1; a thin reading narrows it to the 2.0 that still carries the melee row (#81)."""
+    melee = {"role": "melee", "shape": "round", "count": 22, "arrangement": "row", "setting": "pave",
+             "size_rel": 0.07}
+    for width_class, w_expect in (("thin", 2.0), ("medium", 0.171 * 17.32)):
+        s = dict(SOLITAIRE, stones=SOLITAIRE["stones"] + [melee],
+                 shank={"style": "shank.pave", "profile": "profile.d_shape", "width_class": width_class,
+                        "taper": "none"})
+        rec = R.recommend(spec(s), us_size=7)
+        assert rec.shank["family"].value == "pave", width_class
+        assert abs(float(rec.shank["width_bottom"]) - w_expect) < 0.01, width_class
+        assert float(rec.shank["thickness_bottom"]) == 1.20
+        assert 1.0 <= float(rec.shank["thickness_top"]) <= 1.6
+        assert float(rec.shank["width_top"]) >= float(rec.shank["width_bottom"])
+    # a plain solitaire shank stays classic
+    assert R.recommend(spec(SOLITAIRE), us_size=7).shank["family"].value == "classic"
+
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
             fn()
             print("ok", name)
     print("all recommend checks passed")
+

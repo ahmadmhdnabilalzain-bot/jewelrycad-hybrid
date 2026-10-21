@@ -1283,16 +1283,36 @@ def regrade(rep):
 # ---------------------------------------------------------------------------------------------------------------
 # 6. driver
 
-def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None):
+def _solid_fallback(prep, solid):
+    """repair-lite lost metal that `solid` (an already valid manifold of the same triangles, in mm) has: use it.
+    The 10 µm weld in `prepare` fuses the coincident pinch-point vertices manifold3d keeps apart, so a dense,
+    high-genus manifold (the 2.38 M-face sunflower, genus ≈ 2,300) gets edges shared by 4–6 faces and its body is
+    rejected as NotManifold: a false 'no closed solid' FAIL. Only the solid is replaced; nothing was dropped."""
+    U = prep.get('solid') if prep.get('ok') else None
+    v_rl = U.volume() if U is not None else 0.0
+    if prep.get('scale', 1.0) != 1.0 or solid.volume() <= 0 or abs(v_rl - solid.volume()) <= 0.01 * solid.volume():
+        return prep
+    return {**prep, 'ok': True, 'solid': solid, 'scale': 1.0, 'n_shells': len(solid.decompose()),
+            'n_solid_shells': len(solid.decompose()), 'summed_shell_volume_mm3': solid.volume(),
+            'debris': [], 'open_shells': [], 'n_capped_holes': 0, 'inverted_placeholders': [],
+            'inverted_enclosed': [], 'nested_shells': [], 'prepare_s': prep.get('prepare_s', 0.0),
+            'solid_fallback': f'repair-lite kept {v_rl:.3f} of {solid.volume():.3f} mm3 (weld broke the manifold)'}
+
+
+def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=None, solid=None):
     """Run every check. src: path or (n,3,3) triangles. kind: 'ring' forces the shank rule, anything else
     (e.g. 'earring', 'pendant') disables it; None = auto (finger hole 12-26 mm found).
     karat: the ordered karat (18/21/22/14) → rep['karat_warnings'] (SOFT_KARAT etc., engine/karat.py); parts:
     extra known parts for those warnings, e.g. [{'part': 'bezel_wall', 'measured_mm': 0.5}]. They never change
-    a verdict: the designer floors stay the floors."""
+    a verdict: the designer floors stay the floors.
+    solid: the manifold3d Manifold the triangles came from (in mm), when the caller has one (engine/lighten.py).
+    It is used only if repair-lite's solid differs from it by more than 1 % of the volume (`_solid_fallback`)."""
     import trimesh  # noqa: F401
     t0 = time.time()
     tris = read_triangles(src) if isinstance(src, (str, Path)) else np.asarray(src, np.float64)
     prep = prepare(tris, scale=scale)
+    if solid is not None:
+        prep = _solid_fallback(prep, solid)
     rep = {'file': str(src) if isinstance(src, (str, Path)) else None, 'units': prep['units'],
            'input_faces': prep['n_input_faces'], 'degenerate_faces': prep.get('n_degenerate', 0)}
     if prep['ok'] and not any(b.volume() > MIN_SOLID_MM3 for b in prep['solid'].decompose()):
@@ -1312,6 +1332,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
                      'debris_dropped': len(prep['debris']), 'inverted_placeholders': len(prep['inverted_placeholders']),
                      'enclosed_inverted_shells': len(prep['inverted_enclosed']), 'bodies': len(bodies),
                      'seconds': prep['prepare_s']}
+    if prep.get('solid_fallback'):
+        rep['repair']['solid_fallback'] = prep['solid_fallback']
     F = thickness_field(bodies, max_points=max_points)
     g = sample_graph(F)
     pairs = body_pairs(bodies, F)

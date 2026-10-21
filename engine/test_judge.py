@@ -1,5 +1,6 @@
 """Offline self-check for judge.py on synthetic cases (no network, no data files). Run: python test_judge.py"""
 import json
+import math
 
 import numpy as np
 import trimesh
@@ -304,14 +305,15 @@ def test_spec_vetoes_without_vision():
 
 
 def plate_with_seats(n=6, d=2.0, shape="round", pitch=4.0):
-    """A flat 0.8 mm link with n seat openings cut through (round or square), as a laid-flat cast part."""
+    """A flat 0.8 mm link with n seat openings cut through (round, square or a 2:1 baguette slot), as a laid-flat
+    cast part."""
     import manifold3d as m3d
     w = pitch * n + 2
     plate = m3d.Manifold.cube([w, pitch + 2, 0.8], center=True)
     for i in range(n):
         x = -w / 2 + 1 + pitch / 2 + i * pitch
         cut = (m3d.Manifold.cylinder(2, d / 2, d / 2, 48, center=True) if shape == "round"
-               else m3d.Manifold.cube([d, d, 2], center=True))
+               else m3d.Manifold.cube([d, d / 2 if shape == "slot" else d, 2], center=True))
         plate = plate - cut.translate([x, 0, 0])
     mm = plate.to_mesh()
     return trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts), process=False)
@@ -353,6 +355,99 @@ def test_part_layout_and_seats():
     assert J.judge_design_match(vision=flat, seats=bad).verdict == J.PARTIAL
     assert J.judge_design_match(vision=J.parse_judgment(jd()), laid_flat=True).verdict == J.PARTIAL
     assert J.judge_design_match(vision=J.parse_judgment(jd())).verdict == J.MATCH  # one-piece: unchanged
+
+
+def test_part_types_need_the_same_shape():
+    """#96: links of one size but a different stone shape are different part types (glbr0013 lays out rows of
+    round, heart, emerald, pear and oval links of one size), and the strip shows real, different parts."""
+    links = []
+    for i, shape in enumerate(["round", "round", "slot", "round", "slot"]):
+        lk = plate_with_seats(3, 3.0, shape)
+        lk.apply_translation([i * 17.0, 0, 0])
+        links.append(lk)
+    pts, _ = J.sample_surface(trimesh.util.concatenate(links), 1_000_000)
+    lay = J.part_layout(pts)
+    assert lay.n_parts == 5 and sorted(t["count"] for t in lay.types) == [2, 3], lay.to_json()
+    c, vt = J._pca_frame(pts)
+    q = (pts - c) @ vt.T
+    strip, closes = J.part_closeups(q, np.tile([0.0, 0.0, 1.0], (len(q), 1)), lay, 192)
+    assert sorted(cap for cap, _ in closes) == ["PART A  x2", "PART B  x3"], closes  # slots carry more surface
+    a = J._top_mask(q[lay.labels == lay.types[0]["members"][0]])
+    b = J._top_mask(q[lay.labels == lay.types[1]["members"][0]])
+    assert J._mask_agreement(a, a[::-1, ::-1]) == 1.0 and J._mask_agreement(a, b) < J.PART_SHAPE_MIN
+    tiles = np.asarray(strip).reshape(144, 3, 144, 3)
+    assert not np.array_equal(tiles[:, 0], tiles[:, 1])  # real copies, sampled separately, not one tile pasted
+    # a long part (a ladder of 8 seats, 8.5:1) also gets a zoomed, tilted detail of one end; the 3-seat links do not
+    ladders = []
+    for i in range(3):
+        lk = plate_with_seats(8, 2.0, "square")
+        lk.apply_translation([0, i * 12.0, 0])
+        ladders.append(lk)
+    lp, _ = J.sample_surface(trimesh.util.concatenate(ladders), 600_000)
+    lay2 = J.part_layout(lp)
+    c2, vt2 = J._pca_frame(lp)
+    caps = [cap for cap, _ in J.part_closeups((lp - c2) @ vt2.T, np.tile([0.0, 0.0, 1.0], (len(lp), 1)), lay2, 192)[1]]
+    assert caps == ["PART A  x3", "PART A  detail: one end, tilted 45"], caps
+
+
+def pave_band(n_seats=12, id_mm=17.3, width=4.0, thick=1.8, seat_d=1.3, hole_d=0.6, beads=True):
+    """A ring band with a pavé field over the top: n_seats cups (cone to a through-hole) in two staggered rows,
+    with a bead between neighbours; n_seats=0 leaves the bumps only (pavé as image-to-3D makes it)."""
+    import manifold3d as m3d
+    r_out = id_mm / 2 + thick
+    band = (m3d.Manifold.cylinder(width, r_out, r_out, 192, center=True)
+            - m3d.Manifold.cylinder(width + 1, id_mm / 2, id_mm / 2, 192, center=True))
+    pitch = (seat_d + 0.15) / r_out
+    rows = n_seats // 2 or 6
+    for i in range(rows):
+        for j, z in enumerate((-0.8, 0.8)):
+            a = math.pi / 2 + (i - rows / 2 + 0.25 * (1 if j else -1)) * pitch
+            c, s = math.cos(a), math.sin(a)
+            rot = [math.degrees(math.atan2(s, c)) - 90]  # cutter axis along the radius
+            if n_seats:
+                cup = m3d.Manifold.cylinder(0.6, hole_d / 2, seat_d / 2, 32).translate([0, 0, -0.6])
+                hole = m3d.Manifold.cylinder(thick + 1, hole_d / 2, hole_d / 2, 16).translate([0, 0, -thick - 0.6])
+                cutter = (cup + hole).rotate([-90, 0, 0]).rotate([0, 0, rot[0]])
+                band = band - cutter.translate([r_out * c, r_out * s, z])
+            if beads:
+                b = m3d.Manifold.sphere(0.3, 16).translate([(r_out + 0.05) * math.cos(a + pitch / 2),
+                                                             (r_out + 0.05) * math.sin(a + pitch / 2), z * 0.0])
+                band = band + b
+    mm = band.to_mesh()
+    return trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts), process=False)
+
+
+def test_pave_seats_on_rings_and_curved_pieces():
+    """#78 item 2: seats on a ring are counted from the radial height field; bumps without seats are not seats; a
+    model far short of the read pavé count caps a vision MATCH at PARTIAL."""
+    seated = pave_band(12)
+    pts, _ = J.sample_surface(seated, J.SEAT_POINTS)
+    lay = J.pave_seat_layout(pts)
+    assert lay["applicable"] and lay["field"] == "ring" and 12 <= lay["count"] <= 14, lay
+    bumps = J.pave_seat_layout(J.sample_surface(pave_band(0), J.SEAT_POINTS)[0])
+    assert bumps["count"] <= 1, bumps
+    plain = J.pave_seat_layout(J.sample_surface(solitaire(), 400_000)[0])
+    assert plain["count"] <= 1, plain
+    read = [{"shape": "round", "count": 1, "setting": "prong"}, {"shape": "round", "count": 12, "setting": "pave"}]
+    assert J.compare_pave_seats(lay, read).verdict == J.MATCH
+    assert J.compare_pave_seats({**lay, "count": 30}, read).verdict == J.MATCH  # more pits never veto
+    assert J.compare_pave_seats({**lay, "count": 7}, read).verdict == J.PARTIAL
+    missing = J.compare_pave_seats(bumps, read)
+    assert missing.verdict == J.DIFFERENT, missing
+    assert J.compare_pave_seats(lay, read[:1]) is None  # a solitaire: nothing to check
+    assert J.compare_pave_seats(lay, [{"count": 5, "setting": "pave"}]) is None  # under PAVE_SEAT_MIN_READ
+    assert J.compare_pave_seats(lay, [{"count": 12, "setting": "prong"}]) is None  # prong heads are not cut seats
+    # a flat bar of 6 seats seen from whichever ±PCA side shows them (its face normal is not the smallest extent)
+    bar = plate_with_seats(6, 1.6, pitch=2.2)
+    bar.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    blay = J.pave_seat_layout(J.sample_surface(bar, 600_000)[0])
+    assert blay["applicable"] and blay["count"] == 6 and blay["field"].startswith(("pca", "world")), blay
+    # the judge: a vision MATCH with the pavé seats missing is PARTIAL; with them present it stays MATCH
+    v = J.parse_judgment(jd())
+    assert J.judge_design_match(vision=v, pave_seats=J.compare_pave_seats(lay, read)).verdict == J.MATCH
+    capped = J.judge_design_match(vision=v, pave_seats=missing)
+    assert capped.verdict == J.PARTIAL and "a feature signal is DIFFERENT" in capped.signals["rules"], capped
+    assert J.judge_design_match(pave_seats=missing).verdict == J.DIFFERENT  # without vision: the weakest signal
 
 
 def test_rubric_v3_gates():
