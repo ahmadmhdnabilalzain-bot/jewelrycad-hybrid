@@ -116,6 +116,17 @@ assert abs(abs(np.dot(rep2['axis_in'], R[:3, 1])) - 1) < 0.01, rep2  # the finge
 lo, hi = pipeline.nominal_id_range(big_head)
 assert abs(hi / lo - 0.95 / 0.3) < 1e-9 and abs(hi - 0.95 * big_head.extents.max()) < 1e-9
 
+# a bore under 8 mm at the nominal size (#209, the gate's CB04 double lion: 8.13 there): every seed of the empty
+# circle search sat under its old fixed 4 mm floor, so the nominal window found nothing
+tiny = trimesh.creation.annulus(r_min=3.9, r_max=5.0, height=2.8, sections=256)
+tiny.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+lions = trimesh.creation.box([22.0, 9.0, 3.0])
+lions.apply_translation([0, 0, 5.0 + 1.3])
+two_heads = trimesh.boolean.union([tiny, lions], engine='manifold')
+two_heads.apply_transform(R)
+canon3, rep3 = canonicalise(two_heads)
+assert rep3['source'] == 'shank (nominal window)' and abs(rep3['id_mm'] - 7.8) < 0.05, rep3
+
 
 # the same ring with a Ø0.6 rod across its bore (#209, the gate's CB05 tiger: its tail curls inside the finger hole):
 # the projected hole is split, so canonicalise clears the band's inner cylinder and finds the bore behind it

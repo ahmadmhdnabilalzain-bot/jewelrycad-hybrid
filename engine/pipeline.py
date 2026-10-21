@@ -130,6 +130,7 @@ def nominal_id_range(mesh):
 
 
 BORE_CLEAR_MAX = 0.02  # at most this fraction of the volume may lie inside the band's inner cylinder
+SPLIT_BORE_GAIN = 1.1  # a cleared bore this much larger than the hole found uncleared: that hole was half a split bore
 
 
 def clear_bore(mesh, max_frac=BORE_CLEAR_MAX):
@@ -199,15 +200,18 @@ def canonicalise(mesh):
         try:
             h, source = shank.find_finger_hole(out, id_range=nominal_id_range(out)), 'shank (nominal window)'
         except ValueError:
-            # an AI part curled into the finger hole splits it in projection (the gate's CB05 tiger: its tail):
-            # clear the band's inner cylinder, then retry
-            h, source, cleared = None, 'rough (no finger hole)', clear_bore(out)
-            if cleared is not None:
-                try:
-                    h = shank.find_finger_hole(cleared[0], id_range=nominal_id_range(cleared[0]))
-                    out, source, bore_rep = cleared[0], 'shank (bore cleared)', cleared[1]
-                except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
-                    pass
+            h, source = None, 'rough (no finger hole)'
+        # an AI part curled into the finger hole splits it in projection (the gate's CB05 tiger: its tail), and
+        # the nominal window can take one half of the split bore: clear the band's inner cylinder and keep the
+        # cleared bore when there was none, or when it is clearly the larger hole
+        cleared = clear_bore(out)
+        if cleared is not None:
+            try:
+                hc = shank.find_finger_hole(cleared[0], id_range=nominal_id_range(cleared[0]))
+                if h is None or hc.id_mm > SPLIT_BORE_GAIN * h.id_mm:
+                    h, out, source, bore_rep = hc, cleared[0], 'shank (bore cleared)', cleared[1]
+            except ValueError:  # pendants, earrings: no finger hole; the rough frame stays
+                pass
     if h is not None:
         _, _, _, head = shank.detect_head(out, h)
         T1 = to_canonical(np.asarray(h.center, float), np.asarray(h.axis, float), np.asarray(head, float))

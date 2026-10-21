@@ -119,3 +119,29 @@ main merged in; run 6 sat `pending` with no jobs and was cancelled). Cached mesh
 **Phase 1 exit** on this branch ([39544027976](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39544027976)):
 **46/46 pass**. Designer meshes take the unchanged absolute hole window first, so the nominal window does not
 move them.
+
+## 9. CB04: a bore under 8 mm at the nominal size
+
+Run 5 failed CB04 with a MemoryError; since #212 the same miss fails fast as "no finger hole found". Reproduced on the
+gate's cached mesh (`gate-meshes/CB04.glb`, 1.96 M faces, 0 credits):
+- `step_repair` keeps the bore open: watertight, genus 4, 537.8 mm³.
+- At the nominal 22 mm the double-lion ring's bore is **8.13 mm**, inside the nominal window (6.6–20.9 mm), but
+  `step_canonicalise` still fell back to the rough frame (a 0.0144 mm "hole", ×1.2e3).
+- **Cause:** `shank._mic_2d` seeds its empty-circle search only at grid points more than a fixed **4.0 mm** from
+  metal. Projected along the finger axis, CB04's best enclosed seed is 3.9 mm from metal, so no seed was tried.
+
+**Fix.**
+- `_mic_2d` seeds at `min(4.0, 0.8 × r_lo)` (r_lo = half the window's smallest ID). Every mm window (rings
+  10–30 mm, bangles, `None`) has r_lo ≥ 5, so its floor stays exactly 4.0 mm and the Phase 1 paths are unchanged.
+- The lower floor lets the nominal window take **one half of a split bore** (the CB05 self-check: a rod across the
+  bore read as a 7.0 mm hole). `pipeline.canonicalise` therefore also tries `clear_bore` on the nominal path, and
+  keeps the cleared bore when no hole was found or when it is ≥ 1.1 × the uncleared one (`SPLIT_BORE_GAIN`).
+- On CB04's repaired mesh: `shank (nominal window)`, ID 8.13 at nominal, ×2.135 to the 17.35 mm order.
+
+**Self-check** (`engine/test_pipeline.py`): a 7.8 mm bore under a 22 mm head reads `shank (nominal window)`, 7.80 mm.
+Without the seed fix it reads `rough (no finger hole)`. The CB05 rod case still clears the bore (9.6 mm).
+`test_shank` and `test_job` pass.
+
+**Run 9** re-runs CB04 and CB08 (CB08 had the same missed-bore signature in run 5).
+
+**Run 8, CB14:** **pass** (1 attempt, 496 s): `watertight` is closed by the ball sealing (§6).
