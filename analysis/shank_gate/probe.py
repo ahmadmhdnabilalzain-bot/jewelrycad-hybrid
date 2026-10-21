@@ -53,6 +53,23 @@ def shank_numbers(S, mesh):
                 strands=g['strands'], symmetry=S.profile_symmetry(mesh, hole))
 
 
+def sector_numbers(S, mesh):
+    """Why detect_sectors finds what it finds: the median section T, the threshold, the bottom T (+-30 deg of the
+    bottom, the reference detect_head uses) and the share of bins over the threshold."""
+    import numpy as np
+    hole = S.find_finger_hole(mesh)
+    prof = S.shank_profile(mesh, hole)
+    t, c = prof['t'], prof['centers']
+    tb = float(np.nanmedian(t))
+    bottom = float(np.nanmedian(t[np.abs(c) > 150])) if np.isfinite(t[np.abs(c) > 150]).any() else None
+    thr = max(1.5 * tb, tb + 0.8)
+    sectors, _ = S.detect_sectors(mesh, hole, prof)
+    return dict(t_median=round(tb, 3), t_bottom=None if bottom is None else round(bottom, 3), thr=round(thr, 3),
+                over_thr_deg=float((np.nan_to_num(t, nan=-1) > thr).sum() * prof['bin_deg']),
+                empty_deg=float(prof['empty'].sum() * prof['bin_deg']), sectors=sectors,
+                head_deg=[round(x, 1) for x in S.detect_head(mesh, hole)[:3]])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--id', required=True)
@@ -122,6 +139,10 @@ def main():
                 if us == 7:
                     row['input'] = shank_numbers(S, m) | {'faces': len(m.faces)}
                 try:
+                    row['sectors_canonical'] = sector_numbers(S, m)
+                except Exception as e:
+                    row['sectors_canonical'] = f'{type(e).__name__}: {e}'[:200]
+                try:
                     m = J.step_symmetry(m, spec)[0] or m
                 except Exception as e:
                     row['symmetry_step'] = f'{type(e).__name__}: {e}'[:200]
@@ -132,6 +153,16 @@ def main():
                                                     'verdict', 'resize', 'sectors', 'lifts_mm', 'lift_mm',
                                                     'head_deg', 'kt_min', 'kw_min')})
                 row.update(shank_numbers(S, out))
+                if abs(rep.get('id_before_mm', target) - target) > 0.05 and rep.get('family'):
+                    # the follow-up fix: fit_section measures heights from the mesh's own bore, not target / 2
+                    fit0 = J.fit_section
+                    J.fit_section = lambda mm, rc, tid, **kw: fit0(mm, rc, S.measure_id(mm), **kw)
+                    try:
+                        o2, r2 = J.step_shank(m, target, rec, 'fit', spec)
+                        row['fit_at_bore'] = {k: r2.get(k) for k in ('id_error_mm', 'sectors', 'lifts_mm', 'kt_min',
+                                                                     'family', 'verdict')} | shank_numbers(S, o2)
+                    finally:
+                        J.fit_section = fit0
             except Exception as e:
                 row['error'] = f'{type(e).__name__}: {e}'[:400]
                 row['trace'] = traceback.format_exc()[-1500:]

@@ -1618,10 +1618,10 @@ ARM_MIN_T = MIN_T   # every strand of a split, double or crossover shank at leas
 ARM_MIN_W = 1.0     # and across (along the finger axis); the thin fashion shank is 1.28-1.62 wide at the bottom
 
 
-def arm_gauge(mesh, hole=None, sectors=None, bin_deg=4.0, split_mm=0.4, cap=400_000):
+def arm_gauge(mesh, hole=None, sectors=None, bin_deg=4.0, split_mm=0.4, reach_mm=0.5, cap=400_000):
     """Every strand's section on the free shank (outside the rigid sectors): per angular bin, the metal is split
-    into strands at axial clearances > split_mm, and each strand's W (along the finger axis) and T (radial, from
-    its innermost to its outermost metal) are read. Returns dict(min_w, min_t, median_w, median_t, strands =
+    into strands at axial clearances > split_mm; a strand whose innermost metal is within reach_mm of the bin's
+    bore is an arm, and its W (along the finger axis) and T (radial, innermost to outermost metal) are read. Returns dict(min_w, min_t, median_w, median_t, strands =
     the largest strand count over the free bins, bins = [(centre_deg, [(w, t), ...]), ...])."""
     hole = hole or find_finger_hole(mesh)
     if sectors is None:
@@ -1639,10 +1639,13 @@ def arm_gauge(mesh, hole=None, sectors=None, bin_deg=4.0, split_mm=0.4, cap=400_
             continue
         o = np.argsort(z[sel])
         zz, rr = z[sel][o], r[sel][o]
+        bore = rr.min()
         cut = np.flatnonzero(np.diff(zz) > split_mm)
         arms = []
         for zs, rs in zip(np.split(zz, cut + 1), np.split(rr, cut + 1)):
-            if len(zs) < 5:
+            # an arm carries the finger: it reaches the bore (beads, prongs and ornament standing on the
+            # shank's outside are not arms)
+            if len(zs) < 5 or rs.min() > bore + reach_mm:
                 continue
             arms.append((float(np.ptp(zs)), float(np.ptp(rs))))
         if arms:
