@@ -746,20 +746,167 @@ def place(mesh: trimesh.Trimesh, pose, regions: list[Region], spec: dict, mirror
                                      np.asarray(faces)))
     if mirror_plane is not None:
         _mirror_missing(mesh, pose, plan, spec, mirror_plane, rgb)
+    elif figurative(spec):
+        _mirror_head(mesh, pose, plan, spec, rgb)
     return plan
 
 
-def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None):
+def figurative(spec: dict) -> bool:
+    return any(s.startswith("style.figurative") for s in spec.get("styles") or []) or \
+        "relief.figurative" in (spec.get("techniques") or [])
+
+
+# --- a bilateral head on a piece that is not symmetric as a whole (CB21: a panther head on an open cuff) ---------
+HEAD_R = (3.0, 4.5, 6.0)  # balls around the head searched for its own mirror plane, × the eye's size (a ball must
+HEAD_R_MM = (5.0, 14.0)   # hold both eyes and the head; a smaller one finds a skull's spurious near-symmetry), mm
+PLANE_DIRS = 300        # candidate normals over the half sphere (≈ 6° apart; the best is refined)
+PLANE_ERR = 0.045       # ENGINEERING: a head is bilateral when its mirror error is ≤ 4.5 % of the ball radius…
+PLANE_GAIN = 0.45       # …and ≤ 45 % of a typical plane's (an asymmetric lump has no plane much better than any)
+EYE_NEIGHBOURHOOD = 1.5  # × the eye size: the surface around the seen eye that must mirror onto the far side…
+EYE_LOCAL = 0.025        # …within this × the eye size (best 75 % mean; bilateral 0.01, one-eyed profile 0.045)
+
+
+def _half_sphere(n: int) -> np.ndarray:
+    i = np.arange(n) + 0.5
+    z = i / n
+    phi = i * math.pi * (3 - math.sqrt(5))
+    r = np.sqrt(1 - z * z)
+    return np.c_[r * np.cos(phi), r * np.sin(phi), z]
+
+
+def local_mirror_plane(mesh: trimesh.Trimesh, seed: np.ndarray, r: float, min_off: float = 0.0, iters: int = 3,
+                       pts: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, float, float] | None:
+    """The mirror plane of the figure around `seed` (a stone of a pair, off the plane): the plane whose reflection
+    of the surface within r maps best onto the surface, keeping the stone at least min_off from it (it is one of a
+    pair, not on the plane: a smooth skull alone has many near-symmetries). The error is the mean of the best 75 % of
+    the distances, so the part of the body the ball takes in (a cuff leaving the back of the head) does not decide it;
+    the offset is fitted, not the centroid's.
+    The ball starts on the stone and is re-centred on the stone's foot on the plane (between the pair), so it ends
+    up on the head. Returns (point, normal, median error mm, error / median candidate error) or None when there is
+    too little surface."""
+    if pts is None:
+        import judge as J
+        pts, _ = J.sample_surface(mesh, 300_000, 23)
+    dirs = _half_sphere(PLANE_DIRS)
+    rng = np.random.default_rng(0)
+    cap = 0.25 * r  # a reflected point further than this from the surface is simply "off" (and fast to query)
+
+    def err(P, c, n):
+        if abs(float((seed - c) @ n)) < min_off:
+            return math.inf
+        d = tree.query(P - 2 * np.outer((P - c) @ n, n), distance_upper_bound=cap, workers=-1)[0]
+        d = np.sort(np.minimum(d, cap))
+        return float(d[:int(0.75 * len(d))].mean())
+
+    seed = np.asarray(seed, float)
+    centre, best = seed, None
+    for _ in range(iters):
+        near = pts[np.linalg.norm(pts - centre, axis=1) <= 1.5 * r]
+        near = near[rng.permutation(len(near))[:30_000]]  # ≈ 0.1–0.2 mm apart on a head: enough to tell planes
+        tree = cKDTree(near)
+        P = near[np.linalg.norm(near - centre, axis=1) <= r]
+        if len(P) < 200:
+            return None
+        P = P[rng.permutation(len(P))[:1000]]
+        c0 = np.median(P, axis=0)
+        # coarse: every direction, and offsets around the median (the body the ball takes in pulls the median off)
+        grid = [(err(P, c0 + t * n, n), k, t) for k, n in enumerate(dirs) for t in np.linspace(-0.3 * r, 0.3 * r, 5)]
+        errs = np.array([min(g[0] for g in grid if g[1] == k) for k in range(len(dirs))])
+        e, n, c = math.inf, dirs[0], c0
+        seeds, taken_k = [], set()
+        for g in sorted(grid):  # refine the 4 best distinct directions: the coarse best can be a local minimum
+            if g[1] not in taken_k and math.isfinite(g[0]):
+                seeds.append(g)
+                taken_k.add(g[1])
+            if len(seeds) == 4:
+                break
+        for e1, k, t in seeds:
+            n1, c1 = dirs[k], c0 + t * dirs[k]
+            for step in (0.08, 0.04, 0.02, 0.01, 0.005):  # refine the offset and the normal in turn
+                for _ in range(2):
+                    for tt in np.linspace(-3 * step * r, 3 * step * r, 7):
+                        et = err(P, c1 + tt * n1, n1)
+                        if et < e1:
+                            e1, c1 = et, c1 + tt * n1
+                    x, y, _ = _frame(n1, np.array([1.0, 0, 0]))
+                    for dn in (x, -x, y, -y, x + y, x - y, -x + y, -x - y):
+                        m = (n1 + step * dn) / np.linalg.norm(n1 + step * dn)
+                        em = err(P, c1, m)
+                        if em < e1:
+                            e1, n1 = em, m
+            if e1 < e:
+                e, n, c = e1, n1, c1
+        if not math.isfinite(e):
+            return None
+        best = (c, n, e, e / float(np.median(errs[np.isfinite(errs)])))
+        centre = seed - ((seed - c) @ n) * n
+    return best
+
+
+def _mirror_head(mesh, pose, plan: Plan, spec: dict, rgb=None):
+    """A pair of eyes the photo shows one of, on a figurative head whose piece is not mirror-symmetric as a whole:
+    the head's own plane (`local_mirror_plane`) mirrors the eye, with `_mirror_missing`'s guards."""
+    for gi, g in stone_groups(spec):
+        have = [s for s in plan.stones if s.region.group == gi]
+        if g.get("role") != "eye" or int(g.get("count") or 1) != 2 or len(have) != 1:
+            continue
+        s = have[0]
+        import judge as J
+        pts, _ = J.sample_surface(mesh, 300_000, 23)
+        fits = []
+        for k in HEAD_R:
+            r = float(np.clip(k * max(s.size), *HEAD_R_MM))
+            lp = local_mirror_plane(mesh, s.centre, r, min_off=0.75 * max(s.size), pts=pts)
+            if lp is not None:
+                fits.append((lp[3], r, lp))
+        if not fits:
+            plan.notes.append(f"eye {gi}: too little surface around the head for its mirror plane")
+            continue
+        # each ball's plane, scored on one common set (the surface within the middle ball of the seen eye): the
+        # best plane of a small ball can be a near-symmetry of the skull alone, of a big one a fit to the body
+        rm = float(np.clip(HEAD_R[len(HEAD_R) // 2] * max(s.size), *HEAD_R_MM))
+        common = pts[np.linalg.norm(pts - s.centre, axis=1) <= 1.5 * rm]
+        common = common[np.random.default_rng(1).permutation(len(common))[:30_000]]
+        ctree = cKDTree(common)
+        P = common[np.linalg.norm(common - s.centre, axis=1) <= rm][:2000]
+
+        def score(f):
+            c, n = f[2][0], f[2][1]
+            d = np.minimum(ctree.query(P - 2 * np.outer((P - c) @ n, n), distance_upper_bound=0.25 * rm,
+                                       workers=-1)[0], 0.25 * rm)
+            return float(np.sort(d)[:int(0.75 * len(d))].mean())
+        _, r, (c, n, err, gain) = min(fits, key=score)
+        # where the stone goes: the surface around the seen eye must mirror onto surface like it (a brow, the
+        # socket, the AI's own eye lump), not just the skull's overall symmetry
+        rho = EYE_NEIGHBOURHOOD * max(s.size)
+        Q = pts[np.linalg.norm(pts - s.centre, axis=1) <= rho]
+        Q = Q[np.random.default_rng(2).permutation(len(Q))[:1500]]
+        lt = cKDTree(pts[np.linalg.norm(pts - (s.centre - 2 * ((s.centre - c) @ n) * n), axis=1) <= 2 * rho])
+        dq = np.sort(np.minimum(lt.query(Q - 2 * np.outer((Q - c) @ n, n), distance_upper_bound=rho)[0], rho))
+        local = float(dq[:int(0.75 * len(dq))].mean()) if len(dq) else math.inf
+        if err > PLANE_ERR * r or gain > PLANE_GAIN or local > EYE_LOCAL * max(s.size):
+            plan.notes.append(f"eye {gi}: the head is not bilateral (mirror error {err:.2f} mm, {gain:.2f} of a "
+                              f"typical plane, {local:.2f} mm around the eye), far eye not inferred")
+            continue
+        plan.notes.append(f"eye {gi}: head mirror plane fitted locally (ball {r:.1f} mm, error {err:.2f} mm, "
+                          f"{gain:.2f} of a typical plane, {local:.2f} mm around the eye)")
+        _mirror_missing(mesh, pose, plan, spec, (c, n), rgb, groups={gi})
+
+
+def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None, groups: set | None = None):
     """A group the photo shows fewer of than the DesignSpec counts (one eye turned away from the camera) is
     completed by mirroring the stones found across the figure's plane, when the DesignSpec says the figure is
-    mirror-symmetric. A mirrored stone that would sit where the photo shows plain metal is dropped."""
-    if spec.get("symmetry") != "mirror":
+    mirror-symmetric (or, with `groups`, for those groups on a head fitted as bilateral locally). A mirrored stone
+    that would sit where the photo shows plain metal is dropped."""
+    if groups is None and spec.get("symmetry") != "mirror":
         return
     c0, nrm = (np.asarray(v, float) for v in plane)
     nrm = nrm / np.linalg.norm(nrm)
     classes = colour_classes(rgb, pose.mask) if rgb is not None else None
     ref = None
     for gi, g in stone_groups(spec):
+        if groups is not None and gi not in groups:
+            continue
         have = [s for s in plan.stones if s.region.group == gi]
         need = int(g.get("count") or 1) - len(have)
         for s in have[:max(0, need)]:
@@ -789,9 +936,16 @@ def _mirror_missing(mesh, pose, plan: Plan, spec: dict, plane, rgb=None):
             r = Region("stone", s.region.colour, np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, gi,
                        s.region.role, s.region.shape, s.region.material, s.region.setting, source="mirror")
             height = float((s.centre - trimesh.proximity.closest_point(mesh, s.centre[None])[0][0]) @ s.normal)
-            plan.stones.append(StonePlan(r, closest[0] + height * n, n, mirr(s.x_axis), s.size, s.measured, s.lump,
-                                         np.array([], int)))
-            plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, mirrored from its partner")
+            centre, x_axis, faces, why = closest[0] + height * n, mirr(s.x_axis), np.array([], int), ""
+            # the AI usually modelled the far eye too: centre on its lump when there is one of the stone's size
+            tree = cKDTree(mesh.triangles_center)
+            bb = _bump(mesh, tree, centre, n, 0.6 * max(s.size) + 0.3)
+            if bb is not None and max(bb[3], bb[4]) <= 1.5 * max(s.size) and \
+                    np.linalg.norm(bb[0] - centre) <= 0.5 * max(s.size):
+                centre, n, faces, why = bb[0], bb[1], bb[6], ", centred on the AI's lump"
+                x_axis = x_axis - (x_axis @ n) * n
+            plan.stones.append(StonePlan(r, centre, n, x_axis, s.size, s.measured, s.lump, faces))
+            plan.notes.append(f"{g.get('role')} {gi}: one stone not visible in the photo, mirrored from its partner{why}")
 
 
 # --- 3. Geometry ----------------------------------------------------------------------------------------
