@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 11:10 UTC)
+## Status (2026-10-21, 12:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -264,9 +264,15 @@ live here. Nothing important exists only on someone's laptop.
   PR #233, #141, #143), CB02 Serpenti pavé over the whole figure (draft PR #234, #136), pavé dome liner: hollow tiles
   on a 0.6 liner (PR #236, #231: weight 10.60 → 7.18 g PASS, castability FAIL → WARN), CB11 lattice dome rebuilt in
   the job (draft PR #237, #146), CB01 panther eyes and nose cut in the job (draft PR #242, #136), pavé dome melee
-  sized to the read count (draft PR #248, #247), launch-gate per-run release (PR #249), channel eternity bands
-  rebuilt as clean CAD (draft PR #250, #244).
+  sized to the read count (PR #248, #247), non-ring weight: open-back mouth for H5/CB22 (draft PR #253, #251),
+  tension heads N4/N5 (#245), factory casting reports (#133).
   Merged this hour:
+  - **Channel eternity bands rebuilt as clean CAD** (#250, #244): new escalate region `channel_band`
+    (`engine/channel_band.py`) rebuilds a centre-less channel band at the exact ID. N1: design_match **MATCH**, 34/34
+    seat pits (was 0), castability no longer FAILs, 2.99 g. N3: 11/11 baguette seats on a closed band with milgrain,
+    3.75 g. Left: call it on the main path from the rebuild (#194) so the first attempt delivers.
+  - **Launch-gate per-run release** (#249): each run's files go to their own release, under the 1,000-asset cap.
+  Merged last hour:
   - **Non-ring customer jobs** (#216, #208, gate lever #1): `run_job` dispatches by category through
     `engine/nonring.py` (cast part cut from the whole-photo Tripo scene, bought chain and ear wires stripped, real
     size from the class). `non-ring-jobs` run 3 (0 credits): **12/12 reach delivery or a typed escalation, 2 pass**
@@ -274,8 +280,8 @@ live here. Nothing important exists only on someone's laptop.
     #136), filigree castability (#146, #202), CB21 watertight (#209), H5/CB22 weight over the band (#251).
   - **Weight model** (#243, #238): a pavé/tile dome is no longer read as openwork, and verify accepts the designer
     rings' whole leave-one-out range.
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#239), factory casting reports → rules +
-  regression cases (#133), plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #244, #245).
+  Backlog (unclaimed): channel_band on the main path (#254), launch-gate designs without a cached Tripo mesh (#239),
+  plus the launch-gate block issues (#137, #138, #139, #140, #144–#161, #200–#205, #241).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
