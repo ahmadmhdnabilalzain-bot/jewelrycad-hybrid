@@ -6,7 +6,7 @@
   "metal": "yellow",
   "id": "Q01",
   "silhouette": {
-   "iou": 0.8019,
+   "iou": 0.8017,
    "azim": 120,
    "elev": -60,
    "roll": 30
@@ -32,10 +32,10 @@
   "metal": "white",
   "id": "Q03",
   "silhouette": {
-   "iou": 0.6168,
-   "azim": 160,
-   "elev": -60,
-   "roll": -10
+   "iou": 0.5849,
+   "azim": 200,
+   "elev": 60,
+   "roll": -30
   }
  },
  {
@@ -45,7 +45,7 @@
   "metal": "rose",
   "id": "Q04",
   "silhouette": {
-   "iou": 0.5687,
+   "iou": 0.5628,
    "azim": 140,
    "elev": 30,
    "roll": 0
