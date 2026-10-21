@@ -115,6 +115,38 @@ _m[:, :48] = True  # metal on the left, a stone on the right keeps its colour
 _dm = R.deepen(smooth, _y, t, _m)
 assert np.allclose(_dm[:, 48:], smooth[:, 48:]) and not np.allclose(_dm[:, :48], smooth[:, :48])
 assert R.deepen_meter(np.zeros((64, 64, 4)), _y, 0.48) == 0.0  # empty view
+
+
+# highlight priority (#261): a piece with a large blown specular (a hollowed cuff's polished channel) is metered
+# down until the blown share is under METER_CLIP, never below METER_FLOOR; an ordinary piece is metered as before
+def _view(lum_px):
+    img = np.zeros((96, 96, 4))
+    img[24:72, 24:72, :3] = lum_px.reshape(48, 48, 1)
+    img[24:72, 24:72, 3] = 1.0
+    return img
+
+
+def _metrics(img, e):
+    px = img[img[..., 3] > 0.5]
+    y = R.develop(px[None], e)[0, :, :3] @ R.LUMA
+    return float(y.mean()), float((y > R.CLIP_LUMA).mean())
+
+
+_plain = _view(_rng.uniform(0.2, 0.9, 48 * 48))
+assert R.meter(_plain) == R.meter(_plain, clip=None)  # nothing blown: unchanged
+_hot = _view(np.where(_rng.uniform(size=48 * 48) < 0.12, 8.0, _rng.uniform(0.4, 1.2, 48 * 48)))
+_e0, _e = R.meter(_hot, clip=None), R.meter(_hot)
+_l0, _c0 = _metrics(_hot, _e0)
+_l, _c = _metrics(_hot, _e)
+assert abs(_l0 - R.METER_TARGET) < 0.005 and _c0 > R.J.RENDER_RANGES["clip_high"][1], (_l0, _c0)  # the CB22 case
+assert _e < _e0 and _l >= R.METER_FLOOR - 0.002 and _l > R.J.RENDER_RANGES["object_luma"][0], (_e, _l, _c)
+# 12 % of 8.0-bright specular stays blown at any sane exposure: the floor is the limit, not the clip
+assert abs(_l - R.METER_FLOOR) < 0.003 or _c <= R.METER_CLIP + 1e-3, (_l, _c)
+_warm = _view(np.exp(_rng.uniform(np.log(0.3), np.log(4.0), 48 * 48)))  # a continuous spread of highlights
+_l0, _c0 = _metrics(_warm, R.meter(_warm, clip=None))
+_l, _c = _metrics(_warm, R.meter(_warm))
+assert _c0 > R.J.RENDER_RANGES["clip_high"][1], _c0  # blown at the mean-luma exposure...
+assert _c <= R.METER_CLIP + 1e-3 and R.METER_FLOOR - 0.002 <= _l < _l0, (_l, _c)  # ...in both bands after
 # highlight protection: at the view's exposure a bright highlight keeps its colour, a mid-tone is deepened
 _px = np.zeros((1, 2, 4))
 _px[0, :, 3] = 1.0

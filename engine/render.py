@@ -860,6 +860,14 @@ def find_blender() -> list[str] | None:
 
 METER_TARGET = 0.765  # mean display luminance of the piece: the median of the designers' studio renders
 METER_RANGE = 2.0  # stops either side of the metal's base exposure
+# Highlight priority (#261): a piece metered to METER_TARGET can still blow more of its pixels than the judge's
+# clip_high ceiling (0.0427): the hollowed cuff CB22 clipped 6.8 % at luma 0.765, and the retry ladder's fixed
+# -0.5 stop then landed at luma 0.707, under the 0.7067 floor. The meter gives up mean luminance, never below
+# the floor plus a margin, until the blown share is back under METER_CLIP (below the ceiling: sharpening adds a
+# little clipping after metering).
+METER_CLIP = 0.036  # share of piece pixels above CLIP_LUMA the meter allows
+CLIP_LUMA = 0.98  # judge.render_quality_metrics' "blown" threshold
+METER_FLOOR = J.RENDER_RANGES["object_luma"][0] + 0.012  # the lowest mean luminance highlight priority goes to
 
 
 def khronos_pbr_neutral(rgb: np.ndarray) -> np.ndarray:
@@ -895,27 +903,44 @@ def develop(linear: np.ndarray, exposure: float = 0.0) -> np.ndarray:
     return np.concatenate([srgb_encode(khronos_pbr_neutral(col)), np.clip(a, 0, 1)], -1)
 
 
-def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, span: float = METER_RANGE) -> float:
+def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, span: float = METER_RANGE,
+          clip: float | None = METER_CLIP, floor: float = METER_FLOOR) -> float:
     """Exposure (stops) at which the piece's mean display luminance is `target`, within base ± span.
-    The same thing a camera's spot meter does on the piece; the background is transparent and ignored."""
+    The same thing a camera's spot meter does on the piece; the background is transparent and ignored.
+    Highlight priority: if more than `clip` of the piece is blown there, the exposure comes down until it is
+    not, but never below the exposure that gives mean luminance `floor` (`clip` None: off)."""
     sub = linear[:: max(1, linear.shape[0] // 512), :: max(1, linear.shape[1] // 512)]
     m = sub[..., 3] > 0.5
     if m.sum() < 20:
         return base
     px = sub[m]
 
+    def luma(e):
+        return develop(px[None], e)[0, :, :3] @ LUMA
+
     def lum(e):
-        return float((develop(px[None], e)[0, :, :3] @ LUMA).mean())
+        return float(luma(e).mean())
+
+    def blown(e):
+        return float((luma(e) > CLIP_LUMA).mean())
+
+    def solve(f, lo, hi):  # the largest e in [lo, hi] with f(e) true, f true at lo and monotone
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if f(mid) else (lo, mid)
+        return lo
 
     lo, hi = base - span, base + span
     if lum(lo) >= target:
-        return lo
-    if lum(hi) <= target:
-        return hi
-    for _ in range(30):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if lum(mid) < target else (lo, mid)
-    return (lo + hi) / 2
+        e = lo
+    elif lum(hi) <= target:
+        e = hi
+    else:
+        e = solve(lambda x: lum(x) < target, lo, hi)
+    if clip is None or blown(e) <= clip or lum(e) <= floor:
+        return e
+    e_floor = lo if lum(lo) >= floor else solve(lambda x: lum(x) < floor, lo, e)
+    return e_floor if blown(e_floor) > clip else solve(lambda x: blown(x) <= clip, e_floor, e)
 
 
 # Colour depth of coloured gold (#162, exit round 5). Every glossy bounce multiplies by the alloy's F0, so deep
