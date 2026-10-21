@@ -1,0 +1,90 @@
+# Ring delivery fixes: finger hole on sculpted rings + a watertight delivered STL (#209)
+
+Launch gate run 5 (`analysis/launch_gate/RESULTS.md`, blockers 3 and 4) had 8 ring designs that never delivered:
+- **`watertight`** on H2, CB07, CB13, CB14 and mermaid;
+- **"no finger hole found"** on CB05 and CB09;
+- **MemoryError** on CB04 and CB08.
+
+#212 (builder-c) bounded CB04/CB08: `step_canonicalise` refuses a scale outside ×0.25–4, and `shank._mic_2d` is
+bounded. This PR (#213) fixes the other three causes. Every case was reproduced on the gate's own cached mesh
+(bench-complex-v1, or the gate's job folder): 0 Tripo calls, 0 credits.
+
+## 1. Finger hole at nominal size (CB09 lotus)
+
+**Cause.** The photo has no scale, so `job.load_glb` scales a Tripo GLB to `NOMINAL_MM` = 22 mm across. On the
+lotus, the flower and its leaves dwarf the band, so the bore is 10.37 mm at that size. That sits on the 10 mm floor
+of `RING_ID_RANGE` (10–30 mm), so `find_finger_hole` found nothing. canonicalise then fell back to the rough frame,
+whose 0.048 mm "hole" scaled the ring ×360, and `step_shank` stopped with "no finger hole found".
+
+**Fix.** When the absolute window finds no hole, `pipeline.canonicalise` retries a window relative to the
+piece: 0.3–0.95 × its largest extent (`nominal_id_range`). Designer meshes in mm take the absolute window first and
+find their hole there, so they are unchanged.
+
+**Result on the gate's CB09 mesh:**
+- `step_canonicalise` reports `shank (nominal window)`, ID 10.37 at nominal, scale 1.64 (the open-shank nominal
+  policy), with rigid sectors found.
+- `step_shank` (split-shank resize) gives ID 17.3455 against the 17.35 target, an error of −0.0045 mm (inside
+  ±0.05). The result is solid and nothing is dropped. The run took 53 min on 4 vCPU.
+
+## 2. Bore clearing (CB05 tiger)
+
+**Cause.** The AI modelled the tiger's tail curling *inside* the finger hole. In projection the tail splits the
+bore: `judge.find_bore` gives r 4.1 at nominal, and the finder fails even with a 5 mm floor.
+
+**Fix.** `pipeline.clear_bore` works in four steps:
+1. It takes inward-facing surface samples under the band's outer radius.
+2. It fits a circle to them algebraically, trimming the samples inside the circle until the fit settles.
+3. It subtracts a cylinder along the finger axis, at the wall's innermost extent (5th percentile), so a lumpy
+   sculpted band is not shaved.
+4. Guards: it removes at most 2 % of the volume and never splits the piece. Otherwise the mesh is left as it was.
+
+**Result on the gate's CB05 mesh:**
+- `step_canonicalise` reports `shank (bore cleared)`, ID 9.90 at nominal and ×1.75 to the order.
+- 9.9 mm³ of tail is removed, and the band is intact on the renders.
+- `step_shank` gives ID 17.35 against the 17.35 target (error 0.000) and a solid result.
+
+## 3. Watertight delivered STL (H2, mermaid; CB07, CB13, CB14 by the gate run)
+
+**Cause.** The delivered STL is decimated to the face cap (≈ 500 k faces, quadric). That can leave two sheets
+meeting on a bare edge, so one edge borders 4 faces. The mesh is closed, but it is not a 2-manifold, so trimesh
+reads it back as not watertight.
+
+**Fix.** `export.seal_pinches` runs in `deliver`:
+- It counts the pinch edges at the STL's float32 precision (what the factory will read).
+- It fuses each one with a 0.24 mm rod, below every gauge floor in `analysis/CONVENTIONS.md`, so the form is
+  unchanged.
+- A rod can expose the next pinch in a crevice, so it runs up to 8 rounds and drops zero-volume shells.
+
+**Results on the delivered STLs:**
+
+| Design | Pinch edges before | Rods | After | Volume added |
+|---|---|---|---|---|
+| H2 | 1 | 1 | watertight, one body | +0.003 mm³ |
+| mermaid | 17 (17 → 6 → 2 → 2 → 0 over the rounds) | 27 | watertight, winding consistent, one body | +0.144 mm³ |
+
+CB07, CB13 and CB14 have no delivered STL on the release to check offline. The gate re-run below is their check.
+
+## 4. Partial gate re-runs
+
+`launch_gate.py plan --only <ids>` narrows the design matrix; an unknown or not-runnable id stops the run. The
+workflow reads the ids from an `only:` line in `analysis/launch_gate/RUN`. A partial run publishes no gate report and
+files no follow-up issues, so the last full run's numbers stay the published ones. Self-check:
+`tools/test_launch_gate.py`.
+
+## 5. Self-checks
+
+Each of these fails without its fix:
+- `engine/test_pipeline.py`:
+  - a 9.6 mm bore under a 22 mm head (the nominal window);
+  - the same ring with a Ø0.6 rod across the bore, where the hole is found again at 9.6 and about 3 mm³ is removed;
+  - a box with no band, where nothing is cleared.
+- `engine/test_export.py`: two cubes sharing an edge, which read back watertight after `seal_pinches`.
+
+## 6. Gate re-run
+
+Run 6 ([39540143939](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39540143939)) sat in
+`pending` for 40 min with no jobs and was cancelled. Run 7
+([39544015677](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39544015677)) is the same
+partial re-run, with main merged in: H2, CB07, CB13, CB14, mermaid, CB05 and CB09 on cached meshes, 0 credits.
+
+_Results: pending._
