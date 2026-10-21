@@ -477,9 +477,12 @@ def leaf_fields(tm, keep, up, link: float = LEAF["link"], min_area: float = LEAF
 
 
 def pave_leaves(tm, leaves: list[dict], up, stone_d: float, skin: float = LEAF["skin"], fill_sizes=None,
-                seat_depth: float | None = None, edge_add: float = LEAF["edge_add"]) -> tuple[list, list[dict]]:
+                seat_depth: float | None = None, edge_add: float = LEAF["edge_add"],
+                bead_d: float = FIELD["bead_d"]) -> tuple[list, list[dict]]:
     """surface_pave on every leaf field (leaf_fields) of tm. seat_depth None: an AI surface whose bumps are
-    the melted stone tops (0.33 × D); 0 for clean metal. Returns the Settings and one row per leaf."""
+    the melted stone tops (0.33 × D); 0 for clean metal. bead_d: 0.45 as on the petals (the 0.4 × D rule's 0.35
+    beads at 0.8 melee left 0.349 webs that castability reads as prongs under the 0.5 floor: CB09's leaf, run
+    39559642297). Returns the Settings and one row per leaf."""
     settings, rows = [], []
     for k, lf in enumerate(leaves):
         row = {"leaf": k, "area_mm2": lf["area_mm2"], "length_mm": lf["length_mm"], "width_mm": lf["width_mm"]}
@@ -489,7 +492,7 @@ def pave_leaves(tm, leaves: list[dict], up, stone_d: float, skin: float = LEAF["
             rows.append(dict(row, stones=0))
             continue
         st = sp.surface_pave(region, stone_d, skin=skin, seat_depth=seat_depth, back="open",
-                             seed_dir=lf["axis"], fill_sizes=fill_sizes, margin=stone_d / 2 + edge_add)
+                             seed_dir=lf["axis"], fill_sizes=fill_sizes, margin=stone_d / 2 + edge_add, bead_d=bead_d)
         r = st.meta["report"]
         rows.append(dict(row, field_mm2=round(float(region.area), 2), stones=r["stones"], sizes=r["sizes"],
                          beads=r["beads"], open_back=r.get("open_back_or_through", 0)))

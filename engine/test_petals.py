@@ -67,6 +67,7 @@ def leaf_check():
         o = np.array([fr[:3, 3] for fr in st.meta["seat_frames"]])
         nz = np.array([fr[2, 2] for fr in st.meta["seat_frames"]])
         assert (nz > 0.9).all(), nz
+        assert st.meta["bead_d"] >= P.FIELD["bead_d"]  # 0.45: smaller beads leave sub-0.5 webs read as prongs
         side = np.cross(up, lf["axis"])
         d = np.asarray(st.meta["sizes"])
         assert (np.abs((o - lf["centre"]) @ side) > P.LEAF["midrib_half"]).all()  # none on the midrib
