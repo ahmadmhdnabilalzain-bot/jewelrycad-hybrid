@@ -168,9 +168,9 @@ def rebuild_pave_dome(mesh, spec, rec, stone_type='diamond', karat=18, finger_id
     import pave_dome as PD
     import seats as S
     groups = _pave_groups(spec, rec)
-    over = {'stone_d': S.snap_stone(float(groups[0][1]['size']['width']))} if groups else {}
-    p = PD.params_for(float(finger_id), mesh=mesh, **over)
     k = f'{int(karat)}k'
+    over = {'stone_d': max(S.snap_stone(float(groups[0][1]['size']['width'])), PD.melee_floor(k))} if groups else {}
+    p = PD.params_for(float(finger_id), mesh=mesh, **over)
     man, rep = PD.build(p, k)
     want = sum(int(g.count or 0) for g, _ in groups)
     if want:  # the photo's stone count sizes the melee (a 1.0 read on a 200-stone dome lays 124: #247)

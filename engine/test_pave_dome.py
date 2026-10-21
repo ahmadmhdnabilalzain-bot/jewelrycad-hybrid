@@ -175,9 +175,32 @@ def test_melee_sized_to_the_read_count():
     q = replace(p, stone_d=P.size_for_count(p, rep, 200))
     out, stones, prep = P.pave(man, q, rep, "cz")
     assert len(stones) >= 150 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    assert prep["beads_per_stone_min"] >= 3, prep  # edge stones keep their 3 beads (a bead in a slit is pulled in)
     pts, _ = J.sample_surface(L.to_trimesh(out), J.SEAT_POINTS)
     fm = J.compare_pave_seats(J.pave_seat_layout(pts), [{"setting": "pave", "count": 200}])
     assert fm.verdict != J.DIFFERENT, fm.notes
+
+
+def test_karat_pave_floors():
+    """The karat's pavé rules hold on the dome (engine_defaults.yaml minimums_mm.pave_bead): beads never under
+    0.43 / 0.50 / 0.55 in 18k / 21k / 22k, and no micro-pavé below 1.0 mm stones in 22k, so a 200-stone read
+    keeps a1's 0.8 in 18k but 1.0 in 22k, and an 0.8 seat is refused there."""
+    from dataclasses import replace
+    assert P.melee_floor("18k") == 0.8 and P.melee_floor("21k") == 0.8 and P.melee_floor("22k") == 1.0
+    for k, floor in (("14k", 0.43), ("18k", 0.43), ("21k", 0.50), ("22k", 0.55)):
+        assert P.bead_d_for(0.8, k) >= floor - 1e-9 and P.bead_d_for(1.0, k) >= floor - 1e-9, k
+    assert P.bead_d_for(0.8, "18k") == 0.43  # a1's 0.8 melee keeps the designer bead in 18k
+    p = P.params_for(17.32, stone_d=1.0)
+    man, rep = P.build(p, "22k")
+    assert P.size_for_count(p, rep, 200) == 1.0
+    try:
+        P.pave(man, replace(p, stone_d=0.8), rep, "cz")
+        raise AssertionError("22k micro-pavé was not refused")
+    except ValueError:
+        pass
+    out, stones, prep = P.pave(man, p, rep, "cz")
+    assert prep["bead_d"] >= 0.55 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
+    assert prep["beads_per_stone_min"] >= 4 and prep["stones"] >= 100, prep  # 22k: 4 beads per stone
 
 
 if __name__ == "__main__":

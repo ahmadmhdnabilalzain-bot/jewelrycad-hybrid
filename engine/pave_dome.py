@@ -308,19 +308,35 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
     on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
     each upright side wall to a rim above the liner (a1 is paved all over). Every through-hole opens into the
     tile's cavity. Returns the seat frames (on the metal surface) and the bead frames."""
+    import karat as K
     S = _seats()
     d, R, skin = p.stone_d, p.R, rep["skin"]
     rim = 0.25
+    need = K.pave_rules(_k(rep.get("karat", "18k")), d)["beads_per_stone"] or 3  # 4 in 22k
+    bd_d = bead_d_for(d, rep.get("karat", "18k"))
     stones, beads = [], []
 
     def lay(size_u, size_v, place):
         if min(size_u, size_v) < d:
             return
-        st, bd, _downs, _ = S._hex_layout(d, size_u, size_v, d / 2)
-        for pts, out in ((st, stones), (bd, beads)):
-            for u, v in pts:
-                if abs(u) <= size_u / 2 + 1e-6 and abs(v) <= size_v / 2 + 1e-6:  # never in a slit or past an edge
-                    out.append(place(u, v))
+        st, bd, downs, _ = S._hex_layout(d, size_u, size_v, d / 2)
+        if need > 3:  # the down triangles too: 6 beads round an inner stone, ≥ 4 at the field's edge
+            bd = list(bd) + list(downs)
+        st = [q for q in st if abs(q[0]) <= size_u / 2 + 1e-6 and abs(q[1]) <= size_v / 2 + 1e-6]
+        # a bead past the patch edge (in a slit, or off the tile) is pulled back onto the edge, where the rim
+        # (wider than the bead's radius) still carries it; never dropped, so an edge stone keeps its beads
+        half = np.array([size_u / 2, size_v / 2])
+        bd = np.unique(np.round([np.clip(q, -half, half) for q in bd], 4), axis=0) if len(bd) else np.zeros((0, 2))
+        if len(st):
+            bd = _top_up(np.array(st), bd, need, d, bd_d, half)
+            per = np.array(S._beads_per_stone(st, list(bd), d, bd_d)) if len(bd) else np.zeros(len(st), int)
+            st = [q for q, n in zip(st, per) if n >= need]  # a stone the beads cannot hold is not set
+        if not st:
+            return
+        sa = np.array(st)
+        near = np.linalg.norm(bd[:, None] - sa[None], axis=2).min(1) - bd_d / 2 < d / 2 if len(bd) else []
+        stones.extend(place(u, v) for u, v in st)
+        beads.extend(place(u, v) for (u, v), k in zip(bd, near) if k)  # only beads holding a stone
 
     for t in rep["tiles"]:
         if not t["hollow"]:
@@ -345,28 +361,84 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
     return [_sway(f, p.wave) for f in stones], [_sway(f, p.wave) for f in beads]
 
 
+def melee_floor(karat: str | int = "18k") -> float:
+    """The smallest pavé melee this karat may carry: a1's 0.8, or 1.0 in 22k (no micro-pavé below 1.0 mm stones:
+    engine_defaults.yaml minimums_mm.pave_bead.note, `karat.pave_rules`)."""
+    import karat as K
+    S = _seats()
+    return next(s for s in S.MELEE_MM if K.pave_rules(_k(karat), s)["micro_pave_allowed"])
+
+
+def bead_d_for(stone_d: float, karat: str | int = "18k", bead_d: float | None = None) -> float:
+    """The pavé bead Ø: the seats.py ratio (0.5 × stone in 0.43–0.65) karat-scaled as recommend scales a bead
+    (`karat.scale_part`), never under the karat's bead floor (`karat.pave_rules`: 0.43 in 18k/14k, 0.50 in 21k,
+    0.55 in 22k) nor under an explicit `bead_d`."""
+    import karat as K
+    S = _seats()
+    k = _k(karat)
+    return max(K.scale_part("pave_bead", S.bead_diameter(stone_d), k), K.pave_rules(k, stone_d)["bead_mm"],
+               float(bead_d or 0.0))
+
+
+def _k(karat) -> int:
+    return int(str(karat).rstrip("kK"))
+
+
+def _top_up(st: np.ndarray, bd: np.ndarray, need: int, d: float, bd_d: float, half: np.ndarray) -> np.ndarray:
+    """Extra beads for the stones holding fewer than `need` (a narrow tile, or 22k's 4 per stone): at the lattice's
+    triangle centres round the stone (pitch/√3, every 60° from 30°), pulled inside the patch (never nearer the
+    stone than 0.9 of that, so it stays off the table), never closer to another stone than a lattice bead is, nor
+    nearer another bead than the lattice's own beads are (pitch/√3)."""
+    S = _seats()
+    r = S.pave_pitch(d) / math.sqrt(3)
+    bd = [np.asarray(b, float) for b in bd]
+    for i, c in enumerate(st):
+        for k in range(6):
+            held = sum(np.linalg.norm(b - c) - bd_d / 2 < d / 2 for b in bd)
+            if held >= need:
+                break
+            a = math.radians(30 + 60 * k)
+            q = np.clip(c + r * np.array([math.cos(a), math.sin(a)]), -half, half)
+            dist = np.linalg.norm(st - q, axis=1)
+            # held by its own stone's girdle but not over its table (≥ 0.9 of a lattice bead's distance); no closer
+            # to any other stone than a lattice bead is
+            if not 0.9 * r <= dist[i] < d / 2 + bd_d / 2 or (np.delete(dist, i) < r - 0.02).any():
+                continue
+            if bd and (np.linalg.norm(np.array(bd) - q, axis=1) < min(bd_d + 0.05, r) - 0.02).any():
+                continue
+            bd.append(q)
+    return np.array(bd) if bd else np.zeros((0, 2))
+
+
 def size_for_count(p: DomeParams, rep: dict, want: int, hi: float | None = None, sides: bool = True) -> float:
     """The melee Ø that lays the stone count read from the photo on these tiles, as the designer sizes a pavé dome
-    (pavedome.json: "count stones: tile length = n_rows × 0.9"): of the calibrated melee steps from the 0.8 floor
-    (a1's own size) up to `hi` (the recommendation, else p.stone_d), the one whose layout count is nearest `want`;
-    a tie keeps the larger stone. The tiles do not depend on the stone, so no rebuild is needed."""
+    (pavedome.json: "count stones: tile length = n_rows × 0.9"): of the calibrated melee steps from the karat's
+    floor (`melee_floor`: a1's own 0.8, 1.0 in 22k) up to `hi` (the recommendation, else p.stone_d), the one whose
+    layout count is nearest `want`; a tie keeps the larger stone. The tiles do not depend on the stone, so no
+    rebuild is needed."""
     S = _seats()
-    hi = max(float(hi if hi is not None else p.stone_d), S.MELEE_MM[0])
-    sizes = [s for s in S.MELEE_MM if s <= hi + 1e-9]
+    lo = melee_floor(rep.get("karat", "18k"))
+    hi = max(float(hi if hi is not None else p.stone_d), lo)
+    sizes = [s for s in S.MELEE_MM if lo - 1e-9 <= s <= hi + 1e-9]
     count = {s: len(pave_layout(replace(p, stone_d=s), rep, sides)[0]) for s in sizes}
     return min(sizes, key=lambda s: (abs(count[s] - want), -s))
 
 
-def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True):
+def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True,
+         bead_d: float | None = None):
     """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
-    (seats.py cutters and beads, the melee tessellation). The girdle top sits at the crown surface.
-    Returns (metal, stones [(d, seat-plane frame)], report)."""
+    (seats.py cutters and beads, the melee tessellation; the bead Ø at the karat's floor, `bead_d_for`). The
+    girdle top sits at the crown surface. Returns (metal, stones [(d, seat-plane frame)], report)."""
     S = _seats()
     d = p.stone_d
+    karat = rep.get("karat", "18k")
+    if d < melee_floor(karat) - 1e-9:
+        raise ValueError(f"{karat}: no micro-pavé below {melee_floor(karat)} mm stones (got {d})")
+    bd = bead_d_for(d, karat, bead_d)
     seat_drop = S.girdle_top(d)  # seat plane under the crown surface: the girdle top is flush
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
-    bead = S._cached("bead", S.bead_diameter(d), S.RULES["bead_height"], tess=S.MELEE_TESS)
+    bead = S._cached("bead", bd, S.RULES["bead_height"], tess=S.MELEE_TESS)
     seat_frames, bead_frames = pave_layout(p, rep, sides)
     seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
     cuts = [S.place(cutter, f) for f in seats]
@@ -378,7 +450,10 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
         out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
     # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
     out = out.simplify(L.RULES["simplify_mm"])
-    prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "stone_type": stone_type,
+    per = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
+           if seat_frames and bead_frames else [])
+    prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "bead_d": round(bd, 3),
+            "beads_per_stone_min": min(per) if per else 0, "stone_type": stone_type,
             "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
     return out, [(d, f) for f in seats], prep
 
