@@ -64,6 +64,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 50  # a push: the trigger files it changed decide the parts (git diff against event.before)
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync
       - name: Self-check (offline)
@@ -73,13 +74,14 @@ jobs:
         env:
           IN_VISION: ${{ inputs.vision }}  # passed via env, never interpolated into shell
           IN_PARTS: ${{ inputs.parts }}
+          BEFORE: ${{ github.event.before }}
         run: |
           v="${IN_VISION:-recorded}"
           if [ -z "$IN_VISION" ] && [ -f analysis/launch_gate/RUN ]; then v=$(head -1 analysis/launch_gate/RUN | tr -d '[:space:]'); fi
           case "$v" in recorded|anthropic) ;; *) echo "::error::unknown vision $v"; exit 1;; esac
           parts="$IN_PARTS"
           if [ -z "$parts" ]; then  # a push: the trigger files this push changed decide
-            changed=$(jq -r '[.commits[]? | ((.added // []) + (.modified // []))[]] | unique[]' "$GITHUB_EVENT_PATH")
+            changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
             parts=""
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN' && parts="ab"
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN_C' && parts="${parts}c"
