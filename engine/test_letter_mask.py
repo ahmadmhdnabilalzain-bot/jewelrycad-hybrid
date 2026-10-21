@@ -19,7 +19,10 @@ The engine must:
    each touching an end letter and reaching past the cap line, joined by a hairline side outside the band, and
    neighbouring letters touching through hairline necks (melted serifs).
    letter_mask keeps ≥ 93 % of the letters (the necks are cut) and ≤ 5 % of the frame; with the hairline
-   split and the in-band take-back switched off (thin=0, part_in=2) it keeps the whole frame (the run-15 state).
+   split and the in-band take-back switched off (thin=0, part_in=2) it keeps the whole frame (the run-15 state);
+6. a word too faint to clean (Stark's FELL in run 18: one blob of four letters left, fitted at 0.35 against
+   letters ≈ 0.75 tall) is fitted under RULES["clean_cap_min"] × its letters' height, so it falls back to the
+   Dice fit of the whole band; a word whose letters survive does not.
 """
 
 import sys
@@ -103,6 +106,18 @@ def main():
           "letters kept", round(lk, 3), "frame kept", round(fk, 3), flush=True)
     assert one == 1 and (old & frame).sum() == frame.sum()
     assert lk >= 0.93 and fk <= 0.05, (lk, fk)  # the hairline necks (2 %) are cut by design
+
+    grid, words = words_of(T.slab())
+    fell = words[1]
+    U, _ = grid.centres()
+    us = U[fell["target"]]
+    faint = fell["target"] & (U <= us.min() + 0.2 * (us.max() - us.min()))  # only the F came back
+    fb = SD.fit_text("FELL", faint, grid, kind="line", metric="cleaned", direction_deg=0.0)  # as Stark records it
+    dice = SD.fit_text("FELL", faint, grid, kind="line", metric="dice", direction_deg=0.0)
+    ok = SD.fit_text("FELL", fell["target"], grid, kind="line", metric="cleaned", direction_deg=0.0)
+    print("faint FELL: fallback", fb.clean_fallback, round(fb.height, 3), "dice", round(dice.height, 3),
+          "| full FELL fallback", ok.clean_fallback, round(ok.height, 3), flush=True)
+    assert fb.clean_fallback and abs(fb.height - dice.height) < 1e-9 and not ok.clean_fallback
 
     g, letters, frame = bracket()
     kept = SD.letter_mask(letters | frame, g, "line", direction_deg=0.0)

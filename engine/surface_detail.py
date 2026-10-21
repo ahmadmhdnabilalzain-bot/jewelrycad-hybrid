@@ -87,6 +87,9 @@ RULES = {
     # the cap of a second word on one face, as a fraction of the best-supported word's (fit_words): the same size
     # or a little smaller. Stark (designer file): FELL 0.84 × WINTER; CB13 and the bench signets: equal caps.
     "secondary_cap": (0.8, 1.0),
+    # fit_text(metric="cleaned"): a fitted cap under this × the kept letters' measured height means the word was
+    # squeezed onto the few letters a faint photo kept (Stark's FELL, run 18); it falls back to Dice
+    "clean_cap_min": 0.6,
     # engraving.hand: 0.1–0.3 (CAD default only); modelled as a cast-in guide cut, chased after casting.
     "hand_depth": float(max(TECHNIQUES["engraving.hand"]["cad_default"]["texture_depth"])),
     "polish_loss": float(max(_WEB["polishing_loss"])),
@@ -1039,7 +1042,7 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
                 ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
                 gap: float = 0.9, margin: float = 0.15,
                 sparse_len: float = 2.0, sparse_fill: float = 0.3, thin: float = 0.5,
-                part_in: float = 0.5) -> np.ndarray:
+                part_in: float = 0.5, info: dict | None = None) -> np.ndarray:
     """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
     Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
     (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
@@ -1056,7 +1059,7 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
     a letter fused with a frame bar across the word's end (Stark's shield) comes back without the bar. Before labelling, hairlines thinner than `thin` × the
     median stroke are cut off (split_thin): a frame's side line joined to the letters would otherwise make the whole
     band one component. Scale-free: no fit comes first, so clutter that drags a fit cannot drag the cleaning.
-    Returns `target` when nothing qualifies."""
+    Returns `target` when nothing qualifies. `info` (a dict) receives "cap_mm", the kept letters' median height."""
     lab, n = split_thin(target, thin) if thin else ndi.label(target, structure=np.ones((3, 3), bool))
     raw, target = target, lab > 0
     if n < 2:
@@ -1100,6 +1103,8 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         ok &= ~sparse
         cand = np.flatnonzero(ok)
         if len(cand) < 2:
+            if info is not None and len(cand):  # one letter-like piece: its height is still the word's cap
+                info["cap_mm"] = float(hts[cand[0]])
             return raw
         best, sel = -1.0, None
         for i in cand:
@@ -1144,6 +1149,8 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
         if not new.any():
             return raw
         keep = new
+        if info is not None:
+            info["cap_mm"] = float(cap)
     return keep
 
 
@@ -1177,10 +1184,18 @@ def fit_text(text: str, target: np.ndarray, grid: Grid, kind: str = "arc", centr
         raise ValueError("no strokes to fit the text to")
     if metric == "cleaned":  # letter_mask drops the strokes that are not letters, the centre line sizes the word
         ck = (score_kw or {}).get("clean", {})
-        clean = letter_mask(tgt, grid, kind, centre, direction_deg, **ck)
+        info = {}
+        clean = letter_mask(tgt, grid, kind, centre, direction_deg, info=info, **ck)
         lay = fit_text(text, clean, grid, kind, centre, font, sides, heights, None, stroke, n_refine, direction_deg,
                        height, metric="centreline", score_kw={k: v for k, v in (score_kw or {}).items() if k != "clean"})
-        lay.kept_frac = float(clean.sum() / tgt.sum())
+        lay.kept_frac, lay.clean_fallback = float(clean.sum() / tgt.sum()), False
+        if height is None and lay.height < RULES["clean_cap_min"] * info.get("cap_mm", 0.0):
+            # a faint word (Stark's FELL, run 18): too few letters came back to size it on, and the word was
+            # squeezed onto them (0.35 against letters ≈ 0.75 tall). The Dice fit of the whole band is the better guess.
+            kept = lay.kept_frac
+            lay = fit_text(text, target, grid, kind, centre, font, sides, heights, exclude, stroke, n_refine,
+                           direction_deg, height, metric="dice")
+            lay.kept_frac, lay.clean_fallback = kept, True
         return lay
     if centre is None:
         centre = (float(U[tgt].mean()), float(V[tgt].mean()))
@@ -1293,6 +1308,8 @@ def fit_words(words: list[dict], grid: Grid, shared: bool = True, metric: str = 
 
     free = [fit(w) for w in words]
     rep = {"free_heights": [round(la.height, 3) for la in free], "free_scores": [round(la.score, 3) for la in free]}
+    if metric == "cleaned":  # which words were too faint to clean and fell back to Dice
+        rep["clean_fallback"] = [bool(getattr(la, "clean_fallback", False)) for la in free]
     if not shared or len(words) < 2:
         rep["shared_height"] = None
         return free, rep

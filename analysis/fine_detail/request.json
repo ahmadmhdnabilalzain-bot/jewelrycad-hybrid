@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 18 (#76 item 2): 'cleaned' with the dash test on the centre-line stroke (Stark's melted letters are fat blobs) + split_thin + fused-bar take-back"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 19 (#76 item 2): Stark on 'cleaned' with the faint-word fallback to Dice (FELL); CB13 back on dice (cleaned under-sizes SECRET)"}
