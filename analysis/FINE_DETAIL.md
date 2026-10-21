@@ -417,3 +417,35 @@ cleaned anchor it holds the faint word to a plausible size. CB13 stays on Dice (
 
 **Next for item 2:** CB13's tall first S. The cleaned mask drops it, so SECRET fits at 0.83. Let a word's first
 letter exceed the cap (an exempt position in `letter_mask`), then try CB13 on cleaned + shared_cap.
+
+## 11. Item 2: a word broken into runs, and CB13 on the cleaned fit (run 21, PR #221)
+
+§10 ended on "CB13's tall first S". Dumping CB13's SECRET stroke components (cached mesh, 0 credits) showed a
+different cause:
+- the run `letter_mask` kept holds 4 of the 6 letters;
+- the two dropped letter pieces are faint and sit about 1.2 cap past the rest, beyond the 0.9 × cap gap rule;
+- the one tall piece (1.5 cap) is a long radial bar, the ribbon's end, not an S.
+
+So the cleaned fit squeezed SECRET onto 4 letters (0.83).
+
+**`letter_mask(length=)`** takes the word's length in caps at the font's spacing (`word_length(text)`, which
+`fit_text(metric="cleaned")` passes). While the kept run is shorter than `fill` (0.8) × the word's length, the
+nearer neighbouring run joins it when the gap is ≤ `long_gap` (2) × cap and the joined run stays ≤ `over` (1.15) ×
+the word's length. A border segment past the end of a full word therefore stays out.
+
+**Synthetic (`engine/test_letter_mask.py` case 7):** six letter blocks split 1.3 mm after the fourth: 6/6 kept with
+the length, 4/6 without. A letter-high bar 1.3 mm past a full six-letter word stays out. Cases 1–6 are unchanged.
+
+**Run 21 (39546968739), cached meshes, 0 credits:**
+
+| | run 10, Dice | run 21, cleaned + `shared_cap` |
+|---|---|---|
+| CB13 caps | SECRET 1.51 / DOORS 1.18 | SECRET **1.16** / DOORS **1.10** |
+| CB13 read back | both; glyph IoU min 0.675 | both; glyph IoU min **0.809** (0.809–0.871) |
+| CB13 placement | SECRET's T runs into the crown, its S wraps past the lower crown, both words spill off the ribbons | both words sit inside their ribbons, clear of the crowns and the skull |
+| CB13 castability | WARN (flow), thickness pass, 1 body | WARN (flow), thickness pass, 1 body, watertight |
+| Stark | — | unchanged from run 20: WINTER 0.805 / FELL 0.644, P 0.869 / R 0.796, both read back |
+
+**Decision:** CB13's reading is now `fit_metric: "cleaned"` with `shared_cap: true`, like Stark's. Both real
+lettered pieces now fit on the cleaned mask. Item 2 is done: the fit no longer follows the stroke width (§8) or the
+motif strokes in the band (§9–§11).
