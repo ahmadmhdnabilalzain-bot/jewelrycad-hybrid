@@ -284,6 +284,19 @@ def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = 
     return best
 
 
+def pose_at(pose: PhotoPose, mesh: trimesh.Trimesh, view: tuple, seed: int = 0) -> PhotoPose:
+    """The same frame, photo and pixel map at another (az, el, roll): one of `pose.alternatives`."""
+    import copy
+    pts, _ = J.sample_surface(mesh, 60_000, seed)
+    p = copy.copy(pose)
+    p.view = tuple(float(v) for v in view)
+    p._box = _box(p.camera(pts), p.mask)
+    p.alternatives = []
+    alt = next((a for a in pose.alternatives if tuple(a["view"]) == tuple(view)), {})
+    p.photo_iou, p.edge = alt.get("photo_iou"), alt.get("edge")
+    return p
+
+
 def mesh_iou(pose: PhotoPose, mesh: trimesh.Trimesh, scale: int = 2, n: int = 120_000) -> float:
     """Silhouette IoU of another mesh (a completed candidate in the same frame) against the photo, at this pose
     and with this pose's pixel map, so only what the candidate adds or removes changes the score."""

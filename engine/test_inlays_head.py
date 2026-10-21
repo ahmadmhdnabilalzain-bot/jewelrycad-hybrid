@@ -77,6 +77,49 @@ print(f"far eye inferred {err:.3f} mm from the planted one")
 assert err <= 0.3, err
 assert far[0].normal @ mesh.face_normals[trimesh.proximity.closest_point(mesh, want[None])[2][0]] > 0.7
 
+# an unpaired stone (a nose) the photo map landed on the snout's side moves onto the head's plane (CB01's onyx nose
+# sat 3.8 mm off it, on the jaw)
+SPEC_NOSE = {**SPEC, "stones": SPEC["stones"] + [{"role": "accent", "shape": "cabochon", "count": 1,
+                                                    "setting": "bezel", "colour": "black"}]}
+plan_n = one_eye_plan(mesh, R)
+side, _, tri = trimesh.proximity.closest_point(mesh, (R @ np.r_[2.6, -5.2, 0.6, 1.0])[:3][None])
+nreg = inlays.Region("stone", "black", np.zeros((1, 1), bool), 0, (0, 0), (0, 0), 0, 1, 1, "accent", "cabochon",
+                     "onyx", "bezel")
+plan_n.stones.append(inlays.StonePlan(nreg, side[0], mesh.face_normals[tri[0]], np.array([1.0, 0, 0]), (2.0, 1.0),
+                                      (2.0, 1.0), 0.0, np.array([], int)))
+inlays._mirror_head(mesh, None, plan_n, SPEC_NOSE)
+nose = [st for st in plan_n.stones if st.region.role == "accent"]
+assert len(nose) == 1, plan_n.notes
+loc_n = (np.linalg.inv(R) @ np.r_[nose[0].centre, 1.0])[:3]
+print("nose:", [t for t in plan_n.notes if "accent" in t], np.round(loc_n, 2))
+assert abs(loc_n[0]) <= 0.3 and loc_n[1] < -3.0, loc_n   # on the plane, still on the snout
+assert abs(nose[0].x_axis @ (R[:3, :3] @ np.array([1.0, 0, 0]))) > 0.9   # its long axis across the face
+
+# a front view and a back view cast one outline: the tied pose that puts the unpaired stone on the head's plane wins
+# (CB01: 3.7 mm off at the fitted view, 0.3 at the tied one)
+import photo_map
+
+class FakePose:
+    def __init__(self, view, iou, alts=()):
+        self.view, self.photo_iou, self.alternatives = view, iou, list(alts)
+
+front, back = (306.0, 15.0, -3.0), (54.5, -15.5, -3.5)
+fitted = FakePose(back, 0.92, [{"view": back, "photo_iou": 0.92}, {"view": front, "photo_iou": 0.918},
+                               {"view": (126.0, -20.0, -25.0), "photo_iou": 0.74}])
+offs = {back: 3.7, front: 0.3, (126.0, -20.0, -25.0): 0.0}
+place0, pose_at0 = inlays.place, photo_map.pose_at
+try:
+    photo_map.pose_at = lambda pose, mesh, view: FakePose(tuple(view), 0.918)
+    inlays.place = lambda mesh, pose, *a: inlays.Plan(plane_off=[offs[tuple(pose.view)]])
+    got, plan_t = inlays._plane_tiebreak(None, fitted, [], {}, None, None, inlays.Plan(plane_off=[3.7]))
+    assert got.view == front and plan_t.plane_off == [0.3] and "silhouette-tied" in plan_t.notes[-1], plan_t.notes
+    offs[front] = 3.5   # no tied view is clearly better: the fitted pose stays
+    got, _ = inlays._plane_tiebreak(None, fitted, [], {}, None, None, inlays.Plan(plane_off=[3.7]))
+    assert got is fitted
+finally:
+    inlays.place, photo_map.pose_at = place0, pose_at0
+print("pose tiebreak: the tied view with the nose on the plane is taken; the low-IoU view is never tried")
+
 # the plane itself (a ball that holds both eyes and the head): the head's x = 0 plane, turned
 c, n, e, gain = inlays.local_mirror_plane(mesh, plan.stones[0].centre, 9.0, min_off=1.5)
 true_n = R[:3, :3] @ np.array([1.0, 0, 0])

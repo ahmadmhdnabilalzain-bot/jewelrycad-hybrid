@@ -2,7 +2,7 @@
 
 The job's texture step (job.step_texture → texture.step_texture, #141/#143): a hammered band with a stone set on its
 top. The texture is cut on the band, the metal round the stone's seat (girdle radius + job.SEAT_GUARD_MM) is left
-exactly as it was, the bore is untouched and the result is one closed solid. Without stones the whole band is cut.
+exactly as it was, the bore is untouched and the result is one closed solid. Without stones the whole band is cut; an inlay cell is guarded like a seat.
 """
 import manifold3d as m3d
 import numpy as np
@@ -50,6 +50,14 @@ bare, rep0 = job.step_texture(B, hammered, 17.32)
 h0 = bare.metadata["texture_h"]
 d0 = np.linalg.norm(np.asarray(bare.vertices) - top, axis=1)
 assert np.abs(h0[d0 < guard - 0.1]).max() > 0.05, "without stones the top is hammered too"
+
+# an inlay cell (enamel, onyx; job step `inlays`) is guarded like a seat: its solid's extent + SEAT_GUARD_MM
+cell = trimesh.creation.box((2.0, 2.0, 0.6))
+cell.apply_translation(top)
+inl, _ = job.step_texture(B, hammered, 17.32, (), [cell])
+hi = inl.metadata["texture_h"]
+di = np.linalg.norm(np.asarray(inl.vertices) - top, axis=1)
+assert np.abs(hi[di < 1.0 + job.SEAT_GUARD_MM - 0.2]).max() < 1e-6, "the metal round an inlay cell is never textured"
 print("job texture: all checks passed")
 
 # a float32 pinch left by a seat / gallery boolean (one edge on 4 faces; manifold3d still accepts the solid, as on
