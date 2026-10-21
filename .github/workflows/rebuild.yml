@@ -6,6 +6,8 @@
 #          options) and release rebuild-194 (sheets).
 # - gold:  every renders-gold-v1 design rerendered, a gem in every detected seat, one runner per design and option
 #          → release rebuild-194.
+# - sheets: the before/after sheets (tools/before_after.py) from the release assets: renders-gold-v1 and
+#          phase3-jobs-v2 (before), rebuild-194 render_01 of both options (after), the holdout photos.
 # - score: ONLY after the four jobs are on phase3-jobs-v3 and their vision judgments are recorded in
 #          analysis/phase3_v3: reveals the sealed targets inside the runner (tools/score_phase3.py) and compares
 #          ours with the designer's file axis by axis (tools/rebuild_compare.py). The targets are never uploaded.
@@ -51,7 +53,7 @@ jobs:
           sys.path.insert(0, "analysis/render")
           import gold_gate
           cfg = json.load(open("analysis/rebuild/run.json"))
-          stages = [s for s in cfg.get("stages", []) if s in ("jobs", "gold", "score")]
+          stages = [s for s in cfg.get("stages", []) if s in ("jobs", "gold", "score", "sheets")]
           designs = cfg.get("gold_designs") or list(gold_gate.DESIGNS)
           gold = [{"design": d, "option": o} for d in designs for o in ("with_stones", "metal_only")]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
@@ -213,3 +215,39 @@ jobs:
           gh release upload "$RESULTS" phase3/score/* --clobber
           gh release upload "$SHEETS" phase3/compare/* --clobber
           cat phase3/score/PHASE3_TABLE.md phase3/compare/COMPARE.md >> "$GITHUB_STEP_SUMMARY"
+
+  sheets:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.stages), 'sheets')
+    runs-on: ubicloud-standard-2-ubuntu-2204
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Before/after sheets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p b a ph out
+          gh release download renders-gold-v1 -p '*_render_01.png' -D b --clobber
+          for h in H1 H2 H3 H6; do
+            gh release download phase3-jobs-v2 -p "${h}_job.zip" -D /tmp --clobber
+            mkdir -p "b/$h" && unzip -q -o "/tmp/${h}_job.zip" 'renders/three_quarter.png' -d "b/$h"
+          done
+          gh release download "$SHEETS" -p '*_render_01.png' -D a --clobber
+          gh release download blind-holdout-v1 -p holdout_photos.zip -D /tmp --clobber   # the photos, never the targets
+          unzip -q -o /tmp/holdout_photos.zip -d ph
+          for d in mermaid panther_ring dragon; do
+            uv run python tools/before_after.py "out/before_after_$d.jpg" --before "b/${d}_render_01.png" \
+              --with-stones "a/gold_${d}_with_stones_render_01.png" --metal-only "a/gold_${d}_metal_only_render_01.png" --title "$d"
+          done
+          for h in H1 H2 H3 H6; do
+            photo=$(uv run python -c "import json; print([c['photo'] for c in json.load(open('analysis/phase3_v3/key.json')) if c['holdout'] == '$h'][0].split('/')[-1])")
+            uv run python tools/before_after.py "out/before_after_$h.jpg" --photo "$(find ph -name "$photo" | head -1)" \
+              --before "b/$h/renders/three_quarter.png" --with-stones "a/job_${h}_with_stones_render_01.png" \
+              --metal-only "a/job_${h}_metal_only_render_01.png" --title "$h"
+          done
+          gh release upload "$SHEETS" out/*.jpg --clobber
