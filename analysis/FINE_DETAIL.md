@@ -347,8 +347,20 @@ adds 0.12.
   cleaning kept only part of each letter, and the centre line sized the word on those parts.
 - Run 13 (39536839644, the first version with a plain height median) gave SECRET 0.754 / DOORS 0.951.
 
-**Next:** run 15 is the default Dice build. It also saves `out/<pid>_letters.png`, which shows what `letter_mask`
-keeps of each word's band (red: the band's strokes, yellow: kept). Read those before the next change. Likely
-fixes:
-- split a component at its thinnest neck when it is taller than the cap line allows (letter + border);
-- measure an arc letter's height along its own upright, not radially.
+**Run 15** (39537941650) is the default Dice build on this branch, and it reproduces run 10 exactly. It also saved
+`out/<pid>_letters.png`: red is the band's strokes, yellow is what `letter_mask` keeps.
+- **CB13:** the cleaning does its job. It drops the bezel arcs and the crown pieces and keeps the letters. SECRET
+  still sizes at 0.76, so the remaining CB13 problem is the centre-line fit on clean letters, not the mask. It is
+  probably the large first S, which the photo cuts taller than the rest and which the mask drops (red, lower end).
+- **Stark:** everything is yellow. The shield's '[' (a bar across each end of WINTER and the side along it)
+  touches the letters, so the whole band is **one component**, and `letter_mask` returns its input when fewer than
+  two components qualify.
+
+**Run 16** (39539164763) added a filter that drops long, nearly empty components (more than 2 × their height
+long and under 30 % full; `engine/test_letter_mask.py`'s bracket case). It changed nothing on the real pieces,
+for the reason above, so the readings are back on Dice and `out/` holds run 15's files.
+
+**Next for item 2:**
+- split the band's strokes at thin necks before labelling, for example an opening by the band's median stroke
+  half-width, so that Stark's '[' comes off the letters and the frame filter can drop it;
+- size CB13's SECRET with the S allowed taller than the cap (`ratio` per position, or the first letter exempt).
