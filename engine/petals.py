@@ -297,9 +297,10 @@ def centre_keep_out(lay: dict, n_bezels: int, phase_deg: float = 0.0) -> list[tu
 
 
 def centre_settings(top_frame: np.ndarray, centre_d: float, bezel_d: float, n_bezels: int,
-                    phase_deg: float = 0.0, n_prongs: int = 4) -> tuple[list, dict]:
+                    phase_deg: float = 0.0, n_prongs: int = 4, bezel_sink: float = 0.0) -> tuple[list, dict]:
     """The centre on the hub's top (top_frame: origin on the hub top, z = the flower's axis): a prong head
-    and n bezel collets on the ring from centre_layout, the first at phase_deg."""
+    and n bezel collets on the ring from centre_layout, the first at phase_deg. bezel_sink lowers the
+    collets into the hub (and the blades' bases), so their lips stand just above the petals, not on posts."""
     import seats
     lay = centre_layout(centre_d, bezel_d, n_prongs)
     n_fit = int(2 * math.pi * lay["bezel_ring_r"] // (lay["bezel_od"] + 0.3))
@@ -309,10 +310,11 @@ def centre_settings(top_frame: np.ndarray, centre_d: float, bezel_d: float, n_be
     frames = []
     for k in range(n_bezels):
         a = math.radians(phase_deg + 360.0 * k / n_bezels)
-        f = top_frame @ seats._translation(lay["bezel_ring_r"] * math.cos(a), lay["bezel_ring_r"] * math.sin(a), 0)
+        f = top_frame @ seats._translation(lay["bezel_ring_r"] * math.cos(a), lay["bezel_ring_r"] * math.sin(a),
+                                           -bezel_sink)
         frames.append(f)
         st.append(seats.collet_setting(bezel_d, f))
-    return st, dict(lay, centre_d=centre_d, bezel_d=bezel_d, n_bezels=n_bezels, phase_deg=phase_deg,
+    return st, dict(lay, centre_d=centre_d, bezel_d=bezel_d, n_bezels=n_bezels, phase_deg=phase_deg, bezel_sink=bezel_sink,
                     bezel_frames=[np.round(f, 4).tolist() for f in frames])
 
 

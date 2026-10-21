@@ -130,6 +130,8 @@ def main():
     bz = np.array([f for f in crep["bezel_frames"]])[:, :3, 3]
     assert np.allclose(np.hypot(bz[:, 0], bz[:, 1]), crep["bezel_ring_r"])
     assert crep["bezel_ring_r"] - crep["bezel_od"] / 2 - crep["head_r"] >= P.CENTRE["prong_clear"] - 1e-9, crep
+    sunk = P.centre_settings(top, 2.3, 1.3, 5, 36.0, bezel_sink=1.0)[1]
+    assert np.allclose(np.array(sunk["bezel_frames"])[:, 2, 3], orep["hub_top"] - 1.0), sunk["bezel_frames"]
     set_man, chips = sp.apply(oman, sts + cs)
     assert len([b for b in set_man.decompose() if b.volume() > 1e-3]) == 1, chips
     n_stones = sum(len(s.stones) for s in sts + cs)

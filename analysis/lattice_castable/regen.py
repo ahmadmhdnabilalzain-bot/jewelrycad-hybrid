@@ -63,7 +63,7 @@ READINGS = {
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 1.0,
              'centre_mm': 2.3, 'n_prongs': 6, 'bezel_mm': 1.3, 'n_bezels': 5, 'bezel_on': 'lower',
-             'phases': [0.0, 9.0, 18.0, 27.0]},
+             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2]},
 }
 
 
@@ -165,7 +165,7 @@ def head_lotus(ai, frame, rd):
         def to_json(self):
             return info
 
-    def flower_at(phase, stones):
+    def flower_at(phase, stones, R):
         rings, lay, centre, bezel = lotus_rings(R, rd, phase)
         man, rep = P.flower(rings, hub_r=lay['hub_r'], flush=True)
         # the stem: the hub's core runs down the axis until it is inside the band
@@ -183,18 +183,21 @@ def head_lotus(ai, frame, rd):
                                       RC_snap(rd['pave_mm']), keep_out=P.centre_keep_out(lay, rd['n_bezels'], ko_phase))
             top = np.eye(4)
             top[2, 3] = rep['hub_top']
-            cs, crep = P.centre_settings(top, centre, bezel, rd['n_bezels'], ko_phase, rd['n_prongs'])
+            cs, crep = P.centre_settings(top, centre, bezel, rd['n_bezels'], ko_phase, rd['n_prongs'],
+                                         bezel_sink=rd['bezel_sink'])
             man, chips = SP.apply(man, sts + cs)
             rep.update(blades=rows, pave_stones=sum(r['stones'] for r in rows), centre=crep, chips=chips,
                        stones=sum(r['stones'] for r in rows) + 1 + rd['n_bezels'],
                        settings=sts + cs)
         return man, rep
 
-    def build(phase, stones=False):
-        man, rep = flower_at(phase, stones)
+    def build(phase, stones=False, scale=1.0):
+        Rs = R * scale
+        man, rep = flower_at(phase, stones, Rs)
+        rep['tip_r_mm'] = round(Rs, 3)
         placed = man.transform(T[:3, :])
         # cut: the flower's cylinder from 1 mm under its base up, sparing the band (the shank runs under it)
-        cyl = m3d.Manifold.cylinder(fit['height'] + 14, R + 0.4, R + 0.4, 128).translate([0, 0, -1.0])
+        cyl = m3d.Manifold.cylinder(fit['height'] + 14, Rs + 0.4, Rs + 0.4, 128).translate([0, 0, -1.0])
         cut = cyl.transform(T[:3, :])
         if rd['band_under']:
             cut = cut - m3d.Manifold.cylinder(60, r_out + 0.05, r_out + 0.05, 192).translate([0, 0, -30])
@@ -236,13 +239,29 @@ def run(cid, data, out):
     def score(v):
         builds[v] = build(v)
         info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}')
+        print(f'{cid} sweep {v:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
         return info['silhouette']['iou']
 
     v, rows = E.choose_height(score, sweep)
     res['sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in rows]
     ring, res['head'], res['fuse'] = builds[v]
-    if rd.get('build') == 'lotus':  # the pavé and the centre go on the chosen build only
-        ring, res['head'], res['fuse'] = build(v, stones=True)
+    if rd.get('build') == 'lotus':
+        # tie-break on the flower's size: the fitted tip radius is the AI's, and the AI's flower is small
+        # against its leaves; ties go to the smaller (lighter) flower
+        scaled = {1.0: builds[v]}
+
+        def score_scale(x):
+            if x not in scaled:
+                scaled[x] = build(v, scale=x)
+            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}')
+            print(f'{cid} scale {x:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
+            return info['silhouette']['iou']
+
+        x, srows = E.choose_height(score_scale, rd['scales'])
+        res['scale_sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in srows]
+        res['scale'] = x
+        # the pavé and the centre go on the chosen build only
+        ring, res['head'], res['fuse'] = build(v, stones=True, scale=x)
     res['chosen'] = v
     seats.manifold_to_trimesh(seats.trimesh_to_manifold(ring)).export(out / f'{cid}_regen_raw.stl')
     res['regen_raw'] = cast(out / f'{cid}_regen_raw.stl', rd['kind'])
