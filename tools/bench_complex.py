@@ -332,12 +332,14 @@ def stage_tripo(a, probe_only):
 STD_VIEWS = [(35, 25, 0), (0, 0, 0), (0, 80, 0), (90, 0, 0)]  # as analysis/judge_calibration/calibrate.py
 
 
-def judge_sheet(mesh, photo, path, label, metal='yellow', frame=None):
+def judge_sheet(mesh, photo, path, label, metal='yellow', frame=None, refine=False):
     """The calibrated judge layout: the reference photo, then the photo-matched view and 4 standard views.
     frame: (F rows = x, y head, z bore axis; centre) when the caller already knows the ring's frame. A big flat
     head can pull judge.canonical_frame's head direction 45-90° to one side (the argmax of the radial
     profile lands on the head's edge), out of reach of the ±40° roll search; comparisons between meshes of
-    one piece (AI vs regenerated, #190) pass the same known frame to every sheet."""
+    one piece (AI vs regenerated, #190) pass the same known frame to every sheet.
+    refine: also return `silhouette_refined` (judge.silhouette_refine, a finer pose search than the bank's 20° steps,
+    #223); the sheet's photo-matched view stays the bank's."""
     import numpy as np
     from PIL import Image, ImageDraw
     import judge as J
@@ -350,7 +352,8 @@ def judge_sheet(mesh, photo, path, label, metal='yellow', frame=None):
         F = J.canonical_frame(pts, bore)
         c = bore['center'] if bore is not None else pts.mean(0)
     pts, nrm = (pts - c) @ F.T, nrm @ F.T
-    bank = J.silhouette_bank(pts[:: max(1, len(pts) // 60000)])
+    sub = pts[:: max(1, len(pts) // 60000)]
+    bank = J.silhouette_bank(sub)
     rgb, alpha = J.load_rgb(str(photo))
     ref = Image.fromarray((rgb * 255).astype(np.uint8))
     s = 1024 / max(ref.size)
@@ -379,7 +382,10 @@ def judge_sheet(mesh, photo, path, label, metal='yellow', frame=None):
     d.text((582, 8), 'CANDIDATE (repaired mesh): photo-matched view, then 3/4, front, top, side', fill='black')
     d.line([(576, 0), (576, 606)], fill='black', width=2)
     canvas.save(path, quality=88)
-    return {'silhouette': sil, 'features': feats.to_json(), 'parts': layout.to_json()}
+    out = {'silhouette': sil, 'features': feats.to_json(), 'parts': layout.to_json()}
+    if refine:
+        out['silhouette_refined'] = J.silhouette_refine(sub, mask, bank)
+    return out
 
 
 def cast_summary(rep):
