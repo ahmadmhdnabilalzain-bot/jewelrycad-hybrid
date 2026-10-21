@@ -144,7 +144,24 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
     if not settings or not any(s.stones for s in settings):
         raise NoRegion('no pavé region could be packed on this mesh')
     out, dropped = SP.apply(mesh, settings)
-    return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped}
+    cut = 0.0
+    if finger_id and any(r['cover'] for r in rows):
+        # a skin or bead on a tile near the bore can reach into the finger hole (CB02: ID 17.32 → 15.79 mm)
+        out, cut = cut_finger(out, finger_id)
+    return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped,
+                           'finger_cut_mm3': round(cut, 3)}
+
+
+def cut_finger(mesh, finger_id):
+    """The finger cylinder (canonical frame: axis Y through the origin, Ø finger_id) cut out of the metal.
+    Returns (mesh, removed mm3)."""
+    import manifold3d as m3d
+    import seats
+    man = seats.trimesh_to_manifold(mesh)
+    h = 4 * float(np.ptp(mesh.vertices, axis=0).max()) + 10.0
+    cyl = m3d.Manifold.cylinder(h, finger_id / 2, finger_id / 2, 256, True).rotate([90.0, 0.0, 0.0])
+    out = man - cyl
+    return seats.manifold_to_trimesh(out), float(man.volume() - out.volume())
 
 
 def wants_lattice(spec) -> str | None:

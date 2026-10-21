@@ -60,6 +60,13 @@ def test_pave_cover():
     _, seed_settings, _ = E.rebuild_pave(band(), spec(stones=[NS(**{**whole.__dict__, 'count': 20})]), rec, 'cz', 17.0)
     assert n_st > 2 * sum(len(st.stones) for st in seed_settings), n_st
     assert out.is_watertight, 'the paved figure must stay one closed solid'
+    r_in = np.hypot(out.vertices[:, 0], out.vertices[:, 2]).min()
+    assert r_in >= 8.5 - 0.01 and rep['finger_cut_mm3'] >= 0, (r_in, rep)   # nothing in the finger hole
+    bump = trimesh.boolean.union([trimesh.creation.annulus(8.5, 10.5, 6.0, sections=64).apply_transform(
+        trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])),
+        trimesh.creation.icosphere(2, 0.8).apply_translation([0, 0, -8.5])], engine='manifold')
+    cut, removed = E.cut_finger(bump, 17.0)   # a bead that reached into the bore (CB02: ID 17.32 → 15.79)
+    assert removed > 0.3 and np.hypot(cut.vertices[:, 0], cut.vertices[:, 2]).min() >= 8.5 - 0.01, removed
     import job as J
     rep, _ = J.step_castability(out)   # the job's valid solid is read, never a false 'no closed solid' (#185)
     assert 'flow' in rep['checks'] and rep.get('reason') is None, rep.get('reason')
