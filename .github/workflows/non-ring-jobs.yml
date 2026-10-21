@@ -27,7 +27,7 @@ defaults:
 jobs:
   design:
     # the launch gate's runner size: a 1.9 M-face mesh through repair needs > 32 GB
-    runs-on: ubicloud-standard-16-ubuntu-2204
+    runs-on: namespace-profile-jc-16
     timeout-minutes: 330
     strategy:
       fail-fast: false

@@ -4,11 +4,9 @@ name: export-examples
 
 on:
   workflow_dispatch:
+  # Cost guard (ledger #56): a push runs only when it changes this request file (was: any export code change).
   push:
-    paths:
-      - engine/export.py
-      - analysis/export/**
-      - .github/workflows/export-examples.yml
+    paths: [analysis/export/RUN]
 
 permissions:
   contents: write
@@ -22,7 +20,7 @@ defaults:
 
 jobs:
   build:
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
