@@ -881,7 +881,7 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
     rep.update(gems_added=len(gems), solid=solid_ok(out))
     rep['verdict'] = 'pass' if rep['solid'] else 'fail'
-    return (out, gems), rep
+    return (out, gems, bool(rep.get('replaces_ring'))), rep
 
 
 # ---------------------------------------------------------------- 10-14: weight, checks, renders, files
@@ -985,8 +985,8 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
                             required=False, module_name='escalate')
         if rebuilt is not None:
-            mesh, more = rebuilt
-            gems = gems + more
+            mesh, more, whole = rebuilt
+            gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
             keep('regions', mesh)
     return mesh, gems, stone_rows
 
