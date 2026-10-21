@@ -73,7 +73,7 @@ METALS = {
     "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
                     "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
                     "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6,
-                    "keep_hue": 42.0},
+                    "keep_hue": 42.0, "catalogue_tone": (40.0, 0.40)},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
@@ -747,11 +747,12 @@ CATALOGUE_RIG = [
     {"name": "strip_right", "pos": (1.0, 0.35, 0.1), "size": (0.22, 1.5), "power": 0.9},
     {"name": "rim", "pos": (0.25, 0.55, -1.0), "size": (0.9, 0.45), "power": 0.6},
     {"name": "front_fill", "pos": (0.0, -0.15, 1.0), "size": (1.1, 0.35), "power": 0.18},
-    # the light tent around the lens: only the stones see it (scene.py add_card gem_only), so they return light
-    # like diamonds photographed through a white tent while the gold keeps its dark bands
-    {"name": "gem_tent", "pos": (0.0, 0.0, 1.08), "size": (1.8, 1.8), "card": True, "level": 1.4, "gem_only": True},
+    # no white card around the lens for the stones (a gem_only card, scene.py add_card, is still supported): the
+    # stones mirrored it back as an even grey table (#194, H1); they see the sectored tent of the world instead
 ]
-CATALOGUE_WORLD = {"gradient": {"below": 0.02, "horizon": 0.08, "above": 0.40, "gem_white": 1.5}}
+# gem_white: what rays through a stone see (scene.py gradient_world): white sectors overhead between dark cards
+CATALOGUE_WORLD = {"gradient": {"below": 0.02, "horizon": 0.08, "above": 0.40, "gem_white": 1.5, "gem_sectors": 6,
+                                "gem_dark": 0.04}}
 CATALOGUE_POWER = 30.0
 
 
@@ -950,6 +951,10 @@ def object_masks(cfg: dict, cam: dict, size) -> tuple[np.ndarray | None, np.ndar
             m |= silhouette_mask(d["V"], d["F"], cam, size)
         return m
     return union(gems), union(metal)
+
+
+def _exr_shape(npy) -> tuple[int, int]:
+    return tuple(np.load(npy, mmap_mode="r").shape[:2])
 
 
 def _png_shape(png: Path) -> tuple[int, int]:
@@ -1276,18 +1281,52 @@ def keep_hue(rgba: np.ndarray, hue: float | None, mask: np.ndarray | None = None
     return out
 
 
+# Catalogue gold tone (#194). AgX keeps the highlights from clipping but greys the gold's mid-tones: the rebuilt H1
+# read hue 43.9 deg, saturation 0.27 (olive, pale) where its own catalogue photo reads 37.8 deg, 0.36, and the
+# 18k F0 itself is 41.5 deg, 0.54. `catalogue_tone` lifts the chroma of the metal's warm mid-tones and shadows to the
+# metal's target saturation (metered on the image, at most CAT_CHROMA_MAX) and then pulls the hue with `keep_hue`,
+# luma kept, highlight cores (HUE_RAMP) and stones untouched.
+CAT_CHROMA_MAX = 1.6
+
+
+def catalogue_tone(rgba: np.ndarray, tone: tuple | None, mask: np.ndarray | None = None) -> np.ndarray:
+    """`tone` = (hue deg, saturation): straight-alpha display RGBA, the metal (`mask`, else every opaque pixel)."""
+    if not tone:
+        return rgba
+    hue, sat = tone
+    out = rgba.copy()
+    c = out[..., :3]
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    v = c.max(-1)
+    ok = (out[..., 3] > 0) & (r >= g) & (g >= b) & (r - b > 0.05)
+    if mask is not None:
+        ok &= mask
+    mid = ok & (v > 0.25) & (v < HUE_RAMP[0])
+    if mid.sum() < 50:
+        return keep_hue(rgba, hue, mask)
+    now = float(np.median(((r - b) / np.maximum(v, 1e-6))[mid]))
+    k = float(np.clip(sat / max(now, 1e-3), 1.0, CAT_CHROMA_MAX))
+    w = (np.clip((HUE_RAMP[1] - v) / (HUE_RAMP[1] - HUE_RAMP[0]), 0.0, 1.0) * ok)[..., None]
+    y = (c @ LUMA)[..., None]
+    c2 = y + (1 + w * (k - 1)) * (c - y)
+    out[..., :3] = np.clip(c2, 0, 1)
+    return keep_hue(out, hue, mask)
+
+
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
                 target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0,
-                view: str = "khronos", hue: float | None = None, hue_mask: np.ndarray | None = None) -> float:
+                view: str = "khronos", hue: float | None = None, hue_mask: np.ndarray | None = None,
+                tone: tuple | None = None) -> float:
     """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
     `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`).
-    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening."""
+    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening; `tone`: `catalogue_tone` there."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
     e = (meter(lin, base, target, view=view) if metering else base) + offset
-    out = keep_hue(develop(lin, e, view), hue, hue_mask)
+    out = develop(lin, e, view)
+    out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1373,9 +1412,13 @@ def contact_sheet(pngs: list[Path], out: Path, cols: int = 4, cell: int = 512, l
             bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
             bg.alpha_composite(im)
             bg = bg.convert("RGB")
-        bg.thumbnail((cell, cell))
+        # fit the cell (up or down) and centre it on the view's own corner colour, so a portrait view fills its
+        # tile instead of sitting small in a white corner
+        k = cell / max(bg.size)
+        bg = bg.resize((max(1, round(bg.width * k)), max(1, round(bg.height * k))), Image.LANCZOS)
         x, y = (i % cols) * cell, (i // cols) * cell
-        sheet.paste(bg, (x, y))
+        sheet.paste(Image.new("RGB", (cell, cell), bg.getpixel((0, 0))), (x, y))
+        sheet.paste(bg, (x + (cell - bg.width) // 2, y + (cell - bg.height) // 2))
         if labels:
             dr.text((x + 8, y + 6), labels[i], fill=(90, 90, 90))
     sheet.save(out, quality=88)
@@ -1432,14 +1475,16 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
             base = cfg["render"]["exposure"]
             depth = None
             if cat:  # physically based gold in a dark studio: no colour deepening or output sharpening needed
+                tone = mt.get("catalogue_tone")
+                mm = object_masks(cfg, c, _exr_shape(c["linear_out"]))[1] if tone else None
                 if c["name"].startswith("turn_"):
                     if turn is None:
                         turn = (meter(np.load(c["linear_out"]), base, CAT_METER_TARGET, view="agx"),)
                     e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
-                                    view="agx")
+                                    view="agx", tone=tone, hue_mask=mm)
                 else:
                     e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure,
-                                    target=CAT_METER_TARGET, view="agx")
+                                    target=CAT_METER_TARGET, view="agx", tone=tone, hue_mask=mm)
             elif c["name"].startswith("turn_"):  # one exposure and depth for the whole turntable, from its first frame
                 if turn is None:
                     lin = np.load(c["linear_out"])

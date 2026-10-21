@@ -53,9 +53,14 @@ HALO_RIM = 0.45  # metal outside the halo girdles (the outer bead circle sits on
 HALO_PLATE = 1.1  # halo plate thickness (rg168 0.95; a 1.6 halo stone's pavilion needs ~0.75)
 HALO_BEAD_GAP = 0.18  # the smallest girdle-to-girdle gap of a bead-set halo (beads stand in the gaps)
 GALLERY_WALL = 0.8  # the skirt under a halo: two frames 0.8-1.3 thick (CONVENTIONS §3)
-GALLERY_WINDOWS = 6
-GALLERY_WINDOW = 0.55  # window height / skirt height
+GALLERY_WINDOWS = 8
+GALLERY_CLEAR_DEG = 40  # no window within this of the shank's direction
+GALLERY_WINDOW = 0.65  # window height / skirt height
 CULET_CLEAR = 0.4  # the centre's culet stays this far above the shank
+# a halo or bezel head sits low: the designer's halo clears the shank by under a millimetre (H1's photo: the halo
+# rests on the shoulders), while Tripo's heads come out tall (H1 9.3 mm above the finger, the top of CONVENTIONS'
+# 3.8-8.5); the girdle goes no higher than this over the lowest girdle the culet allows
+HEAD_LIFT_MAX = 0.8
 SHOULDER_GAP = 0.6  # metal between the head's foot and the first shoulder stone
 RAIL_EDGE = 0.25  # metal outside the rail beads on each side of a pavé shank
 RAIL_SINK = 0.18  # × stone: a shoulder row's seat plane under the band surface
@@ -218,11 +223,16 @@ def halo_bezel_head(c: float, m: float, n: int, girdle_z: float, foot_z: float, 
     if hollow_top - foot_z > 1.2 and culet_z - foot_z > CULET_CLEAR:
         st.cutters.append(_revolve([(0, foot_z), (inner_foot_r, foot_z), (inner_top_r, hollow_top), (0, hollow_top)]))
         h0, h1 = foot_z + 0.15 * (hollow_top - foot_z), foot_z + (0.15 + GALLERY_WINDOW) * (hollow_top - foot_z)
-        wr = min(0.5 * (h1 - h0), math.pi * (inner_top_r + inner_foot_r) / 2 / GALLERY_WINDOWS * 0.45)
+        # arched slots (stadiums) leave GALLERY_WINDOWS struts: a designer's under-gallery, not drilled holes
+        wr = min(0.5 * (h1 - h0), math.pi * (inner_top_r + inner_foot_r) / 2 / GALLERY_WINDOWS * 0.32)
+        za, zb = h0 + wr, max(h1 - wr, h0 + wr + 1e-3)
+        rod = m3d.Manifold.cylinder(2 * r_out, wr, wr, 48).rotate((0, 90, 0))
+        slot = m3d.Manifold.batch_hull([rod.translate((0, 0, za)), rod.translate((0, 0, zb))])
         for k in range(GALLERY_WINDOWS):
             a = 2 * math.pi * (k + 0.5) / GALLERY_WINDOWS
-            hole = m3d.Manifold.cylinder(2 * r_out, wr, wr, 48).rotate((0, 90, 0)).translate((0, 0, (h0 + h1) / 2))
-            st.cutters.append(hole.rotate((0, 0, math.degrees(a))))
+            if abs(math.cos(a)) > math.cos(math.radians(GALLERY_CLEAR_DEG)):
+                continue  # over the shank (along ±X): a window there leaves a pocket between skirt and band
+            st.cutters.append(slot.rotate((0, 0, math.degrees(a))))
     # halo seats and beads
     bd = S.bead_diameter(m)
     r_in_b, r_out_b = S._ring_beads(R_h, n, m, bd)
@@ -404,7 +414,8 @@ def rebuild(mesh: trimesh.Trimesh, spec, rec, karat: int, target_id: float, ston
         pav = W / 2 * math.tan(math.radians(GEM["pavilion_deg"]))
         # the AI head top is the stone's table (Tripo makes the stone in metal): the girdle a crown height under it,
         # never so low that the culet nears the shank
-        girdle = max(head_top - GEM["girdle"] * W - _crown(W), foot_z + pav + CULET_CLEAR + 0.3)
+        low = foot_z + pav + CULET_CLEAR + 0.3
+        girdle = min(max(head_top - GEM["girdle"] * W - _crown(W), low), low + HEAD_LIFT_MAX)
         if m:
             head = halo_bezel_head(W, m, n, girdle, foot_z, wt, stone_type)
         else:

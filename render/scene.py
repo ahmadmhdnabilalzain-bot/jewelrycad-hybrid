@@ -141,9 +141,38 @@ def gradient_world(N, L, out, g: dict):
     if g.get("gem_white"):
         # rays that went through a stone see a bright studio (the white sweep and cards a diamond photographer
         # surrounds the stone with), so the stones show their brilliance; the metal keeps mirroring the dark room
+        # Not a uniform white: a stone that only sees white reads as an even grey glass (#194, H1 centre). The tent
+        # is white overhead in GEM_SECTORS bright sectors between dark ones (the photographer's black cards and the
+        # camera), dark below, so facets alternate white and black: the brilliance contrast of a catalogue diamond
         lp = N.new("ShaderNodeLightPath")
         bright = N.new("ShaderNodeBackground")
-        bright.inputs["Color"].default_value = (1, 1, 1, 1)
+        az = N.new("ShaderNodeMath")
+        az.operation = "ARCTAN2"
+        L.new(sep.outputs["Y"], az.inputs[0])
+        L.new(sep.outputs["X"], az.inputs[1])
+        k = N.new("ShaderNodeMath")
+        k.operation = "MULTIPLY"
+        k.inputs[1].default_value = g.get("gem_sectors", 6) / 2
+        L.new(az.outputs["Value"], k.inputs[0])
+        sn = N.new("ShaderNodeMath")
+        sn.operation = "SINE"
+        L.new(k.outputs["Value"], sn.inputs[0])
+        band = N.new("ShaderNodeMapRange")  # sin > 0: a white sector; < 0: a dark card (soft 0.2 edge)
+        band.inputs["From Min"].default_value = -0.1
+        band.inputs["From Max"].default_value = 0.1
+        band.inputs["To Min"].default_value = g.get("gem_dark", 0.04)
+        band.inputs["To Max"].default_value = 1.0
+        L.new(sn.outputs["Value"], band.inputs["Value"])
+        up = N.new("ShaderNodeMapRange")  # overhead only: dark under the horizon, full white from z 0.25
+        up.inputs["From Min"].default_value = -0.05
+        up.inputs["From Max"].default_value = 0.25
+        up.inputs["To Min"].default_value = g.get("gem_dark", 0.04)
+        L.new(sep.outputs["Z"], up.inputs["Value"])
+        tent = N.new("ShaderNodeMath")
+        tent.operation = "MULTIPLY"
+        L.new(band.outputs["Result"], tent.inputs[0])
+        L.new(up.outputs["Result"], tent.inputs[1])
+        L.new(tent.outputs["Value"], bright.inputs["Color"])
         bright.inputs["Strength"].default_value = g["gem_white"]
         gt = N.new("ShaderNodeMath")
         gt.operation = "GREATER_THAN"

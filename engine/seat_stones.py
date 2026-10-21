@@ -781,6 +781,7 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
     if mesh.is_volume and mesh.volume < 0:
         nrm = -nrm  # inside-out winding: the votes must run out of the metal
     tree = cKDTree(pts[:: max(1, len(pts) // 1_500_000)])
+    _SIGHT.clear()
     seats: list[Seat] = []
     if votes:
         sel = slice(None, None, max(1, len(pts) // VOTE_POINTS))
@@ -805,7 +806,29 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
                 and head.info["opening_mm"] < CUP_OPENING * s.d]
         seats = [s for s in seats if all(s is not x for x in near)]
         seats.append(max(same, key=lambda s: s.score) if same else head)
-    return _dedupe([s for s in seats if not _in_bore(s, pts)])
+    return _dedupe([s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree)])
+
+
+# A stone is set to be seen: the line out of its table (from just over the crown, SIGHT_MM or SIGHT_D × stone long,
+# whichever is longer) stays clear of metal. Inside a gallery's hollow, under a halo plate, the cones and dimples the
+# vote finds have metal right over them (#194, H1's rebuilt gallery: 4 such "seats" 1.6 mm under the plate).
+SIGHT_MM, SIGHT_D = 2.5, 1.5
+PAVILION_D = 0.43  # a round brilliant's pavilion depth / diameter
+SIGHT_HIT = 1.6  # × the cloud's median sample spacing: a surface the sight line crosses has a sample this near
+
+
+def _in_sight(seat: Seat, tree: cKDTree) -> bool:
+    if "spacing" not in _SIGHT:
+        q = tree.data[:: max(1, len(tree.data) // 2000)]
+        _SIGHT["spacing"] = float(np.median(tree.query(q, k=2)[0][:, 1]))
+    h = SIGHT_HIT * _SIGHT["spacing"]
+    n = seat.normal / np.linalg.norm(seat.normal)
+    t0 = (CROWN_ROOM + 0.08) * seat.d + h
+    t = np.arange(t0, t0 + max(SIGHT_MM, SIGHT_D * seat.d), 0.5 * h)
+    return not np.isfinite(tree.query(seat.position + t[:, None] * n, distance_upper_bound=h)[0]).any()
+
+
+_SIGHT: dict = {}
 
 
 _BORE_CACHE: dict = {}
@@ -844,10 +867,16 @@ def _in_bore(seat: Seat, pts: np.ndarray) -> bool:
     r = float(np.linalg.norm(radial))
     if r < bore["radius"] + 0.2:
         return True
+    # nor does a stone's body reach into it: the culet (PAVILION_D × stone under the girdle) stays outside
+    # (#194: H6's rebuilt shank bottom read a 3.5 mm claw stone facing down, its pavilion in the finger hole)
+    qc = q - seat.normal / np.linalg.norm(seat.normal) * PAVILION_D * seat.d
+    if float(np.linalg.norm(qc - z * (qc @ z))) < bore["radius"]:
+        return True
     out = float(seat.normal @ (radial / max(r, 1e-9)))
     # claws stand on the outside of a ring and face away from the finger; a cut seat may face along the finger
-    # axis (pavé on the side of a band)
-    return out < (0.5 if seat.kind == "claw" else -0.3)
+    # axis (pavé on the side of a band, out ≈ 0) but never towards the finger (a gallery's windows read as oval
+    # cuts facing down and in, out -0.21 to -0.27 on H1's rebuilt gallery)
+    return out < (0.5 if seat.kind == "claw" else -0.15)
 
 
 def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tuple[list[int], list[int]]:
