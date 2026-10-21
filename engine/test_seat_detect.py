@@ -10,6 +10,7 @@ into bumps at a known pitch, the way Tripo returns it.
 4. match(): a pavé group takes the fields; a centre takes the largest dome.
 5. Photo path: a rendered photo of the melted cap (bright specks only where the pavé is) is matched back to
    the mesh, and the sparkle confirms the cap.
+7. job.step_seats builds the detected field with complex_seats.build (the job and the bench run one path).
 6. Pre-hollow: the 2 mm shell's pavé needs none (its open back reaches the inside); on the solid sphere every
    melted top sits over ~12 mm of metal, so complex_seats.deep_share calls for one.
 
@@ -101,6 +102,7 @@ def main():
             reach = complex_seats.sp.SURFACE_RULES["back_max"] + 0.33 * want + 0.8
             share = complex_seats.deep_share(melted_sphere(R, pitch, wall=0), det, reach)
             ok &= check(share >= complex_seats.PREHOLLOW["deep_share"], f"solid: deep share {share:.2f}")
+            ok &= job_check(m, det, meas["stones"])
             # 5: photo path
             ok &= photo_check(m, det)
     smooth = melted_sphere(6.0, None)
@@ -125,6 +127,25 @@ def main():
     ok &= check(complex_seats.fit_count(g, 40, photo_mm=1.0) >= 0.8, "refit never below the 0.8 melee floor")
     print(f"{'PASS' if ok else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if ok else 1
+
+
+def job_check(m, det, n_bench):
+    """7: the job's seats step on the same detection."""
+    import design_spec as D
+    import job
+    import stone_policy as S
+    g = D.StoneGroup(role="melee", shape="round", count=100, arrangement="pave_field", setting="pave")
+    spec = type("Spec", (), {"stones": [g], "piece": type("P", (), {"category": "pendant"})()})()
+    w = det.groups[0]["width_mm"]
+    rec = type("Rec", (), {"stones": [{"size": {"width": w, "length": w}}]})()
+    rules = S.construction_rules("diamond_natural", "round", w, 18, "pave")
+    stones = {"input": {"karat": 18}, "rules": [rules]}
+    (metal, gems, rows, _c, built), rep = job.step_seats(m, spec, rec, stones, "diamond_natural", True, det)
+    row = rows[0]
+    print("  job.step_seats:", {k: row.get(k) for k in ("count", "size_mm", "setting")}, len(gems), "gems")
+    return (check(row.get("measured", {}).get("ok") and abs(row["count"] - n_bench) <= 0.1 * n_bench,
+                  f"job.step_seats seats the field like build ({row['count']} vs {n_bench})")
+            & check(len(gems) == row["count"] and len(built) >= 1 and rep["solid"], "job: a gem per seat, solid"))
 
 
 def photo_check(m, det):

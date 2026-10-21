@@ -827,27 +827,21 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                                  tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
     pave = [g for g in (det.groups if det is not None else []) if g.get('found') == 'pave_fields' and g.get('width_mm')]
-    if pave and cut:  # detected pavé fields → freeform seats (#67)
-        CS, SP = _need('complex_seats', '#67'), _need('surface_pave', 'PR #95')
-        exit_ok = CS.hidden_exit(out, det)
-        for g in pave:
-            sts, r = CS.pave_settings(out, det, g, stone_type, karat, spec=spec, exit_ok=exit_ok)
-            if not sts:
-                continue
-            out, _chips = SP.apply(out, sts)
-            ms = [CS.measure(out, st) for st in sts]  # before the finish's simplify (see complex_seats.build)
-            out, _fin = CS.finish(out)
-            row = next(x for x in rows if x['role'] == g['role'] and x['shape'] == 'round')
-            row.update(count=int(sum(m['stones'] for m in ms)), size_mm=[g['width_mm']] * 2, setting=r['setting'],
-                       cast_in_place=r['cast_in_place'], seat=f'cut at {len(sts)} detected pavé fields (surface_pave)',
-                       measured={'fields': ms, 'ok': all(m['ok'] for m in ms),
-                                 'problems': [p for m in ms for p in m['problems']]})
-            built += sts
-            for st in sts:
-                for d, f, _k in st.stones:
-                    gems.append(export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
-                                             tuple(f[:3, 2]), r['setting'], tuple(f[:3, 0]),
-                                             **r.get('export_stone', {})))
+    if pave and cut:  # detected pavé fields → freeform seats (#67): complex_seats.build, as on the bench
+        # (pre-hollow of a solid figure, guards, thin-seat rule, count fit, finish)
+        CS = _need('complex_seats', '#67')
+        import copy
+        det_p = copy.copy(det)
+        det_p.groups = pave
+        b = CS.build(out, det_p, spec, stone_type=stone_type, karat=int(str(karat).rstrip('k')))
+        out = b.metal
+        for br in b.rows:
+            row = next((x for x in rows if x['role'] == br['role'] and x['shape'] == 'round'), None)
+            if row is not None:
+                row.update({k: br[k] for k in ('count', 'size_mm', 'setting', 'cast_in_place', 'seat', 'measured',
+                                               'count_fit') if k in br})
+        built += b.settings
+        gems += b.gems
     wt = solid_ok(out)
     if centre is not None:
         built.append(centre['stone'])

@@ -85,7 +85,8 @@ def edge_margin(d, spec):
 
 
 PREHOLLOW = {
-    "wall_over": 0.4,     # wall under the visible faces = seat depth + skin + this (the cavity under each seat)
+    "wall_over": 0.0,     # wall under the visible faces = seat depth + skin + this: the plate itself, its holes go
+                          # through into the channel (a cavity per seat in a 1.66 wall split CB16 into 33 masses)
     "deep_share": 0.5,    # pre-hollow when this share of the pavé sits over more metal than the open back reaches
     "probe": 160,         # melted stone tops probed for that share
 }
@@ -147,7 +148,9 @@ def prehollow(mesh, det, spec, karat: int, d: float, skin: float):
     if r.checks.get("fallback") or r.saved_frac < 0.02:
         return None
     new = LG.to_trimesh(r.manifold)
-    return new, _remap_fields(det, mesh, new), rep
+    det2 = _remap_fields(det, mesh, new)
+    det2.back_mode = "keep"
+    return new, det2, rep
 
 
 def hidden_exit(mesh, det=None):
@@ -260,9 +263,12 @@ def bore_drains(mesh, st, bore, skin, back_max=sp.SURFACE_RULES["back_max"], avo
 
 
 def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fields=12, spec=None,
-                  exit_ok=None, back="open", only=None, bore=None, closed_near=None, closed_r=2.5,
+                  exit_ok=None, back=None, only=None, bore=None, closed_near=None, closed_r=2.5,
                   exclude_near=None):
-    """surface_pave settings for one pavé group, one per detected field."""
+    """surface_pave settings for one pavé group, one per detected field. back None: 'open' (a cavity under each
+    seat to a hidden exit), or 'keep' on a pre-hollowed figure (det.back_mode): the plate left over the channel
+    is the skin, and each seat's through-hole opens into the channel."""
+    back = back or getattr(det, "back_mode", "open")
     d = float(d or group["width_mm"])
     r = _rules(stone_type, "round", d, karat, group.get("setting") or "pave")
     kw = r["seats_kwargs"]["pave_field"]
