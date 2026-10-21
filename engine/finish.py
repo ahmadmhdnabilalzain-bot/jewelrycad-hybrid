@@ -119,11 +119,40 @@ def vertex_update(V, F, Nt, iters: int = 20, movable=None):
     return V
 
 
-def cap_displacement(V0, V, cap):
+THIN_FRACTION = 0.025  # per step, a vertex moves inward at most this fraction of its local wall (≤ 10 % over 4 steps)
+
+
+def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.0, seed: int = 5) -> np.ndarray:
+    """Per-vertex local wall (mm): distance along the inward normal to the nearest opposite-facing skin, found in
+    one 6-D KD query (position + lam × normal, so the query for −normal lands on the far side's samples). inf when
+    no opposite skin is near (thick metal)."""
+    P, PN, _ = FM.samples(mesh, spacing, seed)
+    V, VN = np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)
+    tree = cKDTree(np.hstack([P, lam * PN]))
+    t = np.full(len(V), np.inf)
+    for c in FM._chunks(len(V), 50000):
+        _, idx = tree.query(np.hstack([V[c], -lam * VN[c]]), k=8, workers=-1)
+        q = P[idx]
+        depth = np.einsum("nkj,nj->nk", V[c][:, None, :] - q, VN[c])   # how far behind the vertex the sample is
+        lateral = np.linalg.norm((V[c][:, None, :] - q) - depth[..., None] * VN[c][:, None, :], axis=-1)
+        opp = (np.einsum("nkj,nj->nk", PN[idx], VN[c]) < -0.5) & (depth > 0) & (lateral < np.maximum(0.5 * depth, 0.1))
+        t[c] = np.where(opp, depth, np.inf).min(1)
+    return t
+
+
+def cap_displacement(V0, V, cap, normals=None, wall=None):
+    """Limit each vertex's move to `cap`; with `wall` (wall_thickness) and the input vertex normals, the inward part
+    of the move to THIN_FRACTION of the local wall, so thin fins, wires and toes never get thinner by more than that."""
     d = V - V0
     n = np.linalg.norm(d, axis=1)
     k = np.minimum(1.0, cap / np.maximum(n, 1e-18))
-    return V0 + d * k[:, None], float(n.max(initial=0))
+    d = d * k[:, None]
+    if wall is not None and normals is not None:
+        inward = -np.einsum("ij,ij->i", d, normals)
+        lim = THIN_FRACTION * np.where(np.isfinite(wall), wall, np.inf)
+        over = np.maximum(inward - lim, 0)
+        d = d + over[:, None] * normals
+    return V0 + d, float(n.max(initial=0))
 
 
 def subdivide_to(mesh: trimesh.Trimesh, max_edge: float = MAX_EDGE_MM, max_faces: int = 4_000_000):
@@ -212,7 +241,7 @@ def bilateral(mesh: trimesh.Trimesh, Nf0, iters: int, sigma_r: float):
 
 
 def polish(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, iters: int = 10, sigma_r: float = 0.25,
-           frozen=None, cap: float = POLISH_CAP):
+           frozen=None, cap: float = POLISH_CAP, wall=None):
     """Mirror polish: rolling-guidance target normals at `scale`, a short bilateral pass over the faces' own
     neighbours, then the vertex update; every vertex within `cap`."""
     V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
@@ -223,7 +252,7 @@ def polish(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, iters: int = 10, sigm
         Nf[frozen] = N[frozen]
     movable = None if frozen is None else ~np.isin(np.arange(len(V0)), F[frozen].ravel())
     V = vertex_update(V0, F, Nf, 40, movable)
-    V, dmax = cap_displacement(V0, V, cap)
+    V, dmax = cap_displacement(V0, V, cap, np.asarray(mesh.vertex_normals), wall)
     out = trimesh.Trimesh(V, F, process=False)
     return out, {"guidance": grep, "iters": iters, "sigma_r": sigma_r, "sigma_s_mm": round(sigma_s, 4),
                  "max_move_mm": round(min(dmax, cap), 4),
@@ -279,7 +308,7 @@ EDGE_DEG = 25.0     # flanks at least this far apart
 
 
 def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ratio: float = EDGE_RATIO,
-            min_deg: float = EDGE_DEG, frozen=None, cap: float = SHARPEN_CAP, passes: int = 2):
+            min_deg: float = EDGE_DEG, frozen=None, cap: float = SHARPEN_CAP, passes: int = 2, wall=None):
     """Re-cut soft edges and ridges: where a face's neighbourhood is two flat flanks joined by a soft transition
     (`two_flanks`), the face takes the normal of its nearer flank; the vertex update then rebuilds the crease.
     Uniformly curved metal (a cheek, a round body) has no two flanks and is left as polished."""
@@ -312,7 +341,7 @@ def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ra
             movable[F[frozen].ravel()] = False
         V = vertex_update(V, F, Nt, 25, movable)
         total = max(total, int(snap.sum()))
-    V, dmax = cap_displacement(V0, V, cap)
+    V, dmax = cap_displacement(V0, V, cap, np.asarray(mesh.vertex_normals), wall)
     moved = np.linalg.norm(V - V0, axis=1) > 1e-6
     return trimesh.Trimesh(V, F, process=False), {
         "edge_faces": total, "edge_frac": round(total / len(F), 4), "radius_mm": radius, "passes": passes,
@@ -321,7 +350,8 @@ def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ra
 
 
 def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, radius: float = 0.2, base: float = 0.06,
-            frozen=None, cap: float = SHARPEN_CAP, spacing: float = 0.03, seed: int = 0, passes: int = 2):
+            frozen=None, cap: float = SHARPEN_CAP, spacing: float = 0.03, seed: int = 0, passes: int = 2,
+            wall=None):
     """Normal-domain unsharp mask on feature regions: n_b + amount·(n_b − n̄_scale), with n_b the normal averaged
     over `base` (so leftover speckle is not amplified), so the turn of a soft edge or ridge concentrates where it is
     steepest (a carved, crisp line) and the flanks flatten; then the vertex update."""
@@ -351,7 +381,7 @@ def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, rad
         if frozen is not None:
             movable[F[frozen].ravel()] = False
         V = vertex_update(np.asarray(m.vertices, float), F, Nt, 25, movable)
-        V, dmax = cap_displacement(V0, V, cap)
+        V, dmax = cap_displacement(V0, V, cap, np.asarray(mesh.vertex_normals), wall)
         m = trimesh.Trimesh(V, F, process=False)
     return m, {"feature_faces": int(feat.sum()), "scale_mm": scale, "amount": amount, "passes": passes,
                "max_move_mm": round(min(dmax, cap), 4)}
@@ -388,7 +418,7 @@ def _rows(cent: np.ndarray, pitch: float):
     return rows
 
 
-def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, seed: int = 0):
+def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, seed: int = 0, wall=None):
     """Beads, milgrain and domed scales to one size and an even pitch (see the module docstring)."""
     V0 = np.asarray(mesh.vertices, float)
     rep = {}
@@ -470,6 +500,7 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
                       "diameter_mm": round(D, 4), "height_mm": round(H, 4), "pitch_mm": round(pitch, 4),
                       "before": before, "target": after, "vertices_moved": int(inside.sum()),
                       "max_move_mm": round(float(np.abs(delta).max(initial=0)), 4)}
+    V, _ = cap_displacement(V0, V, cap, vn, wall)
     return trimesh.Trimesh(V, np.asarray(mesh.faces), process=False), rep
 
 
@@ -550,58 +581,100 @@ def not_worse(before: dict, after: dict) -> tuple[bool, list]:
 
 # --- the step -----------------------------------------------------------------------------------------------------
 
+def _cast_summary(c: dict) -> dict:
+    return {"verdict": c.get("verdict"), "p1": _p1(c),
+            "checks": {k: v.get("verdict") for k, v in (c.get("checks") or {}).items()}}
+
+
 def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: bool = True, measure: bool = True,
           steps=("polish", "sharpen", "regularise", "symmetry")) -> tuple[trimesh.Trimesh, dict]:
-    """House-level finish of a sculpted (Tripo-kept) mesh in mm. Returns (mesh, report); the input mesh comes back
-    unchanged when a guard says the finish would harm it."""
+    """House-level finish of a sculpted (Tripo-kept) mesh in mm. Returns (mesh, report).
+
+    The steps run in order and every stage is kept. The finished mesh is tried first; if a guard says no
+    (watertight, volume, castability no worse), the last step is dropped and the previous stage tried (the ladder:
+    all → without the repeated elements → polish only); the input comes back unchanged only when even the polish
+    would harm it."""
     t0 = time.time()
     ring = is_ring(spec)
     sym = _get(spec, "symmetry")
     rep = {"steps": {}, "ring": ring, "spec_symmetry": sym, "faces_in": len(mesh.faces)}
     if not mesh.is_watertight:
-        return mesh, rep | {"applied": False, "why": "input not watertight (repair runs first)"}
+        return mesh, rep | {"applied": False, "why": "input not watertight (repair runs first)", "verdict": "warn"}
     vol0 = float(mesh.volume)
     m, rounds = subdivide_to(mesh)
     rep["subdivided"] = rounds
     frozen = protect_mask(m, protect if protect is not None else _get(spec, "protect"))
     frozen = frozen if frozen.any() else None
     rep["protected_faces"] = int(frozen.sum()) if frozen is not None else 0
+    symmetric = None if sym is None else sym == "mirror"
     if measure:
-        rep["before"] = FM.score(m, ring, symmetric=None if sym is None else sym == "mirror")
+        rep["before"] = FM.score(m, ring, symmetric=symmetric)
+    wall = wall_thickness(m)
+    fin = np.isfinite(wall)
+    rep["wall_mm"] = {"thin_vertices_frac": round(float((wall < 0.6).mean()), 4),
+                      "p1": round(float(np.percentile(wall[fin], 1)), 4) if fin.any() else None}
+    stages = []   # (name, mesh): each stage builds on the previous one
     if "polish" in steps:
-        m, rep["steps"]["polish"] = polish(m, frozen=frozen)
+        m, rep["steps"]["polish"] = polish(m, frozen=frozen, wall=wall)
+        stages.append(("polish", m))
     if "sharpen" in steps:
-        m, rep["steps"]["sharpen"] = sharpen(m, frozen=frozen)
-        m, rep["steps"]["unsharp"] = unsharp(m, frozen=frozen)
+        m, rep["steps"]["sharpen"] = sharpen(m, frozen=frozen, wall=wall)
+        m, rep["steps"]["unsharp"] = unsharp(m, frozen=frozen, wall=wall)
+        stages.append(("crisp detail", m))
     if "regularise" in steps:
-        m, rep["steps"]["regularise"] = regularise(m, frozen=frozen)
-    m, rep["volume_offset_mm"] = restore_volume(m, vol0, frozen)
-    if "symmetry" in steps and sym is not None:
-        m2, rep["steps"]["symmetry"] = exact_mirror(m, sym, ring)
-        if rep["steps"]["symmetry"].get("applied"):
-            m = m2
-    dv = float(m.volume / vol0 - 1)
+        m, rep["steps"]["regularise"] = regularise(m, frozen=frozen, wall=wall)
+        if any(v.get("applied") for v in rep["steps"]["regularise"].values()):
+            stages.append(("repeated elements", m))
+    cb = castability(mesh, ring) if check_castability else None
+    if cb is not None:
+        rep["castability_input"] = _cast_summary(cb)
+    tried = []
+    chosen = None
+    for k in range(len(stages), 0, -1):
+        name, cand = stages[k - 1]
+        cand, offset = restore_volume(cand, vol0, frozen)
+        srep = None
+        if "symmetry" in steps and sym is not None:
+            c2, srep = exact_mirror(cand, sym, ring)
+            if srep.get("applied"):
+                cand = c2
+        dv = float(cand.volume / vol0 - 1)
+        problems = []
+        if not cand.is_watertight:
+            problems.append("not watertight")
+        if abs(dv) > MAX_VOLUME_CHANGE:
+            problems.append(f"volume {dv:+.3%}")
+        ca = None
+        if cb is not None and not problems:
+            ca = castability(cand, ring)
+            ok, why = not_worse(cb, ca)
+            if not ok:
+                problems.extend(why)
+        tried.append({"up_to": name, "problems": problems, "volume_change": round(dv, 5),
+                      "castability": _cast_summary(ca) if ca is not None else None})
+        if not problems:
+            chosen = (k, name, cand, offset, srep, dv, ca)
+            break
+    rep["ladder"] = tried
+    if chosen is None:
+        rep["seconds"] = round(time.time() - t0, 1)
+        return mesh, rep | {"applied": False, "why": "; ".join(tried[-1]["problems"]) if tried else "no step ran",
+                            "verdict": "warn"}
+    k, name, m, rep["volume_offset_mm"], srep, dv, ca = chosen
+    rep["kept_up_to"] = name
+    rep["dropped"] = [n for n, _ in stages[k:]]
+    if srep is not None:
+        rep["steps"]["symmetry"] = srep
     rep["volume_change"] = round(dv, 5)
     rep["watertight"] = bool(m.is_watertight)
-    problems = []
-    if not m.is_watertight:
-        problems.append("not watertight")
-    if abs(dv) > MAX_VOLUME_CHANGE:
-        problems.append(f"volume {dv:+.3%}")
-    if check_castability and not problems:
-        cb, ca = castability(mesh, ring), castability(m, ring)
-        ok, why = not_worse(cb, ca)
-        rep["castability"] = {"before": cb.get("verdict"), "after": ca.get("verdict"), "not_worse": ok, "why": why,
+    if cb is not None:
+        rep["castability"] = {"before": cb.get("verdict"), "after": ca.get("verdict"), "not_worse": True, "why": [],
                               "p1_before": _p1(cb), "p1_after": _p1(ca),
-                              "checks_before": {k: v.get("verdict") for k, v in (cb.get("checks") or {}).items()},
-                              "checks_after": {k: v.get("verdict") for k, v in (ca.get("checks") or {}).items()}}
-        if not ok:
-            problems.extend(why)
+                              "checks_before": _cast_summary(cb)["checks"], "checks_after": _cast_summary(ca)["checks"]}
     if measure:
-        rep["after"] = FM.score(m, ring, symmetric=None if sym is None else sym == "mirror")
+        rep["after"] = FM.score(m, ring, symmetric=symmetric)
         rep["grade_before"], rep["grade_after"] = FM.grade(rep["before"]), FM.grade(rep["after"])
     rep["faces_out"] = len(m.faces)
     rep["seconds"] = round(time.time() - t0, 1)
-    if problems:
-        return mesh, rep | {"applied": False, "why": "; ".join(problems)}
-    return m, rep | {"applied": True}
+    house = rep.get("grade_after", {}).get("house_level", True)
+    return m, rep | {"applied": True, "verdict": "pass" if house else "warn"}

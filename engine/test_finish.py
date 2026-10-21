@@ -86,6 +86,20 @@ moved = np.abs(np.linalg.norm(sp.vertices, axis=1) - 1.2).max()
 print(f"sharpen on a sphere: {rsp['sharpen']['edge_faces']} edge faces, max radial change {moved:.4f} mm")
 assert rsp["sharpen"]["edge_frac"] < 0.01 and moved < 0.01, "uniform curvature is not faceted"
 
+# --- 2b. thin walls keep their gauge (a fin, a wire, a toe: both skins are feature regions) --------------------
+fin = trimesh.creation.box((5.0, 5.0, 0.35))
+fin, _ = Fi.subdivide_to(fin, 0.04)
+fin = wobble(fin, amp=0.01, wl=0.2)
+w0 = Fi.wall_thickness(fin)
+inner = (np.abs(fin.vertices[:, 0]) < 2.0) & (np.abs(fin.vertices[:, 1]) < 2.0)
+f1, _ = Fi.polish(fin, wall=w0)
+f2, _ = Fi.sharpen(f1, wall=w0)
+f3, _ = Fi.unsharp(f2, wall=w0)
+w3 = Fi.wall_thickness(f3)
+t0, t3 = np.percentile(w0[inner], 2), np.percentile(w3[inner], 2)
+print(f"thin wall: p2 {t0:.3f} → {t3:.3f} mm")
+assert t3 >= 0.9 * t0, "finishing never thins a wall by more than 10 %"
+
 # --- 3. regularise: uneven beads → one size, even pitch ----------------------------------------------------------
 rng = np.random.default_rng(3)
 xs = np.cumsum(0.75 + rng.uniform(-0.16, 0.16, 12))
