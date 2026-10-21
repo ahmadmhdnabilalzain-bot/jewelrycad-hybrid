@@ -18,6 +18,13 @@ the upper ring turned half a petal. Each rule is measured back:
    prongs by CENTRE['prong_clear'].
 8. fit_flower recovers a tilted, off-centre flower's axis, base and tip radius from surface samples with
    a band and a leaf in them.
+9. Graded pavé (issue #223): the size field never grows from a blade's widest point toward either end, every
+   stone is a ladder size (calibrated melee), the largest sit mid-blade and the smallest toward the ends, each
+   stone is no larger than the field asks at its centre, and the girdles keep the pavé gap across sizes.
+10. Leaf pavé (issue #223 item 3): two AI-like leaves (a lens slab with a raised midrib and melted bumps) and a
+   stalk are segmented into two leaf fields (the stalk is too small); each leaf gets seats facing up, none on
+   the midrib strip, every size a calibrated melee, at the pavé pitch; the bumps are cleared and each leaf
+   stays one body.
 """
 
 import sys
@@ -33,6 +40,50 @@ import trimesh  # noqa: E402
 import petals as P  # noqa: E402
 import seats  # noqa: E402
 import surface_pave as sp  # noqa: E402
+
+
+def leaf_check():
+    import manifold3d as m3d
+    def leaf(cx, cy, ang):
+        L, W, T = 8.0, 4.4, 1.5
+        cs = m3d.CrossSection([P.outline(L, W)])
+        body = m3d.Manifold.extrude(cs, T).translate([-L / 2, 0, 0])
+        rib = m3d.Manifold.cube([L - 2.0, 0.5, 0.35]).translate([-L / 2 + 1.0, -0.25, T - 0.05])
+        bumps = [m3d.Manifold.sphere(0.4, 24).translate([x, y, T - 0.1])
+                 for x in np.arange(-2.4, 2.5, 1.2) for y in (-1.0, 1.0)]
+        m = m3d.Manifold.batch_boolean([body, rib] + bumps, m3d.OpType.Add)
+        return m.rotate([0, 0, ang]).translate([cx, cy, 0])
+    stalk = m3d.Manifold.cube([3.0, 0.8, 0.8]).translate([-1.5, 8.0, 0])
+    # a stalk joined to the second leaf's base (a CB09 leaf with its stalk): it must not turn the midrib axis
+    joined = m3d.Manifold.cube([4.0, 0.9, 1.0]).translate([3.0, -0.45, 0.3]).rotate([0, 0, -35]).translate([6, 0, 0])
+    scene = m3d.Manifold.batch_boolean([leaf(-6, 0, 20), leaf(6, 0, -35), stalk, joined], m3d.OpType.Add)
+    tm = seats.manifold_to_trimesh(scene)
+    up = np.array([0, 0, 1.0])
+    leaves = P.leaf_fields(tm, lambda p: np.ones(len(p), bool), up)
+    assert len(leaves) == 2, [(f["area_mm2"], f["length_mm"]) for f in leaves]
+    for f, ang in zip(sorted(leaves, key=lambda f: f["centre"][0]), (20, -35)):
+        a = np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.0])
+        assert abs(f["axis"] @ a) > math.cos(math.radians(4)), (f["axis"], ang)  # the midrib along the leaf (plain PCA: 5.3° off)
+    sts, rows = P.pave_leaves(tm, leaves, up, 0.8)
+    assert len(sts) == 2 and all(r["stones"] >= 8 for r in rows), rows
+    for st, lf in zip(sts, leaves):
+        o = np.array([fr[:3, 3] for fr in st.meta["seat_frames"]])
+        nz = np.array([fr[2, 2] for fr in st.meta["seat_frames"]])
+        assert (nz > 0.9).all(), nz
+        assert st.meta["bead_d"] >= P.FIELD["bead_d"]  # 0.45: smaller beads leave sub-0.5 webs read as prongs
+        side = np.cross(up, lf["axis"])
+        d = np.asarray(st.meta["sizes"])
+        assert (np.abs((o - lf["centre"]) @ side) > P.LEAF["midrib_half"]).all()  # none on the midrib
+        assert all(np.isclose(seats.MELEE_MM, x).any() for x in d), d
+        nn = np.array([fr[:3, 2] for fr in st.meta["seat_frames"]])
+        assert len(sp.girdle_clashes(o, nn, d, seat_depth=0.0)) == 0  # the girdles keep the pavé gap, tilt and all
+    out, _ = sp.apply(scene, sts)
+    bodies = [b for b in out.decompose() if b.volume() > 1e-3]  # zero-volume boolean slivers aside (regen drops them)
+    assert len(bodies) == 3, len(bodies)  # two leaves and the stalk, no chips left floating
+    # the melted bumps are cleared: nothing stands above the seat tops by more than a bead
+    top = max(float(np.max(np.array([fr[:3, 3] for fr in st.meta["seat_frames"]])[:, 2])) for st in sts)
+    assert seats.manifold_to_trimesh(out).bounds[1][2] < top + 0.8 + 0.6, (seats.manifold_to_trimesh(out).bounds, top)
+    return [r["stones"] for r in rows]
 
 
 def main():
@@ -168,7 +219,40 @@ def main():
     Tf = P.flower_frame(fit)
     assert abs(Tf[:3, 2] @ Tf[:3, 0]) < 1e-9 and abs(np.linalg.det(Tf[:3, :3]) - 1) < 1e-9
 
-    print("test_petals OK", {"pave_stones": [r["stones"] for r in rows], "fields": n_field,
+    # 9. graded pavé on one blade of the lotus ring: the size field, then the stones it lays
+    lad = [0.8, 1.0, 1.2]
+    fn = P.graded_size(one[0], 0, lad)
+    M0 = P.blade_matrix(one[0], 0)
+    xs = np.linspace(0, one[0].length, 200)
+    sz = fn(np.c_[xs, np.zeros_like(xs), np.zeros_like(xs), np.ones_like(xs)] @ M0.T[:, :3])
+    imax = int(np.argmax(sz))
+    assert (np.diff(sz[:imax + 1]) >= 0).all() and (np.diff(sz[imax:]) <= 0).all(), sz
+    assert sz.max() == 1.2 and sz.min() == 0.8, (sz.min(), sz.max())
+    try:
+        P.graded_size(one[0], 0, [0.85, 1.0])
+        raise AssertionError("an uncalibrated ladder size was accepted")
+    except ValueError:
+        pass
+    reg = sp.SurfaceRegion(seats.manifold_to_trimesh(oman), P.field_predicate(one, 0, 0, hub2, lad[0], ko),
+                           spacing=0.06, smooth=0.8, outward=M0[:3, 2])
+    gst = sp.surface_pave(reg, lad[-1], skin=one[0].skin, seat_depth=0.0, clearance=P.FIELD["clearance"],
+                          seed_dir=M0[:3, 0], margin=lad[-1] / 2 + P.FIELD["edge_add"], bead_d=P.FIELD["bead_d"],
+                          size_at=fn)
+    gs = np.asarray(gst.meta["sizes"])
+    go = np.array([f[:3, 3] for f in gst.meta["seat_frames"]])
+    gx = P._local(M0, go)[:, 0]
+    assert len(gs) >= 5 and set(gs.tolist()) <= set(lad) and len(set(gs.tolist())) >= 2, gs
+    assert all(np.isclose(seats.MELEE_MM, d).any() for d in gs)
+    assert (gs <= fn(go) + 1e-9).all(), (gs, fn(go))
+    mid = gx[gs == gs.max()].mean()
+    assert abs(mid - xs[sz == sz.max()].mean()) < 1.0, (mid, gx, gs)  # the largest sit mid-blade
+    assert gs[np.argmax(gx)] == gs.min(), (gx, gs)  # the tip stone is the smallest
+    gd = np.linalg.norm(go[:, None] - go[None], axis=2) + np.eye(len(go)) * 9
+    assert (gd >= (gs[:, None] + gs[None]) / 2 + 0.05 - 0.02).all(), gd
+    assert min(gst.meta["beads_per_stone"]) >= 2, gst.meta["beads_per_stone"]
+
+    leaf_stones = leaf_check()
+    print("test_petals OK", {"leaf_stones": leaf_stones, "graded_sizes": {f"{d:g}": int((gs == d).sum()) for d in sorted(set(gs.tolist()))},"pave_stones": [r["stones"] for r in rows], "fields": n_field,
                              "fit_axis_err_deg": round(ang, 2), "fit_R": round(fit["R"], 2), "tip": round(tip, 2),"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
                              "volume_mm3": rep["volume_mm3"], "genus": rep["genus"],
                              "blade_mm3": round(blade.volume(), 2), "field_mm2": round(float(area), 2)})

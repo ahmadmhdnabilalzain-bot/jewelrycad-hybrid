@@ -869,6 +869,19 @@ def pave_seat_layout(pts: np.ndarray, px: float = PIT_PX_MM) -> dict:
     return {"applicable": True, "count": fields[best], "field": best, "fields": fields}
 
 
+def pave_seat_count_along(pts: np.ndarray, up, px: float = PIT_PX_MM) -> int:
+    """Seat pits of one surface patch seen along its own facing `up` (a figurative ring's leaf, whose seats face
+    the head's way, not the ring's radius): pave_seat_layout's pit raster and seat filters on the height field of
+    `pts` along `up`. For pavé that faces several ways, a caller adds each such patch's count to the main field's
+    count over the rest of the piece, so no seat is counted twice (#223)."""
+    up = np.asarray(up, float) / np.linalg.norm(up)
+    e1 = np.cross(up, [1.0, 0, 0] if abs(up[0]) < 0.9 else [0, 1.0, 0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(up, e1)
+    uv = np.stack([pts @ e1, pts @ e2], 1)
+    return int(sum(_is_seat_pit(p) for p in _pits(_height_grid(uv, pts @ up, False, px), False, px)))
+
+
 def compare_pave_seats(seats: dict, stones: Sequence[dict]) -> FeatureMatch | None:
     """Floor check of the seats measured on the candidate (`pave_seat_layout`) against the seat-set stones read
     from the photo (PAVE_SEAT_SETTINGS). None unless at least PAVE_SEAT_MIN_READ such stones are read. MATCH when
@@ -1039,6 +1052,71 @@ def silhouette_match(bank_or_mesh, photo_mask: np.ndarray, frame: np.ndarray | N
     i = int(np.argmax(iou))
     az, el, rl = params[i]
     return {"iou": round(float(iou[i]), 4), "azim": az, "elev": el, "roll": rl}
+
+
+def _sil_desc(pts: np.ndarray, az: float, el: float, rl: float, res: int = 64) -> np.ndarray:
+    """One silhouette of `silhouette_bank`, at any pose (same projection, raster and closing)."""
+    p = pts @ view_rotation(az, el).T
+    c, s_ = math.cos(math.radians(rl)), math.sin(math.radians(rl))
+    x = c * p[:, 0] - s_ * p[:, 1]
+    y = s_ * p[:, 0] + c * p[:, 1]
+    k = 2 * res
+    span = max(np.ptp(x), np.ptp(y)) or 1.0
+    ij = np.floor(np.stack([(x - x.min()) / span, (y.max() - y) / span], 1) * (k - 1)).astype(int)
+    m = np.zeros((k, k), bool)
+    m[ij[:, 1], ij[:, 0]] = True
+    return _mask_desc(ndimage.binary_closing(m, iterations=2), res)
+
+
+SIL_REFINE_STARTS = 8  # the bank's best poses searched around: a thin piece's IoU peak is only ≈ 5° wide, so the
+# bank point nearest the true pose can rank well below the bank's best (a ring 9° off-grid: 0.52 there, 0.82 at the pose)
+SIL_REFINE_GRID = (-10.0, -5.0, 0.0, 5.0, 10.0)  # deg, every axis, around each start: covers the bank's 20° spacing
+SIL_REFINE_STEPS = (2.5, 1.25)  # deg: pattern search from the grid's 3 best poses
+
+
+def silhouette_refine(pts: np.ndarray, photo_mask: np.ndarray, bank=None, res: int = 64) -> dict:
+    """`silhouette_match`, then a finer pose search: a 5° grid around the bank's best poses and a pattern search
+    down to 1.25°. The bank alone samples the pose at 20° / 10° steps, so a sub-0.1 mm change of the mesh can move
+    its best IoU by ±0.01 (CB09, #223); the refined optimum is stable to that. Same projection, raster and IoU as the
+    bank. Returns silhouette_match's dict plus `coarse_iou` (the bank's own value, the calibrated measure)."""
+    bank = bank if bank is not None else silhouette_bank(pts, None, res)
+    descs, params = bank
+    t = _mask_desc(photo_mask, descs.shape[1])
+
+    def score(q):
+        d = _sil_desc(pts, q[0], min(90.0, max(-90.0, q[1])), q[2], res)
+        return float((d & t).sum()) / max(1, int((d | t).sum()))
+
+    iou = (descs & t).sum((1, 2)) / np.maximum((descs | t).sum((1, 2)), 1)
+    seen = {}
+    for i in np.argsort(-iou)[:SIL_REFINE_STARTS]:
+        p0 = params[int(i)]
+        for da in SIL_REFINE_GRID:
+            for de in SIL_REFINE_GRID:
+                for dr in SIL_REFINE_GRID:
+                    q = (p0[0] + da, min(90.0, max(-90.0, p0[1] + de)), p0[2] + dr)
+                    if q not in seen:
+                        seen[q] = score(q)
+    best = None
+    for q in sorted(seen, key=seen.get, reverse=True)[:3]:
+        pose, s = np.array(q, float), seen[q]
+        for step in SIL_REFINE_STEPS:
+            moved = True
+            while moved:
+                moved = False
+                for ax in range(3):
+                    for sg in (-1, 1):
+                        cand = pose.copy()
+                        cand[ax] += sg * step
+                        cand[1] = min(90.0, max(-90.0, cand[1]))
+                        v = score(cand)
+                        if v > s + 1e-9:
+                            pose, s, moved = cand, v, True
+        if best is None or s > best[1]:
+            best = (pose, s)
+    pose, s = best
+    return {"iou": round(s, 4), "azim": round(float(pose[0]) % 360, 2), "elev": round(float(pose[1]), 2),
+            "roll": round(float(pose[2]), 2), "coarse_iou": round(float(iou.max()), 4)}
 
 
 # ---------------------------------------------------------------------------------------------------------

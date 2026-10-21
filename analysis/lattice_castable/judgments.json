@@ -121,6 +121,51 @@
    "judge": "claude-session (builder-a)",
    "reason": "Issue #190, lattice-regen runs 39540829384 and 39542493158 (the second re-records castability with the manifold) (cached mesh, 0 credits), judged on regen_out/CB09_regen_sheet.jpg beside CB09_ai_sheet.jpg, both in the bore frame. The photo's lotus: five upper petals over five back petals turned half a petal, both nearly flat; every petal is cut pavé up to a thin polished rim (76-77 stones: 8-10 per upper petal, 4-5 showing on each back petal; 54-67 seat pits measured over two runs), a six-claw round centre ringed by five bezel-set melee between the upper petals; both leaves and the segmented two-finger shank kept; the flower leans off the band toward the leaf as in the photo (fitted 20 deg). Where the AI had flat stacked slabs with melted bumps, this has seats and beads (stone_layout 3, details 3). Short of a 4: the centre stone reads smaller than the photo's, the pave is one size where the photo's is graduated, and the leaves keep the AI's bump pave. Silhouette IoU 0.805 vs the AI's 0.779 in the same frame. Castability WARN (flow only), thickness pass, nothing under the warn floor, one body, ring gap 0.32, 10.11 g 18k (AI 11.57).",
    "verdict": "match"
+  },
+  "CB09_residuals223": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "extraneous_geometry": false,
+   "rubric_version": 3,
+   "judge": "claude-session (builder-b)",
+   "reason": "Issue #223, lattice-regen run 39564148814 (cached mesh, 0 credits), judged on regen_out/CB09_regen_sheet.jpg and CB09_regen_compare.jpg beside the photo, bore frame. Since CB09_lotus190: the petal pave is graded (0.8/1.0/1.2 by the field's width, two staggered across mid-petal as in the photo), the centre and bezels are sized from the photo's ratios (2.0 mm centre, 0.116 of the flower's diameter as measured; the photo does not support a larger one), and BOTH leaves now carry cut pave (61 + 6 seats, 0.8 melee, 0.45 beads) instead of the AI's melted bumps: 122 stones cut against the 126 read. Stone layout stays 3, not 4: the leaf pave reads busy (dense beads) where the photo shows clean stones either side of a bold polished midrib, the second leaf beside the band has only 6 stones, and judge.pave_seat_layout measures 76 pits (one field direction, world +y; the leaves face other ways). Silhouette IoU 0.806 (AI 0.779). Castability WARN (flow only), thickness/print/clearance pass, nothing under the warn floor, one body, ring gap 0.30, 18k 9.49 g (AI 11.57, #190 10.11).",
+   "verdict": "match"
+  },
+  "CB09_residuals223_r2": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "extraneous_geometry": false,
+   "rubric_version": 3,
+   "judge": "claude-session (builder-b)",
+   "reason": "Issue #223, lattice-regen run 39571122571 (cached mesh, 0 credits), judged on regen_out/CB09_regen_sheet.jpg and CB09_regen_compare.jpg beside the photo, bore frame. Same build as CB09_residuals223 (run 39564148814) plus surface_pave's lattice row offsets on the blades (no change on CB09: 49 petal stones) and the leaf seats counted along the leaves' own facing (judge.pave_seat_count_along): 110 seat pits (85 ring field + 22 + 3 on the leaves) against 126 read, MATCH on the pave floor; the calibrated one-field measure reads 86. 120 stones cut (49 graded petal, 59 + 6 leaf, centre + 5 bezels). The sheet reads as before: ten pave petals in two layers, the six-claw centre with five bezels, two paved leaves and the open double band. Stone layout stays 3: the leaf pave reads busy (dense beads, narrow midrib) and the leaf beside the band takes only 6 stones. Silhouette IoU 0.808 (AI 0.779). Castability WARN (flow only), thickness/print/clearance pass, nothing under the warn floor, one body, ring gap 0.32, 18k 9.53 g.",
+   "verdict": "match"
+  },
+  "CB09_residuals223_r3": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 3,
+   "extraneous_geometry": false,
+   "rubric_version": 3,
+   "judge": "claude-session (builder-b)",
+   "reason": "Issue #223, lattice-regen run 39612999464 (cached mesh, 0 credits), judged on regen_out/CB09_regen_sheet.jpg beside the photo, bore frame. Same build as CB09_residuals223_r2 except the flower's phase and scale, now chosen by judge.silhouette_refine (phase 10.5, scale 1.0; the bank had chosen phase 18 from a view 14 deg off the photo's pose). At the photo's pose the petals now sit where the photo's do: refined IoU 0.839 (was 0.815; the AI mesh 0.904). 118 stones cut (48 graded petal, 64 leaf, centre + 5 bezels); 102 seat pits with the leaves counted (MATCH on the floor of 101). Ten pave petals in two layers, the six-claw centre in its five bezels, both leaves paved either side of a midrib, the split two-finger shank: motif 4. Silhouette, stone layout, proportions and details stay 3 for the same reasons as r2: the leaf pave reads busier than the photo's bold polished midribs, the band-side leaf carries only a few stones, and the outline still runs about 0.06 IoU under the AI's at the photo pose (petal tips a touch narrower).",
+   "verdict": "match"
   }
  },
  "note_regen": "CB11_regen: rubric v3 scores for the dome rebuilt by engine/envelope.py (issue #73 item 3, analysis/lattice_castable/regen.py), judged by the building session (builder-a) on the calibrated judge sheet of the rebuilt ring vs the bench-complex-v1 input photo. The engine verdict is judge.rubric_verdict(scores)."
