@@ -1,0 +1,92 @@
+"""Self-check for engine/cad/fit.py (track F, #293): synthetic references, no network, no Tripo.
+
+    cd engine/cad && uv run python test_fit.py
+"""
+import sys
+from pathlib import Path
+
+ENGINE = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ENGINE.parent), str(ENGINE)]
+
+import cadquery as cq  # noqa: E402
+import numpy as np  # noqa: E402
+
+import design_spec as D  # noqa: E402
+import seats  # noqa: E402
+from cad import fit as F  # noqa: E402
+from cad.types import Ref  # noqa: E402
+
+ID = 17.32
+R_in, R_out, W = ID / 2, ID / 2 + 1.6, 2.4
+
+
+def mesh_of(wp):
+    return seats.manifold_to_trimesh(seats.cq_to_manifold(wp, 0.01, 0.2))
+
+
+def band(r_out=R_out, w=W, y=0.0):
+    return cq.Workplane("XZ").workplane(offset=-y).circle(r_out).circle(R_in).extrude(w / 2, both=True)
+
+
+def spec(stones, symmetry="mirror"):
+    return D.from_dict({"piece": {"category": "ring", "type": "ring.cluster"}, "stones": stones,
+                        "shank": {"style": "shank.plain", "profile": "profile.d_shape"}, "symmetry": symmetry})
+
+
+# 1. a plain band: the profile is flat all round, no head, symmetric both ways, no stones
+plain = mesh_of(band())
+f = F.fit(Ref(spec=None, mesh=plain, id_mm=ID))
+t = np.asarray(f.profile.t)
+assert np.nanmax(np.abs(t - 1.6)) < 0.08, t
+assert np.nanmax(np.abs(np.asarray(f.profile.w) - W)) < 0.08
+assert f.head.left_deg == 0 and f.head.right_deg == 0, f.head
+assert f.symmetry["x"] > 0.95 and f.symmetry["y"] > 0.95, f.symmetry
+assert all(len(a.theta) >= 3 for a in f.arms) and len(f.arms) == 2, [len(a.theta) for a in f.arms]  # one per side
+assert f.silhouettes["front"]["holes"] == 1  # the finger hole
+assert abs(F.estimate_id(F.samples(plain)[0]) - ID) < 0.1
+
+# 2. a cluster head of three flat oval plates (stones Tripo melted into metal) on a block: the plates are found
+#    as ovals at their centres with their sizes; the reading says 3 ovals of width 2.6
+L_, W_ = 3.6, 2.6
+head = cq.Workplane("XY").workplane(offset=R_out - 0.6).rect(11.0, 4.0).extrude(2.6)
+ring = band().union(head)
+xs = (-3.9, 0.0, 3.9)
+for x in xs:
+    ring = ring.union(cq.Workplane("XY").workplane(offset=R_out + 2.0).center(x, 0).ellipse(W_ / 2, L_ / 2)
+                      .extrude(0.35))
+m = mesh_of(ring)
+sp = spec([{"role": "centre", "shape": "oval", "count": 3, "arrangement": "row", "setting": "prong",
+            "size_rel": W_ / ID}])
+f = F.fit(Ref(spec=sp, mesh=m, id_mm=ID))
+assert 25 < f.head.left_deg < 60 and 25 < f.head.right_deg < 60, f.head
+assert abs(f.head.top_mm - (1.6 + 2.0 + 0.35)) < 0.1, f.head.top_mm
+found = sorted(f.stones, key=lambda s: s.position[0])
+for s, x in zip(found, xs):
+    assert abs(s.position[0] - x) < 0.25 and abs(s.position[1]) < 0.25, s.position
+    assert abs(s.position[2] - (R_out + 2.35)) < 0.1, s.position
+    assert s.shape == "oval" and abs(s.size_mm[0] - L_) < 0.5 and abs(s.size_mm[1] - W_) < 0.4, s.size_mm
+    assert s.direction[2] > 0.99 and abs(abs(s.x_axis[1]) - 1) < 0.05, (s.direction, s.x_axis)  # long axis along Y
+    assert s.source == "plate" and s.group == 0
+assert F.Fit.to_dict(f)["stones"][0]["source"] == "plate"
+
+# 3. the hidden side: only the +X plate exists (Tripo lost the others); a mirror-symmetric reading of 2 stones
+#    completes the -X one by mirror, never invents a third
+one = band().union(head).union(cq.Workplane("XY").workplane(offset=R_out + 2.0).center(3.9, 0)
+                               .ellipse(W_ / 2, L_ / 2).extrude(0.35))
+sp2 = spec([{"role": "side", "shape": "oval", "count": 2, "arrangement": "row", "setting": "prong",
+             "size_rel": W_ / ID}])
+f = F.fit(Ref(spec=sp2, mesh=mesh_of(one), id_mm=ID))
+src = sorted((round(s.position[0], 1), s.source) for s in f.stones)
+assert len(src) == 2 and src[0][1] == "mirror" and abs(src[0][0] + 3.9) < 0.3 and src[1][1] == "plate", src
+
+# 4. a split shank: two wires on each side merge into one band at the bottom; arms() follows both
+split = band(w=2.0)
+for y in (-2.0, 2.0):
+    wire = cq.Workplane("XZ").workplane(offset=-y).circle(R_in + 1.2).circle(R_in).extrude(0.5, both=True)
+    split = split.union(wire.intersect(cq.Workplane("XY").box(30, 30, 30).translate((0, 0, 15 + 2))))
+f = F.fit(Ref(spec=None, mesh=mesh_of(split), id_mm=ID))
+assert f.arms_at(45) >= 3, [(a.side, min(a.theta), max(a.theta), np.mean(a.y)) for a in f.arms]  # 2 wires + band
+assert f.arms_at(170) == 1
+assert max(f.profile.strands) >= 2
+
+print("test_fit: all checks passed")
