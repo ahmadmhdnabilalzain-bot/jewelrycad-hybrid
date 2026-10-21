@@ -1075,6 +1075,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
+                # the canonical frame (pipeline.canonicalise): the finger hole is on +Y through the origin
+                'finger_hole': {'id_mm': target_id, 'center': (0.0, 0.0, 0.0), 'axis': (0.0, 1.0, 0.0)},
                 'warnings': [metal_note] if metal_note else [],
                 'notes': (f"Gold {karat} {colour}; weight version: {weight_version}"
                           + (f" (recommended ≈ {weights['recommended']} g, lightest ≈ {weights['lightest']} g)"

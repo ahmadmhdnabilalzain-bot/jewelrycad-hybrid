@@ -175,3 +175,39 @@ called it.
 - canonicalise source `shank`, ID 20.0 at nominal (clamped face proportion), ×0.866 to the 17.32 mm order;
 - one body, watertight, 847.6 mm³: face + D-section shank, a true round bore;
 - photo outline IoU 0.942 → 0.897 (inside the 0.05 tolerance). The other axis was rejected at 0.787.
+
+**Gate run 10** ([39570209650](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39570209650),
+CB04 + CB08, 0 credits):
+- CB08 **delivers for the first time**. The finger hole, `watertight`, `weight`, `castability` and `design_match`
+  all pass.
+- Its one failure: `ring_id` 16.449 mm against the ordered 17.320 (3 attempts, the same each time).
+
+## 11. Sealing metal inside the finger hole (CB08 `ring_id`)
+
+**Cause.** Reproduced step by step on CB08's completed mesh. The ID is 17.3196 after `shank` and 17.3182 after
+`lighten`, so neither moves it:
+- `lighten`'s figure scoop (strategy `sculpt`, wall 1.2, rail 1.4) opens to the finger side. It leaves **59 pinch
+  edges, all on the bore wall** (r = 8.66 mm = ID/2), in the head sector where the scoop meets the bore.
+- `export.seal_pinches` fused them with rods and balls of metal (64), and that metal sits *inside* the finger hole.
+  The delivered ID came out at 16.14 locally (the gate read 16.449).
+
+**Fix** (`export.seal_pinches(..., bore=)`). The job passes the finger hole in `meta['finger_hole']`: the canonical
+frame, on +Y through the origin, at the ordered ID.
+- **A pinch on the bore wall** (within 0.3 mm of it) **is opened, not filled**: the rod or ball is cut out of the
+  metal. That leaves a groove of at most 0.5 mm in the wall, so nothing is added inside the hole.
+- **Metal added anywhere else** is clipped to stay 0.003 mm outside the wall. A ball on a side face can otherwise
+  reach over the bore's rim; it did at CB08's rim, y = −4.26.
+- Tried first: re-cutting the whole bore after each round. It re-exposes the scoop's knife edges, the balls grow
+  every round, and the run ended at ID 11.4 mm. Rejected.
+
+**Result on CB08's lightened mesh** (`deliver`, local):
+- delivered ID **17.3183** (error −0.002, ±0.05 allowed);
+- watertight, one body, 0 pinch edges;
+- −2.7 mm³ (0.3 %).
+
+**Self-check** (`engine/test_export.py`):
+- a pinch on the hole's wall is opened, with no metal added;
+- a ball next to the hole is clipped outside it (without the clip it reaches 0.1 mm or more into the hole);
+- the clipped result reads back watertight as one body.
+
+**Run 11** re-runs CB08, plus CB14, mermaid and H2, to confirm their `watertight` passes hold with the new sealing.

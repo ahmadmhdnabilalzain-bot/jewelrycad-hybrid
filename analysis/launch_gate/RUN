@@ -1,5 +1,7 @@
 recorded
-only: CB08
+only: CB08 CB14 mermaid H2
+# run 11 (#209, partial): CB08 with the sealing kept out of the finger hole; CB14, mermaid, H2 re-checked (watertight).
+# run 10 = 39570209650: CB08 delivered for the first time; only ring_id failed (16.449 against 17.320).
 # run 10 (#209, partial): CB08 after the hidden-shank completion in step_canonicalise (Tripo made only the face).
 # run 9 = 39558665442: CB04 gets through the finger hole (weight only); CB08 still had no hole.
 # run 9 (#209, partial): CB04 after the nominal-window seed fix (shank._mic_2d), CB08 (same missed-bore signature).

@@ -228,21 +228,59 @@ def _pinch_clusters(bad, gap=0.5):
     return [bad[lab == k] for k in range(lab.max() + 1)]
 
 
-def seal_pinches(mesh, rounds=8, rod_rounds=1):
+BORE_BAND_MM = 0.3  # a pinch this close to the finger hole's wall is on the wall
+BORE_CLEAR_MM = 0.003  # metal added elsewhere is clipped to stay this far outside the wall
+
+
+def _bore_cylinder(hole):
+    """The finger hole widened by BORE_CLEAR_MM, as a long manifold3d cylinder (None without a hole)."""
+    if not hole:
+        return None
+    r = float(hole['id_mm']) / 2 + BORE_CLEAR_MM
+    z = np.asarray(hole.get('axis', (0, 1.0, 0)), float)
+    z /= np.linalg.norm(z)
+    x = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
+    x /= np.linalg.norm(x)
+    T = np.c_[x, np.cross(z, x), z, np.asarray(hole.get('center', (0, 0, 0)), float)]
+    return manifold3d.Manifold.cylinder(400.0, r, r, 512).translate([0, 0, -200.0]).transform(T)
+
+
+def _on_bore(pts, hole):
+    """Which points lie on (or inside) the finger hole's wall: hole {'id_mm', 'center', 'axis'}."""
+    if not hole:
+        return np.zeros(len(pts), bool)
+    a = np.asarray(hole.get('axis', (0, 1.0, 0)), float)
+    a /= np.linalg.norm(a)
+    q = pts - np.asarray(hole.get('center', (0, 0, 0)), float)
+    return np.linalg.norm(q - np.outer(q @ a, a), axis=1) <= float(hole['id_mm']) / 2 + BORE_BAND_MM
+
+
+def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
     """The delivered STL must read back as one closed solid (verify.check_watertight). The first round gives every
     pinch edge a Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d. A crevice where sheets touch at many
     points exposes the next pinch under each rod, and more rods can go on doing so: the gate's CB14 still had 10
     pinches after 135 rods in 8 rounds. So each later round fills every cluster of pinches with one ball that covers
     it, a little larger each round (CB14: 2 balls, r ≤ 0.48 mm). rod_rounds: how many rounds use rods.
+    bore: the finger hole {'id_mm', 'center', 'axis'}. A pinch on its wall (the gate's CB08: lighten's open-back scoop
+    meets the bore on a bare edge) is opened instead: the rod or ball is cut out of the metal, a groove ≤ 0.5 mm in
+    the wall, so nothing is added inside the hole (added metal there put CB08 0.87 mm under the ordered ID); metal
+    added anywhere else is clipped to stay outside the hole (a ball on a side face can reach over the bore's rim).
     Returns (mesh, rods + balls)."""
     rods = 0
+    hole_cyl = _bore_cylinder(bore)
+
+    def seal(man, piece, on_wall):
+        if on_wall:
+            return man - piece
+        return man + (piece - hole_cyl if hole_cyl is not None else piece)
+
     for k in range(rounds):
         bad = pinch_edges(mesh)
         if not len(bad):
             break
         man = _manifold(mesh)
         if k < rod_rounds:
-            for a, b in bad:
+            for (a, b), cut in zip(bad, _on_bore(bad.mean(axis=1), bore)):
                 d = b - a
                 L = float(np.linalg.norm(d))
                 rod = manifold3d.Manifold.cylinder(L + 2 * PINCH_ROD_R, PINCH_ROD_R, PINCH_ROD_R, 12)
@@ -251,14 +289,16 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1):
                 x = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
                 x /= np.linalg.norm(x)
                 R = np.c_[x, np.cross(z, x), z]
-                man = man + rod.transform(np.c_[R, a])
+                rod = rod.transform(np.c_[R, a])
+                man = seal(man, rod, cut)
                 rods += 1
         else:
             for c in _pinch_clusters(bad):
                 pts = c.reshape(-1, 3)
                 o = (pts.min(0) + pts.max(0)) / 2
                 r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
-                man = man + manifold3d.Manifold.sphere(r, 24).translate(o)
+                ball = manifold3d.Manifold.sphere(r, 24).translate(o)
+                man = seal(man, ball, _on_bore(o[None], bore)[0])
                 rods += 1
         out = man.to_mesh()
         mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
@@ -699,7 +739,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
         printers.profile(meta['printer'])  # unknown names raise before anything is written
     if len(metal_mesh.faces) > MESH['face_cap']:  # hard cap 1M faces / 50 MB; bring it back to the target
         metal_mesh = metal_mesh.simplify_quadric_decimation(face_count=MESH['face_target'])
-    metal_mesh, rods = seal_pinches(metal_mesh)  # decimation can leave two sheets meeting on a bare edge (#209)
+    # decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are opened
+    metal_mesh, rods = seal_pinches(metal_mesh, bore=meta.get('finger_hole'))
     if rods:
         meta['pinch_rods'] = rods
         report = metal_report(metal_mesh, meta)
