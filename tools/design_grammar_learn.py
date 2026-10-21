@@ -40,6 +40,7 @@ from cad import fit as F  # noqa: E402
 
 ANGLES = list(range(0, 181, 10))
 SHARP_DEG = 35.0
+ID_VALID = (12.0, 25.0)  # a measured bore outside this is not a finger hole (struts, a missed bore)
 # the designer files that are rings, beside the photo pairs (analysis/A1_designer_large, A2_designer_sets notes)
 DESIGNER_RINGS = {"011": ("stl/011.stl", "filigree openwork cocktail ring, solid sizing segment"),
                   "5_7": ("stl/5 (7).stl", "openwork dome ring, double-wall shank"),
@@ -128,6 +129,11 @@ def main():
             m = measure(mesh)
         except Exception as e:
             print(f"{k}: FAILED {type(e).__name__}: {e}", flush=True)
+            continue
+        if not ID_VALID[0] <= m["id_mm"] <= ID_VALID[1]:  # 5 (7): its sacrificial strut spider fills the bore
+            print(f"{k}: bore {m['id_mm']:.2f} mm is not a finger hole; not learned", flush=True)
+            out.pop(k, None)
+            Path(a.out).write_text(json.dumps(out, indent=1, sort_keys=True))
             continue
         if k in readings:
             spec = D.from_dict(readings[k]["spec"])
