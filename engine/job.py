@@ -27,6 +27,7 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
      9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
     10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    10b castfix      castfix.fix: shank pad, widened necks (thickness/flow FAIL only)       (#135)
     11 castability   castability.analyse                                                    (PR #36)
     12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
                      (judge.render_mesh views) where Blender isn't installed
@@ -913,6 +914,17 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
+def step_castfix(mesh, grams, karat):
+    """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
+    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow."""
+    CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
+    out, rep = CF.fix(mesh)
+    if rep.get('changed'):
+        grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
+    rep['grams'] = grams
+    return (out, grams), rep
+
+
 def step_castability(mesh):
     C = _need('castability', 'PR #36')
     rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring', scale=1.0)  # engine mesh: mm (#89)
@@ -1069,6 +1081,10 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
+        fixed = steps.run('castfix', step_castfix, mesh, grams, karat, required=False, module_name='castfix')
+        if fixed is not None:
+            mesh, grams = fixed
+            keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
                             required=False, module_name='render')
