@@ -35,6 +35,7 @@ REGIONS = ('surface_pave', 'envelope', 'lattice', 'shank', 'findings')
 # regeneration (analysis/LATTICE_CASTABLE.md: base y0 8.0 and heights 5-8 mm at bore radius 9.28; 6 mm won on IoU)
 ENVELOPE_Y0_FRAC = 8.0 / 9.28
 ENVELOPE_HEIGHT_FRACS = tuple(h / 9.28 for h in (5.0, 6.0, 7.0, 8.0))
+ENVELOPE_ID_TOL_MM = 0.05      # verify's ring_id tolerance
 ENVELOPE_GAUGE_PITCH = 0.04     # #115's gauge chain on the rebuilt ring (lattice_castable/run.py BENCH CB11)
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 LATTICE_SEED_RADIUS_MM = 5.0
@@ -212,21 +213,33 @@ def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
     # a split shank ends on the dome's rim (CB11): nothing the AI left on the finger's top is kept
     shank = getattr(spec, 'shank', None)
     band_under = not (shank and shank.style == 'shank.split')
-    builds = {}
+    builds, domes = {}, {}
 
-    def build(h):
-        if h not in builds:
+    def build(h, under=band_under):
+        if (h, under) not in builds:
             e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
-            dome, rep = EN.lattice_dome(e, net.holes_along, net.holes_across, pattern=net.pattern,
-                                        skew_deg=net.skew_deg, profile=net.profile)
-            builds[h] = (*EN.replace_head(ring, dome, e, band_under=band_under), rep)
-        return builds[h]
+            if h not in domes:
+                domes[h] = EN.lattice_dome(e, net.holes_along, net.holes_across, pattern=net.pattern,
+                                           skew_deg=net.skew_deg, profile=net.profile)
+            builds[h, under] = (*EN.replace_head(ring, domes[h][0], e, band_under=under), domes[h][1])
+        return builds[h, under]
     heights = [round(f * R, 2) for f in ENVELOPE_HEIGHT_FRACS]
     if photo_mask is not None:
         h, rows = EN.choose_height(lambda v: J.silhouette_match(build(v)[0], photo_mask)['iou'], heights)
     else:
         h, rows = heights[1], []
     out, fuse, dome = build(h)
+    id_check = None
+    if finger_id and not band_under:
+        # the dome is cut by the band's OUTER cylinder, so without the band under it the finger hole is open on top and
+        # the ring no longer has its ordered size (CB11: ID 18.17 for 17.32): the sized band stays under the dome
+        import shank as S
+        back = out.copy()
+        back.apply_transform(np.linalg.inv(T))
+        id_check = {'band_under_false_id_mm': round(float(S.measure_id(back)), 3)}
+        if abs(id_check['band_under_false_id_mm'] - finger_id) > ENVELOPE_ID_TOL_MM:
+            out, fuse, dome = build(h, True)
+            id_check['kept'] = 'band under the dome (the ordered size)'
     # #115's gauge chain on the AI metal only: the dome is built at the outline class, and re-voxelising its rolled
     # bright-cut strips read them as under-class here and there (CB11: 6375 wires, 981 pad balls, lumpy bars)
     e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
@@ -239,7 +252,7 @@ def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
         man = max(man.decompose(), key=lambda p: p.volume())
     out = seats.manifold_to_trimesh(man)
     out.apply_transform(np.linalg.inv(T))
-    return out, [], {'region': 'envelope', 'frame': frame, 'height_mm': h,
+    return out, [], {'region': 'envelope', 'frame': frame, 'height_mm': h, 'id_check': id_check,
                      'sweep': [{'height_mm': v, 'silhouette_iou': round(i, 4)} for v, i in rows],
                      'dome': {k: dome.get(k) for k in ('envelope', 'holes', 'cell_mm', 'chart_turn_deg')},
                      'fuse': fuse, 'gauges': {k: v for k, v in gauges.items() if not isinstance(v, (list, dict))},

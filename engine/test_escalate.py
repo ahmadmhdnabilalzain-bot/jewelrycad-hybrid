@@ -72,7 +72,12 @@ def test_envelope():
         near = np.abs(v[:, 1]) < 1.5
         return np.hypot(v[near, 0], v[near, 2]).min()
     assert r_min(out) > r_min(ai) - 0.05, (r_min(out), r_min(ai))
-    print(f"envelope region: dome {rep['height_mm']} mm on R {R}, genus {man.genus()}, one body")
+    # the ordered size holds: the split shank's reading drops the band under the dome, which opens the finger hole on
+    # top, so the sized band is kept there instead
+    import shank as SH
+    assert rep['id_check'] and abs(SH.measure_id(out) - 17.0) <= E.ENVELOPE_ID_TOL_MM, (rep['id_check'],
+                                                                                          SH.measure_id(out))
+    print(f"envelope region: dome {rep['height_mm']} mm on R {R}, genus {man.genus()}, one body, {rep['id_check']}")
 
 
 def test_no_region():
