@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 18:10 UTC)
+## Status (2026-10-21, 19:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -263,8 +263,13 @@ live here. Nothing important exists only on someone's laptop.
   CB11 lattice dome rebuilt in the job (PR #237, #146), CB01 panther eyes and nose cut in the job (PR #242, #136),
   hollowed cuff render bands (PR #262, #261), split and resized shanks at gauge (draft PR #265, #139, #138), pavé
   finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PRs #268 and
-  #270, #135, #142).
+  #270, #135, #142), bar rings rebuilt as clean CAD (draft PR #276, #241), figure envelope on invented and closed
+  bores (PR #274 and draft PR #277, #135, #275).
   Merged this hour:
+  - **Split, bypass and open rings keep their arm gauge above US 6.5** (#273, #271): `job.step_shank` fits the
+    section from the mesh's own bore (`shank.nominal_scale_id`), not from the order, so the band is thinned and the
+    shoulders are no longer compressed as band; `resize_shank` keeps the rigid head. New `engine/test_fit_section.py`:
+    a synthetic split shank at US 5/9/12 keeps the recommended gauge (main had kt 1.0 at US 9).
   - **CI moved from Ubicloud to Namespace + a cost guard** (#272, ledger #56): Ubicloud suspended the account, so every
     workflow now runs on `namespace-profile-jc-2/4/8/16`. The smallest runner that works is used; a full launch-gate run
     at most once per 20 h; gate jobs time out at 150 min; render/export run only via request files; never 32 vCPU.
@@ -295,8 +300,9 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239),
-  plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #264).
+  Backlog (unclaimed): production-detail STL (#280, ledger #57, top priority), job speed on whole-ring rebuilds
+  (#282), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
+  launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
