@@ -109,7 +109,7 @@ PROFILE = {
 }
 
 
-def _section_wire(cq, r_in, phi, w, t, edge, section='flat'):
+def _section_wire(cq, r_in, phi, w, t, edge, section='flat', d_side=None, inside_dome=None):
     """Section T x W in the plane through the finger axis at angle phi (0 = bottom, +X side), its
     innermost point exactly on r_in. 'flat' (and 'euro') is the rounded rectangle; 'd' and 'comfort'
     have a half-elliptical outside, 'knife' two faces meeting in a ridge; 'comfort' domes the inside."""
@@ -133,8 +133,8 @@ def _section_wire(cq, r_in, phi, w, t, edge, section='flat'):
         return wire.fillet(rf) if rf > 0 else wire
     if section not in ('d', 'comfort'):
         raise ValueError(f'unknown shank section {section!r}; one of {SECTIONS}')
-    ts = PROFILE['d_side'] * t
-    dome = PROFILE['comfort_dome'] if section == 'comfort' else 0.0
+    ts = (PROFILE['d_side'] if d_side is None else d_side) * t
+    dome = (PROFILE['comfort_dome'] if section == 'comfort' else 0.0) if inside_dome is None else inside_dome
     # polylines, not splines: spline sections of a tapered shank fail OCC's pipe shell (MakeSolid); 24
     # segments over the outside sag < 0.01
     xs = np.linspace(-1.0, 1.0, 25)
@@ -149,7 +149,8 @@ def _arc_wire(cq, r, a0, a1):
 
 
 def make_shank_solid(id_mm, profile_family='classic', width_bottom=None, thickness_bottom=None,
-                     width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat'):
+                     width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat',
+                     d_side=None, inside_dome=None):
     """CadQuery solid of the shank (see make_shank)."""
     import cadquery as cq
 
@@ -187,7 +188,8 @@ def make_shank_solid(id_mm, profile_family='classic', width_bottom=None, thickne
     for i in range(n + 1):
         phi = end * i / n
         f = (1 - math.cos(math.pi * phi / end)) / 2  # smooth taper, zero slope at both ends
-        secs.append(_section_wire(cq, r_in, phi, wb + (wt - wb) * f, tb_build + (tt - tb_build) * f, edge, section))
+        secs.append(_section_wire(cq, r_in, phi, wb + (wt - wb) * f, tb_build + (tt - tb_build) * f, edge, section,
+                                    d_side, inside_dome))
     half = cq.Solid.sweep_multi(secs, _arc_wire(cq, r_in, 0.0, end), makeSolid=True, isFrenet=False)
     solid = half.fuse(half.mirror('YZ')).clean()
     if section == 'euro':
@@ -207,7 +209,8 @@ def solid_to_mesh(solid, tol=0.005, ang_tol=0.1):
 
 
 def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bottom=None,
-               width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat'):
+               width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat',
+               d_side=None, inside_dome=None):
     """Exact shank mesh (trimesh): finger axis Y, bottom at -Z, flat inside at r = id_mm / 2.
 
     The section is T (radial) x W (along Y) with family edge rounds, lofted with a smooth cosine
@@ -215,9 +218,12 @@ def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bot
     (where a head goes); 0 = closed ring. Openwork defaults to an 8 mm solid sizing segment only.
     section: 'flat' (default, every designer file), 'd', 'knife' (T at the ridge), 'euro' (flat 6 mm
     chord under the bottom, T there) or 'comfort' (court: inside domed 0.3, needs T >= 1.5); see SECTIONS.
+    d_side: the 'd' / 'comfort' side height × T (default PROFILE['d_side'], 0.4: a half-ellipse); inside_dome: the
+    inside's dome at the edges in mm for 'd' / 'comfort' (default 0 / PROFILE['comfort_dome']; designer files 0–0.11).
     """
     solid = make_shank_solid(id_mm, profile_family, width_bottom, thickness_bottom, width_top,
-                             thickness_top, open_top_angle_deg, edge_round, section)
+                             thickness_top, open_top_angle_deg, edge_round, section, d_side,
+                             inside_dome)
     m = solid_to_mesh(solid, tol=0.005, ang_tol=0.1)
     # The flat bore is exactly the cylinder r = id/2 (every section's inner edge sits on the sweep
     # path). Triangle chords sag inside it by up to r(1 - cos(ang_tol/2)) ~ 0.01 mm, so split edges

@@ -138,6 +138,23 @@ def test_fit_and_section():
     print(f'fit: 2.1 mm read → {rep["stone_mm"]} mm on an 11 mm Tripo bar; D profile from the reading')
 
 
+def test_d_section():
+    """The D band is fivestone's shallow dome (§3: 1.27 of 1.70 at the edges) with a 0.07 inside dome, and the
+    finger hole stays exact (the dome's innermost line is on r_in)."""
+    man, _g, rep = B.build(ID, D_STONE, 5, section='d')
+    tm = to_trimesh(man)
+    v = tm.vertices
+    low = v[(v[:, 2] < -ID / 2) & (np.abs(v[:, 0]) < 0.3)]   # the bottom of the band
+    r = -low[:, 2]
+    edge = np.abs(low[:, 1]) > 0.9 * rep['band']['width_bottom'] / 2
+    T = r.max() - ID / 2
+    t_edge = r[edge].max() - ID / 2
+    assert 0.65 <= t_edge / T <= 0.85, (t_edge, T)
+    close(r[edge].min() - ID / 2, B.INSIDE_DOME, 'inside dome at the edges', 0.02)
+    close(r.min(), ID / 2, 'bore', 2e-3)
+    print(f'D band: edges {t_edge:.2f} of {T:.2f} (designer 1.27 of 1.70), inside dome {r[edge].min() - ID / 2:.2f}')
+
+
 def test_rows():
     """The spec sheet follows the rebuilt row: fivestone's read row (5 × 2.1 prong, the seat step's 'placed only')
     becomes the 5 bar-set stones actually seated; a mixed-size rebuild keeps the read rows."""
@@ -180,6 +197,7 @@ if __name__ == '__main__':
     test_fivestone()
     test_karats_and_counts()
     test_fit_and_section()
+    test_d_section()
     test_rows()
     test_region()
     print('bar_ring: all checks pass')

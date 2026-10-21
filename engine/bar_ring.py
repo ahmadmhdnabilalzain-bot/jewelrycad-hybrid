@@ -46,6 +46,9 @@ LENGTH_TOL = 0.0         # the bar never runs past the Tripo bar (whose rounded 
 STONE_MIN = 1.0
 # the band's section from the reading's profile (engine/shank.py SECTIONS; taxonomy profile.*)
 SECTION_OF = {"profile.d_shape": "d", "profile.knife_edge": "knife", "profile.court": "comfort"}
+D_SIDE = 0.7             # the D's side height × T: fivestone's shallow dome (1.27 of 1.70 at the edges)
+INSIDE_DOME = 0.07       # fivestone's inside dome at the edges (§3): an exact cylinder bore reflects one flat grey,
+                         # the dome gives the inside the designer render's crisp reflection lines
 FLOOR_MARGIN = 0.05
 SIMPLIFY_MM = 0.001      # as engine/bypass.py
 # band shapes that are construction under a bar (job.REBUILD_SHANKS without the stone-set bands)
@@ -171,7 +174,9 @@ def build(id_mm: float, stone_d: float, count: int = 5, *, rec=None, karat=18, m
     m = bar.meta
     L, W, top = m["bar_l"], m["bar_w"], base_z + m["bar_h"]
     kw = _band_kwargs(rec, W, karat)
-    band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, section=section, **kw))
+    band = S.trimesh_to_manifold(SH.make_shank(id_mm=id_mm, section=section,
+                                               d_side=D_SIDE if section == "d" else None,
+                                               inside_dome=INSIDE_DOME if section == "d" else None, **kw))
     # the band stays under the rail top inside the bar's footprint (the bar is a flat chord below its circle)
     band = band - _box(-L / 2, L / 2, -W, W, top - 1e-3, top + 10.0)
     body = S.apply_settings(band, [bar], max_faces=None)
