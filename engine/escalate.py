@@ -29,7 +29,7 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('channel_band', 'surface_pave', 'lattice', 'shank', 'findings')
+REGIONS = ('channel_band', 'bypass', 'surface_pave', 'lattice', 'shank', 'findings')
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
@@ -169,6 +169,12 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
                     mesh, st, rep = CB.rebuild(mesh, spec, rec, finger_id, karat, stone_type)
                 except CB.NotChannelBand as e:
                     raise NoRegion(str(e)) from e
+            elif r == 'bypass':  # the whole ring: a bypass with jaw-set stones at its ends rebuilt clean (#245)
+                import bypass as BP
+                try:
+                    mesh, st, rep = BP.rebuild(mesh, spec, rec, finger_id, karat, stone_type)
+                except BP.NotBypass as e:
+                    raise NoRegion(str(e)) from e
             elif r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id)
             elif r == 'lattice':
@@ -194,11 +200,21 @@ def _channel_band(spec) -> bool:
     return CB.plan(spec) is not None
 
 
+def _bypass(spec) -> bool:
+    try:
+        import bypass as BP
+    except ImportError:  # pragma: no cover
+        return False
+    return BP.plan(spec) is not None
+
+
 def region_targets(spec) -> list[str]:
     """The regions this design has, in ladder order (shank always: every ring has one)."""
     out = []
     if spec is not None and _channel_band(spec):
         out.append('channel_band')
+    if spec is not None and _bypass(spec):
+        out.append('bypass')
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
     if spec is None or wants_lattice(spec):
