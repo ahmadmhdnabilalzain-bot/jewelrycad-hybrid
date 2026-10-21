@@ -356,6 +356,7 @@ LADDER = (
 # ---------------------------------------------------------------- the escalation ladder (issue #57)
 
 REGION_TARGETS = {'surface_pave': ('stone_seats', 'design_match', 'castability'),
+                  'envelope': ('design_match', 'castability'),
                   'lattice': ('design_match', 'castability', 'weight'),
                   'shank': ('ring_id', 'castability', 'weight', 'design_match'),
                   'findings': ('castability', 'design_match')}

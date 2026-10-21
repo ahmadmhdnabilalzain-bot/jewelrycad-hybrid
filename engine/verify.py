@@ -154,6 +154,20 @@ class JobView:
 
 # ---------------------------------------------------------------- checks
 
+def judgment_key(v: JobView, vision, vision_key):
+    """The recorded judgment this attempt replays. A recorded judgment judges one form; when this attempt rebuilt
+    regions of the piece (the escalation's regions step), its delivered form is a different one, judged on its own
+    under '<key>+<region>[+<region>…]' (#146). The base key stands when no such judgment is recorded, or for a live
+    judge (which sees this attempt's renders anyway)."""
+    rebuilt = sorted({d.get('region') for d in (v.step_report('regions') or {}).get('rebuilt') or []} - {None})
+    data = getattr(vision, 'data', None)
+    if rebuilt and vision_key and isinstance(data, dict):
+        k = '+'.join([vision_key, *rebuilt])
+        if k in data:
+            return k
+    return vision_key
+
+
 def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     J = module('judge')
     if J is None:
@@ -167,7 +181,8 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     renders = v.renders()
     if not renders:
         raise Unverifiable('no renders to show the judge')
-    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=vision_key)
+    key = judgment_key(v, vision, vision_key)
+    vj = vision.judge([Image.open(r) for r in renders[:6]], Image.open(v.photo), key=key)
     sil = (v.step_report('judge') or {}).get('silhouette')
     seats = pave = None
     stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
@@ -184,7 +199,7 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     dv = J.judge_design_match(vision=vj, silhouette=sil, seats=seats, pave_seats=pave)
     flag = bool(getattr(vj, 'extraneous_geometry', False))
     data = {'verdict': dv.verdict, 'weighted': round(vj.weighted, 3), 'scores': vj.scores,
-            'provider': vj.provider, 'judge_reason': vj.reason, 'rubric_version': getattr(J, 'RUBRIC_VERSION', 1),
+            'provider': vj.provider, 'judgment_key': key, 'judge_reason': vj.reason, 'rubric_version': getattr(J, 'RUBRIC_VERSION', 1),
             'extraneous_geometry': flag, 'gates': getattr(vj, 'gates', {}),
             'seats': dv.signals.get('seats'), 'pave_seats': dv.signals.get('pave_seats'),
             'rules': dv.signals.get('rules', [])}

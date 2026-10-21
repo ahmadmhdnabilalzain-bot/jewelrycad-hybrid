@@ -4,7 +4,8 @@ When engine/retry.py's base ladder is spent, the job escalates. The escalation s
 (ESCALATION); the construction they need lives here, reusing the merged modules (nothing is re-implemented):
 
     regions   region-by-region procedural rebuild on the job's own mesh, one region per attempt:
-              surface_pave (engine/surface_pave.py), lattice (engine/lattice.py), findings (engine/findings.py).
+              surface_pave (engine/surface_pave.py), envelope (engine/envelope.py: an openwork dome the AI got
+              wrong, rebuilt from the reading's net), lattice (engine/lattice.py), findings (engine/findings.py).
               The shank region is job.py's own `shank_mode='rebuild'` (an exact CadQuery band + the AI head).
     recipes   alternative construction recipes from knowledge/expert/cad_workflow/recipes.yaml: the same piece
               built the way another recipe of its piece type builds it (stone settings → other holders).
@@ -29,7 +30,12 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('surface_pave', 'lattice', 'shank', 'findings')
+REGIONS = ('surface_pave', 'envelope', 'lattice', 'shank', 'findings')
+# envelope (#146, CB11): the cap's base plane and its height sweep as fractions of the bore radius, from the CB11
+# regeneration (analysis/LATTICE_CASTABLE.md: base y0 8.0 and heights 5-8 mm at bore radius 9.28; 6 mm won on IoU)
+ENVELOPE_Y0_FRAC = 8.0 / 9.28
+ENVELOPE_HEIGHT_FRACS = tuple(h / 9.28 for h in (5.0, 6.0, 7.0, 8.0))
+ENVELOPE_GAUGE_PITCH = 0.04     # #115's gauge chain on the rebuilt ring (lattice_castable/run.py BENCH CB11)
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
@@ -141,6 +147,66 @@ def rebuild_lattice(mesh, spec):
                        'chips_dropped': dropped}
 
 
+def wants_envelope(spec) -> bool:
+    """An openwork dome head with its net read on the photo (DesignSpec.net): engine/envelope.py rebuilds it."""
+    if spec is None or getattr(spec, 'net', None) is None or not spec.openwork or spec.piece.category != 'ring':
+        return False
+    head = spec.head.style if getattr(spec, 'head', None) else ''
+    return 'dome' in spec.piece.type or 'openwork' in (head or '')
+
+
+def rebuild_envelope(mesh, spec, photo_mask=None):
+    """An openwork dome the AI got wrong (CB11: a flat, tilted plate) → the reading's dome and net
+    (envelope.lattice_dome), fused in place of the AI head (envelope.replace_head), then #115's gauge chain.
+    The cap height is swept against the photo's outline (judge.silhouette_match) when the mask is known.
+    mesh: the job's canonical frame (finger axis Y, head +Z, bore at the origin), returned in the same frame.
+    Returns (mesh, settings, report)."""
+    import envelope as EN
+    import judge as J
+    import lattice as L
+    import seats
+    if not wants_envelope(spec):
+        raise NoRegion('no openwork dome with a net reading in the design')
+    T, frame = EN.bore_frame(mesh)
+    ring = mesh.copy()
+    ring.apply_transform(T)
+    R = frame['bore_radius_mm']
+    net = spec.net
+    try:
+        env = EN.fit_footprint(ring, ENVELOPE_Y0_FRAC * R, centred=getattr(spec, 'symmetry', None) == 'mirror')
+    except ValueError as e:
+        raise NoRegion(f'no dome head to rebuild: {e}') from e
+    env.clip_r = frame['band_outer_mm'] + 0.05
+    # a split shank ends on the dome's rim (CB11): nothing the AI left on the finger's top is kept
+    shank = getattr(spec, 'shank', None)
+    band_under = not (shank and shank.style == 'shank.split')
+    builds = {}
+
+    def build(h):
+        if h not in builds:
+            e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
+            dome, rep = EN.lattice_dome(e, net.holes_along, net.holes_across, pattern=net.pattern,
+                                        skew_deg=net.skew_deg, profile=net.profile)
+            builds[h] = (*EN.replace_head(ring, dome, e, band_under=band_under), rep)
+        return builds[h]
+    heights = [round(f * R, 2) for f in ENVELOPE_HEIGHT_FRACS]
+    if photo_mask is not None:
+        h, rows = EN.choose_height(lambda v: J.silhouette_match(build(v)[0], photo_mask)['iou'], heights)
+    else:
+        h, rows = heights[1], []
+    out, fuse, dome = build(h)
+    man, gauges = L.enforce_gauges(seats.trimesh_to_manifold(out), pitch=ENVELOPE_GAUGE_PITCH, max_class='outline')
+    man, pad = L.pad_thin(man)
+    man = max(man.decompose(), key=lambda p: p.volume())  # booleans on the AI mesh leave zero-volume shells
+    out = seats.manifold_to_trimesh(man)
+    out.apply_transform(np.linalg.inv(T))
+    return out, [], {'region': 'envelope', 'frame': frame, 'height_mm': h,
+                     'sweep': [{'height_mm': v, 'silhouette_iou': round(i, 4)} for v, i in rows],
+                     'dome': {k: dome.get(k) for k in ('envelope', 'holes', 'cell_mm', 'chart_turn_deg')},
+                     'fuse': fuse, 'gauges': {k: v for k, v in gauges.items() if not isinstance(v, (list, dict))},
+                     'pad_thin': {k: v for k, v in pad.items() if not isinstance(v, (list, dict))}}
+
+
 def rebuild_findings(mesh, spec, karat=18):
     """Bails, posts, hooks, jump rings and clasps from engine/findings.py. A ring has none."""
     if spec is None or spec.piece.category == 'ring' or not spec.findings:
@@ -154,17 +220,22 @@ def rebuild_findings(mesh, spec, karat=18):
     raise NoRegion(f'findings {made}: job.py places findings on rings only; non-ring jobs are #90')
 
 
-def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None):
+def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None, photo_mask=None):
     """job.py step: rebuild each requested region in turn (shank is job.py's own shank_mode). A region that does
     not exist on the piece is skipped with its reason; if none could be rebuilt the step fails, so the attempt
     is honestly no better. Returns ((mesh, gems_settings), report)."""
     done, skipped, settings = [], {}, []
-    for r in regions:
+    for r in sorted(regions, key=lambda r: REGIONS.index(r) if r in REGIONS else len(REGIONS)):
         if r == 'shank':
+            continue
+        if r == 'lattice' and any(d['region'] == 'envelope' for d in done):
+            skipped[r] = 'the envelope rebuilt the head with its net'
             continue
         try:
             if r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id)
+            elif r == 'envelope':
+                mesh, st, rep = rebuild_envelope(mesh, spec, photo_mask)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
             elif r == 'findings':
@@ -185,6 +256,8 @@ def region_targets(spec) -> list[str]:
     out = []
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
+    if spec is None or wants_envelope(spec):
+        out.append('envelope')
     if spec is None or wants_lattice(spec):
         out.append('lattice')
     if spec is None or spec.piece.category == 'ring':

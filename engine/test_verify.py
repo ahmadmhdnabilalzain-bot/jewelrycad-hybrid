@@ -183,10 +183,27 @@ def test_fancy_seat_cut(tmp):
     print('fancy centre seats: a policy-consistent cut seat passes (cz cast in place, natural diamond setter-set)')
 
 
+def test_region_judgment_key(tmp):
+    """#146: an attempt that rebuilt a region replays the judgment recorded for that form ('<key>+<region>'); the
+    base key stands for an attempt without the rebuild, or when no such judgment is recorded."""
+    d = make_job(tmp / 'regions')
+    rep = json.loads((d / 'job_report.json').read_text())
+    rep['steps'].append({'step': 'regions', 'status': 'ok', 'report': {'rebuilt': [{'region': 'envelope'}]}})
+    (d / 'job_report.json').write_text(json.dumps(rep))
+    both = judge.RecordedVisionProvider({'K': PARTIAL, 'K+envelope': MATCH})
+    v = V.verify(d, checks=('design_match',), vision=both, vision_key='K')
+    assert v.passed and v.get('design_match').data['judgment_key'] == 'K+envelope', V.summary(v)
+    v = V.verify(d, checks=('design_match',), vision=vision(PARTIAL), vision_key='K')
+    assert v.failing == ['design_match'] and v.get('design_match').data['judgment_key'] == 'K', V.summary(v)
+    v = V.verify(make_job(tmp / 'plain-key'), checks=('design_match',), vision=both, vision_key='K')
+    assert v.failing == ['design_match'], V.summary(v)
+    print("region judgment key: 'K+envelope' replays only on the attempt that rebuilt the envelope")
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_all_pass, test_each_check_fails, test_castability_warn, test_never_silent,
-                  test_render_quality_real, test_no_stones, test_fancy_seat_cut):
+                  test_render_quality_real, test_no_stones, test_fancy_seat_cut, test_region_judgment_key):
             f(t)
     print('test_verify: OK')

@@ -1155,7 +1155,14 @@
      "texture_finish",
      "milgrain_edges",
      "proportions"
-    ]
+    ],
+    "net": {
+     "pattern": "grid",
+     "holes_along": 11,
+     "holes_across": 13,
+     "profile": "brightcut",
+     "skew_deg": 0.0
+    }
    },
    "sculpted": [],
    "engineered": [

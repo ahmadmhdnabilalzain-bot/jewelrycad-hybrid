@@ -35,6 +35,18 @@ def test_round_trip_and_derived_facts():
     assert c["piece_type"] == "ring" and c["stone_pattern"] == "single"
 
 
+def test_net_reading_round_trips_and_validates():
+    # #146: an openwork dome's net (envelope region); counts and vocabulary are checked
+    net = {"pattern": "grid", "holes_along": 11, "holes_across": 13, "profile": "brightcut", "skew_deg": 0.0}
+    spec = D.from_dict(minimal_ring(openwork=True, net=net))
+    assert D.validate(spec) == [] and spec.net.holes_across == 13
+    assert D.from_dict(json.loads(spec.to_json())) == spec
+    assert D.from_dict(minimal_ring()).net is None
+    bad = D.from_dict(minimal_ring(net=dict(net, pattern="spiral", holes_along=0)))
+    assert len(D.validate(bad)) == 2, D.validate(bad)
+    assert "net" in D.json_schema()["properties"]
+
+
 def test_validation_catches_bad_ids():
     bad = minimal_ring(piece={"category": "ring", "type": "pendant.solitaire", "subtypes": []})
     errs = D.validate(D.from_dict(bad))

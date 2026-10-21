@@ -858,10 +858,11 @@ def step_repair_parts(mesh, floor):
     return out, rep
 
 
-def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, mask=None):
     """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM."""
     E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
-    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id)
+    (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
+                                          photo_mask=mask)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
     rep.update(gems_added=len(gems), solid=solid_ok(out))
@@ -943,7 +944,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     founder #35); else understand_provider, else the Anthropic reader. extra_photos: the customer's 2nd and 3rd
     photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
-    (surface_pave, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
+    (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
     parts = repair the Tripo mesh part by part."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
@@ -1024,7 +1025,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                          required=False, module_name='seats') or mesh)
         if [r for r in regions if r != 'shank']:
-            rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
+            rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id, mask,
                                 required=False, module_name='escalate')
             if rebuilt is not None:
                 mesh, more = rebuilt
