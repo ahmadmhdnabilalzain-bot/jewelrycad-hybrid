@@ -244,6 +244,10 @@ def measure_piece(mesh, spec: dict, stl_path: Path | None = None, castability: b
             out['castability'] = {'verdict': rep.get('verdict'),
                                   'checks': {k: v.get('verdict') for k, v in (rep.get('checks') or {}).items()},
                                   'reason': rep.get('reason')}
+            # the union volume of the closed solid: a designer file of several shells (stones, parts) still weighs
+            cv = ((rep.get('checks') or {}).get('weight') or {}).get('volume_mm3')
+            if cv:
+                out['volume_mm3'], out['grams_18k'] = cv, grams_18k(mesh, cv)
         except Exception as e:
             out['castability'] = {'verdict': 'fail', 'error': f'{type(e).__name__}: {e}'[:300]}
     out['house'] = F.house_level(out['finish'], castability=(out.get('castability') or {}).get('verdict'))
