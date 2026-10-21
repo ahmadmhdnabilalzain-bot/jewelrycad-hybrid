@@ -1346,10 +1346,34 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
             e -= CAT_PROTECT_STEP
             out = develop(lin, e, view)
             out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
+        out = catalogue_levels(out)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
     return e
+
+
+# Levels (#194, run 2: the braided ee_bangle's range p98-p2 0.62-0.72 against the catalogue's >= 0.75 at a mean of
+# 0.56 and nothing clipped: a fine texture is all mid-tones). A retoucher's contrast: when the piece's range is under
+# CAT_LEVELS_RANGE, its luma is stretched about its own mean to that range (at most CAT_LEVELS_MAX x), every channel
+# scaled by the pixel's luma change so the hue stays.
+CAT_LEVELS_RANGE, CAT_LEVELS_MAX = 0.78, 1.25
+
+
+def catalogue_levels(rgba: np.ndarray) -> np.ndarray:
+    obj = rgba[..., 3] > 0.5
+    if obj.sum() < 100:
+        return rgba
+    y = rgba[..., :3] @ LUMA
+    lo, hi = np.percentile(y[obj], [2, 98])
+    if hi - lo >= CAT_LEVELS_RANGE:
+        return rgba
+    k = min(CAT_LEVELS_RANGE / max(hi - lo, 1e-6), CAT_LEVELS_MAX)
+    mu = float(y[obj].mean())
+    y2 = np.clip(mu + k * (y - mu), 0, 1)
+    out = rgba.copy()
+    out[..., :3] = np.clip(rgba[..., :3] * (y2 / np.maximum(y, 1e-6))[..., None], 0, 1)
+    return out
 
 
 SHADOW_OPACITY = 0.2  # the designers' ring shadows darken the white by ~0.1 at most; the catcher's are full strength
