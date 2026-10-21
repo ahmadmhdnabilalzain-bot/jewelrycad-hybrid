@@ -860,14 +860,17 @@ def find_blender() -> list[str] | None:
 
 METER_TARGET = 0.765  # mean display luminance of the piece: the median of the designers' studio renders
 METER_RANGE = 2.0  # stops either side of the metal's base exposure
-# Highlight priority (#261): a piece metered to METER_TARGET can still blow more of its pixels than the judge's
-# clip_high ceiling (0.0427): the hollowed cuff CB22 clipped 6.8 % at luma 0.765, and the retry ladder's fixed
-# -0.5 stop then landed at luma 0.707, under the 0.7067 floor. The meter gives up mean luminance, never below
-# the floor plus a margin, until the blown share is back under METER_CLIP (below the ceiling: sharpening adds a
-# little clipping after metering).
-METER_CLIP = 0.036  # share of piece pixels above CLIP_LUMA the meter allows
-CLIP_LUMA = 0.98  # judge.render_quality_metrics' "blown" threshold
-METER_FLOOR = J.RENDER_RANGES["object_luma"][0] + 0.012  # the lowest mean luminance highlight priority goes to
+# Highlight priority (#261). A piece metered to METER_TARGET can still blow more of its pixels than the judge's
+# clip_high ceiling (0.0427): the hollowed cuff CB22's hero clipped 6.4 % at luma 0.741, and the retry ladder's fixed
+# -0.5 stop then fell under the 0.7067 luma floor. Most of those "blown" pixels are the silhouette: the judge
+# composites the PNG on white and measures at 1024 px, so anti-aliased edge pixels blend into near-white, and an
+# open-backed piece has far more silhouette than a solid one. A straight-colour meter cannot see that (CB22 hero:
+# 3.6 % straight vs 6.4 % judged at the same exposure), so `highlight_priority` measures each candidate exposure
+# with the judge itself (`judged`) and steps the exposure down until the judged blown share is under METER_CLIP,
+# never to a judged mean luminance under METER_FLOOR. Views that do not clip are developed exactly as before.
+METER_CLIP = 0.040  # judged clip_high the develop step allows (ceiling 0.0427; sharpening adds a little after)
+METER_FLOOR = J.RENDER_RANGES["object_luma"][0] + 0.005  # the lowest judged mean luminance it goes to
+METER_STEP = 0.05  # stops per highlight-priority step
 
 
 def khronos_pbr_neutral(rgb: np.ndarray) -> np.ndarray:
@@ -903,44 +906,48 @@ def develop(linear: np.ndarray, exposure: float = 0.0) -> np.ndarray:
     return np.concatenate([srgb_encode(khronos_pbr_neutral(col)), np.clip(a, 0, 1)], -1)
 
 
-def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, span: float = METER_RANGE,
-          clip: float | None = METER_CLIP, floor: float = METER_FLOOR) -> float:
+def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, span: float = METER_RANGE) -> float:
     """Exposure (stops) at which the piece's mean display luminance is `target`, within base ± span.
-    The same thing a camera's spot meter does on the piece; the background is transparent and ignored.
-    Highlight priority: if more than `clip` of the piece is blown there, the exposure comes down until it is
-    not, but never below the exposure that gives mean luminance `floor` (`clip` None: off)."""
+    The same thing a camera's spot meter does on the piece; the background is transparent and ignored."""
     sub = linear[:: max(1, linear.shape[0] // 512), :: max(1, linear.shape[1] // 512)]
     m = sub[..., 3] > 0.5
     if m.sum() < 20:
         return base
     px = sub[m]
 
-    def luma(e):
-        return develop(px[None], e)[0, :, :3] @ LUMA
-
     def lum(e):
-        return float(luma(e).mean())
-
-    def blown(e):
-        return float((luma(e) > CLIP_LUMA).mean())
-
-    def solve(f, lo, hi):  # the largest e in [lo, hi] with f(e) true, f true at lo and monotone
-        for _ in range(30):
-            mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if f(mid) else (lo, mid)
-        return lo
+        return float((develop(px[None], e)[0, :, :3] @ LUMA).mean())
 
     lo, hi = base - span, base + span
     if lum(lo) >= target:
-        e = lo
-    elif lum(hi) <= target:
-        e = hi
-    else:
-        e = solve(lambda x: lum(x) < target, lo, hi)
-    if clip is None or blown(e) <= clip or lum(e) <= floor:
-        return e
-    e_floor = lo if lum(lo) >= floor else solve(lambda x: lum(x) < floor, lo, e)
-    return e_floor if blown(e_floor) > clip else solve(lambda x: blown(x) <= clip, e_floor, e)
+        return lo
+    if lum(hi) <= target:
+        return hi
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if lum(mid) < target else (lo, mid)
+    return (lo + hi) / 2
+
+
+def judged(linear: np.ndarray, e: float) -> tuple[float, float]:
+    """(clip_high, object_luma) of the view developed at `e`, measured as the judge measures the published PNG."""
+    from PIL import Image
+    d = develop(linear, e)
+    m = J.render_quality_metrics(Image.fromarray(np.clip(d * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA"))
+    return m.get("clip_high", 0.0), m.get("object_luma", 1.0)
+
+
+def highlight_priority(linear: np.ndarray, e: float, lo: float, clip: float = METER_CLIP,
+                       floor: float = METER_FLOOR) -> float:
+    """`e` lowered in METER_STEP stops while the judged blown share is over `clip`, never to a judged mean luminance
+    under `floor` nor below `lo`; `e` itself when the view does not clip."""
+    c, _ = judged(linear, e)
+    while c > clip and e - METER_STEP >= lo:
+        c2, l2 = judged(linear, e - METER_STEP)
+        if l2 < floor:
+            break
+        e, c = e - METER_STEP, c2
+    return e
 
 
 # Colour depth of coloured gold (#162, exit round 5). Every glossy bounce multiplies by the alloy's F0, so deep
@@ -1113,7 +1120,7 @@ def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, 
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
-    e = (meter(lin, base, target) if metering else base) + offset
+    e = (highlight_priority(lin, meter(lin, base, target), base - METER_RANGE) if metering else base) + offset
     out = keep_hue(develop(lin, e), hue, hue_mask)
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
