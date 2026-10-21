@@ -1,1 +1,1 @@
-{"pieces": ["CB09"], "weights": [], "note": "issue #223: CB09 with each leaf's seat pits counted along its own facing (leaf_facing); the 18k weight versions are in CB09_weights.json from run 39585914189 (same geometry code); bump this file to re-run"}
+{"pieces": ["CB09"], "weights": [], "note": "issue #223: CB09 with every surface sample seeded (reproducible runs) and leaf pits along each leaf's facing; the 18k weight versions are in CB09_weights.json from run 39585914189; bump this file to re-run"}

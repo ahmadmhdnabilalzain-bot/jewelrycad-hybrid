@@ -98,7 +98,7 @@ def canonical(mesh):
 def overhang(ring, env, band_half, grow=0.5, below=2.5, n=400_000):
     """Leftover AI head (spurs, skirt corners): surface samples more than `grow` mm outside the new cap,
     above y0 − `below`, outside the shank bands (|z| > band half-width). 0 means the head is all rebuilt."""
-    v = np.asarray(ring.sample(n))
+    v = np.asarray(ring.sample(n, seed=0))
     ell = (v[:, 0] / (env.a + grow)) ** 2 + ((v[:, 1] - env.y0) / (env.h + grow)) ** 2 + (v[:, 2] / (env.c + grow)) ** 2
     hit = (v[:, 1] > env.y0 - below) & (ell > 1.0) & (np.abs(v[:, 2] - env.z0) > band_half)
     return {'samples': int(hit.sum()), 'area_mm2': round(float(hit.mean() * ring.area), 2)}
@@ -177,7 +177,7 @@ def head_lotus(ai, frame, rd):
     cylinder cut from the AI, so the leaves and the shank stay. The sweep turns the flower (phase, scored
     by the photo silhouette); the pavé per blade and the centre are added to the chosen build only."""
     r_out = frame['band_outer_mm']
-    pts = np.asarray(ai.sample(400_000, return_index=False))
+    pts = np.asarray(ai.sample(400_000, return_index=False, seed=0))
     fit = P.fit_flower(pts, r_out)
     T = P.flower_frame(fit)
     R = fit['R']
@@ -262,7 +262,7 @@ def pave_leaves(body, T, rc, r_out, rd):
     leaf hangs beside the band along the finger and was left out by the cylinder (run 39561964016)."""
     o, R3 = T[:3, 3], T[:3, :3]
     tm = seats.manifold_to_trimesh(body)
-    q = np.asarray(tm.sample(200_000))
+    q = np.asarray(tm.sample(200_000, seed=0))
     low = (q[:, 1] < -3) & (np.hypot(q[:, 0], q[:, 1]) < r_out + 0.3)
     zlo, zhi = np.percentile(q[low, 2], [0.5, 99.5])
 
