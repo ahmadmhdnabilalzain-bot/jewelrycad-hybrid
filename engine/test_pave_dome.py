@@ -113,9 +113,14 @@ def test_pave_seats_open_into_the_cavity():
     nn = dd.min(1)
     assert abs(np.median(nn) - (d + 0.05)) < 0.03, np.median(nn)
     # each seat's through-hole opens into air below the skin: a point skin + 0.1 under the seat is not metal
-    tm = L.to_trimesh(out)
+    # (inside = an odd number of crossings on a ray out of the piece: manifold3d's ray_cast, as trimesh.contains on the
+    # 1.1 M-face dome of the CAD tessellation standard (issue #280) needs ~14 GB)
     below = np.array([f[:3, 3] - f[:3, 2] * (rep["skin"] + 0.15) for _, f in stones])
-    assert not tm.contains(below).any()
+    inside = [len(out.ray_cast(q, q + 40 * f[:3, 2])) % 2 == 1 for q, (_, f) in zip(below, stones)]
+    assert not any(inside), sum(inside)
+    # the parity test itself: a point in the metal under a seat's rim (half a pitch aside, mid-skin) reads inside
+    assert any(len(out.ray_cast(c, c + 40 * fr[:3, 2])) % 2 == 1
+               for c, fr in ((fr[:3, 3] - fr[:3, 2] * 0.3 + fr[:3, 0] * (d + 0.05) / 2, fr) for _, fr in stones))
     # and the girdle sits flush: the seat plane is under the crown surface by the girdle height
     assert all(np.isfinite(f).all() for _, f in stones)
 
