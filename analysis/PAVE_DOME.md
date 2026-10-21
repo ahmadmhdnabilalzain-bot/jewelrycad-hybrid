@@ -47,3 +47,34 @@ rebuilt ring separately (builder-d Claude session, rubric v3), from a judge shee
   - The judge sheet shows bead pins only, because the stones are set at render time.
 
 Before the lean, the same ring scored details 2 (weighted 2.9, PARTIAL): the polished end arches were missing.
+
+## Karat pavé rules (`engine_defaults.yaml` minimums_mm.pave_bead, `karat.pave_rules`)
+| Rule | 18k / 14k | 21k | 22k |
+|---|---|---|---|
+| Bead Ø floor (`bead_d_for`, karat-scaled like recommend) | 0.43 | 0.50 | 0.55 |
+| Smallest melee (`melee_floor`) | 0.8 (a1) | 0.8 | 1.0: no micro-pavé |
+| Beads per stone | 3 | 3 | 4 |
+| Measured at US 7: stones, beads per stone | 202, 3–4 | 190, 3–4 | 94, 4–7 |
+
+- **Edge beads:** a bead that falls in a slit or past a leaned tile edge is pulled back onto the rim (the rim is wider than the bead's radius) instead of being dropped. Before this, 18 edge stones held only 2 beads.
+- **Top-up:** a stone that is still short gets beads at the lattice's free triangle centres (pitch/√3). In 22k this keeps 94 stones instead of 30.
+- **A stone the beads cannot hold is not set.**
+
+## Re-run on the merged head (builder-d, 41d9bb3; `JOB_RENDER_PRESET=preview`, Blender 5.1 here)
+**Outcome: `pass`, delivered at attempt 04 (`region_pave_dome`), nothing failing.**
+
+| Check | Result |
+|---|---|
+| design_match | MATCH 3.00 (93 pits vs 200 read: pavé-seat partial, not a veto) |
+| castability | WARN (thickness PASS; flow: 2 masses need a feeder) |
+| weight | 7.29 g |
+| ring_id | 17.317 for 17.320 |
+| watertight | 470 mm³, 1 body |
+| render_quality | 8/8 catalogue |
+
+**Fresh look at the renders vs the photo:**
+- **Reads:** the piece type, the segmented tiles and slits, the S-wave and the polished leaning arches.
+- **Still short of a house finish:**
+  - The bead pins stand tall and spiky over the 0.8 melee (`seats.RULES["bead_height"]` 0.75 is a ~1.2-stone value).
+  - The pavé fields read sparser than the photo's dense glitter.
+- Tracked as a follow-up.
