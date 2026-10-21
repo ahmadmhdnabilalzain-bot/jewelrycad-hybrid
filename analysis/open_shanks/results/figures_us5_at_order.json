@@ -1,0 +1,35 @@
+[
+ {
+  "piece": "CB01",
+  "us": 5,
+  "target": 15.694,
+  "scale_id": 15.6932,
+  "err": -0.0008,
+  "bodies": 1,
+  "manifold": true,
+  "cast": "warn",
+  "fail_reasons": {}
+ },
+ {
+  "piece": "CB03",
+  "us": 5,
+  "target": 15.694,
+  "scale_id": 15.6947,
+  "err": 0.0007,
+  "bodies": 1,
+  "manifold": true,
+  "cast": "warn",
+  "fail_reasons": {}
+ },
+ {
+  "piece": "CB09",
+  "us": 5,
+  "target": 15.694,
+  "scale_id": 15.694,
+  "err": -0.0,
+  "bodies": 1,
+  "manifold": true,
+  "cast": "warn",
+  "fail_reasons": {}
+ }
+]

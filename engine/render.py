@@ -37,6 +37,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
+import render_judge as RJ  # noqa: E402
 from export import CUTS, Stone, _frame, _outline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,9 +54,26 @@ SCENE_SCRIPT = ROOT / "render" / "scene.py"
 # (18k yellow 75 Au/12.5 Ag/12.5 Cu, 18k rose 75 Au/22 Cu/3 Ag) and white gold is rhodium plated, as sold.
 # Roughness 0.05–0.08 is a mirror polish with the slight bloom of a buffed surface.
 METALS = {
-    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.94, 0.81, 0.57), "tint": (1.0, 0.88, 0.62),
-                    "roughness": 0.07, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
-                    "world": {"white": 0.55}},
+    # yellow gold (#162, render_judge exit rounds 1-2): the old cream (0.94, 0.81, 0.57) read khaki/beige on smooth
+    # polished forms, where one bounce shows the base colour as it is. The 18k alloy's own F0 mix (0.99, 0.78, 0.44,
+    # alloy_f0 below) fixed those, but deep texture compounds its low green/red over several bounces and the mermaid
+    # turned peach-pink. Between the two: the alloy's saturation (blue/red 0.46) with green/red 0.835
+    # roughness 0.04 (was 0.07): crisper highlight edges, so smooth sculpture keeps the calibrated sharpness (panther
+    # hero 0.123 -> 0.130 on white; floor 0.1287, exit round 3). At 0.03 the textured dragon's inner shank mirrors
+    # its own contact shadow on the table as crushed black (clip_low 0.006-0.011 > 0.0058, round 4)
+    # colour depth (exit round 5): a warm, darker studio (world tint, white 0.2, power 0.22) did not fix the smooth
+    # panther flank and pushed the pendant under the luma floor and the earring to cream (2/5). The measured cause:
+    # a smooth surface shows ONE bounce of `color`, display saturation ~0.28 (olive/khaki, cream), while textured
+    # pieces compound bounces to ~0.55 (catalogue). Development now adds the missing bounces (`deepen_sat`,
+    # see `deepen`); the studio is back at the round-4 setting (4/5)
+    # sharpen up to 0.6 (exit round 7): the smooth panther's top view missed the on-white sharpness floor on the
+    # published PNG (0.125 < 0.1287); output sharpening, metered per view, lifts the soft views (see `sharpen_meter`)
+    # keep_hue (exit rounds 7-9): the smooth panther flank's mid-tones still read olive/khaki at the right saturation,
+    # because they sit at hue 45.5 deg, greener than the alloy F0's own 41.5; development pulls them to 42 (`keep_hue`)
+    "gold_yellow": {"label": "yellow gold (14k–18k)", "color": (0.97, 0.81, 0.45), "tint": (1.0, 0.85, 0.49),
+                    "roughness": 0.04, "exposure": -0.6, "light_size": 0.4, "light_power": 0.4,
+                    "world": {"white": 0.4}, "deepen_sat": 0.48, "sharpen": 0.6,
+                    "keep_hue": 42.0},
     "gold_rose": {"label": "18k rose gold", "color": (0.95, 0.62, 0.53), "tint": (1.0, 0.80, 0.70),
                   "roughness": 0.07, "exposure": 0.0},
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
@@ -581,13 +599,24 @@ LIGHT_RIG = [
     {"name": "top", "pos": (0.0, 1.0, -0.25), "size": (1.0, 1.0), "power": 0.8},
     {"name": "front_fill", "pos": (0.0, 0.15, 1.0), "size": (1.4, 0.9), "power": 0.6},
     # black cards (flags): seen only in reflections and through the gems, never by the camera or in shadows.
-    # They draw the crisp dark lines that make polished metal and diamonds read as polished.
-    {"name": "card_left", "pos": (-0.45, 0.05, 0.85), "size": (0.10, 1.4), "card": True},
-    {"name": "card_right", "pos": (0.40, 0.10, 0.90), "size": (0.06, 1.4), "card": True},
-    {"name": "card_low", "pos": (0.0, -0.45, 0.80), "size": (1.6, 0.08), "card": True},
+    # They draw the dark bands that make polished metal and diamonds read as polished. Wide and soft-edged
+    # (`soft`: fade over that fraction of the half-size, per axis): a hard card edge mirrored by a tessellated
+    # band showed the facets as a jagged dark mark (#162).
+    # The side flags keep a near-hard edge: fully soft ones lowered the strongest gradients on smooth sculpture
+    # under the judge's sharpness floor (panther hero 0.121 < 0.1287, exit round 3)
+    {"name": "card_left", "pos": (-0.45, 0.05, 0.85), "size": (0.25, 1.4), "card": True, "soft": (0.15, 0.1)},
+    {"name": "card_right", "pos": (0.40, 0.10, 0.90), "size": (0.15, 1.4), "card": True, "soft": (0.15, 0.1)},
+    # the low card is a mid grey: large flat faces turned slightly down towards the camera mirror it whole, and at
+    # the dark level they rendered as black slabs (the pendant's bit end-faces, #162)
+    {"name": "card_low", "pos": (0.0, -0.45, 0.80), "size": (1.6, 0.2), "card": True, "soft": (0.2, 0.6),
+     "level": 0.15},
+    # bright card around the camera: a flat face turned to the camera mirrors the space behind it, which was the
+    # dark side of the studio (the pendant's bit end-faces rendered near-black, #162)
+    {"name": "card_camera", "pos": (0.0, 0.0, 1.15), "size": (0.7, 0.7), "card": True, "soft": (0.6, 0.6),
+     "level": 0.9},
 ]
 WORLD = {"strength": 1.0, "white": 0.3}
-CARD_LEVEL = 0.04  # card radiance: dark grey, not black, so a large flat face mirroring a card is not crushed
+CARD_LEVEL = 0.02  # dark card radiance: dark grey, not black, so a large flat face mirroring a card is not crushed
 WORLD_REF_VIEW = (0.0, 22.0)  # the HDRI is seen from every camera as from this view: the lighting turns with it
 
 
@@ -615,7 +644,8 @@ def rig_for(cam: Camera, rig=None, power_scale: float | None = None, size_scale:
         d = float(np.linalg.norm(p - cam.target))
         if L.get("card"):
             out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(), "card": True,
-                        "size": [s * cam.distance for s in L["size"]], "power": 0.0, "level": CARD_LEVEL})
+                        "size": [s * cam.distance for s in L["size"]], "power": 0.0,
+                        "level": L.get("level", CARD_LEVEL), "soft": list(L.get("soft", (0.0, 0.0)))})
             continue
         out.append({"name": L["name"], "location": p.tolist(), "rotation": rot.tolist(),
                     "size": [s * size_scale * cam.distance for s in L["size"]],
@@ -741,6 +771,62 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     }
 
 
+def silhouette_mask(V: np.ndarray, F: np.ndarray, cam: dict, size: int) -> np.ndarray:
+    """Boolean silhouette (size x size, rows top to bottom) of a posed mesh seen by a scene.json camera: every
+    triangle projected with the camera's lens and shift and filled. Not occlusion-aware, which is what the gem
+    containment check needs (a gem behind a prong is still inside the piece)."""
+    from PIL import Image, ImageDraw
+    uv = project(np.asarray(V, float), np.asarray(cam["location"]), np.asarray(cam["rotation"]), cam["lens_mm"],
+                 cam["sensor_mm"])
+    sx, sy = cam["shift"]
+    xy = np.c_[(uv[:, 0] - sx + 0.5) * size, (0.5 - (uv[:, 1] - sy)) * size]
+    im = Image.new("1", (size, size), 0)
+    dr = ImageDraw.Draw(im)
+    for tri in xy[np.asarray(F)]:
+        dr.polygon([tuple(p) for p in tri], fill=1)
+    return np.array(im, bool)
+
+
+def object_masks(cfg: dict, cam: dict, size: int) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """(gem mask, metal mask) for one view, from the meshes build_scene wrote; (None, None) without gems."""
+    gems = [o for o in cfg["objects"] if o["material"]["type"] == "gem"]
+    if not gems:
+        return None, None
+    metal = [o for o in cfg["objects"] if o["material"]["type"] == "metal"]
+
+    def union(objs):
+        m = np.zeros((size, size), bool)
+        for o in objs:
+            d = np.load(o["mesh"])
+            m |= silhouette_mask(d["V"], d["F"], cam, size)
+        return m
+    return union(gems), union(metal)
+
+
+def vision_provider(spec=None):
+    """The render judge's vision provider: an RenderVisionProvider, a recorded-judgments JSON path, "anthropic"
+    (launch, ledger #35), or None/"" (development default: $JOB_RENDER_VISION, else no vision)."""
+    spec = os.environ.get("JOB_RENDER_VISION", "") if spec is None else spec
+    if not spec:
+        return None
+    if not isinstance(spec, str):
+        return spec
+    if spec == "anthropic":
+        return RJ.AnthropicRenderProvider()
+    return RJ.RecordedRenderProvider(spec)
+
+
+def view_verdict(metric_verdict: str, judged: RJ.RenderVerdict, has_vision: bool) -> str:
+    """The gate's per-view verdict. A render_judge REJECT (failed pre-check, or vision) is never offered. With
+    vision, only a render_judge CATALOGUE is catalogue; without it (development) the calibrated metrics decide,
+    as before #162."""
+    if judged.verdict == RJ.REJECT:
+        return "reject"
+    if has_vision:
+        return "catalogue" if judged.verdict == RJ.CATALOGUE else "reject"
+    return metric_verdict
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Running Blender
 # ---------------------------------------------------------------------------------------------------------
@@ -832,11 +918,179 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
     return (lo + hi) / 2
 
 
-def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0) -> float:
+# Colour depth of coloured gold (#162, exit round 5). Every glossy bounce multiplies by the alloy's F0, so deep
+# texture (beads, scales) compounds to a rich gold (display saturation 0.54-0.59 on the catalogue mermaid, dragon
+# and pendant), while a large smooth surface shows a single bounce of the white studio: saturation ~0.28, judged
+# olive/khaki or cream (panther flank, earring bars). `deepen` adds the missing bounces in development, as a
+# filter (F0 / max F0) ** t on the metal pixels, with t metered per view (like the exposure) so the median
+# mid-tone saturation reaches the metal's `deepen_sat`. Pieces already that deep get t = 0 and are unchanged;
+# stones keep their own colour (metal mask); neutral metals have no `deepen_sat`. Specular highlights are kept: the
+# filter fades out between display luma DEEPEN_KNEE / 2 and DEEPEN_KNEE (at the view's undeepened exposure), as the
+# white lights' cores stay near-white on real gold. Deepening them too cost the smooth panther 0.006-0.010 of
+# highlight-edge sharpness and dropped its hero under the calibrated floor (exit round 6: 0.120 < 0.1287).
+DEEPEN_MAX = 3.0  # at most three extra bounces
+DEEPEN_KNEE = 0.8
+MIDTONES = (0.5, 0.9)  # display value (max channel) of the pixels whose saturation is metered
+
+
+def midtone_saturation(display_rgb: np.ndarray) -> float:
+    """Median HSV saturation of the mid-tone pixels (N x 3 display RGB); 1.0 when there are none."""
+    v = display_rgb.max(-1)
+    mid = (v > MIDTONES[0]) & (v < MIDTONES[1])
+    if mid.sum() < 20:
+        return 1.0
+    return float(np.median(1 - display_rgb[mid].min(-1) / v[mid]))
+
+
+def deepen(linear: np.ndarray, color, t: float, mask: np.ndarray | None = None,
+           exposure: float | None = None) -> np.ndarray:
+    """`t` extra bounces of the metal `color` on premultiplied linear RGBA (only where `mask`, if given). With
+    `exposure` (the view's undeepened metered exposure) highlights brighter than DEEPEN_KNEE are left as they are."""
+    if t <= 0:
+        return linear
+    out = linear.astype(np.float64, copy=True)
+    tt = np.full(out.shape[:-1], float(t))
+    if exposure is not None:
+        y = (out[..., :3] / np.maximum(out[..., 3:4], 1e-6)) @ LUMA * 2.0 ** exposure
+        tt *= np.clip((DEEPEN_KNEE - y) / (0.5 * DEEPEN_KNEE), 0.0, 1.0)
+    if mask is not None:
+        tt = np.where(mask, tt, 0.0)
+    out[..., :3] *= (np.asarray(color, np.float64) / max(color)) ** tt[..., None]
+    return out
+
+
+def deepen_meter(linear: np.ndarray, color, target: float, base: float = 0.0, mask: np.ndarray | None = None,
+                 meter_target: float = METER_TARGET, exposure: float | None = None) -> float:
+    """Extra bounces t in [0, DEEPEN_MAX] at which the metered view's mid-tone metal saturation reaches `target`."""
+    step = max(1, linear.shape[0] // 512)
+    sub = linear[::step, ::step]
+    m = sub[..., 3] > 0.5
+    if mask is not None:
+        m &= mask[::step, ::step]
+    if m.sum() < 20:
+        return 0.0
+
+    def sat(t):
+        d = deepen(sub, color, t, exposure=exposure)
+        return midtone_saturation(develop(d[m][None], meter(d, base, meter_target))[0, :, :3])
+
+    if sat(0.0) >= target:
+        return 0.0
+    if sat(DEEPEN_MAX) <= target:
+        return DEEPEN_MAX
+    lo, hi = 0.0, DEEPEN_MAX
+    for _ in range(12):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if sat(mid) < target else (lo, mid)
+    return round((lo + hi) / 2, 3)
+
+
+# Output sharpening (#162, exit round 7). A large smooth surface (the panther's flank) mirrors soft studio cards,
+# so its highlight edges are gradients and the view misses the calibrated on-white sharpness floor (0.1287) by
+# 0.004-0.012 on the published PNG, contact shadow included. A luminance unsharp mask in development, the way a
+# product photographer sharpens for output: the same offset on R, G and B (hue kept), only inside the opaque
+# piece (the soft silhouette and the background are untouched). At 0.5-0.6 no halo shows at 100 %; at 1.0 the dark
+# reflections start to get outlined.
+SHARPEN_SIGMA = 1.5 / 2048  # Gaussian sigma as a fraction of the frame width
+SHARPEN_CLAMP = (0.03, 0.97)  # display luma the offset never pushes a pixel past (judge clip_low < 0.02, clip_high > 0.98)
+# Metered per view, like the exposure: only a view softer than SHARPEN_TARGET (the judge's sharpness on white, before
+# the contact shadow, which costs ~0.01) is sharpened, and only as much as it needs, up to the metal's `sharpen`.
+# Applied to every view at 0.6 (exit round 8) it crushed the textured dragon's dark reflections (clip_low 0.007 >
+# 0.0058 on 7/8 views) and pushed the pendant over the sharpness ceiling (0.32 > 0.2944); those views measure
+# 0.19-0.23 unsharpened and now get 0.
+SHARPEN_TARGET = 0.145
+
+
+def sharpen(rgba: np.ndarray, amount: float) -> np.ndarray:
+    """Unsharp mask on the luminance of straight-alpha display RGBA in [0, 1]; `amount` 0 returns it as is."""
+    if amount <= 0:
+        return rgba
+    from scipy import ndimage
+    a = rgba[..., 3]
+    y = rgba[..., :3] @ LUMA
+    sigma = SHARPEN_SIGMA * rgba.shape[1]
+    blur = ndimage.gaussian_filter(y * a, sigma) / np.maximum(ndimage.gaussian_filter(a, sigma), 1e-6)
+    # never into the clip zones: a dark reflection pushed under display luma 0.03 reads as crushed black (the
+    # dragon's inner shank: clip_low 0.007 > 0.0058 in exit round 8), a highlight over 0.97 as blown
+    d = np.clip(amount * (y - blur), np.minimum(0.0, SHARPEN_CLAMP[0] - y), np.maximum(0.0, SHARPEN_CLAMP[1] - y))
+    out = rgba.copy()
+    out[..., :3] = np.clip(rgba[..., :3] + (d * (a > 0.99))[..., None], 0, 1)
+    return out
+
+
+def sharpen_meter(rgba: np.ndarray, amount_max: float, target: float = SHARPEN_TARGET) -> float:
+    """`sharpen` amount in [0, amount_max] at which the view's sharpness on white reaches `target` (0 if it is
+    already there)."""
+    if amount_max <= 0:
+        return 0.0
+
+    def sharp(k):
+        x = sharpen(rgba, k)
+        return J.render_quality_metrics(x[..., :3] * x[..., 3:] + (1 - x[..., 3:]))["sharpness"]
+
+    if sharp(0.0) >= target:
+        return 0.0
+    if sharp(amount_max) <= target:
+        return amount_max
+    lo, hi = 0.0, amount_max
+    for _ in range(6):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if sharp(mid) < target else (lo, mid)
+    return round(hi, 3)
+
+
+# Hue of coloured gold (#162, exit rounds 7-9). After colour depth the smooth panther flank had the catalogue
+# saturation (0.48) but its mid-tones sat at hue 45.5 deg (HSV, H = 60 (G - B) / (R - B)), greener than the 18k F0's
+# own 41.5 deg: as a large surface mirrors the dimmer studio the tone mapper and the sRGB curve lift green over red,
+# and a big mid-value area at that hue reads olive/khaki/mustard (vision metal 3, rounds 7-9). `keep_hue` lowers G
+# on the metal's mid-tones and shadows only, towards the metal's `keep_hue` (42 deg for every yellow karat: the
+# karats' own F0 hues span only 41.7-43.3), fully below display value HUE_RAMP[0] and fading out at HUE_RAMP[1] so
+# highlight cores stay as rendered, with each pixel's luma kept: exposure and sharpness are unchanged (panther on
+# white 0.1451 -> 0.1452). Pixels already that warm are left alone, so it never pushes towards rose (round 2's
+# failure); at 40 deg the flank turns tan. Measured on the round-9 PNGs: panther hero mid-tones 45.5 -> 42.7 deg,
+# top 45.4 -> 43.1, mermaid 43.6 -> 42.0, dragon 44.7 -> 42.5, earring 45.7 -> 42.6, pendant 44.7 -> 42.5.
+HUE_RAMP = (0.75, 1.0)
+
+
+def alloy_hue(color) -> float:
+    """HSV hue (degrees) of an RGB colour with R >= G >= B, e.g. a gold F0."""
+    r, g, b = color
+    return 60.0 * (g - b) / max(r - b, 1e-6)
+
+
+def keep_hue(rgba: np.ndarray, hue: float | None, mask: np.ndarray | None = None) -> np.ndarray:
+    """Straight-alpha display RGBA: the warm mid-tones and shadows (R >= G >= B) greener than `hue` get G lowered
+    towards it (luma kept), only where `mask` if given. `hue` None returns it as is."""
+    if hue is None:
+        return rgba
+    out = rgba.copy()
+    c = out[..., :3]
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    v = c.max(-1)
+    ok = (out[..., 3] > 0) & (r >= g) & (g >= b) & (r - b > 0.05)
+    if mask is not None:
+        ok &= mask
+    w = np.clip((HUE_RAMP[1] - v) / (HUE_RAMP[1] - HUE_RAMP[0]), 0.0, 1.0) * ok
+    g2 = g + w * (np.minimum(g, b + hue / 60.0 * (r - b)) - g)
+    c2 = np.stack([r, g2, b], -1)
+    c2 *= ((c @ LUMA) / np.maximum(c2 @ LUMA, 1e-6))[..., None]
+    out[..., :3] = np.clip(c2, 0, 1)
+    return out
+
+
+def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
+                target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0,
+                hue: float | None = None, hue_mask: np.ndarray | None = None) -> float:
+    """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
+    `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`).
+    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening."""
     from PIL import Image
     lin = np.load(npy)
-    e = (meter(lin, base) if metering else base) + offset
-    out = develop(lin, e)
+    if depth is not None:
+        lin = deepen(lin, *depth)
+    e = (meter(lin, base, target) if metering else base) + offset
+    out = keep_hue(develop(lin, e), hue, hue_mask)
+    out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
     return e
@@ -919,9 +1173,10 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
-def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True) -> dict:
+def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
-    also written to out_dir/render_report.json."""
+    also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
+    from the posed meshes, the vision rubric when `vision` is a provider); see `view_verdict`."""
     out_dir = Path(out_dir)
     cmd = find_blender()
     if cmd is None:
@@ -935,15 +1190,34 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True)
         t1 = time.time()
         subprocess.run(cmd + [str(work / "scene.json")], check=True)
         timings = json.loads((work / "timings.json").read_text())
-        exposures, turn_e = {}, None
+        exposures, depths, turn = {}, {}, None
+        mt = METALS[cfg["metal"]]
+        target = mt.get("meter", METER_TARGET)
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
-            if c["name"].startswith("turn_"):  # one exposure for the whole turntable, metered on its first frame
-                if turn_e is None:
-                    turn_e = meter(np.load(c["linear_out"]), base)
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn_e + job.exposure, metering=False)
+            depth = None
+            if c["name"].startswith("turn_"):  # one exposure and depth for the whole turntable, from its first frame
+                if turn is None:
+                    lin = np.load(c["linear_out"])
+                    t = 0.0
+                    e0 = meter(lin, base, target)
+                    if mt.get("deepen_sat"):
+                        t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, None, target, e0)
+                    turn = (meter(deepen(lin, mt["color"], t, exposure=e0), base, target), t, e0)
+                depth = (mt["color"], turn[1], None, turn[2]) if turn[1] else None
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"))
             else:
-                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure)
+                mm = None
+                if mt.get("deepen_sat"):
+                    lin = np.load(c["linear_out"])
+                    mm = object_masks(cfg, c, lin.shape[0])[1]  # metal only: stones keep their colour
+                    e0 = meter(lin, base, target)
+                    t = deepen_meter(lin, mt["color"], mt["deepen_sat"], base, mm, target, e0)
+                    depth = (mt["color"], t, mm, e0) if t else None
+                    depths[c["name"]] = t
+                e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), hue_mask=mm)
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
@@ -955,13 +1229,25 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True)
                 continue
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
-                   "exposure": exposures[c["name"]]}
+                   "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge:
                 ranges, exempt = judge_ranges(cfg["metal"])
                 q = J.judge_render_quality(png, ranges)
                 strict = J.judge_render_quality(png)
-                row.update(verdict=q.verdict, failures=q.failures, metrics=q.metrics, exempt=exempt,
-                           verdict_strict=strict.verdict)
+                gm, mm = object_masks(cfg, c, cfg["render"]["size"] * c.get("percent", 100) // 100)
+                vj = None
+                if vision is not None:
+                    from PIL import Image
+                    vj = vision.judge_render(Image.open(png), METALS[cfg["metal"]]["label"], bool(job.stones),
+                                             key=f"{job.name}/{c['name']}")
+                rj = RJ.judge_render(png, vj, ranges=ranges, gem_mask=gm, metal_mask=mm)
+                row.update(verdict=view_verdict(q.verdict, rj, vj is not None), metric_verdict=q.verdict,
+                           failures=q.failures + [f for f in rj.reasons if f not in q.failures],
+                           metrics=q.metrics, exempt=exempt, verdict_strict=strict.verdict,
+                           render_judge={"verdict": rj.verdict, "reasons": rj.reasons,
+                                         "precheck": rj.signals["precheck"]["values"] | {
+                                             "failures": rj.signals["precheck"]["failures"]}})
+                row["render_judge"]["precheck"].pop("metrics", None)
             report["views"].append(row)
         frames = [Path(c["out"]) for c in cfg["cameras"] if c["name"].startswith("turn_")]
         if frames:
@@ -1012,21 +1298,23 @@ def job_renders(report: dict, out_dir) -> list[Path]:
 
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
-               kind: str | None = None) -> list[Path]:
+               kind: str | None = None, vision=None) -> list[Path]:
     """engine/job.py step 12: the cast mesh + its `export.Stone` gems → render_01.png … (hero first) in out_dir,
     plus render_report.json with every view's judge verdict and the design gate. `metal` is a job.py gold
     colour (yellow/rose/white), a render key or an export alloy key; `karat` picks the karat alloy. preset
-    defaults to $JOB_RENDER_PRESET or "final". `exposure` and `reframe` come from the retry ladder."""
+    defaults to $JOB_RENDER_PRESET or "final". `exposure` and `reframe` come from the retry ladder. `vision`: see
+    `vision_provider` (default $JOB_RENDER_VISION); a view the render judge REJECTs is never offered."""
     job = RenderJob(mesh, list(gems or []), metal_key(metal, karat), kind=kind,
                     preset=preset or os.environ.get("JOB_RENDER_PRESET", "final"), turntable=turntable,
                     name=name, exposure=float(exposure), reframe=bool(reframe))
-    rep = render(job, out_dir)
+    vision = vision_provider(vision)
+    rep = render(job, out_dir, vision=vision)
     kind = rep["kind"]
     gate = job_gate(rep["views"], kind)
     alts = list(ALT_VIEWS.get(kind, {}))
     if gate["verdict"] != "catalogue" and gate["hero"] is not None and alts:
         job.views, job.turntable = alts, 0  # re-shoot: the alternate angles, into the same folder, then judge the union
-        rep2 = render(job, out_dir)
+        rep2 = render(job, out_dir, vision=vision)
         rep["views"] += rep2["views"]
         rep["render_s"] = round(rep["render_s"] + rep2["render_s"], 1)
         rep["catalogue"] = sum(v["verdict"] == "catalogue" for v in rep["views"])

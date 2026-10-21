@@ -116,6 +116,10 @@ def judgments_for(design_id: str, kind: str) -> dict | None:
         j = json.loads((ROOT / 'analysis' / 'bench_complex' / 'judgments.json').read_text())
         j = j.get('judgments', j)
         return {design_id: j[design_id]} if design_id in j else None
+    if kind == 'gate':  # the gate-meshes designs (tools/gate_generate.py, #177)
+        j = json.loads((ROOT / 'analysis' / 'launch_gate' / 'judgments.json').read_text())
+        j = j.get('judgments', j)
+        return {design_id: j[design_id]} if design_id in j else None
     if kind == 'phase0b':
         key = json.loads((ROOT / 'analysis' / 'phase0b' / 'judge_key.json').read_text())
         j = json.loads((ROOT / 'analysis' / 'phase0b' / 'judgments.json').read_text())

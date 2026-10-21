@@ -1,0 +1,253 @@
+{
+ "note": "Vision-judge scores (engine/judge.py rubric v3) of the AFTER sheets of tools/inlays_hidden.py evaluate (workflow run 39484098885): the photo next to point-splat renders from photo_map's pose and the standard views, plus close-ups of every holder and cell. Verdicts by judge.rubric_verdict. BEFORE scores are bench-complex-v1's (analysis/bench_complex/judgments.json, rubric v2, judged on sheets whose photo-matched view came from the ±40° roll bank).",
+ "judgments": {
+  "CB01-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Bypass panther ring; both marquise eye bezels (one mirrored across the ring's plane) and the nose cabochon bezel sit where the photo has them; pavé still a texture.",
+   "failure_modes": [
+    "pavé as texture"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.25
+  },
+  "CB03-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Hedgehog dome and face right; the visible sapphire eye has its bezel, but the second eye and the nose bezels landed on glints/dark facets of the spikes.",
+   "failure_modes": [
+    "second eye and nose holders misplaced"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "partial",
+   "engine_verdict": "match",
+   "weighted": 3.5
+  },
+  "CB04-single": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Two lions stacked on a bypass shank the photo hides (AI prior kept: open shank); three of four emerald eye bezels placed, the fourth eye is hidden.",
+   "failure_modes": [
+    "collar plaques soft"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.0
+  },
+  "CB05-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Tiger head in profile with the cabochon collet on top, the eye bezel, and the black stripes recessed as champlevé cells; the diamond halo around the cabochon is not built and the cabochon cup is undersized (3.0 vs ≈ 5 mm).",
+   "failure_modes": [
+    "cabochon cup undersized",
+    "halo pavé not built"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.55
+  },
+  "CB05-multiview": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Same head and holders; the multiview body is bulkier than the photo's.",
+   "failure_modes": [
+    "body bulkier"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.3
+  },
+  "CB06-single": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Pavé skull wrapped by a snake with the coral skull on top; the shank the photo hides is the AI's thin loop (kept: no finger hole could be fitted without cutting the figure); pavé melted.",
+   "failure_modes": [
+    "pavé melted",
+    "shank not convention"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "partial",
+   "engine_verdict": "partial",
+   "weighted": 2.9
+  },
+  "CB08-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 3,
+   "signature": 4,
+   "reason": "Mermaid relief face unchanged; the invented scoop is replaced by a closed D-section signet shank under the face (inferred, ID from the face proportions).",
+   "failure_modes": [
+    "monogram soft",
+    "heavy: back not hollowed"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.75
+  },
+  "CB09-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "reason": "Lotus with both leaves (the lower-left one half under the flower) and the split two-finger shank; pavé as dots.",
+   "failure_modes": [
+    "pavé as dots"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.55
+  },
+  "CB09-multiview": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Both leaves plus an extra third leaf the photo does not show; flower layers coarser.",
+   "failure_modes": [
+    "extra leaf"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.0
+  },
+  "CB13-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 2,
+   "signature": 3,
+   "reason": "Signet body and emblem right; the black groove now runs as one continuous champlevé channel along the table edge (one 22 mm² cell, 0.6 wide, 0.5–0.78 deep), and nothing is cut on the shoulders. The lettering is still the AI's and illegible (the fine-detail pass, #76, is not part of this evaluation), so the legibility gate holds it at PARTIAL.",
+   "failure_modes": [
+    "lettering illegible (#76's pass not applied in this run)"
+   ],
+   "judge": "claude-session (builder-a, rubric v3, photo_map-pose sheets + close-ups; local run of tools/inlays_hidden.py evaluate)",
+   "verdict": "partial",
+   "engine_verdict": "partial",
+   "weighted": 3.6,
+   "previous": {
+    "details": 2,
+    "reason": "Signet body and emblem right; the black groove around the table is cut only in fragments and some cells landed in the shoulder shadows; lettering illegible.",
+    "failure_modes": [
+     "groove not continuous",
+     "cells in shoulder shadows",
+     "lettering illegible"
+    ]
+   }
+  },
+  "CB16-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Panther pendant with spiked collar, drops and clip bail; both pear eyes in shaped prong settings.",
+   "failure_modes": [
+    "onyx nose and spots not cut (not in the reading's stone list)"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "match",
+   "engine_verdict": "match",
+   "weighted": 3.25
+  },
+  "CB17-single": {
+   "piece_type": 4,
+   "silhouette": 1,
+   "motif": 2,
+   "stone_layout": 1,
+   "proportions": 1,
+   "details": 1,
+   "legibility": 4,
+   "signature": 2,
+   "reason": "Pair fused into one object: the pose fails (IoU 0.39); one eye holder; the dark parts of the red lacquer links were read as onyx, the black links missed.",
+   "failure_modes": [
+    "pair fused",
+    "lacquer misread"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "different",
+   "engine_verdict": "different",
+   "weighted": 1.3
+  },
+  "CB21-single": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 3,
+   "reason": "Open panther cuff; the visible pear eye has its bezel; the black nose was not found; the far eye is hidden (reading symmetry none).",
+   "failure_modes": [
+    "nose missing",
+    "pavé as texture"
+   ],
+   "judge": "claude-session (gap-inlays-hidden, rubric v3, photo_map-pose sheets + close-ups)",
+   "verdict": "partial",
+   "engine_verdict": "match",
+   "weighted": 3.35
+  }
+ }
+}
