@@ -107,6 +107,22 @@ with tempfile.TemporaryDirectory() as tmp:
     # 6. wrong size on a file within tolerance: a sizing candidate, no floor
     res3 = FR.run(dict(rep, job_id='a1b2c3d4-0003', category='size_wrong', part=None), d2, reports=reports)
     assert res3['candidate']['kind'] == 'sizing' and res3['verify']['ring_id']['status'] == 'pass', res3['candidate']
-    assert res3['caught'] == 'missed', res3['caught']
+    assert res3['caught'] == 'file_in_tolerance' and res3['expect'] == {'check': 'ring_id', 'level': 'pass',
+                                                                        'target_mm': res3['candidate']['target_mm']}, res3
     print('6 size wrong:', res3['candidate']['measured_mm'], 'vs', res3['candidate']['target_mm'])
+# 7. porosity: the starved mass at the spot (modulus mass / neck), a FAIL-from ratio, and the guard (proven file
+# 20 ships a 7.18 mass on its neck, so 3.0 is rejected and 8.0 passes)
+flow = {'verdict': 'warn', 'hot_spot_sprues_max_per_part': 3, 'isolated_masses': [
+    {'centre': [0, -10, 3], 'mass_thickness_mm': 6.0, 'modulus_mass_mm': 1.0, 'modulus_neck_mm': 0.3125,
+     'mass_volume_mm3': 166.0, 'porosity_risk': True, 'severe': True},
+    {'centre': [0, -19, 0], 'mass_thickness_mm': 4.0, 'modulus_mass_mm': 0.66, 'modulus_neck_mm': 0.33,
+     'mass_volume_mm3': 33.0, 'porosity_risk': True}]}
+m = FR.measure({'checks': {'flow': flow, 'thickness': {}}}, 'flow.starved_mass', near=[0, -19.5, 0.5])
+assert m['value'] == 2.0 and m['level'] == 'warn', m          # the reported spot, not the worst mass
+m = FR.measure({'checks': {'flow': flow, 'thickness': {}}}, 'flow.starved_mass')
+c = FR.candidate(m, 'porosity')
+assert m['value'] == 3.2 and c['kind'] == 'limit' and c['proposed'] == 3.04, (m, c)
+assert not FR.proven_guard('flow.starved_mass', c['proposed'], reports)['ok']
+assert FR.proven_guard('flow.starved_mass', 8.0, reports)['ok']
+print('7 porosity: ratio', m['value'], '→ candidate', c['proposed'], 'rejected by the guard; 8.0 passes')
 print('test_field_report: all ok')

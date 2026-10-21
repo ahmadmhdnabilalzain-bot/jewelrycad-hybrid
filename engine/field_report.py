@@ -50,11 +50,13 @@ LEVELS = {'pass': 0, 'warn': 1, 'fail': 2}
 
 # What the factory picks, in plain language → the checks that should have caught it and the feature measured.
 # feature: 'thickness.<class>' (castability thin patches of that class), 'thickness.thin' (the thinnest wire or
-# plate patch: where metal stops flowing first), 'flow.hot_feeders' (isolated thick masses that each need a
-# feeder: shrinkage porosity), 'print.min_feature', 'ring_id', or None (every castability check, no single floor).
+# plate patch: where metal stops flowing first), 'flow.starved_mass' (a thick mass fed only through a thinner
+# neck, as modulus mass / modulus neck: the neck freezes first and the mass shrinks without feed metal, which is
+# shrinkage porosity), 'flow.hot_feeders' (feeders one part needs), 'print.min_feature', 'ring_id', or None
+# (every castability check, no single floor).
 CATEGORIES = {
     'porosity': {'label': 'Porosity (holes or bubbles in the metal)', 'checks': ['flow', 'thickness'],
-                 'feature': 'flow.hot_feeders'},
+                 'feature': 'flow.starved_mass'},
     'incomplete_fill': {'label': 'Incomplete fill (the metal did not reach everywhere)',
                         'checks': ['thickness', 'flow', 'print'], 'feature': 'thickness.thin'},
     'broken_prong': {'label': 'Broken or bent prong', 'checks': ['thickness', 'clearance'],
@@ -67,6 +69,7 @@ CATEGORIES = {
     'print_failed': {'label': 'The resin print failed', 'checks': ['print'], 'feature': 'print.min_feature'},
     'other': {'label': 'Other', 'checks': ['thickness', 'flow', 'print', 'clearance'], 'feature': None},
 }
+PIECES = ('ring', 'bracelet', 'bangle', 'necklace', 'pendant', 'earrings')   # web/ENGINE_CONTRACT.md piece_type
 # the part the factory points at (optional) → castability's region class
 PART_CLASS = {'prong': 'prong', 'bead': 'prong', 'shank': 'shank', 'band': 'shank', 'filigree': 'wire',
               'openwork': 'wire', 'wall': 'plate', 'gallery': 'plate', 'head': None, 'stone': 'prong', 'other': None}
@@ -93,6 +96,8 @@ def validate(d: dict) -> dict:
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', str(d.get('job_id', ''))):
         raise ValueError(f"bad job_id {d.get('job_id')!r}")
     out = dict(d, category=cat, job_id=str(d['job_id']))
+    piece = str(d.get('piece') or '').strip().lower() or None
+    out['piece'] = piece if piece in PIECES else None
     part = str(d.get('part') or '').strip().lower() or None
     out['part'] = part if part in PART_CLASS else None
     if d.get('near_mm') is not None:   # a spot in the delivered file's own frame (mm), when the report gives one
@@ -144,6 +149,10 @@ def _located(locs, near):
     return [l for l, x in zip(locs, d) if x <= NEAR_MM]
 
 
+def _ratio(mass: dict) -> float:
+    return round(mass['modulus_mass_mm'] / max(mass['modulus_neck_mm'], 1e-6), 2)
+
+
 def measure(rep: dict, feature: str | None, part=None, near=None) -> dict | None:
     """The value of `feature` at the reported spot of a castability report: {class, value_mm|value, location,
     level, current floors}. The spot is the reported point (near), else the thinnest patch of the part's class,
@@ -152,6 +161,18 @@ def measure(rep: dict, feature: str | None, part=None, near=None) -> dict | None
     c = rep.get('checks') or {}
     if feature is None or feature == 'ring_id' or not c:
         return None
+    if feature == 'flow.starved_mass':
+        fl = c['flow']
+        ms = [dict(x, centre_mm=x['centre'], bbox_min=x['centre'], bbox_max=x['centre'])
+              for x in fl.get('isolated_masses', []) if x.get('porosity_risk')]
+        ms = _located(ms, near) or ms
+        if not ms:
+            return {'feature': feature, 'value': None, 'level': 'pass', 'location': None,
+                    'hot_feeders': fl.get('hot_spot_sprues_max_per_part')}
+        lo = max(ms, key=_ratio)
+        return {'feature': feature, 'value': _ratio(lo), 'level': 'fail' if fl['verdict'] == 'fail' else 'warn',
+                'mass_volume_mm3': lo['mass_volume_mm3'], 'severe': lo.get('severe'), 'starved_masses': len(ms),
+                'location': {k: lo[k] for k in ('centre', 'mass_thickness_mm', 'modulus_mass_mm', 'modulus_neck_mm')}}
     if feature == 'flow.hot_feeders':
         fl = c['flow']
         limit, _ = C.proven_max('flow.hot_feeders', C.MAX_FEEDERS)
@@ -201,11 +222,20 @@ def candidate(m: dict | None, category: str, ring: dict | None = None) -> dict:
         r = ring or {}
         return {'kind': 'sizing', 'check': 'ring_id', 'measured_mm': r.get('measured_mm'),
                 'target_mm': r.get('target_mm'), 'tolerance_mm': r.get('tolerance_mm'), 'proposed': None,
+                'status': r.get('status'),
                 'note': ('the delivered ID is within tolerance, so the file was right: look at the casting '
                          'shrinkage allowance and the factory\'s sizing (not a castability floor)')
                 if r.get('status') == 'pass' else 'the delivered ID is off: the ring_id gate let it through'}
     if m is None:
         return {'kind': 'none', 'note': 'no single feature for this category: see the per-check levels'}
+    if m['feature'] == 'flow.starved_mass':
+        if m['value'] is None:
+            return {'kind': 'none', 'feature': m['feature'],
+                    'note': 'castability found every thick mass fed: look at the sprue tree and the burnout'}
+        return {'kind': 'limit', 'feature': m['feature'], 'measured': m['value'], 'current': None,
+                'proposed': math.floor(m['value'] * 0.95 * 100) / 100,
+                'note': 'a starved mass whose modulus is this many times its neck\'s would FAIL (today: WARN with '
+                        'its own feeder point)'}
     if m['feature'] == 'flow.hot_feeders':
         v = m['value']
         if v > m['limit']:
@@ -247,6 +277,9 @@ def file_value(rep: dict, feature: str):
         return None
     if feature == 'flow.hot_feeders':
         return c['flow'].get('hot_spot_sprues_max_per_part')
+    if feature == 'flow.starved_mass':
+        v = [_ratio(x) for x in c['flow'].get('isolated_masses', []) if x.get('porosity_risk')]
+        return max(v) if v else None
     if feature == 'print.min_feature':
         v = [l['thickness_mm'] for l in c['print'].get('min_feature_locations', []) if l.get('kind') != 'tip']
         return min(v) if v else None
@@ -267,7 +300,9 @@ def proven_guard(feature: str, proposed, reports=None) -> dict:
     """How many proven designer files the proposed floor (thickness/print, mm) or limit (feeders) would FAIL.
     ok only with 0. Measured from the committed reports, so it runs offline in seconds."""
     reports = proven_reports() if reports is None else reports
-    worse = (lambda x: x > proposed) if feature == 'flow.hot_feeders' else (lambda x: x < proposed)
+    up = feature.startswith('flow.')   # larger is worse: feeders, starved-mass ratio
+    worse = (lambda x: x >= proposed) if feature == 'flow.starved_mass' else \
+        (lambda x: x > proposed) if up else (lambda x: x < proposed)
     fails, closest = [], None
     for name, r in reports.items():
         x = file_value(r, feature)
@@ -275,9 +310,9 @@ def proven_guard(feature: str, proposed, reports=None) -> dict:
             continue
         if worse(x):
             fails.append({'file': name, 'value': x})
-        if closest is None or (x > closest['value'] if feature == 'flow.hot_feeders' else x < closest['value']):
+        if closest is None or (x > closest['value'] if up else x < closest['value']):
             closest = {'file': name, 'value': x}
-    fails.sort(key=lambda f: f['value'], reverse=feature == 'flow.hot_feeders')
+    fails.sort(key=lambda f: f['value'], reverse=up)
     return {'feature': feature, 'proposed': proposed, 'files': len(reports), 'fail': len(fails), 'ok': not fails,
             'failing_files': fails[:10], 'most_extreme_proven': closest}
 
@@ -304,11 +339,13 @@ def run(report: dict, job_dir, *, out=None, suite=None, reports=None, kind=None)
         order.setdefault('target_id_mm', float(report['target_id_mm']))
     tm = trimesh.load(stl, force='mesh', process=True)
     if kind is None:
-        kind = 'ring' if order.get('target_id_mm') else None
+        kind = 'ring' if order.get('target_id_mm') or report.get('piece') == 'ring' else None
     rep, _ = C.analyse(np.asarray(tm.triangles, np.float64), kind=kind, scale=1.0)   # engine STLs are mm (#89)
     # verify on the same castability report (no second analysis)
-    vrep = dict(jr, order=order, status='delivered', steps=list(jr.get('steps') or []) + [
-        {'step': 'castability', 'report': rep}])
+    steps = list(jr.get('steps') or [])
+    if report.get('piece') and not any(x.get('step') == 'understand' for x in steps):   # the web's piece type
+        steps.append({'step': 'understand', 'report': {'spec': {'piece': {'category': report['piece']}}}})
+    vrep = dict(jr, order=order, status='delivered', steps=steps + [{'step': 'castability', 'report': rep}])
     vd = V.verify(job_dir, report=vrep, mesh=tm, checks=('castability', 'ring_id', 'watertight'), write=False)
     ver = {c.name: {'status': c.status, 'reason': c.reason, 'data': c.data} for c in vd.checks}
     m = measure(rep, cat['feature'], report.get('part'), report.get('near_mm'))
@@ -316,6 +353,8 @@ def run(report: dict, job_dir, *, out=None, suite=None, reports=None, kind=None)
     spot = (m or {}).get('level')
     caught = spot if spot in ('warn', 'fail') else max(levels.values(), key=LEVELS.get, default='pass')
     ring = dict((ver.get('ring_id') or {}).get('data') or {}, status=(ver.get('ring_id') or {}).get('status'))
+    if report['category'] == 'size_wrong':
+        caught = 'fail' if ring['status'] == 'fail' else 'file_in_tolerance'
     cand = candidate(m, report['category'], ring)
     if cand['kind'] == 'floor':
         cand['guard'] = proven_guard(cand['feature'], cand['proposed_fail_mm'], reports)
@@ -345,7 +384,9 @@ def expectation(res: dict) -> dict:
     candidate passes the proven guard (applying it makes the file fail), else at least WARN."""
     cand, m = res['candidate'], res['measured'] or {}
     if cand['kind'] == 'sizing':
-        return {'check': 'ring_id', 'level': 'fail' if cand.get('measured_mm') is not None else 'warn'}
+        # a file inside the gate stays inside it (the measurement is guarded); an off file must FAIL the gate
+        return {'check': 'ring_id', 'level': 'pass' if cand.get('status') == 'pass' else 'fail',
+                'target_mm': cand.get('target_mm')}
     if cand['kind'] == 'none':
         return {'check': res['report']['category'], 'level': 'warn', 'checks': list(res['checks_for_category'])}
     lvl = 'fail' if cand['kind'] == 'already_fails' or (cand.get('guard') or {}).get('ok') else 'warn'
@@ -357,12 +398,15 @@ def expectation(res: dict) -> dict:
 def met(rep: dict, expect: dict, ring_status=None) -> tuple[str, bool]:
     """(level reached, met?) of a castability report against a case's expectation."""
     chk = expect['check']
-    if chk == 'ring_id':
+    if chk == 'ring_id':   # the size gate: exactly the expected outcome, either way
         lvl = ring_status or 'pass'
+        return lvl, lvl == expect['level']
     elif chk in CATEGORIES:
         lvl = max((_check_level(rep, k) for k in expect.get('checks', [])), key=LEVELS.get, default='pass')
     elif chk == 'flow.hot_feeders':
         lvl = _check_level(rep, 'flow')
+    elif chk == 'flow.starved_mass':
+        lvl = (measure(rep, chk, None, expect.get('near_mm')) or {}).get('level') or 'pass'
     else:
         m = measure(rep, chk, None, expect.get('near_mm'))
         lvl = (m or {}).get('level') or 'pass'
@@ -426,6 +470,9 @@ def rerun_case(item: dict) -> dict:
 
 # ---------------------------------------------------------------- the issue comment
 
+CAUGHT_MD = {'missed': 'missed it', 'file_in_tolerance': 'delivered a file inside the size gate'}
+
+
 def comment_md(res: dict) -> str:
     r, cand, m = res['report'], res['candidate'], res['measured'] or {}
     lines = [f"**Field report: {res['category_label']}** on job `{r['job_id']}`"
@@ -433,7 +480,7 @@ def comment_md(res: dict) -> str:
              f"- Castability re-run on `{res['stl']}`: **{(res['castability']['verdict'] or '?').upper()}** "
              f"({', '.join(f'{k} {v}' for k, v in res['castability']['checks'].items())}).",
              f"- Checks for this category: {', '.join(f'{k} {v}' for k, v in res['checks_for_category'].items())}. "
-             f"The engine **{'missed it' if res['caught'] == 'missed' else 'flagged it as ' + res['caught'].upper()}**."]
+             f"The engine **{CAUGHT_MD.get(res['caught']) or 'flagged it as ' + res['caught'].upper()}**."]
     if m.get('value_mm') is not None or m.get('value') is not None:
         loc = m.get('location') or {}
         lines.append(f"- Measured {m['feature']}: {m.get('value_mm', m.get('value'))}"
@@ -450,8 +497,10 @@ def comment_md(res: dict) -> str:
                         'fails a proven file is a wrong floor (founder rule #23); the case stays at WARN.'))
     elif cand['kind'] == 'limit':
         g = cand['guard']
-        lines.append(f"- **Rule candidate:** {cand['feature']} limit {cand['current']} → **{cand['proposed']}**. "
-                     f"Proven-file guard: **{g['fail']} of {g['files']}** designer files would FAIL"
+        lines.append(f"- **Rule candidate:** {cand['feature']} "
+                     + (f"limit {cand['current']} → **{cand['proposed']}**. " if cand.get('current') is not None
+                        else f"(today WARN) FAILs from **{cand['proposed']}** (measured {cand['measured']}). ")
+                     + f"Proven-file guard: **{g['fail']} of {g['files']}** designer files would FAIL"
                      + ('.' if g['ok'] else f" (e.g. {g['failing_files'][0]['file']} {g['failing_files'][0]['value']}): "
                         '**rejected**; the case stays at WARN.'))
     elif cand['kind'] == 'already_fails':
@@ -460,7 +509,8 @@ def comment_md(res: dict) -> str:
     else:
         lines.append(f"- No floor candidate: {cand.get('note')}.")
     e = res['expect']
-    lines.append(f"- Regression case `{res.get('regression_item', case_id(r))}`: {e['check']} must reach "
+    lines.append(f"- Regression case `{res.get('regression_item', case_id(r))}`: {e['check']} "
+                 f"{'must stay' if e['level'] == 'pass' else 'must reach'} "
                  f"**{e['level'].upper()}** on this file (engine/regression.py runs it on every engine change).")
     lines.append('\nNo floor is changed by this run; a candidate is applied only in a PR that carries the guard.')
     return '\n'.join(lines) + '\n'
