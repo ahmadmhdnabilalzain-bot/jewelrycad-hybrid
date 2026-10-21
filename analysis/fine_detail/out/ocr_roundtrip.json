@@ -1,0 +1,334 @@
+{
+ "summary": {
+  "cases": 9,
+  "cases_read_exactly": 9,
+  "glyph_accuracy": 1.0,
+  "glyphs": 61,
+  "cap_error_mm_max": 0.111,
+  "cap_error_mm_mean": 0.043
+ },
+ "cases": [
+  {
+   "lines": [
+    "LOVE"
+   ],
+   "faint": [],
+   "cap_mm": 1.4,
+   "fitted_cap_mm": [
+    1.492
+   ],
+   "fit": {
+    "free_heights": [
+     1.492
+    ],
+    "free_scores": [
+     0.742
+    ],
+    "shared_height": null
+   },
+   "read": [
+    "LOVE"
+   ],
+   "ok": true,
+   "glyphs_right": 4,
+   "glyphs": 4,
+   "glyph_iou_min": 0.836,
+   "stroke_p5_mm": 0.275,
+   "seconds": 14.2
+  },
+  {
+   "lines": [
+    "AMOR"
+   ],
+   "faint": [],
+   "cap_mm": 1.1,
+   "fitted_cap_mm": [
+    1.079
+   ],
+   "fit": {
+    "free_heights": [
+     1.079
+    ],
+    "free_scores": [
+     0.629
+    ],
+    "shared_height": null
+   },
+   "read": [
+    "AMOR"
+   ],
+   "ok": true,
+   "glyphs_right": 4,
+   "glyphs": 4,
+   "glyph_iou_min": 0.798,
+   "stroke_p5_mm": 0.225,
+   "seconds": 15.0
+  },
+  {
+   "lines": [
+    "FOREVER"
+   ],
+   "faint": [],
+   "cap_mm": 1.1,
+   "fitted_cap_mm": [
+    1.132
+   ],
+   "fit": {
+    "free_heights": [
+     1.132
+    ],
+    "free_scores": [
+     0.685
+    ],
+    "shared_height": null
+   },
+   "read": [
+    "FOREVER"
+   ],
+   "ok": true,
+   "glyphs_right": 7,
+   "glyphs": 7,
+   "glyph_iou_min": 0.799,
+   "stroke_p5_mm": 0.225,
+   "seconds": 13.6
+  },
+  {
+   "lines": [
+    "QUEEN"
+   ],
+   "faint": [],
+   "cap_mm": 0.9,
+   "fitted_cap_mm": [
+    0.98
+   ],
+   "fit": {
+    "free_heights": [
+     0.98
+    ],
+    "free_scores": [
+     0.529
+    ],
+    "shared_height": null
+   },
+   "read": [
+    "QUEEN"
+   ],
+   "ok": true,
+   "glyphs_right": 5,
+   "glyphs": 5,
+   "glyph_iou_min": 0.812,
+   "stroke_p5_mm": 0.225,
+   "seconds": 13.8
+  },
+  {
+   "lines": [
+    "XYZ 0427"
+   ],
+   "faint": [],
+   "cap_mm": 1.0,
+   "fitted_cap_mm": [
+    1.056
+   ],
+   "fit": {
+    "free_heights": [
+     1.056
+    ],
+    "free_scores": [
+     0.676
+    ],
+    "shared_height": null
+   },
+   "read": [
+    "XYZ 0427"
+   ],
+   "ok": true,
+   "glyphs_right": 7,
+   "glyphs": 7,
+   "glyph_iou_min": 0.807,
+   "stroke_p5_mm": 0.225,
+   "seconds": 14.9
+  },
+  {
+   "lines": [
+    "J & M"
+   ],
+   "faint": [],
+   "cap_mm": 1.4,
+   "fitted_cap_mm": [
+    1.511
+   ],
+   "fit": {
+    "free_heights": [
+     1.511
+    ],
+    "free_scores": [
+     0.735
+    ],
+    "shared_height": null
+   },
+   "read": [
+    "J & M"
+   ],
+   "ok": true,
+   "glyphs_right": 3,
+   "glyphs": 3,
+   "glyph_iou_min": 0.845,
+   "stroke_p5_mm": 0.275,
+   "seconds": 15.1
+  },
+  {
+   "lines": [
+    "ALWAYS",
+    "1985"
+   ],
+   "faint": [],
+   "cap_mm": 1.1,
+   "fitted_cap_mm": [
+    1.12,
+    1.12
+   ],
+   "fit": {
+    "free_heights": [
+     1.12,
+     1.195
+    ],
+    "free_scores": [
+     0.592,
+     0.652
+    ],
+    "shared_height": 1.12,
+    "anchor": "ALWAYS",
+    "band": [
+     0.896,
+     1.12
+    ],
+    "heights": [
+     1.12,
+     1.12
+    ],
+    "support": [
+     3.553,
+     2.607
+    ],
+    "scores": [
+     0.592,
+     0.625
+    ]
+   },
+   "read": [
+    "ALWAYS",
+    "1985"
+   ],
+   "ok": true,
+   "glyphs_right": 10,
+   "glyphs": 10,
+   "glyph_iou_min": 0.757,
+   "stroke_p5_mm": 0.225,
+   "seconds": 17.7
+  },
+  {
+   "lines": [
+    "BEST",
+    "FRIENDS"
+   ],
+   "faint": [
+    "FRIENDS"
+   ],
+   "cap_mm": 1.1,
+   "fitted_cap_mm": [
+    1.086,
+    1.086
+   ],
+   "fit": {
+    "free_heights": [
+     1.147,
+     1.086
+    ],
+    "free_scores": [
+     0.603,
+     0.439
+    ],
+    "shared_height": 1.086,
+    "anchor": "FRIENDS",
+    "band": [
+     0.869,
+     1.086
+    ],
+    "heights": [
+     1.086,
+     1.086
+    ],
+    "support": [
+     2.413,
+     3.075
+    ],
+    "scores": [
+     0.582,
+     0.439
+    ]
+   },
+   "read": [
+    "BEST",
+    "FRIENDS"
+   ],
+   "ok": true,
+   "glyphs_right": 11,
+   "glyphs": 11,
+   "glyph_iou_min": 0.801,
+   "stroke_p5_mm": 0.225,
+   "seconds": 18.4
+  },
+  {
+   "lines": [
+    "HOUSE",
+    "STARK"
+   ],
+   "faint": [
+    "HOUSE"
+   ],
+   "cap_mm": 1.2,
+   "fitted_cap_mm": [
+    1.225,
+    1.225
+   ],
+   "fit": {
+    "free_heights": [
+     1.44,
+     1.225
+    ],
+    "free_scores": [
+     0.319,
+     0.651
+    ],
+    "shared_height": 1.225,
+    "anchor": "STARK",
+    "band": [
+     0.98,
+     1.225
+    ],
+    "heights": [
+     1.225,
+     1.225
+    ],
+    "support": [
+     1.593,
+     3.253
+    ],
+    "scores": [
+     0.571,
+     0.651
+    ]
+   },
+   "read": [
+    "HOUSE",
+    "STARK"
+   ],
+   "ok": true,
+   "glyphs_right": 10,
+   "glyphs": 10,
+   "glyph_iou_min": 0.786,
+   "stroke_p5_mm": 0.225,
+   "seconds": 17.5
+  }
+ ]
+}

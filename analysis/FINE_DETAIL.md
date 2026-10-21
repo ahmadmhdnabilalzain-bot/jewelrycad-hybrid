@@ -12,7 +12,7 @@ monoline engraving face on the layout the photo shows, and cuts it at the depths
 |---|---|---|
 | CB13 "Secret doors" intaglio signet | **2 → 3**, own call partial → **match**; lettering reads SECRET / DOORS off the mesh | WARN → WARN, every check unchanged, 1 body |
 | CB14 hand-engraved acanthus signet | 3 → 3 (crisper) | WARN → WARN, print check cleaner, 1 body |
-| CB08 mermaid signet, raised monogram | 3 → 3 (no rebuild applied; see §4) | WARN → WARN, 1 body |
+| CB08 mermaid signet, raised monogram | 3 → 3; the letters' walls measure as a step already (0.18–0.20 mm run), so they are kept (§7) | WARN → WARN, 1 body |
 
 Calibration on the designer files, where the answer is known: the head is melted the way image-to-3D melts it,
 then the detail is rebuilt from the designer's own photo.
@@ -133,3 +133,119 @@ Reading the table:
   `analysis/fine_detail/credits.json`.
 - Local: `uv run python analysis/fine_detail/run.py build <data> --only CB13`. `<data>` holds
   `bench/<id>_repaired.stl` + `<id>.input.png` and `train/` with the named training files.
+
+## 6. Part 2 (PR #182): one cap height per reading, and the OCR round trip
+
+**One cap height per reading (`surface_detail.fit_words`).** A designer sets every word of an inscription at one
+cap height. Fitting the words one by one broke that both ways:
+- a word whose strokes are faint after the melt fits too small (Stark's FELL, 0.66 against ≈ 1.0);
+- a word whose band reaches a motif fits too big (CB13's SECRET at 1.51, Dice 0.26, into the crown; DOORS fitted
+  1.18 at Dice 0.40).
+
+`fit_words` first fits each word freely. The shared cap is the free cap of the **anchor**, the word whose fit
+is best supported (glyphs × Dice). Since run 11 a second word keeps its free cap when it lies within
+`RULES["secondary_cap"]` = 0.8–1.0 × the anchor's (on Stark's designer heightmap FELL is set at ≈ 0.84 × WINTER, so
+one cap for all words is not what designers do either); otherwise it is refitted with its cap pinned
+(`fit_text(height=)`) to the nearer end of that band. `TextLayout.space_max` caps the total lengthening over every
+`space()` call (the build's own spacing pass used to ignore the reading's cap), and a word whose spacing is capped
+is cut no deeper than its narrowest inter-letter web (`web_between_letters_mm`).
+
+**On the real pieces it does not help yet, so it is opt-in** (`"shared_cap": true` in a reading; the default
+build is run 7's free fit per word, as in §2–3). Two rules were tried on the cached meshes (0 credits):
+
+| run | rule | CB13 | Stark |
+|---|---|---|---|
+| 7 (free fits, §2–3) | – | SECRET 1.51 / DOORS 1.18; the T of SECRET in the upper crown | WINTER 1.13 / FELL 0.66; P 0.83 / R 0.78; both read back |
+| 8 | the cap with the best Σ glyphs × Dice over all words refitted at it | both 1.18; the spacing pass lengthened SECRET by 1.29 mm, over both crowns: worse | both **0.66**, the wrong way; P 0.87 / R 0.77 |
+| 9 | the anchor's cap (best glyphs × Dice); CB13 spacing capped | both 1.18 (anchor DOORS); SECRET still lengthened 1.13 mm | both 1.13 (anchor WINTER), but FELL refits at Dice 0.17 and reads back **EELL**; P 0.78 / R 0.77 |
+| 10 | free fits (the default again) | reproduces run 7: SECRET 1.51 / DOORS 1.18, both read back | reproduces run 7: P 0.83 / R 0.78, both read back |
+| 11 | band 0.8–1.0 × anchor; CB13 spacing capped at 0.3 in total | SECRET 1.18 with spacing held to 0.75: the letters touch (web 0.0, cut 0.15) and it reads back **SECRFM** | FELL 0.91 refits at Dice 0.23 and reads back **FELE**; P 0.79 / R 0.77 |
+
+The committed `out/` files are run 10's (the default build). Run 11's are in commit bf6d512.
+
+What this shows:
+- Dice on soft, blurred strokes is biased toward undersized letters. WINTER scores 0.474 at 1.13 and still 0.435
+  at 0.66, and CB13's photo letters look larger (≈ 1.4–1.5) than both free fits. The two words of a real piece
+  then disagree for a reason the shared cap cannot fix.
+- A faint word at the right cap is not placed right by the same score (Stark FELL, run 9).
+- On an arc of r ≈ 3.2 mm, letters at 1.18 crowd at their feet, and the 0.3 web spacing pass grows the word past
+  its sector. It needs a sector bound on the layout, not a cap on the shift.
+- Run 11 confirms both points. Forcing FELL toward its designer size (0.91) halves its Dice, so the photo strokes
+  the fit sees are not at the designer's size, and capping SECRET's spacing at a 1.18 cap on that arc leaves no web
+  between its letters. Arc words that crowd need a smaller cap or a wider sector, not just less spacing.
+- **Next:** a size-unbiased fit score (e.g. min(precision, recall) of the outline raster against the strokes, or
+  a chamfer distance), with the word's sector as a hard bound on the layout. Then re-run CB13 and Stark with
+  `shared_cap`.
+
+Known answer (`engine/test_fit_words.py`, CI): WINTER over FELL on the flat signet, both cut at cap 1.10; FELL is
+drawn faint (strokes thinned, half the contrast).
+
+| | WINTER | FELL | read back off the built mesh |
+|---|---|---|---|
+| free fits | 1.07 (Dice 0.68) | **4.11** (Dice 0.10) | – |
+| shared cap | 1.07 | 1.07 (Dice 0.42) | **WINTER**, **FELL**; one watertight body |
+| both words strong | 1.13 (free 1.13 / 1.16, inside the band) | | |
+| second line set at 0.85 × cap on purpose | 1.08 | 0.98, its own free cap (band 0.87–1.08) | **WINTER**, **FELL** |
+
+**OCR round trip (`analysis/fine_detail/ocr_roundtrip.py`, `out/ocr_roundtrip.json`).** Known text on the flat
+signet → photo (PIL TrueType, blur, noise, lighting gradient) → pose → fit → engrave → measure → read back off the
+built mesh. Nine inscriptions: one and two lines, digits and `&`, caps 0.9–1.4 mm (the bench and designer range),
+two with a faint word.
+
+| cases read exactly | glyphs right | cap error max / mean | narrowest stroke (p5, 0.025 grid) |
+|---|---|---|---|
+| **9 / 9** | **61 / 61** | 0.11 / 0.04 mm | 0.225–0.275 |
+
+The limit of this reading: `read_text` compares each glyph slot of the fitted layout with the alphabet, so it
+checks that the cut letters are the right letters where the layout puts them. It is not free OCR of an unknown
+text. The understanding step supplies the text (§4).
+
+## 7. Part 2, item 1: CB08's raised monogram, measured before it is rebuilt
+
+The coordinator's item 1 asked for a crisp monogram. Runs 6–7 rebuilt the letters without first measuring
+whether they were soft. The engine now measures the walls first and rebuilds only the bars that need it
+(`engine/surface_detail.py`).
+
+| Step | What |
+|---|---|
+| `raised_strokes` | Bars standing proud of a sculpted field. The field is the heightmap opened with a 2.5 mm disc, which is wider than any bar but narrower than the sea's swell. Each bar is cut at half its own height, where image-to-3D leaves a melted wall. Thin ribs and texture are removed by a 0.25 mm opening, and pinholes in the heightmap are filled first. |
+| `wall_width` | How soft a bar is: the run of its wall from 90 % to 10 % of its height, taken from the median profile against the signed distance to its outline. A cast bar's wall is a step of one or two 0.025 cells. |
+| gate | `RULES["soft_wall_min"]` is the 0.25 stroke floor. Only a bar whose wall runs wider than that is rebuilt. |
+| `crisp_relief` | A soft bar plus a 0.35 mm halo is cleared. The field under it is a Laplace membrane over the kept surface round the halo, so there is no moat and no pad on a sculpt. The bar is re-set on its own outline (castable: strokes ≥ 0.25, webs ≥ 0.35) with straight walls and a 0.05 mm chamfer, at the height the AI gave it (p75 over its core, never under the 0.45 sigil height). Cutters and slabs are warped onto that field, not onto the face quadric. |
+
+**Known answer (`engine/test_crisp_relief.py`, CI).** The table top is curved (0.015 (x² + z²)). On it are an "H"
+1.0 mm proud with its walls melted over 0.45 mm, and a crisp "I".
+
+| | H (soft) | I (crisp) |
+|---|---|---|
+| found as raised strokes | 15.2 mm² (one monogram) | 4.9 mm² |
+| wall before | **0.50 mm** → rebuilt | **0.05 mm** → kept |
+| wall after | **0.025 mm**, height 1.003 → 1.003 | unchanged (0.05, 0.799) |
+| field in the halo vs the analytic curve | p95 error **0.001 mm** | – |
+| everything 1 mm or more from the H | unchanged (p99 < 0.03) | |
+
+The result is one watertight body.
+
+**CB08 (cached mesh, 0 credits).**
+- With the 2 mm band, the face cut off the lower letter, so the reading now sets the face band to 4 mm.
+- A polygon in the reading holds the three letters and leaves out the shell and the mermaid's arm.
+- `raised_strokes` finds exactly the three letters, 10.3, 12.2 and 12.8 mm². Checked against the rectified
+  photo, the outlines lie on the photo's bars.
+
+| letter | height above the sea | wall (90 → 10 %) | rebuilt? |
+|---|---|---|---|
+| lower | 1.47 | **0.175** | no |
+| middle | 1.51 | **0.20** | no |
+| upper | 1.70 | **0.20** | no |
+
+- The AI kept these letters as steps: 1.2 mm of height falls within 0.2 mm, which is under the casting floor. What
+  looks soft in the render is the rounding of the outlines and the top edges, not the walls.
+- The build keeps the AI's monogram. Castability is WARN → WARN, thickness p5 0.46 → 0.44, one body, volume change
+  0.001 mm³.
+- The judge's details stay at 3 (match), as in §2.
+- `out/CB08_crisp_forced.jpg` shows the rebuild with the gate bypassed. The letters become flat plates, less
+  legible than the AI's, which is why the gate exists.
+
+**Item 1 is closed on a measurement, not a rebuild:** CB08's monogram is already crisp where casting needs it.
+The tool stays in the engine for raised bars that are actually melted (a wall over 0.25 mm). It is opt-in through a
+`crisp` layer in a reading.

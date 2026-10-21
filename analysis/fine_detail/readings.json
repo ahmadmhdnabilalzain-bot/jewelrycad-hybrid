@@ -79,10 +79,48 @@
     "inspect",
     "build"
    ],
-   "layers": [],
+   "layers": [
+    {
+     "kind": "crisp",
+     "region_poly_frac": [
+      [
+       0.17,
+       0.72
+      ],
+      [
+       0.5,
+       0.4
+      ],
+      [
+       0.86,
+       0.48
+      ],
+      [
+       0.86,
+       0.66
+      ],
+      [
+       0.62,
+       0.7
+      ],
+      [
+       0.57,
+       0.86
+      ],
+      [
+       0.48,
+       0.93
+      ],
+      [
+       0.17,
+       0.93
+      ]
+     ]
+    }
+   ],
    "envelope": "lower",
    "flatten": false,
-   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening); the raised monogram (lower right) is rebuilt as crisp 0.5-wide bars on its own centre lines, 0.45 proud of the field.",
+   "reading": "Freeform mermaid signet: the figure, shell and sea are sculpted (kept, no flattening). The raised monogram is three letters set diagonally from the lower left to the middle right, each about 1.5 mm proud of the sea; the region polygon holds the three letters and leaves the shell (lower right) and the mermaid's arm out. The face band is 4 mm (#76 item 1): with 2 mm the lower letter fell outside the face.",
    "surface_region": {
     "region_frac": [
      0.45,
@@ -91,7 +129,11 @@
      1.0
     ]
    },
-   "build_note": "No rebuild applied. The AI's monogram already stands ~0.5-0.8 proud and the rubric already gave details 3 (match). Run 7 rebuilt it from the soft relief inside the reading's region: the extracted bars did not follow the letters (a flattened halo with bars off the letter strokes), i.e. worse than the AI's. The engine's rule: a rebuild that does not agree with the piece's own strokes is not applied."
+   "build_note": "crisp layer (#76 item 1): the letters are found as raised strokes on their own field and their walls measured (surface_detail.wall_width). Only bars whose wall runs wider than RULES['soft_wall_min'] (0.25) are rebuilt by crisp_relief. Runs 6-7 (an emboss, then monoline bars) did not follow the letters; this one rebuilds each letter on its own outline when it is soft.",
+   "face": {
+    "band": 4.0,
+    "max_turn_deg": 55
+   }
   },
   "CB11": {
    "source": "bench",
