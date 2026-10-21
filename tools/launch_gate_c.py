@@ -35,7 +35,6 @@ usage (tools/launch_gate.py c-* subcommands, .github/workflows/launch-gate.yml p
 from __future__ import annotations
 
 import json
-import math
 import os
 import shutil
 import subprocess
@@ -169,7 +168,7 @@ def fetch_designer(dest: Path) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     _gh_download('training-data-v1', 'training_originals.zip', work)
     _gh_download('training-data-v1', 'training.sha256', work)
-    subprocess.run(['bash', '-c', 'grep training_originals training.sha256 | sed "s/\\*//" | sha256sum -c -'],
+    subprocess.run(['bash', '-c', 'grep training_originals training.sha256 | sha256sum -c -'],
                    cwd=work, check=True)
     ex = work / 'x'
     subprocess.run(['unzip', '-q', '-o', str(work / 'training_originals.zip'), '-d', str(ex / 'originals')], check=True)
@@ -509,7 +508,15 @@ def ab(pair_id: str, out: Path, eng: dict, des: dict) -> dict:
     side = {'engine': out / 'render_engine' / eng['render']['files'][0],
             'designer': out / 'render_designer' / des['render']['files'][0]}
     sheet = A.sheet(side[key['A']], side[key['B']], out / 'sheets' / f'{pair_id}_ab.jpg')
-    res = {'sheet': sheet.name, 'key': key}
+    return decode_ab(pair_id, {'sheet': sheet.name, 'key': key})
+
+
+def decode_ab(pair_id: str, res: dict) -> dict:
+    """Fold the recorded A/B and house judgments (if any) into an A/B record, decoded with its key."""
+    import ab_judge as A
+    res = {k: v for k, v in res.items() if k in ('sheet', 'key')}
+    key = res['key']
+    sheet = res['sheet']
     if AB_JUDGMENTS.exists():
         prov = A.RecordedABProvider(AB_JUDGMENTS)
         try:
@@ -630,6 +637,37 @@ def house_images(dest: Path, timeout: float = 30.0) -> list[dict]:
 # The report
 # ---------------------------------------------------------------------------------------------------------
 
+def refresh(r: dict) -> dict:
+    """Recompute the house grade, the axes and the A/B decode of a stored result from its measurements."""
+    import finish_metrics as F
+    for side in ('engine', 'designer'):
+        m = (r.get(side) or {}).get('metrics')
+        if m:
+            m['house'] = F.house_level(m['finish'])
+            if r[side].get('render_judge'):  # render judgments recorded after the run apply now
+                r[side]['render_judge'] = _rejudge(r[side]['render_judge'], f"{r['id']}:{side}")
+    if (r.get('engine') or {}).get('metrics') and (r.get('designer') or {}).get('metrics'):
+        r['axes'] = compare(r['id'], r['engine'], r['designer'])
+        if r.get('ab'):
+            r['ab'] = decode_ab(r['id'], r['ab'])
+        if r.get('outcome') in ('pass', 'worse'):
+            r['outcome'] = 'pass' if all(a['ok'] for a in r['axes'].values()) else 'worse'
+    return r
+
+
+def _rejudge(rj: dict, key: str) -> dict:
+    """The stored render-judge summary with a recorded vision rubric applied when one exists now."""
+    import render_judge as RJ
+    if not RENDER_JUDGMENTS.exists():
+        return rj
+    d = json.loads(RENDER_JUDGMENTS.read_text())
+    d = d.get('judgments', d)
+    if key not in d:
+        return rj
+    v = RJ.parse_render_judgment(d[key], d[key].get('judge', 'recorded'))
+    return rj | {'vision_mean': round(v.mean, 3), 'vision_verdict': RJ.render_rubric_verdict(v)}
+
+
 AXES = ('fidelity', 'surface', 'stone_setting', 'castability', 'weight', 'wearability', 'render', 'house_finish')
 
 
@@ -644,6 +682,8 @@ def report(pl: dict, results: Path, out: Path) -> dict:
                  'outcome': 'not_runnable' if not p['runnable'] else 'crashed',
                  'reason': p['reason'] or 'no result: the pair job died (runner lost, memory or time)'}
         rows.append(r)
+    for r in rows:  # re-judged at report time: the current bar, tolerances and recorded judgments apply
+        refresh(r)
     compared = [r for r in rows if r.get('axes')]
     axes = {a: {'ok': sum(r['axes'][a]['ok'] for r in compared), 'n': len(compared)} for a in AXES}
     judged = [r for r in compared if (r.get('ab') or {}).get('preferred')]
