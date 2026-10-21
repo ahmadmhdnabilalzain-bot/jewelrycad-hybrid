@@ -29,6 +29,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'engine'))
 import castability  # noqa: E402
+import castfix  # noqa: E402
 import complex_seats  # noqa: E402
 import design_spec as D  # noqa: E402
 import recommend  # noqa: E402
@@ -87,6 +88,21 @@ def run_one(k, bench, out, render=True):
     before = cast(mesh, kind)
     built = complex_seats.build(mesh, det, spec, stone_type=STONE_TYPE, karat=KARAT,
                                 photo_mm={x['group']: x['photo_mm'] for x in sizes}, cast_before=before)
+    # the job's castfix step (#135) after the seats, kept out of the seats' cutters; the seats are then measured
+    # again on the repaired metal
+    fixed, cfix = castfix.fix(built.metal, keep_out=complex_seats.keep_out(built.settings))
+    cfix = {x: cfix.get(x) for x in ('changed', 'before', 'after', 'added_mm3', 'added_pct', 'verdict', 'reason')}
+    if cfix['changed']:
+        built.metal = fixed
+        for row in built.rows:
+            g = next((x for x in det.groups if x['group'] == row.get('group')), None)
+            if 'measured' not in row or g is None:
+                continue
+            ms = [complex_seats.measure(fixed, st) for st in built.settings
+                  if st.kind == 'surface_pave' and st.meta.get('field') in (g.get('fields') or [])]
+            row['measured_before_castfix'] = row['measured']
+            row['measured'] = {'fields': ms, 'ok': all(m['ok'] for m in ms),
+                               'problems': [p for m in ms for p in m['problems']]}
     after = cast(built.metal, kind)
     built.metal.export(job / f'{k}_seated.stl')
     gems_meta = [{'shape': g.shape, 'size_mm': list(g.size_mm), 'position': list(map(float, g.position)),
@@ -110,6 +126,7 @@ def run_one(k, bench, out, render=True):
         {'step': 'stone_options', 'status': 'ok', 'verdict': 'pass', 'report': {'chosen': STONE_TYPE}},
         {'step': 'seats', 'status': 'ok', 'verdict': 'pass' if built.report['watertight'] else 'fail',
          'report': built.report},
+        {'step': 'castfix', 'status': 'ok', 'verdict': cfix['verdict'], 'report': cfix},
         {'step': 'castability', 'status': 'ok', 'verdict': after['verdict'], 'report': after},
     ]
     report = {'design': k, 'photo': f'{k}.png', 'status': 'ok',
@@ -124,7 +141,7 @@ def run_one(k, bench, out, render=True):
         'groups': det.groups, 'stone_sizes': sizes,
         'rows': built.rows, 'gems': len(built.gems), 'bodies': built.report['bodies'],
         'chips_dropped': built.report['chips_dropped'], 'watertight': built.report['watertight'],
-        'castability_before': before['verdict'], 'castability_after': after['verdict'],
+        'castability_before': before['verdict'], 'castability_after': after['verdict'], 'castfix': cfix,
         'cast_sub_before': {n: c.get('verdict') for n, c in before.get('checks', {}).items()},
         'cast_sub_after': {n: c.get('verdict') for n, c in after.get('checks', {}).items()},
         'verify': v.to_dict(), 'renders': renders, 'input_budget': budget,

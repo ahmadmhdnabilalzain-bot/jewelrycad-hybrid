@@ -41,7 +41,7 @@ def compact(r):
                                                 for f in m.get('fields', [])]}} if m else {}))
     return {k: r.get(k) for k in ('id', 'category', 'seconds', 'detect_seconds', 'stone_sizes', 'gems', 'bodies',
                                   'watertight', 'castability_before', 'castability_after', 'cast_sub_before',
-                                  'cast_sub_after', 'input_budget')} | {
+                                  'cast_sub_after', 'input_budget', 'castfix')} | {
         'label': {k: (r.get('label') or {}).get(k) for k in ('pose', 'source', 'sparkle_agreement_in_read_region',
                                                             'texture_share', 'photo_pave_share')},
         'verify': {c['name']: {'status': c['status'], 'reason': c['reason']} for c in r['verify']['checks']},

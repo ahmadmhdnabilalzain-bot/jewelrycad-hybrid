@@ -751,7 +751,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
     K = module('karat')
-    gems, rows, out, guard, centre = [], [], mesh, None, None
+    gems, rows, out, guard, centre, built = [], [], mesh, None, None, []
     karat = stones['input']['karat']
     wall = float(K.part_minimum('bezel_wall', karat)) if K is not None else 0.45
     fancy = getattr(seats, 'FANCY_SHAPES', ('round',))
@@ -827,13 +827,16 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                        cast_in_place=r['cast_in_place'], seat=f'cut at {len(sts)} detected pavé fields (surface_pave)',
                        measured={'fields': ms, 'ok': all(m['ok'] for m in ms),
                                  'problems': [p for m in ms for p in m['problems']]})
+            built += sts
             for st in sts:
                 for d, f, _k in st.stones:
                     gems.append(export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                                              tuple(f[:3, 2]), r['setting'], tuple(f[:3, 0]),
                                              **r.get('export_stone', {})))
     wt = solid_ok(out)
-    return (out, gems, rows, centre), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
+    if centre is not None:
+        built.append(centre['stone'])
+    return (out, gems, rows, centre, built), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
                                        'verdict': 'pass' if wt else 'fail'}
 
 
@@ -938,11 +941,15 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
-def step_castfix(mesh, grams, karat):
+def step_castfix(mesh, grams, karat, seat_settings=()):
     """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
-    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow."""
+    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow.
+    seat_settings: the settings step_seats cut; castfix keeps out of their cutters (#67: it filled CB21's pavé)."""
     CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
-    out, rep = CF.fix(mesh)
+    CS = module('complex_seats')
+    keep = CS.keep_out(list(seat_settings)) if CS is not None and seat_settings else None
+    out, rep = CF.fix(mesh, keep_out=keep)
+    rep['keep_out_settings'] = len(seat_settings)
     if rep.get('changed'):
         grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
     rep['grams'] = grams
@@ -1090,9 +1097,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             det, rec, stones = detected
         seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats, det,
                            required=False, module_name='seats')
-        gems, stone_rows, centre = [], [], None
+        gems, stone_rows, centre, seat_settings = [], [], None, []
         if seated is not None:
-            mesh, gems, stone_rows, centre = seated
+            mesh, gems, stone_rows, centre, seat_settings = seated
             keep('seats', mesh)
         mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                          required=False, module_name='seats') or mesh)
@@ -1109,7 +1116,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        fixed = steps.run('castfix', step_castfix, mesh, grams, karat, required=False, module_name='castfix')
+        fixed = steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings, required=False,
+                          module_name='castfix')
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)

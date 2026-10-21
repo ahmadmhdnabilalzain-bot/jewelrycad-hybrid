@@ -446,6 +446,15 @@ def _fail_points(rep) -> list:
     return pts
 
 
+def keep_out(settings):
+    """The space the built seats need empty (castfix's keep-out): every cutter of every setting (stone and
+    clearance shell, seat cone, through-hole, the open back or pocket under the pavé, drains) and the post
+    cutters (cast-in-place stone bodies). None when nothing was cut."""
+    import manifold3d as m3d
+    parts = [c for st in settings for c in list(st.cutters) + list(st.post_cutters)]
+    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if parts else None
+
+
 def _release():
     """Return freed memory to the OS between whole-piece rebuilds: the boolean and decimate passes leave glibc
     arenas several GB large, and CB09's guard round (a 557 k-face lotus, ~500 seats) ran out of 15 GB."""
