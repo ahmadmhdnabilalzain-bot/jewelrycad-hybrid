@@ -95,6 +95,17 @@ assert man.volume() > 0.9 * math.pi * 6.0 ** 2 * 2.0 * s3, (man.volume(), math.p
 assert len(man.decompose()) == 1, len(man.decompose())
 print('chain', rep, cp.report['size'])
 
+# 1b. a Tripo surface magnified past its nominal size has holes wider than the remesh's one-voxel closing; the fill
+# leaks and only the shell is left, so repair_part closes wider gaps until the part comes back solid
+sph = trimesh.creation.icosphere(subdivisions=6, radius=5.0)
+hole = np.linalg.norm(sph.triangles_center - [0, 0, 5.0], axis=1) < 0.15  # a 0.3 mm hole, > 2 voxels of 0.04 mm
+sph.update_faces(~hole)
+want = 4 / 3 * math.pi * 5.0 ** 3
+out, rr = N.repair_part(N.CastPart(sph, None, np.eye(4), {}, want), floor=False)
+assert rr['close_tries'][0]['volume_mm3'] < 0.5 * want, rr['close_tries']  # the old one-voxel closing: a shell
+assert rr['solid'] and len(rr['close_tries']) > 1 and out.volume > 0.97 * want, (rr['close_tries'], out.volume)
+print('repair_part', rr['close_tries'])
+
 # 2. a pendant whose reading has no chain is kept whole
 cp2 = N.cast_part(m, spec('pendant', 'pendant.charm', ['bail.fixed']), grid=g)
 assert cp2.hull is None and 'chain' not in cp2.report

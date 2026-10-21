@@ -965,6 +965,14 @@ def step_cast_part(mesh, spec, rec):
     return cp, cp.report
 
 
+def step_repair_part(cp, floor):
+    N = _need('nonring', '#208')
+    out, rep = N.repair_part(cp, floor)
+    rep = {k: v for k, v in rep.items() if k not in ('floor_sheets',)} | {'floor_sheets': len(rep.get('floor_sheets', []))}
+    rep['verdict'] = 'pass' if rep.get('watertight') and rep.get('solid') else 'fail'
+    return out, rep
+
+
 def step_trim(mesh, hull):
     N, S = _need('nonring', '#208'), _need('seats', 'main')
     man, rep = N.trim(mesh, hull)
@@ -996,7 +1004,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         keep('findings', mesh)
     else:
         cp = steps.run('cast_part', step_cast_part, mesh, spec, rec, module_name='nonring')
-        mesh = keep('repair', steps.run('repair', step_repair, cp.mesh, floor, module_name='repair'))
+        mesh = keep('repair', steps.run('repair', step_repair_part, cp, floor, module_name='nonring'))
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
                                           module_name='symmetry') or mesh)

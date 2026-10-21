@@ -363,12 +363,14 @@ def auto_pitch(mesh, max_voxels=150e6, min_pitch=0.04):
     return max(min_pitch, (vol / max_voxels) ** (1 / 3))
 
 
-def voxel_or_manifold_remesh(mesh, pitch=None, level=0.5):
+def voxel_or_manifold_remesh(mesh, pitch=None, level=0.5, close_vox=1):
     """Rebuild a solid from any triangle soup (open, self-intersecting, non-manifold) on a voxel grid.
 
     Surface points are rasterised, gaps of ~1 voxel are closed, the enclosed volume is filled, and marching
     cubes extracts the surface at the original surface position (surface voxels count half).
     Returns (Manifold, report). Sealed internal cavities are filled; walls thinner than ~2 pitch may break.
+    close_vox: gaps up to ~close_vox voxels are closed before the fill (the dilation is eroded back after it);
+    an AI mesh magnified past its nominal size has holes wider than one voxel, and the fill leaks through them.
     """
     from skimage.measure import marching_cubes
     pitch = auto_pitch(mesh) if pitch is None else pitch
@@ -378,9 +380,9 @@ def voxel_or_manifold_remesh(mesh, pitch=None, level=0.5):
     surf = np.zeros(shape, bool)
     ijk = np.floor((pts - origin) / pitch).astype(int)
     surf[ijk[:, 0], ijk[:, 1], ijk[:, 2]] = True
-    closed = ndimage.binary_dilation(surf, iterations=1)
+    closed = ndimage.binary_dilation(surf, iterations=close_vox)
     solid = ndimage.binary_fill_holes(closed)
-    solid = ndimage.binary_erosion(solid, iterations=1) | surf
+    solid = ndimage.binary_erosion(solid, iterations=close_vox) | surf
     field = solid.astype(np.float32)
     field[surf] = 0.5
     field = ndimage.gaussian_filter(field, sigma=0.5)
@@ -393,7 +395,8 @@ def voxel_or_manifold_remesh(mesh, pitch=None, level=0.5):
             break
     if _ok(man) and man.volume() < 0:
         man = to_manifold(_flip(out))
-    return man, {'pitch_mm': round(pitch, 4), 'grid': [int(s) for s in shape], 'remesh_faces': len(out.faces)}
+    return man, {'pitch_mm': round(pitch, 4), 'grid': [int(s) for s in shape], 'remesh_faces': len(out.faces),
+                 'close_vox': close_vox}
 
 
 def _surface_points(mesh, spacing):
@@ -458,10 +461,11 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
 
 # ---------- the whole thing ----------
 
-def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=500_000):
+def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=500_000, close_vox=1):
     """Raw mesh (mm) → (watertight trimesh, report dict).
 
     floor: look for and remove photo-floor sheets (on for Tripo; off is safer for designer STLs).
+    close_vox: gaps the voxel remesh closes before filling (voxel_or_manifold_remesh).
     """
     t0 = time.time()
     rep = {'faces_in': len(mesh.faces), 'shells_in': count_shells(mesh)}
@@ -476,7 +480,7 @@ def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=500_000):
     rep['path'] = 'manifold-union'
     if rejected:
         rest = trimesh.util.concatenate(rejected)
-        remeshed, rep['remesh'] = voxel_or_manifold_remesh(rest, pitch)
+        remeshed, rep['remesh'] = voxel_or_manifold_remesh(rest, pitch, close_vox=close_vox)
         if not _ok(remeshed):
             raise RuntimeError(f'remesh failed: {remeshed.status()}')
         union = remeshed if union is None else union + remeshed

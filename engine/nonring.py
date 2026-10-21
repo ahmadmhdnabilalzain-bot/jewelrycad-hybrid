@@ -253,6 +253,7 @@ class CastPart:
     hull: m3d.Manifold | None      # the part's voxels, dilated past the opening, same frame; None = keep all
     transform: np.ndarray          # 4x4 scene → part frame (scale included)
     report: dict
+    solid_mm3: float = 0.0         # the part's volume on the analysis grid (mask voxels), at real size
 
 
 def crop(mesh, lo, hi):
@@ -364,7 +365,31 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     rep['size'] |= {'scale_mm_per_unit': round(float(scale), 4),
                     'extents_mm': np.round(np.ptp(pts @ T[:3, :3].T, axis=0), 2).tolist()}
     rep['kept_voxels_frac'] = round(float(mask.sum() / grid.occ.sum()), 3)
-    return CastPart(part, hull, T, rep)
+    solid = float(mask.sum()) * (grid.pitch * scale) ** 3
+    rep['solid_mm3_grid'] = round(solid, 1)
+    return CastPart(part, hull, T, rep, solid)
+
+
+CLOSE_LADDER = (1, 3, 6)    # voxel gaps closed before the repair's fill, tried in turn
+SOLID_FRAC = 0.5            # a repair under half the grid's solid volume leaked: a hollow shell, not the part
+
+
+def repair_part(cp: CastPart, floor=True):
+    """repair.repair of the cast part at full resolution, closing wider gaps until it comes back solid. The part
+    is magnified 3-8x past the nominal size the ring path repairs at (H5: 7.7 mm per nominal mm), so Tripo's
+    micro-gaps span more than the one voxel the remesh closes, its fill leaks and only the surface shell is left
+    (non-ring-jobs run 1: H5 3.4 mm3 of a 5,700 mm3 butterfly; closing 3 voxels gives 4,840 mm3)."""
+    import repair as R
+    tries = []
+    for k in CLOSE_LADDER:
+        out, rep = R.repair(cp.mesh, floor=floor, close_vox=k)
+        vol = float(rep.get('volume_mm3') or 0.0)
+        tries.append({'close_vox': k, 'volume_mm3': round(vol, 1), 'shells_out': rep.get('shells_out')})
+        if not cp.solid_mm3 or vol >= SOLID_FRAC * cp.solid_mm3 or 'remesh' not in rep:
+            break
+    rep['close_tries'] = tries
+    rep['solid'] = bool(cp.solid_mm3 and vol >= SOLID_FRAC * cp.solid_mm3)
+    return out, rep
 
 
 def trim(mesh: trimesh.Trimesh, hull: m3d.Manifold | None, keep_frac=KEEP_FRAC):
