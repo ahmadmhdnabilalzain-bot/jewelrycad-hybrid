@@ -116,6 +116,25 @@
    "verdict": "different",
    "reason": "The face and collar now carry seated pavé where the photo shows it (166 seats against ~90 read, most of them blind on the solid head) and the eyes are placed, but Tripo's head is still a lumpy, oversized form with an oversized ring bail and fused drops (#68).",
    "judge": "claude-session (gap-seats-complex)"
+  },
+  "CB02": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 2,
+   "stone_layout": 2,
+   "proportions": 3,
+   "details": 1,
+   "legibility": 3,
+   "signature": 2,
+   "signature_elements": [
+    "pavé scale tiles",
+    "wrap-around coil",
+    "polished underside"
+   ],
+   "extraneous_geometry": false,
+   "verdict": "different",
+   "reason": "The coil and the open underside read, but Tripo's scales are lumpy blocks: the 100 seated stones sit in irregular clusters on them rather than filling each tile edge to edge as in the photo, and many tiles stay bare.",
+   "judge": "claude-session (gap-seats-complex)"
   }
  }
 }
