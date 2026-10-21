@@ -113,16 +113,19 @@ def cover_regions(mesh, finger_id=None, min_area=COVER_MIN_MM2, crease_deg=COVER
     return [(lab == i) & ok for i in tiles]
 
 
-def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
+def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=()):
     """Melted pavé → real seats, through-holes and beads (surface_pave), one region per pavé group seed, or per
-    outward tile when the field covers the whole figure (covers_piece). The centre stone's zone is left alone
-    (step_seats owns it). Returns (mesh, settings, report)."""
+    outward tile when the field covers the whole figure (covers_piece). A covering field is paved tile by tile from
+    the head outward until the group's stone count is placed, so a plain shank or a polished terminal past the
+    figure stays plain (CB01: a pavé panther head on a polished bypass). The centre stone's zone is left alone
+    (step_seats owns it), and so is each keep_out ball [(point, radius)] (the inlay holders: eyes, a nose).
+    Returns (mesh, settings, report)."""
     import surface_pave as SP
     groups = _pave_groups(spec, rec)
     if not groups:
         raise NoRegion('no pavé group in the design')
     centre = next((e for g, e in zip(spec.stones, rec.stones) if g.role == 'centre' and g.count == 1), None)
-    keep_out = float(centre['size']['width']) / 2 + 0.6 if centre else 0.0
+    centre_out = float(centre['size']['width']) / 2 + 0.6 if centre else 0.0
     apex, settings, rows = _apex(mesh), [], []
     for g, e in groups:
         d = float(e['size']['width'])
@@ -130,22 +133,31 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None):
         masks = cover_regions(mesh, finger_id) if cover else \
             [SP.grow_region(mesh, seed, _field_radius(g, finger_id)) for seed in pave_seeds(mesh, g, spec)]
         seeds = [mesh.triangles_center[m].mean(0) for m in masks] if cover else pave_seeds(mesh, g, spec)
+        if cover:  # head first: the tiles nearest the head top, then outward
+            order = np.argsort([np.linalg.norm(s - apex) for s in seeds], kind='stable')
+            seeds, masks = [seeds[i] for i in order], [masks[i] for i in order]
+        placed, want = 0, int(g.count or 0)
         for seed, mask in zip(seeds, masks):
-            if keep_out:
-                far = np.linalg.norm(mesh.triangles_center - apex, axis=1) > keep_out
-                mask &= far
+            if cover and want and placed >= want:
+                rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'stone count placed'})
+                continue
+            if centre_out:
+                mask &= np.linalg.norm(mesh.triangles_center - apex, axis=1) > centre_out
+            for p, r in keep_out:
+                mask &= np.linalg.norm(mesh.triangles_center - np.asarray(p, float), axis=1) > r
             if mask.sum() < 20:
                 rows.append({'group': g.role, 'seed': np.round(seed, 2).tolist(), 'skipped': 'region too small'})
                 continue
             st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type)
             settings.append(st)
+            placed += len(st.stones)
             rows.append({'group': g.role, 'stone_mm': d, 'seed': np.round(seed, 2).tolist(), 'cover': cover,
                          'stones': len(st.stones), 'report': st.meta.get('report')})
     if not settings or not any(s.stones for s in settings):
         raise NoRegion('no pavé region could be packed on this mesh')
     out, dropped = SP.apply(mesh, settings)
     cut = 0.0
-    if finger_id and any(r['cover'] for r in rows):
+    if finger_id and any(r.get('cover') for r in rows):
         # a skin or bead on a tile near the bore can reach into the finger hole (CB02: ID 17.32 → 15.79 mm)
         out, cut = cut_finger(out, finger_id)
     return out, settings, {'region': 'surface_pave', 'groups': rows, 'chips_dropped': dropped,
@@ -210,7 +222,7 @@ def rebuild_findings(mesh, spec, karat=18):
     raise NoRegion(f'findings {made}: job.py places findings on rings only; non-ring jobs are #90')
 
 
-def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None):
+def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None, keep_out=()):
     """job.py step: rebuild each requested region in turn (shank is job.py's own shank_mode). A region that does
     not exist on the piece is skipped with its reason; if none could be rebuilt the step fails, so the attempt
     is honestly no better. Returns ((mesh, gems_settings), report)."""
@@ -220,7 +232,7 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
             continue
         try:
             if r == 'surface_pave':
-                mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id)
+                mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
             elif r == 'findings':

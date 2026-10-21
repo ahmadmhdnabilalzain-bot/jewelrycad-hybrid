@@ -41,7 +41,7 @@ def test_pave_cover():
     for _ in range(4):
         m = m.subdivide()
     m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
-    whole = NS(role='melee', setting='pave', count=160, arrangement='pave_field', field_rel=None)
+    whole = NS(role='melee', setting='pave', count=400, arrangement='pave_field', field_rel=None)  # more than fit
     assert E.covers_piece(whole)
     assert not E.covers_piece(NS(role='melee', setting='pave', count=20, arrangement='pave_field', field_rel=None))
     assert not E.covers_piece(NS(role='melee', setting='pave', count=160, arrangement='pave_field',
@@ -73,6 +73,30 @@ def test_pave_cover():
     print(f'pavé cover: {n_st} stones on {len(paved)} tiles, finger side plain, watertight')
 
 
+def test_pave_cover_budget():
+    """A covering field is paved from the head outward until its stone count is placed: the tiles past the figure
+    stay plain (CB01: a pavé panther head on a polished bypass shank). A keep-out ball (an inlay eye) gets no stone."""
+    m = trimesh.creation.annulus(8.5, 10.5, 6.0, sections=8)
+    for _ in range(4):
+        m = m.subdivide()
+    m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    rec = NS(stones=[{'size': {'width': 1.2, 'length': 1.2}}])
+    head = NS(role='melee', setting='pave', count=50, arrangement='pave_field', field_rel=None)
+    apex = E._apex(m)
+    eye = m.triangles_center[np.argmin(np.linalg.norm(m.triangles_center - apex, axis=1))]
+    out, settings, rep = E.rebuild_pave(m, spec(stones=[head]), rec, 'cz', 17.0, keep_out=[(eye, 1.5)])
+    paved = [r for r in rep['groups'] if r.get('stones')]
+    rest = [r for r in rep['groups'] if r.get('skipped') == 'stone count placed']
+    n_st = sum(len(st.stones) for st in settings)
+    assert 50 <= n_st < 213 and 0 < len(paved) < 8 and rest, (n_st, rep['groups'])
+    d = [np.linalg.norm(np.array(r['seed']) - apex) for r in paved + rest]
+    assert d[:len(paved)] == sorted(d[:len(paved)]) and max(d[:len(paved)]) <= min(d[len(paved):]) + 1e-6, d
+    pos = np.array([f[:3, 3] for st in settings for _, f, _ in st.stones])
+    assert np.linalg.norm(pos - eye, axis=1).min() > 1.5, 'a pavé stone inside the inlay keep-out'
+    assert out.is_watertight
+    print(f'pavé cover budget: {n_st} stones on {len(paved)} of 8 tiles, head first, eye kept clear')
+
+
 def test_lattice():
     s = spec(openwork=True, motifs=['motif.lattice'])
     assert E.wants_lattice(s) == 'hex' and E.wants_lattice(spec()) is None
@@ -94,6 +118,7 @@ def test_no_region():
 if __name__ == '__main__':
     test_pave()
     test_pave_cover()
+    test_pave_cover_budget()
     test_lattice()
     test_no_region()
     print('test_escalate: OK')
