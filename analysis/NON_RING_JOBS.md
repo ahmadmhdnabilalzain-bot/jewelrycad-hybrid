@@ -8,7 +8,7 @@ CB22, CB23, glbr0031 and neck10010. They now run through the same guarded custom
 | step | module | what |
 |---|---|---|
 | cast_part | `engine/nonring.py` | Tripo models the **whole photo** (both earrings of a pair, ear wires, the necklace chain, the full bracelet loop: seen on all 12 gate meshes). The cast part is found on a coarse voxel grid of the closed scene. **Earrings:** one of the pair, plus the bought ear wire stripped by position (top slices with < 30 % of the fullest slice; H7's hook is as thin as its own filigree, and a morphological opening took CB17's tassels). **Bought chain in the reading:** stripped by the smallest opening after which the largest thick body spans < ½ of the scene (H5: 3 voxels). **Real size:** the largest dimension of a pendant or earring = the class size `weight.py` predicts from (25 / 25 / 30 mm); a bracelet loop's centreline = the ordered length; a bangle or cuff inner perimeter = `bracelet.oval_for_wrist`'s. **Frame:** `findings.py`'s (hang +Y, face XY); bracelets: loop axis → Y. |
-| repair | `nonring.repair_part` → `engine/repair.py` | the part's crop, clipped exactly at the box planes and capped with one connected sheet per cut (`box_caps`), so the voxel fill cannot leak through a cut chain wire; a repair under half the analysis grid's solid is reported as not solid (see run 1) |
+| repair | `nonring.repair_part` → `engine/repair.py` | the part's crop, clipped exactly at the box planes and capped with one connected sheet per cut (`box_caps`: over the scene's solid cells and over the fine mesh's own cross-section), so the voxel fill cannot leak through a cut chain wire; the photo-floor pass only when the scene had a floor (H4, run 2); a repair under half the analysis grid's solid is reported as not solid |
 | trim | `nonring.trim` | the repaired scene ∩ the part's hull (its voxels dilated past the opening), debris < 5 % dropped |
 | symmetry | `symmetry.symmetrize(ring=False)` | as for rings, gated by the reading |
 | findings | `pendant.make_pendant`, `earring.make_earring`, bracelet notes | bail from the reading (`none` when the AI modelled one), hook / lever-back / post / eye from the reading, mirrored or copied pair laid flat; station bracelets list their bought chain and clasp |
@@ -80,7 +80,53 @@ kept.
 - Castability on filigree and lattice (H7, CB10, neck10010) needs procedural lattice at the designer gauge
   (`engine/lattice.py`), as PHASE4_RESULTS §3.7 found.
 
-## Run 2
+## Run 2 (workflow run 39560173149, engine `61cc08a`, cached meshes, 0 Tripo credits)
 
-Pending: the 12 designs on `61cc08a` (dispatched by `analysis/non_ring/RUN`). The run first dispatched on `5834eb8`
-was superseded, since its caps are still dropped as debris.
+All 12 designs reach delivery or a typed escalation. 2 pass: CB18 and glbr0031, as in run 1. The cut-out parts are
+solid now: CB10, H5, H7 and neck10010 deliver one watertight body at real grams. Only H4 is still a shell; it is
+fixed after the run (below).
+
+| Design | Outcome | Attempts | Delivered (attempt 0) | Failing after the escalation |
+|---|---|---|---|---|
+| CB18 | **pass** | 1 | 3.94 g, 2 bodies | none |
+| glbr0031 | **pass** | 2 | 30.69 g, 28 links | none |
+| CB10 | escalated | 5 | 17.50 g, 1 body (run 1: 0.01 g) | design_match (partial, 2.00/4) |
+| CB16 | escalated | 5 | 14.95 g, 1 body | design_match (different, 1.90/4) |
+| CB17 | escalated | 6 | 15.59 g, 4 bodies | design_match (different, 1.30/4) |
+| CB23 | escalated | 5 | 56.26 g, 1 body | design_match (partial, 2.40/4) |
+| neck10010 | escalated | 5 | 3.33 g, 1 body (run 1: 0.06 g) | design_match (partial, 2.90/4) |
+| H7 | escalated | 7 | 4.09 g (run 1: 0.13 g) | castability (thickness, print: AI filigree under the gauge) |
+| H5 | escalated | 6 | **70.26 g** (run 1: 0.09 g) | design_match (2.40/4), weight (over the accepted 0.9–42.8 g), render_quality |
+| CB22 | escalated | 3 | 70.57 g, 1 body | weight (over the accepted 1.4–69.3 g) |
+| CB21 | escalated | 4 | 47.81 g | design_match (3.25/4), watertight |
+| H4 | escalated | 6 | 0.03 g, 18 bodies | design_match, castability, weight (still a shell: fixed after the run) |
+
+### H4: the caps read as a photo floor
+
+H4's cast part is the triple-halo station: 36.3 × 11.7 × 6.1 mm, cut out of the chain at the two ends of the bracelet
+axis.
+- With `floor=True` (the job's setting), `repair.drop_floor_sheets` takes the two caps for photo-floor sheets: thin,
+  flat sheets at the extremes of the part (z = −17.9 and +18.2, 0.001 mm thick). It drops them, and the fill leaks
+  again. At the 0.04, 0.08 and 0.16 mm pitches, H4 comes back as 3, 9 and 57 mm³ shells. The surface itself
+  encloses 1,032 mm³ with consistent normals.
+- **Fix:** `repair_part` runs the photo-floor pass on the part only when the scene's own repair found a floor
+  (`cast_part` records `analysis_grid`'s floor-sheet count as `CastPart.scene_floor`).
+- H4 then repairs to 1,035 mm³ in 1 shell (genus 19, watertight, 86 s). The trim keeps 1 body of 965.6 mm³:
+  **14.97 g** in 18k, inside the predicted 0.6–21.9 g. The test helper now repairs through `repair_part(floor=True)`,
+  as the job does.
+
+### What is left on these 12, and whose it is
+
+- **design_match** (CB10, CB16, CB17, CB23, neck10010, H5, CB21) reads the recorded judgment of the Tripo form
+  (`launch_gate.judgments_for`), which rates that form as partial or different before the engine touches it.
+  This is the gate's form-fidelity work (recognize-and-rebuild #194, gate issues #136, #137), not this job path's.
+- **castability**: H7's AI filigree is under the designer gauge. Procedural lattice at the gauge is `engine/lattice.py`'s
+  work (PHASE4_RESULTS §3.7, gate issues #146, #202).
+- **weight over the band**: H5 (70.3 g against an accepted ≤ 42.8 g) and CB22 (70.6 against ≤ 69.3). H5's
+  butterfly comes out 29 × 29 × 16 mm at the 30 mm class size: the AI form is deep, and lighten keeps it solid.
+- **watertight**: CB21's delivered STL. This is the same pinch class as the rings (#209, `export.seal_pinches` on
+  PR #213).
+
+## Run 3
+
+Pending: the 12 designs with the H4 fix (`analysis/non_ring/RUN`).

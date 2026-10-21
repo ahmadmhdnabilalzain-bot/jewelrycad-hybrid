@@ -95,6 +95,7 @@ def analysis_grid(mesh: trimesh.Trimesh, cells: int = CELLS, repaired=None) -> G
         import repair as R
         repaired, rr = R.repair(mesh, floor=True, pitch=pitch)
         rep['repair'] = {k: rr.get(k) for k in ('watertight', 'shells_out', 'path')}
+        rep['repair']['floor_sheets'] = len(rr.get('floor_sheets') or [])  # a photo floor in the scene
     vg = repaired.voxelized(pitch).fill()
     occ = np.asarray(vg.matrix, bool).copy()
     origin = np.asarray(vg.indices_to_points(np.zeros((1, 3), int)))[0]
@@ -254,6 +255,7 @@ class CastPart:
     transform: np.ndarray          # 4x4 scene → part frame (scale included)
     report: dict
     solid_mm3: float = 0.0         # the part's volume on the analysis grid (mask voxels), at real size
+    scene_floor: bool = False      # the scene's repair found a photo floor (find_floor_sheets)
 
 
 def crop(mesh, lo, hi):
@@ -271,42 +273,78 @@ def crop(mesh, lo, hi):
     return out
 
 
-def box_caps(grid: Grid, mask, scale=1.0, margin=BOX_MARGIN) -> trimesh.Trimesh | None:
-    """Flat sheets on the faces of the part's crop box, over the scene's solid cells there. The crop cuts every
-    chain wire (the other earring, the ear wire) that leaves the box, and leaves it open; without a cap the
-    repair's voxel fill leaks in through the cut and the part comes back as a hollow shell (non-ring-jobs run 1:
-    H5 kept 3.2 mm3 of a 29 mm butterfly, every pendant and earring under 0.15 g). The caps sit margin + 0.5
-    voxels out, past the hull (dilated 2 voxels), so the trim removes them with the stubs. Each cap is one
-    connected sheet grown ~1 mm past the cut (scale: mm per mesh unit), so repair.drop_debris (open scraps
-    under 1 mm2) keeps it."""
+def _sheet(cells, size, origin_uv, ax, plane, uv):
+    """Quads over the True cells of a 2D grid (cell `size`, cell (0, 0) centred at origin_uv) on the plane
+    x[ax] = plane; neighbouring cells share their corners once merged."""
+    ab = np.argwhere(cells)
+    q = np.zeros((len(ab) * 4, 3))
+    q[:, ax] = plane
+    for k, (da, db) in enumerate(((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))):
+        q[k::4, uv[0]] = (ab[:, 0] + da) * size + origin_uv[0]
+        q[k::4, uv[1]] = (ab[:, 1] + db) * size + origin_uv[1]
+    base = 4 * np.arange(len(ab))[:, None]
+    return q, np.concatenate([base + [0, 1, 2], base + [0, 2, 3]])
+
+
+def _section_cells(part, ax, plane, lo, hi, uv, size):
+    """The part's cross-section on the plane x[ax] = plane, rasterised: the cut outline drawn on a 2D grid of
+    `size` cells over the box face, its loops filled. Returns (cells, origin_uv) or None."""
+    n = np.zeros(3)
+    n[ax] = 1.0
+    o = np.zeros(3)
+    o[ax] = plane
+    segs = trimesh.intersections.mesh_plane(part, n, o)
+    if not len(segs):
+        return None
+    o_uv = np.array([lo[uv[0]], lo[uv[1]]]) + size / 2
+    shape = np.ceil((np.array([hi[uv[0]], hi[uv[1]]]) - o_uv) / size).astype(int) + 2
+    a, b = segs[:, 0][:, list(uv)], segs[:, 1][:, list(uv)]
+    k = np.ceil(np.linalg.norm(b - a, axis=1) / (size / 2)).astype(int) + 1  # samples per segment
+    seg = np.repeat(np.arange(len(a)), k)
+    t = (np.arange(len(seg)) - np.repeat(np.cumsum(k) - k, k)) / np.repeat(np.maximum(k - 1, 1), k)
+    pts = a[seg] + (b - a)[seg] * t[:, None]
+    ij = np.clip(np.rint((pts - o_uv) / size).astype(int), 0, shape - 1)
+    cells = np.zeros(shape, bool)
+    cells[ij[:, 0], ij[:, 1]] = True
+    return ndi.binary_fill_holes(cells), o_uv
+
+
+def box_caps(grid: Grid, mask, scale=1.0, part=None, margin=BOX_MARGIN) -> trimesh.Trimesh | None:
+    """Flat sheets on the faces of the part's crop box, sealing every cut. The crop cuts every chain wire (the other
+    earring, the ear wire) that leaves the box, and leaves it open; without a cap the repair's voxel fill leaks in
+    through the cut and the part comes back as a hollow shell (non-ring-jobs run 1: H5 kept 3.2 mm3 of a 29 mm
+    butterfly, every cut-out part under 0.15 g). Two covers per face, each grown ~1 mm past the cut so that
+    repair.drop_debris (open scraps under 1 mm2) keeps it: the scene's solid cells on the analysis grid, and the
+    fine mesh's own cross-section (`part`, the uncut triangles near the box; a cable chain finer than the grid's
+    voxel crosses the face with no solid cell under it: H4). The caps sit margin + 0.5 voxels out, past the hull
+    (dilated 2 voxels), so the trim removes them with the stubs. scale: mm per mesh unit."""
     idx = np.argwhere(mask)
     lo_i, hi_i = idx.min(0) - margin, idx.max(0) + margin
     lo, hi = grid.box(mask, margin)
-    grow = max(1, math.ceil(1.0 / (grid.pitch * scale)))
+    fine = grid.pitch / 4
     verts, faces = [], []
+
+    def add(sheet):
+        q, f = sheet
+        faces.append(f + sum(len(x) for x in verts))
+        verts.append(q)
     for ax in range(3):
         u, v = [a for a in range(3) if a != ax]
         for i, plane in ((lo_i[ax], lo[ax]), (hi_i[ax], hi[ax])):
-            if not 0 <= i < grid.occ.shape[ax]:
-                continue  # the box reaches past the scene: nothing crosses that face
-            sl = [slice(None)] * 3
-            sl[ax] = i
-            cells = ndi.binary_dilation(grid.occ[tuple(sl)], iterations=grow)
-            us, vs = slice(max(lo_i[u], 0), hi_i[u] + 1), slice(max(lo_i[v], 0), hi_i[v] + 1)
-            sub = np.zeros_like(cells)
-            sub[us, vs] = cells[us, vs]
-            ab = np.argwhere(sub)
-            if not len(ab):
-                continue
-            n = sum(len(x) for x in verts)
-            q = np.zeros((len(ab) * 4, 3))
-            q[:, ax] = plane
-            for k, (da, db) in enumerate(((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))):
-                q[k::4, u] = (ab[:, 0] + da) * grid.pitch + grid.origin[u]
-                q[k::4, v] = (ab[:, 1] + db) * grid.pitch + grid.origin[v]
-            base = n + 4 * np.arange(len(ab))[:, None]
-            verts.append(q)
-            faces += [base + [0, 1, 2], base + [0, 2, 3]]
+            if 0 <= i < grid.occ.shape[ax]:
+                sl = [slice(None)] * 3
+                sl[ax] = i
+                cells = ndi.binary_dilation(grid.occ[tuple(sl)], iterations=max(1, math.ceil(1.0 / (grid.pitch * scale))))
+                us, vs = slice(max(lo_i[u], 0), hi_i[u] + 1), slice(max(lo_i[v], 0), hi_i[v] + 1)
+                sub = np.zeros_like(cells)
+                sub[us, vs] = cells[us, vs]
+                if sub.any():
+                    add(_sheet(sub, grid.pitch, grid.origin[[u, v]], ax, plane, (u, v)))
+            if part is not None:
+                sec = _section_cells(part, ax, plane, lo, hi, (u, v), fine)
+                if sec is not None and sec[0].any():
+                    cells = ndi.binary_dilation(sec[0], iterations=max(1, math.ceil(1.0 / (fine * scale))))
+                    add(_sheet(cells, fine, sec[1], ax, plane, (u, v)))
     if not verts:
         return None
     caps = trimesh.Trimesh(np.concatenate(verts), np.concatenate(faces), process=False)
@@ -358,8 +396,9 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     T = trimesh.transformations.scale_matrix(scale) @ R
     if mask is not grid.occ:
         lo, hi = grid.box(mask)
-        part = crop(mesh, lo, hi)
-        caps = box_caps(grid, mask, scale)
+        near = crop(mesh, lo - grid.pitch, hi + grid.pitch)
+        part = crop(near, lo, hi)
+        caps = box_caps(grid, mask, scale, near)
         if caps is not None:
             part = trimesh.util.concatenate([part, caps])
         rep['caps'] = 0 if caps is None else {'cells': len(caps.faces) // 2, 'sheets': len(caps.split(only_watertight=False))}
@@ -375,22 +414,24 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
     rep['kept_voxels_frac'] = round(float(mask.sum() / grid.occ.sum()), 3)
     solid = float(mask.sum()) * (grid.pitch * scale) ** 3
     rep['solid_mm3_grid'] = round(solid, 1)
-    return CastPart(part, hull, T, rep, solid)
+    return CastPart(part, hull, T, rep, solid, bool((grid.report.get('repair') or {}).get('floor_sheets')))
 
 
 SOLID_FRAC = 0.5            # a repair under half the grid's solid volume leaked: a hollow shell, not the part
 
 
 def repair_part(cp: CastPart, floor=True):
-    """repair.repair of the cast part at full resolution, and whether it came back solid: at least SOLID_FRAC
-    of the part's volume on the analysis grid. A shell means the voxel fill leaked through an open cut
-    (non-ring-jobs run 1: the box caps were dropped as debris, H5 came back as 3.4 mm3 of a ~5,700 mm3
-    butterfly)."""
+    """repair.repair of the cast part at full resolution, and whether it came back solid: at least SOLID_FRAC of the
+    part's volume on the analysis grid. A shell means the voxel fill leaked through an open cut:
+    - non-ring-jobs run 1: the box caps were dropped as debris (H5, a 3.4 mm3 shell of ~5,700);
+    - run 2: find_floor_sheets took H4's caps (thin flat sheets at the extremes of the part) for a photo floor and
+      dropped them (a 3 mm3 shell of a surface that encloses 1,032 mm3).
+    So the photo-floor pass runs on the part only when the scene's own repair found a floor (cp.scene_floor)."""
     import repair as R
-    out, rep = R.repair(cp.mesh, floor=floor)
+    out, rep = R.repair(cp.mesh, floor=floor and cp.scene_floor)
     vol = float(rep.get('volume_mm3') or 0.0)
-    rep['solid_mm3_grid'] = round(cp.solid_mm3, 1)
-    rep['solid'] = bool(not cp.solid_mm3 or vol >= SOLID_FRAC * cp.solid_mm3)
+    rep |= {'solid_mm3_grid': round(cp.solid_mm3, 1), 'scene_floor': cp.scene_floor,
+            'solid': bool(not cp.solid_mm3 or vol >= SOLID_FRAC * cp.solid_mm3)}
     return out, rep
 
 

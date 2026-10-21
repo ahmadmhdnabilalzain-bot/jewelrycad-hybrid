@@ -64,8 +64,10 @@ def spec(category, ptype, findings=(), stones=(), symmetry='mirror'):
 
 
 def repaired(cp):
-    import repair as R
-    return R.repair(cp.mesh, floor=False)[0]
+    """The job's repair of the cast part (floor=True as in run_job: the caps must not read as a photo floor, H4)."""
+    out, rep = N.repair_part(cp, floor=True)
+    assert rep['solid'] and not rep.get('floor_sheets'), (rep['volume_mm3'], rep['solid_mm3_grid'], rep.get('floor_sheets'))
+    return out
 
 
 def grid(m, cells=160):
