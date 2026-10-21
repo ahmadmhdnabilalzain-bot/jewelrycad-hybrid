@@ -1,0 +1,392 @@
+{
+ "judgments": {
+  "fivestone:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Yellow gold is readable, but the whole surface is covered in ripples, smears and lumpy faceting, so it reads as an unfinished scan, not polished cast metal.",
+   "defects": [
+    "rippled, fingerprint-like surface noise over the whole shank",
+    "lumpy, uneven prong beads",
+    "soft, wavy edge where the bar meets the shoulder",
+    "inner shank streaked with striations",
+    "transparent background with no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "fivestone:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Clean mirror-polished yellow gold with smooth reflections that follow the form and crisp prongs and edges; empty seats are intentional.",
+   "defects": [
+    "small seam/notch where the bar end meets the shoulder",
+    "transparent background, no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "mermaid:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Crisp polished yellow gold with fine, even beads, clear scale edges and sharp coral prongs; empty seats read as intentional.",
+   "defects": [
+    "a few tiny unexplained holes in the inner gallery",
+    "transparent background, no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "mermaid:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Surfaces are crusty and melted, and a solid metal plug sits where the centre stone should be; it does not read as a finished piece.",
+   "defects": [
+    "solid metal cylinder filling the centre-stone position",
+    "melted, granular pave and scale texture",
+    "coral prongs reduced to blobs",
+    "streaked, faceted inner shank",
+    "mermaid figure and hair soft and lumpy"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg112:engine": {
+   "metal_realism": 2,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 2,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Shank surfaces are torn, streaky and noisy, so the piece reads as a broken scan rather than polished gold.",
+   "defects": [
+    "heavy streaking and noise on both shoulders",
+    "jagged edges on the pierced top",
+    "torn, smeared reflections",
+    "grainy, striated inner band"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg112:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Mirror-polished yellow gold with clean sweeping reflections and crisp piercings; a strong hero shot.",
+   "defects": [
+    "slightly rough walls inside the piercings",
+    "transparent background, no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg154:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Surfaces are covered in striations and ripples, edges of the petal frames are ragged, and the centre seat is a lump.",
+   "defects": [
+    "striated, rippled shank surfaces",
+    "ragged petal-frame edges",
+    "blobby centre setting",
+    "uneven accent beads",
+    "shading artefacts on the inner band"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg154:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "ACCEPTABLE",
+   "reason": "Clean polished gold with crisp prongs; the motif is small in frame and the bent petals look awkward, but there are no surface defects.",
+   "defects": [
+    "visible seam line at the bottom of the shank",
+    "motif small in frame",
+    "transparent background, no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg168:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Rippled, lumpy surfaces and streaky shading across the twist; the cluster head is soft and blobby.",
+   "defects": [
+    "rippled, wavy shank surfaces",
+    "streaks on the inner band",
+    "soft, lumpy halo beads",
+    "ragged crossover edges"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg168:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 5,
+   "background": 4,
+   "framing": 5,
+   "sharpness": 4,
+   "artefacts": 3,
+   "verdict": "ACCEPTABLE",
+   "reason": "Clean polished twist band, but visible stripe artefacts on the inner shank and a tiny head keep it below catalogue quality.",
+   "defects": [
+    "z-fighting-like stripes on the inner shank",
+    "head undersized relative to the band",
+    "transparent background, no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg173:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Clean polished yellow gold with crisp prongs and a bezel on a transparent cutout. Usable as is.",
+   "defects": [
+    "transparent background with no contact shadow (shows black in some viewers)",
+    "empty prong cluster and bezel reads a little skeletal without stones"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg173:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "The surface is covered in ripples, staircase banding and pitting. It reads like a raw scan, not polished metal.",
+   "defects": [
+    "stair-step ripples along both shoulders",
+    "pitted, dotted marks on the head cylinder wall",
+    "lumpy, indistinct cluster seats",
+    "kinked squared shoulders",
+    "uneven band edges"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg193:engine": {
+   "metal_realism": 4,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 4,
+   "artefacts": 3,
+   "verdict": "ACCEPTABLE",
+   "reason": "The band and leaf rim render cleanly, but the cluster head is lumpy and melted-looking.",
+   "defects": [
+    "lumpy, fused cluster seats with no crisp prongs",
+    "slight surface noise on the head",
+    "transparent background, no contact shadow"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg193:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Crisp, clean polished gold with sharp prongs. The empty, overly tall prong forest is the only visual weakness.",
+   "defects": [
+    "tall empty prongs read as spiky without stones",
+    "plain leaf blade lacks the vein openwork"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg230:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Heavy stair-step banding and speckled pitting cover the whole band and scrolls. The surface is not polished metal.",
+   "defects": [
+    "staircase ripple banding around the band",
+    "speckled pits on the band surface",
+    "lumpy, uneven scroll wires",
+    "pitted bezel wall",
+    "striped fill between scrolls"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "rg230:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Clean mirror-polished band, crisp bezel and smooth scroll wires.",
+   "defects": [
+    "transparent background, no contact shadow",
+    "scrolls slightly crowded behind the bezel"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "ring008:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 3,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "Blotchy dark patches, pits and ragged edges on the frame and band. The seat grid looks melted.",
+   "defects": [
+    "dark smudged blotches on the frame top",
+    "pitted, scratched band surface",
+    "ragged edges along the shank",
+    "melted, indistinct seat grid",
+    "uneven wall thickness at the crossover"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "ring008:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 5,
+   "framing": 2,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "ACCEPTABLE",
+   "reason": "Clean, crisp polished metal, but the end-on angle hides the eye frame and the stone grid, so this is not a usable hero view.",
+   "defects": [
+    "end-on camera angle hides the principal motif",
+    "small step or seam where the frame meets the shank on both sides"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "scrollband:designer": {
+   "metal_realism": 5,
+   "gem_realism": null,
+   "lighting": 4,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 5,
+   "artefacts": 4,
+   "verdict": "CATALOGUE",
+   "reason": "Mirror-polished rails and crisp, legible scroll relief.",
+   "defects": [
+    "transparent background, no contact shadow",
+    "empty accent prongs slightly spiky"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  },
+  "scrollband:engine": {
+   "metal_realism": 3,
+   "gem_realism": null,
+   "lighting": 3,
+   "background": 4,
+   "framing": 4,
+   "sharpness": 2,
+   "artefacts": 2,
+   "verdict": "REJECT",
+   "reason": "The surface is a melted, faceted mess. The scrolls are illegible and the band shape is distorted.",
+   "defects": [
+    "melted, illegible scroll relief",
+    "jagged faceted surfaces inside and out",
+    "bulged, squared top and deformed rails",
+    "stray ridges and steps in the inner shank",
+    "uneven edges"
+   ],
+   "judge": "claude-session blind subagent (Opus 5.5)",
+   "run": "39530929612",
+   "protocol": "blind: neutral file names, engine/designer order hidden"
+  }
+ }
+}

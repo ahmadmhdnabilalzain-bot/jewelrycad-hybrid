@@ -43,6 +43,7 @@ def record(raws: list[dict], key: dict, judge: str, run: str, out: Path = HERE) 
             for i in ('1', '2'):
                 side = key[pid][i]
                 f = j[f'fidelity_{i}'] | meta
+                f['verdict'] = f['verdict'].lower()  # judge.py verdicts are lower case
                 J.parse_judgment(f)                  # validated before it is recorded
                 fid['judgments'][f'{pid}:{side}'] = f
                 r = j[f'render_{i}'] | meta
