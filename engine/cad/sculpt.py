@@ -3,9 +3,10 @@ dragons, animals, flowers) rebuilt as clean, jewelry-grade surfaces. The Tripo m
 never delivered. A designer sculpts the form in ZBrush and finishes it in Rhino; `Sculpt` does the same in code:
 
 1. **Clean volume** (`clean_volume`): the reference becomes a signed distance field (parity inside test, exact
-   distances near the surface), small gaps (< 0.3 mm, CONVENTIONS §7.5) are closed and specks dropped. When the reading
+   distances near the surface), meshed by marching cubes, specks dropped; under a relief zone, holes and pits
+   narrower than ZONE_CLOSE_MM are closed (Tripo's random holes are not the design). When the reading
    says `mirror`, the field is averaged with its mirror image across the reference's best plane (engine/symmetry.py).
-2. **Cage** (`build_cage`): the zero level set is meshed and reduced to a coarse control cage (edge ≈ CAGE_MM) by
+2. **Cage** (`decimate`, `relax`, `pair_quads`): the zero level set is reduced to a coarse control cage (edge ≈ CAGE_MM) by
    quadric decimation, which puts cage vertices on the form's edges; tangential relaxation evens it out, and pairs of
    triangles are merged into quads whose sides follow the principal directions of the form (`pair_quads`): a
    quad-dominant cage with flow along the form.
@@ -16,12 +17,16 @@ never delivered. A designer sculpts the form in ZBrush and finishes it in Rhino;
    partings, scale borders, the rim of a signet face) the cage edge becomes a semi-sharp crease, kept as a chain and
    smoothed along its own length, and the fit is redone with the creases. Catmull-Clark with semi-sharp creases
    (DeRose et al. 1998) gives a crisp, even edge whose radius is set by the sharpness, not by Tripo's blur.
-5. **Relief** (`relief`): repeated detail is regenerated, never copied: what the reference carries above the fitted
-   form (Tripo's mushy scales and strands) is read as a band-limited residual, classified per zone (isotropic cells →
-   scales; oriented ridges → hair strands / feathers) with its pitch and direction, and resynthesised as exact
-   procedural relief at the CONVENTIONS gauges: features ≥ MIN_FEATURE_MM, crisp borders, rounded crowns.
-6. **Exact symmetry and guards**: a `mirror` piece is cut at its plane and mirrored exactly; the result must be one
-   closed, consistently oriented manifold with no fold-overs, else the step that broke it is dropped.
+5. **Relief** (the plan's zones): repeated detail is regenerated, never copied. Where the plan (cad.intent, from the
+   photo reading) puts scales, hair, feathers or plain polish, the base is faired smooth and Tripo's pits under it are
+   closed; scales are evenly spaced (Lloyd), imbricated along the zone's flow, and each visible rim is a Ø 0.34 round
+   wire swept on the surface and unioned exactly (`scale_rims`, `tube`): a CAD pipe on a curve, so the line is crisp
+   and never aliased; strands and feathers are a stripe phase field ⟂ the flow with a band-limited parting. Where
+   relief goes is design intent: `relief="auto"` only reports what the reference seems to carry
+   (`analyse_relief`), because Tripo's lumpy form reads as relief almost everywhere.
+6. **Exact symmetry and guards**: a `mirror` piece is cut at its plane and mirrored exactly; the result is one closed
+   manifold3d solid (specks below SPECK_MM3 dropped) with its volume within 10 % of the reference's, else the build
+   raises (escalate, never deliver).
 
     sc = Sculpt()
     params = sc.fit(ref, {"role": "figure", "symmetry": "none"})
