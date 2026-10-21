@@ -910,7 +910,9 @@ def imbricated_scales(V, mask, pitch: float, along=None, seed: int = 0):
 # --- feature curves as swept wire (crisp, alias-free: the mesh follows the curve, as a CAD pipe does) ----------
 
 WIRE = {"radius": 0.17,          # Ø 0.34: the designer mermaid's scale rims; ≥ the 0.25 mm finest feature (CONVENTIONS §4)
-        "sides": 12, "step": 0.03, "dish": 0.06}
+        "sides": 12, "step": 0.03, "dish": 0.06,
+        "sink": 0.04,            # mm the wire's centre sits below the surface (it stands 0.13 proud)
+        "max_turn_cos": 0.82}    # the rim follows the scale's face only within 35° of its normal
 
 
 def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"], cap_rings: int = 4):
@@ -980,6 +982,9 @@ def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
         dq, j = tree.query(Q, workers=-1)
         Qp = Q - ((Q - V[j]) * Vn[j]).sum(1, keepdims=True) * Vn[j]
         vis &= mask[j] & (np.linalg.norm(Qp - V[j], axis=1) < 0.25)   # the surface is there (no flying arcs)
+        # the rim stays on the scale's own face: an arc running over an edge onto a side face would overhang it
+        # and leave a thin web and trapped voids under the wire (castability)
+        vis &= (Vn[j] @ Cn[k]) > WIRE["max_turn_cos"]
         if keep is not None:
             vis &= np.asarray(keep(Qp), bool)
         if not vis.any():
@@ -993,8 +998,8 @@ def scale_rims(V, Vn, mask, pitch: float, along, seed: int = 0, keep=None):
             cuts = np.split(order, np.nonzero(np.diff(v.astype(int)))[0] + 1)
             runs = [c for c in cuts if vis[c[0]]]
         for rr in runs:
-            if len(rr) >= 4:
-                lines.append((Qp[rr], Vn[j[rr]]))
+            if len(rr) >= 4:  # the wire sits sunk into the base, so it fuses along its whole length
+                lines.append((Qp[rr] - WIRE["sink"] * Vn[j[rr]], Vn[j[rr]]))
     # the field inside each scale dishes slightly toward its centre (where the designer seats a stone)
     d, _ = ct.query(V[idx], workers=-1)
     dish = np.zeros(len(V))
