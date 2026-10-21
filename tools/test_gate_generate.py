@@ -131,7 +131,9 @@ with tempfile.TemporaryDirectory() as td:
 recorded = json.loads(G.JUDGMENTS.read_text())['judgments']
 for i, v in recorded.items():
     judge.parse_judgment(v)
-    assert L.judgments_for(i, 'gate') == {i: v}
+    got = L.judgments_for(i, 'gate')
+    # the design's own judgment, plus the forms its escalation rebuilt ('<id>+<region>', verify.judgment_key)
+    assert got[i] == v and all(k == i or k.startswith(i + '+') for k in got), (i, set(got))
 assert L.judgments_for('no-such-design', 'gate') is None
 gate_entries = {k: e for k, e in (G._yaml(G.SOURCES).get('sources') or {}).items() if e.get('judgment') == 'gate'}
 assert set(gate_entries) <= set(recorded), 'every judgment: gate entry has a recorded judgment'
