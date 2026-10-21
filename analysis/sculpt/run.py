@@ -54,6 +54,18 @@ def label(img, text):
     return img
 
 
+def metal_window(im, frac=0.25):
+    """The (w·frac)² window of a render with the most metal in it (renders are on black or white)."""
+    a = np.asarray(im.convert('L'), float)
+    bg = a[:8, :8].mean()
+    m = (np.abs(a - bg) > 25).astype(float)
+    k = int(im.size[0] * frac)
+    ii = np.pad(m.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    s = ii[k:, k:] - ii[:-k, k:] - ii[k:, :-k] + ii[:-k, :-k]
+    y, x = np.unravel_index(np.argmax(s), s.shape)
+    return (int(x), int(y), int(x) + k, int(y) + k)
+
+
 def sheets(name, photo, rdir: Path, img_dir: Path, cols):
     """Per view: photo | each column's render, labelled; and a 100 % crop of the centre of each render."""
     from PIL import Image
@@ -79,9 +91,8 @@ def sheets(name, photo, rdir: Path, img_dir: Path, cols):
             sheet.paste(t, (i * w, 0))
         sw = min(3200, sheet.size[0])
         sheet.resize((sw, int(sw * h / sheet.size[0]))).save(img_dir / f'{name}_{v}.jpg', quality=90)
-        # 100 %: the centre quarter of each render, no resampling
-        box = (w * 3 // 8, h * 3 // 8, w * 5 // 8, h * 5 // 8)
-        crops = [label(im.crop(box), c) for c, im in ims]
+        # 100 %: per render, the quarter-width window holding the most metal, no resampling
+        crops = [label(im.crop(metal_window(im)), c) for c, im in ims]
         cw, ch = crops[0].size
         z = Image.new('RGB', (cw * len(crops), ch), 'white')
         for i, c in enumerate(crops):
