@@ -1,2 +1,5 @@
 recorded
+only: N4
+# run 13 (#245, partial): N4 after the bypass region (engine/bypass.py; N4+bypass judged MATCH). A partial run
+# publishes no gate report and files no follow-up issues; delete the `only:` line for a full run.
 # run 6 (#181): CB12, CB19, CB20, N1-N8 added from gate-meshes (49 of 49 runnable), recorded gate judgments
