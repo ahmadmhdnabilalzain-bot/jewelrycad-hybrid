@@ -186,6 +186,8 @@ w = T.region_weight(B, "head", CHART, True, bore_r=BORE)
 zc = np.asarray(B.vertices)[:, 2]
 assert w[zc < 0].max() == 0 and w[zc > 0.6 * BORE + 0.5].max() > 0.99
 plain = {"piece": {"category": "ring", "type": "ring.solitaire"}, "techniques": [], "metal": {"finish": ["high_polish"]}}
+out, rep = T.step_texture(B, lion, 17.32, check_castability=False)
+assert out is B and rep["verdict"] == "pass" and any("by hand" in n for n in rep["notes"]), rep
 out, rep = T.step_texture(B, plain, 17.32, check_castability=False)
 assert out is B and rep["verdict"] == "pass" and not rep["layers"]
 out, rep = T.step_texture(B, band_scroll, 17.32, check_castability=False)

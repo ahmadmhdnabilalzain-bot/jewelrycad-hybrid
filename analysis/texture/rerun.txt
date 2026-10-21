@@ -6,3 +6,4 @@ run 5: raised mode where the wall caps the cut, bangle axis + inside protected, 
 run 6: measure reads raised textures
 run 7: hand-chased notes on figures / stone pieces
 run 8: bore edge chamfers never moved
+run 9: hand-chasing notes pass through the hook

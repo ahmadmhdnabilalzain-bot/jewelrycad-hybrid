@@ -1191,9 +1191,11 @@ def _step_texture(mesh: trimesh.Trimesh, spec, target_id: float | None = None, p
             rail = ly.get("rail_width", 1.2)
             ly["polylines"], _, ly["scroll"] = scroll_band(chart.period, t0 + rail, t1 - rail)
     out, rep = apply_layers(mesh, layers, ring=ring, chart=chart, protect=protect, bore_r=bore)
-    solid = rep.get("watertight") and solid_ok(out)
     rep.pop("finish_map", None)
     rep.pop("finish_map_input", None)
+    if out is mesh:   # finishes and hand-chasing only: notes for the spec sheet, the geometry untouched
+        return mesh, {"verdict": "pass", **rep}
+    solid = rep.get("watertight") and solid_ok(out)
     if not solid:
         return mesh, {"verdict": "warn", "kept": "input (the textured mesh is not a valid solid)", **rep}
     return out, {"verdict": "pass", **rep}
