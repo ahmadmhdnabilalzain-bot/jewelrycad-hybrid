@@ -47,6 +47,7 @@ WALL_LARGE = 0.8
 LARGE_STONE = 2.5
 FLOOR = 0.15            # metal under the culet's level before the light hole
 HOLE_RATIO = 0.55       # light hole, × the girdle outline
+FLOOR_MARGIN = 0.05     # over the karat band floor: tessellation and lighten's measure must not read under it
 SEGMENTS = 360
 # proportions, × the stone's smaller girdle side: (crown, girdle, pavilion)
 DEPTHS = {"round": (0.16, 0.03, 0.43), "step": (0.14, 0.02, 0.50)}
@@ -110,7 +111,7 @@ def eternity_stone(id_mm: float, count: int, shape: str, across: float, along: f
     a = along
     for _ in range(3):
         crown, girdle, pav = _depths(shape, across if shape != "round" else a, a)
-        t = max(crown + girdle + pav + FLOOR, _floors(karat)[1])
+        t = max(crown + girdle + pav + FLOOR, _floors(karat)[1] + FLOOR_MARGIN)
         r_g = id_mm / 2 + t - crown
         a = 2 * math.pi * r_g / count - STONE_GAP
     return a - 0.01  # under the exact fit, so the band's floor(circle / pitch) places every stone read
@@ -174,7 +175,7 @@ def build(id_mm: float, shape: str, across: float, along: float, count: int, ful
                                              else WALL_MIN)
     opening = OPEN_RATIO * across
     w_min = opening + 2 * wall
-    t_min = max(crown + girdle + pav + FLOOR, band_floor)
+    t_min = max(crown + girdle + pav + FLOOR, band_floor + FLOOR_MARGIN)
     W = max(w_min, width or 0.0)
     T = max(t_min, thickness or 0.0)
     r_i = id_mm / 2
