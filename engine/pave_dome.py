@@ -28,7 +28,7 @@ the designer minimums are the floors and are never undercut. A tile whose cavity
 Frame: the job's canonical frame: bore centre at the origin, finger axis Y, head toward +Z. Lengths in mm.
 
     p = params_for(target_id=17.32)                       # photo ratios (designer law)
-    p = params_for(target_id=17.32, mesh=tripo)           # height / width / arc measured on the Tripo mesh
+    p = params_for(target_id=17.32, mesh=tripo)           # crown height (and width ±10 %) from the Tripo mesh
     man, rep = build(p, karat="18k")
     metal, stones, pave_rep = pave(man, p, rep)          # seats + beads; stones = [(d, seat frame 4×4)]
 """
@@ -95,11 +95,12 @@ def params_for(target_id: float, mesh=None, **over) -> DomeParams:
                    shank_thickness=d["shank_thickness"], arc_deg=d["arc_deg"], n_tiles=d["n_tiles"])
     if mesh is not None:
         m = measure(mesh, target_id)
-        # the photo's form, within GROUP_figurative's head envelope: height 0.25–0.41 × ID, arc 120–210°, and a tile
-        # dome's width 0.25–0.45 × ID (a1 0.27)
+        # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID). Its width and arc
+        # are not trusted past the designer law: Tripo's blob pavé widens the dome (pavedome_1c: 5.94 = 0.34 × ID
+        # against a1's 0.27) and its head comes out lopsided (117° measured against a1's 207°), and both would
+        # put the weight back up. So the width stays within ±10 % of the law and the arc is the law's.
         p = replace(p, height=float(np.clip(m["height"], 0.25 * target_id, 0.41 * target_id)),
-                    head_width=float(np.clip(m["head_width"], 0.25 * target_id, 0.45 * target_id)),
-                    arc_deg=float(np.clip(m["arc_deg"], 120.0, 210.0)))
+                    head_width=float(np.clip(m["head_width"], 0.9 * p.head_width, 1.1 * p.head_width)))
     return replace(p, **over)
 
 

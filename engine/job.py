@@ -847,7 +847,7 @@ def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id):
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
     rep.update(gems_added=len(gems), solid=solid_ok(out))
     rep['verdict'] = 'pass' if rep['solid'] else 'fail'
-    return (out, gems), rep
+    return (out, gems, bool(rep.get('replaces_ring'))), rep
 
 
 # ---------------------------------------------------------------- 10-14: weight, checks, renders, files
@@ -1004,8 +1004,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
                                 required=False, module_name='escalate')
             if rebuilt is not None:
-                mesh, more = rebuilt
-                gems = gems + more
+                mesh, more, whole = rebuilt
+                gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
                 keep('regions', mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')

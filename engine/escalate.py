@@ -5,6 +5,9 @@ When engine/retry.py's base ladder is spent, the job escalates. The escalation s
 
     regions   region-by-region procedural rebuild on the job's own mesh, one region per attempt:
               surface_pave (engine/surface_pave.py), lattice (engine/lattice.py), findings (engine/findings.py).
+              pave_dome (engine/pave_dome.py, #231) rebuilds the whole ring of a pavé tile dome the designer's
+              way (hollow tiles on a liner), measured on the job's mesh; it owns the pavé, so surface_pave and
+              lattice are not run on top of it.
               The shank region is job.py's own `shank_mode='rebuild'` (an exact CadQuery band + the AI head).
     recipes   alternative construction recipes from knowledge/expert/cad_workflow/recipes.yaml: the same piece
               built the way another recipe of its piece type builds it (stone settings → other holders).
@@ -29,7 +32,7 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('surface_pave', 'lattice', 'shank', 'findings')
+REGIONS = ('pave_dome', 'surface_pave', 'lattice', 'shank', 'findings')
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 LATTICE_SEED_RADIUS_MM = 5.0
 ETA_BASE_MIN = 240              # an escalated job: the next engine fix + a regression run (regression.yml)
@@ -141,6 +144,40 @@ def rebuild_lattice(mesh, spec):
                        'chips_dropped': dropped}
 
 
+def wants_pave_dome(spec) -> bool:
+    """A pavé tile dome (GROUP_figurative "pavedome"): a dome head read as pavé (`head.dome_pave`), or a dome-type
+    piece whose stones are set in pavé."""
+    piece = getattr(spec, 'piece', None)
+    if getattr(piece, 'category', None) != 'ring':
+        return False
+    if getattr(getattr(spec, 'head', None), 'style', None) == 'head.dome_pave':
+        return True
+    return 'dome' in (getattr(piece, 'type', None) or '') and any(g.setting == 'pave' for g in spec.stones)
+
+
+def rebuild_pave_dome(mesh, spec, rec, stone_type='diamond', karat=18, finger_id=None):
+    """The whole ring as the designer builds a pavé dome (engine/pave_dome.py): height, width and arc measured on
+    the job's mesh (canonical frame), the exact finger size, the pavé melee size from the recommendation (else
+    a1's 0.8). Returns (mesh, settings, report)."""
+    if not wants_pave_dome(spec):
+        raise NoRegion('not a pavé dome')
+    if not finger_id:
+        raise NoRegion('pave_dome needs the finger ID')
+    import lighten as LT
+    import pave_dome as PD
+    import seats as S
+    groups = _pave_groups(spec, rec)
+    over = {'stone_d': S.snap_stone(float(groups[0][1]['size']['width']))} if groups else {}
+    p = PD.params_for(float(finger_id), mesh=mesh, **over)
+    k = f'{int(karat)}k'
+    man, rep = PD.build(p, k)
+    man, stones, prep = PD.pave(man, p, rep, stone_type)
+    st = S.Setting('pave', p.stone_d, stones=[S.StoneSlot(d, f, 'pave', stone_type) for d, f in stones],
+                   meta={'report': prep})
+    rep.pop('tiles')
+    return LT.to_trimesh(man), [st], {'region': 'pave_dome', 'build': rep, 'pave': prep}
+
+
 def rebuild_findings(mesh, spec, karat=18):
     """Bails, posts, hooks, jump rings and clasps from engine/findings.py. A ring has none."""
     if spec is None or spec.piece.category == 'ring' or not spec.findings:
@@ -162,8 +199,14 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
     for r in regions:
         if r == 'shank':
             continue
+        if 'pave_dome' in regions and r in ('surface_pave', 'lattice') and done:
+            skipped[r] = 'the pavé dome rebuild owns the pavé and the openwork'
+            continue
         try:
-            if r == 'surface_pave':
+            if r == 'pave_dome':
+                mesh, st, rep = rebuild_pave_dome(mesh, spec, rec, stone_type, karat, finger_id)
+                settings = []  # the whole ring is new: nothing set before it survives
+            elif r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
@@ -177,12 +220,15 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
             skipped[r] = str(e)
     if not done and [r for r in regions if r != 'shank']:
         raise NoRegion(f'no region rebuilt: {skipped}')
-    return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip'}
+    return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip',
+                              'replaces_ring': any(d.get('region') == 'pave_dome' for d in done)}
 
 
 def region_targets(spec) -> list[str]:
     """The regions this design has, in ladder order (shank always: every ring has one)."""
     out = []
+    if spec is not None and wants_pave_dome(spec):
+        out.append('pave_dome')
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
     if spec is None or wants_lattice(spec):

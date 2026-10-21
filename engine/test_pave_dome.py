@@ -111,6 +111,10 @@ def test_measure_reads_the_dome():
     assert abs(m["bottom_height"] - p.shank_thickness) < 0.15, m
     q = P.params_for(ID, mesh=L.to_trimesh(man))
     assert abs(q.height - p.height) < 0.1 and abs(q.head_width - p.head_width) < 0.3
+    # a wide, low Tripo-like form: the height follows it, the width stays near the law, the arc is the law's
+    wide = P.build(P.params_for(ID, head_width=0.36 * ID, height=0.3 * ID, arc_deg=150))[0]
+    w = P.params_for(ID, mesh=L.to_trimesh(wide))
+    assert abs(w.height - 0.3 * ID) < 0.15 and w.head_width <= 1.1 * p.head_width + 1e-9 and w.arc_deg == p.arc_deg, w
 
 
 if __name__ == "__main__":

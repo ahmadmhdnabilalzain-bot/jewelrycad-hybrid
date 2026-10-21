@@ -52,8 +52,29 @@ def test_no_region():
     print('no region: the step fails honestly')
 
 
+def test_pave_dome():
+    """A pavé dome reading (pavedome, #231): the whole ring is rebuilt as the designer's tile dome, at the exact
+    finger size, with its own pavé; surface_pave and lattice are not run on top; the old seats are dropped."""
+    s = spec(stones=[NS(role='melee', setting='pave', count=200, arrangement='pave_field', field_rel=None)],
+             piece=NS(category='ring', type='ring.cocktail.dome'), head=NS(style='head.dome_pave'), openwork=True,
+             motifs=['custom:ribs'])
+    assert E.wants_pave_dome(s) and not E.wants_pave_dome(spec())
+    assert E.region_targets(s)[0] == 'pave_dome' and 'pave_dome' not in E.region_targets(spec())
+    rec = NS(stones=[{'size': {'width': 0.8, 'length': 0.8}}])
+    (mesh, st), r = E.step_regions(band(), s, rec, ['pave_dome', 'surface_pave', 'lattice'], 'cz', 18, 17.32)
+    assert r['replaces_ring'] and [d['region'] for d in r['rebuilt']] == ['pave_dome'], r
+    assert set(r['skipped']) == {'surface_pave', 'lattice'}, r['skipped']
+    assert mesh.is_watertight and mesh.body_count == 1
+    bore = np.hypot(mesh.vertices[:, 0], mesh.vertices[:, 2]).min()
+    assert abs(bore - 17.32 / 2) < 0.02, bore
+    n = sum(len(x.stones) for x in st)
+    assert n >= 50 and r['rebuilt'][0]['pave']['sealed_voids'] == 0, r['rebuilt'][0]['pave']
+    print(f'pave_dome region: {n} stones, {mesh.volume:.0f} mm³, bore {2 * bore:.2f}')
+
+
 if __name__ == '__main__':
     test_pave()
     test_lattice()
     test_no_region()
+    test_pave_dome()
     print('test_escalate: OK')
