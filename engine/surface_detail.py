@@ -1001,7 +1001,7 @@ class CentrelineScore:
 
 def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None, direction_deg: float | None = None,
                 ratio: float = 1.45, mid_tol: float = 0.35, min_mm2: float = 0.02, dash: float = 2.0,
-                gap: float = 0.9) -> np.ndarray:
+                gap: float = 0.9, margin: float = 0.15) -> np.ndarray:
     """The word's own strokes in a reader's band. On a real face the band also holds motif strokes (CB13's crowns,
     Stark's shield border), and a score that rewards covering the photo's strokes grows the word onto them
     (FINE_DETAIL.md §8). Inscriptions are capitals, so nearly every letter (or run of touching letters) is one
@@ -1010,7 +1010,9 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
     width tall (a border line seen along its length, a dot) are left out; of the rest, the letters are the
     largest set (by area) whose heights lie within `ratio` of one cap and whose mid-heights lie within
     `mid_tol` × cap of one line, and of those the heaviest run along the reading direction with no gap wider
-    than `gap` × cap. A border fragment, a spike or an emblem fails one of the three. Scale-free: no fit
+    than `gap` × cap. A border fragment, a spike or an emblem fails one of the three. Every component wholly
+    inside that run's band (grown by `margin` × cap) and chained to it by gaps ≤ `gap` × cap is then kept too:
+    letters the stroke threshold broke into pieces. Scale-free: no fit
     comes first, so clutter that drags a fit cannot drag the cleaning. Returns `target` when nothing qualifies."""
     lab, n = ndi.label(target, structure=np.ones((3, 3), bool))
     if n < 2:
@@ -1063,8 +1065,21 @@ def letter_mask(target: np.ndarray, grid: Grid, kind: str = "line", centre=None,
             cur.append(i)
             end = max(end, a1[i])
         runs.append(cur)
-        best_run = max(runs, key=lambda r: area[r].sum())
-        new = np.isin(lab, idx[best_run])
+        run = np.array(max(runs, key=lambda r: area[r].sum()))
+        # the word's band (cap line to baseline, grown by `margin` × cap) takes back every component wholly inside
+        # it that the run reaches with gaps ≤ `gap` × cap: a letter the threshold broke into pieces, a serif
+        m = margin * cap
+        band = (lo >= np.median(lo[run]) - m) & (hi <= np.median(hi[run]) + m)
+        inside = np.zeros(n, bool)
+        inside[run] = True
+        s0, s1 = a0[run].min(), a1[run].max()
+        while True:
+            add = band & ~inside & (a0 <= s1 + gap * cap) & (a1 >= s0 - gap * cap)
+            if not add.any():
+                break
+            inside |= add
+            s0, s1 = min(s0, a0[add].min()), max(s1, a1[add].max())
+        new = np.isin(lab, idx[inside])
         if not new.any():
             return target
         keep = new

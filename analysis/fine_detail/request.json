@@ -1,1 +1,1 @@
-{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 13 (#76 item 2): CB13 and Stark lettering on fit_metric 'cleaned' (letter_mask drops the motif strokes, then the centre-line score sizes the word)"}
+{"stages": ["build", "calibrate"], "only": "CB13,stark", "note": "run 14 (#76 item 2, letter_mask with the band chain): CB13 and Stark lettering on fit_metric 'cleaned' (letter_mask drops the motif strokes, then the centre-line score sizes the word)"}

@@ -1,0 +1,83 @@
+"""Self-check for surface_detail.letter_mask and fit_text(metric="cleaned"): motif strokes in a word's band must
+not size the word (offline, synthetic, known answer; issue #76 item 2).
+
+On real faces the reader's band holds more than the word: CB13's crowns, Stark's shield border. The centre-line
+score rewards covering the photo's skeleton, so it grew CB13's SECRET to 2.03 mm and Stark's WINTER to 1.43 (read
+back EBNTER) in run 12 (FINE_DETAIL.md §8). The flat signet of test_fit_words carries WINTER over FELL at cap
+1.10 mm, photographed with clutter drawn in the same ink:
+- frame: a 0.25 mm shield border 0.85 mm off WINTER's top and FELL's bottom, its sides past the words' ends;
+- both: the frame plus a crown of five spikes on a bar just past WINTER's end, on the soft (melted) photo.
+
+The engine must:
+1. on the clean photo, letter_mask keeps ≥ 90 % of the word strokes (it removes nothing that is a letter);
+2. with clutter, the raw centre-line score is dragged by more than 0.5 mm on at least one word;
+3. "cleaned" fits every word within 0.15 mm of 1.10 (0.12 is the clean-photo tolerance of test_fit_score;
+   on the soft photo the crown fuses with WINTER's R and still adds 0.13).
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import surface_detail as SD  # noqa: E402
+import test_fit_words as T  # noqa: E402
+from test_surface_detail import S_PX  # noqa: E402
+
+LINES = [("WINTER", -1.6, T.INK, False), ("FELL", 1.6, T.INK, False)]
+TOL = 0.15
+
+
+def px(x, z):
+    return (S_PX * x + 500, S_PX * z + 500)
+
+
+def clutter(gray, crown):
+    img = Image.fromarray((gray * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    w = round(0.25 * S_PX)
+    for a, b in [((-4.6, -3.0), (4.6, -3.0)), ((-4.6, -3.0), (-4.6, 3.0)), ((4.6, -3.0), (4.6, 3.0)),
+                 ((-4.6, 3.0), (4.6, 3.0))]:
+        d.line([px(*a), px(*b)], fill=T.INK, width=w)
+    if crown:
+        for k in range(5):
+            x = 3.4 + 0.25 * k
+            d.polygon([px(x - 0.1, -1.0), px(x + 0.1, -1.0), px(x, -2.4 + 0.15 * (k % 2))], fill=T.INK)
+        d.rectangle([px(3.3, -1.1), px(4.5, -0.85)], fill=T.INK)
+    return np.asarray(img.filter(ImageFilter.GaussianBlur(0.8)), float) / 255
+
+
+def words_of(mesh, filt=None, kind=None):
+    gray, pmask = T.photo(mesh, LINES, filt=filt)
+    if kind is not None:
+        gray = clutter(gray, crown=kind == "both")
+    face, grid, st = T.setup(mesh, gray, pmask)
+    return grid, T.split_lines(face, grid, st, LINES)
+
+
+def main():
+    mesh = T.slab()
+    grid, words = words_of(mesh)
+    for w in words:
+        kept = SD.letter_mask(w["target"], grid, "line").sum() / w["target"].sum()
+        print("clean photo", w["text"], "kept", round(float(kept), 3), flush=True)
+        assert kept >= 0.9, (w["text"], kept)
+
+    dragged = 0.0
+    for name, filt, kind in [("as cut, frame", None, "frame"), ("soft, frame + crown", ImageFilter.GaussianBlur(3), "both")]:
+        grid, words = words_of(mesh, filt, kind)
+        raw = [SD.fit_text(w["text"], w["target"], grid, kind="line", metric="centreline").height for w in words]
+        cl = [SD.fit_text(w["text"], w["target"], grid, kind="line", metric="cleaned") for w in words]
+        print(name, "centreline", [round(h, 3) for h in raw], "cleaned", [round(la.height, 3) for la in cl],
+              "kept", [round(la.kept_frac, 3) for la in cl], flush=True)
+        dragged = max(dragged, max(abs(h - T.CAP) for h in raw))
+        for la in cl:
+            assert abs(la.height - T.CAP) <= TOL, (name, la.text, la.height)
+    assert dragged > 0.5, dragged
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()
