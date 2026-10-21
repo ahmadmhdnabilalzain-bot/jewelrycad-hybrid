@@ -1,2 +1,2 @@
-# re-run the calibration only (noise at 0.12 mm, spacing along rows)
-calibrate
+# re-run the verification only (wall-aware caps, unfold guard, ladder, regularise sanity bounds)
+verify

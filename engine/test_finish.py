@@ -92,9 +92,9 @@ fin, _ = Fi.subdivide_to(fin, 0.04)
 fin = wobble(fin, amp=0.01, wl=0.2)
 w0 = Fi.wall_thickness(fin)
 inner = (np.abs(fin.vertices[:, 0]) < 2.0) & (np.abs(fin.vertices[:, 1]) < 2.0)
-f1, _ = Fi.polish(fin, wall=w0)
-f2, _ = Fi.sharpen(f1, wall=w0)
-f3, _ = Fi.unsharp(f2, wall=w0)
+f3, rf = Fi.apply(fin, {"ring": False, "symmetry": None}, check_castability=False, measure=False,
+                  steps=("polish", "sharpen"))
+assert rf["applied"]
 w3 = Fi.wall_thickness(f3)
 t0, t3 = np.percentile(w0[inner], 2), np.percentile(w3[inner], 2)
 print(f"thin wall: p2 {t0:.3f} → {t3:.3f} mm")

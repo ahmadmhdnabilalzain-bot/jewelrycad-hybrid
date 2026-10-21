@@ -102,24 +102,57 @@ def _unit(X):
     return X / np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-18)
 
 
-def vertex_update(V, F, Nt, iters: int = 20, movable=None):
-    """Move vertices so the faces take the target normals Nt (Sun et al. 2007): each vertex steps to the mean of its
-    projections onto the planes (centroid, target normal) of its faces."""
+def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = False):
+    """Move vertices so the faces take the target normals Nt (Sun et al. 2007): each vertex steps to the
+    area-weighted mean of its projections onto the planes (centroid, target normal) of its faces (a sliver has no
+    vote, so it cannot drag its vertices; normal_only: no in-plane motion at all), then `unfold` reverts any vertex
+    whose faces flipped."""
+    V0 = V
     V = V.copy()
     fi = np.repeat(np.arange(len(F)), 3)
     vi = F.ravel()
-    deg = np.bincount(vi, minlength=len(V)).astype(float)
     for _ in range(iters):
         C = V[F].mean(1)
-        proj = np.einsum("ij,ij->i", Nt[fi], C[fi] - V[vi])[:, None] * Nt[fi]
-        d = np.stack([np.bincount(vi, proj[:, k], minlength=len(V)) for k in range(3)], 1) / np.maximum(deg, 1)[:, None]
+        n, A = _normals(V, F)
+        w = A[fi]
+        proj = w * np.einsum("ij,ij->i", Nt[fi], C[fi] - V[vi])
+        step = np.stack([np.bincount(vi, proj * Nt[fi, k], minlength=len(V)) for k in range(3)], 1)
+        wsum = np.bincount(vi, w, minlength=len(V))
+        vn = _unit(np.stack([np.bincount(vi, w * n[fi, k], minlength=len(V)) for k in range(3)], 1))
+        d = step / np.maximum(wsum, 1e-18)[:, None]
+        if normal_only:
+            d = np.einsum("ij,ij->i", d, vn)[:, None] * vn
         if movable is not None:
             d[~movable] = 0
         V += d
+    return unfold(V0, V, F)
+
+
+def unfold(V0, V, F, rounds: int = 6):
+    """Revert, ring by ring, the vertices of faces whose normal turned by more than 90° from the input (a fold);
+    faces that were degenerate in the input (no reliable normal) are not judged."""
+    n0, a0 = _normals(V0, F)
+    ok0 = a0 > 1e-10
+    V = V.copy()
+    for _ in range(rounds):
+        n1, _ = _normals(V, F)
+        bad = ok0 & (np.einsum("ij,ij->i", n0, n1) < 0)
+        if not bad.any():
+            break
+        vb = np.unique(F[bad].ravel())
+        V[vb] = V0[vb]
     return V
 
 
-THIN_FRACTION = 0.025  # per step, a vertex moves inward at most this fraction of its local wall (≤ 10 % over 4 steps)
+THIN_FRACTION = 0.05   # a thin wall (< THICK_MM) loses at most this fraction per skin, 10 % in all
+THICK_MM = 0.6         # above this, metal may be shaved more freely: 0.03 + 0.25 × (wall − 0.6) per skin
+
+
+def inward_limit(wall):
+    """How far (mm) a vertex may move into the metal, from its local wall: ≤ 5 % per skin on thin walls (fins,
+    wires, toes keep ≥ 90 % of their gauge), more on thick metal so a terrace crest can be shaved off."""
+    w = np.where(np.isfinite(wall), wall, 10.0)
+    return np.where(w < THICK_MM, THIN_FRACTION * w, THIN_FRACTION * THICK_MM + 0.25 * (w - THICK_MM))
 
 
 def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.0, seed: int = 5) -> np.ndarray:
@@ -142,15 +175,14 @@ def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.
 
 def cap_displacement(V0, V, cap, normals=None, wall=None):
     """Limit each vertex's move to `cap`; with `wall` (wall_thickness) and the input vertex normals, the inward part
-    of the move to THIN_FRACTION of the local wall, so thin fins, wires and toes never get thinner by more than that."""
+    of the move to `inward_limit(wall)`, so thin fins, wires and toes keep their gauge."""
     d = V - V0
     n = np.linalg.norm(d, axis=1)
     k = np.minimum(1.0, cap / np.maximum(n, 1e-18))
     d = d * k[:, None]
     if wall is not None and normals is not None:
         inward = -np.einsum("ij,ij->i", d, normals)
-        lim = THIN_FRACTION * np.where(np.isfinite(wall), wall, np.inf)
-        over = np.maximum(inward - lim, 0)
+        over = np.maximum(inward - inward_limit(wall), 0)
         d = d + over[:, None] * normals
     return V0 + d, float(n.max(initial=0))
 
@@ -395,6 +427,10 @@ def _cap_profile(r, D, H):
     return np.where(r <= D / 2, np.sqrt(np.maximum(R * R - r * r, 0)) - (R - H), 0.0)
 
 
+MAX_DOME = 0.6                       # a bead, milgrain grain or domed scale is a dome; taller is a toe, claw or spike
+MIN_IN_ROWS = {"beads": FM.MIN_FAMILY, "scales": 12}   # a dozen scales before a coarse bump family is a scale row
+
+
 def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, seed: int = 0, wall=None):
     """Beads, milgrain and domed scales to one size and an even pitch (see the module docstring)."""
     V0 = np.asarray(mesh.vertices, float)
@@ -412,7 +448,7 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
         cl = [g for g in FM.clusters(fam) if len(g) >= 3]
         members = [fam[i] for g in cl for i in g]
         before = FM.regularity(fam)
-        if len(members) < FM.MIN_FAMILY:
+        if len(members) < MIN_IN_ROWS.get(scale, FM.MIN_FAMILY):
             rep[scale] = {"applied": False, "elements": len(els), "in_rows": len(members), "before": before}
             continue
         D = float(np.median([e["diameter"] for e in members]))
@@ -459,7 +495,13 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
             Hs.append(Hi)
             Ds.append(2 * float(np.percentile(r[hi > 0.05 * Hi], 98)))
         if len(Hs) >= FM.MIN_FAMILY // 2:
-            D, H = float(np.median(Ds)), float(np.median(Hs))
+            D2, H2 = float(np.median(Ds)), float(np.median(Hs))
+            if H2 <= min(2.0 * H + 0.05, D2) and D2 <= 1.6 * D:   # else the fair base failed: keep the detection's
+                D, H = D2, H2
+        if H > MAX_DOME * D:
+            rep[scale] = {"applied": False, "elements": len(els), "in_rows": len(members),
+                          "why": f"not domes (height {H:.2f} > {MAX_DOME} x diameter {D:.2f}): toes, claws or spikes"}
+            continue
         tgt = np.zeros(len(near))
         ct = cKDTree(new)
         dd, kk = ct.query(V0[near], k=min(3, len(new)))
@@ -590,16 +632,24 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     fin = np.isfinite(wall)
     rep["wall_mm"] = {"thin_vertices_frac": round(float((wall < 0.6).mean()), 4),
                       "p1": round(float(np.percentile(wall[fin], 1)), 4) if fin.any() else None}
-    stages = []   # (name, mesh): each stage builds on the previous one
+    stages = []   # (name, mesh): each stage builds on the previous one, the total inward move limited by the wall
+    V_in, N_in = np.asarray(m.vertices, float).copy(), np.asarray(m.vertex_normals).copy()
+
+    def total_limit(x):
+        V, _ = cap_displacement(V_in, np.asarray(x.vertices, float), np.inf, N_in, wall)
+        return trimesh.Trimesh(V, np.asarray(x.faces), process=False)
     if "polish" in steps:
         m, rep["steps"]["polish"] = polish(m, frozen=frozen, wall=wall)
+        m = total_limit(m)
         stages.append(("polish", m))
     if "sharpen" in steps:
         m, rep["steps"]["sharpen"] = sharpen(m, frozen=frozen, wall=wall)
         m, rep["steps"]["unsharp"] = unsharp(m, frozen=frozen, wall=wall)
+        m = total_limit(m)
         stages.append(("crisp detail", m))
     if "regularise" in steps:
         m, rep["steps"]["regularise"] = regularise(m, frozen=frozen, wall=wall)
+        m = total_limit(m)
         if any(v.get("applied") for v in rep["steps"]["regularise"].values()):
             stages.append(("repeated elements", m))
     cb = castability(mesh, ring) if check_castability else None
