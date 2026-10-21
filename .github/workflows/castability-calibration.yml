@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   shard:
-    runs-on: ubicloud-standard-4-ubuntu-2204
+    runs-on: namespace-profile-jc-4
     timeout-minutes: 240
     strategy:
       fail-fast: false
@@ -72,7 +72,7 @@ jobs:
   publish:
     needs: shard
     if: always()
-    runs-on: ubicloud-standard-2-ubuntu-2204
+    runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     steps:
       - name: Artifacts → release castability-calibration (reachable from cloud sessions)
