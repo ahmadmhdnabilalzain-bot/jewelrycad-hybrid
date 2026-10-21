@@ -102,7 +102,7 @@ def test_pave_seats_open_into_the_cavity():
     with tempfile.TemporaryDirectory() as tmp:
         L.to_trimesh(out).export(Path(tmp) / "dome.stl")
         assert trimesh.load(Path(tmp) / "dome.stl").is_watertight
-    assert 120 <= prep["stones"] <= 260, prep  # crown + both side walls of 12 tiles at pitch 0.85
+    assert 120 <= prep["stones"] <= 300, prep  # crown + both side walls of 12 tiles at pitch 0.85 (264 phased, #260)
     _, _, crown_only = P.pave(man, p, rep, sides=False)
     assert 50 <= crown_only["stones"] < prep["stones"], crown_only
     assert prep["beads"] >= prep["stones"], prep
