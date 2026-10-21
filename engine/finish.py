@@ -395,29 +395,6 @@ def _cap_profile(r, D, H):
     return np.where(r <= D / 2, np.sqrt(np.maximum(R * R - r * r, 0)) - (R - H), 0.0)
 
 
-def _rows(cent: np.ndarray, pitch: float):
-    """Chains of elements (each linked to ≤ 2 neighbours within 1.5 pitch): ordered index lists of ≥ 4."""
-    tree = cKDTree(cent)
-    d, nb = tree.query(cent, k=min(3, len(cent)))
-    links = {i: [int(j) for dj, j in zip(d[i, 1:], nb[i, 1:]) if dj <= 1.5 * pitch] for i in range(len(cent))}
-    links = {i: [j for j in v if i in links[j]] for i, v in links.items()}  # mutual
-    seen, rows = set(), []
-    for start in [i for i, v in links.items() if len(v) == 1]:
-        if start in seen:
-            continue
-        row, prev, cur = [start], -1, start
-        while True:
-            nxt = [j for j in links[cur] if j != prev]
-            if len(links[cur]) > 2 or not nxt or nxt[0] in row:
-                break
-            prev, cur = cur, nxt[0]
-            row.append(cur)
-        seen.update(row)
-        if len(row) >= 4 and all(len(links[i]) <= 2 for i in row):
-            rows.append(row)
-    return rows
-
-
 def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, seed: int = 0, wall=None):
     """Beads, milgrain and domed scales to one size and an even pitch (see the module docstring)."""
     V0 = np.asarray(mesh.vertices, float)
@@ -444,7 +421,7 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
         nrm = np.array([e["normal"] for e in members])
         new = cent.copy()
         pitch = float(np.median(FM.neighbour_spacing(cent)))
-        rows = _rows(cent, pitch)
+        rows = FM.rows(cent, pitch)
         for row in rows:
             X = cent[row]
             seg = np.linalg.norm(np.diff(X, axis=0), axis=1)

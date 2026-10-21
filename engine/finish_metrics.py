@@ -6,7 +6,8 @@ sculpts read as the opposite: a lumpy skin, blob detail, a lopsided figure and u
 each on area-uniform surface samples with their facet normals, so they do not depend on the tessellation (a coarse
 designer STL and a 2 M-face Tripo mesh are measured the same way). All lengths are mm.
 
-- `curvature_noise(mesh)`: RMS residual (µm) of a local quadric fit within ~0.3 mm on **plain metal** (points whose
+- `curvature_noise(mesh)`: RMS residual (µm) of a local quadric fit within NOISE_R = 0.12 mm (graded; also reported
+  at 0.3 mm for the longer-wave terracing) on **plain metal** (points whose
   neighbourhood normals stay within FEATURE_DEG of each other). A quadric absorbs the intended curvature, so what is
   left is the AI's surface wobble. Median over plain points (`noise_um`) and its 90th percentile.
 - `edge_crispness(mesh)`: on **feature** points (normal turn > FEATURE_DEG within ~0.17 mm: edges, ridges, scale
@@ -15,8 +16,9 @@ designer STL and a 2 M-face Tripo mesh are measured the same way). All lengths a
 - `symmetry_error(mesh, ring)`: `symmetry.find_plane` on the left/right plane (rings: through the finger axis of the
   canonical frame), `rms_mm` of the truncated mirror distance on the head. Only meaningful for a symmetric design.
 - `repeated_elements(mesh)`: bumps standing out of a robust local quadric base (beads, milgrain, pavé beads,
-  domed scales), grouped into a family of similar size; coefficient of variation of their size (`cv_size`) and of
-  the nearest-neighbour spacing (`cv_spacing`). Needs ≥ MIN_FAMILY elements, else `n/a`.
+  domed scales), grouped into a family of similar size and linked into rows or fields; coefficient of variation of
+  their size (`cv_size`) and of the pitch along their rows (`cv_spacing`; n/a for a field such as pavé beads).
+  Needs ≥ MIN_FAMILY elements, else `n/a`.
 
 `score(mesh, ring, symmetric)` runs all four and `grade(metrics)` compares them with `HOUSE`, the house-level
 bounds calibrated on the designer STLs of training-data-v1 (`analysis/FINISH_RESULTS.md` §2: every designer file
@@ -118,7 +120,19 @@ def _spread(qn, N, idx, ok):
     return np.degrees(np.arccos(np.clip(dots.min(1), -1, 1)))
 
 
-def curvature_noise(mesh: trimesh.Trimesh, radius: float = 0.3, seed: int = 0) -> dict:
+NOISE_R = 0.12        # graded: a designer export's facets (0.2–1 mm) barely register; the AI wobble (0.1–0.3 mm) does
+NOISE_R_COARSE = 0.3  # reported: the AI's longer-wave terracing (steps 0.3–0.5 mm apart)
+
+
+def curvature_noise(mesh: trimesh.Trimesh, radius: float = NOISE_R, seed: int = 0, coarse: float | None = NOISE_R_COARSE) -> dict:
+    out = _noise(mesh, radius, seed)
+    if coarse:
+        c = _noise(mesh, coarse, seed)
+        out.update(noise_coarse_um=c["noise_um"], noise_coarse_p90_um=c["noise_p90_um"])
+    return out
+
+
+def _noise(mesh, radius, seed):
     P, N, s = samples(mesh, radius / 6.5, seed)
     tree = cKDTree(P)
     qi = _queries(len(P))
@@ -322,18 +336,53 @@ def neighbour_spacing(c: np.ndarray) -> np.ndarray:
     return np.concatenate(out)
 
 
+def rows(cent: np.ndarray, pitch: float | None = None, min_len: int = 4) -> list[list[int]]:
+    """Chains of elements (mutual nearest neighbours, each linked to ≤ 2 within 1.5 × the pitch): milgrain, a bead
+    row, a scale row. Ordered index lists of ≥ min_len. A field (pavé beads shared around stones) is not a row."""
+    if len(cent) < min_len:
+        return []
+    if pitch is None:
+        pitch = float(np.median(cKDTree(cent).query(cent, k=2)[0][:, 1]))
+    d, nb = cKDTree(cent).query(cent, k=min(3, len(cent)))
+    links = {i: [int(j) for dj, j in zip(d[i, 1:], nb[i, 1:]) if dj <= 1.5 * pitch] for i in range(len(cent))}
+    links = {i: [j for j in v if i in links[j]] for i, v in links.items()}
+    seen, out = set(), []
+    for start in [i for i, v in links.items() if len(v) == 1]:
+        if start in seen:
+            continue
+        row, prev, cur = [start], -1, start
+        while True:
+            nxt = [j for j in links[cur] if j != prev]
+            if len(links[cur]) > 2 or not nxt or nxt[0] in row:
+                break
+            prev, cur = cur, nxt[0]
+            row.append(cur)
+        seen.update(row)
+        if len(row) >= min_len:
+            out.append(row)
+    return out
+
+
 def regularity(fam: list[dict]) -> dict:
-    """Size and spacing variation over the repeated elements that form rows or fields (≥ MIN_FAMILY in clusters
-    of ≥ 3); n/a when the piece has none."""
+    """Size variation over the repeated elements that form rows or fields (≥ MIN_FAMILY in clusters of ≥ 3), and
+    spacing variation along their rows (consecutive pitches; a pavé field has no rows, so its spacing is n/a)."""
     cl = [g for g in clusters(fam) if len(g) >= 3]
     members = [fam[i] for g in cl for i in g]
     if len(members) < MIN_FAMILY:
         return {"n": len(members), "cv_size": None, "cv_spacing": None}
     d = np.array([e["diameter"] for e in members])
-    sp = np.concatenate([neighbour_spacing(np.array([fam[i]["centre"] for i in g])) for g in cl])
-    return {"n": len(members), "clusters": len(cl), "diameter_mm": round(float(np.median(d)), 4),
-            "cv_size": round(float(d.std() / d.mean()), 4), "pitch_mm": round(float(np.median(sp)), 4),
-            "cv_spacing": round(float(sp.std() / sp.mean()), 4)}
+    out = {"n": len(members), "clusters": len(cl), "diameter_mm": round(float(np.median(d)), 4),
+           "cv_size": round(float(d.std() / d.mean()), 4), "cv_spacing": None, "rows": 0}
+    steps = []
+    for g in cl:
+        c = np.array([fam[i]["centre"] for i in g])
+        for r in rows(c):
+            steps.append(np.linalg.norm(np.diff(c[r], axis=0), axis=1))
+    if steps and sum(len(x) for x in steps) >= MIN_FAMILY - 1:
+        sp = np.concatenate(steps)
+        out.update(rows=len(steps), pitch_mm=round(float(np.median(sp)), 4),
+                   cv_spacing=round(float(sp.std() / sp.mean()), 4))
+    return out
 
 
 def repeated_elements(mesh: trimesh.Trimesh, seed: int = 0) -> dict:
