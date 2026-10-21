@@ -57,6 +57,16 @@ def metal_material(name: str, m: dict):
     mat.use_nodes = True
     nt, N, L = _nodes(mat)
     out = N.new("ShaderNodeOutputMaterial")
+    if m.get("nk"):
+        # measured complex IOR (engine/render.py NK): the Metallic BSDF's physical-conductor Fresnel
+        p = N.new("ShaderNodeBsdfMetallic")
+        p.fresnel_type = "PHYSICAL_CONDUCTOR"
+        p.distribution = "MULTI_GGX"
+        p.inputs["IOR"].default_value = tuple(m["nk"][0])
+        p.inputs["Extinction"].default_value = tuple(m["nk"][1])
+        p.inputs["Roughness"].default_value = m["roughness"]
+        L.new(p.outputs["BSDF"], out.inputs["Surface"])
+        return mat
     p = N.new("ShaderNodeBsdfPrincipled")
     p.inputs["Base Color"].default_value = (*m["color"], 1.0)
     p.inputs["Metallic"].default_value = 1.0
@@ -101,12 +111,55 @@ def gem_material(name: str, g: dict):
     return mat
 
 
+def gradient_world(N, L, out, g: dict):
+    """A dark studio: the environment's radiance by elevation (below, horizon, above), so polished metal mirrors
+    dark bands between the softboxes instead of a bright, flat surround."""
+    coord = N.new("ShaderNodeTexCoord")
+    sep = N.new("ShaderNodeSeparateXYZ")
+    L.new(coord.outputs["Generated"], sep.inputs["Vector"])
+    ramp = N.new("ShaderNodeValToRGB")
+    mr = N.new("ShaderNodeMapRange")  # z of the direction, -1..1 → 0..1
+    mr.inputs["From Min"].default_value = -1.0
+    mr.inputs["From Max"].default_value = 1.0
+    L.new(sep.outputs["Z"], mr.inputs["Value"])
+    L.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.0, (*[g["below"]] * 3, 1)
+    els[1].position, els[1].color = 1.0, (*[g["above"]] * 3, 1)
+    mid = els.new(0.5)
+    mid.color = (*[g["horizon"]] * 3, 1)
+    bg = N.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 1.0
+    L.new(ramp.outputs["Color"], bg.inputs["Color"])
+    if g.get("gem_white"):
+        # rays that went through a stone see a bright studio (the white sweep and cards a diamond photographer
+        # surrounds the stone with), so the stones show their brilliance; the metal keeps mirroring the dark room
+        lp = N.new("ShaderNodeLightPath")
+        bright = N.new("ShaderNodeBackground")
+        bright.inputs["Color"].default_value = (1, 1, 1, 1)
+        bright.inputs["Strength"].default_value = g["gem_white"]
+        gt = N.new("ShaderNodeMath")
+        gt.operation = "GREATER_THAN"
+        gt.inputs[1].default_value = 0.5
+        L.new(lp.outputs["Transmission Depth"], gt.inputs[0])
+        mix = N.new("ShaderNodeMixShader")
+        L.new(gt.outputs["Value"], mix.inputs["Fac"])
+        L.new(bg.outputs["Background"], mix.inputs[1])
+        L.new(bright.outputs["Background"], mix.inputs[2])
+        L.new(mix.outputs["Shader"], out.inputs["Surface"])
+    else:
+        L.new(bg.outputs["Background"], out.inputs["Surface"])
+
+
 def setup_world(w: dict):
     world = bpy.data.worlds.new("studio")
     bpy.context.scene.world = world
     world.use_nodes = True
     nt, N, L = _nodes(world)
     out = N.new("ShaderNodeOutputWorld")
+    if w.get("gradient"):
+        gradient_world(N, L, out, w["gradient"])
+        return None
     white = N.new("ShaderNodeBackground")
     tint = tuple(w.get("tint", (1.0, 1.0, 1.0)))
     white.inputs["Color"].default_value = (*tint, 1)
@@ -169,6 +222,14 @@ def setup_render(r: dict):
     c.film_exposure = 1.0
     sc.render.film_transparent = True
     sc.render.resolution_x = sc.render.resolution_y = r["size"]
+    sc.cycles.use_denoising = r["denoise"]
+    if r.get("denoise"):
+        sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+        try:
+            sc.cycles.denoising_prefilter = "ACCURATE"
+            sc.cycles.denoising_quality = "HIGH"
+        except (AttributeError, TypeError):
+            pass
     sc.render.resolution_percentage = 100
     sc.render.use_persistent_data = True
     sc.render.image_settings.file_format = "PNG"
@@ -315,7 +376,15 @@ def main():
         t = time.time()
         cam_data.lens = c["lens_mm"]
         cam_data.sensor_width = c["sensor_mm"]
+        cam_data.sensor_fit = "AUTO"  # the sensor spans the frame's long side, as engine/render.py projects
         cam_data.shift_x, cam_data.shift_y = c["shift"]
+        res = c.get("resolution") or (r["size"], r["size"])
+        sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1])
+        dof = c.get("dof")
+        cam_data.dof.use_dof = bool(dof)
+        if dof:
+            cam_data.dof.focus_distance = dof["focus"]
+            cam_data.dof.aperture_fstop = dof["fstop"]
         cam.matrix_world = Matrix.Translation(Vector(c["location"])) @ Matrix(c["rotation"]).to_4x4()
         for lj in c["lights"]:
             ob = lights.get(lj["name"])

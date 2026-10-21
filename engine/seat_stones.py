@@ -40,16 +40,18 @@ PX_MM = 0.06  # height-field cell: a 0.8 mm melee seat is 13 cells across (judge
 DETREND_MM = 1.0  # judge PIT_DETREND_MM
 OPEN_MM = 1.0  # beads and claw tips narrower than this are opened away before the form is taken
 # (sigma, open, close) of the form per pass: a fine pass for melee next to tall neighbours (a halo round a raised
-# centre head), a coarse one for centre cups and bezels up to 12 mm
-SCALES = ((0.4, OPEN_MM, 3.0), (DETREND_MM, OPEN_MM, 0.0))
+# centre head), a coarse one for cups and bezels, a wide one for centre galleries up to 12 mm
+WIDE_SIGMA_MM = 4.0
+SCALES = ((0.4, OPEN_MM, 3.0), (DETREND_MM, OPEN_MM, 0.0), (WIDE_SIGMA_MM, OPEN_MM, 0.0))
 PIT_DEPTH_MM = 0.15  # a seat is at least this deep below its spill level
 PIT_DYNAMIC_MM = 0.1
 BASIN_MM = 0.02  # a cell belongs to a seat's basin when it is this far below the spill level
 SEAT_D_MM = (0.6, 12.0)  # stone sizes a seat may hold (melee to a large centre)
-RIM_COVER_DEG = 250.0  # the rim must close around the seat (a raised centre head may hide part of a halo seat's rim)
+RIM_COVER_DEG = 300.0  # the rim must close around the seat (a raised centre head may hide part of a halo seat's rim)
 RIM_BAND_MM = 0.12  # rim cells lie within this of the opening's spill level
-RIM_RESIDUAL = 0.16  # circle-fit RMS / radius
-RIM_ELONG = 1.4  # rim ellipse axis ratio above which the seat is fancy (oval) rather than round
+RIM_RESIDUAL = 0.14  # circle-fit RMS / radius
+RIM_ELONG = 1.6  # rim ellipse axis ratio above which the seat is fancy (oval) rather than round (a seat inside a
+# curved scale reads up to ~1.5 for a round stone)
 # rim opening → stone: a cut seat opens to the stone's girdle at the top of its cup (cup OD = stone, CONVENTIONS §3),
 # and the pit region (depth > PIT_DEPTH_MM) plus its 2-cell rim ring measures slightly inside it; calibrated on
 # seats.pave_field seats (engine/test_seat_stones.py)
@@ -61,7 +63,7 @@ PAVILION_ROOM = 0.12  # × stone: metal-free depth needed under the girdle along
 CROWN_ROOM = 0.16  # × stone: the crown's height over the girdle, checked free of metal
 ROOM_RADIUS = 0.12  # × stone: radius of that axis cylinder (inside the 0.3–0.5 × stone through-hole)
 
-TIP_HEIGHT_MM = 0.7  # a claw tip stands at least this far above the 2 mm form
+TIP_HEIGHT_MM = 0.95  # a claw tip stands at least this far above the 2 mm form (pavé beads: 0.65-0.86)
 TIP_DETREND_MM = 2.0
 TIP_MAX_D_MM = 1.6  # a tip's top (G > peak - 0.3) fits in this circle; beads and claws, not ridges
 CLAW_R_MM = (0.9, 6.5)  # tip circle radius
@@ -70,8 +72,9 @@ CLAW_MAX_GAP_DEG = 150.0
 # on seats.prong_head heads
 CLAW_STONE_RATIO = 1.0  # stone d = 2 R_tips × this − TIP_INSET × prong d
 TIP_INSET = 0.55
-CLAW_GIRDLE_DROP = 0.162 + 0.12  # × stone + CLAW_GIRDLE_MM: tips over the girdle (crown + overhang)
-CLAW_GIRDLE_MM = 0.25
+CLAW_MAX_ELONG = 1.55  # the longest common fancy cuts held in claws (oval 1.3-1.5, pear 1.5)
+CLAW_TIP_MIN_MM = 0.45  # a claw holding a stone over 3 mm is at least 0.6-0.85 thick (CONVENTIONS §3)
+CLAW_DROP_MAX = 0.45  # × stone: how far under the tip plane the girdle may sit
 
 DEBUG: list | None = None  # set to [] to collect the rejection reason of every candidate
 MATCH_TOL = 0.45  # × stone: a placed stone covers a seat when its girdle centre is this close
@@ -250,8 +253,29 @@ def _room(tree: cKDTree, pts: np.ndarray, centre, normal, d, below=PAVILION_ROOM
     steps = np.linspace(start * d, below * d, 6)
     probe = np.asarray(centre)[None] - steps[:, None] * n
     r = max(radius * d, 0.08)
-    hit = [len(tree.query_ball_point(p, r)) > 0 for p in probe]
-    return 1.0 - float(np.mean(hit))
+    dist, _ = tree.query(probe, k=1, distance_upper_bound=r)
+    return float(np.mean(~np.isfinite(dist)))
+
+
+STONE_CLEAR = 0.88  # share of probe points inside the stone's body that must be metal free
+
+
+def _stone_clear(tree: cKDTree, girdle, normal, d) -> float:
+    """Share of probe points inside a stone of width d at this girdle (crown and pavilion, inset from the girdle by
+    a setting's grip) that have no metal within 0.06 × d: a stone never runs through the band or a neighbour."""
+    n = np.asarray(normal, float)
+    a = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    a /= np.linalg.norm(a)
+    b = np.cross(n, a)
+    probes = []
+    for h, r in ((0.10, 0.2), (0.03, 0.3), (-0.08, 0.28), (-0.20, 0.18), (-0.32, 0.08)):
+        for k in range(8):
+            t = 2 * math.pi * k / 8
+            probes.append(np.asarray(girdle) + d * (h * n + r * (math.cos(t) * a + math.sin(t) * b)))
+        probes.append(np.asarray(girdle) + d * h * n)
+    P = np.array(probes)
+    dist, _ = tree.query(P, k=1, distance_upper_bound=max(0.06 * d, 0.04))
+    return float(np.mean(~np.isfinite(dist)))
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -260,7 +284,8 @@ def _room(tree: cKDTree, pts: np.ndarray, centre, normal, d, below=PAVILION_ROOM
 
 def _why(fd, reason, **kw):
     if DEBUG is not None:
-        DEBUG.append({"field": fd.name, "reason": reason, **{k: round(float(v), 3) for k, v in kw.items()}})
+        DEBUG.append({"field": getattr(fd, "name", fd), "reason": reason,
+                      **{k: round(float(v), 3) for k, v in kw.items()}})
 
 
 def _cut_seats(fd: Field, tree: cKDTree, pts: np.ndarray, px: float = PX_MM, scale: tuple = None) -> list[Seat]:
@@ -279,12 +304,19 @@ def _cut_seats(fd: Field, tree: cKDTree, pts: np.ndarray, px: float = PX_MM, sca
     seed[[0, -1], :] = Gp[[0, -1], :]
     seed[:, [0, -1]] = Gp[:, [0, -1]]
     depth = (reconstruction(seed, Gp, method="erosion") - Gp)[1:-1, 1:-1]
-    markers, n = ndimage.label(h_maxima(depth, PIT_DYNAMIC_MM) & (depth > PIT_DEPTH_MM))
-    if n == 0:
-        return []
-    # the whole closed basin around each pit (its cone up to the plate, not only the deep through-hole): the
-    # rim just outside it is the seat opening
-    seg = watershed(-depth, markers, mask=depth > BASIN_MM)
+    if sig >= WIDE_SIGMA_MM:
+        # a centre gallery seen from above has a whole basement under it (gallery bars, the shank far below): one
+        # closed basin, never split at its inner minima
+        seg, n = ndimage.label(depth > PIT_DEPTH_MM)
+        if n == 0:
+            return []
+    else:
+        markers, n = ndimage.label(h_maxima(depth, PIT_DYNAMIC_MM) & (depth > PIT_DEPTH_MM))
+        if n == 0:
+            return []
+        # the whole closed basin around each pit (its cone up to the plate, not only the deep through-hole): the
+        # rim just outside it is the seat opening
+        seg = watershed(-depth, markers, mask=depth > BASIN_MM)
     out = []
     for rp in regionprops(seg):
         d_eq = 2 * math.sqrt(rp.area * px * px / math.pi)
@@ -347,9 +379,130 @@ def _cut_seats(fd: Field, tree: cKDTree, pts: np.ndarray, px: float = PX_MM, sca
         if crown < 0.8:
             _why(fd, "crown", d=dw, crown=crown, x=centre[0], y=centre[1], z=centre[2])
             continue
+        clear = _stone_clear(tree, girdle, nrm, dw)
+        if clear < STONE_CLEAR:
+            _why(fd, "body", d=dw, clear=clear, x=centre[0], y=centre[1], z=centre[2])
+            continue
         out.append(Seat("cut", girdle, nrm, dw, L, xdir, score=room - res / r,
                         info={"field": fd.name, "rim_residual": round(res / r, 3), "room": round(room, 2)}))
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Cut seats by normal voting (sculpted surfaces: scales, ribbons, figures)
+# ---------------------------------------------------------------------------------------------------------
+
+# A seat cone (and its through-hole) is a surface of revolution, so every outward surface normal on it crosses the
+# seat's axis. Each surface sample votes along its outward normal; voxels on a seat axis collect the votes of the
+# whole cone, while a flat or convex surface (plate, beads, prongs) spreads its votes thin. This needs no height
+# field, so it finds seats on any curved or sculpted surface at any angle (the mermaid's scales face every way).
+VOTE_VOXEL = 0.06  # mm
+VOTE_T = (0.06, 2.4, 28)  # distances along the normal at which each sample votes: linspace(start, stop, n)
+VOTE_MIN = 60.0  # votes per voxel (at VOTE_DENSITY samples per mm²) for a seat axis
+VOTE_DENSITY = 1500.0
+CONE_TILT = (0.25, 0.92)  # |normal · axis| of a seat cone's wall (40-50° cones: 0.64-0.77)
+CONE_SHARE = 0.3  # share of the voters on the cone wall (the rest: the through-hole)
+
+
+def _vote_seats(pts: np.ndarray, nrm: np.ndarray, tree: cKDTree) -> list[Seat]:
+    t = np.linspace(*VOTE_T)
+    h = VOTE_VOXEL
+    lo = pts.min(0) - 3
+    dims = np.ceil((pts.max(0) + 3 - lo) / h).astype(np.int64) + 1
+    keys, idx = [], []
+    for k in range(0, len(pts), 250_000):
+        P, N = pts[k:k + 250_000], nrm[k:k + 250_000]
+        q = np.floor((P[:, None, :] + t[None, :, None] * N[:, None, :] - lo) / h).astype(np.int64)
+        keys.append(((q[..., 0] * dims[1] + q[..., 1]) * dims[2] + q[..., 2]).ravel())
+        idx.append(np.repeat(np.arange(k, k + len(P)), len(t)))
+    keys, idx = np.concatenate(keys), np.concatenate(idx)
+    uk, inv, cnt = np.unique(keys, return_inverse=True, return_counts=True)
+    thr = VOTE_MIN * _sample_density(pts) / VOTE_DENSITY
+    hot = cnt >= thr
+    _why("vote", "threshold", thr=thr, hot=hot.sum(), vmax=cnt.max())
+    if not hot.any():
+        return []
+    hk = uk[hot]
+    hz = hk % dims[2]
+    hy = (hk // dims[2]) % dims[1]
+    hx = hk // (dims[1] * dims[2])
+    centres = lo + (np.c_[hx, hy, hz] + 0.5) * h
+    # clusters of hot voxels: one per seat axis
+    ht = cKDTree(centres)
+    pairs = ht.query_pairs(1.8 * h, output_type="ndarray")
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    n = len(centres)
+    g = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n)) if len(pairs) else \
+        coo_matrix((n, n))
+    ncl, lab = connected_components(g, directed=False)
+    hot_ids = np.nonzero(hot)[0]
+    voxel_cluster = np.full(len(uk), -1)
+    voxel_cluster[hot_ids] = lab
+    vote_cluster = voxel_cluster[inv]
+    del keys
+    order = np.argsort(vote_cluster, kind="stable")
+    vc = vote_cluster[order]
+    starts = np.searchsorted(vc, np.arange(ncl))
+    ends = np.searchsorted(vc, np.arange(ncl), side="right")
+    out = []
+    for c in range(ncl):
+        voters = np.unique(idx[order[starts[c]:ends[c]]])
+        if len(voters) < 40:
+            _why("vote", "voters", n=len(voters), x=centres[lab == c][0][0], y=centres[lab == c][0][1],
+                 z=centres[lab == c][0][2])
+            continue
+        w = cnt[hot_ids[lab == c]].astype(float)
+        X = centres[lab == c]
+        # the axis: a line every voter's normal crosses. Least squares over the voter lines (the point nearest
+        # to all of them), then the direction that keeps the most voters' normals at a constant angle
+        V, Nv = pts[voters], nrm[voters]
+        A = np.eye(3)[None] - Nv[:, :, None] * Nv[:, None, :]
+        Am = A.sum(0)
+        x0 = np.linalg.lstsq(Am, np.einsum("nij,nj->i", A, V), rcond=None)[0]
+        if len(X) >= 3:
+            _, _, vt = np.linalg.svd(X - np.average(X, 0, w), full_matrices=False)
+            u = vt[0]
+        else:
+            u = Nv.mean(0)
+        # the axis is also the mean of the voters' normals' axial parts: orient it out of the seat
+        if (Nv @ u).mean() < 0:
+            u = -u
+        u2 = Nv.mean(0)
+        if np.linalg.norm(u2) > 0.3:
+            u = u2 / np.linalg.norm(u2)  # a cone's normals average to its axis (the out-of-seat direction)
+        tilt = np.abs(Nv @ u)
+        cone = (tilt > CONE_TILT[0]) & (tilt < CONE_TILT[1])
+        if cone.mean() < CONE_SHARE:
+            _why("vote", "cone", share=cone.mean(), n=len(voters), x=x0[0], y=x0[1], z=x0[2])
+            continue
+        rel = V - x0
+        ax = rel @ u
+        rad = np.linalg.norm(rel - np.outer(ax, u), axis=1)
+        top = np.percentile(ax[cone], 95)
+        rim_r = np.percentile(rad[cone & (ax > top - 0.15)], 90) if np.any(cone & (ax > top - 0.15)) else 0.0
+        dw = RIM_TO_STONE * 2 * rim_r
+        if not SEAT_D_MM[0] <= dw <= SEAT_D_MM[1]:
+            _why("vote", "size", d=dw, x=x0[0], y=x0[1], z=x0[2])
+            continue
+        rim = x0 + top * u
+        girdle = rim + GIRDLE_OVER_RIM * dw * u
+        crown = _room(tree, pts, girdle + CROWN_ROOM * dw * u, -u, dw, below=CROWN_ROOM, radius=0.3, start=0.0)
+        clear = _stone_clear(tree, girdle, u, dw)
+        if crown < 0.8 or clear < STONE_CLEAR:
+            _why("vote", "body", d=dw, crown=crown, clear=clear, x=x0[0], y=x0[1], z=x0[2])
+            continue
+        out.append(Seat("cut", girdle, u, dw, score=float(cone.mean()) + clear,
+                        info={"source": "vote", "voters": int(len(voters)), "cone_share": round(float(cone.mean()), 2)}))
+    return out
+
+
+def _sample_density(pts: np.ndarray) -> float:
+    """Surface samples per mm² (from the mean spacing of a subsample's nearest neighbours)."""
+    sub = pts[:: max(1, len(pts) // 20000)]
+    d, _ = cKDTree(pts).query(sub, k=7)
+    r = np.median(d[:, -1])
+    return 6.0 / (math.pi * r * r)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -412,7 +565,7 @@ def _claw_heads(tips: list, tree: cKDTree, pts: np.ndarray, centroid: np.ndarray
                 rel = T - centre
                 h = rel @ nrm
                 rad = np.linalg.norm(rel - np.outer(h, nrm), axis=1)
-                inl = np.nonzero((np.abs(rad - r) < 0.12 * r + 0.1) & (np.abs(h) < 0.2 * r + 0.15))[0]
+                inl = np.nonzero((np.abs(rad - r) < 0.08 * r + 0.08) & (np.abs(h) < 0.06 * r + 0.12))[0]
                 if len(inl) < 3:
                     continue
                 cands.append((len(inl), tuple(sorted(inl.tolist())), centre, nrm, r))
@@ -432,25 +585,44 @@ def _claw_heads(tips: list, tree: cKDTree, pts: np.ndarray, centroid: np.ndarray
         xy = (P - c) @ basis.T
         cc, r, res = _circle_2d(xy)
         ang = np.arctan2(xy[:, 1] - cc[1], xy[:, 0] - cc[0])
-        if _max_gap_deg(ang) > CLAW_MAX_GAP_DEG or res > 0.12 * r + 0.08:
+        a = np.sort(np.mod(ang, 2 * np.pi))
+        gaps = np.diff(np.r_[a, a[0] + 2 * np.pi])
+        irregular = float(gaps.std() / gaps.mean())  # claws are evenly spaced (pairs: two gap sizes)
+        dd = D[list(inl)]
+        mixed = float(dd.std() / dd.mean())  # and alike; a circle through claws and beads is neither
+        if _max_gap_deg(ang) > CLAW_MAX_GAP_DEG or res > 0.12 * r + 0.08 or mixed > 0.25 or \
+                (irregular > 0.45 and len(P) != 6):
+            _why("claw", "circle", gap=_max_gap_deg(ang), res=res, r=r, n=len(P), irr=irregular, mixed=mixed)
             continue
-        pd = float(np.median(D[list(inl)]))
+        pd = float(np.median(dd))
         d = CLAW_STONE_RATIO * 2 * r - TIP_INSET * pd
         L, xdir = None, None
         if len(P) >= 5:
             major, minor, mdir = _ellipse_axes(xy)
+            if major / max(minor, 1e-9) > CLAW_MAX_ELONG:
+                _why("claw", "elong", ratio=major / max(minor, 1e-9), n=len(P))
+                continue  # no cut is that long: a circle through unrelated tips
             if major / max(minor, 1e-9) > 1.12:
                 d = CLAW_STONE_RATIO * minor - TIP_INSET * pd
                 L = CLAW_STONE_RATIO * major - TIP_INSET * pd
                 xdir = mdir @ basis
         if not SEAT_D_MM[0] <= d <= SEAT_D_MM[1]:
+            _why("claw", "size", d=d, n=len(P))
             continue
         tip_plane = c + cc @ basis
-        girdle = tip_plane - (CLAW_GIRDLE_DROP * d + CLAW_GIRDLE_MM) * nrm
-        room = _room(tree, pts, girdle + 0.12 * d * nrm, nrm, d, below=0.25, radius=0.3, start=0.0)
-        if room < 0.65:
+        # the stone rests on its seat inside the claws: the lowest girdle height under the tips at which its body is
+        # clear of metal (engine prong heads hold the girdle level with the tips; designer claws rise over the crown)
+        girdle, room = None, 0.0
+        for drop in np.linspace(CLAW_DROP_MAX * d, 0.0, 13):
+            g = tip_plane - drop * nrm
+            clear = _stone_clear(tree, g, nrm, d)
+            if clear >= STONE_CLEAR:
+                girdle, room = g, clear
+                break
+        if girdle is None or (d > 3.0 and (len(P) < 4 or pd < CLAW_TIP_MIN_MM)):
+            _why("claw", "body", d=d, n=len(P), x=tip_plane[0], y=tip_plane[1], z=tip_plane[2])
             continue
-        heads.append(Seat("claw", girdle, nrm, d, L, xdir, score=len(P) + room,
+        heads.append(Seat("claw", girdle, nrm, d, L, xdir, score=len(P) + room - 2 * irregular - 2 * mixed,
                           info={"tips": len(P), "tip_d_mm": round(pd, 3), "room": round(room, 2)}))
     return heads
 
@@ -459,38 +631,182 @@ def _claw_heads(tips: list, tree: cKDTree, pts: np.ndarray, centroid: np.ndarray
 # Public API
 # ---------------------------------------------------------------------------------------------------------
 
+def _priority(s: Seat) -> tuple:
+    """Claws hold the stone they surround (their cup or gallery is also a pit, measured smaller than the stone);
+    height-field seats measure an opening exactly; normal votes fill in where no field sees a seat face on."""
+    return (0 if s.kind == "claw" else 1 if s.info.get("source") == "head" else 2 if s.info.get("source") != "vote"
+            else 3, -s.d, -s.score)
+
+
 def _dedupe(seats: list[Seat]) -> list[Seat]:
-    """One seat per place: cut seats seen in several fields, and claw circles through the beads of a cut seat."""
-    seats = sorted(seats, key=lambda s: (s.kind != "claw", -s.score))
+    """One seat per place: a seat seen in several fields or by both finders, and claw circles through the beads of
+    a cut seat. A claw circle that crosses a cut seat at a different angle (> 25°) is a circle through unrelated
+    tips (double claws at two heights, beads on a curved surface): the cut seat stands."""
+    cuts = [s for s in seats if s.kind == "cut"]
     kept: list[Seat] = []
-    for s in sorted(seats, key=lambda s: -s.d):
-        clash = False
-        for k in kept:
-            dist = np.linalg.norm(k.position - s.position)
-            if dist < 0.5 * max(k.d, s.d) or (dist < 0.5 * (k.d + s.d) - 0.05 and abs(k.normal @ s.normal) > 0.7):
-                clash = True
-                break
+    for s in sorted(seats, key=_priority):
+        if s.kind == "claw" and any(np.linalg.norm(c.position - s.position) < 0.5 * (c.d + s.d)
+                                    and abs(c.normal @ s.normal) < math.cos(math.radians(25)) for c in cuts):
+            continue
+        clash = any(np.linalg.norm(k.position - s.position) < 0.5 * (k.d + s.d) - 0.05 for k in kept)
         if not clash:
             kept.append(s)
     return kept
 
 
-def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool = True) -> list[Seat]:
+# The centre of a ring's head (bezel cups, gallery collars, crowns): looking down the head axis, the metal above a
+# falling cut level is a ring (the collar or bezel wall) around a round hole the moment the level passes the seat.
+# The first round hole of stone size at the head's centre is the seat; the stone rests on its inner edge.
+HEAD_PX_MM = 0.08
+HEAD_STEP_MM = 0.1
+HEAD_DEPTH_MM = 7.0
+HEAD_D_MM = (2.5, 14.0)
+HEAD_ROUND = 0.8  # hole area / area of its fitted circle (a round seat; an oval one by its ellipse)
+CENTRE_CLAW_MM = 1.5  # claw circles this close to the centre stone are its own claws
+HEAD_TILTS = (0, 10, 20)  # degrees off the canonical head direction
+HEAD_OFFSET_MM = 4.0  # the seat's centre lies within this of the ring's mid-plane and bore line
+HEAD_LIP_MM = 0.3  # the girdle overhangs the opening by this on each side (bezel lip, collar edge)
+
+
+def _head_seat(pts: np.ndarray, tree: cKDTree) -> Seat | None:
+    sub = pts[:: max(1, len(pts) // 120_000)]
+    bore = J.find_bore(sub)
+    if bore is None or J.classify_bore(sub, bore) == "other":
+        return None
+    cf = J.canonical_frame(sub, bore)  # rows: x, y = head direction, z = finger axis
+    c0 = np.asarray(bore["center"], float)
+    axis = cf[2] / np.linalg.norm(cf[2])
+    # a sculpted head (a figure beside the seat) tilts the canonical head direction away from the seat's own axis:
+    # the seat is looked for along directions around it, in the ring's mid-plane and across it
+    best = None
+    for tilt in HEAD_TILTS:
+        for az in ((0.0,) if tilt == 0 else np.arange(0, 360, 45)):
+            t, a = math.radians(tilt), math.radians(az)
+            side = math.cos(a) * cf[0] + math.sin(a) * axis
+            up = math.cos(t) * cf[1] + math.sin(t) * side
+            up /= np.linalg.norm(up)
+            e1 = np.cross(axis, up)
+            e1 /= np.linalg.norm(e1)
+            e2 = np.cross(up, e1)
+            found = _head_scan(pts, tree, c0, up, e1, e2)
+            if found is not None and (best is None or found[0] > best[0]):
+                best = found
+    return None if best is None else best[1]
+
+
+def _head_scan(pts, tree, c0, up, e1, e2):
+    """(level score, Seat) of the first round stone-sized hole under the head's top along `up`, or None."""
+    h = (pts - c0) @ up
+    top = h.max()
+    near = h > top - HEAD_DEPTH_MM - 1
+    P, H = pts[near], h[near]
+    uv = np.stack([(P - c0) @ e1, (P - c0) @ e2], 1)
+    lo = uv.min(0) - 1
+    ij = np.floor((uv - lo) / HEAD_PX_MM).astype(int)
+    shape = tuple(ij.max(0) + 3)
+    hmax = np.full(shape, -np.inf)
+    np.maximum.at(hmax, (ij[:, 0], ij[:, 1]), H)
+    for level in np.arange(top - 0.3, top - HEAD_DEPTH_MM, -HEAD_STEP_MM):
+        occ = ndimage.binary_closing(hmax >= level, iterations=2)
+        holes = ndimage.binary_fill_holes(occ) & ~occ
+        lab, n = ndimage.label(holes)
+        best = None
+        for k, sl in enumerate(ndimage.find_objects(lab), 1):
+            yy, xx = np.nonzero(lab[sl] == k)
+            area = len(yy) * HEAD_PX_MM ** 2
+            d_in = 2 * math.sqrt(area / math.pi)
+            if not HEAD_D_MM[0] <= d_in + 2 * HEAD_LIP_MM <= HEAD_D_MM[1]:
+                continue
+            xy = (np.stack([yy + sl[0].start, xx + sl[1].start], 1) + 0.5) * HEAD_PX_MM + lo
+            off = float(np.linalg.norm(xy.mean(0)))  # the head is centred over the bore, across and along the finger
+            if off > HEAD_OFFSET_MM or (best is not None and off >= best[0]):
+                continue
+            best = (off, xy, area, d_in)
+        if best is None:
+            continue
+        _, xy, area, d_in = best
+        q = xy - xy.mean(0)
+        w, v = np.linalg.eigh(np.cov(q.T) + 1e-12 * np.eye(2))
+        major, minor, mdir = 4 * math.sqrt(w[1]), 4 * math.sqrt(w[0]), v[:, 1]  # a filled ellipse's axes
+        fill = area / (math.pi * major * minor / 4)
+        if fill < HEAD_ROUND or major / minor > CLAW_MAX_ELONG:
+            continue
+        centre_uv = xy.mean(0)
+        d = minor + 2 * HEAD_LIP_MM
+        L = major + 2 * HEAD_LIP_MM if major / minor > 1.1 else None
+        # the stone rests on the opening's edge: its pavilion (40.75°) meets the edge HEAD_LIP_MM inside the girdle
+        rest = level + HEAD_LIP_MM * math.tan(math.radians(40.75)) + 0.05
+        centre = c0 + centre_uv[0] * e1 + centre_uv[1] * e2 + rest * up
+        xdir = (mdir[0] * e1 + mdir[1] * e2) if L else None
+        clear = _stone_clear(tree, centre, up, d)
+        if clear < STONE_CLEAR:
+            _why("head", "body", d=d, clear=clear, level=level)
+            continue
+        seat = Seat("cut", centre, up, d, L, xdir, score=5.0,
+                    info={"source": "head", "opening_mm": round(d_in, 3), "round": round(fill, 3),
+                          "level_mm": round(float(level - top), 3)})
+        return float(level - top) + 2 * fill, seat
+    return None
+
+
+VOTE_POINTS = 1_500_000
+
+
+def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool = True,
+                 votes: bool = True, fields: bool = True) -> list[Seat]:
     """Every stone seat on a metal mesh (mm), see the module docstring."""
     area = float(mesh.area)
-    n = n_points or int(np.clip(area / (PX_MM * PX_MM) * 6, 400_000, 6_000_000))
-    pts, _ = J.sample_surface(mesh, n)
+    n = n_points or int(np.clip(area / (PX_MM * PX_MM) * 6, 400_000, 5_000_000))
+    pts, nrm = J.sample_surface(mesh, n)
+    if mesh.is_volume and mesh.volume < 0:
+        nrm = -nrm  # inside-out winding: the votes must run out of the metal
     tree = cKDTree(pts[:: max(1, len(pts) // 1_500_000)])
     seats: list[Seat] = []
+    if votes:
+        sel = slice(None, None, max(1, len(pts) // VOTE_POINTS))
+        seats += _vote_seats(pts[sel], nrm[sel], tree)
     tips = []
-    for fd in _fields(pts):
+    for fd in _fields(pts) if fields else []:
         for sc in SCALES:
             seats += _cut_seats(fd, tree, pts, scale=sc)
         if claws:
             tips += _tips(fd)
     if claws:
         seats += _claw_heads(tips, tree, pts, pts.mean(0))
-    return _dedupe(seats)
+    head = _head_seat(pts, tree)
+    if head is not None:
+        # claws of the centre head (double claws, Y claws) also make small tip circles beside it
+        seats = [s for s in seats if not (s.kind == "claw" and np.linalg.norm(s.position - head.position)
+                                          < 0.5 * (head.d + s.d) + CENTRE_CLAW_MM)]
+        seats.append(head)
+    return _dedupe([s for s in seats if not _in_bore(s, pts)])
+
+
+_BORE_CACHE: dict = {}
+
+
+def _in_bore(seat: Seat, pts: np.ndarray) -> bool:
+    """A ring's stones never sit in its finger hole or face into it."""
+    key = id(pts)
+    if key not in _BORE_CACHE:
+        _BORE_CACHE.clear()
+        sub = pts[:: max(1, len(pts) // 120_000)]
+        bore = J.find_bore(sub)
+        _BORE_CACHE[key] = bore if bore is not None and J.classify_bore(sub, bore) != "other" else None
+    bore = _BORE_CACHE[key]
+    if bore is None:
+        return False
+    z = np.asarray(bore["axis"], float)
+    z /= np.linalg.norm(z)
+    q = seat.position - np.asarray(bore["center"], float)
+    radial = q - z * (q @ z)
+    r = float(np.linalg.norm(radial))
+    if r < bore["radius"] + 0.2:
+        return True
+    out = float(seat.normal @ (radial / max(r, 1e-9)))
+    # claws stand on the outside of a ring and face away from the finger; a cut seat may face along the finger
+    # axis (pavé on the side of a band)
+    return out < (0.5 if seat.kind == "claw" else -0.3)
 
 
 def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tuple[list[int], list[int]]:
