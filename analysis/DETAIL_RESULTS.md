@@ -121,6 +121,11 @@ What this shows:
 - Cost: 2.7× the faces and 2.3× the memory of the 0.3 rad melee. That is well inside `DELIVER_FACES` (3 M) for a
   174-stone field. A field of more than ~450 melee would reach the budget, where `repair.decimate_clean`'s guarded
   reduction takes over.
+- Whole-suite cost: all 84 test files pass. `test_nonring` runs every non-ring job end to end, and is the heaviest:
+  6.8 GB peak and 655 s on main, 10.3 GB and 1012 s on the standard. That is 1.5×, still inside CI's 16 GB runner,
+  which runs tests one at a time. `trimesh.contains` is not usable on the dense meshes: 174 points on the 1.1 M-face
+  dome took ~14 GB. `test_pave_dome` now tests inside-ness by manifold3d ray parity, at 2.7 GB. The engine itself
+  only uses shapely's 2-D `contains`.
 
 **Next (resume here)**
 1. Rebuilt-CAD tessellation on #194's `engine/rebuild.py` (branch `claude/rebuild-194`, not merged). H6's whole
