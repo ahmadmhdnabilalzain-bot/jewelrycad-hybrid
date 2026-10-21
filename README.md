@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 08:10 UTC)
+## Status (2026-10-21, 09:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -261,12 +261,14 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings + watertight
   delivery (draft PR #213, #209), non-ring customer jobs (draft PR #216, #208, gate lever #1), CB09 lotus residuals
-  (draft PR #226, #223), one copy of a multi-view/pair photo to Tripo (draft PR #229, #228), castability FAIL repair
-  in the job (draft PR #232, #135), textures and crisp engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over
-  the whole figure (draft PR #234, #136); pavé dome liner strategy (#231) is claimed.
-  Merged this hour: house-level finish (#206, #197) and the inlay residuals (#219, #193).
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#230), factory casting reports →
-  rules + regression cases (#133), plus the launch-gate block issues (#135–#161, #200–#205).
+  (draft PR #226, #223), castability FAIL repair in the job (PR #232, #135, awaiting merge), textures and crisp
+  engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over the whole figure (draft PR #234, #136), pavé dome
+  liner: hollow tiles on a 0.6 liner (draft PR #236, #231), CB11 lattice dome rebuilt in the job (draft PR #237,
+  #146).
+  Merged this hour: one copy of a multi-view/pair photo goes to Tripo, pavedome regenerated as one ring (#229, #228).
+  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#239), pavé-dome weight prediction (#238),
+  factory casting reports → rules + regression cases (#133), plus the launch-gate block issues (#137, #140,
+  #144–#161, #200–#205).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
