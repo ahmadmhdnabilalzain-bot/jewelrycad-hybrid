@@ -19,7 +19,9 @@ Designer construction (a1 sections; analysis/pairs/pavedome.json `hidden_constru
   per stone (the holes are vents too) and 3 shared bead pins per stone (`seats.py` cutters and beads).
 
 Result at the designer's ID 16.56: 432.5 mm³ before pavé (a1 413.7: +4.5 %, a1's walls run 0.46–0.6), one body, no
-sealed void, castability WARN (thickness passes; the Tripo mesh FAILs it). At US 7: 479 mm³ paved = 7.4 g.
+sealed void, castability WARN (thickness passes; the Tripo mesh FAILs it). At US 7 (pavedome_1c job, 1.0 cz pavé on
+crown and sides): 483 mm³ = 7.5 g, over the gate's 7.0: a1 itself scaled to US 7 is ~7.0 g, so the remaining
++4.5 % (crown band r > 12.5 mm: +28 mm³ against a1) is the open item in #231.
 
 Skin and liner follow the karat floor (`lighten.floors(karat)["wall"]`: 0.6 in 18k/14k, 0.75 / 0.85 in 21k / 22k);
 the designer minimums are the floors and are never undercut. A tile whose cavity section would be under `vent_d`
@@ -28,7 +30,7 @@ the designer minimums are the floors and are never undercut. A tile whose cavity
 Frame: the job's canonical frame: bore centre at the origin, finger axis Y, head toward +Z. Lengths in mm.
 
     p = params_for(target_id=17.32)                       # photo ratios (designer law)
-    p = params_for(target_id=17.32, mesh=tripo)           # crown height (and width ±10 %) from the Tripo mesh
+    p = params_for(target_id=17.32, mesh=tripo)           # crown height (width ≤ the law) from the Tripo mesh
     man, rep = build(p, karat="18k")
     metal, stones, pave_rep = pave(man, p, rep)          # seats + beads; stones = [(d, seat frame 4×4)]
 """
@@ -98,9 +100,10 @@ def params_for(target_id: float, mesh=None, **over) -> DomeParams:
         # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID). Its width and arc
         # are not trusted past the designer law: Tripo's blob pavé widens the dome (pavedome_1c: 5.94 = 0.34 × ID
         # against a1's 0.27) and its head comes out lopsided (117° measured against a1's 207°), and both would
-        # put the weight back up. So the width stays within ±10 % of the law and the arc is the law's.
+        # put the weight back up. So the width may narrow to 0.9 × the law but never widen past it (a1 at US 7 is
+        # already at the gate's 7.0 g), and the arc is the law's.
         p = replace(p, height=float(np.clip(m["height"], 0.25 * target_id, 0.41 * target_id)),
-                    head_width=float(np.clip(m["head_width"], 0.9 * p.head_width, 1.1 * p.head_width)))
+                    head_width=float(np.clip(m["head_width"], 0.9 * p.head_width, p.head_width)))
     return replace(p, **over)
 
 
