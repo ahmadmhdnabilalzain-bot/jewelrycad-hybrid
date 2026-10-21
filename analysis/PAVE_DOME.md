@@ -116,3 +116,13 @@ attempt 04 `region_pave_dome`.
 - **Still short of the photo:**
   - the side walls carry small clusters with bare strips between them;
   - the photo's walls read as continuous glitter.
+
+**Re-check on the merged head** (local, preview preset, 0 credits, `2f43201` = main `47ebb90` merged in): **pass**,
+delivered at attempt 3 `region_pave_dome`, with nothing failing:
+- design_match MATCH 3.00
+- castability WARN: thickness PASS, flow WARN only
+- 6.93 g, ID 17.317 for 17.320
+- watertight: 446.9 mm³, 1 body
+- render_quality 8/8 catalogue
+
+The CI partial runs on this branch were all cancelled while waiting for runners, so this local run is the record.
