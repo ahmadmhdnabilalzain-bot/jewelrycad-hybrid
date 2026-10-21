@@ -46,8 +46,10 @@ def _pave_groups(spec, rec):
     """(group, recommended entry) of the pavé melee: every stone group set in pavé that is not the one centre."""
     if spec is None or rec is None:
         return []
+    # a cluster of small stones on shared prongs (#194: H2's leaf) is set like pavé: a seat each, shared beads
     return [(g, e) for g, e in zip(spec.stones, rec.stones)
-            if g.setting == 'pave' and not (g.role == 'centre' and g.count == 1)]
+            if (g.setting == 'pave' or getattr(g, 'arrangement', None) == 'cluster')
+            and not (g.role == 'centre' and g.count == 1)]
 
 
 def _apex(mesh):
@@ -64,6 +66,10 @@ def pave_seeds(mesh, group, spec):
     """Seed points of a pavé group on the canonical ring: the head top for fields and clusters, the two
     shoulders (±45° round the finger axis) for rows, lines and eternities."""
     apex = _apex(mesh)
+    on_motif = bool(getattr(spec, 'motifs', None)) or getattr(getattr(spec, 'head', None), 'style', '') in (
+        'head.none_openwork', 'head.motif')
+    if group.arrangement == 'outline' and on_motif:  # an outline on a motif head (#194: H3's butterfly wing)
+        return [apex]
     if group.arrangement in ('row', 'graduated_row', 'line', 'eternity', 'outline'):
         V = np.asarray(mesh.vertices)
         r = float(np.max(np.linalg.norm(V[:, [0, 2]], axis=1)))

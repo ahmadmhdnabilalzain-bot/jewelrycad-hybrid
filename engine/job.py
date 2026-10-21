@@ -867,21 +867,27 @@ def _gem_material(stone_type) -> str:
     return GEM_MATERIAL.get(str(stone_type), 'diamond')
 
 
-# CONVENTIONS §4: the engine floor is what designers ship: pavé plate 0.40, filigree 0.25 (openwork pieces)
-WALL_FLOOR_SOLID, WALL_FLOOR_OPENWORK = 0.40, 0.25
-
-
 def step_wall_gate(cast, spec):
-    """#194: the measured minimum wall (castability's local thickness, 1st percentile) against the designer floor
-    for this piece. Below it the job is escalated (engine/escalate.py), never delivered."""
-    t = ((cast or {}).get('checks', {}).get('thickness', {}).get('thickness_mm') or {})
-    p1 = t.get('p1')
-    if p1 is None:
-        raise ValueError('could not measure the minimum wall: the job cannot be verified')
-    floor = WALL_FLOOR_OPENWORK if getattr(spec, 'openwork', False) else WALL_FLOOR_SOLID
-    ok = float(p1) >= floor
-    return ok, {'min_wall_mm': p1, 'floor_mm': floor, 'p5_mm': t.get('p5'), 'verdict': 'pass' if ok else 'fail',
-                'action': None if ok else 'escalated: the wall is below the designer floor (never delivered)'}
+    """#194: the walls against the CONVENTIONS §4 floors, per part as castability grades them (wire/plate/prong/
+    structural fail floors, solid shank floor): a sub-floor web or bridge, or a shank under its floor, escalates
+    the job (engine/escalate.py), never delivered. A whole-piece percentile is no gate: designer files ship seat
+    lips and bead tips far thinner (p1 0.08-0.38 mm in analysis/D_classic_rings_sizing), so tips are reported,
+    not gated."""
+    t = (cast or {}).get('checks', {}).get('thickness')
+    if not t or 'thickness_mm' not in t:
+        raise ValueError('could not measure the walls: the job cannot be verified')
+    locs = t.get('locations') or []
+    bad = [l for l in locs if l.get('level') == 'fail' and l.get('kind') != 'tip']
+    parts = [l for l in locs if l.get('kind') != 'tip']
+    shank = t.get('shank') or {}
+    ok = not bad and shank.get('verdict') != 'fail'
+    q = t['thickness_mm']
+    return ok, {'min_wall_mm': min((l['thickness_mm'] for l in parts), default=q.get('p5', q.get('p1'))),
+                'p1_mm': q.get('p1'), 'p5_mm': q.get('p5'),
+                'sub_floor_parts': [{k: l.get(k) for k in ('class', 'kind', 'thickness_mm', 'floor_mm')} for l in bad],
+                'shank_mm': shank.get('thickness_mm'), 'shank_floor_mm': shank.get('fail_floor_mm'),
+                'verdict': 'pass' if ok else 'fail',
+                'action': None if ok else 'escalated: a wall is below the designer floor (never delivered)'}
 
 
 def step_recipe(spec, recipe):
@@ -1072,6 +1078,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                 keep('seats', mesh)
             mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')),
                                              target_id, required=False, module_name='seats') or mesh)
+        if rebuilt is None and rebuild and spec is not None and not [r for r in regions if r != 'shank'] and \
+                module('escalate') is not None and module('escalate')._pave_groups(spec, rec):
+            regions.append('surface_pave')  # #194: melted pavé on a kept AI form becomes real seats and beads
         if [r for r in regions if r != 'shank']:
             rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
                                 required=False, module_name='escalate')

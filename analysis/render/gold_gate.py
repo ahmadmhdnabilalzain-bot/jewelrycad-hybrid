@@ -38,7 +38,7 @@ DESIGNS = {
 }
 
 
-def run(src: Path, out: Path, preset: str, only=None) -> list:
+def run(src: Path, out: Path, preset: str, only=None, options=R.OPTIONS) -> list:
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for did, (fname, colour, karat, kind, note) in DESIGNS.items():
@@ -51,8 +51,12 @@ def run(src: Path, out: Path, preset: str, only=None) -> list:
             continue
         t0 = time.time()
         mesh = trimesh.util.concatenate([trimesh.load(p, force="mesh") for p in paths])
-        files = R.render_job(mesh, [], out / did, metal=colour, karat=karat, preset=preset, name=did, kind=kind)
-        rep = json.loads((out / did / "render_report.json").read_text())
+        # #194: a gem in every seat the detector finds (designer STLs carry no stones), both render options
+        files = R.render_job(mesh, [], out / did, metal=colour, karat=karat, preset=preset, name=did, kind=kind,
+                             stone_material="diamond", options=tuple(options))
+        summ = json.loads((out / did / "render_report.json").read_text())
+        rep = json.loads((out / did / options[0] / "render_report.json").read_text())
+        rep["seats"], rep["options"] = summ["seats"], summ["options"]
         rep.update(design=did, file=" + ".join(names), note=note, karat=karat, colour=colour, faces=len(mesh.faces),
                    offered=[f.name for f in files], total_s=round(time.time() - t0, 1))
         (out / did / "render_report.json").write_text(json.dumps(rep, indent=1))
@@ -90,5 +94,7 @@ if __name__ == "__main__":
     ap.add_argument("out")
     ap.add_argument("--preset", default="final")
     ap.add_argument("--only")
+    ap.add_argument("--option", choices=R.OPTIONS, help="render one option only (default: both)")
     a = ap.parse_args()
-    run(Path(a.src), Path(a.out), a.preset, a.only.split(",") if a.only else None)
+    run(Path(a.src), Path(a.out), a.preset, a.only.split(",") if a.only else None,
+        (a.option,) if a.option else R.OPTIONS)
