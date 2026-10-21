@@ -4,17 +4,25 @@ Written 2026-10-20 by agent gap-seats-complex (issues #113, #67; PR #124). Found
 the minimum difficulty), #49 (no paying to learn: cached Tripo only), #31 (no human judges), #35 (the vision judge
 in development is a Claude session).
 
-**Answer.** **The exit is not met: 3 of the 8 stone pieces get correct seats (CB01, CB03, CB05), not
-8.** The detector (#113) finds the pavé fields and the single stones on all 8 cached Tripo meshes and measures the
-melee width (within 0.1 mm on the synthetic and mermaid checks). The builder (#67) cuts real freeform pavé
-(hex-packed seats, through-holes or open backs, beads, measured skin 0.6–0.9) on the doubly curved sculpt, and
-on the three passing pieces every re-measured check passes, castability gets no worse and the judge sees the stones
-where the photo has them. On the other five, the failures come from the AI form rather than from detection: solid
-figurative heads with no hidden back to open (CB16, CB17: blind seats over 1.2–2.8 mm of metal), lumpy tiles and
-petals that hold only scattered stones (CB02, CB09: pitch 1.75 on 1.3 stones), and pavé cavities that split a
-thick AI head into more feeding hot spots than a sprue tree carries (CB16, CB21: castability FAIL). The next
-step is hollowing the form (#77) and separate parts (#68), not more seat rules. The 3 that pass and the 5 that
-fail are in section 4, all measured and judged.
+**Answer.** **The exit is not met: 3 of the 8 stone pieces get correct seats (CB01, CB03, CB05), not 8.**
+- **Detection (#113)** finds the pavé fields and the single stones on all 8 cached Tripo meshes. It measures the
+  melee width within 0.1 mm on the synthetic and mermaid checks.
+- **The builder (#67)** cuts real freeform pavé on the doubly curved sculpt: hex-packed seats, through-holes or
+  open backs, beads, measured skin 0.6–0.9. On the three passing pieces every re-measured check passes,
+  castability gets no worse, and the judge sees the stones where the photo has them.
+- **Two more pieces now pass every seat check and the judge's layout bar, but fail castability flow:**
+  - CB16: its solid head is pre-hollowed first, so skin p50 is 0.91 and the plate is ≥ 0.40 under 100 % of the
+    seats.
+  - CB21.
+
+  The pavé cavities split the piece into more hot-spot masses than a sprue tree carries: 29 and 33 feeders
+  against the proven limit of 21.85.
+- **The other three are limited by the AI form:**
+  - CB17's fused, splayed pair cannot be hollowed from one side (#68).
+  - CB02's and CB09's lumpy tiles and petals hold only scattered stones (judge stone layout 2).
+
+The next steps are a pavé-aware sprue/flow repair, separate parts (#68) and the photo reading of the stone
+layout, not more seat rules. Every piece is measured and judged in section 4.
 
 Data: the cached Tripo meshes of release `bench-complex-v1` (`bench_repaired_stl.zip`) and the exact Tripo uploads
 (`CBxx.input.png`). **No Tripo credits were spent.** `holdout_targets.zip` was never downloaded.
@@ -119,7 +127,7 @@ after the finish (CB09's 14 are slivers that verify's own count, 1 body, does no
 | CB03 | melee 24/24 × 0.8; eye 2/2 × 1.2; accent 1/1 × 1.0 | ok | pass | pass, 1 | warn → warn | 3 | ✅ |
 | CB05 | centre 1/1 × 4.0; halo 11/12 × 1.4; eye 1/2 × 1.0 | ok | pass | pass, 1 | warn → warn | 3 | ✅ |
 | CB09 | centre 1/1 × 2.9; melee 65/126 × 1.3 | FAIL: median skin 0.96 outside 0.55-0.95, pitch p50 1.753 outside stone + (0.05, 0.25) | fail | pass, 14 | warn → fail | 2 | ❌ |
-| CB16 | melee 166/90 × 1.4; eye 2/2 × 3.0; accent 4/4 × 3.0 | FAIL: median skin 1.86 outside 0.55-0.95, pitch p50 1.687 outside stone + (0.05, 0.25) | fail | pass, 2 | warn → fail | 3 | ❌ |
+| CB16 | melee 141/90 × 1.4; eye 2/2 × 3.0; accent 4/4 × 3.0 | ok | pass | pass, 2 | warn → fail | 3 | ❌ |
 | CB17 | melee 102/120 × 1.5; eye 2/2 × 3.0; accent 6/6 × 2.0; accent 6/6 × 3.0 | FAIL: median skin 1.57 outside 0.55-0.95, median skin 1.32 outside 0.55-0.95, pitch p50 2.268 outside stone + (0.05, 0.25), median skin 0.97 outside 0.55-0.95, median skin nan outside 0.55-0.95, pitch p50 1.788 outside stone + (0.05, 0.25), median skin 1.22 outside 0.55-0.95, median skin 2.76 outside 0.55-0.95 | fail | pass, 2 | warn → warn | 2 | ❌ |
 | CB21 | melee 203/200 × 1.5; eye 1/2 × 3.0; accent 1/1 × 2.6 | ok | pass | pass, 1 | warn → fail | 3 | ❌ |
 
@@ -141,8 +149,7 @@ seats correct: 3 / 8
 | CB09 | melee 4 | 3 ({'1.3': 3}) | 1.753 | 0.45, {'3': 3} | 0.585 | 1 / 0 | [0.856, 0.856, 0.856] | 1.0 | 1.0 |
 | CB09 | melee 5 | 5 ({'1.2': 1, '1.3': 4}) | 1.4 | 0.45, {'3': 3, '4': 1, '5': 1} | 0.585 | 2 / 0 | [0.841, 0.879, 1.052] | 1.0 | 0.6 |
 | CB09 | melee 6 | 2 ({'1.3': 2}) | 1.462 | 0.45, {'3': 2} | 0.585 | 0 / 0 | [0.758, 0.758, 0.758] | 1.0 | 1.0 |
-| CB16 | melee 0 | 163 ({'1.15': 3, '1.2': 7, '1.25': 6, '1.3': 3, '1.4': 144}) | 1.511 | 0.45, {'3': 104, '4': 51, '5': 8} | 0.63 | 18 / 144 | [0.823, 0.933, 2.582] | 0.988 | 0.275 |
-| CB16 | melee 1 | 3 ({'1.25': 1, '1.4': 2}) | 1.687 | 0.45, {'3': 3} | 0.63 | 0 / 2 | [1.862, 1.862, 1.862] | 1.0 | 0.0 |
+| CB16 | melee 0 | 141 ({'1.15': 4, '1.2': 2, '1.25': 7, '1.3': 4, '1.4': 124}) | 1.522 | 0.45, {'3': 106, '4': 31, '5': 4} | 0.63 | 51 / 66 | [0.703, 0.911, 1.908] | 1.0 | 0.366 |
 | CB17 | melee 0 | 35 ({'1.2': 1, '1.3': 2, '1.4': 4, '1.5': 28}) | 1.6 | 0.45, {'3': 27, '4': 7, '5': 1} | 0.675 | 3 / 32 | [0.913, 1.575, 2.298] | 1.0 | 0.065 |
 | CB17 | melee 1 | 31 ({'1.3': 1, '1.4': 2, '1.5': 28}) | 1.6 | 0.45, {'3': 19, '4': 9, '5': 3} | 0.675 | 0 / 31 | [1.27, 1.322, 1.81] | 1.0 | 0.0 |
 | CB17 | melee 2 | 8 ({'1.25': 1, '1.5': 7}) | 2.268 | 0.45, {'3': 8} | 0.675 | 4 / 3 | [0.611, 0.611, 0.611] | 1.0 | 1.0 |
@@ -169,7 +176,7 @@ seats correct: 3 / 8
 | CB05 | eye | 1.0 | None | 1.0 | 2 → 1 |
 | CB09 | centre | 3.0 | 2.92 | 2.9 | 1 → 1 |
 | CB09 | melee | 1.2 | 1.0 | 1.3 (count fit from 1.0) | 126 → 65 |
-| CB16 | melee | 1.0 | 1.4 | 1.4 | 90 → 166 |
+| CB16 | melee | 1.0 | 1.4 | 1.4 | 90 → 141 |
 | CB16 | eye | 3.0 | 2.88 | 3.0 | 2 → 2 |
 | CB16 | accent | 3.0 | 2.65 | 3.0 | 4 → 4 |
 | CB17 | melee | 1.1 | 1.1 | 1.5 (count fit from 1.1) | 120 → 102 |
@@ -218,7 +225,7 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
 | CB03 | 4 / 4 / 4 / 3 / 4 / 3 | 4, 3 | 3.70 | match | match | Pyramid-spiked bombé, bypass shank and the small face match; the face now carries seated pavé (24 seats as the photo reads) with the two eyes and the nose stone placed; the face is softer than the photo. |
 | CB05 | 4 / 3 / 3 / 3 / 3 / 2 | 4, 2 | 2.90 | partial | partial | The halo now reads as a ring of seated stones round the cabochon dome (11 of the photo's ~12) and one eye is seated; the head is still Tripo's rosette-like misreading from the side view and the enamel stripes are raised relief. |
 | CB09 | 4 / 4 / 4 / 2 / 3 / 2 | 4, 3 | 3.25 | match | partial | The lotus, the two leaves and the coiled shank read as the photo's; the leaves carry seated pavé, but the petals hold scattered stones (65 of ~126, pitch 1.75 on 1.3 stones) where the photo paves them edge to edge, and the bezel centre is placed. |
-| CB16 | 4 / 2 / 2 / 3 / 2 / 1 | 4, 2 | 2.10 | partial | different | The face and collar now carry seated pavé where the photo shows it (166 seats against ~90 read, most of them blind on the solid head) and the eyes are placed, but Tripo's head is still a lumpy, oversized form with an oversized ring bail and fused drops (#68). |
+| CB16 | 4 / 2 / 2 / 3 / 2 / 1 | 4, 2 | 2.10 | partial | different | Pre-hollowed: the face carries seated pavé edge to edge where the photo shows it (141 seats, render_07) and the open back channel sits on the concealed side (most renders look at the back); the eyes and collar accents are placed. Tripo's head is still lumpy and oversized, the bail is a large ring and the drops are fused (#68). |
 | CB17 | 4 / 1 / 2 / 2 / 1 / 1 | 4, 1 | 1.50 | different | different | Tripo's fused, splayed pair is unchanged (#68); the heads and several drops now carry seated pavé (125 seats against ~120 read) but the tassel links stay bare metal and the inlays are lost, so the stone pattern is only partly the photo's. |
 | CB21 | 4 / 4 / 4 / 3 / 3 / 2 | 4, 3 | 3.45 | match | match | Open cuff with seated pavé on the head end and the tail end and a polished band between, as in the photo (about 200 seats as read); the head itself carries fewer stones and is smaller and softer than the photo's. |
 
@@ -230,7 +237,9 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   sit deeper than an open back reaches, `lighten.open_back` scoops the figure from its concealed side. It leaves
   seat depth + skin + 0.4 mm under every visible face (CB16: wall 1.66, 32.5 % of the metal saved, lighten's own
   checks pass), and every seat cavity then opens into the channel. On CB16 the pavé's measured checks now pass:
-  skin p50 0.92, plate ≥ 0.40 under 98 % of the seats, 51 open and 66 blind of 141. CB17 cannot be hollowed
+  skin p50 0.91, plate ≥ 0.40 under 100 % of the seats, 51 open and 66 blind of 141. A thinner wall (seat depth
+  + skin) with through-holes only and no cavities was tried and rejected. The holes stopped short of the
+  channel (0 through, skin 1.15), and flow still failed. CB17 cannot be hollowed
   this way: its two earrings are fused and splayed, so no single back direction has a line of sight from either
   head (lighten finds no cavity, and the photo pose fits at IoU 0.64 only). That needs split parts (#68).
 - **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the piece into masses fed through thin

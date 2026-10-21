@@ -114,7 +114,7 @@
    ],
    "extraneous_geometry": false,
    "verdict": "different",
-   "reason": "The face and collar now carry seated pavé where the photo shows it (166 seats against ~90 read, most of them blind on the solid head) and the eyes are placed, but Tripo's head is still a lumpy, oversized form with an oversized ring bail and fused drops (#68).",
+   "reason": "Pre-hollowed: the face carries seated pavé edge to edge where the photo shows it (141 seats, render_07) and the open back channel sits on the concealed side (most renders look at the back); the eyes and collar accents are placed. Tripo's head is still lumpy and oversized, the bail is a large ring and the drops are fused (#68).",
    "judge": "claude-session (gap-seats-complex)"
   },
   "CB02": {
