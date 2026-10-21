@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 09:10 UTC)
+## Status (2026-10-21, 10:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -261,14 +261,15 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), seat detector (draft PR #124, #113, #67), bore finder on nominal-size sculpted rings + watertight
   delivery (draft PR #213, #209), non-ring customer jobs (draft PR #216, #208, gate lever #1), CB09 lotus residuals
-  (draft PR #226, #223), castability FAIL repair in the job (PR #232, #135, awaiting merge), textures and crisp
-  engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over the whole figure (draft PR #234, #136), pavé dome
-  liner: hollow tiles on a 0.6 liner (draft PR #236, #231), CB11 lattice dome rebuilt in the job (draft PR #237,
-  #146).
-  Merged this hour: one copy of a multi-view/pair photo goes to Tripo, pavedome regenerated as one ring (#229, #228).
-  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#239), pavé-dome weight prediction (#238),
-  factory casting reports → rules + regression cases (#133), plus the launch-gate block issues (#137, #140,
-  #144–#161, #200–#205).
+  (draft PR #226, #223), textures and crisp engraving (draft PR #233, #141, #143), CB02 Serpenti pavé over the
+  whole figure (draft PR #234, #136), pavé dome liner: hollow tiles on a 0.6 liner (draft PR #236, #231), CB11
+  lattice dome rebuilt in the job (draft PR #237, #146), CB01 panther eyes and nose cut in the job (draft PR #242,
+  #136), pavé-dome weight model: a tile dome is not openwork (PR #243, #238).
+  Merged this hour: `castfix`, a job step that repairs a castability thickness/flow FAIL (#232, #135): CB02
+  Serpenti FAIL → WARN locally on the gate mesh (19 feeders, as the proven dragon; shank 1.49 mm; ID 17.313 for
+  17.320; `analysis/CASTFIX.md`).
+  Backlog (unclaimed): launch-gate designs without a cached Tripo mesh (#239), factory casting reports → rules +
+  regression cases (#133), plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #244, #245).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
