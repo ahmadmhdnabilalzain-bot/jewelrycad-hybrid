@@ -32,6 +32,17 @@ def test_fetch_refuses_targets():
         raise AssertionError('N99 has no cached mesh')
 
 
+def test_rebuilt_form_judgments():
+    """#146/#254: a design's judgments carry the judgment of a form the engine rebuilt ('N1+channel_band'); verify
+    replays it only on an attempt that rebuilt those regions."""
+    import judge
+    j = G.judgments_for('N1', 'gate')
+    assert set(j) == {'N1', 'N1+channel_band'}, set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['N1+channel_band'])) == judge.MATCH
+    assert G.judgments_for('N1', 'none') is None
+    print('rebuilt-form judgments: N1 carries N1+channel_band')
+
+
 def test_run_and_report(tmp):
     src = tmp / 'in' / 'CB01'
     src.mkdir(parents=True)
@@ -83,6 +94,7 @@ def test_run_and_report(tmp):
 if __name__ == '__main__':
     test_plan()
     test_fetch_refuses_targets()
+    test_rebuilt_form_judgments()
     with tempfile.TemporaryDirectory() as t:
         test_run_and_report(Path(t))
     print('test_launch_gate: OK')

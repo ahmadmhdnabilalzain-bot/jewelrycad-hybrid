@@ -971,7 +971,9 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
     mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, module_name='pipeline') or mesh
     mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, required=False,
                                       module_name='symmetry') or mesh)
-    regions = list(regions or [])
+    E = module('escalate')
+    # standard constructions rebuilt as clean CAD on the first attempt (#254), then the escalation's own regions
+    regions = list(dict.fromkeys([*(E.main_path_regions(spec) if E is not None else []), *(regions or [])]))
     if 'shank' in regions:
         shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
     mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
