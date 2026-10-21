@@ -137,8 +137,8 @@ def face_grid(man, features, path, px=420):
     """The sculpted part seen from the front (+Z), shaded from its surface normals, with the reading's (u, v) grid
     (u −1 … 1 left → right, v 0 … 1 top → bottom, every 0.1) and each read feature drawn at its place: where a
     face feature is read from, and where it landed (parts.face_point uses the same box)."""
-    from PIL import Image, ImageDraw
     import seats as S
+    from PIL import Image, ImageDraw
     tm = S.manifold_to_trimesh(man)
     lo, hi = tm.bounds
     w, h = hi[0] - lo[0], hi[1] - lo[1]
@@ -146,7 +146,7 @@ def face_grid(man, features, path, px=420):
     W, H = int(w * k), int(h * k)
     X, Y = np.meshgrid(lo[0] + (np.arange(W) + 0.5) / k, hi[1] - (np.arange(H) + 0.5) / k)
     org = np.c_[X.ravel(), Y.ravel(), np.full(X.size, hi[2] + 5.0)]
-    loc, idx, tri = tm.ray.intersects_location(org, np.tile([0, 0, -1.0], (len(org), 1)), multiple_hits=False)
+    _, idx, tri = tm.ray.intersects_location(org, np.tile([0, 0, -1.0], (len(org), 1)), multiple_hits=False)
     shade = np.full(X.size, 255.0)
     shade[idx] = 40 + 200 * np.clip(tm.face_normals[tri] @ np.array([-0.35, 0.45, 0.82]), 0, 1)
     im = Image.fromarray(shade.reshape(H, W).astype(np.uint8)).convert('RGB')
