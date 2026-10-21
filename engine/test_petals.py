@@ -25,6 +25,10 @@ the upper ring turned half a petal. Each rule is measured back:
    stalk are segmented into two leaf fields (the stalk is too small); each leaf gets seats facing up, none on
    the midrib strip, every size a calibrated melee, at the pavé pitch; the bumps are cleared and each leaf
    stays one body.
+11. Twin leaf (issue #223): a leaf on a band (a slab with a stalk into it) is copied as its mirror image
+   across a plane ⟂ the finger axis, turned about the axis: the copy keeps the leaf's volume, its centroid
+   lands where the mirror and the turn put it, its root sits in the band (band + twin is one body) and it
+   clears the original.
 """
 
 import sys
@@ -35,6 +39,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import math  # noqa: E402
 
+import manifold3d as m3d  # noqa: E402
 import trimesh  # noqa: E402
 
 import petals as P  # noqa: E402
@@ -252,10 +257,34 @@ def main():
     assert min(gst.meta["beads_per_stone"]) >= 2, gst.meta["beads_per_stone"]
 
     leaf_stones = leaf_check()
-    print("test_petals OK", {"leaf_stones": leaf_stones, "graded_sizes": {f"{d:g}": int((gs == d).sum()) for d in sorted(set(gs.tolist()))},"pave_stones": [r["stones"] for r in rows], "fields": n_field,
+    tw = twin_check()
+    print("test_petals OK", {"leaf_stones": leaf_stones, "twin": tw, "graded_sizes": {f"{d:g}": int((gs == d).sum()) for d in sorted(set(gs.tolist()))},"pave_stones": [r["stones"] for r in rows], "fields": n_field,
                              "fit_axis_err_deg": round(ang, 2), "fit_R": round(fit["R"], 2), "tip": round(tip, 2),"gap_before": round(g0, 3), "gap_after": round(g, 3), "lift": up["lift"],
                              "volume_mm3": rep["volume_mm3"], "genus": rep["genus"],
                              "blade_mm3": round(blade.volume(), 2), "field_mm2": round(float(area), 2)})
+
+
+def twin_check():
+    """Item 11: the twin of a leaf on a band."""
+    band = m3d.Manifold.cylinder(4.0, 8.5, 8.5, 192).translate([0, 0, -2.0]) - \
+        m3d.Manifold.cylinder(6.0, 6.5, 6.5, 192).translate([0, 0, -3.0])
+    leaf = m3d.Manifold.sphere(1.0, 48).scale([1.0, 1.0, 3.5]).translate([-10.0, 1.0, 3.5])
+    stalk = m3d.Manifold.cylinder(3.0, 0.5, 0.5, 32).rotate([0, 90, 0]).translate([-10.0, 1.0, 1.0])
+    host = band + leaf + stalk
+    tw = P.twin_leaf(host, [-10.0, 1.0, 3.5], 7.0, 8.5, turn_deg=-40.0, mirror_z=0.0)
+    src = (host ^ m3d.Manifold.sphere(3.5 + P.TWIN["grab_add"], 64).translate([-10.0, 1.0, 3.5])) - \
+        m3d.Manifold.cylinder(200, 8.5 - P.TWIN["sink"], 8.5 - P.TWIN["sink"], 192).translate([0, 0, -100])
+    assert abs(tw.volume() - src.volume()) < 1e-3 * src.volume(), (tw.volume(), src.volume())
+    a = math.radians(-40.0)
+    Rz = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
+    want = Rz @ (np.asarray(src.to_mesh().vert_properties)[:, :3].mean(0) * [1, 1, -1])
+    got = np.asarray(tw.to_mesh().vert_properties)[:, :3].mean(0)
+    assert np.linalg.norm(got - want) < 1e-4, (got, want)  # float32 vertices
+    one = band + tw
+    assert len(one.decompose()) == 1, "the twin's root does not reach the band"
+    assert (one ^ band).volume() < band.volume() + 1e-6 and (tw ^ leaf).volume() < 1e-9
+    assert tw.min_gap(leaf, 1.0) > 0.3, tw.min_gap(leaf, 1.0)
+    return {"volume_mm3": round(tw.volume(), 2), "centroid": np.round(got, 2).tolist()}
 
 
 if __name__ == "__main__":

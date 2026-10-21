@@ -185,6 +185,10 @@ GRADE = {
     # ladder's smallest. The ladder is a few calibrated melee steps, not every sieve: one zone per size, so a
     # long ladder would chop a blade into strips narrower than a stone.
     "frac": 0.46,
+    # lattice rows tried per size (× pitch, across the blade): a seed on the blade's centreline sets one row of
+    # stones down a field that holds two staggered rows, as the photo's petals have (#223; CB09's ten blades, flower
+    # alone: 49 → 50 stones, a narrow flat strip 13 → 17, test_surface_pave)
+    "row_offsets": (0.0, math.sqrt(3) / 4),
 }
 CENTRE = {
     "prong_clear": 0.3,    # centre prongs to the bezels' base (CONVENTIONS §5 casting clearance)
@@ -306,7 +310,8 @@ def pave_blades(flower_tm, rings: list[Ring], hub_r: float, stone_d: float, fill
                                  back="open", seed_dir=M[:3, 0], fill_sizes=fill_sizes,
                                  margin=D / 2 + FIELD["edge_add"],
                                  bead_d=FIELD["bead_d"] if bead_d is None else bead_d,
-                                 size_at=None if lad is None else graded_size(ring, k, lad))
+                                 size_at=None if lad is None else graded_size(ring, k, lad),
+                                 row_offsets=GRADE["row_offsets"])
             r = st.meta["report"]
             rows.append(dict(row, stones=r["stones"], sizes=r["sizes"], beads=r["beads"],
                              open_back=r.get("open_back_or_through", 0)))
