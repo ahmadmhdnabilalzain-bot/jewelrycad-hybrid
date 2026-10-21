@@ -2945,6 +2945,99 @@
     "jade discs are bought stones: seat from the photo"
    ],
    "scale_anchor": "wrist ≈ 60 × 50 mm inner; jade ≈ 30 mm; melee ≈ 1.8 mm"
+  },
+  "N5": {
+   "design_spec": {
+    "piece": {
+     "category": "pendant",
+     "type": "pendant.solitaire",
+     "subtypes": []
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.minimal",
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:double_c"
+    ],
+    "techniques": [],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "round",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "tension",
+      "size_mm_est": 6.4,
+      "size_ref": "piece_width",
+      "setting_detail": "gripped at the girdle by the two facing C bars of the frame (no prongs)",
+      "count_visible": 1
+     }
+    ],
+    "head": {
+     "style": "head.tension",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "mirror",
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [
+     {
+      "type": "bail.fixed",
+      "detail": "chain threads through the two side loops of the frame"
+     },
+     {
+      "type": "chain.cable",
+      "detail": "integrated fine cable chain"
+     },
+     {
+      "type": "clasp.lobster"
+     }
+    ],
+    "brand_markers": [
+     "Cartier C de Cartier"
+    ],
+    "confidence": 0.85,
+    "notes": "C de Cartier pendant: a 1 ct round held between two facing 'C' bars (square section, ≈ 1.6 mm) that close on the girdle at four points; the frame's top corners are loops for the integrated cable chain (fixed, no separate bail). The brief's fixed bail is the frame loops here.",
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_shape",
+     "stone_size",
+     "proportions"
+    ]
+   },
+   "sculpted": [],
+   "engineered": [
+    "two C bars: square section ≈ 1.6 mm, ends notched to the girdle",
+    "frame ≈ 8 × 8 mm around a 6.4 mm stone",
+    "two chain loops at the top corners",
+    "chain + lobster clasp are bought findings"
+   ],
+   "difficulties": [
+    "tension grip on a small frame: seat tolerance ≈ 0.05 mm",
+    "the stone fills the frame: tiny metal",
+    "fixed chain loops at the floor (≥ 0.8 mm)"
+   ],
+   "scale_anchor": "1 ct round ≈ 6.4 mm; frame ≈ 8 mm"
   }
  }
 }
