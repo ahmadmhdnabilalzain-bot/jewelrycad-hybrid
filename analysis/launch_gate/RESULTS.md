@@ -1,18 +1,16 @@
 # Launch gate: current numbers
 
-**Verdict: FAIL (run 5, provisional: 36 of 38 runnable designs reported).** Workflow `launch-gate` run
+**Verdict: FAIL (run 5, final: all 38 runnable designs reported).** Workflow `launch-gate` run
 [39500670191](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39500670191), 2026-10-20/21,
 engine `8c96046` (#180), Ubicloud standard-16 (64 GB). Cached meshes only: 0 Tripo calls, 0 credits. The 21 meshes
 generated for #177 (760 credits, release `gate-meshes`) made 38 of the 49 part-A designs runnable (run 3: 17).
-Per-design files: `result-39500670191-<id>.json` and `job-39500670191-<id>.json` on the release `launch-gate`.
-At 01:15Z CB08 (started 22:19Z) and pavedome (started 23:49Z) were still running; the design job's 330-minute
-timeout ends them by 03:49Z and 05:19Z at the latest. The report job then adds `LAUNCH_GATE_REPORT.md` and the
-follow-up issues; the final table goes into this file in a separate PR (see #177).
+The report (`LAUNCH_GATE_REPORT.md`, `launch_gate.json`) and the per-design files (`result-39500670191-<id>.json`,
+`job-39500670191-<id>.json`) are on the release `launch-gate`; the report job finished at 01:30Z.
 
-| Part | Designs | Pass | Escalated | Still running | Not runnable | Failures | Verdict |
-|---|---|---|---|---|---|---|---|
-| A: stratified hard benchmark | 49 | **11** | 25 | 2 | 11 | **≥ 36** | FAIL |
-| B: fresh never-seen set | 0 of ≥ 15 assembled | — | — | — | — | — | FAIL (built after the engine freeze) |
+| Part | Designs | Pass | Escalated | Not runnable | Failures | Verdict |
+|---|---|---|---|---|---|---|
+| A: stratified hard benchmark | 49 | **11** | 27 | 11 | **38** | FAIL |
+| B: fresh never-seen set | 0 of ≥ 15 assembled | — | — | — | — | FAIL (built after the engine freeze) |
 
 Run 3 had 0 passes. **Passed (delivered, every check green):** H1 (after `region_shank`), H3, fivestone, ring008,
 rg112, rg154, rg168, rg173, rg193, rg230, scrollband (after `split_parts` + `region_shank`). Weight, the blocker on
@@ -24,11 +22,11 @@ every ring in run 3, now fails only CB03.
 |---|---|---|---|
 | 1 | **Non-ring pieces cannot be built** | 12: H4, H5, H7, CB10, CB16, CB17, CB18, CB21, CB22, CB23, glbr0031, neck10010 | `engine/job.py` stops with "Phase 3 jobs are rings; the photo reads as …" on every attempt (pendants, earrings, bracelets, bangles). The Phase 4 builders exist; no job path drives them (#90, gate issues #150, #151, #159). The largest single lever. |
 | 2 | **No photo or reading** | 11: CB12, CB19, CB20, N1–N8 | Not runnable: no public photo and no recorded reading, so no mesh was generated (#181). |
-| 3 | **`watertight`** | 5: H2, CB07, CB14, CB13 and mermaid (both with design_match) | The delivered STL is not one closed solid, after every escalation strategy. |
-| 4 | **The ring job stops before delivery** | 3: CB05, CB09 ("no finger hole found" on all 10 attempts); CB04 (MemoryError, a 7.5 GiB int64 array on a 1 M-element index, then "no finger hole found") | The bore finder misses the finger hole on these sculpted meshes; CB04's first step also runs out of memory under the 52 GB cap. |
-| 5 | **`design_match` partial** | 4: CB01 (2.70/4: stone layout, details), CB11 (2.70/4: silhouette, proportions, details), CB13 (3.50/4: details), mermaid (with watertight; 8 attempts, 69 min) | The recorded judgment of the delivered form is partial. |
+| 3 | **`watertight`** | 5: H2, CB07, CB14, CB13 and mermaid (both with design_match) | The delivered STL is not one closed solid, after every escalation strategy (#209). |
+| 4 | **The ring job stops before delivery** | 4: CB05, CB09 ("no finger hole found" on all 10 attempts); CB04 and CB08 (MemoryError: a 7.3–7.6 GiB int64 array of ~1 G elements; CB08 hit it on every one of its 9 attempts, 3 h 10 min in all) | The bore finder misses the finger hole on these sculpted meshes (#209); CB04 and CB08 (1.9 M-face Ultra meshes) also run out of memory under the 52 GB cap. |
+| 5 | **`design_match` partial** | 5: CB01 (2.70/4: stone layout, details), CB11 (2.70/4: silhouette, proportions, details), CB13 (3.50/4: details), mermaid (with watertight; 8 attempts, 69 min), pavedome (3.00/4, extraneous geometry: Tripo modelled the photo's 3 copies as 3 interlocked rings; with weight) | The recorded judgment of the delivered form is partial. |
 | 6 | **`castability`** | CB02 | Thickness + flow FAIL on the Serpenti, as in run 3. |
-| 7 | **`weight`** | CB03 | 14.52 g against the predicted 2.3–12.1 g (accepted 2.1–13.3). |
+| 7 | **`weight`** | 2: CB03, pavedome | CB03: 14.52 g against the predicted 2.3–12.1 g (accepted 2.1–13.3). pavedome: 10.74 g against 1.2–6.4 g (accepted 1.1–7.0), from the extra interlocked rings. |
 | 8 | **`stone_seats`** | H6 | "centre: a seat was cut for a fancy princess (setter-only)": the stone policy says a princess centre is set by hand, but the seat was cut. |
 
 ## Next steps, in the order that moves the gate most
@@ -36,8 +34,9 @@ every ring in run 3, now fails only CB03.
 1. A non-ring job path that runs the Phase 4 builders (12 designs).
 2. Photos + readings for the 11 blocked designs (#181), then generate them once through the cache (≈ 540 credits left
    of the #177 cap would cover them).
-3. `watertight` on the delivered ring (5) and the bore finder on sculpted rings (CB04, CB05, CB09).
-4. CB01/CB11/CB13 form, CB02 thickness, CB03 weight, H6 princess seat.
+3. `watertight` on the delivered ring (5) and the bore finder on sculpted rings (CB04, CB05, CB09) (#209); the
+   MemoryError on the 1.9 M-face meshes (CB04, CB08).
+4. CB01/CB11/CB13 form, CB02 thickness, CB03 weight, H6 princess seat; pavedome: keep one ring of the 3 copies.
 5. Once part A has zero failures: freeze the engine, assemble part B (≥ 15 fresh designs), run with
    `--vision anthropic`.
 
