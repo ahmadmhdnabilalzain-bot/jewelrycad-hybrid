@@ -1,0 +1,54 @@
+[
+ {
+  "stl": "job_H1",
+  "holdout": "H1",
+  "photo": "hph/Ring083.png",
+  "metal": "yellow",
+  "id": "Q01",
+  "silhouette": {
+   "iou": 0.8019,
+   "azim": 120,
+   "elev": -60,
+   "roll": 30
+  }
+ },
+ {
+  "stl": "job_H2",
+  "holdout": "H2",
+  "photo": "hph/1-165-@R-viwe4.png",
+  "metal": "rose",
+  "id": "Q02",
+  "silhouette": {
+   "iou": 0.4592,
+   "azim": 140,
+   "elev": 85,
+   "roll": -40
+  }
+ },
+ {
+  "stl": "job_H6",
+  "holdout": "H6",
+  "photo": "hph/Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "metal": "white",
+  "id": "Q03",
+  "silhouette": {
+   "iou": 0.6168,
+   "azim": 160,
+   "elev": -60,
+   "roll": -10
+  }
+ },
+ {
+  "stl": "job_H3",
+  "holdout": "H3",
+  "photo": "hph/1-240-@R-viwe2.png",
+  "metal": "rose",
+  "id": "Q04",
+  "silhouette": {
+   "iou": 0.5687,
+   "azim": 140,
+   "elev": 30,
+   "roll": 0
+  }
+ }
+]
