@@ -1,5 +1,7 @@
 recorded
-only: CB04 CB08
+only: CB08
+# run 10 (#209, partial): CB08 after the hidden-shank completion in step_canonicalise (Tripo made only the face).
+# run 9 = 39558665442: CB04 gets through the finger hole (weight only); CB08 still had no hole.
 # run 9 (#209, partial): CB04 after the nominal-window seed fix (shank._mic_2d), CB08 (same missed-bore signature).
 # run 8 (#209, partial): CB14 after the ball sealing, CB05 after the cabochon girdle fix. Run 7 = 39544015677
 # (H2, CB07 pass; CB13 and mermaid now watertight); run 6 = 39540143939 was cancelled (pending, no jobs).

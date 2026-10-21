@@ -142,6 +142,36 @@ gate's cached mesh (`gate-meshes/CB04.glb`, 1.96 M faces, 0 credits):
 Without the seed fix it reads `rough (no finger hole)`. The CB05 rod case still clears the bore (9.6 mm).
 `test_shank` and `test_job` pass.
 
-**Run 9** re-runs CB04 and CB08 (CB08 had the same missed-bore signature in run 5).
+**Run 9** ([39558665442](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/39558665442))
+re-ran CB04 and CB08. **CB04 now gets through the finger hole on every attempt** (5 attempts reach delivery). Its
+only failing check is `weight` (47.98 g against 3.4–22.4 accepted): a form issue, not #209. CB08 still stopped with
+"no finger hole found" (§10).
 
 **Run 8, CB14:** **pass** (1 attempt, 496 s): `watertight` is closed by the ball sealing (§6).
+
+## 10. CB08: Tripo made only the face (no finger hole to find)
+
+**Cause.** CB08 is a signet photographed straight from the top. Tripo modelled what the photo shows: the face, a
+C-shaped plate of about 180° over an open scoop, with no back of the band. Reproduced on the gate's cached mesh
+(`bench-complex-v1/CB08.glb`, 1.93 M faces, 0 credits):
+- `step_repair` gives a watertight solid of **genus 0**, 689.7 mm³. There is no bore at all, closed or open.
+- `pipeline.canonicalise` falls back to `rough (no finger hole)` (a 0.0134 mm "hole").
+
+No bore finder can find a hole that is not there. The missing part is hidden construction.
+
+**Fix.** `engine/hidden_sides.complete` (issue #75) already completes exactly this case: the face is kept, the
+invented scoop under it is trimmed, and the family's convention shank goes under it, marked **inferred**. For a
+signet that is the `wide` D-section, 4.0 × 1.6 at the bottom, tapering to the face width × 2.4 under the face,
+with the ID from the face proportions. `INLAYS_HIDDEN_SIDES.md` judged CB08 MATCH with it, but `job.py` never
+called it.
+- `job.hidden_shank(mesh, spec, photo, mask)`: the photo-matched pose (`photo_map.fit_pose`), then
+  `hidden_sides.complete`. It is kept only when a shank was inferred, and every completion must keep the photo's
+  outline within `PHOTO_TOL`.
+- `job.step_canonicalise(..., photo, mask)`: only when `canonicalise` finds no finger hole (`rough`) and the job has
+  the preprocessed photo, the mesh is completed and canonicalised again. The report records it under
+  `hidden_sides`. Rings that have a finger hole never reach this path.
+
+**Result on CB08's repaired mesh** (local, 0 credits):
+- canonicalise source `shank`, ID 20.0 at nominal (clamped face proportion), ×0.866 to the 17.32 mm order;
+- one body, watertight, 847.6 mm³: face + D-section shank, a true round bore;
+- photo outline IoU 0.942 → 0.897 (inside the 0.05 tolerance). The other axis was rejected at 0.787.
