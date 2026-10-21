@@ -60,6 +60,9 @@ def test_pave_cover():
     _, seed_settings, _ = E.rebuild_pave(band(), spec(stones=[NS(**{**whole.__dict__, 'count': 20})]), rec, 'cz', 17.0)
     assert n_st > 2 * sum(len(st.stones) for st in seed_settings), n_st
     assert out.is_watertight, 'the paved figure must stay one closed solid'
+    pos = np.array([f[:3, 3] for st in settings for _d, f, _k in st.stones])
+    assert (np.degrees(np.arctan2(np.abs(pos[:, 0]), -pos[:, 2])) > E.COVER_SIZING_ARC_DEG / 2).all(), \
+        'a stone in the bottom sizing arc'
     r_in = np.hypot(out.vertices[:, 0], out.vertices[:, 2]).min()
     assert r_in >= 8.5 - 0.01 and rep['finger_cut_mm3'] >= 0, (r_in, rep)   # nothing in the finger hole
     bump = trimesh.boolean.union([trimesh.creation.annulus(8.5, 10.5, 6.0, sections=64).apply_transform(
