@@ -61,6 +61,9 @@ DESIGNER = {
     "stone_d": 0.8,              # a1: seat pitch 0.85 = stone + 0.05, hole Ø0.40 (≈ 0.45–0.5 × stone)
     "taper_deg": 125.0,          # the crown falls to the shank by ±125° (a1: 6.4 at the top, 5.1 at ±60°, 3.8 at ±100°)
     "height_power": 1.0,         # H(φ) = t + (Hmax − t) · cos(π/2 · |φ| / taper) ** p
+    "lean": 0.2,                 # the tiles lean like shingles: each end face tilts ≈ 11° (x += 0.2 · z along the ring),
+                                 # so its polished arch and the dark tunnel under it show between the pavé fields
+    "wave_over_id": 0.085,       # the S-wave: the band sways ±1.3–1.5 along the finger, one period per turn (1.4 / 16.56)
     "volume_mm3": 413.7,         # the designer's pavedome, ID 16.56 (6.4 g in 18k)
     "id_mm": 16.56,
 }
@@ -82,6 +85,8 @@ class DomeParams:
     stone_d: float = DESIGNER["stone_d"]
     height_power: float = DESIGNER["height_power"]
     taper_deg: float = DESIGNER["taper_deg"]
+    lean: float = DESIGNER["lean"]
+    wave: float = 0.0      # axial sway y += wave · sin φ (the side views' S-curve); params_for sets the designer's
 
     @property
     def R(self) -> float:
@@ -105,7 +110,7 @@ def params_for(target_id: float, mesh=None, **over) -> DomeParams:
     s = head_scale_id(target_id)
     p = DomeParams(target_id=target_id, height=d["height_over_id"] * s, head_width=d["head_width_over_id"] * s,
                    shank_width=max(d["shank_width_over_id"] * s, 2.0), shank_thickness=d["shank_thickness"],
-                   arc_deg=d["arc_deg"] * s / target_id, n_tiles=d["n_tiles"])
+                   arc_deg=d["arc_deg"] * s / target_id, n_tiles=d["n_tiles"], wave=d["wave_over_id"] * s)
     if mesh is not None:
         m = measure(mesh, target_id)
         # the photo's form gives the crown height (GROUP_figurative head envelope 0.25–0.41 × ID), as a ratio of the
@@ -127,7 +132,7 @@ def measure(mesh, target_id: float, bin_deg: float = 3.0) -> dict:
     r = np.hypot(v[:, 0], v[:, 2])
     R = target_id / 2
     bins = np.arange(-180, 180 + bin_deg, bin_deg)
-    idx = np.digitize(phi, bins) - 1
+    idx = np.clip(np.digitize(phi, bins) - 1, 0, len(bins) - 2)  # φ = +180° exactly falls in the last bin
     h = np.full(len(bins) - 1, np.nan)
     for b in np.unique(idx):
         h[b] = np.percentile(r[idx == b], 98) - R
@@ -136,8 +141,10 @@ def measure(mesh, target_id: float, bin_deg: float = 3.0) -> dict:
     bottom = float(np.median(h[np.abs(np.abs(centres) - 180) < 30]))
     tall = h > max(1.6 * bottom, bottom + 1.0)
     arc = float(tall.sum() * bin_deg)
-    top = np.abs(phi) < 15
-    width = float(np.diff(np.percentile(v[top, 1], [1, 99]))[0]) if top.any() else 0.0
+    # the width bin by bin and then the median: a band that sways along the finger (a1's S-wave) would read wider
+    # than it is over the whole ±15°
+    ws = [np.ptp(np.percentile(v[idx == b, 1], [1, 99])) for b in np.unique(idx[np.abs(phi) < 15])]
+    width = float(np.median(ws)) if ws else 0.0
     return {"height": float(h[np.abs(centres) < 15].max()), "head_width": width, "arc_deg": arc,
             "bottom_height": bottom}
 
@@ -176,11 +183,19 @@ def _param_extrude(cs: m3d.CrossSection, phi0: float, phi1: float, scale: float)
     return m.transform(np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
 
 
-def _to_ring(m: m3d.Manifold, R: float, scale: float, edge: float = 0.3) -> m3d.Manifold:
-    """Parameter space (x = φ · scale, y, z above the bore) → the ring frame; refined first so the bend is smooth."""
+def _lean(m: m3d.Manifold, lean: float) -> m3d.Manifold:
+    """Shear a tile in parameter space, x += lean · z: the crown and the side walls stay where they are (both are
+    extruded along x), only the end faces tilt, so each tile overhangs the next like a shingle."""
+    return m.transform(np.array([[1, 0, lean, 0], [0, 1, 0, 0], [0, 0, 1, 0]], float)) if lean else m
+
+
+def _to_ring(m: m3d.Manifold, R: float, scale: float, edge: float = 0.3, wave: float = 0.0) -> m3d.Manifold:
+    """Parameter space (x = φ · scale, y, z above the bore) → the ring frame; refined first so the bend is smooth.
+    `wave` sways every section along the finger by wave · sin φ (a1's S-curve); radii are kept, so the bore stays
+    the exact cylinder."""
     def warp(v: np.ndarray) -> np.ndarray:
         phi, y, r = v[:, 0] / scale, v[:, 1], R + v[:, 2]
-        return np.column_stack([r * np.sin(phi), y, r * np.cos(phi)])
+        return np.column_stack([r * np.sin(phi), y + wave * np.sin(phi), r * np.cos(phi)])
     return m.refine_to_length(edge).warp_batch(warp)
 
 
@@ -205,11 +220,11 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
     slit_deg = math.degrees(p.slit / (R + liner))  # the slit's width at the liner top (wider above)
     wall_deg = math.degrees(skin / (R + liner))  # an end wall measured at its narrowest radius
 
-    # shank: the plain band round the rest of the ring, reaching one tile under each end of the dome
-    rest = 360 - p.arc_deg + 2 * step
+    # shank: the plain band round the rest of the ring, reaching 1.3 tiles under each end of the dome
+    rest = 360 - p.arc_deg + 2.6 * step  # 1.3 tiles under each end: never on a liner segment's boundary (step / 4)
     # a D section (a1's bottom: 3.1 wide, 1.95 thick, about 4.1 mm²): low upright sides, an arched back
     sh = tile_section(p.shank_thickness, p.shank_width, SHANK_RISE * p.shank_thickness)
-    shank = _param_extrude(sh, math.radians(half - step), math.radians(half - step + rest), scale)
+    shank = _param_extrude(sh, math.radians(half - 1.3 * step), math.radians(half - 1.3 * step + rest), scale)
 
     solids, cavities, tiles = [], [], []
     for i in range(p.n_tiles):
@@ -219,7 +234,7 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
         h, w = height_at(p, mid), width_at(p, mid)
         rise = min(0.25 * w, 0.3 * h)
         outer = tile_section(h, w, rise)
-        solids.append(_param_extrude(outer, math.radians(a0), math.radians(a1), scale))
+        solids.append(_lean(_param_extrude(outer, math.radians(a0), math.radians(a1), scale), p.lean))
         # the cavity: the section shrunk by the skin, standing on the liner; open into both slits (a1's tiles are
         # inverted U boxes, open at their ends: the slits vent them), closed only at the dome's two outer ends
         inner = outer.offset(-skin, m3d.JoinType.Round) ^ m3d.CrossSection.square([w, h]).translate([-w / 2, liner])
@@ -228,9 +243,12 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
             b = inner.bounds()
             # a cavity worth having: at least a vent's width (0.8) each way, so investment flows in and drains
             if min(b[2] - b[0], b[3] - b[1]) >= p.vent_d:
-                c0 = a0 + wall_deg if i == 0 else a0 - slit_deg
-                c1 = a1 - wall_deg if i == p.n_tiles - 1 else a1 + slit_deg
-                cavities.append(_param_extrude(inner, math.radians(c0), math.radians(c1), scale))
+                # 0.6 of the slit from each side: the two cavities overlap and clear the whole slit above the liner
+                # (no web of shank left in it), but never end on the next tile's end face or the shank's (coincident
+                # faces leave touching vertices that an STL's float32 round trip pinches)
+                c0 = a0 + wall_deg if i == 0 else a0 - 0.6 * slit_deg
+                c1 = a1 - wall_deg if i == p.n_tiles - 1 else a1 + 0.6 * slit_deg
+                cavities.append(_lean(_param_extrude(inner, math.radians(c0), math.radians(c1), scale), p.lean))
                 open_box = True
         tiles.append(Tile(i, round(a0, 3), round(a1, 3), round(h, 3), round(w, 3), open_box))
     # the liner under the dome: one band as wide as the tiles above it
@@ -240,9 +258,11 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
         solids.append(_param_extrude(cs, math.radians(a), math.radians(b) + 1e-4, scale))
     # warped separately and joined in the ring frame: the shank's far end (φ past 180°) meets the dome's first tile
     # there, not in parameter space; the cavities go last, so the shank's ends never fill them
-    metal = _to_ring(m3d.Manifold.batch_boolean(solids, m3d.OpType.Add), R, scale) + _to_ring(shank, R, scale)
+    wv = p.wave
+    metal = (_to_ring(m3d.Manifold.batch_boolean(solids, m3d.OpType.Add), R, scale, wave=wv)
+             + _to_ring(shank, R, scale, wave=wv))
     if cavities:
-        metal = metal - _to_ring(m3d.Manifold.batch_boolean(cavities, m3d.OpType.Add), R, scale)
+        metal = metal - _to_ring(m3d.Manifold.batch_boolean(cavities, m3d.OpType.Add), R, scale, wave=wv)
     metal = metal.simplify(L.RULES["simplify_mm"])
     rep = {
         "params": asdict(p), "karat": L.karat_key(karat), "skin": skin, "liner": liner,
@@ -272,6 +292,20 @@ def _ring_frame(R: float, phi_deg: float, y: float, z: float, dzdy: float):
     return S.frame_at(radial * (R + z) + [0.0, y, 0.0], n / np.linalg.norm(n), tangent)
 
 
+def _sway(f: np.ndarray, wave: float) -> np.ndarray:
+    """A frame laid on the unswayed ring, moved onto the swayed one (`_to_ring`'s y += wave · sin φ): the origin
+    shifts along the finger and the axes follow the map's Jacobian (normals by its inverse transpose)."""
+    if not wave:
+        return f
+    S = _seats()
+    o = f[:3, 3]
+    phi, r = math.atan2(o[0], o[2]), math.hypot(o[0], o[2])
+    J = np.eye(3)
+    J[1] += wave * math.cos(phi) / r * np.array([math.cos(phi), 0.0, -math.sin(phi)])  # ∇(wave · sin φ)
+    n = np.linalg.solve(J.T, f[:3, 2])
+    return S.frame_at(o + [0.0, wave * math.sin(phi), 0.0], n, J @ f[:3, 0])
+
+
 def _wall_frame(R: float, phi_deg: float, y: float, z: float, side: float):
     """4×4 frame on a tile's upright side wall (y = ±w/2): local z = ±Y (outward), local x along the ring."""
     S = _seats()
@@ -286,19 +320,44 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
     on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
     each upright side wall to a rim above the liner (a1 is paved all over). Every through-hole opens into the
     tile's cavity. Returns the seat frames (on the metal surface) and the bead frames."""
+    import karat as K
     S = _seats()
     d, R, skin = p.stone_d, p.R, rep["skin"]
+    lean, scale = p.lean, R + p.height  # build's shear: x (mm at the crown radius) += lean · z
     rim = 0.25
+    need = K.pave_rules(_k(rep.get("karat", "18k")), d)["beads_per_stone"] or 3  # 4 in 22k
+    bd_d = bead_d_for(d, rep.get("karat", "18k"))
     stones, beads = [], []
 
-    def lay(size_u, size_v, place):
+    def lay(size_u, size_v, place, shift):
+        """A hex lattice on the field, clipped to the leaned tile: a row at v keeps |u − shift(v)| ≤ size_u / 2 − d / 2
+        (the tile's ends move by shift(v) along the ring; the half stone is _hex_layout's own margin). The lattice
+        itself is not sheared, so the pitch stays the designer's."""
         if min(size_u, size_v) < d:
             return
-        st, bd, _downs, _ = S._hex_layout(d, size_u, size_v, d / 2)
-        for pts, out in ((st, stones), (bd, beads)):
-            for u, v in pts:
-                if abs(u) <= size_u / 2 + 1e-6 and abs(v) <= size_v / 2 + 1e-6:  # never in a slit or past an edge
-                    out.append(place(u, v))
+        reach = max(abs(shift(-size_v / 2)), abs(shift(size_v / 2)))
+        st, bd, downs, _ = S._hex_layout(d, size_u + 2 * reach, size_v, d / 2)
+        if need > 3:  # the down triangles too: 6 beads round an inner stone, ≥ 4 at the field's edge
+            bd = list(bd) + list(downs)
+        # never in a slit or past an edge
+        st = [q for q in st if abs(q[0] - shift(q[1])) <= size_u / 2 - d / 2 + 1e-6 and abs(q[1]) <= size_v / 2 + 1e-6]
+
+        def clip(q):
+            """A bead past the patch edge (in a slit, or off the tile) is pulled back onto the edge, where the rim
+            (wider than the bead's radius) still carries it; never dropped, so an edge stone keeps its beads."""
+            v = float(np.clip(q[1], -size_v / 2, size_v / 2))
+            return np.array([np.clip(q[0], shift(v) - size_u / 2, shift(v) + size_u / 2), v])
+        bd = np.unique(np.round([clip(q) for q in bd], 4), axis=0) if len(bd) else np.zeros((0, 2))
+        if len(st):
+            bd = _top_up(np.array(st), bd, need, d, bd_d, clip)
+            per = np.array(S._beads_per_stone(st, list(bd), d, bd_d)) if len(bd) else np.zeros(len(st), int)
+            st = [q for q, n in zip(st, per) if n >= need]  # a stone the beads cannot hold is not set
+        if not st:
+            return
+        sa = np.array(st)
+        near = np.linalg.norm(bd[:, None] - sa[None], axis=2).min(1) - bd_d / 2 < d / 2 if len(bd) else []
+        stones.extend(place(u, v) for u, v in st)
+        beads.extend(place(u, v) for (u, v), k in zip(bd, near) if k)  # only beads holding a stone
 
     for t in rep["tiles"]:
         if not t["hollow"]:
@@ -311,28 +370,104 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
         def crown(u, v, h=h, w=w, rise=rise, mid=mid):
             z, dz = _crown(h, w, rise, v)
             return _ring_frame(R, mid + math.degrees(u / (R + z)), v, z, dz)  # u: arc length at height z
-        lay(span * (R + h) - 2 * rim, w - 2 * skin - 2 * rim, crown)
+
+        def crown_shift(v, h=h, w=w, rise=rise):
+            z = _crown(h, w, rise, v)[0]
+            return lean * z / scale * (R + z)  # build's shear, as arc length at height z
+        lay(span * (R + h) - 2 * rim, w - 2 * skin - 2 * rim, crown, crown_shift)
         if sides:
             z_lo, z_hi = rep["liner"] + rim, h - rise - rim
             for side in (-1.0, 1.0):
                 def wall(u, v, mid=mid, side=side, z_lo=z_lo, z_hi=z_hi, w=w):
                     z = (z_lo + z_hi) / 2 + v
                     return _wall_frame(R, mid + math.degrees(u / (R + z)), side * w / 2, z, side)
+
+                def wall_shift(v, z_lo=z_lo, z_hi=z_hi):
+                    z = (z_lo + z_hi) / 2 + v
+                    return lean * z / scale * (R + z)
                 # the arc length at the wall's lowest row: the rows above have more room, never less
-                lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall)
-    return stones, beads
+                lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall, wall_shift)
+    return [_sway(f, p.wave) for f in stones], [_sway(f, p.wave) for f in beads]
 
 
-def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True):
+def melee_floor(karat: str | int = "18k") -> float:
+    """The smallest pavé melee this karat may carry: a1's 0.8, or 1.0 in 22k (no micro-pavé below 1.0 mm stones:
+    engine_defaults.yaml minimums_mm.pave_bead.note, `karat.pave_rules`)."""
+    import karat as K
+    S = _seats()
+    return next(s for s in S.MELEE_MM if K.pave_rules(_k(karat), s)["micro_pave_allowed"])
+
+
+def bead_d_for(stone_d: float, karat: str | int = "18k", bead_d: float | None = None) -> float:
+    """The pavé bead Ø: the seats.py ratio (0.5 × stone in 0.43–0.65) karat-scaled as recommend scales a bead
+    (`karat.scale_part`), never under the karat's bead floor (`karat.pave_rules`: 0.43 in 18k/14k, 0.50 in 21k,
+    0.55 in 22k) nor under an explicit `bead_d`."""
+    import karat as K
+    S = _seats()
+    k = _k(karat)
+    return max(K.scale_part("pave_bead", S.bead_diameter(stone_d), k), K.pave_rules(k, stone_d)["bead_mm"],
+               float(bead_d or 0.0))
+
+
+def _k(karat) -> int:
+    return int(str(karat).rstrip("kK"))
+
+
+def _top_up(st: np.ndarray, bd: np.ndarray, need: int, d: float, bd_d: float, clip) -> np.ndarray:
+    """Extra beads for the stones holding fewer than `need` (a narrow tile, or 22k's 4 per stone): at the lattice's
+    triangle centres round the stone (pitch/√3, every 60° from 30°), pulled inside the patch by `clip` (never nearer the
+    stone than 0.9 of that, so it stays off the table), never closer to another stone than a lattice bead is, nor
+    nearer another bead than the lattice's own beads are (pitch/√3)."""
+    S = _seats()
+    r = S.pave_pitch(d) / math.sqrt(3)
+    bd = [np.asarray(b, float) for b in bd]
+    for i, c in enumerate(st):
+        for k in range(6):
+            held = sum(np.linalg.norm(b - c) - bd_d / 2 < d / 2 for b in bd)
+            if held >= need:
+                break
+            a = math.radians(30 + 60 * k)
+            q = clip(c + r * np.array([math.cos(a), math.sin(a)]))
+            dist = np.linalg.norm(st - q, axis=1)
+            # held by its own stone's girdle but not over its table (≥ 0.9 of a lattice bead's distance); no closer
+            # to any other stone than a lattice bead is
+            if not 0.9 * r <= dist[i] < d / 2 + bd_d / 2 or (np.delete(dist, i) < r - 0.02).any():
+                continue
+            if bd and (np.linalg.norm(np.array(bd) - q, axis=1) < min(bd_d + 0.05, r) - 0.02).any():
+                continue
+            bd.append(q)
+    return np.array(bd) if bd else np.zeros((0, 2))
+
+
+def size_for_count(p: DomeParams, rep: dict, want: int, hi: float | None = None, sides: bool = True) -> float:
+    """The melee Ø that lays the stone count read from the photo on these tiles, as the designer sizes a pavé dome
+    (pavedome.json: "count stones: tile length = n_rows × 0.9"): of the calibrated melee steps from the karat's
+    floor (`melee_floor`: a1's own 0.8, 1.0 in 22k) up to `hi` (the recommendation, else p.stone_d), the one whose
+    layout count is nearest `want`; a tie keeps the larger stone. The tiles do not depend on the stone, so no
+    rebuild is needed."""
+    S = _seats()
+    lo = melee_floor(rep.get("karat", "18k"))
+    hi = max(float(hi if hi is not None else p.stone_d), lo)
+    sizes = [s for s in S.MELEE_MM if lo - 1e-9 <= s <= hi + 1e-9]
+    count = {s: len(pave_layout(replace(p, stone_d=s), rep, sides)[0]) for s in sizes}
+    return min(sizes, key=lambda s: (abs(count[s] - want), -s))
+
+
+def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamond", sides: bool = True,
+         bead_d: float | None = None):
     """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
-    (seats.py cutters and beads, the melee tessellation). The girdle top sits at the crown surface.
-    Returns (metal, stones [(d, seat-plane frame)], report)."""
+    (seats.py cutters and beads, the melee tessellation; the bead Ø at the karat's floor, `bead_d_for`). The
+    girdle top sits at the crown surface. Returns (metal, stones [(d, seat-plane frame)], report)."""
     S = _seats()
     d = p.stone_d
+    karat = rep.get("karat", "18k")
+    if d < melee_floor(karat) - 1e-9:
+        raise ValueError(f"{karat}: no micro-pavé below {melee_floor(karat)} mm stones (got {d})")
+    bd = bead_d_for(d, karat, bead_d)
     seat_drop = S.girdle_top(d)  # seat plane under the crown surface: the girdle top is flush
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
-    bead = S._cached("bead", S.bead_diameter(d), S.RULES["bead_height"], tess=S.MELEE_TESS)
+    bead = S._cached("bead", bd, S.RULES["bead_height"], tess=S.MELEE_TESS)
     seat_frames, bead_frames = pave_layout(p, rep, sides)
     seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
     cuts = [S.place(cutter, f) for f in seats]
@@ -344,7 +479,10 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
         out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
     # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
     out = out.simplify(L.RULES["simplify_mm"])
-    prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "stone_type": stone_type,
+    per = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
+           if seat_frames and bead_frames else [])
+    prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "bead_d": round(bd, 3),
+            "beads_per_stone_min": min(per) if per else 0, "stone_type": stone_type,
             "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
     return out, [(d, f) for f in seats], prep
 
