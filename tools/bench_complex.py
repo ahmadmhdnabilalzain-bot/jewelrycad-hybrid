@@ -46,7 +46,7 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like
       'Chrome/126.0 Safari/537.36')
 NOMINAL_MM = {  # largest extent of one piece, from the category (real size comes from the order later)
     'ring_figurative': 24, 'ring_floral_pave': 26, 'ring_openwork': 23, 'ring_signet': 22,
-    'pendant': 40, 'earrings': 35, 'bracelet': 68,
+    'ring_band': 22, 'ring_solitaire': 22, 'pendant': 40, 'earrings': 35, 'bracelet': 68,
 }
 KIND = {'pendant': 'pendant', 'earrings': 'earring', 'bracelet': 'bracelet'}  # castability kind; rings: 'ring'
 MANIFEST_FIELDS = ['id', 'category', 'brand_style', 'why_hard', 'source_url', 'image_url', 'sha256', 'width',

@@ -15,7 +15,8 @@ Photos, by benchmark group (never a holdout TARGET: any name containing "target"
     blind-holdout-v1   holdout_photos.zip, by the file name recorded in analysis/understanding/readings.json
     training-data-v1   training_originals.zip (nested zips extracted), by the photo_sha256 in the same readings
     bench-complex-v1   bench_complex_v1.zip, <id>.<ext>, only when the fetch manifest says the photo is ok
-    new                not fetched yet → blocked (listed, never generated)
+    new                fetched like bench-complex-v1 (analysis/bench_complex/candidates.json, issue #181), same zip,
+                       reading in analysis/bench_complex/readings.json
 A design whose photo or recorded reading is missing is blocked, not paid for: a mesh the gate can't run is wasted.
 
 Spending (issue #177: at most 1,300 credits in total; BENCHMARK_POLICY.md §2: batches of at most 12 generations):
@@ -81,13 +82,11 @@ def plan(benchmark=BENCHMARK, sources=SOURCES, understanding=UNDERSTANDING, benc
             r = und.get(i)
             if r:
                 row |= {'reading': 'understanding', 'photo': r.get('photo'), 'sha256': r.get('photo_sha256')}
-        elif g == 'bench-complex-v1':
+        elif g in ('bench-complex-v1', 'new'):  # new public designs are fetched into the bench zip (#181)
             if i in ben:
                 row |= {'reading': 'bench', 'photo': f'{i}.*'}
-        if g == 'new':
-            row['blocked'] = 'no photo fetched yet (new public design)'
-        elif row['reading'] is None:
-            row['blocked'] = 'no recorded reading (and, for bench-complex-v1, no fetched photo)'
+        if row['reading'] is None:
+            row['blocked'] = 'no recorded reading (and, for bench-complex-v1 and new, no fetched photo)'
         elif row['photo'] and 'target' in row['photo'].lower():
             row['blocked'] = 'refused: a holdout target is never used'
         out.append(row)
@@ -125,7 +124,7 @@ def resolve_photos(rows: list[dict], work: Path, src: Path, bench_ok: set | None
             if hit is None:  # no recorded hash, or the file was re-saved: the recorded name, if it is unique
                 named = [p for p in (src / 'training').rglob('*') if p.name == r['photo']]
                 hit = named[0] if len(named) == 1 else None
-        elif r['group'] == 'bench-complex-v1' and (bench_ok is None or r['id'] in bench_ok):
+        elif r['group'] in ('bench-complex-v1', 'new') and (bench_ok is None or r['id'] in bench_ok):
             hit = next((p for p in sorted((src / 'bench').glob(f"{r['id']}.*"))
                         if p.suffix.lower() in PHOTO_EXT), None)
         if hit is None or 'target' in str(hit).lower():
