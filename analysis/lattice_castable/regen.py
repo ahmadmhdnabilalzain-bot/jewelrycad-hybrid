@@ -78,8 +78,11 @@ READINGS = {
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
              'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',
-             'bezel_sink': 1.0, 'phases': [0.0, 9.0, 18.0, 27.0], 'scales': [1.0, 1.1, 1.2, 1.3],
-             'leaf_mm': 0.8, 'n_leaves': 2},
+             # phase and scale scored by judge.silhouette_refine (#223). Local probe on the cached mesh, refined IoU:
+             # phase 0-63 at 9° steps peaks at 9 (0.843; 18 → 0.817, 54 → 0.799), 4.5-13.5 is a 9-12 plateau
+             # (0.840-0.845); at phase 9, scale 0.9 → 0.797, 1.0 → 0.843, 1.1 → 0.854, 1.2 → 0.827 (phase 10.5)
+             'bezel_sink': 1.0, 'phases': [6.0, 7.5, 9.0, 10.5, 12.0], 'scales': [1.0, 1.05, 1.1, 1.15],
+             'sweep_iou': 'refined', 'leaf_mm': 0.8, 'n_leaves': 2},
 }
 
 
@@ -320,11 +323,20 @@ def run(cid, data, out):
     res['before'].update(shape(seats.trimesh_to_manifold(ai)))
     builds = {}
 
+    # the sweeps score the bank's IoU, or for a reading with 'sweep_iou': 'refined' judge.silhouette_refine's: CB09's
+    # photo pose is ≈ 14° from the bank's nearest, where the bank picked the flower's phase 18° and the refined search
+    # 9° (0.817 vs 0.843, #223)
+    refined = rd.get('sweep_iou') == 'refined'
+
+    def sweep_iou(info):
+        return info['silhouette_refined']['iou'] if refined else info['silhouette']['iou']
+
     def score(v):
         builds[v] = build(v)
-        info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}', frame=RING)
-        print(f'{cid} sweep {v:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
-        return info['silhouette']['iou']
+        info = B.judge_sheet(builds[v][0], photo, out / f'{cid}_s{v:g}_sheet.jpg', f'{cid} regenerated, sweep {v:g}', frame=RING,
+                             refine=refined)
+        print(f'{cid} sweep {v:g}: silhouette IoU {sweep_iou(info):.4f}', flush=True)
+        return sweep_iou(info)
 
     v, rows = E.choose_height(score, sweep)
     res['sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in rows]
@@ -337,9 +349,10 @@ def run(cid, data, out):
         def score_scale(x):
             if x not in scaled:
                 scaled[x] = build(v, scale=x)
-            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}', frame=RING)
-            print(f'{cid} scale {x:g}: silhouette IoU {info["silhouette"]["iou"]:.4f}', flush=True)
-            return info['silhouette']['iou']
+            info = B.judge_sheet(scaled[x][0], photo, out / f'{cid}_x{x:g}_sheet.jpg', f'{cid} regenerated, scale {x:g}', frame=RING,
+                                 refine=refined)
+            print(f'{cid} scale {x:g}: silhouette IoU {sweep_iou(info):.4f}', flush=True)
+            return sweep_iou(info)
 
         x, srows = E.choose_height(score_scale, rd['scales'])
         res['scale_sweep'] = [{'value': r[0], 'silhouette_iou': round(r[1], 4)} for r in srows]

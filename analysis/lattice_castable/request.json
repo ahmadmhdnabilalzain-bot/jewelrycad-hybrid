@@ -1,1 +1,1 @@
-{"pieces": ["CB09"], "weights": [], "note": "issue #223: CB09 with every surface sample seeded (reproducible runs) and leaf pits along each leaf's facing; the 18k weight versions are in CB09_weights.json from run 39585914189; bump this file to re-run"}
+{"pieces": ["CB09"], "weights": [], "note": "issue #223: CB09 phase/scale swept by judge.silhouette_refine (the bank's pose is 14\u00b0 from the photo's); bump this file to re-run"}
