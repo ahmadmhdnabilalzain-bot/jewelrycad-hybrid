@@ -118,6 +118,9 @@ def test_run_compare_report(tmp, _):
     assert not ax['weight']['ok'], ax['weight']               # 1.25x section → ~1.5x grams
     assert not ax['surface']['ok'], ax['surface']             # rippled
     assert not ax['fidelity']['ok'] and 'no recorded' in ax['fidelity']['why']   # could not verify = fail
+    # detail (issue #280): both sides measured the same way; the 1.25x engine ring has the same facets over more area
+    assert ax['detail']['engine']['faces'] and ax['detail']['designer']['faces'], ax['detail']
+    assert not ax['detail']['ok'] and 'faces_per_mm2' in ax['detail']['why'], ax['detail']
     assert r['ab']['sheet'] and set(r['ab']['key'].values()) == {'engine', 'designer'}
     assert (tmp / 'out' / 'rg154' / 'sheets' / 'rg154_ab.jpg').exists()
     nr = C.run('rg158', tmp / 'in' / 'rg158', designer, tmp / 'out' / 'rg158', engine_runner=fake_engine)

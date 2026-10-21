@@ -129,7 +129,9 @@ What this shows:
 2. `parts.PAVE_FACES` (200k, the sculpted part before its pavé is rebuilt) still reduces a Tripo-kept region. It was
    set after a 32 GB out-of-memory (#68), so raising it needs a measured run.
 3. Re-run H1/H2/H3/H6 (cached meshes, 0 credits) and record the numbers here.
-4. Launch-gate part C axis `detail`: `detail_metrics.not_worse(engine, designer)` on the designer pairs; blind
-   designs use `floor_check`. Add 100 % zoom renders of the finest details to the job sheet.
+4. Launch-gate part C axis `detail` is in (`tools/launch_gate_c.py`): `measure_piece` records `detail_metrics.measure`
+   on both sides and `compare` grades `not_worse`, with the engine's `printer_ready` alongside. Results stored before
+   the axis fail it as "could not verify", so the next part C run re-measures. Still to do: blind designs graded with
+   `floor_check`, and 100 % zoom renders of the finest details on the job sheet.
 5. Mesh-based STEP/IGES (on request) is still reduced to 20k faces (`printers.STEP_FACES`), at 2.5 kB a triangle.
    A full-detail STEP needs real B-rep CAD (FULL-CAD track A).
