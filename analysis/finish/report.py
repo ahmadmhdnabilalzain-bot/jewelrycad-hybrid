@@ -14,7 +14,7 @@ import numpy as np  # noqa: E402
 import finish_metrics as FM  # noqa: E402
 
 HERE = ROOT / 'analysis' / 'finish'
-SYM_SCORE = 0.92   # a designer file counts as symmetric by design when its mirror plane scores this (SYMMETRY.md)
+SYM_SCORE = 0.95   # a designer file counts as symmetric by design when its mirror plane scores this and matches 1.0
 
 
 def rows():
@@ -32,9 +32,11 @@ def symmetry_rows():
     d = json.loads((ROOT / 'analysis/symmetry/calibration.json').read_text())
     t = json.loads((ROOT / 'analysis/symmetry/tripo.json').read_text())
     out = []
-    for x in d:
-        p = x['planes'].get('x') if x['ring'] else max(x['planes'].values(), key=lambda q: q['score'])
-        if p['score'] >= SYM_SCORE:
+    for x in d:   # rings (the left/right plane through the finger axis, as the job measures them)
+        if not x['ring']:
+            continue
+        p = x['planes']['x']
+        if p['score'] >= SYM_SCORE and p['match'] >= 0.999:
             out.append(('designer', x['file'], p['rms_mm']))
     for x in t:
         if x.get('reading') == 'mirror':
@@ -82,6 +84,16 @@ def calibration_md():
     return '\n'.join(lines)
 
 
+def judgments_md():
+    import judge as J
+    d = json.loads((HERE / 'judgments.json').read_text())['judgments']
+    lines = ['| Piece | Vision rubric before | after | Weighted before → after |', '|---|---|---|---|']
+    for n in ('CB05', 'mermaid', 'panther', 'dragon'):
+        b, a = J.parse_judgment(d[f'{n}:before']), J.parse_judgment(d[f'{n}:after'])
+        lines.append(f"| {n} | {J.rubric_verdict(b).upper()} | {J.rubric_verdict(a).upper()} | {b.weighted:.2f} → {a.weighted:.2f} |")
+    return '\n'.join(lines)
+
+
 def verify_md():
     lines = ['## Verification on the cached Tripo meshes (0 credits)', '',
              '| Piece | noise µm before → after | edge radius mm | cv size | cv spacing | symmetry rms mm | House level | '
@@ -111,3 +123,5 @@ if __name__ == '__main__':
     print(calibration_md())
     print()
     print(verify_md())
+    print()
+    print(judgments_md())

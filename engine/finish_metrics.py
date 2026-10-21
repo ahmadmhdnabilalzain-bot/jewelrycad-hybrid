@@ -40,15 +40,23 @@ MAX_SAMPLES = 3_000_000
 N_QUERY = 40_000
 MIN_FAMILY = 8          # repeated elements: fewer than this is not a row or a field
 
-# House-level bounds (analysis/FINISH_RESULTS.md §2, designer STLs of training-data-v1 vs raw Tripo GLBs).
-# noise_um / edge_radius_mm / symmetry rms_mm / cv: the designer maximum with a margin, below every raw Tripo GLB.
+# House-level bounds, calibrated on the 49 designer STLs of training-data-v1 against 15 raw Tripo GLBs (bench-complex-v1
+# and the single-image training pairs), workflow `finish` run 39544471515, analysis/FINISH_RESULTS.md §3:
+# - noise_um 0.6: designer median 0.10, p90 0.37; 46/49 designer files under it (KOCANLı filigree and 1.stl, listed
+#   twice, are rough at 0.12 mm); 12/15 raw Tripo over it (CB16, CB17 smooth at this scale, CB18 has no plain metal)
+# - edge_radius_mm 0.25, cv_size 0.21, cv_spacing 0.26: the designer maximum (every designer file inside)
+# - symmetry_rms_mm 0.11: the designer maximum over symmetric designs (mirror match 1.0, score ≥ 0.95)
 HOUSE = {
-    "noise_um": 4.0,
-    "edge_radius_mm": 0.30,
-    "symmetry_rms_mm": 0.06,
-    "cv_size": 0.15,
-    "cv_spacing": 0.15,
+    "noise_um": 0.6,
+    "edge_radius_mm": 0.25,
+    "symmetry_rms_mm": 0.11,
+    "cv_size": 0.21,
+    "cv_spacing": 0.26,
 }
+# Where the designer files sit (median / p90), for reports: house bounds say "within the designer range", these say
+# "where a typical designer file is".
+DESIGNER = {"noise_um": (0.10, 0.37), "edge_radius_mm": (0.091, 0.165), "cv_size": (0.107, 0.203),
+            "cv_spacing": (0.18, 0.25), "symmetry_rms_mm": (0.046, 0.074)}
 
 
 # --- sampling ---------------------------------------------------------------------------------------------------
