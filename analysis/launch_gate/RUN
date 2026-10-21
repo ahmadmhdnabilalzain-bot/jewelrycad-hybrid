@@ -1,4 +1,4 @@
 recorded
 only: H2 CB07 CB13 CB14 mermaid CB05 CB09
-# run 6 (#209, partial): the ring-delivery fixes on the designs they target; CB04 waits for #212's scale bound.
+# run 7 (#209, partial; run 6 = 39540143939 sat pending with no jobs and was cancelled; main merged in): the ring-delivery fixes on the designs they target; CB04 waits for #212's scale bound.
 # A partial run publishes no gate report and files no follow-up issues; delete the `only:` line for a full run.
