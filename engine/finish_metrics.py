@@ -132,22 +132,33 @@ def curvature_noise(mesh: trimesh.Trimesh, radius: float = NOISE_R, seed: int = 
     return out
 
 
-def _noise(mesh, radius, seed):
+PLAIN_R = 0.3   # plain metal is decided at this scale: a 0.25 mm filigree wire is a feature here, not plain metal
+
+
+def _noise(mesh, radius, seed, plain_r=PLAIN_R):
     P, N, s = samples(mesh, radius / 6.5, seed)
     tree = cKDTree(P)
     qi = _queries(len(P))
-    rms, spread = np.empty(len(qi)), np.empty(len(qi))
+    rms, spread, kmax = np.empty(len(qi)), np.empty(len(qi)), np.empty(len(qi))
+    Pc, Nc, _ = samples(mesh, plain_r / 6.5, seed + 3)
+    tc = cKDTree(Pc)
     for c in _chunks(len(qi)):
         q, qn = P[qi[c]], N[qi[c]]
         _, idx, ok = _neighbours(tree, q, 128, radius)
-        _, res, w, _, _ = quadric_fit(q, qn, P, N, idx, ok)
+        coef, res, w, _, _ = quadric_fit(q, qn, P, N, idx, ok)
         rms[c] = np.sqrt((w * res ** 2).sum(1) / np.maximum(w.sum(1), 1))
-        spread[c] = _spread(qn, N, idx, ok)
-    plain = spread <= FEATURE_DEG
+        _, idc, okc = _neighbours(tc, q, 128, plain_r)
+        spread[c] = _spread(qn, Nc, idc, okc)
+        # principal curvatures of the fit: 2 x eigenvalues of [[d, e/2], [e/2, f]]
+        d_, e_, f_ = coef[:, 3], coef[:, 4] / 2, coef[:, 5]
+        kmax[c] = 2 * (np.abs(d_ + f_) / 2 + np.sqrt(((d_ - f_) / 2) ** 2 + e_ ** 2))
+    # plain metal is gently curved: a quadric cannot follow a 0.13 mm wire within 0.12 mm (≈ 1 µm of pure fit error)
+    plain = (spread <= FEATURE_DEG) & (kmax <= 1 / (2 * radius))
     vals = rms[plain] * 1000
-    return {"noise_um": round(float(np.median(vals)), 3) if len(vals) else None,
-            "noise_p90_um": round(float(np.percentile(vals, 90)), 3) if len(vals) else None,
-            "plain_frac": round(float(plain.mean()), 4), "spacing_mm": round(s, 4), "radius_mm": radius}
+    return {"noise_um": round(float(np.median(vals)), 3) if len(vals) >= 50 else None,
+            "noise_p90_um": round(float(np.percentile(vals, 90)), 3) if len(vals) >= 50 else None,
+            "plain_frac": round(float(plain.mean()), 4), "spacing_mm": round(s, 4), "radius_mm": radius,
+            "plain_r_mm": plain_r}
 
 
 # --- 2. edge crispness ------------------------------------------------------------------------------------------

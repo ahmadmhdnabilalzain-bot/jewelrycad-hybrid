@@ -95,7 +95,7 @@ def verify_md():
         a['symmetry_rms_mm'] = f['after']['symmetry']['symmetry_rms_mm']
         c = f.get('castability') or {}
         g = r['judge']['geometry_finished_vs_input']
-        ga = f.get('grade_after', {})
+        ga = FM.grade(f['after']) if f.get('after') else {}
         lines.append(
             f"| {r['name']} | {b['noise_um']} → {a['noise_um']} | {b['edge_radius_mm']} → {a['edge_radius_mm']} | "
             f"{b['cv_size']} → {a['cv_size']} | {b['cv_spacing']} → {a['cv_spacing']} | "

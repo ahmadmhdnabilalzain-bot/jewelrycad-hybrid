@@ -1,2 +1,1 @@
-# re-run the verification only (wall-aware caps, unfold guard, ladder, regularise sanity bounds)
-verify
+# full run: calibration + verification on the final metric and finish code
