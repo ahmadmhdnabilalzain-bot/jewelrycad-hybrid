@@ -3243,6 +3243,323 @@
     "notes": "Hook, satin white heart, then layered flower with lattice infill and white satin rims.",
     "schema_version": 1
    }
+  },
+  "W1": {
+   "photo": "W1_wrap_flowers.jpg",
+   "photo_sha256": "1e42cac7eb06bb0875c7b81757b1483149655a5b4c66292ca394154a42642f65",
+   "split": "demo",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.fashion.motif",
+     "subtypes": [
+      "ring.band.wide",
+      "ring.bypass"
+     ]
+    },
+    "view": {
+     "angle": "front",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.botanical",
+     "style.contemporary"
+    ],
+    "motifs": [
+     "custom:five_petal_flower"
+    ],
+    "techniques": [
+     "pave.bead_set",
+     "openwork.motif_frame"
+    ],
+    "stones": [
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 90,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "single bead-set row along each of the four wire bands",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": null
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 30,
+      "arrangement": "cluster",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "five flowers, each 5 petals of 1 stone + 1 centre stone, shared beads",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": null
+     }
+    ],
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.flat",
+     "width_class": "wide",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.none_openwork",
+     "gallery": null,
+     "height_class": "low"
+    },
+    "symmetry": "none",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.7,
+    "notes": "Wide open wrap ring: four thin pave bands spiralling around the finger, joined by short vertical bars at the back; five small five-petal pave flowers sit on the bands at staggered positions. Band ends are open (spiral wrap).",
+    "schema_version": 1
+   }
+  },
+  "W2": {
+   "photo": "W2_cluster_rope.jpg",
+   "photo_sha256": "d182708f66c357eca16ba821afd49761c4917edbf27ef7687244abb6268d8217",
+   "split": "demo",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.cluster",
+     "subtypes": [
+      "ring.cocktail"
+     ]
+    },
+    "view": {
+     "angle": "side",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [
+     "twisted_wire.rope"
+    ],
+    "stones": [
+     {
+      "role": "cluster",
+      "shape": "oval",
+      "count": 10,
+      "arrangement": "cluster",
+      "setting": "prong",
+      "size_rel": 0.22,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "ovals in a dense elongated cluster, shared claw prongs",
+      "prongs": 4,
+      "colour": "pink",
+      "count_visible": null
+     }
+    ],
+    "shank": {
+     "style": "shank.split",
+     "profile": "profile.d_shape",
+     "width_class": "medium",
+     "taper": "none",
+     "open": true
+    },
+    "head": {
+     "style": "head.cluster",
+     "gallery": "gallery.open",
+     "height_class": "medium"
+    },
+    "symmetry": "mirror",
+    "openwork": true,
+    "metal": {
+     "colour": "yellow",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry",
+     "shank_style"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions"
+    ],
+    "confidence": 0.6,
+    "notes": "Cocktail cluster of ~10 pale pink oval stones in claw prongs, tightly packed in an elongated diamond outline along the finger; each shoulder splits into two wheat/rope-braided wires that open into a loop and rejoin at the head. Shallow depth of field: far side of the head is soft.",
+    "schema_version": 1
+   }
+  },
+  "W3": {
+   "photo": "W3_cushion_halo.jpg",
+   "photo_sha256": "08401a4bcee5989da237df8032807c1dcc19f1b06f12daaa4c283fa6119e944d",
+   "split": "demo",
+   "spec": {
+    "piece": {
+     "category": "ring",
+     "type": "ring.halo",
+     "subtypes": [
+      "ring.solitaire.accented"
+     ]
+    },
+    "view": {
+     "angle": "three_quarter",
+     "copies": 1,
+     "photo_kind": "product_photo"
+    },
+    "styles": [
+     "style.classic"
+    ],
+    "motifs": [],
+    "techniques": [
+     "pave.bead_set"
+    ],
+    "stones": [
+     {
+      "role": "centre",
+      "shape": "cushion",
+      "count": 1,
+      "arrangement": "single",
+      "setting": "prong",
+      "size_rel": 0.45,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "elongated cushion in 4 claws",
+      "prongs": 4,
+      "colour": "pink",
+      "count_visible": null
+     },
+     {
+      "role": "halo",
+      "shape": "round",
+      "count": 26,
+      "arrangement": "halo",
+      "setting": "pave",
+      "size_rel": 0.08,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "bead-set halo following the cushion outline",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": null
+     },
+     {
+      "role": "accent",
+      "shape": "round",
+      "count": 24,
+      "arrangement": "row",
+      "setting": "pave",
+      "size_rel": 0.07,
+      "size_ref": "finger_id",
+      "size_mm_est": null,
+      "setting_detail": "single bead row on each shoulder (12 per side)",
+      "prongs": null,
+      "colour": "colourless",
+      "count_visible": null
+     }
+    ],
+    "shank": {
+     "style": "shank.pave",
+     "profile": "profile.d_shape",
+     "width_class": "thin",
+     "taper": "none",
+     "open": false
+    },
+    "head": {
+     "style": "head.halo",
+     "gallery": "gallery.open",
+     "height_class": "medium"
+    },
+    "symmetry": "mirror",
+    "openwork": false,
+    "metal": {
+     "colour": "rose",
+     "secondary": null,
+     "finish": [
+      "high_polish"
+     ]
+    },
+    "findings": [],
+    "brand_markers": [],
+    "concept": [
+     "piece_type",
+     "layout_topology",
+     "silhouette",
+     "signature_motif",
+     "construction_logic",
+     "symmetry"
+    ],
+    "variable": [
+     "metal_colour",
+     "stone_colour",
+     "stone_shape",
+     "stone_size",
+     "stone_count",
+     "setting_style",
+     "pattern_swap",
+     "engraving",
+     "texture_finish",
+     "milgrain_edges",
+     "proportions",
+     "shank_style"
+    ],
+    "confidence": 0.8,
+    "notes": "Pink elongated cushion centre in four claws, a cushion-shaped bead-set halo, thin rose-gold pave shank with a single melee row on each shoulder; milgrain-free.",
+    "schema_version": 1
+   }
   }
  }
 }
