@@ -81,7 +81,9 @@ jobs:
           case "$v" in recorded|anthropic) ;; *) echo "::error::unknown vision $v"; exit 1;; esac
           parts="$IN_PARTS"
           if [ -z "$parts" ]; then  # a push: the trigger files this push changed decide
-            changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
+            # only this branch's own commits: a merge of main brings main's RUN edits, which must not start a run here
+            changed=$(git log --first-parent --no-merges --name-only --format= "$BEFORE..HEAD" 2>/dev/null \
+                      || git log -1 --no-merges --name-only --format= HEAD)
             parts=""
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN' && parts="ab"
             printf '%s\n' "$changed" | grep -qx 'analysis/launch_gate/RUN_C' && parts="${parts}c"
