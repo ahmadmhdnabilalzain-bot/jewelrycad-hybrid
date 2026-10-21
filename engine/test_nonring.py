@@ -88,6 +88,11 @@ assert hull_ext.max() <= 31.5, hull_ext
 assert np.ptp(np.asarray(cp.hull.to_mesh().vert_properties)[:, 2]) < hull_ext[:2].min()  # face XY: thin in Z
 man, trep = N.trim(repaired(cp), cp.hull)
 assert trep['bodies_kept'] >= 1 and man.volume() > 0
+# solid, not a shell: the crop cuts the chain wire open, and an unsealed cut let the remesh fill leak (run 1 of the
+# non-ring-jobs workflow delivered 0.01-0.13 g pieces: H5 kept 3.2 mm3 of a 29 mm butterfly)
+s3 = cp.report['size']['scale_mm_per_unit'] ** 3
+assert man.volume() > 0.9 * math.pi * 6.0 ** 2 * 2.0 * s3, (man.volume(), math.pi * 72 * s3)
+assert len(man.decompose()) == 1, len(man.decompose())
 print('chain', rep, cp.report['size'])
 
 # 2. a pendant whose reading has no chain is kept whole

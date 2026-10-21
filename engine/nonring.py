@@ -40,7 +40,7 @@ STRIP_SPAN = 0.5            # a chain is gone once the largest thick body spans 
 PAIR_RATIO = 0.4            # a second body ≥ 0.4 × the largest is the other earring of the pair
 MAX_OPEN = 12               # largest opening radius tried (voxels)
 KEEP_FRAC = 0.05            # bodies below 5 % of the largest are debris
-BOX_MARGIN = 2              # voxels around the part's box when the raw triangles are cropped
+BOX_MARGIN = 3              # voxels around the part's box when the raw triangles are cropped (past the hull's 2)
 CLASS_SIZE_MM = {'pendant': 25.0, 'earring': 25.0, 'necklace': 30.0}  # engine/weight.py OTHER_MODEL default_size_mm
 BOUGHT_WIRE = ('finding.french_hook', 'finding.lever_back', 'finding.omega', 'post', 'finding.post', 'finding.hoop')
 LINE_TYPES = ('bracelet.tennis', 'bracelet.line')
@@ -256,9 +256,53 @@ class CastPart:
 
 
 def crop(mesh, lo, hi):
-    c = mesh.triangles_center
-    keep = np.all((c >= lo) & (c <= hi), axis=1)
-    return mesh.submesh([np.where(keep)[0]], append=True)
+    """The triangles clipped to the box: a wire cut at a box face ends exactly on that face's cap (box_caps)."""
+    t = mesh.triangles
+    near = np.all((t.max(1) >= lo) & (t.min(1) <= hi), axis=1)  # triangles whose bounds touch the box
+    out = mesh.submesh([np.where(near)[0]], append=True)
+    for ax in range(3):
+        for sign, at in ((1.0, lo), (-1.0, hi)):
+            n = np.zeros(3)
+            n[ax] = sign
+            if len(out.faces) == 0:
+                return out
+            out = trimesh.intersections.slice_mesh_plane(out, n, at, cap=False)
+    return out
+
+
+def box_caps(grid: Grid, mask, margin=BOX_MARGIN) -> trimesh.Trimesh | None:
+    """Flat sheets on the faces of the part's crop box, over the scene's solid cells there. The crop cuts every
+    chain wire (the other earring, the ear wire) that leaves the box, and leaves it open; without a cap the
+    repair's voxel fill leaks in through the cut and the part comes back as a hollow shell (non-ring-jobs run 1:
+    H5 kept 3.2 mm3 of a 29 mm butterfly, every pendant and earring under 0.15 g). The caps sit margin + 0.5
+    voxels out, past the hull (dilated 2 voxels), so the trim removes them with the stubs."""
+    idx = np.argwhere(mask)
+    lo_i, hi_i = idx.min(0) - margin, idx.max(0) + margin
+    lo, hi = grid.box(mask, margin)
+    quads = []
+    for ax in range(3):
+        u, v = [a for a in range(3) if a != ax]
+        for i, plane in ((lo_i[ax], lo[ax]), (hi_i[ax], hi[ax])):
+            if not 0 <= i < grid.occ.shape[ax]:
+                continue  # the box reaches past the scene: nothing crosses that face
+            sl = [slice(None)] * 3
+            sl[ax] = i
+            cells = grid.occ[tuple(sl)]
+            sub = np.zeros_like(cells)
+            us, vs = slice(max(lo_i[u], 0), hi_i[u] + 1), slice(max(lo_i[v], 0), hi_i[v] + 1)
+            sub[us, vs] = cells[us, vs]
+            for a, b in np.argwhere(sub):
+                q = np.zeros((4, 3))
+                q[:, ax] = plane
+                for k, (da, db) in enumerate(((-.55, -.55), (.55, -.55), (.55, .55), (-.55, .55))):
+                    q[k, u] = (a + da) * grid.pitch + grid.origin[u]
+                    q[k, v] = (b + db) * grid.pitch + grid.origin[v]
+                quads.append(q)
+    if not quads:
+        return None
+    n = 4 * np.arange(len(quads))[:, None]
+    f = np.concatenate([n + [0, 1, 2], n + [0, 2, 3]])
+    return trimesh.Trimesh(np.concatenate(quads), f, process=False)
 
 
 def mask_manifold(grid: Grid, mask) -> m3d.Manifold:
@@ -303,8 +347,15 @@ def cast_part(mesh: trimesh.Trimesh, spec, rec=None, grid: Grid | None = None) -
         scale = target / float(ext.max())
         rep['size'] = {'policy': f'largest dimension = {target} mm (the {cat} class size, engine/weight.py)'}
     T = trimesh.transformations.scale_matrix(scale) @ R
-    lo, hi = grid.box(mask)
-    part = crop(mesh, lo, hi) if mask is not grid.occ else mesh.copy()
+    if mask is not grid.occ:
+        lo, hi = grid.box(mask)
+        part = crop(mesh, lo, hi)
+        caps = box_caps(grid, mask)
+        if caps is not None:
+            part = trimesh.util.concatenate([part, caps])
+        rep['caps'] = 0 if caps is None else len(caps.faces) // 2
+    else:
+        part = mesh.copy()
     part.apply_transform(T)
     hull = None
     if mask is not grid.occ:
