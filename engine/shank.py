@@ -109,7 +109,7 @@ PROFILE = {
 }
 
 
-def _section_wire(cq, r_in, phi, w, t, edge, section='flat'):
+def _section_wire(cq, r_in, phi, w, t, edge, section='flat', d_side=None, inside_dome=None, inside_round=None):
     """Section T x W in the plane through the finger axis at angle phi (0 = bottom, +X side), its
     innermost point exactly on r_in. 'flat' (and 'euro') is the rounded rectangle; 'd' and 'comfort'
     have a half-elliptical outside, 'knife' two faces meeting in a ridge; 'comfort' domes the inside."""
@@ -133,13 +133,20 @@ def _section_wire(cq, r_in, phi, w, t, edge, section='flat'):
         return wire.fillet(rf) if rf > 0 else wire
     if section not in ('d', 'comfort'):
         raise ValueError(f'unknown shank section {section!r}; one of {SECTIONS}')
-    ts = PROFILE['d_side'] * t
-    dome = PROFILE['comfort_dome'] if section == 'comfort' else 0.0
+    ts = (PROFILE['d_side'] if d_side is None else d_side) * t
+    dome = (PROFILE['comfort_dome'] if section == 'comfort' else 0.0) if inside_dome is None else inside_dome
     # polylines, not splines: spline sections of a tapered shank fail OCC's pipe shell (MakeSolid); 24
     # segments over the outside sag < 0.01
     xs = np.linspace(-1.0, 1.0, 25)
     outer = [(ts + (t - ts) * math.sqrt(max(0.0, 1 - x * x)), x * w / 2) for x in xs]
-    inner = [(dome * x * x, x * w / 2) for x in xs[::-1]] if dome else [(0, w / 2), (0, -w / 2)]
+    rc = min(float(inside_round or 0.0), 0.4 * w, 0.4 * ts)
+    if rc > 0:  # the inside's edges rounded over rc (a circle into the side wall): sampled densely across the round
+        a = np.concatenate([np.linspace(0, 1 - 2 * rc / w, 13)[:-1], 1 - 2 * rc / w * np.cos(np.linspace(0, np.pi / 2, 9))])
+        ys = np.concatenate([-a[::-1], a[1:]])
+        q = lambda y: rc - math.sqrt(max(0.0, rc * rc - max(0.0, abs(y) * w / 2 - (w / 2 - rc)) ** 2))  # noqa: E731
+        inner = [(dome * y * y + q(y), y * w / 2) for y in ys[::-1]]
+    else:
+        inner = [(dome * x * x, x * w / 2) for x in xs[::-1]] if dome else [(0, w / 2), (0, -w / 2)]
     return cq.Wire.makePolygon([at(*p) for p in outer + inner], close=True)
 
 
@@ -149,7 +156,8 @@ def _arc_wire(cq, r, a0, a1):
 
 
 def make_shank_solid(id_mm, profile_family='classic', width_bottom=None, thickness_bottom=None,
-                     width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat'):
+                     width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat',
+                     d_side=None, inside_dome=None, t_knots=None, inside_round=None):
     """CadQuery solid of the shank (see make_shank)."""
     import cadquery as cq
 
@@ -162,6 +170,11 @@ def make_shank_solid(id_mm, profile_family='classic', width_bottom=None, thickne
     r_in = id_mm / 2
     if open_top_angle_deg is None:
         open_top_angle_deg = 360 - math.degrees(OPENWORK_ARC_MM / r_in) if profile_family == 'openwork' else 0.0
+    t_at = None
+    if t_knots:  # T(phi) through the knots (deg from the bottom, T), shape-preserving: no overshoot under a waist
+        from scipy.interpolate import PchipInterpolator
+        k = sorted((math.radians(a), float(t)) for a, t in t_knots)
+        t_at = PchipInterpolator([a for a, _ in k], [t for _, t in k], extrapolate=True)
     if min(tb, tt) < MIN_T - 1e-9:
         raise ValueError(f'shank thickness below the designer floor {MIN_T} mm')
     lo, hi = fam['w']
@@ -182,12 +195,14 @@ def make_shank_solid(id_mm, profile_family='classic', width_bottom=None, thickne
         tb_build = math.hypot(r_o, PROFILE['euro_flat_mm'] / 2) - r_in + 0.02
 
     end = math.pi - math.radians(open_top_angle_deg) / 2  # half-shank runs phi = 0 (bottom) .. end
-    n = max(4, math.ceil(math.degrees(end) / 15))
+    n = max(4, math.ceil(math.degrees(end) / (5 if t_at is not None else 15)))
     secs = []
     for i in range(n + 1):
         phi = end * i / n
         f = (1 - math.cos(math.pi * phi / end)) / 2  # smooth taper, zero slope at both ends
-        secs.append(_section_wire(cq, r_in, phi, wb + (wt - wb) * f, tb_build + (tt - tb_build) * f, edge, section))
+        t = tb_build + (tt - tb_build) * f if t_at is None else float(t_at(phi))
+        secs.append(_section_wire(cq, r_in, phi, wb + (wt - wb) * f, t, edge, section,
+                                  d_side, inside_dome, inside_round))
     half = cq.Solid.sweep_multi(secs, _arc_wire(cq, r_in, 0.0, end), makeSolid=True, isFrenet=False)
     solid = half.fuse(half.mirror('YZ')).clean()
     if section == 'euro':
@@ -207,7 +222,8 @@ def solid_to_mesh(solid, tol=0.005, ang_tol=0.1):
 
 
 def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bottom=None,
-               width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat'):
+               width_top=None, thickness_top=None, open_top_angle_deg=None, edge_round=None, section='flat',
+               d_side=None, inside_dome=None, t_knots=None, inside_round=None):
     """Exact shank mesh (trimesh): finger axis Y, bottom at -Z, flat inside at r = id_mm / 2.
 
     The section is T (radial) x W (along Y) with family edge rounds, lofted with a smooth cosine
@@ -215,9 +231,15 @@ def make_shank(id_mm, profile_family='classic', width_bottom=None, thickness_bot
     (where a head goes); 0 = closed ring. Openwork defaults to an 8 mm solid sizing segment only.
     section: 'flat' (default, every designer file), 'd', 'knife' (T at the ridge), 'euro' (flat 6 mm
     chord under the bottom, T there) or 'comfort' (court: inside domed 0.3, needs T >= 1.5); see SECTIONS.
+    d_side: the 'd' / 'comfort' side height × T (default PROFILE['d_side'], 0.4: a half-ellipse); inside_dome: the
+    inside's dome at the edges in mm for 'd' / 'comfort' (default 0 / PROFILE['comfort_dome']; designer files 0–0.11).
+    t_knots: [(deg from the bottom, T), ...] replaces the cosine T taper by a monotone spline through the knots
+    (a bar ring's waist, analysis/pairs/fivestone.md §3); the knots are the caller's, never under its own floors.
+    inside_round: for 'd' / 'comfort', the inside's two edges rounded over this radius in mm (fivestone's 0.25).
     """
     solid = make_shank_solid(id_mm, profile_family, width_bottom, thickness_bottom, width_top,
-                             thickness_top, open_top_angle_deg, edge_round, section)
+                             thickness_top, open_top_angle_deg, edge_round, section, d_side,
+                             inside_dome, t_knots, inside_round)
     m = solid_to_mesh(solid, tol=0.005, ang_tol=0.1)
     # The flat bore is exactly the cylinder r = id/2 (every section's inner edge sits on the sweep
     # path). Triangle chords sag inside it by up to r(1 - cos(ang_tol/2)) ~ 0.01 mm, so split edges

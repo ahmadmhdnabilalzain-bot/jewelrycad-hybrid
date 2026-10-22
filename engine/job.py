@@ -1291,6 +1291,24 @@ def step_judge(mesh, mask):
     return sil, {'silhouette': sil, 'note': 'automatic signal only; the design verdict is the vision rubric'}
 
 
+def rows_from_gems(gems, rows):
+    """The spec sheet's stone rows after a whole-ring rebuild that sets one uniform row of its own (a bar row
+    fitted to the photo's bar, #241; a bypass's jaw-set ends): the row is its gems' shape, size and setting, set
+    after casting; the role is the old row's of the same shape and count. Mixed sizes (a graded pavé dome) keep
+    the read rows."""
+    groups = {}
+    for g in gems:
+        groups.setdefault((g.shape, tuple(round(float(v), 3) for v in g.size_mm), g.setting), []).append(g)
+    if len(groups) != 1:
+        return rows
+    out = []
+    for (shape, size, setting), gs in groups.items():
+        old = next((r for r in rows if r.get('shape') == shape and int(r.get('count', 0)) == len(gs)), None)
+        out.append({**(old or {'role': 'side'}), 'shape': shape, 'count': len(gs), 'size_mm': [size[0], size[-1]],
+                    'setting': setting, 'cast_in_place': False, 'seat': 'rebuilt with the ring'})
+    return out
+
+
 def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, ring_size, pre):
     """Steps seat_detect (#113: the stones on the AI mesh, measured; recommend again with the measured widths) and
     seats (the centre seat; the detected pavé fields as freeform seats, #67).
@@ -1342,6 +1360,8 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         if rebuilt is not None:
             mesh, more, whole = rebuilt
             gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
+            if whole and more:
+                stone_rows = rows_from_gems(more, stone_rows)
             seat_settings = [] if whole else seat_settings
             keep('regions', mesh)
     return mesh, gems, stone_rows, inlay_solids, seat_settings
