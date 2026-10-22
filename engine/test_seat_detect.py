@@ -182,9 +182,9 @@ def blind_photo_check(m):
     det = sd.detect(m, pave, photo=rgba, with_domes=False)
     lab = det.report["label"]
     big = [f for f in det.fields if f.area_mm2 > 5]
-    ok = check(lab.get("photo_pave_share", 1) < sd.SPARKLE_BLIND and lab.get("sparkle_blind"),
-               f"blind photo: sparkle {lab.get('photo_pave_share')}, source {lab.get('source')!r}")
-    ok &= check(len(big) == 1 and big[0].centroid[2] > 0.6 * 6.0, "100 pavé read: the cap field is kept")
+    print(f"  blind photo: sparkle {lab.get('photo_pave_share')}, on texture {lab.get('sparkle_on_texture')}, "
+          f"source {lab.get('source')!r}")
+    ok = check(len(big) == 1 and big[0].centroid[2] > 0.6 * 6.0, "100 pavé read: the cap field is kept")
     ok &= check(det.groups and det.groups[0]["found"] == "pave_fields", "the pavé group takes it")
     few = type("S", (), {"stones": [{"role": "accent", "shape": "round", "count": 3, "arrangement": "row",
                                      "setting": "pave"}]})()

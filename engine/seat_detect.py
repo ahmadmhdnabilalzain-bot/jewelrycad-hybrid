@@ -630,8 +630,8 @@ def bore_facing(mesh: trimesh.Trimesh, F: Field) -> np.ndarray | None:
     return np.einsum("ij,ij->i", F.N, rad) < -0.3
 
 
-SPARKLE_BLIND = 0.005   # photo pavé share under which the sparkle detector saw no pavé at all
-PAVE_SEAT_MIN_READ = 6  # judge.PAVE_SEAT_MIN_READ: fewer seat-set stones read is a row, not a pavé the photo hides
+PAVE_SEAT_MIN_READ = 6  # judge.PAVE_SEAT_MIN_READ: fewer seat-set stones read is a row, not a pavé field
+SPARKLE_BLIND = 0.05    # sparkle on under this share of the photo-visible texture: the detector saw no pavé there
 
 
 def read_pave_count(spec) -> int:
@@ -646,9 +646,10 @@ def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pt
       side, grown round the form through the hidden texture;
     - photo only → the texture, confirmed by the photo's sparkle: a patch the photo sees as polished metal
       is dropped, sparkle without texture is added (Tripo smoothed the stones away);
-    - photo only, but its sparkle reads no pavé anywhere (< SPARKLE_BLIND) while the reader saw read_pave ≥
-      judge.PAVE_SEAT_MIN_READ seat-set stones → the texture alone: the detector is blind on this photo, not
-      the piece bare (mermaid: 150 pavé read, sparkle 0.0, every field was dropped, #67);
+    - photo only, but its sparkle lies on under SPARKLE_BLIND of the texture it sees while the reader saw
+      read_pave ≥ PAVE_SEAT_MIN_READ seat-set stones → the texture alone: the sparkle detector is blind on this
+      photo (lighting, resolution), not the piece bare. Otherwise its "metal" erases the visible pavé and only
+      hidden fragments survive (#67);
     - neither → the texture alone.
     Ring bore faces never take pavé. Returns (label, info, view)."""
     tex = texture_samples(F)
@@ -662,7 +663,10 @@ def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pt
         info |= view["info"]
         pav, met = view["pave"], view["metal"]
         F.photo_pave, F.photo_metal = pav, met
-        if not regions and pav.mean() < SPARKLE_BLIND and read_pave >= PAVE_SEAT_MIN_READ:
+        on_tex = view["seen"] & tex
+        info["sparkle_on_texture"] = round(float(pav[on_tex].mean()), 3) if on_tex.any() else None
+        blind = on_tex.any() and pav[on_tex].mean() < SPARKLE_BLIND
+        if not regions and read_pave >= PAVE_SEAT_MIN_READ and blind:
             lab = tex
             info["source"] = f"mesh texture (photo sparkle blind; {read_pave} seat-set stones read)"
             info["sparkle_blind"] = True
