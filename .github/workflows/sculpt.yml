@@ -88,7 +88,7 @@ jobs:
 
   publish:
     needs: proof
-    if: always()
+    if: ${{ !cancelled() }}   # a cancelled run publishes nothing
     runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     steps:
