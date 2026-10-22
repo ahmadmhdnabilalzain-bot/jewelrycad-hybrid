@@ -98,7 +98,7 @@ MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship a
 FIT_ITERS = 4
 FAIR = 0.3                # fairness weight (relative to the data term): 0.08 keeps more of Tripo's lumps, 0.4 rounds
                           # small forms (the bench panther, analysis/SCULPT_CAD.md)
-ZONE_FAIR = 60.0          # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
+ZONE_FAIR = 250.0         # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
 ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a zone
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
 
