@@ -12,8 +12,12 @@ models a set stone (a centre, an eye, a cabochon) as a dome of metal. Both are m
 3. **Pitch → stone width.** Local maxima of h (smoothed at σ 0.25) inside a field are the melted stone
    tops; their density gives the hex pitch (√(A / (n √3/2)), capped by the nearest-neighbour p90), and the stone is pitch − 0.05 (CONVENTIONS §3,
    pitch D + 0.05), snapped to a standard melee size.
-4. **Domes.** Set stones larger than melee are bumps at a larger scale (h at σ 1.5): a dome whose rim
-   is a circle of width w ≈ the stone (`domes`).
+4. **Domes.** Set stones larger than melee are bumps at a larger scale (h at σ 1.5), found by `domes`. The
+   bump's half-height width locates the stone but does not size it: it saturates near the 2.5 σ smoothing
+   scale (synth prong stones 4.0–7.3 mm all read 2.8–3.3). The stone is sized by its **crown** (`crown_width`):
+   the up-facing cap connected to the apex (normals within 40° of the dome's), projected along its normal,
+   kept only when it is a centred disc. That is exact on the synth stones and declines on a Tripo crown that
+   melts into its setting, so the photo size stands there (analysis/SEAT_WIDTH.md).
 5. **Matching to the DesignSpec.** The reading's groups are matched by role (#113): pavé groups take
    the fields (all of them when there is one pavé group, largest first otherwise); a centre is the
    largest, highest dome; eyes and accents take the remaining domes on the motif.
@@ -52,6 +56,10 @@ RULES = {
     "melee_range": (0.8, 2.0),
     "dome_sigma": 1.6,      # set stones: bumps at this scale
     "dome_h_min": 0.25,     # a dome stands at least this proud of the coarse surface
+    "crown_angle": 40.0,    # crown: faces within this of the dome normal (a brilliant's crown is 34°, the girdle 90°)
+    "crown_reach": 7.0,     # … within this of the apex
+    "crown_disc": 1.35,     # … a disc: p95 radius ≤ this × the area-equivalent radius (a disc: 0.97)
+    "crown_centred": 0.35,  # … centred on the apex within this × that radius
 }
 
 
@@ -81,8 +89,9 @@ class PaveField:
 class Dome:
     point: np.ndarray
     normal: np.ndarray
-    width_mm: float
+    width_mm: float               # the bump's half-height width: locates, does not size (module doc, 4)
     height_mm: float
+    stone_mm: float | None = None  # the crown's width (crown_width), None when the crown is not a clean disc
 
 
 @dataclass
@@ -562,6 +571,43 @@ def domes(mesh: trimesh.Trimesh, F: Field, min_w: float = 1.5, max_w: float = 10
     return out
 
 
+def crown_width(mesh: trimesh.Trimesh, apex: np.ndarray, normal: np.ndarray | None = None) -> tuple[float | None, dict]:
+    """The stone width at a dome from its crown: the faces connected to the apex whose normals are within
+    crown_angle of the dome's, projected along it, as an area-equivalent diameter. Returns (width or None, info);
+    None when the region is not a centred disc (it leaked into the setting or the band, or is a sliver)."""
+    c = mesh.triangles_center
+    dist = np.linalg.norm(c - apex, axis=1)
+    if normal is None:
+        s = dist < 0.6
+        normal = (mesh.face_normals[s] * mesh.area_faces[s, None]).sum(0)
+    n = np.asarray(normal, float) / np.linalg.norm(normal)
+    reach = RULES["crown_reach"]
+    ok = (dist < reach) & (mesh.face_normals @ n > math.cos(math.radians(RULES["crown_angle"])))
+    if not ok.any():
+        return None, {"d": 0.0}
+    adj = mesh.face_adjacency
+    a = adj[ok[adj[:, 0]] & ok[adj[:, 1]]]
+    N = len(mesh.faces)
+    _, lab = connected_components(coo_matrix((np.ones(len(a)), (a[:, 0], a[:, 1])), shape=(N, N)), directed=False)
+    reg = ok & (lab == lab[int(np.argmin(np.where(ok, dist, np.inf)))])
+    w = mesh.area_faces[reg] * (mesh.face_normals[reg] @ n)
+    A = float(w.sum())
+    r_eq = math.sqrt(A / math.pi)
+    u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    q = np.stack([(c[reg] - apex) @ u, (c[reg] - apex) @ v], 1)
+    cen = (q * w[:, None]).sum(0) / A
+    rr = np.linalg.norm(q - cen, axis=1)
+    o = np.argsort(rr)
+    r95 = float(rr[o][min(len(o) - 1, int(np.searchsorted(np.cumsum(w[o]) / A, 0.95)))])
+    info = {"d": round(2 * r_eq, 3), "r95_over_req": round(r95 / max(r_eq, 1e-9), 3),
+            "offset_over_req": round(float(np.linalg.norm(cen)) / max(r_eq, 1e-9), 3)}
+    good = (r95 <= RULES["crown_disc"] * r_eq and np.linalg.norm(cen) <= RULES["crown_centred"] * r_eq
+            and 2 * r95 < reach and 2 * r_eq >= RULES["melee_range"][0])
+    return (round(2 * r_eq, 2) if good else None), info
+
+
 # --- matching to the DesignSpec --------------------------------------------------------------------
 
 def _groups(spec):
@@ -606,7 +652,7 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
             take = cand[:int(g.get("count") or 1)]
             src = "domes"
         used.update(take)
-        ws = [ds[k].width_mm for k in take if np.isfinite(ds[k].width_mm)]
+        ws = [ds[k].stone_mm for k in take if ds[k].stone_mm]  # crown-sized only: a bump width never sizes a stone
         out.append({"group": i, **g, "found": "domes" if take else "none", "located_by": src, "domes": take,
                     "width_mm": round(float(np.median(ws)), 2) if ws else (0.0 if take else None)})
     out.sort(key=lambda e: e["group"])
@@ -708,13 +754,15 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
     if not regions:
         fl = keep_confirmed(fl, F)
     ds = domes(mesh, F) if with_domes else []
+    for d in ds:
+        d.stone_mm = crown_width(mesh, d.point, d.normal)[0]
     point_domes = {}
     for gi, pts in located.items():
         idx = []
         for p, n in pts:
             near = [d for d in ds if np.linalg.norm(d.point - p) < max(1.2, 0.5 * d.width_mm)]
             wmm = near[0].width_mm if near else float("nan")
-            ds.append(Dome(p, n, wmm, near[0].height_mm if near else 0.0))
+            ds.append(Dome(p, n, wmm, near[0].height_mm if near else 0.0, crown_width(mesh, p, n)[0]))
             idx.append(len(ds) - 1)
         point_domes[gi] = idx
     det = Detection(fl, ds, match(fl, ds, spec, point_domes if regions else None))
@@ -723,7 +771,7 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
         "fields": [{"area_mm2": round(f.area_mm2, 1), "pitch_mm": None if f.pitch_mm is None else round(f.pitch_mm, 3),
                     "stone_mm": f.stone_mm, "peaks": int(len(f.peaks)), "nn_p10_p50_p90": f.nn_p10_p50_p90,
                     "centroid": np.round(f.centroid, 2).tolist()} for f in fl],
-        "domes": [{"width_mm": round(d.width_mm, 2), "height_mm": round(d.height_mm, 3),
+        "domes": [{"width_mm": round(d.width_mm, 2), "height_mm": round(d.height_mm, 3), "stone_mm": d.stone_mm,
                    "point": np.round(d.point, 2).tolist()} for d in ds[:12]],
         "groups": det.groups,
     }
