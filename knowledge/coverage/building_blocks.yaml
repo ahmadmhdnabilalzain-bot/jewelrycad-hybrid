@@ -253,14 +253,13 @@ blocks:
   pave.freeform:
     slot: pave
     taxonomy: [head.dome_pave, ring.figurative, "pavé over a sculpted figure (mermaid, panther)"]
-    engine: null
-    status: missing
-    params: {}
+    engine: engine/seat_detect.py detect (melted pavé fields, measured stone width) + engine/complex_seats.py build (surface_pave per field)
+    status: built
+    params: {stone_d: [0.8, 2.0], skin: 0.8, source: "analysis/COMPLEX_SEATS.md; #67 checks (plate >= 0.40, skin 0.55-0.95, pitch, beads)"}
     synth: null
-    test_status: {self_check: null}
-    issues: ["#67"]
-    pending: "engine/surface_pave.py (agent complex-construction)"
-    follow_up: "freeform pavé on a doubly curved AI surface"
+    test_status: {self_check: engine/test_seat_detect.py, calibration: analysis/COMPLEX_SEATS.md}
+    issues: ["#67", "#113"]
+    follow_up: "correct seats on 3 of the 8 complex stone pieces; solid heads, fused parts and pavé-cavity feeders remain (#77, #68)"
 
   # ---------------------------------------------------------------------------------------------- ornament
   lattice.grid:

@@ -59,6 +59,10 @@ SURFACE_RULES = {
     # Cell radius of the skin pucks and clearance caps: covers the hex Voronoi cell (p/√3 = 0.577 p)
     # with overlap, so no melted metal survives between stones.
     "cell_ratio": 0.70,
+    # Cavity radius behind the skin (per stone, open back): see surface_pave.
+    "cavity_ratio": 0.60,
+    # Least metal between an open-back cavity and any other face of the piece (designer walls 0.4–0.5).
+    "cavity_wall": 0.45,
     # CONVENTIONS §3 "Pavé on figurative/curved surfaces": beads Ø0.35–0.45 (a1, mermaid), smaller
     # than the 0.43–0.65 of flat pavé plates; 0.4 × D clamped to that range.
     "bead_ratio": 0.40,
@@ -256,11 +260,17 @@ def metal_intervals(mesh, origins, dirs, reach: float = 8.0, centres=None, chunk
     if len(origins) == 0:
         return out
     centres = centres if centres is not None else cKDTree(mesh.triangles_center)
-    edge = float(np.percentile(mesh.edges_unique_length, 99.9)) if len(mesh.faces) else 0.0
+    # long faces (the sides of a deep cavity prism, up to 16 mm) always take part; the gathering ball uses the
+    # short edges only, else one long edge makes every probe gather the whole mesh (CB16: MemoryError)
+    el = mesh.edges_unique_length if len(mesh.faces) else np.zeros(1)
+    short = el[el <= 1.0]
+    edge = float(np.percentile(short, 99.9)) if len(short) else 0.0
+    long_f = np.nonzero(np.asarray(mesh.edges_unique_length)[mesh.faces_unique_edges].max(1) > 1.0)[0] \
+        if len(mesh.faces) and len(short) < len(el) else np.zeros(0, int)
     steps = np.arange(0.0, reach + 0.25, 0.25)
     probe = (origins[:, None, :] + steps[None, :, None] * dirs[:, None, :]).reshape(-1, 3)
     near = centres.query_ball_point(probe, 0.25 + edge)
-    idx = np.unique(np.fromiter((j for js in near for j in js), int))
+    idx = np.unique(np.concatenate([np.fromiter((j for js in near for j in js), int), long_f]))
     if len(idx) == 0:
         return out
     sub = trimesh.Trimesh(mesh.vertices, mesh.faces[idx], process=False)
@@ -886,7 +896,9 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  cone_half_angle_deg: float = RULES["cone_half_angle_deg"],
                  stone_type: str = "diamond", pavilion_deg: float = seats.GEM["pavilion_deg"],
                  crown_deg: float = seats.GEM["crown_deg"], fill: bool = True,
-                 fill_sizes=None, conform: bool = True, size_at=None, row_offsets=(0.0,),
+                 fill_sizes=None, conform: bool = True, back_exit_ok=None,
+                 back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5,
+                 exclude_near=None, size_at=None, row_offsets=(0.0,),
                  max_stones: int | None = None, nearest=None) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
@@ -900,6 +912,13 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     from 0.8 × D up to D (seats.MELEE_MM); () → one size only.
     conform: skin and clearance as shells that follow S over the whole region (region_shell);
     False, or a patch that is not a clean manifold, uses per-stone cells (flat discs).
+    back_exit_ok: optional f(points (n, 3)) -> bool array: where the open back may exit the piece although
+    the back is deeper than back_max (up to back_max_hidden): a solid sculpted figure hollowed from a hidden
+    side (a ring's finger side, a pendant's back), never through the visible far side of the figure.
+    closed_near: points (n, 3) where the back stays closed (no cavity) for stones within closed_r (one radius
+    or one per point): a casting defect found there on an earlier build (a thin web left between two
+    cavities), or a seat whose plate measured under 0.40.
+    exclude_near: seat points (n, 3) where no stone is placed (within 0.3): the AI form has no plate there.
     size_at: optional size field f(points) -> calibrated Ø per point (graded pavé, graded_pack); stone_d
     is then its largest size, and margin is read as the girdle-to-border add (margin − stone_d/2).
     row_offsets: lattice row offsets (× pitch, across seed_dir) tried, the most stones kept (best_hex_pack);
@@ -953,21 +972,34 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     N = smooth_normals(region, P, N, p, max(region.smooth, 1.5 * D))
     Dirs = np.array([_tangent(d, n) if _tangent(d, n) is not None else _tangent(np.array([1.0, 0.3, 0.1]), n)
                      for d, n in zip(Dirs, N)])
-    drop = girdle_clashes(P, N, sizes, seat_depth=0.0, pavilion_deg=pavilion_deg)
+    # at the girdles' real height: the seats go sd under S, where on a convex form (a snout, R ≈ 2) the
+    # girdles are closer together than on S itself
+    drop = girdle_clashes(P, N, sizes, seat_depth=sd, pavilion_deg=pavilion_deg)
     keep = np.setdiff1d(np.arange(len(P)), drop)
+    if exclude_near is not None and len(exclude_near):  # seats a finished build found without a plate
+        ex = np.asarray(exclude_near, float).reshape(-1, 3)
+        far = np.linalg.norm((P[keep] - sd * N[keep])[:, None] - ex[None], axis=2).min(1) > 0.3
+        keep = keep[far]
     P, N, Dirs, sizes = P[keep], N[keep], Dirs[keep], sizes[keep]
     seats_pts = P - sd * N
     frames = [seats.frame_at(s, n, d) for s, n, d in zip(seats_pts, N, Dirs)]
 
     # skin and back from the host along each normal: the metal interval holding the skin middle
     lift = 1.0 + sd
-    ivs = region.metal_intervals(P + lift * N, -N)
+    ivs = region.metal_intervals(P + lift * N, -N,
+                                 reach=max(8.0, back_max_hidden + lift + 1.0) if back_exit_ok is not None else 8.0)
     back_depth = []  # depth of the back face below the seat plane (inf: no back within reach)
     for iv in ivs:
         mid = lift + sd + skin / 2
         hit = [b for a, b in iv if a <= mid + 0.05 and b >= mid - skin / 2]
         back_depth.append(hit[0] - lift - sd if hit else np.inf)
     back_depth = np.array(back_depth)
+    deep_ok = np.zeros(len(back_depth), bool)
+    if back == "open" and back_exit_ok is not None:
+        far = (back_depth > back_max) & (back_depth <= back_max_hidden)
+        if far.any():
+            exits = seats_pts[far] - N[far] * back_depth[far][:, None]
+            deep_ok[np.nonzero(far)[0]] = np.asarray(back_exit_ok(exits), bool)
 
     bases, cutters, holes_depth, n_open, n_blind = [], [], [], 0, 0
     # skin and clearance follow S when both shells are sound; otherwise both are per-stone cells (a
@@ -978,17 +1010,75 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
     if shells:
         bases.append(skin_shell)
         cutters.append(clear_shell)
-    for f, bdp, d in zip(frames, back_depth, sizes):
+    # local radius of S at each stone from its neighbours' normals: the flat cavity top must sag by the
+    # cap height of its disc (rc² / 2R), not only the rule's 0.05 for R ≥ 3 (a 2 mm snout needs ≈ 0.1)
+    R_loc = np.full(len(P), np.inf)
+    if len(P) > 2:
+        dn, jn = cKDTree(P).query(P, k=min(4, len(P)))
+        for i in range(len(P)):
+            # the tightest convex direction (a saddle is convex one way): normals diverging along P_j − P_i
+            r_i = [dn[i, a] / max(math.acos(max(-1.0, min(1.0, float(N[i] @ N[jn[i, a]])))), 1e-6)
+                   for a in range(1, dn.shape[1])
+                   if (N[jn[i, a]] - N[i]) @ (P[jn[i, a]] - P[i]) > 0]
+            R_loc[i] = float(min(r_i)) if r_i else np.inf
+    closed = np.zeros(len(frames), bool)
+    if closed_near is not None and len(closed_near):
+        cn = np.asarray(closed_near, float).reshape(-1, 3)
+        cr = np.broadcast_to(np.asarray(closed_r, float), (len(cn),))
+        closed = (np.linalg.norm(seats_pts[:, None, :] - cn[None], axis=2) <= cr[None]).any(1)
+    # which stones get a cavity, decided for all first: a cavity disc (0.7 pitch) reaches under its
+    # neighbours, so next to a stone whose back stays closed (a thin tile, a kept-closed spot) or whose seat
+    # plane sits more than 0.2 off its own, it shrinks to half a pitch and never eats that stone's skin
+    cav = np.array([back == "open" and not shut and skin + 0.05 < bdp and (bdp <= back_max or ok_deep)
+                    for bdp, ok_deep, shut in zip(back_depth, deep_ok, closed)], bool)
+    # 0.6 pitch: covers the triangle centroid (0.577 p, no needle of metal left under a bead) without reaching
+    # under the neighbouring seats, whose plate a 0.7 p disc thinned on curved forms (CB01)
+    cav_r = np.array([SURFACE_RULES["cavity_ratio"] * (d + p - D) for d in sizes])
+    if len(frames) > 1:
+        tree_s = cKDTree(seats_pts)
+        for i, nb in enumerate(tree_s.query_ball_point(seats_pts, 1.3 * p)):
+            for j in nb:
+                if j != i and cav[i] and (not cav[j] or abs((seats_pts[j] - seats_pts[i]) @ N[i]) > 0.2):
+                    cav_r[i] = min(cav_r[i], 0.5 * p)
+    # cavity walls: every point of a cavity's side stays ≥ cavity_wall from any other face of the piece (the
+    # sides of a cuff, a tile's edge, a neighbouring part), else the cavity shrinks (0.8, 0.6) or the back
+    # stays closed; thin walls left there were the 0.08 mm webs castability failed (CB21, CB16)
+    wall = SURFACE_RULES["cavity_wall"]
+    for i in np.nonzero(cav)[0]:
+        f, bdp = frames[i], back_depth[i]
+        top, bot = skin + 0.15, (min(bdp, back_max_hidden) - 0.3 if np.isfinite(bdp) else skin + 1.0)
+        if bot <= top:
+            continue
+        ang = np.linspace(0, 2 * math.pi, 12, endpoint=False)
+        zs = np.linspace(top, bot, max(2, int((bot - top) / 0.4) + 1))
+        ok_r = 0.0
+        for frac in (1.0, 0.8, 0.6):
+            r = frac * cav_r[i]
+            pts = np.array([f[:3, 3] + r * (math.cos(a) * f[:3, 0] + math.sin(a) * f[:3, 1]) - z * f[:3, 2]
+                            for a in ang for z in zs])
+            dist, idx = region.all_tree.query(pts)
+            # only side walls count: not the skin above (normal along the seat) nor the back the cavity
+            # opens into (normal against it)
+            along = np.abs(region.nrm[idx] @ f[:3, 2]) > 0.7
+            if np.all((dist >= wall) | along):
+                ok_r = r
+                break
+        if ok_r:
+            cav_r[i] = ok_r
+        else:
+            cav[i] = False
+    for f, bdp, d, R_i, open_i, rcav in zip(frames, back_depth, sizes, R_loc, cav, cav_r):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
             bases.append(_prism(rc, -skin, 0.0, f))
             cutters.append(_prism(rc, 0.0, clearance + sd, f))
-        if back == "open" and skin + 0.05 < bdp <= back_max:
+        if open_i:
             # flat cavity top under a curved skin: start it a little deeper so the skin between the
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
-            cutters.append(_prism(rc, -bdp - 0.3, -skin - SURFACE_RULES["cavity_sag"], f))
+            sag = max(SURFACE_RULES["cavity_sag"], rcav * rcav / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
+            cutters.append(_prism(rcav, -bdp - 0.3, -skin - sag, f))
             n_open += 1
-            depth = skin + 0.05
+            depth = skin + sag + 0.05  # the hole reaches the (sagged) cavity top: no membrane left
         elif bdp <= skin + 0.05:
             n_open += 1
             depth = skin + 0.05
@@ -997,6 +1087,8 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             n_blind += int(depth < bdp)
         depth = math.ceil(depth * 20) / 20  # quantised so the cutter cache is shared
         holes_depth.append(depth)
+        # melee tessellation (#101): at the default every copy is a ~126-gon and a 150-stone field
+        # passes 4 M triangles
         cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, 1.0,
                                                  cone_half_angle_deg, tess=seats.MELEE_TESS), f))
 
@@ -1028,7 +1120,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                            for d, f in zip(sizes, frames)],
                    meta={"seat_frames": frames, "sizes": sizes.tolist(), "bead_frames": bead_frames, "bead_d": bd,
                          "bead_height": bead_height, "pitch": p, "skin": skin, "hole_d": hole_ratio * D,
-                         "hole_depths": holes_depth, "back_depth": back_depth.tolist(),
+                         "hole_depths": holes_depth, "back_depth": back_depth.tolist(), "closed": closed.tolist(),
                          "cone_half_angle_deg": cone_half_angle_deg, "beads_per_stone": per_stone.tolist(),
                          "stone_type": stone_type, "pavilion_deg": pavilion_deg, "crown_deg": crown_deg,
                          "report": report})
