@@ -116,8 +116,8 @@ proofs were rendered in the cloud session itself, at no Namespace cost:
 
 The mermaid is rendered only on the runner: its source is a RAR the session cannot unpack.
 
-These sheets are tuning rev 3; rev 4 (a crisper polish, roughness 0.045 → 0.025, harder softbox edges) is what the
-runner renders. Each sheet ends with a 100 % detail crop.
+These sheets are tuning rev 3; rev 5 is what the runner renders: a crisper polish (roughness 0.045 → 0.025, harder softbox
+edges) and a richer rose (chroma 1.9 → 2.3). Each sheet ends with a 100 % detail crop.
 
 ![H1](render_library/img/H1_sheet.jpg)
 ![dragon](render_library/img/dragon_sheet.jpg)
@@ -152,8 +152,9 @@ For comparison, the old H1 render measured gold mid-tone saturation 0.25 (khaki)
   old render's crisp highlights. Rev 4 fixes it in a preview test, with roughness 0.025 and harder softbox edges.
   The runner proof will show whether it holds at 4000 px.
 - **rg188 (18k rose): truer rose, but softer.** It is truer rose gold than the old one and has a real shadow, but it
-  is softer and lower in punch than the old render: pastel where the old one had richer darks. **Not yet "better"**
-  for rose.
+  is softer and lower in punch than the old render: pastel where the old one had richer darks. That was rev 3. In
+  rev 5 (the rev 4 polish plus rose chroma 1.9 → 2.3), a preview test matches the old render's depth in a truer rose;
+  the runner proof will confirm it.
 - **Not proven yet:** "indistinguishable from Matrix Gold / V-Ray". That needs the reference calibration (section 3),
   which runs on the runner after the renders. Until it does, `MATRIX_RANGES` are provisional.
 
