@@ -38,6 +38,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: read  # the cost guard reads this workflow's recent runs (ledger #56); without it the Plan step 403s
 
 concurrency:
   group: launch-gate-${{ github.ref }}-${{ inputs.parts || github.sha }}  # a push run never waits on another push
