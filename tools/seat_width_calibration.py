@@ -59,12 +59,18 @@ def run_one(design: str, glb_dir: Path, out: Path) -> dict:
     t0 = time.time()
     rec, _ = job.step_recommend(spec, {"id_mm": id_mm}, "18k")
     stones, _ = job.step_stone_options(spec, rec, "18k", "cz")
-    mesh = job.load_glb(glb_dir / f"{design}.glb")
-    mesh, rep_r = job.step_repair(mesh, True)
     photo = glb_dir / f"{design}.input.png"
     from PIL import Image
+    import trimesh
     alpha = np.asarray(Image.open(photo).convert("RGBA"))[..., 3] > 127
-    mesh, rep_c = job.step_canonicalise(mesh, id_mm, spec, photo, alpha)
+    canon = out / f"{design}.canon.ply"   # the framed mesh, kept so a detector change re-runs in seconds
+    if canon.exists():
+        mesh, rep_c = trimesh.load(canon, process=False), {"id_after_scale_mm": id_mm, "cached": True}
+    else:
+        mesh, _ = job.step_repair(job.load_glb(glb_dir / f"{design}.glb"), True)
+        mesh, rep_c = job.step_canonicalise(mesh, id_mm, spec, photo, alpha)
+        out.mkdir(parents=True, exist_ok=True)
+        mesh.export(canon)
     (det, rec2, _), rep = job.step_seat_detect(mesh, spec, rec, stones, {"id_mm": id_mm}, "18k", "cz",
                                                (photo, alpha))
     row = next(r for r in rep["stone_sizes"] if r["group"] == i)
