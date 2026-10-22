@@ -28,10 +28,7 @@ import trimesh  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import seats  # noqa: E402
 from cad import heads as H  # noqa: E402
-try:  # noqa: E402
-    from cad.types import Assembly
-except ImportError:
-    from cad._contract import Assembly
+from cad.types import Assembly  # noqa: E402
 
 FAILS = []
 

@@ -40,7 +40,10 @@ jobs:
           for t in tools/test_*.py engine/test_*.py engine/cad/test_*.py; do
             [ -e "$t" ] || continue
             echo "::group::$t"
-            (cd "$(dirname "$t")" && uv run python "$(basename "$t")")
+            # -P: no script folder on sys.path, so engine/cad/types.py (the full-CAD contract) cannot shadow the
+            # standard library's `types` (every engine/cad test crashed on its first stdlib import)
+            flags=""; [ "$(dirname "$t")" = engine/cad ] && flags="-P"
+            (cd "$(dirname "$t")" && uv run python $flags "$(basename "$t")")
             echo "::endgroup::"
           done
 

@@ -20,10 +20,7 @@ import render as R  # noqa: E402
 import seats  # noqa: E402
 import shank  # noqa: E402
 from cad import heads as H  # noqa: E402
-try:  # noqa: E402
-    from cad.types import Assembly, Part
-except ImportError:
-    from cad._contract import Assembly, Part
+from cad.types import Assembly, Part  # noqa: E402
 
 ID_MM = 17.3  # US 7
 SINK = seats.RULES['sink']
