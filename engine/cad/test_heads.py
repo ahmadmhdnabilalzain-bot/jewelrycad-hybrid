@@ -11,18 +11,27 @@
 
     uv run python engine/cad/test_heads.py
 """
-import math
 import sys
-import time
-from pathlib import Path
 
-import numpy as np
-import trimesh
+# Run as a script, this folder is first on sys.path, and engine/cad/types.py (the full-CAD contract) would shadow the
+# standard library's `types` (CI imports it after the script folder is on the path). Drop the folder before any other
+# import; the contract is imported as the package module cad.types.
+sys.path[:] = [p for p in sys.path if p not in ("", ".") and not p.replace("\\", "/").rstrip("/").endswith("engine/cad")]
+
+import math  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import seats  # noqa: E402
 from cad import heads as H  # noqa: E402
-from cad.types import Assembly  # noqa: E402
+try:  # noqa: E402
+    from cad.types import Assembly
+except ImportError:
+    from cad._contract import Assembly
 
 FAILS = []
 

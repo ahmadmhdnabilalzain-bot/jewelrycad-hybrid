@@ -1,4 +1,8 @@
-"""The full-CAD shared contract (analysis/FULL_CAD.md, track A, issue #288). Every track builds against these types:
+"""A verbatim copy of track A's full-CAD contract (engine/cad/types.py on branch claude/rebuild-194, issue #288), used
+by cad.heads only until track A lands cad.types (then this file goes). Named _contract, not types: a types.py in this
+folder shadows the standard library's `types` for every script run from here (CI runs engine/cad/test_*.py in place).
+
+The full-CAD shared contract (analysis/FULL_CAD.md, track A, issue #288). Every track builds against these types:
 
 - `Ref`: the reference a piece is designed from: the Tripo mesh (a 3D sketch, never delivered), the photo, the
   DesignSpec reading and the finger size.

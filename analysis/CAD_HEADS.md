@@ -1,7 +1,9 @@
 # Heads and settings library (full-CAD track B, issue #289)
 
 Written 2026-10-21 by the stone-seats agent. Contract: `analysis/FULL_CAD.md` (founder ledger #59–#60); shared types:
-`engine/cad/types.py` (track A, #288). Code: `engine/cad/heads.py`; self-check: `engine/cad/test_heads.py`; catalogue:
+`cad.types` (track A, #288). Until that lands, `heads.py` imports a verbatim copy, `engine/cad/_contract.py`. It is
+not named `types.py`, because a `types.py` in `engine/cad` shadows the standard library's `types` for every script CI
+runs from that folder. Code: `engine/cad/heads.py`; self-check: `engine/cad/test_heads.py`; catalogue:
 `analysis/cad_heads/catalogue.py`.
 
 ## What the library builds

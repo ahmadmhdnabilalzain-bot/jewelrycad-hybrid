@@ -32,7 +32,10 @@ import cadquery as cq
 import numpy as np
 
 import seats
-from cad.types import Part, StonePlacement
+try:  # the shared contract (track A, cad.types); its verbatim copy until that lands
+    from cad.types import Part, StonePlacement
+except ImportError:
+    from cad._contract import Part, StonePlacement
 
 try:  # karat-scaled minimums (soft 21k/22k need thicker prongs and bezels)
     import karat as _karat

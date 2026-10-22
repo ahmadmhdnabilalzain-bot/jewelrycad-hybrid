@@ -20,7 +20,10 @@ import render as R  # noqa: E402
 import seats  # noqa: E402
 import shank  # noqa: E402
 from cad import heads as H  # noqa: E402
-from cad.types import Assembly, Part  # noqa: E402
+try:  # noqa: E402
+    from cad.types import Assembly, Part
+except ImportError:
+    from cad._contract import Assembly, Part
 
 ID_MM = 17.3  # US 7
 SINK = seats.RULES['sink']
@@ -43,8 +46,7 @@ def mount(part: Part, foot_z: float, top_t=1.7, foot_half_x: float = 0.0):
 
 def foot_x(part: Part) -> float:
     """Half-width across the finger (local y, which becomes the ring's x) of the part's lowest 0.3 mm."""
-    import cad.types as T
-    m = T._to_manifold(part.shape, 0.02, 15).to_mesh()
+    m = (seats.cq_to_manifold(part.shape, 0.02, 0.26) if not hasattr(part.shape, 'to_mesh') else part.shape).to_mesh()
     v = np.asarray(m.vert_properties)[:, :3]
     low = v[v[:, 2] <= v[:, 2].min() + 0.3]
     return float(np.abs(low[:, 1]).max())
