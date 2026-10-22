@@ -123,7 +123,7 @@ def main():
     ok &= check(g[0]["domes"] == [1] and g[0]["width_mm"] == 6.0, "centre = the largest dome")
     ok &= check(g[1]["fields"] == [0] and g[1]["width_mm"] == 1.1, "pavé group takes the field")
     ok &= check(sd.seat_mm(type("D", (), {"groups": g})()) == {0: 6.0, 1: 1.1}, "seat_mm for recommend")
-    Dm[1].stone_mm = None  # a bump the crown could not size: located, not measured
+    Dm[0].stone_mm = Dm[1].stone_mm = None  # bumps the crown could not size: located (the largest), not measured
     g = sd.match(F, Dm, spec)
     ok &= check(g[0]["domes"] == [1] and not g[0]["width_mm"] and 0 not in sd.seat_mm(type("D", (), {"groups": g})()),
                 "an unsized dome gives recommend no width")
