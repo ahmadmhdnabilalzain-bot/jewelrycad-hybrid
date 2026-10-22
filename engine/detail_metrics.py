@@ -164,7 +164,7 @@ def not_worse(engine: dict, designer: dict, slack: dict = SLACK) -> dict:
 
 
 def floor_check(m: dict, floor: dict = DESIGNER) -> dict:
-    """A blind job (no designer file) against the worst designer file of the calibration (DESIGNER)."""
+    """A blind job (no designer file) against the median designer file of the calibration (DESIGNER)."""
     worse = {}
     for k, ref in floor.items():
         if ref is None:
