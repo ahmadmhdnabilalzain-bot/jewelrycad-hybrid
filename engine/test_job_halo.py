@@ -32,7 +32,8 @@ c, w, n = 2.1, 1.0, 10
 head = plate(3.0)
 got = job._halo_seats(seats, S, export, head, centre_at(c), w, n, 'cz', 18)
 assert got is not None, "a 6 mm plate holds the halo ring"
-out, gems, row = got
+out, gems, row, sets = got
+assert len(sets) == n
 assert len(gems) == n, len(gems)
 P = np.array([g.position for g in gems])
 r = np.linalg.norm(P[:, :2], axis=1)
@@ -51,7 +52,7 @@ assert job._halo_seats(seats, S, export, head, centre_at(c, z=(1.0, 0, 0)), w, n
 oval = centre_at(c) | {'shape': 'oval', 'size_mm': (3.0, 2.1)}
 assert job._halo_seats(seats, S, export, head, oval, w, n, 'cz', 18) is None, "an oval's halo is not a circle"
 # round a bezel-set centre the ring stands off the bezel wall too
-_, gb, rb = job._halo_seats(seats, S, export, head, centre_at(c), w, n, 'cz', 18, wall=0.45)
+_, gb, rb, _ = job._halo_seats(seats, S, export, head, centre_at(c), w, n, 'cz', 18, wall=0.45)
 rb_r = np.linalg.norm(np.array(gb[0].position)[:2])
 assert rb_r - rb['size_mm'][0] / 2 >= c / 2 + 0.45 + job.HALO_GAP - 1e-6, rb_r
 print("job halo: all checks passed")
