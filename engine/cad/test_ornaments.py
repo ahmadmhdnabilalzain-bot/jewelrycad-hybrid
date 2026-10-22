@@ -4,11 +4,16 @@ engine/test_cad_ornaments.py)
 engine/cad/ornaments.py (FULL-CAD track E, #292): every builder makes one closed, valid OCC solid at the designers'
 gauges, with known-answer volumes and spacings; under-floor requests are refused (or become a spec-sheet note).
 """
-import math
+import os
 import sys
-from pathlib import Path
 
-import numpy as np
+# first, before any other import: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+
+import math  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # engine/: `cad` as a package (no stdlib shadowing)
 
