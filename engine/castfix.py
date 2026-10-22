@@ -16,8 +16,10 @@ Two repairs, each run only when its check FAILs and kept only when castability, 
    limit 21.85); the ladder tries ratio 1.3, then 1.0 (neck as thick as the mass: 17), then 0.8. The spine
    also runs along the band, so the finger cylinder is cut back out of every widened candidate.
 
-`fix` never thins anything, never puts metal inside the finger circle and caps the added metal at
-MAX_GROWTH; the job's verify still measures ID, weight and castability on the result.
+`fix` never thins anything, never puts metal inside the finger circle or inside `keep_out` (the seats' cutters:
+stone, seat, through-hole and the open back under a pavé field, #67: on CB21 the widened spine ran through 191
+of 205 pavé seats) and caps the added metal at MAX_GROWTH; the job's verify still measures ID, weight and
+castability on the result.
 """
 from __future__ import annotations
 
@@ -50,10 +52,10 @@ def _tri(man):
     return trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3].astype(float), np.asarray(m.tri_verts), process=False)
 
 
-def analyse(man):
+def analyse(man, kind='ring'):
     m = man.to_mesh()
     tris = np.asarray(m.vert_properties)[:, :3][np.asarray(m.tri_verts)].astype(np.float64)
-    return CA.analyse(tris, kind='ring', scale=1.0)
+    return CA.analyse(tris, kind=kind, scale=1.0)
 
 
 def summary(rep) -> dict:
@@ -129,19 +131,27 @@ def finger_cut(man, hole):
     return man - cyl.transform(M.tolist())
 
 
+def keep_clear(cur, cand, keep_out):
+    """cand with only the metal it ADDED to cur cut back out of keep_out: the beads and prongs a setting adds
+    after its cutters lie inside them, so the candidate itself is never cut there."""
+    return cur + ((cand - cur) - keep_out)
+
+
 def _better(new, old) -> bool:
     """new fails strictly fewer checks, and no check that passed or warned now fails."""
     fn, fo = _fails(new), _fails(old)
     return fn < fo
 
 
-def fix(mesh, max_growth=MAX_GROWTH):
+def fix(mesh, max_growth=MAX_GROWTH, keep_out=None, kind='ring'):
     """mesh (trimesh, mm, a ring) → (mesh, report). Unchanged unless castability FAILs only on thickness and/or
-    flow; each repair is kept only if castability, re-run, is better and the finger circle holds."""
+    flow; each repair is kept only if castability, re-run, is better and the finger circle holds.
+    keep_out: a manifold3d.Manifold (or None) of space the added metal may not enter: the built seats' cutters.
+    kind: castability's piece kind ('ring', or None for a pendant / earring: no shank, no finger hole)."""
     import lattice as L
     man = _man(mesh)
     v0 = man.volume()
-    rep0, F0 = analyse(man)
+    rep0, F0 = analyse(man, kind)
     out = {'before': summary(rep0), 'steps': []}
     fails = _fails(rep0)
     if not fails:
@@ -151,12 +161,12 @@ def fix(mesh, max_growth=MAX_GROWTH):
         out.update(changed=False, after=out['before'], verdict='pass',
                    reason=f"fails {sorted(fails - REPAIRABLE)}: not repairable by added metal")
         return mesh, out
-    hole0 = hole_of(man)
+    hole0 = hole_of(man) if kind == 'ring' else None
     cur, rep, F = man, rep0, F0
 
     def accept(cand, name, srep):
         nonlocal cur, rep, F
-        r2, F2 = analyse(cand)
+        r2, F2 = analyse(cand, kind)
         h2 = hole_of(cand) if hole0 is not None else None
         b2 = None if h2 is None else round(h2.id_mm, 4)
         ok_bore = hole0 is None or (b2 is not None and b2 >= hole0.id_mm - BORE_TOL)
@@ -173,6 +183,8 @@ def fix(mesh, max_growth=MAX_GROWTH):
         cand, srep = shank_pad(cur, F, rep)
         if srep['balls'] and hole0 is not None:
             cand = finger_cut(cand, hole0)   # the 16-gon balls graze the circle by facet error
+        if srep['balls'] and keep_out is not None:
+            cand = keep_clear(cur, cand, keep_out)
         if srep['balls']:
             accept(cand, 'shank_pad', srep)
     if 'flow' in _fails(rep):
@@ -183,6 +195,8 @@ def fix(mesh, max_growth=MAX_GROWTH):
                 continue
             if hole0 is not None:   # the spine runs along the band too: keep the finger circle clear
                 cand = finger_cut(cand, hole0)
+            if keep_out is not None:   # and never through a seat or the open back under the pavé
+                cand = keep_clear(cur, cand, keep_out)
             if accept(cand, 'widen_necks', srep):
                 break
     changed = cur is not man

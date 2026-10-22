@@ -34,6 +34,28 @@ def test_pave():
     print(f'pavé region: {n} stones on the band top, watertight')
 
 
+def test_pave_skipped_region():
+    """#135: a seed whose region is too small is skipped and the others still pave; the skipped row has no 'cover'
+    key, which crashed the mermaid's surface_pave region with KeyError: 'cover' on every gate run."""
+    import surface_pave as SP
+    s = spec(stones=[NS(role='melee', setting='pave', count=20, arrangement='pave_field', field_rel=None)])
+    rec = NS(stones=[{'size': {'width': 1.2, 'length': 1.2}}])
+    grow, calls = SP.grow_region, []
+
+    def first_tiny(mesh, seed, radius):
+        calls.append(seed)
+        m = grow(mesh, seed, radius)
+        return np.zeros_like(m) if len(calls) == 1 else m
+    seeds = E.pave_seeds
+    SP.grow_region, E.pave_seeds = first_tiny, lambda mesh, g, sp: [*seeds(mesh, g, sp)] * 2
+    try:
+        out, settings, rep = E.rebuild_pave(band(), s, rec, 'cz', 17.0)
+    finally:
+        SP.grow_region, E.pave_seeds = grow, seeds
+    assert any(r.get('skipped') for r in rep['groups']) and sum(len(st.stones) for st in settings) >= 8, rep
+    print('pavé region: a too-small seed region is skipped, the rest paved')
+
+
 def test_pave_cover():
     """A pavé field over the whole figure (many stones, no field size: a Serpenti) is paved tile by tile on every
     outward face; the finger side and the band's edges stay plain."""
@@ -172,6 +194,7 @@ def test_pave_dome():
 
 if __name__ == '__main__':
     test_pave()
+    test_pave_skipped_region()
     test_pave_cover()
     test_cover_figure()
     test_pave_cover_budget()

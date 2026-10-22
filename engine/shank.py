@@ -259,9 +259,18 @@ def _touching(a, b, tol):
     hi = np.minimum(a.bounds[1], b.bounds[1]) + tol
     if np.any(lo > hi):
         return False
+    from scipy.spatial import cKDTree
     for p, q in ((a, b), (b, a)):
         v = np.asarray(p.vertices)
         v = v[np.all((v >= lo) & (v <= hi), axis=1)]
+        if not len(v):
+            continue
+        # a point farther than tol + q's longest edge from every vertex of q is farther than tol from q's surface
+        # (every point of a triangle is within its longest edge of a vertex): only the rest need closest_point,
+        # the exact query that took 13 s on a 400k-face ring with two loose parts
+        qv = np.asarray(q.vertices)
+        reach = tol + float(q.edges_unique_length.max())
+        v = v[cKDTree(qv).query(v, distance_upper_bound=reach)[0] <= reach]
         # unsigned distance only: signed_distance ray-casts an inside test per vertex, which ran a 32 GB runner
         # out of memory on 1 (193).stl. Separate bodies never overlap, so the unsigned distance is the gap.
         for k in range(0, len(v), 4096):
@@ -410,9 +419,36 @@ def _plane_frame(a, u0):
     return u, np.cross(a, u)
 
 
+_HOLES = {}       # find_finger_hole by mesh content: one job step measures the same mesh up to 5 times
+_HOLES_MAX = 64
+
+
+def _mesh_key(mesh, *extra):
+    import hashlib
+    h = hashlib.blake2b(digest_size=20)
+    h.update(np.ascontiguousarray(mesh.vertices, dtype=np.float64).tobytes())
+    h.update(np.ascontiguousarray(mesh.faces, dtype=np.int64).tobytes())
+    h.update(repr(extra).encode())
+    return h.digest()
+
+
 def find_finger_hole(mesh, refine_axis=True, id_range=RING_ID_RANGE):
     """Finger (or wrist) axis + max inscribed circle over the full width (projection along the axis).
-    id_range: accepted hole diameters (RING_ID_RANGE, BANGLE_ID_RANGE, or None = up to the piece's extent)."""
+    id_range: accepted hole diameters (RING_ID_RANGE, BANGLE_ID_RANGE, or None = up to the piece's extent).
+    Deterministic (fixed sampling seeds), so it is memoised on the mesh's exact vertices and faces: step_shank and
+    resize_shank measured one unchanged mesh up to 5 times, at 30-60 s each on a 500k-face Tripo ring (N4's shank
+    step took 294-810 s an attempt). A miss (no finger hole found) raises and is not cached."""
+    key = _mesh_key(mesh, bool(refine_axis), None if id_range is None else tuple(map(float, id_range)))
+    hit = _HOLES.get(key)
+    if hit is None:
+        hit = _find_finger_hole(mesh, refine_axis, id_range)
+        if len(_HOLES) >= _HOLES_MAX:
+            _HOLES.pop(next(iter(_HOLES)))
+        _HOLES[key] = hit
+    return FingerHole(hit.id_mm, hit.axis.copy(), hit.center.copy(), hit.head.copy())
+
+
+def _find_finger_hole(mesh, refine_axis=True, id_range=RING_ID_RANGE):
     from scipy.optimize import minimize
 
     cand = [np.eye(3)[i] for i in range(3)]
@@ -614,6 +650,14 @@ def _smoothstep(x):
 ALL_AROUND_DEG = 90.0  # a "head" wider than this per side is ornament all around the band (a1, 1.stl)
 
 
+def rigid_lift(qh, qs, r0, r1):
+    """resize_ring's head lift: how far the rigid head moves along its direction so every head point (qh along the
+    head direction, qs sideways, from the bore centre) clears the new finger circle r1; at least r1 - r0."""
+    hp = np.abs(qs) < r1
+    need = np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp] if hp.any() else np.array([r1 - r0])
+    return float(max(r1 - r0, need.max()))
+
+
 def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=None):
     """Resize a ring to target_id_mm keeping the head RIGID (translated only, never scaled).
 
@@ -651,11 +695,7 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
     dphi = np.abs(np.degrees(phi)) - side  # <= 0 inside the head sector
     in_head = (dphi <= 0) & (not all_around)
 
-    # lift: head points must clear the new finger circle: |q + L h| >= r1
-    qh, qs = r * np.cos(phi), r * np.sin(phi)
-    hp = in_head & (np.abs(qs) < r1)
-    need = np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp] if hp.any() else np.array([dr])
-    lift = float(max(dr, need.max()))
+    lift = rigid_lift((r * np.cos(phi))[in_head], (r * np.sin(phi))[in_head], r0, r1)
 
     # Shank: keep the height above the bore (r -> r + dr) and spread the angles evenly between the
     # bottom and the head's new attachment angle (where its bore corner lands after the lift).
@@ -860,11 +900,14 @@ def classify_shank(mesh=None, hole=None, prof=None, style=None, open_=None, cate
     return out
 
 
-def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=20.0):
+def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=20.0, outer=True):
     """Rigid sectors (start_deg, width_deg) about the finger axis, angle 0 = hole.head, start in [0, 360).
 
     A bin is rigid when metal within +-5 deg rises above max(1.5 T, T + 0.8) over the local bore (T = the
-    median section height, the same rule as detect_head) or when it is empty (an open gap). The bins within
+    median section height, the same rule as detect_head) or when it is empty (an open gap). outer (rings): the
+    same rule on the outer metal's height above the finger circle, H = r_out - r0, as detect_head reads it: a head
+    over an open gallery lifts the bore under it, so its section T stays low while its metal rises well above the
+    finger (H2's marquise cluster: no bin over the T threshold, 70 deg of head by H). The bins within
     end_mm of arc next to a gap are rigid too: they are the ends that hold the gap. Rigid runs closer than
     merge_deg join (a head and a terminal beside it, two terminals across a gap, move as one). Returns
     (sectors, T); no sectors when the rigid part exceeds 2 x ALL_AROUND_DEG (ornament all round: bend all)."""
@@ -877,6 +920,11 @@ def detect_sectors(mesh, hole, prof=None, margin_deg=2.0, end_mm=2.5, merge_deg=
     thr = max(1.5 * tb, tb + 0.8)
     tw = maximum_filter1d(np.nan_to_num(t, nan=-np.inf), size=2 * int(round(5 / bd)) + 1, mode='wrap')
     rigid = (tw > thr) | prof['empty']
+    if outer:
+        h = prof['r_out'] - prof['r0']
+        hb = float(np.nanmedian(h))
+        hw = maximum_filter1d(np.nan_to_num(h, nan=-np.inf), size=2 * int(round(5 / bd)) + 1, mode='wrap')
+        rigid |= hw > max(1.5 * hb, hb + 0.8)
     if prof['empty'].any():
         ext = max(1, int(math.ceil(math.degrees(end_mm / prof['r0']) / bd)))
         e = prof['empty']
@@ -925,7 +973,7 @@ def resize_open(mesh, target_id_mm, hole=None, sectors=None, mode='offset', blen
     hole = hole or find_finger_hole(mesh, id_range=id_range)
     prof = prof or shank_profile(mesh, hole)
     if sectors is None:
-        sectors, _ = detect_sectors(mesh, hole, prof)
+        sectors, _ = detect_sectors(mesh, hole, prof, outer=mode == 'offset')
     sectors = sorted(((a % 360, w) for a, w in sectors), key=lambda x: x[0])
     size_mm = hole.id_mm if size_mm is None else size_mm
     dr, kscale = (target_id_mm - size_mm) / 2, target_id_mm / size_mm
@@ -1091,7 +1139,7 @@ def resize_shank(mesh, target_id_mm, category='ring', style=None, open_=None, to
         return out
     mode = 'scale' if category in ('bangle', 'cuff', 'bracelet') else 'offset'
     before = solid_bodies(mesh)
-    sectors, tb = detect_sectors(mesh, hole, prof)
+    sectors, tb = detect_sectors(mesh, hole, prof, outer=mode == 'offset')
     gap0 = end_gap(mesh, hole, prof)
     if mode == 'scale':  # the cuff's inner oval, re-read on the same wall vertices after each resize: on a bumpy
         # AI surface a fresh fit picks other points each time and wanders by ~0.1 mm, which stalls the refinement
@@ -1609,3 +1657,63 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
                thickened=bool(t_eff > thick), liner_w=round(w, 3), trimmed_mm3=round(trimmed, 3),
                liner_mm3=round(float(liner.volume), 3))
     return out, rep
+
+
+# ---------------------------------------------------------------------------------------------
+# Shank quality measurements (issues #138, #139): each arm's gauge and the profile's symmetry
+# ---------------------------------------------------------------------------------------------
+ARM_MIN_T = MIN_T   # every strand of a split, double or crossover shank at least the designer floor, radially
+ARM_MIN_W = 1.0     # and across (along the finger axis); the thin fashion shank is 1.28-1.62 wide at the bottom
+
+
+def arm_gauge(mesh, hole=None, sectors=None, bin_deg=4.0, split_mm=0.4, reach_mm=0.5, cap=400_000):
+    """Every strand's section on the free shank (outside the rigid sectors): per angular bin, the metal is split
+    into strands at axial clearances > split_mm; a strand whose innermost metal is within reach_mm of the bin's
+    bore is an arm, and its W (along the finger axis) and T (radial, innermost to outermost metal) are read. Returns dict(min_w, min_t, median_w, median_t, strands =
+    the largest strand count over the free bins, bins = [(centre_deg, [(w, t), ...]), ...])."""
+    hole = hole or find_finger_hole(mesh)
+    if sectors is None:
+        sectors = detect_sectors(mesh, hole)[0]
+    P = _surface_points(mesh, spacing=0.08, cap=cap)
+    phi, r, z, _ = _polar(P, hole)
+    theta = np.degrees(phi) % 360
+    free = _locate(theta, sectors) < 0
+    nb = round(360 / bin_deg)
+    k = (theta / bin_deg).astype(int) % nb
+    rows, ws, ts = [], [], []
+    for b in range(nb):
+        sel = free & (k == b)
+        if sel.sum() < 20:
+            continue
+        o = np.argsort(z[sel])
+        zz, rr = z[sel][o], r[sel][o]
+        bore = rr.min()
+        cut = np.flatnonzero(np.diff(zz) > split_mm)
+        arms = []
+        for zs, rs in zip(np.split(zz, cut + 1), np.split(rr, cut + 1)):
+            # an arm carries the finger: it reaches the bore (beads, prongs and ornament standing on the
+            # shank's outside are not arms)
+            if len(zs) < 5 or rs.min() > bore + reach_mm:
+                continue
+            arms.append((float(np.ptp(zs)), float(np.ptp(rs))))
+        if arms:
+            rows.append((b * bin_deg + bin_deg / 2, arms))
+            ws += [a[0] for a in arms]
+            ts += [a[1] for a in arms]
+    if not rows:
+        return dict(min_w=None, min_t=None, median_w=None, median_t=None, strands=0, bins=[])
+    return dict(min_w=float(np.min(ws)), min_t=float(np.min(ts)), median_w=float(np.median(ws)),
+                median_t=float(np.median(ts)), strands=max(len(a) for _, a in rows), bins=rows)
+
+
+def profile_symmetry(mesh, hole=None, bin_deg=2.0, prof=None):
+    """How far the shank's outer profile is from mirror-symmetric about the head (mm): the median and the
+    95th percentile of |T(phi) - T(-phi)| over the bins that have metal on both sides."""
+    hole = hole or find_finger_hole(mesh)
+    prof = prof or shank_profile(mesh, hole, bin_deg=bin_deg)
+    t = prof['t']
+    d = np.abs(t - t[::-1])  # bin i is centred at -180 + (i + 0.5) bd: its mirror about 0 is bin nb - 1 - i
+    d = d[np.isfinite(d)]
+    if not len(d):
+        return dict(median=None, p95=None)
+    return dict(median=float(np.median(d)), p95=float(np.percentile(d, 95)))
