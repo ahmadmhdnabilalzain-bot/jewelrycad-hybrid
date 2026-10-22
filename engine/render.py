@@ -1554,7 +1554,7 @@ def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
 MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure white (the softboxes' cores)
 
 
-LOOK_CHROMA = {"yellow": CATALOGUE_CHROMA, "rose": 1.9, "white": 1.0}  # per gold colour: rose stays soft, white neutral
+LOOK_CHROMA = {"yellow": CATALOGUE_CHROMA, "rose": 2.3, "white": 1.0}  # per gold colour (rose 2.3: rg188 at 1.9 read pastel next to the old render, #296), white neutral
 
 
 def develop_matrix(npy: Path, png: Path, cfg: dict, cam: dict, offset: float = 0.0,
