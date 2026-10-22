@@ -471,7 +471,7 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     seat_drop = S.girdle_top(d)  # seat plane under the crown surface: the girdle top is flush
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
-    bead = S._cached("bead", bd, S.RULES["bead_height"], tess=S.MELEE_TESS)
+    bead = S._cached("bead", bd, S.RULES["bead_height"], tess=S.bead_tess(bd))
     seat_frames, bead_frames = pave_layout(p, rep, sides)
     seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
     cuts = [S.place(cutter, f) for f in seats]

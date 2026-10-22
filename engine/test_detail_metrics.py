@@ -72,6 +72,22 @@ assert D.segments(10.0, np.pi) == -(-D.segments(10.0) // 2)   # half the sweep, 
 assert m3d.get_circular_segments(0.2) >= 24                      # manifold3d's default gave a Ø0.4 bead 4 facets
 ball = m3d.Manifold.sphere(0.2)                                  # an implicit sphere at the CAD standard
 mb = D.measure(trimesh.Trimesh(np.asarray(ball.to_mesh().vert_properties)[:, :3], np.asarray(ball.to_mesh().tri_verts)))
-assert D.printer_ready(mb | {'turn_deg': 0.0})['pass'], mb       # chord and detail edge under the printer bar
+assert D.printer_ready(mb)['pass'], mb   # facets narrower than the printer resolves: the bar reads turn_wide_deg
+assert mb['turn_deg'] > D.CAD_ANG_DEG >= mb['turn_wide_deg'], mb
+assert not D.printer_ready(mb | {'turn_wide_deg': 9.0})['pass']        # wide facets turning 9 deg fail the bar
+assert not D.printer_ready({k: v for k, v in mb.items() if k != 'turn_wide_deg'})['pass']  # stored before: stricter
+
+# 8. a bead pin at cad_tess (the small-radius relaxation, #280): 7x lighter than at 5 deg, still under the printer bar
+import seats as S
+
+for bd in (0.35, 0.4, 0.6):
+    tess = S.bead_tess(bd)
+    assert tess[0] == D.CAD_CHORD_MM and np.isclose(tess[1], max(np.radians(D.CAD_ANG_DEG), D.CAD_MIN_EDGE_MM / (bd / 2)))
+    bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=tess)
+    five = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.MELEE_TESS)
+    mb = D.measure(S.manifold_to_trimesh(bead))
+    assert bead.num_tri() * 3 < five.num_tri(), (bd, bead.num_tri(), five.num_tri())
+    assert mb['chord_um']['p95'] <= D.CAD_CHORD_MM * 1e3 and mb['detail_edge_mm']['max'] <= D.CAD_MIN_EDGE_MM, (bd, mb)
+    assert mb['turn_wide_deg'] < mb['turn_deg'], (bd, mb)   # the turn over its narrow facets is not graded
 
 print('detail_metrics ok')

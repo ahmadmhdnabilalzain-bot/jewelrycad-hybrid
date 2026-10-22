@@ -37,7 +37,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
-from detail_metrics import CAD_ANG_DEG, CAD_CHORD_MM, DELIVER_FACES
+from detail_metrics import CAD_ANG_DEG, CAD_CHORD_MM, DELIVER_FACES, cad_tess
 
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
 TESS_ANG = 0.05  # rad
@@ -46,6 +46,12 @@ TESS_ANG = 0.05  # rad
 # (≈ 21 segments): a Ø0.8 seat's facets 0.12 mm wide, over the printer's 0.1 mm detail edge (issue #280). The CAD
 # standard (5°, ≈ 72 segments) puts a 174-stone dome at 1.1 M faces, 2.2 GB peak (analysis/DETAIL_RESULTS.md §4).
 MELEE_TESS = (CAD_CHORD_MM, math.radians(CAD_ANG_DEG))
+# A bead pin is one radius, so it takes the standard's small-radius relaxation (facets <= 0.05 mm wide): a Ø0.4 bead is
+# 794 faces, not 5770. At 5770 a bead, a 320-stone sculpted head's beads alone were 2.8 M faces (CB16, #280).
+
+
+def bead_tess(bead_d: float) -> tuple[float, float]:
+    return cad_tess(bead_d / 2)
 SHELL_TOL = 0.005  # mm chord tolerance of a cylindrical pavé shell (plate and clearance slab)
 MAX_FACES = DELIVER_FACES  # face budget of a set metal mesh: a deliverable, never decimated below the designer scale (#57)
 
@@ -1035,7 +1041,7 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     else:
         cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     seat_cuts = [place(cutter, f) for f in seat_frames]
-    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
+    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=bead_tess(bd))
     st = Setting(kind="pave", stone_d=stone_d,
                  cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
                  + ([] if cast_in_place else seat_cuts),

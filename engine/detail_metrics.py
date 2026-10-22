@@ -10,6 +10,9 @@ STL. Every length is in mm; lower is better unless stated.
                            cylinder; reads ~0.6x on a sphere's equilateral facets, so within 2x of chord_error_vs).
                            Designed creases (turn > CREASE_DEG) are not curvature and are left out.
     turn_deg               p95 turning angle between smooth neighbours: the tessellation's angular tolerance.
+    turn_wide_deg          the same over facets wider across the curve than the printer's detail edge (PRINTER, 0.1 mm):
+                           the CAD standard lets a small radius (a bead) turn more between facets narrower than the
+                           printer resolves, so the printer bar grades this one.
     detail_edge_mm         p95 / max facet size across the curvature on fine curved detail (local radius <= DETAIL_R_MM:
                            beads, prong tips, milgrain, scroll ends). A printer at 25-50 um resolves facets longer than
                            0.1 mm there. A long side along a straight ruling (a sweep's length) is not counted.
@@ -72,6 +75,13 @@ def segments(radius: float, sweep: float = 2 * math.pi, chord: float = CAD_CHORD
     return -(-n // multiple) * multiple
 
 
+def cad_tess(radius: float) -> tuple[float, float]:
+    """(chord mm, angle rad) to tessellate a small CAD part of one radius (a bead pin, a milgrain grain) at the CAD
+    standard, as `segments` does for an arc: chord CAD_CHORD_MM, CAD_ANG_DEG relaxed to facets CAD_MIN_EDGE_MM wide.
+    CadQuery's angular deflection alone ignores the relaxation: a Ø0.4 bead came out 72 facets round, 5770 faces."""
+    return CAD_CHORD_MM, max(math.radians(CAD_ANG_DEG), CAD_MIN_EDGE_MM / max(radius, 1e-9))
+
+
 def cad_quality():
     """Hold manifold3d's implicit circles (a sphere/cylinder/revolve or round offset without an explicit count) to
     the CAD standard: at most CAD_ANG_DEG a facet, and edges short enough that small radii (beads, prong tips) keep
@@ -97,7 +107,7 @@ def measure(mesh: trimesh.Trimesh) -> dict:
            'faces_per_mm2': round(F / area, 3) if area > 0 else 0.0}
     adj = m.face_adjacency
     if len(adj) == 0:
-        return out | {'chord_um': {'p95': 0.0, 'max': 0.0}, 'turn_deg': 0.0,
+        return out | {'chord_um': {'p95': 0.0, 'max': 0.0}, 'turn_deg': 0.0, 'turn_wide_deg': 0.0,
                       'detail_edge_mm': {'p95': 0.0, 'max': 0.0, 'n': 0}, 'resolvable_mm': 0.0}
     t = m.face_adjacency_angles                                   # radians
     e = m.vertices[m.face_adjacency_edges]
@@ -117,8 +127,10 @@ def measure(mesh: trimesh.Trimesh) -> dict:
     radius[smooth] = 1.0 / kappa[smooth]
     fine = smooth & (radius <= DETAIL_R_MM)
     de = h[fine]   # facet size across the curvature: a long side along a straight ruling is not a print problem
+    wide = smooth & (h > PRINTER['detail_edge_mm'])
     out |= {'chord_um': {'p95': round(_pct(sag, 95) * 1e3, 2), 'max': round(float(sag.max(initial=0)) * 1e3, 2)},
             'turn_deg': round(math.degrees(_pct(t[smooth], 95)), 2),
+            'turn_wide_deg': round(math.degrees(_pct(t[wide], 95)), 2),
             'detail_edge_mm': {'p95': round(_pct(de, 95), 4), 'max': round(float(de.max(initial=0)), 4),
                                'n': int(fine.sum())},
             'resolvable_mm': round(FEATURE_EDGES * _pct(de, 95), 3)}
@@ -140,8 +152,9 @@ def printer_ready(m: dict, bar: dict = PRINTER) -> dict:
         fails.append(f"chord p95 {m['chord_um']['p95']} um > {bar['chord_um']}")
     if m['detail_edge_mm']['p95'] > bar['detail_edge_mm']:
         fails.append(f"detail edge p95 {m['detail_edge_mm']['p95']} mm > {bar['detail_edge_mm']}")
-    if m['turn_deg'] > bar['turn_deg']:
-        fails.append(f"turn p95 {m['turn_deg']} deg > {bar['turn_deg']}")
+    turn = m.get('turn_wide_deg', m['turn_deg'])  # measurements stored before turn_wide_deg: the stricter number
+    if turn > bar['turn_deg']:
+        fails.append(f"turn p95 {turn} deg > {bar['turn_deg']}")
     return {'pass': not fails, 'fails': fails}
 
 
