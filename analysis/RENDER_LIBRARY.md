@@ -105,4 +105,56 @@ an untested layer would change the look unseen.
 keeps only the numbers (`refs_metrics.json` on the release), and puts side-by-side sheets in a private workflow
 artifact that expires. Reference images are never committed, published or reused.
 
+## 4. Proof: the designer files, before and after
+
+### Local proofs (2000 px, `final` sampling, the hero view in both options)
+The Namespace queue was saturated for hours: about 30 runs from other branches were ahead of this one. So the first
+proofs were rendered in the cloud session itself, at no Namespace cost:
+- 2000 px instead of 4000 px; the samples, adaptive threshold, denoiser and studio are those of `final`;
+- the hero view, in both options from the same camera;
+- before = the same view on release `rebuild-194` (the #194 catalogue studio).
+
+The mermaid is rendered only on the runner: its source is a RAR the session cannot unpack.
+
+These sheets are tuning rev 3; rev 4 (a crisper polish, roughness 0.045 → 0.025, harder softbox edges) is what the
+runner renders. Each sheet ends with a 100 % detail crop.
+
+![H1](render_library/img/H1_sheet.jpg)
+![dragon](render_library/img/dragon_sheet.jpg)
+![panther ring](render_library/img/panther_ring_sheet.jpg)
+![rg188](render_library/img/rg188_sheet.jpg)
+![rg154](render_library/img/rg154_sheet.jpg)
+
+**Measured on the with-stones hero** (`render_judge.look_metrics`, piece mask from the posed meshes):
+
+| Design | Gold | Stones in seats | Gold mid-tone hue / sat | Contrast | Dark / white bands | Contact shadow | s / view (4 vCPU, 2000 px) |
+|---|---|---|---|---|---|---|---|
+| H1 | 18k yellow | 33/33 | 36.8° / 0.50 | 0.65 | 0.13 / 0.37 | 0.16 | 421 |
+| dragon | 21k yellow | 5/5 | 36.5° / 0.52 | 0.67 | 0.09 / 0.22 | 0.19 | 436 |
+| panther ring | 22k yellow | 12/12 | 36.7° / 0.53 | 0.67 | 0.10 / 0.27 | 0.16 | 388 |
+| rg188 | 18k rose | 8/8 | 24.8° / 0.38 | 0.67 | 0.09 / 0.40 | 0.10 | 412 |
+| rg154 | 18k white (rhodium) | 10/10 | neutral (sat 0.02) | 0.67 | 0.16 / 0.28 | 0.06 | 390 |
+
+For comparison, the old H1 render measured gold mid-tone saturation 0.25 (khaki), and the old mermaid 0.42.
+
+### Honest notes (I looked at every image)
+- **H1: clearly better.**
+  - The gold reads as 18k yellow, not khaki.
+  - The centre stone and halo are white with black/white facets and fire; before they were champagne-brown.
+  - Real contact shadow; no grain at 100 %; metal-only seats are clean and empty.
+- **rg154 (white gold): at least as good.** Clean, neutral rhodium white.
+  - Two flat facets of the bow still mirror a dark band, as polished white metal does.
+- **Dragon (21k): better.**
+  - The scales are crisper and the gold richer than the old pale brass.
+  - Its deep cavities (the emblem, inside the shank) still take a peach/pink tint from gold mirrored in gold. Less
+    than in rev 1–2, but visible.
+- **Panther ring (22k): the colour is right; the polish was not.** In rev 3 the smooth flank read satin next to the
+  old render's crisp highlights. Rev 4 fixes it in a preview test, with roughness 0.025 and harder softbox edges.
+  The runner proof will show whether it holds at 4000 px.
+- **rg188 (18k rose): truer rose, but softer.** It is truer rose gold than the old one and has a real shadow, but it
+  is softer and lower in punch than the old render: pastel where the old one had richer darks. **Not yet "better"**
+  for rose.
+- **Not proven yet:** "indistinguishable from Matrix Gold / V-Ray". That needs the reference calibration (section 3),
+  which runs on the runner after the renders. Until it does, `MATRIX_RANGES` are provisional.
+
 RESULTS_PLACEHOLDER
