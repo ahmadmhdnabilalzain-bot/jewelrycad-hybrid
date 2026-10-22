@@ -34,7 +34,7 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('pave_dome', 'channel_band', 'bypass', 'surface_pave', 'envelope', 'lattice', 'shank', 'findings')
+REGIONS = ('pave_dome', 'channel_band', 'bypass', 'bar_ring', 'surface_pave', 'envelope', 'lattice', 'shank', 'findings')
 # envelope (#146, CB11): the cap's base plane and its height sweep as fractions of the bore radius, from the CB11
 # regeneration (analysis/LATTICE_CASTABLE.md: base y0 8.0 and heights 5-8 mm at bore radius 9.28; 6 mm won on IoU)
 ENVELOPE_Y0_FRAC = 8.0 / 9.28
@@ -563,6 +563,13 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
                 except BP.NotBypass as e:
                     raise NoRegion(str(e)) from e
                 settings = []  # the whole ring is new: the Tripo seats went with it
+            elif r == 'bar_ring':  # the whole ring: a plain band with a bar of bead-set rounds rebuilt clean (#241)
+                import bar_ring as BR
+                try:
+                    mesh, st, rep = BR.rebuild(mesh, spec, rec, finger_id, karat, stone_type)
+                except BR.NotBarRing as e:
+                    raise NoRegion(str(e)) from e
+                settings = []  # the whole ring is new: the Tripo bar went with it
             elif r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out, prefer)
             elif r == 'envelope':
@@ -580,7 +587,8 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
     if not done and [r for r in regions if r != 'shank']:
         raise NoRegion(f'no region rebuilt: {skipped}')
     return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip',
-                              'replaces_ring': any(d.get('region') in ('pave_dome', 'bypass') for d in done)}
+                              'replaces_ring': any(d.get('region') in ('pave_dome', 'bypass', 'bar_ring')
+                                                     for d in done)}
 
 
 def _channel_band(spec) -> bool:
@@ -589,6 +597,14 @@ def _channel_band(spec) -> bool:
     except ImportError:  # pragma: no cover
         return False
     return CB.plan(spec) is not None
+
+
+def _bar_ring(spec) -> bool:
+    try:
+        import bar_ring as BR
+    except ImportError:  # pragma: no cover
+        return False
+    return BR.plan(spec) is not None
 
 
 def _bypass(spec) -> bool:
@@ -601,7 +617,7 @@ def _bypass(spec) -> bool:
 
 # regions that rebuild a standard construction as clean CAD on the main path, from the job's first attempt
 # (founder ledger #52: standard parts are rebuilt, the Tripo mesh is kept only for truly sculpted parts)
-MAIN_PATH = ('channel_band', 'bypass')
+MAIN_PATH = ('channel_band', 'bypass', 'bar_ring')
 
 
 def main_path_regions(spec) -> list[str]:
@@ -610,7 +626,8 @@ def main_path_regions(spec) -> list[str]:
     the clean CAD ring."""
     if spec is None:
         return []
-    return [r for r, wanted in (('channel_band', _channel_band), ('bypass', _bypass)) if wanted(spec)]
+    return [r for r, wanted in (('channel_band', _channel_band), ('bypass', _bypass), ('bar_ring', _bar_ring))
+            if wanted(spec)]
 
 
 def region_targets(spec) -> list[str]:
@@ -622,6 +639,8 @@ def region_targets(spec) -> list[str]:
         out.append('channel_band')
     if spec is not None and _bypass(spec):
         out.append('bypass')
+    if spec is not None and _bar_ring(spec):
+        out.append('bar_ring')
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
     if spec is None or wants_envelope(spec):
