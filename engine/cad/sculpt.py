@@ -90,6 +90,7 @@ FLANK_R = 0.5             # reference flanks are read within this radius of a ca
 FLANK_DEG = 50.0          # ... and must meet at more than this
 FLANK_TIGHT = 8.0         # ... each flat: half of its normals within this many degrees of its mean
 RELAX_KEEP_DEG = 25.0     # cage vertices on an edge turning more than this are not relaxed
+SNAP_MAX_MM = 0.15        # a designer edge Tripo rounded over 0.2–0.4 mm has its corner within this of the surface
 ANCHOR_W = 20.0           # weight holding a crease vertex on the reference's feature line (× a vertex's data share)
 FLANK_CAGE_DEG = 20.0     # cage edges turning less than this are never creases
 MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
@@ -97,7 +98,7 @@ MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship a
 FIT_ITERS = 4
 FAIR = 0.3                # fairness weight (relative to the data term): 0.08 keeps more of Tripo's lumps, 0.4 rounds
                           # small forms (the bench panther, analysis/SCULPT_CAD.md)
-ZONE_FAIR = 1500.0        # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
+ZONE_FAIR = 60.0          # fairness multiplier under a relief / plain zone: a smooth base (Tripo's lumps gone)
 ZONE_CLOSE_MM = 1.2       # holes and pits narrower than this are closed under a zone
 ANALYSIS_FAIR = 2.0       # the relief is read against a fit this fair (the form at ~1 mm)
 
@@ -704,7 +705,7 @@ def feature_targets(V, ref_pts, ref_n, tree, radius: float = FLANK_R, min_deg: f
         G = np.array([[1.0, a @ b], [a @ b, 1.0]])
         al, be = np.linalg.solve(G, [da - a @ v, db - b @ v])
         x = v + al * a + be * b
-        if np.linalg.norm(x - v) < radius:
+        if np.linalg.norm(x - v) < SNAP_MAX_MM:  # farther: a rounded organic turn, not a CAD edge Tripo rounded
             out[i] = x
     return out
 
