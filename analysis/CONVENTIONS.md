@@ -104,8 +104,11 @@ All dimensions are in mm.
 5. Close gaps < 0.3 mm or open them to ≥ 0.3 mm.
 6. Flag walls below the designer minimums (§4). Do **not** blanket-thicken filigree, because that destroys the design.
 7. Remove inverted placeholder discs; vent sealed cavities.
-8. Clean first, then decimate to ≤ 300–500k faces. Quadric decimation on dirty, sliver-filled meshes
-   produces garbage.
+8. Clean first. **Never decimate a deliverable** (ledger #57, #280; this step said "decimate to ≤ 300–500k
+   faces" until 2026-10-21, which was wrong: the designer files themselves run 0.19–2.28 M faces, 9–109 MB,
+   `analysis/DETAIL_RESULTS.md`). A step may reduce a mesh only above `detail_metrics.DELIVER_FACES` (3 M), with
+   `repair.decimate_clean`'s guards; analysis copies may be decimated freely. Quadric decimation on dirty,
+   sliver-filled meshes produces garbage, so clean before any reduction.
 9. Keep separate cast parts separate (bangle halves, stations): do not treat them as debris or union them.
 
 ## 8. Weight sanity table (18k yellow, union volume)

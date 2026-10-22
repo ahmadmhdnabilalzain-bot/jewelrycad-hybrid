@@ -25,6 +25,8 @@ import trimesh
 from scipy import ndimage, optimize
 from scipy.spatial import cKDTree
 
+from detail_metrics import DELIVER_FACES
+
 THRESHOLD = 0.80        # Plane.match above which a `mirror` reading is applied (analysis/SYMMETRY.md)
 THRESHOLD_NO_SPEC = 0.90  # with no photo reading, only a mesh that is already nearly symmetric
 MAX_VOLUME_CHANGE = 0.06  # straightening a lopsided ring changes it 1–4 %; erasing motifs 8–67 % (analysis/SYMMETRY.md)
@@ -253,7 +255,7 @@ def pitch_for(mesh, pitch=None):
     return max(pitch, (vol / MAX_VOXELS) ** (1 / 3))
 
 
-def mirror_average(mesh, plane, pitch=None, max_faces=500_000):
+def mirror_average(mesh, plane, pitch=None, max_faces=None):
     """The average of the mesh and its mirror image across `plane`, as one watertight mesh."""
     from skimage.measure import marching_cubes
     T = _frame(plane)
@@ -269,6 +271,7 @@ def mirror_average(mesh, plane, pitch=None, max_faces=500_000):
     if out.volume < 0:
         out.invert()
     out = _largest_parts(out)
+    max_faces = max_faces or DELIVER_FACES  # a deliverable: no decimation below the designer scale (ledger #57)
     if len(out.faces) > max_faces:  # repair's guarded decimation: same shells, genus and volume, stays manifold
         import repair
         man = repair.to_manifold(out)

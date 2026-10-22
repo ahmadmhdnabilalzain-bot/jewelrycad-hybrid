@@ -27,6 +27,7 @@ import trimesh
 import yaml
 from PIL import Image, ImageDraw
 
+import detail_metrics
 import printers
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
@@ -46,7 +47,9 @@ METAL_LABEL = {k: m['label'] for k, m in METALS.items()}
 DEFAULT_METAL = DEFAULTS['default_metal']
 COMPARE_METALS = ['gold_22k_yellow', 'gold_21k_yellow', 'gold_18k_yellow', 'gold_14k_yellow']  # weight.spec_sheet_shows
 MESH = DEFAULTS['export']['mesh']
-LIGHT_FACES = 100_000  # export.mesh note: light STL for ~5 MB upload forms
+LIGHT_FACES = 100_000  # light_mesh: an internal analysis copy only; deliverables are never reduced (ledger #57)
+UPLOAD_NOTE = ('over this printer\'s upload form limit: send the full STL by link or zipped; no reduced copy is made, '
+               'because a decimated STL loses the detail the factory prints (ledger #57)')
 SHRINK = DEFAULTS['export']['shrinkage']
 TRUE_SIZE_TEXT = 'True size, no shrink compensation applied (scale 1.000)'
 SOLDER_TEXT = 'All findings and solder at the ordered karat; alloy at or above the mark (no negative tolerance)'
@@ -134,7 +137,7 @@ def shrink_factor(meta):
 
 
 def stl_name(meta, stem, variant=''):
-    """export.naming: <style>_<part>_<sizesystem><size>_<karat><colour>_v<rev>[_shrink1.020][_light]_mm.stl"""
+    """export.naming: <style>_<part>_<sizesystem><size>_<karat><colour>_v<rev>[_shrink1.020][_<variant>]_mm.stl"""
     sizes = ring_sizes(meta)
     part = meta.get('part') or ('ring' if sizes else 'piece')
     bits = [str(meta.get('style') or stem).replace(' ', '_'), part]
@@ -152,7 +155,8 @@ def stl_name(meta, stem, variant=''):
 
 
 def light_mesh(mesh, faces=LIGHT_FACES):
-    """A <= `faces` copy for upload forms (quadric decimation); the mesh itself when already small enough."""
+    """A <= `faces` analysis copy (quadric decimation); never a deliverable (ledger #57). The mesh itself when already
+    small enough."""
     if len(mesh.faces) <= faces:
         return mesh
     return mesh.simplify_quadric_decimation(face_count=faces)
@@ -602,16 +606,70 @@ def render_views(meshes, out_dir, size=600, names=VIEWS):
     return paths
 
 
+CROP_UM = 10       # 100 % zoom of the job sheet's detail crops: 1 px = 10 um, the printer's surface accuracy (#280)
+CROP_PX = 400      # a crop is 4 mm across at that scale
+CROP_SPOTS = 3
+
+
+def detail_crops(mesh, spots, out_dir, px_um=CROP_UM, size=CROP_PX, rgb=(222, 184, 92)):
+    """100 % zoom crops of the finest detail (issue #280 item 4): one PNG per spot of
+    `detail_metrics.measure(mesh, spots=n)['finest']`, orthographic along the spot's normal at a fixed scale
+    (1 px = px_um um), flat-shaded so every facet shows as the printer will see it, with a 0.5 mm scale bar and the
+    local radius and facet size. Same scale on every job, so two crops compare by eye."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    half = size * px_um / 2000.0                                         # mm from the centre to the frame's edge
+    tris_all, nrm_all = mesh.triangles, mesh.face_normals
+    paths = []
+    for i, sp in enumerate(spots, 1):
+        c, eye = np.asarray(sp['centre'], float), np.asarray(sp['normal'], float)
+        near = (np.linalg.norm(tris_all - c, axis=2).min(axis=1) <= half * 1.5) & (nrm_all @ eye > 0)
+        tris, nrm = tris_all[near] - c, nrm_all[near]
+        up = np.array([0.0, 0.0, 1.0]) if abs(eye[2]) < 0.9 else np.array([0.0, 1.0, 0.0])
+        right = np.cross(up, eye)
+        right /= np.linalg.norm(right)
+        up2 = np.cross(eye, right)
+        ss = 2
+        k = ss * 1000.0 / px_um                                          # px per mm
+        P = np.stack([tris @ right, tris @ up2], -1) * k * [1, -1] + size * ss / 2
+        light = eye + 0.6 * up2 + 0.3 * right
+        light /= np.linalg.norm(light)
+        lam = np.clip(nrm @ light, 0, 1)
+        shade = np.clip(np.asarray(rgb, float) * (0.25 + 0.75 * lam)[:, None] + (lam ** 24 * 80)[:, None], 0, 255)
+        img = Image.new('RGB', (size * ss, size * ss), (255, 255, 255))
+        dr = ImageDraw.Draw(img)
+        for j in np.argsort((tris @ eye).mean(axis=1)):
+            dr.polygon([tuple(p) for p in P[j]], fill=tuple(int(v) for v in shade[j]))
+        img = img.resize((size, size), Image.LANCZOS)
+        dr = ImageDraw.Draw(img)
+        bar = int(round(500 / px_um))                                    # 0.5 mm
+        dr.rectangle([0, 0, size, 24], fill=(255, 255, 255))
+        dr.rectangle([0, size - 30, 64 + bar, size], fill=(255, 255, 255))
+        dr.rectangle([10, size - 18, 10 + bar, size - 14], fill=(0, 0, 0))
+        dr.text((14 + bar, size - 24), '0.5 mm', fill=(0, 0, 0))
+        dr.text((10, 8), f"100 %: 1 px = {px_um:g} um · r {sp['radius_mm']:.2f} mm · "
+                         f"facet {sp['detail_edge_mm']:.3f} mm", fill=(0, 0, 0))
+        p = out_dir / f'detail_{i}.png'
+        img.save(p)
+        paths.append(p)
+    return paths
+
+
+def preview_rgb(meta):
+    return METAL_RGB.get(metal_of(meta), (232, 168, 140) if 'rose' in metal_of(meta) else (222, 184, 92))
+
+
 def _preview_meshes(mesh, stones, meta):
     m = mesh if len(mesh.faces) <= 300_000 else mesh.simplify_quadric_decimation(face_count=300_000)
-    out = [(m, METAL_RGB.get(metal_of(meta), (232, 168, 140) if 'rose' in metal_of(meta) else (222, 184, 92)))]
+    out = [(m, preview_rgb(meta))]
     out += [(gem_mesh(s), (190, 225, 250)) for s in stones]
     return out
 
 
-def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None):
+def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None, crops=()):
     """One-page A4 PDF (fields from engine_defaults.yaml spec_sheet_fields): style, size, karat + stamp, finish,
-    units/scale, part list, weights per karat, stone list, dimensions, wall, watertight, hallmark notes, previews."""
+    units/scale, part list, weights per karat, stone list, dimensions, wall, watertight, hallmark notes, previews, and
+    the 100 % zoom crops of the finest detail (`detail_crops`)."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet
@@ -687,6 +745,13 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None)
              Spacer(1, 4 * MM), Paragraph('<b>Stones to buy and set</b>', st['Normal']), Spacer(1, 1.5 * MM),
              table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
+    if crops:
+        w_crop = 57
+        story += [Spacer(1, 3 * MM), Paragraph(
+            f'<b>Finest detail at 100 %</b> (1 px = {CROP_UM} um, flat-shaded: every facet the printer gets is '
+            'visible)', st['Normal']), Spacer(1, 1.5 * MM),
+            Table([[RLImage(str(p), width=w_crop * MM, height=w_crop * MM) for p in crops[:3]]],
+                  colWidths=[(w_crop + 2) * MM] * len(crops[:3]), hAlign='LEFT')]
     story += [Spacer(1, 3 * MM), Paragraph('<b>Casting and hallmark</b>', st['Normal'])]
     story += [Paragraph(f'• {n}', cell) for n in spec_notes(meta) + inlay_lines(meta) + list(meta.get('warnings') or ())
                                                       + ([f"WARNING: {check['warning']}"] if check['warning'] else [])]
@@ -737,9 +802,12 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     extra = printers.extra_formats(meta)
     if meta.get('printer') is not None:
         printers.profile(meta['printer'])  # unknown names raise before anything is written
-    if len(metal_mesh.faces) > MESH['face_cap']:  # hard cap 1M faces / 50 MB; bring it back to the target
-        metal_mesh = metal_mesh.simplify_quadric_decimation(face_count=MESH['face_target'])
-    # decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are opened
+    # never decimated here (ledger #57, #280): a deliverable keeps every facet the construction made; the steps
+    # before cap their meshes at detail_metrics.DELIVER_FACES, above the designers' own files
+    if len(metal_mesh.faces) > MESH['face_cap']:
+        raise ValueError(f"metal mesh {len(metal_mesh.faces):,} faces over the {MESH['face_cap']:,} cap")
+    # an upstream decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are
+    # opened
     metal_mesh, rods = seal_pinches(metal_mesh, bore=meta.get('finger_hole'))
     if rods:
         meta['pinch_rods'] = rods
@@ -748,23 +816,27 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     cast = metal_mesh.copy()
     if f != 1.0:  # on request only, metal STL only: the 3DM, weights and spec sheet stay true size
         cast.apply_scale(f)
-    light = light_mesh(cast)
-    stl, stl_light = job_dir / stl_name(meta, stem), job_dir / stl_name(meta, stem, 'light')
-    parts = (f'{stl.name} (cast metal, {len(cast.faces):,} faces); {stl_light.name} (light upload copy, '
-             f'{len(light.faces):,} faces); {stem}.3dm (metal + gem solids + findings on layers); stones not in STL')
+    stl = job_dir / stl_name(meta, stem)
+    detail = detail_metrics.measure(cast, spots=CROP_SPOTS)
+    parts = (f'{stl.name} (cast metal, {len(cast.faces):,} faces, full production detail: no reduced copy); '
+             f'{stem}.3dm (metal + gem solids + findings on layers); stones not in STL')
     if extra:
         parts += (f"; {', '.join(Path(stl.with_suffix('.' + x)).name for x in extra)} (mesh-based solid, "
                   f'<= {printers.STEP_FACES:,} faces, for JewelCAD / CNC wax)')
     previews = render_views(_preview_meshes(metal_mesh, stones, meta), job_dir / 'previews')
-    out = {'stl': export_stl(cast, stl), 'stl_light': export_stl(light, stl_light),
+    # the crops are of the cast STL, at true size when no shrink is asked (the spots were measured on it)
+    crops = detail_crops(cast, detail['finest'], job_dir / 'previews', rgb=preview_rgb(meta))
+    out = {'stl': export_stl(cast, stl),
            '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays),
-           'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts),
-           'previews': previews}
+           'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
+           'previews': previews, 'detail_crops': crops}
     for x in extra:  # same scale as the metal STL
         out[x] = (printers.export_step if x == 'step' else printers.export_iges)(cast, stl.with_suffix('.' + x))
     mb = Path(out['stl']).stat().st_size / 2**20
     assert mb <= MESH['file_size_cap_mb'], f'metal STL {mb:.1f} MB over the cap'
     manifest = {'meta': meta, 'ring_size': ring_sizes(meta), 'metal': report, 'scale_applied': round(f, 3),
+                'detail': detail | {'printer_ready': detail_metrics.printer_ready(detail),
+                                    'designer_floor': detail_metrics.floor_check(detail)},
                 'spec_notes': spec_notes(meta), 'stones': stone_table(stones),
                 'stone_placements': [{'name': s.name, 'shape': s.shape, 'size_mm': list(s.dims),
                                       'position': [round(float(v), 4) for v in s.position],
@@ -779,7 +851,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                'layer_um': p['layer_um'], 'formats': p['formats'],
                                'pixel_check': printer_check(meta, report), 'main_stl_mb': round(mb, 2),
                                'over_upload_limit': printers.needs_light(out['stl'], p['name']),
-                               'light_stl': Path(out['stl_light']).name}
+                               **({'upload': UPLOAD_NOTE} if printers.needs_light(out['stl'], p['name']) else {})}
     out['manifest'] = job_dir / f'{stem}_manifest.json'
     out['manifest'].write_text(json.dumps(manifest, indent=1, default=str))
     return out

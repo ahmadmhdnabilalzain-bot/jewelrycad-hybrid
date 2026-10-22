@@ -105,6 +105,7 @@ the engine also with its stones, ledger #53; the A/B uses metal only because des
 | wearability | ID exact (±0.05 mm of the order); sharp convex edges | sharp share ≤ designer + 0.01 |
 | render | render judge (recorded rubric mean 1–5) | ≥ designer − 0.25 |
 | house finish | symmetry error (when the designer file is symmetric), bead/prong size and spacing CV, the absolute **house bar** | ≤ designer + 0.05 mm / + 0.05; house bar PASS |
+| detail (ledger #57, #280) | `engine/detail_metrics.py` on the delivered STL: faces per mm², chord error p95, detail edge p95, smallest resolvable feature (analysis/DETAIL_RESULTS.md) | not worse than the designer file: density ≥ 0.9 × designer; chord ≤ 1.25 ×; detail edge and feature ≤ 1.15 × |
 
 **House bar** (`engine/finish_metrics.HOUSE`): calibrated so that every designer file passes and every raw Tripo mesh
 fails (`analysis/launch_gate/part_c/calibrate.py`, numbers in `PART_C.md` §2). `engine/finish.py` (#197) imports the
