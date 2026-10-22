@@ -4,14 +4,24 @@ name: ci
 on:
   workflow_dispatch:   # the coordinator re-runs CI after merging main into a PR branch
   pull_request:
+    # cost guard (ledger #56): ready_for_review starts CI when a draft becomes ready; drafts themselves skip CI
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
+# Cost guard (ledger #56): a newer push to the same PR or branch cancels the older CI run, so stale runs do not
+# hold Namespace capacity (64 vCPU / 128 GB at once).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   self-checks:
+    # cost guard (ledger #56): a 40-min suite on every draft push was most of the Namespace bill; drafts skip it
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: namespace-profile-jc-4
     # the offline suite reached 15-18 min on 2 cores (2026-10-20, 20 cancelled PR #110), then 28+ min that
     # evening, so 30 cancelled PRs #163 and others one test before the end; 4 cores and 45 min left headroom
@@ -37,6 +47,7 @@ jobs:
   # The web app (web/): lint, typecheck, then Playwright smoke tests against a production build with the
   # mock engine and mock payments (no secrets needed).
   web:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: namespace-profile-jc-2
     timeout-minutes: 20
     defaults:

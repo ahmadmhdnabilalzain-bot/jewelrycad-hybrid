@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 14:15 UTC)
+## Status (2026-10-22, 00:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,12 +259,61 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), seat detector (draft PR #124, #113, #67), CB09 lotus residuals (draft PR #226, #223), textures and
-  crisp engraving (draft PR #233, #141, #143), CB11 lattice dome rebuilt in the job (draft PR #237, #146), CB01
-  panther eyes and nose cut in the job (draft PR #242, #136), pavé dome melee sized to the read count (PR #259,
-  #247), bypass / toi-et-moi jaw heads (draft PR #258, #245), hollowed cuff render bands (draft PR #262, #261),
-  split and resized shanks at gauge (draft PR #265, #139, #138).
+  priority), seat detector (draft PR #124, #113, #67), textures and crisp engraving (draft PR #233, #141, #143),
+  CB11 lattice dome rebuilt in the job (PR #237, #146),
+  pavé finish on small melee (PR #267, #260), the mermaid delivered on the launch gate (PR #270, #135, #142),
+  bar rings rebuilt as clean CAD (PR #276, #241), CB13's lettering rebuilt from the photo (PR #284, #135), and the
+  full-CAD tracks (PR #287; drafts #299, #300, #302, #305, #306, #307, #308).
   Merged this hour:
+  - **Split and resized shanks at gauge on the gate designs** (#265, #139, #138): `shank.arm_gauge` and
+    `profile_symmetry` check each arm that reaches the bore; `detect_sectors` keeps a head over an open gallery rigid,
+    so H2's raised pavé cluster is no longer thinned as band. `engine/test_shank.py` covers split, double and
+    crossover shanks at US 5 and 12: each arm's gauge, the split, one body and symmetry.
+  - **`surface_pave` no longer crashes on a skipped seed region** (#268, #135): the mermaid's escalation rung hit
+    `KeyError 'cover'`; the mermaid's Tripo-form judgment is now recorded, so `design_match` can pass.
+  - **Figure envelope on closed shanks, with a photo guard** (#297, #275): when the photo shows the finger hole, the
+    figure keeps the rise the photo shows (`job.photo_figure_rise`); on closed shanks the bore is solved together with
+    the head lift (`shank.rigid_lift`). CB05 tiger: **53 → 29.8 g** recommended (accepted 3.2–31.4).
+  - **A job whose reading failed is never delivered** (#304, #285): the verify gate fails `job` for a failed or
+    skipped understand/recommend step, any stub step or a "module not merged" skip (W2 demo had delivered raw Tripo
+    metal as "partial"). Honest n/a skips still deliver.
+  - **Hollowed cuff CB22 delivered: highlight priority, measured the judge's way** (#262, #261, #251):
+    `render.develop_png` steps the exposure down while the judged clip (on white, at 1024 px) is over 0.040, never
+    under the luma floor, so CB22's four views land in both bands. `lighten` squares the open-back mouth, so H5's
+    recommended version drops 70.27 → 41.29 g and CB22 weighs 52.93 g. `analysis/NON_RING_JOBS.md` run 5: CB22
+    delivered, the other 11 unchanged; gold render gate 9/9.
+  - **Cost guard** (#278, ledger #56): CI skips draft PRs and cancels superseded runs per PR; regression runs daily,
+    not on every merge; the launch gate runs one design job at a time.
+  - **Figurative heads on an invented bore are scaled to the designer envelope** (#274, #135,
+    `analysis/FIGURE_ENVELOPE.md`): when the photo hides the finger hole, Tripo invents it, and CB04's lions stood
+    1.46 × ID above the finger (designer files 0.25–0.72). `job.step_canonicalise` scales a `head.figurative` ring
+    uniformly, which keeps the photo match, and the head-rigid shank resize restores the exact bore. CB04 delivers on
+    attempt 1: weight **47.98 → 19.98 g** (accepted 3.4–22.4), every check green.
+  - **CB01 panther: the job cuts the photo's eyes and nose and paves where the photo shows pavé** (#242, #136):
+    `job.step_inlays` sets the 2 emerald marquise eyes and the onyx nose as bezels on the head's mirror plane.
+    `engine/pave_extent.py` maps the photo's sparkle onto the mesh, so the 140 stones cover the crown, cheeks, muzzle
+    and jaw, and the shank and terminal stay plain. Castability WARN, 12.37 g in 18k. `CB01+surface_pave` is recorded
+    at 3.10, still partial: eyelid rims and the soft head modelling are left (see #136).
+  - **Ledger #57 recorded** (#281): production-detail STL, with no decimation of deliverables and printer-resolution
+    accuracy. The engine work is #280.
+  - **Split, bypass and open rings keep their arm gauge above US 6.5** (#273, #271): `job.step_shank` fits the
+    section from the mesh's own bore (`shank.nominal_scale_id`), not from the order, so the band is thinned and the
+    shoulders are no longer compressed as band; `resize_shank` keeps the rigid head. New `engine/test_fit_section.py`:
+    a synthetic split shank at US 5/9/12 keeps the recommended gauge (main had kt 1.0 at US 9).
+  - **CI moved from Ubicloud to Namespace + a cost guard** (#272, ledger #56): Ubicloud suspended the account, so every
+    workflow now runs on `namespace-profile-jc-2/4/8/16`. The smallest runner that works is used; a full launch-gate run
+    at most once per 20 h; gate jobs time out at 150 min; render/export run only via request files; never 32 vCPU.
+    `self-checks` and `web` are green on jc-4, and the mechanical coordinator runs again.
+  - **Bypass / toi-et-moi rings with jaw heads rebuilt as clean CAD** (#258, #245): escalation region `bypass`
+    builds the ring from primitives at the exact ID (court wire at the karat floor, jaw heads with a girdle
+    groove, a light hole, the culet 0.45 over the bore), instead of Tripo's melted jaws and broken shank. N4's
+    rebuilt form is judged MATCH (4/4/4/4/3/3/4/4).
+  - **CB09 lotus residuals** (#226, #223): graded pavé per blade (`surface_pave(size_at=...)`, two staggered
+    stones 1.0–1.4 mm across the petal), the centre from the photo ratios and pavé on both leaves: 122 stones,
+    castability WARN (flow only), judged MATCH.
+  - **Pavé dome passes design_match** (#259, #247): melee sized to the read count (200 read → 0.8 mm, 202 stones),
+    a1's S-wave, leaning tile ends and karat pavé rules. Gate attempt on pavedome: design_match PARTIAL → **MATCH**
+    (95 seat pits; a1 itself 69), castability WARN, 18k 7.06 g (a1 at US 7: 7.01–7.06), ID and watertight pass.
   - **Factory casting reports → rule candidates** (#257, #133, Phase 6.3): `engine/field_report.py` re-checks a
     factory's report on the delivered file and proposes the floor that would have caught it; a candidate that
     would FAIL any of the 47 production-proven designer files is rejected, and no floor changes by itself.
@@ -280,9 +329,10 @@ live here. Nothing important exists only on someone's laptop.
     N1 MATCH 4.00 and N3 MATCH 3.75 with no escalation, castability WARN, ID error −0.001 mm.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
-    10.60 → 7.18 g PASS, castability FAIL → WARN; design_match left in #247, PR #259).
-  Backlog (unclaimed): pavé finish on small melee (#260), launch-gate designs without a cached Tripo mesh (#239),
-  plus the launch-gate block issues (#137, #140, #144–#161, #200–#205, #241, #264).
+    10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
+  Backlog (unclaimed): production-detail STL (#280, ledger #57, top priority), job speed on whole-ring rebuilds
+  (#282), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
+  launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
 - 🔄 **Phase 5 web app** (`web/`): the full customer flow runs end to end on a mock engine with Playwright
@@ -293,7 +343,7 @@ live here. Nothing important exists only on someone's laptop.
 | What | Where |
 |---|---|
 | Code: Phase 0 Tripo client, scorer, measuring tool, self-checks | `tools/` |
-| Workflows (always on Ubicloud runners) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
+| Workflows (on Namespace runners since #272; Ubicloud before) | `.github/workflows/phase0.yml`: stages `probe` / `generate` / `score`; `.github/workflows/bench.yml`: the complex benchmark, stages `fetch` / `probe` / `generate` / `evaluate` |
 | Complex benchmark: 20 photos at mermaid level or harder + manifest, Tripo GLBs, evaluation | release **`bench-complex-v1`** (internal evaluation only; do not redistribute the photos) |
 | Training data: designer STLs + photo/STL originals | release **`training-data-v1`** |
 | Blind holdout: 7 photos + sealed targets | release **`blind-holdout-v1`** (targets are downloaded only by the `score` stage, after all 7 are generated) |
@@ -323,6 +373,7 @@ Run a stage: Actions → `phase0` → *Run workflow* → choose the stage. Local
 | 2026-10-20 | **No human judges.** Same-design, render-quality and castability verdicts come from automated judges, calibrated on the training pairs where the answer is known |
 | 2026-10-20 | **AI during development runs on Claude sessions (founder's Max plan), not the API.** Their judgments and readings are recorded as data and replayed by the engine (`RecordedVisionProvider`). The Anthropic API (`AnthropicVisionProvider`) is switched on only at launch (Phase 5) |
 | 2026-10-20 | **Tripo input is preprocessed** (`engine/preprocess.py`: floor/background cut, crop, square, transparent) and sent with `enable_image_autofix`. The floor sheets disappeared; mean ring chamfer 0.60 → 0.39 mm; judge 4/4 rings MATCH (`analysis/PHASE0B_RESULTS.md`) |
+| 2026-10-21 | **CI runs on Namespace, not Ubicloud** (ledger #56, #272), with a cost guard: the smallest runner that works, a full launch gate at most once per 20 h, render/export only via request files |
 
 ## Ground rules for contributors
 
