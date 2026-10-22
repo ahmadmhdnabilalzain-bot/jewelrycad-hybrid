@@ -24,6 +24,7 @@ solid: the shapes are added and every seat is cut.
 | `halo_head` | melee around ANY outline (the centre's, offset); 1–2 rows; shared beads or shared claws; a halo plate | seats halo rules (bead overlap 0.2 × bead) |
 | `cluster_head` | packed stones of any cuts; a SHARED claw where two girdles come within 0.45, single claws on the outer edge, one gallery plate | — |
 | `pave_field` | hex-packed melee on a plate: each stone in a seat (cone + hole), beads at the lattice's triangle centres and on the border | pitch = stone + 0.05, bead 0.5 × stone (0.43–0.65) |
+| `pave_band` | pavé on a band (pavé shank, half or full eternity): melee hex-packed in (arc, y) on the outer surface, each seat on its RADIAL normal with a light hole through to the finger side, beads on stems | as `pave_field`; a full eternity spaces the stones evenly round the ring |
 | `cathedral` | two arched shoulders from the shank top to the basket foot | — |
 
 The exact outlines per cut are:
@@ -57,7 +58,7 @@ and the self-check caught it. Beads and shared claws stand on stems down into th
 - **All 9 cuts:** the gem and the seat are valid solids, and the gem's height is crown + girdle + pavilion of
   `export.CUTS`.
 - **Every claw head, the 6-claw, 2-rail and double variants, every bezel, the halos (round, pear, cushion 2-row),
-  the W2-style cluster (10 ovals, ≥ 8 shared claws) and the pavé field:**
+  the W2-style cluster (10 ovals, ≥ 8 shared claws), the pavé field, a 3-row pavé band and a full eternity:**
   - one watertight body;
   - every stone overlaps the metal by < 1 % of its volume (the real seat);
   - metal holds every stone from ≥ 3 of 8 sides within 0.15 mm of its girdle;
@@ -66,9 +67,11 @@ and the self-check caught it. Beads and shared claws stand on stems down into th
 
 ## Catalogue
 
-`analysis/cad_heads/catalogue.jpg`: 25 variants, each mounted on a plain US 7 band, 18k yellow, Blender (preview
-preset, one hero view). `catalogue_close.jpg`: the heads alone, filling the frame. Every variant is one watertight
-body; their face counts are in `report.json`.
+`analysis/cad_heads/catalogue.jpg`: 27 variants, each mounted on a plain US 7 band, 18k yellow, Blender (preview
+preset, one hero view). The last two are a 3-row pavé band of 56 stones and a 41-stone eternity, which are rings in
+themselves. `catalogue_close.jpg`: the heads alone, filling the frame. Every variant is one watertight body; their face
+counts are in `report.json` and `report_close.json`. The catalogue resumes after a container restart, because a
+variant that already has its render is skipped.
 
 ## Honest notes (what is not at the bar yet)
 
@@ -78,8 +81,8 @@ body; their face counts are in `report.json`.
   side-on.
 - **Cathedral:** the arches are a first form. They barely read on the hero view and need shaping into the basket
   (a designer's sweep with a fillet).
-- **Pavé:** the plate is flat. Bending it onto a band, or any surface, belongs with track C (shanks) or the
-  existing `surface_pave` for freeform fields; `meta['bend_radius']` is carried for that.
+- **Pavé:** `pave_field` is flat. `pave_band` covers bands; pavé on any other surface is the existing
+  `surface_pave` (freeform fields).
 - **Not yet built:** under-bezel galleries with windows (`seats.open_gallery` exists for Tripo heads), milgrain on
   bezels (track E), heart and trillion cuts, and three-stone or trilogy heads. A trilogy is three `claw_head`s
   placed with `place`, but no builder composes it yet.

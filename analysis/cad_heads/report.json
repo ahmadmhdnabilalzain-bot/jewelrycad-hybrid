@@ -5,7 +5,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 54.2
+  "seconds": 27.6
  },
  "claw_round_6": {
   "label": "round, 6 claws",
@@ -13,31 +13,31 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 26.1
+  "seconds": 25.4
  },
  "claw_oval_": {
   "label": "oval 8\u00d76, 4 claws",
-  "faces": 437218,
+  "faces": 437190,
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 27.3
+  "seconds": 26.3
  },
  "claw_oval_6": {
   "label": "oval, 6 claws",
-  "faces": 441498,
+  "faces": 441504,
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 26.5
+  "seconds": 27.2
  },
  "claw_pear_": {
   "label": "pear 9\u00d76, V + 4",
-  "faces": 506328,
+  "faces": 506548,
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 31.4
+  "seconds": 30.9
  },
  "claw_marquise_": {
   "label": "marquise 10\u00d75, 2 V + 4",
@@ -45,15 +45,15 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 25.6
+  "seconds": 25.9
  },
  "claw_cushion_d": {
   "label": "cushion 7\u00d76, double claws",
-  "faces": 473430,
+  "faces": 473946,
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 32.9
+  "seconds": 32.3
  },
  "claw_emerald_": {
   "label": "emerald 8\u00d76, tabs",
@@ -61,7 +61,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 24.3
+  "seconds": 24.1
  },
  "claw_princess_": {
   "label": "princess 5.5, V corners",
@@ -69,7 +69,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 25.5
+  "seconds": 24.8
  },
  "claw_radiant_": {
   "label": "radiant 7\u00d75.5",
@@ -77,15 +77,15 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 24.1
+  "seconds": 23.8
  },
  "claw_asscher_": {
   "label": "asscher 6, tabs",
-  "faces": 378472,
+  "faces": 378466,
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 24.1
+  "seconds": 23.9
  },
  "claw_round_2rails": {
   "label": "round, basket 2 rails",
@@ -93,15 +93,15 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 26.5
+  "seconds": 26.2
  },
  "cathedral_oval": {
   "label": "oval, cathedral",
-  "faces": 422118,
+  "faces": 422112,
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 26.0
+  "seconds": 25.6
  },
  "bezel_round": {
   "label": "bezel round",
@@ -109,7 +109,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 20.6
+  "seconds": 25.2
  },
  "bezel_oval": {
   "label": "bezel oval",
@@ -117,7 +117,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 23.3
+  "seconds": 22.9
  },
  "bezel_emerald": {
   "label": "bezel emerald",
@@ -125,7 +125,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 21.5
+  "seconds": 21.4
  },
  "bezel_pear": {
   "label": "bezel pear",
@@ -133,7 +133,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 1,
-  "seconds": 22.7
+  "seconds": 23.3
  },
  "halo_round_1b": {
   "label": "halo round, 1 row, beads",
@@ -141,31 +141,31 @@
   "watertight": true,
   "bodies": 1,
   "stones": 21,
-  "seconds": 33.2
+  "seconds": 32.7
  },
  "halo_oval_1b": {
   "label": "halo oval, 1 row, beads",
-  "faces": 717810,
+  "faces": 717730,
   "watertight": true,
   "bodies": 1,
   "stones": 23,
-  "seconds": 38.4
+  "seconds": 39.2
  },
  "halo_pear_1c": {
   "label": "halo pear, 1 row, claws",
-  "faces": 685276,
+  "faces": 685162,
   "watertight": true,
   "bodies": 1,
   "stones": 24,
-  "seconds": 37.7
+  "seconds": 37.4
  },
  "halo_cushion_2b": {
   "label": "halo cushion, 2 rows, beads",
-  "faces": 1093932,
+  "faces": 1093490,
   "watertight": true,
   "bodies": 1,
   "stones": 53,
-  "seconds": 76.8
+  "seconds": 76.2
  },
  "halo_emerald_1b": {
   "label": "halo emerald, 1 row, beads",
@@ -173,7 +173,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 27,
-  "seconds": 35.1
+  "seconds": 39.8
  },
  "cluster_w2": {
   "label": "cluster: 10 ovals, shared claws",
@@ -181,7 +181,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 10,
-  "seconds": 34.0
+  "seconds": 34.3
  },
  "cluster_flower": {
   "label": "cluster: 7 rounds (flower)",
@@ -189,7 +189,7 @@
   "watertight": true,
   "bodies": 1,
   "stones": 7,
-  "seconds": 26.8
+  "seconds": 28.3
  },
  "pave_flat": {
   "label": "pav\u00e9 field 1.2 mm, beads",
@@ -197,6 +197,22 @@
   "watertight": true,
   "bodies": 1,
   "stones": 20,
-  "seconds": 22.4
+  "seconds": 23.2
+ },
+ "pave_band": {
+  "label": "pav\u00e9 band: 3 rows of 1.2 over 140\u00b0",
+  "faces": 581904,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 56,
+  "seconds": 37.6
+ },
+ "eternity": {
+  "label": "eternity: 41 \u00d7 1.5, beads",
+  "faces": 504286,
+  "watertight": true,
+  "bodies": 1,
+  "stones": 41,
+  "seconds": 31.5
  }
 }
