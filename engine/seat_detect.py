@@ -630,12 +630,25 @@ def bore_facing(mesh: trimesh.Trimesh, F: Field) -> np.ndarray | None:
     return np.einsum("ij,ij->i", F.N, rad) < -0.3
 
 
-def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pts=(), view=None):
+SPARKLE_BLIND = 0.005   # photo pavé share under which the sparkle detector saw no pavé at all
+PAVE_SEAT_MIN_READ = 6  # judge.PAVE_SEAT_MIN_READ: fewer seat-set stones read is a row, not a pavé the photo hides
+
+
+def read_pave_count(spec) -> int:
+    """Stones the reader saw in cut seats (judge.PAVE_SEAT_SETTINGS: pavé, channel, flush)."""
+    return sum(int(g.get("count") or 0) for g in _groups(spec) if g.get("setting") in ("pave", "channel", "flush"))
+
+
+def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pts=(), view=None,
+               read_pave: int = 0):
     """Per-sample pavé label.
     - regions (the reader's stone locations in the photo) → read_label: the read polygons on the visible
       side, grown round the form through the hidden texture;
     - photo only → the texture, confirmed by the photo's sparkle: a patch the photo sees as polished metal
       is dropped, sparkle without texture is added (Tripo smoothed the stones away);
+    - photo only, but its sparkle reads no pavé anywhere (< SPARKLE_BLIND) while the reader saw read_pave ≥
+      judge.PAVE_SEAT_MIN_READ seat-set stones → the texture alone: the detector is blind on this photo, not
+      the piece bare (mermaid: 150 pavé read, sparkle 0.0, every field was dropped, #67);
     - neither → the texture alone.
     Ring bore faces never take pavé. Returns (label, info, view)."""
     tex = texture_samples(F)
@@ -649,7 +662,12 @@ def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pt
         info |= view["info"]
         pav, met = view["pave"], view["metal"]
         F.photo_pave, F.photo_metal = pav, met
-        if regions:
+        if not regions and pav.mean() < SPARKLE_BLIND and read_pave >= PAVE_SEAT_MIN_READ:
+            lab = tex
+            info["source"] = f"mesh texture (photo sparkle blind; {read_pave} seat-set stones read)"
+            info["sparkle_blind"] = True
+            del F.photo_pave, F.photo_metal   # nothing for keep_confirmed to confirm against
+        elif regions:
             lab = read_label(mesh, F, view, regions, tex, stone_pts)
             info["source"] = "reader regions + mesh texture"
             seen = view["seen"] & lab
@@ -703,7 +721,7 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
     for gi, pts in located.items():
         sz = 1.5 if gi >= len(gs) else {"centre": 3.0}.get(gs[gi]["role"], 0.9)
         stone_r += [(p, sz) for p, _ in pts]
-    lab, linfo, view = pave_label(mesh, F, photo, regions, stone_r, view0)
+    lab, linfo, view = pave_label(mesh, F, photo, regions, stone_r, view0, read_pave_count(spec))
     fl = pave_fields(mesh, F, sel=lab)
     if not regions:
         fl = keep_confirmed(fl, F)
