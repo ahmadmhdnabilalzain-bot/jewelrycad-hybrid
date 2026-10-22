@@ -1,5 +1,6 @@
 recorded
-only: mermaid H6
+# run 16 local: H6 DELIVERED at attempt 0 (MATCH 3.70, ID 17.315, 5.46 g, 1 watertight body, castability WARN,
+# 6 catalogue renders). Both designs verified locally (gate runners congested); the only: line is removed.
 # run 16 local re-check on aa844da (main 9852dea merged), final preset, 0 credits: mermaid DELIVERED at attempt 1 via
 # retry.plan_regions (design_match vetoed by the pavé-seat signal -> rebuild_region ['surface_pave']), no failing check:
 # MATCH 3.70, ID 17.320, 13.65 g, watertight 880.9 mm3 1 body, castability WARN, 7 catalogue renders.
