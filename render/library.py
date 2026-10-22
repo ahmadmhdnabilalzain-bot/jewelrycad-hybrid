@@ -204,8 +204,8 @@ STUDIOS = {
             ("rect", 58.0, 102.0, -30.0, 52.0, 7.5, 7.0),   # right panel, down to the table
             ("rect", 140.0, 220.0, 14.0, 34.0, 4.0, 5.0),    # rim strip behind the piece
             ("rect", 115.0, 245.0, -25.0, 12.0, 0.9, 14.0),  # the tent's back wall, softly lit
-            ("rect", -30.0, 30.0, -34.0, 38.0, 0.6, 14.0),   # front fill: the white card around the lens, to the table
-            ("rect", -180.0, 180.0, -90.0, -34.0, 0.5, 12.0),  # the white table under and around the piece
+            ("rect", -30.0, 30.0, -34.0, 38.0, 0.38, 14.0),   # front fill: the white card around the lens, to the table
+            ("rect", -180.0, 180.0, -90.0, -34.0, 0.38, 12.0),  # the white table under and around the piece
             ("disc", 0.0, 22.0, 6.0, 0.12, 4.0),             # the camera's dark lens
         ],
         "lamps": [

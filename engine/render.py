@@ -1177,8 +1177,8 @@ AGX_WHITE_KNEE = 0.62  # display-linear value from which the hottest highlights 
 AGX_WHITE_MAX = 0.85  # how far towards white the brightest pixel goes
 
 
-CATALOGUE_CHROMA = 2.8  # the look's initial saturation gain (display values), see agx_gold
-CATALOGUE_SAT_MAX = 0.80  # its saturation ceiling
+CATALOGUE_CHROMA = 2.4  # the look's initial saturation gain (display values), see agx_gold
+CATALOGUE_SAT_MAX = 0.70  # its saturation ceiling
 
 
 def agx_gold(rgb: np.ndarray, chroma: float = CATALOGUE_CHROMA) -> np.ndarray:
