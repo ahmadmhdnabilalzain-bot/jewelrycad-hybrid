@@ -4,7 +4,8 @@ When engine/retry.py's base ladder is spent, the job escalates. The escalation s
 (ESCALATION); the construction they need lives here, reusing the merged modules (nothing is re-implemented):
 
     regions   region-by-region procedural rebuild on the job's own mesh, one region per attempt:
-              surface_pave (engine/surface_pave.py), lattice (engine/lattice.py), findings (engine/findings.py).
+              surface_pave (engine/surface_pave.py), envelope (engine/envelope.py: an openwork dome the AI got
+              wrong, rebuilt from the reading's net), lattice (engine/lattice.py), findings (engine/findings.py).
               pave_dome (engine/pave_dome.py, #231) rebuilds the whole ring of a pavé tile dome the designer's
               way (hollow tiles on a liner), measured on the job's mesh; it owns the pavé, so surface_pave and
               lattice are not run on top of it.
@@ -33,7 +34,15 @@ ROOT = ENGINE.parent
 RECIPES = ROOT / 'knowledge' / 'expert' / 'cad_workflow' / 'recipes.yaml'
 BLOCKS = ROOT / 'knowledge' / 'coverage' / 'building_blocks.yaml'
 
-REGIONS = ('pave_dome', 'channel_band', 'bypass', 'bar_ring', 'surface_pave', 'lattice', 'shank', 'findings')
+REGIONS = ('pave_dome', 'channel_band', 'bypass', 'bar_ring', 'surface_pave', 'envelope', 'lattice', 'shank', 'findings')
+# envelope (#146, CB11): the cap's base plane and its height sweep as fractions of the bore radius, from the CB11
+# regeneration (analysis/LATTICE_CASTABLE.md: base y0 8.0 and heights 5-8 mm at bore radius 9.28; 6 mm won on IoU)
+ENVELOPE_Y0_FRAC = 8.0 / 9.28
+ENVELOPE_HEIGHT_FRACS = tuple(h / 9.28 for h in (5.0, 6.0, 7.0, 8.0))
+ENVELOPE_ID_TOL_MM = 0.05      # verify's ring_id tolerance
+ENVELOPE_GAUGE_PITCH = 0.04     # #115's gauge chain on the AI metal left around the dome (lattice_castable BENCH CB11)
+RAIL = {'width': 1.2, 'thick': 1.0}  # hidden rails over the finger: the solid-shank floor (castability 1.0 mm)
+RAIL_OVERLAP = 1.5              # mm the rail runs down into the arm it continues
 PAVE_SEED_RADIUS_MM = 4.0       # default pavé field radius when the spec gives no field_rel
 # a pavé field of this many stones with no field size covers the whole figure (Serpenti scales, a pavé panther, a
 # dome), not a patch at the head top: every outward tile is paved (cover_regions)
@@ -367,6 +376,148 @@ def rebuild_pave_dome(mesh, spec, rec, stone_type='diamond', karat=18, finger_id
     return LT.to_trimesh(man), [st], {'region': 'pave_dome', 'build': rep, 'pave': prep}
 
 
+def wants_envelope(spec) -> bool:
+    """An openwork dome head with its net read on the photo (DesignSpec.net): engine/envelope.py rebuilds it."""
+    if spec is None or getattr(spec, 'net', None) is None or not spec.openwork or spec.piece.category != 'ring':
+        return False
+    head = spec.head.style if getattr(spec, 'head', None) else ''
+    return 'dome' in spec.piece.type or 'openwork' in (head or '')
+
+
+def in_cap(P, env, grow=0.3):
+    """Points (n, 3) of envelope.py's ring frame inside the cap's half-ellipsoid grown by `grow` mm (and above its
+    base plane less `grow`)."""
+    P = np.asarray(P, float)
+    ell = ((P[:, 0] - env.x0) / (env.a + grow)) ** 2 + ((P[:, 1] - env.y0) / (env.h + grow)) ** 2 + \
+        ((P[:, 2] - env.z0) / (env.c + grow)) ** 2
+    return (ell <= 1.0) & (P[:, 1] >= env.y0 - grow)
+
+
+def arm_rails(ring, R, y_cut, n=300_000):
+    """The shank's arms carried over the finger: for each side of the band's mid-plane (a split shank has two arms) a
+    rail of RAIL section at the arm's own position along the finger (measured where the arms still run, between 0.3 R
+    and y_cut), inner face on the bore, over the opening only: from RAIL_OVERLAP below y_cut (fused into the arm) up
+    over the top. envelope.py's frame: z the bore axis, y toward the head. Returns (manifold or None, report)."""
+    import manifold3d as m3d
+    P = np.asarray(ring.sample(n))
+    r = np.hypot(P[:, 0], P[:, 1])
+    arm = (P[:, 1] > 0.3 * R) & (P[:, 1] < y_cut) & (r > R - 0.1) & (r < R + 3.0)
+    w, t = RAIL['width'], RAIL['thick']
+    y_lo = y_cut - RAIL_OVERLAP
+    out, rows = None, []
+    for side in (1, -1):
+        q = arm & (side * P[:, 2] > 0.2)
+        if q.sum() < 200:
+            continue
+        mid = float(np.median(P[q, 2]))
+        arc = m3d.Manifold.cylinder(w, R + t, R + t, 192) - m3d.Manifold.cylinder(w + 1, R, R, 192).translate([0, 0, -0.5])
+        arc = arc.translate([0, 0, mid - w / 2]) ^ \
+            m3d.Manifold.cube([2 * (R + t) + 2, R + t + 1 - y_lo, w + 2]).translate([-(R + t) - 1, y_lo, mid - w / 2 - 1])
+        out = arc if out is None else out + arc
+        rows.append({'z_mm': round(mid, 2), 'width_mm': w, 'thick_mm': t, 'volume_mm3': round(arc.volume(), 1)})
+    return out, rows
+
+
+def thickness_fails(man) -> bool:
+    import castability as CA
+    import seats
+    rep, _ = CA.analyse(np.asarray(seats.manifold_to_trimesh(man).triangles, np.float64), kind='ring', scale=1.0,
+                        solid=man)
+    return (rep.get('checks', {}).get('thickness') or {}).get('verdict') == 'fail'
+
+
+def job_frame(mesh, finger_id):
+    """envelope.py's ring frame (z bore axis, y toward the head) from the job's canonical one (finger axis Y, head
+    +Z, bore at the origin, scaled to finger_id): known exactly, so it is not re-fitted. envelope.bore_frame's fit
+    reads CB11's split shank 7.5° off and R 9.15 for the exact 8.66. Returns (4×4, frame info)."""
+    T = np.eye(4)
+    T[:3, :3] = [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]  # (x, y, z) → (−x, z, y): a rotation
+    R = finger_id / 2
+    pts = np.asarray(mesh.sample(200_000)) @ T[:3, :3].T
+    rr = np.hypot(pts[:, 0], pts[:, 1])
+    # the band's outer radius, read under the bore (opposite the head), where nothing but the band is
+    under = (pts[:, 1] < -0.5 * R) & (rr > R - 0.2) & (rr < R + 4.0)
+    outer = float(np.percentile(rr[under], 97)) if under.sum() > 50 else R + 1.2
+    return T, {'bore_radius_mm': round(R, 3), 'band_outer_mm': round(outer, 3), 'source': 'job frame'}
+
+
+def rebuild_envelope(mesh, spec, photo_mask=None, finger_id=None):
+    """An openwork dome the AI got wrong (CB11: a flat, tilted plate) → the reading's dome and net
+    (envelope.lattice_dome), fused in place of the AI head (envelope.replace_head), then #115's gauge chain.
+    The cap height is swept against the photo's outline (judge.silhouette_match) when the mask is known.
+    mesh: the job's canonical frame (finger axis Y, head +Z, bore at the origin, finger_id when known), returned in
+    the same frame. Returns (mesh, settings, report)."""
+    import envelope as EN
+    import judge as J
+    import lattice as L
+    import seats
+    if not wants_envelope(spec):
+        raise NoRegion('no openwork dome with a net reading in the design')
+    T, frame = job_frame(mesh, finger_id) if finger_id else EN.bore_frame(mesh)
+    ring = mesh.copy()
+    ring.apply_transform(T)
+    R = frame['bore_radius_mm']
+    net = spec.net
+    try:
+        env = EN.fit_footprint(ring, ENVELOPE_Y0_FRAC * R, centred=getattr(spec, 'symmetry', None) == 'mirror')
+    except ValueError as e:
+        raise NoRegion(f'no dome head to rebuild: {e}') from e
+    env.clip_r = frame['band_outer_mm'] + 0.05
+    # a split shank ends on the dome's rim (CB11): nothing the AI left on the finger's top is kept
+    shank = getattr(spec, 'shank', None)
+    band_under = not (shank and shank.style == 'shank.split')
+    builds = {}
+
+    def build(h):
+        if h not in builds:
+            e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
+            dome, rep = EN.lattice_dome(e, net.holes_along, net.holes_across, pattern=net.pattern,
+                                        skew_deg=net.skew_deg, profile=net.profile)
+            builds[h] = (*EN.replace_head(ring, dome, e, band_under=band_under), rep)
+        return builds[h]
+    heights = [round(f * R, 2) for f in ENVELOPE_HEIGHT_FRACS]
+    if photo_mask is not None:
+        h, rows = EN.choose_height(lambda v: J.silhouette_match(build(v)[0], photo_mask)['iou'], heights)
+    else:
+        h, rows = heights[1], []
+    out, fuse, dome = build(h)
+    id_check = None
+    if finger_id and not band_under:
+        # the dome is cut by the band's OUTER cylinder and the AI head's underside goes with the head, so the finger
+        # hole can open on top and the ring loses its ordered size (CB11: ID 18.2 for 17.32). The split shank's own
+        # arms then run on over the finger, under the dome, as rails at the exact bore (hidden construction)
+        import shank as S
+
+        def size_of(m):
+            back = m.copy()
+            back.apply_transform(np.linalg.inv(T))
+            return round(float(S.measure_id(back)), 3)
+        id_check = {'id_mm': size_of(out)}
+        if abs(id_check['id_mm'] - finger_id) > ENVELOPE_ID_TOL_MM:
+            rails, id_check['rails'] = arm_rails(ring, R, env.y0 - 0.2)
+            if rails is not None:
+                fused = seats.trimesh_to_manifold(out) + rails
+                out = seats.manifold_to_trimesh(max(fused.decompose(), key=lambda p: p.volume()))
+                id_check['id_mm_with_rails'] = size_of(out)
+    # #115's gauge chain on the AI metal only: the dome is built at the outline class, and re-voxelising its rolled
+    # bright-cut strips read them as under-class here and there (CB11: 6375 wires, 981 pad balls, lumpy bars)
+    e = EN.CapEnvelope(env.a, env.c, h, env.y0, env.x0, env.z0, env.clip_r)
+    man, gauges = L.enforce_gauges(seats.trimesh_to_manifold(out), pitch=ENVELOPE_GAUGE_PITCH, max_class='outline',
+                                   region=lambda P: ~in_cap(P, e))
+    man = max(man.decompose(), key=lambda p: p.volume())  # booleans on the AI mesh leave zero-volume shells
+    pad = {'skipped': 'castability thickness passes without it'}
+    if thickness_fails(man):  # the pad pass only when a sliver still fails (a bar meeting the rim at a shallow angle)
+        man, pad = L.pad_thin(man)
+        man = max(man.decompose(), key=lambda p: p.volume())
+    out = seats.manifold_to_trimesh(man)
+    out.apply_transform(np.linalg.inv(T))
+    return out, [], {'region': 'envelope', 'frame': frame, 'height_mm': h, 'id_check': id_check,
+                     'sweep': [{'height_mm': v, 'silhouette_iou': round(i, 4)} for v, i in rows],
+                     'dome': {k: dome.get(k) for k in ('envelope', 'holes', 'cell_mm', 'chart_turn_deg')},
+                     'fuse': fuse, 'gauges': {k: v for k, v in gauges.items() if not isinstance(v, (list, dict))},
+                     'pad_thin': {k: v for k, v in pad.items() if not isinstance(v, (list, dict))}}
+
+
 def rebuild_findings(mesh, spec, karat=18):
     """Bails, posts, hooks, jump rings and clasps from engine/findings.py. A ring has none."""
     if spec is None or spec.piece.category == 'ring' or not spec.findings:
@@ -380,13 +531,17 @@ def rebuild_findings(mesh, spec, karat=18):
     raise NoRegion(f'findings {made}: job.py places findings on rings only; non-ring jobs are #90')
 
 
-def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None, keep_out=(), prefer=None):
+def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finger_id=None, keep_out=(), prefer=None,
+                 photo_mask=None):
     """job.py step: rebuild each requested region in turn (shank is job.py's own shank_mode). A region that does
     not exist on the piece is skipped with its reason; if none could be rebuilt the step fails, so the attempt
     is honestly no better. Returns ((mesh, gems_settings), report)."""
     done, skipped, settings = [], {}, []
-    for r in regions:
+    for r in sorted(regions, key=lambda r: REGIONS.index(r) if r in REGIONS else len(REGIONS)):
         if r == 'shank':
+            continue
+        if r == 'lattice' and any(d.get('region') == 'envelope' for d in done):
+            skipped[r] = 'the envelope rebuilt the head with its net'
             continue
         if 'pave_dome' in regions and r in ('surface_pave', 'lattice') and done:
             skipped[r] = 'the pavé dome rebuild owns the pavé and the openwork'
@@ -417,6 +572,8 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
                 settings = []  # the whole ring is new: the Tripo bar went with it
             elif r == 'surface_pave':
                 mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out, prefer)
+            elif r == 'envelope':
+                mesh, st, rep = rebuild_envelope(mesh, spec, photo_mask, finger_id)
             elif r == 'lattice':
                 mesh, st, rep = rebuild_lattice(mesh, spec)
             elif r == 'findings':
@@ -486,6 +643,8 @@ def region_targets(spec) -> list[str]:
         out.append('bar_ring')
     if spec is None or any(g.setting == 'pave' for g in spec.stones):
         out.append('surface_pave')
+    if spec is None or wants_envelope(spec):
+        out.append('envelope')
     if spec is None or wants_lattice(spec):
         out.append('lattice')
     if spec is None or spec.piece.category == 'ring':
