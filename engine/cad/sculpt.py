@@ -691,6 +691,21 @@ def find_creases(poly: Poly, deg: float = CREASE_DEG, min_chain: int = MIN_CHAIN
     n = len(poly.V)
     g = sp.coo_matrix((np.ones(len(cand)), (E[cand, 0], E[cand, 1])), shape=(n, n))
     _, lab = connected_components(g, directed=False)
+    # no corners: a vertex with more than two creases is pinned by Catmull-Clark's corner rule at its cage position,
+    # which lies off the fitted surface, so it pokes out as a spike. An organic figure has curves, not corners: each
+    # vertex keeps its two most turned creases
+    order = cand[np.argsort(-ang[cand])]
+    cnt = np.zeros(n, int)
+    kept = []
+    for e in order:
+        a, b = E[e]
+        if cnt[a] < 2 and cnt[b] < 2:
+            kept.append(e)
+            cnt[a] += 1
+            cnt[b] += 1
+    cand = np.asarray(sorted(kept), int)
+    g = sp.coo_matrix((np.ones(len(cand)), (E[cand, 0], E[cand, 1])), shape=(n, n))
+    _, lab = connected_components(g, directed=False)
     comp = lab[E[cand, 0]]
     size = np.bincount(comp)
     keep = cand[size[comp] >= min_chain]
