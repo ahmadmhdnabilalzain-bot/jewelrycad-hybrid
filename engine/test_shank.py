@@ -240,6 +240,20 @@ pave = S.make_shank(d7, 'pave')
 assert abs(S.measure_id(pave) - d7) <= 0.05 and pave.is_watertight
 print('pave family ok', round(pave.volume, 1), 'mm3')
 
+# t_knots and inside_round (#241, fivestone's waist and inside edges): a waisted D band stays one closed solid on
+# the exact ID, its T follows the knots, and the inside rises at the edges only
+wd = S.make_shank(d7, 'classic', width_bottom=2.7, thickness_bottom=1.75, thickness_top=1.8, section='d',
+                  d_side=0.6, inside_dome=0.07, inside_round=0.25,
+                  t_knots=[(-30, 1.76), (0, 1.75), (30, 1.76), (60, 1.79), (90, 1.8), (135, 0.9), (180, 1.8)])
+assert wd.is_watertight and abs(S.measure_id(wd) - d7) <= 0.05, 'waisted D band: solid on the exact ID'
+d45 = np.array([np.sin(np.radians(135)), 0.0, -np.cos(np.radians(135))])
+loc, _, _ = wd.ray.intersects_location([d45 * 30], [-d45])
+assert abs(max(loc @ d45) - d7 / 2 - 0.9) <= 0.03, 'T at the 135 deg knot'
+loc, _, _ = wd.ray.intersects_location([[0.0, 1.3, 0.0]], [[0, 0, -1.0]])
+rise = (-loc[:, 2]).min() - d7 / 2
+assert 0.12 <= rise <= 0.35, f'inside edge rounded: {rise:.3f}'
+print('t_knots / inside_round ok')
+
 # 8. split, double and crossover shanks sized exactly at US 5/7/9/12 (#138, #139): the ID within 0.05, every arm at
 #    its gauge (shank.arm_gauge: W and T kept to 0.03), the split kept (two strands), one body, a symmetric profile (split, double)
 for fam in ('split', 'double', 'bypass'):
