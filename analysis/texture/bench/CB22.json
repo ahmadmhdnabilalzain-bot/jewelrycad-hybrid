@@ -1,0 +1,170 @@
+{
+ "name": "CB22",
+ "glb": "CB22.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 500000,
+  "frame": "pipeline.canonicalise",
+  "scale": 0.9613,
+  "extents_mm": [
+   21.07,
+   3.59,
+   21.3
+  ],
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.205,
+    "p1_after": 0.188,
+    "checks_before": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "warn",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.cuff",
+   "subtypes": []
+  },
+  "techniques": [
+   "texture.scale",
+   "relief.figurative"
+  ],
+  "motifs": [
+   "motif.serpent"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "satin"
+   ]
+  },
+  "notes": "Open cuff ending in two facing snake heads; scale chasing on the necks, smooth satin body; lozenge stone plaques on the heads, rose-cut diamonds in white collars."
+ },
+ "plan": [
+  {
+   "kind": "hand_scale",
+   "region": "head"
+  },
+  {
+   "kind": "satin",
+   "region": "head"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 500000,
+  "volume_mm3": 150.09,
+  "grams_18k": 2.33,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.188,
+  "ring_id_mm": 17.3081
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "hand_scale",
+    "build": "finish",
+    "region": "outer",
+    "faces": 196676
+   },
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "outer",
+    "faces": 196676
+   }
+  ],
+  "notes": [
+   "scales: chased by hand on the cast body (pitch 2\u20133 mm)",
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges"
+  ],
+  "finishes": [
+   "hand_scale",
+   "satin"
+  ]
+ },
+ "texture_seconds": 0.2,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB22_hero.jpg",
+  "CB22_hero_zoom.jpg",
+  "CB22_three_quarter_left.jpg",
+  "CB22_three_quarter_left_zoom.jpg",
+  "CB22_front.jpg",
+  "CB22_front_zoom.jpg",
+  "CB22_low_hero.jpg",
+  "CB22_low_hero_zoom.jpg"
+ ],
+ "seconds": 323.0
+}

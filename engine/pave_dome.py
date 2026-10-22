@@ -324,12 +324,11 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
     on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
     each upright side wall to a rim above the liner (a1 is paved all over). Every through-hole opens into the
     tile's cavity. Returns the seat frames (on the metal surface) and the bead frames."""
-    import karat as K
     S = _seats()
     d, R, skin = p.stone_d, p.R, rep["skin"]
     lean, scale = p.lean, R + p.height  # build's shear: x (mm at the crown radius) += lean · z
     rim = 0.25
-    need = K.pave_rules(_k(rep.get("karat", "18k")), d)["beads_per_stone"] or 3  # 4 in 22k
+    need = _beads_needed(rep.get("karat", "18k"), d)  # 4 in 22k
     bd_d = bead_d_for(d, rep.get("karat", "18k"))
     stones, beads = [], []
 
@@ -343,8 +342,18 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
         st, bd, downs, _ = S._hex_layout(d, size_u + 2 * reach, size_v, d / 2)
         if need > 3:  # the down triangles too: 6 beads round an inner stone, ≥ 4 at the field's edge
             bd = list(bd) + list(downs)
-        # never in a slit or past an edge
-        st = [q for q in st if abs(q[0] - shift(q[1])) <= size_u / 2 - d / 2 + 1e-6 and abs(q[1]) <= size_v / 2 + 1e-6]
+
+        def inside(q, o):  # never in a slit or past an edge
+            u, v = q[0] + o[0], q[1] + o[1]
+            return abs(u - shift(v)) <= size_u / 2 - d / 2 + 1e-6 and abs(v) <= size_v / 2 - d / 2 + 1e-6
+        # the lattice's phase on the leaned field (#260): centred on the unleaned patch, a field shifted ~1.1 along
+        # the ring kept 2 stones a row where 3 fit. Slide the whole lattice (pitch unchanged) to the phase that
+        # seats the most stones; ties keep the smallest move.
+        pitch = S.pave_pitch(d)
+        phases = [(a * pitch, b * pitch * math.sqrt(3) / 2) for a in np.arange(8) / 8 for b in (0.0, 0.25, 0.5, 0.75)]
+        o = max(phases, key=lambda o: (sum(inside(q, o) for q in st), -math.hypot(*o)))
+        st = [np.asarray(q) + o for q in st if inside(q, o)]
+        bd = [np.asarray(q) + o for q in bd]
 
         def clip(q):
             """A bead past the patch edge (in a slit, or off the tile) is pulled back onto the edge, where the rim
@@ -352,9 +361,15 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
             v = float(np.clip(q[1], -size_v / 2, size_v / 2))
             return np.array([np.clip(q[0], shift(v) - size_u / 2, shift(v) + size_u / 2), v])
         bd = np.unique(np.round([clip(q) for q in bd], 4), axis=0) if len(bd) else np.zeros((0, 2))
+        kept = []  # two beads pulled onto the same edge point (0.014 apart) fuse into one: near-coincident pins
+        for q in bd:  # leave slivers that break the float32 STL
+            if all(np.hypot(*(q - k)) >= bd_d / 2 for k in kept):
+                kept.append(q)
+        bd = np.array(kept) if kept else np.zeros((0, 2))
         if len(st):
             bd = _top_up(np.array(st), bd, need, d, bd_d, clip)
-            per = np.array(S._beads_per_stone(st, list(bd), d, bd_d)) if len(bd) else np.zeros(len(st), int)
+            # 0.02 inside the girdle: on the curved crown a bead held at the 2-D limit can miss in 3-D
+            per = np.array(S._beads_per_stone(st, list(bd), d - 0.04, bd_d)) if len(bd) else np.zeros(len(st), int)
             st = [q for q, n in zip(st, per) if n >= need]  # a stone the beads cannot hold is not set
         if not st:
             return
@@ -378,7 +393,11 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
         def crown_shift(v, h=h, w=w, rise=rise):
             z = _crown(h, w, rise, v)[0]
             return lean * z / scale * (R + z)  # build's shear, as arc length at height z
-        lay(span * (R + h) - 2 * rim, w - 2 * skin - 2 * rim, crown, crown_shift)
+        # the crown field runs out over the side walls to the bead rim, as a1's rows run to the tile's sides (#260):
+        # inside the walls only (w − 2·skin) left ~0.9 of bare crown each side of a 3-row cluster. An edge stone's
+        # centre may sit over the wall as long as half its through-hole still opens into the cavity.
+        reach = min(w / 2 - rim, w / 2 - skin + d / 2 + S.RULES["hole_ratio"] * d / 4)
+        lay(span * (R + h) - 2 * rim, 2 * reach, crown, crown_shift)
         if sides:
             z_lo, z_hi = rep["liner"] + rim, h - rise - rim
             for side in (-1.0, 1.0):
@@ -447,13 +466,17 @@ def size_for_count(p: DomeParams, rep: dict, want: int, hi: float | None = None,
     """The melee Ø that lays the stone count read from the photo on these tiles, as the designer sizes a pavé dome
     (pavedome.json: "count stones: tile length = n_rows × 0.9"): of the calibrated melee steps from the karat's
     floor (`melee_floor`: a1's own 0.8, 1.0 in 22k) up to `hi` (the recommendation, else p.stone_d), the one whose
-    layout count is nearest `want`; a tie keeps the larger stone. The tiles do not depend on the stone, so no
-    rebuild is needed."""
+    layout count as the photo sees it (the crown and one side wall) is nearest `want`; a tie keeps the larger stone.
+    The tiles do not depend on the stone, so no rebuild is needed."""
     S = _seats()
     lo = melee_floor(rep.get("karat", "18k"))
     hi = max(float(hi if hi is not None else p.stone_d), lo)
     sizes = [s for s in S.MELEE_MM if lo - 1e-9 <= s <= hi + 1e-9]
-    count = {s: len(pave_layout(replace(p, stone_d=s), rep, sides)[0]) for s in sizes}
+    def seen(s):  # a photo shows the crown and one side wall of each tile, never both walls (#260)
+        q = replace(p, stone_d=s)
+        crown = len(pave_layout(q, rep, sides=False)[0])
+        return crown + (len(pave_layout(q, rep, sides=True)[0]) - crown) / 2 if sides else crown
+    count = {s: seen(s) for s in sizes}
     return min(sizes, key=lambda s: (abs(count[s] - want), -s))
 
 
@@ -461,7 +484,8 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
          bead_d: float | None = None):
     """Cut a seat (cone + through-hole into the tile cavity) per stone and add the domed bead pins
     (seats.py cutters and beads, the melee tessellation; the bead Ø at the karat's floor, `bead_d_for`). The
-    girdle top sits at the crown surface. Returns (metal, stones [(d, seat-plane frame)], report)."""
+    girdle top sits at the crown surface, and each bead stands `seats.pave_bead_height` over the seat plane (a1:
+    0.31 over the crown on 0.8 melee). Returns (metal, stones [(d, seat-plane frame)], report)."""
     S = _seats()
     d = p.stone_d
     karat = rep.get("karat", "18k")
@@ -471,24 +495,52 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     seat_drop = S.girdle_top(d)  # seat plane under the crown surface: the girdle top is flush
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
-    bead = S._cached("bead", bd, S.RULES["bead_height"], tess=S.bead_tess(bd))
+    bead_h = S.pave_bead_height(d)  # a1's low beads (#260), not the flat-pavé 0.75 pin
+    bead = S._cached("bead", bd, bead_h, tess=S.bead_tess(bd))
     seat_frames, bead_frames = pave_layout(p, rep, sides)
-    seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
-    cuts = [S.place(cutter, f) for f in seats]
-    pins = [S.place(bead, S.offset_frame(f, dz=-seat_drop)) for f in bead_frames]
-    out = metal
-    if cuts:
-        out = out - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
-    if pins:
-        out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
-    # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
-    out = out.simplify(L.RULES["simplify_mm"])
+    for _ in range(4):
+        seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
+        cuts = [S.place(cutter, f) for f in seats]
+        pins = [S.place(bead, S.offset_frame(f, dz=-seat_drop)) for f in bead_frames]
+        out = metal
+        if cuts:
+            out = out - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+        if pins:
+            out = out + m3d.Manifold.batch_boolean(pins, m3d.OpType.Add)
+        # collapse the booleans' µm slivers: an STL's float32 vertices would pinch them into non-manifold edges
+        out = out.simplify(L.RULES["simplify_mm"])
+        # a pin that just touches a seat or a wall leaves two distinct vertices < 1e-7 apart, which the float32 STL
+        # fuses into a non-manifold edge (#260): drop the pins there, and any stone they leave short, and redo
+        pinch = _float32_pinches(out)
+        if not len(pinch) or not bead_frames:
+            break
+        bc = np.array([f[:3, 3] for f in bead_frames])
+        near = np.linalg.norm(bc[:, None] - pinch[None], axis=2).min(1) < bd / 2 + seat_drop + 0.1
+        bead_frames = [f for f, k in zip(bead_frames, near) if not k]
+        need = _beads_needed(karat, d)
+        held = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
+                if bead_frames else [0] * len(seat_frames))
+        seat_frames = [f for f, n in zip(seat_frames, held) if n >= need]
     per = (S._beads_per_stone([f[:3, 3] for f in seat_frames], [f[:3, 3] for f in bead_frames], d, bd)
            if seat_frames and bead_frames else [])
     prep = {"stones": len(seats), "stone_d": d, "beads": len(pins), "bead_d": round(bd, 3),
+            "bead_height": round(bead_h, 3),
             "beads_per_stone_min": min(per) if per else 0, "stone_type": stone_type,
             "volume_mm3": round(out.volume(), 2), "bodies": L.n_solids(out), "sealed_voids": L.n_voids(out)}
     return out, [(d, f) for f in seats], prep
+
+
+def _beads_needed(karat, d: float) -> int:
+    """Beads per stone for the karat (karat.pave_rules: 4 in 22k, else 3)."""
+    import karat as K
+    return K.pave_rules(_k(karat), d)["beads_per_stone"] or 3
+
+
+def _float32_pinches(m: m3d.Manifold) -> np.ndarray:
+    """Points where two distinct vertices of `m` fall on one float32 vertex (an STL would fuse them)."""
+    V = np.asarray(m.to_mesh().vert_properties)[:, :3]
+    _, inv, cnt = np.unique(V.astype(np.float32), axis=0, return_inverse=True, return_counts=True)
+    return V[np.isin(inv.reshape(-1), np.where(cnt > 1)[0])]
 
 
 def _seats():

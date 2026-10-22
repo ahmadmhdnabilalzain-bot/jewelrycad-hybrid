@@ -1,0 +1,82 @@
+# Ornaments library catalogue (FULL-CAD track E, #292; analysis/ORNAMENTS.md): every builder in engine/cad/ornaments.py
+# built as an exact solid, tessellated and rendered in karat gold (engine/render.py), one sheet. No Tripo, no network
+# beyond the checkout. The publish job commits analysis/ornaments/ to the branch that ran it.
+# A push that changes this file (or analysis/ornaments/rerun.txt) runs it on that branch.
+name: ornaments
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/ornaments-292]
+    paths: [.github/workflows/ornaments.yml, analysis/ornaments/rerun.txt]
+
+permissions:
+  contents: write   # the publish job commits analysis/ornaments/ to the branch
+  actions: read
+
+concurrency:
+  group: ornaments-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  catalogue:
+    runs-on: namespace-profile-jc-8
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync
+      - name: Blender (bpy wheel)
+        run: bash render/setup.sh
+      - name: Build, tessellate and render every ornament
+        run: |
+          uv run python tools/ornaments_catalogue.py out
+          mkdir -p upload
+          cp out/catalogue.json upload/
+          cp out/catalogue.jpg upload/ || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: catalogue
+          path: upload/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: renders
+          path: out/renders/
+          retention-days: 14
+          if-no-files-found: warn
+
+  publish:
+    needs: catalogue
+    if: ${{ always() && !cancelled() }}
+    runs-on: namespace-profile-jc-2
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Commit analysis/ornaments/ to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -D art -n catalogue || true
+          mkdir -p analysis/ornaments
+          cp art/catalogue.json analysis/ornaments/ 2>/dev/null || true
+          cp art/catalogue.jpg analysis/ornaments/ 2>/dev/null || true
+          echo "$RUN" > analysis/ornaments/RUN
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/ornaments
+          git diff --cached --quiet && exit 0
+          git commit -m "ornaments: catalogue (run $RUN)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
