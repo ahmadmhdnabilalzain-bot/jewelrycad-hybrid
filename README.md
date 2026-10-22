@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-22, 01:30 UTC)
+## Status (2026-10-22, 03:30 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -260,10 +260,22 @@ live here. Nothing important exists only on someone's laptop.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), textures and crisp engraving (draft PR #233, #141, #143),
-  CB11 lattice dome rebuilt in the job (PR #237, #146), the mermaid delivered on the launch gate (PR #270, #135, #142),
-  bar rings rebuilt as clean CAD (PR #276, #241), CB13's lettering rebuilt from the photo (PR #284, #135), and the
-  full-CAD tracks (PR #287; #307, drafts #299, #300, #302, #305, #308, #309).
+  the mermaid delivered on the launch gate (PR #270, #135, #142), bar rings rebuilt as clean CAD (PR #276, #241),
+  CB13's lettering rebuilt from the photo (PR #284, #135), halo stones seated round the cut centre (PR #303, #144),
+  and the full-CAD tracks: B heads (PR #309, ready; draft #308), D sculpt (draft #299), F + H fitting and design
+  intent (PR #300), R renders (draft #302), production detail (draft #305, #280).
   Merged this hour:
+  - **Full-CAD construction recorded** (#287, ledger #59–#61): Tripo is a reference only; every piece is built in
+    CAD from exact curves and surfaces. `analysis/FULL_CAD.md` holds the contract and tracks A–H + R (#288–#296), and
+    the Tripo settings A/B (up to 400 credits) is #298.
+  - **FULL-CAD track E: the ornaments library as exact CAD** (#307, #292, `analysis/ORNAMENTS.md`):
+    `engine/cad/ornaments.py` builds wire, rope, twisted, wheat, milgrain, granulation, C/S scrolls, filigree panels,
+    leaves/petals/flowers, lattice panels and V-groove engraving as OCC solids at the designers' gauges. **25/25**
+    catalogue variants are one valid solid with a watertight tessellation (`analysis/ornaments/catalogue.jpg`).
+  - **CB11 lattice dome rebuilt in the customer job** (#237, #146, `analysis/LATTICE_CASTABLE.md`): escalation region
+    `envelope` rebuilds an openwork dome the AI got wrong from the reading's net (`DesignSpec.net`), swept against
+    the photo mask, with hidden rails over the finger. CB11 delivered: **MATCH 3.20**, ring ID 17.294 (target
+    17.320), castability WARN, one watertight body, 18k 5.67 g.
   - **FULL-CAD track C: the shank and band library as exact CAD** (#306, #290): `engine/cad/shanks.py` builds plain,
     open, split, bypass, crossover, spiral, multirow and cuff shanks (flat, D, knife, euro and comfort profiles, taper,
     shoulders, pavé shanks with real seats) as OCC solids. Every style is one valid watertight body with the ID within
