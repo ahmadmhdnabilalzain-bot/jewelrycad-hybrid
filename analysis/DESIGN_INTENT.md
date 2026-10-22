@@ -39,6 +39,8 @@ The founder's estimate holds up in the numbers. Per piece, the sketch gives a us
 
 Sheets: `analysis/design_intent/sheets/<key>.jpg`. Each shows the photo, the sketch (top / front / side), and the intent drawn from its own numbers in the same views.
 
+(H1–H6 below are the blind round-1 intents as committed; their round-2 versions are in `analysis/design_intent_r2/`.)
+
 ### W1: ring.fashion.motif (18k yellow, ID 17.32)
 
 No sketch (no cached GLB at 0 credits): the intent is the reading's and the designer's alone.
@@ -88,7 +90,7 @@ Intent: band 2.00 W × 1.70 T, 1 wire(s); head top 7.88 above the finger, envelo
 | element | the photo shows (reading) | Tripo gave (fit) | the intent decided | why / source |
 |---|---|---|---|---|
 | shank | shank.pave, profile.d_shape, thin | no sketch | 1 wire(s), bottom 2.00 x 1.70, head end 3.60 x 2.21, curve 'reverse_taper' | rings.json median of ['pavedome', 'rg168', 'ring008', 'ring021'] outside their heads; grammar.yaml curves.reverse_taper (pairs/adcad323, pairs/r46, pairs/rg168, pairs/rg180, GROUP_classic §1.4) under the head |
-| centre_setting | cushion centre, prong, 4 prongs | no sketch | 10.00 x 8.00 cushion girdle 6.09 above the finger, top 7.89 | culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6; height class 'medium' lifts 0.5 |
+| centre_setting | cushion centre, prong, 4 prongs | no sketch | 10.00 x 8.00 cushion girdle 6.09 above the finger, top 7.89 | the designers' head height (0.43 x ID); floor: culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 7.39 |
 | halo | 26 x round pave halo | no sketch | 26 x 1.30 on a cushion outline 9.50 x 11.50, pitch 1.39 | grammar.yaml heads.head.halo; recommend halo OD |
 | stones[2] accent | 24 x round pave row (single bead row on each shoulder (12 per side)) | melee rows are below the sketch's resolution | 24 x 1.20 at pitch 1.25 on 1 wire(s), 30-108 deg from the head, both sides | CONV §3 pave pitch = stone + 0.05; grammar.yaml shanks.shank.pave |
 
