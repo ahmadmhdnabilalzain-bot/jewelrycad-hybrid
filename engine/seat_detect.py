@@ -56,6 +56,8 @@ RULES = {
     "melee_range": (0.8, 2.0),
     "dome_sigma": 1.6,      # set stones: bumps at this scale
     "dome_h_min": 0.25,     # a dome stands at least this proud of the coarse surface
+    "field_group_min": 10,  # a row/line/scatter this short is single stones, not a field: panther's 6 bead-set 1.8s
+                            # read 1.1 off the texture, scrollband's 4 claw-set 2.0s 0.8 (analysis/SEAT_WIDTH.md)
     "crown_angle": 40.0,    # crown: faces within this of the dome normal (a brilliant's crown is 34°, the girdle 90°)
     "crown_reach": 7.0,     # … within this of the apex
     "crown_disc": 1.35,     # … a disc: p95 radius ≤ this × the area-equivalent radius (a disc: 0.97)
@@ -625,7 +627,8 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
     indices} located from the reader's photo points; otherwise single stones take the detected domes by role."""
     gs = _groups(spec)
     pave_i = [i for i, g in enumerate(gs) if g["arrangement"] in ("pave_field", "halo", "line", "row", "scatter")
-              and g["shape"] == "round" and g["role"] in ("melee", "halo", "accent", "side")]
+              and g["shape"] == "round" and g["role"] in ("melee", "halo", "accent", "side")
+              and (g["arrangement"] in ("pave_field", "halo") or int(g.get("count") or 0) >= RULES["field_group_min"])]
     out = []
     free_fields = list(range(len(fields)))
     for j, i in enumerate(pave_i):
