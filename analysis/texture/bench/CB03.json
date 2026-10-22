@@ -1,0 +1,143 @@
+{
+ "name": "CB03",
+ "glb": "CB03.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499980,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.3068,
+  "extents_mm": [
+   22.79,
+   19.09,
+   28.7
+  ],
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.661,
+    "p1_after": 0.69,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": 0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.figurative",
+   "subtypes": [
+    "ring.cocktail.dome"
+   ]
+  },
+  "techniques": [
+   "pave.bead_set",
+   "relief.figurative"
+  ],
+  "motifs": [
+   "custom:hedgehog"
+  ],
+  "metal": {
+   "colour": "white",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "notes": "Bomb\u00e9 hedgehog body made of ~60 faceted four-sided pyramids in staggered rows; pav\u00e9 face and front paws wrap the shank."
+ },
+ "plan": [],
+ "before": {
+  "solid": true,
+  "faces": 1999920,
+  "volume_mm3": 986.69,
+  "grams_18k": 15.29,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.69,
+  "ring_id_mm": 17.3305
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [],
+  "note": "no texture or band engraving in the design"
+ },
+ "texture_seconds": 0.0,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB03_hero.jpg",
+  "CB03_hero_zoom.jpg",
+  "CB03_three_quarter_left.jpg",
+  "CB03_three_quarter_left_zoom.jpg",
+  "CB03_front.jpg",
+  "CB03_front_zoom.jpg",
+  "CB03_low_hero.jpg",
+  "CB03_low_hero_zoom.jpg"
+ ],
+ "seconds": 1152.6
+}

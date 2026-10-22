@@ -1,0 +1,194 @@
+# Design grammar (track H, issue #295): how a senior designer completes a piece the photo shows only in part.
+#
+# The founder (ledger #60): the Tripo sketch carries "30 to 40% of the shape", "the rest is just random lines"; a
+# designer "can reimagine the piece, even if the image is not perfect ... how the curve looks around the finger, how
+# sharp the surface and smooth it is". engine/cad/intent.py reads this file to turn a DesignSpec (+ the fit of the
+# sketch) into a complete design intent. Every number cites the designer evidence it comes from:
+#   pairs/<id>  = analysis/pairs/<id>.json|md (29 photo -> designer STL decodings)
+#   CONV §n     = analysis/CONVENTIONS.md (50 designer files)
+#   rings.json  = knowledge/design_grammar/rings.json (tools/design_grammar_learn.py: the same measurement as
+#                 engine/cad/fit.py, run on the designer rings: profile around the finger, head, arms, crispness)
+#   recommend   = engine/recommend.py (scalar dimensions with their own rules and sources)
+# Angles: θ about the finger axis, 0 = the head (top), 180 = the bottom; mm unless stated.
+schema_version: 1
+
+# ---------------------------------------------------------------------------------------------------------------
+# Trust: what each source may decide. The photo (through the reading) decides WHAT; the sketch decides only the
+# coarse layout the photo also shows; the designer files decide every proportion and everything hidden.
+# ---------------------------------------------------------------------------------------------------------------
+trust:
+  reading:   [piece type, stone groups (count, shape, role, setting), shank style, head style, symmetry, openwork, motifs, techniques, metal]
+  sketch:    [stone layout in the head (relative positions, after the consensus scale), arms topology (how many wires, where they fork), head footprint aspect, motif placement around the finger]
+  designer:  [band section and its curve around the finger, head height, gauges, prong / bead / pitch, transitions, hidden construction, edge sharpness]
+  rule: "a sketch value is used only when it agrees with the reading and falls inside the designer range; otherwise the designer value wins and the report says so"
+  sketch_scale_note: "the sketch's absolute size is unreliable (W2: stones x1.85 the photo's proportion to the finger, because Tripo squashed the bore); sketch layouts are used in head-local coordinates divided by fit.stone_scale"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Curves around the finger: the band's W(θ) / W_bottom and T(θ) / T_bottom. `learned` = take the median curve of
+# the designer rings of the same archetype in rings.json; the fallback is the shape the pairs document.
+# ---------------------------------------------------------------------------------------------------------------
+curves:
+  uniform:          # Ring021 3.39 x 2.09 constant; Five-Stone 2.80 x 1.70 (T 1.80 at 90 deg)
+    w: [[0, 1.0], [180, 1.0]]
+    t: [[0, 1.06], [90, 1.06], [180, 1.0]]
+    source: [pairs/ring021, pairs/fivestone]
+  reverse_taper:    # widening and thickening toward the head (ADCAD 1.7x, R46 1.45x, rg168 t 1.01->1.47, rg180)
+    w: [[0, 1.6], [45, 1.45], [90, 1.15], [135, 1.0], [180, 1.0]]
+    t: [[0, 1.4], [45, 1.3], [90, 1.1], [135, 1.0], [180, 1.0]]
+    source: [pairs/adcad323, pairs/r46, pairs/rg168, pairs/rg180, GROUP_classic §1.4]
+  fashion_taper:    # stock half-shank 1.43 -> 0.84-0.94 under the head, t constant 1.00
+    w: [[0, 0.62], [40, 0.66], [90, 0.85], [140, 1.0], [180, 1.0]]
+    t: [[0, 1.0], [180, 1.0]]
+    source: [pairs/rg173, pairs/rg190, pairs/rg193, pairs/rg230, GROUP_rosegold §1]
+  waisted_bar:      # Five-Stone: T 1.70 bottom -> 1.80 at 90 deg, waist 0.89 at +-45 beside the bar (designer floor 1.0)
+    w: [[0, 1.0], [180, 1.0]]
+    t: [[0, 1.0], [45, 0.59], [90, 1.06], [180, 1.0]]
+    source: [pairs/fivestone]
+  signet:           # Stark 2.3x, Rg112 6x lofted to the table; pinch 1.45 at 30 deg (rg112)
+    w: [[0, 3.0], [30, 2.2], [60, 1.4], [120, 1.0], [180, 1.0]]
+    t: [[0, 1.0], [30, 0.85], [90, 1.0], [180, 1.0]]
+    source: [pairs/stark, pairs/rg112]
+  by_archetype:     # recommend.archetype -> curve (learned when rings.json has exemplars)
+    wire: fashion_taper
+    fashion_thin: fashion_taper
+    row_band: uniform
+    solitaire_flat_band: reverse_taper
+    split_pear_cocktail: reverse_taper
+    figurative: reverse_taper
+    signet_womens: signet
+    mens_signet: signet
+    wide_ornament_band: uniform
+    openwork: uniform
+
+# ---------------------------------------------------------------------------------------------------------------
+# Shank templates: the wires, where they fork, the hidden sizing segment.
+# ---------------------------------------------------------------------------------------------------------------
+shanks:
+  shank.plain:
+    arms: 1
+    hidden: ["flat bore (CONV §2: 7/7 classic, 9/9 rose-gold files)"]
+    source: [CONV §2]
+  shank.pave:
+    arms: 1
+    rows: 1
+    stones_from_deg: 25          # the row starts beside the head ...
+    stones_to_deg: [80, 115]     # ... and stops at 80-115 deg (a half-eternity look; H6 reading: 10 per side)
+    hidden: ["a through-hole 0.44 x stone under every melee (pairs/rg154 pave row)", "2 shared beads per gap at +-0.28 of the band axis (GROUP_rosegold §2)"]
+    source: [pairs/rg154, GROUP_rosegold §2, CONV §3]
+  shank.split:
+    arms: 2
+    fork_deg: [40, 75]           # the single band divides this far from the head (ring008 +-30 eye; r46 split shank; W2 sketch)
+    arm_gap_over_w: [0.6, 1.4]   # open window between the wires at the head, x bottom W
+    arm_w_over_bottom_w: 0.55    # each wire about half the band
+    hidden: ["the fork is a smooth Y, never a T: both wires' inner edges meet in a radius >= 0.5 (CONV §4 gauges)", "solid single band below the fork for sizing (CONV §2 resize rule)"]
+    source: [pairs/ring008, pairs/r46, CONV §2]
+  shank.bypass:
+    arms: 2
+    overlap_deg: [40, 90]        # the two ends pass each other over the head
+    axial_offset_over_w: 1.1     # the ends sit side by side along the finger
+    hidden: ["each end finishes in the head element, never a cut stub (pairs/rg168 sweep + 180 deg copy)"]
+    source: [pairs/rg168, pairs/rg173, GROUP_rosegold §2]
+  shank.wrap:                    # coil / spiral: several turns around the finger, open ends (W1)
+    arms_from_reading: true
+    pitch_over_w: [1.4, 2.2]     # axial pitch of the turns over the wire width
+    hidden: ["vertical tie bars at the back join the turns so the coil cannot spring (W1 photo; CONV §2 openwork rails)"]
+    source: [CONV §2, analysis/OPEN_SHANKS.md]
+  shank.wire_bundle:
+    arms_from_reading: true
+    hidden: ["solid sizing segment 3.3-4.0 wide x 1.25-1.6 thick, 7-9 mm of arc at the bottom (CONV §2, 3/4 openwork rings)"]
+    source: [CONV §2]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Head templates: the elements of the head, how the stones lie, what is under them.
+# ---------------------------------------------------------------------------------------------------------------
+heads:
+  head.prong_4:
+    elements: [basket, prongs, gallery_rail]
+    prongs: {count: 4, square_shapes: corner_v, tip_above_girdle: [0.6, 1.0]}
+    gallery: {rail_wire: 1.1, above_finger: 0.55}
+    culet_above_finger: 0.8
+    hidden: ["open basket: light reaches the pavilion", "gallery rail 1.1 wire 0.55 above the finger (pairs/ring021)", "culet >= 0.8 above the finger"]
+    source: [pairs/ring021, CONV §2, recommend.head_params]
+  head.prong_6: {same_as: head.prong_4, prongs: {count: 6}}
+  head.bezel:
+    elements: [collet]
+    collet: {wall_base: 0.45, wall_lip: 0.25, lip_over_girdle: 0.25, splay_deg: 10}
+    hidden: ["collet open at the bottom (light), bottom flush with or above the bore (pairs/r46)"]
+    source: [CONV §3 tube/collet, pairs/r46]
+  head.halo:
+    elements: [centre_setting, halo_frame, under_gallery]
+    halo: {gap_to_centre: 0.1, frame_t: 0.95, od: "centre + 2 x halo stone + 0.2", follows_centre_outline: true}
+    under_gallery: {frames: 2, frame_t: [0.8, 1.3]}
+    hidden: ["two frames under the centre (CONV §3 halo/gallery 0.8-1.3)", "one bead per gap on the halo (GROUP_rosegold §2)", "halo holes on r = (centre + halo)/2 + 0.05"]
+    source: [pairs/rg168, CONV §3, GROUP_rosegold §2]
+  head.cluster:
+    elements: [cluster_plate, shared_claws, under_gallery]
+    layouts:                        # packing by count; pitch = stone + 0.05-0.07 (rose-gold hex cluster)
+      7: hex_1_6
+      8: two_rows
+      9: navette_1_2_3_2_1
+      10: navette_1_2_4_2_1
+      12: navette_1_2_3_3_2_1
+    claws: {shared: true, per_stone: [2, 4], d_over_stone: 0.38, outer_ring_r_over_stone: 1.56}
+    hidden: ["basket of rails under the cluster, open between them (light + weight)", "cups OD = stone, bores 0.41-0.5 x stone, cone to 0.74 x stone over 0.19 (GROUP_rosegold §2 cluster of 7)"]
+    source: [pairs/rg173, pairs/rg193, GROUP_rosegold §2]
+  head.bar:
+    elements: [bar, rails, beads]
+    bar: {length: "n x (stone + 0.4) + 1.2", channel: "stone + 0.1", rails: 0.55}
+    hidden: ["blind seats over 1.2 of metal for melee <= 1.5 (pairs/fivestone)"]
+    source: [pairs/fivestone]
+  head.none_openwork:
+    elements: [motif_frame]
+    frame: {outline_wire: [0.6, 0.65], infill_wire: [0.25, 0.30]}
+    hidden: ["gauge hierarchy infill 0.25-0.30 -> outline 0.6-0.65 -> frame 1.2-1.7 (CONV §4)"]
+    source: [CONV §4]
+  head.figurative:
+    elements: [figure]
+    hidden: ["open-back scoop with a 1.0-1.2 wall (CONV §1)"]
+    source: [CONV §1, analysis/FIGURE_ENVELOPE.md]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Joints: how parts meet. A designer never butts two solids together; every joint has a shape.
+# ---------------------------------------------------------------------------------------------------------------
+joints:
+  shoulder_blend:     # the band flows into the head: the section lofts from the shank's to the head's footprint
+    use: [head.prong_4, head.prong_6, head.bezel, head.halo]
+    span_deg: [20, 35]
+    fillet: 0.3
+    source: [pairs/ring021 "shoulders leave the bore at +-30 deg", pairs/adcad323]
+  cathedral:          # arches rising from the shoulders to the basket
+    use_when: "head height_class high"
+    source: [shank.detect_head (cathedral shoulders bend with the size)]
+  cup_sink:           # fashion: settings sunk 0.06-0.21 into the shank top
+    use: [head.cluster small, fashion_thin]
+    sink: [0.06, 0.21]
+    source: [CONV §2, GROUP_rosegold §4]
+  post:               # tube post Ø2.0 / bore 1.2 flush with the finger hole
+    use: [fashion single stone]
+    source: [CONV §2, GROUP_rosegold §1]
+  fork:               # split shank: a Y with a radius, the wires keep the band's top line
+    use: [shank.split]
+    inner_radius: 0.5
+    source: [pairs/ring008, pairs/r46]
+  bar_waist:          # bar rings: a concave waist beside the bar ends (designer 0.89; floor 1.0)
+    use: [head.bar]
+    t_min: 1.0
+    source: [pairs/fivestone]
+  weld:               # ornaments (rope, flowers) sit on their carrier, sunk 0.1 for a clean union
+    sink: 0.1
+    source: [CONV §7 (union overlapping shells)]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Surfaces: which edges are crisp and which flow. Edge radius in mm; learned crispness (sharp-edge mm per mm²,
+# rings.json) per archetype is the target the quality gate (track G) can compare against.
+# ---------------------------------------------------------------------------------------------------------------
+surfaces:
+  shank:        {edges: soft, edge_radius: {thin: 0.10, classic: 0.15, wide: 0.25, pave: 0.10, openwork: 0.15}, flow: continuous, source: [CONV §2, recommend.shank_params]}
+  pave_band:    {edges: crisp, note: "bright-cut walls beside the bead rows; flat top", source: [pairs/rg154, pairs/fivestone]}
+  prongs:       {edges: soft, tips: rounded, note: "claw tips round or slightly pointed, never sharp", source: [CONV §3]}
+  collet:       {edges: crisp, note: "a knife-crisp lip; polished flat wall", source: [CONV §3]}
+  halo_frame:   {edges: crisp, note: "straight walls, bead tops polished", source: [pairs/rg168]}
+  cluster:      {edges: crisp_claws_soft_basket, source: [GROUP_rosegold §2]}
+  rope:         {edges: textured, note: "twisted 2-3 strand wire, pitch ~2.5 x wire", source: [knowledge/expert/design_vocabulary/techniques.yaml twisted_wire.rope]}
+  motif:        {edges: soft, note: "petals and leaves domed, outlines crisp", source: [pairs/rg154, pairs/rg193]}
+  signet_table: {edges: crisp, note: "flat table, crisp border; polished", source: [pairs/rg112, pairs/stark]}

@@ -1,0 +1,839 @@
+{
+ "piece": "ring.solitaire.accented",
+ "id_mm": 17.32,
+ "karat": 18,
+ "metal": "white",
+ "symmetry": "mirror",
+ "elements": [
+  {
+   "name": "shank",
+   "role": "shank",
+   "template": "shank.pave",
+   "component": "shanks",
+   "params": {
+    "id_mm": 17.32,
+    "profile_family": "pave",
+    "width_bottom": 2.0,
+    "thickness_bottom": 1.7,
+    "width_top": 3.6,
+    "thickness_top": 2.21,
+    "edge_round": 0.1,
+    "style": "shank.pave",
+    "profile": "profile.d_shape"
+   },
+   "path": {
+    "theta": [
+     0,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60,
+     65,
+     70,
+     75,
+     80,
+     85,
+     90,
+     95,
+     100,
+     105,
+     110,
+     115,
+     120,
+     125,
+     130,
+     135,
+     140,
+     145,
+     150,
+     155,
+     160,
+     165,
+     170,
+     175,
+     180
+    ],
+    "w": [
+     3.6,
+     10.0,
+     10.0,
+     10.0,
+     10.0,
+     10.0,
+     5.213,
+     3.783,
+     2.352,
+     2.177,
+     2.001,
+     2.001,
+     2.0,
+     2.0,
+     1.999,
+     1.999,
+     1.999,
+     1.999,
+     2.0,
+     2.001,
+     2.002,
+     2.002,
+     2.001,
+     2.001,
+     2.001,
+     2.001,
+     2.002,
+     2.001,
+     2.002,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "t": [
+     2.21,
+     1.944,
+     1.951,
+     1.923,
+     1.895,
+     1.835,
+     1.66,
+     1.673,
+     1.686,
+     1.695,
+     1.704,
+     1.703,
+     1.702,
+     1.701,
+     1.699,
+     1.698,
+     1.697,
+     1.697,
+     1.697,
+     1.697,
+     1.696,
+     1.696,
+     1.695,
+     1.695,
+     1.696,
+     1.696,
+     1.697,
+     1.698,
+     1.703,
+     1.701,
+     1.699,
+     1.699,
+     1.7,
+     1.7,
+     1.701,
+     1.7,
+     1.699
+    ],
+    "y": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "r_in": [
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66,
+     8.66
+    ],
+    "mirror": true
+   },
+   "surface": {
+    "edges": "soft",
+    "edge_radius": 0.1,
+    "flow": "continuous",
+    "source": [
+     "CONV §2",
+     "recommend.shank_params"
+    ],
+    "family": "pave"
+   },
+   "hidden": [
+    "a through-hole 0.44 x stone under every melee (pairs/rg154 pave row)",
+    "2 shared beads per gap at +-0.28 of the band axis (GROUP_rosegold §2)"
+   ],
+   "decisions": {
+    "bottom_section": {
+     "decided": "2.00 W x 1.70 T",
+     "by": "designer",
+     "why": "thin pave shank: the narrowest band that carries the melee row (>= 2.0); pave shank: designers set melee in a band 0.95-1.2 thick (not the plain solitaire 1.7-2.1)",
+     "source": "knowledge/expert/design_vocabulary/taxonomy.yaml shank.pave; B_rosegold_rings C12",
+     "photo": "thin profile.d_shape",
+     "sketch": "2.94 W x 2.13 T",
+     "designer": null
+    },
+    "curve": {
+     "decided": "reverse_taper",
+     "by": "designer",
+     "why": "W and T around the finger follow the designer rings of the 'solitaire_flat_band' archetype",
+     "source": "rings.json median of ['pavedome', 'ring008', 'ring021'] outside their heads; grammar.yaml curves.reverse_taper (pairs/adcad323, pairs/r46, pairs/rg168, pairs/rg180, GROUP_classic §1.4) under the head",
+     "photo": null,
+     "sketch": null,
+     "designer": null
+    },
+    "edge_round": {
+     "decided": 0.1,
+     "by": "designer",
+     "why": "edge rounds 0.1 (fashion) - 0.25 (wide)",
+     "source": "analysis/CONVENTIONS.md §2; engine/shank.py FAMILIES",
+     "photo": null,
+     "sketch": null,
+     "designer": null
+    },
+    "bottom_t": {
+     "decided": 1.7,
+     "by": "designer",
+     "why": "a 7.0 mm centre on a 1.2 mm pave band would flex: bottom T raised to 1.7 (classic/solitaire 1.7-2.1)",
+     "source": "analysis/CONVENTIONS.md §2",
+     "photo": null,
+     "sketch": null,
+     "designer": [
+      1.7,
+      2.1
+     ]
+    },
+    "arms": {
+     "decided": 1,
+     "by": "designer",
+     "why": "shank.pave: 1 wire(s) by the template",
+     "source": "grammar.yaml shanks.shank.pave",
+     "photo": "shank.pave",
+     "sketch": 1,
+     "designer": null
+    }
+   }
+  },
+  {
+   "name": "centre_setting",
+   "role": "head",
+   "template": "head.prong_4",
+   "component": "heads",
+   "params": {
+    "stone": [
+     7.0,
+     7.0
+    ],
+    "shape": "princess",
+    "prongs": 4,
+    "prong_style": "corner_v",
+    "prong_d": 1.07,
+    "tip_above_girdle": 0.8,
+    "gallery_rail": {
+     "wire": 1.1,
+     "above_finger": 0.55
+    },
+    "girdle_above_finger": 7.045
+   },
+   "path": null,
+   "surface": {
+    "edges": "soft",
+    "tips": "rounded",
+    "note": "claw tips round or slightly pointed, never sharp",
+    "source": [
+     "CONV §3"
+    ]
+   },
+   "hidden": [
+    "open basket: light reaches the pavilion",
+    "gallery rail 1.1 wire 0.55 above the finger (pairs/ring021)",
+    "culet >= 0.8 above the finger"
+   ],
+   "decisions": {
+    "height": {
+     "decided": 8.345,
+     "by": "rule",
+     "why": "culet 0.8 above the shank top + pavilion 0.52 W + crown + prong tips 0.6; height class 'high' lifts 1.5",
+     "source": "knowledge/expert/gems_settings/cut_proportions.csv; recommend culet_to_finger; grammar.yaml heads",
+     "photo": "high",
+     "sketch": 14.57,
+     "designer": 6.94
+    }
+   }
+  }
+ ],
+ "joints": [
+  {
+   "a": "shank",
+   "b": "centre_setting",
+   "kind": "cathedral",
+   "theta_deg": 20.2,
+   "params": {
+    "span_deg": 27.5,
+    "fillet": 0.3
+   },
+   "source": "grammar.yaml joints.cathedral"
+  }
+ ],
+ "stones": [
+  {
+   "shape": "princess",
+   "size_mm": [
+    7.0
+   ],
+   "position": [
+    0.0,
+    0.0,
+    15.705
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "setting": "prong",
+   "part": "centre_setting",
+   "group": 0,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    4.1336,
+    0.0,
+    9.4691
+   ],
+   "direction": [
+    0.4001,
+    0.0,
+    0.9165
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    5.1522,
+    0.0,
+    8.7352
+   ],
+   "direction": [
+    0.508,
+    0.0,
+    0.8613
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    6.2036,
+    0.0,
+    8.046
+   ],
+   "direction": [
+    0.6106,
+    0.0,
+    0.7919
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    7.1545,
+    0.0,
+    7.2341
+   ],
+   "direction": [
+    0.7032,
+    0.0,
+    0.711
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    7.9955,
+    0.0,
+    6.307
+   ],
+   "direction": [
+    0.7851,
+    0.0,
+    0.6193
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    8.708,
+    0.0,
+    5.2773
+   ],
+   "direction": [
+    0.8552,
+    0.0,
+    0.5183
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    9.2884,
+    0.0,
+    4.1679
+   ],
+   "direction": [
+    0.9124,
+    0.0,
+    0.4094
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    9.7276,
+    0.0,
+    2.9958
+   ],
+   "direction": [
+    0.9557,
+    0.0,
+    0.2943
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    10.0203,
+    0.0,
+    1.7789
+   ],
+   "direction": [
+    0.9846,
+    0.0,
+    0.1748
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    10.1629,
+    0.0,
+    0.5356
+   ],
+   "direction": [
+    0.9986,
+    0.0,
+    0.0526
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -4.1336,
+    0.0,
+    9.4691
+   ],
+   "direction": [
+    -0.4001,
+    0.0,
+    0.9165
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -5.1522,
+    0.0,
+    8.7352
+   ],
+   "direction": [
+    -0.508,
+    0.0,
+    0.8613
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -6.2036,
+    0.0,
+    8.046
+   ],
+   "direction": [
+    -0.6106,
+    0.0,
+    0.7919
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -7.1545,
+    0.0,
+    7.2341
+   ],
+   "direction": [
+    -0.7032,
+    0.0,
+    0.711
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -7.9955,
+    0.0,
+    6.307
+   ],
+   "direction": [
+    -0.7851,
+    0.0,
+    0.6193
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -8.708,
+    0.0,
+    5.2773
+   ],
+   "direction": [
+    -0.8552,
+    0.0,
+    0.5183
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -9.2884,
+    0.0,
+    4.1679
+   ],
+   "direction": [
+    -0.9124,
+    0.0,
+    0.4094
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -9.7276,
+    0.0,
+    2.9958
+   ],
+   "direction": [
+    -0.9557,
+    0.0,
+    0.2943
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -10.0203,
+    0.0,
+    1.7789
+   ],
+   "direction": [
+    -0.9846,
+    0.0,
+    0.1748
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    1.2
+   ],
+   "position": [
+    -10.1629,
+    0.0,
+    0.5356
+   ],
+   "direction": [
+    -0.9986,
+    0.0,
+    0.0526
+   ],
+   "setting": "pave",
+   "part": "shank",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  }
+ ],
+ "expect": {
+  "id_mm": 17.32,
+  "bottom_w": 2.0,
+  "bottom_t": 1.7,
+  "head_top": 8.345,
+  "head_x": 8.0,
+  "head_y": 8.0,
+  "arms": 1,
+  "stones": 21,
+  "main_stone_mm": 7.0
+ },
+ "report": [
+  {
+   "element": "shank",
+   "photo": "shank.pave, profile.d_shape, thin",
+   "sketch": "bottom 2.94 W x 2.13 T; 1 wire(s); fork None deg",
+   "intent": "1 wire(s), bottom 2.00 x 1.70, head end 3.60 x 2.21, curve 'reverse_taper'",
+   "why": "rings.json median of ['pavedome', 'ring008', 'ring021'] outside their heads; grammar.yaml curves.reverse_taper (pairs/adcad323, pairs/r46, pairs/rg168, pairs/rg180, GROUP_classic §1.4) under the head"
+  },
+  {
+   "element": "centre_setting",
+   "photo": "princess centre, prong, 4 prongs",
+   "sketch": "head top 10.78 above the finger (÷ scale 0.74 = 14.57)",
+   "intent": "7.00 x 7.00 princess girdle 7.04 above the finger, top 8.35",
+   "why": "culet 0.8 above the shank top + pavilion 0.52 W + crown + prong tips 0.6; height class 'high' lifts 1.5"
+  },
+  {
+   "element": "stones[1] accent",
+   "photo": "20 x round pave row (french pave on the shank, 10 per side)",
+   "sketch": "melee rows are below the sketch's resolution",
+   "intent": "20 x 1.20 at pitch 1.25 on 1 wire(s), 24-87 deg from the head, both sides",
+   "why": "CONV §3 pave pitch = stone + 0.05; grammar.yaml shanks.shank.pave"
+  }
+ ],
+ "notes": [
+  "sketch stone scale x0.74: sketch layouts used in head-local coordinates ÷ that scale",
+  "fit: stone scale vs the reading: x0.74 (the sketch's stones over the photo's proportion to the finger)",
+  "fit: group 0 (centre princess x1): 1 candidates, 1 placed (0 mirrored)",
+  "fit: group 1 (accent round x20): 2 candidates, 3 placed (1 mirrored)"
+ ],
+ "inputs": {
+  "key": "H6",
+  "glb": "H6_canon.ply",
+  "photo": "Inked{1501644D-B268-44D0-9566-F180D0EFC501}.png_LI.jpg",
+  "us": 7.0,
+  "sketch_used": true,
+  "seconds": 92.4
+ }
+}
