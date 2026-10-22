@@ -167,8 +167,16 @@ def main(argv):
     metal_only = '--metal-only' in argv
     closeup = '--closeup' in argv
     cells, report = [], {}
+    tag = ('_metal' if metal_only else '') + ('_close' if closeup else '')
+    rep_path = out / f'report{tag}.json'
+    done = json.loads(rep_path.read_text()) if rep_path.exists() else {}
     for name, label, build in variants():
         if only and name not in only:
+            continue
+        png = out / (name + tag) / 'hero.png'
+        if png.exists() and name in done and 'error' not in done[name]:  # resume after a restart
+            cells.append((label, png))
+            report[name] = done[name]
             continue
         t = time.time()
         try:
@@ -183,7 +191,7 @@ def main(argv):
             report[name] = {'label': label, 'error': f'{type(e).__name__}: {e}'}
             cells.append((label + ' (error)', None))
         print(name, report[name], flush=True)
-    tag = ('_metal' if metal_only else '') + ('_close' if closeup else '')
+        rep_path.write_text(json.dumps({**done, **report}, indent=1))
     sheet(cells, out / f'catalogue{tag}.jpg')
     (out / f'report{tag}.json').write_text(json.dumps(report, indent=1))
 
