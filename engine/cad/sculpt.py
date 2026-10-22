@@ -89,6 +89,8 @@ CREASE_RATIO = 2.5        # ... and turn this many times more than the other edg
 FLANK_R = 0.5             # reference flanks are read within this radius of a cage edge
 FLANK_DEG = 50.0          # ... and must meet at more than this
 FLANK_TIGHT = 8.0         # ... each flat: half of its normals within this many degrees of its mean
+RELAX_KEEP_DEG = 25.0     # cage vertices on an edge turning more than this are not relaxed
+ANCHOR_W = 20.0           # weight holding a crease vertex on the reference's feature line (× a vertex's data share)
 FLANK_CAGE_DEG = 20.0     # cage edges turning less than this are never creases
 MIN_CHAIN = 5             # short crease runs are lumps, not feature curves
 MIN_FEATURE_MM = 0.25     # CONVENTIONS §4: the finest feature designers ship and casting holds
@@ -584,11 +586,12 @@ def _sample(mesh: trimesh.Trimesh, spacing: float, seed: int = 0, cap: int = 3_0
 
 
 def fit_cage(poly: Poly, ref_pts, ref_n, levels: int = 2, iters: int = FIT_ITERS, fair: float = FAIR,
-             max_dist: float = 0.6, ref_tree=None, log=None, fair_w=None) -> Poly:
+             max_dist: float = 0.6, ref_tree=None, log=None, fair_w=None, anchors=None) -> Poly:
     """Least-squares fit of the cage's Catmull-Clark surface (at `levels`) to the reference samples. Each iteration:
     forward correspondences (every surface vertex → the nearest reference sample with a compatible normal, target its
     tangent-plane projection) and backward ones (reference samples → the nearest surface vertex), then the cage that
-    minimises |S X - T|² + fair · m/n · |L X|² (L: the crease-aware fairness), solved per axis by one sparse LU.
+    minimises |S X - T|² + fair · m/n · |L X - (L X)_t|² (L: the crease-aware fairness, (L X)_t its tangential part
+    at the current cage: only curvature is penalised), solved per axis by one sparse LU.
     Projected targets let the surface slide along the reference, so the point-to-point system acts point-to-plane."""
     tree = ref_tree or cKDTree(ref_pts)
     X = poly.V.copy()
@@ -616,7 +619,18 @@ def fit_cage(poly: Poly, ref_pts, ref_n, levels: int = 2, iters: int = FIT_ITERS
         A = S[rows]
         w = fair * len(rows) / n
         M = (A.T @ A + w * (L.T @ L)).tocsc()
-        R = A.T @ Tall
+        # fairness acts on the shape, not the parametrisation: only the normal part of L X (the curvature) is
+        # penalised; its tangential part (an irregular cage's vertex not at its neighbours' centroid, even on a plane)
+        # is kept as it is. Penalising all of it drags cage vertices sideways, across edges (3.8 mm spikes)
+        cn, _ = poly_normals(X, poly.F)
+        LX = np.asarray(L @ X)
+        Lt = LX - (LX * cn).sum(1, keepdims=True) * cn
+        R = A.T @ Tall + w * (L.T @ Lt)
+        if anchors is not None:  # (cage vertex ids, targets): feature-line vertices held on their line
+            ai, at = anchors
+            wa = ANCHOR_W * len(rows) / n
+            M = M + sp.csc_matrix((np.full(len(ai), wa), (ai, ai)), shape=(n, n))
+            R = R + sp.csr_matrix((np.ones(len(ai)), (ai, np.arange(len(ai)))), shape=(n, len(ai))) @ (wa * at)
         lu = sp.linalg.splu(M + 1e-9 * sp.identity(n, format="csc"))
         X = np.column_stack([lu.solve(np.asarray(R[:, k]).ravel()) for k in range(3)])
         if log is not None:
@@ -634,34 +648,64 @@ def dihedral_edges(poly: Poly):
     return E, np.degrees(np.arccos(np.clip(cos, -1, 1)))
 
 
+def _two_flanks(pts, nn, tight_cos):
+    """2-means of the normals of a reference patch → (a, b, lab) when it is two flat flanks, else None. Seeded on the
+    main axis of the normals' spread; each flank flat when half of its normals lie within `tight` of its mean (the
+    rounded band between two flanks is the outlier, not the rule)."""
+    mu = nn.mean(0)
+    _, _, vt = np.linalg.svd(nn - mu, full_matrices=False)
+    lab = (nn - mu) @ vt[0] > 0
+    for _ in range(4):
+        if lab.all() or (~lab).all():
+            return None
+        a, b = nn[lab].mean(0), nn[~lab].mean(0)
+        a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+        lab = (nn @ a) > (nn @ b)
+    if lab.all() or (~lab).all() or min(lab.mean(), 1 - lab.mean()) < 0.2:
+        return None
+    if np.median(nn[lab] @ a) <= tight_cos or np.median(nn[~lab] @ b) <= tight_cos:
+        return None
+    return a, b, lab
+
+
 def ref_flanks(mid, ref_pts, ref_n, tree, radius: float = FLANK_R, min_deg: float = FLANK_DEG,
                tight: float = FLANK_TIGHT) -> np.ndarray:
-    """Per point: does the reference around it consist of two flat flanks meeting at an edge? 2-means of the
-    reference normals within `radius`; an edge when the two mean normals differ by more than min_deg and each flank
-    is flat (median deviation below `tight` degrees). Tripo rounds a designer's crisp edge over 0.2–0.4 mm, so a cage edge
-    next to it turns gently; its flanks still say it is an edge."""
+    """Per point: does the reference around it consist of two flat flanks meeting at an edge (2-means of the normals
+    within `radius`, the mean normals more than min_deg apart, each flank flat within `tight` degrees)? Tripo rounds
+    a designer's crisp edge over 0.2–0.4 mm, so a cage edge next to it turns gently; its flanks still say it is an
+    edge."""
     out = np.zeros(len(mid), bool)
-    cos_min = math.cos(math.radians(min_deg))
-    cos_flat = math.cos(math.radians(tight))
+    cos_min, tc = math.cos(math.radians(min_deg)), math.cos(math.radians(tight))
     for i, ids in enumerate(tree.query_ball_point(mid, radius, workers=-1)):
+        if len(ids) >= 12:
+            f = _two_flanks(ref_pts[ids], ref_n[ids], tc)
+            out[i] = f is not None and (f[0] @ f[1]) < cos_min
+    return out
+
+
+def feature_targets(V, ref_pts, ref_n, tree, radius: float = FLANK_R, min_deg: float = FLANK_DEG,
+                    tight: float = FLANK_TIGHT) -> np.ndarray:
+    """Per crease vertex: the nearest point of the reference's feature line, i.e. the intersection of its two flank
+    planes (each plane through the median of its flank's samples). NaN where the reference is not two flanks (a
+    corner, a fading edge). The crease is a B-spline of its cage vertices, so cage vertices on the line make the
+    delivered edge exactly straight where the designer's is straight, and exactly where the flanks meet."""
+    out = np.full_like(np.asarray(V, float), np.nan)
+    cos_min, tc = math.cos(math.radians(min_deg)), math.cos(math.radians(tight))
+    for i, ids in enumerate(tree.query_ball_point(V, radius, workers=-1)):
         if len(ids) < 12:
             continue
-        nn = ref_n[ids]
-        mu = nn.mean(0)
-        _, _, vt = np.linalg.svd(nn - mu, full_matrices=False)
-        lab = (nn - mu) @ vt[0] > 0                    # seeded on the main axis of the normals' spread
-        for _ in range(4):
-            if lab.all() or (~lab).all():
-                break
-            a, b = nn[lab].mean(0), nn[~lab].mean(0)
-            a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
-            lab = (nn @ a) > (nn @ b)
-        if lab.all() or (~lab).all() or min(lab.mean(), 1 - lab.mean()) < 0.2:
+        P, nn = ref_pts[ids], ref_n[ids]
+        f = _two_flanks(P, nn, tc)
+        if f is None or (f[0] @ f[1]) >= cos_min:
             continue
-        # flat flanks: half of each flank's normals within `tight` degrees of its mean (the rounded band between
-        # two flanks is the outlier, not the rule)
-        flat = np.median(nn[lab] @ a) > cos_flat and np.median(nn[~lab] @ b) > cos_flat
-        out[i] = flat and (a @ b) < cos_min
+        a, b, lab = f
+        da, db = np.median(P[lab] @ a), np.median(P[~lab] @ b)
+        v = V[i]
+        G = np.array([[1.0, a @ b], [a @ b, 1.0]])
+        al, be = np.linalg.solve(G, [da - a @ v, db - b @ v])
+        x = v + al * a + be * b
+        if np.linalg.norm(x - v) < radius:
+            out[i] = x
     return out
 
 
@@ -967,22 +1011,37 @@ def imbricated_scales(V, mask, pitch: float, along=None, seed: int = 0):
 WIRE = {"radius": 0.17,          # Ø 0.34: the designer mermaid's scale rims; ≥ the 0.25 mm finest feature (CONVENTIONS §4)
         "sides": 12, "step": 0.03, "dish": 0.06,
         "sink": 0.04,            # mm the wire's centre sits below the surface (it stands 0.13 proud)
-        "max_turn_cos": 0.82}    # the rim follows the scale's face only within 35° of its normal
+        "max_turn_cos": 0.82,
+        "taper": 0.2}            # mm: wire ends thin and sink over this length    # the rim follows the scale's face only within 35° of its normal
 
 
-def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"], cap_rings: int = 4):
+def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"], cap_rings: int = 4,
+         taper: float = 0.0):
     """A closed round wire of radius r swept along a polyline (frames from the surface normals), with hemispherical
-    end caps (a flat cap is a 90° knife edge: it catches skin and cloth)."""
+    end caps (a flat cap is a 90° knife edge: it catches skin and cloth). taper (mm): over this length at each end the
+    wire thins to 30 % and sinks into the surface, so it dives in like a designer's wire instead of ending in a bead."""
     if len(pts) < 2:
         return None
+    if taper > 0:
+        seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        u = np.clip(np.minimum(seg, seg[-1] - seg) / taper, 0, 1)
+        f = 0.3 + 0.7 * u * u * (3 - 2 * u)                      # smoothstep 0.3 → 1
+        nn = nrm / (np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12)
+        pts = pts - nn * (r * (1 - f))[:, None]                   # sink as it thins: the top follows the surface
+        return _tube(pts, nrm, r * f, sides, cap_rings)
+    return _tube(pts, nrm, np.full(len(pts), r), sides, cap_rings)
+
+
+def _tube(pts, nrm, rad, sides, cap_rings):
+    r0, r1 = float(rad[0]), float(rad[-1])
     t = np.gradient(pts, axis=0)
     t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
     n = nrm - (nrm * t).sum(1, keepdims=True) * t
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
     # hemispheres: extra rings beyond each end, shrinking to a pole
     phi = np.linspace(0, np.pi / 2, cap_rings + 2)[1:-1]
-    C = [pts[0] - t[0] * r * np.sin(f) for f in phi[::-1]] + list(pts) + [pts[-1] + t[-1] * r * np.sin(f) for f in phi]
-    Rr = [r * np.cos(f) for f in phi[::-1]] + [r] * len(pts) + [r * np.cos(f) for f in phi]
+    C = [pts[0] - t[0] * r0 * np.sin(f) for f in phi[::-1]] + list(pts) + [pts[-1] + t[-1] * r1 * np.sin(f) for f in phi]
+    Rr = [r0 * np.cos(f) for f in phi[::-1]] + list(rad) + [r1 * np.cos(f) for f in phi]
     T = np.vstack([np.repeat(t[:1], cap_rings, 0), t, np.repeat(t[-1:], cap_rings, 0)])
     Nn = np.vstack([np.repeat(n[:1], cap_rings, 0), n, np.repeat(n[-1:], cap_rings, 0)])
     C, Rr = np.asarray(C), np.asarray(Rr)
@@ -990,7 +1049,7 @@ def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"],
     ph = np.linspace(0, 2 * np.pi, sides, endpoint=False)
     ring = C[:, None] + Rr[:, None, None] * (np.cos(ph)[None, :, None] * Nn[:, None] + np.sin(ph)[None, :, None] * B[:, None])
     k = len(C)
-    poles = np.vstack([pts[0] - t[0] * r, pts[-1] + t[-1] * r])
+    poles = np.vstack([pts[0] - t[0] * r0, pts[-1] + t[-1] * r1])
     V = np.vstack([ring.reshape(-1, 3), poles])
     i = np.arange(k - 1)[:, None] * sides
     j = np.arange(sides)[None]
@@ -1079,7 +1138,7 @@ def wires_manifold(lines, r: float = WIRE["radius"]):
     import manifold3d as m3d
     parts = []
     for pts, nrm in lines:
-        t = tube(pts, nrm, r)
+        t = tube(pts, nrm, r, taper=WIRE["taper"])
         if t is None:
             continue
         mm = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(t.vertices, np.float32),
@@ -1166,7 +1225,12 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
     P, N = _sample(ref, 0.03, seed)
     tree = cKDTree(P)
     cage = decimate(clean, cage_mm)
-    cage = relax(cage, P, N, iters=5)
+    # relaxation evens the triangles but would slide the vertices QEM put on the form's edges off them, onto one
+    # flank (a 12 mm box came out with wavy, lumpy edges): those stay where they are
+    ang = np.degrees(cage.face_adjacency_angles)
+    on_edge = np.zeros(len(cage.vertices), bool)
+    on_edge[np.unique(cage.face_adjacency_edges[ang > RELAX_KEEP_DEG])] = True
+    cage = relax(cage, P, N, iters=5, keep=on_edge)
     cv, cf = np.asarray(cage.vertices), np.asarray(cage.faces)
     flow = principal_field(cv, cf, 2.5 * cage_mm)
     poly = pair_quads(cage, max_dev_deg=40.0, flow=flow)
@@ -1199,9 +1263,17 @@ def sculpt_mesh(ref: trimesh.Trimesh, symmetry: str | None = None, relief: str |
         poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair)
         stage("fit_base", **log[-1])
     poly.sharp = find_creases(poly, exclude=relief_mask_cage, ref=(P, N, tree))
+    cv_ids = np.unique(np.asarray(list(poly.sharp.keys()), int).ravel()) if poly.sharp else np.zeros(0, int)
+    anchors = None
+    if len(cv_ids):
+        tg = feature_targets(poly.V[cv_ids], P, N, tree)
+        ok = np.isfinite(tg).all(1)
+        anchors = (cv_ids[ok], tg[ok])
+        poly.V[cv_ids[ok]] = tg[ok]
     log = []
-    poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair)
-    stage("fit_creases", creases=len(poly.sharp), **log[-1])
+    poly = fit_cage(poly, P, N, levels=2, iters=2, ref_tree=tree, log=log, fair_w=fair_w, fair=fair, anchors=anchors)
+    stage("fit_creases", creases=len(poly.sharp), feature_anchors=0 if anchors is None else len(anchors[0]),
+          **log[-1])
 
     L = _levels_for(cage_mm, final_edge)
     fin, _ = subdivide(poly, L)

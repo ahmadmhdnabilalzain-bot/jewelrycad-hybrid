@@ -87,14 +87,22 @@ def _soft_box(r=0.15, pitch=0.03):
 
 
 def test_creases_crisp():
+    # Tripo rounds a designer's crisp edge: the sculpt finds the box's edges and cuts them crisp again
+    import finish_metrics as FM
     ref = _soft_box()
     P, N = S._sample(ref, 0.02)
-    cage = S.decimate(ref, 0.4)
-    poly = S.fit_cage(S.pair_quads(cage), P, N, levels=2, iters=2)
-    cr = S.find_creases(poly)
-    assert len(cr) >= 12, len(cr)                                  # the box's 12 edges are feature curves
-    E, ang = S.dihedral_edges(poly)
-    assert len(cr) < 0.5 * len(E)                                  # ... and the flat faces are not
+    out, rep = S.sculpt_mesh(ref, ring=False, cage_mm=0.4, final_edge=0.05, pitch=0.04)
+    st = rep["stages"]["fit_creases"]
+    assert st["creases"] >= 12 and st["feature_anchors"] > 0, st
+    rng = np.random.default_rng(0)
+    crisp = {}
+    for k, m in (("ref", ref), ("out", out)):
+        p, n, _ = FM.samples(m, 0.02)
+        crisp[k] = FM.noise_and_edges(p, n, S.cKDTree(p), rng)["edge_crispness"]
+    assert crisp["out"] > crisp["ref"] + 0.2, crisp                 # crisp CAD edges, not Tripo's roll
+    # the form is kept: within 0.1 mm of the box (whose own corners are rounded by 0.15)
+    d = np.abs(trimesh.proximity.signed_distance(ref, out.vertices[::40]))
+    assert np.percentile(d, 99) < 0.1, np.percentile(d, 99)
     # the reference's flanks: a rounded box edge reads as an edge, a face centre and a smooth sphere do not
     tree = S.cKDTree(P)
     q = np.array([[2.0, 0.0, 1.0], [0.0, 1.5, 1.0], [0.0, 0.0, 1.0], [1.0, 0.5, 1.0]])
