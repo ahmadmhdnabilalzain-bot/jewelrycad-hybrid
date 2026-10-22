@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-22, 00:10 UTC)
+## Status (2026-10-22, 01:30 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,12 +259,22 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), seat detector (draft PR #124, #113, #67), textures and crisp engraving (draft PR #233, #141, #143),
+  priority), textures and crisp engraving (draft PR #233, #141, #143),
   CB11 lattice dome rebuilt in the job (PR #237, #146),
   pavé finish on small melee (PR #267, #260), the mermaid delivered on the launch gate (PR #270, #135, #142),
   bar rings rebuilt as clean CAD (PR #276, #241), CB13's lettering rebuilt from the photo (PR #284, #135), and the
-  full-CAD tracks (PR #287; drafts #299, #300, #302, #305, #306, #307, #308).
+  full-CAD tracks (PR #287; #307, drafts #299, #300, #302, #305, #308, #309).
   Merged this hour:
+  - **FULL-CAD track C: the shank and band library as exact CAD** (#306, #290): `engine/cad/shanks.py` builds plain,
+    open, split, bypass, crossover, spiral, multirow and cuff shanks (flat, D, knife, euro and comfort profiles, taper,
+    shoulders, pavé shanks with real seats) as OCC solids. Every style is one valid watertight body with the ID within
+    **0.003 mm** at US 5/7/12; `shank.FAMILIES` gauges are floors. Still open on #290: fitting through track F, the
+    track A types and the proof sheets.
+  - **Seat detector + freeform seats on the complex benchmark** (#124, #113, #67, `analysis/COMPLEX_SEATS.md`):
+    `engine/seat_detect.py` finds the melted stones on the AI mesh and `engine/complex_seats.py` cuts freeform pavé
+    per field; both run in the job (`detect_and_seat`). Correct seats on **3/8** stone pieces (CB01, CB03, CB05), so
+    #67's exit is **not met**; under ledger #59 (full CAD) seats on Tripo surfaces are no longer the delivery path.
+  - **Ledger #58 recorded** (#286): renders at least as good as Matrix Gold / Rhino.
   - **Split and resized shanks at gauge on the gate designs** (#265, #139, #138): `shank.arm_gauge` and
     `profile_symmetry` check each arm that reaches the bore; `detect_sectors` keeps a head over an open gallery rigid,
     so H2's raised pavé cluster is no longer thinned as band. `engine/test_shank.py` covers split, double and
