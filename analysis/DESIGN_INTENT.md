@@ -244,7 +244,53 @@ Changes in `engine/cad/intent.py`:
 
 H intents in `analysis/design_intent_r2/`. They are scored by the same stage (`phase3-jobs-intent2`), and the result follows below when the run completes.
 
-R2_PLACEHOLDER
+Run 39703620619, release `phase3-jobs-intent2`:
+
+| ring | axis | designer (/ID) | intent (/ID) | sketch (/ID) | intent err | sketch err | |
+|---|---|---|---|---|---|---|---|
+| H1 | bottom_w | 0.231 | 0.231 | 0.231 | 0.001 | 0.001 | ✅ |
+| H1 | bottom_t | 0.136 | 0.108 | 0.108 | 0.210 | 0.210 | ✅ |
+| H1 | head_top | 0.591 | 0.519 | 0.519 | 0.122 | 0.122 | ✅ |
+| H1 | head_x | 1.377 | 0.689 | 1.489 | 0.500 | 0.081 | ❌ |
+| H1 | head_y | 0.683 | 0.689 | 0.784 | 0.008 | 0.148 | ✅ |
+| H1 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+| H2 | bottom_w | 0.071 | 0.104 | 0.104 | 0.471 | 0.471 | ❌ |
+| H2 | bottom_t | 0.057 | 0.058 | 0.107 | 0.016 | 0.884 | ✅ |
+| H2 | head_top | 0.163 | 0.163 | 0.279 | 0.002 | 0.705 | ✅ |
+| H2 | head_x | 0.851 | 0.432 | 1.085 | 0.492 | 0.275 | ❌ |
+| H2 | head_y | 0.359 | 0.223 | 0.486 | 0.379 | 0.354 | ❌ |
+| H2 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+| H3 | bottom_w | 0.083 | 0.082 | 0.082 | 0.011 | 0.011 | ❌ |
+| H3 | bottom_t | 0.058 | 0.064 | 0.064 | 0.098 | 0.098 | ✅ |
+| H3 | head_top | 0.156 | 0.197 | 0.190 | 0.262 | 0.215 | ❌ |
+| H3 | head_x | 0.716 | 0.485 | 1.235 | 0.322 | 0.726 | ✅ |
+| H3 | head_y | 0.542 | 0.429 | 0.599 | 0.209 | 0.106 | ❌ |
+| H3 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+| H6 | bottom_w | 0.157 | 0.170 | 0.170 | 0.079 | 0.079 | ❌ |
+| H6 | bottom_t | 0.109 | 0.123 | 0.123 | 0.125 | 0.125 | ✅ |
+| H6 | head_top | 0.706 | 0.623 | 0.622 | 0.118 | 0.118 | ✅ |
+| H6 | head_x | 0.821 | 0.462 | 0.857 | 0.437 | 0.044 | ❌ |
+| H6 | head_y | 0.821 | 0.462 | 0.906 | 0.437 | 0.104 | ❌ |
+| H6 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+
+The stage printed 10 / 24. That count is too generous: where the intent adopted the sketch's value, the two errors differ only by rounding, and those pairs fell on either side at random. With a 0.005 tie tolerance (now in `tools/score_intent.py`) the count is **4 better, 13 tied, 7 worse**.
+
+Mean relative error per axis, all four rings:
+
+| axis | round 1 intent (blind) | round 2 intent | raw sketch |
+|---|---|---|---|
+| bottom_w | 0.208 | 0.141 | 0.141 |
+| bottom_t | 0.100 | 0.112 | 0.329 |
+| head_top | 0.237 | **0.126** | 0.290 |
+| head_x | 0.438 | 0.438 | 0.281 |
+| head_y | 0.258 | 0.258 | 0.178 |
+| arms | 0.250 | **0.000** | 0.000 |
+
+What this says:
+- **Band section and head height:** the intent is now as close as the sketch or closer. Head height error falls to 0.126, against 0.29 for the sketch and 0.237 for blind round 1. Band T stays a third of the sketch's error.
+- **H2's band width got worse** (0.31 → 0.47). The sketch's 1.13× band fell inside the window, but this design's band is genuinely thin. The window is too wide for fashion-wire rings.
+- **The head envelope is still the weak axis.** The intent's envelope is its stones plus settings, while fit measures all metal in the head sector (shoulders included), so part of this is definition. Even allowing for that, H2 and H6 heads are drawn too small. The next step is a built piece (track A) measured by the same fit, not another rule.
+- **Round 2 is not blind.** The rules were changed after seeing round 1. The next blind proof has to be on designs whose targets have not been revealed.
 
 ## Learned from the designer rings (`knowledge/design_grammar/rings.json`)
 

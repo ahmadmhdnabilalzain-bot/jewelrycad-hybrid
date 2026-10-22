@@ -25,6 +25,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "engine"), str(ROOT / "tools")]
 RINGS = ("H1", "H2", "H3", "H6")
+TIE = 0.005  # relative-error difference under which intent and sketch are equally close
 AXES = ("bottom_w", "bottom_t", "head_top", "head_x", "head_y", "arms")
 
 
@@ -84,7 +85,9 @@ def main():
         r = {"designer": de, "intent": ours, "sketch": sk, "axes": {}}
         for k in AXES:
             e_i, e_s = err(ours, de, k), (err(sk, de, k) if sk else None)
-            better = None if e_i is None or e_s is None else (e_i < e_s - 1e-9 if abs(e_i - e_s) > 1e-9 else "tie")
+            # within TIE of each other is a tie: an intent that adopts the sketch's value differs from it only by
+            # rounding (round 2 counted those 0.001-apart pairs as wins or losses at random)
+            better = None if e_i is None or e_s is None else (e_i < e_s if abs(e_i - e_s) > TIE else "tie")
             r["axes"][k] = {"intent_err": e_i, "sketch_err": e_s, "beats_sketch": better}
             if better is not None:
                 total += 1
