@@ -260,8 +260,7 @@ live here. Nothing important exists only on someone's laptop.
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), textures and crisp engraving (draft PR #233, #141, #143),
-  CB11 lattice dome rebuilt in the job (PR #237, #146),
-  pavé finish on small melee (PR #267, #260), the mermaid delivered on the launch gate (PR #270, #135, #142),
+  CB11 lattice dome rebuilt in the job (PR #237, #146), the mermaid delivered on the launch gate (PR #270, #135, #142),
   bar rings rebuilt as clean CAD (PR #276, #241), CB13's lettering rebuilt from the photo (PR #284, #135), and the
   full-CAD tracks (PR #287; #307, drafts #299, #300, #302, #305, #308, #309).
   Merged this hour:
@@ -275,6 +274,11 @@ live here. Nothing important exists only on someone's laptop.
     per field; both run in the job (`detect_and_seat`). Correct seats on **3/8** stone pieces (CB01, CB03, CB05), so
     #67's exit is **not met**; under ledger #59 (full CAD) seats on Tripo surfaces are no longer the delivery path.
   - **Ledger #58 recorded** (#286): renders at least as good as Matrix Gold / Rhino.
+  - **Pavé dome finish: a1's low beads on small melee** (#267, #260, `analysis/PAVE_DOME.md`):
+    `seats.pave_bead_height(d)` = girdle top + 0.39 × d (0.42 at 0.8 melee, as a1's beads stand 0.31 over the crown;
+    flat pavé unchanged); the crown field runs over the side walls and the lattice slides to the phase that seats the
+    most stones (124 → 154 crown stones at US 7). Pavedome delivered at attempt 3, MATCH 3.00, 6.93 g, castability WARN
+    (flow only), 8/8 catalogue. Left: the side walls still read as clustered pavé.
   - **Split and resized shanks at gauge on the gate designs** (#265, #139, #138): `shank.arm_gauge` and
     `profile_symmetry` check each arm that reaches the bore; `detect_sectors` keeps a head over an open gallery rigid,
     so H2's raised pavé cluster is no longer thinned as band. `engine/test_shank.py` covers split, double and
