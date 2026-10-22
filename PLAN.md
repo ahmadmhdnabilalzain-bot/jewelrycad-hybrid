@@ -100,6 +100,12 @@ already measured the designer sprue rules from file 122.
 
 ---
 
+## 2b. Full-CAD construction (ledger #59, 2026-10-21)
+
+The job no longer uses the Tripo mesh as the piece. Every element is built in CAD; Tripo and the photo are a reference only.
+Contract, tracks and owners: [analysis/FULL_CAD.md](analysis/FULL_CAD.md). This supersedes the "AI form + engineered hidden
+parts" split of section 2 for everything the customer receives.
+
 ## 3. Phases, each with an exit test
 
 > **How the engine is trusted on ANY design (ledger #49):**
