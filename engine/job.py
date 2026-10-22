@@ -1534,12 +1534,13 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
                 steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
                 regions, parts, pre, mask, photo, ring_size)
-            if detail_reading:
-                mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
-                                                     target_id, bool(inlay_solids), required=False,
-                                                     module_name='fine_detail') or mesh)
         mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
                                          required=False, module_name='texture') or mesh)
+        if detail_reading and not non_ring:  # last of the surface detail: the texture's displacement never moves the
+            # crisp letters (textured after them, CB13 welded into 224 bare edges on the STL write, #135)
+            mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
+                                                 target_id, bool(inlay_solids), required=False,
+                                                 module_name='fine_detail') or mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None

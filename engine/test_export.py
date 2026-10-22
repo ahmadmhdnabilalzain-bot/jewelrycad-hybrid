@@ -181,4 +181,19 @@ with tempfile.TemporaryDirectory() as d:
     clipped.export(Path(d) / 'c.stl')
     back = trimesh.load(Path(d) / 'c.stl')
     assert back.is_watertight and back.body_count == 1, back.body_count
+# a sliver whose corners weld into one point at the STL's float32 (#135: the texture step's output on CB13, 204 of
+# them): written as is, its edge reads back on 3+ faces and the file is not watertight; export_stl drops it
+box = trimesh.creation.box([1.0, 1.0, 1.0])
+f0 = box.faces[0]
+V = np.r_[box.vertices, [box.vertices[f0[1]] + 1e-9]]   # a copy of corner b 1e-9 away: one point in float32
+n = len(box.vertices)
+F = np.r_[box.faces[1:], [[f0[0], n, f0[2]], [f0[0], f0[1], n]]]  # face 0 on the copy, plus the sliver a-b-copy
+split = trimesh.Trimesh(V, F, process=False)
+assert X.collapsed_faces(split).sum() == 1
+with tempfile.TemporaryDirectory() as d:
+    raw = Path(d) / 'raw.stl'
+    split.export(raw)
+    assert not trimesh.load(raw).is_watertight        # the defect: the sliver's edge on 3 faces
+    back = trimesh.load(X.export_stl(split, Path(d) / 's.stl'))
+    assert back.is_watertight and back.is_winding_consistent and abs(back.volume - 1.0) < 1e-6, back.volume
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')

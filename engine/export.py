@@ -457,11 +457,23 @@ def brep_to_mesh(shape, tol=0.005, ang_tol=0.1):
 # ---------------------------------------------------------------- writers
 
 def export_stl(mesh, path):
-    """Binary STL in mm."""
+    """Binary STL in mm. A face whose corners weld into one point at the STL's float32 (a sliver a displacement or a
+    boolean left: the texture step's output on CB13 had 204, #135) is not written: it has no area, and read back it
+    puts its edge on more than two faces, so the delivered file would not be watertight. Its neighbours close it."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    keep = ~collapsed_faces(mesh)
+    if not keep.all():
+        mesh = trimesh.Trimesh(mesh.vertices, np.asarray(mesh.faces)[keep], process=False)
     mesh.export(path, file_type='stl')
     return path
+
+
+def collapsed_faces(mesh):
+    """Faces with two corners welded together once the vertices are float32 (as an STL reader welds them)."""
+    _, inv = np.unique(np.asarray(mesh.vertices, np.float32), axis=0, return_inverse=True)
+    f = inv.reshape(-1)[np.asarray(mesh.faces)]
+    return (f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 0] == f[:, 2])
 
 
 def _rhino_mesh(m):
