@@ -4,6 +4,13 @@ only: CB04 CB05
 # run 16 (#275, partial): CB05 with the photo guard (the photo shows its bore; the tiger stands 1.13 x ID there, so it is
 # not shrunk) on the current lighten (locally 29.8 g recommended, accepted 3.2-31.4); CB04 re-checked under the guard.
 # run 15 (#135, partial; #270 is run 14): CB04 with the figure envelope (job.FIGURE_RISE_MAX): the lions stood 1.46 x ID on Tripo's invented bore (48 g).
+# run (#260, partial): local guarded job on 2f43201 (main 47ebb90 merged in; CI runners cancelled): pass, delivered at
+# attempt 3 region_pave_dome (MATCH 3.00, 6.93 g, castability WARN flow only, 8/8 catalogue); the only: line is removed.
+# run (#260, partial): pavedome re-run on Namespace after main (#272) merged in; run 39646425573 on 1acf6a8 was cancelled before it started.
+# run (#260, partial): pavedome after the phased lattice and the count as seen (a1 0.8, 278 stones); local attempt on 844f6e9: pass.
+# (run 39641036770 on 844f6e9 was cancelled with its plan job still waiting for a runner)
+# run (#260, partial) = 39618854075: pavedome after the low beads and the crown field to the tile sides: pass,
+# delivered at region_pave_dome (MATCH 3.00, 6.97 g, castability WARN flow only, 6/6 catalogue); the only: line is removed.
 # run 13 (#245, partial): N4 with the bypass rebuilt on the main path (attempt 1; engine/bypass.py, N4+bypass judged MATCH).
 # run 12 = 39591385376 (#209, partial: CB08 CB14 mermaid H2): CB08, CB14, H2 pass; the only: line is removed,
 # so the next RUN change is a full run. Per-run files: launch-gate-run-<run id> (#249).
