@@ -114,6 +114,11 @@ fp = O.filigree_panel([(0, 0), (10, 0), (10, 7), (0, 7)])
 one_solid(fp, "filigree panel")
 assert fp.meta["scrolls"] >= 1
 print(f"filigree panel: {fp.meta['scrolls']} scrolls Ø{fp.meta['infill_d']} in a Ø{fp.meta['frame_d']} frame")
+oval = [(6 + 6 * math.cos(a), 4 + 4 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)]
+fo = O.filigree_panel(oval)
+s = one_solid(fo, "oval filigree panel")
+frame_v = O.frame_wire(np.c_[np.array(oval), np.zeros(48)], G["outline"]).shape.Volume()
+assert s.Volume() > frame_v, "a smooth closed frame survives the fuse with its scrolls (a periodic sweep did not)"
 
 # --- blades ---------------------------------------------------------------------------------------------------
 lf = O.leaf()

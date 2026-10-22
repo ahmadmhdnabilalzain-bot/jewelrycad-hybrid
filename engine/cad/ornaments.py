@@ -145,7 +145,17 @@ def _spline(P: np.ndarray, closed: bool) -> cq.Wire:
             off = np.linalg.norm(np.cross(P - a, ab / L), axis=1).max()
             if off < 1e-4 * max(1.0, L):
                 return cq.Wire.makePolygon([_vec(a), _vec(b)])
-    return cq.Wire.assembleEdges([cq.Edge.makeSpline([_vec(p) for p in P], periodic=closed)])
+    e = cq.Edge.makeSpline([_vec(p) for p in P], periodic=closed)
+    if not closed:
+        return cq.Wire.assembleEdges([e])
+    # a closed spine as two edges of the one periodic curve: a sweep along a single periodic edge reads valid
+    # alone but turns inside out in booleans (an oval frame vanished from its filigree panel)
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge
+    c = BRep_Tool.Curve_s(e.wrapped, 0.0, 0.0)
+    u0, u1 = c.FirstParameter(), c.LastParameter()
+    um = 0.5 * (u0 + u1)
+    return cq.Wire.assembleEdges([cq.Edge(BRepBuilderAPI_MakeEdge(c, a, b).Edge()) for a, b in ((u0, um), (um, u1))])
 
 
 def _ball(r: float, c) -> cq.Solid:
@@ -160,7 +170,9 @@ def _union(shapes):
     out = shapes[0]
     if len(shapes) > 1:   # a small fuzzy tolerance: tangent contacts (a scroll touching its frame) fuse cleanly
         out = out.fuse(*shapes[1:], glue=False, tol=1e-4).clean()
-        if not (out.isValid() and out.Volume() > 0):   # OCC's batch fuse can fail where pairwise fuses do not
+        big = max(sh.Volume() for sh in shapes)
+        # OCC's batch fuse can fail where pairwise fuses do not, or silently lose an input (a whole oval frame)
+        if not (out.isValid() and out.Volume() > 0.99 * big):
             out = shapes[0]
             for sh in shapes[1:]:
                 out = out.fuse(sh, glue=False, tol=1e-4).clean()
