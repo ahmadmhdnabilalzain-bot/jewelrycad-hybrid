@@ -1,0 +1,259 @@
+{
+ "rings": {
+  "H1": {
+   "designer": {
+    "id_mm": 17.3363,
+    "bottom_w": 4.000117297498878,
+    "bottom_t": 2.3650259407413294,
+    "head_top": 10.242736128945243,
+    "head_x": 23.873811037262996,
+    "head_y": 11.841785069327859,
+    "arms": 1
+   },
+   "intent": {
+    "id_mm": 17.32,
+    "bottom_w": 2.962,
+    "bottom_t": 1.7,
+    "head_top": 6.482,
+    "head_x": 11.93,
+    "head_y": 11.93,
+    "arms": 1,
+    "stones": 33,
+    "main_stone_mm": 8.13
+   },
+   "sketch": {
+    "id_mm": 17.3196,
+    "bottom_w": 4.00005,
+    "bottom_t": 1.86565,
+    "head_top": 8.9833,
+    "head_x": 25.7821,
+    "head_y": 13.5845,
+    "arms": 1
+   },
+   "axes": {
+    "bottom_w": {
+     "intent_err": 0.25882484362042024,
+     "sketch_err": 0.0009473853983584682,
+     "beats_sketch": false
+    },
+    "bottom_t": {
+     "intent_err": 0.2805153401432952,
+     "sketch_err": 0.21038967262998956,
+     "beats_sketch": false
+    },
+    "head_top": {
+     "intent_err": 0.36656571213877065,
+     "sketch_err": 0.12211328948139466,
+     "beats_sketch": false
+    },
+    "head_x": {
+     "intent_err": 0.4998189687308818,
+     "sketch_err": 0.08097361238338492,
+     "beats_sketch": false
+    },
+    "head_y": {
+     "intent_err": 0.00839758153287014,
+     "sketch_err": 0.14827270058704417,
+     "beats_sketch": true
+    },
+    "arms": {
+     "intent_err": 0.0,
+     "sketch_err": 0.0,
+     "beats_sketch": "tie"
+    }
+   }
+  },
+  "H2": {
+   "designer": {
+    "id_mm": 17.2976,
+    "bottom_w": 1.2236065941782956,
+    "bottom_t": 0.9825385682124965,
+    "head_top": 2.8276390132867792,
+    "head_x": 14.716987353216393,
+    "head_y": 6.211458773023432,
+    "arms": 1
+   },
+   "intent": {
+    "id_mm": 17.32,
+    "bottom_w": 1.6,
+    "bottom_t": 1.0,
+    "head_top": 2.826,
+    "head_x": 7.481,
+    "head_y": 3.86,
+    "arms": 2,
+    "stones": 8,
+    "main_stone_mm": 1.4
+   },
+   "sketch": {
+    "id_mm": 17.3196,
+    "bottom_w": 1.80195,
+    "bottom_t": 1.8532,
+    "head_top": 4.8265,
+    "head_x": 18.7856,
+    "head_y": 8.4239,
+    "arms": 1
+   },
+   "axes": {
+    "bottom_w": {
+     "intent_err": 0.3059186862329832,
+     "sketch_err": 0.47078407771066855,
+     "beats_sketch": true
+    },
+    "bottom_t": {
+     "intent_err": 0.016455465230745963,
+     "sketch_err": 0.883738772525261,
+     "beats_sketch": true
+    },
+    "head_top": {
+     "intent_err": 0.0018721931056682464,
+     "sketch_err": 0.704732880527559,
+     "beats_sketch": true
+    },
+    "head_x": {
+     "intent_err": 0.4923332728106004,
+     "sketch_err": 0.27483549329694357,
+     "beats_sketch": false
+    },
+    "head_y": {
+     "intent_err": 0.37937157871248867,
+     "sketch_err": 0.35446437888172583,
+     "beats_sketch": false
+    },
+    "arms": {
+     "intent_err": 1.0,
+     "sketch_err": 0.0,
+     "beats_sketch": false
+    }
+   }
+  },
+  "H3": {
+   "designer": {
+    "id_mm": 17.2966,
+    "bottom_w": 1.4321296420288516,
+    "bottom_t": 1.0006794869102613,
+    "head_top": 2.704176223068975,
+    "head_x": 12.37940081399163,
+    "head_y": 9.368434899838881,
+    "arms": 1
+   },
+   "intent": {
+    "id_mm": 17.32,
+    "bottom_w": 1.43,
+    "bottom_t": 1.0,
+    "head_top": 3.416,
+    "head_x": 8.402,
+    "head_y": 7.422,
+    "arms": 1,
+    "stones": 22,
+    "main_stone_mm": 1.0
+   },
+   "sketch": {
+    "id_mm": 17.3196,
+    "bottom_w": 1.41805,
+    "bottom_t": 1.10015,
+    "head_top": 3.2898,
+    "head_x": 21.3924,
+    "head_y": 10.3716,
+    "arms": 1
+   },
+   "axes": {
+    "bottom_w": {
+     "intent_err": 0.0028360757663562384,
+     "sketch_err": 0.011146181778659144,
+     "beats_sketch": true
+    },
+    "bottom_t": {
+     "intent_err": 0.002029147392139275,
+     "sketch_err": 0.0979429901475806,
+     "beats_sketch": true
+    },
+    "head_top": {
+     "intent_err": 0.26152460804234834,
+     "sketch_err": 0.21494716173507394,
+     "beats_sketch": false
+    },
+    "head_x": {
+     "intent_err": 0.3222088294737232,
+     "sketch_err": 0.7257694248245337,
+     "beats_sketch": true
+    },
+    "head_y": {
+     "intent_err": 0.20883555622161049,
+     "sketch_err": 0.10560908868129208,
+     "beats_sketch": false
+    },
+    "arms": {
+     "intent_err": 0.0,
+     "sketch_err": 0.0,
+     "beats_sketch": "tie"
+    }
+   }
+  },
+  "H6": {
+   "designer": {
+    "id_mm": 15.684,
+    "bottom_w": 2.465837805041474,
+    "bottom_t": 1.711793833279668,
+    "head_top": 11.075119937581253,
+    "head_x": 12.871620573476482,
+    "head_y": 12.871644577101193,
+    "arms": 1
+   },
+   "intent": {
+    "id_mm": 17.32,
+    "bottom_w": 2.0,
+    "bottom_t": 1.7,
+    "head_top": 8.345,
+    "head_x": 8.0,
+    "head_y": 8.0,
+    "arms": 1,
+    "stones": 21,
+    "main_stone_mm": 7.0
+   },
+   "sketch": {
+    "id_mm": 17.3196,
+    "bottom_w": 2.9387,
+    "bottom_t": 2.127,
+    "head_top": 10.7813,
+    "head_x": 14.8382,
+    "head_y": 15.6948,
+    "arms": 1
+   },
+   "axes": {
+    "bottom_w": {
+     "intent_err": 0.26552936829680945,
+     "sketch_err": 0.07921934692742306,
+     "beats_sketch": false
+    },
+    "bottom_t": {
+     "intent_err": 0.1006962387257587,
+     "sketch_err": 0.1252136924772406,
+     "beats_sketch": true
+    },
+    "head_top": {
+     "intent_err": 0.31768196785589,
+     "sketch_err": 0.11846071962063565,
+     "beats_sketch": false
+    },
+    "head_x": {
+     "intent_err": 0.4371849480776713,
+     "sketch_err": 0.0439193969222378,
+     "beats_sketch": false
+    },
+    "head_y": {
+     "intent_err": 0.43718599764062394,
+     "sketch_err": 0.10418215127126552,
+     "beats_sketch": false
+    },
+    "arms": {
+     "intent_err": 0.0,
+     "sketch_err": 0.0,
+     "beats_sketch": "tie"
+    }
+   }
+  }
+ },
+ "wins": 8,
+ "ties": 3,
+ "total": 24
+}

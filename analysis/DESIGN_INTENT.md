@@ -185,7 +185,52 @@ Notes: sketch stone scale x0.74: sketch layouts used in head-local coordinates �
 
 The four H intents and their sketch fits were committed in a78dbc8, before any reveal. The designer files are opened only by `.github/workflows/job.yml` stage `score` (`run.json`: `"intent": "analysis/design_intent", "intent_only": "1"`; jc-4 runner, no job zips). That stage measures each target with fit's own measurement, compares every length over its own ring's ID, and scores the raw sketch the same way (`tools/score_intent.py`). Results are on release `phase3-jobs-intent` (`INTENT_TABLE.md`, `intent_scores.json`).
 
-RESULT_PLACEHOLDER
+### Round 1 (blind; job.yml run 39687223996, release `phase3-jobs-intent`)
+
+| ring | axis | designer (/ID) | intent (/ID) | sketch (/ID) | intent err | sketch err | |
+|---|---|---|---|---|---|---|---|
+| H1 | bottom_w | 0.231 | 0.171 | 0.231 | 0.259 | 0.001 | ❌ |
+| H1 | bottom_t | 0.136 | 0.098 | 0.108 | 0.281 | 0.210 | ❌ |
+| H1 | head_top | 0.591 | 0.374 | 0.519 | 0.367 | 0.122 | ❌ |
+| H1 | head_x | 1.377 | 0.689 | 1.489 | 0.500 | 0.081 | ❌ |
+| H1 | head_y | 0.683 | 0.689 | 0.784 | 0.008 | 0.148 | ✅ |
+| H1 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+| H2 | bottom_w | 0.071 | 0.092 | 0.104 | 0.306 | 0.471 | ✅ |
+| H2 | bottom_t | 0.057 | 0.058 | 0.107 | 0.016 | 0.884 | ✅ |
+| H2 | head_top | 0.163 | 0.163 | 0.279 | 0.002 | 0.705 | ✅ |
+| H2 | head_x | 0.851 | 0.432 | 1.085 | 0.492 | 0.275 | ❌ |
+| H2 | head_y | 0.359 | 0.223 | 0.486 | 0.379 | 0.354 | ❌ |
+| H2 | arms | 1 | 2 | 1 | 1.000 | 0.000 | ❌ |
+| H3 | bottom_w | 0.083 | 0.083 | 0.082 | 0.003 | 0.011 | ✅ |
+| H3 | bottom_t | 0.058 | 0.058 | 0.064 | 0.002 | 0.098 | ✅ |
+| H3 | head_top | 0.156 | 0.197 | 0.190 | 0.262 | 0.215 | ❌ |
+| H3 | head_x | 0.716 | 0.485 | 1.235 | 0.322 | 0.726 | ✅ |
+| H3 | head_y | 0.542 | 0.429 | 0.599 | 0.209 | 0.106 | ❌ |
+| H3 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+| H6 | bottom_w | 0.157 | 0.115 | 0.170 | 0.266 | 0.079 | ❌ |
+| H6 | bottom_t | 0.109 | 0.098 | 0.123 | 0.101 | 0.125 | ✅ |
+| H6 | head_top | 0.706 | 0.482 | 0.622 | 0.318 | 0.118 | ❌ |
+| H6 | head_x | 0.821 | 0.462 | 0.857 | 0.437 | 0.044 | ❌ |
+| H6 | head_y | 0.821 | 0.462 | 0.906 | 0.437 | 0.104 | ❌ |
+| H6 | arms | 1 | 1 | 1 | 0.000 | 0.000 | = |
+
+Intent closer to the designer than the raw sketch on **8 / 24** axes (3 tied, 13 worse).
+
+**Verdict: the blind intent beats the raw sketch on 8 / 24 axes (3 tied, 13 worse). It does not yet meet the bar.**
+
+What it got right:
+- H2 and H3 band sections (T within 2 %, W within 0.3 % on H3);
+- H2's head height (0.2 %);
+- H1's head length along the finger (0.8 %).
+
+What the designer files show I got wrong (each is a rule to change, and none is a measurement error):
+
+1. **Head height is too low on all four rings.** I placed the head at the physical minimum (culet 0.8 mm above the shank top) plus a small lift. The designers sit much higher: 0.59 × ID on H1 (a 2 ct bezel halo) and 0.71 × ID on H6 (a high-set princess). This matches what the learned rings already said (ring021 0.41, r46 0.44) and what `recommend` gives (0.435). The fix: the designer height is the target, and the physical minimum is only a floor.
+2. **Band width: the sketch was right and the rule was wrong.** Tripo's bottom W matched the designer on H1 (0.1 % off), H3 (1 %) and H6 (8 %). My archetype widths were 27 % narrow on H1 and H6. Measured on a bore that is not squashed, the band's width is part of the 30–40 % the sketch gets right. The fix: use the sketch's bottom W and T when they fall inside a plausible designer range.
+3. **H2 wires.** I counted a bypass as 2 wires. Measured the way fit measures (outside the head), it has 1. `expect.arms` must count what fit counts.
+4. **head_x is not the same quantity on the two sides.** fit measures all metal in the head sector, which on H1 spans 130° and includes the shoulders. The intent counts stones plus settings. This axis is reported but should not be read as a design miss, so the comparison needs a built piece (track A).
+
+The table above is the blind record. Round 2 below applies these four lessons, but it is not blind: the targets have been seen through this table.
 
 ## Learned from the designer rings (`knowledge/design_grammar/rings.json`)
 
