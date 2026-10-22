@@ -1,6 +1,10 @@
 """Self-check for engine/cad/shanks.py (FULL-CAD track C, #290). Offline, plain asserts, synthetic only.
 Run: uv run python engine/cad/test_shanks.py"""
+import os
 import sys
+
+# first, before any other import: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
 import time
 import warnings
 from pathlib import Path
@@ -69,7 +73,7 @@ part, m = check(C.ShankParams('plain', us7, family='pave', pave_mm=1.3, width_to
 for st in part.stones:
     pos, d = np.array(st.position), np.array(st.direction)
     assert abs(np.linalg.norm(d) - 1) < 1e-6 and d @ pos > 0, 'stone faces out'
-    assert st.size_mm == 1.3 and st.setting == 'pave'
+    assert tuple(np.atleast_1d(st.size_mm)) == (1.3,) and st.setting == 'pave'  # cad.types normalises to (d,)
 try:
     C.build(C.ShankParams('plain', us7, family='pave', pave_mm=1.8, width_top=2.0))
     raise AssertionError('a 1.8 mm row on a 2.0 band was accepted')
