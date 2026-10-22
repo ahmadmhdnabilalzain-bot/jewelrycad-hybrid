@@ -17,6 +17,9 @@ STL. Every length is in mm; lower is better unless stated.
                            beads, prong tips, milgrain, scroll ends). A printer at 25-50 um resolves facets longer than
                            0.1 mm there. A long side along a straight ruling (a sweep's length) is not counted.
     resolvable_mm          the smallest feature the facets can carry: FEATURE_EDGES edges across at the p95 detail edge.
+    finest                 (with `spots=n`) where the finest curved detail is, for the 100 % zoom crops of the job sheet
+                           (export.detail_crops): up to n places, densest fine detail first, each with its centre,
+                           viewing normal, median radius and the detail edge there.
     chord_vs_um            (only with an exact surface: `chord_error_vs`) p95 / max distance from the facets to the
                            exact CAD surface, sampled on the faces.
 
@@ -98,8 +101,9 @@ def _pct(x, q):
     return float(np.percentile(x, q)) if len(x) else 0.0
 
 
-def measure(mesh: trimesh.Trimesh) -> dict:
-    """The detail numbers of one mesh (mm). Works on open or closed meshes, any number of shells."""
+def measure(mesh: trimesh.Trimesh, spots: int = 0) -> dict:
+    """The detail numbers of one mesh (mm). Works on open or closed meshes, any number of shells. With spots > 0,
+    also `finest`: where the finest curved detail is (see the module docstring)."""
     m = mesh
     F = len(m.faces)
     area = float(m.area)
@@ -108,7 +112,8 @@ def measure(mesh: trimesh.Trimesh) -> dict:
     adj = m.face_adjacency
     if len(adj) == 0:
         return out | {'chord_um': {'p95': 0.0, 'max': 0.0}, 'turn_deg': 0.0, 'turn_wide_deg': 0.0,
-                      'detail_edge_mm': {'p95': 0.0, 'max': 0.0, 'n': 0}, 'resolvable_mm': 0.0}
+                      'detail_edge_mm': {'p95': 0.0, 'max': 0.0, 'n': 0}, 'resolvable_mm': 0.0} | (
+                          {'finest': []} if spots else {})
     t = m.face_adjacency_angles                                   # radians
     e = m.vertices[m.face_adjacency_edges]
     ev = e[:, 1] - e[:, 0]
@@ -134,6 +139,47 @@ def measure(mesh: trimesh.Trimesh) -> dict:
             'detail_edge_mm': {'p95': round(_pct(de, 95), 4), 'max': round(float(de.max(initial=0)), 4),
                                'n': int(fine.sum())},
             'resolvable_mm': round(FEATURE_EDGES * _pct(de, 95), 3)}
+    if spots:
+        mid = e.mean(axis=1)[fine]
+        nrm = m.face_normals[adj[fine, 0]] + m.face_normals[adj[fine, 1]]
+        out['finest'] = finest_spots(mid, nrm, radius[fine], de, spots, m.centroid)
+    return out
+
+
+SPOT_CELL_MM = 2.0     # fine detail is grouped in cells this wide; one crop shows one cell
+SPOT_MIN_R_MM = 0.1    # radii below this are boolean slivers and seams, not a feature a factory can see
+
+
+def finest_spots(mid, nrm, r, h, n: int, centroid, cell: float = SPOT_CELL_MM) -> list[dict]:
+    """Up to n places of finest curved detail from the fine pairs of `measure`: their edge midpoints `mid`, summed
+    face normals `nrm`, radius `r` and facet size across the curve `h`. Pairs are grouped in `cell`-mm cells and the
+    cells ranked by sum(1/r) (many small radii: beads, prong tips, milgrain, scroll ends). Cells next to a chosen one
+    are skipped, so the crops show different places. A cell's view normal is its mean face normal, or the direction
+    from the piece's centroid where the normals cancel."""
+    keep = r >= SPOT_MIN_R_MM
+    mid, nrm, r, h = mid[keep], nrm[keep], r[keep], h[keep]
+    if not len(r):
+        return []
+    key = np.floor(mid / cell).astype(np.int64)
+    uniq, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    score = np.bincount(inv, weights=1.0 / r, minlength=len(uniq))
+    out, taken = [], []
+    for c in np.argsort(-score):
+        if len(out) >= n:
+            break
+        if any(np.abs(uniq[c] - t).max() <= 1 for t in taken):
+            continue
+        sel = inv == c
+        centre = np.median(mid[sel], axis=0)
+        v = nrm[sel].sum(axis=0)
+        if np.linalg.norm(v) < 0.2 * sel.sum():
+            v = centre - np.asarray(centroid, float)
+        v = v / max(np.linalg.norm(v), 1e-12)
+        taken.append(uniq[c])
+        out.append({'centre': [round(float(x), 4) for x in centre], 'normal': [round(float(x), 4) for x in v],
+                    'radius_mm': round(float(np.median(r[sel])), 4), 'pairs': int(sel.sum()),
+                    'detail_edge_mm': round(_pct(h[sel], 95), 4)})
     return out
 
 

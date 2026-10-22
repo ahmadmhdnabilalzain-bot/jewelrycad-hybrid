@@ -73,6 +73,32 @@ with tempfile.TemporaryDirectory() as d:
     assert pdf.startswith(b'%PDF') and len(pdf) > 20_000 and pdf.count(b'/Type /Page\n') + pdf.count(
         b'/Type /Page ') == 1, len(pdf)
     assert len(out['previews']) == 4 and all(Path(p).stat().st_size > 2000 for p in out['previews'])
+    # 100 % zoom crops (issue #280 item 4): the bar ring has no curved detail under 1 mm radius, so none
+    man = json.loads(Path(out['manifest']).read_text())
+    assert out['detail_crops'] == [] and man['detail']['finest'] == [] and man['files']['detail_crops'] == []
+
+# 100 % zoom crop at its fixed scale: a Ø0.4 bead is 40 px across at 1 px = 10 um, flat-shaded in the metal's colour
+from PIL import Image
+with tempfile.TemporaryDirectory() as d:
+    bead = trimesh.creation.icosphere(subdivisions=4, radius=0.2)
+    spot = {'centre': [0, 0, 0], 'normal': [0, 0, 1], 'radius_mm': 0.2, 'detail_edge_mm': 0.02}
+    (p,) = X.detail_crops(bead, [spot], d)
+    im = np.asarray(Image.open(p).convert('L'))
+    assert im.shape == (X.CROP_PX, X.CROP_PX) and p.name == 'detail_1.png'
+    row = im[X.CROP_PX // 2] < 250
+    assert abs(row.sum() - 40) <= 2, row.sum()
+    # a delivered band with a cluster of Ø0.4 beads: the crop is on the beads, in previews/, and on the spec sheet
+    band7 = trimesh.creation.annulus(r_min=r_in, r_max=r_in + 1.4, height=2.0, sections=720)
+    band7.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    pins = [trimesh.creation.icosphere(subdivisions=3, radius=0.2).apply_translation((x, y, r_in + 1.45))
+            for x in (-0.5, 0, 0.5) for y in (-0.4, 0.4)]
+    out = deliver(d, trimesh.boolean.union([band7] + pins, engine='manifold'), [], meta)
+    man = json.loads(Path(out['manifest']).read_text())
+    sp = man['detail']['finest'][0]
+    assert abs(sp['radius_mm'] - 0.2) < 0.05 and abs(sp['centre'][0]) < 1 and sp['normal'][2] > 0.8, sp
+    assert out['detail_crops'] and all(Path(c).parent.name == 'previews' for c in out['detail_crops'])
+    assert man['files']['detail_crops'][0] == 'previews/detail_1.png'
+    assert Path(out['pdf']).stat().st_size > 20_000
 
 # gem solid sanity: 1.5 mm round ≈ 0.013 ct, closed; fancy shapes are closed meshes
 g = gem_mesh(stones[0])

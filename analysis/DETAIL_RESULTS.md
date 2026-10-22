@@ -206,3 +206,40 @@ What this shows:
   job.
 - The castability verdict and its failing checks (thickness, flow and print warnings) are the same at both budgets.
 
+
+## 6. 100 % zoom crops of the finest detail on the job sheet (#280 item 4)
+
+The issue asks for 100 % zoom renders of the finest details on the job sheet, so a factory can see what the printer
+gets before it prints.
+
+**Built**
+- `detail_metrics.measure(mesh, spots=n)` adds `finest`, which locates the finest detail:
+  - It takes every fine pair (curvature radius ≤ 1 mm and ≥ 0.1 mm; below 0.1 mm the radius is a boolean sliver or a
+    seam, not a feature) and groups them in 2 mm cells.
+  - Cells are ranked by Σ 1/r, so many small radii come first: beads, prong tips, milgrain, scroll ends.
+  - Neighbours of a chosen cell are skipped, so the crops show different places.
+  - Each spot records its centre, its viewing normal (the mean face normal, or the direction from the centroid where
+    the normals cancel round a bead), the median radius, the number of pairs and the detail edge p95 there.
+  - It costs no second pass: the curvature arrays are the ones `measure` already builds.
+- `export.detail_crops` renders each spot orthographically along its normal at a **fixed 100 % scale: 1 px = 10 µm**
+  (the printer bar's surface accuracy), 400 px = 4 mm across.
+  - Flat shading, so every facet the STL carries is visible. A 0.05 mm facet is 5 px.
+  - Each crop has a 0.5 mm scale bar and the local radius and facet size.
+  - The scale is the same on every job, so two crops compare by eye.
+- `export.deliver` measures the cast STL with `spots=3` and writes `previews/detail_1..3.png`. They go onto the spec
+  sheet PDF under **"Finest detail at 100 %"**, and into the manifest (`files.detail_crops`, `detail.finest`).
+  A piece without curved detail under 1 mm radius (a plain band) gets none.
+
+**Measured on the designer pavé dome** (§4–5, `bead_tess`, 560,946 faces; `analysis/detail_crops/pave_dome.py`):
+- `measure(spots=3)` takes 2.3 s; the three crops take 0.7 s.
+- All three spots land on pavé clusters: r 0.23 mm (the Ø0.46 bead pins), 8.5–9.2k fine pairs each, detail edge p95
+  0.034–0.035 mm.
+- The crops are `analysis/detail_crops/pave_dome_{1,2,3}.png`. At 100 % they show round bead domes, seat cones and
+  light holes, and the facets read as smooth shading, with no visible polygon on any bead.
+
+**Tests**
+- `test_detail_metrics` §9: on a band with two clusters of Ø0.4 beads, the spots are the two clusters, in different
+  cells, with r ≈ 0.2 and the outward normal. A box has none.
+- `test_export`: a Ø0.4 bead is 40 ± 2 px across in its crop. A delivered band with a bead cluster gets its crop on the
+  beads, in `previews/` and in the manifest. The bar ring gets none.
+- `test_printers`: the manifest's file list now includes `detail_crops`.

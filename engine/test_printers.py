@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as d:
     ma = json.loads(Path(a['manifest']).read_text())
     mb = json.loads(Path(b['manifest']).read_text())
     assert 'printer' not in ma and 'step' not in a and 'iges' not in a and set(ma['files']) == {
-        'stl', '3dm', 'pdf', 'previews'}, ma['files']
+        'stl', '3dm', 'pdf', 'previews', 'detail_crops'}, ma['files']
     pc = mb['printer']['pixel_check']
     assert mb['printer']['profile'] == 'asiga_pro4k' and not pc['ok'] and pc['feature_mm'] == 0.05, mb['printer']
     assert mb['printer']['over_upload_limit'] is False and mb['files']['step'].endswith('_mm.step')

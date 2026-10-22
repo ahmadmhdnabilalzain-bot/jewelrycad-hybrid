@@ -90,4 +90,25 @@ for bd in (0.35, 0.4, 0.6):
     assert mb['chord_um']['p95'] <= D.CAD_CHORD_MM * 1e3 and mb['detail_edge_mm']['max'] <= D.CAD_MIN_EDGE_MM, (bd, mb)
     assert mb['turn_wide_deg'] < mb['turn_deg'], (bd, mb)   # the turn over its narrow facets is not graded
 
+# 9. the finest detail is found (issue #280 item 4, the job sheet's 100 % crops): on a band carrying two clusters of
+# Ø0.4 beads on top and one at the side, the spots are the bead clusters, in different cells, beads before the band
+band = trimesh.creation.annulus(r_min=8.6, r_max=10.0, height=2.0, sections=720)
+top = [trimesh.creation.icosphere(subdivisions=3, radius=0.2).apply_translation((dx, dy, 10.05))
+       for dx in (-0.6, 0, 0.6) for dy in (-0.4, 0.4)]
+side = [trimesh.creation.icosphere(subdivisions=3, radius=0.2).apply_translation((10.05, dy, dz))
+        for dz in (-0.6, 0.6) for dy in (-0.4, 0.4)]
+band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))   # finger axis Y
+piece = trimesh.util.concatenate([band] + top + side)
+fm = D.measure(piece, spots=3)
+assert 'finest' not in D.measure(piece) and len(fm['finest']) >= 2, fm.get('finest')
+c0, c1 = (np.array(s['centre']) for s in fm['finest'][:2])
+hits = sorted(['top' if abs(c[2] - 10.05) < 0.6 and abs(c[0]) < 1.2 else 'side' if abs(c[0] - 10.05) < 0.6 else '?'
+               for c in (c0, c1)])
+assert hits == ['side', 'top'], (hits, fm['finest'])
+for s_ in fm['finest'][:2]:
+    assert abs(s_['radius_mm'] - 0.2) < 0.05 and np.isclose(np.linalg.norm(s_['normal']), 1, atol=1e-3), s_
+top_spot = next(s_ for s_ in fm['finest'] if abs(s_['centre'][0]) < 1.2 and s_['centre'][2] > 9)
+assert top_spot['normal'][2] > 0.8, top_spot          # seen from outside the band, along its normal
+assert D.measure(trimesh.creation.box((2, 3, 4)), spots=3)['finest'] == []
+
 print('detail_metrics ok')
