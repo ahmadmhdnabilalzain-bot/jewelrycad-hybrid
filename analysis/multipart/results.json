@@ -36,7 +36,7 @@
   "joints": 8,
   "min_joint_gap_mm": 0.349,
   "pair": null,
-  "silhouette_iou": 0.628
+  "silhouette_iou": 0.629
  },
  "CB17": {
   "verdict": {

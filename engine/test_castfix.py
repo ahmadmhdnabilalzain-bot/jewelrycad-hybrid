@@ -5,6 +5,8 @@
 2. 30 thick tiles on a 1.2 mm band (CB02's tiles on necks), the feeder limit scaled down to the synthetic
    ring (the real limit is CB02-sized: 21.85) → widen_necks: flow no longer fails, and the shank is untouched.
 3. A plain 2 mm band castability passes → returned unchanged (the same object).
+4. Case 1 with a keep-out (a built seat's cutters, #67) over the bottom of the band and a bead inside it: no metal
+   is added inside the keep-out, and the bead (metal the setting added inside its own cutters) is kept.
 """
 import math
 import sys
@@ -93,8 +95,22 @@ def test_castable_unchanged():
     print('3 castable band: unchanged,', rep['before']['verdict'])
 
 
+def test_keep_out():
+    bead = m3d.Manifold.sphere(0.2, 24).translate([1.2, -R_IN - 0.2, 0])
+    ring = band(0.45) + (band(1.6) ^ m3d.Manifold.cube([40, 20, 10], center=True).translate([0, 10, 0])) + head() + bead
+    keep = m3d.Manifold.cylinder(1.2, 0.5, 0.5, 32).rotate([90, 0, 0]).translate([1.2, -R_IN + 0.1, 0])
+    out, rep = CF.fix(tri(ring), keep_out=keep)
+    assert rep['changed'], rep
+    inside0, inside = (ring ^ keep).volume(), (CF._man(out) ^ keep).volume()
+    assert abs(inside - inside0) < 1e-3, (inside, inside0)   # nothing added there, the bead and sheet kept
+    assert (CF._man(out) ^ bead).volume() > 0.99 * bead.volume()
+    print('4 keep-out: added', rep['added_mm3'], 'mm3 outside it; metal inside it', round(inside0, 3), '->',
+          round(inside, 3))
+
+
 if __name__ == '__main__':
     test_thin_shank_padded()
     test_tiles_on_necks_widened()
     test_castable_unchanged()
+    test_keep_out()
     print('castfix: all checks pass')
