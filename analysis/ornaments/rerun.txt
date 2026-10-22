@@ -1,0 +1,2 @@
+# any change here re-runs the ornaments catalogue on this branch
+run 1: 25 variants, all one valid watertight solid locally

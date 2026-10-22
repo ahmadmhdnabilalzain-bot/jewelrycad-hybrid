@@ -1,0 +1,4591 @@
+{
+ "011": {
+  "bottom": {
+   "bore_spread_id": 0.0252,
+   "t_id": 0.0855,
+   "t_mm": 1.5326,
+   "w_id": 0.188,
+   "w_mm": 3.3707
+  },
+  "crisp": {
+   "head": 1.7202,
+   "shank": 2.3035
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 1.2823,
+    "t_rel": 9.0498,
+    "theta": 0,
+    "w_rel": 11.8298,
+    "y_off_id": -0.0039
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.2975,
+    "t_rel": 9.2363,
+    "theta": 10,
+    "w_rel": 11.584,
+    "y_off_id": 0.0065
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.3832,
+    "t_rel": 10.0812,
+    "theta": 20,
+    "w_rel": 10.6631,
+    "y_off_id": 0.001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.45,
+    "t_rel": 10.8879,
+    "theta": 30,
+    "w_rel": 10.2006,
+    "y_off_id": -0.0007
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.4495,
+    "t_rel": 10.935,
+    "theta": 40,
+    "w_rel": 10.2911,
+    "y_off_id": -0.0019
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.4176,
+    "t_rel": 10.618,
+    "theta": 50,
+    "w_rel": 10.0844,
+    "y_off_id": -0.0023
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.3515,
+    "t_rel": 9.8944,
+    "theta": 60,
+    "w_rel": 6.197,
+    "y_off_id": -0.004
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.763,
+    "t_rel": 3.0438,
+    "theta": 70,
+    "w_rel": 1.7504,
+    "y_off_id": -0.0255
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6078,
+    "t_rel": 1.2524,
+    "theta": 80,
+    "w_rel": 1.3945,
+    "y_off_id": 0.0013
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6065,
+    "t_rel": 1.2464,
+    "theta": 90,
+    "w_rel": 1.321,
+    "y_off_id": 0.0006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6071,
+    "t_rel": 1.2484,
+    "theta": 100,
+    "w_rel": 1.2629,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6076,
+    "t_rel": 1.2377,
+    "theta": 110,
+    "w_rel": 1.2081,
+    "y_off_id": -0.0005
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6073,
+    "t_rel": 1.209,
+    "theta": 120,
+    "w_rel": 1.1572,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6059,
+    "t_rel": 1.164,
+    "theta": 130,
+    "w_rel": 1.1159,
+    "y_off_id": -0.0025
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6034,
+    "t_rel": 1.1119,
+    "theta": 140,
+    "w_rel": 1.0826,
+    "y_off_id": -0.0032
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5997,
+    "t_rel": 1.048,
+    "theta": 150,
+    "w_rel": 1.0674,
+    "y_off_id": -0.0035
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6074,
+    "t_rel": 1.0919,
+    "theta": 160,
+    "w_rel": 1.0363,
+    "y_off_id": -0.0026
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6075,
+    "t_rel": 0.9619,
+    "theta": 170,
+    "w_rel": 0.9925,
+    "y_off_id": -0.0015
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6087,
+    "t_rel": 0.9262,
+    "theta": 180,
+    "w_rel": 0.9897,
+    "y_off_id": -0.0013
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 70.0,
+   "right_deg": 75.0,
+   "top_id": 0.7849,
+   "x_id": 2.3073,
+   "y_id": 2.3397
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 8
+  },
+  "id_mm": 17.9329,
+  "spec": {
+   "archetype": "openwork",
+   "note": "filigree openwork cocktail ring, solid sizing segment"
+  },
+  "symmetry": {
+   "x": 0.4096,
+   "y": 0.4187
+  }
+ },
+ "adcad323": {
+  "bottom": {
+   "bore_spread_id": 0.0001,
+   "t_id": 0.0979,
+   "t_mm": 1.7774,
+   "w_id": 0.115,
+   "w_mm": 2.0885
+  },
+  "crisp": {
+   "head": 1.5801,
+   "shank": 0.0
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.7183,
+    "t_rel": 2.2294,
+    "theta": 0,
+    "w_rel": 1.6194,
+    "y_off_id": 0.0004
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6491,
+    "t_rel": 1.5227,
+    "theta": 10,
+    "w_rel": 1.5495,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6881,
+    "t_rel": 1.9214,
+    "theta": 20,
+    "w_rel": 1.5901,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6777,
+    "t_rel": 1.8152,
+    "theta": 30,
+    "w_rel": 1.576,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6754,
+    "t_rel": 1.792,
+    "theta": 40,
+    "w_rel": 1.5865,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.706,
+    "t_rel": 2.104,
+    "theta": 50,
+    "w_rel": 1.59,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6328,
+    "t_rel": 1.3556,
+    "theta": 60,
+    "w_rel": 1.353,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6133,
+    "t_rel": 1.1565,
+    "theta": 70,
+    "w_rel": 1.3113,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6125,
+    "t_rel": 1.1489,
+    "theta": 80,
+    "w_rel": 1.2691,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6105,
+    "t_rel": 1.1284,
+    "theta": 90,
+    "w_rel": 1.2268,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6078,
+    "t_rel": 1.1006,
+    "theta": 100,
+    "w_rel": 1.1851,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6063,
+    "t_rel": 1.0853,
+    "theta": 110,
+    "w_rel": 1.1463,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6046,
+    "t_rel": 1.068,
+    "theta": 120,
+    "w_rel": 1.1099,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6026,
+    "t_rel": 1.0484,
+    "theta": 130,
+    "w_rel": 1.0762,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.601,
+    "t_rel": 1.0316,
+    "theta": 140,
+    "w_rel": 1.0473,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5996,
+    "t_rel": 1.0172,
+    "theta": 150,
+    "w_rel": 1.0242,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5984,
+    "t_rel": 1.0051,
+    "theta": 160,
+    "w_rel": 1.0064,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5975,
+    "t_rel": 0.9957,
+    "theta": 170,
+    "w_rel": 0.9958,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.597,
+    "t_rel": 0.9911,
+    "theta": 180,
+    "w_rel": 0.9918,
+    "y_off_id": -0.0
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 60.0,
+   "right_deg": 60.0,
+   "top_id": 0.2183,
+   "x_id": 1.1481,
+   "y_id": 0.1947
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 18.1568,
+  "spec": {
+   "archetype": "row_band",
+   "head": "head.shared_prong",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.shared_prong",
+   "stones": [
+    [
+     "centre",
+     "emerald",
+     6,
+     "prong"
+    ]
+   ],
+   "type": "ring.eternity.half"
+  },
+  "symmetry": {
+   "x": 1.0,
+   "y": 1.0
+  }
+ },
+ "dragon": {
+  "bottom": {
+   "bore_spread_id": 0.0353,
+   "t_id": 0.1585,
+   "t_mm": 2.473,
+   "w_id": 0.2574,
+   "w_mm": 4.016
+  },
+  "crisp": {
+   "head": 2.8463,
+   "shank": 5.1663
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.8584,
+    "t_rel": 2.1758,
+    "theta": 0,
+    "w_rel": 4.5894,
+    "y_off_id": -0.0186
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8769,
+    "t_rel": 2.2986,
+    "theta": 10,
+    "w_rel": 4.4966,
+    "y_off_id": -0.0202
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.926,
+    "t_rel": 2.6346,
+    "theta": 20,
+    "w_rel": 4.1773,
+    "y_off_id": -0.0186
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.9634,
+    "t_rel": 2.8899,
+    "theta": 30,
+    "w_rel": 3.741,
+    "y_off_id": -0.0197
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.9133,
+    "t_rel": 2.5869,
+    "theta": 40,
+    "w_rel": 3.3629,
+    "y_off_id": -0.0205
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8494,
+    "t_rel": 2.1863,
+    "theta": 50,
+    "w_rel": 3.0001,
+    "y_off_id": -0.0198
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7995,
+    "t_rel": 1.8516,
+    "theta": 60,
+    "w_rel": 2.6333,
+    "y_off_id": -0.0202
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7637,
+    "t_rel": 1.5964,
+    "theta": 70,
+    "w_rel": 2.3176,
+    "y_off_id": -0.0188
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7402,
+    "t_rel": 1.3975,
+    "theta": 80,
+    "w_rel": 2.0217,
+    "y_off_id": -0.0195
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.7274,
+    "t_rel": 1.2541,
+    "theta": 90,
+    "w_rel": 1.778,
+    "y_off_id": -0.0212
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.7231,
+    "t_rel": 1.1689,
+    "theta": 100,
+    "w_rel": 1.6274,
+    "y_off_id": -0.0132
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.7193,
+    "t_rel": 1.1832,
+    "theta": 110,
+    "w_rel": 1.4059,
+    "y_off_id": -0.0214
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6944,
+    "t_rel": 1.0769,
+    "theta": 120,
+    "w_rel": 1.2572,
+    "y_off_id": -0.0215
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6997,
+    "t_rel": 1.1562,
+    "theta": 130,
+    "w_rel": 1.1415,
+    "y_off_id": -0.0213
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6694,
+    "t_rel": 1.0031,
+    "theta": 140,
+    "w_rel": 1.0699,
+    "y_off_id": -0.0219
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.665,
+    "t_rel": 1.0046,
+    "theta": 150,
+    "w_rel": 1.0248,
+    "y_off_id": -0.0217
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6616,
+    "t_rel": 1.0044,
+    "theta": 160,
+    "w_rel": 1.0051,
+    "y_off_id": -0.0227
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6583,
+    "t_rel": 0.9959,
+    "theta": 170,
+    "w_rel": 0.9959,
+    "y_off_id": -0.022
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.655,
+    "t_rel": 0.9781,
+    "theta": 180,
+    "w_rel": 0.9927,
+    "y_off_id": -0.0213
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 85.0,
+   "right_deg": 85.0,
+   "top_id": 0.3583,
+   "x_id": 1.4536,
+   "y_id": 1.2036
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 15.6043,
+  "spec": {
+   "archetype": "mens_signet",
+   "head": "head.signet_table",
+   "openwork": true,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [],
+   "type": "ring.signet"
+  },
+  "symmetry": {
+   "x": 0.9768,
+   "y": 0.7503
+  }
+ },
+ "fivestone": {
+  "bottom": {
+   "bore_spread_id": 0.0002,
+   "t_id": 0.0985,
+   "t_mm": 1.7072,
+   "w_id": 0.1614,
+   "w_mm": 2.7979
+  },
+  "crisp": {
+   "head": 0.7312,
+   "shank": 0.1855
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6257,
+    "t_rel": 1.2745,
+    "theta": 0,
+    "w_rel": 0.9999,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6318,
+    "t_rel": 1.3365,
+    "theta": 10,
+    "w_rel": 1.0,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6487,
+    "t_rel": 1.5088,
+    "theta": 20,
+    "w_rel": 1.0001,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6447,
+    "t_rel": 1.4682,
+    "theta": 30,
+    "w_rel": 1.0003,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5619,
+    "t_rel": 0.6282,
+    "theta": 40,
+    "w_rel": 0.9997,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5545,
+    "t_rel": 0.5528,
+    "theta": 50,
+    "w_rel": 0.9997,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5677,
+    "t_rel": 0.6863,
+    "theta": 60,
+    "w_rel": 0.9999,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5852,
+    "t_rel": 0.8639,
+    "theta": 70,
+    "w_rel": 1.0001,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5996,
+    "t_rel": 1.0102,
+    "theta": 80,
+    "w_rel": 1.0,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6039,
+    "t_rel": 1.0525,
+    "theta": 90,
+    "w_rel": 1.0001,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6038,
+    "t_rel": 1.0524,
+    "theta": 100,
+    "w_rel": 1.0,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6033,
+    "t_rel": 1.0476,
+    "theta": 110,
+    "w_rel": 1.0001,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6026,
+    "t_rel": 1.0406,
+    "theta": 120,
+    "w_rel": 1.0,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6017,
+    "t_rel": 1.0321,
+    "theta": 130,
+    "w_rel": 1.0,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6007,
+    "t_rel": 1.0224,
+    "theta": 140,
+    "w_rel": 1.0,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5997,
+    "t_rel": 1.0113,
+    "theta": 150,
+    "w_rel": 0.9999,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5989,
+    "t_rel": 1.0031,
+    "theta": 160,
+    "w_rel": 0.9999,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5984,
+    "t_rel": 0.9973,
+    "theta": 170,
+    "w_rel": 0.9999,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5982,
+    "t_rel": 0.9953,
+    "theta": 180,
+    "w_rel": 1.0001,
+    "y_off_id": -0.0
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 0.0,
+   "right_deg": 0.0,
+   "top_id": 0.1248,
+   "x_id": 0.1082,
+   "y_id": 0.1615
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 17.3338,
+  "spec": {
+   "archetype": "row_band",
+   "head": "head.bar",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "centre",
+     "round",
+     5,
+     "prong"
+    ]
+   ],
+   "type": "ring.five_stone"
+  },
+  "symmetry": {
+   "x": 0.9915,
+   "y": 1.0
+  }
+ },
+ "panther": {
+  "bottom": {
+   "bore_spread_id": 0.0028,
+   "t_id": 0.0892,
+   "t_mm": 1.6939,
+   "w_id": 0.2238,
+   "w_mm": 4.2512
+  },
+  "crisp": {
+   "head": 0.4305,
+   "shank": 0.093
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.8942,
+    "t_rel": 4.4194,
+    "theta": 0,
+    "w_rel": 3.032,
+    "y_off_id": 0.0202
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.889,
+    "t_rel": 4.3604,
+    "theta": 10,
+    "w_rel": 2.875,
+    "y_off_id": 0.0019
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8795,
+    "t_rel": 4.2545,
+    "theta": 20,
+    "w_rel": 2.5797,
+    "y_off_id": -0.0047
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8191,
+    "t_rel": 3.5769,
+    "theta": 30,
+    "w_rel": 2.3508,
+    "y_off_id": -0.0014
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7657,
+    "t_rel": 2.9789,
+    "theta": 40,
+    "w_rel": 2.2447,
+    "y_off_id": 0.011
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.732,
+    "t_rel": 2.6012,
+    "theta": 50,
+    "w_rel": 2.1946,
+    "y_off_id": 0.0159
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6966,
+    "t_rel": 2.2031,
+    "theta": 60,
+    "w_rel": 2.1274,
+    "y_off_id": 0.0219
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6959,
+    "t_rel": 2.1961,
+    "theta": 70,
+    "w_rel": 2.1273,
+    "y_off_id": 0.0226
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6723,
+    "t_rel": 1.9313,
+    "theta": 80,
+    "w_rel": 2.0235,
+    "y_off_id": 0.0209
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.634,
+    "t_rel": 1.5003,
+    "theta": 90,
+    "w_rel": 1.7891,
+    "y_off_id": 0.0185
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6148,
+    "t_rel": 1.2771,
+    "theta": 100,
+    "w_rel": 1.6306,
+    "y_off_id": 0.0189
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6046,
+    "t_rel": 1.1612,
+    "theta": 110,
+    "w_rel": 1.5163,
+    "y_off_id": 0.0182
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5984,
+    "t_rel": 1.087,
+    "theta": 120,
+    "w_rel": 1.3934,
+    "y_off_id": 0.0177
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5957,
+    "t_rel": 1.0496,
+    "theta": 130,
+    "w_rel": 1.2838,
+    "y_off_id": 0.0178
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5944,
+    "t_rel": 1.0328,
+    "theta": 140,
+    "w_rel": 1.1857,
+    "y_off_id": 0.0178
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5933,
+    "t_rel": 1.0191,
+    "theta": 150,
+    "w_rel": 1.104,
+    "y_off_id": 0.0178
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5925,
+    "t_rel": 1.0075,
+    "theta": 160,
+    "w_rel": 1.0393,
+    "y_off_id": 0.0177
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.592,
+    "t_rel": 1.0005,
+    "theta": 170,
+    "w_rel": 0.9991,
+    "y_off_id": 0.0175
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5919,
+    "t_rel": 0.9984,
+    "theta": 180,
+    "w_rel": 0.9878,
+    "y_off_id": 0.0177
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 95.0,
+   "right_deg": 95.0,
+   "top_id": 0.3942,
+   "x_id": 1.3302,
+   "y_id": 0.6922
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 18.9919,
+  "spec": {
+   "archetype": "figurative",
+   "head": "head.figurative",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.reverse_tapered",
+   "stones": [
+    [
+     "accent",
+     "round",
+     6,
+     "pave"
+    ]
+   ],
+   "type": "ring.figurative"
+  },
+  "symmetry": {
+   "x": 0.6051,
+   "y": 0.6731
+  }
+ },
+ "pavedome": {
+  "bottom": {
+   "bore_spread_id": 0.0131,
+   "t_id": 0.1015,
+   "t_mm": 1.708,
+   "w_id": 0.1698,
+   "w_mm": 2.8574
+  },
+  "crisp": {
+   "head": 2.1776,
+   "shank": 0.4791
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.899,
+    "t_rel": 3.8012,
+    "theta": 0,
+    "w_rel": 1.7267,
+    "y_off_id": 0.0083
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8887,
+    "t_rel": 3.7226,
+    "theta": 10,
+    "w_rel": 1.788,
+    "y_off_id": 0.0095
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8795,
+    "t_rel": 3.6823,
+    "theta": 20,
+    "w_rel": 1.8104,
+    "y_off_id": 0.0067
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8495,
+    "t_rel": 3.4228,
+    "theta": 30,
+    "w_rel": 1.7691,
+    "y_off_id": 0.003
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8214,
+    "t_rel": 3.1633,
+    "theta": 40,
+    "w_rel": 1.7894,
+    "y_off_id": 0.001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8091,
+    "t_rel": 3.0404,
+    "theta": 50,
+    "w_rel": 1.7772,
+    "y_off_id": 0.0012
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7938,
+    "t_rel": 2.8707,
+    "theta": 60,
+    "w_rel": 1.7854,
+    "y_off_id": -0.0013
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7812,
+    "t_rel": 2.7069,
+    "theta": 70,
+    "w_rel": 1.6527,
+    "y_off_id": -0.0042
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.761,
+    "t_rel": 2.4621,
+    "theta": 80,
+    "w_rel": 1.6141,
+    "y_off_id": -0.0061
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7448,
+    "t_rel": 2.317,
+    "theta": 90,
+    "w_rel": 1.5266,
+    "y_off_id": -0.009
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.722,
+    "t_rel": 2.1356,
+    "theta": 100,
+    "w_rel": 1.4098,
+    "y_off_id": -0.0124
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6862,
+    "t_rel": 1.802,
+    "theta": 110,
+    "w_rel": 1.2774,
+    "y_off_id": -0.0145
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6661,
+    "t_rel": 1.6266,
+    "theta": 120,
+    "w_rel": 1.2165,
+    "y_off_id": -0.016
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6485,
+    "t_rel": 1.461,
+    "theta": 130,
+    "w_rel": 1.1529,
+    "y_off_id": -0.0175
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6335,
+    "t_rel": 1.3064,
+    "theta": 140,
+    "w_rel": 1.0945,
+    "y_off_id": -0.0187
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6212,
+    "t_rel": 1.1667,
+    "theta": 150,
+    "w_rel": 1.0499,
+    "y_off_id": -0.0197
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6121,
+    "t_rel": 1.0493,
+    "theta": 160,
+    "w_rel": 1.0152,
+    "y_off_id": -0.0202
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6058,
+    "t_rel": 0.9583,
+    "theta": 170,
+    "w_rel": 0.9894,
+    "y_off_id": -0.021
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6033,
+    "t_rel": 0.9217,
+    "theta": 180,
+    "w_rel": 0.9816,
+    "y_off_id": -0.021
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 135.0,
+   "right_deg": 135.0,
+   "top_id": 0.4009,
+   "x_id": 1.497,
+   "y_id": 0.5032
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 16.8295,
+  "spec": {
+   "archetype": "solitaire_flat_band",
+   "head": "head.dome_pave",
+   "openwork": true,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "melee",
+     "round",
+     200,
+     "pave"
+    ]
+   ],
+   "type": "ring.cocktail.dome"
+  },
+  "symmetry": {
+   "x": 0.4412,
+   "y": 0.4477
+  }
+ },
+ "r46": {
+  "bottom": {
+   "bore_spread_id": 0.0,
+   "t_id": 0.0971,
+   "t_mm": 1.747,
+   "w_id": 0.224,
+   "w_mm": 4.0317
+  },
+  "crisp": {
+   "head": 0.4761,
+   "shank": 0.1598
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.9443,
+    "t_rel": 4.5766,
+    "theta": 0,
+    "w_rel": 5.0639,
+    "y_off_id": 0.0733
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.877,
+    "t_rel": 3.883,
+    "theta": 10,
+    "w_rel": 4.2491,
+    "y_off_id": 0.0355
+   },
+   {
+    "arms": 0,
+    "r_out_id": 1.0182,
+    "t_rel": 5.3379,
+    "theta": 20,
+    "w_rel": 3.0862,
+    "y_off_id": -0.0278
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7938,
+    "t_rel": 3.0268,
+    "theta": 30,
+    "w_rel": 1.9337,
+    "y_off_id": -0.0288
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6033,
+    "t_rel": 1.0638,
+    "theta": 40,
+    "w_rel": 1.4122,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6029,
+    "t_rel": 1.0597,
+    "theta": 50,
+    "w_rel": 1.3833,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6024,
+    "t_rel": 1.0544,
+    "theta": 60,
+    "w_rel": 1.3498,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6018,
+    "t_rel": 1.0487,
+    "theta": 70,
+    "w_rel": 1.313,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6012,
+    "t_rel": 1.0425,
+    "theta": 80,
+    "w_rel": 1.2723,
+    "y_off_id": 0.0279
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6006,
+    "t_rel": 1.0366,
+    "theta": 90,
+    "w_rel": 1.2319,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6,
+    "t_rel": 1.03,
+    "theta": 100,
+    "w_rel": 1.1903,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5994,
+    "t_rel": 1.0237,
+    "theta": 110,
+    "w_rel": 1.1504,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5988,
+    "t_rel": 1.018,
+    "theta": 120,
+    "w_rel": 1.1129,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5983,
+    "t_rel": 1.0128,
+    "theta": 130,
+    "w_rel": 1.0786,
+    "y_off_id": 0.0279
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5978,
+    "t_rel": 1.008,
+    "theta": 140,
+    "w_rel": 1.0484,
+    "y_off_id": 0.0279
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5975,
+    "t_rel": 1.0042,
+    "theta": 150,
+    "w_rel": 1.0247,
+    "y_off_id": 0.0279
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5972,
+    "t_rel": 1.0012,
+    "theta": 160,
+    "w_rel": 1.0068,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.597,
+    "t_rel": 0.9992,
+    "theta": 170,
+    "w_rel": 0.9955,
+    "y_off_id": 0.0278
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5969,
+    "t_rel": 0.9986,
+    "theta": 180,
+    "w_rel": 0.9917,
+    "y_off_id": 0.0279
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 35.0,
+   "right_deg": 35.0,
+   "top_id": 0.4435,
+   "x_id": 0.8623,
+   "y_id": 1.1533
+  },
+  "holes": {
+   "front": 3,
+   "side": 5,
+   "top": 6
+  },
+  "id_mm": 17.9981,
+  "spec": {
+   "archetype": "split_pear_cocktail",
+   "head": "head.basket",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "centre",
+     "pear",
+     1,
+     "prong"
+    ]
+   ],
+   "type": "ring.cocktail"
+  },
+  "symmetry": {
+   "x": 1.0,
+   "y": 0.5571
+  }
+ },
+ "rg112": {
+  "bottom": {
+   "bore_spread_id": 0.0003,
+   "t_id": 0.0944,
+   "t_mm": 1.7159,
+   "w_id": 0.0827,
+   "w_mm": 1.5028
+  },
+  "crisp": {
+   "head": 5.4508,
+   "shank": 0.3922
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6681,
+    "t_rel": 1.7776,
+    "theta": 0,
+    "w_rel": 6.5735,
+    "y_off_id": -0.006
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6824,
+    "t_rel": 1.9285,
+    "theta": 10,
+    "w_rel": 6.2527,
+    "y_off_id": -0.0062
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7212,
+    "t_rel": 2.3403,
+    "theta": 20,
+    "w_rel": 5.444,
+    "y_off_id": -0.0062
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.734,
+    "t_rel": 2.4759,
+    "theta": 30,
+    "w_rel": 4.8192,
+    "y_off_id": -0.0062
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6963,
+    "t_rel": 2.076,
+    "theta": 40,
+    "w_rel": 4.342,
+    "y_off_id": -0.0062
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.668,
+    "t_rel": 1.7763,
+    "theta": 50,
+    "w_rel": 3.9559,
+    "y_off_id": -0.0064
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6479,
+    "t_rel": 1.564,
+    "theta": 60,
+    "w_rel": 3.6353,
+    "y_off_id": -0.0062
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.633,
+    "t_rel": 1.4055,
+    "theta": 70,
+    "w_rel": 3.353,
+    "y_off_id": -0.0061
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6215,
+    "t_rel": 1.2846,
+    "theta": 80,
+    "w_rel": 3.0687,
+    "y_off_id": -0.0065
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6127,
+    "t_rel": 1.1912,
+    "theta": 90,
+    "w_rel": 2.794,
+    "y_off_id": -0.0063
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6081,
+    "t_rel": 1.143,
+    "theta": 100,
+    "w_rel": 2.4849,
+    "y_off_id": -0.006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6052,
+    "t_rel": 1.1124,
+    "theta": 110,
+    "w_rel": 2.1626,
+    "y_off_id": -0.0062
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6026,
+    "t_rel": 1.0857,
+    "theta": 120,
+    "w_rel": 1.8284,
+    "y_off_id": -0.0064
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6002,
+    "t_rel": 1.0593,
+    "theta": 130,
+    "w_rel": 1.5113,
+    "y_off_id": -0.006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.598,
+    "t_rel": 1.036,
+    "theta": 140,
+    "w_rel": 1.2103,
+    "y_off_id": -0.006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5962,
+    "t_rel": 1.018,
+    "theta": 150,
+    "w_rel": 0.9846,
+    "y_off_id": -0.0061
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5949,
+    "t_rel": 1.0043,
+    "theta": 160,
+    "w_rel": 0.9546,
+    "y_off_id": -0.0061
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5942,
+    "t_rel": 0.9965,
+    "theta": 170,
+    "w_rel": 1.0499,
+    "y_off_id": -0.0061
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5938,
+    "t_rel": 0.9917,
+    "theta": 180,
+    "w_rel": 1.1066,
+    "y_off_id": -0.006
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 70.0,
+   "right_deg": 70.0,
+   "top_id": 0.1662,
+   "x_id": 1.1836,
+   "y_id": 0.5493
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 18.1763,
+  "spec": {
+   "archetype": "signet_womens",
+   "head": "head.signet_table",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.reverse_tapered",
+   "stones": [],
+   "type": "ring.signet"
+  },
+  "symmetry": {
+   "x": 0.9918,
+   "y": 0.9926
+  }
+ },
+ "rg154": {
+  "bottom": {
+   "bore_spread_id": 0.0004,
+   "t_id": 0.0586,
+   "t_mm": 1.0127,
+   "w_id": 0.0734,
+   "w_mm": 1.2692
+  },
+  "crisp": {
+   "head": 1.0738,
+   "shank": 0.1591
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6843,
+    "t_rel": 3.1451,
+    "theta": 0,
+    "w_rel": 6.1795,
+    "y_off_id": -0.0931
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7052,
+    "t_rel": 3.5021,
+    "theta": 10,
+    "w_rel": 5.5375,
+    "y_off_id": -0.0792
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6481,
+    "t_rel": 2.5267,
+    "theta": 20,
+    "w_rel": 2.7751,
+    "y_off_id": -0.0315
+   },
+   {
+    "arms": 2,
+    "r_out_id": 0.5932,
+    "t_rel": 1.5885,
+    "theta": 30,
+    "w_rel": 1.6388,
+    "y_off_id": -0.0009
+   },
+   {
+    "arms": 2,
+    "r_out_id": 0.5758,
+    "t_rel": 1.2916,
+    "theta": 40,
+    "w_rel": 1.5987,
+    "y_off_id": -0.0003
+   },
+   {
+    "arms": 2,
+    "r_out_id": 0.5676,
+    "t_rel": 1.1498,
+    "theta": 50,
+    "w_rel": 1.5459,
+    "y_off_id": 0.0006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5589,
+    "t_rel": 1.0014,
+    "theta": 60,
+    "w_rel": 1.4861,
+    "y_off_id": 0.0017
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5588,
+    "t_rel": 0.9974,
+    "theta": 70,
+    "w_rel": 1.4178,
+    "y_off_id": 0.0028
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9947,
+    "theta": 80,
+    "w_rel": 1.3492,
+    "y_off_id": 0.0039
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5585,
+    "t_rel": 0.9933,
+    "theta": 90,
+    "w_rel": 1.2825,
+    "y_off_id": 0.0049
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5585,
+    "t_rel": 0.9921,
+    "theta": 100,
+    "w_rel": 1.22,
+    "y_off_id": 0.0058
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5584,
+    "t_rel": 0.9926,
+    "theta": 110,
+    "w_rel": 1.1615,
+    "y_off_id": 0.0065
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5585,
+    "t_rel": 0.9949,
+    "theta": 120,
+    "w_rel": 1.1117,
+    "y_off_id": 0.0069
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5585,
+    "t_rel": 0.9962,
+    "theta": 130,
+    "w_rel": 1.0714,
+    "y_off_id": 0.0073
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9981,
+    "theta": 140,
+    "w_rel": 1.0373,
+    "y_off_id": 0.0074
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.999,
+    "theta": 150,
+    "w_rel": 1.013,
+    "y_off_id": 0.0075
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9996,
+    "theta": 160,
+    "w_rel": 0.9943,
+    "y_off_id": 0.0075
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0002,
+    "theta": 170,
+    "w_rel": 0.9934,
+    "y_off_id": 0.0072
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0003,
+    "theta": 180,
+    "w_rel": 1.0,
+    "y_off_id": 0.0068
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 25.0,
+   "right_deg": 25.0,
+   "top_id": 0.207,
+   "x_id": 0.4851,
+   "y_id": 0.619
+  },
+  "holes": {
+   "front": 1,
+   "side": 1,
+   "top": 3
+  },
+  "id_mm": 17.2836,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.none_openwork",
+   "openwork": true,
+   "profile": "profile.flat",
+   "shank": "shank.split",
+   "stones": [
+    [
+     "centre",
+     "round",
+     1,
+     "prong"
+    ],
+    [
+     "accent",
+     "round",
+     11,
+     "pave"
+    ]
+   ],
+   "type": "ring.fashion.motif"
+  },
+  "symmetry": {
+   "x": 0.7295,
+   "y": 0.6853
+  }
+ },
+ "rg158": {
+  "bottom": {
+   "bore_spread_id": 0.0312,
+   "t_id": 0.0609,
+   "t_mm": 1.0154,
+   "w_id": 0.0964,
+   "w_mm": 1.6071
+  },
+  "crisp": {
+   "head": 0.9283,
+   "shank": 0.455
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6594,
+    "t_rel": 2.2676,
+    "theta": 0,
+    "w_rel": 4.7578,
+    "y_off_id": 0.0084
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6483,
+    "t_rel": 2.1448,
+    "theta": 10,
+    "w_rel": 4.3207,
+    "y_off_id": 0.001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6551,
+    "t_rel": 2.2691,
+    "theta": 20,
+    "w_rel": 3.2812,
+    "y_off_id": 0.0074
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5961,
+    "t_rel": 1.339,
+    "theta": 30,
+    "w_rel": 1.8597,
+    "y_off_id": -0.0211
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5874,
+    "t_rel": 1.0371,
+    "theta": 40,
+    "w_rel": 1.3135,
+    "y_off_id": -0.0603
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5869,
+    "t_rel": 1.0105,
+    "theta": 50,
+    "w_rel": 1.017,
+    "y_off_id": -0.0793
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5862,
+    "t_rel": 1.0091,
+    "theta": 60,
+    "w_rel": 1.033,
+    "y_off_id": -0.0762
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5848,
+    "t_rel": 1.005,
+    "theta": 70,
+    "w_rel": 1.0481,
+    "y_off_id": -0.0671
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5826,
+    "t_rel": 1.0115,
+    "theta": 80,
+    "w_rel": 1.0572,
+    "y_off_id": -0.055
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5795,
+    "t_rel": 1.0153,
+    "theta": 90,
+    "w_rel": 1.059,
+    "y_off_id": -0.0422
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5762,
+    "t_rel": 1.0133,
+    "theta": 100,
+    "w_rel": 1.0496,
+    "y_off_id": -0.0304
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5731,
+    "t_rel": 1.009,
+    "theta": 110,
+    "w_rel": 1.0392,
+    "y_off_id": -0.0205
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5706,
+    "t_rel": 1.0065,
+    "theta": 120,
+    "w_rel": 1.0293,
+    "y_off_id": -0.0127
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5684,
+    "t_rel": 1.0062,
+    "theta": 130,
+    "w_rel": 1.0206,
+    "y_off_id": -0.0068
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5663,
+    "t_rel": 1.0026,
+    "theta": 140,
+    "w_rel": 1.013,
+    "y_off_id": -0.0027
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5647,
+    "t_rel": 0.9997,
+    "theta": 150,
+    "w_rel": 1.0064,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5637,
+    "t_rel": 1.0003,
+    "theta": 160,
+    "w_rel": 1.0012,
+    "y_off_id": 0.0014
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5629,
+    "t_rel": 1.0002,
+    "theta": 170,
+    "w_rel": 0.9989,
+    "y_off_id": 0.002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5627,
+    "t_rel": 1.0,
+    "theta": 180,
+    "w_rel": 1.0007,
+    "y_off_id": 0.002
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 30.0,
+   "right_deg": 30.0,
+   "top_id": 0.1685,
+   "x_id": 0.5912,
+   "y_id": 0.4946
+  },
+  "holes": {
+   "front": 1,
+   "side": 1,
+   "top": 4
+  },
+  "id_mm": 16.6709,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.none_openwork",
+   "openwork": true,
+   "profile": "profile.flat",
+   "shank": "shank.crossover",
+   "stones": [
+    [
+     "accent",
+     "round",
+     6,
+     "pave"
+    ]
+   ],
+   "type": "ring.fashion.motif"
+  },
+  "symmetry": {
+   "x": 0.4997,
+   "y": 0.6017
+  }
+ },
+ "rg168": {
+  "bottom": {
+   "bore_spread_id": 0.0001,
+   "t_id": 0.059,
+   "t_mm": 1.0196,
+   "w_id": 0.0924,
+   "w_mm": 1.598
+  },
+  "crisp": {
+   "head": 0.8778,
+   "shank": 0.4476
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.639,
+    "t_rel": 2.3561,
+    "theta": 0,
+    "w_rel": 3.4647,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6427,
+    "t_rel": 2.4203,
+    "theta": 10,
+    "w_rel": 3.1524,
+    "y_off_id": 0.0003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5848,
+    "t_rel": 1.4371,
+    "theta": 20,
+    "w_rel": 2.2441,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.585,
+    "t_rel": 1.441,
+    "theta": 30,
+    "w_rel": 1.163,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5833,
+    "t_rel": 1.4131,
+    "theta": 40,
+    "w_rel": 1.1716,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5806,
+    "t_rel": 1.3675,
+    "theta": 50,
+    "w_rel": 1.3966,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5781,
+    "t_rel": 1.3244,
+    "theta": 60,
+    "w_rel": 1.4173,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5755,
+    "t_rel": 1.2799,
+    "theta": 70,
+    "w_rel": 1.3348,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5728,
+    "t_rel": 1.2348,
+    "theta": 80,
+    "w_rel": 1.172,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5704,
+    "t_rel": 1.1935,
+    "theta": 90,
+    "w_rel": 0.9969,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5678,
+    "t_rel": 1.1498,
+    "theta": 100,
+    "w_rel": 0.8794,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5648,
+    "t_rel": 1.0989,
+    "theta": 110,
+    "w_rel": 0.8653,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5622,
+    "t_rel": 1.0547,
+    "theta": 120,
+    "w_rel": 0.9104,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5603,
+    "t_rel": 1.0234,
+    "theta": 130,
+    "w_rel": 0.9558,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5593,
+    "t_rel": 1.0055,
+    "theta": 140,
+    "w_rel": 0.9828,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5589,
+    "t_rel": 0.9995,
+    "theta": 150,
+    "w_rel": 0.9946,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.559,
+    "t_rel": 1.001,
+    "theta": 160,
+    "w_rel": 0.9992,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5589,
+    "t_rel": 0.9989,
+    "theta": 170,
+    "w_rel": 1.0007,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 0.9955,
+    "theta": 180,
+    "w_rel": 1.0014,
+    "y_off_id": 0.0002
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 20.0,
+   "right_deg": 20.0,
+   "top_id": 0.1385,
+   "x_id": 0.3981,
+   "y_id": 0.3207
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 17.2941,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.halo",
+   "openwork": true,
+   "profile": "profile.flat",
+   "shank": "shank.crossover",
+   "stones": [
+    [
+     "centre",
+     "round",
+     1,
+     "prong"
+    ],
+    [
+     "halo",
+     "round",
+     10,
+     "pave"
+    ]
+   ],
+   "type": "ring.halo"
+  },
+  "symmetry": {
+   "x": 1.0,
+   "y": 1.0
+  }
+ },
+ "rg173": {
+  "bottom": {
+   "bore_spread_id": 0.0013,
+   "t_id": 0.0585,
+   "t_mm": 1.0112,
+   "w_id": 0.0832,
+   "w_mm": 1.4368
+  },
+  "crisp": {
+   "head": 0.7958,
+   "shank": 0.0431
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6894,
+    "t_rel": 3.2301,
+    "theta": 0,
+    "w_rel": 4.7596,
+    "y_off_id": 0.0868
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6652,
+    "t_rel": 2.8124,
+    "theta": 10,
+    "w_rel": 3.3608,
+    "y_off_id": 0.1162
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5602,
+    "t_rel": 1.0056,
+    "theta": 20,
+    "w_rel": 0.7365,
+    "y_off_id": -0.0019
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5602,
+    "t_rel": 1.0072,
+    "theta": 30,
+    "w_rel": 0.7045,
+    "y_off_id": -0.0201
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5597,
+    "t_rel": 1.0074,
+    "theta": 40,
+    "w_rel": 0.6947,
+    "y_off_id": -0.0336
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5593,
+    "t_rel": 1.005,
+    "theta": 50,
+    "w_rel": 0.7045,
+    "y_off_id": -0.042
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5591,
+    "t_rel": 1.003,
+    "theta": 60,
+    "w_rel": 0.7285,
+    "y_off_id": -0.0468
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5591,
+    "t_rel": 1.0013,
+    "theta": 70,
+    "w_rel": 0.7612,
+    "y_off_id": -0.0484
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5591,
+    "t_rel": 0.999,
+    "theta": 80,
+    "w_rel": 0.804,
+    "y_off_id": -0.0483
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5591,
+    "t_rel": 0.9957,
+    "theta": 90,
+    "w_rel": 0.8481,
+    "y_off_id": -0.0474
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5589,
+    "t_rel": 0.9925,
+    "theta": 100,
+    "w_rel": 0.8898,
+    "y_off_id": -0.0461
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 0.9914,
+    "theta": 110,
+    "w_rel": 0.9251,
+    "y_off_id": -0.0449
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 0.9931,
+    "theta": 120,
+    "w_rel": 0.9521,
+    "y_off_id": -0.0439
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9954,
+    "theta": 130,
+    "w_rel": 0.9737,
+    "y_off_id": -0.0429
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.997,
+    "theta": 140,
+    "w_rel": 0.9877,
+    "y_off_id": -0.0421
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9988,
+    "theta": 150,
+    "w_rel": 0.9954,
+    "y_off_id": -0.0415
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9997,
+    "theta": 160,
+    "w_rel": 0.999,
+    "y_off_id": -0.041
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0003,
+    "theta": 170,
+    "w_rel": 1.0004,
+    "y_off_id": -0.0407
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0002,
+    "theta": 180,
+    "w_rel": 1.0002,
+    "y_off_id": -0.0406
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 20.0,
+   "right_deg": 20.0,
+   "top_id": 0.1897,
+   "x_id": 0.3818,
+   "y_id": 0.4001
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 1
+  },
+  "id_mm": 17.2741,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.cluster",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.bypass",
+   "stones": [
+    [
+     "centre",
+     "round",
+     7,
+     "prong"
+    ],
+    [
+     "accent",
+     "round",
+     1,
+     "bezel"
+    ]
+   ],
+   "type": "ring.bypass"
+  },
+  "symmetry": {
+   "x": 0.8867,
+   "y": 0.2415
+  }
+ },
+ "rg180": {
+  "bottom": {
+   "bore_spread_id": 0.0001,
+   "t_id": 0.0598,
+   "t_mm": 1.0336,
+   "w_id": 0.0745,
+   "w_mm": 1.2888
+  },
+  "crisp": {
+   "head": 1.4073,
+   "shank": 0.9398
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.702,
+    "t_rel": 3.3778,
+    "theta": 0,
+    "w_rel": 4.033,
+    "y_off_id": -0.0002
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6885,
+    "t_rel": 3.152,
+    "theta": 10,
+    "w_rel": 2.2665,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5902,
+    "t_rel": 1.5075,
+    "theta": 20,
+    "w_rel": 2.0997,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.587,
+    "t_rel": 1.4544,
+    "theta": 30,
+    "w_rel": 1.9074,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.583,
+    "t_rel": 1.388,
+    "theta": 40,
+    "w_rel": 1.6556,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5787,
+    "t_rel": 1.3164,
+    "theta": 50,
+    "w_rel": 1.4864,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5749,
+    "t_rel": 1.2528,
+    "theta": 60,
+    "w_rel": 1.3904,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5719,
+    "t_rel": 1.2016,
+    "theta": 70,
+    "w_rel": 1.3119,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5702,
+    "t_rel": 1.1746,
+    "theta": 80,
+    "w_rel": 1.2436,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.57,
+    "t_rel": 1.1714,
+    "theta": 90,
+    "w_rel": 1.186,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5701,
+    "t_rel": 1.1731,
+    "theta": 100,
+    "w_rel": 1.1397,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5699,
+    "t_rel": 1.1698,
+    "theta": 110,
+    "w_rel": 1.1048,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5689,
+    "t_rel": 1.1528,
+    "theta": 120,
+    "w_rel": 1.0779,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.567,
+    "t_rel": 1.1198,
+    "theta": 130,
+    "w_rel": 1.0527,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5647,
+    "t_rel": 1.083,
+    "theta": 140,
+    "w_rel": 1.0284,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5625,
+    "t_rel": 1.0457,
+    "theta": 150,
+    "w_rel": 1.012,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5606,
+    "t_rel": 1.0128,
+    "theta": 160,
+    "w_rel": 1.003,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5593,
+    "t_rel": 0.9918,
+    "theta": 170,
+    "w_rel": 0.9977,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 0.9823,
+    "theta": 180,
+    "w_rel": 0.9954,
+    "y_off_id": -0.0001
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 20.0,
+   "right_deg": 20.0,
+   "top_id": 0.2001,
+   "x_id": 0.402,
+   "y_id": 0.303
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 17.2937,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.flower_cluster",
+   "openwork": true,
+   "profile": "profile.flat",
+   "shank": "shank.reverse_tapered",
+   "stones": [
+    [
+     "centre",
+     "round",
+     7,
+     "prong"
+    ]
+   ],
+   "type": "ring.cluster"
+  },
+  "symmetry": {
+   "x": 1.0,
+   "y": 1.0
+  }
+ },
+ "rg188": {
+  "bottom": {
+   "bore_spread_id": 0.0002,
+   "t_id": 0.0599,
+   "t_mm": 1.0365,
+   "w_id": 0.0832,
+   "w_mm": 1.4386
+  },
+  "crisp": {
+   "head": 0.9884,
+   "shank": 0.4524
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6916,
+    "t_rel": 3.1957,
+    "theta": 0,
+    "w_rel": 5.2406,
+    "y_off_id": -0.0746
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6534,
+    "t_rel": 2.5583,
+    "theta": 10,
+    "w_rel": 4.6957,
+    "y_off_id": -0.0704
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6419,
+    "t_rel": 2.3647,
+    "theta": 20,
+    "w_rel": 3.1295,
+    "y_off_id": -0.0353
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5919,
+    "t_rel": 1.5301,
+    "theta": 30,
+    "w_rel": 0.9885,
+    "y_off_id": 0.0176
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5884,
+    "t_rel": 1.4713,
+    "theta": 40,
+    "w_rel": 0.9834,
+    "y_off_id": 0.0184
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5842,
+    "t_rel": 1.4017,
+    "theta": 50,
+    "w_rel": 0.9756,
+    "y_off_id": 0.0174
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5806,
+    "t_rel": 1.3414,
+    "theta": 60,
+    "w_rel": 0.9675,
+    "y_off_id": 0.0152
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5772,
+    "t_rel": 1.2865,
+    "theta": 70,
+    "w_rel": 0.9701,
+    "y_off_id": 0.012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5753,
+    "t_rel": 1.255,
+    "theta": 80,
+    "w_rel": 0.9825,
+    "y_off_id": 0.0087
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5743,
+    "t_rel": 1.238,
+    "theta": 90,
+    "w_rel": 0.999,
+    "y_off_id": 0.006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5737,
+    "t_rel": 1.228,
+    "theta": 100,
+    "w_rel": 1.0113,
+    "y_off_id": 0.0042
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5727,
+    "t_rel": 1.2117,
+    "theta": 110,
+    "w_rel": 1.0159,
+    "y_off_id": 0.003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5709,
+    "t_rel": 1.1825,
+    "theta": 120,
+    "w_rel": 1.0139,
+    "y_off_id": 0.0024
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5685,
+    "t_rel": 1.1427,
+    "theta": 130,
+    "w_rel": 1.0101,
+    "y_off_id": 0.0019
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5659,
+    "t_rel": 1.0988,
+    "theta": 140,
+    "w_rel": 1.0054,
+    "y_off_id": 0.0015
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5633,
+    "t_rel": 1.0556,
+    "theta": 150,
+    "w_rel": 1.0017,
+    "y_off_id": 0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5614,
+    "t_rel": 1.0233,
+    "theta": 160,
+    "w_rel": 0.9997,
+    "y_off_id": 0.0009
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5597,
+    "t_rel": 0.9961,
+    "theta": 170,
+    "w_rel": 0.9996,
+    "y_off_id": 0.0008
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5593,
+    "t_rel": 0.9898,
+    "theta": 180,
+    "w_rel": 1.0006,
+    "y_off_id": 0.0008
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 30.0,
+   "right_deg": 30.0,
+   "top_id": 0.1972,
+   "x_id": 0.5892,
+   "y_id": 0.4539
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 1
+  },
+  "id_mm": 17.2949,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.cluster",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.bypass",
+   "stones": [
+    [
+     "centre",
+     "round",
+     7,
+     "prong"
+    ]
+   ],
+   "type": "ring.cluster"
+  },
+  "symmetry": {
+   "x": 0.7404,
+   "y": 0.7732
+  }
+ },
+ "rg190": {
+  "bottom": {
+   "bore_spread_id": 0.0334,
+   "t_id": 0.0661,
+   "t_mm": 1.0941,
+   "w_id": 0.0892,
+   "w_mm": 1.4758
+  },
+  "crisp": {
+   "head": 0.5229,
+   "shank": 0.0455
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.8801,
+    "t_rel": 5.5096,
+    "theta": 0,
+    "w_rel": 4.5457,
+    "y_off_id": 0.0588
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8161,
+    "t_rel": 4.4811,
+    "theta": 10,
+    "w_rel": 4.0822,
+    "y_off_id": 0.0684
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7184,
+    "t_rel": 2.9468,
+    "theta": 20,
+    "w_rel": 3.3438,
+    "y_off_id": 0.0458
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.597,
+    "t_rel": 0.9709,
+    "theta": 30,
+    "w_rel": 0.9976,
+    "y_off_id": -0.0554
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.594,
+    "t_rel": 0.9427,
+    "theta": 40,
+    "w_rel": 0.666,
+    "y_off_id": -0.065
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5927,
+    "t_rel": 0.9446,
+    "theta": 50,
+    "w_rel": 0.7049,
+    "y_off_id": -0.0567
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5909,
+    "t_rel": 0.9439,
+    "theta": 60,
+    "w_rel": 0.7481,
+    "y_off_id": -0.0475
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5888,
+    "t_rel": 0.9412,
+    "theta": 70,
+    "w_rel": 0.7935,
+    "y_off_id": -0.0371
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5863,
+    "t_rel": 0.9409,
+    "theta": 80,
+    "w_rel": 0.8411,
+    "y_off_id": -0.0262
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5837,
+    "t_rel": 0.944,
+    "theta": 90,
+    "w_rel": 0.8858,
+    "y_off_id": -0.0152
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.581,
+    "t_rel": 0.9498,
+    "theta": 100,
+    "w_rel": 0.9266,
+    "y_off_id": -0.0042
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5783,
+    "t_rel": 0.9598,
+    "theta": 110,
+    "w_rel": 0.9556,
+    "y_off_id": 0.0062
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5756,
+    "t_rel": 0.9706,
+    "theta": 120,
+    "w_rel": 0.982,
+    "y_off_id": 0.016
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5732,
+    "t_rel": 0.9837,
+    "theta": 130,
+    "w_rel": 0.9941,
+    "y_off_id": 0.0244
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5711,
+    "t_rel": 0.9919,
+    "theta": 140,
+    "w_rel": 1.0007,
+    "y_off_id": 0.0323
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5691,
+    "t_rel": 0.9974,
+    "theta": 150,
+    "w_rel": 1.0054,
+    "y_off_id": 0.038
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5676,
+    "t_rel": 0.9988,
+    "theta": 160,
+    "w_rel": 1.005,
+    "y_off_id": 0.0424
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5666,
+    "t_rel": 0.9994,
+    "theta": 170,
+    "w_rel": 1.0013,
+    "y_off_id": 0.045
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5663,
+    "t_rel": 1.0008,
+    "theta": 180,
+    "w_rel": 0.9969,
+    "y_off_id": 0.0459
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 30.0,
+   "right_deg": 30.0,
+   "top_id": 0.3801,
+   "x_id": 0.5939,
+   "y_id": 0.4285
+  },
+  "holes": {
+   "front": 3,
+   "side": 1,
+   "top": 7
+  },
+  "id_mm": 16.5488,
+  "spec": {
+   "archetype": "wire",
+   "head": "head.none_openwork",
+   "openwork": true,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "accent",
+     "round",
+     1,
+     "bezel"
+    ]
+   ],
+   "type": "ring.fashion.wire"
+  },
+  "symmetry": {
+   "x": 0.7278,
+   "y": 0.3277
+  }
+ },
+ "rg193": {
+  "bottom": {
+   "bore_spread_id": 0.0,
+   "t_id": 0.0579,
+   "t_mm": 1.001,
+   "w_id": 0.0828,
+   "w_mm": 1.4322
+  },
+  "crisp": {
+   "head": 1.3283,
+   "shank": 0.0454
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.7769,
+    "t_rel": 4.784,
+    "theta": 0,
+    "w_rel": 7.5582,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7769,
+    "t_rel": 4.7844,
+    "theta": 10,
+    "w_rel": 5.7043,
+    "y_off_id": -0.0007
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7537,
+    "t_rel": 4.3831,
+    "theta": 20,
+    "w_rel": 3.0451,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9997,
+    "theta": 30,
+    "w_rel": 0.6133,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9998,
+    "theta": 40,
+    "w_rel": 0.6407,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9996,
+    "theta": 50,
+    "w_rel": 0.675,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9996,
+    "theta": 60,
+    "w_rel": 0.7153,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9996,
+    "theta": 70,
+    "w_rel": 0.7604,
+    "y_off_id": 0.0003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9996,
+    "theta": 80,
+    "w_rel": 0.8061,
+    "y_off_id": 0.0004
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9997,
+    "theta": 90,
+    "w_rel": 0.8512,
+    "y_off_id": 0.0004
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9997,
+    "theta": 100,
+    "w_rel": 0.8926,
+    "y_off_id": 0.0004
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9998,
+    "theta": 110,
+    "w_rel": 0.9281,
+    "y_off_id": 0.0005
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9998,
+    "theta": 120,
+    "w_rel": 0.9562,
+    "y_off_id": 0.0006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9999,
+    "theta": 130,
+    "w_rel": 0.9753,
+    "y_off_id": 0.0006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9999,
+    "theta": 140,
+    "w_rel": 0.989,
+    "y_off_id": 0.0006
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 1.0,
+    "theta": 150,
+    "w_rel": 0.996,
+    "y_off_id": 0.0007
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 0.9999,
+    "theta": 160,
+    "w_rel": 0.9992,
+    "y_off_id": 0.0007
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 1.0,
+    "theta": 170,
+    "w_rel": 1.0004,
+    "y_off_id": 0.0007
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5579,
+    "t_rel": 1.0006,
+    "theta": 180,
+    "w_rel": 1.0006,
+    "y_off_id": 0.0007
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 30.0,
+   "right_deg": 30.0,
+   "top_id": 0.2749,
+   "x_id": 0.557,
+   "y_id": 0.673
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 2
+  },
+  "id_mm": 17.2977,
+  "spec": {
+   "archetype": "fashion_thin",
+   "head": "head.cluster",
+   "openwork": true,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "centre",
+     "round",
+     7,
+     "prong"
+    ]
+   ],
+   "type": "ring.fashion.motif"
+  },
+  "symmetry": {
+   "x": 0.8649,
+   "y": 0.8646
+  }
+ },
+ "rg230": {
+  "bottom": {
+   "bore_spread_id": 0.0008,
+   "t_id": 0.0583,
+   "t_mm": 1.0073,
+   "w_id": 0.0835,
+   "w_mm": 1.4424
+  },
+  "crisp": {
+   "head": 0.1674,
+   "shank": 0.039
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.5941,
+    "t_rel": 1.6025,
+    "theta": 0,
+    "w_rel": 4.4401,
+    "y_off_id": -0.1184
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6168,
+    "t_rel": 1.9956,
+    "theta": 10,
+    "w_rel": 3.8951,
+    "y_off_id": -0.0685
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.5939,
+    "t_rel": 1.6013,
+    "theta": 20,
+    "w_rel": 2.6447,
+    "y_off_id": -0.0445
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5683,
+    "t_rel": 1.1623,
+    "theta": 30,
+    "w_rel": 1.865,
+    "y_off_id": -0.0241
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5614,
+    "t_rel": 1.0425,
+    "theta": 40,
+    "w_rel": 1.418,
+    "y_off_id": -0.0048
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9972,
+    "theta": 50,
+    "w_rel": 1.1701,
+    "y_off_id": 0.0064
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 0.9985,
+    "theta": 60,
+    "w_rel": 0.7151,
+    "y_off_id": 0.0263
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 1.0002,
+    "theta": 70,
+    "w_rel": 0.7568,
+    "y_off_id": 0.0256
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 1.0019,
+    "theta": 80,
+    "w_rel": 0.8021,
+    "y_off_id": 0.0248
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0028,
+    "theta": 90,
+    "w_rel": 0.8442,
+    "y_off_id": 0.024
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5587,
+    "t_rel": 1.0041,
+    "theta": 100,
+    "w_rel": 0.8845,
+    "y_off_id": 0.0232
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0044,
+    "theta": 110,
+    "w_rel": 0.9186,
+    "y_off_id": 0.0224
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5586,
+    "t_rel": 1.0041,
+    "theta": 120,
+    "w_rel": 0.946,
+    "y_off_id": 0.0217
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5585,
+    "t_rel": 1.0033,
+    "theta": 130,
+    "w_rel": 0.9681,
+    "y_off_id": 0.0211
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5585,
+    "t_rel": 1.0019,
+    "theta": 140,
+    "w_rel": 0.9833,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5584,
+    "t_rel": 1.0001,
+    "theta": 150,
+    "w_rel": 0.9927,
+    "y_off_id": 0.0201
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5584,
+    "t_rel": 0.9999,
+    "theta": 160,
+    "w_rel": 0.9974,
+    "y_off_id": 0.0197
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5584,
+    "t_rel": 1.0002,
+    "theta": 170,
+    "w_rel": 1.0011,
+    "y_off_id": 0.0196
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5584,
+    "t_rel": 1.0,
+    "theta": 180,
+    "w_rel": 1.0014,
+    "y_off_id": 0.0195
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 25.0,
+   "right_deg": 25.0,
+   "top_id": 0.1199,
+   "x_id": 0.4756,
+   "y_id": 0.4082
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 7
+  },
+  "id_mm": 17.2796,
+  "spec": {
+   "archetype": "wire",
+   "head": "head.none_openwork",
+   "openwork": true,
+   "profile": "profile.d_shape",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "accent",
+     "round",
+     1,
+     "bezel"
+    ]
+   ],
+   "type": "ring.fashion.wire"
+  },
+  "symmetry": {
+   "x": 0.803,
+   "y": 0.4968
+  }
+ },
+ "ring008": {
+  "bottom": {
+   "bore_spread_id": 0.0089,
+   "t_id": 0.0595,
+   "t_mm": 1.103,
+   "w_id": 0.0539,
+   "w_mm": 0.9993
+  },
+  "crisp": {
+   "head": 3.5129,
+   "shank": 1.5744
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.5706,
+    "t_rel": 1.1862,
+    "theta": 0,
+    "w_rel": 8.8175,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 3,
+    "r_out_id": 0.5719,
+    "t_rel": 1.197,
+    "theta": 10,
+    "w_rel": 8.4594,
+    "y_off_id": 0.0003
+   },
+   {
+    "arms": 3,
+    "r_out_id": 0.5736,
+    "t_rel": 1.1533,
+    "theta": 20,
+    "w_rel": 6.6456,
+    "y_off_id": 0.0004
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5729,
+    "t_rel": 1.0583,
+    "theta": 30,
+    "w_rel": 3.4095,
+    "y_off_id": 0.0008
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5703,
+    "t_rel": 1.0514,
+    "theta": 40,
+    "w_rel": 1.2643,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5664,
+    "t_rel": 1.0172,
+    "theta": 50,
+    "w_rel": 1.0011,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5638,
+    "t_rel": 1.0008,
+    "theta": 60,
+    "w_rel": 1.0,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5622,
+    "t_rel": 0.9967,
+    "theta": 70,
+    "w_rel": 0.9996,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.561,
+    "t_rel": 0.9939,
+    "theta": 80,
+    "w_rel": 0.9994,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5601,
+    "t_rel": 0.9927,
+    "theta": 90,
+    "w_rel": 0.9997,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5594,
+    "t_rel": 0.9921,
+    "theta": 100,
+    "w_rel": 1.0013,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.559,
+    "t_rel": 0.9903,
+    "theta": 110,
+    "w_rel": 1.001,
+    "y_off_id": -0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5591,
+    "t_rel": 0.9917,
+    "theta": 120,
+    "w_rel": 1.0005,
+    "y_off_id": -0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5596,
+    "t_rel": 0.9938,
+    "theta": 130,
+    "w_rel": 1.0013,
+    "y_off_id": -0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5601,
+    "t_rel": 0.9955,
+    "theta": 140,
+    "w_rel": 1.0006,
+    "y_off_id": -0.0003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5604,
+    "t_rel": 0.9971,
+    "theta": 150,
+    "w_rel": 0.9992,
+    "y_off_id": -0.0003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5609,
+    "t_rel": 0.9993,
+    "theta": 160,
+    "w_rel": 0.9994,
+    "y_off_id": -0.0003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5615,
+    "t_rel": 1.0014,
+    "theta": 170,
+    "w_rel": 1.0006,
+    "y_off_id": -0.0003
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5617,
+    "t_rel": 0.9992,
+    "theta": 180,
+    "w_rel": 1.0003,
+    "y_off_id": -0.0003
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 0.0,
+   "right_deg": 0.0,
+   "top_id": 0.0705,
+   "x_id": 0.0979,
+   "y_id": 0.4762
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 4
+  },
+  "id_mm": 18.5338,
+  "spec": {
+   "archetype": "solitaire_flat_band",
+   "head": "head.dome_pave",
+   "openwork": true,
+   "profile": "profile.d_shape",
+   "shank": "shank.split",
+   "stones": [
+    [
+     "melee",
+     "round",
+     16,
+     "pave"
+    ]
+   ],
+   "type": "ring.cocktail"
+  },
+  "symmetry": {
+   "x": 1.0,
+   "y": 1.0
+  }
+ },
+ "ring021": {
+  "bottom": {
+   "bore_spread_id": 0.0445,
+   "t_id": 0.1056,
+   "t_mm": 2.0916,
+   "w_id": 0.171,
+   "w_mm": 3.3881
+  },
+  "crisp": {
+   "head": 6.7313,
+   "shank": 0.3748
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.8989,
+    "t_rel": 3.5386,
+    "theta": 0,
+    "w_rel": 2.4882,
+    "y_off_id": 0.0009
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.9249,
+    "t_rel": 3.5281,
+    "theta": 10,
+    "w_rel": 1.8355,
+    "y_off_id": 0.001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6829,
+    "t_rel": 1.3039,
+    "theta": 20,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6135,
+    "t_rel": 0.8786,
+    "theta": 30,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6067,
+    "t_rel": 0.9274,
+    "theta": 40,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 0.9892,
+    "theta": 50,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6059,
+    "t_rel": 1.0024,
+    "theta": 60,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 1.002,
+    "theta": 70,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6058,
+    "t_rel": 1.0013,
+    "theta": 80,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 1.0028,
+    "theta": 90,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 1.0023,
+    "theta": 100,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6059,
+    "t_rel": 1.0018,
+    "theta": 110,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6059,
+    "t_rel": 1.0017,
+    "theta": 120,
+    "w_rel": 1.0,
+    "y_off_id": -0.0012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 1.0017,
+    "theta": 130,
+    "w_rel": 1.0,
+    "y_off_id": -0.0011
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6062,
+    "t_rel": 1.0023,
+    "theta": 140,
+    "w_rel": 1.0,
+    "y_off_id": -0.0011
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6058,
+    "t_rel": 0.9995,
+    "theta": 150,
+    "w_rel": 1.0,
+    "y_off_id": -0.0011
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 0.9997,
+    "theta": 160,
+    "w_rel": 1.0,
+    "y_off_id": -0.0011
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 1.0005,
+    "theta": 170,
+    "w_rel": 1.0,
+    "y_off_id": -0.0011
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.606,
+    "t_rel": 1.0006,
+    "theta": 180,
+    "w_rel": 1.0,
+    "y_off_id": -0.0011
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 25.0,
+   "right_deg": 20.0,
+   "top_id": 0.4143,
+   "x_id": 0.4757,
+   "y_id": 0.432
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 19.81,
+  "spec": {
+   "archetype": "solitaire_flat_band",
+   "head": "head.crown",
+   "openwork": false,
+   "profile": "profile.flat",
+   "shank": "shank.reverse_tapered",
+   "stones": [
+    [
+     "centre",
+     "round",
+     1,
+     "prong"
+    ]
+   ],
+   "type": "ring.solitaire"
+  },
+  "symmetry": {
+   "x": 1.0,
+   "y": 1.0
+  }
+ },
+ "scrollband": {
+  "bottom": {
+   "bore_spread_id": 0.0001,
+   "t_id": 0.0812,
+   "t_mm": 1.5422,
+   "w_id": 0.4742,
+   "w_mm": 9.002
+  },
+  "crisp": {
+   "head": 2.5481,
+   "shank": 5.4037
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.5735,
+    "t_rel": 0.9039,
+    "theta": 0,
+    "w_rel": 1.0,
+    "y_off_id": 0.0021
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5733,
+    "t_rel": 0.9016,
+    "theta": 10,
+    "w_rel": 1.0,
+    "y_off_id": 0.0021
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5745,
+    "t_rel": 0.9155,
+    "theta": 20,
+    "w_rel": 1.0,
+    "y_off_id": 0.0021
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5784,
+    "t_rel": 0.9645,
+    "theta": 30,
+    "w_rel": 1.0,
+    "y_off_id": 0.0021
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5808,
+    "t_rel": 0.9927,
+    "theta": 40,
+    "w_rel": 1.0,
+    "y_off_id": 0.0022
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5811,
+    "t_rel": 0.9978,
+    "theta": 50,
+    "w_rel": 1.0,
+    "y_off_id": 0.0022
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5821,
+    "t_rel": 1.0099,
+    "theta": 60,
+    "w_rel": 1.0,
+    "y_off_id": 0.0023
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5824,
+    "t_rel": 1.0133,
+    "theta": 70,
+    "w_rel": 1.0,
+    "y_off_id": 0.0024
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5816,
+    "t_rel": 1.004,
+    "theta": 80,
+    "w_rel": 1.0,
+    "y_off_id": 0.0024
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5778,
+    "t_rel": 0.9558,
+    "theta": 90,
+    "w_rel": 1.0,
+    "y_off_id": 0.0025
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5752,
+    "t_rel": 0.925,
+    "theta": 100,
+    "w_rel": 1.0,
+    "y_off_id": 0.0026
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5758,
+    "t_rel": 0.9321,
+    "theta": 110,
+    "w_rel": 1.0,
+    "y_off_id": 0.0026
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5752,
+    "t_rel": 0.9248,
+    "theta": 120,
+    "w_rel": 1.0,
+    "y_off_id": 0.0027
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5772,
+    "t_rel": 0.9482,
+    "theta": 130,
+    "w_rel": 1.0,
+    "y_off_id": 0.0028
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.577,
+    "t_rel": 0.9464,
+    "theta": 140,
+    "w_rel": 1.0,
+    "y_off_id": 0.0028
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5786,
+    "t_rel": 0.9667,
+    "theta": 150,
+    "w_rel": 1.0,
+    "y_off_id": 0.0029
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.584,
+    "t_rel": 1.0325,
+    "theta": 160,
+    "w_rel": 1.0,
+    "y_off_id": 0.0029
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5826,
+    "t_rel": 1.0152,
+    "theta": 170,
+    "w_rel": 1.0,
+    "y_off_id": 0.0029
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5824,
+    "t_rel": 1.0132,
+    "theta": 180,
+    "w_rel": 1.0,
+    "y_off_id": 0.0029
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 0.0,
+   "right_deg": 0.0,
+   "top_id": 0.0737,
+   "x_id": 0.0992,
+   "y_id": 0.4744
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 18.9833,
+  "spec": {
+   "archetype": "wide_ornament_band",
+   "head": "head.none_band",
+   "openwork": false,
+   "profile": "profile.flat",
+   "shank": "shank.plain",
+   "stones": [
+    [
+     "accent",
+     "round",
+     4,
+     "prong"
+    ]
+   ],
+   "type": "ring.band.wide"
+  },
+  "symmetry": {
+   "x": 0.9864,
+   "y": 1.0
+  }
+ },
+ "stark": {
+  "bottom": {
+   "bore_spread_id": 0.0001,
+   "t_id": 0.0811,
+   "t_mm": 1.579,
+   "w_id": 0.2585,
+   "w_mm": 5.0357
+  },
+  "crisp": {
+   "head": 3.3737,
+   "shank": 0.1631
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.6711,
+    "t_rel": 2.1103,
+    "theta": 0,
+    "w_rel": 2.3345,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6824,
+    "t_rel": 2.2492,
+    "theta": 10,
+    "w_rel": 2.3344,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7215,
+    "t_rel": 2.7318,
+    "theta": 20,
+    "w_rel": 2.3289,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7077,
+    "t_rel": 2.5612,
+    "theta": 30,
+    "w_rel": 2.2971,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6723,
+    "t_rel": 2.1245,
+    "theta": 40,
+    "w_rel": 2.2418,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6452,
+    "t_rel": 1.7901,
+    "theta": 50,
+    "w_rel": 2.1558,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6192,
+    "t_rel": 1.4703,
+    "theta": 60,
+    "w_rel": 2.0531,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.6003,
+    "t_rel": 1.2373,
+    "theta": 70,
+    "w_rel": 1.9402,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5881,
+    "t_rel": 1.0865,
+    "theta": 80,
+    "w_rel": 1.8213,
+    "y_off_id": 0.0207
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5827,
+    "t_rel": 1.0202,
+    "theta": 90,
+    "w_rel": 1.6998,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5821,
+    "t_rel": 1.0125,
+    "theta": 100,
+    "w_rel": 1.5736,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5819,
+    "t_rel": 1.0098,
+    "theta": 110,
+    "w_rel": 1.4502,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5817,
+    "t_rel": 1.0074,
+    "theta": 120,
+    "w_rel": 1.3369,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5815,
+    "t_rel": 1.0051,
+    "theta": 130,
+    "w_rel": 1.2339,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5813,
+    "t_rel": 1.0032,
+    "theta": 140,
+    "w_rel": 1.1441,
+    "y_off_id": 0.0205
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5812,
+    "t_rel": 1.0017,
+    "theta": 150,
+    "w_rel": 1.0716,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5811,
+    "t_rel": 1.0004,
+    "theta": 160,
+    "w_rel": 1.0185,
+    "y_off_id": 0.0204
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.581,
+    "t_rel": 0.9995,
+    "theta": 170,
+    "w_rel": 0.987,
+    "y_off_id": 0.0206
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.581,
+    "t_rel": 0.9996,
+    "theta": 180,
+    "w_rel": 0.9756,
+    "y_off_id": 0.0206
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 65.0,
+   "right_deg": 65.0,
+   "top_id": 0.1718,
+   "x_id": 1.0952,
+   "y_id": 0.6036
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 19.4776,
+  "spec": {
+   "archetype": "mens_signet",
+   "head": "head.signet_table",
+   "openwork": false,
+   "profile": "profile.d_shape",
+   "shank": "shank.reverse_tapered",
+   "stones": [],
+   "type": "ring.signet.mens"
+  },
+  "symmetry": {
+   "x": 0.9993,
+   "y": 0.7393
+  }
+ },
+ "sunflower": {
+  "bottom": {
+   "bore_spread_id": 0.0003,
+   "t_id": 0.0592,
+   "t_mm": 1.1229,
+   "w_id": 0.1837,
+   "w_mm": 3.486
+  },
+  "crisp": {
+   "head": 3.1681,
+   "shank": 3.4539
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.9073,
+    "t_rel": 6.8781,
+    "theta": 0,
+    "w_rel": 4.4025,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8679,
+    "t_rel": 6.2113,
+    "theta": 10,
+    "w_rel": 4.312,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8208,
+    "t_rel": 5.4153,
+    "theta": 20,
+    "w_rel": 3.9718,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.79,
+    "t_rel": 4.8963,
+    "theta": 30,
+    "w_rel": 3.3681,
+    "y_off_id": -0.0005
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7629,
+    "t_rel": 4.4381,
+    "theta": 40,
+    "w_rel": 3.5628,
+    "y_off_id": 0.0002
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7536,
+    "t_rel": 4.2848,
+    "theta": 50,
+    "w_rel": 3.4306,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6791,
+    "t_rel": 3.0233,
+    "theta": 60,
+    "w_rel": 2.2459,
+    "y_off_id": -0.0003
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6315,
+    "t_rel": 2.2192,
+    "theta": 70,
+    "w_rel": 1.7414,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6057,
+    "t_rel": 1.7852,
+    "theta": 80,
+    "w_rel": 1.8013,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6014,
+    "t_rel": 1.7121,
+    "theta": 90,
+    "w_rel": 1.7587,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5981,
+    "t_rel": 1.6557,
+    "theta": 100,
+    "w_rel": 1.6603,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5943,
+    "t_rel": 1.5915,
+    "theta": 110,
+    "w_rel": 1.5556,
+    "y_off_id": -0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5887,
+    "t_rel": 1.4973,
+    "theta": 120,
+    "w_rel": 1.4567,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5812,
+    "t_rel": 1.3706,
+    "theta": 130,
+    "w_rel": 1.3529,
+    "y_off_id": -0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5734,
+    "t_rel": 1.2398,
+    "theta": 140,
+    "w_rel": 1.2491,
+    "y_off_id": 0.0
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5663,
+    "t_rel": 1.1182,
+    "theta": 150,
+    "w_rel": 1.1496,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5611,
+    "t_rel": 1.0323,
+    "theta": 160,
+    "w_rel": 1.0484,
+    "y_off_id": -0.0002
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5577,
+    "t_rel": 0.9746,
+    "theta": 170,
+    "w_rel": 0.9502,
+    "y_off_id": 0.0001
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5561,
+    "t_rel": 0.947,
+    "theta": 180,
+    "w_rel": 0.8744,
+    "y_off_id": 0.0
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 95.0,
+   "right_deg": 95.0,
+   "top_id": 0.4073,
+   "x_id": 1.2019,
+   "y_id": 0.8144
+  },
+  "holes": {
+   "front": 1,
+   "side": 1,
+   "top": 0
+  },
+  "id_mm": 18.9761,
+  "spec": {
+   "archetype": "wide_ornament_band",
+   "head": "head.figurative",
+   "openwork": true,
+   "profile": "profile.flat",
+   "shank": "shank.wire_bundle",
+   "stones": [],
+   "type": "ring.figurative"
+  },
+  "symmetry": {
+   "x": 0.9998,
+   "y": 0.9998
+  }
+ },
+ "takim6r": {
+  "bottom": {
+   "bore_spread_id": 0.0027,
+   "t_id": 0.0696,
+   "t_mm": 1.2862,
+   "w_id": 0.2169,
+   "w_mm": 4.0076
+  },
+  "crisp": {
+   "head": 7.8097,
+   "shank": 2.1216
+  },
+  "curve": [
+   {
+    "arms": 0,
+    "r_out_id": 0.7116,
+    "t_rel": 3.024,
+    "theta": 0,
+    "w_rel": 7.6164,
+    "y_off_id": 0.0121
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7182,
+    "t_rel": 3.1227,
+    "theta": 10,
+    "w_rel": 7.5238,
+    "y_off_id": 0.0131
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7601,
+    "t_rel": 3.7272,
+    "theta": 20,
+    "w_rel": 7.2536,
+    "y_off_id": 0.0137
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8038,
+    "t_rel": 4.3567,
+    "theta": 30,
+    "w_rel": 6.77,
+    "y_off_id": 0.0153
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8849,
+    "t_rel": 5.5252,
+    "theta": 40,
+    "w_rel": 5.9642,
+    "y_off_id": 0.0189
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.8756,
+    "t_rel": 5.3885,
+    "theta": 50,
+    "w_rel": 4.6786,
+    "y_off_id": 0.0063
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.7628,
+    "t_rel": 3.7588,
+    "theta": 60,
+    "w_rel": 3.1577,
+    "y_off_id": -0.0034
+   },
+   {
+    "arms": 0,
+    "r_out_id": 0.6511,
+    "t_rel": 2.1496,
+    "theta": 70,
+    "w_rel": 2.0129,
+    "y_off_id": 0.0064
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5874,
+    "t_rel": 1.2304,
+    "theta": 80,
+    "w_rel": 1.4744,
+    "y_off_id": 0.0118
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5721,
+    "t_rel": 1.0006,
+    "theta": 90,
+    "w_rel": 1.288,
+    "y_off_id": 0.012
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5732,
+    "t_rel": 1.0146,
+    "theta": 100,
+    "w_rel": 1.2263,
+    "y_off_id": 0.0125
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5718,
+    "t_rel": 0.995,
+    "theta": 110,
+    "w_rel": 1.1667,
+    "y_off_id": 0.0124
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5717,
+    "t_rel": 0.9984,
+    "theta": 120,
+    "w_rel": 1.1161,
+    "y_off_id": 0.0122
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5709,
+    "t_rel": 0.9947,
+    "theta": 130,
+    "w_rel": 1.077,
+    "y_off_id": 0.0123
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5709,
+    "t_rel": 1.0011,
+    "theta": 140,
+    "w_rel": 1.0439,
+    "y_off_id": 0.0123
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5707,
+    "t_rel": 1.0054,
+    "theta": 150,
+    "w_rel": 1.0221,
+    "y_off_id": 0.0123
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5694,
+    "t_rel": 0.9926,
+    "theta": 160,
+    "w_rel": 1.0047,
+    "y_off_id": 0.0123
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5697,
+    "t_rel": 1.0002,
+    "theta": 170,
+    "w_rel": 0.9958,
+    "y_off_id": 0.0123
+   },
+   {
+    "arms": 1,
+    "r_out_id": 0.5693,
+    "t_rel": 0.9945,
+    "theta": 180,
+    "w_rel": 0.9921,
+    "y_off_id": 0.0123
+   }
+  ],
+  "frame": "shank",
+  "head": {
+   "left_deg": 80.0,
+   "right_deg": 80.0,
+   "top_id": 0.2136,
+   "x_id": 1.3137,
+   "y_id": 1.6676
+  },
+  "holes": {
+   "front": 1,
+   "side": 0,
+   "top": 0
+  },
+  "id_mm": 18.4779,
+  "spec": {
+   "archetype": "openwork",
+   "note": "lattice band ring, relieved bore"
+  },
+  "symmetry": {
+   "x": 0.5803,
+   "y": 0.557
+  }
+ }
+}

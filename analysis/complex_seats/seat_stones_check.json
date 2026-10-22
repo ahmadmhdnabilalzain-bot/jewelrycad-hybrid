@@ -1,0 +1,23 @@
+{
+ "CB03": {
+  "built_gems": 27,
+  "seats_found": 9,
+  "built_found": 2,
+  "size_err_p50": 0.049,
+  "seconds": 127
+ },
+ "CB05": {
+  "built_gems": 13,
+  "seats_found": 12,
+  "built_found": 10,
+  "size_err_p50": 0.408,
+  "seconds": 42
+ },
+ "CB01": {
+  "built_gems": 119,
+  "seats_found": 69,
+  "built_found": 51,
+  "size_err_p50": 0.21,
+  "seconds": 101
+ }
+}

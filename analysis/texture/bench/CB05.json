@@ -1,0 +1,141 @@
+{
+ "name": "CB05",
+ "glb": "CB05.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499984,
+  "frame": "sculpt.figure_frame bore",
+  "scale": 1.9437,
+  "extents_mm": [
+   31.06,
+   20.33,
+   42.77
+  ],
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.715,
+    "p1_after": 0.72,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": 0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.figurative",
+   "subtypes": []
+  },
+  "techniques": [
+   "enamel.champleve",
+   "relief.figurative"
+  ],
+  "motifs": [
+   "custom:tiger"
+  ],
+  "metal": {
+   "colour": "rose",
+   "secondary": null,
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "notes": "Tiger whose body wraps the finger, head at the top carrying an emerald cabochon in a diamond collet; black enamel stripes all over (champlev\u00e9 recesses). Seen from the side."
+ },
+ "plan": [],
+ "before": {
+  "solid": true,
+  "faces": 1999936,
+  "volume_mm3": 6230.69,
+  "grams_18k": 96.58,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.72,
+  "ring_id_mm": 16.1104
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [],
+  "note": "no texture or band engraving in the design"
+ },
+ "texture_seconds": 0.0,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB05_hero.jpg",
+  "CB05_hero_zoom.jpg",
+  "CB05_three_quarter_left.jpg",
+  "CB05_three_quarter_left_zoom.jpg",
+  "CB05_front.jpg",
+  "CB05_front_zoom.jpg",
+  "CB05_low_hero.jpg",
+  "CB05_low_hero_zoom.jpg"
+ ],
+ "seconds": 1779.6
+}

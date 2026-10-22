@@ -1,0 +1,173 @@
+{
+ "name": "CB04",
+ "glb": "CB04.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499964,
+  "frame": "no bore: nominal size",
+  "scale": 1.0,
+  "extents_mm": [
+   15.36,
+   21.97,
+   8.24
+  ],
+  "ring": false,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.395,
+    "p1_after": 0.382,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": 0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.figurative",
+   "subtypes": [
+    "ring.toi_et_moi"
+   ]
+  },
+  "techniques": [
+   "relief.figurative",
+   "engraving.hand",
+   "pave.bead_set"
+  ],
+  "motifs": [
+   "custom:lion"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "high_polish",
+    "satin"
+   ]
+  },
+  "notes": "Two lions, one above the other on a bypass/toi-et-moi ring, chased fur all over, white-metal collar plaques set with diamonds, emerald eyes. Photo is a near-vertical view: shank hardly visible."
+ },
+ "plan": [
+  {
+   "kind": "hand_fur",
+   "region": "outer"
+  },
+  {
+   "kind": "satin",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 1999856,
+  "volume_mm3": 537.79,
+  "grams_18k": 8.34,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.382
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "hand_fur",
+    "build": "finish",
+    "region": "head",
+    "faces": 350259
+   },
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "head",
+    "faces": 350259
+   }
+  ],
+  "notes": [
+   "fur: chased by hand on the cast figure (0.15\u20130.3 mm strokes)",
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges"
+  ],
+  "finishes": [
+   "hand_fur",
+   "satin"
+  ]
+ },
+ "texture_seconds": 0.6,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB04_hero.jpg",
+  "CB04_hero_zoom.jpg",
+  "CB04_three_quarter_left.jpg",
+  "CB04_three_quarter_left_zoom.jpg",
+  "CB04_front.jpg",
+  "CB04_front_zoom.jpg",
+  "CB04_low_hero.jpg",
+  "CB04_low_hero_zoom.jpg"
+ ],
+ "seconds": 643.2
+}

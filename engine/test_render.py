@@ -115,6 +115,32 @@ _m[:, :48] = True  # metal on the left, a stone on the right keeps its colour
 _dm = R.deepen(smooth, _y, t, _m)
 assert np.allclose(_dm[:, 48:], smooth[:, 48:]) and not np.allclose(_dm[:, :48], smooth[:, :48])
 assert R.deepen_meter(np.zeros((64, 64, 4)), _y, 0.48) == 0.0  # empty view
+
+
+# highlight priority (#261): a view whose judged blown share (on white, at the judge's 1024 px) is over METER_CLIP
+# is developed darker until it is not, never to a judged luma under METER_FLOOR; an ordinary view is left as metered
+def _view(lum_px):
+    img = np.zeros((96, 96, 4))
+    img[24:72, 24:72, :3] = lum_px.reshape(48, 48, 1)
+    img[24:72, 24:72, 3] = 1.0
+    return img
+
+
+_plain = _view(_rng.uniform(0.2, 0.9, 48 * 48))
+_e0 = R.meter(_plain)
+assert R.highlight_priority(_plain, _e0, _e0 - 2) == _e0  # nothing blown: unchanged
+_warm = _view(np.exp(_rng.uniform(np.log(0.3), np.log(4.0), 48 * 48)))  # a continuous spread of highlights
+_e0 = R.meter(_warm)
+_c0, _l0 = R.judged(_warm, _e0)
+_e = R.highlight_priority(_warm, _e0, _e0 - 2)
+_c, _l = R.judged(_warm, _e)
+assert _c0 > R.J.RENDER_RANGES["clip_high"][1], _c0  # blown at the mean-luma exposure...
+assert _e < _e0 and _c <= R.METER_CLIP and R.METER_FLOOR <= _l < _l0, (_e, _c, _l)  # ...in both bands after
+_hot = _view(np.where(_rng.uniform(size=48 * 48) < 0.12, 8.0, _rng.uniform(0.4, 1.2, 48 * 48)))
+_e0 = R.meter(_hot)
+_e = R.highlight_priority(_hot, _e0, _e0 - 2)
+_c, _l = R.judged(_hot, _e)  # 12 % of 8.0-bright specular stays blown at any sane exposure: the floor is the limit
+assert _e < _e0 and _l >= R.METER_FLOOR and R.judged(_hot, _e - R.METER_STEP)[1] < R.METER_FLOOR, (_e, _c, _l)
 # highlight protection: at the view's exposure a bright highlight keeps its colour, a mid-tone is deepened
 _px = np.zeros((1, 2, 4))
 _px[0, :, 3] = 1.0
@@ -157,8 +183,19 @@ assert 0 < _k < 0.6 and _on_white(R.sharpen(_soft, _k)) >= 1.02 * _on_white(_sof
 assert R.sharpen_meter(_soft, 0.0) == 0.0
 for k in [k for k in R.METALS if k == "gold_yellow" or R.METALS[k].get("family") == "gold_yellow"]:
     assert 0 < R.METALS[k].get("sharpen", 0) <= 0.8, k
-for k in R.NEUTRAL_METALS:
-    assert not R.METALS[k].get("sharpen"), k
+for k in R.NEUTRAL_METALS - {"gold_white"}:
+    assert not R.METALS[k].get("sharpen") and not R.METALS[k].get("lift"), k
+# white gold (#241): metered sharpening and a shadow toe on every karat; the toe lifts only the piece's blacks
+for k in [k for k in R.METALS if k == "gold_white" or R.METALS[k].get("family") == "gold_white"]:
+    assert 0 < R.METALS[k]["sharpen"] <= 0.8 and R.METALS[k]["lift"] == (0.03, 0.08), k
+_lp = np.ones((1, 4, 4))
+_lp[0, :, :3] = [[0.0, 0.0, 0.0], [0.02, 0.02, 0.02], [0.3, 0.3, 0.3], [0.01, 0.01, 0.01]]
+_lp[0, 3, 3] = 0.5  # soft silhouette / shadow: untouched
+_l = R.lift(_lp, (0.03, 0.08))
+assert R.lift(_lp, None) is _lp
+assert np.allclose(_l[0, 0, :3], 0.03) and np.allclose(_l[0, 1, :3], 0.03 + 0.02 * 0.05 / 0.08)
+assert np.allclose(_l[0, 2], _lp[0, 2]) and np.allclose(_l[0, 3], _lp[0, 3])
+assert (_l[0, :3, :3] @ R.LUMA >= 0.02).all()  # no opaque pixel left in the judge's clip_low zone
 # hue of coloured gold (#162, exit rounds 7-9): greener mid-tones pulled to the alloy's hue, luma kept; highlights,
 # pixels already warm enough, stones and neutral metals untouched
 assert abs(R.alloy_hue((0.97, 0.81, 0.45)) - 41.54) < 0.01

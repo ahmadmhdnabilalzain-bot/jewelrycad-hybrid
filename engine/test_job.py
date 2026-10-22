@@ -79,8 +79,8 @@ def install_fakes():
         CALLS.append(('understand', key))
         return spec
 
-    def recommend(spec, us_size=None, id_mm=None, eu_size=None, karat=None):
-        CALLS.append(('recommend', us_size, karat))
+    def recommend(spec, us_size=None, id_mm=None, eu_size=None, karat=None, seat_mm=None):
+        CALLS.append(('recommend', us_size, karat) + ((('seat_mm', seat_mm),) if seat_mm is not None else ()))
         rec = NS(piece=spec.piece.type, size={'id_mm': ID7}, warnings=[], construction={},
                  shank={'family': 'classic'}, head={'width': 7.5, 'height_above_finger': 5.0},
                  stones=[{'size': {'width': 6.5, 'length': 6.5}, 'group': NS(value='centre round single'),
@@ -183,8 +183,8 @@ def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'symmetry', 'shank', 'seats', 'gallery', 'inlays', 'lighten', 'castfix', 'castability',
-                     'render', 'export', 'judge'], names
+                     'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'texture',
+                     'lighten', 'castfix', 'castability', 'render', 'export', 'judge'], names
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -218,6 +218,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert ('photo_gate', ['ring.png']) in CALLS and s['preprocess']['report']['from'] == 'photo_gate'
     assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]
     assert ('recommend', 7, 18) in CALLS
+    # #113: the stones measured on the mesh go back into recommend(seat_mm=…), measured vs read is recorded
+    assert any(c[0] == 'recommend' and len(c) == 4 and c[3][0] == 'seat_mm' for c in CALLS), CALLS
+    assert {'read_mm', 'measured_mm', 'used_mm'} <= set(s['seat_detect']['report']['stone_sizes'][0])
     out = r['output']
     assert out['solid'] and out['castability'] == 'pass' and out['grams']['18k']['lightest'] > 0
     for f in ('stl', '3dm', 'pdf', 'manifest'):
