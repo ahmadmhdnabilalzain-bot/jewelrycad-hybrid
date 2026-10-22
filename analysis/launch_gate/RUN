@@ -1,5 +1,6 @@
 recorded
-only: CB04 CB05
+only: fivestone
+# run 17 (#241, partial): fivestone with the bar ring rebuilt on the main path, the band's waist outside the bar ends (engine/bar_ring.py WAIST; fivestone+bar_ring judged MATCH).
 # run 16b (#275, partial): run 16 sat queued on the suspended Ubicloud runners; re-run on Namespace (main #272 merged in).
 # run 16 (#275, partial): CB05 with the photo guard (the photo shows its bore; the tiger stands 1.13 x ID there, so it is
 # not shrunk) on the current lighten (locally 29.8 g recommended, accepted 3.2-31.4); CB04 re-checked under the guard.
