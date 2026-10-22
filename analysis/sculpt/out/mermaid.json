@@ -1,0 +1,215 @@
+{
+ "name": "mermaid",
+ "glb": "mermaid-single.glb",
+ "prep": {
+  "ring": true,
+  "prepped": "/tmp/claude-0/data/prep/mermaid.ply"
+ },
+ "symmetry": "-",
+ "sculpt": {
+  "stages": {
+   "clean_volume": {
+    "s": 134.7,
+    "pitch_mm": 0.06,
+    "gap_voxels_closed": 257447,
+    "mirrored": false,
+    "faces": 1619844
+   },
+   "cage": {
+    "s": 151.8,
+    "vertices": 14427,
+    "quads": 6253,
+    "triangles": 16456
+   },
+   "fit_form": {
+    "s": 164.2,
+    "iter": 2,
+    "fwd_ok": 0.962,
+    "bwd_ok": 0.945,
+    "rms_fwd_um": 29.9
+   },
+   "fit_base": {
+    "s": 173.6,
+    "iter": 1,
+    "fwd_ok": 0.897,
+    "bwd_ok": 0.91,
+    "rms_fwd_um": 60.0
+   },
+   "fit_creases": {
+    "s": 188.5,
+    "creases": 359,
+    "feature_anchors": 1,
+    "iter": 1,
+    "fwd_ok": 0.89,
+    "bwd_ok": 0.904,
+    "rms_fwd_um": 62.8
+   },
+   "subdivide": {
+    "s": 196.5,
+    "levels": 3,
+    "faces": 2380160
+   },
+   "relief": {
+    "s": 305.3,
+    "zones": [
+     {
+      "kind": "scales",
+      "pitch_mm": 1.2,
+      "scales": 205,
+      "rim_arcs": 274,
+      "wire_d_mm": 0.34
+     }
+    ]
+   },
+   "wires": {
+    "s": 331.2,
+    "arcs": 274,
+    "faces": 2520630
+   }
+  },
+  "guards": {
+   "watertight": true,
+   "winding_consistent": true,
+   "manifold": "NoError",
+   "volume_mm3": 1186.94,
+   "volume_vs_ref": 0.991,
+   "bodies": 2,
+   "ok": true
+  },
+  "provenance": "rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; no reference vertex or face is delivered",
+  "seconds": 344.3
+ },
+ "sculpt_seconds": 350.3,
+ "metrics": {
+  "tripo": {
+   "surface_noise_um": 5.77,
+   "surface_noise_p90_um": 14.28,
+   "normal_jitter_deg": 4.27,
+   "edge_crispness": 0.335,
+   "crisp_edge_share": 0.0216,
+   "smooth_share": 0.127,
+   "sharp_edge_share": 0.006,
+   "repeated_count": 43,
+   "repeated_size_cv": 0.195,
+   "repeated_spacing_cv": 0.545,
+   "symmetry_score": 0.769,
+   "symmetry_error_mm": 0.465,
+   "faces": 2101758,
+   "area_mm2": 2186.1,
+   "house": []
+  },
+  "sculpt": {
+   "surface_noise_um": 1.37,
+   "surface_noise_p90_um": 10.1,
+   "normal_jitter_deg": 0.77,
+   "edge_crispness": 0.533,
+   "crisp_edge_share": 0.0284,
+   "smooth_share": 0.552,
+   "sharp_edge_share": 0.0073,
+   "repeated_count": 13,
+   "repeated_size_cv": 0.063,
+   "repeated_spacing_cv": 0.549,
+   "symmetry_score": 0.753,
+   "symmetry_error_mm": 0.4762,
+   "faces": 2520612,
+   "area_mm2": 1933.3,
+   "house": []
+  },
+  "designer": {
+   "surface_noise_um": 2.46,
+   "surface_noise_p90_um": 18.63,
+   "normal_jitter_deg": 0.82,
+   "edge_crispness": 0.682,
+   "crisp_edge_share": 0.0776,
+   "smooth_share": 0.247,
+   "sharp_edge_share": 0.0136,
+   "repeated_count": 379,
+   "repeated_size_cv": 0.146,
+   "repeated_spacing_cv": 0.301,
+   "symmetry_score": 0.956,
+   "symmetry_error_mm": 0.1272,
+   "faces": 447628,
+   "area_mm2": 2437.8,
+   "house": []
+  }
+ },
+ "castability": {
+  "tripo": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.353,
+   "volume_mm3": null
+  },
+  "sculpt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.369,
+   "volume_mm3": null
+  }
+ },
+ "renders": {
+  "tripo (raw reference)": [
+   {
+    "view": "hero",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "reject"
+   },
+   {
+    "view": "side",
+    "verdict": "reject"
+   }
+  ],
+  "sculpt (track D)": [
+   {
+    "view": "hero",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "reject"
+   },
+   {
+    "view": "side",
+    "verdict": "reject"
+   }
+  ],
+  "designer file": [
+   {
+    "view": "hero",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "reject"
+   },
+   {
+    "view": "side",
+    "verdict": "reject"
+   }
+  ]
+ },
+ "images": [
+  "mermaid_hero.jpg",
+  "mermaid_hero_crop100.jpg",
+  "mermaid_three_quarter_left.jpg",
+  "mermaid_three_quarter_left_crop100.jpg",
+  "mermaid_side.jpg",
+  "mermaid_side_crop100.jpg"
+ ],
+ "seconds": 952.6
+}

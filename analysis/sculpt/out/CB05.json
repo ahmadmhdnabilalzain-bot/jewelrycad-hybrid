@@ -1,0 +1,160 @@
+{
+ "name": "CB05",
+ "glb": "CB05.glb",
+ "prep": {
+  "ring": true,
+  "prepped": "/tmp/claude-0/data/prep/CB05.ply"
+ },
+ "symmetry": "-",
+ "sculpt": {
+  "stages": {
+   "clean_volume": {
+    "s": 59.9,
+    "pitch_mm": 0.0779,
+    "gap_voxels_closed": 0,
+    "mirrored": false,
+    "faces": 1503736
+   },
+   "cage": {
+    "s": 72.2,
+    "vertices": 22481,
+    "quads": 11655,
+    "triangles": 21648
+   },
+   "fit_form": {
+    "s": 92.7,
+    "iter": 2,
+    "fwd_ok": 0.995,
+    "bwd_ok": 0.998,
+    "rms_fwd_um": 22.7
+   },
+   "fit_creases": {
+    "s": 115.5,
+    "creases": 430,
+    "feature_anchors": 0,
+    "iter": 1,
+    "fwd_ok": 0.994,
+    "bwd_ok": 0.998,
+    "rms_fwd_um": 22.5
+   },
+   "subdivide": {
+    "s": 128.7,
+    "levels": 3,
+    "faces": 3570048
+   }
+  },
+  "guards": {
+   "watertight": true,
+   "winding_consistent": true,
+   "manifold": "NoError",
+   "volume_mm3": 6228.19,
+   "volume_vs_ref": 0.9996,
+   "bodies": 1,
+   "ok": true
+  },
+  "provenance": "rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; no reference vertex or face is delivered",
+  "seconds": 143.0
+ },
+ "sculpt_seconds": 151.2,
+ "metrics": {
+  "tripo": {
+   "surface_noise_um": 5.2,
+   "surface_noise_p90_um": 9.38,
+   "normal_jitter_deg": 2.2,
+   "edge_crispness": 0.302,
+   "crisp_edge_share": 0.0044,
+   "smooth_share": 0.241,
+   "sharp_edge_share": 0.002,
+   "repeated_count": 0,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null,
+   "symmetry_score": 0.747,
+   "symmetry_error_mm": 0.9568,
+   "faces": 499984,
+   "area_mm2": 3147.8,
+   "house": []
+  },
+  "sculpt": {
+   "surface_noise_um": 1.12,
+   "surface_noise_p90_um": 4.54,
+   "normal_jitter_deg": 0.69,
+   "edge_crispness": 0.066,
+   "crisp_edge_share": 0.0004,
+   "smooth_share": 0.764,
+   "sharp_edge_share": 0.0003,
+   "repeated_count": 0,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null,
+   "symmetry_score": 0.74,
+   "symmetry_error_mm": 0.9651,
+   "faces": 3569856,
+   "area_mm2": 3056.1,
+   "house": []
+  }
+ },
+ "castability": {
+  "tripo": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.715,
+   "volume_mm3": null
+  },
+  "sculpt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.723,
+   "volume_mm3": null
+  }
+ },
+ "renders": {
+  "tripo (raw reference)": [
+   {
+    "view": "hero",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "reject"
+   },
+   {
+    "view": "side",
+    "verdict": "reject"
+   }
+  ],
+  "sculpt (track D)": [
+   {
+    "view": "hero",
+    "verdict": "reject"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "reject"
+   },
+   {
+    "view": "side",
+    "verdict": "reject"
+   }
+  ]
+ },
+ "images": [
+  "CB05_hero.jpg",
+  "CB05_hero_crop100.jpg",
+  "CB05_three_quarter_left.jpg",
+  "CB05_three_quarter_left_crop100.jpg",
+  "CB05_side.jpg",
+  "CB05_side_crop100.jpg"
+ ],
+ "seconds": 593.4
+}

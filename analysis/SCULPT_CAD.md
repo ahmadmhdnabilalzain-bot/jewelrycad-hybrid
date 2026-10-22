@@ -12,9 +12,11 @@ The output is a Catmull-Clark subdivision surface:
   `Part(role="figure")` per the shared contract.
 
 On the four cached proof meshes (0 Tripo credits):
-- **Surface noise** (polish) falls 4–6× against the raw reference and matches or beats the designer's file of the same
-  design.
-- **Castability** is no worse wherever the reference is a usable form.
+- **Surface noise** (polish) falls 3.3–6× against the raw reference. It beats the designer's file on the mermaid
+  (1.37 vs 2.46 µm) and is within 10 % of it on the panther (0.74 vs 0.67 µm).
+- **Castability** is the same verdict as the reference on every piece. The thinnest wall is thicker on three of them;
+  the dragon's thin sheets get thinner (§4).
+- **The mermaid's tail** carries regenerated imbricated scales like the designer's.
 
 What the sculpt cannot do, measured and shown below:
 - **It cannot invent anatomy Tripo melted** (panther paws, the tiger's face).
@@ -58,7 +60,68 @@ everywhere (the mermaid: 1285 of 2186 mm²). So `relief="auto"` only reports wha
 
 ## 2. Proof (cached meshes, 0 Tripo credits)
 
-RESULTS_PLACEHOLDER
+Run: `analysis/sculpt/run.py` on this branch's final code, with preview renders (1024 px) on the session's 4-core
+container. The Namespace run (workflow `sculpt`, final 2048 px renders) was still queued behind the shared runners when
+this was written; when it runs it commits its own results to `analysis/sculpt/out/`.
+- **Raw data:** `analysis/sculpt/out/<piece>.json` (metrics, castability, the sculpt's stage report).
+- **Sheets:** `analysis/sculpt/out/img/<piece>_<view>.jpg` (photo | raw Tripo | sculpt | designer file).
+- **Detail:** `<piece>_<view>_crop100.jpg` (100 % crops of the render window with the most metal).
+
+The references are the cached single-image Tripo meshes the job uses, prepared by `analysis/finish/prep.py` (repaired,
+ring frame, US 7). The designer files come from `training-data-v1`; the blind holdout was never touched.
+
+### finish_metrics (`engine/finish_metrics.py`, ledger #54): raw Tripo → sculpt, and the designer's file of the same design
+
+| Piece | surface noise µm (polish, lower is better) | normal jitter ° | edge crispness (higher) | sharp convex edge share |
+|---|---|---|---|---|
+| mermaid | 5.77 → **1.37** · designer 2.46 | 4.27 → **0.77** · 0.82 | 0.335 → **0.533** · 0.682 | 0.0060 → 0.0073 · 0.0136 |
+| panther | 4.42 → **0.74** · designer 0.67 | 2.99 → **0.54** · 0.26 | 0.483 → 0.248 · 1.0 | 0.0039 → 0.0018 · 0.0609 |
+| CB05 tiger | 5.20 → **1.12** · no designer file | 2.20 → **0.69** | 0.302 → 0.066 | 0.0020 → 0.0003 |
+| dragon | 5.79 → **1.75** · designer 0.51 | 5.46 → **0.56** · 0.10 | 0.306 → **0.472** · 1.0 | 0.0115 → 0.0115 · 0.0693 |
+
+### Castability (`engine/castability.py`) and the solid
+
+| Piece | verdict Tripo → sculpt | thinnest wall p1, mm | volume vs reference | creases | fit RMS µm | delivered faces | seconds (4 cores) |
+|---|---|---|---|---|---|---|---|
+| mermaid | warn → warn (flow; thickness and print pass) | 0.353 → **0.369** | 0.991 | 359 | 63 (tail faired under the scales) | 2.38 M | 344 |
+| panther | warn → warn (flow) | 0.393 → **0.472** | 0.999 | 285 | 21 | 1.98 M | 91 |
+| CB05 tiger | warn → warn (flow) | 0.715 → **0.723** | 1.000 | 430 | 23 | 3.57 M | 143 |
+| dragon | warn → warn (thickness, flow, print) | 0.165 → 0.106 | 1.000 | 923 | 28 | 2.21 M | 102 |
+
+All four are one closed, consistently oriented manifold3d solid (`NoError`). The mermaid has a second body, Tripo's
+separate stone part, which the reference carries too (3 bodies). The `flow` warn is the reference's own mass
+distribution (porosity hot spots), which the sculpt does not change: the feeder plan (`engine/sculpt.py`, #77) handles
+it.
+
+### The mermaid's tail (relief zone: `scales`, pitch 1.2, imbricated toward the head)
+
+205 scales and 274 visible rim arcs. Each arc is a Ø 0.34 wire swept on a faired base; the stone-side half of each
+scale is covered by the scale above it, as on the designer's tail.
+
+![mermaid hero](sculpt/out/img/mermaid_hero.jpg)
+![mermaid side](sculpt/out/img/mermaid_side.jpg)
+![panther hero](sculpt/out/img/panther_hero.jpg)
+![CB05 hero](sculpt/out/img/CB05_hero.jpg)
+![dragon hero](sculpt/out/img/dragon_hero.jpg)
+
+What the renders show:
+- **Mermaid:** Tripo's grain and lumps are gone. The tail reads as clean scales, but the designer's version is richer:
+  every scale carries a pavé stone and beads (tracks B/E).
+- **Panther:** a polished body with crisp band edges. The face and paws stay as mushy as Tripo made them.
+- **CB05:** a clean polished tiger. The photo's enamel stripes are Tripo ridges, kept as form.
+- **Dragon:** a clean surface on a wrong form.
+
+### How it got here (the founder asked to look at every render)
+
+| Version | What the render showed | Fix |
+|---|---|---|
+| fit at 0.4 mm, creases on any 38° edge | grain gone, but the form melted and lumpy, Tripo's scales half-kept as blobs | relief only where the plan says; feature curves must be one-edge turns |
+| `relief="auto"` everywhere | scales on the face and on the stone, a hammered look | relief is design intent: auto only suggests |
+| displaced scales | blobs, and lines that alias on a 0.05 mm mesh ("Windows 98") | rims as swept wire unioned exactly |
+| wires, first cut | thorns at the zone borders, floating arcs, full circles | closing only on its own fill; arcs only where the surface is; overlap 0.8 × pitch |
+| 1500× zone fairness | a 12 mm test plate came out with 3.8 mm spikes | fairness on the shape only (normal part of L X) |
+| relaxation on every cage vertex | wavy box edges | edge vertices are not relaxed; crease vertices held on the reference's feature line (≤ 0.15 mm) |
+| crease corners, flat wire caps, tapered ends lying on the surface | spikes and thin tips on the shank edges (castability fail, 0.02 mm) | at most two creases per vertex; hemispherical ends that dive under the surface; rims kept within 26° of their scale's face |
 
 ## 3. What the numbers mean
 
@@ -69,7 +132,8 @@ RESULTS_PLACEHOLDER
   0.002–0.005 mm) does not lower it either. The designer files are flatter forms, so they read lower.
 - **Edge crispness** counts every surface that turns > 45° within 0.2 mm, so an organic figure scores lower than a
   signet or a band. The relevant gain is from soft Tripo edges to crisp CAD creases: sharpness 2 gave 0.12 on the panther,
-  sharpness 3 gives 0.30.
+  sharpness 3 gives 0.25. The mermaid (0.53 vs the designer's 0.68) and the dragon (0.47) gain the most. The panther
+  and the tiger lose against raw Tripo, whose grain itself reads as "crisp" turns at 0.05 mm.
 
 ## 4. Limits and next steps
 
@@ -79,11 +143,17 @@ RESULTS_PLACEHOLDER
 - **A wrong reference gives a clean wrong form.** The dragon photo shows two rings, and Tripo fused them into thin,
   tangled sheets. The plan must build this piece from components: a signet shank (C) plus a scales zone (D). The sculpt
   should not be asked to rescue it.
-- **Thin sheets thin further under fairness.** On the dragon the p1 wall went from 0.165 to 0.084 mm (castability warn,
+- **Thin sheets thin further under fairness.** On the dragon the p1 wall went from 0.165 to 0.106 mm (castability warn,
   not fail). Next: a per-vertex inward limit from the local wall, as finish.py does, or a thickness floor in the fit.
 - **Stones are track B's.** The mermaid's centre stone and claws here are the sculpt of Tripo's melted stone. In the
   job, the head comes from track B and the sculpt gets a `where` region without it.
 - **Pavé and beads on the figure** (the designer mermaid's ribbons) are tracks B/E, laid on the sculpted surface.
+- **True corners round slightly.** At most two creases per vertex (a third pins the cage vertex and makes a spike on
+  organic forms), so a box's corners lose their point. Organic figures have none; a signet's table may.
+- **Edge crispness is below the designer on the panther and the dragon** (0.25 / 0.47 vs 1.0). Their designer files
+  are CAD-built flats and edges; on a fitted organic surface most > 45° turns are rounded forms, not edges. The
+  crease detector is deliberately conservative: it marked 16 % of the cage as edges before the flank and ratio tests,
+  which made every lump a ridge.
 
 ## 5. Reproduce
 
