@@ -172,7 +172,7 @@ def _union(shapes):
         out = out.fuse(*shapes[1:], glue=False, tol=1e-4).clean()
         big = max(sh.Volume() for sh in shapes)
         # OCC's batch fuse can fail where pairwise fuses do not, or silently lose an input (a whole oval frame)
-        if not (out.isValid() and out.Volume() > 0.99 * big):
+        if not (out.isValid() and out.Solids() and out.Volume() > 0.99 * big):
             out = shapes[0]
             for sh in shapes[1:]:
                 out = out.fuse(sh, glue=False, tol=1e-4).clean()
@@ -261,17 +261,25 @@ def polywire(points, d: float, closed: bool = False, name: str = "polywire") -> 
     return _part(name, _solid(s), d=d, segments=len(P) - (0 if closed else 1))
 
 
-def rope_section(strands: int, strand_d: float, fuse: float, n: int = 24):
+def rope_section(strands: int, strand_d: float, fuse: float, n: int = 12):
     """The rope's cross-section: `strands` circles of Ø strand_d round the axis, each sunk `fuse` into its
-    neighbours, as one outline (n points). Returns (xy, rho: the strand centres' radius)."""
+    neighbours, the neck between them filleted 0.1 strand Ø (the solder line of a fused rope: a sharp cusp creases
+    the loft), as one outline of n points per strand, evenly spaced, the same on every strand.
+    Returns (xy, rho: the strand centres' radius)."""
     from shapely.geometry import Point
     from shapely.ops import unary_union
     k = strands
     rho = (strand_d - fuse) / (2 * math.sin(math.pi / k)) if k > 2 else (strand_d - fuse) / 2
-    poly = unary_union([Point(rho * math.cos(2 * math.pi * i / k), rho * math.sin(2 * math.pi * i / k)).buffer(strand_d / 2, 16)
+    poly = unary_union([Point(rho * math.cos(2 * math.pi * i / k), rho * math.sin(2 * math.pi * i / k)).buffer(strand_d / 2, 64)
                         for i in range(k)])
-    c = np.asarray(poly.exterior.coords)[:-1]
-    return c[np.linspace(0, len(c), n, endpoint=False).astype(int)], rho
+    r = 0.1 * strand_d
+    poly = poly.buffer(r, 64).buffer(-r, 64)
+    ring = poly.exterior
+    # start on the line through strand 0's centre, so the k lobes are sampled alike
+    s0 = ring.project(Point(rho + strand_d, 0))
+    L = ring.length
+    c = np.array([ring.interpolate((s0 + t) % L).coords[0] for t in np.linspace(0, L, n * k, endpoint=False)])
+    return c, rho
 
 
 def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = None, closed: bool = False,
@@ -289,6 +297,12 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     fuse = GAUGE["rope_fuse"] * strand_d
     xy, rho = rope_section(strands, strand_d, fuse)
     P = resample(path, pitch / 6, closed)
+    if not closed:   # a smooth loft overshoots near its free ends (to 2.5× the radius): loft a pitch further, trim
+        ends = [(P[0], P[0] - P[1]), (P[-1], P[-1] - P[-2])]
+        ends = [(e, t / np.linalg.norm(t)) for e, t in ends]
+        k = 6
+        P = np.vstack([ends[0][0] + np.outer(np.arange(k, 0, -1) * pitch / 6, ends[0][1]), P,
+                       ends[1][0] + np.outer(np.arange(1, k + 1) * pitch / 6, ends[1][1])])
     T, N, B = frames(P, closed, up)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     twists = None
@@ -306,6 +320,10 @@ def rope(path, strand_d: float = 0.6, strands: int = 2, pitch: float | None = No
     if closed:
         secs.append(secs[0])
     shape = cq.Solid.makeLoft(secs, ruled=False)
+    if not closed:   # cut square at the true ends, as a cut rope is
+        R = 4 * (rho + strand_d) + 2 * pitch
+        for e, t in ends:
+            shape = shape.cut(cq.Solid.makeCylinder(R, 2 * pitch + 1.0, _vec(e), _vec(t))).clean()
     # an open rope ends flat, as a cut rope does (balls fused onto the lofted end caps make an invalid solid)
     return _part(name, _solid(shape), strand_d=strand_d, strands=strands, pitch_mm=round(pitch, 4),
                  overall_d=round(2 * rho + strand_d, 4), fuse_mm=round(fuse, 3), in_designer_range=lo <= strand_d <= hi,
@@ -537,13 +555,23 @@ def leaf(length_mm: float = 6.0, width: float = 3.0, thickness: float = GAUGE["s
         raise ValueError(f"a blade under the {GAUGE['skin']} skin does not fill")
     xs = np.linspace(0.04, 0.98, sections)
     secs = []
+    hw_max = 0.5 * width
     for x in xs:
         hw = max(float(blade_outline(np.array([x]), width)[0]), GAUGE["tip"])
-        y = np.linspace(-hw, hw, 13)
-        z = cup * (y / hw) ** 2 + curl * x ** 2
-        top = np.c_[np.full_like(y, x * length_mm), y, z + thickness / 2]
-        bot = np.c_[np.full_like(y, x * length_mm), y[::-1], z[::-1] - thickness / 2]
-        secs.append(cq.Wire.makePolygon([_vec(p) for p in np.vstack([top, bot])], close=True))
+        # the cup scales with the blade's width: a full cup over the 0.3 tip folds it into a sharp V (it read as
+        # crumpled foil); the section's edges are rounded (half-circle ends at the full skin)
+        t2 = thickness / 2
+        ry = min(t2, 0.5 * hw)                      # the rounded edge's half-width across
+        y = np.linspace(-(hw - ry), hw - ry, 19)
+        zc = cup * (hw / hw_max) * (y / hw) ** 2 + curl * x ** 2
+        X = x * length_mm
+        ang = np.linspace(np.pi / 2, -np.pi / 2, 9)[1:-1]
+        top = np.c_[np.full_like(y, X), y, zc + t2]
+        bot = np.c_[np.full_like(y, X), y[::-1], zc[::-1] - t2]
+        r_end = np.c_[np.full_like(ang, X), y[-1] + ry * np.cos(ang), zc[-1] + t2 * np.sin(ang)]
+        l_end = np.c_[np.full_like(ang, X), y[0] - ry * np.cos(ang), zc[0] - t2 * np.sin(ang)]
+        pts = np.vstack([top, r_end, bot, l_end])
+        secs.append(cq.Wire.makePolygon([_vec(p) for p in pts], close=True))
     shape = cq.Solid.makeLoft(secs, ruled=False)
     parts = [shape]
     if midrib:
