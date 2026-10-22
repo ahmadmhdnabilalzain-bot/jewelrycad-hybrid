@@ -235,7 +235,7 @@ def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.
              and min(np.linalg.norm(p + c - q) for q in stones) < melee / 2 + bd / 2 + 0.05]
     cutter = S._cached("seat_cutter", melee, depth, S.RULES["hole_ratio"], 0.0, S.RULES["cone_half_angle_deg"],
                        tess=S.MELEE_TESS)
-    bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.MELEE_TESS)
+    bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.bead_tess(bd))
     cuts = [S.place(cutter, S.frame_at([p[0], p[1], z_face], [0, 0, 1])) for p in stones]
     pins = [S.place(bead, S.frame_at([p[0], p[1], z_face], [0, 0, 1])) for p in beads]
     return cuts, pins, stones
