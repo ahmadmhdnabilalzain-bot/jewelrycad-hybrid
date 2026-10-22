@@ -120,6 +120,40 @@ def test_component_protocol_and_assembly():
     assert len(asm.stones()) == 1 and asm.export_stones()[0].shape == "oval"
 
 
+def test_halo_any_outline():
+    """A halo round a round, a pear (point), a princess (corners) and an oval bezel: one casting; every melee in a
+    real seat (never in metal, bears when moved 0.05 down, held by beads when moved 0.05 up), neighbours at least the
+    pavé pitch apart and clear of the centre stone; the centre stone still seated and held; 22k beads at the floor."""
+    for style, shape, L, W, n in (("prong", "round", 6.5, 6.5, 4), ("prong", "pear", 9.0, 6.0, 5),
+                                  ("prong", "princess", 5.5, 5.5, 4), ("bezel", "oval", 8.0, 6.0, 4)):
+        p = H.HeadParams(style, shape, L, W, n, halo_d=1.3)
+        [part] = H.build(p)
+        tag = f"halo {style} {shape}"
+        loc, gem = _local(part), H.local_gem(p)
+        mel = H.local_melee(part)
+        assert part.meta["bodies"] == 1 and len(mel) == part.meta["halo_n"] >= 16, (tag, part.meta["halo_n"])
+        assert len(part.stones) == 1 + len(mel) and {s.setting for s in part.stones[1:]} == {"halo"}, tag
+        assert part.meta["halo_pitch"] >= S.pave_pitch(1.3) - 1e-6, (tag, part.meta["halo_pitch"])
+        assert (loc ^ gem).volume() < 1e-6 and (loc ^ gem.translate((0, 0, -0.1))).volume() > 0.05, tag
+        if style == "prong":
+            assert (loc ^ gem.translate((0, 0, 0.1))).volume() > 0.02, tag
+        for i, g in enumerate(mel):
+            assert (loc ^ g).volume() < 1e-6 and (gem ^ g).volume() < 1e-9, (tag, i)
+            assert (loc ^ g.translate((0, 0, -0.05))).volume() > 1e-4, (tag, i, "bears")
+            assert (loc ^ g.translate((0, 0, 0.05))).volume() > 1e-4, (tag, i, "held")
+        assert part.meta["halo_top"] - part.meta["halo_bottom"] >= 0.8 - 1e-9, tag
+    # the ring follows the outline: pear melee reach past the point, a princess ring is square
+    [pe] = H.build(H.HeadParams("prong", "pear", 9.0, 6.0, 5, halo_d=1.3))
+    xy = np.array([H.np.linalg.inv(pe.meta["frame"])[:3, :3] @ s.position + H.np.linalg.inv(pe.meta["frame"])[:3, 3]
+                   for s in pe.stones[1:]])
+    assert xy[:, 0].max() > 4.5 + 0.65 and abs(xy[np.argmax(xy[:, 0]), 1]) < 0.02
+    [k22] = H.build(H.HeadParams("prong", "round", 6.5, 6.5, 4, karat=22, halo_d=1.1))
+    assert k22.meta["halo_bead_d"] >= K.part_minimum("pave_bead", 22)
+    p = H.Heads().fit(Ref(spec=None, id_mm=17.3, karat=18), {"template": "head.halo",
+                                                             "params": {"shape": "cushion", "L": 7.0, "W": 6.5}})
+    assert p.halo_d == 1.3 and p.style == "prong" and p.shape == "cushion"
+
+
 def test_cad_tessellation():
     """Every circle at the CAD standard (#280): <= 5 deg and <= 0.005 mm chord."""
     for r in (0.25, 0.54, 3.25, 10.0):
