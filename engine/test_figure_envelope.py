@@ -4,7 +4,9 @@
 see, and at the ordered ID the lions stood 1.46 x ID above the finger (designer figures 0.25-0.41, the mermaid's
 claws 0.72), so every attempt delivered 48 g against the accepted 3.4-22.4. step_canonicalise now scales a figurative
 head on a resizable shank down to job.FIGURE_RISE_MAX x ID; step_shank's head-rigid resize brings the bore back.
-A figure inside the envelope, or a head that is not a figure, keeps the plain bore → order scale."""
+A figure inside the envelope, or a head that is not a figure, keeps the plain bore → order scale.
+#275: closed shanks too (resize_ring's rigid head, its lift solved in), and never below the rise the photo itself shows
+against a finger hole it sees (CB05's tiger, 1.13 x ID in a view along the finger)."""
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -58,9 +60,47 @@ print('figure in the envelope:', rep.get('scale_policy'), rep['figure_rise_over_
 assert rep.get('scale_policy') != 'figure_envelope' and rep['figure_rise_over_id'] < job.FIGURE_RISE_MAX
 assert rep['id_after_scale_mm'] > 16.0, rep
 
-# 4. not a figure (a tall solitaire basket), or a closed shank that resize_ring bends: never rescaled by it
-for s in (spec(head='head.prong_4'), spec(shank='shank.plain', open_=False)):
-    out, rep = job.step_canonicalise(figure_ring(rise_over_id=1.4), ID7, s)
-    assert rep.get('scale_policy') != 'figure_envelope' and 'figure_rise_over_id' not in rep, rep
-    assert abs(rep['id_after_scale_mm'] - ID7) < 0.05 or rep.get('scale_policy') == 'nominal', rep
+# 4. not a figure (a tall solitaire basket): never rescaled by it
+out, rep = job.step_canonicalise(figure_ring(rise_over_id=1.4), ID7, spec(head='head.prong_4'))
+assert rep.get('scale_policy') != 'figure_envelope' and 'figure_rise_over_id' not in rep, rep
+assert abs(rep['id_after_scale_mm'] - ID7) < 0.05 or rep.get('scale_policy') == 'nominal', rep
+
+# 5. a closed shank (#275): resize_ring keeps the head rigid but lifts a wide one by more than the bore grows (its
+# underside must clear the new finger circle), so the plain 0.8 / rise ratio would overshoot; the lift is solved in
+closed = spec(shank='shank.plain', open_=False)
+out, rep = job.step_canonicalise(figure_ring(rise_over_id=1.0), ID7, closed)
+print('closed shank:', rep['scale_policy'], rep['figure_rise_over_id'], '->', rep['id_after_scale_mm'],
+      rep['figure_envelope'])
+assert rep['scale_policy'] == 'figure_envelope' and job.FIGURE_GOAL_MIN_MM < rep['id_after_scale_mm'] < ID7, rep
+naive = ID7 * job.FIGURE_RISE_MAX / rep['figure_rise_over_id']
+assert rep['id_after_scale_mm'] < naive - 0.3, (rep, naive)  # the lift is paid for with a smaller figure
+sized, srep = job.step_shank(out, ID7, None, 'resize', closed)
+rise = job.figure_rise(sized, ID7)
+print('  resized to the order:', srep['id_measured_mm'], 'lift', srep['lift_mm'], 'rise', round(rise, 3))
+assert srep['verdict'] == 'pass' and abs(rise - job.FIGURE_RISE_MAX) < 0.03, (srep, rise)
+
+
+# 6. the photo shows the finger hole and sizes the figure against it (CB05: a view along the finger): never shrunk
+#    below that; a photo with no usable hole (a top view: CB04; an edge-on slit: CB02) leaves the envelope in charge
+def photo_mask(rise, hole_aspect=1.0, n=400):
+    """An object mask: a ring of ID 100 px (hole_aspect: its height / width) with a block whose top is rise x ID."""
+    yy, xx = np.mgrid[:n, :n].astype(float)
+    cy, cx, r = 250.0, 200.0, 50.0
+    e = ((xx - cx) / r) ** 2 + ((yy - cy) / (r * hole_aspect)) ** 2
+    m = (np.hypot(xx - cx, yy - cy) < r + 20) & (e > 1)
+    top = cy - r - rise * 2 * r
+    m |= (np.abs(xx - cx) < 40) & (yy > top) & (yy < cy - r + 5)
+    return m
+
+
+assert abs(job.photo_figure_rise(photo_mask(1.2)) - 1.2) < 0.03, job.photo_figure_rise(photo_mask(1.2))
+assert job.photo_figure_rise(photo_mask(1.2, hole_aspect=0.25)) is None  # edge-on: no ID to measure against
+assert job.photo_figure_rise(np.pad(np.ones((50, 50), bool), 20)) is None  # no hole at all
+assert job.photo_figure_rise(None) is None
+out, rep = job.step_canonicalise(figure_ring(rise_over_id=1.0), ID7, closed, mask=photo_mask(1.15))
+print('photo shows the bore:', rep.get('scale_policy'), rep['figure_rise_over_id'], rep['photo_figure_rise_over_id'])
+assert rep.get('scale_policy') != 'figure_envelope' and abs(rep['id_after_scale_mm'] - ID7) < 0.05, rep
+out, rep = job.step_canonicalise(figure_ring(rise_over_id=1.1), ID7, spec(), mask=photo_mask(0.9))
+assert rep['scale_policy'] == 'figure_envelope', rep  # the photo's own rise is the cap: 0.9, not 0.8
+assert abs(rep['id_after_scale_mm'] - ID7 * 0.9 / rep['figure_rise_over_id']) < 0.05, rep
 print('test_figure_envelope OK')

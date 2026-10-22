@@ -655,10 +655,13 @@ def karat_key(karat) -> str:
     return f"{int(str(karat).lower().rstrip('k'))}k"
 
 
-def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest") -> LightenResult:
+def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest", wall: float | None = None,
+            rail: float | None = None) -> LightenResult:
+    """wall / rail: a thicker wall than the karat floor where a later step needs it (complex_seats: the pavé's
+    seat, skin and cavity sit in the wall left under a sculpted figure); never thinner than the floor."""
     karat = karat_key(karat)
     fl = (KARAT_FLOORS if version == "lightest" else RECOMMENDED)[karat]
-    wall, rail = fl["wall"], fl["rail"]
+    wall, rail = max(fl["wall"], wall or 0.0), max(fl["rail"], rail or 0.0)
     min_depth = RULES["min_depth_lightest" if version == "lightest" else "min_depth_recommended"]
     params = {"wall": wall, "rail": rail, "min_depth": min_depth, "pitch": round(f.pitch, 3)}
     if strategy == "open_back":
