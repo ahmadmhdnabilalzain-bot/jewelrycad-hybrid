@@ -1380,7 +1380,7 @@ def step_texture(mesh, spec, target_id, gems=(), inlays=()):
     T = _need('texture', '#233')
     zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
     zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
-              for s in inlays]
+              for _, s, _ in inlays]   # step_inlays' inlay solids: (name, solid, info), as export.export_3dm takes
 
     def protect(V):   # evaluated on the texture's refined mesh, so the guard is exact however coarse the input
         return np.logical_or.reduce([np.linalg.norm(V - c, axis=1) <= r for c, r in zones])
