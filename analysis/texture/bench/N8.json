@@ -1,0 +1,159 @@
+{
+ "name": "N8",
+ "glb": "N8.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499958,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.1396,
+  "extents_mm": [
+   24.9,
+   9.21,
+   25.02
+  ],
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.42,
+    "p1_after": 0.402,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "bracelet",
+   "type": "bracelet.cuff",
+   "subtypes": [
+    "bracelet.bangle.hinged"
+   ]
+  },
+  "techniques": [
+   "texture.hammered",
+   "pave.bead_set",
+   "twisted_wire.rope"
+  ],
+  "motifs": [],
+  "metal": {
+   "colour": "yellow",
+   "secondary": "platinum",
+   "finish": [
+    "hammered"
+   ]
+  },
+  "notes": "David Webb hinged clamper cuff: hammered 18k body opening at the front, two carved jade discs (\u2248 30 mm) bezel-set at the terminals, flat pav\u00e9 plates in platinum on both shoulders framed by rope-twist borders, diamond caps above and below each jade. The brief's flat pav\u00e9 plate and hammered cuff are the shoulders and body here."
+ },
+ "plan": [
+  {
+   "kind": "hammered",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 1999832,
+  "volume_mm3": 972.96,
+  "grams_18k": 15.08,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.402,
+  "ring_id_mm": 17.3021
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "hand_hammered",
+    "build": "finish",
+    "region": "outer",
+    "faces": 763418
+   }
+  ],
+  "notes": [
+   "hammered: by hand on the cast body, the stones and their plates masked"
+  ],
+  "finishes": [
+   "hand_hammered"
+  ]
+ },
+ "texture_seconds": 0.6,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "reject"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "N8_hero.jpg",
+  "N8_hero_zoom.jpg",
+  "N8_three_quarter_left.jpg",
+  "N8_three_quarter_left_zoom.jpg",
+  "N8_front.jpg",
+  "N8_front_zoom.jpg",
+  "N8_low_hero.jpg",
+  "N8_low_hero_zoom.jpg"
+ ],
+ "seconds": 756.4
+}

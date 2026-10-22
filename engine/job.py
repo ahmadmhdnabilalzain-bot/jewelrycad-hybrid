@@ -896,6 +896,63 @@ def girdle_z(seats, shape, d):
     return seats.fancy_girdle_height(shape, d)
 
 
+HALO_MIN = 6        # a halo row read with at least this many stones gets its own seats round the centre
+HALO_GAP = 0.05     # mm between halo girdles and from the centre girdle (seats.halo_head's pavé gap)
+HALO_FIT = (1.0, 0.9, 0.8)  # halo melee tried at these fractions of the recommended size, snapped to standard
+
+
+def _halo_seats(seats, S, export, mesh, centre, w, n, stone_type, karat, wall=0.0):
+    """The read halo's n melee seated on a ring round the centre seat (#144: rg168's 10 halo stones were listed
+    only, so the job delivered 3 seat pits for 10 pavé stones read). seats.halo_head's ring: radius
+    (centre + halo) / 2 + HALO_GAP (+ the bezel `wall` round a bezel-set centre), widened until n stones fit at
+    HALO_GAP apart. Round centres only: an oval or fancy centre's halo follows its outline, not a circle. Each
+    seat is cut into the AI halo at the top of the metal under it (a ray down the head axis), facing up the head
+    axis, with the stone type's pavé construction rules. The ring is kept only when the piece stays one closed
+    solid and castability's thin area does not grow (+0.5 mm², the centre seat's guard); else the next standard
+    size down. None when no size fits.
+    Returns (mesh, gems, row update, settings) or None."""
+    c = float(min(centre['size_mm']))
+    frame = centre['seat_frame']
+    o, z = frame[:3, 3], frame[:3, 2]
+    if z[2] < 0.99 or centre['shape'] != 'round':
+        return None  # a head that does not face up the canonical +Z (the ring heights assume it), or no round centre
+    before = thin_area(mesh)
+    above = float(np.asarray(mesh.vertices)[:, 2].max()) + 1.0
+    tried = set()
+    for f in HALO_FIT:
+        m = float(seats.snap_stone(w * f))
+        if m in tried:
+            continue
+        tried.add(m)
+        R = max((c + m) / 2 + HALO_GAP + wall, (m + HALO_GAP) / (2 * math.sin(math.pi / n)))
+        r_m = S.construction_rules(stone_type, 'round', m, karat, 'pave')
+        kw = r_m['seats_kwargs']['seat_only']
+        sets, gems = [], []
+        a = 2 * math.pi * np.arange(n) / n
+        xy = o[:2] + R * np.stack([np.cos(a), np.sin(a)], 1)
+        hit, ray, _ = mesh.ray.intersects_location(np.column_stack([xy, np.full(n, above)]),
+                                                   np.tile([0.0, 0.0, -1.0], (n, 1)))
+        for k in range(n):
+            if not (ray == k).any():
+                break  # no metal under this seat: not a halo ring at this size
+            p = xy[k]
+            top = min(float(hit[ray == k, 2].max()), float(o[2]))  # the metal's top, never above the centre's seat
+            seat = seats.frame_at(np.array([p[0], p[1], top - S.crown_height(stone_type, m)]),
+                                  np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0]))
+            sets.append(seats.seat_only(m, seat, seats.girdle_height(m), **kw))
+            gems.append(export.Stone('round', (m,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(m)),
+                                     (0.0, 0.0, 1.0), r_m['setting'], (1.0, 0.0, 0.0),
+                                     **r_m.get('export_stone', {})))
+        else:
+            cand = seats.apply_settings(mesh, sets)
+            after = thin_area(cand)
+            if solid_ok(cand) and (before is None or after <= before + 0.5):
+                return cand, gems, {'seat': f'{n} seats cut on a ring r {R:.2f} round the centre', 'count': n,
+                                    'size_mm': [m, m], 'setting': r_m['setting'],
+                                    'cast_in_place': r_m['cast_in_place'], 'fitted_from_mm': w if m != w else None}, sets
+    return None
+
+
 def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules, plus the
     gem solids for the 3DM and the spec sheet. AI meshes model the stone as metal: the seat removes that body
@@ -909,7 +966,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
     K = module('karat')
-    gems, rows, out, guard, centre, built = [], [], mesh, None, None, []
+    gems, rows, out, guard, centre, built, halo = [], [], mesh, None, None, [], None
     karat = stones['input']['karat']
     wall = float(K.part_minimum('bezel_wall', karat)) if K is not None else 0.45
     fancy = getattr(seats, 'FANCY_SHAPES', ('round',))
@@ -918,8 +975,10 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
         rules = stones['rules'][i]
         rows.append({'role': g.role, 'shape': g.shape, 'count': int(g.count), 'size_mm': [L, w],
                      'setting': rules['setting'], 'cast_in_place': rules['cast_in_place']})
+        if g.role == 'halo' and g.shape == 'round' and int(g.count) >= HALO_MIN:
+            halo = (i, int(g.count), w)
         if g.role != 'centre' or g.count != 1:
-            continue  # melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
+            continue  # other melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
         d, seat, u = w, None, np.array([1.0, 0, 0])
         if cut and g.shape in fancy:
             before = thin_area(mesh)
@@ -969,6 +1028,7 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                                  tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
     pave = [g for g in (det.groups if det is not None else []) if g.get('found') == 'pave_fields' and g.get('width_mm')]
+    halo_paved = False
     if pave and cut:  # detected pavé fields → freeform seats (#67): complex_seats.build, as on the bench
         # (pre-hollow of a solid figure, guards, thin-seat rule, count fit, finish)
         CS = _need('complex_seats', '#67')
@@ -984,6 +1044,20 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
                                                'count_fit') if k in br})
         built += b.settings
         gems += b.gems
+        halo_paved = any(br['role'] == 'halo' and br.get('count') for br in b.rows)
+    if halo is not None and centre is not None and not halo_paved:  # the ring round the centre just cut; when
+        # the detected pavé fields (above) already seated the halo it is never seated twice. rg168: its halo is
+        # detected as a field, but too small for complex_seats ('no field large enough', 0 stones): the ring seats it
+        i, n, w = halo
+        bezel = centre.get('rim') or centre.get('setting') == 'bezel'
+        got = _halo_seats(seats, S, export, out, centre, w, n, stone_type, karat, wall if bezel else 0.0)
+        if got is None:
+            rows[i]['seat'] = 'listed only (no halo ring seats without thinning the head)'
+        else:
+            out, more, row, sets = got
+            gems += more
+            built += sets
+            rows[i].update(row)
     wt = solid_ok(out)
     if centre is not None:
         built.append(centre['stone'])
@@ -1295,6 +1369,25 @@ def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
     return out, rep
 
 
+SEAT_GUARD_MM = 0.8  # metal kept untextured round each placed stone: the seat, its beads and prongs stay crisp
+
+
+def step_texture(mesh, spec, target_id, gems=(), inlays=()):
+    """Textures and band engraving from the reading (engine/texture.py, #141/#143) on the clean surface: never on
+    the bore, nor within SEAT_GUARD_MM of a stone's girdle. texture.step_texture keeps its result only when
+    castability is no worse, so this step can only add the detail, never break the casting. The inlay cells
+    (enamel, onyx) are guarded the same way, so their walls stay clean."""
+    T = _need('texture', '#233')
+    zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
+    zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
+              for s in inlays]
+
+    def protect(V):   # evaluated on the texture's refined mesh, so the guard is exact however coarse the input
+        return np.logical_or.reduce([np.linalg.norm(V - c, axis=1) <= r for c, r in zones])
+
+    return T.step_texture(mesh, spec, target_id, protect=protect if zones else None)
+
+
 def step_cast_part(mesh, spec, rec):
     N = _need('nonring', '#208')
     cp = N.cast_part(mesh, spec, rec)
@@ -1445,6 +1538,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                 mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
                                                      target_id, bool(inlay_solids), required=False,
                                                      module_name='fine_detail') or mesh)
+        mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
+                                         required=False, module_name='texture') or mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
