@@ -756,6 +756,26 @@
     "pavé seats not resolved (beads/cups)"
    ],
    "judge": "claude-session (builder-a, complex-multiview mermaid-single, #142)"
+  },
+  "fivestone+bar_ring": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the bar_ring region (#241, engine/bar_ring.py): a polished D band at the ordered ID carrying a straight rectangular bar with a raised rim, five round stones in a row set between twelve beads, as in the photo; the bar's ends drop into the band on shoulders, with the photo's slight neck where the band meets the bar ends (the waist) and a softly rounded D band. Re-judged on the final-preset renders of the waisted band (2fc2d7f): scores unchanged. The Tripo form's unresolved seats, wrinkled band and melted beads are gone (5 seated gems, one solid). Short of perfect: the bar block reads a little taller and heavier than the photo's slim bar, and its stones are slightly small for the bar.",
+   "failure_modes": [
+    "bar block slightly taller and heavier than the photo",
+    "stones slightly small for the bar"
+   ],
+   "judge": "claude-session (builder-b, real gate-mesh job renders, final preset, waisted band 2fc2d7f, #241, 2026-10-21)"
   }
  }
 }
