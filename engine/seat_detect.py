@@ -61,7 +61,9 @@ RULES = {
     "crown_angle": 40.0,    # crown: faces within this of the dome normal (a brilliant's crown is 34°, the girdle 90°)
     "crown_reach": 7.0,     # … within this of the apex
     "crown_disc": 1.35,     # … a disc: p95 radius ≤ this × the area-equivalent radius (a disc: 0.97)
-    "crown_centred": 0.35,  # … centred on the apex within this × that radius
+    "crown_centred": 0.75,  # … the seed inside it: within this × that radius of its centre (a table is flat: the seed
+                            # can sit anywhere on it)
+    "apex_band": 1.5,       # ring centre: crown seeds among the up-facing faces this close below the top of the head
 }
 
 
@@ -610,6 +612,27 @@ def crown_width(mesh: trimesh.Trimesh, apex: np.ndarray, normal: np.ndarray | No
     return (round(2 * r_eq, 2) if good else None), info
 
 
+def head_apex_domes(mesh: trimesh.Trimesh, n_seeds: int = 5, spacing: float = 1.0) -> list[Dome]:
+    """A ring's centre stone crowns the top of the head (canonical frame: head +Z). The bump peaks can miss it (its
+    table is flat and wider than the dome scale), so its crown is also sought from the highest up-facing faces:
+    up to n_seeds seeds `spacing` apart within apex_band of the top. Returns the crowns found, as domes."""
+    c, fn = mesh.triangles_center, mesh.face_normals
+    up = (fn[:, 2] > 0.9) & (c[:, 2] > c[:, 2].max() - RULES["apex_band"])
+    seeds = []
+    for i in np.argsort(-c[:, 2])[: 200_000]:
+        if up[i] and all(np.linalg.norm(c[i] - c[j]) >= spacing for j in seeds):
+            seeds.append(i)
+            if len(seeds) == n_seeds:
+                break
+    out = []
+    for i in seeds:
+        w, _ = crown_width(mesh, c[i], np.array([0.0, 0.0, 1.0]))
+        if w:
+            out.append(Dome(c[i], np.array([0.0, 0.0, 1.0]), w, 0.0, w))
+    out.sort(key=lambda d: -d.stone_mm)
+    return out[:1]
+
+
 # --- matching to the DesignSpec --------------------------------------------------------------------
 
 def _groups(spec):
@@ -650,8 +673,8 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
             src = "photo points"
         else:
             cand = [k for k in range(len(ds)) if k not in used]
-            if g["role"] == "centre":
-                cand.sort(key=lambda k: -ds[k].width_mm)
+            if g["role"] == "centre":  # a crown-sized dome first (the head's apex), then the largest bump
+                cand.sort(key=lambda k: (ds[k].stone_mm is None, -(ds[k].stone_mm or ds[k].width_mm)))
             take = cand[:int(g.get("count") or 1)]
             src = "domes"
         used.update(take)
@@ -759,6 +782,8 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
     ds = domes(mesh, F) if with_domes else []
     for d in ds:
         d.stone_mm = crown_width(mesh, d.point, d.normal)[0]
+    if with_domes and getattr(getattr(spec, "piece", None), "category", None) == "ring":
+        ds = head_apex_domes(mesh) + ds  # first: the centre takes it (match)
     point_domes = {}
     for gi, pts in located.items():
         idx = []

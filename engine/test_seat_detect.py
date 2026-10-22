@@ -9,7 +9,8 @@ into bumps at a known pitch, the way Tripo returns it.
    0.55–0.95 under ≥ 80 % of the stones, beads ≥ 0.33, no girdle overlaps, one watertight body.
 4. match(): a pavé group takes the fields; a centre takes the largest dome, sized by its crown only.
 8. crown_width (#113): a brilliant crown (35°, table 0.55) standing on a plate is sized within 3 % at 1.2, 4 and
-   7 mm; a smooth Gaussian bump (a Tripo stone melted into its setting) is declined, so the photo size stands.
+   7 mm, also when seeded from the top of the head (head_apex_domes); a smooth Gaussian bump (a Tripo stone
+   melted into its setting) is declined, so the photo size stands.
 5. Photo path: a rendered photo of the melted cap (bright specks only where the pavé is) is matched back to
    the mesh, and the sparkle confirms the cap.
 7. job.step_seats builds the detected field with complex_seats.build (the job and the bench run one path).
@@ -154,6 +155,8 @@ def crown_check():
         m = brilliant_on_plate(D)
         w, info = sd.crown_width(m, np.array([0, 0, 1.1 + 0.16 * D]), np.array([0, 0, 1.0]))
         ok &= check(w is not None and abs(w - D) / D <= 0.03, f"crown of a {D} mm brilliant: {w} {info}")
+    ap = sd.head_apex_domes(brilliant_on_plate(4.0))
+    ok &= check(len(ap) == 1 and abs(ap[0].stone_mm - 4.0) <= 0.12, f"ring centre crown from the head's top: {ap}")
     g = trimesh.creation.box((12, 12, 1.0))
     g = g.subdivide_to_size(0.1)
     p = g.vertices
