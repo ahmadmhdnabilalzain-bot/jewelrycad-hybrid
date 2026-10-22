@@ -1,0 +1,432 @@
+[
+ {
+  "variant": "wire 0.62 outline",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 3.793,
+  "meta": {
+   "d": 0.62,
+   "length_mm": 12.565,
+   "closed": false
+  },
+  "faces": 39430,
+  "watertight": true,
+  "grams_18k": 0.059,
+  "seconds": 33.0
+ },
+ {
+  "variant": "wire 0.28 infill",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 0.774,
+  "meta": {
+   "d": 0.28,
+   "length_mm": 12.565,
+   "closed": false
+  },
+  "faces": 71942,
+  "watertight": true,
+  "grams_18k": 0.012,
+  "seconds": 30.9
+ },
+ {
+  "variant": "rope 2 \u00d7 0.6",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 6.891,
+  "meta": {
+   "strand_d": 0.6,
+   "strands": 2,
+   "pitch_mm": 2.1,
+   "overall_d": 1.128,
+   "fuse_mm": 0.072,
+   "in_designer_range": true,
+   "twists": null
+  },
+  "faces": 361882,
+  "watertight": true,
+  "grams_18k": 0.107,
+  "seconds": 59.7
+ },
+ {
+  "variant": "rope 3 \u00d7 0.5",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 7.007,
+  "meta": {
+   "strand_d": 0.5,
+   "strands": 3,
+   "pitch_mm": 1.75,
+   "overall_d": 1.0081,
+   "fuse_mm": 0.06,
+   "in_designer_range": true,
+   "twists": null
+  },
+  "faces": 523672,
+  "watertight": true,
+  "grams_18k": 0.109,
+  "seconds": 89.4
+ },
+ {
+  "variant": "rope ring 2 \u00d7 0.6",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 17.845,
+  "meta": {
+   "strand_d": 0.6,
+   "strands": 2,
+   "pitch_mm": 2.0925,
+   "overall_d": 1.128,
+   "fuse_mm": 0.072,
+   "in_designer_range": true,
+   "twists": 15
+  },
+  "faces": 662248,
+  "watertight": true,
+  "grams_18k": 0.268,
+  "seconds": 114.0
+ },
+ {
+  "variant": "twisted 0.6",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 4.529,
+  "meta": {
+   "side": 0.6,
+   "pitch_mm": 2.4
+  },
+  "faces": 299540,
+  "watertight": true,
+  "grams_18k": 0.07,
+  "seconds": 43.9
+ },
+ {
+  "variant": "wheat 1.2",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 7.799,
+  "meta": {
+   "grain_l": 1.2,
+   "grain_w": 0.55,
+   "angle_deg": 35.0,
+   "grains": 40
+  },
+  "faces": 333050,
+  "watertight": true,
+  "grams_18k": 0.121,
+  "seconds": 85.6
+ },
+ {
+  "variant": "milgrain 0.5 ring",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 4.51,
+  "meta": {
+   "bead_d": 0.5,
+   "pitch_mm": 0.4486,
+   "beads": 70,
+   "pitch_cv": 0.0
+  },
+  "faces": 710156,
+  "watertight": true,
+  "grams_18k": 0.07,
+  "seconds": 59.8
+ },
+ {
+  "variant": "milgrain 0.65 ring",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 7.421,
+  "meta": {
+   "bead_d": 0.65,
+   "pitch_mm": 0.6039,
+   "beads": 52,
+   "pitch_cv": 0.0
+  },
+  "faces": 539360,
+  "watertight": true,
+  "grams_18k": 0.115,
+  "seconds": 42.0
+ },
+ {
+  "variant": "granule pyramid 4",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 2.299,
+  "meta": {
+   "d": 0.6,
+   "granules": 10,
+   "plate_mm": 0.4
+  },
+  "faces": 69660,
+  "watertight": true,
+  "grams_18k": 0.036,
+  "seconds": 39.4
+ },
+ {
+  "variant": "granule pyramid 6",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 4.828,
+  "meta": {
+   "d": 0.6,
+   "granules": 21,
+   "plate_mm": 0.4
+  },
+  "faces": 146000,
+  "watertight": true,
+  "grams_18k": 0.075,
+  "seconds": 39.7
+ },
+ {
+  "variant": "C-scroll",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 0.772,
+  "meta": {
+   "d": 0.28,
+   "length_mm": 12.533,
+   "closed": false,
+   "r0": 2.0,
+   "turn_sep_mm": 0.63,
+   "turns": 1.249,
+   "wire_d": 0.28,
+   "flat": false
+  },
+  "faces": 86868,
+  "watertight": true,
+  "grams_18k": 0.012,
+  "seconds": 27.1
+ },
+ {
+  "variant": "C-scroll flat wire",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 1.966,
+  "meta": {
+   "r0": 2.0,
+   "turn_sep_mm": 0.63,
+   "turns": 1.249,
+   "wire_d": 0.28,
+   "flat": true
+  },
+  "faces": 1660,
+  "watertight": true,
+  "grams_18k": 0.03,
+  "seconds": 24.4
+ },
+ {
+  "variant": "S-scroll",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 1.05,
+  "meta": {
+   "d": 0.28,
+   "length_mm": 17.051,
+   "closed": false,
+   "r0": 1.6,
+   "turn_sep_mm": 0.63,
+   "turns": 1.099,
+   "wire_d": 0.28
+  },
+  "faces": 109972,
+  "watertight": true,
+  "grams_18k": 0.016,
+  "seconds": 28.1
+ },
+ {
+  "variant": "filigree panel",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 15.516,
+  "meta": {
+   "frame_d": 0.62,
+   "infill_d": 0.28,
+   "scrolls": 4,
+   "scroll_r": 2.0,
+   "scrolls_dropped": 0
+  },
+  "faces": 347382,
+  "watertight": true,
+  "grams_18k": 0.24,
+  "seconds": 59.0
+ },
+ {
+  "variant": "filigree oval",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 12.183,
+  "meta": {
+   "frame_d": 0.62,
+   "infill_d": 0.28,
+   "scrolls": 3,
+   "scroll_r": 1.783,
+   "scrolls_dropped": 0
+  },
+  "faces": 344032,
+  "watertight": true,
+  "grams_18k": 0.188,
+  "seconds": 63.5
+ },
+ {
+  "variant": "leaf",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 7.222,
+  "meta": {
+   "length_mm": 6.0,
+   "width": 3.0,
+   "thickness": 0.6,
+   "cup": 0.35,
+   "curl": 0.5,
+   "midrib": true
+  },
+  "faces": 15082,
+  "watertight": true,
+  "grams_18k": 0.112,
+  "seconds": 35.5
+ },
+ {
+  "variant": "leaf long",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 11.57,
+  "meta": {
+   "length_mm": 9.0,
+   "width": 3.2,
+   "thickness": 0.6,
+   "cup": 0.35,
+   "curl": 0.9,
+   "midrib": true
+  },
+  "faces": 18372,
+  "watertight": true,
+  "grams_18k": 0.179,
+  "seconds": 29.9
+ },
+ {
+  "variant": "petal",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 3.989,
+  "meta": {
+   "length_mm": 4.0,
+   "width": 2.6,
+   "thickness": 0.6,
+   "cup": 0.5,
+   "curl": 0.6,
+   "midrib": false
+  },
+  "faces": 5668,
+  "watertight": true,
+  "grams_18k": 0.062,
+  "seconds": 34.3
+ },
+ {
+  "variant": "flower 5",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 23.48,
+  "meta": {
+   "petals": 5,
+   "layers": 1,
+   "petal_l": 4.0,
+   "petal_w": 2.6,
+   "hub_d": 2.0
+  },
+  "faces": 28404,
+  "watertight": true,
+  "grams_18k": 0.364,
+  "seconds": 56.0
+ },
+ {
+  "variant": "flower 6 \u00d7 2 layers",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 38.34,
+  "meta": {
+   "petals": 6,
+   "layers": 2,
+   "petal_l": 4.0,
+   "petal_w": 2.6,
+   "hub_d": 2.0
+  },
+  "faces": 58684,
+  "watertight": true,
+  "grams_18k": 0.594,
+  "seconds": 169.0
+ },
+ {
+  "variant": "lattice diamond",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 16.403,
+  "meta": {
+   "pattern": "diamond",
+   "cell": 2.0,
+   "wire_d": 0.28,
+   "frame_d": 0.62,
+   "wires": 36,
+   "nodes": 13,
+   "fragments_dropped": 0
+  },
+  "faces": 94264,
+  "watertight": true,
+  "grams_18k": 0.254,
+  "seconds": 35.3
+ },
+ {
+  "variant": "lattice grid",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 17.255,
+  "meta": {
+   "pattern": "grid",
+   "cell": 2.0,
+   "wire_d": 0.28,
+   "frame_d": 0.62,
+   "wires": 58,
+   "nodes": 24,
+   "fragments_dropped": 0
+  },
+  "faces": 147568,
+  "watertight": true,
+  "grams_18k": 0.267,
+  "seconds": 33.4
+ },
+ {
+  "variant": "lattice hex",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 16.551,
+  "meta": {
+   "pattern": "hex",
+   "cell": 2.4,
+   "wire_d": 0.28,
+   "frame_d": 0.62,
+   "wires": 57,
+   "nodes": 110,
+   "fragments_dropped": 1
+  },
+  "faces": 778322,
+  "watertight": true,
+  "grams_18k": 0.256,
+  "seconds": 52.0
+ },
+ {
+  "variant": "engraved plate",
+  "valid": true,
+  "solids": 1,
+  "volume_mm3": 152.475,
+  "meta": {
+   "width": 0.3,
+   "depth": 0.25,
+   "strokes": 3,
+   "strokes_refused": 0
+  },
+  "faces": 48,
+  "watertight": true,
+  "grams_18k": 2.363,
+  "seconds": 41.5
+ }
+]
