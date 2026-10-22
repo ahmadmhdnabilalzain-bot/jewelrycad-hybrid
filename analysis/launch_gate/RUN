@@ -10,6 +10,9 @@ only: mermaid H6
 # castability WARN). rebuild_region now names surface_pave when the pavé-seat signal vetoes design_match.
 # run 16, local on d55412c (only the cover fix, not plan_regions): mermaid delivered at attempt 2 via the
 # escalation's region_surface_pave rung (attempt 1 failed design_match only).
+# run 16b (#275, partial): run 16 sat queued on the suspended Ubicloud runners; re-run on Namespace (main #272 merged in).
+# run 16 (#275, partial): CB05 with the photo guard (the photo shows its bore; the tiger stands 1.13 x ID there, so it is
+# not shrunk) on the current lighten (locally 29.8 g recommended, accepted 3.2-31.4); CB04 re-checked under the guard.
 # run 15 (#135, partial; #270 is run 14): CB04 with the figure envelope (job.FIGURE_RISE_MAX): the lions stood 1.46 x ID on Tripo's invented bore (48 g).
 # run 14 (#142, partial): mermaid with its first recorded judgment (Tripo form, MATCH 3.70) and H6 after #225's seat rule.
 # run 14 first try = 39625553238: both design jobs lost their Ubicloud runners (account suspended, ledger #56); re-run on Namespace.
