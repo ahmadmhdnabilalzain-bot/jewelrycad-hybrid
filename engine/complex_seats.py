@@ -457,11 +457,17 @@ def _pinched_share(tm: trimesh.Trimesh) -> float:
     return float(np.mean(c > 2)) if len(c) else 0.0
 
 
-def finish(metal: trimesh.Trimesh, eps=(0.005, 0.01)) -> tuple[trimesh.Trimesh, dict]:
+# sliver merge tolerances, finest first: 1 µm is the engine's sliver convention (lighten simplify_mm, parts.SLIVER_MM).
+# 5 µm on a dense marching-cubes skin dropped H1's seated metal 1.18 M → 0.37 M faces and its detail edge p95
+# 0.077 → 0.129 mm, past the printer bar (#280, ledger #57: a deliverable keeps its detail); 1 µm kept 0.75 M
+FINISH_EPS = (0.001, 0.005, 0.01)
+
+
+def finish(metal: trimesh.Trimesh, eps=FINISH_EPS) -> tuple[trimesh.Trimesh, dict]:
     """Make the seated mesh a solid that survives the float32 STL. Cutters grazing an AI surface leave micron
     slivers and distinct vertices closer than float32 resolution; welded, they pinch into edges shared by
     4–18 faces and castability finds no closed solid (CB03, CB05).
-    1. manifold3d simplify at 5, then 10 µm (far below a resin printer's 25–50 µm step), dropping
+    1. manifold3d simplify at 1, 5, then 10 µm (far below a resin printer's 25–50 µm step), dropping
        zero-volume shells; kept as soon as castability.prepare reads a closed solid;
     2. otherwise repair.repair (its manifold / voxel remesh path, the engine's repair for AI meshes), then
        the face budget."""
@@ -716,7 +722,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             break
         metal, chips = sp.apply(mesh, settings)
     # measured on the boolean result: the finish's simplify leaves long triangles on flat areas, and
-    # metal_intervals' face gathering grows with the longest edge (CB16 ran out of memory); 5 µm changes nothing
+    # metal_intervals' face gathering grows with the longest edge (CB16 ran out of memory); 1–5 µm changes nothing
     measured_on = metal
     metal, fin = finish(metal)
     gems = []

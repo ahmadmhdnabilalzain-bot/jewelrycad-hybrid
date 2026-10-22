@@ -96,6 +96,9 @@ def main():
                         f"{meas['stones']} stones on {big[0].area_mm2:.0f} mm²")
             ok &= check(row["measured"]["ok"], f"measured seat checks pass {row['measured']['problems']}")
             ok &= check(out.report["watertight"] and out.report["bodies"] == 1, "one watertight body")
+            # #280: the sliver merge keeps the detail, the finest tolerance that welds closed (1 µm here)
+            ok &= check(out.report["finish"].get("simplify_mm") == complex_seats.FINISH_EPS[0] == 0.001,
+                        f"finish at 1 µm {out.report['finish']}")
             ok &= check(len(out.gems) == meas["stones"], "a gem per seat")
             # 6: pre-hollow only where the pavé sits over more metal than an open back reaches
             ok &= check(out.report["prehollow"] is None, "shell: no pre-hollow")
