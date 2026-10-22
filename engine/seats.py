@@ -85,6 +85,11 @@ RULES = {
     "bead_d_range": (0.43, 0.65),
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
+    # Figurative/curved pavé on small melee (CONVENTIONS §3 "beads Ø0.35–0.45", a1): measured on a1's crown tiles
+    # (#260), the Ø0.45 beads stand 0.31 over the polished crown (14.62 → 14.93) round 0.8 melee, against 0.64 for a
+    # flat-pavé 0.75 pin there. Bead top = girdle top + 0.39 × stone; at 1.2 that gives 0.63, the flat range's foot.
+    "bead_protrusion_ratio": 0.39,
+    "bead_height_min": 0.40,
     "bead_embed": 0.2,
     "halo_tier_gap": 0.35,         # halo: centre prong bottoms over the bead tips (≥ 0.3 clearance, #84)
     "bead_rail_offset": 0.31,  # rg154: rails at ±0.31 × stone off a single stone line
@@ -133,6 +138,14 @@ def prong_diameter(stone_d: float) -> float:
 def bead_diameter(stone_d: float) -> float:
     lo, hi = RULES["bead_d_range"]
     return min(hi, max(lo, RULES["bead_ratio"] * stone_d))
+
+
+def pave_bead_height(stone_d: float) -> float:
+    """Bead pin height over the seat plane for figurative/curved pavé (a1): girdle top + 0.39 × stone, so the bead
+    stands a1's 0.31 over the crown on 0.8 melee and closes over the girdle; never over the flat-pavé 0.75 nor
+    under `bead_height_min`."""
+    h = girdle_top(stone_d) + RULES["bead_protrusion_ratio"] * stone_d
+    return float(min(RULES["bead_height"], max(RULES["bead_height_min"], h)))
 
 
 def pave_pitch(stone_d: float) -> float:
@@ -391,8 +404,9 @@ def collet_cutter(stone_d: float, bore_depth: float, clearance: float = 1.0) -> 
 
 def bead_pin(diameter: float, height: float = RULES["bead_height"],
              embed: float = RULES["bead_embed"]) -> cq.Workplane:
-    """Domed bead pin: top of the dome at z = height above the seat plane, embedded `embed` below."""
-    lo, hi = RULES["bead_height_range"]
+    """Domed bead pin: top of the dome at z = height above the seat plane, embedded `embed` below. Flat pavé uses
+    0.65–0.86; figurative pavé on small melee goes down to `bead_height_min` (`pave_bead_height`)."""
+    lo, hi = RULES["bead_height_min"], RULES["bead_height_range"][1]
     if not lo <= height <= hi:
         raise ValueError(f"bead height {height} outside the measured {lo}–{hi}")
     return prong(diameter, height, embed, "straight")

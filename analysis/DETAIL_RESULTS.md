@@ -1,7 +1,8 @@
 # Production detail: is the STL as detailed as a designer's file? (ledger #57, issue #280)
 
-**Status: in progress.** Metrics, calibration, and the end of the light STL are done. The re-run of H1/H2/H3/H6 with
-the raised face budgets, the rebuilt-CAD tessellation and launch-gate part C's "detail" axis are next (§4).
+**Status: in progress.** Metrics, calibration, the end of the light STL, the CAD tessellation standard, launch-gate
+part C's "detail" axis and the blind re-run (§6: all four blind STLs pass the designer floor and the printer's chord and
+detail-edge bars) are done. The Tripo skin's turn is #312's finish wiring; the rebuilt-CAD tessellation waits on #194.
 
 The founder's words: "4-5 MB files are not detailed". No designer or factory may call the STL a sketch or say it
 won't print.
@@ -137,7 +138,7 @@ What this shows:
      measured run.
    - `detail_metrics` should grade the Tripo-kept sculpt apart from the CAD parts, so dense beads cannot hide a coarse
      sculpt.
-3. Re-run H1/H2/H3/H6 (cached meshes, 0 credits) and record the numbers here.
+3. ~~Re-run H1/H2/H3/H6~~: done, §6. The skin's turn is #312.
 4. Launch-gate part C axis `detail` is in (`tools/launch_gate_c.py`): `measure_piece` records `detail_metrics.measure`
    on both sides and `compare` grades `not_worse`, with the engine's `printer_ready` alongside. Results stored before
    the axis fail it as "could not verify", so the next part C run re-measures. Still to do: blind designs graded with
@@ -207,7 +208,57 @@ What this shows:
 - The castability verdict and its failing checks (thickness, flow and print warnings) are the same at both budgets.
 
 
-## 6. 100 % zoom crops of the finest detail on the job sheet (#280 item 4)
+## 6. The blind jobs on this branch (H1/H2/H3/H6, #280 item 3)
+
+The four Phase 3 blind jobs were run locally in a cloud session (4 cores, 15 GB), one at a time. Each used its three
+cached Phase 0/0b GLBs, the recorded reading and `--budget 0` (0 Tripo credits). The delivered STL is graded by its
+manifest's `detail` block. Renders are the offline stub, and the STL path is the one CI runs. `faces` per step is now
+in every job report (`job.Steps`, `[job] … N faces`), so a reduction of the deliverable can be traced.
+
+| Job | Faces | MB | faces/mm² | chord p95 µm | turn p95 ° | detail edge p95 mm | resolvable mm | Designer floor | Printer bar | Peak RSS | Time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| H1, phase3-jobs-v3 (#194's rebuild overlay) | 830,578 | 39.6 | 689 | 0.72 | 7.5 | 0.029 | 0.088 | pass | pass | | |
+| H1, this branch, finish at 5 µm | 382,840 | 18.3 | 263 | 9.08 | 28.4 | **0.128** | 0.383 | pass | **fail** edge | 10.2 GB | 17 min |
+| **H1, this branch, finish at 1 µm** | **663,640** | 31.6 | 455 | **6.15** | 25.0 (wide 16.8) | **0.079** | 0.238 | pass | edge ✓ chord ✓ | 10.3 GB | 16 min |
+| H2, this branch | 747,836 | 35.7 | 1596 | 4.53 | 25.1 | 0.052 | 0.157 | pass | edge ✓ chord ✓ | 6.2 GB | 15 min |
+| H3, this branch | 837,554 | 39.9 | 1770 | 4.27 | 25.1 | 0.046 | 0.138 | pass | edge ✓ chord ✓ | 6.4 GB | 9 min |
+| H6, phase3-jobs-v3 (#194's rebuild overlay) | 118,912 | 5.7 | 155 | 4.17 | | 0.121 | 0.363 | pass | fail edge | | |
+| H6, this branch, finish at 5 µm | 366,858 | 17.5 | 416 | 8.74 | 28.4 | **0.116** | 0.348 | pass | **fail** edge | 8.5 GB | 18 min |
+| **H6, this branch, finish at 1 µm** | **609,850** | 29.1 | 692 | **6.02** | 25.3 (wide 18.6) | **0.071** | 0.212 | pass | edge ✓ chord ✓ | 8.1 GB | 17 min |
+
+The phase3-jobs-v3 rows ran the unmerged #194 `rebuild` step, which replaces the ring with CAD. On main the ring
+keeps the Tripo form (`shank` mode `fit`), so H1's v3 row is a different construction, not a regression.
+
+**Found: a hidden 69 % reduction of every job with detected pavé fields.** The per-step face counts showed H1 going
+repair 1,688,264 → symmetry 1,217,096 → shank 1,176,506 → **seats 370,942**. `complex_seats.finish` runs on every
+job whose `seat_detect` finds pavé fields (H1 and H6, not H2/H3). It merged the boolean slivers with a manifold3d
+`simplify(0.005)` over the whole mesh. On a dense marching-cubes skin, 5 µm collapses most of the facets:
+
+| `simplify` on H1's shank-step mesh (1,176,506 faces) | Faces | Volume change | chord p95 µm | detail edge p95 mm |
+|---|---|---|---|---|
+| 1 µm | 746,232 | −2e-6 | 5.36 | 0.077 |
+| 2 µm | 625,828 | −8e-6 | 6.10 | 0.090 |
+| 5 µm (before) | 405,568 | −8e-5 | 8.77 | 0.129 |
+
+**Changed.** `complex_seats.FINISH_EPS = (0.001, 0.005, 0.01)`. It takes the finest tolerance whose result
+castability reads as a closed solid. 1 µm is the engine's own sliver convention (lighten `simplify_mm`,
+`parts.SLIVER_MM`). `test_seat_detect` checks that the melted-cap field welds closed at 1 µm. On H1 and H6 the
+1 µm merge welded closed. The castability verdict and its failing checks (thickness and flow warnings) are the same as
+at 5 µm, and peak memory is unchanged.
+
+What this shows:
+- **All four blind STLs are inside the designer median, and all four pass the printer bar on surface accuracy
+  (chord ≤ 10 µm) and detail edge (≤ 0.1 mm).** They are 29–40 MB at 0.61–0.84 M faces, against the 5 MB light STL
+  the founder saw.
+- **The one printer grade they fail is turn.** It reads 25–28° at p95 (16.8–18.6° over printer-wide facets), and it is
+  uniform over head, shoulders, shank and bore. On H6, by region: head 26.3°, shoulders 32.3°, shank 27.7°, bore 24.1°.
+  That is the Tripo skin's marching-cubes terracing, because in `fit` mode the shank is the AI mesh too. No
+  tessellation tolerance can remove it. The house polish is `engine/finish.py`, which no step of `job.py` calls on
+  main. Applied to H6's 5 µm STL as a test, it gave chord 8.7 → 2.5 µm, detail edge 0.116 → 0.053 mm and turn
+  28 → 22°, at 1.47 M faces, 23 min and 5.4 GB. Wiring it into the job, with a turn bar that leaves out designed
+  features and boolean seams, is #312.
+
+## 7. 100 % zoom crops of the finest detail on the job sheet (#280 item 4)
 
 The issue asks for 100 % zoom renders of the finest details on the job sheet, so a factory can see what the printer
 gets before it prints.

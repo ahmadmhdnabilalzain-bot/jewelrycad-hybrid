@@ -68,6 +68,8 @@ PART_ROLES = ("head", "body", "link", "drop", "bail", "post", "clip", "circle", 
 PART_BUILDS = ("sculpted", "engineered", "bought")  # sculpted = AI image-to-3D; engineered = code; bought = finding
 PART_SHAPES = ("bar_link", "pave_link", "drop", "pave_drop", "clip_bail", "circle", "cluster_link", "box_clasp")  # engineered builders
 JOINTS = ("jump_ring", "interlock", "hinge", "pin", "weld", "post", "bail", "chain")
+NET_PATTERNS = ("grid", "diamond")  # engine/envelope.lattice_dome
+NET_PROFILES = ("strip", "brightcut")  # engine/lattice.py bar profiles
 # findings not named in taxonomy.yaml (clasps are owned by sizing_findings/findings.csv)
 EXTRA_FINDINGS = ("clasp.lobster", "clasp.box", "clasp.spring_ring", "clasp.toggle", "clasp.hook",
                   "jump_ring", "post", "chain_station", "safety_catch")
@@ -173,6 +175,18 @@ class Metal:
 
 
 @dataclass
+class Net:
+    """The pierced net of an openwork head (a lattice dome), read on the photo: holes counted rim to rim along the
+    head's length (the finger) and across it. Counts survive a 3/4 view; a period read off pixels does not.
+    engine/envelope.py rebuilds such a head from it when the AI got the form wrong (escalate region `envelope`)."""
+    pattern: str = "grid"  # NET_PATTERNS: grid = holes in aligned rows and columns; diamond = staggered rows
+    holes_along: int = 0
+    holes_across: int = 0
+    profile: str = "strip"  # NET_PROFILES: strip = flat bars; brightcut = faces rolling once per cell
+    skew_deg: float = 0.0
+
+
+@dataclass
 class Finding:
     type: str  # taxonomy chains/bails/findings id or EXTRA_FINDINGS
     detail: str = ""
@@ -211,6 +225,7 @@ class DesignSpec:
     metal: Metal = field(default_factory=Metal)
     findings: list[Finding] = field(default_factory=list)
     parts: list[PartSpec] = field(default_factory=list)  # multi-part pieces only; empty = one rigid piece
+    net: Net | None = None  # openwork heads only: the net read on the photo
     brand_markers: list[str] = field(default_factory=list)  # ids in brand_markers.yaml, or free text: flag only
     concept: list[str] = field(default_factory=list)
     variable: list[str] = field(default_factory=list)
@@ -256,13 +271,14 @@ def from_dict(d: dict) -> DesignSpec:
     stones = [StoneGroup(**g) for g in d.pop("stones", []) or []]
     shank = Shank(**d["shank"]) if d.get("shank") else None
     head = Head(**d["head"]) if d.get("head") else None
-    d.pop("shank", None), d.pop("head", None)
+    net = Net(**d["net"]) if d.get("net") else None
+    d.pop("shank", None), d.pop("head", None), d.pop("net", None)
     metal = Metal(**d.pop("metal", {}) or {})
     findings = [Finding(**f) if isinstance(f, dict) else Finding(f) for f in d.pop("findings", []) or []]
     keys = set(PartSpec.__dataclass_fields__)
     parts = [PartSpec(**{k: v for k, v in p.items() if k in keys}) for p in d.pop("parts", []) or []]
     return DesignSpec(piece=piece, view=view, stones=stones, shank=shank, head=head, metal=metal,
-                      findings=findings, parts=parts, **d)
+                      findings=findings, parts=parts, net=net, **d)
 
 
 def load(path) -> DesignSpec:
@@ -328,6 +344,11 @@ def validate(spec: DesignSpec) -> list[str]:
         check(spec.shank.taper, TAPERS, "shank.taper")
     elif p.category == "ring":
         e.append("a ring needs a shank")
+    if spec.net is not None:
+        check(spec.net.pattern, NET_PATTERNS, "net.pattern")
+        check(spec.net.profile, NET_PROFILES, "net.profile")
+        if spec.net.holes_along < 1 or spec.net.holes_across < 1:
+            e.append("net.holes_along and net.holes_across must be >= 1")
     if spec.head:
         check(spec.head.style, v["head"], "head.style")
         check(spec.head.gallery, v["gallery"], "head.gallery")
@@ -474,6 +495,9 @@ def json_schema() -> dict:
             "width_mm": {"anyOf": [{"type": "number"}, {"type": "null"}]}, "stone": enum(SHAPES, True),
             "stone_mm": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "inlay": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "detail": {"type": "string"}})},
+        "net": {"anyOf": [obj({"pattern": enum(NET_PATTERNS), "holes_along": {"type": "integer"},
+                               "holes_across": {"type": "integer"}, "profile": enum(NET_PROFILES),
+                               "skew_deg": {"type": "number"}}), {"type": "null"}]},
         "brand_markers": {"type": "array", "items": {"type": "string"}},
         "confidence": {"type": "number"}, "notes": {"type": "string"},
     })

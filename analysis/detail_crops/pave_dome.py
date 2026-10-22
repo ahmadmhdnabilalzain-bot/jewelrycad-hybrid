@@ -1,5 +1,5 @@
 """The designer pave dome (a1 parameters, ID 16.56) at the CAD standard: its three finest-detail spots and their
-100 % zoom crops (DETAIL_RESULTS.md section 6). usage: uv run python analysis/detail_crops/pave_dome.py OUT_DIR"""
+100 % zoom crops (DETAIL_RESULTS.md section 7). usage: uv run python analysis/detail_crops/pave_dome.py OUT_DIR"""
 import sys, time, json
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2] / 'engine'))
 import numpy as np, trimesh
