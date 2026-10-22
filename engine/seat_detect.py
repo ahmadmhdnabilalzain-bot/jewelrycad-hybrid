@@ -14,10 +14,11 @@ models a set stone (a centre, an eye, a cabochon) as a dome of metal. Both are m
    pitch D + 0.05), snapped to a standard melee size.
 4. **Domes.** Set stones larger than melee are bumps at a larger scale (h at σ 1.5), found by `domes`. The
    bump's half-height width locates the stone but does not size it: it saturates near the 2.5 σ smoothing
-   scale (synth prong stones 4.0–7.3 mm all read 2.8–3.3). The stone is sized by its **crown** (`crown_width`):
-   the up-facing cap connected to the apex (normals within 40° of the dome's), projected along its normal,
-   kept only when it is a centred disc. That is exact on the synth stones and declines on a Tripo crown that
-   melts into its setting, so the photo size stands there (analysis/SEAT_WIDTH.md).
+   scale (synth prong stones 4.0–7.3 mm all read 2.8–3.3), so it never sizes a stone. A ring's claw-set centre
+   is sized by its **crown** (`crown_width`, seeded at the top of the head by `head_apex_domes`): the up-facing
+   cap connected to the apex (normals within 40° of +Z), projected, kept only as a disc round the seed. Exact
+   on synth prong and bezel rings (11/12 within 2 %, one declined). Everything else is located, not sized,
+   and the photo size stands (analysis/SEAT_WIDTH.md).
 5. **Matching to the DesignSpec.** The reading's groups are matched by role (#113): pavé groups take
    the fields (all of them when there is one pavé group, largest first otherwise); a centre is the
    largest, highest dome; eyes and accents take the remaining domes on the motif.
@@ -96,6 +97,7 @@ class Dome:
     width_mm: float               # the bump's half-height width: locates, does not size (module doc, 4)
     height_mm: float
     stone_mm: float | None = None  # the crown's width (crown_width), None when the crown is not a clean disc
+    apex: bool = False             # found at the top of a ring's head (head_apex_domes): only a centre takes it
 
 
 @dataclass
@@ -628,7 +630,7 @@ def head_apex_domes(mesh: trimesh.Trimesh, n_seeds: int = 5, spacing: float = 1.
     for i in seeds:
         w, _ = crown_width(mesh, c[i], np.array([0.0, 0.0, 1.0]))
         if w:
-            out.append(Dome(c[i], np.array([0.0, 0.0, 1.0]), w, 0.0, w))
+            out.append(Dome(c[i], np.array([0.0, 0.0, 1.0]), w, 0.0, w, apex=True))
     out.sort(key=lambda d: -d.stone_mm)
     return out[:1]
 
@@ -672,7 +674,7 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
             take = list(point_domes.get(i, []))
             src = "photo points"
         else:
-            cand = [k for k in range(len(ds)) if k not in used]
+            cand = [k for k in range(len(ds)) if k not in used and (g["role"] == "centre" or not ds[k].apex)]
             if g["role"] == "centre":  # a crown-sized dome first (the head's apex), then the largest bump
                 cand.sort(key=lambda k: (ds[k].stone_mm is None, -(ds[k].stone_mm or ds[k].width_mm)))
             take = cand[:int(g.get("count") or 1)]
@@ -780,9 +782,11 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
     if not regions:
         fl = keep_confirmed(fl, F)
     ds = domes(mesh, F) if with_domes else []
-    for d in ds:
-        d.stone_mm = crown_width(mesh, d.point, d.normal)[0]
-    if with_domes and getattr(getattr(spec, "piece", None), "category", None) == "ring":
+    # Only a ring centre's apex crown sizes a stone: on the cached training GLBs every crown found at a bump peak was
+    # the setting or the motif, not a stone (panther 4.93 vs 1.8, mermaid 1.87 vs 10), and a bezel's lip melts into
+    # its stone's crown (rg230: 1.92, the 2.0 tube; stone 1.2). analysis/SEAT_WIDTH.md.
+    if with_domes and getattr(getattr(spec, "piece", None), "category", None) == "ring" and any(
+            g["role"] == "centre" and g["setting"] != "bezel" for g in _groups(spec)):
         ds = head_apex_domes(mesh) + ds  # first: the centre takes it (match)
     point_domes = {}
     for gi, pts in located.items():
@@ -790,7 +794,7 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
         for p, n in pts:
             near = [d for d in ds if np.linalg.norm(d.point - p) < max(1.2, 0.5 * d.width_mm)]
             wmm = near[0].width_mm if near else float("nan")
-            ds.append(Dome(p, n, wmm, near[0].height_mm if near else 0.0, crown_width(mesh, p, n)[0]))
+            ds.append(Dome(p, n, wmm, near[0].height_mm if near else 0.0))
             idx.append(len(ds) - 1)
         point_domes[gi] = idx
     det = Detection(fl, ds, match(fl, ds, spec, point_domes if regions else None))
