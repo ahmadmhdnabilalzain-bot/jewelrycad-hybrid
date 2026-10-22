@@ -1011,15 +1011,15 @@ def imbricated_scales(V, mask, pitch: float, along=None, seed: int = 0):
 WIRE = {"radius": 0.17,          # Ø 0.34: the designer mermaid's scale rims; ≥ the 0.25 mm finest feature (CONVENTIONS §4)
         "sides": 12, "step": 0.03, "dish": 0.06,
         "sink": 0.04,            # mm the wire's centre sits below the surface (it stands 0.13 proud)
-        "max_turn_cos": 0.82,
-        "taper": 0.2}            # mm: wire ends thin and sink over this length    # the rim follows the scale's face only within 35° of its normal
+        "max_turn_cos": 0.9,     # the rim follows the scale's face only within 26° of its normal
+        "taper": 0.2}            # mm: wire ends thin and dive under the surface over this length
 
 
 def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"], cap_rings: int = 4,
          taper: float = 0.0):
     """A closed round wire of radius r swept along a polyline (frames from the surface normals), with hemispherical
     end caps (a flat cap is a 90° knife edge: it catches skin and cloth). taper (mm): over this length at each end the
-    wire thins to 30 % and sinks into the surface, so it dives in like a designer's wire instead of ending in a bead."""
+    wire thins to 30 % and dives under the surface, so it goes in like a designer's wire instead of ending in a bead."""
     if len(pts) < 2:
         return None
     if taper > 0:
@@ -1027,7 +1027,8 @@ def tube(pts: np.ndarray, nrm: np.ndarray, r: float, sides: int = WIRE["sides"],
         u = np.clip(np.minimum(seg, seg[-1] - seg) / taper, 0, 1)
         f = 0.3 + 0.7 * u * u * (3 - 2 * u)                      # smoothstep 0.3 → 1
         nn = nrm / (np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12)
-        pts = pts - nn * (r * (1 - f))[:, None]                   # sink as it thins: the top follows the surface
+        pts = pts - nn * (2 * r * (1 - f))[:, None]               # dive as it thins: the end lies 1.1 r under the
+        # surface, so where the surface falls away (an edge) the end goes into the metal, not out into the air
         return _tube(pts, nrm, r * f, sides, cap_rings)
     return _tube(pts, nrm, np.full(len(pts), r), sides, cap_rings)
 
