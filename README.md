@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-22, 04:30 UTC)
+## Status (2026-10-22, 05:30 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,10 +259,15 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), the mermaid delivered on the launch gate (PR #270, #135, #142), bar rings rebuilt as clean CAD
-  (PR #276, #241), CB13's lettering rebuilt from the photo (PR #284, #135), and the full-CAD tracks: B heads
+  priority), the mermaid delivered on the launch gate (PR #270, #135, #142), CB13's lettering rebuilt from the photo (PR #284, #135), and the full-CAD tracks: B heads
   (PR #309; draft #308), D sculpt (draft #299), R renders (draft #302), production detail (PR #305, #280).
   Merged this hour:
+  - **Bar rings rebuilt as clean CAD** (#276, #241, `engine/bar_ring.py`): new escalation region `bar_ring` builds a
+    bar ring on the main path: the band by `make_shank` at the exact ID with the reading's profile (D, with optional
+    shallow-dome sides and inside dome) and `seats.bar_head` from the designer recipe. The stone row steps down the
+    calibrated melee sizes until the bar fits the Tripo bar (fivestone: 5 × 1.6 mm, bar 11.4 mm; designer 1.5, 10.7),
+    the bar ends drop into the band on shoulders, and a bar longer than 0.95 × the finger is refused. Fivestone is
+    judged **MATCH** with 5 seated gems in one solid (partial gate run 17).
   - **Halo stones seated round the cut centre** (#303, #144, `analysis/SHANK_THIN.md`): `job._halo_seats` seats a
     read halo row (round melee, 6 or more) on a ring round the centre, kept only when the piece stays one closed
     solid and no thinner. rg168 now **delivers** at attempt 1 (MATCH 3.55, 14 seat pits for 10 read; it escalated
