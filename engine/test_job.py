@@ -214,6 +214,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
     assert 'floor_depth_mm' in s['gallery']['report'] or 'skipped' in s['gallery']['status'], s['gallery']
     assert s['lighten']['report']['version'] == 'lightest'
+    # #280: every mesh step records its face count, so a reduction of the deliverable shows in the report
+    assert all(isinstance(s[k].get('faces'), int) and s[k]['faces'] > 0 for k in ('repair', 'shank', 'seats', 'lighten')), s
+    assert 'faces' not in s['recommend'] and job.mesh_faces(None) is None
+    assert job.mesh_faces(job._manifold(trimesh.creation.box())) == 12
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
     assert ('photo_gate', ['ring.png']) in CALLS and s['preprocess']['report']['from'] == 'photo_gate'
     assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]

@@ -126,6 +126,17 @@ def _jsonable(o):
     return repr(o)
 
 
+def mesh_faces(result):
+    """Face count of a step's mesh result (a trimesh or a manifold3d Manifold, or a tuple led by one), else None."""
+    if isinstance(result, tuple) and result:
+        result = result[0]
+    if hasattr(result, 'faces') and hasattr(result, 'vertices'):
+        return int(len(result.faces))
+    if hasattr(result, 'num_tri'):
+        return int(result.num_tri())
+    return None
+
+
 class Steps:
     """Runs the steps and records {step, status, verdict, seconds, module, report} for each."""
 
@@ -158,9 +169,13 @@ class Steps:
                 raise
             return None
         rec['seconds'] = round(time.time() - t, 2)
+        faces = mesh_faces(result)
+        if faces is not None:  # every step's face count: a deliverable is never reduced unseen (ledger #57, #280)
+            rec['faces'] = faces
         self.records.append(rec)
         self.on_change()
-        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s", file=sys.stderr, flush=True)
+        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s"
+              + (f', {faces} faces' if faces is not None else ''), file=sys.stderr, flush=True)
         return result
 
 
