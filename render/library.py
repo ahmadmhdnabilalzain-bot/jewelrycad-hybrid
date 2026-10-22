@@ -119,8 +119,8 @@ def gold(karat: str, colour: str) -> dict:
             "lab": lab, "label": label}
 
 
-# Polish: Matrix Gold's "Polished" gold is a near mirror with a slight bloom (GGX roughness ~0.03-0.06 in V-Ray).
-POLISH_ROUGHNESS = 0.045
+# Polish: a mirror polish. 0.045 read satin on the smooth panther flank next to the old render (#296 local proofs); 0.025 with harder softbox edges reads polished.
+POLISH_ROUGHNESS = 0.025
 
 # ---------------------------------------------------------------------------------------------------------
 # 2. Gems
@@ -199,10 +199,10 @@ STUDIOS = {
         "label": "light tent: three tilted panels, rim strip, black flags",
         "env": [
             ("base", (0.03, 0.05, 0.16)),
-            ("disc", -20.0, 70.0, 30.0, 9.0, 9.0),           # overhead octabox, slightly camera-left
-            ("rect", -110.0, -58.0, -30.0, 58.0, 6.0, 7.0),  # left panel, down to the table
-            ("rect", 58.0, 102.0, -30.0, 52.0, 7.5, 7.0),   # right panel, down to the table
-            ("rect", 140.0, 220.0, 14.0, 34.0, 4.0, 5.0),    # rim strip behind the piece
+            ("disc", -20.0, 70.0, 30.0, 9.0, 4.0),           # overhead octabox, slightly camera-left
+            ("rect", -110.0, -58.0, -30.0, 58.0, 6.0, 3.5),  # left panel, down to the table
+            ("rect", 58.0, 102.0, -30.0, 52.0, 7.5, 3.5),   # right panel, down to the table
+            ("rect", 140.0, 220.0, 14.0, 34.0, 4.0, 3.0),    # rim strip behind the piece
             ("rect", 115.0, 245.0, -25.0, 12.0, 0.9, 14.0),  # the tent's back wall, softly lit
             ("rect", -30.0, 30.0, -34.0, 38.0, 0.38, 14.0),   # front fill: the white card around the lens, to the table
             ("rect", -180.0, 180.0, -90.0, -34.0, 0.38, 12.0),  # the white table under and around the piece
