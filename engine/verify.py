@@ -22,7 +22,9 @@ Every check below must pass. A check that cannot run (a missing file, module or 
                     than the quoted lo..hi, so no designer ring fails it; widened by WEIGHT_SLACK).
     stone_seats     every stone row placed by the job matches what stone_policy.construction_rules allows for the
                     chosen stone type (holder not forbidden, cast-in-place decision identical, seats only on
-                    supported cuts). A design without stones passes with the reason.
+                    supported cuts); a row whose seats were re-measured on the metal (complex_seats.measure: skin,
+                    pitch, beads, girdle overlaps) passes those checks; every stone group was placed. A design
+                    without stones passes with the reason.
     watertight      the delivered STL is one closed, consistently wound solid with a positive volume.
     render_quality  judge.judge_render_quality on every render: all must be "catalogue".
 
@@ -351,6 +353,12 @@ def check_stone_seats(v: JobView, **_):
     karat = int(str(v.order.get('karat', '18k')).rstrip('k'))
     problems, checked = [], []
     for r in rows:
+        if r.get('size_mm') is None or (isinstance(r['size_mm'], (list, tuple)) and r['size_mm'][1] is None):
+            problems.append(f"{r.get('role')} {r.get('shape')}: {r.get('seat') or 'not placed'}")
+            continue
+        meas = r.get('measured')
+        if isinstance(meas, dict) and meas.get('ok') is False:  # seats re-measured on the metal (complex_seats)
+            problems.append(f"{r.get('role')} seats: " + '; '.join(meas.get('problems') or ['measured check failed']))
         size = float(r['size_mm'][1] if isinstance(r['size_mm'], (list, tuple)) else r['size_mm'])
         cut = r.get('shape') or 'round'
         try:
