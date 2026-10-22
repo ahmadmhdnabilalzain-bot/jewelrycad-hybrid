@@ -631,7 +631,9 @@ def bore_facing(mesh: trimesh.Trimesh, F: Field) -> np.ndarray | None:
 
 
 PAVE_SEAT_MIN_READ = 6  # judge.PAVE_SEAT_MIN_READ: fewer seat-set stones read is a row, not a pavé field
-SPARKLE_BLIND = 0.05    # sparkle on under this share of the photo-visible texture: the detector saw no pavé there
+# sparkle on under this share of the photo-visible texture: the detector saw no pavé there. Photo only (#67):
+# the 8 bench-complex pavé pieces read 0.128 (CB05) – 0.895 (CB09), mermaid 0.887; a glint-free photo 0.081
+SPARKLE_BLIND = 0.10
 
 
 def read_pave_count(spec) -> int:
