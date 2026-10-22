@@ -102,7 +102,7 @@ def test_pave_seats_open_into_the_cavity():
     with tempfile.TemporaryDirectory() as tmp:
         L.to_trimesh(out).export(Path(tmp) / "dome.stl")
         assert trimesh.load(Path(tmp) / "dome.stl").is_watertight
-    assert 120 <= prep["stones"] <= 260, prep  # crown + both side walls of 12 tiles at pitch 0.85
+    assert 120 <= prep["stones"] <= 300, prep  # crown + both side walls of 12 tiles at pitch 0.85 (264 phased, #260)
     _, _, crown_only = P.pave(man, p, rep, sides=False)
     assert 50 <= crown_only["stones"] < prep["stones"], crown_only
     assert prep["beads"] >= prep["stones"], prep
@@ -171,9 +171,11 @@ def test_melee_sized_to_the_read_count():
     from dataclasses import replace
     p = P.params_for(17.32, stone_d=1.0)
     man, rep = P.build(p)
+    # 0.8 / 0.9 / 1.0 lay 278 / 184 / 156 (crown to the sides and the phased lattice, #260); the photo sees the crown
+    # and one side wall, so a 200 read keeps a1's own 0.8
     assert P.size_for_count(p, rep, 200) == 0.8
+    assert P.size_for_count(p, rep, 150) == 0.9
     assert P.size_for_count(p, rep, 60) == 1.0  # a sparse read keeps the recommended stone
-    assert P.size_for_count(p, rep, 140) == 0.9
     q = replace(p, stone_d=P.size_for_count(p, rep, 200))
     out, stones, prep = P.pave(man, q, rep, "cz")
     assert len(stones) >= 150 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
@@ -203,6 +205,63 @@ def test_karat_pave_floors():
     out, stones, prep = P.pave(man, p, rep, "cz")
     assert prep["bead_d"] >= 0.55 and prep["bodies"] == 1 and prep["sealed_voids"] == 0, prep
     assert prep["beads_per_stone_min"] >= 4 and prep["stones"] >= 80, prep  # 22k: 4 beads per stone (30 without the top-up)
+
+
+def test_beads_stand_low_like_a1():
+    """#260: on 0.8 melee a1's Ø0.45 beads stand 0.31 over the polished crown; the flat-pavé 0.75 pin stood 0.64
+    over it and read spiky. The dome's beads stand girdle top + 0.39 × stone over the seat plane: about a1's 0.31
+    over the crown, above the stone's table (they still close over the girdle), and nowhere taller."""
+    import seats as S
+    p = P.params_for(ID)
+    man, rep = P.build(p)
+    out, stones, prep = P.pave(man, p, rep, sides=False)
+    d = p.stone_d
+    over_crown = prep["bead_height"] - S.girdle_top(d)
+    assert 0.27 <= over_crown <= 0.35, prep
+    table = d / 2 * (1 - S.GEM["table"]) * np.tan(np.radians(S.GEM["crown_deg"]))  # over the girdle top (the crown)
+    assert over_crown > table, (over_crown, table)  # the bead top clears the table: the stone is held
+    # measured on the metal: the paved crown stands at most a bead's protrusion over the bare tile's crown
+    top = lambda m: np.hypot(*np.asarray(m.to_mesh().vert_properties)[:, [0, 2]].T).max()
+    assert top(out) - top(man) <= over_crown + 0.02, (top(out), top(man))
+    # larger melee keeps the flat-pavé figure as its ceiling, and the bead pin accepts the low height
+    assert S.pave_bead_height(0.8) < S.pave_bead_height(1.0) < S.pave_bead_height(1.2) <= S.RULES["bead_height"]
+    assert S.pave_bead_height(2.0) == S.RULES["bead_height"]
+
+
+def test_crown_field_runs_to_the_tile_sides():
+    """#260: a1's stone rows run out to the tile's sides (beads on the edge, the wall pavé below). The crown field
+    may reach over the side walls to the bead rim, so the outer crown stones' girdles stop ≤ 0.45 from the tile's
+    side (a1-like) instead of a 3-row cluster's 1.1; every through-hole still opens into the cavity
+    (test_pave_seats_open_into_the_cavity)."""
+    from dataclasses import replace
+    p = replace(P.params_for(ID), wave=0.0)  # no sway: the frames' y is the tile's own
+    man, rep = P.build(p)
+    crown, _ = P.pave_layout(p, rep, sides=False)
+    y = np.abs([f[1, 3] for f in crown])
+    widest = max(t["width"] for t in rep["tiles"] if t["hollow"])
+    assert widest / 2 - y.max() - p.stone_d / 2 <= 0.45, (y.max(), widest)
+    assert y.max() <= widest / 2 - 0.25 - p.stone_d / 2 + 1e-6  # the bead rim stays
+    assert len(crown) >= 110, len(crown)  # a1's rows to the sides: 74 crown stones inside the walls only
+
+
+def test_lattice_phase_fills_the_leaned_tile():
+    """#260: the hex lattice, centred on the unleaned patch, kept 2 stones a row on a crown field shifted ~1.1 along
+    the ring where 3 fit (124 crown stones at the gate's US 7, 0.8 melee). Sliding the lattice to its best phase
+    (pitch unchanged) seats 150+, as many as an unleaned dome holds; no two beads closer than half a bead (two
+    beads clipped onto one edge point left 0.014 mm slivers that broke the float32 STL)."""
+    from scipy.spatial import cKDTree
+    from dataclasses import replace
+    p = P.params_for(17.32, stone_d=0.8)
+    man, rep = P.build(p)
+    crown, beads = P.pave_layout(p, rep, sides=False)
+    flat, _ = P.pave_layout(replace(p, lean=0.0), P.build(replace(p, lean=0.0))[1], sides=False)
+    assert len(crown) >= 150 and len(crown) >= len(flat), (len(crown), len(flat))
+    st, bd = P.pave_layout(p, rep)
+    b = np.array([f[:3, 3] for f in bd])
+    nn = cKDTree(b).query(b, k=2)[0][:, 1]
+    assert nn.min() >= P.bead_d_for(0.8) / 2 - 1e-3, nn.min()
+    s = np.array([f[:3, 3] for f in st])
+    assert cKDTree(s).query(s, k=2)[0][:, 1].min() >= 0.8 + 0.01  # the stones never touch
 
 
 if __name__ == "__main__":
