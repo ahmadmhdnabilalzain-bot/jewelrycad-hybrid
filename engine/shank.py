@@ -614,6 +614,14 @@ def _smoothstep(x):
 ALL_AROUND_DEG = 90.0  # a "head" wider than this per side is ornament all around the band (a1, 1.stl)
 
 
+def rigid_lift(qh, qs, r0, r1):
+    """resize_ring's head lift: how far the rigid head moves along its direction so every head point (qh along the
+    head direction, qs sideways, from the bore centre) clears the new finger circle r1; at least r1 - r0."""
+    hp = np.abs(qs) < r1
+    need = np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp] if hp.any() else np.array([r1 - r0])
+    return float(max(r1 - r0, need.max()))
+
+
 def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=None):
     """Resize a ring to target_id_mm keeping the head RIGID (translated only, never scaled).
 
@@ -651,11 +659,7 @@ def resize_ring(ring_mesh, target_id_mm, blend_deg=35.0, hole=None, head_deg=Non
     dphi = np.abs(np.degrees(phi)) - side  # <= 0 inside the head sector
     in_head = (dphi <= 0) & (not all_around)
 
-    # lift: head points must clear the new finger circle: |q + L h| >= r1
-    qh, qs = r * np.cos(phi), r * np.sin(phi)
-    hp = in_head & (np.abs(qs) < r1)
-    need = np.sqrt(r1 ** 2 - qs[hp] ** 2) - qh[hp] if hp.any() else np.array([dr])
-    lift = float(max(dr, need.max()))
+    lift = rigid_lift((r * np.cos(phi))[in_head], (r * np.sin(phi))[in_head], r0, r1)
 
     # Shank: keep the height above the bore (r -> r + dr) and spread the angles evenly between the
     # bottom and the head's new attachment angle (where its bore corner lands after the lift).
