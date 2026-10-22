@@ -36,11 +36,14 @@ jobs:
       - name: Self-checks
         shell: bash
         run: |
-          # every tools/test_*.py, engine/test_*.py and engine/cad/test_*.py, each run from its own folder
+          # every tools/test_*.py, engine/test_*.py and engine/cad/test_*.py, each run from its own folder.
+          # engine/cad runs with -P: the script's folder is not put on sys.path, so engine/cad/types.py never
+          # shadows the standard library's `types` (each cad test adds engine/ itself)
           for t in tools/test_*.py engine/test_*.py engine/cad/test_*.py; do
             [ -e "$t" ] || continue
             echo "::group::$t"
-            (cd "$(dirname "$t")" && uv run python "$(basename "$t")")
+            p=""; [ "$(dirname "$t")" = engine/cad ] && p="-P"
+            (cd "$(dirname "$t")" && uv run python $p "$(basename "$t")")
             echo "::endgroup::"
           done
 
