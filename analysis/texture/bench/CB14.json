@@ -1,0 +1,141 @@
+{
+ "name": "CB14",
+ "glb": "CB14.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499986,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.2911,
+  "extents_mm": [
+   28.43,
+   20.82,
+   26.05
+  ],
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 1.623,
+    "p1_after": 1.661,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.signet.mens",
+   "subtypes": []
+  },
+  "techniques": [
+   "engraving.hand"
+  ],
+  "motifs": [
+   "motif.scroll",
+   "motif.acanthus"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "rose",
+   "finish": [
+    "high_polish"
+   ]
+  },
+  "notes": "Cushion-square signet with a sunk rose-gold panel hand-engraved with acanthus scrolls; white body."
+ },
+ "plan": [],
+ "before": {
+  "solid": true,
+  "faces": 1999944,
+  "volume_mm3": 3358.3,
+  "grams_18k": 52.05,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 1.661,
+  "ring_id_mm": 17.2917
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [],
+  "note": "signet: the engraving is photo-traced (surface_detail), not planned here"
+ },
+ "texture_seconds": 3.8,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB14_hero.jpg",
+  "CB14_hero_zoom.jpg",
+  "CB14_three_quarter_left.jpg",
+  "CB14_three_quarter_left_zoom.jpg",
+  "CB14_front.jpg",
+  "CB14_front_zoom.jpg",
+  "CB14_low_hero.jpg",
+  "CB14_low_hero_zoom.jpg"
+ ],
+ "seconds": 904.6
+}

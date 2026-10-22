@@ -47,7 +47,11 @@ def test_rebuilt_form_judgments():
     assert set(j) == {'N1', 'N1+channel_band'}, set(j)
     assert judge.rubric_verdict(judge.parse_judgment(j['N1+channel_band'])) == judge.MATCH
     assert G.judgments_for('N1', 'none') is None
-    print('rebuilt-form judgments: N1 carries N1+channel_band')
+    j = G.judgments_for('CB11', 'bench')  # #146: a bench design carries its rebuilt form's judgment too
+    assert set(j) == {'CB11', 'CB11+envelope'}, set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['CB11'])) == judge.PARTIAL
+    assert judge.rubric_verdict(judge.parse_judgment(j['CB11+envelope'])) == judge.MATCH
+    print('rebuilt-form judgments: N1 carries N1+channel_band, CB11 carries CB11+envelope')
 
 
 def test_every_runnable_design_has_a_judgment():
