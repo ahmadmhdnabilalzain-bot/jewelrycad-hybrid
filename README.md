@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-22, 03:30 UTC)
+## Status (2026-10-22, 04:30 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,12 +259,24 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), textures and crisp engraving (draft PR #233, #141, #143),
-  the mermaid delivered on the launch gate (PR #270, #135, #142), bar rings rebuilt as clean CAD (PR #276, #241),
-  CB13's lettering rebuilt from the photo (PR #284, #135), halo stones seated round the cut centre (PR #303, #144),
-  and the full-CAD tracks: B heads (PR #309, ready; draft #308), D sculpt (draft #299), F + H fitting and design
-  intent (PR #300), R renders (draft #302), production detail (draft #305, #280).
+  priority), the mermaid delivered on the launch gate (PR #270, #135, #142), bar rings rebuilt as clean CAD
+  (PR #276, #241), CB13's lettering rebuilt from the photo (PR #284, #135), and the full-CAD tracks: B heads
+  (PR #309; draft #308), D sculpt (draft #299), R renders (draft #302), production detail (PR #305, #280).
   Merged this hour:
+  - **Halo stones seated round the cut centre** (#303, #144, `analysis/SHANK_THIN.md`): `job._halo_seats` seats a
+    read halo row (round melee, 6 or more) on a ring round the centre, kept only when the piece stays one closed
+    solid and no thinner. rg168 now **delivers** at attempt 1 (MATCH 3.55, 14 seat pits for 10 read; it escalated
+    before), and ring008 (MATCH 3.80) and rg173 (MATCH 3.70) deliver too, castability WARN.
+  - **Textures and crisp engraving on the clean surface** (#233, #141, #143, `analysis/TEXTURE_RESULTS.md`): new
+    job step `texture` (after `inlays`, before `lighten`): hammered, florentine, rigato, bark, diamond-cut, scale and
+    fur textures, V-grooves, enamel channels and scrolls, kept only when castability is no worse, never within
+    0.8 mm of a stone or inlay, never on the bore, and never decimated. CB07 delivered on attempt 1 with its rigato
+    rails; CB13 and CB14 keep their signet detail.
+  - **FULL-CAD tracks F + H: reference fitting and design intent** (#300, #293, #295, `analysis/DESIGN_INTENT.md`):
+    `engine/cad/fit.py` measures the Tripo sketch (band every 5°, head, wires, stones incl. melted ones);
+    `engine/cad/intent.py` decides each element's template and proportions from the photo, the sketch or 23 measured
+    designer rings, recording why. Blind round 1 on H1/H2/H3/H6: the intent beats the raw sketch on **8/24** axes,
+    ties 3 and is worse on 13 (head height and band width rules); round 2 applies those lessons.
   - **Full-CAD construction recorded** (#287, ledger #59–#61): Tripo is a reference only; every piece is built in
     CAD from exact curves and surfaces. `analysis/FULL_CAD.md` holds the contract and tracks A–H + R (#288–#296), and
     the Tripo settings A/B (up to 400 credits) is #298.
