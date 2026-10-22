@@ -322,12 +322,12 @@
    "decisions": {
     "height": {
      "decided": 7.885,
-     "by": "rule",
-     "why": "culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6; height class 'medium' lifts 0.5",
-     "source": "knowledge/expert/gems_settings/cut_proportions.csv; recommend culet_to_finger; grammar.yaml heads",
+     "by": "designer",
+     "why": "the designers' head height (0.43 x ID); floor: culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 7.39",
+     "source": "knowledge/expert/gems_settings/cut_proportions.csv; recommend head_params; rings.json; DESIGN_INTENT.md round 1",
      "photo": "medium",
      "sketch": null,
-     "designer": 4.67
+     "designer": 7.53
     }
    }
   },
@@ -1544,7 +1544,7 @@
    "photo": "cushion centre, prong, 4 prongs",
    "sketch": "no sketch",
    "intent": "10.00 x 8.00 cushion girdle 6.09 above the finger, top 7.89",
-   "why": "culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6; height class 'medium' lifts 0.5"
+   "why": "the designers' head height (0.43 x ID); floor: culet 0.8 above the shank top + pavilion 0.46 W + crown + prong tips 0.6 = 7.39"
   },
   {
    "element": "halo",

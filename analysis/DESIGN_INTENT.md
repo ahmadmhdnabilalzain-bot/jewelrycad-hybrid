@@ -232,6 +232,18 @@ What the designer files show I got wrong (each is a rule to change, and none is 
 
 The table above is the blind record. Round 2 below applies these four lessons, but it is not blind: the targets have been seen through this table.
 
+
+### Round 2 (NOT blind: the four lessons applied after round 1 revealed the targets)
+
+Changes in `engine/cad/intent.py`:
+- **Band section:** the sketch's bottom W/T wins inside 0.6–1.7× (W) / 0.7–1.6× (T) of the designer's value. A statement head's or a solitaire's structural minimum still holds.
+- **Head height:** the sketch's head top over its own bore wins when it lies between the culet floor and 0.85 × ID. Otherwise the designers' height applies (recommend / rings.json); the physical minimum is only a floor.
+- **Wire count:** `expect.arms` counts what fit counts (a bypass is 1 outside the head).
+
+H intents in `analysis/design_intent_r2/`. They are scored by the same stage (`phase3-jobs-intent2`), and the result follows below when the run completes.
+
+R2_PLACEHOLDER
+
 ## Learned from the designer rings (`knowledge/design_grammar/rings.json`)
 
 - **Fashion rose-gold (9 rings):**

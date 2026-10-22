@@ -50,6 +50,9 @@ LENGTH_RATIO = {"oval": 1.4, "pear": 1.6, "marquise": 2.0, "emerald": 1.4, "cush
                 "baguette": 2.5}
 OUTLINE_POWER = {"round": 2.0, "oval": 2.0, "cushion": 3.5, "princess": 8.0, "asscher": 8.0, "emerald": 8.0,
                  "radiant": 6.0}
+SKETCH_BAND_W = (0.6, 1.7)   # a sketch's bottom W this far from the designer's is still the photo's band
+SKETCH_BAND_T = (0.7, 1.6)   # T is where Tripo lumps (W2's rope read 1.96x): a tighter window
+SKETCH_TOP_MAX = 0.85        # x ID: a sketch head top above this is a Tripo spike, not the photo's head
 SOLITAIRE_STONE_MM = 5.0  # a centre this wide is solitaire-class: its shank is the classic one
 SOLITAIRE_T = (1.7, 2.1)  # CONV §2 classic/solitaire shank bottom T
 SKETCH_MIN_SHARE = 0.6  # the sketch's stone layout is used when it shows at least this share of the reading's count
@@ -400,6 +403,29 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     }
     if dec_t is not None:
         dec["bottom_t"] = dec_t
+    # round 1 (blind, analysis/DESIGN_INTENT.md): measured on a bore that is not squashed, the sketch's band section
+    # matched the designer's (W 0.1-8 %) where the archetype rule was 27 % narrow: a sketch section inside the
+    # designer's plausible range wins, scaled from the sketch's own bore to the order
+    if fit is not None and fit.id_mm:
+        k_id = id_mm / fit.id_mm
+        # structural minimums stay: a statement head's shank never thins to a wire, a solitaire's T stays classic
+        w_min = wb if archetype == "split_pear_cocktail" else 0.0
+        t_min = tb if dec_t is not None else floor
+        for key, cur_v, lo, hi, vmin in (("w", wb, *SKETCH_BAND_W, w_min), ("t", tb, *SKETCH_BAND_T, t_min)):
+            sv = fit.profile.bottom(key) * k_id
+            if not math.isfinite(sv):
+                continue
+            if lo <= sv / cur_v <= hi and max(sv, vmin) != cur_v:
+                f_ = max(sv, vmin, floor) / cur_v
+                if key == "w":
+                    w, wb, wt = [v * f_ for v in w], wb * f_, wt * f_
+                else:
+                    t, tb, tt = [max(floor, v * f_) for v in t], tb * f_, tt * f_
+                dec[f"bottom_{key}_sketch"] = Decision(round(cur_v * f_, 3), "sketch",
+                                                       f"the sketch's bottom {key.upper()} {sv:.2f} is inside "
+                                                       f"{lo}-{hi} x the designer's {cur_v:.2f}: the photo's own band",
+                                                       "DESIGN_INTENT.md round 1", sketch=round(sv, 3),
+                                                       designer=round(cur_v, 3))
     path = {"theta": ANGLES, "w": [round(v, 3) for v in w], "t": [round(v, 3) for v in t],
             "y": [0.0] * len(ANGLES), "r_in": [r0] * len(ANGLES), "mirror": True}
     elements, joints = [], []
@@ -459,7 +485,9 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
                    "intent": f"{arms_n} wire(s), bottom {wb:.2f} x {tb:.2f}, head end {wt:.2f} x {tt:.2f}, curve "
                              f"'{cur['name']}'" + (f", fork at {fork:.0f} deg" if fork else ""),
                    "why": dec["curve"].source})
-    info = {"r0": r0, "wb": wb, "tb": tb, "wt": wt, "tt": tt, "w": w, "t": t, "arms": arms_n,
+    # the wires fit counts outside the head: a bypass's two ends overlap inside the head sector (H2: 1)
+    arms_fit = 1 if style == "shank.bypass" else arms_n
+    info = {"r0": r0, "wb": wb, "tb": tb, "wt": wt, "tt": tt, "w": w, "t": t, "arms": arms_n, "arms_fit": arms_fit,
             "fork": fork, "floor": floor}
     return elements, joints, info
 
@@ -520,13 +548,23 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
         girdle = girdle_min + lift
         setting = g.setting
         over = 0.8 if setting == "prong" else 0.5
-        top = girdle + crown + (0.6 if setting == "prong" else 0.0) if setting == "prong" else girdle + over
+        above = (crown + 0.6) if setting == "prong" else over  # the head's top over the girdle
+        floor_top = girdle_min + above  # the physical minimum: the culet clears the finger
         des_top = float(rec.head["height_above_finger"]) if "height_above_finger" in rec.head else None
-        dec["height"] = Decision(round(top, 3), "rule", f"culet {culet} above the shank top + pavilion {PAVILION.get(g.shape, 0.44)} W"
-                                 f" + crown + {'prong tips 0.6' if setting == 'prong' else 'bezel lip'}; height class "
-                                 f"'{height_class}' lifts {lift}", f"{CUT}; recommend culet_to_finger; grammar.yaml heads",
-                                 photo=height_class, sketch=round(fit.head.top_mm / k_scale, 2) if fit else None,
-                                 designer=(round(hp["top_id"] * id_mm, 2) if hp else des_top))
+        designer_top = max([v for v in (des_top, hp["top_id"] * id_mm if hp else None) if v] or [floor_top])
+        sk_top = fit.head.top_mm * id_mm / fit.id_mm if fit is not None and fit.id_mm else None
+        # round 1 (blind): designers set heads far above the physical minimum (0.59-0.71 x ID), and the sketch's head
+        # height over its own bore was within 12 %: the sketch decides when plausible, else the designer's height
+        if sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
+            top, by, why = sk_top, "sketch", f"the sketch's head top over its own bore ({sk_top / id_mm:.2f} x ID)"
+        else:
+            top = max(floor_top + lift, designer_top)
+            by, why = "designer", f"the designers' head height ({designer_top / id_mm:.2f} x ID)"
+        why += f"; floor: culet {culet} above the shank top + pavilion {PAVILION.get(g.shape, 0.44)} W + {'crown + prong tips 0.6' if setting == 'prong' else 'bezel lip'} = {floor_top:.2f}"
+        girdle = top - above
+        dec["height"] = Decision(round(top, 3), by, why, f"{CUT}; recommend head_params; rings.json; DESIGN_INTENT.md round 1",
+                                 photo=height_class, sketch=round(sk_top, 2) if sk_top else None,
+                                 designer=round(designer_top, 2))
         x_axis = (0.0, 1.0, 0.0)  # a fancy solitaire lies along the finger (GROUP_classic §1.5, R46)
         pos = (0.0, 0.0, r0 + girdle)
         sname = "centre_setting"
@@ -904,7 +942,7 @@ def expectations(it: DesignIntent, bandinfo: dict, headinfo: dict) -> dict:
     designer's file the same way and compare)."""
     return {"id_mm": round(it.id_mm, 3), "bottom_w": round(bandinfo["wb"], 3), "bottom_t": round(bandinfo["tb"], 3),
             "head_top": round(float(headinfo["top"]), 3), "head_x": round(float(headinfo["footprint"][0]), 3),
-            "head_y": round(float(headinfo["footprint"][1]), 3), "arms": bandinfo["arms"],
+            "head_y": round(float(headinfo["footprint"][1]), 3), "arms": bandinfo["arms_fit"],
             "stones": len(it.stones),
             "main_stone_mm": round(max((max(s.size_mm) for s in it.stones), default=0.0), 3)}
 
