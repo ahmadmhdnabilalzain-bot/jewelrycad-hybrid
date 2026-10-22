@@ -2,34 +2,42 @@
  "name": "dragon",
  "glb": "dragon-single.glb",
  "prep": {
-  "ring": false,
-  "prepped": "/tmp/claude-0/data/prep/dragon.ply"
+  "repair_watertight": true,
+  "faces_repaired": 3266312,
+  "frame": "no bore: nominal size",
+  "scale": 1.0,
+  "extents_mm": [
+   17.57,
+   16.94,
+   21.96
+  ],
+  "ring": false
  },
  "symmetry": "-",
  "sculpt": {
   "stages": {
    "clean_volume": {
-    "s": 42.1,
+    "s": 26.2,
     "pitch_mm": 0.06,
     "gap_voxels_closed": 0,
     "mirrored": false,
     "faces": 1443464
    },
    "cage": {
-    "s": 55.2,
+    "s": 35.6,
     "vertices": 13251,
     "quads": 5240,
     "triangles": 16066
    },
    "fit_form": {
-    "s": 64.5,
+    "s": 44.7,
     "iter": 2,
     "fwd_ok": 0.971,
     "bwd_ok": 0.987,
     "rms_fwd_um": 29.0
    },
    "fit_creases": {
-    "s": 79.6,
+    "s": 59.3,
     "creases": 923,
     "feature_anchors": 6,
     "iter": 1,
@@ -38,7 +46,7 @@
     "rms_fwd_um": 28.3
    },
    "subdivide": {
-    "s": 87.1,
+    "s": 63.5,
     "levels": 3,
     "faces": 2213056
    }
@@ -53,9 +61,9 @@
    "ok": true
   },
   "provenance": "rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; no reference vertex or face is delivered",
-  "seconds": 102.4
+  "seconds": 70.1
  },
- "sculpt_seconds": 110.5,
+ "sculpt_seconds": 233.0,
  "metrics": {
   "tripo": {
    "surface_noise_um": 5.79,
@@ -141,43 +149,43 @@
   "tripo (raw reference)": [
    {
     "view": "hero",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "side",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ],
   "sculpt (track D)": [
    {
     "view": "hero",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "side",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ],
   "designer file": [
    {
     "view": "hero",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "side",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ]
  },
@@ -189,5 +197,5 @@
   "dragon_side.jpg",
   "dragon_side_crop100.jpg"
  ],
- "seconds": 743.5
+ "seconds": 1208.1
 }

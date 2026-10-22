@@ -2,71 +2,79 @@
  "name": "panther",
  "glb": "panther-single.glb",
  "prep": {
-  "ring": true,
-  "prepped": "/tmp/claude-0/data/prep/panther.ply"
+  "repair_watertight": true,
+  "faces_repaired": 499982,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.2463,
+  "extents_mm": [
+   24.44,
+   13.41,
+   27.23
+  ],
+  "ring": true
  },
  "symmetry": "-",
  "sculpt": {
   "stages": {
    "clean_volume": {
-    "s": 47.9,
+    "s": 11.4,
     "pitch_mm": 0.06,
     "gap_voxels_closed": 0,
     "mirrored": false,
-    "faces": 1379320
+    "faces": 1379324
    },
    "cage": {
-    "s": 56.6,
-    "vertices": 12395,
-    "quads": 6391,
-    "triangles": 12078
+    "s": 14.9,
+    "vertices": 12394,
+    "quads": 6313,
+    "triangles": 12232
    },
    "fit_form": {
-    "s": 65.6,
+    "s": 18.8,
     "iter": 2,
     "fwd_ok": 0.992,
     "bwd_ok": 0.998,
-    "rms_fwd_um": 21.2
+    "rms_fwd_um": 21.1
    },
    "fit_creases": {
-    "s": 77.2,
-    "creases": 285,
-    "feature_anchors": 14,
+    "s": 24.0,
+    "creases": 305,
+    "feature_anchors": 16,
     "iter": 1,
     "fwd_ok": 0.99,
     "bwd_ok": 0.997,
     "rms_fwd_um": 20.7
    },
    "subdivide": {
-    "s": 83.4,
+    "s": 25.6,
     "levels": 3,
-    "faces": 1977536
+    "faces": 1982336
    }
   },
   "guards": {
    "watertight": true,
    "winding_consistent": true,
    "manifold": "NoError",
-   "volume_mm3": 1030.44,
+   "volume_mm3": 1030.45,
    "volume_vs_ref": 0.9987,
    "bodies": 1,
    "ok": true
   },
   "provenance": "rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; no reference vertex or face is delivered",
-  "seconds": 90.5
+  "seconds": 28.1
  },
- "sculpt_seconds": 94.5,
+ "sculpt_seconds": 76.3,
  "metrics": {
   "tripo": {
    "surface_noise_um": 4.42,
    "surface_noise_p90_um": 8.42,
    "normal_jitter_deg": 2.99,
-   "edge_crispness": 0.483,
+   "edge_crispness": 0.482,
    "crisp_edge_share": 0.01,
    "smooth_share": 0.282,
    "sharp_edge_share": 0.0039,
    "repeated_count": 19,
-   "repeated_size_cv": 0.245,
+   "repeated_size_cv": 0.244,
    "repeated_spacing_cv": 1.021,
    "symmetry_score": 0.92,
    "symmetry_error_mm": 0.1612,
@@ -76,19 +84,19 @@
   },
   "sculpt": {
    "surface_noise_um": 0.74,
-   "surface_noise_p90_um": 5.44,
-   "normal_jitter_deg": 0.54,
-   "edge_crispness": 0.248,
-   "crisp_edge_share": 0.0036,
-   "smooth_share": 0.757,
-   "sharp_edge_share": 0.0018,
-   "repeated_count": 1,
+   "surface_noise_p90_um": 5.38,
+   "normal_jitter_deg": 0.56,
+   "edge_crispness": 0.219,
+   "crisp_edge_share": 0.0034,
+   "smooth_share": 0.751,
+   "sharp_edge_share": 0.0011,
+   "repeated_count": 3,
    "repeated_size_cv": null,
    "repeated_spacing_cv": null,
    "symmetry_score": 0.915,
-   "symmetry_error_mm": 0.1687,
-   "faces": 1977344,
-   "area_mm2": 1690.5,
+   "symmetry_error_mm": 0.1691,
+   "faces": 1982144,
+   "area_mm2": 1690.7,
    "house": []
   },
   "designer": {
@@ -131,7 +139,7 @@
     "clearance": "pass",
     "weight": "pass"
    },
-   "thickness_p1_mm": 0.472,
+   "thickness_p1_mm": 0.482,
    "volume_mm3": null
   }
  },
@@ -139,39 +147,39 @@
   "tripo (raw reference)": [
    {
     "view": "hero",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "side",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ],
   "sculpt (track D)": [
    {
     "view": "hero",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "side",
-    "verdict": "reject"
+    "verdict": "catalogue"
    }
   ],
   "designer file": [
    {
     "view": "hero",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "three_quarter_left",
-    "verdict": "reject"
+    "verdict": "catalogue"
    },
    {
     "view": "side",
@@ -187,5 +195,5 @@
   "panther_side.jpg",
   "panther_side_crop100.jpg"
  ],
- "seconds": 565.6
+ "seconds": 827.6
 }
