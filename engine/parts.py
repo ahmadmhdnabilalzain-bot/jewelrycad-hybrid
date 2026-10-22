@@ -901,7 +901,10 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
 
 SLIVER_MM = 1e-3  # boolean slivers below this are collapsed (manifold3d simplify keeps the topology)
 PAVED_FACES = DELIVER_FACES // 2  # face budget of the paved part, a deliverable (ledger #57); a pair stays in budget
-PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebuilt (the bumps are cleared anyway)
+# face budget of a sculpted part before its pavé is rebuilt: the kept sculpt (back, face, unpaved band) is delivered, so it
+# is reduced only above the engine's 500 k mesh budget. Measured on CB16 (324 k faces, 317 stones, #280): 3.6 GB in the
+# pavé, 6.2 GB with castability, since bead pins follow seats.bead_tess (at 5 deg beads the same run took 13.9 GB, OOM)
+PAVE_FACES = 500_000
 
 
 def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, front_only: bool = False,
@@ -912,7 +915,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     with `front_only`, and outside every `keepout` disc ((centre, radius) from face_features: the eye and nose
     settings). Returns (paved manifold, export.Stone list, the surface_pave report)."""
     import surface_pave as SP
-    if man.num_tri() > PAVE_FACES:  # a 500 k-face Tripo head ran a 32 GB runner out of memory (#68 run 7)
+    if man.num_tri() > PAVE_FACES:  # a 500 k-face Tripo head at the old 0.05 rad beads ran 32 GB out of memory (#68 run 7)
         import repair as R
         man, _ = R.decimate_clean(man, PAVE_FACES)
     tm = S.manifold_to_trimesh(man)

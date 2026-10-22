@@ -131,8 +131,12 @@ What this shows:
 1. Rebuilt-CAD tessellation on #194's `engine/rebuild.py` (branch `claude/rebuild-194`, not merged). H6's whole
    ring is rebuilt there at 118,912 faces, with explicit coarse counts: spheres 32, cylinders 48, `_revolve` 192.
    Once it merges, those counts move to `detail_metrics.segments`. The main-path builders are done (above).
-2. `parts.PAVE_FACES` (200k, the sculpted part before its pavé is rebuilt) still reduces a Tripo-kept region. It was
-   set after a 32 GB out-of-memory (#68), so raising it needs a measured run.
+2. ~~`parts.PAVE_FACES`~~ done: measured and raised to 500k (§5). Left from it:
+   - `multipart_bench.sculpted_part` caps the whole Tripo copy at 500k before it trims the head out, so CB17's head is
+     109k faces and reads over the printer bar (§5). Its 500k cap should follow `DELIVER_FACES`, then the head gets a
+     measured run.
+   - `detail_metrics` should grade the Tripo-kept sculpt apart from the CAD parts, so dense beads cannot hide a coarse
+     sculpt.
 3. Re-run H1/H2/H3/H6 (cached meshes, 0 credits) and record the numbers here.
 4. Launch-gate part C axis `detail` is in (`tools/launch_gate_c.py`): `measure_piece` records `detail_metrics.measure`
    on both sides and `compare` grades `not_worse`, with the engine's `printer_ready` alongside. Results stored before
@@ -140,3 +144,65 @@ What this shows:
    `floor_check`, and 100 % zoom renders of the finest details on the job sheet.
 5. Mesh-based STEP/IGES (on request) is still reduced to 20k faces (`printers.STEP_FACES`), at 2.5 kB a triangle.
    A full-detail STEP needs real B-rep CAD (FULL-CAD track A).
+
+## 5. Bead pins at the standard's small-radius relaxation, and the sculpted pavé budget (#280 item 2)
+
+**Found.** The CAD standard lets small radii relax the 5° bound to 0.05 mm facets (`segments`), but bead pins went
+through CadQuery's angular deflection alone (`seats.MELEE_TESS`, 5°). A Ø0.4 bead came out 72 facets round, at
+5,770 faces. On CB16's paved panther head (320 stones, 496 beads), the beads alone were 2.84 M faces. That is 9× the
+sculpt they sit on. The pavé booleans then needed 6 GB at a 200k sculpt, and 13.9 GB at the undecimated 324k sculpt,
+where the cloud session's cgroup OOM-killed them.
+
+**Changed**
+- `detail_metrics.cad_tess(r)` and `seats.bead_tess(bead_d)` give chord 5 µm, with 5° relaxed to `CAD_MIN_EDGE_MM / r`.
+  Every bead pin of a pavé field uses it: `seats.pave_field`, `surface_pave`, `parts` and `pave_dome`.
+- Seat cutters stay at 5°. Their cone is r ≈ 0.5, and the relaxation there would give 0.11 mm facets, over the
+  printer's 0.1 mm detail edge.
+- `detail_metrics.measure` adds `turn_wide_deg`: the turn over facets wider than the printer's detail edge.
+  `printer_ready` grades that one, since a turn between facets narrower than the printer resolves cannot print.
+  Measurements stored without it are graded on `turn_deg`, the stricter number.
+- `parts.PAVE_FACES` goes from 200k to 500k, the engine's mesh budget that `multipart_bench.sculpted_part` already
+  applies. The kept sculpt (its back, the face, the unpaved band) is delivered, so it is no longer decimated below
+  that budget.
+
+| Bead | Faces | chord p95 µm | detail edge max mm |
+|---|---|---|---|
+| Ø0.40 at 5° (before) | 5,770 | 0.14 | 0.013 |
+| Ø0.40 at `bead_tess` | 794 | 1.3 | 0.038 |
+| Ø0.35 at `bead_tess` | 746 | 1.0 | 0.032 |
+| Ø0.50 at `bead_tess` | 1,260 | 0.8 | 0.035 |
+
+**Measured.** Cached bench meshes, 0 credits, one process at a time, 4 cores. The paved head is from
+`multipart_bench.sculpted_part`, which runs pavé, face features and castability on the head. The measurement script
+is in the issue comment.
+
+| Run | Sculpt faces into the pavé | Stones | Head faces | Pavé s | Pavé peak GB | Whole peak GB | faces/mm² | chord p95 µm | detail edge p95 mm | resolvable mm | Castability |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CB16, 5° beads, budget 200k | 199,950 (decimated) | 320 | 1,420,346 | 396 | 6.0 | 8.1 | 360 | 2.84 | 0.057 | 0.17 | warn |
+| CB16, 5° beads, budget 500k | 324,136 | — | — | — | **OOM at 13.9** | — | — | — | — | — | — |
+| CB16, `bead_tess`, budget 200k | 199,950 (decimated) | 320 | 856,550 | 157 | 2.5 | 5.1 | 217 | 6.94 | 0.091 | 0.27 | warn |
+| **CB16, `bead_tess`, budget 500k** | **324,136** | 317 | 987,228 | 207 | **3.6** | **6.2** | 251 | **5.09** | 0.091 | 0.27 | warn (same checks) |
+| CB17, 5° beads (sculpt 109k: no budget applies) | 109,018 | 89 | 512,920 | 59 | 2.1 | 2.4 | 442 | 4.20 | 0.087 | 0.26 | warn |
+| CB17, `bead_tess` | 109,018 | 89 | 339,560 | 57 | 2.2 | 2.2 | 293 | **11.5** | **0.124** | 0.37 | warn (same checks) |
+| Designer pavé dome (§4), 5° beads | — | 174 | 1,098,316 | 19 | 2.3 | | 620 | 1.00 | 0.026 | 0.08 | |
+| Designer pavé dome, `bead_tess` | — | 174 | 560,946 | 4.3 | 1.2 | | 317 | 3.15 | 0.035 | 0.11 | |
+
+What this shows:
+- Beads at the standard's relaxation cut the paved head's peak memory 2.4× and the pavé time 2.5×. That makes the
+  undecimated sculpt affordable, at 6.2 GB on CI's 16 GB runner, where before the same run was OOM-killed.
+- The CAD parts stay far inside the printer's bar: every bead has chord ≤ 1.3 µm and facets ≤ 0.038 mm, and the dome
+  reads 3.15 µm / 0.035 mm. CB16 does too, at 5.09 µm / 0.091 mm. Every piece stays inside the designer median
+  (0.26 mm detail edge, 18.5 µm chord).
+- **CB17 now reads over the printer bar**: chord p95 11.5 µm, detail edge p95 0.124 mm. Its beads did not get coarser.
+  The whole-mesh p95 is a mixture, and the 5,770-face beads had been outvoting a coarse sculpt. CB17's head is
+  109k faces, because `multipart_bench.sculpted_part` caps the whole Tripo copy at 500k before it trims the head out
+  (keep_y) and segments it. A p95 over every edge can be bought with dense beads, so the gate should also grade the
+  kept sculpt on its own (next, below).
+- With 7× fewer bead faces, the sculpt's own facets weigh more in every whole-mesh p95. Against the decimated sculpt,
+  CB16's undecimated one improves chord p95 from 6.94 to 5.09 µm.
+- `turn_wide_deg` reads 34–40° on every paved piece, at both budgets and on the CAD dome. Those wide facets are the
+  boolean seams and the Tripo sculpt's own marching-cubes facets, not a tessellation tolerance. So the printer bar's
+  turn grade still applies only to single CAD parts (§4). For the sculpt, finish is `engine/finish_metrics.py`'s
+  job.
+- The castability verdict and its failing checks (thickness, flow and print warnings) are the same at both budgets.
+
