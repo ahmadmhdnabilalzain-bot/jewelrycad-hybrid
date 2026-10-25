@@ -113,13 +113,23 @@ def deep_share(mesh, det, reach: float) -> float:
 
 
 def _remap_fields(det, old: trimesh.Trimesh, new: trimesh.Trimesh):
-    """det with each field's face mask moved to `new` (open_back keeps the visible triangles: a new face takes
-    the label of the old face whose centre it shares, within 10 µm)."""
+    """det with each field's face mask moved to `new` (open_back keeps the visible surface: a new face takes
+    the label of the nearest old face when it shares its centre within 10 µm, or lies in its plane within 10 µm,
+    facing the same way and within one edge of it: a visible triangle the boolean split into pieces. Centres
+    alone lost 15 % of CB16's head field in 96 fragments, whose holes left no seat a border margin, 0 stones)."""
     import copy
     out = copy.copy(det)
     tree = cKDTree(old.triangles_center)
-    dist, j = tree.query(new.triangles_center)
-    same = dist < 0.01
+    dist, jj = tree.query(new.triangles_center, k=8)   # the nearest centre can be a neighbour across a crease
+    tri = old.triangles
+    edge = np.linalg.norm(tri - np.roll(tri, 1, axis=1), axis=2).max(1)
+    off = np.abs(np.einsum("ikj,ikj->ik", new.triangles_center[:, None] - old.triangles_center[jj],
+                           old.face_normals[jj]))
+    facing = np.einsum("ij,ikj->ik", new.face_normals, old.face_normals[jj]) > 0.99
+    fit = (dist < 0.01) | ((off < 0.01) & facing & (dist <= edge[jj]))
+    first = np.argmax(fit, axis=1)
+    same = fit.any(1)
+    j = jj[np.arange(len(jj)), first]
     out.fields = []
     for f in det.fields:
         g = copy.copy(f)
