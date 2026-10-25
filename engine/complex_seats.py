@@ -128,17 +128,22 @@ def _remap_fields(det, old: trimesh.Trimesh, new: trimesh.Trimesh):
     return out
 
 
+def _pose_back(det):
+    """The direction away from the photo's camera (the piece's back), from the detection's pose fit, or None."""
+    import judge
+    pose = ((getattr(det, "report", None) or {}).get("label") or {}).get("pose")
+    return -judge.view_rotation(pose["azim"], pose["elev"], pose.get("roll", 0.0))[2] if pose else None
+
+
 def prehollow(mesh, det, spec, karat: int, d: float, skin: float):
     """A solid figure (no finger bore) whose pavé sits over more metal than an open back reaches is hollowed from
     its concealed side first, as designers build pavé panther heads (lighten.open_back, GROUP_figurative §4.5:
     open back channel, rails): a wall of seat depth + skin + PREHOLLOW['wall_over'] stays under every visible
     face, so each seat's cavity opens into the channel. Returns (mesh, det, report) or None."""
-    import judge
     import lighten as LG
     if ring_bore(mesh) is not None:
         return None
-    pose = ((getattr(det, "report", None) or {}).get("label") or {}).get("pose")
-    back = -judge.view_rotation(pose["azim"], pose["elev"], pose.get("roll", 0.0))[2] if pose else None
+    back = _pose_back(det)
     sd = sp.SURFACE_RULES["seat_depth_ratio_ai"] * d
     wall = sd + skin + PREHOLLOW["wall_over"]
     cat = spec.piece.category if spec is not None else None
@@ -549,6 +554,90 @@ def _fail_points(rep, before=None, new_mm: float = 1.5) -> list:
     return pts
 
 
+SCOOP = {
+    "near": 4.0,       # the cavity starts within this of a hot spot the seats added (the lobe of core it feeds)
+    "wall_over": 0.4,  # wall under every visible face of the seated metal (the seat pits too) = skin + this
+    "min_drop": 1,     # kept only when the feeder count drops by at least this
+}
+
+
+def _wrist_faces(tm, frame, man):
+    """lighten.classify_faces, plus every face the wrist sees: facing the axis, with no metal between it and
+    the axis. CB21's cuff head sits outside the bore radius (inner face at R 28.0 against the bore's 25.5),
+    and its Tripo inner face is bumpy, so the bore tolerance of 0.3 conceals only 5 % of the head."""
+    import lighten as LG
+    concealed, side = LG.classify_faces(tm, frame, man)
+    if frame.kind != "ring":
+        return concealed, side
+    c, n = tm.triangles_center, tm.face_normals
+    q = c - frame.center
+    rad = q - np.outer(q @ frame.axis, frame.axis)
+    r = np.linalg.norm(rad, axis=1)
+    inward = -rad / np.maximum(r, 1e-9)[:, None]
+    cand = np.flatnonzero(~concealed & (np.einsum("ij,ij->i", n, inward) > 0.5) & (r < frame.radius + 6.0))
+    if len(cand):
+        o = c[cand] + 0.02 * inward[cand]
+        # the first metal towards the axis: the far side of the band lies beyond the axis (> r), a cover nearer
+        locs, ri, _t = tm.ray.intersects_location(o, inward[cand], multiple_hits=False)
+        blocked = np.zeros(len(cand), bool)
+        if len(ri):
+            blocked[ri] = np.einsum("ij,ij->i", locs - o[ri], inward[cand][ri]) < r[cand][ri]
+        concealed[cand[~blocked]] = True
+    return concealed, side & ~concealed
+
+
+def core_scoop(metal, points, skin: float, karat: int, category=None, back=None):
+    """A local open back under the masses the seats cut off (#67, CB21): from the concealed side (a bangle's
+    wrist face, `_wrist_faces`; else `back`), only within SCOOP['near'] of `points`, leaving skin +
+    SCOOP['wall_over'] (at least the karat's recommended wall) under every visible face of the seated metal,
+    the seat pits included, so every seat keeps its plate. Returns (trimesh, report) or None."""
+    import lighten as LG
+    frame = LG.detect_frame(metal, None)  # a bore at any radius (a bangle's wrist), else the pose back
+    if frame.kind != "ring":
+        frame = LG.detect_frame(metal, category, back)
+    F = LG.prepare(metal, frame=frame, classify=_wrist_faces)
+    P = np.asarray(points, float).reshape(-1, 3)
+    if not len(P):
+        return None
+    g = LG._grid_points(F.origin, F.pitch, F.inside.shape)
+    region = (cKDTree(P).query(g, distance_upper_bound=SCOOP["near"])[0] <= SCOOP["near"]).reshape(F.inside.shape)
+    wall = skin + SCOOP["wall_over"]
+    r = LG.lighten(F, "open_back", karat=f"{karat}k", version="recommended", wall=wall, region=region)
+    rep = {"frame": F.frame.kind, "wall_mm": round(max(wall, r.params["wall"]), 3), "points": len(P),
+           "removed_mm3": round(r.volume_in_mm3 - r.volume_mm3, 2), "checks": r.checks}
+    if r.checks.get("fallback") or r.volume_in_mm3 - r.volume_mm3 < 1.0:
+        return None
+    return LG.to_trimesh(r.manifold), rep
+
+
+def _feeders(rep) -> int:
+    return int(((rep.get("checks") or {}).get("flow") or {}).get("extremes", {}).get("hot_feeders", 0))
+
+
+def _scoop_guard(metal, before, kind, skin, karat, category, back):
+    """When the seated piece fails flow but the AI form does not, scoop the cores under the hot spots the seats
+    added (`core_scoop`) and keep it only if the castability adds no FAIL and the feeder count drops."""
+    import castability as C
+    after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
+    fl, fl0 = (after.get("checks") or {}).get("flow", {}), (before.get("checks") or {}).get("flow", {})
+    rep = {"feeders_before": _feeders(after)}
+    if fl.get("verdict") != "fail" or fl0.get("verdict") == "fail":
+        return metal, None
+    pts = _fail_points({"checks": {"flow": fl}}, before)
+    out = core_scoop(metal, pts, skin, karat, category, back)
+    _release()
+    if out is None:
+        return metal, {**rep, "applied": False, "reason": "no concealed line of sight to the cores"}
+    new, srep = out
+    res, _ = C.analyse(np.asarray(finish(new)[0].triangles, np.float64), kind=kind, scale=1.0)
+    rep.update(srep, feeders_after=_feeders(res), verdict_after=res.get("verdict"))
+    worse = [k for k, c in (res.get("checks") or {}).items()
+             if c.get("verdict") == "fail" and (after.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
+    ok = not worse and rep["feeders_after"] <= rep["feeders_before"] - SCOOP["min_drop"]
+    rep.update(applied=bool(ok), new_fails=worse)
+    return (new if ok else metal), rep
+
+
 def keep_out(settings):
     """The space the built seats need empty (castfix's keep-out): every cutter of every setting (stone and
     clearance shell, seat cone, through-hole, the open back or pocket under the pavé, drains) and the post
@@ -701,6 +790,16 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         cast, metal, chips = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips)
+    scoop = None
+    if guard and settings and any(st.kind == "surface_pave" for st in settings):
+        import castability as C
+        kind = "ring" if spec is not None and spec.piece.category == "ring" else None
+        b0 = cast or cast_before
+        if b0 is None:
+            b0, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
+        metal, scoop = _scoop_guard(metal, b0, kind, skin, karat, spec.piece.category if spec is not None else None,
+                                    _pose_back(det))
+        _release()
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -759,5 +858,5 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
            "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow,
-           "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
+           "core_scoop": scoop, "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
     return Built(metal, settings, gems, rows, rep)
