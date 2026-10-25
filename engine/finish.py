@@ -592,15 +592,24 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
 
 # --- 4. volume restore --------------------------------------------------------------------------------------------
 
-def restore_volume(mesh: trimesh.Trimesh, target: float, frozen=None):
-    """A uniform offset along the vertex normals so the volume is the input's again (gauges kept)."""
+def restore_volume(mesh: trimesh.Trimesh, target: float, frozen=None, wall=None):
+    """A uniform offset along the vertex normals so the volume is the input's again (gauges kept). An inward offset
+    (the finish left a little more metal) never lands on a thin wall (wall < THICK_MM): those vertices already gave
+    their inward share to the polish, so the thicker metal takes the whole offset. Without that, H6's 0.107 mm
+    thinnest wall lost 0.025 mm and castability refused the finish (#312)."""
     dv = target - mesh.volume
-    delta = dv / mesh.area
-    V = np.asarray(mesh.vertices, float) + delta * np.asarray(mesh.vertex_normals)
+    F = np.asarray(mesh.faces)
+    move = np.ones(len(mesh.vertices), bool)
     if frozen is not None:
-        fv = np.unique(np.asarray(mesh.faces)[frozen].ravel())
-        V[fv] = mesh.vertices[fv]
-    return trimesh.Trimesh(V, np.asarray(mesh.faces), process=False), round(float(delta), 5)
+        move[np.unique(F[frozen].ravel())] = False
+    if dv < 0 and wall is not None:
+        move &= ~(np.where(np.isfinite(wall), wall, 10.0) < THICK_MM)
+    v_area = np.bincount(F.ravel(), np.repeat(mesh.area_faces / 3, 3), minlength=len(mesh.vertices))
+    a = float(v_area[move].sum())
+    delta = dv / a if a > 0 else 0.0
+    V = np.asarray(mesh.vertices, float).copy()
+    V[move] += delta * np.asarray(mesh.vertex_normals)[move]
+    return trimesh.Trimesh(V, F, process=False), round(float(delta), 5)
 
 
 # --- 5. exact symmetry --------------------------------------------------------------------------------------------
@@ -747,7 +756,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     chosen = None
     for k in range(len(stages), 0, -1):
         name, cand = stages[k - 1]
-        cand, offset = restore_volume(cand, vol0, frozen)
+        cand, offset = restore_volume(cand, vol0, frozen, wall)
         srep = None
         if "symmetry" in steps and sym is not None:
             c2, srep = exact_mirror(cand, sym, ring)
