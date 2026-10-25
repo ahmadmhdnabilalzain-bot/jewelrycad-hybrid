@@ -357,11 +357,34 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
 
 
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
-PETAL_STONE_OVER_ROW = 0.75  # its stones smaller than the rows' (the photo's 2-3 per petal, the flower ~6.5 mm)
+PETAL_STONE_OVER_ROW = 0.67  # its stones smaller than the rows (the photo: 3 per petal, the flower ~6 mm)
 ROW_WORDS = ("wrap", "spiral", "stacked", "parallel", "rows", "tiers", "layered")
 ROW_GAP_OVER_W = 2.5  # open space between a wrap ring's rows over the row width: the W1 photo's four 1.4-1.6 mm
 #                       pave rows stand ~4 mm apart (the stack as tall as the ring is wide, ~18 mm), the open
 #                       look of a wrap; a split shank's arms sit one width apart (grammar arm_gap_over_w)
+
+
+SPIRAL_PAVE_DEG = 80.0  # a spiral pass's pave: the visible front, ±80 deg from the top
+SPIRAL_WORDS = ("spiral", "coil", "helix", "wrap")
+SPIRAL_GAP_OVER_W = 1.6  # a spiral's open space between its passes over the wire width: the W1 photo's five front
+#                          lines of 1.6 mm pave in ~18 mm (pitch ~4.2 mm)
+FLOWER_STAGGER_DEG = (-15.0, -35.0, 30.0, -35.0, 5.0, 30.0, -20.0)  # one flower per front line, left / right as W1's
+
+
+def spiral_layout(spec, style: str, arms_n: int) -> bool:
+    """A spiral wrap (W1, the founder: "5 petals over 5 lines. Spiral design"): one wire coiling round the finger,
+    `arms_n` turns from the top front to the bottom front, so the front shows arms_n + 1 lines; its open ends finish
+    at the top and bottom flowers."""
+    if arms_n < 2 or style in ("shank.bypass", "shank.plain"):
+        return False
+    import re
+    return bool(re.search(r"\b(" + "|".join(SPIRAL_WORDS) + r")\w*", (spec.notes or "").lower()))
+
+
+def helix_y(y_top: float, pitch: float, pass_i: int, theta) -> np.ndarray:
+    """The spiral's axial place: pass i (0 = top) at the front sits pass_i pitches below the top, and the wire
+    drops one pitch per turn (theta in degrees, signed, + toward the next pass)."""
+    return y_top - pitch * (pass_i + np.asarray(theta, float) / 360.0)
 
 
 def rows_layout(spec, style: str, arms_n: int) -> bool:
@@ -477,11 +500,48 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     if said and sk_arms and sk_arms != said:
         why += f"; the sketch shows {sk_arms}: the photo wins"
     dec["arms"] = Decision(arms_n, by, why, f"grammar.yaml shanks.{style}", photo=said or style, sketch=sk_arms)
-    rows = rows_layout(spec, style, arms_n)
+    spiral = spiral_layout(spec, style, arms_n)
+    rows = rows_layout(spec, style, arms_n) and not spiral
     if arms_n == 1:
         elements.append(Element("shank", "shank", style, "shanks",
                                 params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "profile": sh.profile if sh else None},
                                 path=path, surface=_surface("shank", S), hidden=hidden, decisions=dec))
+    elif spiral:
+        # one wire coiling arms_n turns: arms_n + 1 passes across the front, each its own element from -180 to
+        # +180 deg (the first from its top flower, the last to its bottom flower), meeting the next at the back
+        aw = row_width(spec, rec, floor) or max(floor, float(tmpl.get("arm_w_over_bottom_w", 0.55)) * wb)
+        n_pass = arms_n + 1
+        pitch = round(aw * (1 + SPIRAL_GAP_OVER_W), 3)
+        y_top = pitch * (n_pass - 1) / 2
+        stag = [FLOWER_STAGGER_DEG[k % len(FLOWER_STAGGER_DEG)] for k in range(n_pass)]
+        fork, wb, wt = None, aw, aw
+        dec.pop("fork_deg", None)
+        dec["layout"] = Decision("spiral", "reading", f"the reading describes a spiral wrap ({spec.notes[:80]}...): "
+                                 f"{arms_n} turns of a {aw:.2f} wire at pitch {pitch:.2f}, {n_pass} lines across the "
+                                 "front, open ends at the top and bottom flowers, bars at the back",
+                                 "the founder's review of W1: '5 petals over 5 lines. Spiral design'", photo=style)
+        elements.append(Element("shank", "shank", style, "shanks",
+                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3),
+                                        "style": style, "arms": n_pass, "layout": "spiral", "row_w": aw, "pitch": pitch,
+                                        "turns": arms_n, "bars_deg": [180.0, 140.0, -140.0], "profile": sh.profile if sh else None},
+                                path=path, surface=_surface("shank", S), hidden=hidden + ["bars between the turns at the back"],
+                                decisions=dec))
+        for i in range(n_pass):
+            lo = stag[0] if i == 0 else -180.0
+            hi = stag[-1] if i == n_pass - 1 else 180.0
+            th = [float(a) for a in np.arange(lo, hi + 1e-6, 5.0)]
+            if th[-1] < hi:
+                th.append(hi)
+            ys = [round(float(v), 4) for v in helix_y(y_top, pitch, i, th)]
+            elements.append(Element(f"arm_{i + 1}", "shank", f"{style}.arm", "shanks",
+                                    params={"wire_w": aw, "wire_t": round(tb, 3), "offset_at_head": ys[th.index(min(th, key=abs))],
+                                            "layout": "spiral", "pass": i, "flower_deg": stag[i]},
+                                    path={"theta": th, "w": [aw] * len(th), "t": [round(tb, 3)] * len(th), "y": ys,
+                                          "r_in": [r0] * len(th), "mirror": False},
+                                    surface=_surface("shank", S)))
+            if i:
+                joints.append(Joint(f"arm_{i}", f"arm_{i + 1}", "continuous", 180.0, {},
+                                    "one wire: pass i ends where pass i + 1 begins, at the back"))
     elif rows:
         # side by side along the finger all the way round, each as wide as its pave needs, one row width apart,
         # joined by bars at the back (the reading's construction): no fork, no shared bottom band
@@ -538,7 +598,7 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     # the wires fit counts outside the head: a bypass's two ends overlap inside the head sector (H2: 1)
     arms_fit = 1 if style == "shank.bypass" else arms_n
     info = {"r0": r0, "wb": wb, "tb": tb, "wt": wt, "tt": tt, "w": w, "t": t, "arms": arms_n, "arms_fit": arms_fit,
-            "fork": fork, "floor": floor, "layout": "rows" if rows else None}
+            "fork": fork, "floor": floor, "layout": "spiral" if spiral else "rows" if rows else None}
     return elements, joints, info
 
 
@@ -845,6 +905,33 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
         if bandinfo.get("layout") == "rows":  # stacked rows have no head between them: pave from the top of each row
             start = math.degrees(math.atan2(pitch / 2, r0 + bandinfo["tt"]))
         placed = 0
+        if bandinfo.get("layout") == "spiral":  # pave along each pass across the visible front, on the helix
+            per_pass = int(math.ceil(g.count / len(carriers)))
+            a = start = -SPIRAL_PAVE_DEG
+            for c in carriers:
+                th = np.asarray(c.path["theta"], float)
+                def at(a_):
+                    r_ = r0 + float(np.interp(a_, th, c.path["t"])) - 0.15 * d
+                    return _radial(a_) * r_ + np.array([0, float(np.interp(a_, th, c.path["y"])), 0])
+                lo, hi = max(th.min(), -SPIRAL_PAVE_DEG), min(th.max(), SPIRAL_PAVE_DEG)
+                span = np.arange(lo, hi, 0.05)
+                prev, k = None, 0
+                for a in span:
+                    if placed >= g.count or k >= per_pass:
+                        break
+                    p = at(a)
+                    if prev is None or np.linalg.norm(p - prev) >= pitch:
+                        out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(_radial(a), 4)),
+                                               "pave", c.name, i))
+                        placed, k, prev = placed + 1, k + 1, p
+            end = SPIRAL_PAVE_DEG
+            used.add(i)
+            report.append({"element": f"stones[{i}] {g.role}", "photo": f"{g.count} x {g.shape} {g.setting} {g.arrangement}",
+                           "sketch": "melee rows are below the sketch's resolution",
+                           "intent": f"{placed} x {d:.2f} at pitch {pitch:.2f} along {len(carriers)} spiral passes, "
+                                     f"-{SPIRAL_PAVE_DEG:.0f}..{SPIRAL_PAVE_DEG:.0f} deg across the front",
+                           "why": "CONV §3 pave pitch; the front of every pass, as the photo"})
+            continue
         for c in carriers:
             th = np.asarray(c.path["theta"], float)
             for side in ((+1, -1) if g.arrangement != "eternity" else (+1,)):
@@ -887,11 +974,17 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None) -> tuple
         if g.arrangement == "cluster" and any("flower" in m or "petal" in m for m in spec.motifs):
             per = 6 if "five" in " ".join(spec.motifs) else 7
             n_fl = max(1, g.count // per)
+            spiral = bandinfo.get("layout") == "spiral"
+            if spiral:  # one flower on every line across the front (the founder: "5 petals over 5 lines")
+                n_fl = len(carriers)
             for f in range(n_fl):
                 c = carriers[f % len(carriers)]
                 a = -60 + 120 * (f + 0.5) / n_fl  # staggered across the front of the ring
-                tt = float(np.interp(abs(a), c.path["theta"], c.path["t"]))
-                yy = float(np.interp(abs(a), c.path["theta"], c.path["y"]))
+                if spiral:
+                    a = float(c.params["flower_deg"])
+                ta = a if c.path.get("mirror") is False else abs(a)
+                tt = float(np.interp(ta, c.path["theta"], c.path["t"]))
+                yy = float(np.interp(ta, c.path["theta"], c.path["y"]))
                 ctr = _radial(a) * (r0 + tt + 0.3) + np.array([0, yy, 0])
                 e1 = np.array([math.cos(math.radians(a)), 0, -math.sin(math.radians(a))])
                 e2 = np.array([0.0, 1.0, 0.0])

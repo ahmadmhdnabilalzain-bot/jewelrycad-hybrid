@@ -709,6 +709,8 @@ class RenderJob:
     name: str = "design"
     exposure: float = 0.0  # stops added after metering (retry ladder: engine/retry.py plan_rerender)
     reframe: bool = False  # frame the piece smaller (retry ladder, for fill / edge_touch / center_offset)
+    conventional: bool = False  # the mesh is in the export convention already (a CAD ring, engine/cad FRAME): no
+    #                             pose guess (a spiral or an eternity ring has no head for the guess to find)
 
 
 def _rig_args(mk: str) -> dict:
@@ -719,7 +721,7 @@ def _rig_args(mk: str) -> dict:
 def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     """Write the meshes (npz) into `work` and return the JSON scene for render/scene.py."""
     kind = job.kind or piece_kind(job.metal_mesh)
-    M = pose_matrix(job.metal_mesh, kind)
+    M = np.eye(4) if job.conventional else pose_matrix(job.metal_mesh, kind)
     metal = job.metal_mesh.copy().apply_transform(M)
     work.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1357,7 +1359,7 @@ def job_renders(report: dict, out_dir) -> list[Path]:
 
 def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: str | None = None,
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
-               kind: str | None = None, vision=None) -> list[Path]:
+               kind: str | None = None, vision=None, conventional: bool = False) -> list[Path]:
     """engine/job.py step 12: the cast mesh + its `export.Stone` gems → render_01.png … (hero first) in out_dir,
     plus render_report.json with every view's judge verdict and the design gate. `metal` is a job.py gold
     colour (yellow/rose/white), a render key or an export alloy key; `karat` picks the karat alloy. preset
@@ -1365,7 +1367,7 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     `vision_provider` (default $JOB_RENDER_VISION); a view the render judge REJECTs is never offered."""
     job = RenderJob(mesh, list(gems or []), metal_key(metal, karat), kind=kind,
                     preset=preset or os.environ.get("JOB_RENDER_PRESET", "final"), turntable=turntable,
-                    name=name, exposure=float(exposure), reframe=bool(reframe))
+                    name=name, exposure=float(exposure), reframe=bool(reframe), conventional=bool(conventional))
     vision = vision_provider(vision)
     rep = render(job, out_dir, vision=vision)
     kind = rep["kind"]

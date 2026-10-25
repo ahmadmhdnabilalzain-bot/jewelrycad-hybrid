@@ -43,6 +43,8 @@ from cad.types import Assembly, Part, StonePlacement
 
 PROFILES = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife", "profile.flat": "flat",
             "profile.euro": "euro"}
+SPIRAL_PIECE_DEG = 120.0   # a spiral pass is swept in pieces this long ...
+SPIRAL_OVERLAP_DEG = 10.0  # ... overlapping this much (fused by the union)
 HEAD_SECTOR_DEG = 35.0      # under the head the band takes the template's head-end section, not the sketch's bulk
 SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
 POST_SINK_MM = 0.3         # a head's post sinks this far into the band top
@@ -198,6 +200,46 @@ def build_bands(d: dict, report: list) -> list[Part]:
                           meta={"template": shank["template"], "how": "band through the head, ±100°"}))
         parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
                           meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
+    elif shank["params"].get("layout") == "spiral":
+        # one wire coiling round the finger: each pass swept along its helix in pieces of <= SPIRAL_PIECE_DEG
+        # overlapping SPIRAL_OVERLAP_DEG (OCC's pipe shell is reliable on short, gently curved spines), fused by the
+        # union; bars between successive turns at the back
+        from cad import ornaments as O
+        for a in arms:
+            ap = {k: np.asarray(a["path"][k], float) for k in ("theta", "w", "t", "y", "r_in")}
+            th = ap["theta"]
+            lo = th.min()
+            k = 0
+            while lo < th.max() - 1e-6:
+                hi = min(th.max(), lo + SPIRAL_PIECE_DEG)
+                sel = (th >= lo - SPIRAL_OVERLAP_DEG - 1e-6) & (th <= hi + 1e-6) if k else (th >= lo) & (th <= hi + 1e-6)
+                seg = {kk: v[sel] for kk, v in ap.items()}
+                parts.append(Part(f"{a['name']}_{k}", "shank", _sweep_band(seg, prof, edge, closed=False),
+                                  meta={"template": a["template"], "how": f"spiral pass {seg['theta'][0]:.0f}..{seg['theta'][-1]:.0f} deg"}))
+                lo, k = hi, k + 1
+        r0 = d["id_mm"] / 2
+        t = float(shank["params"].get("thickness_bottom") or 1.0)
+        bar_d = min(t, float(shank["params"].get("row_w") or t))
+        rr = r0 + t / 2
+        bars = []
+        for deg in shank["params"].get("bars_deg") or [180.0]:
+            pts = []
+            for a in arms:
+                th = np.asarray(a["path"]["theta"], float)
+                if th.min() - 1e-6 <= deg <= th.max() + 1e-6:
+                    pts.append(float(np.interp(deg, th, a["path"]["y"])))
+            pts.sort()
+            ar = math.radians(deg)
+            for y0, y1 in zip(pts, pts[1:]):
+                if y1 - y0 > bar_d:
+                    bars.append(O.polywire([(rr * math.sin(ar), y0, rr * math.cos(ar)), (rr * math.sin(ar), y1, rr * math.cos(ar))],
+                                           bar_d, name="bar").shape)
+        if bars:
+            import cadquery as cq
+            sh = cq.Workplane("XY").add(bars[0])
+            for b in bars[1:]:
+                sh = sh.union(cq.Workplane("XY").add(b))
+            parts.append(Part("turn_bars", "shank", sh, meta={"how": f"{len(bars)} bars Ø{bar_d:.2f} between the turns"}))
     elif shank["params"].get("layout") == "rows":
         # a wrap / stacked ring: every row a whole band at its own place along the finger (two overlapping open
         # sweeps each, like a plain band), bars between neighbouring rows at the back
@@ -484,10 +526,11 @@ def build_rope(d: dict, e: dict) -> Part:
 
 
 def build_flower(d: dict, e: dict) -> Part:
-    """A flower of stones (W1: five petal stones round a centre stone, each in its own cup, shared beads): a cup
-    per stone under its girdle, each petal's cup drawn out to a point away from the centre; the cups overlap and
-    fuse, and the seats (seat_stones) cut each stone's bearing and light hole through its cup."""
-    import cadquery as cq
+    """A flower of stones (W1: five petals, each a line of stones, round a centre stone): a cup per stone under its
+    girdle, each petal's last cup drawn out to a point away from the centre; the cups overlap and fuse, and the
+    seats (seat_stones) cut each stone's bearing and light hole through its cup. Built in manifold3d: OCC's union of
+    the tangent cups and cones does not always close (W1's flowers at -35 deg)."""
+    import manifold3d as m3d
 
     from cad import heads as H
     st = _stones_of(d, e["name"])
@@ -495,6 +538,7 @@ def build_flower(d: dict, e: dict) -> Part:
         raise PlanGap(f"{e['name']}: a flower without its stones")
     c = np.asarray(e["params"]["centre"], float)
     far = max(float(np.linalg.norm(np.asarray(s_["position"], float) - c)) for s_ in st)
+    seg = 48
     shapes = []
     for s_ in st:
         q = np.asarray(s_["position"], float)
@@ -505,23 +549,21 @@ def build_flower(d: dict, e: dict) -> Part:
         M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
         z_top = zl + 0.12  # the cup's rim just over the girdle: the beads close it over the crown
         h = FLOWER_CUP_DEPTH
-        cup = cq.Workplane("XY").add(cq.Solid.makeCylinder(dd / 2 + FLOWER_CUP_WALL, h, cq.Vector(0, 0, z_top - h)))
-        shapes.append(_moved(cup, M))
+        cup = m3d.Manifold.cylinder(h, dd / 2 + FLOWER_CUP_WALL, dd / 2 + FLOWER_CUP_WALL, seg).translate([0, 0, z_top - h])
+        shapes.append(cup.transform(M[:3].tolist()))
         v = q - c
         v -= n * float(v @ n)
         if np.linalg.norm(v) > far - 0.1:  # a petal's last stone: its cup drawn out to a point (the photo's star)
             v /= np.linalg.norm(v)
             base = q - n * (h * 0.5 - (z_top - zl))
-            reach = dd / 2 + FLOWER_TIP_MM
-            shapes.append(cq.Solid.makeCone(0.42 * dd, PETAL_TIP_R, reach, cq.Vector(*base), cq.Vector(*v)))
-    out = cq.Workplane("XY").add(shapes[0])
-    for x in shapes[1:]:
-        out = out.union(cq.Workplane("XY").add(x))
+            cone = m3d.Manifold.cylinder(dd / 2 + FLOWER_TIP_MM, 0.42 * dd, PETAL_TIP_R, seg)
+            shapes.append(cone.transform(stone_frame(base, v)[:3].tolist()))
+    out = m3d.Manifold.batch_boolean(shapes, m3d.OpType.Add)
     return Part(e["name"], "ornament", out, meta={"cups": len(st), "stone_mm": min(st[0]["size_mm"])})
 
 
 FLOWER_CUP_WALL = 0.3   # a flower stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
-FLOWER_TIP_MM = 0.8     # a petal's point beyond its last cup: W1's star flowers, ~6.5 mm across
+FLOWER_TIP_MM = 0.35    # a petal's point beyond its last cup: W1's star flowers, ~6 mm across
 PETAL_TIP_R = 0.12      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
 FLOWER_CUP_DEPTH = 1.2  # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
 MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)

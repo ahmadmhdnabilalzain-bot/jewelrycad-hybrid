@@ -1696,6 +1696,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring',
                          module_name='castability')
+        if cad:  # a CAD ring is in the export convention already: no pose guess (a spiral has no head to find)
+            render_kwargs = {**(render_kwargs or {}), 'conventional': True}
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
                             required=False, module_name='render')
         if cad and gems:  # both options for the customer: with the stones and the metal alone
