@@ -61,9 +61,10 @@ class PlanGap(RuntimeError):
 
 def as_dict(intent) -> dict:
     """A DesignIntent (or its JSON) as a plain dict: elements, joints, stones, id_mm, karat, symmetry."""
-    if isinstance(intent, dict):
-        return intent
+    import copy
     import json
+    if isinstance(intent, dict):
+        return copy.deepcopy(intent)  # the builders settle stones on the metal they build: never the caller's copy
     return json.loads(intent.to_json())
 
 
@@ -469,18 +470,29 @@ def build_flower(d: dict, e: dict) -> Part:
     return part
 
 
+MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)
+
+
 def build_motif(d: dict, e: dict) -> tuple[Part, np.ndarray]:
     """An openwork motif head (a butterfly of wire loops, H3): the sketch's top silhouette as a closed round wire at
     the motif's height, smoothed (a designer's curve, not Tripo's jagged outline), thick enough for the stones it
-    carries (stone + 0.5, else the outline gauge 0.65); its feet are where it crosses the band."""
+    carries (stone + 0.5, else the outline gauge 0.65); its feet are where it crosses the band.
+    The silhouette is opened by MOTIF_OPEN_MM first (the band and any thin bar Tripo drew across the head are not the
+    motif), and the motif's stones are settled as one run along the wire at their pitch (they are pavé ON the wire)."""
     from scipy.ndimage import gaussian_filter1d
+    from shapely.geometry import Polygon
 
     from cad import ornaments as O
     p = e["params"]
     o = p.get("outline_top")
     if not o or len(o) < 8:
         raise PlanGap(f"{e['name']}: an openwork motif needs its outline (the sketch's top silhouette)")
-    xy = np.asarray(o, float)
+    poly = Polygon(np.asarray(o, float)).buffer(0).buffer(-MOTIF_OPEN_MM).buffer(MOTIF_OPEN_MM)
+    if poly.is_empty:
+        raise PlanGap(f"{e['name']}: the motif outline vanishes when opened by {MOTIF_OPEN_MM} mm")
+    if poly.geom_type == "MultiPolygon":
+        poly = max(poly.geoms, key=lambda g: g.area)
+    xy = np.asarray(poly.exterior.coords, float)[:-1]
     seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1))]
     n = max(64, int(seg[-1] / 0.25))
     u = np.linspace(0, seg[-1], n, endpoint=False)
@@ -493,7 +505,11 @@ def build_motif(d: dict, e: dict) -> tuple[Part, np.ndarray]:
     z = r0 + float(p.get("top_above_finger", 3.0)) - wd / 2
     P = np.c_[xy, np.full(len(xy), z)]
     part = O.wire(P, wd, closed=True, name=e["name"])
-    part = Part(e["name"], "ornament", part.shape, meta={"wire_d": round(wd, 3), "outline_mm": round(float(seg[-1]), 1)})
+    L = float(np.sum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1)))
+    moved = settle_on_loop(st, xy, L)
+    part = Part(e["name"], "ornament", part.shape,
+                meta={"wire_d": round(wd, 3), "outline_mm": round(L, 1), "stones_moved_mm": moved,
+                      "bbox_mm": np.round(np.r_[xy.min(0), xy.max(0)], 2).tolist()})
     # its feet: the outline's points nearest the band's centre line (y = 0), two on each side of the head
     order = np.argsort(np.abs(P[:, 1]))
     feet = []
@@ -503,6 +519,29 @@ def build_motif(d: dict, e: dict) -> tuple[Part, np.ndarray]:
         if len(feet) == 4:
             break
     return part, np.asarray(feet)
+
+
+def settle_on_loop(stones: list[dict], xy: np.ndarray, length: float) -> float:
+    """Move pavé stones onto a closed wire's centre line (xy, top view), as one run at their own pitch centred where
+    they were read; their height is kept. In place; returns the largest move, mm."""
+    if not stones:
+        return 0.0
+    cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1))]
+    Q = np.array([s["position"][:2] for s in stones], float)
+    near = np.argmin(np.linalg.norm(Q[:, None] - xy[None], axis=2), axis=1)
+    a = cum[near] / length * 2 * np.pi
+    centre = (np.angle(np.mean(np.exp(1j * a))) % (2 * np.pi)) / (2 * np.pi) * length  # the run's circular mean
+    D = max(min(s["size_mm"]) for s in stones)
+    pitch = min(D + 0.05, length / len(stones))
+    order = np.argsort(((cum[near] - centre + length / 2) % length))  # keep the reading's order along the loop
+    moved = 0.0
+    for k, i in enumerate(order):
+        t = (centre + (k - (len(stones) - 1) / 2) * pitch) % length
+        x, y = np.interp(t, cum, np.r_[xy[:, 0], xy[:1, 0]]), np.interp(t, cum, np.r_[xy[:, 1], xy[:1, 1]])
+        old = np.asarray(stones[i]["position"], float)
+        moved = max(moved, float(np.hypot(x - old[0], y - old[1])))
+        stones[i]["position"] = [float(x), float(y), float(old[2])]
+    return round(moved, 2)
 
 
 # =================================================================================================================
@@ -667,7 +706,7 @@ def _empty():
     return m3d.Manifold()
 
 
-SPECK_MM3 = 0.05   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
+SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
 
 def robust_manifold(shape, chord: float = 0.005, angle_deg: float = 5.0):
