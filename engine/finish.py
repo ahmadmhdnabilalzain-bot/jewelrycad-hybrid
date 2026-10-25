@@ -66,6 +66,19 @@ def _get(spec, key, default=None):
     return getattr(spec, key, default)
 
 
+REPEATED = ("milgrain", "granulation", "pave.bead_set", "texture.scale")  # what regularise evens (techniques ids)
+
+
+def names_repeated(spec):
+    """Does the reading name beads, milgrain, granulation or scales? None when there is no reading (a bare dict
+    without `techniques`): then regularise runs, as before. A ring's seats, prongs and shoulders are what
+    regularise found on H1 and H6, and refused (MAX_CLIPPED, MAX_FLIPPED) after ~1-2 min of element search (#312)."""
+    tech = _get(spec, "techniques")
+    if tech is None:
+        return None
+    return any(str(t) in REPEATED for t in tech)
+
+
 def is_ring(spec) -> bool:
     """A ring (canonical frame: finger axis Y, head +Z) unless the spec names another piece."""
     if _get(spec, "ring") is not None:
@@ -843,7 +856,10 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         m, rep["steps"]["unsharp"] = unsharp(m, frozen=frozen, wall=wall)
         m = total_limit(m)
         stages.append(("crisp detail", _bare(m)))
-    if "regularise" in steps:
+    if "regularise" in steps and names_repeated(spec) is False:
+        rep["steps"]["regularise"] = {"applied": False, "why": "the reading names no beads, milgrain, granulation "
+                                                               "or scales"}
+    elif "regularise" in steps:
         m, rep["steps"]["regularise"] = regularise(m, frozen=frozen, wall=wall)
         m = total_limit(m)
         if any(v.get("applied") for v in rep["steps"]["regularise"].values()):

@@ -165,6 +165,14 @@ assert FM.curvature_noise(out)["noise_um"] < 0.5 * n_noisy
 broken = trimesh.Trimesh(noisy.vertices, noisy.faces[:-10], process=False)
 same, rb = Fi.apply(broken, {"ring": False}, check_castability=False, measure=False)
 assert same is broken and not rb["applied"], "a non-watertight input is returned unchanged"
+# a reading that names no repeated elements skips regularise (H1, H6: ~1-2 min refused every time, #312);
+# no reading (no `techniques`) runs it, and one that names milgrain does
+assert Fi.names_repeated({"ring": False}) is None
+assert Fi.names_repeated({"techniques": []}) is False and Fi.names_repeated({"techniques": ["milgrain"]}) is True
+_, rsk = Fi.apply(noisy, {"ring": False, "symmetry": None, "techniques": ["engraving.hand"]}, check_castability=False,
+                  measure=False)
+assert rsk["applied"] and rsk["steps"]["regularise"] == {
+    "applied": False, "why": "the reading names no beads, milgrain, granulation or scales"}
 keep = noisy.triangles_center[:, 0] > 0.5
 prot, rpr = Fi.apply(noisy, {"ring": False, "symmetry": None}, protect=keep, check_castability=False, measure=False,
                      steps=("polish", "sharpen"))
