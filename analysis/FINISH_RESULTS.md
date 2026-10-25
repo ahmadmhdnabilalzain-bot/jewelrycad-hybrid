@@ -281,6 +281,20 @@ runs between steps, so the job's peak is now the larger of `seats` (9.5 GB in th
 The *repeated elements* rung always fails on these rings, so its regularise and its rung (about 5 min) are the next
 saving.
 
+**Why it failed, and the guard (`bda8a97`).** On H6's crisp-detail stage (`regularise_stages.py`,
+`regularise_thin.py`, `H6_regularise_fit.json`) the only family found is a coarse "scale" row of 15 bumps (1.35 mm,
+0.51 mm high): the seats, prongs and shoulders, not domes on a fair base. Its cap model asks for moves far past the
+0.3 mm cap, so **60 % of the moved vertices sit at the cap and 16 % of the faces round them turn over**. Castability
+reads those folds as walls: p1 0.102 → 0.014 mm, 143 → 35,748 samples under 0.06 mm, 99.4 % of them within 0.1 mm
+of a folded face. It was a fold, not a thinned wall, so the wall map could not catch it.
+- `regularise` now leaves a family as it is when more than `MAX_CLIPPED` (10 %) of its moves hit the cap or more
+  than `MAX_FLIPPED` (2 %) of the faces round it fold. The synthetic bead plate in `test_finish` (0 % at the cap,
+  0.2 % folded) is still evened.
+- With no family applied there is no *repeated elements* stage, so the ladder's failing rung (mirror + castability,
+  about 2 min) no longer runs. H6 `step_finish` (`H6_step_guard.json`): one rung, kept up to *crisp detail*,
+  castability warn → warn, p1 0.107 → 0.134, ID 0.0, peak 3.6 GB standalone. The step took 935 s on this
+  container, so the regularise pass itself (about 2 min) is the next saving, along with polish and sharpen.
+
 ## Run it
 
 ```bash

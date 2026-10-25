@@ -1,0 +1,27 @@
+{
+ "what": "finish.regularise on H6 crisp-detail stage (diag), guard thresholds off, #312",
+ "scales": {
+  "in_rows": 15,
+  "clipped_share": 0.6011,
+  "flipped_share": 0.15997,
+  "max_move_mm": 0.3
+ },
+ "diag_castability": {
+  "crisp": {
+   "p1": 0.102,
+   "verdict": "warn",
+   "thin_samples_lt_0.06": 143
+  },
+  "regularised": {
+   "p1": 0.014,
+   "verdict": "fail",
+   "thin_samples_lt_0.06": 35748,
+   "thin_within_0.1mm_of_folded_face": 0.994
+  }
+ },
+ "synthetic_bead_plate": {
+  "clipped_share": 0.0,
+  "flipped_share": 0.00201,
+  "applied": true
+ }
+}
