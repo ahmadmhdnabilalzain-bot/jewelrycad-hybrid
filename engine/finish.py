@@ -106,25 +106,40 @@ def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = F
     """Move vertices so the faces take the target normals Nt (Sun et al. 2007): each vertex steps to the
     area-weighted mean of its projections onto the planes (centroid, target normal) of its faces (a sliver has no
     vote, so it cannot drag its vertices; normal_only: no in-plane motion at all), then `unfold` reverts any vertex
-    whose faces flipped."""
+    whose faces flipped.
+
+    Only the faces touching a movable vertex take part, and each iteration is one sparse product: the step
+    Σ w (n·(c − v)) n is gathered as Σ w (n·c) n − (Σ w n nᵀ) v, so a vertex's sums come from per-face terms alone
+    (H6's sharpen moves 5 % of the vertices; it used to iterate over all 1.6 M faces, #312)."""
     V0 = V
     V = V.copy()
-    fi = np.repeat(np.arange(len(F)), 3)
-    vi = F.ravel()
+    act = np.ones(len(F), bool) if movable is None else movable[F].any(1)
+    if not act.any():
+        return V
+    verts, Fl = np.unique(F[act], return_inverse=True)
+    Fl = Fl.reshape(-1, 3)
+    Na = np.asarray(Nt, float)[act]
+    m = len(Fl)
+    S = csr_matrix((np.ones(3 * m), (Fl.ravel(), np.repeat(np.arange(m), 3))), shape=(len(verts), m))
+    iu = ([0, 0, 0, 1, 1, 2], [0, 1, 2, 1, 2, 2])
+    NN = Na[:, iu[0]] * Na[:, iu[1]]                  # the six terms of n nᵀ, fixed over the iterations
+    mov = np.ones(len(verts), bool) if movable is None else movable[verts]
+    Vl = V[verts]
     for _ in range(iters):
-        C = V[F].mean(1)
-        n, A = _normals(V, F)
-        w = A[fi]
-        proj = w * np.einsum("ij,ij->i", Nt[fi], C[fi] - V[vi])
-        step = np.stack([np.bincount(vi, proj * Nt[fi, k], minlength=len(V)) for k in range(3)], 1)
-        wsum = np.bincount(vi, w, minlength=len(V))
-        vn = _unit(np.stack([np.bincount(vi, w * n[fi, k], minlength=len(V)) for k in range(3)], 1))
-        d = step / np.maximum(wsum, 1e-18)[:, None]
+        C = Vl[Fl].mean(1)
+        n, A = _normals(Vl, Fl)
+        Y = S @ np.hstack([(A * np.einsum("ij,ij->i", Na, C))[:, None] * Na, A[:, None] * NN, A[:, None],
+                           A[:, None] * n])
+        M = np.empty((len(verts), 3, 3))
+        M[:, iu[0], iu[1]] = Y[:, 3:9]
+        M[:, iu[1], iu[0]] = Y[:, 3:9]
+        d = (Y[:, 0:3] - np.einsum("vij,vj->vi", M, Vl)) / np.maximum(Y[:, 9], 1e-18)[:, None]
         if normal_only:
+            vn = _unit(Y[:, 10:13])
             d = np.einsum("ij,ij->i", d, vn)[:, None] * vn
-        if movable is not None:
-            d[~movable] = 0
-        V += d
+        d[~mov] = 0
+        Vl = Vl + d
+    V[verts] = Vl
     return unfold(V0, V, F)
 
 
