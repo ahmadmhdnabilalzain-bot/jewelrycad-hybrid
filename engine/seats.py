@@ -391,6 +391,21 @@ def bead_pin(diameter: float, height: float = RULES["bead_height"],
 
 
 @cache
+def low_bead(diameter: float, height: float, embed: float = RULES["bead_embed"], segments: int = 48) -> m3d.Manifold:
+    """A low domed bead (a flush row's, #194): a sphere of the bead's Ø whose top is `height` over the surface, on a
+    stem 0.9 x as thick down to `embed` under it. A straight pin (cylinder of the dome's own Ø up to its equator) is
+    tangent to its dome all round: welded as an STL it left thousands of pinch edges that export sealed with 1 mm
+    balls (H2, H3 run 14)."""
+    r = diameter / 2
+    zc = height - r
+    bead = m3d.Manifold.sphere(r, segments).translate((0.0, 0.0, zc))
+    if zc > -embed + 1e-3:
+        stem = m3d.Manifold.cylinder(zc + embed, 0.9 * r, 0.9 * r, segments).translate((0.0, 0.0, -embed))
+        bead = bead + stem
+    return bead
+
+
+@cache
 def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifold:
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
@@ -1034,7 +1049,7 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
         cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     seat_cuts = [place(cutter, f) for f in seat_frames]
     if bead_height < RULES["bead_height_range"][0]:  # a flush row's low domes (rebuild blocks, #194)
-        bead = _cached("prong", round(bd, 4), round(bead_height, 4), RULES["bead_embed"], "straight", tess=MELEE_TESS)
+        bead = low_bead(round(bd, 4), round(bead_height, 4))
     else:
         bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
     st = Setting(kind="pave", stone_d=stone_d,

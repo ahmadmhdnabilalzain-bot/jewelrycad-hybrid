@@ -11,6 +11,7 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import export  # noqa: E402
 import judge as J  # noqa: E402
 import rebuild as RB  # noqa: E402
 import recommend  # noqa: E402
@@ -51,6 +52,9 @@ for key, n_stones in (("H1", 1 + 18 + 14), ("H6", 1 + 20), ("H2", 8 + 2), ("H3",
     assert abs(id_mm - target) < 0.02, (key, id_mm)
     man = S.trimesh_to_manifold(metal)
     assert man.status().name == "NoError" and man.volume() > 0 and len(man.decompose()) == 1, key
+    # no sheets that only touch (run 14: thousands of pinch edges, sealed by export with 1 mm balls on H1-H3); a few
+    # micro-edges are fused by export's 0.12 mm rods
+    assert len(export.pinch_edges(metal)) <= 10, (key, len(export.pinch_edges(metal)))
     # every stone free in its seat: a stone buried in metal (a membrane, a pavilion through the seat) renders black
     # (the centre and an even spread of the rest: every stone costs a boolean against the whole ring, and CI has a
     # 45 minute budget for the suite)

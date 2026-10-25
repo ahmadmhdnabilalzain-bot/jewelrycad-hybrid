@@ -219,7 +219,7 @@ def _low_bead(d: float, bd: float, sink: float) -> m3d.Manifold:
     """A domed bead standing on the surface, its top BEAD_PROUD over the table of a stone whose seat plane is
     `sink` under that surface (a bead pin shorter than seats' tall-bead range)."""
     h = max(_table_over_seat(d) - sink + BEAD_PROUD, 0.3 * bd)
-    return S._cached("prong", round(bd, 4), round(h, 4), RULES["bead_embed"], "straight")
+    return S.low_bead(round(bd, 4), round(h, 4))
 
 
 def _frame(z: float, x: float = 0.0, y: float = 0.0) -> np.ndarray:
@@ -549,9 +549,18 @@ def butterfly_outline(R_top: float, d: float, n: int, stone_type: str = "diamond
 
 
 def _hull_sweep(sections: list) -> m3d.Manifold:
-    """Union of the hulls of consecutive cross-sections (each an (n, 3) point array): a swept solid."""
-    return m3d.Manifold.batch_boolean([m3d.Manifold.hull_points(np.vstack([a, b]).tolist())
-                                       for a, b in zip(sections, sections[1:])], m3d.OpType.Add)
+    """A swept solid: the union of the hulls of every three consecutive cross-sections (each an (n, 3) point array),
+    across the seam of a closed path (first section = last). Hulls of two sections only share a section face, and
+    where two of them touched through it without fusing, the STL welded into pinch edges round the whole section
+    (H2, H3 run 14: export sealed them with 1 mm balls); overlapping three-section hulls fuse."""
+    secs = [np.asarray(q, float) for q in sections]
+    if len(secs) < 3:
+        return m3d.Manifold.hull_points(np.vstack(secs).tolist())
+    groups = [secs[k:k + 3] for k in range(len(secs) - 2)]
+    if np.allclose(secs[0], secs[-1], atol=1e-9):
+        groups.append([secs[-2], secs[-1], secs[1]])
+    return m3d.Manifold.batch_boolean([m3d.Manifold.hull_points(np.vstack(g).tolist()) for g in groups],
+                                      m3d.OpType.Add)
 
 
 def _octagon(c0, c1, c):
@@ -628,7 +637,9 @@ def bypass_leaf(R_in: float, d: float, n: int, stone_type: str = "diamond", w: f
                                       [0, 0, 1, 0]]).tolist())
     # frame: a chamfered ribbon swept round the marquise, its inner face on the outline
     mid = inner.offset(LEAF_FRAME / 2, m3d.JoinType.Round, 2.0, 256).to_polygons()[0]
-    mid = np.array(mid)
+    # evenly spaced: the round joins at the tips packed their points 0.002 mm apart, and sections that close made
+    # the sweep fall apart into 34 pieces kissing at the tips (pinch edges, run 14)
+    mid = _resample(np.array(mid), 0.03)
     secs = []
     for k in range(len(mid) + 1):
         p0, p1 = mid[(k - 1) % len(mid)], mid[(k + 1) % len(mid)]
