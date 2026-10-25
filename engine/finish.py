@@ -125,11 +125,15 @@ def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = F
     NN = Na[:, iu[0]] * Na[:, iu[1]]                  # the six terms of n nᵀ, fixed over the iterations
     mov = np.ones(len(verts), bool) if movable is None else movable[verts]
     Vl = V[verts]
+    X = np.empty((m, 13))                             # per-face terms, filled in place each iteration
     for _ in range(iters):
         C = Vl[Fl].mean(1)
         n, A = _normals(Vl, Fl)
-        Y = S @ np.hstack([(A * np.einsum("ij,ij->i", Na, C))[:, None] * Na, A[:, None] * NN, A[:, None],
-                           A[:, None] * n])
+        np.multiply((A * np.einsum("ij,ij->i", Na, C))[:, None], Na, out=X[:, 0:3])
+        np.multiply(A[:, None], NN, out=X[:, 3:9])
+        X[:, 9] = A
+        np.multiply(A[:, None], n, out=X[:, 10:13])
+        Y = S @ X
         M = np.empty((len(verts), 3, 3))
         M[:, iu[0], iu[1]] = Y[:, 3:9]
         M[:, iu[1], iu[0]] = Y[:, 3:9]
