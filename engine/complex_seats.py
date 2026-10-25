@@ -576,6 +576,46 @@ def _fail_points(rep, before=None, new_mm: float = 1.5) -> list:
     return pts
 
 
+
+def hot_spot_owners(flow, before=None, fields=None, new_mm: float = 1.5, seat_mm: float = 3.0,
+                    lobe_mm: float = 3.0) -> dict:
+    """Attribute the hot-spot feeders of a seated piece's flow report (CB21: 33 against 21.85, #67).
+    Each hot spot is the form's own when it lies within `new_mm` of a hot spot of the unseated form's flow
+    report `before` (as `_fail_points`), else the pavé field ({field: seat centres}) with the nearest seat
+    within `seat_mm`, else "off-field". Within each owner, hot spots closer than `lobe_mm` (single linkage) are
+    one lobe: a lobe of many hot spots is one mass the plate splits, a lobe of one is a lone mass.
+    Returns {"n", "owners": {owner: {"count", "lobes", "lobe_sizes", "thickness_mm", "seat_mm", "points"}}}."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    sprues = [s for s in (flow or {}).get("suggested_sprues") or [] if s.get("reason") == "hot spot"]
+    hot = np.asarray([s["point"] for s in sprues], float).reshape(-1, 3)
+    thick = np.asarray([s.get("thickness_mm", 0.0) for s in sprues], float)
+    old = _hot_spots(before)
+    owner = np.array(["off-field"] * len(hot), dtype=object)
+    d_seat = np.full(len(hot), np.inf)
+    for f, cs in (fields or {}).items():
+        cs = np.asarray(cs, float).reshape(-1, 3)
+        if len(cs) and len(hot):
+            d = cKDTree(cs).query(hot)[0]
+            near = (d <= seat_mm) & (d < d_seat)
+            owner[near], d_seat[near] = f"field {f}", d[near]
+            d_seat = np.minimum(d_seat, d)
+    if len(old) and len(hot):
+        owner[cKDTree(old).query(hot)[0] <= new_mm] = "form"
+    out = {}
+    for o in sorted(set(owner), key=str):
+        idx = np.flatnonzero(owner == o)
+        P = hot[idx]
+        pairs = cKDTree(P).query_pairs(lobe_mm, output_type="ndarray") if len(P) > 1 else np.zeros((0, 2), int)
+        n_l, lab = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])),
+                                                   shape=(len(P), len(P))), directed=False)
+        out[o] = {"count": int(len(idx)), "lobes": int(n_l),
+                  "lobe_sizes": sorted((int(c) for c in np.bincount(lab)), reverse=True),
+                  "thickness_mm": [round(float(t), 2) for t in thick[idx]],
+                  "seat_mm": [None if not np.isfinite(d) else round(float(d), 2) for d in d_seat[idx]],
+                  "points": np.round(P, 2).tolist()}
+    return {"n": int(len(hot)), "owners": out}
+
 SCOOP = {
     "near": 6.0,       # the cavity starts within this of a hot spot the seats added (CB21: 4 → 30, 6 → 27 feeders)
     "wall_over": 0.4,  # wall under every visible face of the seated metal (the seat pits too) = skin + this
