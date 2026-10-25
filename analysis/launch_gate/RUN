@@ -1,10 +1,24 @@
 recorded
 only: fivestone
 # run 17 (#241, partial): fivestone with the bar ring rebuilt on the main path, the band's waist outside the bar ends (engine/bar_ring.py WAIST; fivestone+bar_ring judged MATCH).
+# run 16 local: H6 DELIVERED at attempt 0 (MATCH 3.70, ID 17.315, 5.46 g, 1 watertight body, castability WARN,
+# 6 catalogue renders). Both designs verified locally (gate runners congested); the only: line is removed.
+# run 16 local re-check on aa844da (main 9852dea merged), final preset, 0 credits: mermaid DELIVERED at attempt 1 via
+# retry.plan_regions (design_match vetoed by the pavé-seat signal -> rebuild_region ['surface_pave']), no failing check:
+# MATCH 3.70, ID 17.320, 13.65 g, watertight 880.9 mm3 1 body, castability WARN, 7 catalogue renders.
+# run 16 (#142, partial): mermaid + H6 on the fixed head. Local guarded jobs in a cloud session, 485a48c, 0 credits:
+# H6 delivered at attempt 1; mermaid failed only design_match on every attempt (measured pavé seats 28 vs 150 read, a
+# DIFFERENT signal) and its region_surface_pave rung crashed (KeyError 'cover', fixed here, from #268). With the fix,
+# surface_pave lays 60 stones, 70 pits measured (PARTIAL), and mermaid is DELIVERED (MATCH 3.70, ID 17.322, 14.55 g,
+# castability WARN). rebuild_region now names surface_pave when the pavé-seat signal vetoes design_match.
+# run 16, local on d55412c (only the cover fix, not plan_regions): mermaid delivered at attempt 2 via the
+# escalation's region_surface_pave rung (attempt 1 failed design_match only).
 # run 16b (#275, partial): run 16 sat queued on the suspended Ubicloud runners; re-run on Namespace (main #272 merged in).
 # run 16 (#275, partial): CB05 with the photo guard (the photo shows its bore; the tiger stands 1.13 x ID there, so it is
 # not shrunk) on the current lighten (locally 29.8 g recommended, accepted 3.2-31.4); CB04 re-checked under the guard.
 # run 15 (#135, partial; #270 is run 14): CB04 with the figure envelope (job.FIGURE_RISE_MAX): the lions stood 1.46 x ID on Tripo's invented bore (48 g).
+# run 14 (#142, partial): mermaid with its first recorded judgment (Tripo form, MATCH 3.70) and H6 after #225's seat rule.
+# run 14 first try = 39625553238: both design jobs lost their Ubicloud runners (account suspended, ledger #56); re-run on Namespace.
 # run (#141/#143, partial): local gate jobs on 3aee44f (main 47ebb90 in): CB07 delivered attempt 1 with the rigato rails;
 # CB13 fails only design_match (recorded Tripo-form judgment, predates #233); the only: line is removed.
 # run 14 (#141/#143, partial): the texture step in the job (job.step_texture, seats guarded; a pinch the input had no longer vetoes it), on Namespace.

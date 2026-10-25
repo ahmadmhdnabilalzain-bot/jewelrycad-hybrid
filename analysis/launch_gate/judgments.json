@@ -771,6 +771,31 @@
     "stones slightly small for the bar"
    ],
    "judge": "claude-session (builder-b, real gate-mesh job renders, final preset, waisted band 2fc2d7f, #241, 2026-10-21)"
+  },
+  "mermaid": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [
+    "mermaid figure embracing the centre stone",
+    "shell-crowned hair",
+    "scaled tail wrapping the shank",
+    "coral-branch claws on the centre"
+   ],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same piece: the mermaid wraps the shank and holds a large round centre in coral-like claws, her shell-crowned head beside it and her scaled tail down the shank; the centre is a faceted metal stone body and the pavé on the arms, rims and scales reads as beads and cups, not resolved seats.",
+   "failure_modes": [
+    "centre stone as a metal body (cut by step_seats, #81)",
+    "pavé seats not resolved (beads/cups)"
+   ],
+   "judge": "claude-session (builder-a, complex-multiview mermaid-single, #142)"
   }
  }
 }

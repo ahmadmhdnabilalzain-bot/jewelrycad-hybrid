@@ -148,6 +148,15 @@ def test_ladder_targets(tmp):
     assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rebuild_region'] and rep['status'] == 'delivered'
     assert rep['tripo']['calls'] == 1, 'region rebuilds reuse the Tripo mesh'
 
+    # design_match vetoed by the measured pavé seats (#78) → the base ladder's region rebuild lays the pavé field (mermaid, #142)
+    veto = {'design_match': {'verdict': 'partial', 'pave_seats': {'verdict': 'different'}}}
+    rule = lambda r: (['design_match'] if 'surface_pave' not in r['kw']['regions'] else [], veto)  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j4b', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert rep['attempts'][-1]['strategy'] == 'rebuild_region' and rep['status'] == 'delivered', rep['attempts']
+    # a vision PARTIAL with the seats in range names no region: the base ladder goes on
+    plain = {'design_match': {'verdict': 'partial', 'pave_seats': {'verdict': 'partial'}}}
+    assert not R._pave_seats_veto(V.Verdict([V.Check('design_match', 'fail', 'x', plain['design_match'])]))
+
     rule = lambda r: ((['weight'], {'weight': {'side': 'under'}}) if not r['kw']['lighten_walls']  # noqa: E731
                       else ([], {}))
     rep = R.guarded_job(photo, 7, weight_version='lightest', job_dir=tmp / 'j5', runner=run_job_next, cache=cache,
