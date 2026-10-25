@@ -1,5 +1,36 @@
 {
  "H1": {
+  "4c400ba01bcba1dd": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "high",
+    "head_outline": "round",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: a wide low bezel halo sitting down into a wide band carrying several rows of pave over its top and sides; CAD: the halo stands high on posts over a band with one row of pave",
+   "photo": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "full",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "e02bf28959a4126a": {
    "cad": {
     "band_layout": "single",
@@ -33,6 +64,37 @@
   }
  },
  "H2": {
+  "01e24815eca18fb5": {
+   "cad": {
+    "band_layout": "split",
+    "centre_stones": 8,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "oval",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: two wavy arms pass each other and frame an eye-shaped opening with the cluster inside; CAD: two nearly straight arms join at the sides, the cluster sits on top",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 8,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "marquise",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "2be0ffa42d64d294": {
    "cad": {
     "band_layout": "split",
@@ -160,6 +222,37 @@
     "petals": 0,
     "stones_per_petal": 0
    }
+  },
+  "c55a3b6e91057fea": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "high",
+    "head_outline": "square",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: the band's ends meet the head offset (a bypass twist), the princess sits lower; CAD: a straight band, tall basket",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
   }
  },
  "W1": {
@@ -226,10 +319,72 @@
     "petals": 0,
     "stones_per_petal": 0
    }
+  },
+  "b03573c40bcbb545": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 10,
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "cross",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: rope shoulders split in two wires each side under a tightly packed marquise cluster of ovals; CAD: one band, the stones spread in a cross",
+   "photo": {
+    "band_layout": "split",
+    "centre_stones": 10,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
   }
  },
  "W3": {
   "9cfb98683fbcebcf": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "rectangle",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: the halo sits low on a thin pave band; CAD: the same parts, the halo stands higher",
+   "photo": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
+  "dd2e5a0f19b43f8e": {
    "cad": {
     "band_layout": "single",
     "centre_stones": 1,
