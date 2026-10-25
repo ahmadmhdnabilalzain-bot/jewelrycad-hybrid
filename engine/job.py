@@ -685,7 +685,7 @@ def head_half_angle(mesh, rec, R):
     return float(np.clip(np.degrees(np.arctan2(w / 2 + 1.0, R)), 20.0, 60.0)), w
 
 
-def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
+def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0, wall_floor=False):
     """Bring the AI shank's section towards the recommended one, keeping its design: outside the head sector every
     vertex's height above the bore is scaled by kt(phi) and (width=True) its offset from the band's centre line along
     the finger axis by kw(phi). kt = recommended T(phi) / AI T(phi) (the recommended section lofted bottom → top like
@@ -730,7 +730,7 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
     yc = uniform_filter1d(np.where(ok, yc, np.nanmedian(yc[ok])), 2 * n + 1, mode='wrap')
     S = module('shank')
     raised = 0
-    if S is not None and hasattr(S, 'fit_kt_floor'):  # no metal of the band thinned below the shank floor (#138)
+    if wall_floor and S is not None and hasattr(S, 'fit_kt_floor'):  # no wall thinned below the floor (#138)
         from scipy.ndimage import maximum_filter1d
         floor = S.fit_kt_floor(t_ai, S.layer_runs(mesh, R, centers, yc, w_ai), skin=FIT_SKIN)
         kt_layer = uniform_filter1d(maximum_filter1d(floor, 2 * n + 1, mode='wrap'), 2 * n + 1, mode='wrap')
@@ -797,7 +797,13 @@ def step_shank(mesh, target_id, rec=None, mode='fit', spec=None):
             # from the mesh's own bore, not the order: an open/split ring arrives at shank.nominal_scale_id, below
             # the order above US 6.5, and measured from target/2 its band was never fitted and its shoulders were
             # compressed as band, so resize_shank lost the rigid head (#271). A closed ring is already at the order.
-            mesh, fit = fit_section(mesh, rec, float(S.measure_id(mesh)), width=construction)
+            bore = float(S.measure_id(mesh))
+            fitted, fit = fit_section(mesh, rec, bore, width=construction)
+            flag = S.thin_wall_flag(fitted) if hasattr(S, 'thin_wall_flag') else None
+            if flag:  # castability would warn of a thin solid shank: fit again, no wall below the floor (#138)
+                fitted, fit = fit_section(mesh, rec, bore, width=construction, wall_floor=True)
+                fit['wall_floor'] = flag
+            mesh = fitted
             rep.update(fit, parts=parts)
         out = mesh
         before = float(S.measure_id(mesh))

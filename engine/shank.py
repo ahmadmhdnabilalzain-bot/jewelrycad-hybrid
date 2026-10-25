@@ -1690,7 +1690,7 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
 FIT_FLOOR = MIN_T          # the band's wall (castability shank warn 1.0)
 FIT_ORNAMENT_FLOOR = 0.3   # relief standing off the bore, shells and ledges (castability plate / wire warn 0.25)
 BORE_REACH = 0.3           # a run starting this close to the bore is the band's wall, held to FIT_FLOOR
-MIN_RUN = 0.15             # castability's print_min_feature fail: a thinner run is a ray grazing an edge, not metal
+MIN_RUN = 0.05             # a thinner run is a ray grazing an edge, not metal
 FIT_SKIN = 0.8            # job.FIT_SKIN: the outer layer (beads, pavé, texture) the fit moves rigidly
 
 
@@ -1710,7 +1710,7 @@ def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15, min
     bore centre at the origin; R the bore radius): a list per bin of (a, b) heights above the bore (mm) where a ray
     from the axis is inside metal. Sections across the finger axis every step_y mm inside the band (its middle
     1 - 2 x edge of the width, so the rounded edges don't read as thin), one ray per bin through each; runs under
-    min_run are a ray grazing an edge, not metal (N2: one 0.06 mm graze held 20 deg of band unfitted, 2.2 g of gold). A Tripo relief band has valleys and layers (scrollband: scrolls over a thin
+    min_run are a ray grazing an edge, not metal. (0.15 was tried: it lets H2's 0.82 mm solid shank through.) A Tripo relief band has valleys and layers (scrollband: scrolls over a thin
     ground), so its peak height says nothing about how thin its metal already is."""
     import manifold3d as m3
     import shapely
@@ -1783,6 +1783,21 @@ def fit_kt_floor(t_ai, runs, floor=FIT_FLOOR, skin=FIT_SKIN, ornament_floor=FIT_
         hi = np.where(m, mid, hi)
         lo = np.where(m, lo, mid)
     return np.where(np.isfinite(t_ai) & (t_ai > 0), hi, 1.0)
+
+
+def thin_wall_flag(mesh):
+    """castability's own `solid shank` reading of a fitted ring: its reason (str) when the solid shank is under the
+    warn floor (scrollband 0.874 mm < 1.0, H2 0.807), else None. job.step_shank fits again with the wall floor only
+    then, so a ring whose fit leaves no thin solid shank keeps its gold (the floor cost H6 +1.1 g, N2 +2.0 g for no
+    warning, analysis/SHANK_GATE_RESULTS.md §6). A cheaper radial proxy could not tell H6 and rg230 (clean) from
+    scrollband and H2 (flagged): all read 0.91-0.93 mm."""
+    import castability as C
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind='ring')
+    sh = ((rep.get('checks') or {}).get('thickness') or {}).get('shank') or {}
+    t, warn = sh.get('thickness_mm'), C.THRESHOLDS['shank']['warn']
+    if t is not None and t < warn:
+        return f'solid shank {t} mm < {warn}'
+    return None
 
 
 # ---------------------------------------------------------------------------------------------

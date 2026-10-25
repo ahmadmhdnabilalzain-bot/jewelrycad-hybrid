@@ -377,3 +377,9 @@ for name, m_, low in (('plain', plain, 2.9), ('grooved', grooved, 1.3), ('ledged
 # the fit alone (kt = 1.58 / 2.9) took the groove's 1.3 mm to 1.3 x (1.58 - 0.79) / (2.9 - 0.79) = 0.49 mm
 assert float(S.layered_heights(1.3, 2.9, 1.58)) < 0.5
 print('section fit floor ok')
+# job.step_shank applies the floor only when castability flags the fitted ring (#138: no gold where nothing is thin)
+thin_band, sound_band = (_tri(_ring(R7, R7 + t, 5.0)) for t in (0.8, 1.6))  # make_shank refuses 0.8 itself
+flag = S.thin_wall_flag(thin_band)
+print('thin wall flag: 0.8 mm band ->', flag, '| 1.6 mm band ->', S.thin_wall_flag(sound_band))
+assert flag and 'solid shank' in flag, flag
+assert S.thin_wall_flag(sound_band) is None
