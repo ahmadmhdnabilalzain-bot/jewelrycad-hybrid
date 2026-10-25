@@ -1266,8 +1266,8 @@ RENDER_VIEWS = {'front': (0, 0, 0), 'three_quarter': (35, 25, 0), 'side': (90, 0
                 'back': (180, 15, 0), 'low': (20, -20, 0)}
 
 
-def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None):
-    out_dir = job_dir / 'renders'
+def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None, sub='renders'):
+    out_dir = job_dir / sub
     out_dir.mkdir(parents=True, exist_ok=True)
     R = module('render')
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
@@ -1277,7 +1277,7 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
         gate = rep.get('gate') or {}
         return files, {'renderer': 'blender', 'metal': rep['metal'], 'preset': rep['preset'],
                        'render_s': rep['render_s'], 'gate': gate,
-                       'files': [f'renders/{Path(f).name}' for f in files],
+                       'files': [f'{sub}/{Path(f).name}' for f in files],
                        'verdict': 'pass' if gate.get('verdict') == 'catalogue' else 'fail'}
     J = _need('judge', 'main')
     from PIL import Image
@@ -1288,7 +1288,7 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
         Image.fromarray(im).save(p)
         files.append(p)
     raise Stub(files, {'stub': 'STUB: Blender renders (Phase 3b) not merged; judge.render_mesh point-splat views',
-                       'renderer': 'judge.render_mesh', 'files': [f'renders/{p.name}' for p in files],
+                       'renderer': 'judge.render_mesh', 'files': [f'{sub}/{p.name}' for p in files],
                        'verdict': 'warn'})
 
 
@@ -1482,10 +1482,95 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 
 # ---------------------------------------------------------------- the job
 
+# ---------------------------------------------------------------- full CAD (analysis/FULL_CAD.md, #288)
+# The piece designed and built as CAD (engine/cad): the Tripo mesh is the designer's sketch, measured (cad.fit) and
+# never delivered; the reading and the sketch become a complete design intent (cad.intent); every element is built by
+# its library builder and unioned (cad.plan). A PlanGap (an element no builder covers) or any failure escalates to the
+# mesh path (ring_geometry), recorded in the report, never a silent half-CAD ring.
+
+def step_cad_reference(mesh, spec, target_id, floor, photo=None):
+    """The sketch in the job's frame at the ordered ID (the repair and canonicalise steps every job uses), measured."""
+    F = _need('cad.fit', '#293')
+    from cad.types import Ref
+    m, rep_r = step_repair(mesh, floor)
+    m, rep_c = step_canonicalise(m, target_id, spec)
+    f = F.fit(Ref(spec, m, str(photo) if photo else None, target_id))
+    return f, {'id_mm': round(float(f.id_mm), 3), 'arms': len(f.arms), 'stones': len(f.stones),
+               'head_mm': [round(float(f.head.width_x_mm), 2), round(float(f.head.width_y_mm), 2)],
+               'notes': f.notes, 'canonicalise': {k: v for k, v in rep_c.items() if not isinstance(v, (list, dict))}}
+
+
+def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None):
+    """The design intent (cad.intent.design_intent), or a recorded one (development, like spec_key). Saved as
+    cad/intent.json in the job."""
+    I = _need('cad.intent', '#295')
+    if replay is not None:
+        d = json.loads(Path(replay).read_text()) if isinstance(replay, (str, Path)) else dict(replay)
+        source = f'recorded: {Path(replay).name}' if isinstance(replay, (str, Path)) else 'recorded'
+    else:
+        if spec is None:
+            raise Skip('skipped: no DesignSpec to design from')
+        it = I.design_intent(spec, fit, id_mm=target_id, karat=int(str(karat).rstrip('k')))
+        d, source = json.loads(it.to_json()), 'designed'
+    if target_id and abs(float(d['id_mm']) - target_id) > 0.05:
+        raise ValueError(f"the intent's finger hole {d['id_mm']} mm is not the order's {target_id:.2f} mm")
+    (job_dir / 'cad').mkdir(exist_ok=True)
+    (job_dir / 'cad' / 'intent.json').write_text(json.dumps(d, indent=1, default=_jsonable))
+    return d, {'source': source, 'elements': [f"{e.get('name')}: {e.get('template')}" for e in d['elements']],
+               'stones': len(d['stones']), 'decisions': len(d.get('report') or []), 'file': 'cad/intent.json'}
+
+
+def cad_stone_rows(gems, stones):
+    """The spec sheet's rows of a CAD-built ring: its stones grouped by shape, size and setting."""
+    cast = bool(((stones or {}).get('option') or {}).get('cast_in_place', False))
+    groups = {}
+    for g in gems:
+        groups.setdefault((g.shape, tuple(round(float(v), 3) for v in g.size_mm), g.setting), []).append(g)
+    biggest = max((max(k[1]) for k in groups), default=0)
+    rows = []
+    for (shape, size, setting), gs in sorted(groups.items(), key=lambda kv: -max(kv[0][1])):
+        role = 'centre' if len(gs) == 1 and max(size) == biggest else 'pave' if setting == 'pave' else 'side'
+        rows.append({'role': role, 'shape': shape, 'count': len(gs), 'size_mm': [size[0], size[-1]],
+                     'setting': setting, 'cast_in_place': cast, 'seat': 'built with the ring (full CAD)'})
+    return rows
+
+
+def step_cad_build(d, karat, stones):
+    """Every element built and unioned (cad.plan.build → to_mesh): (mesh, gems, stone rows)."""
+    P = _need('cad.plan', '#288')
+    asm, rep = P.build(d, karat=int(str(karat).rstrip('k')))
+    mesh = P.to_mesh(asm)
+    gems = [s.to_export() for s in asm.stones()]
+    bodies = len(mesh.split(only_watertight=False))
+    solid = bool(mesh.is_watertight)
+    return (mesh, gems, cad_stone_rows(gems, stones)), {
+        **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
+        'volume_mm3': round(float(mesh.volume), 2) if solid else None,
+        'verdict': 'pass' if solid and bodies == 1 else 'warn'}
+
+
+def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None):
+    """The full-CAD steps for a ring: (mesh, gems, stone_rows, inlay_solids, seat_settings), or None to escalate to
+    the mesh path (the failed step's record says why)."""
+    fit = None
+    if intent is None and mesh is not None:
+        fit = steps.run('cad_reference', step_cad_reference, mesh, spec, target_id, floor, photo,
+                        required=False, module_name='cad.fit')
+    d = steps.run('cad_intent', step_cad_intent, spec, fit, target_id, karat, job_dir, intent,
+                  required=False, module_name='cad.intent')
+    if d is None:
+        return None
+    built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
+    if built is None:
+        return None
+    m, gems, rows = built
+    return keep('cad', m), gems, rows, [], []
+
+
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, cad=False, intent=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1494,7 +1579,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
     (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
     parts = repair the Tripo mesh part by part. detail_reading: the photo's fine-detail reading (lettering, intaglio;
-    engine/fine_detail.py), recorded in development like spec_key."""
+    engine/fine_detail.py), recorded in development like spec_key.
+    cad: build a ring as CAD (engine/cad, #288): the Tripo mesh is only the sketch it is designed from; intent: a
+    recorded design intent JSON to build (development; no Tripo generation unless glb is given). A PlanGap or any
+    failure of the CAD steps escalates to the mesh path (report['cad_escalation']). Rendered with and without
+    stones (renders/, renders_metal/)."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1558,19 +1647,36 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         colour = gold_colour or (spec.metal.colour if spec is not None and spec.metal.colour in GOLD_COLOURS
                                  else 'yellow')
         report['order']['gold_colour'] = colour
-        mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
-                         module_name='tripo_generate')
+        cad = cad and not non_ring
+        mesh = None
+        if not (cad and intent is not None and not glbs):  # a recorded intent needs no sketch: 0 credits
+            mesh = steps.run('image_to_3d', step_image_to_3d, glbs, pre, mask, job_dir, generate, tripo_budget,
+                             module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []
         if non_ring:
             mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
                                                                               stone_type, cut_seats, karat, floor,
                                                                               ring_size, (pre, mask))
         else:
-            mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
-                steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
-                regions, parts, pre, mask, photo, ring_size)
-        mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
-                                         required=False, module_name='texture') or mesh)
+            built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir,
+                                 intent) if cad else None
+            if cad and built is None:
+                failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
+                report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
+                                            'to': 'mesh path (ring_geometry)'}
+                if mesh is None:
+                    raise RuntimeError(f"full CAD failed and there is no sketch to fall back on: {report['cad_escalation']}")
+            cad = built is not None
+            report['construction'] = 'full_cad' if cad else 'mesh'
+            if cad:
+                mesh, gems, stone_rows, inlay_solids, seat_settings = built
+            else:
+                mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
+                    steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
+                    regions, parts, pre, mask, photo, ring_size)
+        if not cad:  # a CAD ring's surfaces are its intent's (crisp edges, flowing skins), not a displacement
+            mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
+                                             required=False, module_name='texture') or mesh)
         if detail_reading and not non_ring:  # last of the surface detail: the texture's displacement never moves the
             # crisp letters (textured after them, CB13 welded into 224 bare edges on the STL write, #135)
             mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
@@ -1591,6 +1697,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          module_name='castability')
         renders = steps.run('render', step_render, mesh, gems, job_dir, colour, karat, render_kwargs,
                             required=False, module_name='render')
+        if cad and gems:  # both options for the customer: with the stones and the metal alone
+            steps.run('render_metal', step_render, mesh, [], job_dir, colour, karat, render_kwargs, 'renders_metal',
+                      required=False, module_name='render')
         weights = grams[karat] if grams else None
         metal, metal_note = metal_key(karat, colour)
         meta = {'design': design, 'metal': metal, 'inner_diameter_mm': target_id,
@@ -1658,13 +1767,15 @@ def main(argv=None):
     ap.add_argument('--budget', type=float, default=TRIPO_CREDITS, help='max Tripo credits for this job')
     ap.add_argument('--no-seats', action='store_true')
     ap.add_argument('--shank-mode', default='fit', choices=('fit', 'rebuild', 'resize'))
+    ap.add_argument('--cad', action='store_true', help='build the ring as CAD (engine/cad, #288); Tripo = sketch')
+    ap.add_argument('--intent', help='a recorded design intent JSON to build (with --cad; no Tripo generation)')
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
     size = {'us': a.us} if a.us is not None else {'eu': a.eu} if a.eu is not None else {'id_mm': a.id_mm}
     try:
         run_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, spec_key=a.spec_key, design=a.design,
                 tripo_budget=a.budget, cut_seats=not a.no_seats, shank_mode=a.shank_mode,
-                extra_photos=a.extra_photos)
+                extra_photos=a.extra_photos, cad=a.cad or bool(a.intent), intent=a.intent)
     finally:
         rp = Path(a.out) / 'job_report.json'
         if rp.exists():
