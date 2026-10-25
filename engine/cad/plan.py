@@ -378,6 +378,42 @@ def build_flower(d: dict, e: dict) -> Part:
     return part
 
 
+def build_motif(d: dict, e: dict) -> tuple[Part, np.ndarray]:
+    """An openwork motif head (a butterfly of wire loops, H3): the sketch's top silhouette as a closed round wire at
+    the motif's height, smoothed (a designer's curve, not Tripo's jagged outline), thick enough for the stones it
+    carries (stone + 0.5, else the outline gauge 0.65); its feet are where it crosses the band."""
+    from scipy.ndimage import gaussian_filter1d
+
+    from cad import ornaments as O
+    p = e["params"]
+    o = p.get("outline_top")
+    if not o or len(o) < 8:
+        raise PlanGap(f"{e['name']}: an openwork motif needs its outline (the sketch's top silhouette)")
+    xy = np.asarray(o, float)
+    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[xy, xy[:1]], axis=0), axis=1))]
+    n = max(64, int(seg[-1] / 0.25))
+    u = np.linspace(0, seg[-1], n, endpoint=False)
+    xy = np.c_[np.interp(u, seg, np.r_[xy[:, 0], xy[:1, 0]]), np.interp(u, seg, np.r_[xy[:, 1], xy[:1, 1]])]
+    xy = np.c_[gaussian_filter1d(xy[:, 0], 3, mode="wrap"), gaussian_filter1d(xy[:, 1], 3, mode="wrap")]
+    st = _stones_of(d, e["name"])
+    gauge = float(np.mean(p.get("frame", {}).get("outline_wire", [0.6, 0.65])))
+    wd = max(gauge, max((min(s["size_mm"]) for s in st), default=0.0) + 0.5)
+    r0 = d["id_mm"] / 2
+    z = r0 + float(p.get("top_above_finger", 3.0)) - wd / 2
+    P = np.c_[xy, np.full(len(xy), z)]
+    part = O.wire(P, wd, closed=True, name=e["name"])
+    part = Part(e["name"], "ornament", part.shape, meta={"wire_d": round(wd, 3), "outline_mm": round(float(seg[-1]), 1)})
+    # its feet: the outline's points nearest the band's centre line (y = 0), two on each side of the head
+    order = np.argsort(np.abs(P[:, 1]))
+    feet = []
+    for i in order:
+        if all(np.linalg.norm(P[i] - f) > 2.0 for f in feet):
+            feet.append(P[i])
+        if len(feet) == 4:
+            break
+    return part, np.asarray(feet)
+
+
 # =================================================================================================================
 # Loose stones: real seats and shared beads
 # =================================================================================================================
@@ -494,7 +530,14 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             asm.add(*sc.build(params))
             report.append({"element": e["name"], "built": tp})
         elif tp == "head.none_openwork":
-            raise PlanGap("openwork motif heads (head.none_openwork) have no builder yet")
+            if any(x["template"] == "ornament.flower" for x in d["elements"]):
+                report.append({"element": e["name"], "built": "the flowers are the motif"})
+                continue
+            part, feet = build_motif(d, e)
+            asm.add(part)
+            asm.add(build_posts(d, feet, e["name"], 1.0))
+            report.append({"element": e["name"], "built": f"{tp}: outline wire Ø {part.meta['wire_d']} on "
+                                                          f"{len(feet)} posts"})
         elif tp in ("head.prong_4", "head.prong_6", "head.bezel") or tp.startswith("shank"):
             continue
         elif tp in ("head.halo.gallery", "head.cluster.gallery"):
@@ -536,12 +579,78 @@ def _empty():
 SPECK_MM3 = 0.05   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
 
+def robust_manifold(shape, chord: float = 0.005, angle_deg: float = 5.0):
+    """A CadQuery shape → manifold3d, robustly: as is; else after OCC's shape fix and clean (W2's shared-claw union
+    left a non-manifold seam); else each solid of the compound on its own, unioned in manifold3d; else at a slightly
+    coarser tessellation."""
+    import cadquery as cq
+    import manifold3d as m3d
+    import seats
+    if isinstance(shape, m3d.Manifold):
+        return shape
+    vals = shape.vals() if isinstance(shape, cq.Workplane) else [shape]
+    try:
+        return seats.cq_to_manifold(shape, chord, math.radians(angle_deg))
+    except ValueError:
+        pass
+    for v in vals:
+        try:
+            v.fix()
+        except Exception:  # noqa: BLE001 - OCC's fixer is best effort
+            pass
+    try:
+        return seats.cq_to_manifold(cq.Workplane("XY").add([v.clean() for v in vals]), chord, math.radians(angle_deg))
+    except Exception:  # noqa: BLE001
+        pass
+    solids = [so for v in vals for so in (v.Solids() if hasattr(v, "Solids") else [v])]
+    for k in (1.0, 1.6, 2.5):
+        ms = []
+        try:
+            for so in solids:
+                ms.append(seats.cq_to_manifold(so, chord * k, math.radians(angle_deg * k)))
+            return m3d.Manifold.batch_boolean(ms, m3d.OpType.Add) if len(ms) > 1 else ms[0]
+        except ValueError:
+            continue
+    raise PlanGap("a part does not tessellate to a closed solid")
+
+
+def _assembly_manifolds(asm: Assembly, chord: float, angle_deg: float):
+    """Every part's shape, cutters and retainers as manifold3d solids (robustly), keeping each part's role."""
+    conv = []
+    for p in asm.parts:
+        m = robust_manifold(p.shape, chord, angle_deg)
+        c = [robust_manifold(x, chord, angle_deg) for x in p.cutters]
+        r = [robust_manifold(x, chord, angle_deg) for x in p.retainers]
+        conv.append((p.name, m, c, r))
+    return conv
+
+
+def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
+    """Assembly.union's order (shapes added, cutters removed, retainers added) with the robust conversion."""
+    import manifold3d as m3d
+
+    def batch(xs):
+        xs = [x for x in xs if not x.is_empty()]
+        if not xs:
+            return m3d.Manifold()
+        return m3d.Manifold.batch_boolean(xs, m3d.OpType.Add) if len(xs) > 1 else xs[0]
+    conv = _assembly_manifolds(asm, chord, angle_deg)
+    metal = batch([m for _, m, _, _ in conv])
+    cut = batch([x for _, _, c, _ in conv for x in c])
+    if not cut.is_empty():
+        metal = metal - cut
+    keep = batch([x for _, _, _, r in conv for x in r])
+    if not keep.is_empty():
+        metal = metal + keep
+    return metal
+
+
 def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     """The delivered metal: the assembly's union at production tessellation (#57), slivers dropped, one solid per
     designed body."""
     import manifold3d as m3d
     import seats
-    man = asm.union(chord, angle_deg)
+    man = union(asm, chord, angle_deg)
     if man.status().name != "NoError" or man.is_empty():
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
     parts = [q for q in man.decompose() if q.volume() >= SPECK_MM3]

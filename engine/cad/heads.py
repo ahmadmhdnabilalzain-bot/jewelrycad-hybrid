@@ -565,9 +565,14 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
     plate = HEAD_RULES["plate"]
     base = (cq.Workplane("XY").polyline(poly).close().extrude(plate).translate((0, 0, -plate))
             .edges(">Z").fillet(min(0.15, plate * 0.3)))
-    for q, k in claw_pts:  # a claw leans over the girdle(s) it holds; the seats notch it to the stones
+    # a claw leans over the girdle(s) it holds; the seats notch it to the stones. The claws are unioned in
+    # manifold3d: OCC's union of a dozen overlapping beads with the plate left open seams in the B-rep (W2's intent
+    # layout tessellated with 4 400 open edges at every tolerance)
+    pieces = [seats.cq_to_manifold(base)]
+    for q, k in claw_pts:
         d = pd * (1.15 if k == 2 else 1.0)
-        base = base.union(_bead(q, d, zt + 0.35 + d / 2, -plate / 2))
+        pieces.append(seats.cq_to_manifold(_bead(q, d, zt + 0.35 + d / 2, -plate / 2)))
+    base = m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add)
     return Part(name, "head", base, stones, cutters=cutters,
                 meta={"kind": "cluster", "stones": len(stones), "claws": len(claw_pts),
                       "shared_claws": sum(1 for _, k in claw_pts if k == 2), "prong_d": round(pd, 3)})
@@ -769,6 +774,9 @@ def place(part: Part, frame: np.ndarray) -> Part:
     loc = cq.Location(trsf)
 
     def mv(s):
+        import manifold3d as m3d
+        if isinstance(s, m3d.Manifold):  # a part unioned in manifold3d (cluster_head): the same 3 × 4 transform
+            return s.transform(M[:3].tolist())
         return s.moved(loc) if hasattr(s, "moved") else s
 
     def mv_wp(w):
