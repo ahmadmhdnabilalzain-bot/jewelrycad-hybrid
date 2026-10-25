@@ -93,7 +93,8 @@ assert abs(out.volume / mesh.volume - 1) < 0.01 and out.is_watertight
 
 # CAD and the stone zone stay put: every output vertex there lies on the input surface
 cad_pts = out.vertices[np.linalg.norm(out.vertices - np.array(gem.position), axis=1) < 0.5 * 1.6 + job.SEAT_GUARD_MM - 0.1]
-blk = out.vertices[np.all(np.abs(out.vertices - [R_OUT * 0.7071 + 0.2, 0, R_OUT * 0.7071 + 0.2]) < 0.41, axis=1)]
+blk = out.vertices[np.all(np.abs(out.vertices - [R_OUT * 0.7071 + 0.2, 0, R_OUT * 0.7071 + 0.2]) < 0.41, axis=1)
+                   & (np.hypot(out.vertices[:, 0], out.vertices[:, 2]) > R_OUT + 0.1)]  # the block, not the band's skin
 for name, pts in (("seat", cad_pts), ("block", blk)):
     assert len(pts) > 20, name
     _, d, _ = trimesh.proximity.closest_point(mesh, pts)
