@@ -1545,6 +1545,7 @@ def step_cad_build(d, karat, stones):
     solid = bool(mesh.is_watertight)
     return (mesh, gems, cad_stone_rows(gems, stones)), {
         **rep, 'faces': len(mesh.faces), 'watertight': solid, 'bodies': bodies,
+        'debris_dropped_mm3': asm.meta.get('debris_mm3', []),
         'volume_mm3': round(float(mesh.volume), 2) if solid else None,
         'verdict': 'pass' if solid and bodies == 1 else 'warn'}
 

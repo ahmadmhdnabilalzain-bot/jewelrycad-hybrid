@@ -706,6 +706,7 @@ def _empty():
     return m3d.Manifold()
 
 
+DEBRIS_MM3 = 1.0  # loose pieces smaller than this are cut-off ends, not designed bodies (to_mesh)
 SPECK_MM3 = 0.1   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
 
 
@@ -783,6 +784,10 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     man = union(asm, chord, angle_deg)
     if man.status().name != "NoError" or man.is_empty():
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
-    parts = [q for q in man.decompose() if q.volume() >= SPECK_MM3]
-    man = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
+    parts = sorted(man.decompose(), key=lambda q: -q.volume())
+    # a loose piece under DEBRIS_MM3 holds nothing (a post's end a seat cut through): dropped, recorded; a larger one
+    # is a real second body and stays, for the job's one-body check to flag
+    keep = [parts[0]] + [q for q in parts[1:] if q.volume() >= DEBRIS_MM3]
+    asm.meta["debris_mm3"] = [round(q.volume(), 3) for q in parts[1:] if SPECK_MM3 <= q.volume() < DEBRIS_MM3]
+    man = m3d.Manifold.batch_boolean(keep, m3d.OpType.Add) if len(keep) > 1 else keep[0]
     return seats.manifold_to_trimesh(man)
