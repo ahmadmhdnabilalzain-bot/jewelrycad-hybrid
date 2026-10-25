@@ -14,9 +14,10 @@ for n in $(gh pr list -R "$R" --state open --json number,isDraft --jq '.[] | sel
   info=$(gh pr view "$n" -R "$R" --json mergeable,headRefName,statusCheckRollup)
   mergeable=$(jq -r .mergeable <<<"$info")
   head=$(jq -r .headRefName <<<"$info")
-  checks=$(jq -r '[.statusCheckRollup[]? | select(.name == "self-checks") | (.conclusion // .state)] | first // "NONE"' <<<"$info")
+  checks=$(jq -r '[.statusCheckRollup[]? | select(.name == "self-checks")] | sort_by(.startedAt // "") | [.[] | (.conclusion // .state)] | (map(select(. != "SKIPPED" and . != "CANCELLED")) | last) // last // "NONE"' <<<"$info")
+  # latest real run of each check wins: a SKIPPED run left over from the PR's draft days must not shadow it
   # the web app job (web/) must not be red either; NONE = no such check on this PR
-  web=$(jq -r '[.statusCheckRollup[]? | select(.name == "web") | (.conclusion // .state)] | first // "NONE"' <<<"$info")
+  web=$(jq -r '[.statusCheckRollup[]? | select(.name == "web")] | sort_by(.startedAt // "") | [.[] | (.conclusion // .state)] | (map(select(. != "SKIPPED" and . != "CANCELLED")) | last) // last // "NONE"' <<<"$info")
   echo "PR #$n [$head] mergeable=$mergeable self-checks=$checks web=$web"
 
   if [ "$mergeable" = "CONFLICTING" ]; then
