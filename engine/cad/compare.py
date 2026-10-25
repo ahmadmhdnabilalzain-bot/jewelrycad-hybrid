@@ -1,0 +1,186 @@
+"""Photo vs CAD: is the built ring the ring in the photo? (the founder's review of W1, 2026-10-25: "if you didn't
+figure it out it's a problem").
+
+The job renders the CAD ring and puts it beside the customer's photo on one sheet; a vision judge answers the same
+structural QUESTIONS for the photo and for the CAD (how many lines cross the front and how they run, the head, the
+motifs and their petals, where the pave is, the head's proportions). Every disagreement is a finding; the ones a
+designer would fix in the design intent become `corrections` (overrides for cad.intent.design_intent), the ring is
+rebuilt and judged again, at most ROUNDS times; what is still different then is escalated, never delivered silently.
+
+Judges (the founder: "use the session always for vision; when we launch then only we use api"):
+- SessionProvider (development): the Claude session running the job looks at the sheet and records its answers in
+  analysis/compare/answers.json; a job that finds no answer for its sheet stops the loop with a request
+  (compare/request.json + the sheet) and the session answers it.
+- AnthropicProvider (launch only): the same questions through the API, ANTHROPIC_API_KEY.
+
+    sheet(photo, renders, out); m = mismatches(answers); corrections(m) -> overrides
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ANSWERS = ROOT / "analysis" / "compare" / "answers.json"
+ROUNDS = 3
+
+LAYOUTS = ("single", "split", "parallel", "spiral", "bypass")
+# key: (type or allowed values, the question). Asked of the photo and of the CAD, the same words for both.
+QUESTIONS = {
+    "front_lines": ("int", "How many separate lines of metal (bands or wires) cross the front of the ring, counted "
+                           "along the finger?"),
+    "band_layout": (LAYOUTS, "How do those lines run round the finger: one band (single); several that join into one "
+                             "band at the sides (split); separate rows side by side all round (parallel); one wire "
+                             "coiling round the finger (spiral); two ends passing each other (bypass)?"),
+    "head": (("none", "prong", "bezel", "halo", "cluster", "motif"), "What sits on top as the main setting?"),
+    "centre_stones": ("int", "How many large stones does the head hold (0 if none)?"),
+    "motifs": ("int", "How many repeated motifs (flowers, leaves, hearts, stars) sit on the ring?"),
+    "motif_kind": ("str", "What is the motif (flower, butterfly, leaf, ...; 'none')?"),
+    "petals": ("int", "Petals per flower motif (0 if no flowers)?"),
+    "stones_per_petal": ("int", "Stones along one petal (0 if none)?"),
+    "pave": (("none", "rows", "full", "halo", "motif_only"), "Where is the small-stone pave?"),
+    "head_height": (("flush", "low", "medium", "high"), "How far does the head rise above the band?"),
+    "head_vs_band": (("narrower", "same", "wider", "much_wider"), "How wide is the head against the band?"),
+}
+# the answers that decide "the same ring"; motif_kind is free text, compared loosely
+STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
+              "head_height", "head_vs_band")
+
+
+class Pending(Exception):
+    """No answer yet for this sheet: the session (development) answers the request, then the job runs again."""
+
+    def __init__(self, request: dict):
+        super().__init__(f"compare: waiting for the session's answers to {request['sheet']}")
+        self.request = request
+
+
+def sheet(photo, renders, out, size: int = 640):
+    """The judge's sheet: the photo first, then the CAD renders, one row, labelled. Returns (path, sha256)."""
+    from PIL import Image, ImageDraw
+    tiles = [("photo", Image.open(photo).convert("RGB"))] + [(f"CAD {Path(r).stem}", Image.open(r).convert("RGB"))
+                                                             for r in renders]
+    W = Image.new("RGB", (size * len(tiles), size + 28), "white")
+    d = ImageDraw.Draw(W)
+    for i, (label, im) in enumerate(tiles):
+        im.thumbnail((size, size))
+        W.paste(im, (size * i + (size - im.width) // 2, 28 + (size - im.height) // 2))
+        d.text((size * i + 8, 8), label, fill="black")
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    W.save(out, quality=90)
+    return out, hashlib.sha256(out.read_bytes()).hexdigest()[:16]
+
+
+def request(design: str, rnd: int, sheet_path, digest: str) -> dict:
+    return {"design": design, "round": rnd, "sheet": str(sheet_path), "sheet_sha": digest,
+            "answer_into": str(ANSWERS), "questions": {k: {"values": v[0] if isinstance(v[0], tuple) else v[0],
+                                                           "ask": v[1]} for k, v in QUESTIONS.items()},
+            "format": {"photo": {k: "..." for k in QUESTIONS}, "cad": {k: "..." for k in QUESTIONS},
+                       "notes": "anything else the CAD lacks or adds"}}
+
+
+class SessionProvider:
+    """Development judge: the answers the Claude session recorded, by design and sheet digest (a new build is a new
+    sheet: never judged by an older build's answers)."""
+    name = "session"
+
+    def __init__(self, path=ANSWERS):
+        self.path = Path(path)
+
+    def answer(self, design: str, rnd: int, sheet_path, digest: str) -> dict:
+        data = json.loads(self.path.read_text()) if self.path.exists() else {}
+        rec = (data.get(design) or {}).get(digest)
+        if rec is None:
+            raise Pending(request(design, rnd, sheet_path, digest))
+        return rec
+
+    @staticmethod
+    def record(design: str, digest: str, answers: dict, path=ANSWERS):
+        path = Path(path)
+        data = json.loads(path.read_text()) if path.exists() else {}
+        data.setdefault(design, {})[digest] = answers
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=1, sort_keys=True))
+
+
+class AnthropicProvider:
+    """Launch judge: the same questions through the API (ANTHROPIC_API_KEY). Not used in development."""
+
+    def __init__(self, model: str = "claude-opus-5-5", client=None):
+        self.model, self.name, self._client = model, f"anthropic:{model}", client
+
+    def answer(self, design: str, rnd: int, sheet_path, digest: str) -> dict:
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        props = {k: ({"type": "integer"} if v[0] == "int" else {"type": "string"} if v[0] == "str"
+                     else {"type": "string", "enum": list(v[0])}) for k, v in QUESTIONS.items()}
+        side = {"type": "object", "properties": props, "required": list(QUESTIONS), "additionalProperties": False}
+        schema = {"type": "object", "properties": {"photo": side, "cad": side, "notes": {"type": "string"}},
+                  "required": ["photo", "cad", "notes"], "additionalProperties": False}
+        img = base64.standard_b64encode(Path(sheet_path).read_bytes()).decode()
+        text = ("The first image on this sheet is a customer's photo of a ring; the others are renders of our CAD "
+                "model of it. Answer every question for the photo and, separately, for the CAD:\n"
+                + "\n".join(f"- {k}: {v[1]}" for k, v in QUESTIONS.items()))
+        resp = self._client.messages.create(
+            model=self.model, max_tokens=4000,
+            output_config={"format": {"type": "json_schema", "schema": schema}},
+            messages=[{"role": "user", "content": [
+                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
+                {"type": "text", "text": text}]}])
+        return json.loads(next(b.text for b in resp.content if b.type == "text"))
+
+
+def provider(spec=None):
+    """'session' (development default) | 'anthropic' (launch) | an answers JSON path | a provider."""
+    if spec is None or spec == "session":
+        return SessionProvider()
+    if spec == "anthropic":
+        return AnthropicProvider()
+    if isinstance(spec, (str, Path)):
+        return SessionProvider(spec)
+    return spec
+
+
+def _norm(v):
+    return v.strip().lower() if isinstance(v, str) else v
+
+
+def mismatches(ans: dict) -> list[dict]:
+    """The structural answers where the CAD is not the photo."""
+    p, c = ans.get("photo") or {}, ans.get("cad") or {}
+    return [{"key": k, "photo": p.get(k), "cad": c.get(k)} for k in STRUCTURAL
+            if k in p and _norm(p.get(k)) != _norm(c.get(k))]
+
+
+def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
+    """Mismatches → design_intent overrides a designer would make, and the ones no override covers yet (escalated).
+    The photo's answers are the truth; the CAD's only say what to change."""
+    ov, open_ = {}, []
+    keys = {m["key"] for m in found}
+    lay = _norm(photo.get("band_layout"))
+    n = photo.get("front_lines")
+    if keys & {"band_layout", "front_lines"} and lay in LAYOUTS and isinstance(n, int):
+        if lay == "spiral" and n >= 2:
+            ov.update(layout="spiral", turns=n - 1)      # n lines across the front = n - 1 turns
+        elif lay == "parallel" and n >= 2:
+            ov.update(layout="rows", arms=n)
+        elif lay == "split" and n >= 2:
+            ov.update(layout="split", arms=n)
+        elif lay == "single":
+            ov.update(layout="single", arms=1)
+        else:
+            open_ += [m for m in found if m["key"] in ("band_layout", "front_lines")]
+    if "motifs" in keys and isinstance(photo.get("motifs"), int):
+        ov["motifs"] = photo["motifs"]
+    if "petals" in keys and isinstance(photo.get("petals"), int) and photo["petals"] > 0:
+        ov["petals"] = photo["petals"]
+    if "stones_per_petal" in keys and isinstance(photo.get("stones_per_petal"), int) and photo["stones_per_petal"] > 0:
+        ov["petal_line"] = photo["stones_per_petal"]
+    handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal"}
+    open_ += [m for m in found if m["key"] not in handled]
+    return ov, open_

@@ -1500,18 +1500,18 @@ def step_cad_reference(mesh, spec, target_id, floor, photo=None):
                'notes': f.notes, 'canonicalise': {k: v for k, v in rep_c.items() if not isinstance(v, (list, dict))}}
 
 
-def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None):
+def step_cad_intent(spec, fit, target_id, karat, job_dir, replay=None, overrides=None):
     """The design intent (cad.intent.design_intent), or a recorded one (development, like spec_key). Saved as
-    cad/intent.json in the job."""
+    cad/intent.json in the job. overrides: the photo-vs-CAD judge's corrections (always designed afresh)."""
     I = _need('cad.intent', '#295')
-    if replay is not None:
+    if replay is not None and not overrides:
         d = json.loads(Path(replay).read_text()) if isinstance(replay, (str, Path)) else dict(replay)
         source = f'recorded: {Path(replay).name}' if isinstance(replay, (str, Path)) else 'recorded'
     else:
         if spec is None:
             raise Skip('skipped: no DesignSpec to design from')
-        it = I.design_intent(spec, fit, id_mm=target_id, karat=int(str(karat).rstrip('k')))
-        d, source = json.loads(it.to_json()), 'designed'
+        it = I.design_intent(spec, fit, id_mm=target_id, karat=int(str(karat).rstrip('k')), overrides=overrides)
+        d, source = json.loads(it.to_json()), 'designed' + (f' with corrections {overrides}' if overrides else '')
     if target_id and abs(float(d['id_mm']) - target_id) > 0.05:
         raise ValueError(f"the intent's finger hole {d['id_mm']} mm is not the order's {target_id:.2f} mm")
     (job_dir / 'cad').mkdir(exist_ok=True)
@@ -1550,9 +1550,43 @@ def step_cad_build(d, karat, stones):
         'verdict': 'pass' if solid and bodies == 1 else 'warn'}
 
 
-def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None):
+COMPARE_VIEWS = ('hero', 'front', 'top')
+
+
+def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
+    """Photo vs CAD (engine/cad/compare.py): the ring rendered beside the photo, the judge's structural answers for
+    both, the mismatches and the corrections they call for. A missing answer (development: the session judges)
+    leaves the request in compare/ and stops the loop."""
+    C = _need('cad.compare', 'the founder\'s review of W1')
+    R = module('render')
+    if R is None or R.find_blender() is None:
+        raise Skip('skipped: no renderer for the compare sheet')
+    out = job_dir / 'compare' / f'round_{rnd}'
+    job = R.RenderJob(mesh, list(gems), R.metal_key(colour, karat), kind='ring', preset='preview',
+                      views=list(COMPARE_VIEWS), name=f'{design}_compare_{rnd}', conventional=True)
+    R.render(job, out, judge=False)
+    sheet, digest = C.sheet(photo, [out / f'{v}.png' for v in COMPARE_VIEWS], out / 'sheet.jpg')
+    try:
+        ans = C.provider(judge).answer(design, rnd, sheet, digest)
+    except C.Pending as p:
+        (job_dir / 'compare' / 'request.json').write_text(json.dumps(p.request, indent=1))
+        raise Stub(None, {'stub': f'PENDING: the judge has not answered {sheet.relative_to(job_dir)} '
+                                  f'(compare/request.json)', 'sheet': str(sheet.relative_to(job_dir)),
+                          'sheet_sha': digest, 'verdict': 'warn'})
+    found = C.mismatches(ans)
+    ov, open_ = C.corrections(found, ans.get('photo') or {})
+    verdict = 'pass' if not found else 'warn' if ov else 'fail'
+    return (ov, open_, found), {'judge': getattr(C.provider(judge), 'name', str(judge)), 'sheet_sha': digest,
+                                'sheet': str(sheet.relative_to(job_dir)), 'mismatches': found, 'corrections': ov,
+                                'open': open_, 'notes': ans.get('notes'), 'verdict': verdict}
+
+
+def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir, intent=None,
+                 judge=None, design='design', colour='yellow'):
     """The full-CAD steps for a ring: (mesh, gems, stone_rows, inlay_solids, seat_settings), or None to escalate to
-    the mesh path (the failed step's record says why)."""
+    the mesh path (the failed step's record says why). With a judge, the build is compared with the photo and
+    rebuilt with the judge's corrections, at most cad.compare.ROUNDS times; what still differs is reported in the
+    last compare step (verdict fail), never dropped."""
     fit = None
     if intent is None and mesh is not None:
         fit = steps.run('cad_reference', step_cad_reference, mesh, spec, target_id, floor, photo,
@@ -1564,6 +1598,25 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     built = steps.run('cad_build', step_cad_build, d, karat, stones, required=False, module_name='cad.plan')
     if built is None:
         return None
+    if judge is not None and photo is not None:
+        C = module('cad.compare')
+        overrides = {}
+        for rnd in range(C.ROUNDS if C else 0):
+            res = steps.run(f'compare_{rnd}', step_compare, built[0], built[1], photo, job_dir, design, rnd, judge,
+                            colour, karat, required=False, module_name='cad.compare')
+            if not res:
+                break  # pending (the session answers), skipped or failed: the build stands as it is
+            ov, open_, found = res
+            if not found or not ov or all(overrides.get(k) == v for k, v in ov.items()):
+                break  # the same ring, or nothing a correction changes: the last step says what is still open
+            overrides.update(ov)
+            d2 = steps.run(f'cad_intent_{rnd + 1}', step_cad_intent, spec, fit, target_id, karat, job_dir, None,
+                           dict(overrides), required=False, module_name='cad.intent')
+            b2 = d2 and steps.run(f'cad_build_{rnd + 1}', step_cad_build, d2, karat, stones, required=False,
+                                  module_name='cad.plan')
+            if not b2:
+                break
+            built = b2
     m, gems, rows = built
     return keep('cad', m), gems, rows, [], []
 
@@ -1571,7 +1624,7 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, cad=False, intent=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, cad=False, intent=None, judge='session'):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1584,7 +1637,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     cad: build a ring as CAD (engine/cad, #288): the Tripo mesh is only the sketch it is designed from; intent: a
     recorded design intent JSON to build (development; no Tripo generation unless glb is given). A PlanGap or any
     failure of the CAD steps escalates to the mesh path (report['cad_escalation']). Rendered with and without
-    stones (renders/, renders_metal/)."""
+    stones (renders/, renders_metal/). judge: the photo-vs-CAD judge of the CAD path (engine/cad/compare.py):
+    'session' (development: the Claude session's recorded answers), 'anthropic' (launch), None (no comparison)."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1660,7 +1714,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                                                                               ring_size, (pre, mask))
         else:
             built = cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo, job_dir,
-                                 intent) if cad else None
+                                 intent, judge, design, colour) if cad else None
             if cad and built is None:
                 failed = next((r for r in reversed(steps.records) if r['step'].startswith('cad_')), None)
                 report['cad_escalation'] = {'step': failed and failed['step'], 'why': failed and failed['report'],
@@ -1772,13 +1826,15 @@ def main(argv=None):
     ap.add_argument('--shank-mode', default='fit', choices=('fit', 'rebuild', 'resize'))
     ap.add_argument('--cad', action='store_true', help='build the ring as CAD (engine/cad, #288); Tripo = sketch')
     ap.add_argument('--intent', help='a recorded design intent JSON to build (with --cad; no Tripo generation)')
+    ap.add_argument('--judge', default='session', help="photo-vs-CAD judge: session (development) | anthropic | none")
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
     size = {'us': a.us} if a.us is not None else {'eu': a.eu} if a.eu is not None else {'id_mm': a.id_mm}
     try:
         run_job(a.photo, size, a.karat, a.weight, a.stone, a.out, glb=a.glb, spec_key=a.spec_key, design=a.design,
                 tripo_budget=a.budget, cut_seats=not a.no_seats, shank_mode=a.shank_mode,
-                extra_photos=a.extra_photos, cad=a.cad or bool(a.intent), intent=a.intent)
+                extra_photos=a.extra_photos, cad=a.cad or bool(a.intent), intent=a.intent,
+                judge=None if a.judge == 'none' else a.judge)
     finally:
         rp = Path(a.out) / 'job_report.json'
         if rp.exists():

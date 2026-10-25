@@ -403,7 +403,7 @@ def row_width(spec, rec, floor: float) -> float | None:
     return round(max(floor, max(ds) + 0.4), 3) if ds else None
 
 
-def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict]:
+def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = None) -> tuple[list, list, dict]:
     """The shank element(s), their curve around the finger and the band numbers the head and stones need."""
     G = grammar()
     sh = spec.shank
@@ -502,6 +502,14 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     dec["arms"] = Decision(arms_n, by, why, f"grammar.yaml shanks.{style}", photo=said or style, sketch=sk_arms)
     spiral = spiral_layout(spec, style, arms_n)
     rows = rows_layout(spec, style, arms_n) and not spiral
+    ov = overrides or {}
+    if ov.get("layout") in ("spiral", "rows", "split", "single"):  # the photo-vs-CAD judge's correction wins
+        lay = ov["layout"]
+        arms_n = int(ov["turns"]) if lay == "spiral" else 1 if lay == "single" else int(ov.get("arms") or arms_n)
+        spiral, rows = lay == "spiral", lay == "rows"
+        dec["arms"] = Decision(arms_n, "compare", f"the photo-vs-CAD judge: {lay}, "
+                               + (f"{arms_n + 1} lines across the front" if spiral else f"{arms_n} line(s)"),
+                               "engine/cad/compare.py", photo=lay)
     if arms_n == 1:
         elements.append(Element("shank", "shank", style, "shanks",
                                 params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "profile": sh.profile if sh else None},
@@ -960,7 +968,7 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
     return out
 
 
-def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None) -> tuple[list, list]:
+def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None, overrides: dict | None = None) -> tuple[list, list]:
     """Small motifs of stones on the band (W1's five-petal flowers: 5 petals + a centre, shared beads) and outline
     pave on an openwork motif."""
     out, extra = [], []
@@ -972,11 +980,17 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None) -> tuple
         L, W = stone_dims(rec, i, g)
         d = min(L, W)
         if g.arrangement == "cluster" and any("flower" in m or "petal" in m for m in spec.motifs):
+            ov = overrides or {}
             per = 6 if "five" in " ".join(spec.motifs) else 7
+            if ov.get("petals"):
+                per = int(ov["petals"]) + 1
+            line = int(ov.get("petal_line") or PETAL_LINE_STONES)
             n_fl = max(1, g.count // per)
             spiral = bandinfo.get("layout") == "spiral"
             if spiral:  # one flower on every line across the front (the founder: "5 petals over 5 lines")
                 n_fl = len(carriers)
+            if ov.get("motifs"):
+                n_fl = int(ov["motifs"])
             for f in range(n_fl):
                 c = carriers[f % len(carriers)]
                 a = -60 + 120 * (f + 0.5) / n_fl  # staggered across the front of the ring
@@ -994,20 +1008,20 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None) -> tuple
                                        f"flower_{f + 1}", i))
                 for k in range(per - 1):
                     ang = 2 * math.pi * k / (per - 1) + math.pi / 2
-                    for j in range(PETAL_LINE_STONES):  # a petal is a line of stones out from the centre
+                    for j in range(line):  # a petal is a line of stones out from the centre
                         rad = (dp + 0.08) + j * (dp + 0.05)
                         p = ctr + rad * (math.cos(ang) * e1 + math.sin(ang) * e2)
                         out.append(StoneIntent(g.shape, (dp,), tuple(np.round(p, 4)), tuple(np.round(nrm, 4)),
                                                "pave", f"flower_{f + 1}", i))
                 extra.append(Element(f"flower_{f + 1}", "ornament", "ornament.flower", "ornaments",
-                                     {"petals": per - 1, "petal_stone": dp, "petal_line": PETAL_LINE_STONES,
+                                     {"petals": per - 1, "petal_stone": dp, "petal_line": line,
                                       "centre": tuple(np.round(ctr, 3)),
                                       "carrier": c.name, "theta_deg": round(a, 1), "beads": "shared, 1 per petal gap"},
                                      None, _surface("motif"), ["a through-hole under every petal stone (CONV §3)"]))
             used.add(i)
             report.append({"element": "flowers", "photo": f"{g.count} stones as {n_fl} flowers ({g.setting_detail})",
                            "sketch": "flower positions not resolved by the sketch",
-                           "intent": f"{n_fl} flowers of {per - 1} petals, each a line of {PETAL_LINE_STONES} "
+                           "intent": f"{n_fl} flowers of {per - 1} petals, each a line of {line} "
                                      f"{PETAL_STONE_OVER_ROW * d:.2f} stones, + 1 centre, staggered over the front -60..60 "
                                      "deg on alternating wires",
                            "why": "the reading's motif; a petal is a line of stones (founder's review of W1: the "
@@ -1122,8 +1136,10 @@ def statement_archetype(spec, rec, arch: str, id_mm: float) -> tuple[str, str | 
                                           f"would tip and bend: the cocktail shank ({rec.shank['width_bottom'].rule})")
 
 
-def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18) -> DesignIntent:
-    """The complete design intent of a ring from its reading and (optionally) the fit of its sketch."""
+def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
+                  overrides: dict | None = None) -> DesignIntent:
+    """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
+    the photo-vs-CAD judge's corrections (engine/cad/compare.py: layout, turns, arms, motifs, petals, petal_line)."""
     import recommend as R
     if spec.piece.category != "ring":
         raise NotImplementedError("design intent covers rings first (FULL_CAD.md order of delivery)")
@@ -1143,14 +1159,17 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
                        "sketch": "-", "intent": arch, "why": why})
     it = DesignIntent(spec.piece.type, id_mm, int(rec.metal["karat"].value), str(rec.metal["colour"].value),
                       spec.symmetry, report=report)
-    els, jts, binfo = band(spec, rec, fit, arch, report)
+    if overrides:
+        report.append({"element": "compare", "photo": "the photo-vs-CAD judge", "sketch": "-",
+                       "intent": f"corrections {overrides}", "why": "engine/cad/compare.py"})
+    els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report)
     els += hels
     jts += hjts
     used = {s.group for s in hst}
     stones = list(hst)
     stones += band_stones(spec, rec, binfo, hinfo, els, report, used)
-    ms, extra = motif_stones(spec, rec, binfo, els, report, used, fit)
+    ms, extra = motif_stones(spec, rec, binfo, els, report, used, fit, overrides)
     stones += ms
     els += extra
     els += ornaments(spec, binfo, els, jts, report)

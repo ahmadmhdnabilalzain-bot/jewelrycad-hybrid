@@ -1,0 +1,100 @@
+"""cad/compare.py: the photo-vs-CAD judge finds what the reading missed, and its corrections redesign the ring.
+Plain asserts; run from engine/ with `python -P` (cad/types.py shadows the stdlib module otherwise).
+
+    uv run python -P engine/cad/test_compare.py
+"""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "engine")]
+
+import design_spec as D  # noqa: E402
+from cad import compare as C  # noqa: E402
+from cad import intent as I  # noqa: E402
+
+# W1's reading (demo-web-v1's recorded DesignSpec) without the words that name its construction: the reading alone
+# then says "shank.split, four bands", which the template builds as four arms forking out of one band
+W1 = {"piece": {"category": "ring", "type": "ring.fashion.motif", "subtypes": ["ring.band.wide", "ring.bypass"]},
+      "motifs": ["custom:five_petal_flower"],
+      "stones": [{"role": "accent", "shape": "round", "count": 90, "arrangement": "row", "setting": "pave",
+                  "size_rel": 0.07, "size_ref": "finger_id", "colour": "colourless",
+                  "setting_detail": "single bead-set row along each of the four wire bands"},
+                 {"role": "accent", "shape": "round", "count": 30, "arrangement": "cluster", "setting": "pave",
+                  "size_rel": 0.07, "size_ref": "finger_id", "colour": "colourless",
+                  "setting_detail": "five flowers, each 5 petals of 1 stone + 1 centre stone, shared beads"}],
+      "shank": {"style": "shank.split", "profile": "profile.flat", "width_class": "wide", "taper": "none", "open": True},
+      "head": {"style": "head.none_openwork", "height_class": "low"}, "symmetry": "none",
+      "notes": "Wide open ring: four thin pave bands round the finger; five small five-petal pave flowers."}
+
+# what the judge (the session, development) answered for the sheet of that first build
+ANSWERS = {"photo": {"front_lines": 5, "band_layout": "spiral", "head": "motif", "centre_stones": 0, "motifs": 5,
+                     "motif_kind": "flower", "petals": 5, "stones_per_petal": 3, "pave": "rows", "head_height": "low",
+                     "head_vs_band": "wider"},
+           "cad": {"front_lines": 4, "band_layout": "split", "head": "motif", "centre_stones": 0, "motifs": 5,
+                   "motif_kind": "flower", "petals": 5, "stones_per_petal": 1, "pave": "rows", "head_height": "low",
+                   "head_vs_band": "wider"},
+           "notes": "the photo's wire coils round the finger; the CAD's four arms join into one band at the sides"}
+
+
+def spec():
+    s = D.from_dict(json.loads(json.dumps(W1)))
+    return D.finalize(s)
+
+
+def test_mismatches_and_corrections():
+    found = C.mismatches(ANSWERS)
+    assert {m["key"] for m in found} == {"front_lines", "band_layout", "stones_per_petal"}, found
+    ov, open_ = C.corrections(found, ANSWERS["photo"])
+    assert ov == {"layout": "spiral", "turns": 4, "petal_line": 3}, ov
+    assert not open_, open_
+    # a head that stands too high has no correction yet: escalated, never dropped
+    ov2, open2 = C.corrections([{"key": "head_height", "photo": "low", "cad": "high"}], ANSWERS["photo"])
+    assert not ov2 and open2 and open2[0]["key"] == "head_height"
+
+
+def test_the_reading_alone_is_wrong_and_the_judge_fixes_it():
+    before = I.design_intent(spec(), None, id_mm=17.32)
+    sh = next(e for e in before.elements if e.name == "shank")
+    assert sh.params.get("layout") is None and sh.params.get("fork_deg"), "without the words the reading builds a split"
+    ov, _ = C.corrections(C.mismatches(ANSWERS), ANSWERS["photo"])
+    after = I.design_intent(spec(), None, id_mm=17.32, overrides=ov)
+    sh = next(e for e in after.elements if e.name == "shank")
+    passes = [e for e in after.elements if e.name.startswith("arm_")]
+    assert sh.params["layout"] == "spiral" and sh.params["turns"] == 4 and len(passes) == 5, sh.params
+    # one wire: every pass ends at the back where the next begins
+    for a, b in zip(passes, passes[1:]):
+        assert abs(a.path["y"][-1] - b.path["y"][0]) < 1e-6
+    flowers = [e for e in after.elements if e.template == "ornament.flower"]
+    assert len(flowers) == 5 and all(f.params["petal_line"] == 3 for f in flowers)
+    per = [sum(1 for s in after.stones if s.part == f.name) for f in flowers]
+    assert per == [16] * 5, per  # 5 petals x 3 stones + the centre
+
+
+def test_session_provider_waits_then_answers():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "answers.json"
+        P = C.SessionProvider(path)
+        try:
+            P.answer("W1", 0, "sheet.jpg", "abc")
+        except C.Pending as p:
+            assert p.request["sheet_sha"] == "abc" and set(p.request["questions"]) == set(C.QUESTIONS)
+        else:
+            raise AssertionError("no answer recorded: the session must be asked")
+        C.SessionProvider.record("W1", "abc", ANSWERS, path)
+        assert P.answer("W1", 0, "sheet.jpg", "abc") == ANSWERS
+        try:
+            P.answer("W1", 1, "sheet2.jpg", "def")  # a rebuilt ring is a new sheet: never judged by old answers
+        except C.Pending:
+            pass
+        else:
+            raise AssertionError("an older build's answers judged a new sheet")
+
+
+if __name__ == "__main__":
+    test_mismatches_and_corrections()
+    test_session_provider_waits_then_answers()
+    test_the_reading_alone_is_wrong_and_the_judge_fixes_it()
+    print("PASS")
