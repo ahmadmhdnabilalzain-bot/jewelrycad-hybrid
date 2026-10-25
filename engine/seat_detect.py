@@ -12,8 +12,13 @@ models a set stone (a centre, an eye, a cabochon) as a dome of metal. Both are m
 3. **Pitch → stone width.** Local maxima of h (smoothed at σ 0.25) inside a field are the melted stone
    tops; their density gives the hex pitch (√(A / (n √3/2)), capped by the nearest-neighbour p90), and the stone is pitch − 0.05 (CONVENTIONS §3,
    pitch D + 0.05), snapped to a standard melee size.
-4. **Domes.** Set stones larger than melee are bumps at a larger scale (h at σ 1.5): a dome whose rim
-   is a circle of width w ≈ the stone (`domes`).
+4. **Domes.** Set stones larger than melee are bumps at a larger scale (h at σ 1.5), found by `domes`. The
+   bump's half-height width locates the stone but does not size it: it saturates near the 2.5 σ smoothing
+   scale (synth prong stones 4.0–7.3 mm all read 2.8–3.3), so it never sizes a stone. A ring's claw-set centre
+   is sized by its **crown** (`crown_width`, seeded at the top of the head by `head_apex_domes`): the up-facing
+   cap connected to the apex (normals within 40° of +Z), projected, kept only as a disc round the seed. Exact
+   on synth prong and bezel rings (11/12 within 2 %, one declined). Everything else is located, not sized,
+   and the photo size stands (analysis/SEAT_WIDTH.md).
 5. **Matching to the DesignSpec.** The reading's groups are matched by role (#113): pavé groups take
    the fields (all of them when there is one pavé group, largest first otherwise); a centre is the
    largest, highest dome; eyes and accents take the remaining domes on the motif.
@@ -52,6 +57,14 @@ RULES = {
     "melee_range": (0.8, 2.0),
     "dome_sigma": 1.6,      # set stones: bumps at this scale
     "dome_h_min": 0.25,     # a dome stands at least this proud of the coarse surface
+    "field_group_min": 10,  # a row/line/scatter this short is single stones, not a field: panther's 6 bead-set 1.8s
+                            # read 1.1 off the texture, scrollband's 4 claw-set 2.0s 0.8 (analysis/SEAT_WIDTH.md)
+    "crown_angle": 40.0,    # crown: faces within this of the dome normal (a brilliant's crown is 34°, the girdle 90°)
+    "crown_reach": 7.0,     # … within this of the apex
+    "crown_disc": 1.35,     # … a disc: p95 radius ≤ this × the area-equivalent radius (a disc: 0.97)
+    "crown_centred": 0.75,  # … the seed inside it: within this × that radius of its centre (a table is flat: the seed
+                            # can sit anywhere on it)
+    "apex_band": 1.5,       # ring centre: crown seeds among the up-facing faces this close below the top of the head
 }
 
 
@@ -81,8 +94,10 @@ class PaveField:
 class Dome:
     point: np.ndarray
     normal: np.ndarray
-    width_mm: float
+    width_mm: float               # the bump's half-height width: locates, does not size (module doc, 4)
     height_mm: float
+    stone_mm: float | None = None  # the crown's width (crown_width), None when the crown is not a clean disc
+    apex: bool = False             # found at the top of a ring's head (head_apex_domes): only a centre takes it
 
 
 @dataclass
@@ -562,6 +577,64 @@ def domes(mesh: trimesh.Trimesh, F: Field, min_w: float = 1.5, max_w: float = 10
     return out
 
 
+def crown_width(mesh: trimesh.Trimesh, apex: np.ndarray, normal: np.ndarray | None = None) -> tuple[float | None, dict]:
+    """The stone width at a dome from its crown: the faces connected to the apex whose normals are within
+    crown_angle of the dome's, projected along it, as an area-equivalent diameter. Returns (width or None, info);
+    None when the region is not a centred disc (it leaked into the setting or the band, or is a sliver)."""
+    c = mesh.triangles_center
+    dist = np.linalg.norm(c - apex, axis=1)
+    if normal is None:
+        s = dist < 0.6
+        normal = (mesh.face_normals[s] * mesh.area_faces[s, None]).sum(0)
+    n = np.asarray(normal, float) / np.linalg.norm(normal)
+    reach = RULES["crown_reach"]
+    ok = (dist < reach) & (mesh.face_normals @ n > math.cos(math.radians(RULES["crown_angle"])))
+    if not ok.any():
+        return None, {"d": 0.0}
+    adj = mesh.face_adjacency
+    a = adj[ok[adj[:, 0]] & ok[adj[:, 1]]]
+    N = len(mesh.faces)
+    _, lab = connected_components(coo_matrix((np.ones(len(a)), (a[:, 0], a[:, 1])), shape=(N, N)), directed=False)
+    reg = ok & (lab == lab[int(np.argmin(np.where(ok, dist, np.inf)))])
+    w = mesh.area_faces[reg] * (mesh.face_normals[reg] @ n)
+    A = float(w.sum())
+    r_eq = math.sqrt(A / math.pi)
+    u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    q = np.stack([(c[reg] - apex) @ u, (c[reg] - apex) @ v], 1)
+    cen = (q * w[:, None]).sum(0) / A
+    rr = np.linalg.norm(q - cen, axis=1)
+    o = np.argsort(rr)
+    r95 = float(rr[o][min(len(o) - 1, int(np.searchsorted(np.cumsum(w[o]) / A, 0.95)))])
+    info = {"d": round(2 * r_eq, 3), "r95_over_req": round(r95 / max(r_eq, 1e-9), 3),
+            "offset_over_req": round(float(np.linalg.norm(cen)) / max(r_eq, 1e-9), 3)}
+    good = (r95 <= RULES["crown_disc"] * r_eq and np.linalg.norm(cen) <= RULES["crown_centred"] * r_eq
+            and 2 * r95 < reach and 2 * r_eq >= RULES["melee_range"][0])
+    return (round(2 * r_eq, 2) if good else None), info
+
+
+def head_apex_domes(mesh: trimesh.Trimesh, n_seeds: int = 5, spacing: float = 1.0) -> list[Dome]:
+    """A ring's centre stone crowns the top of the head (canonical frame: head +Z). The bump peaks can miss it (its
+    table is flat and wider than the dome scale), so its crown is also sought from the highest up-facing faces:
+    up to n_seeds seeds `spacing` apart within apex_band of the top. Returns the crowns found, as domes."""
+    c, fn = mesh.triangles_center, mesh.face_normals
+    up = (fn[:, 2] > 0.9) & (c[:, 2] > c[:, 2].max() - RULES["apex_band"])
+    seeds = []
+    for i in np.argsort(-c[:, 2])[: 200_000]:
+        if up[i] and all(np.linalg.norm(c[i] - c[j]) >= spacing for j in seeds):
+            seeds.append(i)
+            if len(seeds) == n_seeds:
+                break
+    out = []
+    for i in seeds:
+        w, _ = crown_width(mesh, c[i], np.array([0.0, 0.0, 1.0]))
+        if w:
+            out.append(Dome(c[i], np.array([0.0, 0.0, 1.0]), w, 0.0, w, apex=True))
+    out.sort(key=lambda d: -d.stone_mm)
+    return out[:1]
+
+
 # --- matching to the DesignSpec --------------------------------------------------------------------
 
 def _groups(spec):
@@ -579,7 +652,8 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
     indices} located from the reader's photo points; otherwise single stones take the detected domes by role."""
     gs = _groups(spec)
     pave_i = [i for i, g in enumerate(gs) if g["arrangement"] in ("pave_field", "halo", "line", "row", "scatter")
-              and g["shape"] == "round" and g["role"] in ("melee", "halo", "accent", "side")]
+              and g["shape"] == "round" and g["role"] in ("melee", "halo", "accent", "side")
+              and (g["arrangement"] in ("pave_field", "halo") or int(g.get("count") or 0) >= RULES["field_group_min"])]
     out = []
     free_fields = list(range(len(fields)))
     for j, i in enumerate(pave_i):
@@ -600,13 +674,13 @@ def match(fields: list[PaveField], ds: list[Dome], spec=None, point_domes: dict 
             take = list(point_domes.get(i, []))
             src = "photo points"
         else:
-            cand = [k for k in range(len(ds)) if k not in used]
-            if g["role"] == "centre":
-                cand.sort(key=lambda k: -ds[k].width_mm)
+            cand = [k for k in range(len(ds)) if k not in used and (g["role"] == "centre" or not ds[k].apex)]
+            if g["role"] == "centre":  # a crown-sized dome first (the head's apex), then the largest bump
+                cand.sort(key=lambda k: (ds[k].stone_mm is None, -(ds[k].stone_mm or ds[k].width_mm)))
             take = cand[:int(g.get("count") or 1)]
             src = "domes"
         used.update(take)
-        ws = [ds[k].width_mm for k in take if np.isfinite(ds[k].width_mm)]
+        ws = [ds[k].stone_mm for k in take if ds[k].stone_mm]  # crown-sized only: a bump width never sizes a stone
         out.append({"group": i, **g, "found": "domes" if take else "none", "located_by": src, "domes": take,
                     "width_mm": round(float(np.median(ws)), 2) if ws else (0.0 if take else None)})
     out.sort(key=lambda e: e["group"])
@@ -630,12 +704,28 @@ def bore_facing(mesh: trimesh.Trimesh, F: Field) -> np.ndarray | None:
     return np.einsum("ij,ij->i", F.N, rad) < -0.3
 
 
-def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pts=(), view=None):
+PAVE_SEAT_MIN_READ = 6  # judge.PAVE_SEAT_MIN_READ: fewer seat-set stones read is a row, not a pavé field
+# sparkle on under this share of the photo-visible texture: the detector saw no pavé there. Photo only (#67):
+# the 8 bench-complex pavé pieces read 0.128 (CB05) – 0.895 (CB09), mermaid 0.887; a glint-free photo 0.081
+SPARKLE_BLIND = 0.10
+
+
+def read_pave_count(spec) -> int:
+    """Stones the reader saw in cut seats (judge.PAVE_SEAT_SETTINGS: pavé, channel, flush)."""
+    return sum(int(g.get("count") or 0) for g in _groups(spec) if g.get("setting") in ("pave", "channel", "flush"))
+
+
+def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pts=(), view=None,
+               read_pave: int = 0):
     """Per-sample pavé label.
     - regions (the reader's stone locations in the photo) → read_label: the read polygons on the visible
       side, grown round the form through the hidden texture;
     - photo only → the texture, confirmed by the photo's sparkle: a patch the photo sees as polished metal
       is dropped, sparkle without texture is added (Tripo smoothed the stones away);
+    - photo only, but its sparkle lies on under SPARKLE_BLIND of the texture it sees while the reader saw
+      read_pave ≥ PAVE_SEAT_MIN_READ seat-set stones → the texture alone: the sparkle detector is blind on this
+      photo (lighting, resolution), not the piece bare. Otherwise its "metal" erases the visible pavé and only
+      hidden fragments survive (#67);
     - neither → the texture alone.
     Ring bore faces never take pavé. Returns (label, info, view)."""
     tex = texture_samples(F)
@@ -649,7 +739,15 @@ def pave_label(mesh, F: Field, photo=None, regions: dict | None = None, stone_pt
         info |= view["info"]
         pav, met = view["pave"], view["metal"]
         F.photo_pave, F.photo_metal = pav, met
-        if regions:
+        on_tex = view["seen"] & tex
+        info["sparkle_on_texture"] = round(float(pav[on_tex].mean()), 3) if on_tex.any() else None
+        blind = on_tex.any() and pav[on_tex].mean() < SPARKLE_BLIND
+        if not regions and read_pave >= PAVE_SEAT_MIN_READ and blind:
+            lab = tex
+            info["source"] = f"mesh texture (photo sparkle blind; {read_pave} seat-set stones read)"
+            info["sparkle_blind"] = True
+            del F.photo_pave, F.photo_metal   # nothing for keep_confirmed to confirm against
+        elif regions:
             lab = read_label(mesh, F, view, regions, tex, stone_pts)
             info["source"] = "reader regions + mesh texture"
             seen = view["seen"] & lab
@@ -703,11 +801,17 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
     for gi, pts in located.items():
         sz = 1.5 if gi >= len(gs) else {"centre": 3.0}.get(gs[gi]["role"], 0.9)
         stone_r += [(p, sz) for p, _ in pts]
-    lab, linfo, view = pave_label(mesh, F, photo, regions, stone_r, view0)
+    lab, linfo, view = pave_label(mesh, F, photo, regions, stone_r, view0, read_pave_count(spec))
     fl = pave_fields(mesh, F, sel=lab)
     if not regions:
         fl = keep_confirmed(fl, F)
     ds = domes(mesh, F) if with_domes else []
+    # Only a ring centre's apex crown sizes a stone: on the cached training GLBs every crown found at a bump peak was
+    # the setting or the motif, not a stone (panther 4.93 vs 1.8, mermaid 1.87 vs 10), and a bezel's lip melts into
+    # its stone's crown (rg230: 1.92, the 2.0 tube; stone 1.2). analysis/SEAT_WIDTH.md.
+    if with_domes and getattr(getattr(spec, "piece", None), "category", None) == "ring" and any(
+            g["role"] == "centre" and g["setting"] != "bezel" for g in _groups(spec)):
+        ds = head_apex_domes(mesh) + ds  # first: the centre takes it (match)
     point_domes = {}
     for gi, pts in located.items():
         idx = []
@@ -723,7 +827,7 @@ def detect(mesh: trimesh.Trimesh, spec=None, photo=None, regions: dict | None = 
         "fields": [{"area_mm2": round(f.area_mm2, 1), "pitch_mm": None if f.pitch_mm is None else round(f.pitch_mm, 3),
                     "stone_mm": f.stone_mm, "peaks": int(len(f.peaks)), "nn_p10_p50_p90": f.nn_p10_p50_p90,
                     "centroid": np.round(f.centroid, 2).tolist()} for f in fl],
-        "domes": [{"width_mm": round(d.width_mm, 2), "height_mm": round(d.height_mm, 3),
+        "domes": [{"width_mm": round(d.width_mm, 2), "height_mm": round(d.height_mm, 3), "stone_mm": d.stone_mm,
                    "point": np.round(d.point, 2).tolist()} for d in ds[:12]],
         "groups": det.groups,
     }

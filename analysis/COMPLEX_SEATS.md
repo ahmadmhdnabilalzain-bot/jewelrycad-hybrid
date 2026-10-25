@@ -246,15 +246,41 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   necks. Hot-spot feeders rise from 7 to 29 on CB21's cuff and to 32 on the hollowed CB16, against the proven
   limit of 21.85. CB21's cuff is already thin all over, so a pre-hollow finds nothing to remove. The local
   guard (closed back near the fail points) clears thin webs but not a whole-field feeder count.
-  - **Measured 2026-10-25 (#321, cached mesh, 0 credits):** the guard now places a flow FAIL at the hot spots
-    the seats added, and it closes the back of both CB21 fields twice. Feeders go 33 → 32 (main `d40518c` → PR
-    head); the limit is 21.85. It cost +1 070 s, and the second field's skin median went 1.55 → 1.72.
-  - **Where the hot spots are:** 25 of the 31 sit 0.6–3.7 mm from a seat. They are 3.3–5.6 mm-thick lumps under
-    the pavé, fed through necks of modulus 0.78, which is the seat skin layer. The other 6 are 26–46 mm away
-    (the cuff's own). Closing a back leaves the seat cones and the thin skin layer between the lumps, so the
-    lumps stay isolated.
-  - **Next idea:** thin the lumps under the field, a concealed pocket that brings each mass's modulus under
-    neck × FEED_RATIO, so it no longer needs its own feeder. Don't close more metal.
+  - **CB21 diagnosis (2026-10-25, PR #322).** Cached mesh, recorded detection, 0 credits. Counts are hot-spot
+    feeders on the finished metal, as the median over the 9 grids. "Head" means the band's sculpted head at
+    y > 27, round the pear eye and the 2.5 accent.
+
+    | metal | feeders | in the head |
+    |---|---|---|
+    | AI form | 7 (9 after `finish`) | 2 |
+    | seated, main (`run.py`) | 33 | ~10 |
+    | seated, every pavé back closed (`back='keep'`, guard off) | **26** | ~14 |
+    | field 1 alone, open back | 13 | 3 |
+    | field 1 alone, closed back | 12 | 2 |
+    | field 0 (round the head, 315 stones at 1.0) alone, open back | **40** | **26** |
+    | field 0 alone, closed back | 41 | 24 |
+    | feed rails (closed-back stones along the AI form's surface path from each new hot spot to the form's own feeders) | 35 → **29** (187 of 223 backs closed); round 2: 32 | – |
+
+  - **The open backs are not the cause.** Closing every back removes only 7 of the 26 new feeders, and field 0
+    reads the same open or closed.
+  - **The cause is the head's thick core.** It is 2–5.5 mm thick round the eye and accent. Field 0's seats ring
+    it with a perforated plate: skin 0.8 over a back about 2.3 mm deep, with Ø 0.4 holes at a 1.1 pitch. The
+    plate's modulus (~0.65) is below the core's (lump 5.5/6 ≈ 0.9 ÷ the 1.3 feed ratio), so each lobe of the
+    core becomes its own feeder. A closed rail is the same perforated plate, which is why rails bottom out
+    near 26.
+  - **What a designer does here is hollow the core behind the eye, and the pre-hollow cannot today:**
+    1. CB21 lies flat, 68 × 68 × 12 mm. `judge.find_bore` reads its wrist bore at R 25.5, circularity 0.79, but
+       `ring_bore` caps R at 13 mm. So `prehollow` takes the pose back, a `flat` frame with an oblique axis.
+    2. `lighten.open_back` then saves 0.0 under both the flat and the ring frame. Only 4 % of the head's faces
+       are concealed under the ring frame (the wrist face under the head), so no line of sight from a concealed
+       face reaches the core.
+    3. `deep_share` (0.23 for field 0, 0.17 overall, threshold 0.5) correctly does not call for a whole-piece
+       pre-hollow.
+  - **Next:** a local core scoop, run when the seated flow fails and the AI form passes. Under each new
+    hot-spot lobe, cut a cavity from the nearest concealed face: the wrist face for a bangle (the `find_bore`
+    axis at any radius), else the pose back. Keep seat depth + skin + 0.4 under every visible face. Keep it only
+    if the feeder count drops. Rails were tried and are not shipped: they cost 84 % of the open backs (a heavier,
+    blind-seated field) for a piece that still fails.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.

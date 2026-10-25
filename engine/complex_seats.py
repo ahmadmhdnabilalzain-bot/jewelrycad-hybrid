@@ -531,25 +531,12 @@ def fit_count(group, placed: int, photo_mm: float | None = None):
     return None if abs(new - d) < 1e-6 else new
 
 
-def _hot_spots(flow) -> np.ndarray:
-    """The hot-spot feeder points of a flow report (one per mass the earlier feeders reach only through a neck)."""
-    pts = [s["point"] for s in (flow or {}).get("suggested_sprues") or [] if s.get("reason") == "hot spot"]
-    return np.asarray(pts, float).reshape(-1, 3)
-
-
-def _fail_points(rep, before=None, new_mm: float = 1.5) -> list:
-    """Locations of castability FAIL findings (thin webs and walls, fusing gaps). A flow FAIL (too many hot-spot
-    feeders) has no locations of its own: its points are the hot spots the seats created, those farther than
-    `new_mm` from every hot spot of the unseated form `before` (CB21: 7 -> 29 feeders, #67)."""
+def _fail_points(rep) -> list:
+    """Locations of castability FAIL findings (thin webs and walls, fusing gaps)."""
     pts = []
     for name, ck in (rep.get("checks") or {}).items():
         if ck.get("verdict") != "fail":
             continue
-        if name == "flow":
-            hot, old = _hot_spots(ck), _hot_spots(((before or {}).get("checks") or {}).get("flow"))
-            if len(hot) and len(old):
-                hot = hot[cKDTree(old).query(hot)[0] > new_mm]
-            pts += list(hot)
         for loc in ck.get("locations") or []:
             if loc.get("level") == "fail" and loc.get("centre") is not None:
                 pts.append(np.asarray(loc["centre"], float))
@@ -596,7 +583,7 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
         _release()
         new_fail = [k for k, c in (after.get("checks") or {}).items()
                     if c.get("verdict") == "fail" and (before.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
-        pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail}}, before)
+        pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail}})
         if not new_fail or not pts:
             break
         pts_all += pts
