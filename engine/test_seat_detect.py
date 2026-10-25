@@ -14,6 +14,7 @@ into bumps at a known pitch, the way Tripo returns it.
 5. Photo path: a rendered photo of the melted cap (bright specks only where the pavé is) is matched back to
    the mesh, and the sparkle confirms the cap.
 7. job.step_seats builds the detected field with complex_seats.build (the job and the bench run one path).
+8. A photo whose sparkle reads no pavé (mermaid's): with ≥ 6 seat-set stones read the texture field is kept.
 6. Pre-hollow: the 2 mm shell's pavé needs none (its open back reaches the inside); on the solid sphere every
    melted top sits over ~12 mm of metal, so complex_seats.deep_share calls for one.
 
@@ -111,6 +112,7 @@ def main():
             ok &= job_check(m, det, meas["stones"])
             # 5: photo path
             ok &= photo_check(m, det)
+            ok &= blind_photo_check(m)
     smooth = melted_sphere(6.0, None)
     det = sd.detect(smooth, None, with_domes=False)
     ok &= check(not [f for f in det.fields if f.area_mm2 > 5], "smooth sphere: no field")
@@ -188,6 +190,49 @@ def job_check(m, det, n_bench):
     return (check(row.get("measured", {}).get("ok") and abs(row["count"] - n_bench) <= 0.1 * n_bench,
                   f"job.step_seats seats the field like build ({row['count']} vs {n_bench})")
             & check(len(gems) == row["count"] and len(built) >= 1 and rep["solid"], "job: a gem per seat, solid"))
+
+
+def synth_photo(m, glints: bool):
+    """A photo of the sphere at a 3/4 view: grey metal, with bright specks on the cap's pavé when `glints`."""
+    import judge
+    R = judge.view_rotation(20, 35, 0)
+    pts, nrm = judge.sample_surface(m, 400_000, 3)
+    img, mask = judge.render_points(pts, nrm, R, 500, metal=(0.55, 0.55, 0.55), outline=False)
+    img = img.copy()
+    if glints:
+        rng = np.random.default_rng(1)
+        p = pts @ R.T
+        lo, hi = p[:, :2].min(0), p[:, :2].max(0)
+        cx, cy = (lo + hi) / 2
+        s = 500 * (1 - 0.16) / (2 * max(hi - lo) / 2)
+        on = pts[:, 2] > 0.5 * 6.0
+        # ≈ 3.5 bright glints per mm² of pavé: the bench photos measure 2.7 (CB02) – 3.1 (CB09) at p50
+        sel = np.nonzero(on & (rng.random(len(pts)) < 0.004) & ((nrm @ R.T)[:, 2] > 0.2))[0]
+        u = np.floor((p[sel, 0] - cx) * s + 250).astype(int)
+        v = np.floor(250 - (p[sel, 1] - cy) * s).astype(int)
+        for a, b in zip(u, v):
+            img[max(0, b - 1):b + 2, max(0, a - 1):a + 2] = 255
+    return np.dstack([img, np.where(mask, 255, 0).astype(np.uint8)])
+
+
+def blind_photo_check(m):
+    """8 (#67, mermaid): a photo whose sparkle detector reads no pavé at all. With 100 pavé stones read the
+    melted cap is still a field (texture alone); with nothing read the photo's polished metal drops it."""
+    rgba = synth_photo(m, glints=False)
+    pave = type("S", (), {"stones": [{"role": "melee", "shape": "round", "count": 100,
+                                      "arrangement": "pave_field", "setting": "pave"}]})()
+    det = sd.detect(m, pave, photo=rgba, with_domes=False)
+    lab = det.report["label"]
+    big = [f for f in det.fields if f.area_mm2 > 5]
+    print(f"  blind photo: sparkle {lab.get('photo_pave_share')}, on texture {lab.get('sparkle_on_texture')}, "
+          f"source {lab.get('source')!r}")
+    ok = check(len(big) == 1 and big[0].centroid[2] > 0.6 * 6.0, "100 pavé read: the cap field is kept")
+    ok &= check(det.groups and det.groups[0]["found"] == "pave_fields", "the pavé group takes it")
+    few = type("S", (), {"stones": [{"role": "accent", "shape": "round", "count": 3, "arrangement": "row",
+                                     "setting": "pave"}]})()
+    det = sd.detect(m, few, photo=rgba, with_domes=False)
+    ok &= check(not det.report["label"].get("sparkle_blind"), "3 stones read: the photo still decides")
+    return ok
 
 
 def photo_check(m, det):
