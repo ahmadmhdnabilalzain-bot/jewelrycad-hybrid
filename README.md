@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 07:15 UTC)
+## Status (2026-10-25, 09:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,12 +259,16 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), freeform pavé flow on CB21/CB16 (drafts #321, #324, #67), and the full-CAD track R renders
+  priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
   (draft #302).
   Merged since the last status:
+  - **CB21 core scoop** (#324, #67, `analysis/COMPLEX_SEATS.md` §7): `complex_seats.core_scoop` opens a local back
+    within 6 mm of the hot spots the seats added, kept by `_scoop_guard` only if it adds no FAIL. CB21 hot-spot
+    feeders 32 → 27 (limit 21.85), so CB21 still fails flow; removing more metal does not help. Next: solid feed paths
+    between the seat rows, or per-field hot-spot attribution.
   - **CB21's flow failure after pavé diagnosed** (#322, #67, `analysis/COMPLEX_SEATS.md` §7): the cause is the
     head's thick core (2–5.5 mm) ringed by a perforated pavé plate, not the open backs (closing all 223 removes 7 of
-    26 new feeders). Feed rails were tried (35 → 29 feeders) and withdrawn. Next: a local core scoop (draft #324).
+    26 new feeders). Feed rails were tried (35 → 29 feeders) and withdrawn. Next: a local core scoop (#324, below).
   - **Mermaid delivers on the launch gate** (#270, #135, #142): its recorded judgment (MATCH 3.70) and a pavé-seat
     region rebuild (60 stones laid, ID 17.322, 14.55 g, castability WARN); H6 delivered at attempt 1 (head.prong).
   - **FULL-CAD track D: sculpt** (#299, #291): `engine/cad/sculpt.py`, crease-aware Catmull-Clark, clean volume and
