@@ -154,6 +154,15 @@ def _base_judgment(design_id: str, kind: str) -> dict | None:
     return None
 
 
+def detail_reading_for(design_id: str) -> dict | None:
+    """The design's recorded fine-detail reading (analysis/fine_detail/readings.json, #76) when it is marked for the
+    job ("job": true: its rebuild was judged better than the AI's form, CB13); else None and the job keeps the
+    AI's own fine detail."""
+    import fine_detail
+    rd = fine_detail.recorded_reading(design_id)
+    return rd if rd and rd.get('job') else None
+
+
 def pick_stone(spec, karat=KARAT) -> str:
     """The recommended stone type for the design (stone_policy.options_for, the first option), as the web app
     pre-selects it; cz when the design has no stones or the policy cannot read it."""
@@ -198,7 +207,7 @@ def run(design_id: str, src_dir: Path, out_dir: Path, vision_mode: str = 'record
         rep = (guarded or retry.guarded_job)(
             photo, RING_SIZE, KARAT, WEIGHT, stone, out_dir / 'job', glb=glb, vision=vision, vision_key=design_id,
             max_tripo_calls=0, escalation_tripo_calls=0, max_seconds=MAX_SECONDS, record_regression=True,
-            spec_key=design_id,
+            spec_key=design_id, detail_reading=detail_reading_for(design_id),
             understand_provider=reader, design=design_id, blocks=p['blocks'])
         status = rep['status']
         res.update(outcome={'delivered': 'pass', 'declined': 'declined_photo'}.get(status, 'escalated'),

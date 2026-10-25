@@ -241,9 +241,12 @@ def main():
     gs = np.asarray(gst.meta["sizes"])
     go = np.array([f[:3, 3] for f in gst.meta["seat_frames"]])
     gx = P._local(M0, go)[:, 0]
-    assert len(gs) >= 5 and set(gs.tolist()) <= set(lad) and len(set(gs.tolist())) >= 2, gs
+    assert len(gs) >= 5 and len(set(gs.tolist()) & set(lad)) >= 2, gs
     assert all(np.isclose(seats.MELEE_MM, d).any() for d in gs)
     assert (gs <= fn(go) + 1e-9).all(), (gs, fn(go))
+    # a size off the ladder is surface_pave's curvature-gap filler: calibrated melee smaller than the field there
+    off = ~np.isin(gs, lad)
+    assert (gs[off] < fn(go[off]) - 1e-9).all(), (gs, fn(go))
     mid = gx[gs == gs.max()].mean()
     assert abs(mid - xs[sz == sz.max()].mean()) < 1.0, (mid, gx, gs)  # the largest sit mid-blade
     assert gs[np.argmax(gx)] == gs.min(), (gx, gs)  # the tip stone is the smallest

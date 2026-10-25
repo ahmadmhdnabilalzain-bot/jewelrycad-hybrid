@@ -54,7 +54,7 @@ assert np.abs(h0[d0 < guard - 0.1]).max() > 0.05, "without stones the top is ham
 # an inlay cell (enamel, onyx; job step `inlays`) is guarded like a seat: its solid's extent + SEAT_GUARD_MM
 cell = trimesh.creation.box((2.0, 2.0, 0.6))
 cell.apply_translation(top)
-inl, _ = job.step_texture(B, hammered, 17.32, (), [cell])
+inl, _ = job.step_texture(B, hammered, 17.32, (), [('enamel cell 1', cell, {'material': 'enamel'})])  # as step_inlays
 hi = inl.metadata["texture_h"]
 di = np.linalg.norm(np.asarray(inl.vertices) - top, axis=1)
 assert np.abs(hi[di < 1.0 + job.SEAT_GUARD_MM - 0.2]).max() < 1e-6, "the metal round an inlay cell is never textured"
