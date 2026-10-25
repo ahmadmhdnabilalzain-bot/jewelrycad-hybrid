@@ -1,0 +1,253 @@
+{
+ "name": "CB07",
+ "glb": "CB07.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499978,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.1336,
+  "extents_mm": [
+   21.09,
+   9.66,
+   24.91
+  ],
+  "ring": true,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "warn",
+    "after": "warn",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.26,
+    "p1_after": 0.248,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "warn",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.0
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "ring",
+   "type": "ring.band.wide",
+   "subtypes": []
+  },
+  "techniques": [
+   "openwork.motif_frame",
+   "engraving.hand",
+   "milgrain"
+  ],
+  "motifs": [
+   "custom:leaf_openwork"
+  ],
+  "metal": {
+   "colour": "two_tone",
+   "secondary": "white",
+   "finish": [
+    "high_polish",
+    "satin"
+   ]
+  },
+  "notes": "Wide band: two yellow-gold engraved (rigato) rails, between them a white-gold pierced leaf openwork with bezel-set diamonds; large old-cut centre in an engraved bezel."
+ },
+ "plan": [
+  {
+   "kind": "rigato",
+   "region": "rails"
+  },
+  {
+   "kind": "satin",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 1999912,
+  "volume_mm3": 701.41,
+  "grams_18k": 10.87,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.248,
+  "ring_id_mm": 17.3219
+ },
+ "texture": {
+  "verdict": "pass",
+  "layers": [
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "outer",
+    "faces": 711786
+   },
+   {
+    "kind": "rigato",
+    "region": "rails",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 0.6,
+     "width": 0.25,
+     "depth": 0.12,
+     "angle_deg": 60.0
+    },
+    "pitch_used_mm": 0.6011,
+    "vertices": 501106,
+    "source": "Buccellati rigato: one set of parallel graver lines; stroke 0.25 / web 0.35 floors",
+    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide",
+    "capped_share_if_cut": 0.473,
+    "mode": "raised"
+   }
+  ],
+  "notes": [
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges",
+   "rigato: cast at 0.12 mm, re-cut by hand after casting"
+  ],
+  "finishes": [
+   "satin"
+  ],
+  "clean": {
+   "applied": true,
+   "iterations": 139,
+   "vertices": 453,
+   "max_move_mm": 0.077,
+   "volume_change": -0.0
+  },
+  "refine": {
+   "max_edge_mm": 0.03,
+   "length_used_mm": 0.03,
+   "faces": [
+    1999912,
+    3250952
+   ]
+  },
+  "wall": {
+   "floor_mm": [],
+   "capped_vertices": 0,
+   "capped_share": 0.0
+  },
+  "depth_mm": {
+   "p50": 0.0,
+   "max": 0.0
+  },
+  "raised_mm": {
+   "max": 0.12,
+   "vertices": 681745
+  },
+  "watertight": true,
+  "seconds": 57.6,
+  "castability": {
+   "before": "warn",
+   "after": "warn",
+   "failing_after": []
+  }
+ },
+ "texture_seconds": 116.5,
+ "changed": true,
+ "after": {
+  "solid": true,
+  "faces": 3250952,
+  "volume_mm3": 715.48,
+  "grams_18k": 11.09,
+  "castability": "warn",
+  "castability_failing": [],
+  "wall_p1_mm": 0.235,
+  "ring_id_mm": 17.3219
+ },
+ "measured": {
+  "vertices": 597664,
+  "cut_share": 0.0,
+  "raised_mm": 0.12,
+  "depth_mm": {
+   "p50": 0.07,
+   "p95": 0.107,
+   "max": 0.11
+  },
+  "raster": {
+   "area_mm2": 4.161,
+   "components": 92,
+   "stroke_width_mm": {
+    "p5": 0.06,
+    "p50": 0.109
+   },
+   "thin_fraction_below_0.25": 0.9593,
+   "web_area_below_0.35_mm2": 1.274,
+   "window_mm": [
+    -4.0,
+    4.0,
+    -4.11,
+    3.89
+   ]
+  }
+ },
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB07_hero.jpg",
+  "CB07_hero_zoom.jpg",
+  "CB07_three_quarter_left.jpg",
+  "CB07_three_quarter_left_zoom.jpg",
+  "CB07_front.jpg",
+  "CB07_front_zoom.jpg",
+  "CB07_low_hero.jpg",
+  "CB07_low_hero_zoom.jpg"
+ ],
+ "seconds": 1202.8
+}

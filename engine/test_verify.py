@@ -48,7 +48,7 @@ def make_job(d: Path, mesh=None, cast=GOOD_CAST, stones=STONES, grams=5.0, stone
                      {'step': 'stone_options', 'status': 'ok', 'report': {'chosen': stone_type}},
                      {'step': 'seats', 'status': 'ok', 'verdict': 'pass', 'report': {'stones': stones}},
                      {'step': 'castability', 'status': 'ok', 'report': cast},
-                     {'step': 'render', 'status': 'stub', 'report': {'renderer': 'judge.render_mesh'}}],
+                     {'step': 'render', 'status': 'ok', 'report': {'renderer': 'blender'}}],
            'output': {'files': {'stl': 'design_metal.stl'}, 'renders': ['renders/front.png'],
                       'grams': {'18k': {'recommended': grams, 'lightest': grams * 0.8}}}}
     (d / 'job_report.json').write_text(json.dumps(rep))
@@ -154,6 +154,35 @@ def test_never_silent(tmp):
     print('unverifiable checks fail with "could not verify"; failed jobs never pass')
 
 
+def test_partial_job(tmp):
+    """#285 (W2 demo): the reading failed, so the job built no seats and no stones and delivered raw Tripo metal as
+    `partial`. Whatever the measured checks say, such a job is never delivered: a failed or skipped reading or
+    recommendation, a stub step or a missing module fails 'job'. An honest n/a skip (a plain band: no stones) and a
+    best-effort step that failed and kept its input (an escalation region with nothing to rebuild) still deliver."""
+    def job(name, *steps, status='partial'):
+        d = make_job(tmp / name, status=status)
+        rep = json.loads((d / 'job_report.json').read_text())
+        for s in steps:
+            rep['steps'] = [x for x in rep['steps'] if x['step'] != s['step']] + [s]
+        (d / 'job_report.json').write_text(json.dumps(rep))
+        return with_catalogue_renders(V.verify)(d, vision=vision(MATCH), vision_key='K', weight_range=RANGE)
+
+    w2 = {'step': 'understand', 'status': 'failed', 'verdict': 'fail',
+          'report': "ValueError: invalid DesignSpec: stones[0].role: 'cluster' not in vocabulary"}
+    v = job('w2', w2, {'step': 'seats', 'status': 'skipped', 'report': 'skipped: no stones chosen'})
+    assert not v.passed and v.failing[0] == 'job' and 'understand failed' in v.get('job').reason, V.summary(v)
+    for name, s in (('no-recommend', {'step': 'recommend', 'status': 'failed', 'report': 'KeyError: id_mm'}),
+                    ('stub', {'step': 'render', 'status': 'stub', 'report': {'renderer': 'judge.render_mesh'}}),
+                    ('missing', {'step': 'lighten', 'status': 'skipped',
+                                 'report': 'skipped: module not merged (engine/lighten.py, #41)'})):
+        v = job(name, s)
+        assert v.failing == ['job'], (name, V.summary(v))
+    v = job('band', {'step': 'gallery', 'status': 'skipped', 'report': 'skipped: no centre seat cut'},
+            {'step': 'regions', 'status': 'failed', 'report': 'NoRegion: no pavé region could be packed'})
+    assert v.passed, V.summary(v)
+    print('partial jobs: a failed reading, a stub or a missing module never delivers; an n/a skip does')
+
+
 def test_render_quality_real(tmp):
     """judge.judge_render_quality for real: a blank frame is rejected."""
     d = make_job(tmp / 'blank')
@@ -204,6 +233,6 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for f in (test_all_pass, test_each_check_fails, test_castability_warn, test_never_silent,
-                  test_render_quality_real, test_no_stones, test_fancy_seat_cut, test_region_judgment_key):
+                  test_partial_job, test_render_quality_real, test_no_stones, test_fancy_seat_cut, test_region_judgment_key):
             f(t)
     print('test_verify: OK')

@@ -26,14 +26,17 @@ Steps (PLAN.md §2), each calling the module that owns it; nothing here re-imple
      7b symmetry     symmetry.symmetrize: mirror-average the left/right halves when the photo reads `mirror` and
                      the AI mesh has the same motifs on both sides (#129)
      8 shank         shank.resize_ring to the exact ordered ID, head rigid                  (PR #18)
-     9 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42)
-    10 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
-    10b castfix      castfix.fix: shank pad, widened necks (thickness/flow FAIL only)       (#135)
-    11 castability   castability.analyse                                                    (PR #36)
-    12 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
+     9 seat_detect   seat_detect.detect: the stones on the AI mesh (melted pavé fields, domes), measured; then
+                     recommend(seat_mm=…) and the stone rules again with the measured widths      (#113)
+    10 seats         seats.seat_only at the head apex with the stone type's construction rules (main / PR #42);
+                     detected pavé fields → complex_seats (surface_pave seats, beads, skin, open back) (#67)
+    11 lighten       lighten.versions for the chosen weight version; weight.exact grams     (PR #41)
+    11b castfix      castfix.fix: shank pad, widened necks (thickness/flow FAIL only)       (#135)
+    12 castability   castability.analyse                                                    (PR #36)
+    13 render        render.render_job (Blender Cycles, Phase 3b): render_01.png … hero first, karat gold; a STUB
                      (judge.render_mesh views) where Blender isn't installed
-    13 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
-    14 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
+    14 export        export.deliver: metal STL + 3DM + spec sheet                           (main)
+    15 judge         judge.silhouette_match of the delivered metal vs the photo (automatic signal)
 
 Non-ring pieces (#208, engine/nonring.py) replace steps 6-9: cast_part (the cast part out of the whole-photo AI mesh
 at real size: one earring of the pair, the bought chain or ear wire stripped, a bracelet loop scaled to the ordered
@@ -79,6 +82,11 @@ SCALE_RANGE = (0.25, 4.0)  # canonicalise: bore → ordered ID scale; outside it
 # figure is scaled down to FIGURE_RISE_MAX and the shank resize brings the bore back to the order (#135).
 FIGURE_RISE_MAX = 0.8
 FIGURE_GOAL_MIN_MM = 11.0  # the scaled bore stays inside shank.RING_ID_RANGE (10-30) for the resize to find it
+# ...unless the photo itself shows the finger hole and sizes the figure against it (#275: CB05's David Webb tiger, a
+# view along the finger, stands 1.13 x ID in the photo and 1.03 on Tripo's bore; shrinking it would break the photo).
+# The photo's bore: the largest enclosed background hole, round (a view within ~45 deg of the finger axis), filled
+# like an ellipse and at least PHOTO_BORE_MIN of the piece's extent (smaller holes are openwork, CB02's gap 0.22 round)
+PHOTO_BORE_ROUND, PHOTO_BORE_FILL, PHOTO_BORE_MIN = 0.7, 0.8, 0.3
 TRIPO_CREDITS = 40      # one v3.1 detailed-geometry generation (Phase 0)
 GOLD_COLOURS = ('yellow', 'rose', 'white')
 NON_RING_SIZE_KEYS = ('length_mm', 'wrist_mm')  # bracelets: the ordered length or the wrist; pendants, earrings: none
@@ -118,6 +126,17 @@ def _jsonable(o):
     return repr(o)
 
 
+def mesh_faces(result):
+    """Face count of a step's mesh result (a trimesh or a manifold3d Manifold, or a tuple led by one), else None."""
+    if isinstance(result, tuple) and result:
+        result = result[0]
+    if hasattr(result, 'faces') and hasattr(result, 'vertices'):
+        return int(len(result.faces))
+    if hasattr(result, 'num_tri'):
+        return int(result.num_tri())
+    return None
+
+
 class Steps:
     """Runs the steps and records {step, status, verdict, seconds, module, report} for each."""
 
@@ -150,9 +169,13 @@ class Steps:
                 raise
             return None
         rec['seconds'] = round(time.time() - t, 2)
+        faces = mesh_faces(result)
+        if faces is not None:  # every step's face count: a deliverable is never reduced unseen (ledger #57, #280)
+            rec['faces'] = faces
         self.records.append(rec)
         self.on_change()
-        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s", file=sys.stderr, flush=True)
+        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s"
+              + (f', {faces} faces' if faces is not None else ''), file=sys.stderr, flush=True)
         return result
 
 
@@ -392,14 +415,77 @@ def figure_rise(mesh, id_mm):
     return (float(np.asarray(mesh.vertices)[:, 2].max()) - id_mm / 2) / id_mm
 
 
+def photo_figure_rise(mask):
+    """The piece's top above the finger hole the photo shows, x that hole's ID (along the head direction: from the
+    hole's centre to the mean of the pixels beyond the band), or None when the photo does not show a usable finger hole (a top view: CB04)."""
+    from scipy import ndimage
+    m = np.asarray(mask, bool) if mask is not None else None
+    if m is None or m.ndim != 2 or not m.any():
+        return None
+    lab, n = ndimage.label(~m)
+    border = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    size[0], size[border] = 0, 0  # label 0 is the object itself
+    if n == 0 or size.max() == 0:
+        return None
+    yy, xx = np.nonzero(lab == size.argmax())
+    h, w = np.ptp(yy) + 1, np.ptp(xx) + 1
+    ys, xs = np.nonzero(m)
+    bore = max(h, w)
+    if (min(h, w) / bore < PHOTO_BORE_ROUND or len(yy) / (np.pi / 4 * h * w) < PHOTO_BORE_FILL
+            or bore < PHOTO_BORE_MIN * max(np.ptp(ys), np.ptp(xs))):
+        return None
+    q = np.stack([ys - (yy.max() + yy.min()) / 2, xs - (xx.max() + xx.min()) / 2], 1)
+    far = q[np.hypot(*q.T) > 0.75 * bore]  # past the band: the head; its mean direction is the head direction
+    u = far.mean(0) if len(far) else q[np.hypot(*q.T).argmax()]
+    return float(((q @ (u / np.linalg.norm(u))).max() - bore / 2) / bore)
+
+
 def figure_resizable(spec):
-    """A figurative ring head on a shank that step_shank resizes head-rigid (shank.resize_shank: open, bypass,
-    split... styles), so the figure can be scaled apart from its bore. A figure that is the shank keeps its liner."""
+    """A figurative ring head on a shank that step_shank resizes head-rigid, so the figure can be scaled apart from
+    its bore: shank.resize_shank (open, bypass, split... styles) or, on a closed shank, resize_ring's rigid head
+    (closed_figure_goal checks the head is not ornament all around, #275). A figure that is the shank keeps its liner."""
     S, sh = module('shank'), getattr(spec, 'shank', None)
     head = getattr(spec, 'head', None)
     return (spec.piece.category == 'ring' and head is not None and head.style == 'head.figurative'
-            and sh is not None and sh.style != 'shank.figure' and S is not None
-            and (sh.open or sh.style in getattr(S, 'STYLE_FAMILY', ())))
+            and sh is not None and sh.style != 'shank.figure' and S is not None)
+
+
+def closed_figure_goal(mesh, target_id, rise_max=FIGURE_RISE_MAX, bore_min=FIGURE_GOAL_MIN_MM, ai_bore=None):
+    """The bore to scale a canonical closed-shank figure ring to, so that once shank.resize_ring brings the bore to
+    target_id with the head rigid, the figure stands at rise_max x ID (#275). resize_ring lifts a wide head by more
+    than the bore grows (its underside must clear the new finger circle: CB05's tiger, 75 deg a side, 4.4 mm for
+    1.9 mm), so the plain rise_max / rise ratio would leave it at 0.94; the lift is solved in, by bisection.
+    ai_bore: the canonical mesh's bore (unitless AI scale, outside shank.RING_ID_RANGE: CB05 9.9), searched +-20 %.
+    Returns (bore_mm or None, report); None when resize_ring would bend the whole ring (head > ALL_AROUND_DEG)."""
+    S = module('shank')
+    try:
+        hole = S.find_finger_hole(mesh, id_range=(0.8 * ai_bore, 1.2 * ai_bore) if ai_bore else S.RING_ID_RANGE)
+    except ValueError:
+        return None, {'skipped': 'no finger hole'}
+    left, right, _, h = S.detect_head(mesh, hole)
+    rep = {'head_deg': [round(left, 1), round(right, 1)], 'bore_mm': round(float(hole.id_mm), 4)}
+    if max(left, right) > S.ALL_AROUND_DEG:
+        return None, rep | {'skipped': 'ornament all around: resize_ring bends the whole ring'}
+    hole = S.FingerHole(hole.id_mm, hole.axis, hole.center, h)
+    phi, r, _, _ = S._polar(np.asarray(mesh.vertices, float), hole)
+    qh, qs = r * np.cos(phi), r * np.sin(phi)
+    inh = np.abs(np.degrees(phi)) <= np.where(phi >= 0, left, right)
+    top, qh, qs, r1 = float(qh.max()), qh[inh], qs[inh], target_id / 2
+
+    def rise(bore):
+        k = bore / hole.id_mm
+        return (k * top + S.rigid_lift(k * qh, k * qs, bore / 2, r1) - r1) / target_id
+
+    lo, hi = bore_min, target_id
+    if rise(hi) <= rise_max:
+        return None, rep | {'rise_at_order': round(rise(hi), 3)}
+    if rise(lo) >= rise_max:
+        return lo, rep | {'rise_after': round(rise(lo), 3)}
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if rise(mid) < rise_max else (lo, mid)
+    return lo, rep | {'rise_after': round(rise(lo), 3)}
 
 
 def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
@@ -410,8 +496,10 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
       the reference ring size as far as the figures' relief allows (never above the order), so a figure keeps one
       real size across larger ring sizes; step_shank's resize_shank then brings the bore to the order;
     - a figure that IS the shank (shank.figure): shank.liner_scale_id, room for the sizing liner step_shank fuses;
-    - a figurative head on such a shank standing above FIGURE_RISE_MAX x ID (figure_envelope, #135): the AI bore is
-      not the photo's, so the figure is scaled to the designer envelope and step_shank resizes the bore to the order.
+    - a figurative head standing above FIGURE_RISE_MAX x ID (figure_envelope, #135) on a head-rigid shank (open,
+      #135; closed, resize_ring's rigid head with its lift solved in, #275): the AI bore is not the photo's, so the
+      figure is scaled to the designer envelope and step_shank resizes the bore to the order. Never below the rise
+      the photo itself shows against a finger hole it sees (photo_figure_rise).
     photo, mask: the preprocessed photo; when the mesh has no finger hole at all, `hidden_shank` completes it."""
     P = _need('pipeline', 'PR #39')
     out, rep = P.canonicalise(mesh)
@@ -436,11 +524,19 @@ def step_canonicalise(mesh, target_id, spec=None, photo=None, mask=None):
             except ValueError:
                 pass
     if spec is not None and figure_resizable(spec) and rep['id_mm'] > 0:
-        rise = figure_rise(out, rep['id_mm'])
+        rise, seen = figure_rise(out, rep['id_mm']), photo_figure_rise(mask)
+        rise_max = max(FIGURE_RISE_MAX, seen or 0.0)
         rep['figure_rise_over_id'] = round(rise, 3)
-        if rise > FIGURE_RISE_MAX:
-            goal = min(goal, max(target_id * FIGURE_RISE_MAX / rise, FIGURE_GOAL_MIN_MM))
+        if seen is not None:
+            rep['photo_figure_rise_over_id'] = round(seen, 3)
+        if rise > rise_max and (sh.open or sh.style in S.STYLE_FAMILY):
+            goal = min(goal, max(target_id * rise_max / rise, FIGURE_GOAL_MIN_MM))
             rep['scale_policy'] = 'figure_envelope'
+        elif rise > rise_max:  # closed: resize_ring's rigid head (#275)
+            bore, rep['figure_envelope'] = closed_figure_goal(out, target_id, rise_max, ai_bore=rep['id_mm'])
+            if bore is not None:
+                goal = min(goal, bore * rep['id_mm'] / rep['figure_envelope']['bore_mm'])
+                rep['scale_policy'] = 'figure_envelope'
     k = goal / rep['id_mm'] if rep['id_mm'] > 0 else float('inf')
     if not SCALE_RANGE[0] <= k <= SCALE_RANGE[1]:
         # a missed bore (CB08: the repaired solid closed it, a 0.018 mm rough hole) would scale the ring x962 to
@@ -772,6 +868,39 @@ def _rim(seats, shape, L, W, seat, wall, pavilion_deg):
     return seats.Setting(kind='rim', stone_d=W, bases=[seats.place(collar, seat)], meta={'wall': wall, 'top': top})
 
 
+def step_seat_detect(mesh, spec, rec, stones, ring_size, karat, stone_type, pre):
+    """The stones on the AI mesh (#113): seat_detect.detect with the preprocessed photo, then the recommendation
+    and the stone rules again with the measured widths (recommend keeps a width only within 0.5–2× the photo's).
+    Records what was measured against what was read."""
+    SD = _need('seat_detect', '#113')
+    if spec is None or rec is None or not spec.stones:
+        raise Skip('skipped: no stones in the design')
+    from PIL import Image
+    photo = None
+    if pre is not None and pre[0] is not None and Path(pre[0]).exists():
+        rgb = np.asarray(Image.open(pre[0]).convert('RGB'))
+        photo = np.dstack([rgb, np.where(np.asarray(pre[1], bool), 255, 0).astype(np.uint8)]) \
+            if pre[1] is not None and np.asarray(pre[1]).shape == rgb.shape[:2] else rgb
+    det = SD.detect(mesh, spec, photo=photo)
+    det.field = None
+    measured = SD.seat_mm(det)
+    R = _need('recommend', 'PR #30')
+    size = ring_size if isinstance(ring_size, dict) else {} if ring_size is None else {'us_size': ring_size}
+    size = {{'us': 'us_size', 'eu': 'eu_size'}.get(k, k): v for k, v in size.items()}
+    if spec.piece.category != 'ring':
+        size = {k: v for k, v in size.items() if k in NON_RING_SIZE_KEYS}
+    rec2 = R.recommend(spec, karat=int(karat.rstrip('k')), seat_mm=measured, **size)
+    stones2, _ = step_stone_options(spec, rec2, karat, stone_type)
+    rows = [{'group': i, 'role': g.role, 'read_mm': round(float(a['size']['width']), 2),
+             'measured_mm': measured.get(i), 'used_mm': round(float(b['size']['width']), 2)}
+            for i, (g, a, b) in enumerate(zip(spec.stones, rec.stones, rec2.stones))]
+    for g in det.groups:
+        if g.get('found') != 'none':
+            g['width_mm'] = rows[g['group']]['used_mm']
+    return (det, rec2, stones2), {'stone_sizes': rows, 'fields': det.report.get('fields'),
+                                  'label': det.report.get('label'), 'warnings': rec2.warnings}
+
+
 def girdle_z(seats, shape, d):
     """Girdle bottom above the seat plane. A cut with no pavilion (a cabochon's flat back) sits on the seat plane:
     seats has no pavilion depth for it (#209: CB05's cabochon centre stopped the seats step with KeyError)."""
@@ -782,19 +911,77 @@ def girdle_z(seats, shape, d):
     return seats.fancy_girdle_height(shape, d)
 
 
-def step_seats(mesh, spec, rec, stones, stone_type, cut):
+HALO_MIN = 6        # a halo row read with at least this many stones gets its own seats round the centre
+HALO_GAP = 0.05     # mm between halo girdles and from the centre girdle (seats.halo_head's pavé gap)
+HALO_FIT = (1.0, 0.9, 0.8)  # halo melee tried at these fractions of the recommended size, snapped to standard
+
+
+def _halo_seats(seats, S, export, mesh, centre, w, n, stone_type, karat, wall=0.0):
+    """The read halo's n melee seated on a ring round the centre seat (#144: rg168's 10 halo stones were listed
+    only, so the job delivered 3 seat pits for 10 pavé stones read). seats.halo_head's ring: radius
+    (centre + halo) / 2 + HALO_GAP (+ the bezel `wall` round a bezel-set centre), widened until n stones fit at
+    HALO_GAP apart. Round centres only: an oval or fancy centre's halo follows its outline, not a circle. Each
+    seat is cut into the AI halo at the top of the metal under it (a ray down the head axis), facing up the head
+    axis, with the stone type's pavé construction rules. The ring is kept only when the piece stays one closed
+    solid and castability's thin area does not grow (+0.5 mm², the centre seat's guard); else the next standard
+    size down. None when no size fits.
+    Returns (mesh, gems, row update, settings) or None."""
+    c = float(min(centre['size_mm']))
+    frame = centre['seat_frame']
+    o, z = frame[:3, 3], frame[:3, 2]
+    if z[2] < 0.99 or centre['shape'] != 'round':
+        return None  # a head that does not face up the canonical +Z (the ring heights assume it), or no round centre
+    before = thin_area(mesh)
+    above = float(np.asarray(mesh.vertices)[:, 2].max()) + 1.0
+    tried = set()
+    for f in HALO_FIT:
+        m = float(seats.snap_stone(w * f))
+        if m in tried:
+            continue
+        tried.add(m)
+        R = max((c + m) / 2 + HALO_GAP + wall, (m + HALO_GAP) / (2 * math.sin(math.pi / n)))
+        r_m = S.construction_rules(stone_type, 'round', m, karat, 'pave')
+        kw = r_m['seats_kwargs']['seat_only']
+        sets, gems = [], []
+        a = 2 * math.pi * np.arange(n) / n
+        xy = o[:2] + R * np.stack([np.cos(a), np.sin(a)], 1)
+        hit, ray, _ = mesh.ray.intersects_location(np.column_stack([xy, np.full(n, above)]),
+                                                   np.tile([0.0, 0.0, -1.0], (n, 1)))
+        for k in range(n):
+            if not (ray == k).any():
+                break  # no metal under this seat: not a halo ring at this size
+            p = xy[k]
+            top = min(float(hit[ray == k, 2].max()), float(o[2]))  # the metal's top, never above the centre's seat
+            seat = seats.frame_at(np.array([p[0], p[1], top - S.crown_height(stone_type, m)]),
+                                  np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0]))
+            sets.append(seats.seat_only(m, seat, seats.girdle_height(m), **kw))
+            gems.append(export.Stone('round', (m,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(m)),
+                                     (0.0, 0.0, 1.0), r_m['setting'], (1.0, 0.0, 0.0),
+                                     **r_m.get('export_stone', {})))
+        else:
+            cand = seats.apply_settings(mesh, sets)
+            after = thin_area(cand)
+            if solid_ok(cand) and (before is None or after <= before + 0.5):
+                return cand, gems, {'seat': f'{n} seats cut on a ring r {R:.2f} round the centre', 'count': n,
+                                    'size_mm': [m, m], 'setting': r_m['setting'],
+                                    'cast_in_place': r_m['cast_in_place'], 'fitted_from_mm': w if m != w else None}, sets
+    return None
+
+
+def step_seats(mesh, spec, rec, stones, stone_type, cut, det=None):
     """The centre stone's seat, cut at the head centre with the chosen stone type's construction rules, plus the
     gem solids for the 3DM and the spec sheet. AI meshes model the stone as metal: the seat removes that body
     for every cut (seats.fancy_seat; rounds keep seats.seat_only) and seats the stone in it.
     The stone is fitted to the AI head like a designer fits it: the recommended size first, then the next
     standard sizes down, keeping the first whose seat leaves no more metal below the casting floor than the AI
     form had (castability guard). Where the AI opening is smaller than the stone, the opening is re-walled at the
-    karat's bezel minimum (a rim) before a smaller stone is tried (#81: H1 was cut at 6.45 against 8.13)."""
+    karat's bezel minimum (a rim) before a smaller stone is tried (#81: H1 was cut at 6.45 against 8.13).
+    det: seat_detect's detection; its pavé fields get freeform seats (complex_seats, #67)."""
     seats, export, S = _need('seats', 'main'), _need('export', 'main'), _need('stone_policy', 'main')
     if spec is None or rec is None or stones is None:
         raise Skip('skipped: no stones chosen')
     K = module('karat')
-    gems, rows, out, guard, centre = [], [], mesh, None, None
+    gems, rows, out, guard, centre, built, halo = [], [], mesh, None, None, [], None
     karat = stones['input']['karat']
     wall = float(K.part_minimum('bezel_wall', karat)) if K is not None else 0.45
     fancy = getattr(seats, 'FANCY_SHAPES', ('round',))
@@ -803,8 +990,10 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
         rules = stones['rules'][i]
         rows.append({'role': g.role, 'shape': g.shape, 'count': int(g.count), 'size_mm': [L, w],
                      'setting': rules['setting'], 'cast_in_place': rules['cast_in_place']})
+        if g.role == 'halo' and g.shape == 'round' and int(g.count) >= HALO_MIN:
+            halo = (i, int(g.count), w)
         if g.role != 'centre' or g.count != 1:
-            continue  # melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
+            continue  # other melee/pavé: listed for the factory; their beads come from the AI form (Phase 3 scope)
         d, seat, u = w, None, np.array([1.0, 0, 0])
         if cut and g.shape in fancy:
             before = thin_area(mesh)
@@ -853,8 +1042,41 @@ def step_seats(mesh, spec, rec, stones, stone_type, cut):
         gems.append(export.Stone(g.shape, (d,) if g.shape == 'round' else (L, d),
                                  tuple(seat[:3, 3] + seat[:3, 2] * zg), (0.0, 0.0, 1.0),
                                  rules['setting'], tuple(u), **rules.get('export_stone', {})))
+    pave = [g for g in (det.groups if det is not None else []) if g.get('found') == 'pave_fields' and g.get('width_mm')]
+    halo_paved = False
+    if pave and cut:  # detected pavé fields → freeform seats (#67): complex_seats.build, as on the bench
+        # (pre-hollow of a solid figure, guards, thin-seat rule, count fit, finish)
+        CS = _need('complex_seats', '#67')
+        import copy
+        det_p = copy.copy(det)
+        det_p.groups = pave
+        b = CS.build(out, det_p, spec, stone_type=stone_type, karat=int(str(karat).rstrip('k')))
+        out = b.metal
+        for br in b.rows:
+            row = next((x for x in rows if x['role'] == br['role'] and x['shape'] == 'round'), None)
+            if row is not None:
+                row.update({k: br[k] for k in ('count', 'size_mm', 'setting', 'cast_in_place', 'seat', 'measured',
+                                               'count_fit') if k in br})
+        built += b.settings
+        gems += b.gems
+        halo_paved = any(br['role'] == 'halo' and br.get('count') for br in b.rows)
+    if halo is not None and centre is not None and not halo_paved:  # the ring round the centre just cut; when
+        # the detected pavé fields (above) already seated the halo it is never seated twice. rg168: its halo is
+        # detected as a field, but too small for complex_seats ('no field large enough', 0 stones): the ring seats it
+        i, n, w = halo
+        bezel = centre.get('rim') or centre.get('setting') == 'bezel'
+        got = _halo_seats(seats, S, export, out, centre, w, n, stone_type, karat, wall if bezel else 0.0)
+        if got is None:
+            rows[i]['seat'] = 'listed only (no halo ring seats without thinning the head)'
+        else:
+            out, more, row, sets = got
+            gems += more
+            built += sets
+            rows[i].update(row)
     wt = solid_ok(out)
-    return (out, gems, rows, centre), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
+    if centre is not None:
+        built.append(centre['stone'])
+    return (out, gems, rows, centre, built), {'stones': rows, 'gems_placed': len(gems), 'solid': wt, 'guard': guard,
                                        'verdict': 'pass' if wt else 'fail'}
 
 
@@ -984,13 +1206,14 @@ def step_inlays(mesh, spec, photo, karat):
     return (res.mesh, list(res.stones), list(res.inlays), keep, prefer), rep
 
 
-def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_out=(), prefer=None):
+def step_regions(mesh, spec, rec, regions, stone_type, karat, target_id, keep_out=(), prefer=None,
+                 mask=None):
     """The escalation's region rebuild (engine/escalate.py) after the seats; the new pavé stones go in the 3DM.
     keep_out: [(point, radius)] the pavé leaves alone (the inlay holders); prefer: surface points the photo shows
-    paved (step_inlays), paved first."""
+    paved (step_inlays), paved first; mask: the photo's silhouette (the envelope region's cap height, #146)."""
     E, seats, export = _need('escalate', '#57'), _need('seats', 'main'), _need('export', 'main')
     (out, settings), rep = E.step_regions(mesh, spec, rec, regions, stone_type, int(karat.rstrip('k')), target_id,
-                                          keep_out=keep_out, prefer=prefer)
+                                          keep_out=keep_out, prefer=prefer, photo_mask=mask)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * seats.girdle_height(d)),
                          tuple(f[:3, 2]), s.kind) for s in settings for d, f, _k in s.stones]
     gems += [g for s in settings for g in getattr(s, 'gems', ())]  # regions that place their own gem solids
@@ -1012,11 +1235,17 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
-def step_castfix(mesh, grams, karat):
+def step_castfix(mesh, grams, karat, seat_settings=(), kind='ring'):
     """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
-    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow."""
+    finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow.
+    seat_settings: the settings step_seats cut; castfix keeps out of their cutters (#67: it filled CB21's pavé)."""
     CF, W = _need('castfix', '#135'), _need('weight', 'PR #41')
-    out, rep = CF.fix(mesh)
+    CS = module('complex_seats')
+    keep = CS.keep_out(list(seat_settings)) if CS is not None and seat_settings else None
+    out, rep = CF.fix(mesh, keep_out=keep, kind=kind)
+    rep['keep_out_settings'] = len(seat_settings)
+    if rep.get('changed') and CS is not None:  # the widened spine's float32 copy pinches (CB16): finish it
+        out, rep['finish'] = CS.finish(out)
     if rep.get('changed'):
         grams = W.exact(out)   # both versions are the repaired metal: the lighter one failed castability too
     rep['grams'] = grams
@@ -1077,11 +1306,46 @@ def step_judge(mesh, mask):
     return sil, {'silhouette': sil, 'note': 'automatic signal only; the design verdict is the vision rubric'}
 
 
+def rows_from_gems(gems, rows):
+    """The spec sheet's stone rows after a whole-ring rebuild that sets one uniform row of its own (a bar row
+    fitted to the photo's bar, #241; a bypass's jaw-set ends): the row is its gems' shape, size and setting, set
+    after casting; the role is the old row's of the same shape and count. Mixed sizes (a graded pavé dome) keep
+    the read rows."""
+    groups = {}
+    for g in gems:
+        groups.setdefault((g.shape, tuple(round(float(v), 3) for v in g.size_mm), g.setting), []).append(g)
+    if len(groups) != 1:
+        return rows
+    out = []
+    for (shape, size, setting), gs in groups.items():
+        old = next((r for r in rows if r.get('shape') == shape and int(r.get('count', 0)) == len(gs)), None)
+        out.append({**(old or {'role': 'side'}), 'shape': shape, 'count': len(gs), 'size_mm': [size[0], size[-1]],
+                    'setting': setting, 'cast_in_place': False, 'seat': 'rebuilt with the ring'})
+    return out
+
+
+def detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, ring_size, pre):
+    """Steps seat_detect (#113: the stones on the AI mesh, measured; recommend again with the measured widths) and
+    seats (the centre seat; the detected pavé fields as freeform seats, #67).
+    Returns (mesh, gems, stone_rows, centre, seat_settings)."""
+    detected = steps.run('seat_detect', step_seat_detect, mesh, spec, rec, stones, ring_size, karat, stone_type,
+                         pre, required=False, module_name='seat_detect')
+    det = None
+    if detected is not None:
+        det, rec, stones = detected
+    seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats, det,
+                       required=False, module_name='seats')
+    if seated is None:
+        return mesh, [], [], None, []
+    keep('seats', seated[0])
+    return seated
+
+
 def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
-                  regions, parts, pre=None, mask=None, photo=None):
-    """Steps 6-9 for a ring: repair, the finger-hole frame at the ordered ID, symmetry, the exact shank, the centre
-    seat, the open gallery, the photo's inlays and the escalation's rebuilt regions. Returns (mesh, gems, stone_rows,
-    inlay_solids)."""
+                  regions, parts, pre=None, mask=None, photo=None, ring_size=None):
+    """Steps 6-9 for a ring: repair, the finger-hole frame at the ordered ID, symmetry, the exact shank, the stones
+    detected and seated, the open gallery, the photo's inlays and the escalation's rebuilt regions.
+    Returns (mesh, gems, stone_rows, inlay_solids, seat_settings)."""
     mesh = keep('repair', (steps.run('repair', step_repair_parts, mesh, floor, module_name='escalate') if parts
                            else steps.run('repair', step_repair, mesh, floor, module_name='repair')) or mesh)
     mesh = steps.run('canonicalise', step_canonicalise, mesh, target_id, spec, pre, mask,
@@ -1093,14 +1357,34 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
     regions = list(dict.fromkeys([*(E.main_path_regions(spec) if E is not None else []), *(regions or [])]))
     if 'shank' in regions:
         shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
-    mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
-                                   module_name='shank') or mesh)
-    seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
-                       required=False, module_name='seats')
-    gems, stone_rows, centre = [], [], None
-    if seated is not None:
-        mesh, gems, stone_rows, centre = seated
-        keep('seats', mesh)
+    whole = E.replaces_ring(spec, regions) if E is not None and hasattr(E, 'replaces_ring') else None
+    args = (steps, keep, spec, rec, stones, stone_type, cut_seats, karat, target_id, shank_mode, regions, mask,
+            photo, ring_size, pre)
+    out = _ring_from_shank(*args, mesh, whole)
+    if whole and whole not in out[-1]:
+        # the region found nothing to rebuild after all: the Tripo band is fitted to the order, as before #282
+        out = _ring_from_shank(*args, mesh, None)
+    return out[:-1]
+
+
+def step_shank_replaced(region):
+    """The shank step when `region` rebuilds the whole ring at the ordered ID (escalate.replaces_ring, #282): the
+    Tripo band is not fitted to the order, since the rebuild measures it and throws it away."""
+    return None, {'verdict': 'n/a', 'replaced_by': region,
+                  'note': f'the {region} region rebuilds the whole ring at the ordered ID'}
+
+
+def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, karat, target_id, shank_mode, regions,
+                     mask, photo, ring_size, pre, mesh, whole):
+    """ring_geometry from the shank step on. whole: the whole-ring region that replaces the Tripo band, so the
+    band is not fitted. Returns (mesh, gems, stone_rows, inlay_solids, seat_settings, whole-ring regions rebuilt)."""
+    if whole:
+        steps.run('shank', step_shank_replaced, whole, module_name='shank')
+    else:
+        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
+                                       module_name='shank') or mesh)
+    mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
+                                                                    cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
                                      required=False, module_name='seats') or mesh)
     inlay_solids, keep_out, prefer = [], [], None
@@ -1109,14 +1393,60 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         mesh, more, inlay_solids, keep_out, prefer = inl
         gems = gems + more
         keep('inlays', mesh)
+    rebuilt_whole = []
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
-                            keep_out, prefer, required=False, module_name='escalate')
+                            keep_out, prefer, mask, required=False, module_name='escalate')
         if rebuilt is not None:
-            mesh, more, whole = rebuilt
-            gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
+            mesh, more, whole_seats = rebuilt
+            gems = more if whole_seats else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
+            if whole_seats and more:
+                stone_rows = rows_from_gems(more, stone_rows)
+            seat_settings = [] if whole_seats else seat_settings
             keep('regions', mesh)
-    return mesh, gems, stone_rows, inlay_solids
+            rebuilt_whole = (steps.records[-1].get('report') or {}).get('whole_ring') or []
+    return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
+
+
+def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
+    """Lettering, intaglio and crisp relief walls below 0.5 mm rebuilt from the photo on the clean face
+    (engine/fine_detail.py, #76/#135): the AI melts them into a soft dip (CB13's SECRET DOORS). Needs the
+    fine-detail reading of the photo; kept only when it is one closed body, reads back, leaves the bore and is no
+    worse to cast (fine_detail.rebuild), else the mesh goes on unchanged. inlaid: the inlay step (#69) already cut
+    the photo's colour inlays, so the reading's enamel layers are left to it (a groove is never cut twice)."""
+    if not reading:
+        return None, {'verdict': 'n/a', 'note': 'no fine-detail reading of this photo'}
+    if inlaid:
+        reading = {**reading, 'layers': [L for L in reading.get('layers', [])
+                                         if not str(L.get('technique', '')).startswith('enamel.')]}
+    FD = _need('fine_detail', '#135')
+    from PIL import Image
+    a = np.asarray(Image.open(pre).convert('RGBA'), float) / 255
+    alpha = a[..., 3] if a[..., 3].min() < 1 else np.asarray(mask, float)
+    try:
+        out, rep = FD.rebuild(mesh, a[..., :3], alpha, reading, 'ring', target_id)
+    except FD.Unchanged as e:
+        return None, {'verdict': 'warn', 'applied': False, 'kept': 'the mesh as it was', 'reason': str(e)[:2000]}
+    return out, rep
+
+
+SEAT_GUARD_MM = 0.8  # metal kept untextured round each placed stone: the seat, its beads and prongs stay crisp
+
+
+def step_texture(mesh, spec, target_id, gems=(), inlays=()):
+    """Textures and band engraving from the reading (engine/texture.py, #141/#143) on the clean surface: never on
+    the bore, nor within SEAT_GUARD_MM of a stone's girdle. texture.step_texture keeps its result only when
+    castability is no worse, so this step can only add the detail, never break the casting. The inlay cells
+    (enamel, onyx) are guarded the same way, so their walls stay clean."""
+    T = _need('texture', '#233')
+    zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
+    zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
+              for _, s, _ in inlays]   # step_inlays' inlay solids: (name, solid, info), as export.export_3dm takes
+
+    def protect(V):   # evaluated on the texture's refined mesh, so the guard is exact however coarse the input
+        return np.logical_or.reduce([np.linalg.norm(V - c, axis=1) <= r for c, r in zones])
+
+    return T.step_texture(mesh, spec, target_id, protect=protect if zones else None)
 
 
 def step_cast_part(mesh, spec, rec):
@@ -1153,11 +1483,12 @@ def step_line_bracelet(spec, rec, karat):
     return (S.manifold_to_trimesh(metal), bought), rep
 
 
-def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor):
+def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, ring_size=None,
+                      pre=None):
     """Steps 6-9 for pendants, necklaces, earrings and bracelets (#208): the cast part out of the whole-photo AI
     mesh at real size (engine/nonring.py), repaired at full resolution and trimmed to its hull, symmetry, then the
     category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
-    links. No bore, no shank. Returns (mesh, gems, stone_rows, bought)."""
+    links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
     N = _need('nonring', '#208')
     if N.is_line_bracelet(spec):
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
@@ -1170,12 +1501,9 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
                                           module_name='symmetry') or mesh)
         mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
         keep('findings', mesh)
-    gems, rows = [], []
-    seated = steps.run('seats', step_seats, mesh, spec, rec, stones, stone_type, cut_seats,
-                       required=False, module_name='seats')
-    if seated is not None:
-        mesh, gems, rows, _ = seated
-    return mesh, gems, rows, bought
+    mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
+                                                               cut_seats, karat, ring_size, pre)
+    return mesh, gems, rows, bought, seat_settings
 
 
 # ---------------------------------------------------------------- the job
@@ -1183,15 +1511,16 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
     founder #35); else understand_provider, else the Anthropic reader. extra_photos: the customer's 2nd and 3rd
     photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
-    (surface_pave, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
-    parts = repair the Tripo mesh part by part."""
+    (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
+    parts = repair the Tripo mesh part by part. detail_reading: the photo's fine-detail reading (lettering, intaglio;
+    engine/fine_detail.py), recorded in development like spec_key."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1236,6 +1565,15 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if spec is None:
+            # #285: a piece built without its reading is raw AI metal (W2: the pink ovals came out as gold plates);
+            # escalate before any Tripo credit, export or render. The verify gate fails it too (#304)
+            read = steps.records[-1]
+            report['status'] = 'escalated'
+            report['escalation'] = {'reason': 'reading', 'step': 'understand', 'step_status': read['status'],
+                                    'detail': read['report']}
+            report['error'] = f"understanding {read['status']}: {read['report']}"
+            return job_dir
         if n_copies(spec) >= 2:
             one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
             if one is not None:
@@ -1259,20 +1597,28 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                          module_name='tripo_generate')
         gems, stone_rows, bought, inlay_solids = [], [], [], []
         if non_ring:
-            mesh, gems, stone_rows, bought = non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                               cut_seats, karat, floor)
+            mesh, gems, stone_rows, bought, seat_settings = non_ring_geometry(steps, keep, mesh, spec, rec, stones,
+                                                                              stone_type, cut_seats, karat, floor,
+                                                                              ring_size, (pre, mask))
         else:
-            mesh, gems, stone_rows, inlay_solids = ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type,
-                                                                 cut_seats, karat, floor, target_id, shank_mode,
-                                                                 regions, parts, pre, mask, photo)
+            mesh, gems, stone_rows, inlay_solids, seat_settings = ring_geometry(
+                steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, karat, floor, target_id, shank_mode,
+                regions, parts, pre, mask, photo, ring_size)
+        mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
+                                         required=False, module_name='texture') or mesh)
+        if detail_reading and not non_ring:  # last of the surface detail: the texture's displacement never moves the
+            # crisp letters (textured after them, CB13 welded into 224 bare edges on the STL write, #135)
+            mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
+                                                 target_id, bool(inlay_solids), required=False,
+                                                 module_name='fine_detail') or mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
         if light is not None:
             mesh, grams = light
             keep('lighten', mesh)
-        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, required=False,
-                                                module_name='castfix')  # ring-only: shank floor, finger hole
+        fixed = None if non_ring else steps.run('castfix', step_castfix, mesh, grams, karat, seat_settings,
+                                                required=False, module_name='castfix')  # ring-only: shank floor, finger hole
         if fixed is not None:
             mesh, grams = fixed
             keep('castfix', mesh)

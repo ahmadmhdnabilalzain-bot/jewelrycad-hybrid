@@ -1,0 +1,201 @@
+{
+ "name": "dragon",
+ "glb": "dragon-single.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 3266312,
+  "frame": "no bore: nominal size",
+  "scale": 1.0,
+  "extents_mm": [
+   17.57,
+   16.94,
+   21.96
+  ],
+  "ring": false
+ },
+ "symmetry": "-",
+ "sculpt": {
+  "stages": {
+   "clean_volume": {
+    "s": 26.2,
+    "pitch_mm": 0.06,
+    "gap_voxels_closed": 0,
+    "mirrored": false,
+    "faces": 1443464
+   },
+   "cage": {
+    "s": 35.6,
+    "vertices": 13251,
+    "quads": 5240,
+    "triangles": 16066
+   },
+   "fit_form": {
+    "s": 44.7,
+    "iter": 2,
+    "fwd_ok": 0.971,
+    "bwd_ok": 0.987,
+    "rms_fwd_um": 29.0
+   },
+   "fit_creases": {
+    "s": 59.3,
+    "creases": 923,
+    "feature_anchors": 6,
+    "iter": 1,
+    "fwd_ok": 0.966,
+    "bwd_ok": 0.984,
+    "rms_fwd_um": 28.3
+   },
+   "subdivide": {
+    "s": 63.5,
+    "levels": 3,
+    "faces": 2213056
+   }
+  },
+  "guards": {
+   "watertight": true,
+   "winding_consistent": true,
+   "manifold": "NoError",
+   "volume_mm3": 761.17,
+   "volume_vs_ref": 0.9998,
+   "bodies": 1,
+   "ok": true
+  },
+  "provenance": "rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; no reference vertex or face is delivered",
+  "seconds": 70.1
+ },
+ "sculpt_seconds": 233.0,
+ "metrics": {
+  "tripo": {
+   "surface_noise_um": 5.79,
+   "surface_noise_p90_um": 21.91,
+   "normal_jitter_deg": 5.46,
+   "edge_crispness": 0.306,
+   "crisp_edge_share": 0.0275,
+   "smooth_share": 0.121,
+   "sharp_edge_share": 0.0115,
+   "repeated_count": 0,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null,
+   "symmetry_score": 0.724,
+   "symmetry_error_mm": 0.2351,
+   "faces": 3266312,
+   "area_mm2": 1887.6,
+   "house": [
+    "normal_jitter_deg"
+   ]
+  },
+  "sculpt": {
+   "surface_noise_um": 1.75,
+   "surface_noise_p90_um": 11.13,
+   "normal_jitter_deg": 0.56,
+   "edge_crispness": 0.472,
+   "crisp_edge_share": 0.0177,
+   "smooth_share": 0.667,
+   "sharp_edge_share": 0.0115,
+   "repeated_count": 0,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null,
+   "symmetry_score": 0.699,
+   "symmetry_error_mm": 0.248,
+   "faces": 2212864,
+   "area_mm2": 1727.1,
+   "house": []
+  },
+  "designer": {
+   "surface_noise_um": 0.51,
+   "surface_noise_p90_um": 36.56,
+   "normal_jitter_deg": 0.1,
+   "edge_crispness": 1.0,
+   "crisp_edge_share": 0.3544,
+   "smooth_share": 0.223,
+   "sharp_edge_share": 0.0693,
+   "repeated_count": 0,
+   "repeated_size_cv": null,
+   "repeated_spacing_cv": null,
+   "symmetry_score": 0.964,
+   "symmetry_error_mm": 0.0874,
+   "faces": 1099629,
+   "area_mm2": 3440.4,
+   "house": []
+  }
+ },
+ "castability": {
+  "tripo": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.165,
+   "volume_mm3": null
+  },
+  "sculpt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.106,
+   "volume_mm3": null
+  }
+ },
+ "renders": {
+  "tripo (raw reference)": [
+   {
+    "view": "hero",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "side",
+    "verdict": "catalogue"
+   }
+  ],
+  "sculpt (track D)": [
+   {
+    "view": "hero",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "side",
+    "verdict": "catalogue"
+   }
+  ],
+  "designer file": [
+   {
+    "view": "hero",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "side",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "dragon_hero.jpg",
+  "dragon_hero_crop100.jpg",
+  "dragon_three_quarter_left.jpg",
+  "dragon_three_quarter_left_crop100.jpg",
+  "dragon_side.jpg",
+  "dragon_side_crop100.jpg"
+ ],
+ "seconds": 1208.1
+}

@@ -1,0 +1,1800 @@
+{
+ "pieces": {
+  "CB01": {
+   "id": "CB01",
+   "category": "ring",
+   "seconds": 957.8,
+   "detect_seconds": 1.0,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "melee",
+     "photo_mm": 1.2,
+     "measured_mm": 0.9,
+     "used_mm": 0.9
+    },
+    {
+     "group": 1,
+     "role": "eye",
+     "photo_mm": 2.0,
+     "measured_mm": 2.51,
+     "used_mm": 2.5
+    },
+    {
+     "group": 2,
+     "role": "accent",
+     "photo_mm": 1.75,
+     "measured_mm": 2.16,
+     "used_mm": 2.2
+    }
+   ],
+   "gems": 119,
+   "bodies": 1,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "warn",
+   "cast_sub_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 466948
+   },
+   "castfix": null,
+   "label": {
+    "pose": {
+     "iou": 0.9662613876476497,
+     "azim": 125,
+     "elev": 20,
+     "roll": 0,
+     "outline_p95": 2.0
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.92,
+    "texture_share": 0.379,
+    "photo_pave_share": 0.075
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "pass",
+     "reason": "3 stone rows valid for diamond_natural"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 757.081 mm3, 1 bodies"
+    },
+    "castability": {
+     "status": "warn",
+     "reason": "castability WARN: thickness: 2 small thin tips/rims (cosmetic); thickness: 8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25); thickness: wire 0.065 mm (floor 0.25); thickness: wire 0.071 mm (floor 0.18)"
+    }
+   },
+   "rows": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 116,
+     "count_read": 140,
+     "size_mm": [
+      1.1,
+      1.1
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 1 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 0.9,
+      "first_count": 205,
+      "refit_mm": 1.1,
+      "refit_count": 140
+     },
+     "measured": {
+      "ok": true,
+      "problems": [],
+      "fields": [
+       {
+        "stones": 116,
+        "stone_d": 1.1,
+        "sizes": {
+         "0.9": 4,
+         "1": 2,
+         "1.1": 110
+        },
+        "pitch_p50": 1.202,
+        "beads": 194,
+        "bead_d": 0.44,
+        "beads_per_stone": {
+         "3": 70,
+         "4": 37,
+         "5": 9
+        },
+        "hole_d": 0.495,
+        "through_or_open": 81,
+        "blind": 29,
+        "skin_p10_p50_p90": [
+         0.747,
+         0.854,
+         1.259
+        ],
+        "skin_median": 0.854,
+        "skin_share_in_range": 0.71,
+        "plate_share_ge_0.40": 0.991,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    },
+    {
+     "role": "eye",
+     "shape": "marquise",
+     "count": 2,
+     "count_read": 2,
+     "size_mm": [
+      2.5,
+      2.5
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    },
+    {
+     "role": "accent",
+     "shape": "cabochon",
+     "count": 1,
+     "count_read": 1,
+     "size_mm": [
+      2.2,
+      2.2
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    }
+   ]
+  },
+  "CB02": {
+   "id": "CB02",
+   "category": "ring",
+   "seconds": 1606.1,
+   "detect_seconds": 0.4,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "melee",
+     "photo_mm": 1.4,
+     "measured_mm": 1.15,
+     "used_mm": 1.15
+    }
+   ],
+   "gems": 100,
+   "bodies": 1,
+   "watertight": true,
+   "castability_before": "fail",
+   "castability_after": "warn",
+   "cast_sub_before": {
+    "thickness": "pass",
+    "flow": "fail",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 241598
+   },
+   "castfix": null,
+   "label": {
+    "pose": {
+     "iou": 0.8646589606419565,
+     "azim": 105,
+     "elev": 60,
+     "roll": 5,
+     "outline_p95": 10.78
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.938,
+    "texture_share": 0.727,
+    "photo_pave_share": 0.166
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "fail",
+     "reason": "melee seats: median skin 1.10 outside 0.55-0.95"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 552.357 mm3, 1 bodies"
+    },
+    "castability": {
+     "status": "warn",
+     "reason": "castability WARN: thickness: 22 small thin tips/rims (cosmetic); thickness: 14 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25); thickness: wire 0.076 mm (floor 0.18); thickness: wire 0.079 mm (floor 0.25)"
+    }
+   },
+   "rows": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 100,
+     "count_read": 160,
+     "size_mm": [
+      1.4,
+      1.4
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 2 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 1.15,
+      "first_count": 226,
+      "refit_mm": 1.4,
+      "refit_count": 143
+     },
+     "measured": {
+      "ok": false,
+      "problems": [
+       "median skin 1.10 outside 0.55-0.95"
+      ],
+      "fields": [
+       {
+        "stones": 54,
+        "stone_d": 1.4,
+        "sizes": {
+         "1.15": 1,
+         "1.2": 2,
+         "1.25": 1,
+         "1.3": 4,
+         "1.4": 46
+        },
+        "pitch_p50": 1.516,
+        "beads": 119,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 40,
+         "4": 12,
+         "5": 2
+        },
+        "hole_d": 0.63,
+        "through_or_open": 36,
+        "blind": 12,
+        "skin_p10_p50_p90": [
+         0.805,
+         0.898,
+         2.267
+        ],
+        "skin_median": 0.898,
+        "skin_share_in_range": 0.512,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 46,
+        "stone_d": 1.4,
+        "sizes": {
+         "1.15": 1,
+         "1.2": 1,
+         "1.3": 1,
+         "1.4": 43
+        },
+        "pitch_p50": 1.509,
+        "beads": 97,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 33,
+         "4": 11,
+         "5": 2
+        },
+        "hole_d": 0.63,
+        "through_or_open": 25,
+        "blind": 3,
+        "skin_p10_p50_p90": [
+         0.819,
+         1.102,
+         1.543
+        ],
+        "skin_median": 1.102,
+        "skin_share_in_range": 0.349,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "CB03": {
+   "id": "CB03",
+   "category": "ring",
+   "seconds": 360.2,
+   "detect_seconds": 0.9,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "melee",
+     "photo_mm": 1.0,
+     "measured_mm": 1.15,
+     "used_mm": 1.15
+    },
+    {
+     "group": 1,
+     "role": "eye",
+     "photo_mm": 1.2,
+     "measured_mm": null,
+     "used_mm": 1.2
+    },
+    {
+     "group": 2,
+     "role": "accent",
+     "photo_mm": 1.0,
+     "measured_mm": 2.67,
+     "used_mm": 1.0
+    }
+   ],
+   "gems": 27,
+   "bodies": 1,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "warn",
+   "cast_sub_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "warn",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 396880
+   },
+   "castfix": null,
+   "label": {
+    "pose": {
+     "iou": 0.9582128456807723,
+     "azim": 55,
+     "elev": 10,
+     "roll": 0,
+     "outline_p95": 2.0
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.614,
+    "texture_share": 0.601,
+    "photo_pave_share": 0.037
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "pass",
+     "reason": "3 stone rows valid for diamond_natural"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 557.728 mm3, 20 bodies"
+    },
+    "castability": {
+     "status": "warn",
+     "reason": "castability WARN: thickness: 1 small thin tips/rims (cosmetic); thickness: 8 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25); thickness: wire 0.1 mm (floor 0.25); thickness: wire 0.106 mm (floor 0.25)"
+    }
+   },
+   "rows": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 24,
+     "count_read": 24,
+     "size_mm": [
+      0.8,
+      0.8
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 2 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 1.15,
+      "first_count": 11,
+      "refit_mm": 0.8,
+      "refit_count": 25
+     },
+     "measured": {
+      "ok": true,
+      "problems": [],
+      "fields": [
+       {
+        "stones": 18,
+        "stone_d": 0.8,
+        "sizes": {
+         "0.8": 18
+        },
+        "pitch_p50": 0.913,
+        "beads": 40,
+        "bead_d": 0.35,
+        "beads_per_stone": {
+         "3": 14,
+         "4": 4
+        },
+        "hole_d": 0.4,
+        "through_or_open": 14,
+        "blind": 2,
+        "skin_p10_p50_p90": [
+         0.609,
+         0.803,
+         0.85
+        ],
+        "skin_median": 0.803,
+        "skin_share_in_range": 0.8,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 6,
+        "stone_d": 0.8,
+        "sizes": {
+         "0.8": 6
+        },
+        "pitch_p50": 0.941,
+        "beads": 16,
+        "bead_d": 0.35,
+        "beads_per_stone": {
+         "3": 6
+        },
+        "hole_d": 0.4,
+        "through_or_open": 6,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.612,
+         0.686,
+         0.717
+        ],
+        "skin_median": 0.686,
+        "skin_share_in_range": 0.75,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    },
+    {
+     "role": "eye",
+     "shape": "round",
+     "count": 2,
+     "count_read": 2,
+     "size_mm": [
+      1.2,
+      1.2
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "cut at the detected domes (seat_only)",
+     "count_fit": null
+    },
+    {
+     "role": "accent",
+     "shape": "round",
+     "count": 1,
+     "count_read": 1,
+     "size_mm": [
+      1.0,
+      1.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "cut at the detected domes (seat_only)",
+     "count_fit": null
+    }
+   ]
+  },
+  "CB05": {
+   "id": "CB05",
+   "category": "ring",
+   "seconds": 302.7,
+   "detect_seconds": 1.0,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "centre",
+     "photo_mm": 5.0,
+     "measured_mm": 4.17,
+     "used_mm": 4.0
+    },
+    {
+     "group": 1,
+     "role": "halo",
+     "photo_mm": 1.0,
+     "measured_mm": 1.0,
+     "used_mm": 1.0
+    },
+    {
+     "group": 2,
+     "role": "eye",
+     "photo_mm": 1.0,
+     "measured_mm": null,
+     "used_mm": 1.0
+    }
+   ],
+   "gems": 13,
+   "bodies": 1,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "warn",
+   "cast_sub_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 373796
+   },
+   "castfix": null,
+   "label": {
+    "pose": {
+     "iou": 0.9469325273776348,
+     "azim": 80,
+     "elev": -5,
+     "roll": 0,
+     "outline_p95": 3.61
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.105,
+    "texture_share": 0.717,
+    "photo_pave_share": 0.031
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "pass",
+     "reason": "3 stone rows valid for diamond_natural"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 1051.239 mm3, 1 bodies"
+    },
+    "castability": {
+     "status": "warn",
+     "reason": "castability WARN: thickness: 1 small thin tips/rims (cosmetic); thickness: 6 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25); thickness: wire 0.087 mm (floor 0.18); thickness: wire 0.092 mm (floor 0.25)"
+    }
+   },
+   "rows": [
+    {
+     "role": "centre",
+     "shape": "cabochon",
+     "count": 1,
+     "count_read": 1,
+     "size_mm": [
+      4.0,
+      4.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    },
+    {
+     "role": "halo",
+     "shape": "round",
+     "count": 11,
+     "count_read": 12,
+     "size_mm": [
+      1.4,
+      1.4
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 2 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 1.0,
+      "first_count": 28,
+      "refit_mm": 1.4,
+      "refit_count": 12
+     },
+     "measured": {
+      "ok": true,
+      "problems": [],
+      "fields": [
+       {
+        "stones": 6,
+        "stone_d": 1.4,
+        "sizes": {
+         "1.15": 1,
+         "1.4": 5
+        },
+        "pitch_p50": 1.509,
+        "beads": 15,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 4,
+         "4": 2
+        },
+        "hole_d": 0.63,
+        "through_or_open": 4,
+        "blind": 2,
+        "skin_p10_p50_p90": [
+         0.717,
+         0.89,
+         0.892
+        ],
+        "skin_median": 0.89,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 5,
+        "stone_d": 1.4,
+        "sizes": {
+         "1.15": 1,
+         "1.4": 4
+        },
+        "pitch_p50": 1.5,
+        "beads": 10,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 4,
+         "4": 1
+        },
+        "hole_d": 0.63,
+        "through_or_open": 5,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.796,
+         0.85,
+         0.862
+        ],
+        "skin_median": 0.85,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    },
+    {
+     "role": "eye",
+     "shape": "round",
+     "count": 1,
+     "count_read": 2,
+     "size_mm": [
+      1.0,
+      1.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "cut at the detected domes (seat_only)",
+     "count_fit": null
+    }
+   ]
+  },
+  "CB09": {
+   "id": "CB09",
+   "category": "ring",
+   "seconds": 8916.0,
+   "detect_seconds": 11.6,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "centre",
+     "photo_mm": 3.0,
+     "measured_mm": 2.92,
+     "used_mm": 2.9
+    },
+    {
+     "group": 1,
+     "role": "melee",
+     "photo_mm": 1.2,
+     "measured_mm": 1.0,
+     "used_mm": 1.0
+    }
+   ],
+   "gems": 66,
+   "bodies": 14,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "fail",
+   "cast_sub_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "fail",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "fail",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 2634544,
+    "faces_out": 556836,
+    "simplify_mm": 0.01,
+    "volume_change": -0.00145
+   },
+   "castfix": null,
+   "label": {
+    "pose": {
+     "iou": 0.935607128315951,
+     "azim": 80,
+     "elev": 40,
+     "roll": 0,
+     "outline_p95": 4.47
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.921,
+    "texture_share": 0.478,
+    "photo_pave_share": 0.184
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "fail",
+     "reason": "melee seats: median skin 0.96 outside 0.55-0.95; pitch p50 1.753 outside stone + (0.05, 0.25)"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 615.181 mm3, 1 bodies"
+    },
+    "castability": {
+     "status": "fail",
+     "reason": "castability FAIL (thickness, clearance)"
+    }
+   },
+   "rows": [
+    {
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "count_read": 1,
+     "size_mm": [
+      2.9,
+      2.9
+     ],
+     "setting": "prong",
+     "cast_in_place": true,
+     "seat": "cut at the detected domes (seat_only)",
+     "count_fit": null
+    },
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 65,
+     "count_read": 126,
+     "size_mm": [
+      1.3,
+      1.3
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 7 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 1.0,
+      "first_count": 203,
+      "refit_mm": 1.3,
+      "refit_count": 110
+     },
+     "measured": {
+      "ok": false,
+      "problems": [
+       "median skin 0.96 outside 0.55-0.95",
+       "pitch p50 1.753 outside stone + (0.05, 0.25)"
+      ],
+      "fields": [
+       {
+        "stones": 19,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.1": 1,
+         "1.2": 1,
+         "1.3": 17
+        },
+        "pitch_p50": 1.415,
+        "beads": 44,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 12,
+         "4": 7
+        },
+        "hole_d": 0.585,
+        "through_or_open": 8,
+        "blind": 4,
+        "skin_p10_p50_p90": [
+         0.215,
+         0.891,
+         1.015
+        ],
+        "skin_median": 0.891,
+        "skin_share_in_range": 0.188,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 15,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.3": 15
+        },
+        "pitch_p50": 1.4,
+        "beads": 26,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 11,
+         "4": 4
+        },
+        "hole_d": 0.585,
+        "through_or_open": 4,
+        "blind": 1,
+        "skin_p10_p50_p90": [
+         0.06,
+         0.864,
+         1.13
+        ],
+        "skin_median": 0.864,
+        "skin_share_in_range": 0.25,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 11,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.1": 2,
+         "1.3": 9
+        },
+        "pitch_p50": 1.4,
+        "beads": 23,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 7,
+         "4": 4
+        },
+        "hole_d": 0.585,
+        "through_or_open": 3,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.805,
+         0.958,
+         1.035
+        ],
+        "skin_median": 0.958,
+        "skin_share_in_range": 0.364,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 10,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.15": 1,
+         "1.25": 1,
+         "1.3": 8
+        },
+        "pitch_p50": 1.4,
+        "beads": 22,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 9,
+         "4": 1
+        },
+        "hole_d": 0.585,
+        "through_or_open": 3,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.87,
+         0.92,
+         0.981
+        ],
+        "skin_median": 0.92,
+        "skin_share_in_range": 0.333,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 3,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.3": 3
+        },
+        "pitch_p50": 1.753,
+        "beads": 9,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 3
+        },
+        "hole_d": 0.585,
+        "through_or_open": 1,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.856,
+         0.856,
+         0.856
+        ],
+        "skin_median": 0.856,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 5,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.2": 1,
+         "1.3": 4
+        },
+        "pitch_p50": 1.4,
+        "beads": 14,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 3,
+         "4": 1,
+         "5": 1
+        },
+        "hole_d": 0.585,
+        "through_or_open": 2,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.841,
+         0.879,
+         1.052
+        ],
+        "skin_median": 0.879,
+        "skin_share_in_range": 0.6,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 2,
+        "stone_d": 1.3,
+        "sizes": {
+         "1.3": 2
+        },
+        "pitch_p50": 1.462,
+        "beads": 5,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 2
+        },
+        "hole_d": 0.585,
+        "through_or_open": 0,
+        "blind": 0,
+        "skin_p10_p50_p90": [
+         0.758,
+         0.758,
+         0.758
+        ],
+        "skin_median": 0.758,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "CB16": {
+   "id": "CB16",
+   "category": "pendant",
+   "seconds": 1421.1,
+   "detect_seconds": 1.6,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "melee",
+     "photo_mm": 1.0,
+     "measured_mm": 1.4,
+     "used_mm": 1.4
+    },
+    {
+     "group": 1,
+     "role": "eye",
+     "photo_mm": 3.0,
+     "measured_mm": 2.88,
+     "used_mm": 3.0
+    },
+    {
+     "group": 2,
+     "role": "accent",
+     "photo_mm": 3.0,
+     "measured_mm": 2.65,
+     "used_mm": 3.0
+    }
+   ],
+   "gems": 147,
+   "bodies": 2,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "fail",
+   "cast_sub_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "warn",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "warn",
+    "flow": "fail",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 500000
+   },
+   "castfix": {
+    "changed": false,
+    "before": null,
+    "after": null,
+    "added_mm3": null,
+    "added_pct": null,
+    "verdict": null,
+    "reason": "not a ring (job: ring-only)"
+   },
+   "label": {
+    "pose": {
+     "iou": 0.9419578877742255,
+     "azim": 90,
+     "elev": 0,
+     "roll": 0,
+     "outline_p95": 4.0
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.863,
+    "texture_share": 0.331,
+    "photo_pave_share": 0.186
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "pass",
+     "reason": "3 stone rows valid for diamond_natural"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 2415.328 mm3, 2 bodies"
+    },
+    "castability": {
+     "status": "fail",
+     "reason": "castability FAIL (flow)"
+    }
+   },
+   "rows": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 141,
+     "count_read": 90,
+     "size_mm": [
+      1.4,
+      1.4
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 1 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": null,
+     "measured": {
+      "ok": true,
+      "problems": [],
+      "fields": [
+       {
+        "stones": 141,
+        "stone_d": 1.4,
+        "sizes": {
+         "1.15": 4,
+         "1.2": 2,
+         "1.25": 7,
+         "1.3": 4,
+         "1.4": 124
+        },
+        "pitch_p50": 1.522,
+        "beads": 291,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 106,
+         "4": 31,
+         "5": 4
+        },
+        "hole_d": 0.63,
+        "through_or_open": 51,
+        "blind": 66,
+        "skin_p10_p50_p90": [
+         0.703,
+         0.911,
+         1.908
+        ],
+        "skin_median": 0.911,
+        "skin_share_in_range": 0.366,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    },
+    {
+     "role": "eye",
+     "shape": "pear",
+     "count": 2,
+     "count_read": 2,
+     "size_mm": [
+      3.0,
+      3.0
+     ],
+     "setting": "prong",
+     "cast_in_place": true,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    },
+    {
+     "role": "accent",
+     "shape": "pear",
+     "count": 4,
+     "count_read": 4,
+     "size_mm": [
+      3.0,
+      3.0
+     ],
+     "setting": "prong",
+     "cast_in_place": true,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    }
+   ]
+  },
+  "CB17": {
+   "id": "CB17",
+   "category": "earring",
+   "seconds": 2321.9,
+   "detect_seconds": 0.6,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "melee",
+     "photo_mm": 1.1,
+     "measured_mm": 1.1,
+     "used_mm": 1.1
+    },
+    {
+     "group": 1,
+     "role": "eye",
+     "photo_mm": 3.0,
+     "measured_mm": null,
+     "used_mm": 3.0
+    },
+    {
+     "group": 2,
+     "role": "accent",
+     "photo_mm": 2.0,
+     "measured_mm": 2.2,
+     "used_mm": 2.0
+    },
+    {
+     "group": 3,
+     "role": "accent",
+     "photo_mm": 3.0,
+     "measured_mm": 1.8,
+     "used_mm": 3.0
+    }
+   ],
+   "gems": 116,
+   "bodies": 2,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "warn",
+   "cast_sub_before": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "warn",
+    "flow": "warn",
+    "print": "warn",
+    "clearance": "warn",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 499998
+   },
+   "castfix": null,
+   "label": {
+    "pose": {
+     "iou": 0.6408495756386745,
+     "azim": 65,
+     "elev": 50,
+     "roll": -15,
+     "outline_p95": 8.0
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.941,
+    "texture_share": 0.541,
+    "photo_pave_share": 0.165
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "fail",
+     "reason": "melee seats: median skin 1.57 outside 0.55-0.95; median skin 1.32 outside 0.55-0.95; pitch p50 2.268 outside stone + (0.05, 0.25); median skin 0.97 outside 0.55-0.95; median skin nan outside 0.55-0.95; pitch p50 1.788 outside stone + (0.05, 0.25); median skin 1.22 outside 0.55-0.95; median skin 2.76 outside 0.55-0.95"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 1057.985 mm3, 2 bodies"
+    },
+    "castability": {
+     "status": "warn",
+     "reason": "castability WARN: thickness: 17 small thin tips/rims (cosmetic); thickness: 19 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25); thickness: wire 0.053 mm (floor 0.25); thickness: wire 0.058 mm (floor 0.18)"
+    }
+   },
+   "rows": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 102,
+     "count_read": 120,
+     "size_mm": [
+      1.5,
+      1.5
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 9 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 1.1,
+      "first_count": 240,
+      "refit_mm": 1.5,
+      "refit_count": 125
+     },
+     "measured": {
+      "ok": false,
+      "problems": [
+       "median skin 1.57 outside 0.55-0.95",
+       "median skin 1.32 outside 0.55-0.95",
+       "pitch p50 2.268 outside stone + (0.05, 0.25)",
+       "median skin 0.97 outside 0.55-0.95",
+       "median skin nan outside 0.55-0.95",
+       "pitch p50 1.788 outside stone + (0.05, 0.25)",
+       "median skin 1.22 outside 0.55-0.95",
+       "median skin 2.76 outside 0.55-0.95"
+      ],
+      "fields": [
+       {
+        "stones": 35,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.2": 1,
+         "1.3": 2,
+         "1.4": 4,
+         "1.5": 28
+        },
+        "pitch_p50": 1.6,
+        "beads": 65,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 27,
+         "4": 7,
+         "5": 1
+        },
+        "hole_d": 0.675,
+        "through_or_open": 3,
+        "blind": 32,
+        "skin_p10_p50_p90": [
+         0.913,
+         1.575,
+         2.298
+        ],
+        "skin_median": 1.575,
+        "skin_share_in_range": 0.065,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 31,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.3": 1,
+         "1.4": 2,
+         "1.5": 28
+        },
+        "pitch_p50": 1.6,
+        "beads": 57,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 19,
+         "4": 9,
+         "5": 3
+        },
+        "hole_d": 0.675,
+        "through_or_open": 0,
+        "blind": 31,
+        "skin_p10_p50_p90": [
+         1.27,
+         1.322,
+         1.81
+        ],
+        "skin_median": 1.322,
+        "skin_share_in_range": 0.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 8,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.25": 1,
+         "1.5": 7
+        },
+        "pitch_p50": 2.268,
+        "beads": 23,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 8
+        },
+        "hole_d": 0.675,
+        "through_or_open": 4,
+        "blind": 3,
+        "skin_p10_p50_p90": [
+         0.611,
+         0.611,
+         0.611
+        ],
+        "skin_median": 0.611,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 7,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.4": 1,
+         "1.5": 6
+        },
+        "pitch_p50": 1.599,
+        "beads": 18,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 7
+        },
+        "hole_d": 0.675,
+        "through_or_open": 4,
+        "blind": 3,
+        "skin_p10_p50_p90": [
+         0.811,
+         0.811,
+         0.811
+        ],
+        "skin_median": 0.811,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 6,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.3": 1,
+         "1.5": 5
+        },
+        "pitch_p50": 1.617,
+        "beads": 14,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 6
+        },
+        "hole_d": 0.675,
+        "through_or_open": 3,
+        "blind": 2,
+        "skin_p10_p50_p90": [
+         0.871,
+         0.973,
+         1.462
+        ],
+        "skin_median": 0.973,
+        "skin_share_in_range": 0.2,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 3,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.3": 1,
+         "1.4": 1,
+         "1.5": 1
+        },
+        "pitch_p50": 1.788,
+        "beads": 9,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 3
+        },
+        "hole_d": 0.675,
+        "through_or_open": 1,
+        "blind": 1,
+        "skin_p10_p50_p90": null,
+        "skin_median": null,
+        "skin_share_in_range": 0.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 4,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.4": 1,
+         "1.5": 3
+        },
+        "pitch_p50": 1.741,
+        "beads": 11,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 4
+        },
+        "hole_d": 0.675,
+        "through_or_open": 3,
+        "blind": 1,
+        "skin_p10_p50_p90": [
+         0.835,
+         0.835,
+         0.835
+        ],
+        "skin_median": 0.835,
+        "skin_share_in_range": 1.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 4,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.5": 4
+        },
+        "pitch_p50": 1.598,
+        "beads": 9,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 2,
+         "4": 2
+        },
+        "hole_d": 0.675,
+        "through_or_open": 2,
+        "blind": 1,
+        "skin_p10_p50_p90": [
+         0.81,
+         1.221,
+         1.62
+        ],
+        "skin_median": 1.221,
+        "skin_share_in_range": 0.5,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 4,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.2": 1,
+         "1.5": 3
+        },
+        "pitch_p50": 1.53,
+        "beads": 10,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 3,
+         "4": 1
+        },
+        "hole_d": 0.675,
+        "through_or_open": 1,
+        "blind": 3,
+        "skin_p10_p50_p90": [
+         2.758,
+         2.758,
+         2.758
+        ],
+        "skin_median": 2.758,
+        "skin_share_in_range": 0.0,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    },
+    {
+     "role": "eye",
+     "shape": "pear",
+     "count": 2,
+     "count_read": 2,
+     "size_mm": [
+      3.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    },
+    {
+     "role": "accent",
+     "shape": "baguette",
+     "count": 6,
+     "count_read": 6,
+     "size_mm": [
+      2.0,
+      2.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    },
+    {
+     "role": "accent",
+     "shape": "pear",
+     "count": 6,
+     "count_read": 6,
+     "size_mm": [
+      3.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    }
+   ]
+  },
+  "CB21": {
+   "id": "CB21",
+   "category": "bracelet",
+   "seconds": 3059.2,
+   "detect_seconds": 0.3,
+   "stone_sizes": [
+    {
+     "group": 0,
+     "role": "melee",
+     "photo_mm": 1.1,
+     "measured_mm": 1.1,
+     "used_mm": 1.1
+    },
+    {
+     "group": 1,
+     "role": "eye",
+     "photo_mm": 3.0,
+     "measured_mm": null,
+     "used_mm": 3.0
+    },
+    {
+     "group": 2,
+     "role": "accent",
+     "photo_mm": 2.0,
+     "measured_mm": 2.58,
+     "used_mm": 2.6
+    }
+   ],
+   "gems": 205,
+   "bodies": 1,
+   "watertight": true,
+   "castability_before": "warn",
+   "castability_after": "fail",
+   "cast_sub_before": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "cast_sub_after": {
+    "thickness": "fail",
+    "flow": "fail",
+    "print": "warn",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "input_budget": {
+    "faces_in": 244124
+   },
+   "castfix": {
+    "changed": false,
+    "before": {
+     "verdict": "fail",
+     "checks": {
+      "thickness": "warn",
+      "flow": "fail",
+      "print": "warn",
+      "clearance": "pass",
+      "weight": "pass"
+     },
+     "shank_mm": null,
+     "hot_feeders": 29,
+     "hot_feeder_limit": 21.849999999999998
+    },
+    "after": {
+     "verdict": "fail",
+     "checks": {
+      "thickness": "warn",
+      "flow": "fail",
+      "print": "warn",
+      "clearance": "pass",
+      "weight": "pass"
+     },
+     "shank_mm": null,
+     "hot_feeders": 29,
+     "hot_feeder_limit": 21.849999999999998
+    },
+    "added_mm3": 0.0,
+    "added_pct": 0.0,
+    "verdict": "fail",
+    "reason": null
+   },
+   "label": {
+    "pose": {
+     "iou": 0.7416730082538195,
+     "azim": 40,
+     "elev": 55,
+     "roll": -10,
+     "outline_p95": 9.99
+    },
+    "source": "reader regions + mesh texture",
+    "sparkle_agreement_in_read_region": 0.934,
+    "texture_share": 0.279,
+    "photo_pave_share": 0.145
+   },
+   "verify": {
+    "stone_seats": {
+     "status": "pass",
+     "reason": "3 stone rows valid for diamond_natural"
+    },
+    "watertight": {
+     "status": "pass",
+     "reason": "watertight, 3145.58 mm3, 1 bodies"
+    },
+    "castability": {
+     "status": "fail",
+     "reason": "castability FAIL (thickness, flow)"
+    }
+   },
+   "rows": [
+    {
+     "role": "melee",
+     "shape": "round",
+     "count": 203,
+     "count_read": 200,
+     "size_mm": [
+      1.5,
+      1.5
+     ],
+     "setting": "pave",
+     "cast_in_place": true,
+     "seat": "cut at 2 detected pav\u00e9 fields (surface_pave)",
+     "count_fit": {
+      "first_mm": 1.1,
+      "first_count": 390,
+      "refit_mm": 1.5,
+      "refit_count": 210
+     },
+     "measured": {
+      "ok": true,
+      "problems": [],
+      "fields": [
+       {
+        "stones": 128,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.2": 1,
+         "1.3": 4,
+         "1.4": 2,
+         "1.5": 121
+        },
+        "pitch_p50": 1.6,
+        "beads": 180,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 75,
+         "4": 47,
+         "5": 5,
+         "6": 1
+        },
+        "hole_d": 0.675,
+        "through_or_open": 84,
+        "blind": 43,
+        "skin_p10_p50_p90": [
+         0.639,
+         0.805,
+         1.705
+        ],
+        "skin_median": 0.805,
+        "skin_share_in_range": 0.741,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       },
+       {
+        "stones": 75,
+        "stone_d": 1.5,
+        "sizes": {
+         "1.2": 2,
+         "1.25": 1,
+         "1.4": 1,
+         "1.5": 71
+        },
+        "pitch_p50": 1.6,
+        "beads": 104,
+        "bead_d": 0.45,
+        "beads_per_stone": {
+         "3": 45,
+         "4": 22,
+         "5": 8
+        },
+        "hole_d": 0.675,
+        "through_or_open": 39,
+        "blind": 12,
+        "skin_p10_p50_p90": [
+         0.74,
+         0.873,
+         2.011
+        ],
+        "skin_median": 0.873,
+        "skin_share_in_range": 0.613,
+        "plate_share_ge_0.40": 1.0,
+        "girdle_overlaps": 0
+       }
+      ]
+     }
+    },
+    {
+     "role": "eye",
+     "shape": "pear",
+     "count": 1,
+     "count_read": 2,
+     "size_mm": [
+      3.0,
+      3.0
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    },
+    {
+     "role": "accent",
+     "shape": "cabochon",
+     "count": 1,
+     "count_read": 1,
+     "size_mm": [
+      2.6,
+      2.6
+     ],
+     "setting": "bezel",
+     "cast_in_place": false,
+     "seat": "placed only (fancy shape: setter cuts the seat)",
+     "count_fit": null
+    }
+   ]
+  }
+ },
+ "errors": {}
+}

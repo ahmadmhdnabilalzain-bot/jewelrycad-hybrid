@@ -44,6 +44,9 @@ stones, rep = SS.fill(ring, truth, seats=found)
 assert rep["empty_seats"] == 0 and rep["seats_found"] == len(truth) and rep["source"] == "placements", rep
 stones, rep = SS.fill(ring, truth[:-3], seats=found)
 assert rep["empty_seats"] == 3, rep
+# a hole in the middle of the field is as empty as one at its end: tight girdles around it do not make it a gap
+stones, rep = SS.fill(ring, truth[:20] + truth[23:], seats=found)
+assert rep["empty_seats"] == 3, rep
 stones, rep = SS.fill(ring, [], seats=found)  # a designer STL: one stone per seat
 assert rep["source"] == "detected" and len(stones) == len(found) and rep["empty_seats"] == 0
 stones, rep = SS.fill(ring, [], seats=found, invent=False)  # a job's own render never invents stones (#285)
@@ -68,3 +71,13 @@ hit = sum(nearest(found, t)[1] < 0.5 * 1.3 for t in halo)
 assert hit >= 0.8 * len(halo), (hit, len(halo))
 print(f"claws: 6.5 and 3.0 centres found by their claws, halo {hit}/{len(halo)}")
 print("test_seat_stones: OK")
+
+# the gap between touching stones is not an empty seat (H2's leaf: a 0.7 pit between 1.4 stones, 0.8 from their
+# centres); a pit as large as its neighbours is (#296)
+_n = np.array([0, 0, 1.0])
+_two = [R.Stone("round", (1.4,), (-0.7, 0, 0), (0, 0, 1), "pave"), R.Stone("round", (1.4,), (0.7, 0, 0), (0, 0, 1), "pave")]
+_gap = SS.Seat("cut", np.array([0.0, 0.4, 0.0]), _n, 0.7)
+assert SS.match(_two, [_gap]) == ([], []), "a gap between touching stones is no seat"
+_seat = SS.Seat("cut", np.array([0.0, 1.25, 0.0]), _n, 1.4)
+assert SS.match(_two, [_seat]) == ([], [0]), "a stone-sized pit beside them is an empty seat"
+print("gap vs empty seat: OK")

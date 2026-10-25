@@ -243,14 +243,15 @@ export:
            printer.solidscape.file_watertight, printer.generic.file_shells]
   mesh:
     chord_tolerance_mm: 0.005
-    face_target: 300000
-    face_cap: 1000000
-    file_size_cap_mb: 50
+    face_cap: 5000000
+    file_size_cap_mb: 250
     rows: [ffr.derived.facet_budget, ffr.shapeways.polycount, ffr.cooksongold.filesize, printer.generic.file_tolerance,
            printer.generic.file_dense]
     note: >-
-      CONVENTIONS §7 caps at 300-500k faces (designer files) and cad_workflow uses 0.005 chord; S4 3D (Turkey)
-      takes 5 MB uploads, so the spec sheet offers a <= 100k-face light STL as well
+      Ledger #57 (#280): deliverables are never decimated. Designer files run 0.19-2.28 M faces (9-109 MB,
+      analysis/DETAIL_RESULTS.md); each step caps its mesh at detail_metrics.DELIVER_FACES (3 M) and export only
+      refuses a mesh over face_cap. cad_workflow uses 0.005 chord. Upload forms with a small limit (S4 3D, 5 MB)
+      get the full STL by link or zipped, never a reduced copy
   extra_formats_on_request:
     step_iges: {use: "JewelCAD shops (HK, Surat) and CNC wax milling", rows: [ffr.hk.hkqf.formats, ffr.cn.bavlo.igs, ffr.protolabs.stl_cnc]}
     obj_3mf: {use: "online bureaus", rows: [ffr.shapeways.formats, printer.formlabs.input_formats]}

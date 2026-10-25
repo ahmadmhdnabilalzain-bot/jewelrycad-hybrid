@@ -211,14 +211,14 @@ def main():
 
 
 def pave_budget():
-    """Issue #85: big pavé fields stay within the 500 k face budget, watertight and in one piece, and
-    the coarser melee tessellation stays well inside the seat accuracy (±0.02)."""
+    """Issue #85: big pavé fields stay within the face budget, watertight and in one piece; the melee
+    tessellation is the CAD standard (issue #280: within 5 µm of the fine one) and still lighter than it."""
     import trimesh
     for kind, args in (("seat_cutter", (1.2, 0.45, 0.45, 0.0, 50.0)), ("bead", (0.6, S.RULES["bead_height"], S.RULES["bead_embed"]))):
         fine = S.manifold_to_trimesh(S._cached(kind, *args))
         coarse = S.manifold_to_trimesh(S._cached(kind, *args, tess=S.MELEE_TESS))
         dev = trimesh.proximity.closest_point(coarse, fine.vertices)[1].max()
-        assert dev < 0.005 and len(coarse.faces) < len(fine.faces) / 5, (kind, dev, len(coarse.faces))
+        assert dev < 0.005 and len(coarse.faces) < len(fine.faces), (kind, dev, len(coarse.faces), len(fine.faces))
 
     # A 150+ stone flat field (was 3.6 M triangles) and 136+ melee around a bangle (r = 33, was 3.76 M).
     flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0)

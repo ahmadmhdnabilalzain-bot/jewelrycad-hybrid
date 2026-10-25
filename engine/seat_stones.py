@@ -1039,12 +1039,17 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
         n = s.normal / np.linalg.norm(s.normal)
         q = P - s.position
         lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
-        if not (lat < (W + s.d) / 2 - GAP_OVERLAP * s.d).any():
+        # ... and is clearly smaller than the stones it sits between: a pit as large as its neighbours is an empty
+        # seat even when tight pavé girdles overlap its disc (#296: after the main merge, a three-stone hole in a
+        # 1.5 mm field counted as one empty seat)
+        gap = (lat < (W + s.d) / 2 - GAP_OVERLAP * s.d) & (s.d < GAP_SMALLER * W)
+        if not gap.any():
             empty.append(i)
     return covered, empty
 
 
 GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
+GAP_SMALLER = 0.6  # a gap pit is under this × the neighbouring stone (H2: 0.7 in 1.4 stones = 0.5; a 1.0 seat by a 1.5 field = 0.7 is a seat)
 
 
 OPENING_OVER = 1.6  # × the largest placed stone

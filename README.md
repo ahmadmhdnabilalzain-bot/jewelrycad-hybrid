@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-21, 19:10 UTC)
+## Status (2026-10-25, 17:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,13 +259,129 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), seat detector (draft PR #124, #113, #67), textures and crisp engraving (draft PR #233, #141, #143),
-  CB11 lattice dome rebuilt in the job (PR #237, #146), CB01 panther eyes and nose cut in the job (PR #242, #136),
-  hollowed cuff render bands (PR #262, #261), split and resized shanks at gauge (draft PR #265, #139, #138), pavé
-  finish on small melee (draft PR #267, #260), the mermaid's recorded judgment for `piece.ring` (draft PRs #268 and
-  #270, #135, #142), bar rings rebuilt as clean CAD (draft PR #276, #241), figure envelope on invented and closed
-  bores (PR #274 and draft PR #277, #135, #275).
-  Merged this hour:
+  priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
+  (draft #302).
+  Merged since the last status:
+  - **Whole-ring rebuilds skip fitting the Tripo band** (#331, #282, `analysis/JOB_SPEED.md`): when a region
+    (bypass, bar ring, pavé dome) rebuilds the whole ring, `job.ring_geometry` records the shank step as n/a
+    (`escalate.replaces_ring`); if the region then rebuilds nothing, it re-runs from a fitted band. N4 gate run
+    676.0 → 463.6 s (−31 %); fivestone and pavedome output identical. Channel bands keep their fitted band.
+  - **A flow FAIL closes no pavé back** (#330, #67, `analysis/COMPLEX_SEATS.md` §7): closing backs near hot spots
+    never lowered the feeders (CB21 33 → 32, 30 → 34; CB16 40 → 41) but pushed the melee skin median out of the
+    designers' 0.55–0.95 (1.72, 1.69, 1.35). The castability guard now closes backs only near located FAILs (thin
+    webs and walls, fusing gaps); `_scoop_guard` answers flow. CB21: field 1 skin 1.69 → 1.55, still out of range
+    from its blind seats on thick metal; flow still fails. Next: thin the metal under field 1's blind seats.
+  - **CB16's pavé field kept through the pre-hollow** (#326, #67, `analysis/COMPLEX_SEATS.md`): `open_back`'s
+    boolean re-triangulates the visible surface, so `_remap_fields` lost the field label (0 melee placed). A new
+    face now takes the label of the old triangle it lies on (`_faces_on`): field 661 of 663 mm², 164 melee set.
+    CB16 still fails flow (41 hot-spot feeders, limit 21.85; `core_scoop` finds no concealed line of sight), so it
+    now escalates instead of passing with no pavé. Next: locate the 42 hot spots (hollow rails, rods or fused drops).
+  - **CB21 core scoop** (#324, #67, `analysis/COMPLEX_SEATS.md` §7): `complex_seats.core_scoop` opens a local back
+    within 6 mm of the hot spots the seats added, kept by `_scoop_guard` only if it adds no FAIL. CB21 hot-spot
+    feeders 32 → 27 (limit 21.85), so CB21 still fails flow; removing more metal does not help. Next: solid feed paths
+    between the seat rows, or per-field hot-spot attribution.
+  - **CB21's flow failure after pavé diagnosed** (#322, #67, `analysis/COMPLEX_SEATS.md` §7): the cause is the
+    head's thick core (2–5.5 mm) ringed by a perforated pavé plate, not the open backs (closing all 223 removes 7 of
+    26 new feeders). Feed rails were tried (35 → 29 feeders) and withdrawn. Next: a local core scoop (#324, above).
+  - **Mermaid delivers on the launch gate** (#270, #135, #142): its recorded judgment (MATCH 3.70) and a pavé-seat
+    region rebuild (60 stones laid, ID 17.322, 14.55 g, castability WARN); H6 delivered at attempt 1 (head.prong).
+  - **FULL-CAD track D: sculpt** (#299, #291): `engine/cad/sculpt.py`, crease-aware Catmull-Clark, clean volume and
+    cage fit, relief from the plan's zones (imbricated scales, strands); CI self-checks also run `engine/cad/test_*.py`.
+  - **Seat detector made safe and calibrated** (#316, #113): set stones are sized from a clean crown, never the
+    saturated bump width (fivestone, rg154 no longer pulled up); a pavé field sizes only a pavé-like group (≥ 10 stones).
+  - **Blind photo sparkle no longer erases visible pavé** (#319, #67): `SPARKLE_BLIND = 0.10`, calibrated on the 8
+    bench-complex pieces and mermaid; mermaid's 150 read stones now reach `complex_seats.build`.
+  - **Inlay texture crash fixed** (#317, #141): `job.step_texture` unpacks inlay cells as `(name, solid, info)`, so
+    enamel/onyx designs (CB13) no longer crash the texture step.
+  - **Production detail** (#305, #280, ledger #57): `engine/detail_metrics.py` (faces/mm², chord error, detail edge,
+    resolvable feature) calibrated on the designer STLs. Deliverables are never decimated: the light STL is gone, and
+    export refuses above 5 M faces / 250 MB instead of decimating. The face budgets in repair, symmetry, seats and
+    parts rose to 3 M (above 011.stl's 2.28 M). The CAD tessellation standard is chord ≤ 5 µm and ≤ 5°: the designer
+    pavé dome's chord p95 went from 3.09 to 1.00 µm and its detail edge from 0.056 to 0.026 mm. Launch gate part C
+    gained the axis `detail` (`analysis/DETAIL_RESULTS.md`).
+  - **FULL-CAD track B: heads and settings library** (#309, #289, `engine/cad/heads.py`): a 27-variant catalogue
+    with pavé bands and eternity on the band's radial normals (`analysis/CAD_HEADS.md`).
+  - **CB13's lettering rebuilt from the photo in the customer job** (#284, #135, `engine/fine_detail.py`): the new
+    job step `fine_detail` rebuilds the reading's lettering and intaglio layers. The rebuild is kept only when it is
+    one closed body, every word reads back, the bore holds and castability is no worse. SECRET / DOORS read back
+    glyph by glyph, the judge gives **MATCH 3.6**, and CB13 delivers on attempt 1 with every check green.
+  - **Bar rings rebuilt as clean CAD** (#276, #241, `engine/bar_ring.py`): new escalation region `bar_ring` builds a
+    bar ring on the main path: the band by `make_shank` at the exact ID with the reading's profile (D, with optional
+    shallow-dome sides and inside dome) and `seats.bar_head` from the designer recipe. The stone row steps down the
+    calibrated melee sizes until the bar fits the Tripo bar (fivestone: 5 × 1.6 mm, bar 11.4 mm; designer 1.5, 10.7),
+    the bar ends drop into the band on shoulders, and a bar longer than 0.95 × the finger is refused. Fivestone is
+    judged **MATCH** with 5 seated gems in one solid (partial gate run 17).
+  - **Halo stones seated round the cut centre** (#303, #144, `analysis/SHANK_THIN.md`): `job._halo_seats` seats a
+    read halo row (round melee, 6 or more) on a ring round the centre, kept only when the piece stays one closed
+    solid and no thinner. rg168 now **delivers** at attempt 1 (MATCH 3.55, 14 seat pits for 10 read; it escalated
+    before), and ring008 (MATCH 3.80) and rg173 (MATCH 3.70) deliver too, castability WARN.
+  - **Textures and crisp engraving on the clean surface** (#233, #141, #143, `analysis/TEXTURE_RESULTS.md`): new
+    job step `texture` (after `inlays`, before `lighten`): hammered, florentine, rigato, bark, diamond-cut, scale and
+    fur textures, V-grooves, enamel channels and scrolls, kept only when castability is no worse, never within
+    0.8 mm of a stone or inlay, never on the bore, and never decimated. CB07 delivered on attempt 1 with its rigato
+    rails; CB13 and CB14 keep their signet detail.
+  - **FULL-CAD tracks F + H: reference fitting and design intent** (#300, #293, #295, `analysis/DESIGN_INTENT.md`):
+    `engine/cad/fit.py` measures the Tripo sketch (band every 5°, head, wires, stones incl. melted ones);
+    `engine/cad/intent.py` decides each element's template and proportions from the photo, the sketch or 23 measured
+    designer rings, recording why. Blind round 1 on H1/H2/H3/H6: the intent beats the raw sketch on **8/24** axes,
+    ties 3 and is worse on 13 (head height and band width rules); round 2 applies those lessons.
+  - **Full-CAD construction recorded** (#287, ledger #59–#61): Tripo is a reference only; every piece is built in
+    CAD from exact curves and surfaces. `analysis/FULL_CAD.md` holds the contract and tracks A–H + R (#288–#296), and
+    the Tripo settings A/B (up to 400 credits) is #298.
+  - **FULL-CAD track E: the ornaments library as exact CAD** (#307, #292, `analysis/ORNAMENTS.md`):
+    `engine/cad/ornaments.py` builds wire, rope, twisted, wheat, milgrain, granulation, C/S scrolls, filigree panels,
+    leaves/petals/flowers, lattice panels and V-groove engraving as OCC solids at the designers' gauges. **25/25**
+    catalogue variants are one valid solid with a watertight tessellation (`analysis/ornaments/catalogue.jpg`).
+  - **CB11 lattice dome rebuilt in the customer job** (#237, #146, `analysis/LATTICE_CASTABLE.md`): escalation region
+    `envelope` rebuilds an openwork dome the AI got wrong from the reading's net (`DesignSpec.net`), swept against
+    the photo mask, with hidden rails over the finger. CB11 delivered: **MATCH 3.20**, ring ID 17.294 (target
+    17.320), castability WARN, one watertight body, 18k 5.67 g.
+  - **FULL-CAD track C: the shank and band library as exact CAD** (#306, #290): `engine/cad/shanks.py` builds plain,
+    open, split, bypass, crossover, spiral, multirow and cuff shanks (flat, D, knife, euro and comfort profiles, taper,
+    shoulders, pavé shanks with real seats) as OCC solids. Every style is one valid watertight body with the ID within
+    **0.003 mm** at US 5/7/12; `shank.FAMILIES` gauges are floors. Still open on #290: fitting through track F, the
+    track A types and the proof sheets.
+  - **Seat detector + freeform seats on the complex benchmark** (#124, #113, #67, `analysis/COMPLEX_SEATS.md`):
+    `engine/seat_detect.py` finds the melted stones on the AI mesh and `engine/complex_seats.py` cuts freeform pavé
+    per field; both run in the job (`detect_and_seat`). Correct seats on **3/8** stone pieces (CB01, CB03, CB05), so
+    #67's exit is **not met**; under ledger #59 (full CAD) seats on Tripo surfaces are no longer the delivery path.
+  - **Ledger #58 recorded** (#286): renders at least as good as Matrix Gold / Rhino.
+  - **Pavé dome finish: a1's low beads on small melee** (#267, #260, `analysis/PAVE_DOME.md`):
+    `seats.pave_bead_height(d)` = girdle top + 0.39 × d (0.42 at 0.8 melee, as a1's beads stand 0.31 over the crown;
+    flat pavé unchanged); the crown field runs over the side walls and the lattice slides to the phase that seats the
+    most stones (124 → 154 crown stones at US 7). Pavedome delivered at attempt 3, MATCH 3.00, 6.93 g, castability WARN
+    (flow only), 8/8 catalogue. Left: the side walls still read as clustered pavé.
+  - **Split and resized shanks at gauge on the gate designs** (#265, #139, #138): `shank.arm_gauge` and
+    `profile_symmetry` check each arm that reaches the bore; `detect_sectors` keeps a head over an open gallery rigid,
+    so H2's raised pavé cluster is no longer thinned as band. `engine/test_shank.py` covers split, double and
+    crossover shanks at US 5 and 12: each arm's gauge, the split, one body and symmetry.
+  - **`surface_pave` no longer crashes on a skipped seed region** (#268, #135): the mermaid's escalation rung hit
+    `KeyError 'cover'`; the mermaid's Tripo-form judgment is now recorded, so `design_match` can pass.
+  - **Figure envelope on closed shanks, with a photo guard** (#297, #275): when the photo shows the finger hole, the
+    figure keeps the rise the photo shows (`job.photo_figure_rise`); on closed shanks the bore is solved together with
+    the head lift (`shank.rigid_lift`). CB05 tiger: **53 → 29.8 g** recommended (accepted 3.2–31.4).
+  - **A job whose reading failed is never delivered** (#304, #285): the verify gate fails `job` for a failed or
+    skipped understand/recommend step, any stub step or a "module not merged" skip (W2 demo had delivered raw Tripo
+    metal as "partial"). Honest n/a skips still deliver.
+  - **Hollowed cuff CB22 delivered: highlight priority, measured the judge's way** (#262, #261, #251):
+    `render.develop_png` steps the exposure down while the judged clip (on white, at 1024 px) is over 0.040, never
+    under the luma floor, so CB22's four views land in both bands. `lighten` squares the open-back mouth, so H5's
+    recommended version drops 70.27 → 41.29 g and CB22 weighs 52.93 g. `analysis/NON_RING_JOBS.md` run 5: CB22
+    delivered, the other 11 unchanged; gold render gate 9/9.
+  - **Cost guard** (#278, ledger #56): CI skips draft PRs and cancels superseded runs per PR; regression runs daily,
+    not on every merge; the launch gate runs one design job at a time.
+  - **Figurative heads on an invented bore are scaled to the designer envelope** (#274, #135,
+    `analysis/FIGURE_ENVELOPE.md`): when the photo hides the finger hole, Tripo invents it, and CB04's lions stood
+    1.46 × ID above the finger (designer files 0.25–0.72). `job.step_canonicalise` scales a `head.figurative` ring
+    uniformly, which keeps the photo match, and the head-rigid shank resize restores the exact bore. CB04 delivers on
+    attempt 1: weight **47.98 → 19.98 g** (accepted 3.4–22.4), every check green.
+  - **CB01 panther: the job cuts the photo's eyes and nose and paves where the photo shows pavé** (#242, #136):
+    `job.step_inlays` sets the 2 emerald marquise eyes and the onyx nose as bezels on the head's mirror plane.
+    `engine/pave_extent.py` maps the photo's sparkle onto the mesh, so the 140 stones cover the crown, cheeks, muzzle
+    and jaw, and the shank and terminal stay plain. Castability WARN, 12.37 g in 18k. `CB01+surface_pave` is recorded
+    at 3.10, still partial: eyelid rims and the soft head modelling are left (see #136).
+  - **Ledger #57 recorded** (#281): production-detail STL, with no decimation of deliverables and printer-resolution
+    accuracy. The engine work is #280.
   - **Split, bypass and open rings keep their arm gauge above US 6.5** (#273, #271): `job.step_shank` fits the
     section from the mesh's own bore (`shank.nominal_scale_id`), not from the order, so the band is thinned and the
     shoulders are no longer compressed as band; `resize_shank` keeps the rigid head. New `engine/test_fit_section.py`:

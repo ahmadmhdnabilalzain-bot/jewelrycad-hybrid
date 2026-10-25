@@ -37,15 +37,23 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
+from detail_metrics import CAD_ANG_DEG, CAD_CHORD_MM, DELIVER_FACES, cad_tess
+
 TESS_TOL = 0.002  # mm chord tolerance when tessellating CadQuery solids
 TESS_ANG = 0.05  # rad
 # Pavé seat cutters and bead pins are placed 50–150× per field. At TESS_ANG every copy is a ~126-gon,
-# so a field reached 1–4 M triangles and repair/castability/judge ran out of memory (issue #85).
-# 0.005 mm chord / 0.3 rad (≈ 21 segments) is below the measured seat accuracy of 0.01–0.06 mm
-# (analysis/SEATS_RESULTS.md).
-MELEE_TESS = (0.005, 0.3)
+# so a field reached 1–4 M triangles and repair/castability/judge ran out of memory (issue #85). It was then 0.3 rad
+# (≈ 21 segments): a Ø0.8 seat's facets 0.12 mm wide, over the printer's 0.1 mm detail edge (issue #280). The CAD
+# standard (5°, ≈ 72 segments) puts a 174-stone dome at 1.1 M faces, 2.2 GB peak (analysis/DETAIL_RESULTS.md §4).
+MELEE_TESS = (CAD_CHORD_MM, math.radians(CAD_ANG_DEG))
+# A bead pin is one radius, so it takes the standard's small-radius relaxation (facets <= 0.05 mm wide): a Ø0.4 bead is
+# 794 faces, not 5770. At 5770 a bead, a 320-stone sculpted head's beads alone were 2.8 M faces (CB16, #280).
+
+
+def bead_tess(bead_d: float) -> tuple[float, float]:
+    return cad_tess(bead_d / 2)
 SHELL_TOL = 0.005  # mm chord tolerance of a cylindrical pavé shell (plate and clearance slab)
-MAX_FACES = 500_000  # face budget of a set metal mesh (PLAN step 6: decimate to ≤ 500k)
+MAX_FACES = DELIVER_FACES  # face budget of a set metal mesh: a deliverable, never decimated below the designer scale (#57)
 
 # --- Measured rules -------------------------------------------------------------------------------
 
@@ -77,6 +85,11 @@ RULES = {
     "bead_d_range": (0.43, 0.65),
     "bead_height": 0.75,
     "bead_height_range": (0.65, 0.86),
+    # Figurative/curved pavé on small melee (CONVENTIONS §3 "beads Ø0.35–0.45", a1): measured on a1's crown tiles
+    # (#260), the Ø0.45 beads stand 0.31 over the polished crown (14.62 → 14.93) round 0.8 melee, against 0.64 for a
+    # flat-pavé 0.75 pin there. Bead top = girdle top + 0.39 × stone; at 1.2 that gives 0.63, the flat range's foot.
+    "bead_protrusion_ratio": 0.39,
+    "bead_height_min": 0.40,
     "bead_embed": 0.2,
     "halo_tier_gap": 0.35,         # halo: centre prong bottoms over the bead tips (≥ 0.3 clearance, #84)
     "bead_rail_offset": 0.31,  # rg154: rails at ±0.31 × stone off a single stone line
@@ -125,6 +138,14 @@ def prong_diameter(stone_d: float) -> float:
 def bead_diameter(stone_d: float) -> float:
     lo, hi = RULES["bead_d_range"]
     return min(hi, max(lo, RULES["bead_ratio"] * stone_d))
+
+
+def pave_bead_height(stone_d: float) -> float:
+    """Bead pin height over the seat plane for figurative/curved pavé (a1): girdle top + 0.39 × stone, so the bead
+    stands a1's 0.31 over the crown on 0.8 melee and closes over the girdle; never over the flat-pavé 0.75 nor
+    under `bead_height_min`."""
+    h = girdle_top(stone_d) + RULES["bead_protrusion_ratio"] * stone_d
+    return float(min(RULES["bead_height"], max(RULES["bead_height_min"], h)))
 
 
 def pave_pitch(stone_d: float) -> float:
@@ -383,8 +404,9 @@ def collet_cutter(stone_d: float, bore_depth: float, clearance: float = 1.0) -> 
 
 def bead_pin(diameter: float, height: float = RULES["bead_height"],
              embed: float = RULES["bead_embed"]) -> cq.Workplane:
-    """Domed bead pin: top of the dome at z = height above the seat plane, embedded `embed` below."""
-    lo, hi = RULES["bead_height_range"]
+    """Domed bead pin: top of the dome at z = height above the seat plane, embedded `embed` below. Flat pavé uses
+    0.65–0.86; figurative pavé on small melee goes down to `bead_height_min` (`pave_bead_height`)."""
+    lo, hi = RULES["bead_height_min"], RULES["bead_height_range"][1]
     if not lo <= height <= hi:
         raise ValueError(f"bead height {height} outside the measured {lo}–{hi}")
     return prong(diameter, height, embed, "straight")
@@ -1033,7 +1055,7 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     else:
         cutter = _cached("seat_cutter", stone_d, depth, hole_ratio, 0.0, cone_half_angle_deg, tess=MELEE_TESS)
     seat_cuts = [place(cutter, f) for f in seat_frames]
-    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=MELEE_TESS)
+    bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=bead_tess(bd))
     st = Setting(kind="pave", stone_d=stone_d,
                  cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
                  + ([] if cast_in_place else seat_cuts),

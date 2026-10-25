@@ -239,3 +239,85 @@ print('test_shank OK')
 pave = S.make_shank(d7, 'pave')
 assert abs(S.measure_id(pave) - d7) <= 0.05 and pave.is_watertight
 print('pave family ok', round(pave.volume, 1), 'mm3')
+
+# t_knots and inside_round (#241, fivestone's waist and inside edges): a waisted D band stays one closed solid on
+# the exact ID, its T follows the knots, and the inside rises at the edges only
+wd = S.make_shank(d7, 'classic', width_bottom=2.7, thickness_bottom=1.75, thickness_top=1.8, section='d',
+                  d_side=0.6, inside_dome=0.07, inside_round=0.25,
+                  t_knots=[(-30, 1.76), (0, 1.75), (30, 1.76), (60, 1.79), (90, 1.8), (135, 0.9), (180, 1.8)])
+assert wd.is_watertight and abs(S.measure_id(wd) - d7) <= 0.05, 'waisted D band: solid on the exact ID'
+d45 = np.array([np.sin(np.radians(135)), 0.0, -np.cos(np.radians(135))])
+loc, _, _ = wd.ray.intersects_location([d45 * 30], [-d45])
+assert abs(max(loc @ d45) - d7 / 2 - 0.9) <= 0.03, 'T at the 135 deg knot'
+loc, _, _ = wd.ray.intersects_location([[0.0, 1.3, 0.0]], [[0, 0, -1.0]])
+rise = (-loc[:, 2]).min() - d7 / 2
+assert 0.12 <= rise <= 0.35, f'inside edge rounded: {rise:.3f}'
+print('t_knots / inside_round ok')
+
+# 8. split, double and crossover shanks sized exactly at US 5/7/9/12 (#138, #139): the ID within 0.05, every arm at
+#    its gauge (shank.arm_gauge: W and T kept to 0.03), the split kept (two strands), one body, a symmetric profile (split, double)
+for fam in ('split', 'double', 'bypass'):
+    src = S.make_open_shank(S.ring_size_to_id(us=7), fam, width=1.6, thick=1.2)
+    h0 = S.find_finger_hole(src)
+    g0 = S.arm_gauge(src, h0)
+    assert g0['min_t'] >= S.ARM_MIN_T - 1e-6 and g0['min_w'] >= S.ARM_MIN_W, f'{fam}: synthetic arms under gauge'
+    for us in (5, 12):  # the extremes (US 7 and 9 measured too, in analysis/SHANK_GATE_RESULTS.md); CI time
+        d = S.ring_size_to_id(us=us)
+        out = S.resize_shank(src, d, style={'split': 'shank.split', 'double': 'shank.wire_bundle',
+                                            'bypass': 'shank.crossover'}[fam])
+        h = S.find_finger_hole(out)
+        g = S.arm_gauge(out, h)
+        sym = S.profile_symmetry(out, h)
+        print(f'{fam:6s} US{us:2d}: ID {h.id_mm:.4f} (err {h.id_mm - d:+.4f}), arms {g["strands"]}, '
+              f'W {g["min_w"]:.3f}/{g0["min_w"]:.3f} T {g["min_t"]:.3f}/{g0["min_t"]:.3f}, sym p95 {sym["p95"]:.3f}')
+        assert abs(h.id_mm - d) <= 0.05, f'{fam} US{us} ID'
+        assert g['strands'] == g0['strands'], f'{fam} US{us}: the split / strands changed'
+        assert abs(g['min_w'] - g0['min_w']) <= 0.03 and abs(g['min_t'] - g0['min_t']) <= 0.03, f'{fam} US{us} gauge'
+        assert out.metadata['resize']['bodies_after'] == 1, f'{fam} US{us} one body'
+        # a crossover is not mirror-symmetric by design: its ends pass side by side
+        assert fam == 'bypass' or sym['p95'] <= 0.05, f'{fam} US{us} symmetric profile'
+print('split / double / crossover at US 5-12 ok')
+
+# 9. a head over an open gallery (H2's marquise cluster, #138): the bore rises under it, so its section T stays under
+#    detect_sectors' T threshold on a thick AI band; its outer metal stands far above the finger, so the bore-referenced
+#    rule (outer=True, rings) holds the whole head rigid, and resize_open moves it by one exact translation
+d7 = S.ring_size_to_id(us=7)
+band = S.make_shank(d7, 'classic', 3.0, 1.8, 3.0, 1.8, 60)  # thick band, open 60 deg under the head
+a = np.radians(np.linspace(-36, 36, 73))
+cap = trimesh.creation.extrude_polygon(trimesh.path.polygons.Polygon(
+    np.vstack([np.c_[12.5 * np.sin(a), 12.5 * np.cos(a)], np.c_[10.0 * np.sin(a), 10.0 * np.cos(a)][::-1]])), 3.0)
+cap.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+cap.apply_translation([0, -1.5 - cap.bounds[0, 1], 0])
+gallery = S.union([band, cap])
+h = S.find_finger_hole(gallery)
+t_only = S.detect_sectors(gallery, h, outer=False)[0]
+sec = S.detect_sectors(gallery, h)[0]
+print('gallery head: T rule', t_only, '| T + outer rule', sec)
+assert len(sec) == 1 and sec[0][1] >= 72, 'the whole head is one rigid sector'
+assert max(w for _, w in t_only) < 72, 'the T rule alone misses the middle of the head (the case this guards)'
+out = S.resize_open(gallery, S.ring_size_to_id(us=12), hole=h, sectors=sec)
+top = np.asarray(gallery.vertices)[:, 2] > 10.2  # the head's own metal
+move = np.asarray(out.vertices)[top] - np.asarray(gallery.vertices)[top]
+assert np.abs(move - move[0]).max() < 1e-9, 'the head moves rigidly'
+print('gallery head at US 12: one translation', move[0].round(3))
+
+# 10. speed without changing a result (#138, #139: N4's shank step took 294-810 s an attempt): find_finger_hole is
+#     memoised on the exact mesh content, and _touching skips closest_point for vertices provably out of reach
+import time  # noqa: E402
+ring = S.make_shank(d7, 'classic')
+S._HOLES.clear()
+t0 = time.time(); h1 = S.find_finger_hole(ring); t1 = time.time() - t0
+t0 = time.time(); h2 = S.find_finger_hole(ring); t2 = time.time() - t0
+assert h1.id_mm == h2.id_mm and np.array_equal(h1.axis, h2.axis) and np.array_equal(h1.center, h2.center)
+assert h1.axis is not h2.axis, 'the cache hands out copies'
+assert abs(S._find_finger_hole(ring).id_mm - h1.id_mm) == 0, 'a hit is the measurement itself'
+moved = ring.copy()
+moved.vertices = moved.vertices * 1.05  # same faces, other vertices: measured again
+assert abs(S.find_finger_hole(moved).id_mm - 1.05 * h1.id_mm) < 0.01
+print(f'find_finger_hole: {t1:.2f} s, then {t2:.3f} s from the cache')
+top = ring.bounds[1][2]
+for gap, n in ((1.0, 2), (0.003, 1)):  # a part clear of the band stays its own body; one 3 um off prints fused
+    b = trimesh.creation.box((2, 2, 2))
+    b.apply_translation([0, 0, top + 1 + gap])
+    assert len(S.solid_bodies(trimesh.util.concatenate([ring, b]))) == n, f'touching at {gap} mm'
+print('memoised hole and touching prefilter ok')

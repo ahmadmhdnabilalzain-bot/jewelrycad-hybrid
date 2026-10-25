@@ -449,3 +449,49 @@ the length, 4/6 without. A letter-high bar 1.3 mm past a full six-letter word st
 **Decision:** CB13's reading is now `fit_metric: "cleaned"` with `shared_cap: true`, like Stark's. Both real
 lettered pieces now fit on the cleaned mask. Item 2 is done: the fit no longer follows the stroke width (§8) or the
 motif strokes in the band (§9–§11).
+
+## 12. The rebuild in the customer job: CB13 delivers (#135)
+
+**Gap.** Sections 1–11 ran only in the research runner (`run.py`). No job step called `surface_detail`, so the
+customer job and the launch gate delivered Tripo's melted lettering. CB13's gate blocker was `design_match`
+3.50, partial on details and legibility 1.
+
+**What changed:**
+- **`engine/fine_detail.py`** takes run.py's analysis and build unchanged; `run.py` now imports them. Its new
+  `rebuild()` runs them in `judge.canonical_frame`, the frame the readings were recorded in (a reading's sectors
+  are angles on the face's uv axes, and those axes follow the world axes), then maps the result back. The result
+  is kept only when:
+  - it is one closed body;
+  - every re-set word reads back off the built mesh (`read_text`), so wrong letters never ship;
+  - the bore holds;
+  - castability is no worse.
+  Otherwise the job delivers its input unchanged.
+- **Job step `fine_detail`** sits on the ring path after the construction steps and before lighten. It runs when
+  the job has a fine-detail reading: recorded in development (`readings.json`, ledger #35), the vision reader at
+  launch.
+- **Gate scope.** The gate passes a recorded reading only for designs marked `"job": true`, which is CB13 alone.
+  CB08 and CB14 already pass as generated and are unchanged.
+- **Judgment.** `verify.judgment_key` replays `CB13+fine_detail` (`analysis/launch_gate/judgments.json`) only on
+  an attempt where the step applied, the same way the escalation regions work (#146).
+
+**CB13 local gate job** (`tools/launch_gate.py run --id CB13`, 0 credits, recorded vision, Blender renders):
+**delivered on attempt 1, every check green.**
+
+| check | result |
+|---|---|
+| design_match | MATCH 3.60/4 (was 3.50, partial: legibility 1 → 3, details 2 → 3) |
+| fine_detail step | SECRET / DOORS read back off the mesh; cap 1.06, stroke 0.25, cut 0.16; groove ring 0.4 deep; one body; castability WARN → WARN |
+| ring_id | 17.319 (error −0.001) |
+| weight | 13.98 g (accepted 3.54–28.57) |
+| watertight | 1 body, 902 mm³ |
+| castability | WARN (flow only) |
+| render_quality | 8/8 catalogue |
+
+**Residual.** SECRET's S and E crowd the small lower crown. The skull and crowns remain the AI's soft relief.
+
+**Test.** `engine/test_fine_detail.py` runs on the synthetic signet. It checks that:
+- the rebuild reads back and stays one body;
+- a wrong read-back or a reading with no detail layer keeps the input;
+- the job step does nothing without a reading;
+- the rebuilt-form judgment is replayed only when the step applied;
+- the gate's reading scope covers CB13 only.
