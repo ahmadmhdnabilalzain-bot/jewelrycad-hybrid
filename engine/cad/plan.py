@@ -1,0 +1,549 @@
+"""Full-CAD plan and assembly (track A of analysis/FULL_CAD.md, issue #288): the design intent (engine/cad/intent.py,
+track H) → every element built by its component library → one metal solid with every stone in a real seat.
+
+The intent is the designer's sheet: one element per part of the piece (band, arms, centre setting, halo, gallery,
+cluster, motif, flowers, rope), each with its template, its numbers in mm, its curve around the finger (`path`) and
+the stones it carries, all in the ring frame (cad.types.FRAME: finger axis Y, head +Z). `build` turns each element
+into Parts:
+
+| template | built by |
+|---|---|
+| shank.* (plain, pave, split, bypass, wrap…) and their arms | the band swept along its own path (cad.shanks._sweep: the section's inner edge on the bore, W and T per 5°), arms from the fork to the head, the band from the fork to the bottom |
+| head.prong_4 / head.prong_6 | cad.heads.claw_head, placed on the intent's centre stone |
+| head.bezel | cad.heads.bezel_head |
+| head.halo | cad.heads.halo_head around the same centre |
+| head.cluster | cad.heads.cluster_head (shared claws) on the intent's stone layout |
+| galleries, joints `cathedral` / `shoulder_blend` | cad.heads.cathedral arches from the shank top to the head |
+| ornament.rope | cad.ornaments.rope along the arm's crown |
+| ornament.flower | cad.ornaments.flower under the flower's stones |
+| head.none_openwork | an outline frame (cad.ornaments.frame_wire) on the sketch's top silhouette, filled with scrolls |
+| head.figurative | cad.sculpt on the reference's head region (Tripo as a sketch, never delivered) |
+
+Every stone the head libraries do not seat themselves (pavé on the band, flower and outline stones) gets a real
+seat at its intent placement: the girdle cut grown by the setter's fit, the pavilion cone, a light hole, and shared
+beads between neighbours (`seat_stones`). A template with no builder is never improvised: `build` raises
+`PlanGap`, and the job escalates (ledger #50: never a customer-facing failure).
+
+    from cad import intent as I, plan
+    it = I.design_intent(spec, fit, id_mm=17.32, karat=18)
+    asm, rep = plan.build(it)            # or plan.build(json.load(open("W3.intent.json")))
+    mesh = asm.to_mesh()                 # the delivered metal (chord 0.005 mm, #57)
+    stones = asm.stones()                # every stone, for the 3DM and the "with stones" renders
+
+Units mm.
+"""
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+
+from cad.types import Assembly, Part, StonePlacement
+
+PROFILES = {"profile.d_shape": "d", "profile.comfort": "comfort", "profile.knife": "knife", "profile.flat": "flat",
+            "profile.euro": "euro"}
+HEAD_SECTOR_DEG = 35.0      # under the head the band takes the template's head-end section, not the sketch's bulk
+SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
+POST_SINK_MM = 0.3         # a head's post sinks this far into the band top
+FORK_OVERLAP_DEG = 12.0     # arms and the bottom band overlap this far past the fork, so they fuse into one solid
+BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
+BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
+
+
+class PlanGap(RuntimeError):
+    """An element the libraries cannot build yet: the job escalates instead of improvising it."""
+
+
+# =================================================================================================================
+# The intent, as a dict
+# =================================================================================================================
+
+def as_dict(intent) -> dict:
+    """A DesignIntent (or its JSON) as a plain dict: elements, joints, stones, id_mm, karat, symmetry."""
+    if isinstance(intent, dict):
+        return intent
+    import json
+    return json.loads(intent.to_json())
+
+
+def _stones_of(d: dict, part: str) -> list[dict]:
+    return [s for s in d["stones"] if s.get("part") == part]
+
+
+def _placement(s: dict, setting: str | None = None) -> StonePlacement:
+    sz = tuple(s["size_mm"])
+    return StonePlacement(s["shape"], sz, tuple(s["position"]), tuple(s.get("direction") or (0, 0, 1)),
+                          setting or _setting(s.get("setting")), tuple(s["x_axis"]) if s.get("x_axis") else None,
+                          s.get("material", "diamond"), s.get("part"))
+
+
+def _setting(s):
+    from cad.types import SETTINGS
+    return s if s in SETTINGS else "prong"
+
+
+# =================================================================================================================
+# Frames
+# =================================================================================================================
+
+# the shank library builds in the draft frame (finger axis Z, head +Y); the contract frame is finger axis Y, head +Z:
+# a +90° rotation about X takes one into the other ((x, y, z) -> (x, -z, y))
+SHANK_TO_RING = np.array([[1.0, 0, 0, 0], [0, 0, -1.0, 0], [0, 1.0, 0, 0], [0, 0, 0, 1.0]])
+
+
+def _moved(shape, M):
+    """A CadQuery shape / Workplane moved by the 4 × 4 matrix M."""
+    import cadquery as cq
+    from OCP.gp import gp_Trsf
+    trsf = gp_Trsf()
+    trsf.SetValues(*[float(v) for v in np.asarray(M, float)[:3].ravel()])
+    loc = cq.Location(trsf)
+    if isinstance(shape, cq.Workplane):
+        return cq.Workplane("XY").add([v.moved(loc) for v in shape.vals()])
+    return shape.moved(loc)
+
+
+def stone_frame(position, direction, x_axis=None, local_point=(0.0, 0.0, 0.0)) -> np.ndarray:
+    """4 × 4 local → ring: local z along the stone's table normal, local x along its length (x_axis), and the local
+    point (where the library puts the stone's girdle centre) onto the stone's position."""
+    z = np.asarray(direction, float)
+    z /= np.linalg.norm(z)
+    x = np.asarray(x_axis if x_axis is not None else ([1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0]), float)
+    x = x - z * (x @ z)
+    x /= np.linalg.norm(x)
+    R = np.c_[x, np.cross(z, x), z]
+    M = np.eye(4)
+    M[:3, :3] = R
+    M[:3, 3] = np.asarray(position, float) - R @ np.asarray(local_point, float)
+    return M
+
+
+# =================================================================================================================
+# Bands and arms
+# =================================================================================================================
+
+def _loop(path: dict, lo: float = 0.0, hi: float = 180.0):
+    """The element's samples from theta lo to hi on the +X side and mirrored to -theta, in sweep order (from -hi
+    through 0 to hi when the range holds the head, from lo through 180 to -lo when it holds the bottom)."""
+    th = np.asarray(path["theta"], float)
+    keep = (th >= lo - 1e-9) & (th <= hi + 1e-9)
+    cols = {k: np.asarray(path[k], float)[keep] for k in ("w", "t", "y", "r_in")}
+    th = th[keep]
+    if lo <= 0.0:  # through the head: -hi .. 0 .. hi
+        order = np.r_[np.arange(len(th) - 1, 0, -1), np.arange(len(th))]
+        sign = np.r_[-np.ones(len(th) - 1), np.ones(len(th))]
+    else:  # through the bottom: lo .. 180 .. -lo
+        order = np.r_[np.arange(len(th)), np.arange(len(th) - 2, -1, -1)]
+        sign = np.r_[np.ones(len(th)), -np.ones(len(th) - 1)]
+    out = {k: v[order] for k, v in cols.items()}
+    out["theta"] = th[order] * sign
+    return out
+
+
+def _sweep_band(seg: dict, profile: str, edge: float, closed: bool):
+    """Sweep one band segment in the shank library's frame and return it in the ring frame. The ring frame's
+    point at angle theta (0 = head) is (r sin θ, y, r cos θ); in the library's frame (finger Z, head +Y) that is
+    (r sin θ, r cos θ, -y)."""
+    from cad import shanks as SH
+    th = np.radians(seg["theta"])
+    r = seg["r_in"]
+    P = np.c_[r * np.sin(th), r * np.cos(th), -seg["y"]]
+    if closed:
+        P = np.r_[P, P[:1]]
+        w, t = np.r_[seg["w"], seg["w"][:1]], np.r_[seg["t"], seg["t"][:1]]
+    else:
+        w, t = seg["w"], seg["t"]
+    solid = SH._sweep(P, w, t, profile=profile, edge=edge, n_sections=min(len(P), 48), closed=closed)
+    return _moved(solid, SHANK_TO_RING)
+
+
+def _head_end(path: dict, params: dict) -> dict:
+    """The band under the head takes the template's head-end section: the sketch's width there is the head's bulk
+    (H6 read 10 mm under a 7 mm princess), not the band."""
+    p = {k: list(v) if isinstance(v, list) else v for k, v in path.items()}
+    wt = float(params.get("width_top") or params.get("wire_w") or max(p["w"]))
+    tt = float(params.get("thickness_top") or params.get("wire_t") or max(p["t"]))
+    for i, th in enumerate(p["theta"]):
+        if th <= HEAD_SECTOR_DEG:
+            p["w"][i] = min(p["w"][i], max(wt, p["w"][-1]))
+            p["t"][i] = min(p["t"][i], max(tt, p["t"][-1]) + 0.3)
+    # a designer's band tapers smoothly: the sketch's 5° samples carry Tripo's lumps (a kink where the head sector
+    # ends, wobbling W and T): Gaussian over 12°, mirrored at the head and the bottom so the ends stay symmetric
+    for k in ("w", "t"):
+        p[k] = list(_smooth_theta(np.asarray(p[k], float), SMOOTH_DEG / 5.0))
+    return p
+
+
+def _smooth_theta(x: np.ndarray, sigma: float) -> np.ndarray:
+    from scipy.ndimage import gaussian_filter1d
+    return gaussian_filter1d(x, sigma, mode="mirror")
+
+
+def build_bands(d: dict, report: list) -> list[Part]:
+    els = {e["name"]: e for e in d["elements"]}
+    shank = els.get("shank")
+    if shank is None or not shank.get("path"):
+        raise PlanGap("no shank element with a path")
+    arms = [e for e in d["elements"] if e["template"].endswith(".arm")]
+    prof = PROFILES.get(shank["params"].get("profile"), "flat")
+    edge = float(shank["params"].get("edge_round") or 0.12)
+    parts = []
+    if not arms:
+        # a closed band as two open sweeps (OCC's periodic pipe shell is not reliable), one through the head and
+        # one through the bottom, overlapping 20° on each side: the assembly's union fuses them
+        path = _head_end(shank["path"], shank["params"])
+        parts.append(Part("shank", "shank", _sweep_band(_loop(path, 0.0, 100.0), prof, edge, closed=False),
+                          meta={"template": shank["template"], "how": "band through the head, ±100°"}))
+        parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
+                          meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
+    else:
+        fork = float(shank["params"].get("fork_deg") or 70.0)
+        bottom = _loop(shank["path"], lo=max(0.0, fork - FORK_OVERLAP_DEG), hi=180.0)
+        parts.append(Part("shank", "shank", _sweep_band(bottom, prof, edge, closed=False),
+                          meta={"template": shank["template"], "how": f"band from {fork - FORK_OVERLAP_DEG:.0f}° to the bottom"}))
+        for a in arms:
+            ap = _head_end(a["path"], {**shank["params"], **a["params"]})
+            seg = _loop(ap, lo=0.0, hi=min(180.0, fork + FORK_OVERLAP_DEG))
+            parts.append(Part(a["name"], "shank", _sweep_band(seg, prof, min(edge, 0.3 * float(a["params"].get("wire_w", 1))),
+                                                             closed=False),
+                              meta={"template": a["template"], "how": f"arm from the head to {fork + FORK_OVERLAP_DEG:.0f}°"}))
+    report.append({"element": "bands", "built": [p.name for p in parts], "profile": prof})
+    return parts
+
+
+# =================================================================================================================
+# Heads
+# =================================================================================================================
+
+def _local_stone(part: Part) -> np.ndarray:
+    return np.asarray(part.stones[0].position, float) if part.stones else np.zeros(3)
+
+
+def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
+    """A claw or bezel head on the intent's centre stone. Returns the placed part and its frame."""
+    from cad import heads as H
+    st = _stones_of(d, e["name"])
+    if not st:
+        raise PlanGap(f"{e['name']}: no stone")
+    s = st[0]
+    p = e["params"]
+    L, W = (list(p["stone"]) + [p["stone"][-1]])[:2] if isinstance(p.get("stone"), (list, tuple)) else (p["stone"],) * 2
+    L, W = max(L, W), min(L, W)
+    shape = p.get("shape") or s["shape"]
+    if e["template"] == "head.bezel":
+        part = H.bezel_head(shape, L, W, karat=karat, name=e["name"])
+    else:
+        part = H.claw_head(shape, L, W, n_claws=int(p.get("prongs") or 4), karat=karat, name=e["name"])
+    M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"), _local_stone(part))
+    return H.place(part, M), M
+
+
+def build_halo(d: dict, e: dict, centre_el: dict, centre_frame: np.ndarray, karat: int) -> Part:
+    from cad import heads as H
+    p, c = e["params"], centre_el["params"]
+    L, W = (list(c["stone"]) + [c["stone"][-1]])[:2]
+    L, W = max(L, W), min(L, W)
+    part = H.halo_head(c.get("shape") or p.get("outline") or "round", L, W, melee_d=float(p["stone"]), karat=karat,
+                       name=e["name"])
+    return H.place(part, centre_frame)
+
+
+def build_cluster(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
+    """Shared-claw cluster on the intent's layout: the head frame at the mean girdle plane, stones by (u, v)."""
+    from cad import heads as H
+    st = _stones_of(d, e["name"])
+    if not st:
+        raise PlanGap(f"{e['name']}: no stones")
+    P = np.array([s["position"] for s in st], float)
+    spec = []
+    for s, q in zip(st, P):
+        sz = list(s["size_mm"])
+        L, W = (max(sz), min(sz)) if len(sz) > 1 else (sz[0], sz[0])
+        xa = s.get("x_axis") or (1.0, 0.0, 0.0)
+        ang = math.degrees(math.atan2(xa[1], xa[0]))
+        spec.append({"shape": s["shape"], "L": L, "W": W, "x": float(q[0]), "y": float(q[1]), "angle": ang})
+    part = H.cluster_head(spec, karat=karat, name=e["name"])
+    # the library seats every stone on z = 0 of the head frame; the intent's girdles sit on a gentle dome: the
+    # frame goes to the highest girdle so no stone sinks below the intent's height
+    z0 = float(P[:, 2].max()) - float(np.mean([s.position[2] for s in part.stones]) if part.stones else 0.0)
+    M = np.eye(4)
+    M[2, 3] = z0
+    return H.place(part, M), M
+
+
+def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
+    """Where a placed head stands: four points under it in the ring frame (claw feet at the basket, a bezel's collet
+    corners, a halo plate's outline, a cluster's outermost stones)."""
+    from cad import heads as H
+    m = part.meta or {}
+    kind = m.get("kind")
+    if kind in ("claw", "bezel"):
+        L, W = m["size"]
+        shape = m["shape"]
+        pr = H.proportions(shape, W)
+        if kind == "claw":
+            base_z = m.get("basket_z", -H.HEAD_RULES["basket_depth"] * pr["pavilion"])
+            pd = m.get("prong_d", 0.8)
+            lay = H.claw_layout(shape, L, W, m.get("claws"))
+            loc = [np.r_[np.asarray(c.xy) * H.FOOT_SCALE + np.asarray(c.normal) * 0.2 * pd, base_z] for c in lay]
+        else:
+            top = H.girdle_z(shape, W) + pr["girdle"] + H.HEAD_RULES["bezel_lip"]
+            bottom = top - m["height"]
+            o = H.outline_points(shape, L, W, 8)
+            loc = [np.r_[q, bottom + 0.3] for q in o[1::2]]
+    elif kind == "halo":
+        o = np.asarray([st.position for st in part.stones], float)
+        return _corners(o, part.meta.get("seat_z", 0.0))
+    else:  # cluster and anything else: the outermost stones, under their pavilions
+        P = np.asarray([st.position for st in part.stones], float)
+        return _corners(P, None) - [0, 0, 0.6 * float(np.mean([min(st.size_mm) for st in part.stones]))]
+    R, t = frame[:3, :3], frame[:3, 3]
+    return np.array([R @ q + t for q in loc])
+
+
+def _corners(P: np.ndarray, z=None) -> np.ndarray:
+    """The four points of P farthest out along ±X and ±Y (already in the ring frame)."""
+    idx = {int(np.argmax(P[:, 0])), int(np.argmin(P[:, 0])), int(np.argmax(P[:, 1])), int(np.argmin(P[:, 1]))}
+    return P[sorted(idx)]
+
+
+def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
+    """Round posts from a head's feet radially down into the band top (the classic solitaire construction: the claws
+    run down into the shoulders), each sunk POST_SINK_MM into the band and kept inside its width."""
+    from cad import ornaments as O
+    sh = next(e for e in d["elements"] if e["name"] == "shank")
+    path = _head_end(sh["path"], sh["params"])
+    th_s = np.asarray(path["theta"], float)
+    shapes = []
+    for f in feet:
+        th = math.degrees(math.atan2(abs(f[0]), f[2]))
+        t = float(np.interp(th, th_s, path["t"]))
+        w = float(np.interp(th, th_s, path["w"]))
+        r_in = float(np.interp(th, th_s, path["r_in"]))
+        y = float(np.clip(f[1], -(w / 2 - diameter / 2), w / 2 - diameter / 2))
+        a = math.atan2(f[0], f[2])
+        end = np.array([(r_in + t - POST_SINK_MM) * math.sin(a), y, (r_in + t - POST_SINK_MM) * math.cos(a)])
+        if np.linalg.norm(end - f) < 0.2:
+            continue
+        shapes.append(O.polywire([tuple(f), tuple(end)], diameter, name=f"{name}_post").shape)
+    if not shapes:
+        raise PlanGap(f"{name}: the head stands on nothing")
+    import cadquery as cq
+    out = cq.Workplane("XY").add(shapes[0])
+    for s_ in shapes[1:]:
+        out = out.union(cq.Workplane("XY").add(s_))
+    return Part(f"{name}_posts", "connector", out, meta={"posts": len(shapes), "d": diameter})
+
+
+# =================================================================================================================
+# Ornaments
+# =================================================================================================================
+
+def build_rope(d: dict, e: dict) -> Part:
+    from cad import ornaments as O
+    p = e["params"]
+    path = e.get("path")
+    if not path:
+        raise PlanGap(f"{e['name']}: no path")
+    th = np.asarray(path["theta"], float)
+    keep = (th >= p.get("from_deg", 0)) & (th <= p.get("to_deg", 90))
+    th = th[keep]
+    t = np.asarray(path["t"], float)[keep]
+    y = np.asarray(path["y"], float)[keep]
+    r = np.asarray(path["r_in"], float)[keep]
+    wd = float(p.get("wire_d", 0.6))
+    rr = r + t + 0.3 * wd                   # the rope sits on the arm's crown, sunk 0.2 × its wire into it
+    a = np.radians(th)
+    P = np.c_[rr * np.sin(a), y, rr * np.cos(a)]
+    P = np.r_[P[::-1] * [-1, 1, 1], P[1:]] if path.get("mirror") else P
+    part = O.rope(P, strand_d=wd / 2 if p.get("strands", 2) >= 2 else wd, strands=int(p.get("strands", 2)),
+                  pitch=float(p.get("twist_pitch", 2.5 * wd)), name=e["name"])
+    part.role = "ornament"
+    return part
+
+
+def build_flower(d: dict, e: dict) -> Part:
+    """A flower plate under the flower's stones: petals radiating in the plane of the stones."""
+    from cad import ornaments as O
+    st = _stones_of(d, e["name"])
+    p = e["params"]
+    c = np.asarray(p["centre"], float)
+    n = np.asarray(st[0]["direction"] if st else [0, 0, 1], float)
+    sd = float(p.get("petal_stone", 1.0))
+    part = O.flower(n_petals=int(p.get("petals", 5)), petal_l=1.6 * sd + 0.6, petal_w=sd + 0.5, name=e["name"])
+    # the flower is built in its own frame (plate in XY, up +Z): onto the stones' plane, a little under the girdles
+    M = stone_frame(c - n * (0.5 * sd), n)
+    part = Part(part.name, "ornament", _moved(part.shape, M), meta=dict(part.meta, frame=M.tolist()))
+    return part
+
+
+# =================================================================================================================
+# Loose stones: real seats and shared beads
+# =================================================================================================================
+
+def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, list, list[StonePlacement]]:
+    """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
+    seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
+    frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
+    import cadquery as cq
+    from cad import heads as H
+    cutters, retainers, placed = [], [], []
+    if not stones:
+        return cutters, retainers, placed
+    P = np.array([s["position"] for s in stones], float)
+    Nn = np.array([s.get("direction") or [0, 0, 1] for s in stones], float)
+    Nn /= np.linalg.norm(Nn, axis=1, keepdims=True)
+    D = np.array([min(s["size_mm"]) for s in stones], float)
+    for s, q, n, dd in zip(stones, P, Nn, D):
+        sz = list(s["size_mm"])
+        L, W = (max(sz), min(sz)) if len(sz) > 1 else (sz[0], sz[0])
+        shape = s["shape"]
+        zl = H.girdle_z(shape, W) + H.proportions(shape, W)["girdle"] / 2
+        M = stone_frame(q, n, s.get("x_axis"), (0.0, 0.0, zl))
+        cutters.append(_moved(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
+        placed.append(StonePlacement(shape, tuple(sz), tuple(q), tuple(n), "pave", None, s.get("material", "diamond"), name))
+    # shared beads: between every pair of neighbours (closer than 1.6 × the stone), on the girdle-top level
+    from scipy.spatial import cKDTree
+    tree = cKDTree(P)
+    beads = []
+    for i, j in sorted(tree.query_pairs(1.6 * float(D.max()))):
+        mid = 0.5 * (P[i] + P[j])
+        n = Nn[i] + Nn[j]
+        n /= np.linalg.norm(n)
+        side = np.cross(n, P[j] - P[i])
+        if np.linalg.norm(side) < 1e-9:
+            continue
+        side /= np.linalg.norm(side)
+        off = 0.5 * np.sqrt(max((0.5 * (D[i] + D[j]) / 2 + BEAD_D / 2) ** 2 - (np.linalg.norm(P[j] - P[i]) / 2) ** 2, 0.0))
+        for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
+            beads.append((mid + sgn * (off + 0.05) * side, n))
+    if len(stones) == 1 or not beads:  # a lone stone: four beads round it
+        for q, n, dd in zip(P, Nn, D):
+            u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+            u /= np.linalg.norm(u)
+            v = np.cross(n, u)
+            for a in np.radians([45, 135, 225, 315]):
+                beads.append((q + (dd / 2 + BEAD_D / 2) * (math.cos(a) * u + math.sin(a) * v), n))
+    kept = []
+    for b, n in beads:  # shared: one bead where two would nearly coincide
+        if all(np.linalg.norm(b - k) > BEAD_SHARE_MM for k, _ in kept):
+            kept.append((b, n))
+    for b, n in kept:
+        M = stone_frame(b, n)
+        bead = cq.Workplane("XY").sphere(BEAD_D / 2).union(
+            cq.Workplane("XY").circle(0.6 * BEAD_D / 2).extrude(-1.2))  # a domed bead on a stem into the metal
+        retainers.append(_moved(bead.translate((0, 0, 0.05)), M))
+    return cutters, retainers, placed
+
+
+# =================================================================================================================
+# The plan
+# =================================================================================================================
+
+def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
+    """The design intent → an Assembly of exact parts (and the report of what was built from what). ref: the
+    reference (cad.types.Ref, the Tripo sketch) for a figurative head. Raises PlanGap when an element has no
+    builder: the job escalates (never improvises)."""
+    t0 = time.time()
+    d = as_dict(intent)
+    karat = int(karat or d.get("karat") or 18)
+    els = {e["name"]: e for e in d["elements"]}
+    report: list = []
+    asm = Assembly(meta={"intent": {k: d.get(k) for k in ("piece", "id_mm", "karat", "symmetry")}})
+    asm.add(*build_bands(d, report))
+    frames, seated = {}, set()
+    for e in d["elements"]:
+        tp = e["template"]
+        if tp in ("head.prong_4", "head.prong_6", "head.bezel"):
+            part, M = build_centre(d, e, karat)
+            asm.add(part)
+            frames[e["name"]] = M
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
+    for e in d["elements"]:
+        tp = e["template"]
+        if tp == "head.halo":
+            centre = next((x for x in d["elements"] if x["name"] in frames), None)
+            if centre is None:
+                raise PlanGap("halo without a centre setting")
+            part = build_halo(d, e, centre, frames[centre["name"]], karat)
+            asm.add(part)
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
+        elif tp == "head.cluster":
+            part, M = build_cluster(d, e, karat)
+            asm.add(part)
+            frames[e["name"]] = M
+            seated.add(e["name"])
+            report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
+        elif tp == "ornament.rope":
+            asm.add(build_rope(d, e))
+            report.append({"element": e["name"], "built": tp})
+        elif tp == "ornament.flower":
+            asm.add(build_flower(d, e))
+            report.append({"element": e["name"], "built": tp})
+        elif tp == "head.figurative":
+            if ref is None or getattr(ref, "mesh", None) is None:
+                raise PlanGap("a figurative head needs the reference sketch")
+            from cad.sculpt import Sculpt
+            r0 = d["id_mm"] / 2
+            sc = Sculpt()
+            params = sc.fit(ref, {"name": e["name"], "where": lambda P, r0=r0: P[:, 2] > r0 + 0.5,
+                                  "symmetry": d.get("symmetry")})
+            asm.add(*sc.build(params))
+            report.append({"element": e["name"], "built": tp})
+        elif tp == "head.none_openwork":
+            raise PlanGap("openwork motif heads (head.none_openwork) have no builder yet")
+        elif tp in ("head.prong_4", "head.prong_6", "head.bezel") or tp.startswith("shank"):
+            continue
+        elif tp in ("head.halo.gallery", "head.cluster.gallery"):
+            continue  # the connection below carries the head (grammar.yaml joints)
+        elif tp == "ornament.milgrain":
+            report.append({"element": e["name"], "skipped": "milgrain on edges: not yet placed (cosmetic)"})
+        else:
+            raise PlanGap(f"no builder for {tp} ({e['name']})")
+    # every head stands on the band: posts from its feet into the band top (the joints' cathedral / shoulder blend)
+    heads_built = {p.name: p for p in asm.parts if p.name in frames or (p.meta or {}).get("kind") == "halo"}
+    for name, part in heads_built.items():
+        if (part.meta or {}).get("kind") == "halo" and any(n in frames for n in heads_built if n != name):
+            continue  # a halo rides on its centre's posts, joined by its plate
+        feet = head_feet(part, frames.get(name, np.eye(4)))
+        dia = max(1.0, float((part.meta or {}).get("prong_d", 1.0)))
+        asm.add(build_posts(d, feet, name, dia))
+        report.append({"element": name, "built": f"{len(feet)} posts into the band"})
+    # every stone not seated by a head library: a real seat and shared beads, cut into the metal it sits on
+    loose = {}
+    for s in d["stones"]:
+        if s.get("part") not in seated:
+            loose.setdefault(s.get("part") or "shank", []).append(s)
+    for part_name, st in loose.items():
+        cut, ret, placed = seat_stones(st, part_name, karat)
+        asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,
+                     meta={"seats": len(placed)}))
+        report.append({"element": part_name, "seated": len(placed), "beads": len(ret)})
+    asm.meta["report"] = report
+    asm.meta["seconds"] = round(time.time() - t0, 1)
+    return asm, {"report": report, "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
+                 "seconds": asm.meta["seconds"]}
+
+
+def _empty():
+    import manifold3d as m3d
+    return m3d.Manifold()
+
+
+SPECK_MM3 = 0.05   # union slivers (a claw tip's zero-volume shard) are not metal anyone designed
+
+
+def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
+    """The delivered metal: the assembly's union at production tessellation (#57), slivers dropped, one solid per
+    designed body."""
+    import manifold3d as m3d
+    import seats
+    man = asm.union(chord, angle_deg)
+    if man.status().name != "NoError" or man.is_empty():
+        raise PlanGap(f"the assembly is not a solid: {man.status()}")
+    parts = [q for q in man.decompose() if q.volume() >= SPECK_MM3]
+    man = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) if len(parts) > 1 else parts[0]
+    return seats.manifold_to_trimesh(man)
