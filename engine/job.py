@@ -169,6 +169,7 @@ class Steps:
                 raise
             return None
         rec['seconds'] = round(time.time() - t, 2)
+        release_memory()
         faces = mesh_faces(result)
         if faces is not None:  # every step's face count: a deliverable is never reduced unseen (ledger #57, #280)
             rec['faces'] = faces
@@ -177,6 +178,19 @@ class Steps:
         print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s"
               + (f', {faces} faces' if faces is not None else ''), file=sys.stderr, flush=True)
         return result
+
+
+def release_memory():
+    """Hand the memory a step freed back to the OS before the next one (complex_seats._release does the same inside
+    its rebuilds). glibc keeps the arenas of a step's big temporaries, so the job's footprint kept growing: H1 with
+    the finish step (2.07 M faces) was killed at 13.9 GB in lighten, which needs ~4 GB on its own (#312)."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except OSError:  # not glibc
+        pass
 
 
 def last_report(steps, name):
