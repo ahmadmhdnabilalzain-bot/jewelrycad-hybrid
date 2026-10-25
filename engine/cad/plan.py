@@ -198,6 +198,34 @@ def build_bands(d: dict, report: list) -> list[Part]:
                           meta={"template": shank["template"], "how": "band through the head, ±100°"}))
         parts.append(Part("shank_bottom", "shank", _sweep_band(_loop(path, 80.0, 180.0), prof, edge, closed=False),
                           meta={"template": shank["template"], "how": "band through the bottom, 80-180°"}))
+    elif shank["params"].get("layout") == "rows":
+        # a wrap / stacked ring: every row a whole band at its own place along the finger (two overlapping open
+        # sweeps each, like a plain band), bars between neighbouring rows at the back
+        from cad import ornaments as O
+        for a in arms:
+            ap = a["path"]
+            parts.append(Part(a["name"], "shank", _sweep_band(_loop(ap, 0.0, 100.0), prof, edge, closed=False),
+                              meta={"template": a["template"], "how": "row through the head, ±100°"}))
+            parts.append(Part(f"{a['name']}_bottom", "shank", _sweep_band(_loop(ap, 80.0, 180.0), prof, edge, closed=False),
+                              meta={"template": a["template"], "how": "row through the bottom, 80-180°"}))
+        ys = sorted(float(np.mean(a["path"]["y"])) for a in arms)
+        r0 = d["id_mm"] / 2
+        t = float(shank["params"].get("thickness_bottom") or 1.0)
+        bar_d = min(t, float(shank["params"].get("row_w") or t))
+        bars = []
+        for deg in shank["params"].get("bars_deg") or [180.0]:
+            for side in ((1,) if abs(deg - 180) < 1e-6 else (1, -1)):
+                a_ = math.radians(side * deg)
+                rr = r0 + t / 2
+                for y0, y1 in zip(ys, ys[1:]):
+                    bars.append(O.polywire([(rr * math.sin(a_), y0, rr * math.cos(a_)), (rr * math.sin(a_), y1, rr * math.cos(a_))],
+                                           bar_d, name="bar").shape)
+        if bars:
+            import cadquery as cq
+            sh = cq.Workplane("XY").add(bars[0])
+            for b in bars[1:]:
+                sh = sh.union(cq.Workplane("XY").add(b))
+            parts.append(Part("row_bars", "shank", sh, meta={"how": f"{len(bars)} bars Ø{bar_d:.2f} between the rows"}))
     else:
         fork = float(shank["params"].get("fork_deg") or 70.0)
         bottom = _loop(shank["path"], lo=max(0.0, fork - FORK_OVERLAP_DEG), hi=180.0)
@@ -456,20 +484,44 @@ def build_rope(d: dict, e: dict) -> Part:
 
 
 def build_flower(d: dict, e: dict) -> Part:
-    """A flower plate under the flower's stones: petals radiating in the plane of the stones."""
+    """A flower of stones (W1: five petal stones round a centre stone, each in its own cup, shared beads): a cup
+    per stone under its girdle, each petal's cup drawn out to a point away from the centre; the cups overlap and
+    fuse, and the seats (seat_stones) cut each stone's bearing and light hole through its cup."""
+    import cadquery as cq
+
+    from cad import heads as H
     from cad import ornaments as O
     st = _stones_of(d, e["name"])
-    p = e["params"]
-    c = np.asarray(p["centre"], float)
-    n = np.asarray(st[0]["direction"] if st else [0, 0, 1], float)
-    sd = float(p.get("petal_stone", 1.0))
-    part = O.flower(n_petals=int(p.get("petals", 5)), petal_l=1.6 * sd + 0.6, petal_w=sd + 0.5, name=e["name"])
-    # the flower is built in its own frame (plate in XY, up +Z): onto the stones' plane, a little under the girdles
-    M = stone_frame(c - n * (0.5 * sd), n)
-    part = Part(part.name, "ornament", _moved(part.shape, M), meta=dict(part.meta, frame=M.tolist()))
-    return part
+    if not st:
+        raise PlanGap(f"{e['name']}: a flower without its stones")
+    c = np.asarray(e["params"]["centre"], float)
+    shapes = []
+    for s_ in st:
+        q = np.asarray(s_["position"], float)
+        n = np.asarray(s_.get("direction") or [0, 0, 1], float)
+        n /= np.linalg.norm(n)
+        dd = min(s_["size_mm"])
+        zl = H.girdle_z(s_["shape"], dd) + H.proportions(s_["shape"], dd)["girdle"] / 2
+        M = stone_frame(q, n, None, (0.0, 0.0, zl))  # the stone's seat frame: girdle at z = zl, table +z
+        z_top = zl + 0.12  # the cup's rim just over the girdle: the beads close it over the crown
+        h = FLOWER_CUP_DEPTH
+        cup = cq.Workplane("XY").add(cq.Solid.makeCylinder(dd / 2 + FLOWER_CUP_WALL, h, cq.Vector(0, 0, z_top - h)))
+        shapes.append(_moved(cup, M))
+        v = q - c
+        v -= n * float(v @ n)
+        if np.linalg.norm(v) > 1e-6:  # a petal: its cup drawn out to a point, away from the centre stone
+            v /= np.linalg.norm(v)
+            tip = q + v * (dd / 2 + 0.45) - n * (h * 0.5 - (z_top - zl))
+            base = q - n * (h * 0.5 - (z_top - zl))
+            shapes.append(O.polywire([tuple(base), tuple(tip)], max(0.5, 0.45 * dd), name="petal_tip").shape)
+    out = cq.Workplane("XY").add(shapes[0])
+    for x in shapes[1:]:
+        out = out.union(cq.Workplane("XY").add(x))
+    return Part(e["name"], "ornament", out, meta={"cups": len(st), "stone_mm": min(st[0]["size_mm"])})
 
 
+FLOWER_CUP_WALL = 0.3   # a flower stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
+FLOWER_CUP_DEPTH = 1.2  # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
 MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)
 
 

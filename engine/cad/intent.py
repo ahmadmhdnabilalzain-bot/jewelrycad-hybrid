@@ -356,6 +356,28 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
     return max(vals) if vals else None
 
 
+ROW_WORDS = ("wrap", "spiral", "stacked", "parallel", "rows", "tiers", "layered")
+ROW_GAP_OVER_W = 2.5  # open space between a wrap ring's rows over the row width: the W1 photo's four 1.4-1.6 mm
+#                       pave rows stand ~4 mm apart (the stack as tall as the ring is wide, ~18 mm), the open
+#                       look of a wrap; a split shank's arms sit one width apart (grammar arm_gap_over_w)
+
+
+def rows_layout(spec, style: str, arms_n: int) -> bool:
+    """A wrap / stacked ring (W1: "four thin pave bands spiralling around the finger, joined by short vertical bars
+    at the back"): its wires stay apart all round the finger, side by side along it, instead of forking out of one
+    bottom band (a split shank's arms)."""
+    if arms_n < 2 or style in ("shank.bypass", "shank.plain"):
+        return False
+    import re
+    return bool(re.search(r"\b(" + "|".join(ROW_WORDS) + r")\w*", (spec.notes or "").lower()))
+
+
+def row_width(spec, rec, floor: float) -> float | None:
+    """A pave row's width: its stone + 0.2 of metal each side (the seats' walls and beads); None if no row."""
+    ds = [min(stone_dims(rec, i, g)) for i, g in enumerate(spec.stones) if g.setting == "pave" and g.arrangement == "row"]
+    return round(max(floor, max(ds) + 0.4), 3) if ds else None
+
+
 def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict]:
     """The shank element(s), their curve around the finger and the band numbers the head and stones need."""
     G = grammar()
@@ -453,10 +475,36 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     if said and sk_arms and sk_arms != said:
         why += f"; the sketch shows {sk_arms}: the photo wins"
     dec["arms"] = Decision(arms_n, by, why, f"grammar.yaml shanks.{style}", photo=said or style, sketch=sk_arms)
+    rows = rows_layout(spec, style, arms_n)
     if arms_n == 1:
         elements.append(Element("shank", "shank", style, "shanks",
                                 params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3), "style": style, "profile": sh.profile if sh else None},
                                 path=path, surface=_surface("shank", S), hidden=hidden, decisions=dec))
+    elif rows:
+        # side by side along the finger all the way round, each as wide as its pave needs, one row width apart,
+        # joined by bars at the back (the reading's construction): no fork, no shared bottom band
+        aw = row_width(spec, rec, floor) or max(floor, float(tmpl.get("arm_w_over_bottom_w", 0.55)) * wb)
+        gap = aw * ROW_GAP_OVER_W
+        fork, wb, wt = None, aw, aw
+        dec.pop("fork_deg", None)
+        dec["layout"] = Decision("rows", "reading", f"the reading describes a wrap / stacked ring ({spec.notes[:80]}...): "
+                                 f"{arms_n} rows {aw:.2f} wide, {gap:.2f} apart, bars at the back", "grammar.yaml shanks",
+                                 photo=style)
+        elements.append(Element("shank", "shank", style, "shanks",
+                                params={**rec.shank_kwargs(), "thickness_bottom": round(tb, 3), "thickness_top": round(tt, 3),
+                                        "style": style, "arms": arms_n, "layout": "rows", "row_w": aw,
+                                        "bars_deg": [180.0, 140.0], "profile": sh.profile if sh else None},
+                                path=path, surface=_surface("shank", S), hidden=hidden + ["bars between the rows at the back"],
+                                decisions=dec))
+        for i in range(arms_n):
+            off = round((i - (arms_n - 1) / 2) * (aw + gap), 3)
+            elements.append(Element(f"arm_{i + 1}", "shank", f"{style}.arm", "shanks",
+                                    params={"wire_w": aw, "wire_t": round(tb, 3), "offset_at_head": off, "layout": "rows"},
+                                    path={**path, "y": [off] * len(ANGLES), "w": [aw] * len(ANGLES)},
+                                    surface=_surface("shank", S)))
+            if i:
+                joints.append(Joint(f"arm_{i}", f"arm_{i + 1}", "bar", 180.0, {"bars_deg": [180.0, 140.0]},
+                                    "the reading: rows joined at the back"))
     else:
         # the wires share the bottom band below the fork and part toward the head
         gap_mul = float(np.mean(tmpl.get("arm_gap_over_w", [1.0])))
@@ -488,7 +536,7 @@ def band(spec, rec, fit, archetype: str, report: list) -> tuple[list, list, dict
     # the wires fit counts outside the head: a bypass's two ends overlap inside the head sector (H2: 1)
     arms_fit = 1 if style == "shank.bypass" else arms_n
     info = {"r0": r0, "wb": wb, "tb": tb, "wt": wt, "tt": tt, "w": w, "t": t, "arms": arms_n, "arms_fit": arms_fit,
-            "fork": fork, "floor": floor}
+            "fork": fork, "floor": floor, "layout": "rows" if rows else None}
     return elements, joints, info
 
 
@@ -792,6 +840,8 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
         per = g.count / (len(carriers) * (2 if spec.symmetry == "mirror" or g.arrangement != "eternity" else 1))
         n_side = max(1, int(round(per)))
         start = math.degrees(math.atan2(headinfo["footprint"][0] / 2 + 0.3, r0 + bandinfo["tt"])) + 2
+        if bandinfo.get("layout") == "rows":  # stacked rows have no head between them: pave from the top of each row
+            start = math.degrees(math.atan2(pitch / 2, r0 + bandinfo["tt"]))
         placed = 0
         for c in carriers:
             th = np.asarray(c.path["theta"], float)
