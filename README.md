@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 17:05 UTC)
+## Status (2026-10-25, 19:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -262,6 +262,15 @@ live here. Nothing important exists only on someone's laptop.
   priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
   (draft #302).
   Merged since the last status:
+  - **A failed reading escalates before any Tripo spend** (#335, #285, ledger #50): when `understand` leaves no
+    DesignSpec (an invalid reading or a missing reader), the job ends `escalated` before `image_to_3d`, with only
+    `input/` and `job_report.json` in the folder; `retry._reading_failed` stops the ladder (0 Tripo calls, no
+    charge). Low-confidence readings and Tripo-baked stones moved to #337.
+  - **Detail graded per region** (#338, #280, ledger #57, `analysis/DETAIL_RESULTS.md` §8):
+    `detail_metrics.measure(regions=…)` grades the Tripo-kept sculpt apart from its CAD, so dense beads can't hide a
+    coarse sculpt. CB17's paved head, repaired from the GLB at the deliverable budget: chord p95 5.84 → 1.64 µm,
+    detail edge 0.137 → 0.067 mm, printer and designer floor **fail → pass**. The boolean seams round the seats
+    still fail (14.6 µm, 40°); that is the finish step, #312.
   - **Whole-ring rebuilds skip fitting the Tripo band** (#331, #282, `analysis/JOB_SPEED.md`): when a region
     (bypass, bar ring, pavé dome) rebuilds the whole ring, `job.ring_geometry` records the shank step as n/a
     (`escalate.replaces_ring`); if the region then rebuilds nothing, it re-runs from a fitted band. N4 gate run
@@ -416,8 +425,8 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): production-detail STL (#280, ledger #57, top priority), job speed on whole-ring rebuilds
-  (#282), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
+  Backlog (unclaimed): reading confidence + Tripo-baked stones (#337), pavé dome side walls (#311, draft #332
+  released), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
   launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
