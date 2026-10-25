@@ -290,6 +290,17 @@ def step_understand(photo, spec_key, provider):
                              for g in spec.stones], 'spec': spec.to_dict()}
 
 
+def step_reading_check(spec, photo, extra_views, spec_key, provider, multiview_views):
+    """Hold the reading to understand.READ_CONFIDENCE_MIN before any Tripo spend (#337): a low-confidence reading
+    is read again with the extra views, then a multiview reading. → (accepted spec or None, report); None
+    escalates the job (reason 'reading'), never a photo request: the photo gate already passed the photo."""
+    U = _need('understand', 'PR #30')
+    if provider is None and spec_key is not None:
+        provider = U.RecordedProvider()
+    return U.check_reading(spec, provider, key=spec_key, photo=photo, extra_views=extra_views,
+                           multiview=multiview_views)
+
+
 def step_recommend(spec, ring_size, karat):
     R = _need('recommend', 'PR #30')
     size = ring_size if isinstance(ring_size, dict) else {} if ring_size is None else {'us_size': ring_size}
@@ -1511,7 +1522,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1520,7 +1531,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
     (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
     parts = repair the Tripo mesh part by part. detail_reading: the photo's fine-detail reading (lettering, intaglio;
-    engine/fine_detail.py), recorded in development like spec_key."""
+    engine/fine_detail.py), recorded in development like spec_key. multiview_views: generated views of the hidden
+    sides (image paths, or a callable → paths) for the multiview re-read of an unsure reading (#337)."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1565,14 +1577,28 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if spec is not None and hasattr(module('understand'), 'check_reading'):
+            # #337: an unsure reading is read again with more views before any spend, else escalated (0 credits)
+            extra = [photos[i] for i in gate.extra_views] if gate is not None else photos[1:]
+            first = spec
+            spec = steps.run('reading_check', step_reading_check, first, photo, extra, spec_key, understand_provider,
+                             multiview_views, required=False, module_name='understand')
+            check = steps.records[-1]
+            if spec is not None and spec is not first:  # the re-read is the job's reading from here on
+                read = next(r for r in steps.records if r['step'] == 'understand')
+                read['report'] = {**read['report'], 'first_spec': read['report'].get('spec'),
+                                  'spec': spec.to_dict(), 'reread': check['report'].get('accepted')}
+                write()
         if spec is None:
             # #285: a piece built without its reading is raw AI metal (W2: the pink ovals came out as gold plates);
             # escalate before any Tripo credit, export or render. The verify gate fails it too (#304)
             read = steps.records[-1]
             report['status'] = 'escalated'
-            report['escalation'] = {'reason': 'reading', 'step': 'understand', 'step_status': read['status'],
+            report['escalation'] = {'reason': 'reading', 'step': read['step'], 'step_status': read['status'],
                                     'detail': read['report']}
-            report['error'] = f"understanding {read['status']}: {read['report']}"
+            report['error'] = (f"reading unsure after every re-read: {read['report'].get('reason')}"
+                               if read['step'] == 'reading_check' and read['status'] == 'ok'
+                               else f"understanding {read['status']}: {read['report']}")
             return job_dir
         if n_copies(spec) >= 2:
             one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
