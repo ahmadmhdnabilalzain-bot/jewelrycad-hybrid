@@ -1682,6 +1682,113 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
 
 
 # ---------------------------------------------------------------------------------------------
+# Section fit floor (issue #138): fitting a Tripo band to the recommended section never thins its metal below the floor
+# ---------------------------------------------------------------------------------------------
+# The floors are castability's warn floors with a small margin, so the fit never thins metal into a new warning,
+# and no further: on scrollband 1.0 / 0.3 keeps the solid shank at 1.43 mm (was 0.87) for 8.32 g of 18k against the
+# designer's 7.92 (part C weight: <= 1.10 x); 1.15 / 0.6 is 10.76 g, 1.36 x (analysis/SHANK_GATE_RESULTS.md §6)
+FIT_FLOOR = MIN_T          # the band's wall (castability shank warn 1.0)
+FIT_ORNAMENT_FLOOR = 0.3   # relief standing off the bore, shells and ledges (castability plate / wire warn 0.25)
+BORE_REACH = 0.3           # a run starting this close to the bore is the band's wall, held to FIT_FLOOR
+FIT_SKIN = 0.8            # job.FIT_SKIN: the outer layer (beads, pavé, texture) the fit moves rigidly
+
+
+def layered_heights(h, t_ai, t_new, skin=FIT_SKIN, floor=None):
+    """job.fit_section's height map (heights above the bore, mm) for a band whose peak goes t_ai -> t_new: the outer
+    L = min(skin, t_new / 2) shifts in rigidly by t_ai - t_new (beads, pavé, texture keep their height), the core
+    under it is compressed by (t_new - L) / (t_ai - L). With `floor`, the metal up to min(floor, t_new) stays where
+    it is and only what stands above it is fitted that way: a relief valley or a thin ground keeps its metal, and
+    the relief over it is still brought down (scrollband). Continuous and increasing in h."""
+    h, t_ai, t_new = (np.asarray(x, float) for x in (h, t_ai, t_new))
+    f = 0.0 if floor is None else np.minimum(floor, t_new)
+    u, U, Un = h - f, t_ai - f, t_new - f
+    L = np.minimum(skin, 0.5 * Un)
+    core = (Un - L) / np.maximum(U - L, 1e-6)
+    out = f + np.where(u >= U - L, u - (U - Un), u * core)
+    return np.where(u <= 0, h, out)
+
+
+def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15):
+    """The band's radial metal runs per angular bin (centres in deg from the head, +Z, about the finger axis Y; the
+    bore centre at the origin; R the bore radius): a list per bin of (a, b) heights above the bore (mm) where a ray
+    from the axis is inside metal. Sections across the finger axis every step_y mm inside the band (its middle
+    1 - 2 x edge of the width, so the rounded edges don't read as thin), one ray per bin through each; runs under
+    0.05 mm are slivers, not metal. A Tripo relief band has valleys and layers (scrollband: scrolls over a thin
+    ground), so its peak height says nothing about how thin its metal already is."""
+    import manifold3d as m3
+    import shapely
+    from shapely.geometry import LineString, Point
+    centers_deg = np.asarray(centers_deg, float)
+    nb = len(centers_deg)
+    V = np.asarray(mesh.vertices, float)
+    man = m3.Manifold(m3.Mesh(vert_properties=V.astype(np.float32), tri_verts=np.asarray(mesh.faces, np.uint32)))
+    if yc is None or w is None:  # the band's full axial extent (vertex percentiles follow the tessellation density)
+        lo, hi = V[:, 1].min(), V[:, 1].max()
+        yc, w = np.full(nb, (lo + hi) / 2), np.full(nb, hi - lo)
+    half = float(np.median(w)) * (0.5 - edge)
+    ys = float(np.median(yc)) + np.linspace(-half, half, max(3, round(2 * half / step_y) + 1))
+    rot = man.rotate([90.0, 0.0, 0.0])  # Y -> Z: slice() cuts at constant Z; (x, y) of the slice = (x, -z)
+    R_out = float(np.max(np.hypot(V[:, 0], V[:, 2]))) + 1.0
+    runs = [[] for _ in range(nb)]
+    o = Point(0, 0)
+    for y in ys:
+        polys = rot.slice(float(y)).to_polygons()
+        if not polys:
+            continue
+        geom = shapely.Polygon()
+        for p in polys:  # contours, the bore and every hole included: even-odd, so a hole is not filled
+            if len(p) >= 3:
+                geom = shapely.symmetric_difference(geom, shapely.make_valid(shapely.Polygon(p)))
+        if geom.is_empty:
+            continue
+        shapely.prepare(geom)
+        for j, c in enumerate(np.radians(centers_deg)):
+            d = np.array([np.sin(c), -np.cos(c)])  # angle c from +Z towards +X; in the slice plane +Z maps to -y
+            g = geom.intersection(LineString([max(R - 0.3, 0.0) * d, R_out * d]))
+            for s_ in getattr(g, 'geoms', [g]):
+                if s_.geom_type == 'LineString' and s_.length > 0.05:
+                    d0 = s_.distance(o)
+                    runs[j].append((d0 - R, d0 + s_.length - R))
+    return runs
+
+
+def fit_kt_floor(t_ai, runs, floor=FIT_FLOOR, skin=FIT_SKIN, map_floor=None, ornament_floor=FIT_ORNAMENT_FLOOR,
+                 reach=BORE_REACH, kt_lo=0.35, iters=30):
+    """Per bin, the least thickness ratio kt = t_new / t_ai that job.fit_section's height map (layered_heights) may
+    apply without thinning the bin's metal runs (layer_runs) too far: a run that reaches the bore (within `reach`)
+    is the band's wall and keeps min(its thickness, floor); relief standing off the bore (a shell, a ledge over the
+    band's sides) keeps min(its thickness, ornament_floor). A relief valley or a thin wall already under the floor is
+    never compressed. The map is increasing in kt, so a bisection on [kt_lo, 1]. map_floor: the map's own floor
+    (layered_heights). 1 where t_ai is not a band (NaN or <= 0)."""
+    t_ai = np.asarray(t_ai, float)
+    nb = len(t_ai)
+    n = max([len(r) for r in runs] + [1])
+    A, B = np.full((nb, n), np.nan), np.full((nb, n), np.nan)
+    for j, r in enumerate(runs):
+        if r:
+            A[j, :len(r)], B[j, :len(r)] = np.asarray(r, float).T
+    wall = A <= reach
+    A = np.maximum(A, 0.0)  # the bore wall sits at the bore: below it nothing moves
+    need = np.minimum(B - A, np.where(wall, floor, ornament_floor)) - 1e-6
+    T = t_ai[:, None]
+
+    def ok(kt):
+        tn = T * kt[:, None]
+        got = layered_heights(B, T, tn, skin, map_floor) - layered_heights(A, T, tn, skin, map_floor)
+        return np.all(~(got < need), axis=1)  # NaN pads pass
+
+    lo, hi = np.full(nb, kt_lo), np.ones(nb)
+    good = ok(lo)
+    hi[good] = lo[good]
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        m = ok(mid)
+        hi = np.where(m, mid, hi)
+        lo = np.where(m, lo, mid)
+    return np.where(np.isfinite(t_ai) & (t_ai > 0), hi, 1.0)
+
+
+# ---------------------------------------------------------------------------------------------
 # Shank quality measurements (issues #138, #139): each arm's gauge and the profile's symmetry
 # ---------------------------------------------------------------------------------------------
 ARM_MIN_T = MIN_T   # every strand of a split, double or crossover shank at least the designer floor, radially

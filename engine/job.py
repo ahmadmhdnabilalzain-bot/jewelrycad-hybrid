@@ -728,6 +728,14 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
     t_min = np.maximum(t_rec, SHANK_FLOOR + FLOOR_MARGIN)
     kt = np.where(ok, np.clip(np.maximum(kt, t_min / np.where(ok, t_ai, 1)), None, 1.0), 1.0)
     yc = uniform_filter1d(np.where(ok, yc, np.nanmedian(yc[ok])), 2 * n + 1, mode='wrap')
+    S = module('shank')
+    raised = 0
+    if S is not None and hasattr(S, 'fit_kt_floor'):  # no metal of the band thinned below the shank floor (#138)
+        from scipy.ndimage import maximum_filter1d
+        floor = S.fit_kt_floor(t_ai, S.layer_runs(mesh, R, centers, yc, w_ai), skin=FIT_SKIN, map_floor=S.FIT_FLOOR)
+        kt_layer = uniform_filter1d(maximum_filter1d(floor, 2 * n + 1, mode='wrap'), 2 * n + 1, mode='wrap')
+        raised = int((ok & (kt_layer > kt + 1e-6)).sum())
+        kt = np.where(ok, np.maximum(kt, kt_layer), kt)
     g = 1 - _smoothstep((np.abs(centers) - head) / FIT_BLEND_DEG)  # 1 in the head sector → 0 past the blend
     kt, kw = 1 + (kt - 1) * (1 - g), 1 + (kw - 1) * (1 - g)
     ph = np.r_[centers - 360, centers, centers + 360]
@@ -738,10 +746,13 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
     t_v = np.interp(phi, ph, np.tile(np.where(ok, t_ai, 0), 3))
     t_new = t_v * kt_v
     dt = t_v - t_new
-    L = np.minimum(FIT_SKIN, 0.5 * t_new)
     hgt = r - R
-    core = (t_new - L) / np.maximum(t_v - L, 1e-6)
-    h_new = np.where(hgt >= t_v - L, hgt - dt, hgt * core)
+    if S is not None and hasattr(S, 'layered_heights'):  # the metal under the shank floor stays where it is (#138)
+        h_new = S.layered_heights(hgt, t_v, t_new, FIT_SKIN, S.FIT_FLOOR)
+    else:
+        L = np.minimum(FIT_SKIN, 0.5 * t_new)
+        core = (t_new - L) / np.maximum(t_v - L, 1e-6)
+        h_new = np.where(hgt >= t_v - L, hgt - dt, hgt * core)
     r_new = np.where((r >= R - 1e-6) & (dt > 1e-6), R + np.maximum(h_new, 0), r)
     s_ = np.where(r > 1e-9, r_new / np.where(r > 1e-9, r, 1), 1.0)
     V[:, 0] *= s_
@@ -754,6 +765,7 @@ def fit_section(mesh, rec, target_id, width=True, bin_deg=2.0):
                  'ai_t_bottom_mm': round(float(np.nanmedian(t_ai[np.abs(centers) > 160])), 3),
                  'ai_t_max_band_mm': round(float(np.nanmax(np.where(band, t_ai, np.nan))), 3),
                  'kt_min': round(float(kt.min()), 3), 'kw_min': round(float(kw.min()), 3),
+                 'layer_floor_bins': raised,
                  'volume_ai_mm3': round(float(_manifold(mesh).volume()), 1),
                  'volume_mm3': round(float(_manifold(out).volume()), 1)}
 
