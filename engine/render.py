@@ -1593,7 +1593,9 @@ def matrix_verdict(cfg: dict, cam: dict, png: Path, stones: bool) -> dict:
     piece = piece_mask(cfg, cam, (h, w))
     colour = metal_colour(cfg["metal"])
     lm = RJ.look_metrics(im, mask=piece, neutral=colour == "white")
-    fails = list(RJ.matrix_check(lm, colour).failures)
+    mc = RJ.matrix_check(lm, colour)
+    fails = list(mc.failures)
+    lm["advisories"] = mc.values["advisories"]
     ys, xs = np.nonzero(piece)
     across = int(max(np.ptp(xs), np.ptp(ys)) + 1) if len(ys) else 0
     if max(w, h) < RJ.CATALOGUE_MIN_LONG_SIDE_PX:

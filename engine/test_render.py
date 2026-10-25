@@ -556,4 +556,10 @@ assert R.RJ.matrix_check(_lm, "yellow").passed, R.RJ.matrix_check(_lm, "yellow")
 _grey = np.where(_disc[..., None], _img.mean(-1, keepdims=True), _img)
 _lg = R.RJ.look_metrics((_grey * 255).astype(np.uint8), mask=_disc)
 assert not R.RJ.matrix_check(_lg, "yellow").passed, "grey 'gold' fails the bar"
+_base = {"fill_side": 0.76, "bg_level": 0.94, "metal_hue": 37.0, "metal_sat": 0.5, "metal_contrast": 0.7,
+         "dark_share": 0.12, "bright_share": 0.25, "noise": 0.0}
+assert not R.RJ.matrix_check({**_base, "metal_sat": 0.25}, "yellow").passed, "the old H1 khaki (sat 0.25) blocks"
+_bright = R.RJ.matrix_check({**_base, "bright_share": 0.47}, "yellow")
+assert _bright.passed and _bright.values["advisories"], "an uncalibrated bound is an advisory, not a reject (#340)"
+assert not R.RJ.matrix_check({**_base, "bg_level": 0.6}, "yellow").passed, "a grey background blocks"
 print("render library: OK")

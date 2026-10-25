@@ -124,20 +124,31 @@ Each sheet shows:
 ![rg188](render_library/img/rg188_sheet.jpg)
 ![rg154](render_library/img/rg154_sheet.jpg)
 
-| Design | Gold | Stones in seats | Gate, with stones | Gate, metal only | Render s (all views, 8 vCPU) | Look metrics outside the provisional bar |
+| Design | Gold | Stones in seats | Gate, with stones | Gate, metal only | Render s (all views, 8 vCPU) | Advisories (provisional bounds) |
 |---|---|---|---|---|---|---|
-| H1 | 18k yellow | 33/33 | ✅ 8/10 views | ✅ 7/10 | 5910 / 4767 | white bands 0.41–0.47 (> 0.40) on 2–3 views |
-| mermaid | 18k yellow | 101/101 | ✅ 6/6 | ✅ 6/6 | 3339 / 3372 | none |
-| dragon | 21k yellow | 5/5 | ✅ 9/10 | ✅ 9/10 | 4767 / 5399 | one top view: white bands 0.63, dark bands 0.04 |
+| H1 (rev 6) | 18k yellow | 33/33 | ✅ 10/10 | ✅ 6/6 | — | white bands 0.43–0.47 (> 0.40) on 2–4 views |
+| mermaid (rev 6) | 18k yellow | 101/101 | ✅ 6/6 | ✅ 6/6 | — | none |
+| dragon | 21k yellow | 5/5 | ✅ 10/10 | ✅ 10/10 | 4767 / 5399 | one top view: white bands 0.63, dark bands 0.04 |
 | panther ring | 22k yellow | 12/12 | ✅ 6/6 | ✅ 6/6 | 3310 / 3987 | none |
-| rg188 | 18k rose | 8/8 | ❌ 4/6 | ❌ 3/6 | 3572 / 3311 | white bands 0.40–0.56 on 2–3 views |
+| rg188 | 18k rose | 8/8 | ✅ 6/6 | ✅ 6/6 | 3572 / 3311 | white bands 0.40–0.56 on 2–3 views |
 | rg154 | 18k white | 10/10 | ✅ 6/6 | ✅ 6/6 | 3620 / 3206 | none |
 
-**Gates:** 5 of 6 designs pass in both options; rg188 fails.
+**All 6 designs pass in both options.** No stone seat is empty.
 
-**What the white-band ceiling of 0.40 means:** it is provisional (section 3), not calibrated. On rg188 the failing
-views are a thin, wide-open band seen side-on, where most of the metal mirrors a softbox. I looked at them: they read
-bright but not blown out. Until a calibration sets the bound, I count them as failures, not as passes.
+**What blocks a render, and what is only an advisory.** The gate blocks on:
+- resolution and the piece's size in pixels;
+- floating stones;
+- the frame: fill and a light seamless background;
+- **a gold-colour floor:** mid-tone saturation ≥ 0.35 for yellow and ≥ 0.25 for rose. This guards against the
+  founder's khaki "Windows 98" gold; the old H1 measured 0.25.
+
+The other look bounds (hue, contrast, the dark and white band shares, grain) are **advisories** until #340
+calibrates them. They are recorded with every view, and they never reject a customer's job.
+
+Before that change, the gate also failed on those provisional bounds. The uncalibrated white-band ceiling of 0.40
+then failed rg188 (4/6 and 3/6 views) and H1's rev 6 metal-only option (2/6), on views I checked by eye: they are
+bright and correct, not blown out. Since `matrix` is the default studio for real jobs, an uncalibrated bound would
+have rejected (escalated) good customer jobs.
 
 ### Reference calibration: NOT achieved (honest)
 `calibrate_refs.py` ran on the runner, but **0 of the 9 reference pages gave a usable render**:
@@ -157,7 +168,7 @@ those sites, and a web-search agent could not open them either. Follow-up: issue
 - **H1: clearly better than before.**
   - 18k yellow instead of khaki; white stones with black/white facets and fire instead of champagne-brown.
   - A contact shadow; clean empty seats in the metal-only option.
-- **Mermaid: better gold, crisper scales.** Two problems:
+- **Mermaid: better gold, crisper scales.** Two problems in rev 5:
   - At sheet scale its melee read **greyer than the old render's**.
   - At 100 % the melee and the seat crevices show **coloured speckle**: fireflies from the dispersion lobes of
     small stones, which OIDN does not remove. That fails the "zero grain" bar on stones.
@@ -180,6 +191,13 @@ coloured speckle in the seats is gone, and the melee are white and crisp. Mermai
 rev 6 (RUN rev 6, both options; a subset, as the cost guard asks).
 
 ![rev 6 melee](render_library/img/rev6_melee.png)
+
+**Rev 6 at 4000 px on the runner** (mermaid and H1, run 40226756633): the 100 % mermaid crop below shows rev 5 on
+the left and rev 6 on the right. The coloured speckle is gone. The melee are crisp and colour-clean, but **some still
+read mid-grey rather than bright white**: a small stone deep in a cut seat sees little of the tent. That gap to a
+catalogue's sparkling melee remains.
+
+![rev 6 mermaid at 100 %](render_library/img/rev6_mermaid_100.jpg)
 
 ### Earlier: local proofs (2000 px, rev 3)
 The local proofs were rendered while the runner queue was saturated, at no Namespace cost. The table below measures

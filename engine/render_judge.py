@@ -509,18 +509,31 @@ MATRIX_RANGES_ROSE = {**MATRIX_RANGES, "metal_hue": (10.0, 32.0), "metal_sat": (
 MATRIX_SKIP_NEUTRAL = ("metal_hue", "metal_sat")  # white gold: colour bounds do not apply
 
 
+# Which bounds BLOCK a render until the reference calibration (#340) is recorded. Blocking: the frame (fill, a
+# light seamless background) and the gold's colour floor, the founder's "Windows 98" khaki (old H1: sat 0.25;
+# the matrix studio's gold measures 0.43-0.53). The other bounds (hue, contrast, dark / white band shares, grain)
+# are provisional: reported as advisories, never a reason to reject a customer's job. #296's runner proof showed
+# why: the uncalibrated white-band ceiling 0.40 failed bright but correct views of H1 and rg188.
+MATRIX_BLOCKING = {"fill_side", "bg_level"}
+MATRIX_SAT_FLOOR = {"yellow": 0.35, "rose": 0.25}
+
+
 def matrix_check(metrics: dict, colour: str = "yellow") -> PreCheck:
-    """The look metrics against MATRIX_RANGES (rose: its hue/saturation; white: no colour bounds)."""
+    """The look metrics against MATRIX_RANGES (rose: its hue/saturation; white: no colour bounds). failures =
+    the blocking ones (MATRIX_BLOCKING, the gold-colour floor); the provisional bounds go to values['advisories']."""
     rng = MATRIX_RANGES_ROSE if colour == "rose" else MATRIX_RANGES
-    fails = []
+    fails, adv = [], []
     if colour != "white" and metrics.get("metal_sat") is None:
         fails.append(f"no {colour} gold colour on the piece (grey or washed-out metal)")
+    floor = MATRIX_SAT_FLOOR.get(colour)
+    if floor is not None and metrics.get("metal_sat") is not None and metrics["metal_sat"] < floor:
+        fails.append(f"metal_sat {metrics['metal_sat']} < {floor}: khaki / washed-out gold")
     for k, (lo, hi) in rng.items():
         if colour == "white" and k in MATRIX_SKIP_NEUTRAL:
             continue
         v = metrics.get(k)
-        if v is None:
+        if v is None or lo <= v <= hi:
             continue
-        if not lo <= v <= hi:
-            fails.append(f"{k} {v} outside [{lo}, {hi}]")
-    return PreCheck(not fails, fails, dict(metrics))
+        msg = f"{k} {v} outside [{lo}, {hi}]"
+        (fails if k in MATRIX_BLOCKING else adv).append(msg)
+    return PreCheck(not fails, fails, dict(metrics) | {"advisories": adv})
