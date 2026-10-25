@@ -1357,8 +1357,32 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
     regions = list(dict.fromkeys([*(E.main_path_regions(spec) if E is not None else []), *(regions or [])]))
     if 'shank' in regions:
         shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
-    mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
-                                   module_name='shank') or mesh)
+    whole = E.replaces_ring(spec, regions) if E is not None and hasattr(E, 'replaces_ring') else None
+    args = (steps, keep, spec, rec, stones, stone_type, cut_seats, karat, target_id, shank_mode, regions, mask,
+            photo, ring_size, pre)
+    out = _ring_from_shank(*args, mesh, whole)
+    if whole and whole not in out[-1]:
+        # the region found nothing to rebuild after all: the Tripo band is fitted to the order, as before #282
+        out = _ring_from_shank(*args, mesh, None)
+    return out[:-1]
+
+
+def step_shank_replaced(region):
+    """The shank step when `region` rebuilds the whole ring at the ordered ID (escalate.replaces_ring, #282): the
+    Tripo band is not fitted to the order, since the rebuild measures it and throws it away."""
+    return None, {'verdict': 'n/a', 'replaced_by': region,
+                  'note': f'the {region} region rebuilds the whole ring at the ordered ID'}
+
+
+def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, karat, target_id, shank_mode, regions,
+                     mask, photo, ring_size, pre, mesh, whole):
+    """ring_geometry from the shank step on. whole: the whole-ring region that replaces the Tripo band, so the
+    band is not fitted. Returns (mesh, gems, stone_rows, inlay_solids, seat_settings, whole-ring regions rebuilt)."""
+    if whole:
+        steps.run('shank', step_shank_replaced, whole, module_name='shank')
+    else:
+        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
+                                       module_name='shank') or mesh)
     mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                     cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
@@ -1369,17 +1393,19 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         mesh, more, inlay_solids, keep_out, prefer = inl
         gems = gems + more
         keep('inlays', mesh)
+    rebuilt_whole = []
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
                             keep_out, prefer, mask, required=False, module_name='escalate')
         if rebuilt is not None:
-            mesh, more, whole = rebuilt
-            gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
-            if whole and more:
+            mesh, more, whole_seats = rebuilt
+            gems = more if whole_seats else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
+            if whole_seats and more:
                 stone_rows = rows_from_gems(more, stone_rows)
-            seat_settings = [] if whole else seat_settings
+            seat_settings = [] if whole_seats else seat_settings
             keep('regions', mesh)
-    return mesh, gems, stone_rows, inlay_solids, seat_settings
+            rebuilt_whole = (steps.records[-1].get('report') or {}).get('whole_ring') or []
+    return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
 
 
 def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
