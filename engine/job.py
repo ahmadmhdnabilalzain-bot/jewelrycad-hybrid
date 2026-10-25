@@ -1467,6 +1467,8 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     Fi = _need('finish', '#206')
     if base is None:
         raise Skip('skipped: no AI form to finish (a fully rebuilt piece)')
+    if not mesh.is_watertight:  # a weld of coincident vertices pinches an edge to 4 faces (H6's gallery STL)
+        mesh = _trimesh(_manifold(mesh))
     skin = on_skin(base)
     zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
     zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
