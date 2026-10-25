@@ -126,6 +126,17 @@ def _jsonable(o):
     return repr(o)
 
 
+def mesh_faces(result):
+    """Face count of a step's mesh result (a trimesh or a manifold3d Manifold, or a tuple led by one), else None."""
+    if isinstance(result, tuple) and result:
+        result = result[0]
+    if hasattr(result, 'faces') and hasattr(result, 'vertices'):
+        return int(len(result.faces))
+    if hasattr(result, 'num_tri'):
+        return int(result.num_tri())
+    return None
+
+
 class Steps:
     """Runs the steps and records {step, status, verdict, seconds, module, report} for each."""
 
@@ -158,9 +169,13 @@ class Steps:
                 raise
             return None
         rec['seconds'] = round(time.time() - t, 2)
+        faces = mesh_faces(result)
+        if faces is not None:  # every step's face count: a deliverable is never reduced unseen (ledger #57, #280)
+            rec['faces'] = faces
         self.records.append(rec)
         self.on_change()
-        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s", file=sys.stderr, flush=True)
+        print(f"[job] {name}: {rec['status']} / {rec['verdict']} in {rec['seconds']} s"
+              + (f', {faces} faces' if faces is not None else ''), file=sys.stderr, flush=True)
         return result
 
 
@@ -1367,6 +1382,28 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
     return mesh, gems, stone_rows, inlay_solids, seat_settings
 
 
+def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
+    """Lettering, intaglio and crisp relief walls below 0.5 mm rebuilt from the photo on the clean face
+    (engine/fine_detail.py, #76/#135): the AI melts them into a soft dip (CB13's SECRET DOORS). Needs the
+    fine-detail reading of the photo; kept only when it is one closed body, reads back, leaves the bore and is no
+    worse to cast (fine_detail.rebuild), else the mesh goes on unchanged. inlaid: the inlay step (#69) already cut
+    the photo's colour inlays, so the reading's enamel layers are left to it (a groove is never cut twice)."""
+    if not reading:
+        return None, {'verdict': 'n/a', 'note': 'no fine-detail reading of this photo'}
+    if inlaid:
+        reading = {**reading, 'layers': [L for L in reading.get('layers', [])
+                                         if not str(L.get('technique', '')).startswith('enamel.')]}
+    FD = _need('fine_detail', '#135')
+    from PIL import Image
+    a = np.asarray(Image.open(pre).convert('RGBA'), float) / 255
+    alpha = a[..., 3] if a[..., 3].min() < 1 else np.asarray(mask, float)
+    try:
+        out, rep = FD.rebuild(mesh, a[..., :3], alpha, reading, 'ring', target_id)
+    except FD.Unchanged as e:
+        return None, {'verdict': 'warn', 'applied': False, 'kept': 'the mesh as it was', 'reason': str(e)[:2000]}
+    return out, rep
+
+
 SEAT_GUARD_MM = 0.8  # metal kept untextured round each placed stone: the seat, its beads and prongs stay crisp
 
 
@@ -1378,7 +1415,7 @@ def step_texture(mesh, spec, target_id, gems=(), inlays=()):
     T = _need('texture', '#233')
     zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
     zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
-              for s in inlays]
+              for _, s, _ in inlays]   # step_inlays' inlay solids: (name, solid, info), as export.export_3dm takes
 
     def protect(V):   # evaluated on the texture's refined mesh, so the guard is exact however coarse the input
         return np.logical_or.reduce([np.linalg.norm(V - c, axis=1) <= r for c, r in zones])
@@ -1448,7 +1485,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1456,7 +1493,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     photos; views: the understanding step's view reading per photo (photo_gate keys), when known.
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
     (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
-    parts = repair the Tripo mesh part by part."""
+    parts = repair the Tripo mesh part by part. detail_reading: the photo's fine-detail reading (lettering, intaglio;
+    engine/fine_detail.py), recorded in development like spec_key."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1533,6 +1571,11 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
                 regions, parts, pre, mask, photo, ring_size)
         mesh = keep('texture', steps.run('texture', step_texture, mesh, spec, target_id, gems, inlay_solids,
                                          required=False, module_name='texture') or mesh)
+        if detail_reading and not non_ring:  # last of the surface detail: the texture's displacement never moves the
+            # crisp letters (textured after them, CB13 welded into 224 bare edges on the STL write, #135)
+            mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
+                                                 target_id, bool(inlay_solids), required=False,
+                                                 module_name='fine_detail') or mesh)
         light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
                           required=False, module_name='lighten')
         grams = None
