@@ -5,7 +5,8 @@ leaves the CAD alone. A wobbly AI-like ring band (the AI form) gets a CAD seat c
 block added on a shoulder; the step must:
 - tell the skin from the CAD (job.on_skin, exact near its threshold);
 - leave every CAD face and the metal round the stone where it was;
-- polish the skin (the wobble goes), keep the finger hole (±job.FINISH_ID_MM) and the volume;
+- polish the skin (the wobble goes), keep the finger hole (±job.FINISH_ID_MM, checked by the cheap bore bound, then
+  re-measured exactly here) and the volume;
 - skip a piece that is all CAD (a whole-ring rebuild).
 """
 from types import SimpleNamespace
@@ -87,6 +88,8 @@ print({k: rep.get(k) for k in ("applied", "kept_up_to", "protected_faces", "face
 assert rep["applied"], rep.get("why") or rep.get("ladder")
 assert 0.5 < rep["skin_share"] < 0.99, "most of the band is skin; the seat, block and stone zone are not"
 assert rep["protected_faces"] > 0
+assert all(t["id_check"] == "bound" for t in rep["tries"] if t["applied"]), rep["tries"]  # no exact re-measure
+assert "before" not in rep and "after" not in rep, "the job does not score the finish (job.FINISH_MEASURE)"
 id_out = float(job.module('shank').measure_id(out))
 assert abs(id_out - id_target) <= job.FINISH_ID_MM, (id_target, id_out)
 assert abs(out.volume / mesh.volume - 1) < 0.01 and out.is_watertight

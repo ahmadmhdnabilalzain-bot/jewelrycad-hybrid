@@ -1435,6 +1435,8 @@ def step_texture(mesh, spec, target_id, gems=(), inlays=()):
 FINISH_MAX_EDGE = float(os.environ.get('FINISH_MAX_EDGE', 0.06))  # finish.apply subdivides to this mean edge (mm)
 FINISH_ID_MM = 0.01  # the finish must leave the finger hole where the shank step put it (#312 guard)
 FINISH_REFINE = os.environ.get('FINISH_REFINE', 'local')  # subdivide only the skin still over FINISH_MAX_EDGE, not the CAD
+FINISH_MEASURE = os.environ.get('FINISH_MEASURE') == '1'  # FM.score before/after in the job: 232 s on H6, off
+# by default (analysis/finish_job/run_step.py records the detail metrics instead)
 FINISH_MIN_SKIN = 0.02  # below this share of the surface on the AI form the piece is CAD: nothing to finish
 SKIN_MM = 0.03       # a face within this of the AI form is still the Tripo skin; anything else was built as CAD
 SKIN_SPACING = 0.02  # surface samples of the AI form for that test, besides its vertices and face centres
@@ -1458,13 +1460,22 @@ def on_skin(base, tol=SKIN_MM):
     return test
 
 
+def bore_radius(mesh):
+    """Nearest metal to the finger axis (Y through the origin, the job's ring frame) seen along it: the radius of
+    the bore's inscribed circle about the axis. The finish freezes everything within the protected bore, so a change
+    here bounds how far the finish moved the finger hole, in milliseconds instead of a shank.measure_id call."""
+    V = np.asarray(mesh.vertices, float)
+    return float(np.hypot(V[:, 0], V[:, 2]).min())
+
+
 def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=None):
     """House-level finish (engine/finish.py, #197/#206) on the metal that is still the Tripo skin (#312, ledger
     #52/#57): faces on `base`, the AI form as the shank step left it. Everything built as CAD after it (seats,
     beads, prongs, the gallery, inlay cells, the escalation's regions, a rebuilt band or a sizing liner) and the
     metal within SEAT_GUARD_MM of a stone or an inlay is protected, so a seat stays exactly where it was cut.
     finish.apply keeps a stage only when the mesh stays watertight, the volume within 1 % and castability no worse;
-    on a ring the finger hole must also measure the same (±FINISH_ID_MM), else it is finished again with the bore
+    on a ring the finger hole must also stay the same (±FINISH_ID_MM: bore_radius bounds the move, and only a bound
+    over that is measured exactly with shank.measure_id), else it is finished again with the bore
     protected, and if that still moves it the mesh goes on unfinished."""
     Fi = _need('finish', '#206')
     if base is None:
@@ -1494,18 +1505,22 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     if kept < FINISH_MIN_SKIN:
         raise Skip(f'skipped: {kept:.1%} of the surface is still the Tripo skin, the rest is CAD')
     S = module('shank') if ring else None
-    id0 = float(S.measure_id(mesh)) if S is not None else None
+    r0 = bore_radius(mesh) if ring else None
+    id0 = []  # the exact ID, measured only when the cheap bound says the bore may have moved (258 s a call on H6)
     tries = []
     # the bore is protected from the first try: the polish moved it 0.012 mm on H6 and 0.012-0.017 on the synthetic
     # band, so an unprotected first try always ran twice (#312); the second try stays as the ID guard's fallback
     for bore in dict.fromkeys([max(cad_bore or 0.0, R + 0.05), max(cad_bore or 0.0, R + 0.3)] if ring else [None]):
         out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b), max_edge=FINISH_MAX_EDGE,
-                            refine=FINISH_REFINE)
-        moved = None
-        if rep.get('applied') and id0 is not None:
-            moved = round(float(S.measure_id(out)) - id0, 4)
+                            refine=FINISH_REFINE, measure=FINISH_MEASURE)
+        moved, how = None, None
+        if rep.get('applied') and ring:
+            moved, how = round(2 * (bore_radius(out) - r0), 4), 'bound'
+            if abs(moved) > FINISH_ID_MM:  # the bound says it may have moved: the exact answer decides
+                id0 = id0 or [float(S.measure_id(mesh))]
+                moved, how = round(float(S.measure_id(out)) - id0[0], 4), 'exact'
         tries.append({'bore_protected_mm': None if bore is None else round(bore, 3), 'applied': rep.get('applied'),
-                      'id_moved_mm': moved})
+                      'id_moved_mm': moved, 'id_check': how})
         if not rep.get('applied') or moved is None or abs(moved) <= FINISH_ID_MM:
             break
     rep['tries'], rep['skin_share'] = tries, round(kept, 4)
