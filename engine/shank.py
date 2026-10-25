@@ -1693,19 +1693,15 @@ BORE_REACH = 0.3           # a run starting this close to the bore is the band's
 FIT_SKIN = 0.8            # job.FIT_SKIN: the outer layer (beads, pavé, texture) the fit moves rigidly
 
 
-def layered_heights(h, t_ai, t_new, skin=FIT_SKIN, floor=None):
+def layered_heights(h, t_ai, t_new, skin=FIT_SKIN):
     """job.fit_section's height map (heights above the bore, mm) for a band whose peak goes t_ai -> t_new: the outer
     L = min(skin, t_new / 2) shifts in rigidly by t_ai - t_new (beads, pavé, texture keep their height), the core
-    under it is compressed by (t_new - L) / (t_ai - L). With `floor`, the metal up to min(floor, t_new) stays where
-    it is and only what stands above it is fitted that way: a relief valley or a thin ground keeps its metal, and
-    the relief over it is still brought down (scrollband). Continuous and increasing in h."""
-    h, t_ai, t_new = (np.asarray(x, float) for x in (h, t_ai, t_new))
-    f = 0.0 if floor is None else np.minimum(floor, t_new)
-    u, U, Un = h - f, t_ai - f, t_new - f
-    L = np.minimum(skin, 0.5 * Un)
-    core = (Un - L) / np.maximum(U - L, 1e-6)
-    out = f + np.where(u >= U - L, u - (U - Un), u * core)
-    return np.where(u <= 0, h, out)
+    under it is compressed by (t_new - L) / (t_ai - L). Continuous and increasing in h. (A floor in the map itself,
+    keeping the metal under it in place, was tried and withdrawn: on a thin band it crushes the layer between the
+    floor and the skin, H2 a 0.097 mm web, N2 wall p5 0.97 -> 0.43; SHANK_GATE_RESULTS §6.)"""
+    L = np.minimum(skin, 0.5 * t_new)
+    core = (t_new - L) / np.maximum(t_ai - L, 1e-6)
+    return np.where(h >= t_ai - L, h - (t_ai - t_new), h * core)
 
 
 def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15):
@@ -1752,14 +1748,14 @@ def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15):
     return runs
 
 
-def fit_kt_floor(t_ai, runs, floor=FIT_FLOOR, skin=FIT_SKIN, map_floor=None, ornament_floor=FIT_ORNAMENT_FLOOR,
+def fit_kt_floor(t_ai, runs, floor=FIT_FLOOR, skin=FIT_SKIN, ornament_floor=FIT_ORNAMENT_FLOOR,
                  reach=BORE_REACH, kt_lo=0.35, iters=30):
     """Per bin, the least thickness ratio kt = t_new / t_ai that job.fit_section's height map (layered_heights) may
     apply without thinning the bin's metal runs (layer_runs) too far: a run that reaches the bore (within `reach`)
     is the band's wall and keeps min(its thickness, floor); relief standing off the bore (a shell, a ledge over the
     band's sides) keeps min(its thickness, ornament_floor). A relief valley or a thin wall already under the floor is
-    never compressed. The map is increasing in kt, so a bisection on [kt_lo, 1]. map_floor: the map's own floor
-    (layered_heights). 1 where t_ai is not a band (NaN or <= 0)."""
+    never compressed. The map is increasing in kt, so a bisection on [kt_lo, 1]. 1 where t_ai is not a band (NaN or
+    <= 0)."""
     t_ai = np.asarray(t_ai, float)
     nb = len(t_ai)
     n = max([len(r) for r in runs] + [1])
@@ -1774,7 +1770,7 @@ def fit_kt_floor(t_ai, runs, floor=FIT_FLOOR, skin=FIT_SKIN, map_floor=None, orn
 
     def ok(kt):
         tn = T * kt[:, None]
-        got = layered_heights(B, T, tn, skin, map_floor) - layered_heights(A, T, tn, skin, map_floor)
+        got = layered_heights(B, T, tn, skin) - layered_heights(A, T, tn, skin)
         return np.all(~(got < need), axis=1)  # NaN pads pass
 
     lo, hi = np.full(nb, kt_lo), np.ones(nb)
