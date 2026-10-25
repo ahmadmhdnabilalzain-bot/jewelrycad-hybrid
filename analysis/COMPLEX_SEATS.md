@@ -246,6 +246,15 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   necks. Hot-spot feeders rise from 7 to 29 on CB21's cuff and to 32 on the hollowed CB16, against the proven
   limit of 21.85. CB21's cuff is already thin all over, so a pre-hollow finds nothing to remove. The local
   guard (closed back near the fail points) clears thin webs but not a whole-field feeder count.
+  - **Measured 2026-10-25 (#321, cached mesh, 0 credits):** the guard now places a flow FAIL at the hot spots
+    the seats added, and it closes the back of both CB21 fields twice. Feeders go 33 → 32 (main `d40518c` → PR
+    head); the limit is 21.85. It cost +1 070 s, and the second field's skin median went 1.55 → 1.72.
+  - **Where the hot spots are:** 25 of the 31 sit 0.6–3.7 mm from a seat. They are 3.3–5.6 mm-thick lumps under
+    the pavé, fed through necks of modulus 0.78, which is the seat skin layer. The other 6 are 26–46 mm away
+    (the cuff's own). Closing a back leaves the seat cones and the thin skin layer between the lumps, so the
+    lumps stay isolated.
+  - **Next idea:** thin the lumps under the field, a concealed pocket that brings each mass's modulus under
+    neck × FEED_RATIO, so it no longer needs its own feeder. Don't close more metal.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.
