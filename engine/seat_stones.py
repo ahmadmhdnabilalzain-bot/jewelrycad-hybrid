@@ -1039,7 +1039,8 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
         n = s.normal / np.linalg.norm(s.normal)
         q = P - s.position
         lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
-        if not (lat < (W + s.d) / 2 - GAP_OVERLAP * s.d).any():
+        near = np.abs(q @ n) < s.d  # beside the pit, never a stone across the piece on the same line
+        if not ((lat < (W + s.d) / 2 - GAP_OVERLAP * s.d) & near).any():
             empty.append(i)
     return covered, empty
 

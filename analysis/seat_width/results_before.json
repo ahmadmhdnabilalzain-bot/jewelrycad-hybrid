@@ -1,0 +1,1741 @@
+{
+ "summary": {
+  "n": 9,
+  "within_10pct": {
+   "read": [
+    3,
+    9
+   ],
+   "measured": [
+    0,
+    8
+   ],
+   "used": [
+    1,
+    9
+   ]
+  },
+  "median_rel_err": {
+   "read": 0.188,
+   "measured": 0.452,
+   "used": 0.3
+  },
+  "photo_only_reference_median": 0.17,
+  "exit_main_stone_80pct": false,
+  "exit_beats_photo": false
+ },
+ "rows": [
+  {
+   "design": "fivestone",
+   "role": "centre",
+   "shape": "round",
+   "count": 5,
+   "truth_mm": 1.5,
+   "read_mm": 2.1,
+   "measured_mm": 2.18,
+   "used_mm": 2.2,
+   "err_read": 0.4,
+   "err_measured": 0.453,
+   "err_used": 0.467,
+   "found": "domes",
+   "groups": [
+    {
+     "group": 0,
+     "role": "centre",
+     "shape": "round",
+     "count": 5,
+     "arrangement": "row",
+     "setting": "prong",
+     "size_rel": 0.12,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "width_mm": 2.2
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 3.78,
+     "height_mm": 0.313,
+     "point": [
+      -2.88,
+      0.18,
+      10.28
+     ]
+    },
+    {
+     "width_mm": 2.22,
+     "height_mm": 0.425,
+     "point": [
+      5.43,
+      1.24,
+      9.68
+     ]
+    },
+    {
+     "width_mm": 2.18,
+     "height_mm": 0.321,
+     "point": [
+      0.74,
+      -1.36,
+      10.36
+     ]
+    },
+    {
+     "width_mm": 2.17,
+     "height_mm": 0.404,
+     "point": [
+      -5.87,
+      1.36,
+      9.45
+     ]
+    },
+    {
+     "width_mm": 2.1,
+     "height_mm": 0.401,
+     "point": [
+      5.45,
+      -1.21,
+      9.91
+     ]
+    },
+    {
+     "width_mm": 2.05,
+     "height_mm": 0.401,
+     "point": [
+      -5.89,
+      -1.12,
+      9.47
+     ]
+    },
+    {
+     "width_mm": 1.98,
+     "height_mm": 0.253,
+     "point": [
+      -10.24,
+      1.53,
+      0.14
+     ]
+    },
+    {
+     "width_mm": 1.95,
+     "height_mm": 0.321,
+     "point": [
+      1.06,
+      1.38,
+      10.36
+     ]
+    },
+    {
+     "width_mm": 1.84,
+     "height_mm": 0.261,
+     "point": [
+      -2.54,
+      -1.32,
+      -9.73
+     ]
+    },
+    {
+     "width_mm": 1.83,
+     "height_mm": 0.298,
+     "point": [
+      -0.15,
+      1.36,
+      8.85
+     ]
+    },
+    {
+     "width_mm": 1.81,
+     "height_mm": 0.252,
+     "point": [
+      -7.65,
+      1.64,
+      5.55
+     ]
+    },
+    {
+     "width_mm": 1.81,
+     "height_mm": 0.279,
+     "point": [
+      -7.96,
+      -1.33,
+      5.26
+     ]
+    }
+   ],
+   "fields": [],
+   "warnings": [],
+   "id_after_scale_mm": 17.33,
+   "seconds": 131.1
+  },
+  {
+   "design": "panther",
+   "role": "accent",
+   "shape": "round",
+   "count": 6,
+   "truth_mm": 1.8,
+   "read_mm": 1.7,
+   "measured_mm": 1.1,
+   "used_mm": 1.1,
+   "err_read": 0.056,
+   "err_measured": 0.389,
+   "err_used": 0.389,
+   "found": "pave_fields",
+   "groups": [
+    {
+     "group": 0,
+     "role": "accent",
+     "shape": "round",
+     "count": 6,
+     "arrangement": "row",
+     "setting": "pave",
+     "size_rel": 0.09,
+     "found": "pave_fields",
+     "fields": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "width_mm": 1.1,
+     "area_mm2": 274.9
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 3.64,
+     "height_mm": 0.278,
+     "stone_mm": null,
+     "point": [
+      1.09,
+      1.05,
+      12.45
+     ]
+    },
+    {
+     "width_mm": 3.63,
+     "height_mm": 0.3,
+     "stone_mm": null,
+     "point": [
+      1.08,
+      -1.06,
+      12.44
+     ]
+    },
+    {
+     "width_mm": 3.46,
+     "height_mm": 0.257,
+     "stone_mm": null,
+     "point": [
+      2.85,
+      -4.95,
+      15.76
+     ]
+    },
+    {
+     "width_mm": 3.46,
+     "height_mm": 0.381,
+     "stone_mm": null,
+     "point": [
+      6.44,
+      2.55,
+      12.74
+     ]
+    },
+    {
+     "width_mm": 3.35,
+     "height_mm": 0.455,
+     "stone_mm": null,
+     "point": [
+      9.67,
+      1.37,
+      9.24
+     ]
+    },
+    {
+     "width_mm": 3.32,
+     "height_mm": 0.361,
+     "stone_mm": null,
+     "point": [
+      6.4,
+      -2.66,
+      12.73
+     ]
+    },
+    {
+     "width_mm": 3.28,
+     "height_mm": 0.287,
+     "stone_mm": null,
+     "point": [
+      4.43,
+      -3.44,
+      13.94
+     ]
+    },
+    {
+     "width_mm": 3.27,
+     "height_mm": 0.251,
+     "stone_mm": null,
+     "point": [
+      6.13,
+      -2.31,
+      16.05
+     ]
+    },
+    {
+     "width_mm": 3.27,
+     "height_mm": 0.281,
+     "stone_mm": null,
+     "point": [
+      4.51,
+      3.76,
+      13.55
+     ]
+    },
+    {
+     "width_mm": 3.26,
+     "height_mm": 0.274,
+     "stone_mm": null,
+     "point": [
+      0.43,
+      5.03,
+      15.46
+     ]
+    },
+    {
+     "width_mm": 3.2,
+     "height_mm": 0.48,
+     "stone_mm": null,
+     "point": [
+      10.85,
+      -0.14,
+      10.66
+     ]
+    },
+    {
+     "width_mm": 3.09,
+     "height_mm": 0.273,
+     "stone_mm": null,
+     "point": [
+      2.82,
+      5.48,
+      15.07
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 223.5,
+     "pitch_mm": 1.109,
+     "stone_mm": 1.1,
+     "peaks": 209,
+     "nn_p10_p50_p90": [
+      0.506,
+      0.786,
+      1.109
+     ],
+     "centroid": [
+      10.12,
+      -0.04,
+      5.4
+     ]
+    },
+    {
+     "area_mm2": 33.3,
+     "pitch_mm": 1.096,
+     "stone_mm": 1.0,
+     "peaks": 32,
+     "nn_p10_p50_p90": [
+      0.716,
+      0.926,
+      1.351
+     ],
+     "centroid": [
+      9.07,
+      -0.03,
+      13.14
+     ]
+    },
+    {
+     "area_mm2": 9.9,
+     "pitch_mm": 1.02,
+     "stone_mm": 1.0,
+     "peaks": 11,
+     "nn_p10_p50_p90": [
+      0.666,
+      0.919,
+      1.086
+     ],
+     "centroid": [
+      -12.06,
+      -0.01,
+      3.68
+     ]
+    },
+    {
+     "area_mm2": 8.2,
+     "pitch_mm": 0.929,
+     "stone_mm": 0.9,
+     "peaks": 11,
+     "nn_p10_p50_p90": [
+      0.695,
+      0.822,
+      0.979
+     ],
+     "centroid": [
+      -10.05,
+      0.26,
+      10.44
+     ]
+    }
+   ],
+   "warnings": [],
+   "id_after_scale_mm": 18.97,
+   "seconds": 261.7
+  },
+  {
+   "design": "pavedome",
+   "role": "melee",
+   "shape": "round",
+   "count": 200,
+   "truth_mm": 0.9,
+   "read_mm": 1.0,
+   "measured_mm": 0.8,
+   "used_mm": 0.8,
+   "err_read": 0.111,
+   "err_measured": 0.111,
+   "err_used": 0.111,
+   "found": "pave_fields",
+   "groups": [
+    {
+     "group": 0,
+     "role": "melee",
+     "shape": "round",
+     "count": 200,
+     "arrangement": "pave_field",
+     "setting": "pave",
+     "size_rel": 0.06,
+     "found": "pave_fields",
+     "fields": [
+      0,
+      1,
+      2
+     ],
+     "width_mm": 0.8,
+     "area_mm2": 966.9
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 3.31,
+     "height_mm": 0.285,
+     "point": [
+      15.04,
+      -6.03,
+      12.48
+     ]
+    },
+    {
+     "width_mm": 3.2,
+     "height_mm": 0.313,
+     "point": [
+      -12.74,
+      -6.45,
+      23.78
+     ]
+    },
+    {
+     "width_mm": 3.18,
+     "height_mm": 0.268,
+     "point": [
+      -0.04,
+      -3.05,
+      -11.83
+     ]
+    },
+    {
+     "width_mm": 3.02,
+     "height_mm": 0.299,
+     "point": [
+      11.85,
+      -3.44,
+      4.11
+     ]
+    },
+    {
+     "width_mm": 2.98,
+     "height_mm": 0.325,
+     "point": [
+      6.15,
+      -5.48,
+      -12.45
+     ]
+    },
+    {
+     "width_mm": 2.98,
+     "height_mm": 0.313,
+     "point": [
+      -11.51,
+      -9.32,
+      22.54
+     ]
+    },
+    {
+     "width_mm": 2.96,
+     "height_mm": 0.341,
+     "point": [
+      -16.55,
+      -4.18,
+      17.15
+     ]
+    },
+    {
+     "width_mm": 2.9,
+     "height_mm": 0.3,
+     "point": [
+      1.96,
+      -2.73,
+      -9.27
+     ]
+    },
+    {
+     "width_mm": 2.88,
+     "height_mm": 0.279,
+     "point": [
+      -14.24,
+      -4.9,
+      10.72
+     ]
+    },
+    {
+     "width_mm": 2.87,
+     "height_mm": 0.312,
+     "point": [
+      -14.86,
+      -7.74,
+      15.4
+     ]
+    },
+    {
+     "width_mm": 2.87,
+     "height_mm": 0.302,
+     "point": [
+      3.87,
+      -4.54,
+      -15.33
+     ]
+    },
+    {
+     "width_mm": 2.84,
+     "height_mm": 0.318,
+     "point": [
+      15.01,
+      -5.12,
+      9.9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 347.5,
+     "pitch_mm": 0.838,
+     "stone_mm": 0.8,
+     "peaks": 479,
+     "nn_p10_p50_p90": [
+      0.493,
+      0.613,
+      0.838
+     ],
+     "centroid": [
+      -10.81,
+      -3.91,
+      16.97
+     ]
+    },
+    {
+     "area_mm2": 345.4,
+     "pitch_mm": 0.909,
+     "stone_mm": 0.9,
+     "peaks": 417,
+     "nn_p10_p50_p90": [
+      0.516,
+      0.655,
+      0.909
+     ],
+     "centroid": [
+      13.24,
+      1.39,
+      10.17
+     ]
+    },
+    {
+     "area_mm2": 274.0,
+     "pitch_mm": 0.866,
+     "stone_mm": 0.8,
+     "peaks": 370,
+     "nn_p10_p50_p90": [
+      0.503,
+      0.665,
+      0.866
+     ],
+     "centroid": [
+      6.92,
+      2.9,
+      -16.74
+     ]
+    }
+   ],
+   "warnings": [],
+   "id_after_scale_mm": 16.56,
+   "seconds": 1071.6
+  },
+  {
+   "design": "rg154",
+   "role": "centre",
+   "shape": "round",
+   "count": 1,
+   "truth_mm": 1.75,
+   "read_mm": 2.1,
+   "measured_mm": 2.54,
+   "used_mm": 2.5,
+   "err_read": 0.2,
+   "err_measured": 0.451,
+   "err_used": 0.429,
+   "found": "domes",
+   "groups": [
+    {
+     "group": 0,
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "arrangement": "single",
+     "setting": "prong",
+     "size_rel": 0.12,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      0
+     ],
+     "width_mm": 2.5
+    },
+    {
+     "group": 1,
+     "role": "accent",
+     "shape": "round",
+     "count": 11,
+     "arrangement": "row",
+     "setting": "pave",
+     "size_rel": 0.065,
+     "found": "pave_fields",
+     "fields": [
+      0
+     ],
+     "width_mm": 0.9,
+     "area_mm2": 149.8
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 2.54,
+     "height_mm": 0.473,
+     "point": [
+      -0.03,
+      2.26,
+      8.95
+     ]
+    },
+    {
+     "width_mm": 2.51,
+     "height_mm": 0.447,
+     "point": [
+      2.25,
+      3.43,
+      8.57
+     ]
+    },
+    {
+     "width_mm": 2.48,
+     "height_mm": 0.369,
+     "point": [
+      -0.44,
+      -1.05,
+      10.66
+     ]
+    },
+    {
+     "width_mm": 2.44,
+     "height_mm": 0.512,
+     "point": [
+      2.54,
+      0.81,
+      10.64
+     ]
+    },
+    {
+     "width_mm": 2.37,
+     "height_mm": 0.289,
+     "point": [
+      1.24,
+      0.79,
+      9.54
+     ]
+    },
+    {
+     "width_mm": 2.37,
+     "height_mm": 0.418,
+     "point": [
+      0.49,
+      2.24,
+      11.17
+     ]
+    },
+    {
+     "width_mm": 2.25,
+     "height_mm": 0.508,
+     "point": [
+      2.72,
+      3.32,
+      10.65
+     ]
+    },
+    {
+     "width_mm": 2.25,
+     "height_mm": 0.392,
+     "point": [
+      3.71,
+      -1.33,
+      10.04
+     ]
+    },
+    {
+     "width_mm": 2.21,
+     "height_mm": 0.337,
+     "point": [
+      -1.64,
+      0.17,
+      10.92
+     ]
+    },
+    {
+     "width_mm": 2.16,
+     "height_mm": 0.296,
+     "point": [
+      -0.92,
+      -0.25,
+      8.83
+     ]
+    },
+    {
+     "width_mm": 2.16,
+     "height_mm": 0.34,
+     "point": [
+      1.55,
+      -0.4,
+      8.81
+     ]
+    },
+    {
+     "width_mm": 2.05,
+     "height_mm": 0.361,
+     "point": [
+      -1.37,
+      4.53,
+      10.11
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 149.8,
+     "pitch_mm": 0.962,
+     "stone_mm": 0.9,
+     "peaks": 187,
+     "nn_p10_p50_p90": [
+      0.475,
+      0.659,
+      1.036
+     ],
+     "centroid": [
+      1.27,
+      0.56,
+      6.74
+     ]
+    }
+   ],
+   "warnings": [],
+   "id_after_scale_mm": 16.9132,
+   "seconds": 555.3
+  },
+  {
+   "design": "rg168",
+   "role": "centre",
+   "shape": "round",
+   "count": 1,
+   "truth_mm": 2.0,
+   "read_mm": 2.1,
+   "measured_mm": 2.57,
+   "used_mm": 2.6,
+   "err_read": 0.05,
+   "err_measured": 0.285,
+   "err_used": 0.3,
+   "found": "domes",
+   "groups": [
+    {
+     "group": 0,
+     "role": "centre",
+     "shape": "round",
+     "count": 1,
+     "arrangement": "single",
+     "setting": "prong",
+     "size_rel": 0.12,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      0
+     ],
+     "width_mm": 2.6
+    },
+    {
+     "group": 1,
+     "role": "halo",
+     "shape": "round",
+     "count": 10,
+     "arrangement": "halo",
+     "setting": "pave",
+     "size_rel": 0.06,
+     "found": "pave_fields",
+     "fields": [
+      0
+     ],
+     "width_mm": 1.0,
+     "area_mm2": 33.4
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 2.57,
+     "height_mm": 0.358,
+     "point": [
+      0.74,
+      2.29,
+      9.76
+     ]
+    },
+    {
+     "width_mm": 2.38,
+     "height_mm": 0.262,
+     "point": [
+      -1.4,
+      -0.74,
+      8.63
+     ]
+    },
+    {
+     "width_mm": 2.35,
+     "height_mm": 0.384,
+     "point": [
+      -1.23,
+      2.11,
+      9.92
+     ]
+    },
+    {
+     "width_mm": 2.28,
+     "height_mm": 0.396,
+     "point": [
+      2.13,
+      -1.58,
+      10.86
+     ]
+    },
+    {
+     "width_mm": 2.25,
+     "height_mm": 0.333,
+     "point": [
+      -1.87,
+      -3.64,
+      9.65
+     ]
+    },
+    {
+     "width_mm": 2.24,
+     "height_mm": 0.41,
+     "point": [
+      0.05,
+      -0.93,
+      9.28
+     ]
+    },
+    {
+     "width_mm": 2.19,
+     "height_mm": 0.338,
+     "point": [
+      2.27,
+      -3.51,
+      9.78
+     ]
+    },
+    {
+     "width_mm": 2.16,
+     "height_mm": 0.396,
+     "point": [
+      -1.93,
+      -1.65,
+      10.89
+     ]
+    },
+    {
+     "width_mm": 2.02,
+     "height_mm": 0.334,
+     "point": [
+      7.37,
+      0.47,
+      7.7
+     ]
+    },
+    {
+     "width_mm": 1.99,
+     "height_mm": 0.342,
+     "point": [
+      0.15,
+      -3.14,
+      10.89
+     ]
+    },
+    {
+     "width_mm": 1.97,
+     "height_mm": 0.319,
+     "point": [
+      -9.98,
+      0.97,
+      3.43
+     ]
+    },
+    {
+     "width_mm": 1.91,
+     "height_mm": 0.313,
+     "point": [
+      7.52,
+      -1.5,
+      6.91
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 33.4,
+     "pitch_mm": 1.083,
+     "stone_mm": 1.0,
+     "peaks": 30,
+     "nn_p10_p50_p90": [
+      0.411,
+      0.673,
+      1.083
+     ],
+     "centroid": [
+      0.03,
+      -0.72,
+      10.63
+     ]
+    }
+   ],
+   "warnings": [],
+   "id_after_scale_mm": 16.9132,
+   "seconds": 241.9
+  },
+  {
+   "design": "rg173",
+   "role": "centre",
+   "shape": "round",
+   "count": 7,
+   "truth_mm": 1.4,
+   "read_mm": 1.1,
+   "measured_mm": 2.64,
+   "used_mm": 1.1,
+   "err_read": 0.214,
+   "err_measured": 0.886,
+   "err_used": 0.214,
+   "found": "domes",
+   "groups": [
+    {
+     "group": 0,
+     "role": "centre",
+     "shape": "round",
+     "count": 7,
+     "arrangement": "cluster_hex",
+     "setting": "prong",
+     "size_rel": 0.065,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "width_mm": 1.1
+    },
+    {
+     "group": 1,
+     "role": "accent",
+     "shape": "round",
+     "count": 1,
+     "arrangement": "single",
+     "setting": "bezel",
+     "size_rel": 0.075,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      7
+     ],
+     "width_mm": 2.5
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 2.71,
+     "height_mm": 0.383,
+     "point": [
+      0.15,
+      0.44,
+      8.55
+     ]
+    },
+    {
+     "width_mm": 2.7,
+     "height_mm": 0.366,
+     "point": [
+      1.64,
+      -0.46,
+      8.59
+     ]
+    },
+    {
+     "width_mm": 2.67,
+     "height_mm": 0.43,
+     "point": [
+      1.05,
+      -2.6,
+      10.95
+     ]
+    },
+    {
+     "width_mm": 2.64,
+     "height_mm": 0.476,
+     "point": [
+      0.42,
+      -1.08,
+      10.95
+     ]
+    },
+    {
+     "width_mm": 2.62,
+     "height_mm": 0.398,
+     "point": [
+      2.74,
+      -2.25,
+      11.24
+     ]
+    },
+    {
+     "width_mm": 2.6,
+     "height_mm": 0.356,
+     "point": [
+      -3.02,
+      -1.74,
+      8.39
+     ]
+    },
+    {
+     "width_mm": 2.53,
+     "height_mm": 0.369,
+     "point": [
+      2.03,
+      -0.38,
+      11.26
+     ]
+    },
+    {
+     "width_mm": 2.47,
+     "height_mm": 0.547,
+     "point": [
+      -0.46,
+      -4.06,
+      10.96
+     ]
+    },
+    {
+     "width_mm": 2.43,
+     "height_mm": 0.351,
+     "point": [
+      -2.19,
+      0.34,
+      11.18
+     ]
+    },
+    {
+     "width_mm": 2.41,
+     "height_mm": 0.543,
+     "point": [
+      -1.78,
+      -3.3,
+      10.71
+     ]
+    },
+    {
+     "width_mm": 2.4,
+     "height_mm": 0.453,
+     "point": [
+      0.45,
+      1.35,
+      12.76
+     ]
+    },
+    {
+     "width_mm": 2.37,
+     "height_mm": 0.417,
+     "point": [
+      1.65,
+      -1.95,
+      12.45
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 72.8,
+     "pitch_mm": 1.106,
+     "stone_mm": 1.1,
+     "peaks": 68,
+     "nn_p10_p50_p90": [
+      0.523,
+      0.798,
+      1.106
+     ],
+     "centroid": [
+      -0.57,
+      -1.48,
+      11.77
+     ]
+    },
+    {
+     "area_mm2": 8.2,
+     "pitch_mm": 0.824,
+     "stone_mm": 0.8,
+     "peaks": 14,
+     "nn_p10_p50_p90": [
+      0.629,
+      0.712,
+      1.103
+     ],
+     "centroid": [
+      -0.68,
+      -4.02,
+      9.62
+     ]
+    }
+   ],
+   "warnings": [
+    "centre round: measured seat 2.64 mm is outside 0.5-2.0 x the photo size 1.12 mm; kept the photo size"
+   ],
+   "id_after_scale_mm": 16.9132,
+   "seconds": 268.7
+  },
+  {
+   "design": "rg193",
+   "role": "centre",
+   "shape": "round",
+   "count": 7,
+   "truth_mm": 1.6,
+   "read_mm": 1.3,
+   "measured_mm": null,
+   "used_mm": 1.3,
+   "err_read": 0.188,
+   "err_measured": null,
+   "err_used": 0.188,
+   "found": "domes",
+   "groups": [
+    {
+     "group": 0,
+     "role": "centre",
+     "shape": "round",
+     "count": 7,
+     "arrangement": "cluster_hex",
+     "setting": "prong",
+     "size_rel": 0.075,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "width_mm": 1.3
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 3.5,
+     "height_mm": 0.371,
+     "stone_mm": null,
+     "point": [
+      5.39,
+      0.71,
+      11.22
+     ]
+    },
+    {
+     "width_mm": 3.12,
+     "height_mm": 0.358,
+     "stone_mm": null,
+     "point": [
+      -4.59,
+      0.45,
+      11.25
+     ]
+    },
+    {
+     "width_mm": 3.04,
+     "height_mm": 0.429,
+     "stone_mm": null,
+     "point": [
+      1.04,
+      2.23,
+      10.14
+     ]
+    },
+    {
+     "width_mm": 3.0,
+     "height_mm": 0.38,
+     "stone_mm": null,
+     "point": [
+      -2.54,
+      -3.46,
+      12.72
+     ]
+    },
+    {
+     "width_mm": 2.97,
+     "height_mm": 0.392,
+     "stone_mm": null,
+     "point": [
+      -0.25,
+      -1.83,
+      10.18
+     ]
+    },
+    {
+     "width_mm": 2.94,
+     "height_mm": 0.334,
+     "stone_mm": null,
+     "point": [
+      -2.51,
+      3.43,
+      11.19
+     ]
+    },
+    {
+     "width_mm": 2.9,
+     "height_mm": 0.359,
+     "stone_mm": null,
+     "point": [
+      3.48,
+      3.77,
+      12.51
+     ]
+    },
+    {
+     "width_mm": 2.88,
+     "height_mm": 0.302,
+     "stone_mm": null,
+     "point": [
+      1.65,
+      -1.66,
+      10.04
+     ]
+    },
+    {
+     "width_mm": 2.86,
+     "height_mm": 0.402,
+     "stone_mm": null,
+     "point": [
+      -1.35,
+      -2.82,
+      11.26
+     ]
+    },
+    {
+     "width_mm": 2.77,
+     "height_mm": 0.608,
+     "stone_mm": null,
+     "point": [
+      3.09,
+      -1.0,
+      12.41
+     ]
+    },
+    {
+     "width_mm": 2.76,
+     "height_mm": 0.533,
+     "stone_mm": null,
+     "point": [
+      -2.39,
+      1.44,
+      12.46
+     ]
+    },
+    {
+     "width_mm": 2.74,
+     "height_mm": 0.271,
+     "stone_mm": null,
+     "point": [
+      3.12,
+      1.37,
+      10.33
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 50.1,
+     "pitch_mm": 0.916,
+     "stone_mm": 0.9,
+     "peaks": 41,
+     "nn_p10_p50_p90": [
+      0.702,
+      0.748,
+      0.916
+     ],
+     "centroid": [
+      0.36,
+      0.23,
+      12.38
+     ]
+    },
+    {
+     "area_mm2": 35.5,
+     "pitch_mm": 0.807,
+     "stone_mm": 0.8,
+     "peaks": 63,
+     "nn_p10_p50_p90": [
+      0.513,
+      0.672,
+      0.877
+     ],
+     "centroid": [
+      1.4,
+      -0.97,
+      10.7
+     ]
+    },
+    {
+     "area_mm2": 24.7,
+     "pitch_mm": 0.825,
+     "stone_mm": 0.8,
+     "peaks": 42,
+     "nn_p10_p50_p90": [
+      0.522,
+      0.839,
+      1.081
+     ],
+     "centroid": [
+      -0.92,
+      0.17,
+      -6.77
+     ]
+    }
+   ],
+   "warnings": [],
+   "id_after_scale_mm": 17.3,
+   "seconds": 217.7
+  },
+  {
+   "design": "rg230",
+   "role": "accent",
+   "shape": "round",
+   "count": 1,
+   "truth_mm": 1.2,
+   "read_mm": 1.2,
+   "measured_mm": 3.12,
+   "used_mm": 1.2,
+   "err_read": 0.0,
+   "err_measured": 1.6,
+   "err_used": 0.0,
+   "found": "domes",
+   "groups": [
+    {
+     "group": 0,
+     "role": "accent",
+     "shape": "round",
+     "count": 1,
+     "arrangement": "single",
+     "setting": "bezel",
+     "size_rel": 0.07,
+     "found": "domes",
+     "located_by": "domes",
+     "domes": [
+      0
+     ],
+     "width_mm": 1.2
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 3.12,
+     "height_mm": 0.504,
+     "point": [
+      -3.96,
+      2.14,
+      9.16
+     ]
+    },
+    {
+     "width_mm": 2.79,
+     "height_mm": 0.532,
+     "point": [
+      -3.25,
+      4.65,
+      8.83
+     ]
+    },
+    {
+     "width_mm": 2.49,
+     "height_mm": 0.49,
+     "point": [
+      3.15,
+      5.55,
+      8.28
+     ]
+    },
+    {
+     "width_mm": 2.45,
+     "height_mm": 0.463,
+     "point": [
+      4.64,
+      1.63,
+      7.98
+     ]
+    },
+    {
+     "width_mm": 2.28,
+     "height_mm": 0.61,
+     "point": [
+      -3.76,
+      -1.39,
+      9.16
+     ]
+    },
+    {
+     "width_mm": 2.18,
+     "height_mm": 0.388,
+     "point": [
+      -0.16,
+      -1.46,
+      8.85
+     ]
+    },
+    {
+     "width_mm": 2.15,
+     "height_mm": 0.335,
+     "point": [
+      -3.54,
+      0.07,
+      8.08
+     ]
+    },
+    {
+     "width_mm": 2.13,
+     "height_mm": 0.467,
+     "point": [
+      -3.25,
+      0.63,
+      9.62
+     ]
+    },
+    {
+     "width_mm": 2.12,
+     "height_mm": 0.581,
+     "point": [
+      1.77,
+      0.13,
+      9.18
+     ]
+    },
+    {
+     "width_mm": 2.06,
+     "height_mm": 0.423,
+     "point": [
+      -0.89,
+      -0.9,
+      10.48
+     ]
+    },
+    {
+     "width_mm": 1.8,
+     "height_mm": 0.454,
+     "point": [
+      3.76,
+      0.54,
+      8.84
+     ]
+    },
+    {
+     "width_mm": 1.66,
+     "height_mm": 0.307,
+     "point": [
+      -0.65,
+      2.73,
+      9.48
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 90.1,
+     "pitch_mm": 0.995,
+     "stone_mm": 0.9,
+     "peaks": 105,
+     "nn_p10_p50_p90": [
+      0.526,
+      0.751,
+      1.006
+     ],
+     "centroid": [
+      -0.76,
+      0.88,
+      8.01
+     ]
+    }
+   ],
+   "warnings": [
+    "accent round: measured seat 3.12 mm is outside 0.5-2.0 x the photo size 1.21 mm; kept the photo size"
+   ],
+   "id_after_scale_mm": 17.3,
+   "seconds": 154.2
+  },
+  {
+   "design": "scrollband",
+   "role": "accent",
+   "shape": "round",
+   "count": 4,
+   "truth_mm": 2.0,
+   "read_mm": 2.7,
+   "measured_mm": 0.8,
+   "used_mm": 2.7,
+   "err_read": 0.35,
+   "err_measured": 0.6,
+   "err_used": 0.35,
+   "found": "pave_fields",
+   "groups": [
+    {
+     "group": 0,
+     "role": "accent",
+     "shape": "round",
+     "count": 4,
+     "arrangement": "scatter",
+     "setting": "prong",
+     "size_rel": 0.14,
+     "found": "pave_fields",
+     "fields": [
+      0,
+      1,
+      2
+     ],
+     "width_mm": 2.7,
+     "area_mm2": 1043.8
+    }
+   ],
+   "domes": [
+    {
+     "width_mm": 3.4,
+     "height_mm": 0.341,
+     "stone_mm": null,
+     "point": [
+      0.45,
+      4.57,
+      -12.39
+     ]
+    },
+    {
+     "width_mm": 3.29,
+     "height_mm": 0.415,
+     "stone_mm": null,
+     "point": [
+      -9.79,
+      2.26,
+      -3.67
+     ]
+    },
+    {
+     "width_mm": 3.25,
+     "height_mm": 0.399,
+     "stone_mm": null,
+     "point": [
+      -6.87,
+      1.97,
+      10.24
+     ]
+    },
+    {
+     "width_mm": 3.24,
+     "height_mm": 0.358,
+     "stone_mm": null,
+     "point": [
+      12.06,
+      2.42,
+      1.77
+     ]
+    },
+    {
+     "width_mm": 3.03,
+     "height_mm": 0.341,
+     "stone_mm": null,
+     "point": [
+      12.4,
+      4.57,
+      0.14
+     ]
+    },
+    {
+     "width_mm": 3.0,
+     "height_mm": 0.382,
+     "stone_mm": null,
+     "point": [
+      -12.07,
+      2.41,
+      -1.76
+     ]
+    },
+    {
+     "width_mm": 2.86,
+     "height_mm": 0.444,
+     "stone_mm": null,
+     "point": [
+      7.06,
+      2.36,
+      -10.06
+     ]
+    },
+    {
+     "width_mm": 2.78,
+     "height_mm": 0.418,
+     "stone_mm": null,
+     "point": [
+      -2.83,
+      0.73,
+      -9.19
+     ]
+    },
+    {
+     "width_mm": 2.75,
+     "height_mm": 0.477,
+     "stone_mm": null,
+     "point": [
+      -9.53,
+      0.73,
+      -0.17
+     ]
+    },
+    {
+     "width_mm": 2.75,
+     "height_mm": 0.413,
+     "stone_mm": null,
+     "point": [
+      0.75,
+      0.71,
+      9.68
+     ]
+    },
+    {
+     "width_mm": 2.71,
+     "height_mm": 0.406,
+     "stone_mm": null,
+     "point": [
+      8.52,
+      0.7,
+      -4.35
+     ]
+    },
+    {
+     "width_mm": 2.71,
+     "height_mm": 0.345,
+     "stone_mm": null,
+     "point": [
+      -12.13,
+      -3.08,
+      -1.39
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "area_mm2": 1025.9,
+     "pitch_mm": 0.886,
+     "stone_mm": 0.8,
+     "peaks": 840,
+     "nn_p10_p50_p90": [
+      0.495,
+      0.673,
+      0.886
+     ],
+     "centroid": [
+      -0.65,
+      -0.23,
+      -0.74
+     ]
+    },
+    {
+     "area_mm2": 9.1,
+     "pitch_mm": 0.809,
+     "stone_mm": 0.8,
+     "peaks": 16,
+     "nn_p10_p50_p90": [
+      0.56,
+      0.869,
+      1.221
+     ],
+     "centroid": [
+      0.38,
+      3.65,
+      10.32
+     ]
+    },
+    {
+     "area_mm2": 8.8,
+     "pitch_mm": 0.854,
+     "stone_mm": 0.8,
+     "peaks": 14,
+     "nn_p10_p50_p90": [
+      0.533,
+      0.856,
+      1.217
+     ],
+     "centroid": [
+      -3.91,
+      3.65,
+      -9.63
+     ]
+    }
+   ],
+   "warnings": [
+    "accent round: measured seat 0.80 mm is outside 0.5-2.0 x the photo size 2.65 mm; kept the photo size",
+    "coloured stone: check hardness before prong/tension (knowledge/expert/bench_setting/engine_defaults.yaml soft_gems)"
+   ],
+   "id_after_scale_mm": 18.94,
+   "seconds": 322.3
+  }
+ ]
+}

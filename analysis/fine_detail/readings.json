@@ -2,6 +2,8 @@
  "note": "Fine-detail readings (issue #76), recorded by the vision reader (ledger #35: this Claude session) from the inspect sheets in out/, the way judge and understanding readings are recorded. Per piece: where the face is, stroke polarity, and the detail layers (lettering text and layout, motif mode, grooves, milgrain, textures). Numbers not given here come from surface_detail.RULES (techniques.yaml).",
  "pieces": {
   "CB13": {
+   "job": true,
+   "job_note": "#135: the customer job rebuilds this reading (engine/fine_detail.py, job step fine_detail); its rebuild was judged better than the AI's form (judgments.json: details 2 -> 3, match)",
    "source": "bench",
    "category": "ring_signet",
    "metal": "rose",

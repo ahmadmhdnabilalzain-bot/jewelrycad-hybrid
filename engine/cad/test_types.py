@@ -2,7 +2,12 @@
 
     cd engine/cad && uv run python test_types.py
 """
+import os
 import sys
+
+# first, before any other import: run from engine/cad, engine/cad/types.py would shadow the stdlib `types`
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
+
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[1]

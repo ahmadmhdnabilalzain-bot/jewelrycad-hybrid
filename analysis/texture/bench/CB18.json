@@ -1,0 +1,211 @@
+{
+ "name": "CB18",
+ "glb": "CB18.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 499986,
+  "frame": "no bore: nominal size",
+  "scale": 1.0,
+  "extents_mm": [
+   3.06,
+   14.12,
+   21.99
+  ],
+  "ring": false,
+  "finish": {
+   "applied": true,
+   "why": null,
+   "castability": {
+    "before": "pass",
+    "after": "pass",
+    "not_worse": true,
+    "why": [],
+    "p1_before": 0.346,
+    "p1_after": 0.329,
+    "checks_before": {
+     "thickness": "pass",
+     "flow": "pass",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    },
+    "checks_after": {
+     "thickness": "pass",
+     "flow": "pass",
+     "print": "pass",
+     "clearance": "pass",
+     "weight": "pass"
+    }
+   },
+   "volume_change": -0.00052
+  }
+ },
+ "reading": "bench",
+ "spec": {
+  "piece": {
+   "category": "earring",
+   "type": "earring.chandelier",
+   "subtypes": []
+  },
+  "techniques": [
+   "twisted_wire.round_wire_loop",
+   "engraving.hand"
+  ],
+  "motifs": [],
+  "metal": {
+   "colour": "yellow",
+   "secondary": null,
+   "finish": [
+    "satin"
+   ]
+  },
+  "notes": "A pair of chandeliers of ~20 interlocking textured gold circles each (\u00d8 \u2248 5\u20138 mm, wire \u2248 0.9), graduated, hand-welded."
+ },
+ "plan": [
+  {
+   "kind": "rigato",
+   "region": "all",
+   "angle_deg": 90.0
+  },
+  {
+   "kind": "satin",
+   "region": "outer"
+  }
+ ],
+ "before": {
+  "solid": true,
+  "faces": 499986,
+  "volume_mm3": 40.83,
+  "grams_18k": 0.63,
+  "castability": "pass",
+  "castability_failing": [],
+  "wall_p1_mm": 0.329
+ },
+ "texture": {
+  "verdict": "warn",
+  "layers": [
+   {
+    "kind": "satin",
+    "build": "finish",
+    "region": "outer",
+    "faces": 96315
+   },
+   {
+    "kind": "rigato",
+    "region": "all",
+    "build": "modelled",
+    "gauges": {
+     "pitch": 0.6,
+     "width": 0.25,
+     "depth": 0.12,
+     "angle_deg": 90.0
+    },
+    "pitch_used_mm": 0.5992,
+    "vertices": 679776,
+    "source": "Buccellati rigato: one set of parallel graver lines; stroke 0.25 / web 0.35 floors",
+    "finish_after_casting": "re-cut by hand (graver) after casting; the cast lines are the guide",
+    "capped_share_if_cut": 0.99,
+    "mode": "raised"
+   }
+  ],
+  "notes": [
+   "satin (fine brushed, 3\u20135 \u00b5m): finish after casting; polished edges",
+   "rigato: cast at 0.12 mm, re-cut by hand after casting"
+  ],
+  "finishes": [
+   "satin"
+  ],
+  "clean": {
+   "applied": false,
+   "why": "the clean moved the volume +0.0346"
+  },
+  "refine": {
+   "max_edge_mm": 0.03,
+   "length_used_mm": 0.03,
+   "faces": [
+    499986,
+    2728204
+   ]
+  },
+  "wall": {
+   "floor_mm": [],
+   "capped_vertices": 0,
+   "capped_share": 0.0
+  },
+  "depth_mm": {
+   "p50": 0.0,
+   "max": 0.0
+  },
+  "raised_mm": {
+   "max": 0.12,
+   "vertices": 679776
+  },
+  "watertight": true,
+  "seconds": 37.0,
+  "castability": {
+   "before": "pass",
+   "after": "warn",
+   "failing_after": []
+  },
+  "kept": "input (castability pass \u2192 warn, failing []: the texture made the casting worse)"
+ },
+ "texture_seconds": 128.2,
+ "changed": false,
+ "renders": {
+  "before": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ],
+  "after": [
+   {
+    "view": "hero",
+    "png": "hero.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "png": "three_quarter_left.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "front",
+    "png": "front.png",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "low_hero",
+    "png": "low_hero.png",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "CB18_hero.jpg",
+  "CB18_hero_zoom.jpg",
+  "CB18_three_quarter_left.jpg",
+  "CB18_three_quarter_left_zoom.jpg",
+  "CB18_front.jpg",
+  "CB18_front_zoom.jpg",
+  "CB18_low_hero.jpg",
+  "CB18_low_hero_zoom.jpg"
+ ],
+ "seconds": 561.6
+}

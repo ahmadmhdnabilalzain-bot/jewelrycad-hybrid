@@ -148,6 +148,15 @@ def test_ladder_targets(tmp):
     assert [a['strategy'] for a in rep['attempts']] == ['initial', 'rebuild_region'] and rep['status'] == 'delivered'
     assert rep['tripo']['calls'] == 1, 'region rebuilds reuse the Tripo mesh'
 
+    # design_match vetoed by the measured pavé seats (#78) → the base ladder's region rebuild lays the pavé field (mermaid, #142)
+    veto = {'design_match': {'verdict': 'partial', 'pave_seats': {'verdict': 'different'}}}
+    rule = lambda r: (['design_match'] if 'surface_pave' not in r['kw']['regions'] else [], veto)  # noqa: E731
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'j4b', runner=run_job_next, cache=cache, verifier=gate(rule))
+    assert rep['attempts'][-1]['strategy'] == 'rebuild_region' and rep['status'] == 'delivered', rep['attempts']
+    # a vision PARTIAL with the seats in range names no region: the base ladder goes on
+    plain = {'design_match': {'verdict': 'partial', 'pave_seats': {'verdict': 'partial'}}}
+    assert not R._pave_seats_veto(V.Verdict([V.Check('design_match', 'fail', 'x', plain['design_match'])]))
+
     rule = lambda r: ((['weight'], {'weight': {'side': 'under'}}) if not r['kw']['lighten_walls']  # noqa: E731
                       else ([], {}))
     rep = R.guarded_job(photo, 7, weight_version='lightest', job_dir=tmp / 'j5', runner=run_job_next, cache=cache,
@@ -298,6 +307,29 @@ def test_photo_declined(tmp):
     print('declined photo: stopped at attempt 0, no retry, no charge, the request is the message')
 
 
+def test_reading_failed(tmp):
+    """run_job escalated because the photo could not be read (#285): attempt 0 is verified (it fails 'job'), then
+    the job escalates at once; no Tripo retry, seed or multiview spends a credit on a piece with no DesignSpec."""
+    photo, cache = setup(tmp)
+    esc = {'reason': 'reading', 'step': 'understand', 'step_status': 'failed',
+           'detail': "ValueError: invalid DesignSpec: stones[0].role: 'cluster' not in vocabulary"}
+
+    def unread(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
+               glb=None, generate=None):
+        Path(job_dir).mkdir(parents=True, exist_ok=True)
+        (Path(job_dir) / 'job_report.json').write_text(json.dumps(
+            {'status': 'escalated', 'escalation': esc, 'error': f"understanding failed: {esc['detail']}",
+             'steps': [{'step': 'understand', 'status': 'failed', 'verdict': 'fail', 'report': esc['detail']}]}))
+    everything = gate(lambda r: (list(V.CHECKS), {}))  # what verify says of a folder with no files
+    rep = R.guarded_job(photo, 7, job_dir=tmp / 'jr', runner=unread, cache=cache, verifier=everything,
+                        max_tripo_calls=3)
+    assert rep['status'] == 'escalated' and len(rep['attempts']) == 1 and rep['reading'] == esc, rep
+    assert rep['attempts'][0]['reading'] == esc and rep['failing']
+    assert not rep['deliver'] and not rep['charge'] and rep['tripo']['calls'] == 0 and not TRIPO, rep['tripo']
+    assert rep['customer_status'] == 'finalizing'
+    print('unread photo: escalated after attempt 0, no retry, 0 Tripo calls')
+
+
 def test_escalation_ladder(tmp):
     """With a run_job that takes the escalation knobs: base ladder spent → multiview → regions one at a time (a
     region that helped stays in) → recipes → split into parts; the first passing attempt is delivered."""
@@ -374,7 +406,7 @@ if __name__ == '__main__':
         t = Path(t)
         for f in (test_first_pass, test_design_retry, test_budget_and_fallback, test_ladder_targets,
                   test_attempt_cap, test_crash_is_a_failed_attempt, test_signature_matches_job,
-                  test_regression_loop, test_guarded_records_regression, test_photo_declined,
+                  test_regression_loop, test_guarded_records_regression, test_photo_declined, test_reading_failed,
                   test_escalation_ladder, test_escalate_helpers):
             f(t)
     print('test_retry: OK')

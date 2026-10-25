@@ -1,0 +1,138 @@
+"""Checks for engine/detail_metrics.py (ledger #57, issue #280). Plain asserts; run: uv run python engine/test_detail_metrics.py"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+import numpy as np
+import trimesh
+
+import detail_metrics as D
+
+# 1. chord estimate on a faceted cylinder: exact (sag = R (1 - cos(pi/n)) for n sides), up to the estimator's 1.5x on
+# the triangulated sides; finer facets always read smaller
+prev = None
+for n in (16, 64, 256):
+    m = D.measure(trimesh.creation.cylinder(radius=1.0, height=2.0, sections=n))
+    true_um = (1 - np.cos(np.pi / n)) * 1e3
+    assert true_um * 0.9 <= m['chord_um']['p95'] <= true_um * 1.6 + 0.05, (n, true_um, m['chord_um'])
+    # a long side along the straight ruling is not a detail edge: the facet size across the curvature is
+    assert abs(m['detail_edge_mm']['p95'] - 2 * np.sin(np.pi / n)) < 1e-3, (n, m['detail_edge_mm'])
+    assert prev is None or m['chord_um']['p95'] < prev
+    prev = m['chord_um']['p95']
+
+# 2. on a sphere the estimate stays within 2x of the exact distance to the surface (chord_error_vs)
+for s in (3, 4, 5):
+    sp = trimesh.creation.icosphere(subdivisions=s, radius=1.0)
+    exact = D.chord_error_vs(sp, lambda p: np.linalg.norm(p, axis=1) - 1.0, n=50_000)
+    est = D.measure(sp)['chord_um']['p95']
+    assert exact['p95'] / 2 <= est <= exact['p95'] * 2, (s, est, exact)
+
+# 3. designed creases are not curvature: a box has no chord error and no fine detail
+box = D.measure(trimesh.creation.box((2, 3, 4)))
+assert box['chord_um']['p95'] == 0 and box['detail_edge_mm']['n'] == 0 and box['faces'] == 12
+assert abs(box['stl_mb'] - (84 + 50 * 12) / 2**20) < 0.01
+
+# 4. a bead (Ø0.45 mm, CONVENTIONS §3) is fine detail; a coarse one fails the printer bar, a fine one passes
+coarse = D.measure(trimesh.creation.icosphere(subdivisions=1, radius=0.225))
+fine = D.measure(trimesh.creation.icosphere(subdivisions=4, radius=0.225))
+assert coarse['detail_edge_mm']['n'] > 0 and fine['detail_edge_mm']['p95'] < coarse['detail_edge_mm']['p95']
+assert not D.printer_ready(coarse)['pass'] and D.printer_ready(fine)['pass'], (coarse, fine)
+assert fine['resolvable_mm'] == round(D.FEATURE_EDGES * fine['detail_edge_mm']['p95'], 3)
+
+# 5. part C axis 'detail': a decimated copy of the designer's file is worse; the same file is not
+ref_mesh = trimesh.creation.icosphere(subdivisions=6, radius=8.0)
+ref = D.measure(ref_mesh)
+dec = D.measure(ref_mesh.simplify_quadric_decimation(face_count=len(ref_mesh.faces) // 10))
+assert D.not_worse(ref, ref)['pass']
+nw = D.not_worse(dec, ref)
+assert not nw['pass'] and 'faces_per_mm2' in nw['worse'] and 'chord_um' in nw['worse'], nw
+
+# 6. the designer floor (median designer file) and the deliverable face budget
+assert D.floor_check({'faces_per_mm2': 689.4, 'chord_um': {'p95': 0.72}, 'detail_edge_mm': {'p95': 0.03},
+                      'resolvable_mm': 0.09})['pass']                                   # H1's main STL (phase3-jobs-v3)
+light = {'faces_per_mm2': 82.987, 'chord_um': {'p95': 10.22}, 'detail_edge_mm': {'p95': 0.1296}, 'resolvable_mm': 0.389,
+         'turn_deg': 19.64}                                     # H1's 5 MB light STL, the founder's "not detailed"
+fc = D.floor_check(light)
+assert not fc['pass'] and set(fc['worse']) == {'faces_per_mm2'}, fc
+assert not D.printer_ready(light)['pass']
+assert D.DELIVER_FACES >= 2_276_534  # the largest designer file in training-data-v1 (011.stl)
+
+# 7. the CAD tessellation standard (issue #280 item 1): segments() keeps every facet within CAD_CHORD_MM of the circle
+# and within CAD_ANG_DEG of turn, or at most CAD_MIN_EDGE_MM wide on small radii; manifold3d's implicit circles follow
+import manifold3d as m3d
+
+for r in (0.175, 0.4, 0.6, 1.0, 3.0, 8.6, 12.0):
+    n = D.segments(r, multiple=4)
+    step = 2 * np.pi / n
+    assert r * (1 - np.cos(step / 2)) <= D.CAD_CHORD_MM + 1e-12, (r, n)
+    assert np.degrees(step) <= D.CAD_ANG_DEG + 1e-9 or r * step <= D.CAD_MIN_EDGE_MM + 1e-9, (r, n)
+    assert n % 4 == 0
+assert D.segments(10.0, np.pi) == -(-D.segments(10.0) // 2)   # half the sweep, half the facets
+assert m3d.get_circular_segments(0.2) >= 24                      # manifold3d's default gave a Ø0.4 bead 4 facets
+ball = m3d.Manifold.sphere(0.2)                                  # an implicit sphere at the CAD standard
+mb = D.measure(trimesh.Trimesh(np.asarray(ball.to_mesh().vert_properties)[:, :3], np.asarray(ball.to_mesh().tri_verts)))
+assert D.printer_ready(mb)['pass'], mb   # facets narrower than the printer resolves: the bar reads turn_wide_deg
+assert mb['turn_deg'] > D.CAD_ANG_DEG >= mb['turn_wide_deg'], mb
+assert not D.printer_ready(mb | {'turn_wide_deg': 9.0})['pass']        # wide facets turning 9 deg fail the bar
+assert not D.printer_ready({k: v for k, v in mb.items() if k != 'turn_wide_deg'})['pass']  # stored before: stricter
+
+# 8. a bead pin at cad_tess (the small-radius relaxation, #280): 7x lighter than at 5 deg, still under the printer bar
+import seats as S
+
+for bd in (0.35, 0.4, 0.6):
+    tess = S.bead_tess(bd)
+    assert tess[0] == D.CAD_CHORD_MM and np.isclose(tess[1], max(np.radians(D.CAD_ANG_DEG), D.CAD_MIN_EDGE_MM / (bd / 2)))
+    bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=tess)
+    five = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.MELEE_TESS)
+    mb = D.measure(S.manifold_to_trimesh(bead))
+    assert bead.num_tri() * 3 < five.num_tri(), (bd, bead.num_tri(), five.num_tri())
+    assert mb['chord_um']['p95'] <= D.CAD_CHORD_MM * 1e3 and mb['detail_edge_mm']['max'] <= D.CAD_MIN_EDGE_MM, (bd, mb)
+    assert mb['turn_wide_deg'] < mb['turn_deg'], (bd, mb)   # the turn over its narrow facets is not graded
+
+# 9. the finest detail is found (issue #280 item 4, the job sheet's 100 % crops): on a band carrying two clusters of
+# Ø0.4 beads on top and one at the side, the spots are the bead clusters, in different cells, beads before the band
+band = trimesh.creation.annulus(r_min=8.6, r_max=10.0, height=2.0, sections=720)
+top = [trimesh.creation.icosphere(subdivisions=3, radius=0.2).apply_translation((dx, dy, 10.05))
+       for dx in (-0.6, 0, 0.6) for dy in (-0.4, 0.4)]
+side = [trimesh.creation.icosphere(subdivisions=3, radius=0.2).apply_translation((10.05, dy, dz))
+        for dz in (-0.6, 0.6) for dy in (-0.4, 0.4)]
+band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))   # finger axis Y
+piece = trimesh.util.concatenate([band] + top + side)
+fm = D.measure(piece, spots=3)
+assert 'finest' not in D.measure(piece) and len(fm['finest']) >= 2, fm.get('finest')
+c0, c1 = (np.array(s['centre']) for s in fm['finest'][:2])
+hits = sorted(['top' if abs(c[2] - 10.05) < 0.6 and abs(c[0]) < 1.2 else 'side' if abs(c[0] - 10.05) < 0.6 else '?'
+               for c in (c0, c1)])
+assert hits == ['side', 'top'], (hits, fm['finest'])
+for s_ in fm['finest'][:2]:
+    assert abs(s_['radius_mm'] - 0.2) < 0.05 and np.isclose(np.linalg.norm(s_['normal']), 1, atol=1e-3), s_
+top_spot = next(s_ for s_ in fm['finest'] if abs(s_['centre'][0]) < 1.2 and s_['centre'][2] > 9)
+assert top_spot['normal'][2] > 0.8, top_spot          # seen from outside the band, along its normal
+assert D.measure(trimesh.creation.box((2, 3, 4)), spots=3)['finest'] == []
+
+# 10. a coarse sculpt can't hide behind dense CAD beads (#280): ~145 Ø0.4 beads unioned onto a coarse Ø12 sphere read
+# a whole-mesh chord p95 under the printer bar; graded on its own (kept_mask), the sculpt fails it, and printer_ready
+# names the region
+sculpt = trimesh.creation.icosphere(subdivisions=3, radius=6.0)
+dirs = np.random.default_rng(0).normal(size=(400, 3))
+dirs = dirs[dirs[:, 2] / np.linalg.norm(dirs, axis=1) > 0.3]
+dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+paved = S.trimesh_to_manifold(sculpt)
+for d in dirs:
+    paved = paved + m3d.Manifold.sphere(0.2, D.segments(0.2)).translate(tuple(6.05 * d))
+paved = S.manifold_to_trimesh(paved)
+kept = D.kept_mask(paved, sculpt)
+assert 0.7 * len(sculpt.faces) < kept.sum() < len(sculpt.faces), kept.sum()   # the beads' footprints split a few
+pm = D.measure(paved, regions={'sculpt': kept, 'cad': ~kept})
+sm, whole = pm['regions']['sculpt'], D.measure(paved)
+assert {k: v for k, v in pm.items() if k != 'regions'} == whole            # regions add, never change, the whole
+assert whole['chord_um']['p95'] <= D.PRINTER['chord_um'] < sm['chord_um']['p95'], (whole['chord_um'], sm)
+assert sm['faces'] == kept.sum() and sm['faces_per_mm2'] < whole['faces_per_mm2'] / 10, sm
+assert any(f.startswith('sculpt: chord') for f in D.printer_ready(pm)['fails']), D.printer_ready(pm)
+plain = trimesh.util.concatenate([sculpt, trimesh.creation.icosphere(radius=0.2).apply_translation((0, 0, 9))])
+assert D.kept_mask(plain, sculpt).sum() == len(sculpt.faces)                # unchanged faces only, every one of them
+eb = D.measure(trimesh.creation.box((2, 3, 4)), regions={'none': np.zeros(12, bool)})['regions']['none']
+assert eb['faces'] == 0 and eb['chord_um']['p95'] == 0 and D.printer_ready(eb)['pass']
+
+print('detail_metrics ok')

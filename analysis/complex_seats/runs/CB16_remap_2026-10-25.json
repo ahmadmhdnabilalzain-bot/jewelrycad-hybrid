@@ -1,0 +1,401 @@
+{
+ "id": "CB16",
+ "engine": "PR #326 (remap fix) on #324",
+ "credits": 0,
+ "seconds": 3414.8,
+ "rows": [
+  {
+   "group": 0,
+   "role": "melee",
+   "shape": "round",
+   "count_read": 90,
+   "count": 164,
+   "size_mm": [
+    1.4,
+    1.4
+   ],
+   "count_fit": null,
+   "setting": "pave",
+   "cast_in_place": true,
+   "seat": "cut at 2 detected pav\u00e9 fields (surface_pave)",
+   "measured": {
+    "fields": [
+     {
+      "stones": 160,
+      "stone_d": 1.4,
+      "sizes": {
+       "1.15": 4,
+       "1.2": 4,
+       "1.25": 4,
+       "1.4": 148
+      },
+      "pitch_p50": 1.514,
+      "beads": 307,
+      "bead_d": 0.45,
+      "beads_per_stone": {
+       "3": 112,
+       "4": 39,
+       "5": 9
+      },
+      "hole_d": 0.63,
+      "through_or_open": 43,
+      "blind": 65,
+      "skin_p10_p50_p90": [
+       0.748,
+       1.317,
+       2.326
+      ],
+      "skin_share_in_range": 0.28,
+      "plate_share_ge_0.40": 1.0,
+      "plate_under_seat_p5_p50": [
+       0.65,
+       1.176
+      ],
+      "skin_median": 1.317,
+      "girdle_overlaps": 0,
+      "ok": false,
+      "problems": [
+       "median skin 1.32 outside 0.55-0.95"
+      ]
+     },
+     {
+      "stones": 4,
+      "stone_d": 1.4,
+      "sizes": {
+       "1.4": 4
+      },
+      "pitch_p50": 1.519,
+      "beads": 11,
+      "bead_d": 0.45,
+      "beads_per_stone": {
+       "3": 4
+      },
+      "hole_d": 0.63,
+      "through_or_open": 0,
+      "blind": 2,
+      "skin_p10_p50_p90": [
+       1.882,
+       2.283,
+       2.283
+      ],
+      "skin_share_in_range": 0.0,
+      "plate_share_ge_0.40": 1.0,
+      "plate_under_seat_p5_p50": [
+       1.048,
+       1.385
+      ],
+      "skin_median": 2.283,
+      "girdle_overlaps": 0,
+      "ok": false,
+      "problems": [
+       "median skin 2.28 outside 0.55-0.95"
+      ]
+     }
+    ],
+    "ok": false,
+    "problems": [
+     "median skin 1.32 outside 0.55-0.95",
+     "median skin 2.28 outside 0.55-0.95"
+    ]
+   }
+  },
+  {
+   "group": 1,
+   "role": "eye",
+   "shape": "pear",
+   "count_read": 2,
+   "count": 2,
+   "size_mm": [
+    3.0,
+    3.0
+   ],
+   "setting": "prong",
+   "cast_in_place": true,
+   "seat": "placed only (fancy shape: setter cuts the seat)"
+  },
+  {
+   "group": 2,
+   "role": "accent",
+   "shape": "pear",
+   "count_read": 4,
+   "count": 4,
+   "size_mm": [
+    3.0,
+    3.0
+   ],
+   "setting": "prong",
+   "cast_in_place": true,
+   "seat": "placed only (fancy shape: setter cuts the seat)"
+  }
+ ],
+ "gems": 170,
+ "cast_sub_after": {
+  "thickness": "warn",
+  "flow": "fail",
+  "print": "warn",
+  "clearance": "pass",
+  "weight": "pass"
+ },
+ "prehollow": {
+  "deep_share": 0.706,
+  "wall_mm": 1.662,
+  "saved_frac": 0.325,
+  "checks": {
+   "manifold": true,
+   "min_wall_mm": 1.458,
+   "visible_unchanged": true,
+   "bodies_in": 3,
+   "bodies_out": 3,
+   "sealed_voids": 0,
+   "passed": true,
+   "specks_ok": true
+  },
+  "applied": true
+ },
+ "core_scoop": {
+  "feeders_before": 41,
+  "applied": false,
+  "reason": "no concealed line of sight to the cores"
+ },
+ "closed_back_fields": [
+  0,
+  0,
+  1
+ ],
+ "flow": {
+  "hot_feeders": 41,
+  "grid": {
+   "median": 41.0,
+   "min": 41,
+   "max": 41,
+   "counts": [
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41
+   ]
+  },
+  "limit": 21.849999999999998,
+  "hot_spots": [
+   [
+    -2.934,
+    -5.096,
+    -8.673
+   ],
+   [
+    -4.341,
+    -6.402,
+    3.397
+   ],
+   [
+    -4.281,
+    -6.622,
+    7.841
+   ],
+   [
+    -1.957,
+    -3.764,
+    -5.931
+   ],
+   [
+    -4.241,
+    -11.658,
+    -3.184
+   ],
+   [
+    0.884,
+    -11.654,
+    1.068
+   ],
+   [
+    -0.023,
+    -10.847,
+    -1.032
+   ],
+   [
+    -4.189,
+    -11.352,
+    1.84
+   ],
+   [
+    -4.88,
+    2.838,
+    -4.123
+   ],
+   [
+    -0.615,
+    0.028,
+    6.888
+   ],
+   [
+    -4.308,
+    2.915,
+    3.576
+   ],
+   [
+    2.072,
+    -9.092,
+    1.06
+   ],
+   [
+    1.855,
+    -9.42,
+    5.118
+   ],
+   [
+    -3.084,
+    -13.933,
+    -4.71
+   ],
+   [
+    2.859,
+    -9.362,
+    -0.344
+   ],
+   [
+    3.162,
+    -11.355,
+    -0.804
+   ],
+   [
+    -3.49,
+    -12.689,
+    -7.109
+   ],
+   [
+    0.484,
+    -13.799,
+    3.882
+   ],
+   [
+    2.243,
+    -13.867,
+    0.795
+   ],
+   [
+    0.493,
+    -11.41,
+    4.799
+   ],
+   [
+    -0.655,
+    1.561,
+    -5.662
+   ],
+   [
+    2.228,
+    -9.757,
+    -4.415
+   ],
+   [
+    -4.686,
+    -13.773,
+    3.721
+   ],
+   [
+    -2.504,
+    -11.24,
+    -4.955
+   ],
+   [
+    2.977,
+    -10.763,
+    1.501
+   ],
+   [
+    3.278,
+    -13.012,
+    0.635
+   ],
+   [
+    -7.095,
+    -13.821,
+    0.14
+   ],
+   [
+    1.408,
+    -6.092,
+    5.193
+   ],
+   [
+    -3.683,
+    8.593,
+    -0.448
+   ],
+   [
+    -0.71,
+    -12.544,
+    5.35
+   ],
+   [
+    2.45,
+    -11.033,
+    2.917
+   ],
+   [
+    -1.045,
+    -16.515,
+    -6.423
+   ],
+   [
+    1.518,
+    -16.831,
+    6.283
+   ],
+   [
+    -5.289,
+    -16.062,
+    6.417
+   ],
+   [
+    4.314,
+    0.249,
+    -4.361
+   ],
+   [
+    3.465,
+    -12.325,
+    0.986
+   ],
+   [
+    4.661,
+    -16.228,
+    1.954
+   ],
+   [
+    4.022,
+    -16.256,
+    -1.319
+   ],
+   [
+    -4.947,
+    -16.413,
+    -5.291
+   ],
+   [
+    -0.498,
+    -16.421,
+    5.66
+   ],
+   [
+    2.529,
+    -16.465,
+    -4.938
+   ],
+   [
+    -3.461,
+    10.024,
+    0.806
+   ]
+  ]
+ },
+ "verify_failing": [
+  "stone_seats",
+  "castability"
+ ]
+}

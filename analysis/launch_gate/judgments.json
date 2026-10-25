@@ -688,6 +688,31 @@
    "failure_modes": [],
    "judge": "claude-session builder-c (#244, job export previews with gems, 2026-10-21)"
   },
+  "CB11+envelope": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [
+    "oval bombé openwork dome",
+    "pierced net in rows and columns, bright-cut bars",
+    "split shank meeting the dome's sides"
+   ],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Judged on the DELIVERED piece of a CB11 gate job that rebuilt the envelope region (US 7, 18k; the job's renders front/three_quarter/top/side/low against the uploaded photo), not the Tripo form. Same piece: an oval openwork dome, level on a split shank, its net in aligned rows and columns (13 across, 11 along the finger) of bright-cut bars whose faces alternate in the light, a plain round rim wire, every cell open. One motif element differs: the photo's openings read as arrow/star-like cells between twisted bars, the rebuild's as clean rectangles (motif 3). The dome is a touch lower and squarer at the ends than the photo's egg-shaped bombé (silhouette 3, proportions 3). Bars even and crisp, no lumps or pad balls (the v2 attempt with the gauge chain over the dome had both: judged PARTIAL, details 2); no stray AI metal. Re-checked on the 96f0ebd delivery: the same from outside; two 1.2 x 1.0 rails carry the split shank's arms over the finger under the dome (hidden; they keep the ordered size) and read through the cells as the shank running on.",
+   "failure_modes": [
+    "openings rectangular, not arrow-shaped",
+    "dome slightly lower than the photo"
+   ],
+   "judge": "claude-session (builder-b, CB11 job with regions=['envelope'], engine 96f0ebd, #146)",
+   "rubric_version": 3
+  },
   "N4+bypass": {
    "piece_type": 4,
    "silhouette": 4,
@@ -706,6 +731,71 @@
     "jaw heads slightly heavier than the photo"
    ],
    "judge": "claude-session (builder-d, renders of engine/bypass.py at US 7, #245)"
+  },
+  "CB13+fine_detail": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 3,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the fine_detail step (#135, engine/fine_detail.py on the job's mesh at US 7): the oval signet table, polished bezel and shank are the AI's and match; SECRET now runs up the left side from the small crown and DOORS down the right, glyph tops outward, as crisp 0.25 monoline intaglio letters that read glyph by glyph off the mesh (the AI's form had melted blobs there); the enamel groove ring round the table is cut again. The skull and both crowns are the AI's soft relief and still read. Short of perfect: SECRET's S and E crowd the small lower crown, and the letters are narrower and more even than the photo's hand-cut ones.",
+   "failure_modes": [
+    "SECRET's first letters crowd the small crown",
+    "skull and crowns stay soft relief"
+   ],
+   "judge": "claude-session (builder-d, judge sheet + face hillshade of the job's mesh with fine_detail, #135)"
+  },
+  "fivestone+bar_ring": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the bar_ring region (#241, engine/bar_ring.py): a polished D band at the ordered ID carrying a straight rectangular bar with a raised rim, five round stones in a row set between twelve beads, as in the photo; the bar's ends drop into the band on shoulders, with the photo's slight neck where the band meets the bar ends (the waist) and a softly rounded D band. Re-judged on the final-preset renders of the waisted band (2fc2d7f): scores unchanged. The Tripo form's unresolved seats, wrinkled band and melted beads are gone (5 seated gems, one solid). Short of perfect: the bar block reads a little taller and heavier than the photo's slim bar, and its stones are slightly small for the bar.",
+   "failure_modes": [
+    "bar block slightly taller and heavier than the photo",
+    "stones slightly small for the bar"
+   ],
+   "judge": "claude-session (builder-b, real gate-mesh job renders, final preset, waisted band 2fc2d7f, #241, 2026-10-21)"
+  },
+  "mermaid": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 4,
+   "stone_layout": 3,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [
+    "mermaid figure embracing the centre stone",
+    "shell-crowned hair",
+    "scaled tail wrapping the shank",
+    "coral-branch claws on the centre"
+   ],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "Same piece: the mermaid wraps the shank and holds a large round centre in coral-like claws, her shell-crowned head beside it and her scaled tail down the shank; the centre is a faceted metal stone body and the pavé on the arms, rims and scales reads as beads and cups, not resolved seats.",
+   "failure_modes": [
+    "centre stone as a metal body (cut by step_seats, #81)",
+    "pavé seats not resolved (beads/cups)"
+   ],
+   "judge": "claude-session (builder-a, complex-multiview mermaid-single, #142)"
   }
  }
 }

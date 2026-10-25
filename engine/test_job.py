@@ -79,8 +79,8 @@ def install_fakes():
         CALLS.append(('understand', key))
         return spec
 
-    def recommend(spec, us_size=None, id_mm=None, eu_size=None, karat=None):
-        CALLS.append(('recommend', us_size, karat))
+    def recommend(spec, us_size=None, id_mm=None, eu_size=None, karat=None, seat_mm=None):
+        CALLS.append(('recommend', us_size, karat) + ((('seat_mm', seat_mm),) if seat_mm is not None else ()))
         rec = NS(piece=spec.piece.type, size={'id_mm': ID7}, warnings=[], construction={},
                  shank={'family': 'classic'}, head={'width': 7.5, 'height_above_finger': 5.0},
                  stones=[{'size': {'width': 6.5, 'length': 6.5}, 'group': NS(value='centre round single'),
@@ -139,7 +139,7 @@ def install_fakes():
         CALLS.append(('symmetry', spec_symmetry))
         return mesh, {'plane': 'x', 'match': 1.0, 'spec_symmetry': spec_symmetry, 'applied': False}
 
-    def analyse(tris, kind=None, scale=None, solid=None):
+    def analyse(tris, kind=None, scale=None, solid=None, **_):
         CALLS.append(('castability', kind, len(tris)))
         return {'verdict': 'pass', 'checks': {'thickness': {'thickness_mm': {'p1': 0.9}}}}, None
 
@@ -183,8 +183,8 @@ def check_report(d):
     r = json.loads((d / 'job_report.json').read_text())
     names = [s['step'] for s in r['steps']]
     assert names == ['photo_gate', 'preprocess', 'understand', 'recommend', 'stone_options', 'image_to_3d', 'repair',
-                     'canonicalise', 'symmetry', 'shank', 'seats', 'gallery', 'lighten', 'castfix', 'castability',
-                     'wall_gate', 'render', 'export', 'judge'], names  # rebuild=False: the AI-fit path
+                     'canonicalise', 'symmetry', 'shank', 'seat_detect', 'seats', 'gallery', 'inlays', 'texture',
+                     'lighten', 'castfix', 'castability', 'wall_gate', 'render', 'export', 'judge'], names  # rebuild=False: the AI-fit path
     assert all({'step', 'status', 'verdict', 'seconds'} <= set(s) for s in r['steps'])
     return r, {s['step']: s for s in r['steps']}
 
@@ -214,10 +214,17 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s['seats']['report']['stones'][0]['seat'] == 'cut at the head centre'
     assert 'floor_depth_mm' in s['gallery']['report'] or 'skipped' in s['gallery']['status'], s['gallery']
     assert s['lighten']['report']['version'] == 'lightest'
+    # #280: every mesh step records its face count, so a reduction of the deliverable shows in the report
+    assert all(isinstance(s[k].get('faces'), int) and s[k]['faces'] > 0 for k in ('repair', 'shank', 'seats', 'lighten')), s
+    assert 'faces' not in s['recommend'] and job.mesh_faces(None) is None
+    assert job.mesh_faces(job._manifold(trimesh.creation.box())) == 12
     assert s['image_to_3d']['report']['reused'] and ('repair', True) in CALLS
     assert ('photo_gate', ['ring.png']) in CALLS and s['preprocess']['report']['from'] == 'photo_gate'
     assert ('castability', 'ring') == CALLS[[c[0] for c in CALLS].index('castability')][:2]
     assert ('recommend', 7, 18) in CALLS
+    # #113: the stones measured on the mesh go back into recommend(seat_mm=…), measured vs read is recorded
+    assert any(c[0] == 'recommend' and len(c) == 4 and c[3][0] == 'seat_mm' for c in CALLS), CALLS
+    assert {'read_mm', 'measured_mm', 'used_mm'} <= set(s['seat_detect']['report']['stone_sizes'][0])
     out = r['output']
     assert out['solid'] and out['castability'] == 'pass' and out['grams']['18k']['lightest'] > 0
     for f in ('stl', '3dm', 'pdf', 'manifest'):
@@ -297,17 +304,30 @@ with tempfile.TemporaryDirectory() as tmp:
     assert json.loads((d / 'job_report.json').read_text())['extra_views'] == ['side.png']
 
     # 7d. a failed reading escalates before any spend, export or render (#285: W2's invalid reading delivered raw
-    # Tripo metal with invented stones)
+    # Tripo metal); so does a job with no reader at all
     U = sys.modules['understand']
     good = U.understand
     U.understand = lambda *a, **k: (_ for _ in ()).throw(ValueError("invalid DesignSpec: stones[0].role: 'cluster'"))
-    d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7d', rebuild=False, spec_key='T1',
-                    generate=lambda *a: (_ for _ in ()).throw(AssertionError('Tripo must not run')))
-    U.understand = good
+    no_tripo = lambda *a, **k: (_ for _ in ()).throw(AssertionError('Tripo must not run'))
+    try:
+        d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7d', spec_key='T1', generate=no_tripo)
+    finally:
+        U.understand = good
     r = json.loads((d / 'job_report.json').read_text())
-    assert r['status'] == 'escalated' and 'understanding failed' in r['error'], r
+    assert r['status'] == 'escalated' and 'understanding failed' in r['error'] and 'cluster' in r['error'], r
+    assert r['escalation'] == {'reason': 'reading', 'step': 'understand', 'step_status': 'failed',
+                               'detail': r['steps'][-1]['report']}, r['escalation']
     assert [x['step'] for x in r['steps']][-1] == 'understand', r['steps']
-    assert not list(d.glob('*.stl')) and not list(d.glob('*.3dm')) and not (d / 'renders').exists()
+    assert sorted(p.name for p in d.iterdir()) == ['input', 'job_report.json'], list(d.iterdir())
+    assert not list(d.rglob('*.stl')) and not list(d.rglob('*.3dm')) and not list(d.rglob('*.glb'))
+    sys.modules['understand'] = None
+    try:
+        d = job.run_job(ph, 7, 18, 'recommended', 'cz', tmp / 'job7e', spec_key='T1', generate=no_tripo)
+    finally:
+        sys.modules['understand'] = U
+    r = json.loads((d / 'job_report.json').read_text())
+    assert r['status'] == 'escalated' and r['escalation']['step_status'] == 'skipped', r
+    assert not list(d.rglob('*.stl')) and not list(d.rglob('*.3dm'))
 
     # 8. without the gate module the step is skipped (status partial), never a decline
     saved = sys.modules['photo_gate']

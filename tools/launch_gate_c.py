@@ -15,6 +15,8 @@ designer file, both rendered the same way and both measured the same way:
     render                 render judge (recorded rubric mean 1-5; metrics verdict otherwise)   eng >= des - 0.25
     house_finish           symmetry error (when the designer is symmetric), bead/prong size     sym <= des+0.05 mm;
                            and spacing CV, seat depth CV; and the absolute house bar             cv <= des+0.05; house PASS
+    detail                 detail_metrics (ledger #57, issue #280): faces/mm², chord error,      detail_metrics.not_worse
+                           detail edge and smallest resolvable feature of the delivered STL     (its SLACK per metric)
 
 plus a blind A/B judge (engine/ab_judge.py): both pieces unlabelled and in random order; the judge picks the better
 piece for a factory and for a buyer and the better finish. And a house check: our render against public catalogue
@@ -251,6 +253,8 @@ def measure_piece(mesh, spec: dict, stl_path: Path | None = None, castability: b
         except Exception as e:
             out['castability'] = {'verdict': 'fail', 'error': f'{type(e).__name__}: {e}'[:300]}
     out['house'] = F.house_level(out['finish'], castability=(out.get('castability') or {}).get('verdict'))
+    import detail_metrics as DM
+    out['detail'] = DM.measure(mesh)
     out['seconds'] = round(time.time() - t0, 1)
     return out
 
@@ -512,6 +516,15 @@ def compare(pair_id: str, eng: dict, des: dict) -> dict:
     ax['house_finish'] = _axis({k: ef.get(k) for k in ('symmetry_error_mm', 'repeated_size_cv', 'repeated_spacing_cv')},
                                {k: df.get(k) for k in ('symmetry_error_mm', 'repeated_size_cv', 'repeated_spacing_cv')},
                                all(oks), '; '.join(why), engine_house=e['house'], designer_house=d['house'])
+    import detail_metrics as DM
+    de, dd = e.get('detail'), d.get('detail')
+    if de and dd:
+        nw = DM.not_worse(de, dd)
+        why = ('not worse on density, chord error, detail edge and resolvable feature' if nw['pass'] else
+               'worse: ' + '; '.join(f'{k} {a} vs {b}' for k, (a, b) in nw['worse'].items()))
+        ax['detail'] = _axis(de, dd, nw['pass'], why, printer=DM.printer_ready(de))
+    else:  # a result stored before the axis existed: could not verify = fail (re-run the pair)
+        ax['detail'] = _axis(de, dd, False, 'detail not measured (result predates the axis); could not verify')
     return ax
 
 
@@ -685,7 +698,8 @@ def _rejudge(rj: dict, key: str) -> dict:
     return rj | {'vision_mean': round(v.mean, 3), 'vision_verdict': RJ.render_rubric_verdict(v)}
 
 
-AXES = ('fidelity', 'surface', 'stone_setting', 'castability', 'weight', 'wearability', 'render', 'house_finish')
+AXES = ('fidelity', 'surface', 'stone_setting', 'castability', 'weight', 'wearability', 'render', 'house_finish',
+        'detail')
 
 
 def report(pl: dict, results: Path, out: Path) -> dict:

@@ -1,0 +1,81 @@
+{
+ "seconds": 154,
+ "peak_gb": 2.08,
+ "head_faces": 339560,
+ "stones": 92,
+ "detail": {
+  "faces": 339560,
+  "stl_mb": 16.19,
+  "area_mm2": 1159.27,
+  "faces_per_mm2": 292.908,
+  "chord_um": {
+   "p95": 11.5,
+   "max": 1268.28
+  },
+  "turn_deg": 16.34,
+  "turn_wide_deg": 39.88,
+  "detail_edge_mm": {
+   "p95": 0.1242,
+   "max": 1.5016,
+   "n": 237442
+  },
+  "resolvable_mm": 0.373,
+  "regions": {
+   "sculpt": {
+    "faces": 72402,
+    "area_mm2": 565.22,
+    "faces_per_mm2": 128.094,
+    "chord_um": {
+     "p95": 5.84,
+     "max": 1268.28
+    },
+    "turn_deg": 19.78,
+    "turn_wide_deg": 10.22,
+    "detail_edge_mm": {
+     "p95": 0.1366,
+     "max": 1.5016,
+     "n": 51806
+    },
+    "resolvable_mm": 0.41
+   },
+   "cad": {
+    "faces": 267158,
+    "area_mm2": 594.05,
+    "faces_per_mm2": 449.725,
+    "chord_um": {
+     "p95": 14.24,
+     "max": 257.78
+    },
+    "turn_deg": 12.03,
+    "turn_wide_deg": 39.93,
+    "detail_edge_mm": {
+     "p95": 0.0701,
+     "max": 1.0631,
+     "n": 184936
+    },
+    "resolvable_mm": 0.21
+   }
+  },
+  "printer_ready": {
+   "pass": false,
+   "fails": [
+    "chord p95 11.5 um > 10.0",
+    "detail edge p95 0.1242 mm > 0.1",
+    "turn p95 39.88 deg > 5.0",
+    "sculpt: detail edge p95 0.1366 mm > 0.1",
+    "sculpt: turn p95 10.22 deg > 5.0",
+    "cad: chord p95 14.24 um > 10.0",
+    "cad: turn p95 39.93 deg > 5.0"
+   ]
+  },
+  "floor_sculpt": {
+   "pass": false,
+   "worse": {
+    "faces_per_mm2": [
+     128.094,
+     142.2
+    ]
+   }
+  }
+ }
+}

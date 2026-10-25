@@ -283,12 +283,22 @@ def plan_multiview(ctx, attempt_dir):
 REGION_OF_CHECK = {'ring_id': 'shank', 'stone_seats': 'surface_pave'}  # engine/escalate.py region names
 
 
+def _pave_seats_veto(verdict) -> bool:
+    """design_match failed on the seats measured on the STL (#78: far fewer pavé seats than stones read, a DIFFERENT
+    signal that caps the vision MATCH): the pavé field is the region to rebuild (mermaid, #142)."""
+    dm = next((c for c in verdict.checks if c.name == 'design_match' and not c.ok), None)
+    return bool(dm) and ((dm.data or {}).get('pave_seats') or {}).get('verdict') == 'different'
+
+
 def plan_regions(ctx, attempt_dir):
     """Rebuild only the failed REGION procedurally (pavé field, lattice, shank) on the same Tripo mesh, instead
     of the whole piece: run_job(regions=[...]) with the regions the failing checks point at (ring_id → shank,
-    stone_seats → surface_pave)."""
+    stone_seats → surface_pave, a design_match vetoed by the measured pavé seats → surface_pave)."""
     _need_params(ctx, 'regions')
-    regions = sorted({REGION_OF_CHECK[c] for c in ctx.last.failing if c in REGION_OF_CHECK})
+    regions = {REGION_OF_CHECK[c] for c in ctx.last.failing if c in REGION_OF_CHECK}
+    if _pave_seats_veto(ctx.last):
+        regions.add('surface_pave')
+    regions = sorted(regions)
     if not regions:
         raise Unavailable('no region named by the failing checks (the escalation rebuilds regions one by one)')
     return {'glb': ctx.glb, 'regions': regions, '_note': f'rebuild regions {regions}'}
@@ -358,7 +368,9 @@ LADDER = (
 REGION_TARGETS = {'pave_dome': ('weight', 'castability', 'stone_seats', 'design_match'),
                   'channel_band': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
                   'bypass': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
+                  'bar_ring': ('design_match', 'stone_seats', 'castability', 'weight', 'watertight'),
                   'surface_pave': ('stone_seats', 'design_match', 'castability'),
+                  'envelope': ('design_match', 'castability'),
                   'lattice': ('design_match', 'castability', 'weight'),
                   'shank': ('ring_id', 'castability', 'weight', 'design_match'),
                   'findings': ('castability', 'design_match')}
@@ -557,6 +569,11 @@ def guarded_job(photo, ring_size, karat=18, weight_version='recommended', stone_
                 rec['kept'] = sorted(kept)
         best['failing'] = min(len(verdict.failing), best['failing'] if best['failing'] is not None else 99)
         write()
+        unread = _reading_failed(adir)
+        if unread is not None and not verdict.passed:  # no strategy rebuilds a reading: escalate now, no Tripo spend
+            rec['reading'] = unread
+            report['reading'] = unread
+            break
         if verdict.passed:
             report['status'] = 'delivered'
             report['delivered_attempt'] = n
@@ -646,6 +663,17 @@ def _declined(adir: Path) -> list[str] | None:
     except (OSError, ValueError):
         return None
     return list(r.get('requests') or []) if r.get('status') == 'declined' else None
+
+
+def _reading_failed(adir: Path) -> dict | None:
+    """run_job's escalation when the photo could not be read (#285), else None. The ladder retries the mesh, the
+    regions and the render; none of them gives the job its DesignSpec, so a retry would only spend Tripo credits."""
+    try:
+        r = json.loads((Path(adir) / 'job_report.json').read_text())
+    except (OSError, ValueError):
+        return None
+    e = r.get('escalation') if r.get('status') == 'escalated' else None
+    return e if isinstance(e, dict) and e.get('reason') == 'reading' else None
 
 
 def _attempt_glb(adir: Path) -> Path | None:

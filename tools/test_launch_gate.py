@@ -47,7 +47,23 @@ def test_rebuilt_form_judgments():
     assert set(j) == {'N1', 'N1+channel_band'}, set(j)
     assert judge.rubric_verdict(judge.parse_judgment(j['N1+channel_band'])) == judge.MATCH
     assert G.judgments_for('N1', 'none') is None
-    print('rebuilt-form judgments: N1 carries N1+channel_band')
+    j = G.judgments_for('CB11', 'bench')  # #146: a bench design carries its rebuilt form's judgment too
+    assert set(j) == {'CB11', 'CB11+envelope'}, set(j)
+    assert judge.rubric_verdict(judge.parse_judgment(j['CB11'])) == judge.PARTIAL
+    assert judge.rubric_verdict(judge.parse_judgment(j['CB11+envelope'])) == judge.MATCH
+    print('rebuilt-form judgments: N1 carries N1+channel_band, CB11 carries CB11+envelope')
+
+
+def test_every_runnable_design_has_a_judgment():
+    """#142: a design with no recorded judgment can never pass design_match (verify never assumes a match), so every
+    runnable part-A design carries one; mermaid's Tripo form was judged in analysis/launch_gate/judgments.json."""
+    import judge
+    missing = [d['id'] for d in G.plan()['designs']
+               if d['runnable'] and G.judgments_for(d['id'], d['source'].get('judgment', 'none')) is None]
+    assert not missing, missing
+    j = G.judgments_for('mermaid', 'gate')
+    assert judge.rubric_verdict(judge.parse_judgment(j['mermaid'])) == judge.MATCH, j
+    print('mermaid: recorded judgment of its Tripo form (MATCH)')
 
 
 def test_run_and_report(tmp):
@@ -102,6 +118,7 @@ if __name__ == '__main__':
     test_plan()
     test_fetch_refuses_targets()
     test_rebuilt_form_judgments()
+    test_every_runnable_design_has_a_judgment()
     with tempfile.TemporaryDirectory() as t:
         test_run_and_report(Path(t))
     print('test_launch_gate: OK')

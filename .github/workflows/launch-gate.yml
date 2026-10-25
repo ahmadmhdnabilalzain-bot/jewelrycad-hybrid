@@ -38,6 +38,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: read  # the cost guard reads this workflow's recent runs (ledger #56); without it the Plan step 403s
 
 concurrency:
   group: launch-gate-${{ github.ref }}-${{ inputs.parts || github.sha }}  # a push run never waits on another push
@@ -136,7 +137,7 @@ jobs:
     timeout-minutes: 150  # cost guard (ledger #56): was 330
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 1  # Namespace holds 128 GB at once: one 64 GB design job leaves room for CI (ledger #56)
       matrix:
         id: ${{ fromJSON(needs.plan.outputs.ids) }}
     env:
@@ -269,7 +270,7 @@ jobs:
     timeout-minutes: 150  # cost guard (ledger #56): was 330
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 2  # part C pairs; Namespace capacity (ledger #56)
       matrix:
         id: ${{ fromJSON(needs.plan.outputs.c_ids) }}
     env:

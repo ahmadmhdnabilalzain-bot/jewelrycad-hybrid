@@ -79,9 +79,16 @@ METALS = {
                   # the mass-fraction n,k mix (alloy_nk) leaves 18k rose nearly as yellow as 18k yellow (F0 hue 36.6
                   # against 41 deg: real alloys' constants do not mix linearly); catalogue rose reads ~19 deg (H2)
                   "catalogue_tone": (20.0, 0.38)},
+    # white gold sharpen + lift (#241): the plain polished D band of the rebuilt fivestone bar ring (a clean CAD
+    # band, nothing but smooth metal) missed the on-white sharpness floor on 7/8 final views (0.08-0.12 < 0.1287)
+    # and mirrored the dark studio as pure black in the crease behind the bar (clip_low 0.006 > 0.0058), so no
+    # hero view was catalogue and the alternate angles were never shot. Metered sharpening and a shadow toe
+    # (`lift`) fix both: the toe took clip_low to 0, but at yellow's 0.6 the hero and three-quarter views still
+    # sat at 0.126/0.125 on the final job (maxed out); 0.8 reaches 0.134/0.132 (1.0 starts to outline dark
+    # reflections, see SHARPEN_SIGMA)
     "gold_white": {"label": "18k white gold (rhodium plated)", "color": (0.78, 0.78, 0.76),
                    "tint": (0.92, 0.92, 0.91), "roughness": 0.06, "exposure": -0.7, "light_size": 0.3,
-                   "light_power": 0.2, "world": {"white": 0.75}},
+                   "light_power": 0.2, "world": {"white": 0.75}, "sharpen": 0.8, "lift": (0.03, 0.08)},
     "platinum": {"label": "platinum 950", "color": (0.67, 0.64, 0.59), "tint": (0.86, 0.84, 0.80),
                  "roughness": 0.07, "exposure": -0.45, "light_size": 0.4, "light_power": 0.35,
                  "world": {"white": 0.6}},
@@ -1025,6 +1032,17 @@ def find_blender() -> list[str] | None:
 
 METER_TARGET = 0.765  # mean display luminance of the piece: the median of the designers' studio renders
 METER_RANGE = 2.0  # stops either side of the metal's base exposure
+# Highlight priority (#261). A piece metered to METER_TARGET can still blow more of its pixels than the judge's
+# clip_high ceiling (0.0427): the hollowed cuff CB22's hero clipped 6.4 % at luma 0.741, and the retry ladder's fixed
+# -0.5 stop then fell under the 0.7067 luma floor. Most of those "blown" pixels are the silhouette: the judge
+# composites the PNG on white and measures at 1024 px, so anti-aliased edge pixels blend into near-white, and an
+# open-backed piece has far more silhouette than a solid one. A straight-colour meter cannot see that (CB22 hero:
+# 3.6 % straight vs 6.4 % judged at the same exposure), so `highlight_priority` measures each candidate exposure
+# with the judge itself (`judged`) and steps the exposure down until the judged blown share is under METER_CLIP,
+# never to a judged mean luminance under METER_FLOOR. Views that do not clip are developed exactly as before.
+METER_CLIP = 0.040  # judged clip_high the develop step allows (ceiling 0.0427; sharpening adds a little after)
+METER_FLOOR = J.RENDER_RANGES["object_luma"][0] + 0.005  # the lowest judged mean luminance it goes to
+METER_STEP = 0.05  # stops per highlight-priority step
 
 
 def khronos_pbr_neutral(rgb: np.ndarray) -> np.ndarray:
@@ -1128,6 +1146,27 @@ def meter(linear: np.ndarray, base: float = 0.0, target: float = METER_TARGET, s
     return (lo + hi) / 2
 
 
+def judged(linear: np.ndarray, e: float) -> tuple[float, float]:
+    """(clip_high, object_luma) of the view developed at `e`, measured as the judge measures the published PNG."""
+    from PIL import Image
+    d = develop(linear, e)
+    m = J.render_quality_metrics(Image.fromarray(np.clip(d * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA"))
+    return m.get("clip_high", 0.0), m.get("object_luma", 1.0)
+
+
+def highlight_priority(linear: np.ndarray, e: float, lo: float, clip: float = METER_CLIP,
+                       floor: float = METER_FLOOR) -> float:
+    """`e` lowered in METER_STEP stops while the judged blown share is over `clip`, never to a judged mean luminance
+    under `floor` nor below `lo`; `e` itself when the view does not clip."""
+    c, _ = judged(linear, e)
+    while c > clip and e - METER_STEP >= lo:
+        c2, l2 = judged(linear, e - METER_STEP)
+        if l2 < floor:
+            break
+        e, c = e - METER_STEP, c2
+    return e
+
+
 # Colour depth of coloured gold (#162, exit round 5). Every glossy bounce multiplies by the alloy's F0, so deep
 # texture (beads, scales) compounds to a rich gold (display saturation 0.54-0.59 on the catalogue mermaid, dragon
 # and pendant), while a large smooth surface shows a single bounce of the white studio: saturation ~0.28, judged
@@ -1228,6 +1267,25 @@ def sharpen(rgba: np.ndarray, amount: float) -> np.ndarray:
     return out
 
 
+# Shadow toe for white metals (#241). A mirror-polished white band reflects the dark studio as pure black lines
+# (display luma < 0.02, the judge's clip_low) wherever it faces away from the softboxes; a product photographer
+# lifts those to a deep grey in development. `lift` = (floor, knee): display luma in [0, knee] is mapped linearly
+# onto [floor, knee] on the opaque piece only, hue kept; above the knee nothing changes. (0.03, 0.08) on the
+# fivestone band: clip_low 0.0064 -> 0, the reflection still reads as a dark line.
+def lift(rgba: np.ndarray, toe: tuple | None) -> np.ndarray:
+    """Straight-alpha display RGBA with the piece's darkest tones raised onto [floor, knee]; None returns it."""
+    if not toe:
+        return rgba
+    floor, knee = toe
+    y = rgba[..., :3] @ LUMA
+    y2 = floor + y * (knee - floor) / knee
+    dark = (y < knee) & (rgba[..., 3] > 0.99)
+    rgb = np.where((y > 1e-6)[..., None], rgba[..., :3] * (y2 / np.maximum(y, 1e-6))[..., None], floor)
+    out = rgba.copy()
+    out[..., :3] = np.clip(np.where(dark[..., None], rgb, rgba[..., :3]), 0, 1)
+    return out
+
+
 def sharpen_meter(rgba: np.ndarray, amount_max: float, target: float = SHARPEN_TARGET) -> float:
     """`sharpen` amount in [0, amount_max] at which the view's sharpness on white reaches `target` (0 if it is
     already there)."""
@@ -1323,30 +1381,35 @@ def catalogue_tone(rgba: np.ndarray, tone: tuple | None, mask: np.ndarray | None
 def develop_png(npy: Path, png: Path, base: float = 0.0, metering: bool = True, offset: float = 0.0,
                 target: float = METER_TARGET, depth: tuple | None = None, sharp: float = 0.0,
                 view: str = "khronos", hue: float | None = None, hue_mask: np.ndarray | None = None,
-                tone: tuple | None = None) -> float:
+                tone: tuple | None = None, toe: tuple | None = None) -> float:
     """`depth` = (color, t, mask, exposure): `deepen` the linear image first (t from `deepen_meter`).
     `sharp`: the most `sharpen` the developed image may get (metered by `sharpen_meter`).
-    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening; `tone`: `catalogue_tone` there."""
+    `hue`, `hue_mask`: `keep_hue` on the developed image, before sharpening; `tone`: `catalogue_tone` there (the
+    AgX catalogue studio). `toe`: the metal's `lift` (the legacy studio)."""
     from PIL import Image
     lin = np.load(npy)
     if depth is not None:
         lin = deepen(lin, *depth)
-    e = (meter(lin, base, target, view=view) if metering else base) + offset
-    out = develop(lin, e, view)
-    out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
-    if view == "agx" and metering:
-        # expose for the highlights, as a photographer does: polished rods and big stones mirror the key box as
-        # solid white (gold-v1 earring 7-11 % clipped, pendant up to 9 %); step down while too much of the piece
-        # clips, never below CAT_PROTECT_LUMA on its mean
-        for _ in range(CAT_PROTECT_STEPS):
-            y = out[..., :3] @ LUMA
-            obj = out[..., 3] > 0.5
-            if not obj.any() or (y[obj] > 0.98).mean() <= CAT_CLIP_MAX or y[obj].mean() < CAT_PROTECT_LUMA:
-                break
-            e -= CAT_PROTECT_STEP
-            out = develop(lin, e, view)
-            out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
-        out = catalogue_shoulder(catalogue_levels(out))
+    if view != "agx":  # the legacy studio (#162, #241): highlight priority, then the metal's shadow toe
+        e = (highlight_priority(lin, meter(lin, base, target), base - METER_RANGE) if metering else base) + offset
+        out = lift(keep_hue(develop(lin, e), hue, hue_mask), toe)
+    else:
+        e = (meter(lin, base, target, view=view) if metering else base) + offset
+        out = develop(lin, e, view)
+        out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
+        if metering:
+            # expose for the highlights, as a photographer does: polished rods and big stones mirror the key box as
+            # solid white (gold-v1 earring 7-11 % clipped, pendant up to 9 %); step down while too much of the piece
+            # clips, never below CAT_PROTECT_LUMA on its mean
+            for _ in range(CAT_PROTECT_STEPS):
+                y = out[..., :3] @ LUMA
+                obj = out[..., 3] > 0.5
+                if not obj.any() or (y[obj] > 0.98).mean() <= CAT_CLIP_MAX or y[obj].mean() < CAT_PROTECT_LUMA:
+                    break
+                e -= CAT_PROTECT_STEP
+                out = develop(lin, e, view)
+                out = catalogue_tone(out, tone, hue_mask) if tone else keep_hue(out, hue, hue_mask)
+            out = catalogue_shoulder(catalogue_levels(out))
     out = sharpen(out, sharpen_meter(out, sharp))
     png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(png)
@@ -1561,7 +1624,7 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     turn = (meter(deepen(lin, mt["color"], t, exposure=e0), base, target), t, e0)
                 depth = (mt["color"], turn[1], None, turn[2]) if turn[1] else None
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), turn[0] + job.exposure, metering=False,
-                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"))
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), toe=mt.get("lift"))
             else:
                 mm = None
                 if mt.get("deepen_sat"):
@@ -1572,7 +1635,8 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                     depth = (mt["color"], t, mm, e0) if t else None
                     depths[c["name"]] = t
                 e = develop_png(Path(c["linear_out"]), Path(c["out"]), base, offset=job.exposure, target=target,
-                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), hue_mask=mm)
+                                depth=depth, sharp=mt.get("sharpen", 0.0), hue=mt.get("keep_hue"), hue_mask=mm,
+                                toe=mt.get("lift"))
             exposures[c["name"]] = round(e, 3)
             if c.get("shadow_out"):
                 composite_shadow(Path(c["out"]), Path(c["shadow_out"]))
