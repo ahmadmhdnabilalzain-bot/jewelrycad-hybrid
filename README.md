@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 16:05 UTC)
+## Status (2026-10-25, 17:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -262,6 +262,10 @@ live here. Nothing important exists only on someone's laptop.
   priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
   (draft #302).
   Merged since the last status:
+  - **Whole-ring rebuilds skip fitting the Tripo band** (#331, #282, `analysis/JOB_SPEED.md`): when a region
+    (bypass, bar ring, pavé dome) rebuilds the whole ring, `job.ring_geometry` records the shank step as n/a
+    (`escalate.replaces_ring`); if the region then rebuilds nothing, it re-runs from a fitted band. N4 gate run
+    676.0 → 463.6 s (−31 %); fivestone and pavedome output identical. Channel bands keep their fitted band.
   - **A flow FAIL closes no pavé back** (#330, #67, `analysis/COMPLEX_SEATS.md` §7): closing backs near hot spots
     never lowered the feeders (CB21 33 → 32, 30 → 34; CB16 40 → 41) but pushed the melee skin median out of the
     designers' 0.55–0.95 (1.72, 1.69, 1.35). The castability guard now closes backs only near located FAILs (thin
