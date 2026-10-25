@@ -1234,7 +1234,8 @@
    "component": "ornaments",
    "params": {
     "petals": 5,
-    "petal_stone": 1.2,
+    "petal_stone": 0.9,
+    "petal_line": 3,
     "centre": [
      -7.413,
      -8.4,
@@ -1265,7 +1266,8 @@
    "component": "ornaments",
    "params": {
     "petals": 5,
-    "petal_stone": 1.2,
+    "petal_stone": 0.9,
+    "petal_line": 3,
     "centre": [
      -4.194,
      -2.8,
@@ -1296,7 +1298,8 @@
    "component": "ornaments",
    "params": {
     "petals": 5,
-    "petal_stone": 1.2,
+    "petal_stone": 0.9,
+    "petal_line": 3,
     "centre": [
      0.0,
      2.8,
@@ -1327,7 +1330,8 @@
    "component": "ornaments",
    "params": {
     "petals": 5,
-    "petal_stone": 1.2,
+    "petal_stone": 0.9,
+    "petal_line": 3,
     "centre": [
      4.194,
      8.4,
@@ -1358,7 +1362,8 @@
    "component": "ornaments",
    "params": {
     "petals": 5,
-    "petal_stone": 1.2,
+    "petal_stone": 0.9,
+    "petal_line": 3,
     "centre": [
      7.413,
      -8.4,
@@ -3286,7 +3291,7 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
     -7.4133,
@@ -3307,11 +3312,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
     -7.4133,
-    -7.12,
+    -7.42,
     6.675
    ],
    "direction": [
@@ -3328,12 +3333,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -8.2279,
-    -8.0045,
-    5.7703
+    -7.4133,
+    -6.47,
+    6.675
    ],
    "direction": [
     -0.7431,
@@ -3349,12 +3354,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -7.9167,
-    -9.4355,
-    6.1159
+    -7.4133,
+    -5.52,
+    6.675
    ],
    "direction": [
     -0.7431,
@@ -3370,12 +3375,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -6.9099,
-    -9.4355,
-    7.2341
+    -8.037,
+    -8.0972,
+    5.9823
    ],
    "direction": [
     -0.7431,
@@ -3391,12 +3396,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -6.5987,
-    -8.0045,
-    7.5796
+    -8.6415,
+    -7.8036,
+    5.3109
    ],
    "direction": [
     -0.7431,
@@ -3412,7 +3417,217 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
+   ],
+   "position": [
+    -9.2461,
+    -7.51,
+    4.6395
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -7.7988,
+    -9.1928,
+    6.2469
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -8.1724,
+    -9.9614,
+    5.8319
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -8.546,
+    -10.73,
+    5.417
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -7.0279,
+    -9.1928,
+    7.1031
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -6.6542,
+    -9.9614,
+    7.518
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -6.2806,
+    -10.73,
+    7.933
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -6.7897,
+    -8.0972,
+    7.3676
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -6.1851,
+    -7.8036,
+    8.0391
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -5.5805,
+    -7.51,
+    8.7105
+   ],
+   "direction": [
+    -0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_1",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
    ],
    "position": [
     -4.1939,
@@ -3433,11 +3648,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
     -4.1939,
-    -1.52,
+    -1.82,
     9.4197
    ],
    "direction": [
@@ -3454,12 +3669,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -5.306,
-    -2.4045,
-    8.9246
+    -4.1939,
+    -0.87,
+    9.4197
    ],
    "direction": [
     -0.4067,
@@ -3475,12 +3690,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -4.8813,
-    -3.8355,
-    9.1137
+    -4.1939,
+    0.08,
+    9.4197
    ],
    "direction": [
     -0.4067,
@@ -3496,12 +3711,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -3.5066,
-    -3.8355,
-    9.7258
+    -5.0454,
+    -2.4972,
+    9.0407
    ],
    "direction": [
     -0.4067,
@@ -3517,12 +3732,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -3.0818,
-    -2.4045,
-    9.9149
+    -5.8708,
+    -2.2036,
+    8.6732
    ],
    "direction": [
     -0.4067,
@@ -3538,7 +3753,217 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
+   ],
+   "position": [
+    -6.6962,
+    -1.91,
+    8.3057
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -4.7202,
+    -3.5928,
+    9.1855
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -5.2303,
+    -4.3614,
+    8.9583
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -5.7404,
+    -5.13,
+    8.7312
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -3.6677,
+    -3.5928,
+    9.654
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -3.1576,
+    -4.3614,
+    9.8812
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -2.6475,
+    -5.13,
+    10.1083
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -3.3425,
+    -2.4972,
+    9.7988
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -2.5171,
+    -2.2036,
+    10.1663
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -1.6917,
+    -1.91,
+    10.5338
+   ],
+   "direction": [
+    -0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_2",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
    ],
    "position": [
     0.0,
@@ -3559,11 +3984,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
     0.0,
-    4.08,
+    3.78,
     9.96
    ],
    "direction": [
@@ -3580,11 +4005,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -1.2174,
-    3.1955,
+    0.0,
+    4.73,
     9.96
    ],
    "direction": [
@@ -3601,11 +4026,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    -0.7524,
-    1.7645,
+    0.0,
+    5.68,
     9.96
    ],
    "direction": [
@@ -3622,11 +4047,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    0.7524,
-    1.7645,
+    -0.932,
+    3.1028,
     9.96
    ],
    "direction": [
@@ -3643,11 +4068,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    1.2174,
-    3.1955,
+    -1.8355,
+    3.3964,
     9.96
    ],
    "direction": [
@@ -3664,7 +4089,217 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
+   ],
+   "position": [
+    -2.739,
+    3.69,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -0.576,
+    2.0072,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -1.1344,
+    1.2386,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    -1.6928,
+    0.47,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    0.576,
+    2.0072,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    1.1344,
+    1.2386,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    1.6928,
+    0.47,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    0.932,
+    3.1028,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    1.8355,
+    3.3964,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    2.739,
+    3.69,
+    9.96
+   ],
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "setting": "pave",
+   "part": "flower_3",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
    ],
    "position": [
     4.1939,
@@ -3685,11 +4320,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
     4.1939,
-    9.68,
+    9.38,
     9.4197
    ],
    "direction": [
@@ -3706,12 +4341,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    3.0818,
-    8.7955,
-    9.9149
+    4.1939,
+    10.33,
+    9.4197
    ],
    "direction": [
     0.4067,
@@ -3727,12 +4362,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    3.5066,
-    7.3645,
-    9.7258
+    4.1939,
+    11.28,
+    9.4197
    ],
    "direction": [
     0.4067,
@@ -3748,12 +4383,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    4.8813,
-    7.3645,
-    9.1137
+    3.3425,
+    8.7028,
+    9.7988
    ],
    "direction": [
     0.4067,
@@ -3769,12 +4404,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    5.306,
-    8.7955,
-    8.9246
+    2.5171,
+    8.9964,
+    10.1663
    ],
    "direction": [
     0.4067,
@@ -3790,7 +4425,217 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
+   ],
+   "position": [
+    1.6917,
+    9.29,
+    10.5338
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    3.6677,
+    7.6072,
+    9.654
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    3.1576,
+    6.8386,
+    9.8812
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    2.6475,
+    6.07,
+    10.1083
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    4.7202,
+    7.6072,
+    9.1855
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    5.2303,
+    6.8386,
+    8.9583
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    5.7404,
+    6.07,
+    8.7312
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    5.0454,
+    8.7028,
+    9.0407
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    5.8708,
+    8.9964,
+    8.6732
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    6.6962,
+    9.29,
+    8.3057
+   ],
+   "direction": [
+    0.4067,
+    0.0,
+    0.9135
+   ],
+   "setting": "pave",
+   "part": "flower_4",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
    ],
    "position": [
     7.4133,
@@ -3811,11 +4656,11 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
     7.4133,
-    -7.12,
+    -7.42,
     6.675
    ],
    "direction": [
@@ -3832,12 +4677,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    6.5987,
-    -8.0045,
-    7.5796
+    7.4133,
+    -6.47,
+    6.675
    ],
    "direction": [
     0.7431,
@@ -3853,12 +4698,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    6.9099,
-    -9.4355,
-    7.2341
+    7.4133,
+    -5.52,
+    6.675
    ],
    "direction": [
     0.7431,
@@ -3874,12 +4719,12 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    7.9167,
-    -9.4355,
-    6.1159
+    6.7897,
+    -8.0972,
+    7.3676
    ],
    "direction": [
     0.7431,
@@ -3895,12 +4740,222 @@
   {
    "shape": "round",
    "size_mm": [
-    1.2
+    0.9
    ],
    "position": [
-    8.2279,
-    -8.0045,
-    5.7703
+    6.1851,
+    -7.8036,
+    8.0391
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    5.5805,
+    -7.51,
+    8.7105
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    7.0279,
+    -9.1928,
+    7.1031
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    6.6542,
+    -9.9614,
+    7.518
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    6.2806,
+    -10.73,
+    7.933
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    7.7988,
+    -9.1928,
+    6.2469
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    8.1724,
+    -9.9614,
+    5.8319
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    8.546,
+    -10.73,
+    5.417
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    8.037,
+    -8.0972,
+    5.9823
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    8.6415,
+    -7.8036,
+    5.3109
+   ],
+   "direction": [
+    0.7431,
+    0.0,
+    0.6691
+   ],
+   "setting": "pave",
+   "part": "flower_5",
+   "group": 1,
+   "x_axis": null,
+   "source": "designer"
+  },
+  {
+   "shape": "round",
+   "size_mm": [
+    0.9
+   ],
+   "position": [
+    9.2461,
+    -7.51,
+    4.6395
    ],
    "direction": [
     0.7431,
@@ -3922,7 +4977,7 @@
   "head_x": 8.402,
   "head_y": 7.422,
   "arms": 4,
-  "stones": 118,
+  "stones": 168,
   "main_stone_mm": 1.2
  },
  "report": [
@@ -3951,8 +5006,8 @@
    "element": "flowers",
    "photo": "30 stones as 5 flowers (five flowers, each 5 petals of 1 stone + 1 centre stone, shared beads)",
    "sketch": "flower positions not resolved by the sketch",
-   "intent": "5 flowers of 5 petals + 1 centre, 1.20 stones, staggered over the front -60..60 deg on alternating wires",
-   "why": "the reading's motif; CONV §3 pitch"
+   "intent": "5 flowers of 5 petals, each a line of 3 0.90 stones, + 1 centre, staggered over the front -60..60 deg on alternating wires",
+   "why": "the reading's motif; a petal is a line of stones (founder's review of W1: the reading's '1 stone per petal' is each line); CONV §3 pitch"
   }
  ],
  "notes": [],

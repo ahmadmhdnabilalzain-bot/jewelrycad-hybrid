@@ -356,6 +356,8 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
     return max(vals) if vals else None
 
 
+PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
+PETAL_STONE_OVER_ROW = 0.75  # its stones smaller than the rows' (the photo's 2-3 per petal, the flower ~6.5 mm)
 ROW_WORDS = ("wrap", "spiral", "stacked", "parallel", "rows", "tiers", "layered")
 ROW_GAP_OVER_W = 2.5  # open space between a wrap ring's rows over the row width: the W1 photo's four 1.4-1.6 mm
 #                       pave rows stand ~4 mm apart (the stack as tall as the ring is wide, ~18 mm), the open
@@ -894,22 +896,29 @@ def motif_stones(spec, rec, bandinfo, elements, report, used, fit=None) -> tuple
                 e1 = np.array([math.cos(math.radians(a)), 0, -math.sin(math.radians(a))])
                 e2 = np.array([0.0, 1.0, 0.0])
                 nrm = _radial(a)
-                out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(ctr, 4)), tuple(np.round(nrm, 4)), "pave",
+                dp = round(PETAL_STONE_OVER_ROW * d, 3)
+                out.append(StoneIntent(g.shape, (dp,), tuple(np.round(ctr, 4)), tuple(np.round(nrm, 4)), "pave",
                                        f"flower_{f + 1}", i))
                 for k in range(per - 1):
                     ang = 2 * math.pi * k / (per - 1) + math.pi / 2
-                    p = ctr + (d + 0.08) * (math.cos(ang) * e1 + math.sin(ang) * e2)
-                    out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(nrm, 4)),
-                                           "pave", f"flower_{f + 1}", i))
+                    for j in range(PETAL_LINE_STONES):  # a petal is a line of stones out from the centre
+                        rad = (dp + 0.08) + j * (dp + 0.05)
+                        p = ctr + rad * (math.cos(ang) * e1 + math.sin(ang) * e2)
+                        out.append(StoneIntent(g.shape, (dp,), tuple(np.round(p, 4)), tuple(np.round(nrm, 4)),
+                                               "pave", f"flower_{f + 1}", i))
                 extra.append(Element(f"flower_{f + 1}", "ornament", "ornament.flower", "ornaments",
-                                     {"petals": per - 1, "petal_stone": d, "centre": tuple(np.round(ctr, 3)),
+                                     {"petals": per - 1, "petal_stone": dp, "petal_line": PETAL_LINE_STONES,
+                                      "centre": tuple(np.round(ctr, 3)),
                                       "carrier": c.name, "theta_deg": round(a, 1), "beads": "shared, 1 per petal gap"},
                                      None, _surface("motif"), ["a through-hole under every petal stone (CONV §3)"]))
             used.add(i)
             report.append({"element": "flowers", "photo": f"{g.count} stones as {n_fl} flowers ({g.setting_detail})",
                            "sketch": "flower positions not resolved by the sketch",
-                           "intent": f"{n_fl} flowers of {per - 1} petals + 1 centre, {d:.2f} stones, staggered over "
-                                     "the front -60..60 deg on alternating wires", "why": "the reading's motif; CONV §3 pitch"})
+                           "intent": f"{n_fl} flowers of {per - 1} petals, each a line of {PETAL_LINE_STONES} "
+                                     f"{PETAL_STONE_OVER_ROW * d:.2f} stones, + 1 centre, staggered over the front -60..60 "
+                                     "deg on alternating wires",
+                           "why": "the reading's motif; a petal is a line of stones (founder's review of W1: the "
+                                  "reading's '1 stone per petal' is each line); CONV §3 pitch"})
         elif g.arrangement == "outline":
             motif = next((e for e in elements if e.name == "motif"), None)
             o = np.asarray(motif.params["outline_top"], float) if motif and motif.params.get("outline_top") else None

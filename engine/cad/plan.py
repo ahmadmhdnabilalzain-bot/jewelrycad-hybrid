@@ -494,6 +494,7 @@ def build_flower(d: dict, e: dict) -> Part:
     if not st:
         raise PlanGap(f"{e['name']}: a flower without its stones")
     c = np.asarray(e["params"]["centre"], float)
+    far = max(float(np.linalg.norm(np.asarray(s_["position"], float) - c)) for s_ in st)
     shapes = []
     for s_ in st:
         q = np.asarray(s_["position"], float)
@@ -508,7 +509,7 @@ def build_flower(d: dict, e: dict) -> Part:
         shapes.append(_moved(cup, M))
         v = q - c
         v -= n * float(v @ n)
-        if np.linalg.norm(v) > 1e-6:  # a petal: its cup drawn out to a point away from the centre (the photo's star)
+        if np.linalg.norm(v) > far - 0.1:  # a petal's last stone: its cup drawn out to a point (the photo's star)
             v /= np.linalg.norm(v)
             base = q - n * (h * 0.5 - (z_top - zl))
             reach = dd / 2 + FLOWER_TIP_MM
@@ -520,7 +521,7 @@ def build_flower(d: dict, e: dict) -> Part:
 
 
 FLOWER_CUP_WALL = 0.3   # a flower stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
-FLOWER_TIP_MM = 1.0     # a petal's point beyond its cup: W1's star flowers, ~5 mm across with 1.2 mm stones
+FLOWER_TIP_MM = 0.8     # a petal's point beyond its last cup: W1's star flowers, ~6.5 mm across
 PETAL_TIP_R = 0.12      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
 FLOWER_CUP_DEPTH = 1.2  # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
 MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)
