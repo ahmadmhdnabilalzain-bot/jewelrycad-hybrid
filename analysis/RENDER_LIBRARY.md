@@ -107,25 +107,83 @@ artifact that expires. Reference images are never committed, published or reused
 
 ## 4. Proof: the designer files, before and after
 
-### Local proofs (2000 px, `final` sampling, the hero view in both options)
-The Namespace queue was saturated for hours: about 30 runs from other branches were ahead of this one. So the first
-proofs were rendered in the cloud session itself, at no Namespace cost:
-- 2000 px instead of 4000 px; the samples, adaptive threshold, denoiser and studio are those of `final`;
-- the hero view, in both options from the same camera;
-- before = the same view on release `rebuild-194` (the #194 catalogue studio).
+### Runner proof: 4000 px, `final`, both options (render.yml run 39710889488, RUN rev 5, release `renders-library-claude-render-296`)
+Each design ran on its own `namespace-profile-jc-8` (8 vCPU, CPU only). The view set was the six of
+`analysis/render/RUN`. A design whose gate needed more angles re-shot the alternates, so H1 and the dragon have
+8–10 views.
 
-The mermaid is rendered only on the runner: its source is a RAR the session cannot unpack.
-
-These sheets are tuning rev 3; rev 5 is what the runner renders: a crisper polish (roughness 0.045 → 0.025, harder softbox
-edges) and a richer rose (chroma 1.9 → 2.3). Each sheet ends with a 100 % detail crop.
+Each sheet shows:
+- before = the same hero on release `rebuild-194` (#194 catalogue studio);
+- the render library's two options, from the same camera;
+- a 100 % crop of the 4000 px with-stones hero.
 
 ![H1](render_library/img/H1_sheet.jpg)
+![mermaid](render_library/img/mermaid_sheet.jpg)
 ![dragon](render_library/img/dragon_sheet.jpg)
 ![panther ring](render_library/img/panther_ring_sheet.jpg)
 ![rg188](render_library/img/rg188_sheet.jpg)
 ![rg154](render_library/img/rg154_sheet.jpg)
 
-**Measured on the with-stones hero** (`render_judge.look_metrics`, piece mask from the posed meshes):
+| Design | Gold | Stones in seats | Gate, with stones | Gate, metal only | Render s (all views, 8 vCPU) | Look metrics outside the provisional bar |
+|---|---|---|---|---|---|---|
+| H1 | 18k yellow | 33/33 | ✅ 8/10 views | ✅ 7/10 | 5910 / 4767 | white bands 0.41–0.47 (> 0.40) on 2–3 views |
+| mermaid | 18k yellow | 101/101 | ✅ 6/6 | ✅ 6/6 | 3339 / 3372 | none |
+| dragon | 21k yellow | 5/5 | ✅ 9/10 | ✅ 9/10 | 4767 / 5399 | one top view: white bands 0.63, dark bands 0.04 |
+| panther ring | 22k yellow | 12/12 | ✅ 6/6 | ✅ 6/6 | 3310 / 3987 | none |
+| rg188 | 18k rose | 8/8 | ❌ 4/6 | ❌ 3/6 | 3572 / 3311 | white bands 0.40–0.56 on 2–3 views |
+| rg154 | 18k white | 10/10 | ✅ 6/6 | ✅ 6/6 | 3620 / 3206 | none |
+
+**Gates:** 5 of 6 designs pass in both options; rg188 fails.
+
+**What the white-band ceiling of 0.40 means:** it is provisional (section 3), not calibrated. On rg188 the failing
+views are a thin, wide-open band seen side-on, where most of the metal mirrors a softbox. I looked at them: they read
+bright but not blown out. Until a calibration sets the bound, I count them as failures, not as passes.
+
+### Reference calibration: NOT achieved (honest)
+`calibrate_refs.py` ran on the runner, but **0 of the 9 reference pages gave a usable render**:
+- the 5 CGTrader pages expose no `og:image` to a script;
+- the Rhino comparison page is a 404;
+- the KeyShot and Novedge pages give a banner or an icon.
+
+So **no ranges were recorded**, `MATRIX_RANGES` remain the provisional bounds, and the side-by-side reference sheets
+were empty. **The claim "indistinguishable from Matrix Gold / V-Ray" is therefore NOT proven by numbers.** What
+exists is my own side-by-side judgement against the old renders, plus the trade's catalogue look as I know it.
+
+The fix needs a reference set the runner can actually fetch: direct image URLs from pages that state the renderer
+(e.g. KeyShot / Chaos gallery image files), chosen by someone who can browse. This session's network policy blocks
+those sites, and a web-search agent could not open them either. Follow-up: #296 stays open for it.
+
+### Honest notes on the 4000 px renders (I looked at all 12 heroes and two 100 % crops)
+- **H1: clearly better than before.**
+  - 18k yellow instead of khaki; white stones with black/white facets and fire instead of champagne-brown.
+  - A contact shadow; clean empty seats in the metal-only option.
+- **Mermaid: better gold, crisper scales.** Two problems:
+  - At sheet scale its melee read **greyer than the old render's**.
+  - At 100 % the melee and the seat crevices show **coloured speckle**: fireflies from the dispersion lobes of
+    small stones, which OIDN does not remove. That fails the "zero grain" bar on stones.
+  - Fixed in rev 6, below.
+- **Dragon (21k): better.** Its deepest cavities still carry a faint peach/pink from gold mirrored in gold.
+- **Panther ring (22k): the rev 4 polish holds.** It reads mirror-polished at 4000 px, in the right colour; the
+  metal is grain-free at 100 %.
+- **rg188 (18k rose): the rev 5 rose has punch now.** It fails the provisional white-band bar on side-on views (above).
+- **rg154 (white): clean, neutral, at least as good.**
+
+### Rev 6 (after the runner proof): stones without speckle
+- **Firefly clamp:** indirect light clamped at 8, as V-Ray and KeyShot do for jewellery.
+- **Clear melee:** stones under 2.5 mm render as clear stones without the per-channel dispersion lobes. Catalogue
+  melee read as white sparkle; the fire stays on the larger stones.
+- **Brighter dark sectors:** the dark sectors of the stones' tent go 0.01 → 0.08, so small stones no longer average
+  to grey.
+
+**Rev 6 test** (H1 halo at 2000 px, magnified 2×): left is rev 5 with the clamp only, right is rev 6. The
+coloured speckle in the seats is gone, and the melee are white and crisp. Mermaid and H1 are re-rendered at 4000 px with
+rev 6 (RUN rev 6, both options; a subset, as the cost guard asks).
+
+![rev 6 melee](render_library/img/rev6_melee.png)
+
+### Earlier: local proofs (2000 px, rev 3)
+The local proofs were rendered while the runner queue was saturated, at no Namespace cost. The table below measures
+the with-stones hero with `render_judge.look_metrics`, using the piece mask from the posed meshes.
 
 | Design | Gold | Stones in seats | Gold mid-tone hue / sat | Contrast | Dark / white bands | Contact shadow | s / view (4 vCPU, 2000 px) |
 |---|---|---|---|---|---|---|---|
@@ -135,27 +193,4 @@ edges) and a richer rose (chroma 1.9 → 2.3). Each sheet ends with a 100 % deta
 | rg188 | 18k rose | 8/8 | 24.8° / 0.38 | 0.67 | 0.09 / 0.40 | 0.10 | 412 |
 | rg154 | 18k white (rhodium) | 10/10 | neutral (sat 0.02) | 0.67 | 0.16 / 0.28 | 0.06 | 390 |
 
-For comparison, the old H1 render measured gold mid-tone saturation 0.25 (khaki), and the old mermaid 0.42.
-
-### Honest notes (I looked at every image)
-- **H1: clearly better.**
-  - The gold reads as 18k yellow, not khaki.
-  - The centre stone and halo are white with black/white facets and fire; before they were champagne-brown.
-  - Real contact shadow; no grain at 100 %; metal-only seats are clean and empty.
-- **rg154 (white gold): at least as good.** Clean, neutral rhodium white.
-  - Two flat facets of the bow still mirror a dark band, as polished white metal does.
-- **Dragon (21k): better.**
-  - The scales are crisper and the gold richer than the old pale brass.
-  - Its deep cavities (the emblem, inside the shank) still take a peach/pink tint from gold mirrored in gold. Less
-    than in rev 1–2, but visible.
-- **Panther ring (22k): the colour is right; the polish was not.** In rev 3 the smooth flank read satin next to the
-  old render's crisp highlights. Rev 4 fixes it in a preview test, with roughness 0.025 and harder softbox edges.
-  The runner proof will show whether it holds at 4000 px.
-- **rg188 (18k rose): truer rose, but softer.** It is truer rose gold than the old one and has a real shadow, but it
-  is softer and lower in punch than the old render: pastel where the old one had richer darks. That was rev 3. In
-  rev 5 (the rev 4 polish plus rose chroma 1.9 → 2.3), a preview test matches the old render's depth in a truer rose;
-  the runner proof will confirm it.
-- **Not proven yet:** "indistinguishable from Matrix Gold / V-Ray". That needs the reference calibration (section 3),
-  which runs on the runner after the renders. Until it does, `MATRIX_RANGES` are provisional.
-
-RESULTS_PLACEHOLDER
+For comparison, the old H1 render measured gold mid-tone saturation 0.25 (khaki).

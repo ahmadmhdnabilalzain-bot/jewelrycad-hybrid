@@ -249,7 +249,7 @@ PRESETS = {
                 "transmission": 8, "denoise": True},
     # catalogue deliverables (#194: 3000 px or more, the piece ~3300 px across): 4000 px on the long side, adaptive
     # sampling to a 0.01 noise floor and OpenImageDenoise with albedo and normal passes (no grain at 100 %)
-    "final": {"size": 4000, "samples": 96, "adaptive_threshold": 0.01, "max_bounces": 16, "glossy": 8,
+    "final": {"size": 4000, "samples": 96, "adaptive_threshold": 0.01, "clamp_indirect": 8.0, "max_bounces": 16, "glossy": 8,
               "transmission": 16, "denoise": True},
     # the gold-v1 deliverable (#162): 2048 px
     "final_2k": {"size": 2048, "samples": 128, "adaptive_threshold": 0.015, "max_bounces": 16, "glossy": 8,
@@ -871,6 +871,7 @@ def studio_hdri() -> str | None:
     return None
 
 
+MELEE_MM = 2.5  # stones under this size render as clear stones without dispersion lobes (matrix studio)
 MATRIX_FILL = 0.76  # the piece's projected box spans 76 % of the square frame (#296: the piece fills 70-80 %)
 
 
@@ -917,7 +918,11 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
     objects = [{"name": "metal", "mesh": str(work / "metal.npz"), "smooth_angle": 32.0, "material": mat}]
     by_gem: dict[str, list] = {}
     for s in job.stones:
-        by_gem.setdefault(gem_key(s.material), []).append(stone_render_mesh(s).apply_transform(M))
+        # melee (small stones) render without the dispersion lobes when the studio is matrix: at their size the fire
+        # is sampling noise that OIDN leaves as coloured speckle in the seats (#296, mermaid at 100 %); catalogue
+        # melee read as white sparkle, the fire stays on the larger stones
+        k = gem_key(s.material) + ("__melee" if mx and max(s.dims) < MELEE_MM else "")
+        by_gem.setdefault(k, []).append(stone_render_mesh(s).apply_transform(M))
     allpts = [metal.vertices]
     for g, ms in sorted(by_gem.items()):
         gm = trimesh.util.concatenate(ms)
@@ -926,7 +931,8 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             continue
         np.savez(work / f"gem_{g}.npz", V=gm.vertices.astype(np.float32), F=gm.faces.astype(np.int32))
         objects.append({"name": f"gem_{g}", "mesh": str(work / f"gem_{g}.npz"), "smooth_angle": 0.0,
-                        "material": {"type": "gem", **LIB.gem(g)}})
+                        "material": {"type": "gem", **LIB.gem(g.split("__")[0]),
+                                     **({"fire": 0.0} if g.endswith("__melee") else {})}})
     pts = np.vstack(allpts)
     hull = trimesh.convex.convex_hull(pts[:: max(1, len(pts) // 200000)]).vertices  # framing uses the hull
     views = {**VIEWS[kind], **ALT_VIEWS.get(kind, {})}

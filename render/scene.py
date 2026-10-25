@@ -372,6 +372,10 @@ def setup_render(r: dict):
     c.diffuse_bounces = 2
     c.caustics_reflective = True
     c.caustics_refractive = True
+    if r.get("clamp_indirect"):
+        # firefly clamp (as V-Ray / KeyShot do for jewellery): the dispersion lobes of small stones and gold mirrored
+        # in gold in deep crevices threw rare very bright samples that OIDN left as coloured speckle (#296, mermaid)
+        c.sample_clamp_indirect = r["clamp_indirect"]
     c.seed = r["seed"]
     c.film_exposure = 1.0
     sc.render.film_transparent = True

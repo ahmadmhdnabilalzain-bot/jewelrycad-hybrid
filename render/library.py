@@ -214,7 +214,7 @@ STUDIOS = {
         ],
         # what rays leaving a stone see: the same tent, its panels brighter (the photographer's white cards
         # around a diamond); dark sectors kept, so facets alternate white and black
-        "gem_gain": 2.6, "gem_sectors": 12, "gem_dark": 0.01,
+        "gem_gain": 2.6, "gem_sectors": 12, "gem_dark": 0.08,
         "diffuse_strength": 0.25,  # how much of the tent lights the sweep (the rest: the lamps, for the shadow)
     },
 }
