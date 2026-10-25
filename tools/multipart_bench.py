@@ -270,11 +270,12 @@ def sculpted_part(cid, work, pr, log):
 
 
 def sculpt_detail(paved, sculpt) -> dict:
-    """detail_metrics on the paved head, with the Tripo-kept sculpt and the CAD (seats, beads, face features) graded
-    apart, so the beads' dense facets can't outvote a coarse sculpt in the whole-head p95 (#280)."""
+    """detail_metrics on the paved head, with the Tripo-kept sculpt and what the CAD changed (seats, beads, face
+    features, the sculpt the cuts re-triangulated) graded apart, so the beads' dense facets can't outvote a coarse
+    sculpt in the whole-head p95 (#280)."""
     import detail_metrics as DM
     kept = DM.kept_mask(paved, sculpt)
-    m = DM.measure(paved, regions={'sculpt': kept, 'cad': ~kept})
+    m = DM.measure(paved, regions={'sculpt': kept, 'changed': ~kept})
     return m | {'printer_ready': DM.printer_ready(m), 'floor_sculpt': DM.floor_check(m['regions']['sculpt'])}
 
 
