@@ -74,8 +74,10 @@ ball = m3d.Manifold.sphere(0.2)                                  # an implicit s
 mb = D.measure(trimesh.Trimesh(np.asarray(ball.to_mesh().vert_properties)[:, :3], np.asarray(ball.to_mesh().tri_verts)))
 assert D.printer_ready(mb)['pass'], mb   # facets narrower than the printer resolves: the bar reads turn_wide_deg
 assert mb['turn_deg'] > D.CAD_ANG_DEG >= mb['turn_wide_deg'], mb
-assert not D.printer_ready(mb | {'turn_wide_deg': 9.0})['pass']        # wide facets turning 9 deg fail the bar
-assert not D.printer_ready({k: v for k, v in mb.items() if k != 'turn_wide_deg'})['pass']  # stored before: stricter
+assert not D.printer_ready(mb | {'turn_surface_deg': 9.0})['pass']     # wide facets turning 9 deg fail the bar
+old = {k: v for k, v in mb.items() if k != 'turn_surface_deg'}           # stored before turn_surface_deg ...
+assert not D.printer_ready(old | {'turn_wide_deg': 9.0})['pass']
+assert not D.printer_ready({k: v for k, v in old.items() if k != 'turn_wide_deg'})['pass']  # ... the stricter number
 
 # 8. a bead pin at cad_tess (the small-radius relaxation, #280): 7x lighter than at 5 deg, still under the printer bar
 import seats as S
@@ -134,5 +136,43 @@ plain = trimesh.util.concatenate([sculpt, trimesh.creation.icosphere(radius=0.2)
 assert D.kept_mask(plain, sculpt).sum() == len(sculpt.faces)                # unchanged faces only, every one of them
 eb = D.measure(trimesh.creation.box((2, 3, 4)), regions={'none': np.zeros(12, bool)})['regions']['none']
 assert eb['faces'] == 0 and eb['chord_um']['p95'] == 0 and D.printer_ready(eb)['pass']
+
+# 11. turn_surface_deg leaves out designed edges and boolean seams, never a skin's noise (#312, DETAIL_RESULTS §9)
+# (a) the seam of two unioned Ø10 spheres is one feature line, as long as the true intersection circle
+R = 5.0
+ball = m3d.Manifold.sphere(R, D.segments(R))
+two = D.measure(S.manifold_to_trimesh(ball + ball.translate((2.0, 0, 0))))
+assert two['features']['lines'] == 1, two['features']
+assert abs(two['features']['length_mm'] - 2 * np.pi * np.sqrt(R * R - 1.0)) < 0.01 * 2 * np.pi * R, two['features']
+assert two['turn_surface_deg'] <= D.CAD_ANG_DEG, two
+# (b) noise keeps its turn: a jittered sphere and a marching-cubes skin (a Tripo skin's terracing) lose at most 0.5 deg
+sp = S.manifold_to_trimesh(ball)
+for amp in (0.01, 0.02, 0.04):
+    j = sp.copy()
+    j.vertices = j.vertices + np.random.default_rng(0).normal(scale=amp, size=j.vertices.shape)
+    mj = D.measure(j)
+    assert mj['turn_wide_deg'] - mj['turn_surface_deg'] <= 0.5 and mj['features']['share'] < 0.1, (amp, mj)
+from skimage.measure import marching_cubes
+
+g = np.arange(-6, 6.1, 0.1)
+X, Y, Z = np.meshgrid(g, g, g, indexing='ij')
+v, f, _, _ = marching_cubes(np.sqrt(X**2 + Y**2 + Z**2) - R - 0.3 * np.sin(3 * X) * np.sin(3 * Y), 0, spacing=(0.1,) * 3)
+mc = D.measure(trimesh.Trimesh(v, f))
+assert mc['turn_wide_deg'] > 10 and mc['turn_wide_deg'] - mc['turn_surface_deg'] <= 0.5, mc
+# (c) the designer pave dome at the CAD standard: its seat rims (~40 deg, the pavilion angle, under wide dome facets)
+# read a wide turn of ~40 deg; off the feature lines the surface is at the CAD standard
+import pave_dome as P
+
+pp = P.params_for(16.56)
+dome, drep = P.build(pp, "18k")
+dome = S.manifold_to_trimesh(P.pave(dome, pp, drep)[0])
+md = D.measure(dome)
+assert md['turn_wide_deg'] > 30 and md['turn_surface_deg'] <= 1.1 * D.CAD_ANG_DEG, md
+assert md['features']['used'] and md['features']['share'] < D.SEAM_MAX_SHARE, md['features']
+# (d) lines over most of the surface are a tessellation's rows, not features: the bar falls back to turn_wide_deg
+cap, D.SEAM_MAX_SHARE = D.SEAM_MAX_SHARE, 0.01
+mf = D.measure(dome)
+D.SEAM_MAX_SHARE = cap
+assert not mf['features']['used'] and mf['turn_surface_deg'] == mf['turn_wide_deg'], mf['features']
 
 print('detail_metrics ok')
