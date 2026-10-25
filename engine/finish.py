@@ -77,12 +77,15 @@ def is_ring(spec) -> bool:
 
 # --- mesh helpers -------------------------------------------------------------------------------------------------
 
-def _face_adjacency_vertex(F: np.ndarray, n_v: int) -> tuple[np.ndarray, np.ndarray]:
-    """Pairs (i, j) of faces sharing at least one vertex (both directions, self included)."""
+def _face_adjacency_vertex(F: np.ndarray, n_v: int) -> csr_matrix:
+    """Faces sharing at least one vertex (both directions, self included), as the sorted CSR structure of a
+    float32 matrix; the row of entry e is np.repeat(arange, diff(indptr))."""
     m = len(F)
-    inc = csr_matrix((np.ones(3 * m, np.float32), (np.repeat(np.arange(m), 3), F.ravel())), shape=(m, n_v))
-    ff = (inc @ inc.T).tocoo()
-    return ff.row.astype(np.int64), ff.col.astype(np.int64)
+    inc = csr_matrix((np.ones(3 * m, np.float32), (np.repeat(np.arange(m, dtype=np.int32), 3), F.ravel())),
+                     shape=(m, n_v))
+    W = (inc @ inc.T).tocsr()
+    W.sort_indices()
+    return W
 
 
 def _normals(V, F):
@@ -342,21 +345,30 @@ def guidance_normals(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, sigma_r: fl
     return _unit(T), {"scale_mm": scale, "sigma_r": sigma_r, "rolls": rolls, "samples": len(P)}
 
 
+PAIR_CHUNK = 4_000_000   # face pairs per block in bilateral: the (pairs, 3) temporaries stay ~100 MB each
+
+
 def bilateral(mesh: trimesh.Trimesh, Nf0, iters: int, sigma_r: float):
-    """Bilateral normal filter over vertex-sharing neighbours (Zheng et al. 2011), starting from normals Nf0."""
+    """Bilateral normal filter over vertex-sharing neighbours (Zheng et al. 2011), starting from normals Nf0.
+    The pair weights are written straight into the CSR data in blocks of PAIR_CHUNK pairs, with int32 indices:
+    H1's 2.06 M finished faces have ~27 M pairs, and the int64 pair lists and whole-length temporaries made this
+    the largest allocation of the finish (#312)."""
     V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
     _, A = _normals(V0, F)
     C = V0[F].mean(1)
-    r, c = _face_adjacency_vertex(F, len(V0))
-    sigma_s = float(np.linalg.norm(C[r] - C[c], axis=1).mean()) * 1.2
-    ws = (A[c] * np.exp(-np.sum((C[r] - C[c]) ** 2, 1) / (2 * sigma_s ** 2))).astype(np.float32)
-    W = csr_matrix((ws, (r, c)), shape=(len(F), len(F)))  # fixed structure; the range weight changes the data
-    order = np.lexsort((c, r))
-    r, c, ws = r[order], c[order], ws[order]
-    W.sort_indices()
+    W = _face_adjacency_vertex(F, len(V0))
+    r = np.repeat(np.arange(len(F), dtype=np.int32), np.diff(W.indptr))
+    c = W.indices
+    blocks = [slice(i, min(i + PAIR_CHUNK, len(c))) for i in range(0, len(c), PAIR_CHUNK)]
+    sigma_s = sum(float(np.linalg.norm(C[r[b]] - C[c[b]], axis=1).sum()) for b in blocks) / max(len(c), 1) * 1.2
+    ws = np.empty(len(c), np.float32)
+    for b in blocks:
+        ws[b] = A[c[b]] * np.exp(-np.sum((C[r[b]] - C[c[b]]) ** 2, 1) / (2 * sigma_s ** 2))
+    W.data = np.empty(len(c), np.float32)
     Nf = np.asarray(Nf0, np.float32)
     for _ in range(iters):
-        W.data = ws * np.exp(-np.sum((Nf[r] - Nf[c]) ** 2, 1) / (2 * sigma_r ** 2))
+        for b in blocks:
+            W.data[b] = ws[b] * np.exp(-np.sum((Nf[r[b]] - Nf[c[b]]) ** 2, 1) / (2 * sigma_r ** 2))
         Nf = _unit(W @ Nf).astype(np.float32)
     return Nf.astype(float), sigma_s
 
@@ -680,6 +692,19 @@ def exact_mirror(mesh: trimesh.Trimesh, spec_symmetry, ring: bool = True):
 RANK = {"pass": 0, "warn": 1, "fail": 2}
 
 
+def _release():
+    """Hand freed memory back to the OS (gc + malloc_trim, as job.release_memory and complex_seats._release). Each
+    rung of the ladder (volume restore, exact mirror, castability on ~2 M faces) left ~2.5 GB of glibc arenas
+    behind, so H1's three rungs climbed from 3 to 9.75 GB inside one apply (#312)."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:  # not glibc
+        pass
+
+
 def castability(mesh, ring=True):
     import castability as C
     rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind="ring" if ring else None, scale=1.0)
@@ -783,13 +808,16 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         m = total_limit(m)
         if any(v.get("applied") for v in rep["steps"]["regularise"].values()):
             stages.append(("repeated elements", m))
+    _release()
     cb = castability(mesh, ring) if check_castability else None
     if cb is not None:
         rep["castability_input"] = _cast_summary(cb)
     tried = []
-    chosen = None
+    chosen = m = None  # the stages list holds the only reference to each stage
     for k in range(len(stages), 0, -1):
         name, cand = stages[k - 1]
+        stages[k - 1] = (name, None)  # a rung is tried once: the ladder only goes down
+        _release()
         cand, offset = restore_volume(cand, vol0, frozen, wall)
         srep = None
         if "symmetry" in steps and sym is not None:
@@ -813,6 +841,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         if not problems:
             chosen = (k, name, cand, offset, srep, dv, ca)
             break
+        cand = ca = c2 = None
     rep["ladder"] = tried
     if chosen is None:
         rep["seconds"] = round(time.time() - t0, 1)
