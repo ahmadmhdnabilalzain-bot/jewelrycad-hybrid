@@ -281,6 +281,38 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
     axis at any radius), else the pose back. Keep seat depth + skin + 0.4 under every visible face. Keep it only
     if the feeder count drops. Rails were tried and are not shipped: they cost 84 % of the open backs (a heavier,
     blind-seated field) for a piece that still fails.
+  - **Core scoop (PR #324): built, and kept by the guard, but CB21 still fails flow.**
+    - **What it does.** `complex_seats.core_scoop` cuts a local open back from the wrist within 6 mm of each hot
+      spot the seats added. `_scoop_guard` runs it last in `build`, only when the guard's last castability
+      still fails flow while the AI form passes. It keeps the scoop only if no check newly fails and the
+      feeder count drops.
+    - **Why the wrist face needed its own test.** The head's wrist face is at R 27.75–28.33, against the bore's
+      25.5. That is past lighten's 0.3 bore tolerance, so only 5 % of the head read as concealed.
+      `_wrist_faces` conceals every face that faces the axis with no metal on the segment to it.
+    - **Measured on CB21.** The seated metal is `run.py`'s build with the guard off. Cached mesh, 0 credits.
+      Wall 1.25 unless noted, and it is measured from every visible face of the seated metal, seat pits
+      included:
+
+      | variant | removed mm³ | min wall | feeders |
+      |---|---|---|---|
+      | seated, no scoop | – | – | 32 |
+      | near 4, recommended opening (1.0) | 2.5 | 1.48 | 33 (not kept) |
+      | near 4, lightest opening (0.5) | 18.6 | 1.31 | 30 |
+      | **near 6, lightest opening (shipped)** | 18.7 | 1.31 | **27** |
+      | near 6, wall 1.0 | 40.2 | 1.04 | 29 (thickness fail) |
+      | near 10, wall 1.0 | 41.9 | 1.05 | 30 |
+      | near 10, wall 0.8 | 48.5 | 0.91 | 32 (thickness fail) |
+
+    - **What the numbers say.**
+      - The head core is 4.6 mm thick between the pavé faces. That leaves a channel about 2 mm wide between
+        two 1.25 walls. The recommended version's 1.0 opening removed almost all of its 20 mm³ line of sight,
+        so the scoop uses the lightest version's 0.5.
+      - Removing more metal does not lower the count further. The count reads 27–32 across the variants, and
+        thinner walls add a thickness FAIL. So the core is only part of the problem. The rest is the
+        perforated plate itself: each ring of seats round a lobe makes a mass fed through the seats' necks.
+    - **Next.** Join the masses through the plate, not under it: feed paths of solid metal between the seat rows
+      to the AI form's own feeders. Or ask castability for the counts per field, to find which plate lobes the
+      hot spots sit on. CB21 remains not castable as seated, and the job's castability gate does not deliver it.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.
