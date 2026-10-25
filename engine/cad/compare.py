@@ -44,10 +44,12 @@ QUESTIONS = {
     "pave": (("none", "rows", "full", "halo", "motif_only"), "Where is the small-stone pave?"),
     "head_height": (("flush", "low", "medium", "high"), "How far does the head rise above the band?"),
     "head_vs_band": (("narrower", "same", "wider", "much_wider"), "How wide is the head against the band?"),
+    "head_outline": (("none", "round", "oval", "marquise", "square", "rectangle", "cross", "irregular"),
+                     "Seen from above, what outline do the head's stones make together?"),
 }
 # the answers that decide "the same ring"; motif_kind is free text, compared loosely
 STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
-              "head_height", "head_vs_band")
+              "head_height", "head_vs_band", "head_outline")
 
 
 class Pending(Exception):
@@ -181,6 +183,8 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         ov["petals"] = photo["petals"]
     if "stones_per_petal" in keys and isinstance(photo.get("stones_per_petal"), int) and photo["stones_per_petal"] > 0:
         ov["petal_line"] = photo["stones_per_petal"]
-    handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal"}
+    if "head_height" in keys and _norm(photo.get("head_height")) in ("flush", "low", "medium", "high"):
+        ov["head_height"] = _norm(photo["head_height"])  # the reading's height class, which sets the head's lift
+    handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height"}
     open_ += [m for m in found if m["key"] not in handled]
     return ov, open_

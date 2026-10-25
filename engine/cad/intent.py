@@ -1162,6 +1162,10 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     if overrides:
         report.append({"element": "compare", "photo": "the photo-vs-CAD judge", "sketch": "-",
                        "intent": f"corrections {overrides}", "why": "engine/cad/compare.py"})
+        if overrides.get("head_height") and spec.head is not None:  # the judge's height class over the reading's
+            import copy
+            spec = copy.deepcopy(spec)
+            spec.head.height_class = overrides["head_height"]
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report)
     els += hels

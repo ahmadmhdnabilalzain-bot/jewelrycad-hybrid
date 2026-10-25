@@ -50,9 +50,12 @@ def test_mismatches_and_corrections():
     ov, open_ = C.corrections(found, ANSWERS["photo"])
     assert ov == {"layout": "spiral", "turns": 4, "petal_line": 3}, ov
     assert not open_, open_
-    # a head that stands too high has no correction yet: escalated, never dropped
-    ov2, open2 = C.corrections([{"key": "head_height", "photo": "low", "cad": "high"}], ANSWERS["photo"])
-    assert not ov2 and open2 and open2[0]["key"] == "head_height"
+    # a head that stands too high takes the photo's height class
+    ov2, _ = C.corrections([{"key": "head_height", "photo": "low", "cad": "high"}], ANSWERS["photo"])
+    assert ov2 == {"head_height": "low"}, ov2
+    # a cluster outline no builder can redraw yet: escalated, never dropped
+    ov3, open3 = C.corrections([{"key": "head_outline", "photo": "marquise", "cad": "cross"}], ANSWERS["photo"])
+    assert not ov3 and open3 and open3[0]["key"] == "head_outline"
 
 
 def test_the_reading_alone_is_wrong_and_the_judge_fixes_it():
