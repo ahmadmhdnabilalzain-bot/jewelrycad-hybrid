@@ -339,6 +339,28 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
     - **Next.** Join the masses through the plate, not under it: feed paths of solid metal between the seat rows
       to the AI form's own feeders. Or ask castability for the counts per field, to find which plate lobes the
       hot spots sit on. CB21 remains not castable as seated, and the job's castability gate does not deliver it.
+  - **A flow FAIL no longer closes pavé backs (PR #330).**
+    - **Why.** #324 brought in `_fail_points`' flow branch, and with it the castability guard closed backs near
+      the hot spots the seats added. That never brought flow down: CB21 33 → 32 and 30 → 34, CB16 40 → 41. It
+      did push the melee skin median out of the designers' 0.55–0.95 range (1.72, 1.69, 1.35).
+    - **Change.** The guard now closes backs only near *located* FAILs: thin webs and walls, fusing gaps. A flow
+      FAIL alone ends the guard, and `_scoop_guard` answers it.
+    - **CB21 measured** (cached mesh, 0 credits, `run.py CB21 --no-render`):
+
+      | | first commit (flow-only rounds undone) | this rule |
+      |---|---|---|
+      | backs closed by the guard | fields 0 + 1 (round 1: thin web + flow) | field 0 only (its thin web) |
+      | field 1: open / blind seats, skin median | 26 / 26, 1.69 | 29 / 26, **1.55** |
+      | field 0: skin median | 0.83 | 0.83 |
+      | feeders before scoop → with scoop | 29 → 30 (not kept) | 33 → 37 (not kept) |
+      | run time | 68 min | 52 min |
+
+    - **What it shows.** Field 1's skin is still out of range with its back open. Its p10/p50/p90 are
+      0.78/1.55/2.18, and only 33 % of its seats are in range, so the extra skin comes from field 1's blind seats
+      on thick metal, not from the guard. Flow still fails, and the scoop no longer lowers the count on this
+      metal.
+    - **Next.** Field 1's blind seats on the arm: thin the metal under them, or drop them from the skin median as
+      a designer would bezel-set them. Then the perforated-plate masses above.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.
