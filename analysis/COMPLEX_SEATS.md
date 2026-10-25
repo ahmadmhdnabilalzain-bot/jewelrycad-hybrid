@@ -242,16 +242,35 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   channel (0 through, skin 1.15), and flow still failed. CB17 cannot be hollowed
   this way: its two earrings are fused and splayed, so no single back direction has a line of sight from either
   head (lighten finds no cavity, and the photo pose fits at IoU 0.64 only). That needs split parts (#68).
-  - **Remap regression (fixed 2026-10-25, #67).** On main `d40518c`, CB16 placed **0** melee
-    (`no field large enough`), and verify passed with the 90 read pavé stones missing.
-    - **Cause:** `_remap_fields` kept a field's faces only when a centre matched within 10 µm. The open-back
-      boolean splits 15 % of the head field's visible triangles, so the field broke into 96 fragments (23 201
-      border edges). That left no lattice point clear of the 0.925 mm border margin.
-    - **Fix:** a split face keeps its label when it lies in one of the 8 nearest old faces' planes within
-      10 µm, facing the same way and within one edge of it. The field comes back at 662.2 of 663.2 mm² (3
-      fragments, 4 832 border edges), and the pack goes 0 → 182.
-    - **Full run** (pre-#324 tree): 156 + 4 seats; field 0 has 50 open and 70 blind, skin p50 1.01. Flow FAILs at
-      40 feeders, which is the core problem the scoop addresses, now visible instead of a silent pass.
+  - **CB16 lost its whole pavé after the pre-hollow (found 2026-10-25, PR #326).** On the engine of #324 it
+    placed **0 melee**: the row read "no field large enough", and castability read WARN only because nothing was
+    cut.
+    - **Cause:** `open_back`'s boolean re-triangulates the visible surface (500 k → 678 k faces).
+      `_remap_fields` carried a field label over only where a new face centre coincided with an old one. The
+      mask came back speckled with holes: 29 seed candidates instead of 400, so `surface_pave` had no
+      admissible seed.
+    - **Fix:** a new face takes the label of the old triangle it lies on (`_faces_on`). The field is back to
+      661 of 663 mm², and field 0 packs 174 stones before the guards.
+    - **CB16 with the fix** (cached mesh, recorded detection, 0 credits, 57 min on 4 cores):
+
+      | | value |
+      |---|---|
+      | melee set | 164 (160 + 4), 1.4 mm, 307 beads |
+      | castability guard | field 0's back closed in both rounds, field 1's once |
+      | skin median | 1.32 / 2.28: **fails** the 0.55–0.95 rule (the closed backs) |
+      | hot-spot feeders | **41** on all 9 grids, limit 21.85: flow **FAIL** (AI form: warn) |
+      | `core_scoop` | not applied: "no concealed line of sight to the cores" (pose-back frame) |
+
+    - **So CB16 is not deliverable through the castability gate.** It now escalates, where before it passed
+      with no pavé at all.
+    - **The 42 hot-spot sprues** sit on metal 2.1–3.1 mm thick (p25–p75, median 2.56): thicker than the
+      1.66 wall. The isolated masses are rods of 2.8–3.7 mm fed through necks of modulus 0.53–0.75.
+    - **Where they are is not yet located:** the hollow's rails, the figure's unhollowed rods, or the fused
+      drops. That is the next step, from the hot-spot points in `complex_seats/runs/CB16_remap_2026-10-25.json`.
+    - **The guard's closed backs** raise the skin to 1.32 without bringing the count under the limit.
+  - **A second, independent fix (PR #329, 0 → 156 seats on the pre-#324 tree)** matched split faces by the
+    plane of the 8 nearest old faces. It landed after #326, so main keeps `_faces_on`; #329 contributes its
+    split-box regression check in `engine/test_seat_detect.py`, which passes on `_faces_on`.
 - **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the piece into masses fed through thin
   necks. Hot-spot feeders rise from 7 to 29 on CB21's cuff and to 32 on the hollowed CB16, against the proven
   limit of 21.85. CB21's cuff is already thin all over, so a pre-hollow finds nothing to remove. The local

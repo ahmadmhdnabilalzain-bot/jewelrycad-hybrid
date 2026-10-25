@@ -112,24 +112,36 @@ def deep_share(mesh, det, reach: float) -> float:
     return float(np.mean(first > reach))
 
 
+def _faces_on(old: trimesh.Trimesh, new: trimesh.Trimesh, tol: float = 0.01, k: int = 8):
+    """For each face of `new`: the old face it lies on (its centre within `tol` of that triangle among the `k`
+    nearest old centres, normals within ~25°) and whether one was found."""
+    c = new.triangles_center
+    dist, j = cKDTree(old.triangles_center).query(c, k=k)
+    best = j[:, 0].copy()
+    same = dist[:, 0] < tol
+    todo = np.flatnonzero(~same)
+    if len(todo):
+        T, nn, n_new = old.triangles, old.face_normals, new.face_normals[todo]
+        best_d = np.full(len(todo), np.inf)
+        for col in range(k):
+            jj = j[todo, col]
+            q = trimesh.triangles.closest_point(T[jj], c[todo])
+            d = np.linalg.norm(q - c[todo], axis=1)
+            d[np.einsum("ij,ij->i", nn[jj], n_new) < 0.9] = np.inf
+            better = d < best_d
+            best_d[better], best[todo[better]] = d[better], jj[better]
+        same[todo] = best_d < tol
+    return best, same
+
+
 def _remap_fields(det, old: trimesh.Trimesh, new: trimesh.Trimesh):
-    """det with each field's face mask moved to `new` (open_back keeps the visible surface: a new face takes
-    the label of the nearest old face when it shares its centre within 10 µm, or lies in its plane within 10 µm,
-    facing the same way and within one edge of it: a visible triangle the boolean split into pieces. Centres
-    alone lost 15 % of CB16's head field in 96 fragments, whose holes left no seat a border margin, 0 stones)."""
+    """det with each field's face mask moved to `new`: a new face takes the label of the old face it lies on
+    (centre within 10 µm of that triangle, normals agreeing). open_back keeps the visible surface but the boolean
+    re-triangulates it (CB16: 500 k → 678 k faces), so matching shared centres alone left the field speckled with
+    holes and surface_pave found no seed (0 of 141 stones, #67)."""
     import copy
     out = copy.copy(det)
-    tree = cKDTree(old.triangles_center)
-    dist, jj = tree.query(new.triangles_center, k=8)   # the nearest centre can be a neighbour across a crease
-    tri = old.triangles
-    edge = np.linalg.norm(tri - np.roll(tri, 1, axis=1), axis=2).max(1)
-    off = np.abs(np.einsum("ikj,ikj->ik", new.triangles_center[:, None] - old.triangles_center[jj],
-                           old.face_normals[jj]))
-    facing = np.einsum("ij,ikj->ik", new.face_normals, old.face_normals[jj]) > 0.99
-    fit = (dist < 0.01) | ((off < 0.01) & facing & (dist <= edge[jj]))
-    first = np.argmax(fit, axis=1)
-    same = fit.any(1)
-    j = jj[np.arange(len(jj)), first]
+    j, same = _faces_on(old, new)
     out.fields = []
     for f in det.fields:
         g = copy.copy(f)
