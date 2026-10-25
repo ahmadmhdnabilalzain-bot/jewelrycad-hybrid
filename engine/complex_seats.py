@@ -578,10 +578,14 @@ def _wrist_faces(tm, frame, man):
     if len(cand):
         o = c[cand] + 0.02 * inward[cand]
         # the first metal towards the axis: the far side of the band lies beyond the axis (> r), a cover nearer
-        locs, ri, _t = tm.ray.intersects_location(o, inward[cand], multiple_hits=False)
+        # (in chunks: trimesh's ray tests hold every candidate triangle pair, 14 GB for CB21's 880 k faces at once)
         blocked = np.zeros(len(cand), bool)
-        if len(ri):
-            blocked[ri] = np.einsum("ij,ij->i", locs - o[ri], inward[cand][ri]) < r[cand][ri]
+        for k in range(0, len(cand), 2000):
+            sl = slice(k, k + 2000)
+            locs, ri, _t = tm.ray.intersects_location(o[sl], inward[cand[sl]], multiple_hits=False)
+            if len(ri):
+                j = ri + k
+                blocked[j] = np.einsum("ij,ij->i", locs - o[j], inward[cand[j]]) < r[cand[j]]
         concealed[cand[~blocked]] = True
     return concealed, side & ~concealed
 
@@ -790,16 +794,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         cast, metal, chips = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips)
-    scoop = None
-    if guard and settings and any(st.kind == "surface_pave" for st in settings):
-        import castability as C
-        kind = "ring" if spec is not None and spec.piece.category == "ring" else None
-        b0 = cast or cast_before
-        if b0 is None:
-            b0, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
-        metal, scoop = _scoop_guard(metal, b0, kind, skin, karat, spec.piece.category if spec is not None else None,
-                                    _pose_back(det))
-        _release()
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -833,6 +827,16 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         if not changed:
             break
         metal, chips = sp.apply(mesh, settings)
+    scoop = None  # last: every rebuild above starts again from the AI form
+    if guard and settings and any(st.kind == "surface_pave" for st in settings):
+        import castability as C
+        kind = "ring" if spec is not None and spec.piece.category == "ring" else None
+        b0 = cast or cast_before
+        if b0 is None:
+            b0, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
+        metal, scoop = _scoop_guard(metal, b0, kind, skin, karat, spec.piece.category if spec is not None else None,
+                                    _pose_back(det))
+        _release()
     # measured on the boolean result: the finish's simplify leaves long triangles on flat areas, and
     # metal_intervals' face gathering grows with the longest edge (CB16 ran out of memory); 1–5 µm changes nothing
     measured_on = metal
