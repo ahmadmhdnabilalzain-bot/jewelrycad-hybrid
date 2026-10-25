@@ -624,7 +624,7 @@ def _cast_summary(c: dict) -> dict:
 
 
 def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: bool = True, measure: bool = True,
-          steps=("polish", "sharpen", "regularise", "symmetry")) -> tuple[trimesh.Trimesh, dict]:
+          steps=("polish", "sharpen", "regularise", "symmetry"), max_edge: float = MAX_EDGE_MM) -> tuple[trimesh.Trimesh, dict]:
     """House-level finish of a sculpted (Tripo-kept) mesh in mm. Returns (mesh, report).
 
     The steps run in order and every stage is kept. The finished mesh is tried first; if a guard says no
@@ -638,7 +638,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     if not mesh.is_watertight:
         return mesh, rep | {"applied": False, "why": "input not watertight (repair runs first)", "verdict": "warn"}
     vol0 = float(mesh.volume)
-    m, rounds = subdivide_to(mesh)
+    m, rounds = subdivide_to(mesh, max_edge)
     rep["subdivided"] = rounds
     frozen = protect_mask(m, protect if protect is not None else _get(spec, "protect"))
     frozen = frozen if frozen.any() else None

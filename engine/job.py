@@ -1432,6 +1432,7 @@ def step_texture(mesh, spec, target_id, gems=(), inlays=()):
     return T.step_texture(mesh, spec, target_id, protect=protect if zones else None)
 
 
+FINISH_MAX_EDGE = float(os.environ.get('FINISH_MAX_EDGE', 0.06))  # finish.apply subdivides to this mean edge (mm)
 FINISH_ID_MM = 0.01  # the finish must leave the finger hole where the shank step put it (#312 guard)
 FINISH_MIN_SKIN = 0.02  # below this share of the surface on the AI form the piece is CAD: nothing to finish
 SKIN_MM = 0.03       # a face within this of the AI form is still the Tripo skin; anything else was built as CAD
@@ -1495,7 +1496,7 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     id0 =float(S.measure_id(mesh)) if S is not None else None
     tries = []
     for bore in dict.fromkeys([cad_bore, max(cad_bore or 0.0, R + 0.05)] if ring else [None]):
-        out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b))
+        out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b), max_edge=FINISH_MAX_EDGE)
         moved = None
         if rep.get('applied') and id0 is not None:
             moved = round(float(S.measure_id(out)) - id0, 4)
