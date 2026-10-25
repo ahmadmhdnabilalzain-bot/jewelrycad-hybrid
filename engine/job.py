@@ -1496,7 +1496,9 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     S = module('shank') if ring else None
     id0 = float(S.measure_id(mesh)) if S is not None else None
     tries = []
-    for bore in dict.fromkeys([cad_bore, max(cad_bore or 0.0, R + 0.05)] if ring else [None]):
+    # the bore is protected from the first try: the polish moved it 0.012 mm on H6 and 0.012-0.017 on the synthetic
+    # band, so an unprotected first try always ran twice (#312); the second try stays as the ID guard's fallback
+    for bore in dict.fromkeys([max(cad_bore or 0.0, R + 0.05), max(cad_bore or 0.0, R + 0.3)] if ring else [None]):
         out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b), max_edge=FINISH_MAX_EDGE,
                             refine=FINISH_REFINE)
         moved = None

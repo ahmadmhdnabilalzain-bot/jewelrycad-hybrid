@@ -96,7 +96,7 @@ cad_pts = out.vertices[np.linalg.norm(out.vertices - np.array(gem.position), axi
 blk = out.vertices[np.all(np.abs(out.vertices - [R_OUT * 0.7071 + 0.2, 0, R_OUT * 0.7071 + 0.2]) < 0.41, axis=1)
                    & (np.hypot(out.vertices[:, 0], out.vertices[:, 2]) > R_OUT + 0.1)]  # the block, not the band's skin
 for name, pts in (("seat", cad_pts), ("block", blk)):
-    assert len(pts) > 20, name
+    assert len(pts) >= (20 if name == "seat" else 4), name  # the block is protected, so refine_local leaves its corners
     _, d, _ = trimesh.proximity.closest_point(mesh, pts)
     assert d.max() < 2e-3, f"{name}: CAD moved by {d.max():.4f} mm"
 
