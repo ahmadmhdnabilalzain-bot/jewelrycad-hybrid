@@ -272,6 +272,97 @@ def build_cluster(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     return H.place(part, M), M
 
 
+def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
+    """A designer's cluster (W2's 10 ovals): every stone at its own intent placement (on the gentle dome, tilted out),
+    each in an open basket ring under its girdle; one SHARED claw wherever two girdles nearly touch (it holds both),
+    single claws on the outside; the baskets are joined by the claws, and the cluster stands on posts. No solid plate:
+    light reaches every pavilion and the gallery is open, as the photo and the designer files show."""
+    import cadquery as cq
+    from cad import heads as H
+    from cad import ornaments as O
+    st = _stones_of(d, e["name"])
+    if not st:
+        raise PlanGap(f"{e['name']}: no stones")
+    frames, outlines, info = [], [], []
+    for s in st:
+        sz = list(s["size_mm"])
+        L, W = (max(sz), min(sz)) if len(sz) > 1 else (sz[0], sz[0])
+        shape = s["shape"]
+        pr = H.proportions(shape, W)
+        zl = H.girdle_z(shape, W) + pr["girdle"] / 2
+        M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"), (0.0, 0.0, zl))
+        o = H.outline_points(shape, L, W, 96)
+        R, t = M[:3, :3], M[:3, 3]
+        outlines.append(np.c_[o, np.full(len(o), H.girdle_z(shape, W) + pr["girdle"] / 2)] @ R.T + t)
+        frames.append(M)
+        info.append((shape, L, W, pr, H.girdle_z(shape, W)))
+    Wmin = min(i[2] for i in info)
+    pd = H.prong_d(Wmin, karat)
+    shapes, cutters, stones, rings = [], [], [], []
+    for (shape, L, W, pr, zg), M in zip(info, frames):
+        R, t = M[:3, :3], M[:3, 3]
+        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion)
+        zb = zg - 0.45 * pr["pavilion"]
+        ring = np.c_[H.outline_points(shape, L, W, 64) * 0.8, np.full(64, zb)] @ R.T + t
+        rings.append(ring)
+        shapes.append(O.frame_wire(ring, max(0.7, 0.8 * pd), name="basket").shape)
+        cutters.append(_moved(H.seat_cutter(shape, L, W, depth=3.0), M))
+        stones.append(StonePlacement(shape, (W,) if shape == "round" else (L, W), tuple(t + R @ [0, 0, zg + pr["girdle"] / 2]),
+                                     tuple(R[:, 2]), "cluster", tuple(R[:, 0]) if shape != "round" else None, "diamond",
+                                     e["name"]))
+    # claws: shared where two girdles come within 0.6 mm, single on the open sides
+    claws = []
+    for i in range(len(outlines)):
+        for j in range(i + 1, len(outlines)):
+            D = np.linalg.norm(outlines[i][:, None] - outlines[j][None], axis=2)
+            k = np.unravel_index(np.argmin(D), D.shape)
+            if D[k] <= 0.6:
+                n = frames[i][:3, 2] + frames[j][:3, 2]
+                claws.append(((outlines[i][k[0]] + outlines[j][k[1]]) / 2, n / np.linalg.norm(n), (i, j)))
+    centre = np.mean([o.mean(0) for o in outlines], axis=0)
+    for i, o in enumerate(outlines):
+        c = o.mean(0)
+        n = frames[i][:3, 2]
+        out = c - centre
+        out -= n * (out @ n)
+        out = out / np.linalg.norm(out) if np.linalg.norm(out) > 1e-6 else frames[i][:3, 0]
+        side = np.cross(n, out)
+        for a in np.radians([-55, 55]):
+            v = math.cos(a) * out + math.sin(a) * side
+            q = o[np.argmax((o - c) @ v)]
+            if all(np.linalg.norm(q - cp) > 1.6 * pd for cp, _, _ in claws):
+                claws.append((q, n, (i,)))
+    for q, n, owners in claws:
+        crown = max(info[i][3]["crown"] for i in owners)
+        dd = pd * (1.15 if len(owners) == 2 else 1.0)
+        tip = q + n * (0.5 * info[owners[0]][3]["girdle"] + 0.35 * crown) + 0.0
+        base = q - n * (0.55 * max(info[i][3]["pavilion"] for i in owners))
+        shapes.append(O.polywire([tuple(base), tuple(tip)], dd, name="claw").shape)
+    # the gallery: every basket tied to the cluster along a minimum spanning tree of the stone centres (a bridge
+    # wire at basket level wherever the tree's edge is not already a shared claw): no stone hangs on its own
+    from scipy.sparse.csgraph import minimum_spanning_tree
+    C = np.array([o.mean(0) for o in outlines])
+    Dm = np.linalg.norm(C[:, None] - C[None], axis=2)
+    mst = minimum_spanning_tree(Dm).tocoo()
+    linked = {tuple(sorted(c[2])) for c in claws if len(c[2]) == 2}
+    bridges = 0
+    for i, j in zip(mst.row, mst.col):
+        if tuple(sorted((int(i), int(j)))) in linked:
+            continue
+        ri = rings[i]
+        rj = rings[j]
+        D = np.linalg.norm(ri[:, None] - rj[None], axis=2)
+        a, b = np.unravel_index(np.argmin(D), D.shape)
+        shapes.append(O.polywire([tuple(ri[a]), tuple(rj[b])], max(0.7, 0.8 * pd), name="bridge").shape)
+        bridges += 1
+    body = cq.Workplane("XY").add(shapes[0])
+    for sh_ in shapes[1:]:
+        body = body.union(cq.Workplane("XY").add(sh_))
+    return Part(e["name"], "head", body, stones, cutters=cutters,
+                meta={"kind": "cluster", "bridges": bridges, "stones": len(stones), "claws": len(claws),
+                      "shared_claws": sum(1 for c in claws if len(c[2]) == 2), "prong_d": round(pd, 3)})
+
+
 def head_feet(part: Part, frame: np.ndarray) -> np.ndarray:
     """Where a placed head stands: four points under it in the ring frame (claw feet at the basket, a bezel's collet
     corners, a halo plate's outline, a cluster's outermost stones)."""
@@ -508,9 +599,9 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
         elif tp == "head.cluster":
-            part, M = build_cluster(d, e, karat)
+            part = build_cluster_open(d, e, karat)
             asm.add(part)
-            frames[e["name"]] = M
+            frames[e["name"]] = np.eye(4)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp, "stones": len(part.stones)})
         elif tp == "ornament.rope":
