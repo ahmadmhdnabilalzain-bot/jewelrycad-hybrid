@@ -10,6 +10,9 @@ fakes with scripted verdicts, so only the guard's own logic runs):
 2. A thin web plus a flow FAIL: only the field near the thin web's location is closed, and the closing points
    are the thin web's alone; the field next to the hot spot keeps its open back.
 3. A thin web alone is closed as before, and the round is measured again.
+4. A field that the thin-plate rounds already closed in places (`closed_near` at radius 0.3, `exclude_near`)
+   keeps those points when the guard closes it near a web: the build re-runs the guard after those rounds
+   (CB21: they made two 0.10 wire webs the guard never measured), so the guard must not reopen them.
 
     uv run python engine/test_guard_flow.py
 """
@@ -42,9 +45,12 @@ def setting(field, closed=False):
                            meta={"field": field, "seat_frames": [at], "drains": []})
 
 
-def run(script):
+PRIOR, EXCL = np.array([[0.5, 0.0, 0.0]]), np.array([[0.7, 0.0, 0.0]])
+
+
+def run(script, prior=False):
     """script(closed: frozenset | None) -> {check: verdict}, None for the AI form."""
-    calls, closing = [], []
+    calls, closing, kws = [], [], []
 
     def analyse(tri, kind=None, scale=None):
         code = int(tri[0, 0, 0])
@@ -62,6 +68,7 @@ def run(script):
 
     def pave_settings(mesh, det, g, *a, only=None, closed_near=None, **k):
         closing.append(np.asarray(closed_near))
+        kws.append(k)
         return [setting(only[0], closed=True)], {}
 
     def apply(mesh, settings):
@@ -73,6 +80,8 @@ def run(script):
     CS.finish = lambda m, eps=None: (m, {})
     try:
         sts = [setting(0), setting(1)]
+        if prior:
+            sts[0].meta.update(closed_near=(PRIOR, np.array([0.3])), exclude_near=EXCL)
         det = SimpleNamespace(groups=[{"fields": [0, 1]}])
         rows = [{"group": "pave", "_settings": list(sts)}]
         closed_back, metal0 = [], Metal(())
@@ -81,7 +90,7 @@ def run(script):
     finally:
         castability.analyse, CS.pave_settings, CS.sp.apply, CS.finish = saved
     return {"cast": out[0], "metal": out[1], "flow_new": out[3], "settings": sts, "rows": rows,
-            "closed_back": closed_back, "calls": calls, "closing": closing, "metal0": metal0}
+            "closed_back": closed_back, "calls": calls, "closing": closing, "metal0": metal0, "kws": kws}
 
 
 def check(ok, msg):
@@ -114,6 +123,14 @@ def main():
     r = run(lambda c: {"flow": "pass", "thickness": "fail" if c == frozenset() else "pass"})
     ok &= check(r["closed_back"] == [0] and r["metal"].closed == {0} and len(r["calls"]) == 3
                 and r["flow_new"] is False, f"3. thin web alone closed and re-measured ({len(r['calls'])} runs)")
+
+    r = run(lambda c: {"flow": "pass", "thickness": "fail" if c == frozenset() else "pass"}, prior=True)
+    cn = r["closing"][0] if r["closing"] else np.zeros((0, 3))
+    cr = np.asarray(r["kws"][0].get("closed_r")) if r["kws"] else np.zeros(0)
+    ex = r["kws"][0].get("exclude_near") if r["kws"] else None
+    ok &= check(r["closed_back"] == [0] and len(cn) == 2 and np.allclose(cn[0], PRIOR[0]) and np.allclose(cn[1], WEB)
+                and np.allclose(cr, [0.3, 2.5]) and ex is not None and np.allclose(ex, EXCL),
+                f"4. earlier closures kept: points {cn.tolist()}, radii {cr.tolist()}, excluded kept")
 
     print(f"{'PASS' if ok else 'FAIL'} ({time.time() - t0:.1f} s)")
     sys.exit(0 if ok else 1)
