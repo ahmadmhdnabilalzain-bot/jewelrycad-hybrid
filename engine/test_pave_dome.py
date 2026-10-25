@@ -269,6 +269,78 @@ def test_lattice_phase_fills_the_leaned_tile():
     assert cKDTree(s).query(s, k=2)[0][:, 1].min() >= 0.8 + 0.01  # the stones never touch
 
 
+def _wall_bare(p, rep, st, gap=0.5):
+    """Mean share of the side walls' unrolled area (liner rim to the crown's edge, between the bead rims, leaned with
+    the tile) farther than `gap` from every wall stone's girdle: the bare strips that read as clustered pavé."""
+    import math
+    from scipy.spatial import cKDTree
+    c = np.array([f[:3, 3] for f in st if abs(f[1, 2]) > 0.9])
+    phi, z = np.arctan2(c[:, 0], c[:, 2]), np.hypot(c[:, 0], c[:, 2]) - p.R
+    out = []
+    for t in rep["tiles"]:
+        if not t["hollow"]:
+            continue
+        rise = min(0.25 * t["width"], 0.3 * t["height"])
+        z_lo, z_hi = rep["liner"] + 0.25, t["height"] - rise - 0.25
+        mid, span = math.radians((t["phi0_deg"] + t["phi1_deg"]) / 2), math.radians(t["phi1_deg"] - t["phi0_deg"])
+        for side in (-1, 1):
+            k = (np.abs(phi - mid) <= span / 2 + 0.02) & (np.sign(c[:, 1]) == side)
+            g = np.mgrid[-3:3:0.05, z_lo:z_hi:0.05].reshape(2, -1).T
+            zz = g[:, 1]
+            g = g[np.abs(g[:, 0] - p.lean * zz / (p.R + p.height) * (p.R + zz)) <= (span * (p.R + zz) - 0.5) / 2]
+            if not k.any():
+                out.append(1.0)
+                continue
+            dist = cKDTree(np.c_[(phi[k] - mid) * (p.R + z[k]), z[k]]).query(g)[0] - p.stone_d / 2
+            out.append(float((dist > gap).mean()))
+    return float(np.mean(out))
+
+
+def test_side_walls_run_edge_to_edge():
+    """#311: the crown's lattice clipped by each side wall (sized by the wall's lowest row) left a 5-6 stone zig-zag
+    cluster mid-wall with bare strips round it. The wall is now its own field, the lattice turned to run up the wall:
+    columns from the liner rim to the crown's edge, half a pitch apart in height, following the leaned tile. More
+    wall stones, never closer than the pitch, every one held by the karat's beads, and on every wall the stones span
+    most of its height (analysis/PAVE_DOME.md: a1's walls carry one column of seats from the liner to the crown)."""
+    import seats as S
+    from scipy.spatial import cKDTree
+    for target, d in ((ID, 0.8), (17.32, 0.8), (17.32, 1.0)):
+        p = P.params_for(target, stone_d=d)
+        _, rep = P.build(p)
+        st, bd = P.pave_layout(p, rep)
+        old = P.WALL_FIELD
+        try:
+            P.WALL_FIELD = "lattice"
+            st0, _ = P.pave_layout(p, rep)
+        finally:
+            P.WALL_FIELD = old
+        wall = [f for f in st if abs(f[1, 2]) > 0.9]  # the seat looks along the finger: a side-wall stone
+        wall0 = [f for f in st0 if abs(f[1, 2]) > 0.9]
+        assert len(wall) >= 1.05 * len(wall0), (target, d, len(wall), len(wall0))
+        # the bare strips round the old clusters (wall area > 0.5 from a stone: 0.058 / 0.076 / 0.178 -> 0.043 /
+        # 0.057 / 0.105 at a1's ID, US 7, US 7 with 1.0 melee)
+        bare, bare0 = _wall_bare(p, rep, st), _wall_bare(p, rep, st0)
+        assert bare <= 0.8 * bare0 and bare <= 0.12, (target, d, bare, bare0)
+        c = np.array([f[:3, 3] for f in wall])
+        assert cKDTree(c).query(c, k=2)[0][:, 1].min() >= S.pave_pitch(d) - 1e-3, target
+        b = np.array([f[:3, 3] for f in bd])
+        held = np.sum(np.linalg.norm(c[:, None] - b[None], axis=2) - P.bead_d_for(d) / 2 < d / 2, axis=1)
+        assert held.min() >= 3, (target, d, held.min())
+        # per tile and side: the stones span the wall's height (liner rim to the crown's edge, less a stone)
+        phi = np.degrees(np.arctan2(c[:, 0], c[:, 2]))
+        z = np.hypot(c[:, 0], c[:, 2]) - p.R
+        for t in rep["tiles"]:
+            if not t["hollow"]:
+                continue
+            rise = min(0.25 * t["width"], 0.3 * t["height"])
+            room = (t["height"] - rise - 0.25) - (rep["liner"] + 0.25) - d
+            for side in (-1, 1):
+                k = (phi >= t["phi0_deg"] - 1) & (phi <= t["phi1_deg"] + 1) & (np.sign(c[:, 1]) == side)
+                if room > 2 * S.pave_pitch(d):
+                    assert k.sum() >= 4 and np.ptp(z[k]) >= 0.7 * room, (target, d, t["index"], side, k.sum(),
+                                                                         np.ptp(z[k]) if k.any() else 0, room)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
