@@ -378,12 +378,45 @@ def check_stone_seats(v: JobView, **_):
         # A cut seat is right for every cut, fancies included (#81): the AI models the stone as metal, so
         # job.step_seats cuts the stone body out of the head; setter-set stones get that nominal seat and the setter
         # cuts the bearing into it. The holder and the cast-in-place mode are what the policy decides (above).
-    data = {'stone_type': st, 'stones': checked}
+    inlaid = inlay_stone_rows(v, karat, problems)
+    data = {'stone_type': st, 'stones': checked, 'inlay_stones': inlaid}
     if seats.get('verdict') == FAIL:
         problems.append('the seated mesh is not watertight')
     if problems:
         return FAIL, '; '.join(problems[:3]), data | {'problems': problems}
-    return PASS, f'{len(checked)} stone rows valid for {st}', data
+    return PASS, f'{len(checked)} stone rows valid for {st}' + (f', {len(inlaid)} inlay stones' if inlaid else ''), data
+
+
+def inlay_stone_rows(v: JobView, karat: int, problems: list) -> list:
+    """The coloured stones job.step_inlays set (from the photo, or from the mesh's plates: baked_stones), each
+    against the policy for its own stone type: a holder and a size the policy accepts. Onyx is setter-set and has
+    no policy row. Appends to `problems`; returns the rows checked."""
+    rep = v.step_report('inlays') or {}
+    if (v.step('inlays') or {}).get('verdict') != PASS or not rep.get('stones'):
+        return []
+    P = module('stone_policy')
+    out = []
+    for r in rep['stones']:
+        stype, cut = r.get('stone_type'), r.get('shape') or 'round'
+        size = r.get('size') or [None, None]
+        if stype == 'onyx' or P is None:
+            continue
+        if size[-1] is None:
+            problems.append(f"inlay {r.get('role')} {cut}: no size")
+            continue
+        try:
+            rules = P.construction_rules(stype, {'cabochon_round': 'cabochon'}.get(cut, cut), float(size[-1]),
+                                         karat, r.get('setting'))
+        except ValueError as e:
+            problems.append(f"inlay {r.get('role')} {cut} {size[-1]} mm: {e}")
+            continue
+        out.append({'role': r.get('role'), 'cut': cut, 'size_mm': size, 'stone_type': stype,
+                    'setting': r.get('setting'), 'source': r.get('source')})
+        if r.get('setting') != rules['setting'] or bool(r.get('cast_in_place')) != bool(rules['cast_in_place']):
+            problems.append(f"inlay {r.get('role')} {cut}: holder {r.get('setting')!r} cast-in-place "
+                            f"{r.get('cast_in_place')}, the policy for {stype} says {rules['setting']!r} "
+                            f"{rules['cast_in_place']}")
+    return out
 
 
 def check_watertight(v: JobView, **_):

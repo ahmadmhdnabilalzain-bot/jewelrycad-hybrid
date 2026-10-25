@@ -619,3 +619,83 @@ All four come from counting a long row one stone short or long, or rows ±1. The
   only.
 - **Counting relies on clean renders.** Bead rows read cleanly on these renders. On customer photos, reflections
   and wear will make rows harder to count, which is still to be proven on real photos.
+
+## 14. Reading confidence: re-read before any Tripo spend (#337, rubric v7)
+
+**Rule.** A DesignSpec now has a confidence for each field:
+- `field_confidence.piece` and `field_confidence.metal`;
+- `confidence` on each stone group, covering its role, count, shape and setting.
+
+A field with no value of its own falls back to the reading's overall `confidence`, so the older readings keep
+working.
+
+The job step `reading_check` (`understand.check_reading`) runs right after `understand` and before
+`image_to_3d`. A reading whose weakest field is below `READ_CONFIDENCE_MIN` = **0.6** is read again:
+1. the primary photo with the customer's extra views (skipped when there are none);
+2. then a multiview reading: the primary photo with generated views of the hidden sides.
+
+The first re-read that clears 0.6 becomes the job's reading. The `understand` step's report then holds the new
+`spec`, with the first reading kept as `first_spec`. If no re-read clears it, the job ends `escalated` with
+`escalation.reason = 'reading'` and spends 0 credits; `retry.guarded_job` stops on it, as in #335. The check
+never asks the customer for a photo, because only the photo gate may say the photo's quality is the cause.
+
+**Calibration** (`analysis/understanding/confidence_calibration.py` → `confidence_calibration.json`). Known
+answers only. A reading counts as wrong when its piece, count or setting misses the truth.
+
+| set | readings | wrong | flagged < 0.6 | of them wrong | wrong, not flagged |
+|---|---|---|---|---|---|
+| 29 training pairs × 2 blind readers, vs the designer truth | 58 | 15 (26 %) | 3 | 2 (ring008 × 2) | 13 |
+| complex bench, reader 2, vs the designer reading | 20 | 8 (40 %) | 8 | 6 | 2 |
+
+- Below 0.6, 8 of the 11 flagged readings were wrong (73 %), against 26–40 % overall.
+- At 0.65 every complex miss is flagged, but so are 4 right readings (8/12). On the training pairs it adds only
+  1 hit for 3 false alarms.
+- 0.6 keeps every reading the launch gate replays accepted: `bench_complex/readings.json` and the job readings
+  are all ≥ 0.6. Mermaid, at 0.6, delivers (#270).
+- **What the threshold cannot do:** most wrong readings on the training pairs (13 of 15) were made at 0.6 or above.
+  So a confident reading is not proof of a right one. The per-field values (rubric v7) are meant to sharpen
+  this, but they have not yet been scored blind. The next blind round must give them and be scored here.
+
+**Self-check:** `engine/test_reading_check.py`.
+- A low reading is accepted on the views re-read or the multiview re-read, or it escalates.
+- A provider that cannot re-read escalates.
+- In the job, Tripo is never called on an unaccepted reading. An accepted re-read reaches `image_to_3d` as the
+  job's spec.
+
+**Not done yet:**
+- In the job, the multiview views must be passed in (`run_job(multiview_views=…)`). Generating them from Tripo
+  `image-to-multiview` (10 credits) when none are cached is the next step.
+- Part 2 of #337 (stones Tripo baked into the metal) is done in `engine/baked_stones.py`; see §15.
+
+## 15. Stones Tripo baked into the metal (#337 part 2)
+
+**Cause on W2** (release demo-web-inputs, cached GLB, 0 credits). The photo's pale pink morganites under warm
+light give **0 pink pixels** in `inlays.colour_classes`; the whole ring reads gold. So `inlays.detect` returned no
+stone region, and the job cut nothing into the plates where the ten ovals go.
+
+**Change:** `inlays.run` now completes a coloured stone group the photo leaves short from the mesh
+(`baked_stones.complete`, rings only).
+- `cad.fit` finds the flat plates and raised domes on the mesh. The reading sets the count; the mesh gives the
+  centre, table normal, long axis and the measured size, snapped to a calibrated size.
+- `inlays.build` cuts each stone as the holder the policy picks (prong seats for ovals in claws), the same as a
+  stone the photo shows.
+- `verify.check_stone_seats` now also checks the inlay step's stones against the policy for their own stone type.
+
+**Guard:** the job mesh is scaled to the ordered ID, so a mesh stone is only taken when it is about the reading's
+size:
+- the fit's consensus scale must be in 0.7–1.45;
+- each stone's length, width and aspect must be within 0.7–1.45 of the reading's.
+
+| Case | Photo | Mesh | Seated |
+|---|---|---|---|
+| synthetic band, 3 flat oval plates, all-gold photo (`test_baked_stones`) | 0/3 | 3/3, each within 0.3 mm of its plate | 3, one watertight body, `check_stone_seats` pass |
+| the same plates, read as stones 2.2× wider | 0/3 | 0 (the 16 × 5.5 mm head top fails the aspect check) | 0, 3 recorded missing |
+| **W2**, the job's seats mesh | 0/10 | 0: the fit's scale is pinned at 0.50 | 0, 10 recorded missing |
+
+- **W2 is not fixed by this.** Its cluster came out of Tripo as one melted dome (19.6 × 12.8 mm). The "plates" the
+  fit finds on it are 1.2–3.3 mm facets.
+- Without the guard, the job seated 4 such facets at the head's corners as 4 × 2 mm ovals, which is worse than
+  none.
+- What W2 needs is the dome split into the reading's 10 ovals (DESIGN_INTENT: the melted-cluster segmentation is
+  not stable yet), or the photo's stones found by their facets and sparkle rather than their colour. This is in a
+  follow-up issue.
