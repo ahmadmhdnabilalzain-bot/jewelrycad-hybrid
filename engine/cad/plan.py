@@ -490,7 +490,6 @@ def build_flower(d: dict, e: dict) -> Part:
     import cadquery as cq
 
     from cad import heads as H
-    from cad import ornaments as O
     st = _stones_of(d, e["name"])
     if not st:
         raise PlanGap(f"{e['name']}: a flower without its stones")
@@ -509,11 +508,11 @@ def build_flower(d: dict, e: dict) -> Part:
         shapes.append(_moved(cup, M))
         v = q - c
         v -= n * float(v @ n)
-        if np.linalg.norm(v) > 1e-6:  # a petal: its cup drawn out to a point, away from the centre stone
+        if np.linalg.norm(v) > 1e-6:  # a petal: its cup drawn out to a point away from the centre (the photo's star)
             v /= np.linalg.norm(v)
-            tip = q + v * (dd / 2 + 0.45) - n * (h * 0.5 - (z_top - zl))
             base = q - n * (h * 0.5 - (z_top - zl))
-            shapes.append(O.polywire([tuple(base), tuple(tip)], max(0.5, 0.45 * dd), name="petal_tip").shape)
+            reach = dd / 2 + FLOWER_TIP_MM
+            shapes.append(cq.Solid.makeCone(0.42 * dd, PETAL_TIP_R, reach, cq.Vector(*base), cq.Vector(*v)))
     out = cq.Workplane("XY").add(shapes[0])
     for x in shapes[1:]:
         out = out.union(cq.Workplane("XY").add(x))
@@ -521,6 +520,8 @@ def build_flower(d: dict, e: dict) -> Part:
 
 
 FLOWER_CUP_WALL = 0.3   # a flower stone's cup wall at the girdle (CONV §4: 0.25-0.35 for melee cups)
+FLOWER_TIP_MM = 1.0     # a petal's point beyond its cup: W1's star flowers, ~5 mm across with 1.2 mm stones
+PETAL_TIP_R = 0.12      # the point's radius (castable tip, CONV §4 floor 0.2 Ø)
 FLOWER_CUP_DEPTH = 1.2  # the cup under the girdle: deep enough to reach the row it sits on (stone 0.3 above it)
 MOTIF_OPEN_MM = 1.3   # the motif outline's opening radius: strips the sketch's thin bars (a band seen from above)
 
