@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-22, 05:30 UTC)
+## Status (2026-10-25, 04:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,9 +259,31 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), the mermaid delivered on the launch gate (PR #270, #135, #142), CB13's lettering rebuilt from the photo (PR #284, #135), and the full-CAD tracks: B heads
-  (PR #309; draft #308), D sculpt (draft #299), R renders (draft #302), production detail (PR #305, #280).
-  Merged this hour:
+  priority), freeform pavé flow on CB21/CB16 (drafts #321, #322, #67), and the full-CAD track R renders
+  (draft #302).
+  Merged since the last status:
+  - **Mermaid delivers on the launch gate** (#270, #135, #142): its recorded judgment (MATCH 3.70) and a pavé-seat
+    region rebuild (60 stones laid, ID 17.322, 14.55 g, castability WARN); H6 delivered at attempt 1 (head.prong).
+  - **FULL-CAD track D: sculpt** (#299, #291): `engine/cad/sculpt.py`, crease-aware Catmull-Clark, clean volume and
+    cage fit, relief from the plan's zones (imbricated scales, strands); CI self-checks also run `engine/cad/test_*.py`.
+  - **Seat detector made safe and calibrated** (#316, #113): set stones are sized from a clean crown, never the
+    saturated bump width (fivestone, rg154 no longer pulled up); a pavé field sizes only a pavé-like group (≥ 10 stones).
+  - **Blind photo sparkle no longer erases visible pavé** (#319, #67): `SPARKLE_BLIND = 0.10`, calibrated on the 8
+    bench-complex pieces and mermaid; mermaid's 150 read stones now reach `complex_seats.build`.
+  - **Inlay texture crash fixed** (#317, #141): `job.step_texture` unpacks inlay cells as `(name, solid, info)`, so
+    enamel/onyx designs (CB13) no longer crash the texture step.
+  - **Production detail** (#305, #280, ledger #57): `engine/detail_metrics.py` (faces/mm², chord error, detail edge,
+    resolvable feature) calibrated on the designer STLs. Deliverables are never decimated: the light STL is gone, and
+    export refuses above 5 M faces / 250 MB instead of decimating. The face budgets in repair, symmetry, seats and
+    parts rose to 3 M (above 011.stl's 2.28 M). The CAD tessellation standard is chord ≤ 5 µm and ≤ 5°: the designer
+    pavé dome's chord p95 went from 3.09 to 1.00 µm and its detail edge from 0.056 to 0.026 mm. Launch gate part C
+    gained the axis `detail` (`analysis/DETAIL_RESULTS.md`).
+  - **FULL-CAD track B: heads and settings library** (#309, #289, `engine/cad/heads.py`): a 27-variant catalogue
+    with pavé bands and eternity on the band's radial normals (`analysis/CAD_HEADS.md`).
+  - **CB13's lettering rebuilt from the photo in the customer job** (#284, #135, `engine/fine_detail.py`): the new
+    job step `fine_detail` rebuilds the reading's lettering and intaglio layers. The rebuild is kept only when it is
+    one closed body, every word reads back, the bore holds and castability is no worse. SECRET / DOORS read back
+    glyph by glyph, the judge gives **MATCH 3.6**, and CB13 delivers on attempt 1 with every check green.
   - **Bar rings rebuilt as clean CAD** (#276, #241, `engine/bar_ring.py`): new escalation region `bar_ring` builds a
     bar ring on the main path: the band by `make_shank` at the exact ID with the reading's profile (D, with optional
     shallow-dome sides and inside dome) and `seats.bar_head` from the designer recipe. The stone row steps down the
