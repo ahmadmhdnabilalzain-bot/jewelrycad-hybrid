@@ -1,7 +1,8 @@
-"""Self-check for #282: a ring whose region rebuilds the whole ring at the ordered ID (bypass N4, channel bands N1/N3,
-a pavé dome) does not fit the Tripo band to the order (step_shank); a ring whose regions keep the band (H1, a plain
-pavé field) runs the shank step unchanged; and a whole-ring region that finds nothing to rebuild falls back to the
-fitted band. The geometry steps are stubbed (under 1 s): the shank, seats and regions modules have their own tests."""
+"""Self-check for #282: a ring whose region rebuilds the whole ring at the ordered ID from the unfitted AI band
+(bypass N4, a bar ring, a pavé dome) does not fit the Tripo band to the order (step_shank); a ring whose regions keep
+the band (H1, a plain pavé field, a channel band) runs the shank step unchanged; and a whole-ring region that finds
+nothing to rebuild falls back to the fitted band. The geometry steps are stubbed (under 1 s): the shank, seats and
+regions modules have their own tests."""
 
 import json
 import sys
@@ -31,9 +32,9 @@ def dome():
 def test_predicate():
     n4 = reading('N4')
     assert E.replaces_ring(n4, E.main_path_regions(n4)) == 'bypass'
-    for key in ('N1', 'N3'):
+    for key in ('N1', 'N3'):  # a channel band measures the fitted band's thickness: its band is still fitted
         s = reading(key)
-        assert E.replaces_ring(s, E.main_path_regions(s)) == 'channel_band', key
+        assert E.main_path_regions(s) == ['channel_band'] and E.replaces_ring(s, ['channel_band']) is None, key
     assert E.replaces_ring(dome(), ['pave_dome', 'surface_pave', 'lattice']) == 'pave_dome'
     assert E.replaces_ring(dome(), ['surface_pave']) is None  # the pavé dome only when the ladder asks for it
     plain = reading('N4')
@@ -41,7 +42,7 @@ def test_predicate():
     assert E.replaces_ring(plain, E.main_path_regions(plain) + ['surface_pave', 'shank']) is None
     assert E.replaces_ring(None, ['bypass']) is None
     assert E.replaces_ring(n4, []) is None and E.replaces_ring(n4, None) is None
-    print('replaces_ring: N4 bypass, N1/N3 channel band, a pavé dome on the ladder; plain rings keep their band')
+    print('replaces_ring: N4 bypass, a pavé dome on the ladder; channel bands and plain rings keep their fitted band')
 
 
 class Mesh:

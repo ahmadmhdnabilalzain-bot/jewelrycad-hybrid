@@ -633,16 +633,20 @@ def main_path_regions(spec) -> list[str]:
 
 # regions that rebuild the whole ring at the ordered ID: the AI band is only measured, never kept
 WHOLE_RING = ('pave_dome', 'channel_band', 'bypass', 'bar_ring')
+# ...and those that need no fitted band to measure. channel_band is left out: its band thickness is read on the
+# band step_shank fits at the recommended thickness (N3: 1.78 fitted, 1.88 raw AI, +1.8 % metal unfitted), and
+# that fit costs it 9 s (analysis/JOB_SPEED.md)
+UNFITTED = ('pave_dome', 'bypass', 'bar_ring')
 
 
 def replaces_ring(spec, regions) -> str | None:
-    """The region among `regions` whose plan rebuilds the whole ring (pavé dome, channel eternity, bypass, bar
-    ring), from the reading alone with no geometry work, else None. job.ring_geometry then does not fit the Tripo
-    band to the order (step_shank, 16-21 min on N4) only to throw it away (#282)."""
+    """The region among `regions` whose plan rebuilds the whole ring from the unfitted AI band (pavé dome, bypass,
+    bar ring), from the reading alone with no geometry work, else None. job.ring_geometry then does not fit the
+    Tripo band to the order (step_shank, 268 s on N4) only to throw it away (#282)."""
     if spec is None or getattr(getattr(spec, 'piece', None), 'category', None) != 'ring':
         return None
-    wanted = {'pave_dome': wants_pave_dome, 'channel_band': _channel_band, 'bypass': _bypass, 'bar_ring': _bar_ring}
-    return next((r for r in WHOLE_RING if r in (regions or ()) and wanted[r](spec)), None)
+    wanted = {'pave_dome': wants_pave_dome, 'bypass': _bypass, 'bar_ring': _bar_ring}
+    return next((r for r in UNFITTED if r in (regions or ()) and wanted[r](spec)), None)
 
 
 def region_targets(spec) -> list[str]:
