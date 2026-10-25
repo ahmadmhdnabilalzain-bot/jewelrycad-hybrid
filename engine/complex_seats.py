@@ -577,15 +577,9 @@ def _wrist_faces(tm, frame, man):
     cand = np.flatnonzero(~concealed & (np.einsum("ij,ij->i", n, inward) > 0.5) & (r < frame.radius + 6.0))
     if len(cand):
         o = c[cand] + 0.02 * inward[cand]
-        # the first metal towards the axis: the far side of the band lies beyond the axis (> r), a cover nearer
-        # (in chunks: trimesh's ray tests hold every candidate triangle pair, 14 GB for CB21's 880 k faces at once)
-        blocked = np.zeros(len(cand), bool)
-        for k in range(0, len(cand), 2000):
-            sl = slice(k, k + 2000)
-            locs, ri, _t = tm.ray.intersects_location(o[sl], inward[cand[sl]], multiple_hits=False)
-            if len(ri):
-                j = ri + k
-                blocked[j] = np.einsum("ij,ij->i", locs - o[j], inward[cand[j]]) < r[cand[j]]
+        # any metal on the segment to the axis hides the face from the wrist (the band's far side lies beyond
+        # it); manifold's segment cast, as classify_faces does (trimesh's ray test on 880 k faces took 14 GB)
+        blocked = np.array([bool(man.ray_cast(p, p + rr * d)) for p, d, rr in zip(o, inward[cand], r[cand])])
         concealed[cand[~blocked]] = True
     return concealed, side & ~concealed
 
