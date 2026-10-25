@@ -212,6 +212,20 @@ def ring_bore(mesh):
     return bore if bore is not None and 3.5 <= bore["radius"] <= 13.0 else None
 
 
+WRIST_R = (18.0, 45.0)  # a bangle's or cuff's wrist bore (CB21 reads R 25.5); a finger bore stops at 13
+
+
+def wrist_bore(mesh, spec):
+    """The wrist hole of a bracelet's bangle or cuff (judge.find_bore at WRIST_R), or None: a solid cuff's
+    blind pavé is cored towards the wrist (`bore_drains`) as a ring's is towards the finger. CB21's arm carried
+    26 of field 1's 81 seats blind over 1.5–2.2 mm of metal (skin median 1.55 against 0.6–0.9, #67)."""
+    import judge
+    if spec is None or spec.piece.category != "bracelet":
+        return None
+    bore = judge.find_bore(mesh.sample(60000))
+    return bore if bore is not None and WRIST_R[0] <= bore["radius"] <= WRIST_R[1] else None
+
+
 def _tube_exit(mesh, start, dirn, seam: float = 0.2):
     """Where a ray from `start` (inside the metal) along `dirn` first leaves the metal, crossing hairline seams
     under `seam` mm (where Tripo's parts meet): (t_exit, gap to the next metal or inf), or None."""
@@ -761,7 +775,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                 mesh, det = ph[0], ph[1]
                 hollow["applied"] = True
     exit_ok = hidden_exit(mesh, det)
-    bore = ring_bore(mesh)
+    bore = ring_bore(mesh) or wrist_bore(mesh, spec)
     for g in det.groups:
         role, shape = g.get("role"), g.get("shape") or "round"
         if g.get("found") == "pave_fields" and g.get("width_mm"):
