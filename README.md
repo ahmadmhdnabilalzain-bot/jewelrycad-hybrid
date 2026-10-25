@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 10:05 UTC)
+## Status (2026-10-25, 16:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -262,6 +262,11 @@ live here. Nothing important exists only on someone's laptop.
   priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
   (draft #302).
   Merged since the last status:
+  - **A flow FAIL closes no pavé back** (#330, #67, `analysis/COMPLEX_SEATS.md` §7): closing backs near hot spots
+    never lowered the feeders (CB21 33 → 32, 30 → 34; CB16 40 → 41) but pushed the melee skin median out of the
+    designers' 0.55–0.95 (1.72, 1.69, 1.35). The castability guard now closes backs only near located FAILs (thin
+    webs and walls, fusing gaps); `_scoop_guard` answers flow. CB21: field 1 skin 1.69 → 1.55, still out of range
+    from its blind seats on thick metal; flow still fails. Next: thin the metal under field 1's blind seats.
   - **CB16's pavé field kept through the pre-hollow** (#326, #67, `analysis/COMPLEX_SEATS.md`): `open_back`'s
     boolean re-triangulates the visible surface, so `_remap_fields` lost the field label (0 melee placed). A new
     face now takes the label of the old triangle it lies on (`_faces_on`): field 661 of 663 mm², 164 melee set.
