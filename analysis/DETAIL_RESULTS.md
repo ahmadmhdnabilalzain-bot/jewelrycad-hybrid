@@ -294,3 +294,49 @@ gets before it prints.
 - `test_export`: a Ø0.4 bead is 40 ± 2 px across in its crop. A delivered band with a bead cluster gets its crop on the
   beads, in `previews/` and in the manifest. The bar ring gets none.
 - `test_printers`: the manifest's file list now includes `detail_crops`.
+
+## 8. The kept sculpt graded on its own, and the bench at the deliverable budget (#280, residuals of §5)
+
+**Changed**
+- `detail_metrics.measure(mesh, regions={name: face mask})` reports the same numbers for each region, over the facet
+  pairs with both faces in it. `printer_ready` grades the whole mesh and every region, and names the region in each
+  fail. Dense CAD beads can no longer buy a coarse sculpt a passing whole-mesh p95.
+- `detail_metrics.kept_mask(mesh, reference)` marks the faces a paved sculpt kept unchanged from its Tripo reference:
+  all three vertices sit on a reference vertex, within 0.1 µm. The rest, `changed`, is the beads, the seats and the
+  sculpt triangles the cuts re-triangulated.
+- `multipart_bench.sculpted_part` has two changes:
+  - The Tripo GLB, where cached, is repaired again at `DELIVER_FACES`. Before, it read `bench_repaired_stl.zip`,
+    whose meshes were repaired at the old 500k budget.
+  - The pre-trim cap is `DELIVER_FACES`. CB17's head is the top 42 % of one of two copies, so a 500k mesh left it at
+    109k faces.
+  - The log records `detail` with both regions, `printer_ready` and the sculpt's `floor_check`.
+  - `multipart.yml` fetches `${ID}.glb` from `bench-complex-v1` for CB16, CB17 and CB18.
+
+**Measured: CB17's paved panther head**, cached mesh, 0 credits, `sculpted_part` alone
+(`analysis/sculpt_detail/run_head.py`, results `CB17_old.json` and `CB17_new.json`). The same 89 + 3 stones are set,
+and the open back takes the same volume (676.8 → 396.1 mm³), so the form is unchanged.
+
+| Run | Sculpt into the pavé | Head faces | Region | faces/mm² | chord p95 µm | detail edge p95 mm | turn_wide p95 ° | Printer bar | Designer floor | Time / peak |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cached STL (500k) | 109,018 | 339,560 | whole | 293 | 11.5 | 0.124 | 39.9 | fail | | 154 s / 2.1 GB |
+| | | | **sculpt** | **128** | 5.84 | **0.137** | **10.2** | **fail** (edge, turn) | **fail** (density 128 < 142) | |
+| | | | changed | 450 | 14.2 | 0.070 | 39.9 | fail (chord, turn) | | |
+| GLB at `DELIVER_FACES` (1.93 M) | 296,616 | 467,178 | whole | 402 | 2.28 | 0.067 | 39.9 | fail (turn) | | 359 s / 4.5 GB |
+| | | | **sculpt** | **328** | **1.64** | **0.067** | **4.77** | **pass** | **pass** | |
+| | | | changed | 470 | 14.6 | 0.063 | 39.9 | fail (chord, turn) | | |
+
+What this shows:
+- The bench's cached STL, not the job, made CB17's head a sketch. The sculpt failed the designer's median density
+  (128 against 142 faces/mm²) and the printer's 0.1 mm detail edge. Repaired from the GLB at the deliverable budget,
+  the kept sculpt passes every printer bar and the designer floor: chord 1.64 µm, detail edge 0.067 mm, turn 4.8°.
+  The cost is 2.3× the time and 2.2× the peak memory, inside CI's 16 GB.
+- **What still fails is the `changed` region**: 14–15 µm chord and 40° turn. These are the boolean seams where seat
+  cones and beads meet the sculpt, and the sculpt triangles the cuts split (§5 found the same 34–40° on the CAD dome).
+  The beads themselves pass (§5). Seam quality is a finish problem (`engine/finish.py`, #312), not a tessellation
+  budget.
+- Graded as one mesh, the old head's chord p95 (11.5 µm) blamed neither region clearly. Graded apart, the sculpt's
+  failure and the seams' failure are separate findings with separate owners.
+
+**Tests:** `test_detail_metrics` §10. About 145 Ø0.4 beads are unioned onto a coarse Ø12 sphere. The whole mesh reads
+a chord p95 of 2.8 µm and passes. The kept sculpt alone reads 15.2 µm and fails, and `printer_ready` names
+`sculpt: chord`. The whole-mesh numbers are unchanged by `regions`.
