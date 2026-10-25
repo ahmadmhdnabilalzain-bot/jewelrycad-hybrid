@@ -125,7 +125,9 @@ jobs:
           unzip -q -o "$WORK/bench_complex_v1.zip" -d "$WORK/photos"
           case "$ID" in CB16|CB17|CB18)
             gh release download bench-complex-v1 -p bench_repaired_stl.zip -D "$WORK"
-            unzip -q -o "$WORK/bench_repaired_stl.zip" "${ID}_repaired.stl" -d "$WORK/eval" ;;
+            unzip -q -o "$WORK/bench_repaired_stl.zip" "${ID}_repaired.stl" -d "$WORK/eval"
+            # the Tripo GLB, repaired again at the deliverable face budget (the STL cache is at 500k, #280)
+            gh release download bench-complex-v1 -p "${ID}.glb" -D "$WORK/tripo" 2>/dev/null || true ;;
           esac
           if gh release view "$RESULTS" >/dev/null 2>&1; then
             gh release download "$RESULTS" -p "${ID}*.glb" -D "$WORK/tripo" 2>/dev/null || true
