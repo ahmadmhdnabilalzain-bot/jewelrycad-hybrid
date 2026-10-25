@@ -48,6 +48,8 @@ def test_h3_motif():
     m = plan.to_mesh(asm)
     assert m.is_watertight
     assert len(m.split(only_watertight=False)) == 1, "the motif, its posts and every bead are one cast body"
+    bore = 2 * np.hypot(m.vertices[:, 0], m.vertices[:, 2]).min()
+    assert abs(bore - d["id_mm"]) < 0.01, f"the finger hole is {bore:.3f} mm, ordered {d['id_mm']}"
     # every stone over metal: rays down round its girdle (its centre is the light hole) meet the seat's walls
     P = np.array([s.position for s in asm.stones()])
     hit = np.zeros(len(P), bool)

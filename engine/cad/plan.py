@@ -773,6 +773,11 @@ def union(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     keep = batch([x for _, _, _, r in conv for x in r])
     if not keep.is_empty():
         metal = metal + keep
+    id_mm = (asm.meta.get("intent") or {}).get("id_mm")
+    if id_mm:  # the finger hole is the order's: nothing a part adds (a bead's stem through a 1 mm arm) stands in it
+        n = max(256, int(math.pi / math.acos(1 - chord / (id_mm / 2))))
+        bore = m3d.Manifold.cylinder(200.0, id_mm / 2, id_mm / 2, n, True).rotate([90.0, 0.0, 0.0])
+        metal = metal - bore
     return metal
 
 
