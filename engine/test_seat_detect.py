@@ -147,6 +147,17 @@ def main():
     pts = complex_seats._fail_points(post, pre)
     ok &= check(sorted(map(tuple, np.round(pts, 1))) == [(0, 6, 0), (5, 0, 0)], f"flow points: the new hot spots {pts}")
     ok &= check(len(complex_seats._fail_points(post)) == 3, "flow points without a before: every hot spot")
+    # prehollow's remap keeps a field whose triangles the boolean split (CB16: 15 % lost, 0 stones, #67)
+    import copy
+    import types
+    old = trimesh.creation.box((10, 10, 4))
+    top = old.face_normals[:, 2] > 0.9
+    v, f = trimesh.remesh.subdivide(old.vertices, old.faces, face_index=np.flatnonzero(top))
+    new = trimesh.Trimesh(v, f, process=False)
+    det = types.SimpleNamespace(fields=[types.SimpleNamespace(face_mask=top)])
+    m = complex_seats._remap_fields(copy.copy(det), old, new).fields[0].face_mask
+    ok &= check(abs(new.area_faces[m].sum() - 100.0) < 1e-6 and not m[new.face_normals[:, 2] < 0.9].any(),
+                f"remap: split top faces keep the field ({new.area_faces[m].sum():.1f} of 100 mm²), no side face")
     print(f"{'PASS' if ok else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if ok else 1
 
