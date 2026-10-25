@@ -237,6 +237,50 @@ mesh = keep('finish', steps.run('finish', lambda m: module('finish').apply(m, sp
 - **Separation:** the metrics separate 12/15 raw Tripo GLBs from 46/49 designer files. CB16, CB17 and CB18 are smooth Tripo outputs at this scale, so for them form and the judge are the gate, not finish.
 - **Render judge `sharpness` floor:** see §4, for the render owners.
 
+## 7. In the ring job: `job.step_finish` (#312)
+
+The finish now runs inside every job, as the `finish` step after `gallery` and `inlays` and before `lighten`. It
+touches only the metal that is still the Tripo skin. Protected:
+- every CAD face (seats, prongs, gallery, inlay cells, a rebuilt band or liner);
+- the metal within `SEAT_GUARD_MM` of a stone;
+- the finger hole.
+
+The step keeps a ladder stage only when all of these hold: watertight, volume within 1 %, castability no worse, and
+the ID within ±0.01 mm. A cheap bore bound (`job.bore_radius`) checks the ID; the exact `measure_id` runs only when
+the bound exceeds 0.01. Data is in `analysis/finish_job/`. Every run below used the cached Phase 0/0b GLBs, at
+0 credits.
+
+| Job | Kept up to | Turn p95 | Chord p95 | Detail edge p95 | Castability p1 | ID moved | Finish s | Finish peak |
+|---|---|---|---|---|---|---|---|---|
+| H6 (`H6_job_fast.json`) | crisp detail | 25.3 → **20.1°** | 6.02 → **2.45 µm** | 0.071 → **0.050 mm** | 0.107 → 0.102 | 0.0 | 456 | 9.55 GB |
+| H1 (`H1_job_fast.json`) | crisp detail | 25.0 → **19.6°** | 6.15 → **2.59 µm** | 0.079 → **0.061 mm** | 0.232 → 0.214 | 0.0 | 662 | 10.27 GB |
+| H1 after the first two memory fixes (`H1_job_mem.json`) | crisp detail | **19.8°** | **2.61 µm** | **0.061 mm** | 0.221 → 0.220 | 0.0 | 877 | **8.83 GB** |
+
+*Repeated elements* is dropped on both rings, because castability fails it: on H1 the thinnest wall p1 goes
+0.22 → 0.02 mm. The turn bar (≤ 5°) still fails on the whole mesh. Boolean seams and facets dominate it
+(`DETAIL_RESULTS.md` §4), so a turn bar that leaves out seams and designed features is still to come.
+
+**Memory.** Per-function RSS on H1's work meshes, from `memprof.py`: `H1_memprof_before.txt` / `H1_memprof_after.txt`.
+The baseline standalone is 1.1 GB; in the job it is 3.0 GB.
+
+| Peak inside `finish.apply` | Before | After |
+|---|---|---|
+| `bilateral` (27 M face pairs as int64 lists and whole-length temporaries) | 4.53 GB | 2.51 GB (in blocks, int32; the same normals, 47 → 29 s) |
+| The ladder: each rung's mirror and castability left ~2.5 GB of glibc arenas, three rungs | 9.75 GB | 6.19 GB (each rung freed: gc + `malloc_trim`; the mirror's caches and the kept stages' caches dropped) |
+| **`step_finish` standalone** | **9.75 GB** | **6.19 GB**, the delivered STL the same byte for byte |
+
+The H1 job above ran before the stage-cache drop (−0.35 GB standalone). What remains is castability itself, about
++3.7 GB on 2.3 M faces, and the mirror, about +2.5 GB. `job.release_memory`
+runs between steps, so the job's peak is now the larger of `seats` (9.5 GB in the earlier run) and `finish`.
+
+**Time.** On H1 the finish takes 11–15 min, against the 5 min target:
+- polish 2 min, sharpen 2.7, unsharp 2.3, regularise 2.9;
+- the wall map 1.2;
+- each ladder rung about 2 min (mirror 50 s + castability 65 s).
+
+The *repeated elements* rung always fails on these rings, so its regularise and its rung (about 5 min) are the next
+saving.
+
 ## Run it
 
 ```bash

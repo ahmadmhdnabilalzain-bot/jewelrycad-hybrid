@@ -692,6 +692,12 @@ def exact_mirror(mesh: trimesh.Trimesh, spec_symmetry, ring: bool = True):
 RANK = {"pass": 0, "warn": 1, "fail": 2}
 
 
+def _bare(m: trimesh.Trimesh) -> trimesh.Trimesh:
+    """The same vertices and faces without the cache, so a kept stage does not also keep the normals, centres and
+    neighbour tables the next step computes on it (#312)."""
+    return trimesh.Trimesh(m.vertices, m.faces, process=False)
+
+
 def _release():
     """Hand freed memory back to the OS (gc + malloc_trim, as job.release_memory and complex_seats._release). Each
     rung of the ladder (volume restore, exact mirror, castability on ~2 M faces) left ~2.5 GB of glibc arenas
@@ -797,17 +803,17 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     if "polish" in steps:
         m, rep["steps"]["polish"] = polish(m, frozen=frozen, wall=wall)
         m = total_limit(m)
-        stages.append(("polish", m))
+        stages.append(("polish", _bare(m)))
     if "sharpen" in steps:
         m, rep["steps"]["sharpen"] = sharpen(m, frozen=frozen, wall=wall)
         m, rep["steps"]["unsharp"] = unsharp(m, frozen=frozen, wall=wall)
         m = total_limit(m)
-        stages.append(("crisp detail", m))
+        stages.append(("crisp detail", _bare(m)))
     if "regularise" in steps:
         m, rep["steps"]["regularise"] = regularise(m, frozen=frozen, wall=wall)
         m = total_limit(m)
         if any(v.get("applied") for v in rep["steps"]["regularise"].values()):
-            stages.append(("repeated elements", m))
+            stages.append(("repeated elements", _bare(m)))
     _release()
     cb = castability(mesh, ring) if check_castability else None
     if cb is not None:
@@ -825,7 +831,7 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
             if srep.get("applied"):
                 cand = c2
             c2 = None
-            cand = trimesh.Trimesh(cand.vertices, cand.faces, process=False)  # without the mirror's caches
+            cand = _bare(cand)  # without the mirror's caches
             _release()  # (the plane search and harm's splits left ~2.5 GB under castability's own ~2 GB, #312)
         dv = float(cand.volume / vol0 - 1)
         problems = []
