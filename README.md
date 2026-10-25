@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 09:05 UTC)
+## Status (2026-10-25, 10:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -262,6 +262,11 @@ live here. Nothing important exists only on someone's laptop.
   priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
   (draft #302).
   Merged since the last status:
+  - **CB16's pavé field kept through the pre-hollow** (#326, #67, `analysis/COMPLEX_SEATS.md`): `open_back`'s
+    boolean re-triangulates the visible surface, so `_remap_fields` lost the field label (0 melee placed). A new
+    face now takes the label of the old triangle it lies on (`_faces_on`): field 661 of 663 mm², 164 melee set.
+    CB16 still fails flow (41 hot-spot feeders, limit 21.85; `core_scoop` finds no concealed line of sight), so it
+    now escalates instead of passing with no pavé. Next: locate the 42 hot spots (hollow rails, rods or fused drops).
   - **CB21 core scoop** (#324, #67, `analysis/COMPLEX_SEATS.md` §7): `complex_seats.core_scoop` opens a local back
     within 6 mm of the hot spots the seats added, kept by `_scoop_guard` only if it adds no FAIL. CB21 hot-spot
     feeders 32 → 27 (limit 21.85), so CB21 still fails flow; removing more metal does not help. Next: solid feed paths
