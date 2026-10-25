@@ -824,6 +824,9 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
             c2, srep = exact_mirror(cand, sym, ring)
             if srep.get("applied"):
                 cand = c2
+            c2 = None
+            cand = trimesh.Trimesh(cand.vertices, cand.faces, process=False)  # without the mirror's caches
+            _release()  # (the plane search and harm's splits left ~2.5 GB under castability's own ~2 GB, #312)
         dv = float(cand.volume / vol0 - 1)
         problems = []
         if not cand.is_watertight:
