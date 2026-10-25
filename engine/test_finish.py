@@ -119,6 +119,16 @@ assert before["n"] >= 10 and before["cv_size"] > 0.05 and before["cv_spacing"] >
 assert after["n"] >= 10
 assert after["cv_size"] < 0.6 * before["cv_size"] and after["cv_spacing"] < 0.6 * before["cv_spacing"]
 assert reg.is_watertight
+assert rr["beads"]["clipped_share"] <= Fi.MAX_CLIPPED and rr["beads"]["flipped_share"] <= Fi.MAX_FLIPPED
+# a family the cap model cannot reach (here a cap far below the beads' moves) is left as it is, not folded (#312)
+stuck, rs = Fi.regularise(plate, cap=0.01)
+print(f"regularise, cap 0.01 mm: {rs['beads'].get('why')}")
+assert not rs["beads"]["applied"] and rs["beads"]["clipped_share"] > Fi.MAX_CLIPPED
+assert np.array_equal(np.asarray(stuck.vertices), np.asarray(plate.vertices))
+T0 = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]], float)
+T1 = T0.copy()
+T1[2] = [0, -1, 0]  # the first triangle's apex pulled across its base: turned over; the second only stretched
+assert Fi._flipped(T0, T1, np.array([[0, 1, 2], [1, 3, 2]]), np.arange(4)) == 0.5
 
 # --- 4. exact mirror symmetry -----------------------------------------------------------------------------------
 def ring(head_x=0.0, lump=0.0):

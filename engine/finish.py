@@ -544,9 +544,29 @@ MAX_DOME = 0.6                       # a bead, milgrain grain or domed scale is 
 MIN_IN_ROWS = {"beads": FM.MIN_FAMILY, "scales": 12}   # a dozen scales before a coarse bump family is a scale row
 
 
+MAX_CLIPPED = 0.10   # a family whose moves hit the cap this often (share of the moved vertices: plate beads 0 %,
+                     # H6 60 %) is not domes on a base
+MAX_FLIPPED = 0.02   # nor one whose moves fold this share of the faces round it (a face turned over > 90°; even
+                     # beads on a plate fold 0.2 %, H6's seat-and-prong "scale" row 16 %, #312)
+
+
+def _flipped(V0, V, F, idx) -> float:
+    """Share of the faces touching the vertices `idx` whose normal turned by more than 90° from V0 to V."""
+    touch = np.zeros(len(V0), bool)
+    touch[idx] = True
+    f = F[touch[F].any(1)]
+    if len(f) == 0:
+        return 0.0
+    n0 = np.cross(V0[f[:, 1]] - V0[f[:, 0]], V0[f[:, 2]] - V0[f[:, 0]])
+    n1 = np.cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]])
+    return float((np.einsum("ij,ij->i", n0, n1) < 0).mean())
+
+
 def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, seed: int = 0, wall=None):
-    """Beads, milgrain and domed scales to one size and an even pitch (see the module docstring)."""
+    """Beads, milgrain and domed scales to one size and an even pitch (see the module docstring). A family is
+    left as it is when the cap model does not fit it (MAX_CLIPPED, MAX_FLIPPED)."""
     V0 = np.asarray(mesh.vertices, float)
+    F = np.asarray(mesh.faces)
     rep = {}
     V = V0.copy()
     vn = np.asarray(mesh.vertex_normals)
@@ -624,14 +644,28 @@ def regularise(mesh: trimesh.Trimesh, frozen=None, cap: float = REGULARISE_CAP, 
             tgt = np.maximum(tgt, _cap_profile(r, D, H))
         inside = (h > 0.01) | (tgt > 0)
         delta = np.where(inside, tgt - np.maximum(h, 0) * (tgt == 0) - h * (tgt > 0), 0.0)
+        clipped = float((np.abs(delta[inside]) > cap).mean()) if inside.any() else 0.0
         delta = np.clip(delta, -cap, cap)
-        V[near] += delta[:, None] * bn
+        Vs = V.copy()
+        Vs[near] += delta[:, None] * bn
+        flipped = _flipped(V, Vs, F, near)
+        if clipped > MAX_CLIPPED or flipped > MAX_FLIPPED:
+            # the cap model does not fit this metal: the base under the bumps is not a fair surface (a ring's
+            # seats, prongs and shoulders read as a coarse 'scale' row), so the moves pile up at the cap and fold
+            # the skin; castability then reads the folds as 0.01 mm walls (H6, H1: p1 0.1-0.2 -> 0.01-0.03, #312)
+            rep[scale] = {"applied": False, "elements": len(els), "in_rows": len(members),
+                          "why": f"cap model does not fit: {clipped:.0%} of the moves at the {cap} mm cap, "
+                                 f"{flipped:.2%} of the faces folded",
+                          "clipped_share": round(clipped, 4), "flipped_share": round(flipped, 5)}
+            continue
+        V = Vs
         moved[near[inside]] = True
         after = FM.regularity([dict(e, diameter=D, centre=new[i].tolist()) for i, e in enumerate(members)])
         rep[scale] = {"applied": True, "elements": len(els), "in_rows": len(members), "rows": len(rows),
                       "diameter_mm": round(D, 4), "height_mm": round(H, 4), "pitch_mm": round(pitch, 4),
                       "before": before, "target": after, "vertices_moved": int(inside.sum()),
-                      "max_move_mm": round(float(np.abs(delta).max(initial=0)), 4)}
+                      "max_move_mm": round(float(np.abs(delta).max(initial=0)), 4),
+                      "clipped_share": round(clipped, 4), "flipped_share": round(flipped, 5)}
     V, _ = cap_displacement(V0, V, cap, vn, wall)
     return trimesh.Trimesh(V, np.asarray(mesh.faces), process=False), rep
 
