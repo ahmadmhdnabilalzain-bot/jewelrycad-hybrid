@@ -1,0 +1,223 @@
+{
+ "name": "mermaid",
+ "glb": "mermaid-single.glb",
+ "prep": {
+  "repair_watertight": true,
+  "faces_repaired": 2101758,
+  "frame": "pipeline.canonicalise",
+  "scale": 1.3617,
+  "extents_mm": [
+   25.07,
+   15.49,
+   30.22
+  ],
+  "ring": true
+ },
+ "symmetry": "-",
+ "sculpt": {
+  "stages": {
+   "clean_volume": {
+    "s": 40.5,
+    "pitch_mm": 0.06,
+    "gap_voxels_closed": 257448,
+    "mirrored": false,
+    "faces": 1619840
+   },
+   "cage": {
+    "s": 47.4,
+    "vertices": 14425,
+    "quads": 6318,
+    "triangles": 16326
+   },
+   "fit_form": {
+    "s": 52.9,
+    "iter": 2,
+    "fwd_ok": 0.962,
+    "bwd_ok": 0.943,
+    "rms_fwd_um": 29.9
+   },
+   "fit_base": {
+    "s": 57.2,
+    "iter": 1,
+    "fwd_ok": 0.9,
+    "bwd_ok": 0.908,
+    "rms_fwd_um": 59.9
+   },
+   "fit_creases": {
+    "s": 63.9,
+    "creases": 359,
+    "feature_anchors": 1,
+    "iter": 1,
+    "fwd_ok": 0.895,
+    "bwd_ok": 0.901,
+    "rms_fwd_um": 61.7
+   },
+   "subdivide": {
+    "s": 66.1,
+    "levels": 3,
+    "faces": 2376000
+   },
+   "relief": {
+    "s": 125.8,
+    "zones": [
+     {
+      "kind": "scales",
+      "pitch_mm": 1.2,
+      "scales": 209,
+      "rim_arcs": 276,
+      "wire_d_mm": 0.34
+     }
+    ]
+   },
+   "wires": {
+    "s": 132.3,
+    "arcs": 276,
+    "faces": 2514638
+   }
+  },
+  "guards": {
+   "watertight": true,
+   "winding_consistent": true,
+   "manifold": "NoError",
+   "volume_mm3": 1184.94,
+   "volume_vs_ref": 0.9893,
+   "bodies": 1,
+   "ok": true
+  },
+  "provenance": "rebuilt: Catmull-Clark subdivision surface of a fitted cage + procedural relief; no reference vertex or face is delivered",
+  "seconds": 135.6
+ },
+ "sculpt_seconds": 195.5,
+ "metrics": {
+  "tripo": {
+   "surface_noise_um": 5.76,
+   "surface_noise_p90_um": 14.28,
+   "normal_jitter_deg": 4.27,
+   "edge_crispness": 0.335,
+   "crisp_edge_share": 0.0216,
+   "smooth_share": 0.128,
+   "sharp_edge_share": 0.006,
+   "repeated_count": 43,
+   "repeated_size_cv": 0.197,
+   "repeated_spacing_cv": 0.544,
+   "symmetry_score": 0.769,
+   "symmetry_error_mm": 0.465,
+   "faces": 2101758,
+   "area_mm2": 2186.1,
+   "house": []
+  },
+  "sculpt": {
+   "surface_noise_um": 1.37,
+   "surface_noise_p90_um": 9.91,
+   "normal_jitter_deg": 0.77,
+   "edge_crispness": 0.593,
+   "crisp_edge_share": 0.0304,
+   "smooth_share": 0.56,
+   "sharp_edge_share": 0.0081,
+   "repeated_count": 15,
+   "repeated_size_cv": 0.07,
+   "repeated_spacing_cv": 0.751,
+   "symmetry_score": 0.756,
+   "symmetry_error_mm": 0.4695,
+   "faces": 2514626,
+   "area_mm2": 1925.3,
+   "house": []
+  },
+  "designer": {
+   "surface_noise_um": 2.46,
+   "surface_noise_p90_um": 18.63,
+   "normal_jitter_deg": 0.82,
+   "edge_crispness": 0.682,
+   "crisp_edge_share": 0.0776,
+   "smooth_share": 0.247,
+   "sharp_edge_share": 0.0136,
+   "repeated_count": 379,
+   "repeated_size_cv": 0.146,
+   "repeated_spacing_cv": 0.301,
+   "symmetry_score": 0.956,
+   "symmetry_error_mm": 0.1272,
+   "faces": 447628,
+   "area_mm2": 2437.8,
+   "house": []
+  }
+ },
+ "castability": {
+  "tripo": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.358,
+   "volume_mm3": null
+  },
+  "sculpt": {
+   "verdict": "warn",
+   "checks": {
+    "thickness": "pass",
+    "flow": "warn",
+    "print": "pass",
+    "clearance": "pass",
+    "weight": "pass"
+   },
+   "thickness_p1_mm": 0.441,
+   "volume_mm3": null
+  }
+ },
+ "renders": {
+  "tripo (raw reference)": [
+   {
+    "view": "hero",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "side",
+    "verdict": "catalogue"
+   }
+  ],
+  "sculpt (track D)": [
+   {
+    "view": "hero",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "side",
+    "verdict": "catalogue"
+   }
+  ],
+  "designer file": [
+   {
+    "view": "hero",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "three_quarter_left",
+    "verdict": "catalogue"
+   },
+   {
+    "view": "side",
+    "verdict": "catalogue"
+   }
+  ]
+ },
+ "images": [
+  "mermaid_hero.jpg",
+  "mermaid_hero_crop100.jpg",
+  "mermaid_three_quarter_left.jpg",
+  "mermaid_three_quarter_left_crop100.jpg",
+  "mermaid_side.jpg",
+  "mermaid_side_crop100.jpg"
+ ],
+ "seconds": 877.8
+}

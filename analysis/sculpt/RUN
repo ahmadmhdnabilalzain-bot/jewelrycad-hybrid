@@ -1,0 +1,3 @@
+# render preset of the sculpt proof (workflow sculpt): preview | final. Changing this file re-runs it.
+# run 2: the final code (zone fairness 250, feature snap ≤ 0.15 mm)
+final
