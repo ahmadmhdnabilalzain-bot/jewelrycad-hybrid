@@ -242,6 +242,32 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   channel (0 through, skin 1.15), and flow still failed. CB17 cannot be hollowed
   this way: its two earrings are fused and splayed, so no single back direction has a line of sight from either
   head (lighten finds no cavity, and the photo pose fits at IoU 0.64 only). That needs split parts (#68).
+  - **CB16 lost its whole pavé after the pre-hollow (found 2026-10-25, PR #326).** On the engine of #324 it
+    placed **0 melee**: the row read "no field large enough", and castability read WARN only because nothing was
+    cut.
+    - **Cause:** `open_back`'s boolean re-triangulates the visible surface (500 k → 678 k faces).
+      `_remap_fields` carried a field label over only where a new face centre coincided with an old one. The
+      mask came back speckled with holes: 29 seed candidates instead of 400, so `surface_pave` had no
+      admissible seed.
+    - **Fix:** a new face takes the label of the old triangle it lies on (`_faces_on`). The field is back to
+      661 of 663 mm², and field 0 packs 174 stones before the guards.
+    - **CB16 with the fix** (cached mesh, recorded detection, 0 credits, 57 min on 4 cores):
+
+      | | value |
+      |---|---|
+      | melee set | 164 (160 + 4), 1.4 mm, 307 beads |
+      | castability guard | field 0's back closed in both rounds, field 1's once |
+      | skin median | 1.32 / 2.28: **fails** the 0.55–0.95 rule (the closed backs) |
+      | hot-spot feeders | **41** on all 9 grids, limit 21.85: flow **FAIL** (AI form: warn) |
+      | `core_scoop` | not applied: "no concealed line of sight to the cores" (pose-back frame) |
+
+    - **So CB16 is not deliverable through the castability gate.** It now escalates, where before it passed
+      with no pavé at all.
+    - **The 42 hot-spot sprues** sit on metal 2.1–3.1 mm thick (p25–p75, median 2.56): thicker than the
+      1.66 wall. The isolated masses are rods of 2.8–3.7 mm fed through necks of modulus 0.53–0.75.
+    - **Where they are is not yet located:** the hollow's rails, the figure's unhollowed rods, or the fused
+      drops. That is the next step, from the hot-spot points in `complex_seats/runs/CB16_remap_2026-10-25.json`.
+    - **The guard's closed backs** raise the skin to 1.32 without bringing the count under the limit.
 - **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the piece into masses fed through thin
   necks. Hot-spot feeders rise from 7 to 29 on CB21's cuff and to 32 on the hollowed CB16, against the proven
   limit of 21.85. CB21's cuff is already thin all over, so a pre-hollow finds nothing to remove. The local
@@ -281,6 +307,38 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
     axis at any radius), else the pose back. Keep seat depth + skin + 0.4 under every visible face. Keep it only
     if the feeder count drops. Rails were tried and are not shipped: they cost 84 % of the open backs (a heavier,
     blind-seated field) for a piece that still fails.
+  - **Core scoop (PR #324): built, and kept by the guard, but CB21 still fails flow.**
+    - **What it does.** `complex_seats.core_scoop` cuts a local open back from the wrist within 6 mm of each hot
+      spot the seats added. `_scoop_guard` runs it last in `build`, only when the guard's last castability
+      still fails flow while the AI form passes. It keeps the scoop only if no check newly fails and the
+      feeder count drops.
+    - **Why the wrist face needed its own test.** The head's wrist face is at R 27.75–28.33, against the bore's
+      25.5. That is past lighten's 0.3 bore tolerance, so only 5 % of the head read as concealed.
+      `_wrist_faces` conceals every face that faces the axis with no metal on the segment to it.
+    - **Measured on CB21.** The seated metal is `run.py`'s build with the guard off. Cached mesh, 0 credits.
+      Wall 1.25 unless noted, and it is measured from every visible face of the seated metal, seat pits
+      included:
+
+      | variant | removed mm³ | min wall | feeders |
+      |---|---|---|---|
+      | seated, no scoop | – | – | 32 |
+      | near 4, recommended opening (1.0) | 2.5 | 1.48 | 33 (not kept) |
+      | near 4, lightest opening (0.5) | 18.6 | 1.31 | 30 |
+      | **near 6, lightest opening (shipped)** | 18.7 | 1.31 | **27** |
+      | near 6, wall 1.0 | 40.2 | 1.04 | 29 (thickness fail) |
+      | near 10, wall 1.0 | 41.9 | 1.05 | 30 |
+      | near 10, wall 0.8 | 48.5 | 0.91 | 32 (thickness fail) |
+
+    - **What the numbers say.**
+      - The head core is 4.6 mm thick between the pavé faces. That leaves a channel about 2 mm wide between
+        two 1.25 walls. The recommended version's 1.0 opening removed almost all of its 20 mm³ line of sight,
+        so the scoop uses the lightest version's 0.5.
+      - Removing more metal does not lower the count further. The count reads 27–32 across the variants, and
+        thinner walls add a thickness FAIL. So the core is only part of the problem. The rest is the
+        perforated plate itself: each ring of seats round a lobe makes a mass fed through the seats' necks.
+    - **Next.** Join the masses through the plate, not under it: feed paths of solid metal between the seat rows
+      to the AI form's own feeders. Or ask castability for the counts per field, to find which plate lobes the
+      hot spots sit on. CB21 remains not castable as seated, and the job's castability gate does not deliver it.
 - **castfix and the seats** (#135, job step 11b, ring-only on main):
   - **Before:** on CB21, castfix's widened spine ran through the pavé, adding metal within one stone diameter
     of 191 of the 205 seats.

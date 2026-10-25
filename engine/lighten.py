@@ -304,7 +304,9 @@ def _edt_to(points: np.ndarray, origin, pitch, shape) -> np.ndarray:
 
 
 def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch: float | None = None,
-            back=None) -> Field:
+            back=None, classify=None) -> Field:
+    """classify: (trimesh, frame, manifold) -> (concealed, side) in place of `classify_faces` (complex_seats'
+    core scoop: a bangle's wrist side seen along the radius)."""
     man = as_manifold(mesh)
     tm = to_trimesh(man)
     frame = frame or detect_frame(tm, category, back)
@@ -317,7 +319,7 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
     origin = lo - pad
     shape = tuple(int(x) for x in np.ceil((hi - lo + 2 * pad) / pitch) + 1)
     inside = _rasterize(man, origin, pitch, shape)
-    concealed, side = classify_faces(tm, frame, man)
+    concealed, side = (classify or classify_faces)(tm, frame, man)
     tri = tm.triangles
     sp = pitch * 0.5
     p_top = _surface_points(tri[~concealed & ~side], sp)
@@ -426,9 +428,12 @@ def _protect(f: Field, wall: float, rail: float) -> np.ndarray:
     return (f.d_top > wall + m) & (f.d_side > rail + m) & f.allowed
 
 
-def _line_of_sight(f: Field, cav: np.ndarray) -> np.ndarray:
+def _line_of_sight(f: Field, cav: np.ndarray, region: np.ndarray | None = None) -> np.ndarray:
     """Cavity voxels with a straight, metal-free line to the concealed side (radially inward on a ring, toward the
-    body on a flat piece): a U-channel without undercuts, which investment fills and a polisher reaches."""
+    body on a flat piece): a U-channel without undercuts, which investment fills and a polisher reaches. With a
+    `region`, only the cavity in the region and its channel out to the concealed side are kept."""
+    if region is not None:
+        cav = cav & _shadow(f, cav, region)
     idx = np.argwhere(cav)
     if not len(idx):
         return cav
@@ -456,6 +461,31 @@ def _line_of_sight(f: Field, cav: np.ndarray) -> np.ndarray:
     return out
 
 
+def _shadow(f: Field, cav: np.ndarray, region: np.ndarray) -> np.ndarray:
+    """The region plus the cavity voxels on its straight way out (towards the concealed side, as `_line_of_sight`
+    walks): the channel a local scoop needs from the core to its mouth."""
+    out = region & cav
+    idx = np.argwhere(out)
+    if not len(idx):
+        return out
+    pts = f.origin + idx * f.pitch
+    if f.frame.kind == "ring":
+        q = pts - f.frame.center
+        rad = q - np.outer(q @ f.frame.axis, f.frame.axis)
+        dirs = -rad / np.maximum(np.linalg.norm(rad, axis=1), 1e-9)[:, None]
+    else:
+        dirs = np.broadcast_to(f.frame.axis, pts.shape)
+    hi = np.array(cav.shape) - 1
+    alive = np.ones(len(pts), bool)
+    for k in range(1, int(20 / f.pitch)):
+        q = np.clip(np.rint((pts + k * f.pitch * dirs - f.origin) / f.pitch).astype(int), 0, hi)
+        alive &= cav[tuple(q.T)]
+        if not alive.any():
+            break
+        out[tuple(q[alive].T)] = True
+    return out
+
+
 def _square_mouth(f: Field, raw: np.ndarray, cav: np.ndarray, min_depth: float) -> np.ndarray:
     """`_clean`'s opening rounds the cavity's rim where it meets the concealed face, which leaves a knife-edge
     fillet of metal around the whole mouth (0.10 mm on H5's pendant, #251: castability FAILs it as a web). Give back
@@ -469,8 +499,10 @@ def _square_mouth(f: Field, raw: np.ndarray, cav: np.ndarray, min_depth: float) 
     return cav | (raw & near)
 
 
-def open_back_mask(f: Field, wall: float, rail: float, min_depth: float) -> np.ndarray:
-    raw = _line_of_sight(f, _protect(f, wall, rail) & f.inside)
+def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region: np.ndarray | None = None
+                   ) -> np.ndarray:
+    """region: voxels the cavity may start in (a local scoop); its line of sight to the concealed side may leave it."""
+    raw = _line_of_sight(f, _protect(f, wall, rail) & f.inside, region)
     cav = _square_mouth(f, raw, _clean(raw, f, min_depth), min_depth)
     # an open back must open: keep only cavities that reach the air on the concealed side (never a sealed void)
     lab, n = ndimage.label(cav)
@@ -656,7 +688,7 @@ def karat_key(karat) -> str:
 
 
 def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightest", wall: float | None = None,
-            rail: float | None = None) -> LightenResult:
+            rail: float | None = None, region: np.ndarray | None = None) -> LightenResult:
     """wall / rail: a thicker wall than the karat floor where a later step needs it (complex_seats: the pavé's
     seat, skin and cavity sit in the wall left under a sculpted figure); never thinner than the floor."""
     karat = karat_key(karat)
@@ -665,7 +697,7 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
     min_depth = RULES["min_depth_lightest" if version == "lightest" else "min_depth_recommended"]
     params = {"wall": wall, "rail": rail, "min_depth": min_depth, "pitch": round(f.pitch, 3)}
     if strategy == "open_back":
-        cav_mask = open_back_mask(f, wall, rail, min_depth)
+        cav_mask = open_back_mask(f, wall, rail, min_depth, region)
         cavity = _to_manifold(cav_mask, f)
     elif strategy in ("hollow_vented", "openwork_back"):
         liner = RULES["liner"] if strategy == "openwork_back" else wall
