@@ -128,6 +128,14 @@ def main():
     ok &= check(fit is not None and abs(fit - ((1.05 * math.sqrt(1.5)) - 0.05)) <= 0.1, f"count fit 150/100 → {fit}")
     ok &= check(complex_seats.fit_count(g, 110) is None, "count within 15 %: no refit")
     ok &= check(complex_seats.fit_count(g, 40, photo_mm=1.0) >= 0.8, "refit never below the 0.8 melee floor")
+    # a flow FAIL locates the guard at the hot spots the seats added, not the form's own (#67, CB21 7 -> 29)
+    hs = lambda *p: {"suggested_sprues": [{"point": list(x), "reason": "hot spot"} for x in p]
+                     + [{"point": [9, 9, 9], "reason": "fill length"}]}
+    pre = {"checks": {"flow": {"verdict": "warn", **hs((0, 0, 0))}}}
+    post = {"checks": {"flow": {"verdict": "fail", **hs((0.5, 0, 0), (5, 0, 0), (0, 6, 0))}}}
+    pts = complex_seats._fail_points(post, pre)
+    ok &= check(sorted(map(tuple, np.round(pts, 1))) == [(0, 6, 0), (5, 0, 0)], f"flow points: the new hot spots {pts}")
+    ok &= check(len(complex_seats._fail_points(post)) == 3, "flow points without a before: every hot spot")
     print(f"{'PASS' if ok else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if ok else 1
 
