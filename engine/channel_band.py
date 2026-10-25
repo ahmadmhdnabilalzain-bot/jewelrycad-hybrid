@@ -37,6 +37,7 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import detail_metrics as DM  # noqa: E402
 
 # grooved channel (bench_setting engine_defaults.yaml channel.grooved_channel)
 OPEN_RATIO = 0.93       # opening across the band, × the stone (BZ-025, BZ-033/034: 0.90–0.95)
@@ -233,7 +234,7 @@ def build(id_mm: float, shape: str, across: float, along: float, count: int, ful
         else:
             a0, a1 = thetas[0] - step / 2, thetas[-1] + step / 2
         k = max(2, int((a1 - a0) * r_o / MILGRAIN_PITCH))
-        sph = m3d.Manifold.sphere(MILGRAIN_D / 2, 12)
+        sph = m3d.Manifold.sphere(MILGRAIN_D / 2, DM.segments(MILGRAIN_D / 2, multiple=4))  # was 12: 30° facets
         for a in np.linspace(a0, a1, k, endpoint=not full):
             for z in zs:
                 grains.append(sph.translate([r_o * math.sin(a), r_o * math.cos(a), z]))
