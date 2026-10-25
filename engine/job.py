@@ -1616,6 +1616,9 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
                                   module_name='cad.plan')
             if not b2:
                 break
+            if len(b2[0].faces) == len(built[0].faces) and abs(b2[0].volume - built[0].volume) < 1e-3:
+                steps.records[-1]['report']['no_effect'] = sorted(ov)  # the builders ignore it: still open
+                break
             built = b2
     m, gems, rows = built
     return keep('cad', m), gems, rows, [], []

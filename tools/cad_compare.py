@@ -33,11 +33,14 @@ def run(a):
         spec = U.understand(photo, key=key, provider=U.RecordedProvider(CS.reading_of(Path(a.inputs), key)))
         steps = job.Steps()
         colour = spec.metal.colour if spec.metal.colour in job.GOLD_COLOURS else "yellow"
-        job.cad_geometry(steps, lambda n, m: m, None, spec, None, f"{d['karat']}k", True, d["id_mm"], photo, jd,
-                         intent, a.judge, key, colour)
+        glb = Path(a.inputs) / f"{key}.glb"  # the cached Tripo sketch (0 credits): designed live from it, as a job
+        mesh = job.load_glb(glb) if glb.exists() else None
+        job.cad_geometry(steps, lambda n, m: m, mesh, spec, None, f"{d['karat']}k", True, d["id_mm"], photo, jd,
+                         None if mesh is not None else intent, a.judge, key, colour)
         rounds = [r for r in steps.records if r["step"].startswith("compare_")]
         last = rounds[-1] if rounds else None
         summary[key] = {"steps": [(r["step"], r["status"], r["verdict"]) for r in steps.records],
+                        "records": steps.records,
                         "last": last and {k: last.get("report") for k in ("report",)}["report"]}
         print(f"[compare] {key}: " + ", ".join(f"{s}:{st}/{v}" for s, st, v in summary[key]["steps"]), flush=True)
     (out / "compare_summary.json").write_text(json.dumps(summary, indent=1, default=str))

@@ -66,6 +66,37 @@
   }
  },
  "H3": {
+  "08fabc8a44301b97": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 0,
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "medium",
+    "head_outline": "irregular",
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: the band's two ends rise into an upright butterfly of plate-walled wings, pave on two loops; CAD: a flat wire outline butterfly on posts over a single band",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 0,
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "ee9532c0f5e4116d": {
    "cad": {
     "band_layout": "single",
