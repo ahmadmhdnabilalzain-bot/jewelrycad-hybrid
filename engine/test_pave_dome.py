@@ -176,10 +176,10 @@ def test_melee_sized_to_the_read_count():
     from dataclasses import replace
     p = P.params_for(17.32, stone_d=1.0)
     man, rep = P.build(p)
-    # 0.8 / 0.9 / 1.0 lay 278 / 184 / 156 (crown to the sides and the phased lattice, #260); the photo sees the crown
-    # and one side wall, so a 200 read keeps a1's own 0.8
+    # 0.8 / 0.9 / 1.0 lay 290 / 220 / 184 (crown to the sides and the phased lattice, #260; the walls' own columns,
+    # #311); the photo sees the crown and one side wall (220 / 164 / 136), so a 200 read keeps a1's own 0.8
     assert P.size_for_count(p, rep, 200) == 0.8
-    assert P.size_for_count(p, rep, 150) == 0.9
+    assert P.size_for_count(p, rep, 160) == 0.9
     assert P.size_for_count(p, rep, 60) == 1.0  # a sparse read keeps the recommended stone
     q = replace(p, stone_d=P.size_for_count(p, rep, 200))
     out, stones, prep = P.pave(man, q, rep, "cz")

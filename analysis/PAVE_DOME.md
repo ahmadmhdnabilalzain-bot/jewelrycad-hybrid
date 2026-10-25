@@ -126,3 +126,39 @@ delivered at attempt 3 `region_pave_dome`, with nothing failing:
 - render_quality 8/8 catalogue
 
 The CI partial runs on this branch were all cancelled while waiting for runners, so this local run is the record.
+
+## Side walls as their own field (#311, builder-a)
+**Measured on a1** (training-data-v1 `a1.stl`, side face seen along the finger, `analysis/pave_dome_walls/census.py`;
+close-ups `a1_zoom.png`, `lattice_zoom.png`, `rows_zoom.png` in that folder):
+- a1 runs **one column of ~1.0 mm stones down each side wall**, from the liner to the crown's edge: seat Ø 1.1 at
+  the surface, pitch 1.18, 4 beads a stone (2 shared with the next), a through-hole each.
+- The engine's walls (#260) were the crown's hex lattice clipped by the wall and sized by its lowest row. On a
+  1.7–2.7 mm wall, rows along the ring alternate 2 and 1 stones, so each wall carried a 5–6 stone zig-zag cluster
+  mid-wall with bare strips round it.
+
+**Change** (`pave_dome.pave_layout`, `WALL_FIELD = "rows"`):
+- Each wall is unrolled and laid as its own field, with the triangular lattice turned to run up the wall.
+- Columns of stones a pitch apart rise from the liner rim to the crown's edge. Neighbouring columns are half a
+  pitch apart in height and follow the leaned tile.
+- As many columns fit as the wall's length holds at that height, with a centre-line fill where it narrows towards
+  the liner.
+- Every stone stays a pitch from every other, the lean included.
+- The beads sit at the lattice's triangle centres, and the top-up is turned to the column lattice. A stone the
+  karat's beads cannot hold (3, or 4 in 22k) is not set.
+
+| | a1 | before (#260) | **now** |
+|---|---|---|---|
+| wall stones at a1's ID (16.56), 0.8 melee | 77 seen (≈ 1.0 mm) | 116 | **136** |
+| bare share on the walls (1 − stones · πd²/4 / wall area, census) | 0.688 | 0.676 | **0.627** (−9 % vs a1, within the 20 % asked) |
+| wall area > 0.5 mm from a stone (census) | 0.24 | 0.21 | **0.15** |
+| the same from the layout, unrolled walls: a1's ID / US 7 / US 7 with 1.0 melee | – | 0.058 / 0.076 / 0.178 | **0.043 / 0.057 / 0.105** |
+
+- **Bare share.** The engine's walls already matched a1's bare share before. What read as clustered was the
+  distribution: a zig-zag mid-wall, with bare strips at its sides and top. The new field runs edge to edge as a
+  straight double column.
+- **Still different from a1.** a1 uses a single column of larger stones (≈ 1.0 against the crown's 0.8) with 4
+  beads each. The engine keeps one melee size per piece, as the stone count read from the photo sizes it
+  (`size_for_count`).
+- **Self-check.** `test_side_walls_run_edge_to_edge` covers the wall count, the pitch, beads per stone, the
+  height span, and the bare area against the old field. Through-holes into the cavity and 22k's 4 beads are
+  covered by the existing tests.
