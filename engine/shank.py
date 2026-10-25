@@ -1690,6 +1690,7 @@ def add_sizing_liner(mesh, target_id_mm, thick=LINER_T, bite=LINER_BITE, width=N
 FIT_FLOOR = MIN_T          # the band's wall (castability shank warn 1.0)
 FIT_ORNAMENT_FLOOR = 0.3   # relief standing off the bore, shells and ledges (castability plate / wire warn 0.25)
 BORE_REACH = 0.3           # a run starting this close to the bore is the band's wall, held to FIT_FLOOR
+MIN_RUN = 0.15             # castability's print_min_feature fail: a thinner run is a ray grazing an edge, not metal
 FIT_SKIN = 0.8            # job.FIT_SKIN: the outer layer (beads, pavé, texture) the fit moves rigidly
 
 
@@ -1704,12 +1705,12 @@ def layered_heights(h, t_ai, t_new, skin=FIT_SKIN):
     return np.where(h >= t_ai - L, h - (t_ai - t_new), h * core)
 
 
-def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15):
+def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15, min_run=MIN_RUN):
     """The band's radial metal runs per angular bin (centres in deg from the head, +Z, about the finger axis Y; the
     bore centre at the origin; R the bore radius): a list per bin of (a, b) heights above the bore (mm) where a ray
     from the axis is inside metal. Sections across the finger axis every step_y mm inside the band (its middle
     1 - 2 x edge of the width, so the rounded edges don't read as thin), one ray per bin through each; runs under
-    0.05 mm are slivers, not metal. A Tripo relief band has valleys and layers (scrollband: scrolls over a thin
+    min_run are a ray grazing an edge, not metal (N2: one 0.06 mm graze held 20 deg of band unfitted, 2.2 g of gold). A Tripo relief band has valleys and layers (scrollband: scrolls over a thin
     ground), so its peak height says nothing about how thin its metal already is."""
     import manifold3d as m3
     import shapely
@@ -1742,7 +1743,7 @@ def layer_runs(mesh, R, centers_deg, yc=None, w=None, step_y=0.3, edge=0.15):
             d = np.array([np.sin(c), -np.cos(c)])  # angle c from +Z towards +X; in the slice plane +Z maps to -y
             g = geom.intersection(LineString([max(R - 0.3, 0.0) * d, R_out * d]))
             for s_ in getattr(g, 'geoms', [g]):
-                if s_.geom_type == 'LineString' and s_.length > 0.05:
+                if s_.geom_type == 'LineString' and s_.length >= min_run:
                     d0 = s_.distance(o)
                     runs[j].append((d0 - R, d0 + s_.length - R))
     return runs
