@@ -724,8 +724,14 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
             if cKDTree(probe).query(P)[0].min() > near:
                 continue
             g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
+            # keep what this field already closed or left out (an earlier round, the thin-plate rounds)
+            prev_pts, prev_r = st.meta.get("closed_near") or (None, 2.5)
+            n_prev = 0 if prev_pts is None else len(prev_pts)
+            cn = np.concatenate([np.asarray(prev_pts, float).reshape(-1, 3) if n_prev else np.zeros((0, 3)), P])
+            cr = np.concatenate([np.broadcast_to(np.asarray(prev_r, float), (n_prev,)), np.full(len(P), 2.5)])
             new, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec,
-                                    exit_ok=exit_ok, bore=bore, only=[st.meta["field"]], closed_near=P)
+                                    exit_ok=exit_ok, bore=bore, only=[st.meta["field"]], closed_near=cn,
+                                    closed_r=cr, exclude_near=st.meta.get("exclude_near"))
             if new:
                 for row in rows:
                     row["_settings"] = [new[0] if x is st else x for x in row.get("_settings", [])]
@@ -825,6 +831,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         cast, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips)
+    replated = False
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -858,6 +865,14 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         if not changed:
             break
         metal, chips = sp.apply(mesh, settings)
+        replated = True
+    if guard and replated:
+        # the thin-plate rebuilds change cavities the guard never measured (CB21: two 0.10 wire webs, #67)
+        _release()
+        cast2, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin,
+                                                           spec, closed_back, before=cast or cast_before,
+                                                           exit_ok=exit_ok, bore=bore, chips=chips)
+        cast = cast or cast2
     scoop = None  # last: every rebuild above starts again from the AI form
     if flow_new and any(st.kind == "surface_pave" for st in settings):
         import castability as C
