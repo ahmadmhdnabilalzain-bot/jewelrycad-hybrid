@@ -548,6 +548,32 @@ def settle_on_loop(stones: list[dict], xy: np.ndarray, length: float) -> float:
 # Loose stones: real seats and shared beads
 # =================================================================================================================
 
+STONE_GAP_MM = 0.1  # the least metal between two set stones' girdles (two seats closer cut each other to a knife edge)
+
+
+def clear_collisions(stones: list[dict], band_parts: set, report: list, fixed: list[dict] = ()) -> list[dict]:
+    """Loose stones of two different parts that would touch (girdles closer than STONE_GAP_MM; a pavé row's own
+    pitch is its builder's): a band's pavé gives way to a flower's or a motif's stone (the feature the eye reads),
+    otherwise the later one in the intent; `fixed` (stones a head library seats itself) never move. Returns the
+    stones kept."""
+    order = sorted(range(len(stones)), key=lambda i: (stones[i].get("part") in band_parts, i))
+    kept, dropped = list(fixed), []
+    for i in order:
+        s = stones[i]
+        q, r = np.asarray(s["position"], float), max(s["size_mm"]) / 2
+        if any(k.get("part") != s.get("part")
+               and np.linalg.norm(q - np.asarray(k["position"], float)) < r + max(k["size_mm"]) / 2 + STONE_GAP_MM
+               for k in kept):
+            dropped.append(s)
+        else:
+            kept.append(s)
+    if dropped:
+        parts = sorted({s.get("part") or "shank" for s in dropped})
+        report.append({"element": ", ".join(parts), "dropped": len(dropped),
+                       "why": f"closer than {STONE_GAP_MM} mm girdle to girdle to another part's stone"})
+    return [s for s in stones if any(s is k for k in kept[len(fixed):])]
+
+
 def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
@@ -687,9 +713,11 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
         report.append({"element": name, "built": f"{len(feet)} posts into the band"})
     # every stone not seated by a head library: a real seat and shared beads, cut into the metal it sits on
     loose = {}
-    for s in d["stones"]:
-        if s.get("part") not in seated:
-            loose.setdefault(s.get("part") or "shank", []).append(s)
+    band_parts = {e["name"] for e in d["elements"] if e.get("role") == "shank"}
+    kept = clear_collisions([s for s in d["stones"] if s.get("part") not in seated], band_parts, report,
+                            fixed=[s for s in d["stones"] if s.get("part") in seated])
+    for s in kept:
+        loose.setdefault(s.get("part") or "shank", []).append(s)
     for part_name, st in loose.items():
         cut, ret, placed = seat_stones(st, part_name, karat)
         asm.add(Part(f"{part_name}_seats", "setting", _empty(), placed, cutters=cut, retainers=ret,

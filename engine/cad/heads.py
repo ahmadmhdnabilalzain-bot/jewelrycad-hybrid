@@ -402,6 +402,15 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
     return [stone(shape, L, W, setting, material, name, xy, z, angle)]
 
 
+def _union(a, b):
+    """a ∪ b; OCC's face-merging clean() sometimes throws on a rail meeting a claw ("Courbes non jointives", W3's
+    cushion): the same union without the clean, which the mesh union downstream does not need."""
+    try:
+        return a.union(b)
+    except Exception:
+        return a.union(b, clean=False)
+
+
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool = False,
               basket: str = "rails", rails: int = 1, gallery_rail: bool = True, karat: int = 18,
               tip_style: str | None = None, material: str = "diamond", name: str = "head") -> Part:
@@ -424,10 +433,10 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
             if z - rail_d / 2 <= base_z + rail_d + 0.2:
                 break
             s_, o_, _ = at(z)
-            metal = metal.union(_rail(shape, L, W, z, s_, o_, rail_d))
+            metal = _union(metal, _rail(shape, L, W, z, s_, o_, rail_d))
     if gallery_rail:
         s_, o_, _ = at(base_z + rail_d / 2)
-        metal = metal.union(_rail(shape, L, W, base_z + rail_d / 2, s_, o_, rail_d))
+        metal = _union(metal, _rail(shape, L, W, base_z + rail_d / 2, s_, o_, rail_d))
     cut = seat_cutter(shape, L, W, depth=abs(base_z) + 2.0)
     return Part(name, "head", metal, _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
                 cutters=[cut], meta={"kind": "claw", "shape": shape, "size": (L, W), "claws": len(layout),
