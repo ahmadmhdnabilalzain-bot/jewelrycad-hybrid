@@ -242,19 +242,22 @@ def split_faces(V: np.ndarray, F: np.ndarray, select: np.ndarray) -> tuple[np.nd
 
 
 def refine_local(mesh: trimesh.Trimesh, max_edge: float = MAX_EDGE_MM, protect=None, max_faces: int = 4_000_000,
-                 rounds: int = 6):
-    """Like subdivide_to, but only where it is needed: a face is refined while its longest edge is over max_edge
-    and it is not protected (protect: a function of face centres, as protect_mask takes). A finished job's CAD and
-    its already-fine areas are not multiplied by 4 each round (job.step_finish, #312), so the finish costs what the
-    skin needs. Conforming (split_faces), so a watertight mesh stays watertight."""
+                 rounds: int = 3):
+    """Like subdivide_to, but only where it is needed: subdivide_to's rule (refine while the mean edge is over
+    max_edge) read on the unprotected faces alone (protect: a function of face centres, as protect_mask takes), and
+    each round splits only the unprotected faces whose own mean edge is over max_edge. A finished job's CAD and its
+    already-fine areas are not multiplied by 4 each round (job.step_finish, #312). A face's mean edge, not its
+    longest: a boolean sliver keeps its shape under a midpoint split, and a longest-edge rule split H6's slivers for
+    6 rounds (0.61 → 3.86 M faces, 11.7 GB). Conforming (split_faces), so a watertight mesh stays watertight."""
     V, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces, np.int64)
     done = 0
     for _ in range(rounds):
-        L = np.linalg.norm(V[F[:, [1, 2, 0]]] - V[F], axis=2).max(1)
-        sel = L > max_edge
-        if protect is not None and sel.any():
-            sel[sel] = ~np.asarray(protect(V[F[sel]].mean(1)), bool)
-        if not sel.any() or len(F) + 3 * int(sel.sum()) > max_faces:
+        L = np.linalg.norm(V[F[:, [1, 2, 0]]] - V[F], axis=2).mean(1)
+        free = np.ones(len(F), bool) if protect is None else ~np.asarray(protect(V[F].mean(1)), bool)
+        if not free.any() or L[free].mean() <= max_edge:
+            break
+        sel = free & (L > max_edge)
+        if len(F) + 3 * int(sel.sum()) > max_faces:
             break
         V, F = split_faces(V, F, sel)
         done += 1
