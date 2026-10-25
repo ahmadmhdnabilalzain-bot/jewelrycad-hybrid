@@ -665,4 +665,37 @@ answers only. A reading counts as wrong when its piece, count or setting misses 
 **Not done yet:**
 - In the job, the multiview views must be passed in (`run_job(multiview_views=…)`). Generating them from Tripo
   `image-to-multiview` (10 credits) when none are cached is the next step.
-- Part 2 of #337 (stones Tripo baked into the metal) is open.
+- Part 2 of #337 (stones Tripo baked into the metal) is done in `engine/baked_stones.py`; see §15.
+
+## 15. Stones Tripo baked into the metal (#337 part 2)
+
+**Cause on W2** (release demo-web-inputs, cached GLB, 0 credits). The photo's pale pink morganites under warm
+light give **0 pink pixels** in `inlays.colour_classes`; the whole ring reads gold. So `inlays.detect` returned no
+stone region, and the job cut nothing into the plates where the ten ovals go.
+
+**Change:** `inlays.run` now completes a coloured stone group the photo leaves short from the mesh
+(`baked_stones.complete`, rings only).
+- `cad.fit` finds the flat plates and raised domes on the mesh. The reading sets the count; the mesh gives the
+  centre, table normal, long axis and the measured size, snapped to a calibrated size.
+- `inlays.build` cuts each stone as the holder the policy picks (prong seats for ovals in claws), the same as a
+  stone the photo shows.
+- `verify.check_stone_seats` now also checks the inlay step's stones against the policy for their own stone type.
+
+**Guard:** the job mesh is scaled to the ordered ID, so a mesh stone is only taken when it is about the reading's
+size:
+- the fit's consensus scale must be in 0.7–1.45;
+- each stone's length, width and aspect must be within 0.7–1.45 of the reading's.
+
+| Case | Photo | Mesh | Seated |
+|---|---|---|---|
+| synthetic band, 3 flat oval plates, all-gold photo (`test_baked_stones`) | 0/3 | 3/3, each within 0.3 mm of its plate | 3, one watertight body, `check_stone_seats` pass |
+| the same plates, read as stones 2.2× wider | 0/3 | 0 (the 16 × 5.5 mm head top fails the aspect check) | 0, 3 recorded missing |
+| **W2**, the job's seats mesh | 0/10 | 0: the fit's scale is pinned at 0.50 | 0, 10 recorded missing |
+
+- **W2 is not fixed by this.** Its cluster came out of Tripo as one melted dome (19.6 × 12.8 mm). The "plates" the
+  fit finds on it are 1.2–3.3 mm facets.
+- Without the guard, the job seated 4 such facets at the head's corners as 4 × 2 mm ovals, which is worse than
+  none.
+- What W2 needs is the dome split into the reading's 10 ovals (DESIGN_INTENT: the melted-cluster segmentation is
+  not stable yet), or the photo's stones found by their facets and sparkle rather than their colour. This is in a
+  follow-up issue.

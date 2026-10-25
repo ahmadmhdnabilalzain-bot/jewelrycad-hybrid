@@ -31,6 +31,9 @@ import inlays as I
 ON_METAL_MM = 0.5     # ENGINEERING: a fitted stone (a mirrored one too) must have metal within this of its centre
 SAME_STONE = 0.5      # a fitted stone closer to a placed one than half their summed widths is that stone
 MESH_SOURCES = ("plate", "dome", "pit", "mirror")  # the fit's stones that come from the mesh (or its mirror)
+SCALE_OK = (0.7, 1.45)  # ENGINEERING: the job mesh is scaled to the ordered ID, so its stones must be about the
+                        # reading's size. On W2 the fit's consensus scale pins at 0.5 (its "plates" are facets of
+                        # one melted 19.6 x 12.8 mm dome): no stone is taken from such a mesh
 
 
 def short_groups(spec: dict, plan: I.Plan) -> dict[int, int]:
@@ -47,12 +50,27 @@ def short_groups(spec: dict, plan: I.Plan) -> dict[int, int]:
     return out
 
 
-def fitted(mesh: trimesh.Trimesh, spec: dict, id_mm: float | None = None) -> list:
-    """The reference fit's stones on the mesh alone (no photo): cad.fit.StoneFit, group set from the reading."""
+def fitted(mesh: trimesh.Trimesh, spec: dict, id_mm: float | None = None) -> tuple[list, float, dict]:
+    """The reference fit's stones on the mesh alone (no photo): (cad.fit.StoneFit list with the reading's group,
+    the fit's consensus stone scale: mesh stone size over the reading's, {group: the reading's (L, W) in mm})."""
     from cad import fit as F
     from cad.types import Ref
-    f = F.fit(Ref(spec=D.from_dict(spec), mesh=mesh, id_mm=id_mm), use_photo=False)
-    return [s for s in f.stones if s.group is not None and any(k in s.source for k in MESH_SOURCES)]
+    sp = D.from_dict(spec)
+    f = F.fit(Ref(spec=sp, mesh=mesh, id_mm=id_mm), use_photo=False)
+    exp = {e["group"]: (e["l"], e["w"]) for e in F.expected_stones(sp, f.id_mm)}
+    return ([s for s in f.stones if s.group is not None and any(k in s.source for k in MESH_SOURCES)],
+            f.stone_scale, exp)
+
+
+def size_ok(s, exp: tuple | None) -> bool:
+    """A mesh stone is the reading's stone only when its length, width and so its aspect are about the reading's
+    (the flat top of a head block is a plate too, far longer than an oval)."""
+    if exp is None:
+        return True
+    L, W = (s.size_mm * 2)[:2] if len(s.size_mm) == 1 else s.size_mm
+    L, W = max(L, W), min(L, W)
+    lo, hi = SCALE_OK
+    return lo <= L / exp[0] <= hi and lo <= W / exp[1] <= hi and lo <= (L / W) / (exp[0] / exp[1]) <= hi
 
 
 def _region(gi: int, g: dict, source: str) -> I.Region:
@@ -89,18 +107,23 @@ def stone_plan(mesh: trimesh.Trimesh, tree: cKDTree, s, gi: int, g: dict) -> I.S
 
 
 def complete(mesh: trimesh.Trimesh, spec: dict, plan: I.Plan, id_mm: float | None = None,
-             stones: list | None = None) -> int:
+             stones: tuple | None = None) -> int:
     """Add to `plan` the stones the mesh shows for each coloured group the photo left short. Returns how many were
-    added; notes and what is still missing go in the plan. Rings only (cad.fit's frame). stones: the fit's stones, when already measured."""
+    added; notes and what is still missing go in the plan. Rings only (cad.fit's frame). stones: `fitted`'s
+    result, when already measured."""
     short = short_groups(spec, plan)
     if not short or (spec.get("piece") or {}).get("category") != "ring":
         return 0   # cad.fit measures a ring (finger axis Y, head +Z); other pieces keep the photo's stones only
     groups = spec.get("stones") or []
-    cands = fitted(mesh, spec, id_mm) if stones is None else stones
+    cands, scale, exp = fitted(mesh, spec, id_mm) if stones is None else stones
+    if not SCALE_OK[0] <= scale <= SCALE_OK[1]:
+        plan.notes.append(f"mesh stones not used: their size is x{scale:.2f} the reading's (a melted cluster, not "
+                          f"stone plates)")
+        cands = []
     tree = cKDTree(mesh.triangles_center)
     added = 0
     for gi, need in short.items():
-        mine = sorted([s for s in cands if s.group == gi], key=lambda s: -s.score)
+        mine = sorted([s for s in cands if s.group == gi and size_ok(s, exp.get(gi))], key=lambda s: -s.score)
         got = 0
         for s in mine:
             if got >= need:

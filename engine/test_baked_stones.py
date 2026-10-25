@@ -8,6 +8,7 @@ reading says three pink ovals in prongs. From that alone:
 - the piece stays one watertight body, with 3 gems for the 3DM; job.step_inlays reports them
 - verify.check_stone_seats passes on the job's stone rows, the inlay stones included
 - a design whose photo shows all its stones adds nothing from the mesh
+- plates far off the reading's stone size (W2's melted-cluster facets) seat nothing
 Run: uv run python engine/test_baked_stones.py"""
 import tempfile
 from pathlib import Path
@@ -107,6 +108,12 @@ def main():
     plan_full = inlays.Plan()
     plan_full.stones = list(plan.stones)
     assert B.complete(mesh, SPEC, plan_full) == 0 and len(plan_full.stones) == 3
+    # plates far smaller than the stones the reading names are facets, not stones (W2's melted cluster: the fit's
+    # scale pins at 0.5): nothing is seated from the mesh, the stones stay missing
+    big = {**SPEC, "stones": [{**SPEC["stones"][0], "size_rel": 2.2 * PLATE_W / ID}]}
+    plan_big = inlays.Plan()
+    assert B.complete(mesh, big, plan_big) == 0 and not plan_big.stones, plan_big.notes
+    assert plan_big.missing and "not found" in plan_big.missing[-1]["why"], (plan_big.notes, plan_big.missing)
     print(f"baked stones: photo 0/3, mesh plates 3/3 at {[round(float(s.centre[0]), 2) for s in got]}, "
           f"sizes {[s.size for s in got]}, one watertight body, check_stone_seats pass")
 
