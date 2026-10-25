@@ -1,6 +1,6 @@
 # Shank building blocks on the launch gate: `shank.split` (#139) and `shank.resize` (#138)
 
-**Status: the shank blocks are done; the designs' remaining gate failures belong to other blocks (§5). PR #265.** Every number here is measured on the gate's own CACHED Tripo meshes
+**Status: the shank blocks are done; the designs' remaining gate failures belong to other blocks (§5). PR #265; the section-fit floor (§6) PR #342.** Every number here is measured on the gate's own CACHED Tripo meshes
 (releases `bench-complex-v1`, `gate-meshes`, `tripo-cache`): 0 Tripo calls, 0 credits. Workflow
 `.github/workflows/shank-gate.yml` (probe runs 1-2 on Ubicloud standard-16; after ledger #56 on Namespace jc-16; every action pinned by SHA), probe
 `analysis/shank_gate/probe.py`.
@@ -134,3 +134,63 @@ On every one of them the shank meets this issue's bar:
 - with this branch, the head held rigid at every size where `detect_sectors` can see it.
 
 The arm gauge is constant across sizes once #273 lands.
+
+## 6. The section-fit floor: scrollband's thin wall (§4 item 4, PR #342)
+
+**Cause.** `job.fit_section` compressed everything under the outer 0.8 mm skin by one core factor, measured to the
+relief's **peaks**. Scrollband's Tripo band peaks at 2.9 mm and is fitted to the recommended 1.58. Two kinds of metal
+sat in the compressed core, and both were squashed by about 0.38:
+- the walls under the relief valleys;
+- the scroll **ledges** that overhang the band's sides. Along those axial sections, a ray from the axis crosses air
+  first, then a ~0.76 mm flange about 1.5 mm above the bore.
+
+A height-only rule cannot tell these from a solid column. The fit has to read the metal itself.
+
+**Fix (`engine/shank.py`; `job.fit_section` only delegates).**
+- `layered_heights`: the fit's height map, with a floor. The metal up to the floor stays where it is, and only what
+  stands above it is fitted.
+- `layer_runs`: the band's radial metal runs per 2° bin, from manifold sections across the finger axis every 0.3 mm.
+  The contours are combined even-odd, so the bore is not filled.
+- `fit_kt_floor`: per bin, the least kt that keeps every run at min(its thickness, floor). A run that reaches the bore
+  (within 0.3 mm) is the wall, held to `FIT_FLOOR` 1.0. Relief standing off the bore is held to `FIT_ORNAMENT_FLOOR`
+  0.3. Both are castability's warn floors, so the fit can never thin metal into a new warning.
+
+**Choosing the floors.** Scrollband, the gate's cached mesh (0 credits), `step_shank` at US 7, then
+`castability.analyse`. The designer's own file is 7.92 g of 18k at the order ID, with walls of 0.75–1.4 mm; part C's
+weight axis allows 1.10 ×, i.e. 8.71 g.
+
+| fit (wall / ornament floor) | 18k g | × designer | castability solid shank | wall p5 / p50 | shank class p5 / p50 | thin patches |
+|---|---|---|---|---|---|---|
+| before (no floor) | 7.60 | 0.96 | **0.874 (WARN)** | 0.281 / 0.703 | 0.281 / 0.572 | 3 |
+| 1.15 / 0.6 | 10.76 | 1.36 | 1.48 | 0.314 / 0.967 | 0.271 / 0.938 | 2 |
+| 1.15 / 0.75 | 11.58 | 1.46 | 1.48 | 0.318 / 1.028 | 0.295 / 1.025 | 1 |
+| 1.0 / 0.5 | 10.01 | 1.26 | 1.49 | 0.311 / 0.903 | 0.315 / 0.854 | 1 |
+| 1.0 / 0.4 | 9.22 | 1.16 | 1.49 | 0.311 / 0.820 | 0.281 / 0.742 | 2 |
+| **1.0 / 0.3 (chosen)** | **8.32** | **1.05** | **1.43** | **0.316 / 0.672** | **0.322 / 0.609** | 4 |
+| 1.0 / 0.25 | 7.86 | 0.99 | 1.36 | 0.279 / 0.602 | 0.276 / 0.553 | 3 |
+
+1.0 / 0.3 is the only pair that both clears the solid-shank warning and stays inside part C's weight cap. The
+remaining thin patches are castability WARN "under the engine floor, above the fail floor". They are the relief's own
+thin edges, as on the designer file, which is WARN too.
+
+**Self-checks.** `engine/test_shank.py` section 11:
+- a solid 2.9 mm band and a grooved one are still fitted all the way to 1.58, with the grooves kept at the floor;
+- an overhanging 0.8 mm ledge holds the fit back (kt 0.70) so that it keeps at least 0.3 mm;
+- every run is checked against the fit's own map.
+
+`engine/test_fit_section.py` still fits the split band 1.6 → 1.15 at US 5 / 9 / 12.
+
+### Probe 6 (Namespace jc-8, no renders): no regression on the other fitted designs
+
+_Pending: shank-gate run 40229245681 (scrollband, H6, H2, N2, CB13, rg230)._
+
+### Still open: a closed ring's head grows with the ring size
+
+`job.step_canonicalise` scales a **closed** ring uniformly to the order: the head, the stones' seats and the
+shoulders with it. Only split, bypass and open shanks, and tall figures (#275's envelope), are scaled to the nominal
+size and resized with their head rigid. So the same solitaire (H6, H1) ordered at US 12 has a head ×1.36 the size of
+its US 5 head. The ID is still exact, and the gate (US 7 only) never sees it.
+
+The engine-side fix routes closed rings through the nominal scale and `resize_exact` (already head-rigid). It is a
+change to `step_canonicalise`'s policy for every closed ring, and with ledger #59 (full-CAD construction: the head
+is built at its own size), the Tripo-fit path is being replaced. So it is reported here, not changed in this PR.
