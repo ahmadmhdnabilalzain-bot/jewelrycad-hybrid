@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 02:30 UTC)
+## Status (2026-10-25, 04:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,9 +259,19 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), the mermaid delivered on the launch gate (PR #270, #135, #142), and the full-CAD tracks: D sculpt
-  (PR #299), R renders (draft #302). Seat detection (PRs #316, #319) and inlay texture (PR #317) wait on CI.
+  priority), freeform pavé flow on CB21/CB16 (drafts #321, #322, #67), and the full-CAD track R renders
+  (draft #302).
   Merged since the last status:
+  - **Mermaid delivers on the launch gate** (#270, #135, #142): its recorded judgment (MATCH 3.70) and a pavé-seat
+    region rebuild (60 stones laid, ID 17.322, 14.55 g, castability WARN); H6 delivered at attempt 1 (head.prong).
+  - **FULL-CAD track D: sculpt** (#299, #291): `engine/cad/sculpt.py`, crease-aware Catmull-Clark, clean volume and
+    cage fit, relief from the plan's zones (imbricated scales, strands); CI self-checks also run `engine/cad/test_*.py`.
+  - **Seat detector made safe and calibrated** (#316, #113): set stones are sized from a clean crown, never the
+    saturated bump width (fivestone, rg154 no longer pulled up); a pavé field sizes only a pavé-like group (≥ 10 stones).
+  - **Blind photo sparkle no longer erases visible pavé** (#319, #67): `SPARKLE_BLIND = 0.10`, calibrated on the 8
+    bench-complex pieces and mermaid; mermaid's 150 read stones now reach `complex_seats.build`.
+  - **Inlay texture crash fixed** (#317, #141): `job.step_texture` unpacks inlay cells as `(name, solid, info)`, so
+    enamel/onyx designs (CB13) no longer crash the texture step.
   - **Production detail** (#305, #280, ledger #57): `engine/detail_metrics.py` (faces/mm², chord error, detail edge,
     resolvable feature) calibrated on the designer STLs. Deliverables are never decimated: the light STL is gone, and
     export refuses above 5 M faces / 250 MB instead of decimating. The face budgets in repair, symmetry, seats and
