@@ -400,22 +400,33 @@ def feature_faces(mesh: trimesh.Trimesh, radius: float = 0.2, deg: float = FM.FE
 def two_flanks(N, A, idx, ok, iters: int = 4):
     """Per face: 2-means of its neighbours' normals (area-weighted, same skin). Returns the two flank normals, the
     edge ratio (within-cluster dispersion / total dispersion: ≈ 0.25 on a uniformly curved surface, → 0 on a soft
-    edge between two flat flanks) and the angle between the flanks (deg)."""
+    edge between two flat flanks) and the angle between the flanks (deg). The dot products are batched matmuls,
+    each computed once (einsum over (m, k, 3) was a third of H6's finish, #312)."""
     n = N[idx]                                        # (m, k, 3)
-    same = ok & (np.einsum("mkj,mj->mk", n, N[idx[:, 0]]) > 0.0)
+    m_ = np.arange(len(n))
+
+    def dot(c):                                       # (m, k): every neighbour's normal against c (m, 3)
+        return np.matmul(n, c[:, :, None])[..., 0]
+
+    def wsum(w):                                      # (m, 3): Σ_k w n
+        return np.matmul(w[:, None, :], n)[:, 0]
+    same = ok & (dot(N[idx[:, 0]]) > 0.0)
     w = np.where(same, A[idx], 0.0)
-    mean = _unit((n * w[..., None]).sum(1))
-    tot = (w * (1 - np.einsum("mkj,mj->mk", n, mean))).sum(1) / np.maximum(w.sum(1), 1e-18)
-    far = np.argmin(np.where(same, np.einsum("mkj,mj->mk", n, mean), 2.0), 1)
-    c1 = n[np.arange(len(n)), far]
-    c2 = n[np.arange(len(n)), np.argmin(np.where(same, np.einsum("mkj,mj->mk", n, c1), 2.0), 1)]
+    W = np.maximum(w.sum(1), 1e-18)
+    mean = _unit(wsum(w))
+    dm = dot(mean)
+    tot = (w * (1 - dm)).sum(1) / W
+    c1 = n[m_, np.argmin(np.where(same, dm, 2.0), 1)]
+    d1 = dot(c1)
+    c2 = n[m_, np.argmin(np.where(same, d1, 2.0), 1)]
+    d2 = dot(c2)
     for _ in range(iters):
-        to1 = np.einsum("mkj,mj->mk", n, c1) >= np.einsum("mkj,mj->mk", n, c2)
-        c1 = _unit((n * (w * to1)[..., None]).sum(1) + 1e-12 * c1)
-        c2 = _unit((n * (w * ~to1)[..., None]).sum(1) + 1e-12 * c2)
-    to1 = np.einsum("mkj,mj->mk", n, c1) >= np.einsum("mkj,mj->mk", n, c2)
-    within = (w * (1 - np.where(to1, np.einsum("mkj,mj->mk", n, c1), np.einsum("mkj,mj->mk", n, c2)))).sum(1) \
-        / np.maximum(w.sum(1), 1e-18)
+        to1 = d1 >= d2
+        c1 = _unit(wsum(w * to1) + 1e-12 * c1)
+        c2 = _unit(wsum(w * ~to1) + 1e-12 * c2)
+        d1, d2 = dot(c1), dot(c2)
+    to1 = d1 >= d2
+    within = (w * (1 - np.where(to1, d1, d2))).sum(1) / W
     ang = np.degrees(np.arccos(np.clip(np.einsum("mj,mj->m", c1, c2), -1, 1)))
     return c1, c2, within / np.maximum(tot, 1e-12), ang
 
@@ -487,11 +498,12 @@ def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, rad
         for c in FM._chunks(len(fi), 20000):
             f = fi[c]
             d, idx, ok = FM._neighbours(tree, C[f], 96, scale)
-            same = ok & (np.einsum("nkj,nj->nk", PN[idx], N[f]) > 0.0)
+            Pn = PN[idx]                              # (n, k, 3); the sums below are batched matmuls (#312)
+            same = ok & (np.matmul(Pn, N[f][:, :, None])[..., 0] > 0.0)
             w = np.where(same, np.exp(-np.where(ok, d, 0) ** 2 / (2 * (scale / 2) ** 2)), 0)
-            mean = _unit((PN[idx] * w[..., None]).sum(1) + 1e-12 * N[f])
+            mean = _unit(np.matmul(w[:, None, :], Pn)[:, 0] + 1e-12 * N[f])
             wb = np.where(same & (np.where(ok, d, np.inf) <= base), 1.0, 0.0)
-            nb = _unit((PN[idx] * wb[..., None]).sum(1) + 1e-6 * N[f])
+            nb = _unit(np.matmul(wb[:, None, :], Pn)[:, 0] + 1e-6 * N[f])
             Nt[f] = _unit(nb + amount * (nb - mean))
         movable = np.zeros(len(V0), bool)
         movable[F[feat].ravel()] = True
