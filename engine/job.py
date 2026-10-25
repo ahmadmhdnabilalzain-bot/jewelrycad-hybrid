@@ -179,6 +179,12 @@ class Steps:
         return result
 
 
+def last_report(steps, name):
+    """The report of the last run of step `name` ({} when it did not run or reported no dict)."""
+    rep = next((r.get('report') for r in reversed(steps.records) if r['step'] == name), None)
+    return rep if isinstance(rep, dict) else {}
+
+
 def _verdict_of(rep):
     if isinstance(rep, dict) and rep.get('verdict') in ('pass', 'warn', 'fail', 'n/a'):
         return rep['verdict']
@@ -1359,6 +1365,7 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
     mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
                                    module_name='shank') or mesh)
+    ai_form, shank_rep = mesh, last_report(steps, 'shank')  # what finish polishes: the Tripo skin left here (#312)
     mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                     cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
@@ -1379,6 +1386,8 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
                 stone_rows = rows_from_gems(more, stone_rows)
             seat_settings = [] if whole else seat_settings
             keep('regions', mesh)
+    mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, inlay_solids, shank_rep,
+                                    target_id, required=False, module_name='finish') or mesh)
     return mesh, gems, stone_rows, inlay_solids, seat_settings
 
 
@@ -1423,6 +1432,83 @@ def step_texture(mesh, spec, target_id, gems=(), inlays=()):
     return T.step_texture(mesh, spec, target_id, protect=protect if zones else None)
 
 
+FINISH_ID_MM = 0.01  # the finish must leave the finger hole where the shank step put it (#312 guard)
+FINISH_MIN_SKIN = 0.02  # below this share of the surface on the AI form the piece is CAD: nothing to finish
+SKIN_MM = 0.03       # a face within this of the AI form is still the Tripo skin; anything else was built as CAD
+SKIN_SPACING = 0.02  # surface samples of the AI form for that test, besides its vertices and face centres
+
+
+def on_skin(base, tol=SKIN_MM):
+    """f(points) → bool: the point lies on the AI form `base` (within tol). Dense samples answer most points; the
+    ones near the threshold get the exact closest point, so no lone face of a polished area is frozen by a sampling
+    gap (a frozen face pins its vertices and would leave a dimple)."""
+    from scipy.spatial import cKDTree
+    n = int(min(3_000_000, max(20_000, base.area / SKIN_SPACING ** 2)))
+    pts = np.vstack([base.vertices, base.triangles_center, trimesh.sample.sample_surface(base, n, seed=3)[0]])
+    tree = cKDTree(pts)
+
+    def test(P):
+        d, _ = tree.query(P, workers=-1)
+        near = (d > 0.5 * tol) & (d < 3 * tol)
+        if near.any():
+            _, d[near], _ = trimesh.proximity.closest_point(base, P[near])
+        return d <= tol
+    return test
+
+
+def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=None):
+    """House-level finish (engine/finish.py, #197/#206) on the metal that is still the Tripo skin (#312, ledger
+    #52/#57): faces on `base`, the AI form as the shank step left it. Everything built as CAD after it (seats,
+    beads, prongs, the gallery, inlay cells, the escalation's regions, a rebuilt band or a sizing liner) and the
+    metal within SEAT_GUARD_MM of a stone or an inlay is protected, so a seat stays exactly where it was cut.
+    finish.apply keeps a stage only when the mesh stays watertight, the volume within 1 % and castability no worse;
+    on a ring the finger hole must also measure the same (±FINISH_ID_MM), else it is finished again with the bore
+    protected, and if that still moves it the mesh goes on unfinished."""
+    Fi = _need('finish', '#206')
+    if base is None:
+        raise Skip('skipped: no AI form to finish (a fully rebuilt piece)')
+    skin = on_skin(base)
+    zones = [(np.asarray(g.position, float), 0.5 * max(g.dims) + SEAT_GUARD_MM) for g in gems]
+    zones += [(np.asarray(s.centroid, float), 0.5 * float(np.ptp(s.vertices, axis=0).max()) + SEAT_GUARD_MM)
+              for _, s, _ in inlays]
+    sr = shank_rep if isinstance(shank_rep, dict) else {}
+    ring = target_id is not None
+    R = target_id / 2 if ring else None
+    cad_bore = {'rebuild': R + 0.05, 'liner': R + float(sr.get('liner_t', 0.0)) + 0.05}.get(sr.get('mode')) \
+        if ring else None
+
+    def protect(C, bore=None):
+        cad = ~skin(C)
+        for c, r in zones:
+            cad |= np.linalg.norm(C - c, axis=1) <= r
+        if sr.get('mode') == 'rebuild' and sr.get('cut_z_mm') is not None:  # the exact band under the AI head
+            cad |= C[:, 2] < float(sr['cut_z_mm'])
+        if bore is not None:
+            cad |= np.hypot(C[:, 0], C[:, 2]) <= bore
+        return cad
+    kept = float(mesh.area_faces[~protect(np.asarray(mesh.triangles_center), cad_bore)].sum() / mesh.area)
+    if kept < FINISH_MIN_SKIN:
+        raise Skip(f'skipped: {kept:.1%} of the surface is still the Tripo skin, the rest is CAD')
+    S = module('shank') if ring else None
+    id0 =float(S.measure_id(mesh)) if S is not None else None
+    tries = []
+    for bore in dict.fromkeys([cad_bore, max(cad_bore or 0.0, R + 0.05)] if ring else [None]):
+        out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b))
+        moved = None
+        if rep.get('applied') and id0 is not None:
+            moved = round(float(S.measure_id(out)) - id0, 4)
+        tries.append({'bore_protected_mm': None if bore is None else round(bore, 3), 'applied': rep.get('applied'),
+                      'id_moved_mm': moved})
+        if not rep.get('applied') or moved is None or abs(moved) <= FINISH_ID_MM:
+            break
+    rep['tries'], rep['skin_share'] = tries, round(kept, 4)
+    if rep.get('applied') and tries[-1]['id_moved_mm'] is not None and abs(tries[-1]['id_moved_mm']) > FINISH_ID_MM:
+        return mesh, rep | {'applied': False, 'verdict': 'warn', 'why': 'the finish moved the finger hole'}
+    if not rep.get('applied'):
+        out = mesh
+    return out, rep
+
+
 def step_cast_part(mesh, spec, rec):
     N = _need('nonring', '#208')
     cp = N.cast_part(mesh, spec, rec)
@@ -1464,6 +1550,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
     category's findings (Phase 4 builders) and the stone rows. Tennis and line bracelets are rebuilt as standard
     links. No bore, no shank. Returns (mesh, gems, stone_rows, bought, seat_settings)."""
     N = _need('nonring', '#208')
+    ai_form = None  # what finish polishes (#312): the cast part's Tripo skin; a line bracelet is all standard links
     if N.is_line_bracelet(spec):
         mesh, bought = steps.run('findings', step_line_bracelet, spec, rec, karat, module_name='bracelet')
         keep('findings', mesh)
@@ -1473,10 +1560,13 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
         mesh = keep('trim', steps.run('trim', step_trim, mesh, cp.hull, module_name='nonring'))
         mesh = keep('symmetry', steps.run('symmetry', step_symmetry, mesh, spec, False, required=False,
                                           module_name='symmetry') or mesh)
+        ai_form = mesh
         mesh, bought = steps.run('findings', step_findings, mesh, spec, rec, karat, module_name='nonring')
         keep('findings', mesh)
     mesh, gems, rows, _centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                cut_seats, karat, ring_size, pre)
+    mesh = keep('finish', steps.run('finish', step_finish, mesh, ai_form, spec, gems, required=False,
+                                    module_name='finish') or mesh)
     return mesh, gems, rows, bought, seat_settings
 
 

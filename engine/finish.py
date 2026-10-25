@@ -199,9 +199,13 @@ def subdivide_to(mesh: trimesh.Trimesh, max_edge: float = MAX_EDGE_MM, max_faces
 
 
 def protect_mask(mesh: trimesh.Trimesh, protect) -> np.ndarray:
-    """Faces to leave untouched: a boolean face mask, or every face within 0.02 mm of a given CAD mesh."""
+    """Faces to leave untouched: a boolean face mask, a function of the face centres (evaluated on the subdivided
+    mesh, so it stays exact however coarse the input; job.step_finish, #312), or every face within 0.02 mm of a given
+    CAD mesh."""
     if protect is None:
         return np.zeros(len(mesh.faces), bool)
+    if callable(protect) and not isinstance(protect, trimesh.Trimesh):
+        return np.asarray(protect(np.asarray(mesh.triangles_center)), bool)
     if isinstance(protect, np.ndarray) and protect.dtype == bool and len(protect) == len(mesh.faces):
         return protect
     cad = protect if isinstance(protect, trimesh.Trimesh) else trimesh.util.concatenate(list(protect))
