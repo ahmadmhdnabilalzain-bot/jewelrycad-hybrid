@@ -242,6 +242,17 @@ the judge's stone_layout ≥ 3 (the stones are where the photo has them).
   channel (0 through, skin 1.15), and flow still failed. CB17 cannot be hollowed
   this way: its two earrings are fused and splayed, so no single back direction has a line of sight from either
   head (lighten finds no cavity, and the photo pose fits at IoU 0.64 only). That needs split parts (#68).
+  - **Remap regression (fixed in #321, 2026-10-25).** On main `d40518c`, CB16 placed **0** melee
+    (`no field large enough`), and verify passed with the 90 read pavé stones missing.
+    - **Cause:** `_remap_fields` kept a field's faces only when a centre matched within 10 µm. The open-back
+      boolean splits 15 % of the head field's visible triangles, so the field broke into 96 fragments (23 201
+      border edges). That left no lattice point clear of the 0.925 mm border margin.
+    - **Fix:** a split face keeps its label when it lies in an old face's plane within 10 µm, faces the same way
+      and is within one edge of it. The field comes back at 662.2 of 663.2 mm² (4 832 border edges).
+    - **Result:** 156 + 4 seats; field 0 has 50 open and 70 blind, skin p50 1.01, plate ≥ 0.40 under 100 %. Flow
+      FAILs at 40 feeders, which is the state this section describes, now visible again instead of a silent
+      pass. A flow-located closed-back guard was tried and dropped: CB21 went 33 → 32 feeders, and with both
+      CB16 backs closed the skin p50 was 1.35. The core scoop below is the next step.
 - **Castability flow after the pavé** (CB16, CB21): the seat cavities cut the piece into masses fed through thin
   necks. Hot-spot feeders rise from 7 to 29 on CB21's cuff and to 32 on the hollowed CB16, against the proven
   limit of 21.85. CB21's cuff is already thin all over, so a pre-hollow finds nothing to remove. The local
