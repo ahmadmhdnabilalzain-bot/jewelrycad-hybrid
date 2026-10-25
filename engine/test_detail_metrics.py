@@ -111,4 +111,28 @@ top_spot = next(s_ for s_ in fm['finest'] if abs(s_['centre'][0]) < 1.2 and s_['
 assert top_spot['normal'][2] > 0.8, top_spot          # seen from outside the band, along its normal
 assert D.measure(trimesh.creation.box((2, 3, 4)), spots=3)['finest'] == []
 
+# 10. a coarse sculpt can't hide behind dense CAD beads (#280): ~145 Ø0.4 beads unioned onto a coarse Ø12 sphere read
+# a whole-mesh chord p95 under the printer bar; graded on its own (kept_mask), the sculpt fails it, and printer_ready
+# names the region
+sculpt = trimesh.creation.icosphere(subdivisions=3, radius=6.0)
+dirs = np.random.default_rng(0).normal(size=(400, 3))
+dirs = dirs[dirs[:, 2] / np.linalg.norm(dirs, axis=1) > 0.3]
+dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+paved = S.trimesh_to_manifold(sculpt)
+for d in dirs:
+    paved = paved + m3d.Manifold.sphere(0.2, D.segments(0.2)).translate(tuple(6.05 * d))
+paved = S.manifold_to_trimesh(paved)
+kept = D.kept_mask(paved, sculpt)
+assert 0.7 * len(sculpt.faces) < kept.sum() < len(sculpt.faces), kept.sum()   # the beads' footprints split a few
+pm = D.measure(paved, regions={'sculpt': kept, 'cad': ~kept})
+sm, whole = pm['regions']['sculpt'], D.measure(paved)
+assert {k: v for k, v in pm.items() if k != 'regions'} == whole            # regions add, never change, the whole
+assert whole['chord_um']['p95'] <= D.PRINTER['chord_um'] < sm['chord_um']['p95'], (whole['chord_um'], sm)
+assert sm['faces'] == kept.sum() and sm['faces_per_mm2'] < whole['faces_per_mm2'] / 10, sm
+assert any(f.startswith('sculpt: chord') for f in D.printer_ready(pm)['fails']), D.printer_ready(pm)
+plain = trimesh.util.concatenate([sculpt, trimesh.creation.icosphere(radius=0.2).apply_translation((0, 0, 9))])
+assert D.kept_mask(plain, sculpt).sum() == len(sculpt.faces)                # unchanged faces only, every one of them
+eb = D.measure(trimesh.creation.box((2, 3, 4)), regions={'none': np.zeros(12, bool)})['regions']['none']
+assert eb['faces'] == 0 and eb['chord_um']['p95'] == 0 and D.printer_ready(eb)['pass']
+
 print('detail_metrics ok')

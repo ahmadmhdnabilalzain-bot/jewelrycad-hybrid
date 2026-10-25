@@ -1693,6 +1693,15 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if spec is None:
+            # #285: a piece built without its reading is raw AI metal (W2: the pink ovals came out as gold plates);
+            # escalate before any Tripo credit, export or render. The verify gate fails it too (#304)
+            read = steps.records[-1]
+            report['status'] = 'escalated'
+            report['escalation'] = {'reason': 'reading', 'step': 'understand', 'step_status': read['status'],
+                                    'detail': read['report']}
+            report['error'] = f"understanding {read['status']}: {read['report']}"
+            return job_dir
         if n_copies(spec) >= 2:
             one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
             if one is not None:
