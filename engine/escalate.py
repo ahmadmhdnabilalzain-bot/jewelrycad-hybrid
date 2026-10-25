@@ -588,7 +588,8 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
         raise NoRegion(f'no region rebuilt: {skipped}')
     return (mesh, settings), {'rebuilt': done, 'skipped': skipped, 'verdict': 'pass' if done else 'skip',
                               'replaces_ring': any(d.get('region') in ('pave_dome', 'bypass', 'bar_ring')
-                                                     for d in done)}
+                                                     for d in done),
+                              'whole_ring': [d['region'] for d in done if d.get('region') in WHOLE_RING]}
 
 
 def _channel_band(spec) -> bool:
@@ -628,6 +629,20 @@ def main_path_regions(spec) -> list[str]:
         return []
     return [r for r, wanted in (('channel_band', _channel_band), ('bypass', _bypass), ('bar_ring', _bar_ring))
             if wanted(spec)]
+
+
+# regions that rebuild the whole ring at the ordered ID: the AI band is only measured, never kept
+WHOLE_RING = ('pave_dome', 'channel_band', 'bypass', 'bar_ring')
+
+
+def replaces_ring(spec, regions) -> str | None:
+    """The region among `regions` whose plan rebuilds the whole ring (pavé dome, channel eternity, bypass, bar
+    ring), from the reading alone with no geometry work, else None. job.ring_geometry then does not fit the Tripo
+    band to the order (step_shank, 16-21 min on N4) only to throw it away (#282)."""
+    if spec is None or getattr(getattr(spec, 'piece', None), 'category', None) != 'ring':
+        return None
+    wanted = {'pave_dome': wants_pave_dome, 'channel_band': _channel_band, 'bypass': _bypass, 'bar_ring': _bar_ring}
+    return next((r for r in WHOLE_RING if r in (regions or ()) and wanted[r](spec)), None)
 
 
 def region_targets(spec) -> list[str]:
