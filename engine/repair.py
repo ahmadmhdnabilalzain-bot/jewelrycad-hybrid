@@ -23,6 +23,8 @@ import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
+from detail_metrics import DELIVER_FACES
+
 CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL under 8 may be in cm; engine/units.py decides (issue #89)
 EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
 
@@ -458,7 +460,7 @@ def decimate_clean(man, max_faces=500_000, max_volume_change=0.005):
 
 # ---------- the whole thing ----------
 
-def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=500_000):
+def repair(mesh, floor=True, min_volume_mm3=0.3, pitch=None, max_faces=DELIVER_FACES):
     """Raw mesh (mm) → (watertight trimesh, report dict).
 
     floor: look for and remove photo-floor sheets (on for Tripo; off is safer for designer STLs).

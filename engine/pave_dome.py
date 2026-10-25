@@ -46,6 +46,7 @@ import manifold3d as m3d
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import detail_metrics as DM
 import lighten as L
 
 # --- designer law (pavedome.json, GROUP_figurative §1) ----------------------------------------------------------
@@ -167,8 +168,11 @@ def tile_section(h: float, w: float, rise: float) -> m3d.CrossSection:
     bore from z = −0.05 (overlapping nothing below the bore: the bore is cut exactly later) up to h − rise at the
     side walls, closed by an elliptical arch rising `rise` to the crown at z = h (a1: an inverted U, its walls
     upright, its crown arched)."""
-    n = 32
-    t = np.linspace(0, math.pi, n)
+    # sampled by the arch's tangent direction, not its parameter: equal turning per facet, so the tight shoulders get
+    # as many facets as the flat crown (32 even steps gave them 7-16 deg facets 0.2 mm wide, issue #280)
+    a, b = w / 2, max(rise, 1e-6)
+    th = np.linspace(0, math.pi, DM.segments(max(a * a / b, b * b / a), math.pi) + 1)
+    t = np.arctan2(b * np.sin(th), a * np.cos(th))
     y = (w / 2) * np.cos(t)
     z = (h - rise) + rise * np.sin(t)
     pts = np.vstack([[[w / 2, 0.0]], np.column_stack([y, z]), [[-w / 2, 0.0]]])
@@ -492,7 +496,7 @@ def pave(metal: m3d.Manifold, p: DomeParams, rep: dict, stone_type: str = "diamo
     depth = rep["skin"] + 0.3  # the hole goes through the skin into the cavity
     cutter = S._cached("seat_cutter", d, depth, S.RULES["hole_ratio"], 1.0, tess=S.MELEE_TESS)
     bead_h = S.pave_bead_height(d)  # a1's low beads (#260), not the flat-pavé 0.75 pin
-    bead = S._cached("bead", bd, bead_h, tess=S.MELEE_TESS)
+    bead = S._cached("bead", bd, bead_h, tess=S.bead_tess(bd))
     seat_frames, bead_frames = pave_layout(p, rep, sides)
     for _ in range(4):
         seats = [S.offset_frame(f, dz=-seat_drop) for f in seat_frames]
