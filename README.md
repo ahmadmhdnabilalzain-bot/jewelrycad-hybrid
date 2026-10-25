@@ -268,7 +268,7 @@ live here. Nothing important exists only on someone's laptop.
     between the seat rows, or per-field hot-spot attribution.
   - **CB21's flow failure after pavé diagnosed** (#322, #67, `analysis/COMPLEX_SEATS.md` §7): the cause is the
     head's thick core (2–5.5 mm) ringed by a perforated pavé plate, not the open backs (closing all 223 removes 7 of
-    26 new feeders). Feed rails were tried (35 → 29 feeders) and withdrawn. Next: a local core scoop (#324, below).
+    26 new feeders). Feed rails were tried (35 → 29 feeders) and withdrawn. Next: a local core scoop (#324, above).
   - **Mermaid delivers on the launch gate** (#270, #135, #142): its recorded judgment (MATCH 3.70) and a pavé-seat
     region rebuild (60 stones laid, ID 17.322, 14.55 g, castability WARN); H6 delivered at attempt 1 (head.prong).
   - **FULL-CAD track D: sculpt** (#299, #291): `engine/cad/sculpt.py`, crease-aware Catmull-Clark, clean volume and
