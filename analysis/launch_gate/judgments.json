@@ -732,6 +732,46 @@
    ],
    "judge": "claude-session (builder-d, renders of engine/bypass.py at US 7, #245)"
   },
+  "CB13+fine_detail": {
+   "piece_type": 4,
+   "silhouette": 4,
+   "motif": 3,
+   "stone_layout": 4,
+   "proportions": 4,
+   "details": 3,
+   "legibility": 3,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the fine_detail step (#135, engine/fine_detail.py on the job's mesh at US 7): the oval signet table, polished bezel and shank are the AI's and match; SECRET now runs up the left side from the small crown and DOORS down the right, glyph tops outward, as crisp 0.25 monoline intaglio letters that read glyph by glyph off the mesh (the AI's form had melted blobs there); the enamel groove ring round the table is cut again. The skull and both crowns are the AI's soft relief and still read. Short of perfect: SECRET's S and E crowd the small lower crown, and the letters are narrower and more even than the photo's hand-cut ones.",
+   "failure_modes": [
+    "SECRET's first letters crowd the small crown",
+    "skull and crowns stay soft relief"
+   ],
+   "judge": "claude-session (builder-d, judge sheet + face hillshade of the job's mesh with fine_detail, #135)"
+  },
+  "fivestone+bar_ring": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 4,
+   "stone_layout": 4,
+   "proportions": 3,
+   "details": 3,
+   "legibility": 4,
+   "signature": 4,
+   "signature_elements": [],
+   "extraneous_geometry": false,
+   "parts": [],
+   "verdict": "match",
+   "reason": "The delivered form after the bar_ring region (#241, engine/bar_ring.py): a polished D band at the ordered ID carrying a straight rectangular bar with a raised rim, five round stones in a row set between twelve beads, as in the photo; the bar's ends drop into the band on shoulders, with the photo's slight neck where the band meets the bar ends (the waist) and a softly rounded D band. Re-judged on the final-preset renders of the waisted band (2fc2d7f): scores unchanged. The Tripo form's unresolved seats, wrinkled band and melted beads are gone (5 seated gems, one solid). Short of perfect: the bar block reads a little taller and heavier than the photo's slim bar, and its stones are slightly small for the bar.",
+   "failure_modes": [
+    "bar block slightly taller and heavier than the photo",
+    "stones slightly small for the bar"
+   ],
+   "judge": "claude-session (builder-b, real gate-mesh job renders, final preset, waisted band 2fc2d7f, #241, 2026-10-21)"
+  },
   "mermaid": {
    "piece_type": 4,
    "silhouette": 4,
@@ -756,26 +796,6 @@
     "pavé seats not resolved (beads/cups)"
    ],
    "judge": "claude-session (builder-a, complex-multiview mermaid-single, #142)"
-  },
-  "fivestone+bar_ring": {
-   "piece_type": 4,
-   "silhouette": 3,
-   "motif": 4,
-   "stone_layout": 4,
-   "proportions": 3,
-   "details": 3,
-   "legibility": 4,
-   "signature": 4,
-   "signature_elements": [],
-   "extraneous_geometry": false,
-   "parts": [],
-   "verdict": "match",
-   "reason": "The delivered form after the bar_ring region (#241, engine/bar_ring.py): a polished D band at the ordered ID carrying a straight rectangular bar with a raised rim, five round stones in a row set between twelve beads, as in the photo; the bar's ends drop into the band on shoulders, with the photo's slight neck where the band meets the bar ends (the waist) and a softly rounded D band. Re-judged on the final-preset renders of the waisted band (2fc2d7f): scores unchanged. The Tripo form's unresolved seats, wrinkled band and melted beads are gone (5 seated gems, one solid). Short of perfect: the bar block reads a little taller and heavier than the photo's slim bar, and its stones are slightly small for the bar.",
-   "failure_modes": [
-    "bar block slightly taller and heavier than the photo",
-    "stones slightly small for the bar"
-   ],
-   "judge": "claude-session (builder-b, real gate-mesh job renders, final preset, waisted band 2fc2d7f, #241, 2026-10-21)"
   }
  }
 }

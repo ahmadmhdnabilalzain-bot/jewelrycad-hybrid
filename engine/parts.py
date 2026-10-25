@@ -88,6 +88,7 @@ import manifold3d as m3d  # noqa: E402
 import bracelet as B  # noqa: E402
 import findings as F  # noqa: E402
 import seats as S  # noqa: E402
+from detail_metrics import DELIVER_FACES  # noqa: E402
 from export import Stone, _outline  # noqa: E402
 
 CL = F.MIN_CLEARANCE  # 0.3: interlocked parts cast in place (CONVENTIONS §5)
@@ -234,7 +235,7 @@ def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.
              and min(np.linalg.norm(p + c - q) for q in stones) < melee / 2 + bd / 2 + 0.05]
     cutter = S._cached("seat_cutter", melee, depth, S.RULES["hole_ratio"], 0.0, S.RULES["cone_half_angle_deg"],
                        tess=S.MELEE_TESS)
-    bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.MELEE_TESS)
+    bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.bead_tess(bd))
     cuts = [S.place(cutter, S.frame_at([p[0], p[1], z_face], [0, 0, 1])) for p in stones]
     pins = [S.place(bead, S.frame_at([p[0], p[1], z_face], [0, 0, 1])) for p in beads]
     return cuts, pins, stones
@@ -899,8 +900,11 @@ def hinged_line(link: dict, length_mm: float, karat: int = 18) -> dict:
 # --- 9. Pavé on the sculpted part (engine/surface_pave.py, #95) ---------------------------------------------
 
 SLIVER_MM = 1e-3  # boolean slivers below this are collapsed (manifold3d simplify keeps the topology)
-PAVED_FACES = 400_000  # face budget of the paved part (a pair stays under export's 1 M cap)
-PAVE_FACES = 200_000  # face budget of a sculpted part before its pavé is rebuilt (the bumps are cleared anyway)
+PAVED_FACES = DELIVER_FACES // 2  # face budget of the paved part, a deliverable (ledger #57); a pair stays in budget
+# face budget of a sculpted part before its pavé is rebuilt: the kept sculpt (back, face, unpaved band) is delivered, so it
+# is reduced only above the engine's 500 k mesh budget. Measured on CB16 (324 k faces, 317 stones, #280): 3.6 GB in the
+# pavé, 6.2 GB with castability, since bead pins follow seats.bead_tess (at 5 deg beads the same run took 13.9 GB, OOM)
+PAVE_FACES = 500_000
 
 
 def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, front_only: bool = False,
@@ -911,7 +915,7 @@ def pave_sculpted(man: m3d.Manifold, stone_d: float = 1.0, above: float = 0.0, f
     with `front_only`, and outside every `keepout` disc ((centre, radius) from face_features: the eye and nose
     settings). Returns (paved manifold, export.Stone list, the surface_pave report)."""
     import surface_pave as SP
-    if man.num_tri() > PAVE_FACES:  # a 500 k-face Tripo head ran a 32 GB runner out of memory (#68 run 7)
+    if man.num_tri() > PAVE_FACES:  # a 500 k-face Tripo head at the old 0.05 rad beads ran 32 GB out of memory (#68 run 7)
         import repair as R
         man, _ = R.decimate_clean(man, PAVE_FACES)
     tm = S.manifold_to_trimesh(man)

@@ -34,12 +34,15 @@ import numpy as np
 import trimesh
 import yaml
 
+import detail_metrics as DM
 import seats as S
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULTS = ROOT / "knowledge" / "expert" / "gold_production" / "engine_defaults.yaml"
 
-TESS_TOL, TESS_ANG = 0.005, 0.15  # findings tessellation (export.brep_to_mesh uses 0.005); seats' 0.002 is 7 s per torus
+# findings tessellation at the CAD standard (issue #280: chord ≤ 0.005, ≤ 5° a facet; it was 0.15 rad = 8.6°);
+# seats' 0.002 is 7 s per torus
+TESS_TOL, TESS_ANG = DM.CAD_CHORD_MM, math.radians(DM.CAD_ANG_DEG)
 MIN_CLEARANCE = 0.3  # CONVENTIONS §5: interlocked or hinged parts cast in place need ≥ 0.3 (12#10010P had 0.039)
 
 RULES = {

@@ -73,6 +73,32 @@ with tempfile.TemporaryDirectory() as d:
     assert pdf.startswith(b'%PDF') and len(pdf) > 20_000 and pdf.count(b'/Type /Page\n') + pdf.count(
         b'/Type /Page ') == 1, len(pdf)
     assert len(out['previews']) == 4 and all(Path(p).stat().st_size > 2000 for p in out['previews'])
+    # 100 % zoom crops (issue #280 item 4): the bar ring has no curved detail under 1 mm radius, so none
+    man = json.loads(Path(out['manifest']).read_text())
+    assert out['detail_crops'] == [] and man['detail']['finest'] == [] and man['files']['detail_crops'] == []
+
+# 100 % zoom crop at its fixed scale: a Ø0.4 bead is 40 px across at 1 px = 10 um, flat-shaded in the metal's colour
+from PIL import Image
+with tempfile.TemporaryDirectory() as d:
+    bead = trimesh.creation.icosphere(subdivisions=4, radius=0.2)
+    spot = {'centre': [0, 0, 0], 'normal': [0, 0, 1], 'radius_mm': 0.2, 'detail_edge_mm': 0.02}
+    (p,) = X.detail_crops(bead, [spot], d)
+    im = np.asarray(Image.open(p).convert('L'))
+    assert im.shape == (X.CROP_PX, X.CROP_PX) and p.name == 'detail_1.png'
+    row = im[X.CROP_PX // 2] < 250
+    assert abs(row.sum() - 40) <= 2, row.sum()
+    # a delivered band with a cluster of Ø0.4 beads: the crop is on the beads, in previews/, and on the spec sheet
+    band7 = trimesh.creation.annulus(r_min=r_in, r_max=r_in + 1.4, height=2.0, sections=720)
+    band7.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    pins = [trimesh.creation.icosphere(subdivisions=3, radius=0.2).apply_translation((x, y, r_in + 1.45))
+            for x in (-0.5, 0, 0.5) for y in (-0.4, 0.4)]
+    out = deliver(d, trimesh.boolean.union([band7] + pins, engine='manifold'), [], meta)
+    man = json.loads(Path(out['manifest']).read_text())
+    sp = man['detail']['finest'][0]
+    assert abs(sp['radius_mm'] - 0.2) < 0.05 and abs(sp['centre'][0]) < 1 and sp['normal'][2] > 0.8, sp
+    assert out['detail_crops'] and all(Path(c).parent.name == 'previews' for c in out['detail_crops'])
+    assert man['files']['detail_crops'][0] == 'previews/detail_1.png'
+    assert Path(out['pdf']).stat().st_size > 20_000
 
 # gem solid sanity: 1.5 mm round ≈ 0.013 ct, closed; fancy shapes are closed meshes
 g = gem_mesh(stones[0])
@@ -111,7 +137,10 @@ with tempfile.TemporaryDirectory() as d:
     stl = Path(out['stl'])
     assert stl.name == 'bar_ring_US7_18Y_v1_mm.stl' and stl.read_bytes()[:5] != b'solid'  # binary
     assert abs(trimesh.load(stl).volume - ring.volume) < 1e-3 * ring.volume  # scale 1.000
-    assert Path(out['stl_light']).name == 'bar_ring_US7_18Y_v1_light_mm.stl'
+    # ledger #57: no reduced copy among the deliverables, and the manifest carries the detail numbers
+    assert 'stl_light' not in out and not list(Path(d).glob('*light*'))
+    dm = json.loads(Path(out['manifest']).read_text())['detail']
+    assert dm['faces'] == len(ring.faces) and 'printer_ready' in dm and 'designer_floor' in dm, dm
     f = rhino3dm.File3dm.Read(str(out['3dm']))
     metal = next(o for o in f.Objects if o.Attributes.Name == 'metal gold_18k_yellow')
     ut = {k: metal.Attributes.GetUserString(k) for k in ('weight_g_gold_22k_yellow', 'weight_g_gold_21k_yellow',
@@ -131,7 +160,7 @@ with tempfile.TemporaryDirectory() as d:
     assert man['scale_applied'] == 1.02 and 'scale 1.020' in man['spec_notes'][0]
     assert abs(man['metal']['volume_mm3'] - ring.volume) < 1e-3 * ring.volume  # weights stay true size
 
-# light STL: <= 100k faces for upload forms
+# light_mesh: an internal analysis copy (never delivered), <= 100k faces
 big = trimesh.creation.icosphere(subdivisions=7, radius=8)  # 327,680 faces
 lite = light_mesh(big)
 assert len(big.faces) > 300_000 and len(lite.faces) <= 100_000 and abs(lite.volume / big.volume - 1) < 0.01
@@ -181,4 +210,19 @@ with tempfile.TemporaryDirectory() as d:
     clipped.export(Path(d) / 'c.stl')
     back = trimesh.load(Path(d) / 'c.stl')
     assert back.is_watertight and back.body_count == 1, back.body_count
+# a sliver whose corners weld into one point at the STL's float32 (#135: the texture step's output on CB13, 204 of
+# them): written as is, its edge reads back on 3+ faces and the file is not watertight; export_stl drops it
+box = trimesh.creation.box([1.0, 1.0, 1.0])
+f0 = box.faces[0]
+V = np.r_[box.vertices, [box.vertices[f0[1]] + 1e-9]]   # a copy of corner b 1e-9 away: one point in float32
+n = len(box.vertices)
+F = np.r_[box.faces[1:], [[f0[0], n, f0[2]], [f0[0], f0[1], n]]]  # face 0 on the copy, plus the sliver a-b-copy
+split = trimesh.Trimesh(V, F, process=False)
+assert X.collapsed_faces(split).sum() == 1
+with tempfile.TemporaryDirectory() as d:
+    raw = Path(d) / 'raw.stl'
+    split.export(raw)
+    assert not trimesh.load(raw).is_watertight        # the defect: the sliver's edge on 3 faces
+    back = trimesh.load(X.export_stl(split, Path(d) / 's.stl'))
+    assert back.is_watertight and back.is_winding_consistent and abs(back.volume - 1.0) < 1e-6, back.volume
 print('ok', count, f'{w14:.2f} g 14k', f'{ct:.4f} ct')
