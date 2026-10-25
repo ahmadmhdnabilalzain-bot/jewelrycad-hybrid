@@ -151,7 +151,7 @@ exists is my own side-by-side judgement against the old renders, plus the trade'
 
 The fix needs a reference set the runner can actually fetch: direct image URLs from pages that state the renderer
 (e.g. KeyShot / Chaos gallery image files), chosen by someone who can browse. This session's network policy blocks
-those sites, and a web-search agent could not open them either. Follow-up: #296 stays open for it.
+those sites, and a web-search agent could not open them either. Follow-up: issue #340.
 
 ### Honest notes on the 4000 px renders (I looked at all 12 heroes and two 100 % crops)
 - **H1: clearly better than before.**
