@@ -27,9 +27,14 @@ container, so `render_quality` fails and the ladder tries once more. Both sides 
 | N4 (bypass, main path) | 267.7 s + 21.4 s → 0 | **676.0 → 463.6 s (−31 %)** | ID 17.319 → 17.319; 277.565 → 276.891 mm³; 18k 4.30 → 4.29 g |
 | fivestone (bar_ring, main path) | 8.9 s + 2.2 s → 0 | 373.4 → 369.9 s | **identical**: 240.311 mm³, 3.72 g |
 | N3 (channel_band, with the skip; withdrawn) | 8.8 s → 0 | 321.9 → 319.2 s | 242.225 → 246.572 mm³, 3.75 → 3.82 g: **not kept** |
-| pavedome (pave_dome, escalation) | running | running | running (two pavedome jobs in parallel exceed the container memory; run one at a time) |
+| pavedome (pave_dome, the escalation's region; `job.run_job(regions=['pave_dome'], cut_seats=False)`, run alone) | 15.0 s → 0 | 388.9 → 392.1 s (noise) | recommended **identical**: 443.582 mm³, 6.88 g; lightest 437.2 → 437.0 mm³ (6.78 → 6.77 g); castability WARN on both |
 
-Verdicts are the same on every design: design_match, ring_id, weight, stone_seats and watertight pass, castability
+pavedome's full gate run was stopped. Its attempt 0 (the plain path, before the ladder reaches `pave_dome`) spent
+**over 47 min in `seats`**, setting the reading's 200-stone pavé on the Tripo metal. Two pavedome jobs side by side
+were also killed by the container's memory limit (about 7 GB each). So pavedome was measured on the `pave_dome`
+region directly, main first and then this branch.
+
+On N4, fivestone and N3, verify gave the same verdicts on both sides: design_match, ring_id, weight, stone_seats and watertight pass, castability
 WARN, and judge the same.
 
 ### N4's 0.68 mm³
@@ -44,9 +49,12 @@ WARN, and judge the same.
   0.18–0.25).
 
 ## Not done here (next speed-ups)
-On a whole-ring rebuild, `seat_detect` (70 s on N4), `seats`, `gallery` and `inlays` also run on metal that is then
-thrown away. Their outputs are dropped too, except the inlay solids, which a whole-ring rebuild still carries into
-the 3DM. Skipping them is a bigger change of output, so it needs its own issue.
+On a whole-ring rebuild, `seat_detect` (70 s on N4, 72 s on pavedome), `seats`, `gallery` and `inlays` also run on
+metal that is then thrown away. Their outputs are dropped too, except the inlay solids, which a whole-ring rebuild still carries into
+the 3DM. Skipping them is a bigger change of output, so it needs its own issue. Also, `verify.check_stone_seats` reads the
+`seats` step. The larger cost is elsewhere: on a pavé dome, the escalation reaches `pave_dome` only after attempt 0
+has paved the Tripo dome (over 47 min). A pavé dome reading (`escalate.wants_pave_dome`) could go to `pave_dome` on
+the main path, the way bypass and bar rings already do (`MAIN_PATH`).
 
 ## Reproduce
 ```
