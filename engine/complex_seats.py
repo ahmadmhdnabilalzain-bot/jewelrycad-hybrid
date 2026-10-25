@@ -604,134 +604,6 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
     return (before if changed else None), metal, chips
 
 
-# Feed rails (#67, CB16/CB21): the open backs under a pavé field cut the piece into masses fed only through the
-# skin and the cavity walls (necks of modulus 0.37–0.5), and every such mass is one more hot-spot feeder (CB21's
-# cuff 7 → 33 against the proven 21.85). A designer keeps a solid rail under a row of stones from such a mass to
-# the body (a closed gallery bar): here the stones along the AI form's surface path from each new hot spot to the
-# nearest of the form's own feeders keep their back closed (blind seat, full metal under them).
-FLOW_RAIL = {
-    "new_mm": 3.0,      # a hot spot farther than this from every feeder of the AI form is the pavé's
-    "snap_mm": 3.5,     # path points within this of a seat site close it (a cuff's 2.5 mm through the metal)
-    "width_ratio": 0.75,  # rail half-width, × pitch: the snapped seat and its touching neighbours
-    "rounds": 3,
-}
-
-
-def hot_spots(rep) -> np.ndarray:
-    """The hot-spot feeder points of a castability report (n, 3)."""
-    fl = (rep.get("checks") or {}).get("flow") or {}
-    pts = [s["point"] for s in fl.get("suggested_sprues") or [] if s.get("reason") == "hot spot"]
-    return np.asarray(pts, float).reshape(-1, 3)
-
-
-def hot_count(rep) -> int:
-    fl = (rep.get("checks") or {}).get("flow") or {}
-    return int(fl.get("hot_spot_sprues_max_per_part") or 0)
-
-
-def rail_paths(mesh: trimesh.Trimesh, starts, anchors) -> list[np.ndarray]:
-    """Shortest surface path on `mesh` from each start point to its nearest anchor (vertex positions)."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import dijkstra
-    starts, anchors = np.asarray(starts, float).reshape(-1, 3), np.asarray(anchors, float).reshape(-1, 3)
-    if not len(starts) or not len(anchors):
-        return []
-    e, w = mesh.edges_unique, mesh.edges_unique_length
-    n = len(mesh.vertices)
-    g = coo_matrix((np.r_[w, w], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
-    tree = cKDTree(mesh.vertices)
-    src = np.unique(tree.query(anchors)[1])
-    dist, pred = dijkstra(g, indices=src, min_only=True, return_predecessors=True)[:2]
-    paths = []
-    for v in tree.query(starts)[1]:
-        if not np.isfinite(dist[v]):
-            continue
-        walk = [int(v)]
-        while pred[walk[-1]] >= 0:
-            walk.append(int(pred[walk[-1]]))
-        paths.append(np.asarray(mesh.vertices[walk]))
-    return paths
-
-
-def rail_sites(settings, paths, snap: float = FLOW_RAIL["snap_mm"]) -> list[np.ndarray]:
-    """Per setting: the seat sites a rail path passes (within `snap` mm), surface_pave settings only."""
-    P = np.concatenate(paths) if paths else np.zeros((0, 3))
-    out = []
-    for st in settings:
-        if st.kind != "surface_pave" or not len(P):
-            out.append(np.zeros((0, 3)))
-            continue
-        fr = np.array([f[:3, 3] for f in st.meta["seat_frames"]])
-        d = cKDTree(P).query(fr)[0]
-        out.append(fr[d <= snap])
-    return out
-
-
-def _flow_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back, before,
-                exit_ok=None, bore=None, chips: int = 0, rounds: int = FLOW_RAIL["rounds"]):
-    """The pavé must not raise the hot-spot feeder count past the proven limit when the AI form is within it.
-    While it does (up to `rounds`): rails of closed-back stones from every new hot spot to the AI form's own
-    feeders (`rail_paths` on the AI form, `rail_sites`), rebuilt per touched field; a round is kept only if it
-    lowers the count. Returns (metal, chips, report or None if the flow was never at fault)."""
-    import castability as C
-    kind = "ring" if spec is not None and spec.piece.category == "ring" else None
-    limit = (before.get("checks") or {}).get("flow", {}).get("hot_feeder_limit") or C.MAX_FEEDERS
-    if hot_count(before) > limit:
-        return metal, chips, None
-    anchors = hot_spots(before)
-    after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
-    _release()
-    rep = {"before": hot_count(before), "seated": hot_count(after), "limit": float(limit), "rounds": []}
-    if hot_count(after) <= limit:
-        rep["after"] = rep["seated"]
-        return metal, chips, rep
-    best = hot_count(after)
-    for _ in range(rounds):
-        hs = hot_spots(after)
-        new = hs[cKDTree(anchors).query(hs)[0] > FLOW_RAIL["new_mm"]] if len(anchors) else hs
-        sites = rail_sites(settings, rail_paths(mesh, new, anchors))
-        trial, touched = list(settings), []
-        for i, (st, s) in enumerate(zip(settings, sites)):
-            if not len(s):
-                continue
-            prev_pts, prev_r = st.meta.get("closed_near") or (None, 2.5)
-            n_prev = 0 if prev_pts is None else len(prev_pts)
-            pts = np.concatenate([np.zeros((0, 3)) if prev_pts is None else np.asarray(prev_pts, float), s])
-            rr = np.concatenate([np.broadcast_to(np.asarray(prev_r, float), (n_prev,)),
-                                 np.full(len(s), FLOW_RAIL["width_ratio"] * st.meta["report"]["pitch_rule"])])
-            g = next(x for x in det.groups if st.meta.get("field") in (x.get("fields") or []))
-            ex = st.meta.get("exclude_near")
-            new_st, _r = pave_settings(mesh, det, g, stone_type, karat, skin, d=st.stone_d, spec=spec,
-                                       exit_ok=exit_ok, bore=bore, only=[st.meta["field"]], closed_near=pts,
-                                       closed_r=rr, exclude_near=ex)
-            if new_st:
-                trial[i] = new_st[0]
-                touched.append(st.meta["field"])
-        if not touched:
-            break
-        _release()
-        m2, c2 = sp.apply(mesh, trial)
-        a2, _ = C.analyse(np.asarray(finish(m2)[0].triangles, np.float64), kind=kind, scale=1.0)
-        _release()
-        n2 = hot_count(a2)
-        rep["rounds"].append({"new_hot_spots": int(len(new)), "fields": touched, "hot_feeders": n2,
-                              "closed_stones": int(sum(len(s) for s in sites))})
-        if n2 >= best:
-            break
-        best, after, metal, chips = n2, a2, m2, c2
-        for i, st in enumerate(settings):
-            if trial[i] is not st:
-                for row in rows:
-                    row["_settings"] = [trial[i] if x is st else x for x in row.get("_settings", [])]
-                settings[i] = trial[i]
-                if st.meta["field"] not in closed_back:
-                    closed_back.append(st.meta["field"])
-        if best <= limit:
-            break
-    rep["after"] = best
-    return metal, chips, rep
-
-
 def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
           skin: float = 0.8, photo_mm: dict | None = None, guard: bool = True, cast_before=None) -> Built:
     """skin 0.8: the middle of the designers' 0.6 (pavedome) – 0.9 (mermaid) range, so the measured skin stays
@@ -816,16 +688,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
         cast, metal, chips = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips)
-    flow = None
-    if guard and any(st.kind == "surface_pave" for st in settings):
-        import castability as C
-        base = cast if cast is not None else cast_before
-        if base is None or (hollow or {}).get("applied"):  # the hollowed form's own feeders are the anchors
-            kind = "ring" if spec is not None and spec.piece.category == "ring" else None
-            base, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
-        _release()
-        metal, chips, flow = _flow_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
-                                         closed_back, base, exit_ok=exit_ok, bore=bore, chips=chips)
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -883,6 +745,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                "problems": [p for m in ms for p in m["problems"]]}
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
-           "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow, "flow_rails": flow,
+           "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow,
            "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
     return Built(metal, settings, gems, rows, rep)
