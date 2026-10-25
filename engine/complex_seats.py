@@ -555,7 +555,7 @@ def _fail_points(rep, before=None, new_mm: float = 1.5) -> list:
 
 
 SCOOP = {
-    "near": 4.0,       # the cavity starts within this of a hot spot the seats added (the lobe of core it feeds)
+    "near": 6.0,       # the cavity starts within this of a hot spot the seats added (CB21: 4 → 30, 6 → 27 feeders)
     "wall_over": 0.4,  # wall under every visible face of the seated metal (the seat pits too) = skin + this
     "min_drop": 1,     # kept only when the feeder count drops by at least this
 }
@@ -600,12 +600,20 @@ def core_scoop(metal, points, skin: float, karat: int, category=None, back=None)
     g = LG._grid_points(F.origin, F.pitch, F.inside.shape)
     region = (cKDTree(P).query(g, distance_upper_bound=SCOOP["near"])[0] <= SCOOP["near"]).reshape(F.inside.shape)
     wall = skin + SCOOP["wall_over"]
-    r = LG.lighten(F, "open_back", karat=f"{karat}k", version="recommended", wall=wall, region=region)
+    # the lightest version's 0.5 mm minimum depth: CB21's head core is 4.6 thick, so the channel between two 1.25
+    # walls is ~2 mm wide and the recommended 1.0 opening kept 2.5 of its 20 mm³ line of sight (#67)
+    fl = LG.RECOMMENDED[f"{karat}k"]
+    r = LG.lighten(F, "open_back", karat=f"{karat}k", version="lightest", wall=max(wall, fl["wall"]),
+                   rail=fl["rail"], region=region)
     rep = {"frame": F.frame.kind, "wall_mm": round(max(wall, r.params["wall"]), 3), "points": len(P),
            "removed_mm3": round(r.volume_in_mm3 - r.volume_mm3, 2), "checks": r.checks}
     if r.checks.get("fallback") or r.volume_in_mm3 - r.volume_mm3 < 1.0:
         return None
     return LG.to_trimesh(r.manifold), rep
+
+
+def _verdict(rep, check: str):
+    return (((rep or {}).get("checks") or {}).get(check) or {}).get("verdict")
 
 
 def _feeders(rep) -> int:
@@ -662,15 +670,17 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
     """The seats must not add a casting defect. While a castability sub-check FAILs on the seated piece but not
     on the AI form (up to `rounds` times): every pavé field with a stone or a drain within `near` mm of a fail
     location is rebuilt with the back kept closed for those stones only (no cavity or drain there; the skin
-    stays). Returns (the castability report of the input or None if nothing changed, the metal, its chips)."""
+    stays). Returns (the castability report of the input or None if nothing changed, the metal, its chips,
+    whether the last seated metal measured still failed flow while the input did not)."""
     import castability as C
     kind = "ring" if spec is not None and spec.piece.category == "ring" else None
     if before is None:
         before, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
-    changed, pts_all = False, []
+    changed, pts_all, flow_new = False, [], False
     for _ in range(rounds):
         after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
         _release()
+        flow_new = (_verdict(after, "flow") == "fail") and _verdict(before, "flow") != "fail"
         new_fail = [k for k, c in (after.get("checks") or {}).items()
                     if c.get("verdict") == "fail" and (before.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
         pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail}}, before)
@@ -701,7 +711,8 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
         metal = None
         _release()
         metal, chips = sp.apply(mesh, settings)
-    return (before if changed else None), metal, chips
+        flow_new = True  # rebuilt after the last measurement: measured again by the scoop guard
+    return (before if changed else None), metal, chips, flow_new
 
 
 def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: int = 18,
@@ -782,10 +793,10 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                 settings[i] = new[0]
                 closed_back.append(st.meta["field"])
         metal, chips = sp.apply(mesh, settings)
-    cast = None
+    cast, flow_new = None, False
     if guard and settings:
         _release()
-        cast, metal, chips = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
+        cast, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
                                                 chips=chips)
     for _round in range(2 if settings else 0):
@@ -822,7 +833,7 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
             break
         metal, chips = sp.apply(mesh, settings)
     scoop = None  # last: every rebuild above starts again from the AI form
-    if guard and settings and any(st.kind == "surface_pave" for st in settings):
+    if flow_new and any(st.kind == "surface_pave" for st in settings):
         import castability as C
         kind = "ring" if spec is not None and spec.piece.category == "ring" else None
         b0 = cast or cast_before
