@@ -692,8 +692,9 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
     """The seats must not add a casting defect. While a castability sub-check FAILs on the seated piece but not
     on the AI form (up to `rounds` times): every pavé field with a stone or a drain within `near` mm of a fail
     location is rebuilt with the back kept closed for those stones only (no cavity or drain there; the skin
-    stays). Returns (the castability report of the input or None if nothing changed, the metal, its chips,
-    whether the last seated metal measured still failed flow while the input did not)."""
+    stays). A flow FAIL has no location of its own and closes nothing (`_scoop_guard` answers it). Returns (the
+    castability report of the input or None if nothing changed, the metal, its chips, whether the last seated
+    metal measured still failed flow while the input did not)."""
     import castability as C
     kind = "ring" if spec is not None and spec.piece.category == "ring" else None
     if before is None:
@@ -705,7 +706,10 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
         flow_new = (_verdict(after, "flow") == "fail") and _verdict(before, "flow") != "fail"
         new_fail = [k for k, c in (after.get("checks") or {}).items()
                     if c.get("verdict") == "fail" and (before.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
-        pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail}}, before)
+        # a flow FAIL closes nothing: its points are hot spots, and closing the backs there barely moves the count
+        # (CB21 33 → 32 and 30 → 34, CB16 40 → 41) but pushes the melee skin out of range (1.72, 1.69, 1.35
+        # against 0.55–0.95); the cause is the head's core (COMPLEX_SEATS.md §7), which the scoop guard handles
+        pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail if k != "flow"}}, before)
         if not new_fail or not pts:
             break
         pts_all += pts
