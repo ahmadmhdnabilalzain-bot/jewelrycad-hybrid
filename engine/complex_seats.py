@@ -578,11 +578,13 @@ def _fail_points(rep, before=None, new_mm: float = 1.5) -> list:
 
 
 def hot_spot_owners(flow, before=None, fields=None, new_mm: float = 1.5, seat_mm: float = 3.0,
-                    lobe_mm: float = 3.0) -> dict:
+                    lobe_mm: float = 3.0, far_mm: float = 10.0) -> dict:
     """Attribute the hot-spot feeders of a seated piece's flow report (CB21: 33 against 21.85, #67).
     Each hot spot is the form's own when it lies within `new_mm` of a hot spot of the unseated form's flow
     report `before` (as `_fail_points`), else the pavé field ({field: seat centres}) with the nearest seat
-    within `seat_mm`, else "off-field". Within each owner, hot spots closer than `lobe_mm` (single linkage) are
+    within `seat_mm`, else "off-field". A hot spot farther than `far_mm` from every seat is the form's too: the
+    seats cannot have made it, and the form's masses move with the cell grid (CB21's cuff ends: 2.0–7.4 mm from
+    the unseated form's hot spots, 26–46 mm from any seat). Within each owner, hot spots closer than `lobe_mm` (single linkage) are
     one lobe: a lobe of many hot spots is one mass the plate splits, a lobe of one is a lone mass.
     Returns {"n", "owners": {owner: {"count", "lobes", "lobe_sizes", "thickness_mm", "seat_mm", "points"}}}."""
     from scipy.sparse import coo_matrix
@@ -602,6 +604,8 @@ def hot_spot_owners(flow, before=None, fields=None, new_mm: float = 1.5, seat_mm
             d_seat = np.minimum(d_seat, d)
     if len(old) and len(hot):
         owner[cKDTree(old).query(hot)[0] <= new_mm] = "form"
+    if fields:
+        owner[d_seat > far_mm] = "form"
     out = {}
     for o in sorted(set(owner), key=str):
         idx = np.flatnonzero(owner == o)
