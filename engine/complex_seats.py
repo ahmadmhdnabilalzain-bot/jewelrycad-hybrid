@@ -688,26 +688,52 @@ def _release():
 
 
 def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec, closed_back, near=2.5,
-                       before=None, exit_ok=None, bore=None, rounds: int = 2, chips: int = 0):
+                       before=None, exit_ok=None, bore=None, rounds: int = 2, chips: int = 0, log=None):
     """The seats must not add a casting defect. While a castability sub-check FAILs on the seated piece but not
     on the AI form (up to `rounds` times): every pavé field with a stone or a drain within `near` mm of a fail
     location is rebuilt with the back kept closed for those stones only (no cavity or drain there; the skin
-    stays). Returns (the castability report of the input or None if nothing changed, the metal, its chips,
-    whether the last seated metal measured still failed flow while the input did not)."""
+    stays). A round driven by a flow FAIL alone is measured again and undone unless flow then passes: closing
+    backs near hot spots barely moves the feeder count (CB21 33 → 32, CB16 both backs closed) but pushes the
+    melee skin out of the designers' range (1.72, 1.35 against 0.55–0.95); the cause is the head's core
+    (COMPLEX_SEATS.md §7), which the scoop guard handles. Each undone round is appended to `log`. Returns (the
+    castability report of the input or None if nothing changed, the metal, its chips, whether the last seated
+    metal measured still failed flow while the input did not)."""
     import castability as C
     kind = "ring" if spec is not None and spec.piece.category == "ring" else None
     if before is None:
         before, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0)
-    changed, pts_all, flow_new = False, [], False
-    for _ in range(rounds):
+    changed, pts_all, flow_new, pending = False, [], False, None
+    for rnd in range(rounds + 1):
+        if rnd == rounds and not (pending and pending["flow_only"]):
+            break  # the last rebuild is not measured here: flow_new stays True, the scoop guard measures it
         after, _ = C.analyse(np.asarray(finish(metal)[0].triangles, np.float64), kind=kind, scale=1.0)
         _release()
         flow_new = (_verdict(after, "flow") == "fail") and _verdict(before, "flow") != "fail"
+        if pending and pending["flow_only"] and _verdict(after, "flow") == "fail":
+            settings[:] = pending["settings"]
+            for row, sts in zip(rows, pending["rows"]):
+                if sts is None:
+                    row.pop("_settings", None)
+                else:
+                    row["_settings"] = sts
+            del closed_back[pending["closed"]:]
+            metal, chips, changed = pending["metal"], pending["chips"], pending["changed"]
+            flow_new = True  # the restored metal was measured failing flow
+            if log is not None:
+                log.append({"round": rnd, "reason": "flow still fails with the backs closed",
+                            "feeders": [pending["feeders"], _feeders(after)], "fields": pending["fields"]})
+            break
+        pending = None
+        if rnd == rounds:
+            break
         new_fail = [k for k, c in (after.get("checks") or {}).items()
                     if c.get("verdict") == "fail" and (before.get("checks") or {}).get(k, {}).get("verdict") != "fail"]
         pts = _fail_points({"checks": {k: after["checks"][k] for k in new_fail}}, before)
         if not new_fail or not pts:
             break
+        snap = {"settings": list(settings), "rows": [list(r["_settings"]) if "_settings" in r else None for r in rows],
+                "closed": len(closed_back), "metal": metal, "chips": chips, "changed": changed,
+                "flow_only": new_fail == ["flow"], "feeders": _feeders(after)}
         pts_all += pts
         P = np.array(pts_all)
         hit = False
@@ -730,7 +756,10 @@ def _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin
                 hit = changed = True
         if not hit:
             break
-        metal = None
+        snap["fields"] = closed_back[snap["closed"]:]
+        pending = snap if snap["flow_only"] else None
+        if pending is None:
+            metal = None  # nothing to restore: free it before the rebuild
         _release()
         metal, chips = sp.apply(mesh, settings)
         flow_new = True  # rebuilt after the last measurement: measured again by the scoop guard
@@ -815,12 +844,12 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                 settings[i] = new[0]
                 closed_back.append(st.meta["field"])
         metal, chips = sp.apply(mesh, settings)
-    cast, flow_new = None, False
+    cast, flow_new, guard_undone = None, False, []
     if guard and settings:
         _release()
         cast, metal, chips, flow_new = _castability_guard(mesh, metal, settings, det, rows, stone_type, karat, skin, spec,
                                                 closed_back, before=cast_before, exit_ok=exit_ok, bore=bore,
-                                                chips=chips)
+                                                chips=chips, log=guard_undone)
     for _round in range(2 if settings else 0):
         # a seat whose plate reads under 0.40: first its back stays closed; if it is still thin (the AI form
         # itself is thin there: a lobe's edge, a snout) the stone is not set there, as a designer would not
@@ -888,6 +917,6 @@ def build(mesh: trimesh.Trimesh, det, spec=None, stone_type: str = "cz", karat: 
                                "problems": [p for m in ms for p in m["problems"]]}
     bodies = len([p for p in seats.trimesh_to_manifold(metal).decompose() if p.volume() > 1e-3])
     rep = {"stones": rows, "gems_placed": len(gems), "chips_dropped": chips, "bodies": bodies, "finish": fin,
-           "bodies_in": n_in, "closed_back_fields": closed_back, "prehollow": hollow,
+           "bodies_in": n_in, "closed_back_fields": closed_back, "guard_undone": guard_undone, "prehollow": hollow,
            "core_scoop": scoop, "watertight": bool(metal.is_watertight), "seconds": round(time.time() - t0, 1)}
     return Built(metal, settings, gems, rows, rep)
