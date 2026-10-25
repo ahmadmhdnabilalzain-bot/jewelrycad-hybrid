@@ -198,6 +198,69 @@ def subdivide_to(mesh: trimesh.Trimesh, max_edge: float = MAX_EDGE_MM, max_faces
     return m, rounds
 
 
+def split_faces(V: np.ndarray, F: np.ndarray, select: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """One conforming midpoint round: every edge of a selected face is split at its midpoint, and every face then
+    re-triangulates on its split edges (3 → 4 faces, 2 → 3, 1 → 2), so a neighbour that shares one split edge takes
+    the same midpoint and the mesh stays watertight (red-green refinement). Unselected faces away from the
+    selection are left exactly as they are."""
+    E = np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=1)          # (f, 3, 2): edge k joins corner k, k+1
+    Es = np.sort(E.reshape(-1, 2), axis=1)
+    uniq, inv = np.unique(Es, axis=0, return_inverse=True)
+    inv = inv.reshape(-1, 3)
+    split = np.zeros(len(uniq), bool)
+    split[inv[select].ravel()] = True
+    mid = -np.ones(len(uniq), np.int64)
+    mid[split] = len(V) + np.arange(split.sum())
+    V2 = np.vstack([V, 0.5 * (V[uniq[split, 0]] + V[uniq[split, 1]])])
+    M = mid[inv]                                                              # (f, 3): midpoint of edge k, or -1
+    s = M >= 0
+    n = s.sum(1)
+    out = [F[n == 0]]
+    f3 = n == 3
+    if f3.any():
+        a, b, c = F[f3].T
+        ab, bc, ca = M[f3].T
+        out += [np.c_[a, ab, ca], np.c_[ab, b, bc], np.c_[ca, bc, c], np.c_[ab, bc, ca]]
+    for cnt in (1, 2):
+        sel = n == cnt
+        if not sel.any():
+            continue
+        # rotate each face so its split pattern starts at corner 0: one split → edge 0; two → edges 0 and 1
+        key = s[sel] if cnt == 1 else ~s[sel]
+        r = np.argmax(key, axis=1) if cnt == 1 else (np.argmax(key, axis=1) + 1) % 3
+        idx = (r[:, None] + np.arange(3)) % 3
+        Fr = np.take_along_axis(F[sel], idx, 1)
+        Mr = np.take_along_axis(M[sel], idx, 1)
+        a, b, c = Fr.T
+        if cnt == 1:                                                          # edge a-b split at m
+            m = Mr[:, 0]
+            out += [np.c_[a, m, c], np.c_[m, b, c]]
+        else:                                                                 # a-b at m0, b-c at m1; c-a whole
+            m0, m1 = Mr[:, 0], Mr[:, 1]
+            out += [np.c_[m0, b, m1], np.c_[a, m0, m1], np.c_[a, m1, c]]
+    return V2, np.vstack(out)
+
+
+def refine_local(mesh: trimesh.Trimesh, max_edge: float = MAX_EDGE_MM, protect=None, max_faces: int = 4_000_000,
+                 rounds: int = 6):
+    """Like subdivide_to, but only where it is needed: a face is refined while its longest edge is over max_edge
+    and it is not protected (protect: a function of face centres, as protect_mask takes). A finished job's CAD and
+    its already-fine areas are not multiplied by 4 each round (job.step_finish, #312), so the finish costs what the
+    skin needs. Conforming (split_faces), so a watertight mesh stays watertight."""
+    V, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces, np.int64)
+    done = 0
+    for _ in range(rounds):
+        L = np.linalg.norm(V[F[:, [1, 2, 0]]] - V[F], axis=2).max(1)
+        sel = L > max_edge
+        if protect is not None and sel.any():
+            sel[sel] = ~np.asarray(protect(V[F[sel]].mean(1)), bool)
+        if not sel.any() or len(F) + 3 * int(sel.sum()) > max_faces:
+            break
+        V, F = split_faces(V, F, sel)
+        done += 1
+    return trimesh.Trimesh(V, F, process=False), done
+
+
 def protect_mask(mesh: trimesh.Trimesh, protect) -> np.ndarray:
     """Faces to leave untouched: a boolean face mask, a function of the face centres (evaluated on the subdivided
     mesh, so it stays exact however coarse the input; job.step_finish, #312), or every face within 0.02 mm of a given
@@ -624,13 +687,15 @@ def _cast_summary(c: dict) -> dict:
 
 
 def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: bool = True, measure: bool = True,
-          steps=("polish", "sharpen", "regularise", "symmetry"), max_edge: float = MAX_EDGE_MM) -> tuple[trimesh.Trimesh, dict]:
+          steps=("polish", "sharpen", "regularise", "symmetry"), max_edge: float = MAX_EDGE_MM,
+          refine: str = "uniform") -> tuple[trimesh.Trimesh, dict]:
     """House-level finish of a sculpted (Tripo-kept) mesh in mm. Returns (mesh, report).
 
     The steps run in order and every stage is kept. The finished mesh is tried first; if a guard says no
     (watertight, volume, castability no worse), the last step is dropped and the previous stage tried (the ladder:
     all → without the repeated elements → polish only); the input comes back unchanged only when even the polish
-    would harm it."""
+    would harm it. refine="local" subdivides only the unprotected faces still over max_edge (refine_local)
+    instead of the whole mesh."""
     t0 = time.time()
     ring = is_ring(spec)
     sym = _get(spec, "symmetry")
@@ -638,9 +703,14 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     if not mesh.is_watertight:
         return mesh, rep | {"applied": False, "why": "input not watertight (repair runs first)", "verdict": "warn"}
     vol0 = float(mesh.volume)
-    m, rounds = subdivide_to(mesh, max_edge)
+    prot = protect if protect is not None else _get(spec, "protect")
+    if refine == "local":
+        m, rounds = refine_local(mesh, max_edge, protect=prot if callable(prot) and not isinstance(prot, trimesh.Trimesh)
+                                 else None)
+    else:
+        m, rounds = subdivide_to(mesh, max_edge)
     rep["subdivided"] = rounds
-    frozen = protect_mask(m, protect if protect is not None else _get(spec, "protect"))
+    frozen = protect_mask(m, prot)
     frozen = frozen if frozen.any() else None
     rep["protected_faces"] = int(frozen.sum()) if frozen is not None else 0
     symmetric = None if sym is None else sym == "mirror"
