@@ -36,7 +36,9 @@ untouched (so the hook can run after #194's rebuild). All lengths are mm.
 """
 from __future__ import annotations
 
+import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import trimesh
@@ -56,6 +58,18 @@ REGULARISE_CAP = 0.30     # mm: a bead moved to an even pitch, a bump raised or 
 MAX_VOLUME_CHANGE = 0.01  # after the volume restore: anything more means a step took metal away
 MIN_EDGE_MM = 0.02        # subdivide no finer
 MAX_EDGE_MM = 0.06        # coarser meshes are subdivided first, so a 0.25 mm feature spans ≥ 4 edges
+THREADS = int(os.environ.get("FINISH_THREADS", "0")) or os.cpu_count() or 1   # chunk loops run on this many threads
+
+
+def _pmap(fn, items):
+    """[fn(x) for x in items], on THREADS threads. numpy's kernels and cKDTree release the GIL, and each chunk is
+    computed by exactly the arithmetic it had alone, so the result is bit-identical to the plain loop; only the
+    chunks' temporaries are THREADS-fold (the chunk loops were single-core numpy on a 4-core runner, #312)."""
+    items = list(items)
+    if THREADS <= 1 or len(items) < 2:
+        return [fn(x) for x in items]
+    with ThreadPoolExecutor(min(THREADS, len(items))) as ex:
+        return list(ex.map(fn, items))
 
 
 # --- spec ---------------------------------------------------------------------------------------------------------
@@ -177,25 +191,38 @@ def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = F
     Vl = V[verts]
     X = np.empty((m, 13))                             # per-face terms, filled in place each iteration
     Fc = [np.ascontiguousarray(Fl[:, j]) for j in range(3)]
-    for _ in range(iters):
-        corners = tuple(np.take(Vl, f, axis=0) for f in Fc)
-        C = _centres(Vl, Fl, corners)
-        n, A = _normals(Vl, Fl, corners)
-        corners = None
-        np.multiply((A * np.einsum("ij,ij->i", Na, C))[:, None], Na, out=X[:, 0:3])
-        np.multiply(A[:, None], NN, out=X[:, 3:9])
-        X[:, 9] = A
-        np.multiply(A[:, None], n, out=X[:, 10:13])
-        Y = S @ X
-        M = np.empty((len(verts), 3, 3))
+    # face and vertex blocks, one per thread: every row's arithmetic is the plain loop's, bit for bit (#312)
+    fblocks = FM._chunks(m, -(-m // THREADS))
+    vblocks = FM._chunks(len(verts), -(-len(verts) // THREADS))
+    Sb = [S[b] for b in vblocks]
+
+    def faces(b):
+        corners = tuple(np.take(Vl, f[b], axis=0) for f in Fc)
+        C = _centres(None, None, corners)
+        n, A = _normals(None, None, corners)
+        Nb = Na[b]
+        np.multiply((A * np.einsum("ij,ij->i", Nb, C))[:, None], Nb, out=X[b, 0:3])
+        np.multiply(A[:, None], NN[b], out=X[b, 3:9])
+        X[b, 9] = A
+        np.multiply(A[:, None], n, out=X[b, 10:13])
+
+    def step(j):
+        b = vblocks[j]
+        Y = Sb[j] @ X
+        M = np.empty((len(Y), 3, 3))
         M[:, iu[0], iu[1]] = Y[:, 3:9]
         M[:, iu[1], iu[0]] = Y[:, 3:9]
-        d = (Y[:, 0:3] - np.einsum("vij,vj->vi", M, Vl)) / np.maximum(Y[:, 9], 1e-18)[:, None]
+        d = (Y[:, 0:3] - np.einsum("vij,vj->vi", M, Vl[b])) / np.maximum(Y[:, 9], 1e-18)[:, None]
         if normal_only:
             vn = _unit(Y[:, 10:13])
             d = np.einsum("ij,ij->i", d, vn)[:, None] * vn
-        d[~mov] = 0
-        Vl = Vl + d
+        d[~mov[b]] = 0
+        Vn[b] = Vl[b] + d
+    for _ in range(iters):
+        _pmap(faces, fblocks)
+        Vn = np.empty_like(Vl)
+        _pmap(step, range(len(vblocks)))
+        Vl = Vn
     V[verts] = Vl
     return unfold(V0, V, F)
 
@@ -235,7 +262,8 @@ def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.
     V, VN = np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)
     tree = cKDTree(np.hstack([P, lam * PN]))
     t = np.full(len(V), np.inf)
-    for c in FM._chunks(len(V), 50000):
+
+    def wall(c):
         _, idx = tree.query(np.hstack([V[c], -lam * VN[c]]), k=8, workers=-1)
         q = np.take(P, idx, axis=0)
         depth = np.einsum("nkj,nj->nk", V[c][:, None, :] - q, VN[c])   # how far behind the vertex the sample is
@@ -243,6 +271,7 @@ def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.
         opp = ((np.einsum("nkj,nj->nk", np.take(PN, idx, axis=0), VN[c]) < -0.5) & (depth > 0)
                & (lateral < np.maximum(0.5 * depth, 0.1)))
         t[c] = np.where(opp, depth, np.inf).min(1)
+    _pmap(wall, FM._chunks(len(V), 50000))
     return t
 
 
@@ -372,21 +401,25 @@ def guidance_normals(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, sigma_r: fl
     sig_s = scale / 2
     G = np.empty_like(N)
     chunks = FM._chunks(len(P), 20000)
-    near = []   # each chunk's neighbours and spatial weights: the same query for every roll (#312)
-    for c in chunks:
+
+    def first(c):
         d, idx, ok = FM._neighbours(tree, P[c], 64, scale)
         Ni = np.take(N, idx, axis=0)
         same = ok & (np.einsum("nkj,nj->nk", Ni, N[c]) > 0.0)
         ws = np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2))
-        near.append((idx, same, ws))
         w = np.where(same, ws, 0)
         G[c] = _unit((Ni * w[..., None]).sum(1) + 1e-12 * N[c])
+        return idx, same, ws
+    near = _pmap(first, chunks)   # each chunk's neighbours and spatial weights: the same for every roll (#312)
     for _ in range(rolls):
         G2 = np.empty_like(G)
-        for c, (idx, same, ws) in zip(chunks, near):
+
+        def roll(job):
+            c, (idx, same, ws) = job
             wr = np.exp(-np.sum((np.take(G, idx, axis=0) - G[c][:, None, :]) ** 2, -1) / (2 * sigma_r ** 2))
             w = np.where(same, ws * wr, 0)
             G2[c] = _unit((np.take(N, idx, axis=0) * w[..., None]).sum(1) + 1e-12 * G[c])
+        _pmap(roll, zip(chunks, near))
         G = G2
     near = None
     C = np.asarray(mesh.triangles_center)
@@ -419,12 +452,25 @@ def bilateral(mesh: trimesh.Trimesh, Nf0, iters: int, sigma_r: float):
     ws = np.empty(len(c), np.float32)
     for b in blocks:
         ws[b] = A[c[b]] * np.exp(-np.sum((C[r[b]] - C[c[b]]) ** 2, 1) / (2 * sigma_s ** 2))
-    W.data = np.empty(len(c), np.float32)
+    # one row block of W per thread, each writing its own weights (scipy may copy a block built on views of W's
+    # arrays, so the weights go into the block's own data); sub-blocks keep the temporaries at PAIR_CHUNK (#312)
+    Wr = []
+    for q in FM._chunks(len(F), -(-len(F) // THREADS)):
+        e0, e1 = W.indptr[q.start], W.indptr[q.stop]
+        Wr.append((e0, csr_matrix((np.empty(e1 - e0, np.float32), W.indices[e0:e1], W.indptr[q.start:q.stop + 1] - e0),
+                                  shape=(q.stop - q.start, len(F)))))
+    W = None
+    sub = max(PAIR_CHUNK // THREADS, 1)
     Nf = np.asarray(Nf0, np.float32)
+
+    def block(job):
+        e0, w = job
+        for b in FM._chunks(len(w.data), sub):
+            g = slice(e0 + b.start, e0 + b.stop)
+            w.data[b] = ws[g] * np.exp(-np.sum((Nf[r[g]] - Nf[c[g]]) ** 2, 1) / (2 * sigma_r ** 2))
+        return w @ Nf
     for _ in range(iters):
-        for b in blocks:
-            W.data[b] = ws[b] * np.exp(-np.sum((Nf[r[b]] - Nf[c[b]]) ** 2, 1) / (2 * sigma_r ** 2))
-        Nf = _unit(W @ Nf).astype(np.float32)
+        Nf = _unit(np.vstack(_pmap(block, Wr))).astype(np.float32)
     return Nf.astype(float), sigma_s
 
 
@@ -461,9 +507,11 @@ def feature_faces(mesh: trimesh.Trimesh, radius: float = 0.2, deg: float = FM.FE
     P, PN, _ = FM.samples(mesh, radius / 6)
     tree = cKDTree(P)
     sp = np.empty(len(P))
-    for s in FM._chunks(len(P), 20000):
+
+    def spread(s):
         _, idx, ok = FM._neighbours(tree, P[s], 128, radius)
         sp[s] = FM._spread(PN[s], PN, idx, ok)
+    _pmap(spread, FM._chunks(len(P), 20000))
     _, near = tree.query(np.asarray(mesh.triangles_center), k=3, workers=-1)
     return (sp[near] > deg).any(1)
 
@@ -524,7 +572,8 @@ def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ra
         cand = np.flatnonzero(feature_faces(trimesh.Trimesh(V, F, process=False), radius, min_deg))
         if frozen is not None:
             cand = cand[~frozen[cand]]
-        for s in FM._chunks(len(cand), 20000):
+
+        def flanks(s):   # chunks write disjoint faces of Nt and snap
             fi = cand[s]
             d, idx = tree.query(C[fi], k=k, distance_upper_bound=radius, workers=-1)
             ok = np.isfinite(d)
@@ -534,6 +583,7 @@ def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ra
             near1 = np.einsum("mj,mj->m", N[fi], c1) >= np.einsum("mj,mj->m", N[fi], c2)
             Nt[fi[edge]] = np.where(near1[edge, None], c1[edge], c2[edge])
             snap[fi[edge]] = True
+        _pmap(flanks, FM._chunks(len(cand), 20000))
         movable = np.zeros(len(V), bool)
         movable[F[snap].ravel()] = True
         if frozen is not None:
@@ -566,7 +616,8 @@ def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, rad
         tree = cKDTree(P)
         fi = np.flatnonzero(feat)
         Nt = N.copy()
-        for c in FM._chunks(len(fi), 20000):
+
+        def mask(c):   # chunks write disjoint faces of Nt
             f = fi[c]
             d, idx, ok = FM._neighbours(tree, C[f], 96, scale)
             Pn = np.take(PN, idx, axis=0)             # (n, k, 3); the sums below are batched matmuls (#312)
@@ -576,6 +627,7 @@ def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, rad
             wb = np.where(same & (np.where(ok, d, np.inf) <= base), 1.0, 0.0)
             nb = _unit(np.matmul(wb[:, None, :], Pn)[:, 0] + 1e-6 * N[f])
             Nt[f] = _unit(nb + amount * (nb - mean))
+        _pmap(mask, FM._chunks(len(fi), 20000))
         movable = np.zeros(len(V0), bool)
         movable[F[feat].ravel()] = True
         if frozen is not None:
