@@ -77,6 +77,18 @@ def sheet(photo, renders, out, size: int = 640):
     return out, hashlib.sha256(out.read_bytes()).hexdigest()[:16]
 
 
+def build_digest(mesh, gems=()) -> str:
+    """The build a sheet shows: its metal (vertices at 1 µm, face count) and its stones. Two runs of the same build
+    get the same answers; any change to the ring asks again."""
+    import numpy as np
+    h = hashlib.sha256()
+    h.update(np.round(np.asarray(mesh.vertices, float), 3).tobytes())
+    h.update(str(len(mesh.faces)).encode())
+    for g in gems:
+        h.update(repr((g.shape, tuple(np.round(g.size_mm, 3)), tuple(np.round(g.position, 3)))).encode())
+    return h.hexdigest()[:16]
+
+
 def request(design: str, rnd: int, sheet_path, digest: str) -> dict:
     return {"design": design, "round": rnd, "sheet": str(sheet_path), "sheet_sha": digest,
             "answer_into": str(ANSWERS), "questions": {k: {"values": v[0] if isinstance(v[0], tuple) else v[0],

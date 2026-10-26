@@ -1565,7 +1565,8 @@ def step_compare(mesh, gems, photo, job_dir, design, rnd, judge, colour, karat):
     job = R.RenderJob(mesh, list(gems), R.metal_key(colour, karat), kind='ring', preset='preview',
                       views=list(COMPARE_VIEWS), name=f'{design}_compare_{rnd}', conventional=True)
     R.render(job, out, judge=False)
-    sheet, digest = C.sheet(photo, [out / f'{v}.png' for v in COMPARE_VIEWS], out / 'sheet.jpg')
+    sheet, _ = C.sheet(photo, [out / f'{v}.png' for v in COMPARE_VIEWS], out / 'sheet.jpg')
+    digest = C.build_digest(mesh, gems)  # the build, not the image: Cycles' noise differs run to run
     try:
         ans = C.provider(judge).answer(design, rnd, sheet, digest)
     except C.Pending as p:

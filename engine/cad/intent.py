@@ -356,6 +356,7 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
     return max(vals) if vals else None
 
 
+HEAD_MEDIUM_MM = 1.5  # a "medium" head's top over the physical minimum (the culet just clearing the finger)
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
 PETAL_STONE_OVER_ROW = 0.67  # its stones smaller than the rows (the photo: 3 per petal, the flower ~6 mm)
 ROW_WORDS = ("wrap", "spiral", "stacked", "parallel", "rows", "tiers", "layered")
@@ -632,7 +633,7 @@ def stone_dims(rec, i: int, g) -> tuple[float, float]:
     return L, W
 
 
-def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[list, list, list, dict]:
+def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides: dict | None = None) -> tuple[list, list, list, dict]:
     """Head elements, joints, stones (head groups only) and the head numbers."""
     import recommend as R_
     G = grammar()
@@ -673,7 +674,12 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list) -> tuple[
         sk_top = fit.head.top_mm * id_mm / fit.id_mm if fit is not None and fit.id_mm else None
         # round 1 (blind): designers set heads far above the physical minimum (0.59-0.71 x ID), and the sketch's head
         # height over its own bore was within 12 %: the sketch decides when plausible, else the designer's height
-        if sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
+        judged = (overrides or {}).get("head_height")
+        if judged:  # the photo-vs-CAD judge's height class sets the top itself (the lift alone moves it ~0.5 mm)
+            top = {"flush": floor_top, "low": floor_top + 0.3, "medium": floor_top + HEAD_MEDIUM_MM}.get(
+                judged, max(floor_top + lift, designer_top, sk_top or 0.0))
+            by, why = "compare", f"the photo-vs-CAD judge: the head sits {judged}"
+        elif sk_top is not None and floor_top <= sk_top <= SKETCH_TOP_MAX * id_mm:
             top, by, why = sk_top, "sketch", f"the sketch's head top over its own bore ({sk_top / id_mm:.2f} x ID)"
         else:
             top = max(floor_top + lift, designer_top)
@@ -1167,7 +1173,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
             spec = copy.deepcopy(spec)
             spec.head.height_class = overrides["head_height"]
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
-    hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report)
+    hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
     els += hels
     jts += hjts
     used = {s.group for s in hst}

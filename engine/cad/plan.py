@@ -47,7 +47,9 @@ SPIRAL_PIECE_DEG = 120.0   # a spiral pass is swept in pieces this long ...
 SPIRAL_OVERLAP_DEG = 10.0  # ... overlapping this much (fused by the union)
 HEAD_SECTOR_DEG = 35.0      # under the head the band takes the template's head-end section, not the sketch's bulk
 SMOOTH_DEG = 12.0          # the band's W and T are smoothed over this arc
-POST_SINK_MM = 0.3         # a head's post sinks this far into the band top
+POST_SINK_MM = 0.3         # a head's post sinks at least this far into the band top
+POST_DEPTH = 0.6           # a post ends this fraction of the band's thickness above the bore (inside any profile)
+POST_Y_FRAC = 0.5          # and within this fraction of the band's half width of its centre line
 FORK_OVERLAP_DEG = 12.0     # arms and the bottom band overlap this far past the fork, so they fuse into one solid
 BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
@@ -483,9 +485,13 @@ def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
         t = float(np.interp(th, th_s, path["t"]))
         w = float(np.interp(th, th_s, path["w"]))
         r_in = float(np.interp(th, th_s, path["r_in"]))
-        y = float(np.clip(f[1], -(w / 2 - diameter / 2), w / 2 - diameter / 2))
+        # into the band's body, whatever its section: a D or court profile's dome falls away from the centre line
+        # (H6's posts at 1.35 of a 1.8 half width ended above the dome), so the post ends POST_DEPTH of the
+        # thickness in and within the middle half of the width
+        y = float(np.clip(f[1], -max(0.0, POST_Y_FRAC * w / 2), max(0.0, POST_Y_FRAC * w / 2)))
         a = math.atan2(f[0], f[2])
-        end = np.array([(r_in + t - POST_SINK_MM) * math.sin(a), y, (r_in + t - POST_SINK_MM) * math.cos(a)])
+        rr = r_in + max(diameter / 2 + 0.1, min(t - POST_SINK_MM, POST_DEPTH * t))
+        end = np.array([rr * math.sin(a), y, rr * math.cos(a)])
         if np.linalg.norm(end - f) < 0.2:
             continue
         shapes.append(O.polywire([tuple(f), tuple(end)], diameter, name=f"{name}_post").shape)
@@ -495,7 +501,9 @@ def build_posts(d: dict, feet: np.ndarray, name: str, diameter: float) -> Part:
     out = cq.Workplane("XY").add(shapes[0])
     for s_ in shapes[1:]:
         out = out.union(cq.Workplane("XY").add(s_))
-    return Part(f"{name}_posts", "connector", out, meta={"posts": len(shapes), "d": diameter})
+    # retainers: added after the seats are cut, so a head's own seat (H6's 5.8 mm deep claw-head cutter) never
+    # severs the posts that carry it (the posts stand inside the stone's outline, below the culet)
+    return Part(f"{name}_posts", "connector", _empty(), retainers=[out], meta={"posts": len(shapes), "d": diameter})
 
 
 # =================================================================================================================
