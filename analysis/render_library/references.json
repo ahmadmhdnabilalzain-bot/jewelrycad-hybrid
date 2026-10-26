@@ -1,0 +1,14 @@
+{
+ "note": "Public Matrix Gold / Rhino + V-Ray / KeyShot ring renders used ONLY as a calibration reference (issue #296). The runner fetches each page, takes its preview image (og:image), measures it and keeps the numbers; the images are never committed or published, and no part of them is reused. 'renderer' is what the page states.",
+ "pages": [
+  {"id": "cgt_solitaire_vray", "url": "https://www.cgtrader.com/3d-print-models/jewelry/ring/diamond-solitaire-engagement-ring-cad", "renderer": "Rhino + V-Ray (listing)", "subject": "yellow-gold solitaire"},
+  {"id": "cgt_halo_vray", "url": "https://www.cgtrader.com/3d-print-models/jewelry/ring/diamond-halo-engagement-ring-cad", "renderer": "Rhino 8 + V-Ray (listing)", "subject": "halo engagement ring"},
+  {"id": "cgt_oval_halo_pave", "url": "https://www.cgtrader.com/3d-print-models/jewelry/ring/jewelry-oval-diamond-halo-ring-with-pave-band", "renderer": "Rhino / V-Ray (listing)", "subject": "oval halo, pave band"},
+  {"id": "cgt_solitaire_keyshot", "url": "https://www.cgtrader.com/3d-print-models/jewelry/ring/round-cut-solitaire-engagement-ring-classic-minimal-gold-bridal", "renderer": "KeyShot / V-Ray (listing)", "subject": "yellow-gold solitaire"},
+  {"id": "cgt_gallery_jewelry", "url": "https://www.cgtrader.com/gallery/project/jewelry-rendering", "renderer": "unstated (gallery)", "subject": "jewellery render"},
+  {"id": "keyshot_forum_ruby", "url": "https://forum.keyshot.com/index.php?msg=111510", "renderer": "KeyShot", "subject": "yellow-gold ring, ruby and diamonds"},
+  {"id": "keyshot_blog_jewelry", "url": "https://keyshot.com/blog/these-keyshot-jewelry-rderings-bring-the-brilliance-and-bling", "renderer": "KeyShot", "subject": "community jewellery renders"},
+  {"id": "cadjs_rhino_compare", "url": "https://www.cadjewelleryskills.com/jewellery-tech-blog-topics/jewellery-learning-resources/rhino-cad-rendering-comparison-test-part-1/", "renderer": "Rhino / Matrix-era renderers (comparison)", "subject": "one ring through several renderers"},
+  {"id": "novedge_vray_ring", "url": "https://novedge.com/blogs/webinars/151", "renderer": "Rhino + V-Ray (Chaos webinar)", "subject": "pave engagement ring"}
+ ]
+}

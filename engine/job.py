@@ -290,6 +290,17 @@ def step_understand(photo, spec_key, provider):
                              for g in spec.stones], 'spec': spec.to_dict()}
 
 
+def step_reading_check(spec, photo, extra_views, spec_key, provider, multiview_views):
+    """Hold the reading to understand.READ_CONFIDENCE_MIN before any Tripo spend (#337): a low-confidence reading
+    is read again with the extra views, then a multiview reading. → (accepted spec or None, report); None
+    escalates the job (reason 'reading'), never a photo request: the photo gate already passed the photo."""
+    U = _need('understand', 'PR #30')
+    if provider is None and spec_key is not None:
+        provider = U.RecordedProvider()
+    return U.check_reading(spec, provider, key=spec_key, photo=photo, extra_views=extra_views,
+                           multiview=multiview_views)
+
+
 def step_recommend(spec, ring_size, karat):
     R = _need('recommend', 'PR #30')
     size = ring_size if isinstance(ring_size, dict) else {} if ring_size is None else {'us_size': ring_size}
@@ -1357,8 +1368,32 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
     regions = list(dict.fromkeys([*(E.main_path_regions(spec) if E is not None else []), *(regions or [])]))
     if 'shank' in regions:
         shank_mode = 'rebuild'  # the shank region: an exact make_shank band + the AI head
-    mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
-                                   module_name='shank') or mesh)
+    whole = E.replaces_ring(spec, regions) if E is not None and hasattr(E, 'replaces_ring') else None
+    args = (steps, keep, spec, rec, stones, stone_type, cut_seats, karat, target_id, shank_mode, regions, mask,
+            photo, ring_size, pre)
+    out = _ring_from_shank(*args, mesh, whole)
+    if whole and whole not in out[-1]:
+        # the region found nothing to rebuild after all: the Tripo band is fitted to the order, as before #282
+        out = _ring_from_shank(*args, mesh, None)
+    return out[:-1]
+
+
+def step_shank_replaced(region):
+    """The shank step when `region` rebuilds the whole ring at the ordered ID (escalate.replaces_ring, #282): the
+    Tripo band is not fitted to the order, since the rebuild measures it and throws it away."""
+    return None, {'verdict': 'n/a', 'replaced_by': region,
+                  'note': f'the {region} region rebuilds the whole ring at the ordered ID'}
+
+
+def _ring_from_shank(steps, keep, spec, rec, stones, stone_type, cut_seats, karat, target_id, shank_mode, regions,
+                     mask, photo, ring_size, pre, mesh, whole):
+    """ring_geometry from the shank step on. whole: the whole-ring region that replaces the Tripo band, so the
+    band is not fitted. Returns (mesh, gems, stone_rows, inlay_solids, seat_settings, whole-ring regions rebuilt)."""
+    if whole:
+        steps.run('shank', step_shank_replaced, whole, module_name='shank')
+    else:
+        mesh = keep('shank', steps.run('shank', step_shank, mesh, target_id, rec, shank_mode, spec,
+                                       module_name='shank') or mesh)
     mesh, gems, stone_rows, centre, seat_settings = detect_and_seat(steps, keep, mesh, spec, rec, stones, stone_type,
                                                                     cut_seats, karat, ring_size, (pre, mask))
     mesh = keep('gallery', steps.run('gallery', step_gallery, mesh, centre, rec, int(karat.rstrip('k')), target_id,
@@ -1369,17 +1404,19 @@ def ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seats, k
         mesh, more, inlay_solids, keep_out, prefer = inl
         gems = gems + more
         keep('inlays', mesh)
+    rebuilt_whole = []
     if [r for r in regions if r != 'shank']:
         rebuilt = steps.run('regions', step_regions, mesh, spec, rec, regions, stone_type, karat, target_id,
                             keep_out, prefer, mask, required=False, module_name='escalate')
         if rebuilt is not None:
-            mesh, more, whole = rebuilt
-            gems = more if whole else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
-            if whole and more:
+            mesh, more, whole_seats = rebuilt
+            gems = more if whole_seats else gems + more  # a whole-ring rebuild (pavé dome) drops the old seats
+            if whole_seats and more:
                 stone_rows = rows_from_gems(more, stone_rows)
-            seat_settings = [] if whole else seat_settings
+            seat_settings = [] if whole_seats else seat_settings
             keep('regions', mesh)
-    return mesh, gems, stone_rows, inlay_solids, seat_settings
+            rebuilt_whole = (steps.records[-1].get('report') or {}).get('whole_ring') or []
+    return mesh, gems, stone_rows, inlay_solids, seat_settings, rebuilt_whole
 
 
 def step_fine_detail(mesh, pre, mask, reading, target_id, inlaid=False):
@@ -1485,7 +1522,7 @@ def non_ring_geometry(steps, keep, mesh, spec, rec, stones, stone_type, cut_seat
 def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type='cz', job_dir=None, *,
             glb=None, spec_key=None, understand_provider=None, generate=tripo_generate, tripo_budget=TRIPO_CREDITS,
             design=None, gold_colour=None, cut_seats=True, floor=True, shank_mode='fit', extra_photos=(), views=None,
-            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None):
+            render_kwargs=None, regions=None, recipe=None, parts=False, detail_reading=None, multiview_views=None):
     """photo + ring size + karat + weight version + stone type → job_dir (STL, 3DM, spec sheet, renders,
     job_report.json). glb: a reused Tripo GLB or a list of candidates (no credits spent); otherwise one Tripo
     generation runs (`generate`, mockable). spec_key: replay a recorded DesignSpec reading (development,
@@ -1494,7 +1531,8 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
     Escalation knobs (engine/escalate.py, issue #57): regions = regions rebuilt procedurally on this mesh
     (surface_pave, envelope, lattice, shank, findings); recipe = an alternative construction recipe (recipes.yaml);
     parts = repair the Tripo mesh part by part. detail_reading: the photo's fine-detail reading (lettering, intaglio;
-    engine/fine_detail.py), recorded in development like spec_key."""
+    engine/fine_detail.py), recorded in development like spec_key. multiview_views: generated views of the hidden
+    sides (image paths, or a callable → paths) for the multiview re-read of an unsure reading (#337)."""
     photos = [Path(photo)] + [Path(p) for p in extra_photos]
     photo = photos[0]
     karat = karat_key(karat)
@@ -1539,6 +1577,29 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
         pre, mask = steps.run('preprocess', step_preprocess, photo, job_dir, gated, module_name='preprocess')
         spec = steps.run('understand', step_understand, photo, spec_key, understand_provider,
                          required=False, module_name='understand')
+        if spec is not None and hasattr(module('understand'), 'check_reading'):
+            # #337: an unsure reading is read again with more views before any spend, else escalated (0 credits)
+            extra = [photos[i] for i in gate.extra_views] if gate is not None else photos[1:]
+            first = spec
+            spec = steps.run('reading_check', step_reading_check, first, photo, extra, spec_key, understand_provider,
+                             multiview_views, required=False, module_name='understand')
+            check = steps.records[-1]
+            if spec is not None and spec is not first:  # the re-read is the job's reading from here on
+                read = next(r for r in steps.records if r['step'] == 'understand')
+                read['report'] = {**read['report'], 'first_spec': read['report'].get('spec'),
+                                  'spec': spec.to_dict(), 'reread': check['report'].get('accepted')}
+                write()
+        if spec is None:
+            # #285: a piece built without its reading is raw AI metal (W2: the pink ovals came out as gold plates);
+            # escalate before any Tripo credit, export or render. The verify gate fails it too (#304)
+            read = steps.records[-1]
+            report['status'] = 'escalated'
+            report['escalation'] = {'reason': 'reading', 'step': read['step'], 'step_status': read['status'],
+                                    'detail': read['report']}
+            report['error'] = (f"reading unsure after every re-read: {read['report'].get('reason')}"
+                               if read['step'] == 'reading_check' and read['status'] == 'ok'
+                               else f"understanding {read['status']}: {read['report']}")
+            return job_dir
         if n_copies(spec) >= 2:
             one = steps.run('one_copy', step_one_copy, photo, job_dir, spec, required=False, module_name='preprocess')
             if one is not None:
