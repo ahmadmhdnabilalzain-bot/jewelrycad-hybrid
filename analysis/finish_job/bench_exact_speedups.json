@@ -54,5 +54,23 @@
     "polish early stop (max step < tol)": "never fires: on this mesh some vertex still steps > 0.1 um at iteration 40 (it is then clipped by the 0.08 mm cap), so no saving",
     "_cross on transposed contiguous copies": "no faster"
   },
-  "threads": "FINISH_THREADS (default os.cpu_count()): every block is computed by the arithmetic it had alone, so 1 and 4 threads give the same vertices bit for bit (engine/test_finish_threads.py); polish+sharpen+unsharp 389 -> 185 s (-52 %) on 4 cores"
+  "threads": "FINISH_THREADS (default os.cpu_count()): every block is computed by the arithmetic it had alone, so 1 and 4 threads give the same vertices bit for bit (engine/test_finish_threads.py); polish+sharpen+unsharp 389 -> 185 s (-52 %) on 4 cores",
+  "apply_end_to_end": {
+    "script": "analysis/finish_job/bench_apply.py (finish.apply as job.step_finish calls it: refine local, measure off, bore protected, reading with no repeated elements)",
+    "mesh": "H6's delivered STL (phase3-jobs-v3), 136,348 faces in, 1,224,608 after refine_local",
+    "runs": [
+      {
+        "threads": 1,
+        "apply_s": 452.5,
+        "peak_gb": 3.51
+      },
+      {
+        "threads": 4,
+        "apply_s": 304.4,
+        "peak_gb": 3.91
+      }
+    ],
+    "identical": "the finished STL on 4 threads equals the 1-thread one bit for bit (vertices and faces)",
+    "ladder": "both kept up to polish: crisp detail dropped by a guard, so 2 ladder rungs (castability ~65 s each on ~1.2-2 M faces) ran; standalone has no stone guard zones (run_step.py note)"
+  }
 }

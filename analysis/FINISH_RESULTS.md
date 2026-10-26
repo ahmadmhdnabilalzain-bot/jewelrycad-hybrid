@@ -321,6 +321,12 @@ subdivided to 0.06 mm, 2.18 M faces, `bench_stages.py`, `bench_exact_speedups.js
 | head `36570c7` | 119 s | 161 s | 110 s | 389 s |
 | + threads (4 cores) | 47 | 80 | 58 | **185 s (−52 %)**, vertices identical after every stage |
 
+End to end, `finish.apply` as `step_finish` calls it (`bench_apply.py`: refine local, no scoring, the bore protected)
+on H6's delivered STL (136 k faces in, 1.22 M after `refine_local`): **452 s on 1 thread, 304 s on 4 (−33 %)**, the
+same finished STL bit for bit, peak 3.5 → 3.9 GB. Both kept up to *polish* (a guard dropped *crisp detail*, so two
+ladder rungs ran). What remains is mostly serial: castability (about 65 s per call on 1.2–2 M faces: `prepare` 28 s,
+`check_print` 18 s, library calls) and the mirror.
+
 **H2 and H3, full blind jobs on this branch** (head `4dc2bab`). Cached Phase 0/0b GLBs, `--budget 0` (0 credits),
 4 cores. RSS was sampled every 0.5 s over the whole job. `before_after.py` measures `work/inlays.stl` against
 `work/finish.stl`; data in `H2_job.json` and `H3_job.json`.
