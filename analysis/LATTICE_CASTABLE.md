@@ -525,13 +525,17 @@ red beside it where the photo's back petal is. The petal tips were not too narro
 | Seat pits with the leaves counted | 102 (74 + 24 + 4), MATCH | **129 (97 + 25 + 7), MATCH** (floor ≥ 101) |
 | Castability | WARN (flow only), below_warn 0 | **WARN (flow only)**: thickness, print, clearance pass; below_warn 0; feeders 14 → 9 |
 | Bodies / ring gap | 1 / 0.32 | **1 / 0.335** |
-| 18k weight, recommended / lightest | 9.54 / = recommended | 10.18 (castability read); `weights.py` versions pending |
+| 18k weight, recommended / lightest | 9.54 / = recommended | **10.18 / = recommended** (`weights.py`: open_back saves 0 %, "no lighter safe option than recommended", castability warn; `regen_out/CB09_weights.json`) |
 | Judge (rubric v3) | MATCH 3.30 | **MATCH 3.55** (`CB09_residuals279`) |
 
 **Stone layout stays 3.** Two gaps remain:
 - The midrib is a stone-free strip on the AI leaf surface, not the photo's raised, polished vein. Building that vein
   means rebuilding the leaf in CAD (full-CAD track E/D), which is beyond this issue.
 - In the point render the leaf pavé still reads bead-dense.
+
+**Weight-versions runtime.** `weights.py` took 2.9 h here on 4 cores, against 57–66 min for #223's STL. The time goes in
+`lighten.classify_faces`. It ray-casts twice per "deep" inward face in a Python loop, and the 2.39 M-face STL has
+382 k of them (the seat cones face the axis), at ≈ 1.3 ms a cast.
 
 ## Known limits and next steps
 
