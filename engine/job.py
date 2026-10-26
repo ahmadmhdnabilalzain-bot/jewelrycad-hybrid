@@ -1299,12 +1299,15 @@ def step_render(mesh, gems, job_dir, gold_colour, karat=None, render_kwargs=None
     if R is not None and hasattr(R, 'render_job') and R.find_blender() is not None:  # Phase 3b Blender (Cycles)
         files = R.render_job(mesh, gems, out_dir, metal=gold_colour, karat=karat, name=job_dir.name,
                              **(render_kwargs or {}))
+        # render_job's two-option summary (#302, ledger #53): renders/with_stones/ and renders/metal_only/, one
+        # gate per option; the verdict is catalogue only when both options are (#346)
         rep = json.loads((out_dir / 'render_report.json').read_text())
-        gate = rep.get('gate') or {}
-        return files, {'renderer': 'blender', 'metal': rep['metal'], 'preset': rep['preset'],
-                       'render_s': rep['render_s'], 'gate': gate,
-                       'files': [f'renders/{Path(f).name}' for f in files],
-                       'verdict': 'pass' if gate.get('verdict') == 'catalogue' else 'fail'}
+        options = rep.get('options') or {}
+        return files, {'renderer': 'blender', 'metal': rep.get('metal'), 'preset': rep.get('preset'),
+                       'render_s': rep.get('render_s'), 'verdict_renders': rep.get('verdict'),
+                       'gate': {opt: {k: o.get(k) for k in ('gate', 'catalogue_views')} for opt, o in options.items()},
+                       'files': [str(Path(f).relative_to(job_dir)) for f in files],
+                       'verdict': 'pass' if rep.get('verdict') == 'catalogue' else 'fail'}
     J = _need('judge', 'main')
     from PIL import Image
     imgs = J.render_mesh(mesh, list(RENDER_VIEWS.values()), size=768, n_points=1_500_000, metal=gold_colour)

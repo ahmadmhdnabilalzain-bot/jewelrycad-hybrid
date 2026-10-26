@@ -146,11 +146,23 @@ class JobView:
             self._mesh = trimesh.load(self.stl_path(), force='mesh', process=True)
         return self._mesh
 
-    def renders(self) -> list[Path]:
+    def renders(self, with_stones_only: bool = False) -> list[Path]:
+        """Every render the job wrote: both of render_job's options (renders/with_stones/, renders/metal_only/,
+        ledger #53) or the stub's flat renders/*.png. with_stones_only: the set to compare with the photo (#346)."""
         files = [self.dir / r for r in self.output.get('renders') or []]
         if not files and (self.dir / 'renders').is_dir():
-            files = sorted((self.dir / 'renders').glob('*.png'))
+            files = sorted((self.dir / 'renders').glob('*.png')) or sorted(
+                p for opt in ('with_stones', 'metal_only') for p in (self.dir / 'renders' / opt).glob('render_*.png'))
+        if with_stones_only:
+            files = [f for f in files if 'metal_only' not in f.parts] or files
         return [f for f in files if f.exists()]
+
+    def render_name(self, f: Path) -> str:
+        """A render's name unique across the options: with_stones/render_01.png, not render_01.png twice."""
+        try:
+            return str(f.relative_to(self.dir / 'renders'))
+        except ValueError:
+            return f.name
 
     @property
     def category(self) -> str:
@@ -187,7 +199,7 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     if v.photo is None:
         raise Unverifiable("the customer's photo is not in the job folder")
     from PIL import Image
-    renders = v.renders()
+    renders = v.renders(with_stones_only=True)  # the photo shows its stones: compare the with-stones set
     if not renders:
         raise Unverifiable('no renders to show the judge')
     key = judgment_key(v, vision, vision_key)
@@ -448,9 +460,9 @@ def check_render_quality(v: JobView, **_):
     per, bad = {}, []
     for r in renders:
         q = J.judge_render_quality(str(r), ranges) if ranges else J.judge_render_quality(str(r))
-        per[r.name] = {'verdict': q.verdict, 'failures': q.failures}
+        per[v.render_name(r)] = {'verdict': q.verdict, 'failures': q.failures}
         if q.verdict != 'catalogue':
-            bad.append(f'{r.name}: {", ".join(q.failures[:2])}')
+            bad.append(f'{v.render_name(r)}: {", ".join(q.failures[:2])}')
     data = {'renders': per, 'renderer': (step.get('report') or {}).get('renderer') if isinstance(
         step.get('report'), dict) else None}
     if bad:
