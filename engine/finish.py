@@ -101,8 +101,26 @@ def _face_adjacency_vertex(F: np.ndarray, n_v: int) -> csr_matrix:
     return W
 
 
+def _cross(a, b):
+    """np.cross for (n, 3) rows, the same arithmetic without its axis shuffling: bit-identical, 5x faster (np.cross
+    was 38 s of H6's finish, #312)."""
+    out = np.empty_like(a)
+    np.multiply(a[:, 1], b[:, 2], out=out[:, 0])
+    out[:, 0] -= a[:, 2] * b[:, 1]
+    np.multiply(a[:, 2], b[:, 0], out=out[:, 1])
+    out[:, 1] -= a[:, 0] * b[:, 2]
+    np.multiply(a[:, 0], b[:, 1], out=out[:, 2])
+    out[:, 2] -= a[:, 1] * b[:, 0]
+    return out
+
+
+def _centres(V, F):
+    """V[F].mean(1), bit-identical (the same sum, then / 3) without the (m, 3, 3) gather: 3x faster."""
+    return (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3
+
+
 def _normals(V, F):
-    n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    n = _cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
     a = np.linalg.norm(n, axis=1)
     return n / np.maximum(a, 1e-18)[:, None], 0.5 * a
 
@@ -143,7 +161,7 @@ def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = F
     Vl = V[verts]
     X = np.empty((m, 13))                             # per-face terms, filled in place each iteration
     for _ in range(iters):
-        C = Vl[Fl].mean(1)
+        C = _centres(Vl, Fl)
         n, A = _normals(Vl, Fl)
         np.multiply((A * np.einsum("ij,ij->i", Na, C))[:, None], Na, out=X[:, 0:3])
         np.multiply(A[:, None], NN, out=X[:, 3:9])
@@ -288,7 +306,7 @@ def refine_local(mesh: trimesh.Trimesh, max_edge: float = MAX_EDGE_MM, protect=N
     done = 0
     for _ in range(rounds):
         L = np.linalg.norm(V[F[:, [1, 2, 0]]] - V[F], axis=2).mean(1)
-        free = np.ones(len(F), bool) if protect is None else ~np.asarray(protect(V[F].mean(1)), bool)
+        free = np.ones(len(F), bool) if protect is None else ~np.asarray(protect(_centres(V, F)), bool)
         if not free.any() or L[free].mean() <= max_edge:
             break
         sel = free & (L > max_edge)
@@ -368,7 +386,7 @@ def bilateral(mesh: trimesh.Trimesh, Nf0, iters: int, sigma_r: float):
     the largest allocation of the finish (#312)."""
     V0, F = np.asarray(mesh.vertices, float), np.asarray(mesh.faces)
     _, A = _normals(V0, F)
-    C = V0[F].mean(1)
+    C = _centres(V0, F)
     W = _face_adjacency_vertex(F, len(V0))
     r = np.repeat(np.arange(len(F), dtype=np.int32), np.diff(W.indptr))
     c = W.indices
@@ -475,7 +493,7 @@ def sharpen(mesh: trimesh.Trimesh, radius: float = 0.2, k: int | None = None, ra
     k = k or _k_for(mesh, radius)
     for _ in range(passes):
         N, A = _normals(V, F)
-        C = V[F].mean(1)
+        C = _centres(V, F)
         tree = cKDTree(C)
         Nt = N.copy()
         snap = np.zeros(len(F), bool)
@@ -570,8 +588,8 @@ def _flipped(V0, V, F, idx) -> float:
     f = F[touch[F].any(1)]
     if len(f) == 0:
         return 0.0
-    n0 = np.cross(V0[f[:, 1]] - V0[f[:, 0]], V0[f[:, 2]] - V0[f[:, 0]])
-    n1 = np.cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]])
+    n0 = _cross(V0[f[:, 1]] - V0[f[:, 0]], V0[f[:, 2]] - V0[f[:, 0]])
+    n1 = _cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]])
     return float((np.einsum("ij,ij->i", n0, n1) < 0).mean())
 
 
