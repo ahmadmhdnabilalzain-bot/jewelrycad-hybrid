@@ -342,10 +342,14 @@ def plan_rerender(ctx, attempt_dir):
     kw = {}
     # a metric outside its range says which way: under the floor needs more light, over the ceiling less (a pavé
     # dome's walls of stones push the highlight share over 0.4235: more exposure made it 0.512, #311)
-    over = {m.group(1) for m in _RANGE_FAIL.finditer(fails) if float(m.group(2)) > float(m.group(4))}
+    # and a metric just over is nudged, not swung (0.424 at -0.5 EV left the next view's luma 0.702 under 0.7067)
+    over = {m.group(1): float(m.group(2)) / float(m.group(4)) - 1 for m in _RANGE_FAIL.finditer(fails)
+            if float(m.group(2)) > float(m.group(4)) and m.group(1) in ('object_luma', 'highlight')}
     if any(k in fails for k in ('object_luma', 'clip_low', 'highlight')):
         kw['exposure'] = 0.5
-    if 'clip_high' in fails or over & {'object_luma', 'highlight'}:
+    if over:
+        kw['exposure'] = -0.2 if max(over.values()) < 0.05 else -0.5
+    if 'clip_high' in fails:
         kw['exposure'] = -0.5
     if any(k in fails for k in ('fill', 'edge_touch', 'center_offset')):
         kw['reframe'] = True

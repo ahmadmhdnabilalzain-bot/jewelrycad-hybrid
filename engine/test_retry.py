@@ -206,7 +206,8 @@ def test_rerender_direction(tmp):
         last = SimpleNamespace(get=lambda k: SimpleNamespace(data={'renders': {'r.png': {'failures': failures}}}))
         ctx = SimpleNamespace(last=last, glb='m.glb', run_params={'render_kwargs'}, base={})
         return R.plan_rerender(ctx, tmp)['render_kwargs']
-    assert plan(['highlight=0.424 outside [0.03, 0.4235]'])['exposure'] < 0
+    assert plan(['highlight=0.424 outside [0.03, 0.4235]'])['exposure'] == -0.2  # just over: a nudge
+    assert plan(['highlight=0.512 outside [0.03, 0.4235]'])['exposure'] == -0.5
     assert plan(['highlight=0.010 outside [0.03, 0.4235]'])['exposure'] > 0
     assert plan(['object_luma=0.357 outside [0.7067, 0.8246]'])['exposure'] > 0
     assert plan(['object_luma=0.900 outside [0.7067, 0.8246]'])['exposure'] < 0
