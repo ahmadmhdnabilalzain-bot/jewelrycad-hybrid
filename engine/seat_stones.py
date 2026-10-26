@@ -1034,11 +1034,23 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
         if d[j] <= tol * max(W[j], s.d):
             covered.append(i)
             continue
-        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
-        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
         n = s.normal / np.linalg.norm(s.normal)
         q = P - s.position
-        lat = np.linalg.norm(q - np.outer(q @ n, n), axis=1)
+        ax = q @ n
+        lat = np.linalg.norm(q - np.outer(ax, n), axis=1)
+        # a pavé stone set below the pit's rim covers it: on the seat's axis, its girdle deeper along the normal
+        # (#348: pavedome's 0.87 seat with its 0.8 stone 0.03 off-axis and 0.42 down read as empty)
+        size = np.maximum(W, s.d)
+        under = (ax <= 0) & (ax >= -SET_DEPTH * size)  # never a stone across the band, behind the metal
+        if (under & (lat <= tol * size)).any():
+            covered.append(i)
+            continue
+        # a pit whose centre lies inside a placed stone's girdle is that stone's own seat read off-centre: no stone
+        # fits there (#348: a 0.61 pit 0.394 off a 0.8 stone's axis, 0.61 down)
+        if (under & (lat < W / 2)).any():
+            continue
+        # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
+        # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
         # ... and is clearly smaller than the stones it sits between: a pit as large as its neighbours is an empty
         # seat even when tight pavé girdles overlap its disc (#296: after the main merge, a three-stone hole in a
         # 1.5 mm field counted as one empty seat)
@@ -1048,6 +1060,7 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
     return covered, empty
 
 
+SET_DEPTH = 0.8  # × the stone: how far below a pit's rim point a set stone's girdle may sit along its normal (#348)
 GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
 GAP_SMALLER = 0.6  # a gap pit is under this × the neighbouring stone (H2: 0.7 in 1.4 stones = 0.5; a 1.0 seat by a 1.5 field = 0.7 is a seat)
 
