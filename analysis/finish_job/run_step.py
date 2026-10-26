@@ -2,6 +2,7 @@
 
     uv run python analysis/finish_job/run_step.py <job_dir> <spec_key> <out.json> [mesh-step] [base-step]
 
+<spec_key> `bench:CB08` reads a CB design's recorded bench reading (tools/launch_gate.py), as run_cb.py does.
 <job_dir>/work/<mesh-step>.stl (default: the last geometry step before finish, `gallery`) is finished with
 <job_dir>/work/<base-step>.stl (default `shank`, the AI form as the shank step leaves it) as the skin. The stones'
 guard zones are not in the work files, so here only the skin test protects the seats (the job also guards
@@ -27,7 +28,14 @@ def main(job_dir, spec_key, out, mesh_step='gallery', base_step='shank'):
     mesh = trimesh.load(work / f'{mesh_step}.stl', process=True)
     base = trimesh.load(work / f'{base_step}.stl', process=True)
     rep_job = json.loads((Path(job_dir) / 'job_report.json').read_text())
-    spec, _ = job.step_understand(Path(job_dir) / 'input' / rep_job['photo'], spec_key, None)
+    provider = None
+    if spec_key.startswith('bench:'):
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import launch_gate as G
+        import understand as U
+        spec_key = spec_key[len('bench:'):]
+        provider = U.RecordedProvider(G.readings_for(spec_key, G._yaml(G.SOURCES)['sources'][spec_key]['reading']))
+    spec, _ = job.step_understand(Path(job_dir) / 'input' / rep_job['photo'], spec_key, provider)
     target = rep_job['order']['target_id_mm']
     shank_rep = next(r['report'] for r in rep_job['steps'] if r['step'] == 'shank')
     S = job.module('shank')
