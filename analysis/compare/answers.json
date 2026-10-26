@@ -93,6 +93,37 @@
     "stones_per_petal": 0
    }
   },
+  "c24d6ce28e12fae7": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "round",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 1: the halo now sits on a short collar, still above the photo's flush head; band pave one row",
+   "photo": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "full",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "e02bf28959a4126a": {
    "cad": {
     "band_layout": "single",
@@ -378,6 +409,37 @@
   }
  },
  "H6": {
+  "43f59887772eac2d": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 1: the princess now sits at the photo height; the band is still straight where the photo twists past the head (bypass)",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "5c973277188b5bf8": {
    "cad": {
     "band_layout": "single",
@@ -677,6 +739,37 @@
     "stones_per_petal": 0
    },
    "notes": "photo: rope shoulders split in two wires each side under a tightly packed marquise cluster of ovals; CAD: one band, the stones spread in a cross",
+   "photo": {
+    "band_layout": "split",
+    "centre_stones": 10,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
+  "af8768dc4616deb4": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 10,
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "cross",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "round 1: the arms spread, but the cross-shaped cluster still covers them: one band seen",
    "photo": {
     "band_layout": "split",
     "centre_stones": 10,

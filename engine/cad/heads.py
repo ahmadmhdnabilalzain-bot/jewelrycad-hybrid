@@ -427,16 +427,22 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     zg = girdle_z(shape, W)
     z_mid = zg + pr["girdle"] / 2
     at = _post(np.zeros(2), np.zeros(2), pd, base_z, z_mid)
+    import manifold3d as m3d
+    pieces = [metal]
     if basket == "rails":
         for i in range(rails):
             z = zg - HEAD_RULES["rail_gap"] - rail_d / 2 - i * (rail_d + 0.45)
             if z - rail_d / 2 <= base_z + rail_d + 0.2:
                 break
             s_, o_, _ = at(z)
-            metal = _union(metal, _rail(shape, L, W, z, s_, o_, rail_d))
+            pieces.append(_rail(shape, L, W, z, s_, o_, rail_d))
     if gallery_rail:
         s_, o_, _ = at(base_z + rail_d / 2)
-        metal = _union(metal, _rail(shape, L, W, base_z + rail_d / 2, s_, o_, rail_d))
+        pieces.append(_rail(shape, L, W, base_z + rail_d / 2, s_, o_, rail_d))
+    # the rails meet the claws in manifold3d: OCC's union of a rail into the claws does not always close (W3's
+    # cushion, depending on what the process built before), the mesh union always does
+    metal = m3d.Manifold.batch_boolean([seats.cq_to_manifold(x) for x in pieces], m3d.OpType.Add) \
+        if len(pieces) > 1 else pieces[0]
     cut = seat_cutter(shape, L, W, depth=abs(base_z) + 2.0)
     return Part(name, "head", metal, _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),
                 cutters=[cut], meta={"kind": "claw", "shape": shape, "size": (L, W), "claws": len(layout),
