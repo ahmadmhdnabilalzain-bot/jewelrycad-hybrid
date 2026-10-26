@@ -443,7 +443,7 @@ live here. Nothing important exists only on someone's laptop.
   - **Ring delivery blockers** (#213, #209): the finger hole is found on nominal-size sculpted rings (CB09), AI
     geometry is cleared from the bore (CB05), pinched edges are sealed so the delivered STL is watertight, and a
     ring with no hole gets the convention signet shank (CB08). Gate: H2, CB07, CB14 and CB08 pass; the rest only
-    fail form or weight checks. CI `self-checks` limit 45 → 75 min.
+    fail form or weight checks. CI `self-checks` limit 45 → 75 → 110 min (#352: the suite had reached 75).
   - **Non-ring weight** (#253, #251): the open back's mouth is squared so the recommended scoop survives
     castability. H5 70.3 → **41.3 g** and CB22 70.6 → **52.9 g**, both weight pass. Left: CB22's hollowed cuff
     render bands (#261).
@@ -452,8 +452,8 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): W2's melted cluster (#343), pavé dome side walls (#311, draft #332
-  released), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
+  Backlog (unclaimed): W2's melted cluster (#343), pavé dome side-wall
+  residuals (#311, after #332 merged), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
   launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
