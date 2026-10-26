@@ -6,7 +6,7 @@
   "metal": "yellow",
   "id": "Q01",
   "silhouette": {
-   "iou": 0.8017,
+   "iou": 0.8042,
    "azim": 120,
    "elev": -60,
    "roll": 30
@@ -19,10 +19,10 @@
   "metal": "rose",
   "id": "Q02",
   "silhouette": {
-   "iou": 0.4592,
-   "azim": 140,
+   "iou": 0.4593,
+   "azim": 220,
    "elev": 85,
-   "roll": -40
+   "roll": 40
   }
  },
  {
@@ -32,10 +32,10 @@
   "metal": "white",
   "id": "Q03",
   "silhouette": {
-   "iou": 0.5849,
-   "azim": 200,
+   "iou": 0.5947,
+   "azim": 40,
    "elev": 60,
-   "roll": -30
+   "roll": 0
   }
  },
  {
@@ -45,7 +45,7 @@
   "metal": "rose",
   "id": "Q04",
   "silhouette": {
-   "iou": 0.5628,
+   "iou": 0.5444,
    "azim": 140,
    "elev": 30,
    "roll": 0

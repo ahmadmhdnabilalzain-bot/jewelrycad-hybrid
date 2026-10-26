@@ -1,6 +1,6 @@
 {
  "rubric": "engine/judge.py RUBRIC (v1, as merged on main)",
- "protocol": "4 sheets Q01-Q04: the DELIVERED metal STL of each #194 rebuilt job vs its customer photo, shuffled with seed 20261022 by analysis/phase3/judge_phase3.py and scored from the sheet images before the score stage. Jobs: .github/workflows/rebuild.yml run 39607196584 (rev 9, commit ad45f58), release phase3-jobs-v3. NOT blind: the holdout was revealed in Phase 3 round 1, the seed (so the Q -> ring mapping) is the same as rounds 1 and 2, the judge built these jobs, and the rebuild blocks for H2 (bypass leaf) and H3 (butterfly outline) were proportioned from these customer photos (the engine's own inputs; the targets were never opened). These are development scores.",
+ "protocol": "4 sheets Q01-Q04: the DELIVERED metal STL of each #194 rebuilt job vs its customer photo, shuffled with seed 20261022 by analysis/phase3/judge_phase3.py and scored from the sheet images before the score stage. Jobs: .github/workflows/rebuild.yml run 40227614450 (rev 15, commit 85bebb9; flush beads and no touching sheets), release phase3-jobs-v3. NOT blind: the holdout was revealed in Phase 3 round 1, the seed (so the Q -> ring mapping) is the same as rounds 1 and 2, the judge built these jobs, and the rebuild blocks for H2 (bypass leaf) and H3 (butterfly outline) were proportioned from these customer photos (the engine's own inputs; the targets were never opened). These are development scores.",
  "judgments": {
   "Q01": {
    "piece_type": 4,
@@ -11,40 +11,40 @@
    "details": 3,
    "verdict": "match",
    "judge": "claude-session (Claude Code, #194 rebuild, rubric v1)",
-   "reason": "bezel-set round centre in a bead-set halo plate over a low gallery, pave shoulders with light holes through the band, as photographed; the head still stands a little taller than the photo's and the shank is a flat 4.3 mm band where the photo's shoulders are rounder"
+   "reason": "bezel-set round centre in a flush bead-set halo plate over a low gallery, pave shoulders with light holes through the band, as photographed; the photo's shoulders carry a staggered double row of larger stones where ours run one row in a sunk rail, the head stands a little taller and the band is a flat 4.3 mm section where the photo's shoulders are rounder"
   },
   "Q02": {
    "piece_type": 4,
-   "silhouette": 3,
+   "silhouette": 2,
    "motif": 3,
    "stone_layout": 3,
    "proportions": 3,
-   "details": 3,
-   "verdict": "match",
+   "details": 2,
+   "verdict": "partial",
    "judge": "claude-session (Claude Code, #194 rebuild, rubric v1)",
-   "reason": "rose bypass band whose arms meet the tips of a diagonal leaf of about 8 bead-set stones, as photographed; the leaf is a closed framed plate where the photo's band strands run open round the cluster, and the stones sit in a grid rather than the photo's loose spray"
+   "reason": "rose bypass band whose arm meets the tips of a diagonal leaf of 8 + 2 flush bead-set stones; the photo's second, wavy strand that arches over the top of the ring is missing (one band, not two), and the leaf is a closed framed plate where the photo's strands run open round a loose spray of stones"
   },
   "Q03": {
    "piece_type": 4,
    "silhouette": 4,
    "motif": 4,
-   "stone_layout": 4,
-   "proportions": 3,
-   "details": 3,
-   "verdict": "match",
-   "judge": "claude-session (Claude Code, #194 rebuild, rubric v1)",
-   "reason": "princess centre on four claws set low over a pave shank (stones down both sides), as photographed; the head now sits just over the band like the photo's; the photo-matched view is a low angle, the other views agree; the rail pave beads read larger than the photo's micro-prongs"
-  },
-  "Q04": {
-   "piece_type": 4,
-   "silhouette": 3,
-   "motif": 4,
    "stone_layout": 3,
    "proportions": 3,
    "details": 3,
    "verdict": "match",
    "judge": "claude-session (Claude Code, #194 rebuild, rubric v1)",
-   "reason": "openwork butterfly of four wing outlines on a thin rose band, the two wings on one side outlined in bead-set stones and the other two plain polished ribbon, as photographed; the wings lie flat on the band where the photo's stand taller"
+   "reason": "princess centre on four claws over a basket, set low on a pave shank with stones down both shoulders, as photographed; the shoulder beads read larger than the photo's micro-prongs"
+  },
+  "Q04": {
+   "piece_type": 4,
+   "silhouette": 3,
+   "motif": 3,
+   "stone_layout": 3,
+   "proportions": 3,
+   "details": 2,
+   "verdict": "partial",
+   "judge": "claude-session (Claude Code, #194 rebuild, rubric v1)",
+   "reason": "openwork butterfly of four wing outlines on a thin rose band, the two left wings outlined in flush bead-set stones and the right two plain, as photographed; but the photo's wings stand up and overlap in depth (one wing in front of the other) where ours lie flat on the band, and our ribbons are heavier than the photo's fine wire"
   }
  }
 }
