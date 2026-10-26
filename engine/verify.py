@@ -146,11 +146,23 @@ class JobView:
             self._mesh = trimesh.load(self.stl_path(), force='mesh', process=True)
         return self._mesh
 
-    def renders(self) -> list[Path]:
+    def renders(self, with_stones_only: bool = False) -> list[Path]:
+        """Every render the job wrote: both of render_job's options (renders/with_stones/, renders/metal_only/,
+        ledger #53) or the stub's flat renders/*.png. with_stones_only: the set to compare with the photo (#346)."""
         files = [self.dir / r for r in self.output.get('renders') or []]
         if not files and (self.dir / 'renders').is_dir():
-            files = sorted((self.dir / 'renders').glob('*.png'))
+            files = sorted((self.dir / 'renders').glob('*.png')) or sorted(
+                p for opt in ('with_stones', 'metal_only') for p in (self.dir / 'renders' / opt).glob('render_*.png'))
+        if with_stones_only:
+            files = [f for f in files if 'metal_only' not in f.parts] or files
         return [f for f in files if f.exists()]
+
+    def render_name(self, f: Path) -> str:
+        """A render's name unique across the options: with_stones/render_01.png, not render_01.png twice."""
+        try:
+            return str(f.relative_to(self.dir / 'renders'))
+        except ValueError:
+            return f.name
 
     @property
     def category(self) -> str:
@@ -187,7 +199,7 @@ def check_design_match(v: JobView, vision=None, vision_key=None, **_):
     if v.photo is None:
         raise Unverifiable("the customer's photo is not in the job folder")
     from PIL import Image
-    renders = v.renders()
+    renders = v.renders(with_stones_only=True)  # the photo shows its stones: compare the with-stones set
     if not renders:
         raise Unverifiable('no renders to show the judge')
     key = judgment_key(v, vision, vision_key)
@@ -432,6 +444,26 @@ def check_watertight(v: JobView, **_):
     return PASS, f'watertight, {data["volume_mm3"]} mm3, {len(bodies)} bodies', data
 
 
+def matrix_views(v: JobView) -> dict:
+    """render_job's per-view rows for the renders made in the matrix studio (#296): {render file: row}. That studio's
+    image is opaque on a white sweep, so `judge.judge_render_quality`'s ranges (high-key renders on a transparent
+    background) misread it (pavedome, #346: object_luma 0.614, highlight 0.003 on every view); its bar,
+    `render.matrix_verdict` (resolution, piece px, look metrics inside render_judge.MATRIX_RANGES, gem containment),
+    is measured on the posed meshes' masks while rendering and recorded per view."""
+    rows = {}
+    for rep_path in (v.dir / 'renders').glob('*/render_report.json'):
+        try:
+            rep = json.loads(rep_path.read_text())
+        except (OSError, ValueError):
+            continue
+        if rep.get('studio') != 'matrix':
+            continue
+        for row in rep.get('views') or []:
+            if row.get('file') and row.get('verdict'):
+                rows[(rep_path.parent / row['file']).resolve()] = row
+    return rows
+
+
 def check_render_quality(v: JobView, **_):
     J = module('judge')
     if J is None:
@@ -446,13 +478,18 @@ def check_render_quality(v: JobView, **_):
     R = module('render') if srep.get('renderer') == 'blender' and srep.get('metal') else None
     ranges = R.judge_ranges(srep['metal'])[0] if R is not None else None
     per, bad = {}, []
+    matrix = matrix_views(v) if R is not None else {}
     for r in renders:
-        q = J.judge_render_quality(str(r), ranges) if ranges else J.judge_render_quality(str(r))
-        per[r.name] = {'verdict': q.verdict, 'failures': q.failures}
+        row = matrix.get(r.resolve())
+        if row is not None:  # the matrix studio's own bar, measured on the posed meshes' masks (#346)
+            q = J.RenderQuality(row.get('verdict'), list(row.get('failures') or []), row.get('look') or {})
+        else:
+            q = J.judge_render_quality(str(r), ranges) if ranges else J.judge_render_quality(str(r))
+        per[v.render_name(r)] = {'verdict': q.verdict, 'failures': q.failures}
         if q.verdict != 'catalogue':
-            bad.append(f'{r.name}: {", ".join(q.failures[:2])}')
+            bad.append(f'{v.render_name(r)}: {", ".join(q.failures[:2])}')
     data = {'renders': per, 'renderer': (step.get('report') or {}).get('renderer') if isinstance(
-        step.get('report'), dict) else None}
+        step.get('report'), dict) else None, 'bar': 'matrix' if matrix else 'judge'}
     if bad:
         return FAIL, f'{len(bad)}/{len(renders)} renders below catalogue quality ({bad[0]})', data
     return PASS, f'{len(renders)} renders at catalogue quality', data
