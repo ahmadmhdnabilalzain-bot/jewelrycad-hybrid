@@ -169,7 +169,13 @@ From the score stage's `COMPARE.md` (run 16, `tools/rebuild_compare.py`; only nu
 | H3 | 0.042 vs 0.132 ✅ | 0.236 vs n/a | 0.155 vs 0.412 ✅ | pass vs warn ✅ | 2.11 vs 1.98 ✅ | catalogue ✅ |
 | H6 | 0.086 vs 0.101 ✅ | 0.072 vs 0.238 ✅ | **0.301 vs 0.101 ❌** | warn vs warn ✅ | 4.12 vs 4.35 ✅ | catalogue ✅ |
 
-Three axes are worse than the designer (issue #196 asks for none):
+Three axes are worse than the designer (issue #196 asks for none). Two of them, checked after run 16, are the
+seat detector disagreeing with itself on flush seats rather than uneven metal: every halo seat is cut by one
+cutter at 18 frames and every rail bead is one primitive, so the true spread is 0. On H1's halo alone the vote
+finder reads the stones at 1.52-1.57 mm (correct, 1.6) while the height-field finder reads the 2.3 mm opening
+between the bead tops above them, and after a dedupe change the vote finder read the cone under the girdle at
+1.03 mm instead: a flush seat has two edges for a finder to latch onto. That change was reverted; the metric stays
+as measured, and the axis stays failed until the detector reads flush seats consistently.
 - **H1 melee seat size CV (0.273; was 0.075 on run 10):** new with the flush seats. A flush seat is a cylindrical
   recess of the stone's Ø over the seat cone, and the seat measure reads some recesses by their rim and some by
   their cone. To check: the measure (or the recess) is uneven, not the stones (one size per row).
@@ -212,10 +218,14 @@ House-level construction (Van Cleef / Cartier / Graff / Bulgari):
   - H1's band is a flat 4.3 mm section, not the photo's rounded shoulders.
   - Our prongs and beads are plain domes and cylinders: no millegrain, no claw tips shaped to the crown.
   - The rebuilt heads have no under-gallery decoration.
-- **Mermaid scale seats:** every scale on the mermaid's shank is a seat (a centre hole ringed by beads), but seat
-  detection finds only part of them: the run-14 render shows some scales set, some empty, a few stones sunk
-  off-centre. Fixing it needs the designer file in a working session; the training-data download was refused
-  there, so this stays open.
+- **Mermaid scale seats (fixed in seat detection, run 17):** every scale on the mermaid's shank is a seat (a
+  centre hole ringed by beads). Seat detection read the corner beads of a scale as a claw head: 2.4-3.3 mm "stones"
+  spanning their neighbour cells, rendered sunk and off-centre, while their own cells stayed empty. A claw stone
+  whose girdle runs into a smaller seat at its own height is now dropped (`seat_stones._no_overlap`): 7 false claw
+  seats go to 1 and the cells' own seats come back (101 → 107 seats). The same rule takes the 2.7-3.8 mm false
+  stones out of the panther bracelet's links (122 → 160 seats, the heads fully paved) and leaves rg154's real
+  1.8 mm claw-set centre alone (a larger "seat" across a claw head never counts). Still open: two or three stones
+  at the mermaid's tail edge read too large and stand proud, and one false stone stays in a bracelet link loop.
 - **Detection limits:** the dragon signet's relief still reads as five seats; it could be a flush-set design,
   so it is reported, not hidden. The panther bracelet still shows a few large stones in its link ends, rendered
   dark through the open back.

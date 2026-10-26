@@ -656,6 +656,37 @@ def _priority(s: Seat) -> tuple:
             else 3, -s.d, -s.score)
 
 
+CLAW_OWN_CUP = 0.2  # × the claw stone: a cut seat this near its centre is its own cup or gallery opening
+CLAW_OVERLAP_MM = 0.1  # girdle-to-girdle overlap that no two real stones have
+
+
+def _no_overlap(seats: list[Seat]) -> list[Seat]:
+    """No claw stone whose girdle runs into another seat's at its own height: a circle through the corner beads of a
+    pavé cell spans its neighbour cells (the mermaid's scales: 2.4-3.3 mm "stones" over 1 mm cells, rendered sunk
+    and off-centre, #194 review). Only smaller seats count (the cells the circle spans): a larger "seat" across a
+    claw head is an opening between its parts (rg154: a 3.2 mm one over the 1.8 mm claw-set centre). Its own cup or
+    opening (concentric, smaller) is not another seat."""
+    cuts = [c for c in seats if c.kind == "cut"]
+    out = []
+    for s in seats:
+        if s.kind == "claw":
+            n = s.normal / np.linalg.norm(s.normal)
+            hit = False
+            for c in cuts:
+                q = c.position - s.position
+                h = float(q @ n)
+                lat = float(np.linalg.norm(q - h * n))
+                if c.d < s.d and CLAW_OWN_CUP * s.d < lat < 0.5 * (s.d + c.d) - CLAW_OVERLAP_MM \
+                        and abs(h) < 0.3 * s.d + 0.3:
+                    hit = True
+                    break
+            if hit:
+                _why("claw", "overlap", d=s.d)
+                continue
+        out.append(s)
+    return out
+
+
 def _dedupe(seats: list[Seat]) -> list[Seat]:
     """One seat per place: a seat seen in several fields or by both finders, and claw circles through the beads of
     a cut seat. A claw circle that crosses a cut seat at a different angle (> 25°) is a circle through unrelated
@@ -808,7 +839,7 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats.append(max(same, key=lambda s: s.score) if same else head)
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
              and _has_bearing(s, tree)]
-    seats = _not_over_pave(_not_a_cluster(seats))
+    seats = _not_over_pave(_not_a_cluster(_no_overlap(seats)))
     return _facing_front(_dedupe(seats), pts)
 
 
