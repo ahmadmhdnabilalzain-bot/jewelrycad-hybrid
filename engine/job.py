@@ -1235,6 +1235,16 @@ def step_lighten(mesh, karat, version, spec):
                              'recommended': v['recommended'].summary(), 'lightest': v['lightest'].summary()}
 
 
+def step_weigh(mesh, karat, version):
+    """A CAD ring's weight (engine/weight.exact): its sections are the designers' gauges already, so there is no
+    lighter version to cut (lighten's versions ran > 6000 s on W1's 143-stone spiral without finishing); the
+    recommended and the lightest are the built ring."""
+    W = _need('weight', 'PR #41')
+    grams = W.exact(mesh, mesh)
+    return (mesh, grams), {'version': version, 'karat': karat, 'grams': grams,
+                           'note': 'CAD: built at the designers\' gauges, no lighter version'}
+
+
 def step_castfix(mesh, grams, karat, seat_settings=(), kind='ring'):
     """Castability repair (engine/castfix.py): metal added under the solid-shank floor (from outside the
     finger circle) and along starved necks, only when castability FAILs on thickness/flow; grams follow.
@@ -1741,8 +1751,9 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh = keep('fine_detail', steps.run('fine_detail', step_fine_detail, mesh, pre, mask, detail_reading,
                                                  target_id, bool(inlay_solids), required=False,
                                                  module_name='fine_detail') or mesh)
-        light = steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
-                          required=False, module_name='lighten')
+        light = steps.run('weigh', step_weigh, mesh, karat, weight_version, required=False, module_name='weight') \
+            if cad else steps.run('lighten', step_lighten, mesh, karat, weight_version, spec,
+                                  required=False, module_name='lighten')
         grams = None
         if light is not None:
             mesh, grams = light
