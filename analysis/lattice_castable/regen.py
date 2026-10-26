@@ -233,8 +233,11 @@ def head_lotus(ai, frame, rd):
         if rd['band_under']:
             cut = cut - m3d.Manifold.cylinder(60, r_out + 0.05, r_out + 0.05, 192).translate([0, 0, -30])
         body = seats.trimesh_to_manifold(ai) - cut
+        if stones:  # the petals' seat cups, in the ring frame, kept out of the gauge chain (#279)
+            rep['seat_keep_out'] = keep_out(rep.get('settings', []), T)
         if stones and rd.get('leaf_mm'):
             body, rep['leaves'] = pave_leaves(body, T, rc, r_out, rd)
+            rep['seat_keep_out'] += rep['leaves'].pop('keep_out')
         fused = body + placed
         parts = sorted(fused.decompose(), key=lambda p: -p.volume())
         dropped = float(sum(p.volume() for p in parts[1:]))
@@ -281,7 +284,22 @@ def pave_leaves(body, T, rc, r_out, rd):
     # each leaf's seat centres, for the pit count along the leaf's own facing (run(): pave_seats); dropped from the json
     seat_xyz = [np.array([f[:3, 3] for f in st.meta['seat_frames']]) for st in sts]
     return man, {'found': len(leaves), 'rows': rows, 'stones': sum(r['stones'] for r in rows), 'chips': chips,
-                 'seat_xyz': seat_xyz}
+                 'seat_xyz': seat_xyz, 'keep_out': keep_out(sts, np.eye(4))}
+
+
+SEAT_CUP = 0.37  # × D: a seat's cone rim from its centre, kept out of enforce_gauges / pad_thin (#223's hint, #279)
+
+
+def keep_out(settings, T):
+    """[x, y, z, r] per pavé seat of `settings` (surface_pave meta: seat_frames, sizes), moved by T (4 × 4) into the
+    ring frame: the cups run.fix must not pad or wire (a pad fills or splits the seat)."""
+    rows = []
+    for st in settings:
+        m = getattr(st, 'meta', None) or {}
+        for f, d in zip(m.get('seat_frames', []), m.get('sizes', [])):
+            c = T[:3, :3] @ np.asarray(f)[:3, 3] + T[:3, 3]
+            rows.append([*map(float, c), SEAT_CUP * float(d)])
+    return rows
 
 
 LEAF_PIT_REACH = 1.0  # mm from a leaf seat's centre: its whole pit (cone rim 0.37 × D, the beads) and no more
@@ -368,7 +386,10 @@ def run(cid, data, out):
     # the main body only: booleans on a multi-million-triangle AI mesh leave zero-volume shells, which
     # castability reads as nested shells and debris (CB09, #190)
     body = max(seats.trimesh_to_manifold(ring).decompose(), key=lambda p: p.volume())
-    man, res['steps'], res['after'] = fix(body, BENCH[cid], out, f'{cid}_regen', rd['kind'])
+    ko = res['head'].pop('seat_keep_out', None)
+    res['seat_keep_out'] = None if ko is None else len(ko)
+    man, res['steps'], res['after'] = fix(body, BENCH[cid], out, f'{cid}_regen', rd['kind'],
+                                          keep_out=np.array(ko) if ko else None)
     man = max(man.decompose(), key=lambda p: p.volume())
     ring = seats.manifold_to_trimesh(man)
     path = out / f'{cid}_regen.stl'

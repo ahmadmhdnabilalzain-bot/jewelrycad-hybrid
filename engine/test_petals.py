@@ -37,6 +37,7 @@ import math  # noqa: E402
 
 import trimesh  # noqa: E402
 
+import karat  # noqa: E402
 import petals as P  # noqa: E402
 import seats  # noqa: E402
 import surface_pave as sp  # noqa: E402
@@ -71,8 +72,12 @@ def leaf_check():
         nz = np.array([fr[2, 2] for fr in st.meta["seat_frames"]])
         assert (nz > 0.9).all(), nz
         assert st.meta["bead_d"] >= P.FIELD["bead_d"]  # 0.45: smaller beads leave sub-0.5 webs read as prongs
+        # #279: the leaf's own flat-pavé bead (CONVENTIONS §3 Ø0.43–0.65), at every karat's pave_bead floor
+        assert st.meta["bead_d"] == P.LEAF["bead_d"] and 0.43 <= P.LEAF["bead_d"] <= 0.65
+        assert all(P.LEAF["bead_d"] >= karat.part_minimum("pave_bead", k) for k in (14, 18, 21, 22))
         side = np.cross(up, lf["axis"])
         d = np.asarray(st.meta["sizes"])
+        assert P.LEAF["midrib_half"] >= 0.5  # the photo's bold polished midrib (#279)
         assert (np.abs((o - lf["centre"]) @ side) > P.LEAF["midrib_half"]).all()  # none on the midrib
         assert all(np.isclose(seats.MELEE_MM, x).any() for x in d), d
         nn = np.array([fr[:3, 2] for fr in st.meta["seat_frames"]])

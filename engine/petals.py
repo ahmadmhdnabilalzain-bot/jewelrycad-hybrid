@@ -427,22 +427,31 @@ LEAF = {
     "link": 0.4,           # samples closer than this belong to the same patch (the 0.3 ring gap splits a leaf from
     #                        a petal above it only in the top view, not in 3-D, so the flower is cut away first)
     "min_area": 6.0,       # mm²: a patch smaller than ≈ 2 × 3 mm is a stalk, a rim or a chip, not a leaf
-    "midrib_half": 0.35,   # half-width of the stone-free midrib (the photo's vein, ≈ 20–50 px across)
+    "midrib_half": 0.5,    # half-width of the stone-free midrib: the photo's bold polished vein (#279; 0.35 before)
     "skin": 0.8,           # the figurative range 0.6–0.9; the AI leaf is ≈ 1.5 thick, 0.8 leaves room for the back
     "edge_add": 0.15,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
     #                        surface_pave's 0.35 a 4 mm leaf split by its midrib kept one row a side (14 stones on
     #                        CB09's leaf against ≈ 40 in the photo)
+    # #279: the photo's leaves read as clean stones, not the petals' busy beads (#226 built 94 beads for 58 stones on
+    # the big leaf). A leaf is a near-flat field, so it takes flat pavé's beads (CONVENTIONS §3, Ø0.43–0.65), at or
+    # above the 18k pave_bead floor (0.43; 21k 0.50, 22k 0.55, engine/karat.py), not the figurative 0.35–0.45: fewer,
+    # larger beads, since surface_pave keeps every bead site ≥ bead_d + 0.1 from the next. The 0.4 × D rule's 0.35
+    # beads at 0.8 melee had left 0.349 webs read as prongs under the 0.5 floor (run 39559642297).
+    "bead_d": 0.55,
 }
 
 
-def leaf_fields(tm, keep, up, link: float = LEAF["link"], min_area: float = LEAF["min_area"],
-                midrib_half: float = LEAF["midrib_half"], spacing: float = 0.1, seed: int = 0) -> list[dict]:
+def leaf_fields(tm, keep, up, link: float | None = None, min_area: float | None = None,
+                midrib_half: float | None = None, spacing: float = 0.1, seed: int = 0) -> list[dict]:
     """The leaves of a piece: tm (trimesh), keep(points) → bool (outside the flower and the band, in the
     caller's frame), up (the side the stones face). Up-facing surface samples inside `keep` are split into
     connected patches (link distance); every patch of ≥ min_area is a leaf. Each leaf gets a predicate
     (its own patch, minus a strip of midrib_half about its long axis in the plane ⟂ up), its centroid, axis,
-    length, width and area. Largest first."""
+    length, width and area. Largest first. None: the LEAF value."""
     import trimesh
+    link = LEAF["link"] if link is None else link
+    min_area = LEAF["min_area"] if min_area is None else min_area
+    midrib_half = LEAF["midrib_half"] if midrib_half is None else midrib_half
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
@@ -485,13 +494,15 @@ def leaf_fields(tm, keep, up, link: float = LEAF["link"], min_area: float = LEAF
     return sorted(leaves, key=lambda f: -f["area_mm2"])
 
 
-def pave_leaves(tm, leaves: list[dict], up, stone_d: float, skin: float = LEAF["skin"], fill_sizes=None,
-                seat_depth: float | None = None, edge_add: float = LEAF["edge_add"],
-                bead_d: float = FIELD["bead_d"]) -> tuple[list, list[dict]]:
+def pave_leaves(tm, leaves: list[dict], up, stone_d: float, skin: float | None = None, fill_sizes=None,
+                seat_depth: float | None = None, edge_add: float | None = None,
+                bead_d: float | None = None) -> tuple[list, list[dict]]:
     """surface_pave on every leaf field (leaf_fields) of tm. seat_depth None: an AI surface whose bumps are
-    the melted stone tops (0.33 × D); 0 for clean metal. bead_d: 0.45 as on the petals (the 0.4 × D rule's 0.35
-    beads at 0.8 melee left 0.349 webs that castability reads as prongs under the 0.5 floor: CB09's leaf, run
-    39559642297). Returns the Settings and one row per leaf."""
+    the melted stone tops (0.33 × D); 0 for clean metal. skin, edge_add, bead_d None: the LEAF values (bead_d: the
+    flat-pavé bead, larger than the petals' 0.45). Returns the Settings and one row per leaf."""
+    skin = LEAF["skin"] if skin is None else skin
+    edge_add = LEAF["edge_add"] if edge_add is None else edge_add
+    bead_d = LEAF["bead_d"] if bead_d is None else bead_d
     settings, rows = [], []
     for k, lf in enumerate(leaves):
         row = {"leaf": k, "area_mm2": lf["area_mm2"], "length_mm": lf["length_mm"], "width_mm": lf["width_mm"]}
