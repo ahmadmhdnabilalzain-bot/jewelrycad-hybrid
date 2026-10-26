@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-26, 02:10 UTC)
+## Status (2026-10-26, 06:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -382,6 +382,11 @@ live here. Nothing important exists only on someone's laptop.
     flat pavé unchanged); the crown field runs over the side walls and the lattice slides to the phase that seats the
     most stones (124 → 154 crown stones at US 7). Pavedome delivered at attempt 3, MATCH 3.00, 6.93 g, castability WARN
     (flow only), 8/8 catalogue. Left: the side walls still read as clustered pavé.
+  - **Pavé dome side walls as their own field** (#332, #311, `analysis/PAVE_DOME.md`, `analysis/pave_dome_walls/`):
+    `pave_dome` runs the lattice up each wall in columns from the liner to the crown instead of clipping the crown's
+    lattice, so the mid-wall zig-zag cluster is gone. a1's ID with 0.8 melee: wall stones 116 → 136, wall area more
+    than 0.5 mm from a stone 0.058 → 0.043 (US 7: 0.076 → 0.057). The pavedome gate design delivers on the new walls;
+    `retry.plan_rerender` now re-renders a metric over its ceiling darker, not brighter.
   - **Split and resized shanks at gauge on the gate designs** (#265, #139, #138): `shank.arm_gauge` and
     `profile_symmetry` check each arm that reaches the bore; `detect_sectors` keeps a head over an open gallery rigid,
     so H2's raised pavé cluster is no longer thinned as band. `engine/test_shank.py` covers split, double and
@@ -438,7 +443,7 @@ live here. Nothing important exists only on someone's laptop.
   - **Ring delivery blockers** (#213, #209): the finger hole is found on nominal-size sculpted rings (CB09), AI
     geometry is cleared from the bore (CB05), pinched edges are sealed so the delivered STL is watertight, and a
     ring with no hole gets the convention signet shank (CB08). Gate: H2, CB07, CB14 and CB08 pass; the rest only
-    fail form or weight checks. CI `self-checks` limit 45 → 75 min.
+    fail form or weight checks. CI `self-checks` limit 45 → 75 → 110 min (#352: the suite had reached 75).
   - **Non-ring weight** (#253, #251): the open back's mouth is squared so the recommended scoop survives
     castability. H5 70.3 → **41.3 g** and CB22 70.6 → **52.9 g**, both weight pass. Left: CB22's hollowed cuff
     render bands (#261).
@@ -447,8 +452,8 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): W2's melted cluster (#343), pavé dome side walls (#311, draft #332
-  released), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
+  Backlog (unclaimed): W2's melted cluster (#343), pavé dome side-wall
+  residuals (#311, after #332 merged), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
   launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
   15 min (#94).
