@@ -356,6 +356,8 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
     return max(vals) if vals else None
 
 
+PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
+PAVE_WALL_MM = 0.25    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
 HEAD_MEDIUM_MM = 1.5  # a "medium" head's top over the physical minimum (the culet just clearing the finger)
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
@@ -455,7 +457,7 @@ def band(spec, rec, fit, archetype: str, report: list, overrides: dict | None = 
     # round 1 (blind, analysis/DESIGN_INTENT.md): measured on a bore that is not squashed, the sketch's band section
     # matched the designer's (W 0.1-8 %) where the archetype rule was 27 % narrow: a sketch section inside the
     # designer's plausible range wins, scaled from the sketch's own bore to the order
-    if fit is not None and fit.id_mm:
+    if fit is not None and fit.id_mm and (overrides or {}).get("band_section") != "designer":
         k_id = id_mm / fit.id_mm
         # structural minimums stay: a statement head's shank never thins to a wire, a solitaire's T stays classic
         w_min = wb if archetype == "split_pear_cocktail" else 0.0
@@ -903,7 +905,9 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
 # Stones on the band (pave shoulders, rows on wires, eternity) and motifs on the band
 # ---------------------------------------------------------------------------------------------------------
 
-def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, report: list, used: set) -> list:
+def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, report: list, used: set,
+                overrides: dict | None = None) -> list:
+    ov = overrides or {}
     out = []
     r0 = bandinfo["r0"]
     arms = [e for e in elements if e.name.startswith("arm_")]
@@ -917,6 +921,16 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
         per = g.count / (len(carriers) * (2 if spec.symmetry == "mirror" or g.arrangement != "eternity" else 1))
         n_side = max(1, int(round(per)))
         start = math.degrees(math.atan2(headinfo["footprint"][0] / 2 + 0.3, r0 + bandinfo["tt"])) + 2
+        if ov.get("pave_fill") and not arms:  # the judge: the photo's pave fills the band (H6), not a 0.07 x ID guess
+            wband = float(bandinfo["wb"])
+            d = round(max(PAVE_MIN_MM, min(ov["pave_fill"] * wband, wband - 2 * PAVE_WALL_MM)), 2)
+            L = W = d
+            pitch = round(d + 0.05, 3)
+        if ov.get("pave_to_deg") and not arms:  # ... and runs this far round
+            arc = math.radians(max(0.0, float(ov["pave_to_deg"]) - start)) * (r0 + bandinfo["tt"])
+            n_side = max(1, int(arc // pitch) + 1)
+            import dataclasses
+            g = dataclasses.replace(g, count=n_side * 2)
         if bandinfo.get("layout") == "rows":  # stacked rows have no head between them: pave from the top of each row
             start = math.degrees(math.atan2(pitch / 2, r0 + bandinfo["tt"]))
         placed = 0
@@ -1206,7 +1220,7 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
     jts += hjts
     used = {s.group for s in hst}
     stones = list(hst)
-    stones += band_stones(spec, rec, binfo, hinfo, els, report, used)
+    stones += band_stones(spec, rec, binfo, hinfo, els, report, used, overrides)
     ms, extra = motif_stones(spec, rec, binfo, els, report, used, fit, overrides)
     stones += ms
     els += extra

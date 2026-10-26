@@ -46,13 +46,21 @@ QUESTIONS = {
     "head_vs_band": (("narrower", "same", "wider", "much_wider"), "How wide is the head against the band?"),
     "head_outline": (("none", "round", "oval", "marquise", "square", "rectangle", "cross", "irregular"),
                      "Seen from above, what outline do the head's stones make together?"),
+    "pave_size": (("none", "tiny", "half", "most"), "How wide are the band's pave stones against the band they sit "
+                                                     "on: tiny (a third or less), half, or most of its width?"),
+    "pave_extent": (("none", "shoulders", "half", "most", "full"), "How far round the band does its pave run: the "
+                                                                   "shoulders only, half way down, most of it, or all round?"),
+    "band_width": (("thin", "medium", "wide"), "How wide is the band against the finger: thin (a wire, 2 mm or less), "
+                                               "medium, or wide?"),
     "defects": ("str", "Look closely at every part: is anything broken, sliced, malformed, floating, missing or "
                        "asymmetric where it should match (claw tips, beads, seats without stones, gaps)? List each, "
                        "or 'none'. (For the photo: 'none'.)"),
 }
+PAVE_FILL = {"tiny": 0.33, "half": 0.5, "most": 0.75}             # a band's pave stone over the band's width
+PAVE_TO_DEG = {"shoulders": 60.0, "half": 95.0, "most": 135.0, "full": 175.0}  # how far round from the head
 # the answers that decide "the same ring"; motif_kind is free text, compared loosely
 STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
-              "head_height", "head_vs_band", "head_outline")
+              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width")
 
 
 class Pending(Exception):
@@ -202,6 +210,13 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         ov["petal_line"] = photo["stones_per_petal"]
     if "head_height" in keys and _norm(photo.get("head_height")) in ("flush", "low", "medium", "high"):
         ov["head_height"] = _norm(photo["head_height"])  # the reading's height class, which sets the head's lift
-    handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height"}
+    if "pave_size" in keys and _norm(photo.get("pave_size")) in PAVE_FILL:
+        ov["pave_fill"] = PAVE_FILL[_norm(photo["pave_size"])]
+    if "pave_extent" in keys and _norm(photo.get("pave_extent")) in PAVE_TO_DEG:
+        ov["pave_to_deg"] = PAVE_TO_DEG[_norm(photo["pave_extent"])]
+    if "band_width" in keys and _norm(photo.get("band_width")) == "thin":
+        ov["band_section"] = "designer"  # the sketch's blobby section loses to the designers' thin band
+    handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height", "pave_size",
+               "pave_extent", "band_width"}
     open_ += [m for m in found if m["key"] not in handled]
     return ov, open_
