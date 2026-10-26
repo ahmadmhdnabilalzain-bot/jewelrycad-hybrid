@@ -52,6 +52,8 @@ POST_DEPTH = 0.6           # a post ends this fraction of the band's thickness a
 POST_Y_FRAC = 0.5          # and within this fraction of the band's half width of its centre line
 FORK_OVERLAP_DEG = 12.0     # arms and the bottom band overlap this far past the fork, so they fuse into one solid
 BEAD_D = 0.45               # pavé beads (CONVENTIONS §3: Ø 0.43-0.65)
+BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
+BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
 
 
@@ -307,7 +309,10 @@ def build_centre(d: dict, e: dict, karat: int) -> tuple[Part, np.ndarray]:
     if e["template"] == "head.bezel":
         part = H.bezel_head(shape, L, W, karat=karat, name=e["name"])
     else:
-        part = H.claw_head(shape, L, W, n_claws=int(p.get("prongs") or 4), karat=karat, name=e["name"])
+        rails = int(p.get("rails", 1))
+        part = H.claw_head(shape, L, W, n_claws=int(p.get("prongs") or 4), karat=karat, name=e["name"],
+                           rails=rails, gallery_rail=bool(p.get("gallery_rail", True)),
+                           basket="rails" if rails else "none")
     M = stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"), _local_stone(part))
     return H.place(part, M), M
 
@@ -678,6 +683,11 @@ def clear_collisions(stones: list[dict], band_parts: set, report: list, fixed: l
     return [s for s in stones if any(s is k for k in kept[len(fixed):])]
 
 
+def bead_d(stone_d: float) -> float:
+    """A pave bead for this stone size: 0.42 x the stone within CONVENTIONS §3's 0.45-0.65."""
+    return float(min(0.65, max(BEAD_D, 0.42 * stone_d)))
+
+
 def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
@@ -703,7 +713,11 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
     from scipy.spatial import cKDTree
     tree = cKDTree(P)
     beads = []
-    for i, j in sorted(tree.query_pairs(1.6 * float(D.max()))):
+    # neighbours: stones whose girdles are within BEAD_REACH_MM (a counted French row spaces them wider than 1.6 x
+    # the stone: H6's 1.06 mm stones at 1.8 mm got no bead along the row and sat bare in their holes)
+    for i, j in sorted(tree.query_pairs(float(D.max()) + BEAD_REACH_MM)):
+        dm = 0.5 * (D[i] + D[j])
+        bd = bead_d(dm)
         mid = 0.5 * (P[i] + P[j])
         n = Nn[i] + Nn[j]
         n /= np.linalg.norm(n)
@@ -711,25 +725,28 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18) -> tuple[list, l
         if np.linalg.norm(side) < 1e-9:
             continue
         side /= np.linalg.norm(side)
-        off = 0.5 * np.sqrt(max((0.5 * (D[i] + D[j]) / 2 + BEAD_D / 2) ** 2 - (np.linalg.norm(P[j] - P[i]) / 2) ** 2, 0.0))
+        off = 0.5 * np.sqrt(max((dm / 2 + bd / 2) ** 2 - (np.linalg.norm(P[j] - P[i]) / 2) ** 2, 0.0))
         for sgn in (1, -1):  # one bead on each side of the gap: four per stone in a row
-            beads.append((mid + sgn * (off + 0.05) * side, n))
+            beads.append((mid + sgn * (off + 0.05) * side, n, dm))
     if len(stones) == 1 or not beads:  # a lone stone: four beads round it
         for q, n, dd in zip(P, Nn, D):
             u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
             u /= np.linalg.norm(u)
             v = np.cross(n, u)
             for a in np.radians([45, 135, 225, 315]):
-                beads.append((q + (dd / 2 + BEAD_D / 2) * (math.cos(a) * u + math.sin(a) * v), n))
+                beads.append((q + (dd / 2 + bead_d(dd) / 2) * (math.cos(a) * u + math.sin(a) * v), n, dd))
     kept = []
-    for b, n in beads:  # shared: one bead where two would nearly coincide
-        if all(np.linalg.norm(b - k) > BEAD_SHARE_MM for k, _ in kept):
-            kept.append((b, n))
-    for b, n in kept:
+    for b, n, dm in beads:  # shared: one bead where two would nearly coincide
+        if all(np.linalg.norm(b - k) > BEAD_SHARE_MM for k, _, _ in kept):
+            kept.append((b, n, dm))
+    for b, n, dm in kept:
+        bd = bead_d(dm)
         M = stone_frame(b, n)
-        bead = cq.Workplane("XY").sphere(BEAD_D / 2).union(
-            cq.Workplane("XY").circle(0.6 * BEAD_D / 2).extrude(-1.2))  # a domed bead on a stem into the metal
-        retainers.append(_moved(bead.translate((0, 0, 0.05)), M))
+        bead = cq.Workplane("XY").sphere(bd / 2).union(
+            cq.Workplane("XY").circle(0.6 * bd / 2).extrude(-1.2))  # a domed bead on a stem into the metal
+        # raised over the crown's edge, as a setter raises it (at the girdle it sank under the band surface: the
+        # founder saw H6's pave as drilled holes)
+        retainers.append(_moved(bead.translate((0, 0, BEAD_LIFT * dm)), M))
     return cutters, retainers, placed
 
 

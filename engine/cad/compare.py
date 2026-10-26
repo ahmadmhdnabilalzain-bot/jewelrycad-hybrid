@@ -50,6 +50,8 @@ QUESTIONS = {
                                                      "on: tiny (a third or less), half, or most of its width?"),
     "pave_extent": (("none", "shoulders", "half", "most", "full"), "How far round the band does its pave run: the "
                                                                    "shoulders only, half way down, most of it, or all round?"),
+    "head_rails": ("int", "How many horizontal rails (gallery wires) ring the head's basket under the stone (0 if the "
+                          "claws stand alone)?"),
     "pave_rows": ("int", "How many rows of pave run side by side across the band's width (0 if none)?"),
     "pave_per_side": ("int", "Count the band's pave stones down one side, from the head to the last you can see "
                              "(0 if none)."),
@@ -63,7 +65,7 @@ PAVE_FILL = {"tiny": 0.33, "half": 0.5, "most": 0.75}             # a band's pav
 PAVE_TO_DEG = {"shoulders": 60.0, "half": 95.0, "most": 135.0, "full": 175.0}  # how far round from the head
 # the answers that decide "the same ring"; motif_kind is free text, compared loosely
 STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
-              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width", "pave_per_side", "pave_rows")
+              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails")
 
 
 class Pending(Exception):
@@ -230,9 +232,11 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         ov["pave_per_side"] = photo["pave_per_side"]
     if "pave_rows" in keys and isinstance(photo.get("pave_rows"), int) and photo["pave_rows"] > 0:
         ov["pave_rows"] = photo["pave_rows"]
+    if "head_rails" in keys and isinstance(photo.get("head_rails"), int):
+        ov["head_rails"] = photo["head_rails"]
     if "band_width" in keys and _norm(photo.get("band_width")) == "thin":
         ov["band_section"] = "designer"  # the sketch's blobby section loses to the designers' thin band
     handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height", "pave_size",
-               "pave_extent", "band_width", "pave_per_side", "pave_rows"}
+               "pave_extent", "band_width", "pave_per_side", "pave_rows", "head_rails"}
     open_ += [m for m in found if m["key"] not in handled]
     return ov, open_

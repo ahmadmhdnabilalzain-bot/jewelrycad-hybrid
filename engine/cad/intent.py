@@ -359,7 +359,9 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
 PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
 PAVE_WALL_MM = 0.25
 PAVE_CLAW_GAP_MM = 0.25
-PAVE_ROW_GAP_MM = 0.1    # between two pave rows across a band: their shared beads  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
+PAVE_ROW_GAP_MM = 0.1
+DOME_OVER_T = 0.55       # a D / court band's dome height over its thickness (H6's built section: 0.15 mm down at
+#                          0.6 of a 1.36 half width, 0.6 at 1.2, on T 2.3)    # between two pave rows across a band: their shared beads  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
 HEAD_MEDIUM_MM = 1.5  # a "medium" head's top over the physical minimum (the culet just clearing the finger)
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
@@ -713,6 +715,10 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                       "prong_d": rec.stones[i]["setting"].get("prong_d").value if "prong_d" in rec.stones[i]["setting"] else None,
                       "tip_above_girdle": float(np.mean(pt.get("tip_above_girdle", [0.6, 1.0]))),
                       "gallery_rail": {"wire": 1.1, "above_finger": 0.55}, "girdle_above_finger": round(girdle, 3)}
+            hr = (overrides or {}).get("head_rails")
+            if hr is not None:  # the judge counted the basket's rails (H6's photo: the claws stand alone)
+                params["rails"] = max(0, int(hr) - 1)           # under-girdle rails ...
+                params["gallery_rail"] = params["gallery_rail"] if int(hr) >= 1 else False  # ... over the foot rail
             elements.append(Element(sname, "head", "head.prong_4" if n == 4 else "head.prong_6", "heads", params, None,
                                     _surface("prongs"), list(G["heads"]["head.prong_4"]["hidden"]), dec))
         footprint = (W + 2 * 0.5, L + 2 * 0.5)
@@ -994,12 +1000,28 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
             th = np.asarray(c.path["theta"], float)
             for k, oy in enumerate(offs):
                 for side in ((+1, -1) if g.arrangement != "eternity" else (+1,)):
+                    def dome(a_):
+                        """The band surface off centre: (drop, tilt) on a D / court dome (an ellipse over the width)."""
+                        t_ = float(np.interp(a_, th, c.path["t"]))
+                        w_ = max(float(np.interp(a_, th, c.path["w"])), 1e-6)
+                        if not domed or abs(oy) < 1e-9:
+                            return 0.0, 0.0
+                        u = min(0.95, abs(2 * oy / w_))
+                        z = math.sqrt(1 - u * u)
+                        hd = DOME_OVER_T * t_  # the dome's own height (the built D section, measured on H6)
+                        slope = hd * (4 * abs(oy) / w_ ** 2) / z  # dz/dy of z = hd sqrt(1 - (2y/w)^2)
+                        return hd * (1 - z), math.copysign(math.atan(slope), oy)
+
                     def at(a_):
                         t_ = float(np.interp(a_, th, c.path["t"]))
-                        w_ = float(np.interp(a_, th, c.path["w"]))
-                        drop = t_ * (1 - math.sqrt(max(0.0, 1 - (2 * oy / max(w_, 1e-6)) ** 2))) if domed else 0.0
+                        drop, _ = dome(a_)
                         r_ = r0 + t_ - drop - 0.15 * d  # seat: table just under the surface, on the dome off centre
                         return _radial(side * a_) * r_ + np.array([0, float(np.interp(a_, th, c.path["y"])) + oy, 0])
+
+                    def normal(a_):  # the stone faces the dome's own surface (radial seats cut into the side wall)
+                        _, tilt = dome(a_)
+                        n_ = _radial(side * a_) * math.cos(tilt) + np.array([0, math.sin(tilt), 0])
+                        return n_ / np.linalg.norm(n_)
                     a, prev = start + (k % 2) * math.degrees(0.5 * pitch / (r0 + bandinfo["tt"])), None
                     for _ in range(n_side):
                         if placed >= g.count:
@@ -1007,7 +1029,7 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
                         while prev is not None and np.linalg.norm(at(a) - prev) < pitch and a < 360:
                             a += 0.05  # the next seat one pitch (chord) from the last, on the band's own curve
                         p = at(a)
-                        out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(_radial(side * a), 4)),
+                        out.append(StoneIntent(g.shape, (round(d, 3),), tuple(np.round(p, 4)), tuple(np.round(normal(a), 4)),
                                                "pave", c.name, i))
                         placed += 1
                         prev = p
