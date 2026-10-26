@@ -79,14 +79,19 @@ READINGS = {
     #   before it in the image, not 36°. The photo is the flower's front seen mirrored to the flower frame (a +phase
     #   turns a petal clockwise in the image: probe_rings.py's overlay), so 36 + 8 = 44° in the frame here.
     # - reach: #223's own pixel measure (upper tips 414-423 px, back ≈ 398) puts the UPPER ring out to the tip
-    #   radius and the back ring at 0.95 of it; the reading had the two swapped (this session: 417 vs 403 px).
+    #   radius and the back ring at 0.96 of it; the reading had the two swapped (this session: 417 vs 403 px).
     # - widths 0.36-0.39 × the tip radius on the photo (upper petals right, lower right): width_frac_R 0.38 stands.
     #   The outline gap #226 left (refined IoU 0.839 vs the AI's 0.904) was the back petals showing in the photo's gaps
     #   (outline_gap.py: blue past the outline where the photo has a gap, red beside it), not narrow blades.
     # - probe_rings.py (flower only, refined IoU): offset 36 best 0.854 (phase 10.5), 44 → 0.878 (phase −4), 40 → 0.871,
     #   48 → 0.886; the photo's pixel reading (44) is used, not the silhouette's best.
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
-             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 44.0, 'reach': 0.95},
+             # reach (#279): the upper ring (second) reaches the tip radius and the back ring 0.96 of it, as the
+             # pixel measures say (upper tips 414-423 px, back ≈ 398-403 px). #190/#223 had the two swapped. Probe
+             # (probe_rings.py, refined IoU before pavé, phase 10.5): scale 1.0 0.854 → 0.853, 1.05 0.849 → 0.870,
+             # 1.1 0.857 → 0.864; widths 0.42 × R read 0.866 against 0.38's 0.870 (the photo's 0.36-0.39 confirmed).
+             # phase (#279): the back ring at 44°, not 36° (the pixel tips above)
+             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 44.0, 'reach': 0.96},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 1.0}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
              'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',

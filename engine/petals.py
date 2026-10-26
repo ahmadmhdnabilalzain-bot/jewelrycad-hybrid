@@ -428,6 +428,7 @@ LEAF = {
     #                        a petal above it only in the top view, not in 3-D, so the flower is cut away first)
     "min_area": 6.0,       # mm²: a patch smaller than ≈ 2 × 3 mm is a stalk, a rim or a chip, not a leaf
     "midrib_half": 0.5,    # half-width of the stone-free midrib: the photo's bold polished vein (#279; 0.35 before)
+    "midrib_tip": 0.5,     # its half-width at the leaf's tip (the stalk's end has midrib_half); see leaf_fields
     "skin": 0.8,           # the figurative range 0.6–0.9; the AI leaf is ≈ 1.5 thick, 0.8 leaves room for the back
     "edge_add": 0.05,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
     #                        surface_pave's 0.35 a 4 mm leaf split by its midrib kept one row a side (14 stones on
@@ -444,7 +445,8 @@ LEAF = {
 
 
 def leaf_fields(tm, keep, up, link: float | None = None, min_area: float | None = None,
-                midrib_half: float | None = None, spacing: float = 0.1, seed: int = 0) -> list[dict]:
+                midrib_half: float | None = None, spacing: float = 0.1, seed: int = 0,
+                midrib_tip: float | None = None) -> list[dict]:
     """The leaves of a piece: tm (trimesh), keep(points) → bool (outside the flower and the band, in the
     caller's frame), up (the side the stones face). Up-facing surface samples inside `keep` are split into
     connected patches (link distance); every patch of ≥ min_area is a leaf. Each leaf gets a predicate
@@ -454,6 +456,7 @@ def leaf_fields(tm, keep, up, link: float | None = None, min_area: float | None 
     link = LEAF["link"] if link is None else link
     min_area = LEAF["min_area"] if min_area is None else min_area
     midrib_half = LEAF["midrib_half"] if midrib_half is None else midrib_half
+    midrib_tip = LEAF["midrib_tip"] if midrib_tip is None else midrib_tip
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
@@ -485,14 +488,29 @@ def leaf_fields(tm, keep, up, link: float | None = None, min_area: float | None 
         side = np.cross(up, ax)
         flat = (lp - cen) - np.outer((lp - cen) @ up, up)
 
-        def pred(p, tree=tree, cen=cen, ax=ax, side=side):
+        along, across = flat @ ax, flat @ side
+        # the midrib tapers (#279): full midrib_half at the stalk's end of the blade, midrib_tip at the tip, as the
+        # photo's vein runs out of the stalk bold and thins to the tip. The stalk's end is where the thin (stalk)
+        # samples lie; with no stalk found the midrib keeps one width.
+        s_lo, s_hi = float(along.min()), float(along.max())
+        stalk = cover <= 0.7
+        sgn = 0.0 if stalk.sum() < 20 else float(np.sign(along[stalk].mean()))
+        tip_h = midrib_half if sgn == 0.0 else min(midrib_half, midrib_tip)
+
+        def half_at(p, cen=cen, ax=ax, sgn=sgn, s_lo=s_lo, s_hi=s_hi, tip_h=tip_h):
+            s = (np.asarray(p, float).reshape(-1, 3) - cen) @ ax
+            t = np.clip((s - s_lo) / max(s_hi - s_lo, 1e-9), 0, 1)
+            t = t if sgn < 0 else 1 - t  # 0 at the stalk's end, 1 at the tip
+            return midrib_half + (tip_h - midrib_half) * t
+
+        def pred(p, tree=tree, cen=cen, side=side, half_at=half_at):
             p = np.asarray(p, float)
             ok = np.asarray(keep(p), bool) & np.isfinite(tree.query(p, distance_upper_bound=link)[0])
-            return ok & (np.abs((p - cen) @ side) > midrib_half)
+            return ok & (np.abs((p - cen) @ side) > half_at(p))
 
-        along, across = flat @ ax, flat @ side
         leaves.append({"predicate": pred, "centre": cen, "axis": ax, "area_mm2": round(float(area), 2),
-                       "length_mm": round(float(np.ptp(along)), 2), "width_mm": round(float(np.ptp(across)), 2)})
+                       "length_mm": round(float(np.ptp(along)), 2), "width_mm": round(float(np.ptp(across)), 2),
+                       "midrib_half_at": half_at, "stalk_end": sgn})
     return sorted(leaves, key=lambda f: -f["area_mm2"])
 
 
