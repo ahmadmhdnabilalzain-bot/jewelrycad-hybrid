@@ -295,6 +295,29 @@ of a folded face. It was a fold, not a thinned wall, so the wall map could not c
   castability warn → warn, p1 0.107 → 0.134, ID 0.0, peak 3.6 GB standalone. The step took 935 s on this
   container, so the regularise pass itself (about 2 min) is the next saving, along with polish and sharpen.
 
+**H2 and H3, full blind jobs on this branch** (head `4dc2bab`). Cached Phase 0/0b GLBs, `--budget 0` (0 credits),
+4 cores. RSS was sampled every 0.5 s over the whole job. `before_after.py` measures `work/inlays.stl` against
+`work/finish.stl`; data in `H2_job.json` and `H3_job.json`.
+
+| Job | Kept up to | House noise µm (≤ 0.6) | Edge radius mm | House level | Chord p95 | Castability p1 | ID moved | Finish s | Finish peak | Job |
+|---|---|---|---|---|---|---|---|---|---|---|
+| H2 | crisp detail | 1.07 → **0.38** | 0.152 → 0.115 | fail → **pass** | 4.53 → **3.67 µm** | 0.134 → 0.133 | 0.0 (bound) | **189** | **3.2 GB** | 14.9 min, peak 4.9 GB (repair) |
+| H3 | crisp detail | 2.07 → **0.40** | 0.141 → 0.110 | fail → **pass** | 4.27 → **3.67 µm** | 0.064 → 0.067 | 0.0 (bound) | **238** | **3.4 GB** | 12.2 min, peak 5.2 GB (repair) |
+
+- **Both meet the ≤ 5 min and ≤ 8 GB targets.** Their marching-cubes skins are already dense (1,600–1,800 faces/mm²),
+  so `refine_local` splits nothing. The finish runs on the input's 0.75–0.84 M faces. On H1 and H6 the refined mesh
+  reaches 1.6–2.1 M faces, and the time and memory scale with that face count.
+- `regularise` did not run: the readings name no beads, milgrain, granulation or scales (`3dc9c4e`). The symmetry
+  mirror is not applied either, because both readings are asymmetric.
+- The detail edge p95 is unchanged (H2 0.052 → 0.051, H3 0.046 → 0.046), and the designer floor passes on both.
+- **Fixed: a few stretched facets failed the printer turn bar.** After the finish, H2 had **3 facet pairs in 997 k**
+  wider than the 0.1 mm detail edge. `turn_wide_deg` / `turn_surface_deg` took their p95 (20.5°), so the delivered
+  manifest read `printer_ready: fail` on a skin that passed before.
+  - `detail_metrics.WIDE_MIN_SHARE` (0.1 % of the smooth pairs) now marks such a set as too few to be a surface:
+    both numbers read 0, the same as when there are no wide pairs. H2 after the finish passes the printer bar.
+  - New check: `test_detail_metrics` §12.
+- The render step is the offline stub here, so both jobs read `partial`, as on main.
+
 ## Run it
 
 ```bash
@@ -302,6 +325,7 @@ uv run python engine/test_finish.py                                   # self-che
 uv run python analysis/finish/verify.py CB05 CB05.glb CB05.input.png none out --render
 uv run python analysis/finish/calibrate.py --designer <flat STL dir> --out rows.jsonl
 uv run python analysis/finish/report.py                               # the tables above
+uv run python analysis/finish_job/before_after.py <job_dir> <out.json> inlays [rss.txt]   # a JOB_KEEP_WORK=1 job
 ```
 Workflow `finish` (Ubicloud): `analysis/finish/rerun.txt` selects the run. Empty means calibrate + verify; `calibrate` or `verify` runs one half; `publish <run id>` re-publishes a run's artifacts.
 

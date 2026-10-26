@@ -175,4 +175,14 @@ mf = D.measure(dome)
 D.SEAM_MAX_SHARE = cap
 assert not mf['features']['used'] and mf['turn_surface_deg'] == mf['turn_wide_deg'], mf['features']
 
+# 12. a few stretched facets are not a wide surface (#312: H2's finished skin, 3 wide pairs in 997 k, read 20.5 deg)
+n = 100_000
+for k, graded in ((3, False), (int(0.01 * n), True)):
+    t = np.full(n, np.radians(1.0))
+    h = np.full(n, 0.05)
+    t[:k], h[:k] = np.radians(20.0), 0.2
+    st = D._stats(t, np.full(n, 0.5), h, np.ones(n, bool))
+    assert (st['turn_surface_deg'] == st['turn_wide_deg'] == 20.0) == graded, (k, st)
+    assert graded or st['turn_wide_deg'] == 0.0, (k, st)
+
 print('detail_metrics ok')

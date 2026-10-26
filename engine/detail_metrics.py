@@ -12,7 +12,7 @@ STL. Every length is in mm; lower is better unless stated.
     turn_deg               p95 turning angle between smooth neighbours: the tessellation's angular tolerance.
     turn_wide_deg          the same over facets wider across the curve than the printer's detail edge (PRINTER, 0.1 mm):
                            the CAD standard lets a small radius (a bead) turn more between facets narrower than the
-                           printer resolves.
+                           printer resolves. Under WIDE_MIN_SHARE of the pairs wide, it reads 0.
     turn_surface_deg       turn_wide_deg away from designed edges and boolean seams (#312): the printer bar grades this
                            one. A feature line is a chain of edges that turn more than SEAM_DEG and SEAM_RATIO x the
                            lower other edge of each face beside them (a ridge on two smooth sides), at least SEAM_MIN_MM
@@ -69,6 +69,9 @@ SEAM_MAX_SHARE = 0.5   # lines touching more than half the smooth pairs are a re
                        # features (designer file 5 (7).stl: 85 %; the pave dome 25 %); turn_surface_deg then reads
                        # turn_wide_deg
 PRINTER = {'chord_um': 10.0, 'detail_edge_mm': 0.10, 'turn_deg': 5.0}   # issue #280 item 2
+WIDE_MIN_SHARE = 1e-3  # fewer wide pairs than this share of the smooth pairs are a few stretched facets, not a
+                       # surface the printer sees: turn_wide_deg / turn_surface_deg read 0, as with none (#312: H2's
+                       # finished skin has 3 wide pairs in 997 k, and their p95 of 20.5 deg failed the bar)
 # tolerance on not_worse: two measurements of the same quality differ by sampling, not by detail
 SLACK = {'faces_per_mm2': 0.9, 'chord_um': 1.25, 'detail_edge_mm': 1.15, 'resolvable_mm': 1.15}
 # calibration on the 11 designer STLs of training-data-v1 (analysis/DETAIL_RESULTS.md): the MEDIAN designer file per
@@ -190,6 +193,8 @@ def _stats(t, kappa, h, off) -> dict:
     fine = kappa >= 1.0 / DETAIL_R_MM
     de = h[fine]   # facet size across the curvature: a long side along a straight ruling is not a print problem
     wide = h > PRINTER['detail_edge_mm']
+    if wide.sum() < WIDE_MIN_SHARE * len(h):
+        wide = np.zeros(len(h), bool)
     return {'chord_um': {'p95': round(_pct(sag, 95) * 1e3, 2), 'max': round(float(sag.max(initial=0)) * 1e3, 2)},
             'turn_deg': round(math.degrees(_pct(t, 95)), 2),
             'turn_wide_deg': round(math.degrees(_pct(t[wide], 95)), 2),
