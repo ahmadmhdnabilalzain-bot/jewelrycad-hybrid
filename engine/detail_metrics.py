@@ -249,6 +249,20 @@ def printer_ready(m: dict, bar: dict = PRINTER) -> dict:
     return {'pass': not fails, 'fails': fails}
 
 
+PRINTER_GRADES = {'chord': 'chord p95', 'edge': 'detail edge p95', 'turn': 'turn p95'}
+
+
+def printer_regressions(before: dict, after: dict, bar: dict = PRINTER) -> list[str]:
+    """The printer bar no worse: the grades (chord, detail edge, turn; whole mesh) the `before` measure passed and
+    the `after` one fails, as fail texts. A step may not turn a deliverable that passed into one that fails (#312
+    finish, #351 lighten: CB08's scoop read turn 4.49° → 20.07°)."""
+    def grades(m):
+        fails = printer_ready({k: v for k, v in m.items() if k != 'regions'}, bar)['fails']
+        return {g: next((f for f in fails if f.startswith(p)), None) for g, p in PRINTER_GRADES.items()}
+    b, a = grades(before), grades(after)
+    return [f'printer {a[g]} (passed before)' for g in PRINTER_GRADES if b[g] is None and a[g] is not None]
+
+
 def _scalar(m: dict, key: str) -> float:
     v = m[key]
     return float(v['p95'] if isinstance(v, dict) else v)

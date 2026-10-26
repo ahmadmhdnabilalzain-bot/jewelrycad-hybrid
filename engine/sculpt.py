@@ -484,9 +484,7 @@ def build(f: L.Field, mask: np.ndarray, holes: list, karat: str, version: str, w
     cavity = body
     if holes:
         cavity = body + (m3d.Manifold.batch_boolean(holes, m3d.OpType.Add) if len(holes) > 1 else holes[0])
-    out = f.man - cavity if not cavity.is_empty() else f.man
-    if not cavity.is_empty():
-        out = out.simplify(L.RULES["simplify_mm"])
+    out = L.cut(f.man, cavity)
     out, specks = L._drop_specks(out, L.n_solids(f.man))
     params = {**params, "specks_dropped_mm3": round(specks, 4), "pitch": round(f.pitch, 3)}
     vin = f.man.volume()

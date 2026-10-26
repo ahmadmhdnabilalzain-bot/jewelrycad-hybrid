@@ -1,0 +1,22 @@
+{
+ "issue": 351,
+ "setup": "analysis/finish_job/run_cb.py CB08 (#312's runner) on main + this branch, cached bench-complex-v1 CB08.glb, US 7, 18k, recommended, 0 credits; graded with #312's detail_metrics (turn_surface_deg, the printer bar's turn)",
+ "input_texture_mesh": {"faces": 1486800, "turn_surface_deg": 4.49, "printer": "pass"},
+ "main": {
+  "recommended": {"saved_pct": 5.3, "faces": 1003352, "turn_surface_deg": 19.24, "printer": "fail (turn)"},
+  "lightest": {"saved_pct": 18.3, "faces": 1093998, "turn_surface_deg": 23.81, "printer": "fail (turn)"},
+  "cause": "the 1 um simplify of the boolean's result re-triangulated the untouched skin (1.49 M -> 0.95 M kept faces, 17.6 deg) and the cavity was the unsmoothed voxel level set (32 deg)"
+ },
+ "branch": {
+  "recommended": {"saved_pct": 5.2, "faces": 1552688, "turn_surface_deg": 4.53, "printer": "pass"},
+  "lightest": {"saved_pct": 17.9, "faces": 1676994, "turn_surface_deg": 4.5, "printer": "pass", "min_wall_mm": 0.851, "floor_mm": 0.8},
+  "delivered_stl": {"faces": 1553056, "turn_surface_deg": 4.57, "chord_um_p95": 3.74, "detail_edge_mm_p95": 0.0415, "printer": "pass", "grams_18k": 12.44, "castability": "warn (thickness, flow, print warn; as before)"}
+ },
+ "tried": {
+  "sigma 1.5, full-pitch level set, smoothed cavity capped at the unsmoothed + 0.25 voxel": "lightest 6.18 deg (fail)",
+  "sigma 2.0 / 2.5 with the cap": "7.04 / 6.74 deg",
+  "sigma 1.5, full pitch, no cap": "5.15 deg",
+  "sigma 1.0, half pitch, cap": "5.30 deg",
+  "sigma 1.5, half pitch, no cap (chosen)": "4.50 deg, 17.9 % saved"
+ }
+}
