@@ -1069,6 +1069,21 @@ GAP_SMALLER = 0.6  # a gap pit is under this × the neighbouring stone (H2: 0.7 
 OPENING_OVER = 1.6  # × the largest placed stone
 
 
+def bead_gap(seat: Seat, stones: list[Stone]) -> bool:
+    """True when every placed stone within reach of the seat's tips (its radius plus a stone) is pavé-set, and
+    there is at least one: the tips are those stones' beads. Only a gap of pavé scale (at most BEAD_GAP_MAX × those
+    stones): a missing centre stone ringed by a pavé halo stays an empty seat."""
+    P = np.array([s.position for s in stones], float)
+    W = np.array([max(s.dims) for s in stones], float)
+    near = np.linalg.norm(P - seat.position, axis=1) <= seat.d / 2 + W + BEAD_REACH
+    return (bool(near.any()) and all(stones[j].setting == "pave" for j in np.nonzero(near)[0])
+            and seat.d <= BEAD_GAP_MAX * W[near].max())
+
+
+BEAD_GAP_MAX = 2.0  # × the pavé stones round it: wider is a seat of its own (a centre stone in a pavé halo)
+BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle and the gap's tips
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
          detect: bool = True, seats: list[Seat] | None = None, invent: bool = True) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
@@ -1088,6 +1103,9 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         # of the design (H3's butterfly wing loops read as 3.4-5.7 mm seats round its 1.0 mm stones), not a seat
         biggest = max(max(s.dims) for s in stones)
         openings = [i for i in empty if seats[i].d > OPENING_OVER * biggest]
+        # a "claw" ringed only by pavé stones is their beads around a gap (#348: pavedome's slit between two tiles,
+        # two edge beads each side): a missing pavé stone leaves its cut seat, which reads as `cut`, not `claw`
+        openings += [i for i in empty if i not in openings and seats[i].kind == "claw" and bead_gap(seats[i], stones)]
         empty = [i for i in empty if i not in openings]
     rep = {"source": source, "seats_found": len(seats), "stones_placed": len(stones),
            "seats_covered": len(covered), "empty_seats": len(empty), "openings": len(openings),

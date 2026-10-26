@@ -2,6 +2,7 @@
 
     cd engine && uv run python test_seat_stones.py
 """
+import dataclasses
 import warnings
 
 import numpy as np
@@ -89,4 +90,11 @@ assert SS.match(_one, [SS.Seat("cut", np.array([0.402, 0.0, 0.19]), _n, 0.614)])
 _far = [R.Stone("round", (0.8,), (0.0, 0.0, -18.0), (0, 0, -1), "pave")]
 assert SS.match(_far, [SS.Seat("cut", np.array([0.0, 0.0, 0.0]), _n, 0.8)]) == ([], [0])
 assert SS.match(_one, [SS.Seat("cut", np.array([1.0, 0.0, 0.0]), _n, 0.8)]) == ([], [0]), "a pitch away: empty"
+# a claw reading ringed by pavé stones is their beads round a gap (pavedome's tile slit); a 6.5 claw seat ringed by a
+# pavé halo is a missing centre stone (#348)
+_pave = [R.Stone("round", (0.8,), (x, y, -0.4), (0, 0, 1), "pave") for x, y in ((-1.1, 0.5), (-1.1, -0.5), (1.1, 0.5), (1.1, -0.5))]
+_slit = SS.Seat("claw", np.array([0.0, 0.0, 0.0]), _n, 1.23)
+assert SS.bead_gap(_slit, _pave) and not SS.bead_gap(_slit, [dataclasses.replace(_pave[0], setting="prong")] + _pave[1:])
+_halo = [R.Stone("round", (1.3,), (4.0 * np.cos(a), 4.0 * np.sin(a), 0), (0, 0, 1), "pave") for a in np.linspace(0, 6, 12)]
+assert not SS.bead_gap(SS.Seat("claw", np.zeros(3), _n, 6.5), _halo)
 print("gap vs empty seat: OK")
