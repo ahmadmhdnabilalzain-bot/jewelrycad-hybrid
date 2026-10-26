@@ -2,7 +2,8 @@
 
     uv run python analysis/lattice_castable/probe_rings.py <data dir> <out dir> '<json list of variants>'
 
-Each variant is {"name", "rings": [...], optional "phase", "scale"}: the rings replace READINGS['CB09']['rings'].
+Each variant is {"name", optional "rings": [...], "rd": {...}, "phase", "scale"}: the rings replace
+READINGS['CB09']['rings'], "rd" overrides any other reading (width_frac_R, ...).
 Only the flower's geometry and the IoU, so a reading change (phase offset, reach) is checked in minutes, not a full
 regen run. The judgment of record is still regen.py's.
 """
@@ -27,7 +28,8 @@ def main(data, out, variants):
     rows = []
     for v in json.loads(variants):
         rd = copy.deepcopy(RG.READINGS['CB09'])
-        rd['rings'] = v['rings']
+        rd['rings'] = v.get('rings', rd['rings'])
+        rd.update(v.get('rd', {}))  # any other reading, e.g. width_frac_R
         _, build, _ = RG.head_lotus(ai, frame, rd)
         ring, _, _ = build(v.get('phase', 10.5), scale=v.get('scale', 1.0))
         info = B.judge_sheet(ring, photo, out / f"probe_{v['name']}.jpg", v['name'], frame=RG.RING, refine=True)
