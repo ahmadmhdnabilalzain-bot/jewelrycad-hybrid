@@ -332,6 +332,29 @@ one behind the 390 s profile, so the timings only compare within one container. 
   - New check: `test_detail_metrics` §12.
 - The render step is the offline stub here, so both jobs read `partial`, as on main.
 
+**The CB gate subset (complex benchmark).** CB designs run through `job.run_job` with finish, each on its cached
+`bench-complex-v1` mesh, with the gate's order (US 7, 18k, recommended, the policy's first stone) and its recorded
+bench reading. Driver: `analysis/finish_job/run_cb.py`. `--budget 0`, 0 credits, 4 cores and 16 GB in a cloud session.
+`before_after.py` compares `work/inlays.stl` with `work/finish.stl`; the data is in `CB13_job.json` and `CB11_job.json`.
+
+| Job | Kept up to | House noise µm (≤ 0.6) | Edge radius mm | House level | Chord p95 | Castability p1 | ID moved | Finish s | Finish peak | Job |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CB13 | crisp detail | 1.79 → **0.57** | 0.130 → 0.106 | fail → **pass** | 4.73 → 4.70 µm | 0.485 → 0.468 (warn → warn) | 0.0 (bound) | 722 | 5.7 GB | 36 min, peak 5.9 GB |
+| CB11 | crisp detail | 1.86 → **0.47** | 0.108 → 0.087 | fail → **pass** | 4.96 → 4.92 µm | 0.121 → 0.115 (warn → warn) | 0.0 (bound) | 787 | 5.8 GB | 110 min, peak 7.5 GB (lighten) |
+
+- **Both deliver the finished skin with every guard passing:** watertight, volume change 0.0 %, castability no worse,
+  ID unchanged, and no stage dropped. `refine_local` split nothing (1.85 M faces in and out), and neither the mirror
+  (readings `symmetry: none`) nor `regularise` (no repeated elements read) ran.
+- **Finish time is 12–13 min on these 1.85 M-face skins, against the 5 min target.** The memory target (≤ 8 GB) is
+  met. Like H1/H6, the time scales with the face count.
+- **CB11's `lighten` took 61 min** (3642 s) and saved 0 % (`open_back`). The finish left the face count unchanged, so
+  this is lighten on a 1.85 M-face ring, not a cost of the finish. It belongs with the job-speed work.
+- **The printer bar** is unchanged by the finish on both. CB11 passes it before and after. CB13 fails before and
+  after on `turn_surface_deg` 38.5° (its designed facets are not read as feature lines), not on chord or edge.
+- **CB01** was OOM-killed in `seats` at 13.9 GB on a 1.77 M-face ring, before the finish step, so it cannot be run in
+  a 16 GB session. CB07, CB08, CB14 and CB05 run as guarded gate jobs on 64 GB runners, launch-gate run 18
+  (`analysis/launch_gate/RUN`, partial).
+
 ## Run it
 
 ```bash
