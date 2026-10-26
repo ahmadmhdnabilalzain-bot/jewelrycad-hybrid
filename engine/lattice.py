@@ -928,12 +928,25 @@ def bridge_bodies(man: m3d.Manifold, max_gap: float = 1.0, gauge: float = GAUGES
 
 
 
+def kept_out(points: np.ndarray, keep_out) -> np.ndarray:
+    """Which points fall in a keep-out ball: keep_out (k, 4) rows of centre xyz and radius, e.g. the seat cups
+    of a pavé field (seat centre, 0.37 × D: the cone's rim). None or empty: nothing is kept out."""
+    pts = np.asarray(points, float).reshape(-1, 3)
+    if keep_out is None or not len(keep_out):
+        return np.zeros(len(pts), bool)
+    ko = np.asarray(keep_out, float)
+    d, i = cKDTree(ko[:, :3]).query(pts, k=min(4, len(ko)))
+    d, i = d.reshape(len(pts), -1), i.reshape(len(pts), -1)
+    return np.any(d <= ko[i, 3], axis=1)
+
+
 def pad_thin(man: m3d.Manifold, gauge: float = GAUGES["infill"], below: float = GAUGES["floor"],
-             max_points: int = 1_500_000):
+             max_points: int = 1_500_000, keep_out=None):
     """Second pass after enforce_gauges, on castability's own thickness field: wherever a surface sample
     is still under `below` (fins, tips and rims the voxel skeleton is too coarse to see), a ball of Ø
     `gauge` goes on its medial centre (the inscribed ball's centre, castability.thickness_field), so the
-    section there reads at least `gauge`. Returns (manifold, report)."""
+    section there reads at least `gauge`. keep_out (k, 4: xyz, radius): no ball where the sample or its centre
+    is inside one, e.g. a stone's seat cup, which a pad fills or splits (#223, #279). Returns (manifold, report)."""
     import castability as CA
     bodies = [b for b in man.decompose() if b.volume() > 1e-3]
     F = CA.thickness_field(bodies, max_points=max_points)
@@ -941,7 +954,10 @@ def pad_thin(man: m3d.Manifold, gauge: float = GAUGES["infill"], below: float = 
     # would throw the pad off the piece
     thin = (F["T"] < below) & (F["R"] <= below / 2 + 0.05) & \
         (np.linalg.norm(F["C"] - F["P"], axis=1) <= below / 2 + 0.05)
-    rep = {"thin_samples": int(thin.sum()), "thin_area_mm2": round(float(F["A"][thin].sum()), 2)}
+    ko = thin & (kept_out(F["P"], keep_out) | kept_out(F["C"], keep_out))
+    thin &= ~ko
+    rep = {"thin_samples": int(thin.sum()), "thin_area_mm2": round(float(F["A"][thin].sum()), 2),
+           "kept_out_samples": int(ko.sum())}
     if not thin.any():
         rep["balls"] = 0
         return man, rep
@@ -959,12 +975,12 @@ def pad_thin(man: m3d.Manifold, gauge: float = GAUGES["infill"], below: float = 
 
 
 def pad_locations(man: m3d.Manifold, locations: list, margin: float = 0.1, extra: float = 0.02,
-                  max_points: int = 1_500_000):
+                  max_points: int = 1_500_000, keep_out=None):
     """Pad the patches castability reports under the engine floor (its thickness `locations`, below 'engine
     floor') to their own class floor: a prong-class patch (bead, claw; warn 0.50) is padded to 0.52, a wire to
     0.27. pad_thin pads below the filigree floor only, so a 0.45 bead read as a prong stays. Only the samples in
     the patch's box (+ margin) and under its floor get a ball, on their medial centre, so nothing else changes.
-    Returns (manifold, report)."""
+    keep_out as in pad_thin. Returns (manifold, report)."""
     import castability as CA
     locs = [l for l in locations if l.get("below") == "engine floor" and l.get("floor_mm")]
     rep = {"patches": len(locs), "balls": 0}
@@ -978,6 +994,7 @@ def pad_locations(man: m3d.Manifold, locations: list, margin: float = 0.1, extra
         lo, hi = np.array(l["bbox_min"]) - margin, np.array(l["bbox_max"]) + margin
         sel = np.all((F["P"] >= lo) & (F["P"] <= hi), axis=1) & (F["T"] < fl) & (F["R"] <= fl / 2 + 0.05) & \
             (np.linalg.norm(F["C"] - F["P"], axis=1) <= fl / 2 + 0.05)
+        sel &= ~(kept_out(F["P"], keep_out) | kept_out(F["C"], keep_out))
         if not sel.any():
             continue
         g = fl + extra
