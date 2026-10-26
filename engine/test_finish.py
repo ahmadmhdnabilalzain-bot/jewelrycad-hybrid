@@ -195,4 +195,18 @@ finally:
     Fi.D.measure = real
 assert same2 is noisy and not rpt["applied"] and rpt["printer_input"]["turn"], rpt.get("why")
 assert all("printer turn" in p for t in rpt["ladder"] for p in t["problems"]), rpt["ladder"]
+# baseline (#312): step_finish's two tries share the input's castability and printer measure, measured once
+calls = []
+real_c = Fi.castability
+try:
+    Fi.D.measure = lambda m, *a, **k: calls.append(("printer", m is noisy)) or ok_m
+    Fi.castability = lambda m, ring=True: calls.append(("cast", m is noisy)) or {"verdict": "warn", "checks": {}}
+    base = {}
+    for _ in range(2):
+        _, rbl = Fi.apply(noisy, {"ring": False, "symmetry": None}, measure=False, steps=("polish",), baseline=base)
+        assert rbl["applied"] and rbl["castability_input"]["verdict"] == "warn", rbl.get("why")
+finally:
+    Fi.D.measure, Fi.castability = real, real_c
+assert calls.count(("cast", True)) == 1 and calls.count(("printer", True)) == 1, calls
+assert set(base) == {"castability", "printer"} and calls.count(("cast", False)) == 2, calls
 print("ok")

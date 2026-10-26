@@ -327,6 +327,24 @@ same finished STL bit for bit, peak 3.5 → 3.9 GB. Both kept up to *polish* (a 
 ladder rungs ran). What remains is mostly serial: castability (about 65 s per call on 1.2–2 M faces: `prepare` 28 s,
 `check_print` 18 s, library calls) and the mirror.
 
+**Castability inside the finish: the exact weld first (11:30Z run).** A profile of one guard call on H6's refined
+skin (1.22 M faces) gave 93.5 s. Most of it, 56 s, was spent in repair-lite's 1e-5 mm weld. That weld pinched the
+fine, full-precision skin into 12 open shells, and repair-lite then threw the result away for the exact-duplicate
+weld, which closed it in 20 s.
+
+The fix is in two parts:
+- `castability.analyse(..., closed=True)` runs the exact weld first. The 1e-5 weld runs only if the exact one leaves
+  an open shell. `finish.castability` passes `closed=True` for a watertight mesh, which is every input and rung the
+  guard measures.
+- `finish.apply(baseline=...)` keeps the input's castability and printer measure. `step_finish`'s second try, with
+  a wider bore protected, reuses them instead of measuring the same mesh again.
+
+Results:
+- One castability call on the refined H6 skin: **93.5 → 41.2 s, the same report** (`cast_closed.py`,
+  `cast_closed.json`). H6 and H1 as delivered (136 k / 345 k faces) give the same reports either way.
+- End to end, `bench_apply.py` on H6 in this session, the old and new heads back to back: **448 → 350 s (−22 %)**.
+  The finished STL is the same bit for bit (`--compare`: identical, max diff 0.0). Peak memory 3.93 → 3.08 GB.
+
 **H2 and H3, full blind jobs on this branch** (head `4dc2bab`). Cached Phase 0/0b GLBs, `--budget 0` (0 credits),
 4 cores. RSS was sampled every 0.5 s over the whole job. `before_after.py` measures `work/inlays.stl` against
 `work/finish.stl`; data in `H2_job.json` and `H3_job.json`.
