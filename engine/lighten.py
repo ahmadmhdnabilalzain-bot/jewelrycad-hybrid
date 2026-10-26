@@ -32,7 +32,8 @@ How (voxel distance field, then an exact boolean):
 3. Cavity = voxels farther than wall (+ one voxel safety margin) from every visible face. Morphological opening
    with a ball of `min_depth / 2` drops slivers and gives the channel a rounded floor. Sizing segment excluded.
 4. Cavity → manifold (`Manifold.level_set`), then `metal − cavity`. The surface outside the cavity is the
-   input's own triangles (then a 1 µm `simplify` drops level-set slivers), so the visible design is unchanged.
+   input's own triangles (the cavity's level-set slivers are merged by a 1 µm `simplify` before the cut), so the visible
+   design is unchanged.
 5. Checks: no sealed void, every new wall ≥ the floor from visible faces, manifold. Then `versions` runs
    `engine/castability.py` on each delivered version: a version that castability FAILS while the input did not
    (or that fails a check the input passed) is never delivered; the next lighter safe candidate, else the
@@ -103,11 +104,13 @@ RULES = {
     "window_bridge": 1.2,        # metal between windows
     "max_voxels": 30e6,
     "pitch": 0.1,
-    "simplify_mm": 0.001,        # after the boolean: collapse edges shorter / flatter than 1 µm
+    "simplify_mm": 0.001,        # the cavity before the cut (`cut`): collapse edges shorter / flatter than 1 µm
     # the cavity's signed distance is smoothed before its level set (#351): the voxel staircase turned ~20-26°
-    # facet to facet and failed the printer bar (detail_metrics.PRINTER, 5°) that the input passed
+    # facet to facet and failed the printer bar (detail_metrics.PRINTER, 5°) that the input passed. CB08 lightest:
+    # sigma 1.5 at a half-pitch level set reads 4.5°; capping the smoothed cavity at the unsmoothed one brought
+    # the staircase back (6.2°). The walls are still graded by `_checks` (every visible face ≥ the floor).
     "smooth_vox": 1.5,           # Gaussian sigma, in voxels
-    "smooth_grow_vox": 0.25,     # the smoothed cavity reaches at most this past the unsmoothed one (the walls)
+    "level_set_frac": 0.5,       # the cavity's level-set edge, x pitch
 }
 
 
@@ -402,9 +405,8 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     sd = (ndimage.distance_transform_edt(sub) - ndimage.distance_transform_edt(~sub)).astype(np.float64)
     # crossing exactly between an inside and an outside voxel centre
     sd = np.where(sd > 0, sd - 0.5, sd + 0.5)
-    if RULES["smooth_vox"] > 0:  # a smooth cavity surface, never more than smooth_grow_vox into the walls
-        sd = np.minimum(ndimage.gaussian_filter(sd, RULES["smooth_vox"], mode="nearest"),
-                        sd + RULES["smooth_grow_vox"])
+    if RULES["smooth_vox"] > 0:  # a smooth cavity surface, not the voxel staircase
+        sd = ndimage.gaussian_filter(sd, RULES["smooth_vox"], mode="nearest")
     sd = sd * f.pitch
     sd = np.clip(sd, -3 * f.pitch, 3 * f.pitch)
     sd = np.pad(sd, 1, constant_values=-3 * f.pitch)
@@ -427,7 +429,16 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
 
     b0 = o + 0.5 * p
     b1 = o + (np.array(sd.shape) - 1.5) * p
-    return m3d.Manifold.level_set(fn, [*b0, *b1], p)
+    return m3d.Manifold.level_set(fn, [*b0, *b1], p * RULES["level_set_frac"])
+
+
+def cut(man: m3d.Manifold, cavity: m3d.Manifold) -> m3d.Manifold:
+    """metal − cavity. The cavity's level-set slivers are merged (simplify_mm) before the boolean, never after it:
+    a simplify of the result re-triangulated the untouched visible skin too (CB08, #351: 1.49 M → 0.95 M faces,
+    its turn p95 4.5° → 17°, failing the printer bar)."""
+    if cavity.is_empty():
+        return man
+    return man - cavity.simplify(RULES["simplify_mm"])
 
 
 def _protect(f: Field, wall: float, rail: float) -> np.ndarray:
@@ -722,9 +733,7 @@ def lighten(f: Field, strategy: str, karat: str = "18k", version: str = "lightes
                 else cavity + holes[0]
     else:
         raise ValueError(f"unknown strategy {strategy!r}; use one of {STRATEGIES}")
-    out = f.man - cavity if not cavity.is_empty() else f.man
-    if not cavity.is_empty():  # merge the level-set slivers (castability.py's welder reads them as open seams)
-        out = out.simplify(RULES["simplify_mm"])
+    out = cut(f.man, cavity)
     out, specks = _drop_specks(out, n_solids(f.man))
     params["specks_dropped_mm3"] = round(specks, 4)
     vin = f.man.volume()
