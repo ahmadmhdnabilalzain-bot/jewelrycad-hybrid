@@ -379,6 +379,14 @@ bench reading. Driver: `analysis/finish_job/run_cb.py`. `--budget 0`, 0 credits,
   - **CB08:** the skin was already house level (noise 0.08 µm). The finish raised `turn_surface_deg` from 4.49° to
     7.71°, which would turn a passing printer grade into a failing one. That is why the ladder now refuses a rung
     that fails a printer grade the input passed (`e8349ed`).
+- **CB14** (`CB14_job.json`, local, on the guarded head): delivers with the finish applied, kept up to *crisp
+  detail*, nothing dropped. Noise 1.34 → 0.32 µm, house level fail → **pass**, edge radius 0.160 → 0.115 mm, chord p95
+  5.45 → 3.70 µm, castability p1 0.719 → 0.726 (warn → warn), ID 0.0 (bound), volume 0.0 %, watertight. The printer
+  turn failed before and after (6.69 → 8.52°), so the guard leaves it. **The finish took 1334 s on 2.95 M faces** (the
+  first, interrupted run 1445 s), the slowest so far: the time scales with the face count. The finish step peaked at
+  8.2 GB (system-wide sample), the job at 8.9 GB.
+- **CB05** was OOM-killed in `seats` at 14.3 GB after about 2 h on 1.39 M faces, before the finish step, as CB01 was.
+  Like CB01 and CB03, it can only be verified on a 64 GB gate runner.
 - **Launch-gate run 18** (partial: CB07, CB08, CB14, CB05, guarded jobs on 64 GB runners, run 40254923983) had sat
   queued since 01:36Z as of 07:15Z, because the `jc-16` runners were not taking jobs.
 
