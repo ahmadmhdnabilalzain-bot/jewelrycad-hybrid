@@ -74,8 +74,12 @@ READINGS = {
     #   The AI mesh has both: one outside the flower's cut on the head side (7.7 × 4.0 mm up-facing, ≈ 8 × 4.2
     #   in the photo; with its stalk the patch reads 9.9 × 6.9) and one beside the band along the finger (6.4 × 4.1).
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
-             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 1.0},
-                       {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 0.95}],
+             # reach (#279): the upper ring (second) reaches the tip radius and the back ring 0.96 of it, as the
+             # pixel measures say (upper tips 414-423 px, back ≈ 398-403 px). #190/#223 had the two swapped. Probe
+             # (probe_rings.py, refined IoU before pavé, phase 10.5): scale 1.0 0.854 → 0.853, 1.05 0.849 → 0.870,
+             # 1.1 0.857 → 0.864; widths 0.42 × R read 0.866 against 0.38's 0.870 (the photo's 0.36-0.39 confirmed)
+             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 0.96},
+                       {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 1.0}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
              'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',
              # phase and scale scored by judge.silhouette_refine (#223). Local probe on the cached mesh, refined IoU:

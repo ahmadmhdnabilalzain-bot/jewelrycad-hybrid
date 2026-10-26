@@ -35,7 +35,7 @@ def main(data, variants):
         P.LEAF.clear()
         P.LEAF.update(base, **v.get('leaf', {}))
         _, rep = RG.pave_leaves(body, T, rc, r_out, rd)
-        rows = [{k: r.get(k) for k in ('leaf', 'field_mm2', 'stones', 'beads', 'sizes')} for r in rep['rows']]
+        rows = [{k: r.get(k) for k in ('leaf', 'area_mm2', 'length_mm', 'width_mm', 'field_mm2', 'stones', 'beads', 'sizes')} for r in rep['rows']]
         for r in rows:
             r['beads_per_stone'] = round(r['beads'] / max(1, r['stones']), 2)
         print(json.dumps({'name': v['name'], 'leaf': v.get('leaf', {}), 'rows': rows}), flush=True)
