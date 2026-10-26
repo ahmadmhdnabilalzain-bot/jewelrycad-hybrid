@@ -73,19 +73,33 @@ READINGS = {
     #   40 per leaf in view: leaf_mm 0.8, with surface_pave's smaller fill.
     #   The AI mesh has both: one outside the flower's cut on the head side (7.7 × 4.0 mm up-facing, ≈ 8 × 4.2
     #   in the photo; with its stalk the patch reads 9.9 × 6.9) and one beside the band along the finger (6.4 × 4.1).
+    # CB09 re-read (issue #279, builder-a, 2026-10-26, same photo, pixel tips about the centre stone (665, 495)):
+    # - the back ring is NOT turned half a petal. Upper tips (765,100) (1072,450) (845,865) (360,700) (305,290), back
+    #   tips (565,120) (250,465) (520,855) (995,755) (1015,290): each back tip is 24-34° (mean 27.8°) past the upper tip
+    #   before it in the image, not 36°. The photo is the flower's front seen mirrored to the flower frame (a +phase
+    #   turns a petal clockwise in the image: probe_rings.py's overlay), so 36 + 8 = 44° in the frame here.
+    # - reach: #223's own pixel measure (upper tips 414-423 px, back ≈ 398) puts the UPPER ring out to the tip
+    #   radius and the back ring at 0.96 of it; the reading had the two swapped (this session: 417 vs 403 px).
+    # - widths 0.36-0.39 × the tip radius on the photo (upper petals right, lower right): width_frac_R 0.38 stands.
+    #   The outline gap #226 left (refined IoU 0.839 vs the AI's 0.904) was the back petals showing in the photo's gaps
+    #   (outline_gap.py: blue past the outline where the photo has a gap, red beside it), not narrow blades.
+    # - probe_rings.py (flower only, refined IoU): offset 36 best 0.854 (phase 10.5), 44 → 0.878 (phase −4), 40 → 0.871,
+    #   48 → 0.886; the photo's pixel reading (44) is used, not the silhouette's best.
     'CB09': {'kind': 'ring', 'build': 'lotus', 'band_under': True,
              # reach (#279): the upper ring (second) reaches the tip radius and the back ring 0.96 of it, as the
              # pixel measures say (upper tips 414-423 px, back ≈ 398-403 px). #190/#223 had the two swapped. Probe
              # (probe_rings.py, refined IoU before pavé, phase 10.5): scale 1.0 0.854 → 0.853, 1.05 0.849 → 0.870,
-             # 1.1 0.857 → 0.864; widths 0.42 × R read 0.866 against 0.38's 0.870 (the photo's 0.36-0.39 confirmed)
-             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 36.0, 'reach': 0.96},
+             # 1.1 0.857 → 0.864; widths 0.42 × R read 0.866 against 0.38's 0.870 (the photo's 0.36-0.39 confirmed).
+             # phase (#279): the back ring at 44°, not 36° (the pixel tips above)
+             'rings': [{'count': 5, 'tilt_deg': 10.0, 'phase_deg': 44.0, 'reach': 0.96},
                        {'count': 5, 'tilt_deg': 12.0, 'phase_deg': 0.0, 'reach': 1.0}],
              'width_frac_R': 0.38, 'rim_w': 0.3, 'pave_mm': 0.8, 'pave_ladder': [0.8, 1.0, 1.2],
              'centre_frac_D': 0.116, 'n_prongs': 6, 'bezel_frac_D': 0.066, 'n_bezels': 5, 'bezel_on': 'lower',
              # phase and scale scored by judge.silhouette_refine (#223). Local probe on the cached mesh, refined IoU:
              # phase 0-63 at 9° steps peaks at 9 (0.843; 18 → 0.817, 54 → 0.799), 4.5-13.5 is a 9-12 plateau
              # (0.840-0.845); at phase 9, scale 0.9 → 0.797, 1.0 → 0.843, 1.1 → 0.854, 1.2 → 0.827 (phase 10.5)
-             'bezel_sink': 1.0, 'phases': [6.0, 7.5, 9.0, 10.5, 12.0], 'scales': [1.0, 1.05, 1.1, 1.15],
+             # #279: with the back ring at 44° the best global phase moves down (probe: −4 0.878, 0 0.874, 4 0.875)
+             'bezel_sink': 1.0, 'phases': [-8.0, -6.0, -4.0, -2.0, 0.0, 2.0], 'scales': [1.0, 1.05, 1.1, 1.15],
              'sweep_iou': 'refined', 'leaf_mm': 0.8, 'n_leaves': 2},
 }
 
