@@ -184,7 +184,7 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         elif lay == "parallel" and n >= 2:
             ov.update(layout="rows", arms=n)
         elif lay == "split" and n >= 2:
-            ov.update(layout="split", arms=n)
+            ov.update(layout="split", arms=n, spread=True)  # the arms pass along the head's sides (W2's shoulders)
         elif lay == "single":
             ov.update(layout="single", arms=1)
         else:

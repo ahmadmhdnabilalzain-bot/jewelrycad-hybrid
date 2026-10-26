@@ -356,6 +356,7 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
     return max(vals) if vals else None
 
 
+SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
 HEAD_MEDIUM_MM = 1.5  # a "medium" head's top over the physical minimum (the culet just clearing the finger)
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
 PETAL_STONE_OVER_ROW = 0.67  # its stones smaller than the rows (the photo: 3 per petal, the flower ~6 mm)
@@ -1142,6 +1143,31 @@ def statement_archetype(spec, rec, arch: str, id_mm: float) -> tuple[str, str | 
                                           f"would tip and bend: the cocktail shank ({rec.shank['width_bottom'].rule})")
 
 
+def spread_arms(elements: list, head_stones: list, report: list):
+    """A split's arms pass along the head's sides (the judge saw W2's two rope shoulders framing its cluster where
+    the CAD's arms met under it): each arm's offset at the head scaled so the outer arms run just outside the head's
+    stones, the fork unchanged."""
+    arms = [e for e in elements if e.name.startswith("arm_")]
+    if len(arms) < 2:
+        return
+    half = max(abs(s.position[1]) + max(s.size_mm) / 2 for s in head_stones)
+    outer = max(abs(float(e.params.get("offset_at_head") or 0.0)) for e in arms)
+    if outer <= 1e-6:
+        return
+    aw = max(float(e.params.get("wire_w") or 1.0) for e in arms)
+    r0 = float(arms[0].path["r_in"][0])
+    target = min(half + aw / 2, SPREAD_MAX_ID * 2 * r0)  # shoulders frame a head 3-5 mm off centre, not its far stones
+    k = target / outer
+    if k <= 1.0:
+        return
+    for e in arms:
+        e.path = {**e.path, "y": [round(v * k, 3) for v in e.path["y"]]}
+        e.params = {**e.params, "offset_at_head": round(float(e.params.get("offset_at_head") or 0.0) * k, 3)}
+    report.append({"element": "arms", "photo": "the judge: split shoulders along the head", "sketch": "-",
+                   "intent": f"arms spread x{k:.2f}: the outer arms {target:.2f} mm off centre at the head",
+                   "why": "engine/cad/compare.py"})
+
+
 def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, karat: int = 18,
                   overrides: dict | None = None) -> DesignIntent:
     """The complete design intent of a ring from its reading and (optionally) the fit of its sketch. `overrides`:
@@ -1174,6 +1200,8 @@ def design_intent(spec, fit=None, *, id_mm: float | None = None, us_size=None, k
             spec.head.height_class = overrides["head_height"]
     els, jts, binfo = band(spec, rec, fit, arch, report, overrides)
     hels, hjts, hst, hinfo = head(spec, rec, fit, arch, binfo, report, overrides)
+    if (overrides or {}).get("spread") and hst:
+        spread_arms(els, hst, report)
     els += hels
     jts += hjts
     used = {s.group for s in hst}
