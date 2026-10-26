@@ -428,7 +428,9 @@ LEAF = {
     #                        a petal above it only in the top view, not in 3-D, so the flower is cut away first)
     "min_area": 6.0,       # mm²: a patch smaller than ≈ 2 × 3 mm is a stalk, a rim or a chip, not a leaf
     "midrib_half": 0.5,    # half-width of the stone-free midrib: the photo's bold polished vein (#279; 0.35 before)
-    "midrib_tip": 0.5,     # its half-width at the leaf's tip (the stalk's end has midrib_half); see leaf_fields
+    "midrib_tip": 0.15,    # its half-width at the tip: the photo's vein runs bold out of the stalk and thins to a line at
+    #                        the tip (#279). On CB09 0.15 keeps #223's 58 + 6 stones with the bold stalk end (a straight
+    #                        0.5 strip: 51 + 4; tip 0.25: 57 + 6), and 88 beads instead of 94; see leaf_fields
     "skin": 0.8,           # the figurative range 0.6–0.9; the AI leaf is ≈ 1.5 thick, 0.8 leaves room for the back
     "edge_add": 0.15,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
     #                        surface_pave's 0.35 a 4 mm leaf split by its midrib kept one row a side (14 stones on
@@ -488,11 +490,16 @@ def leaf_fields(tm, keep, up, link: float | None = None, min_area: float | None 
 
         along, across = flat @ ax, flat @ side
         # the midrib tapers (#279): full midrib_half at the stalk's end of the blade, midrib_tip at the tip, as the
-        # photo's vein runs out of the stalk bold and thins to the tip. The stalk's end is where the thin (stalk)
-        # samples lie; with no stalk found the midrib keeps one width.
-        s_lo, s_hi = float(along.min()), float(along.max())
-        stalk = cover <= 0.7
-        sgn = 0.0 if stalk.sum() < 20 else float(np.sign(along[stalk].mean()))
+        # photo's vein runs out of the stalk bold and thins to the tip. The stalk's end is the end with clearly more
+        # thin samples over 0.5 mm off the blade (the stalk; a pointed tip is thin too, so both ends have some);
+        # with no such end the midrib keeps one width.
+        s_blade = (blade - cen) @ ax  # the taper runs over the blade (the stalk takes no stones)
+        s_lo, s_hi = float(s_blade.min()), float(s_blade.max())
+        thin_off = (cover <= 0.7) & (cKDTree(blade).query(lp)[0] > 0.5)
+        n_pos, n_neg = int((thin_off & (along > 0)).sum()), int((thin_off & (along < 0)).sum())
+        sgn = 0.0
+        if max(n_pos, n_neg) >= 2 * min(n_pos, n_neg) and abs(n_pos - n_neg) >= 20:
+            sgn = 1.0 if n_pos > n_neg else -1.0
         tip_h = midrib_half if sgn == 0.0 else min(midrib_half, midrib_tip)
 
         def half_at(p, cen=cen, ax=ax, sgn=sgn, s_lo=s_lo, s_hi=s_hi, tip_h=tip_h):
