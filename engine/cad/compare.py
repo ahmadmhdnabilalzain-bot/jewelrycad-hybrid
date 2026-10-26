@@ -50,6 +50,8 @@ QUESTIONS = {
                                                      "on: tiny (a third or less), half, or most of its width?"),
     "pave_extent": (("none", "shoulders", "half", "most", "full"), "How far round the band does its pave run: the "
                                                                    "shoulders only, half way down, most of it, or all round?"),
+    "pave_per_side": ("int", "Count the band's pave stones down one side, from the head to the last you can see "
+                             "(0 if none)."),
     "band_width": (("thin", "medium", "wide"), "How wide is the band against the finger: thin (a wire, 2 mm or less), "
                                                "medium, or wide?"),
     "defects": ("str", "Look closely at every part: is anything broken, sliced, malformed, floating, missing or "
@@ -60,7 +62,7 @@ PAVE_FILL = {"tiny": 0.33, "half": 0.5, "most": 0.75}             # a band's pav
 PAVE_TO_DEG = {"shoulders": 60.0, "half": 95.0, "most": 135.0, "full": 175.0}  # how far round from the head
 # the answers that decide "the same ring"; motif_kind is free text, compared loosely
 STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
-              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width")
+              "head_height", "head_vs_band", "head_outline", "pave_size", "pave_extent", "band_width", "pave_per_side")
 
 
 class Pending(Exception):
@@ -173,11 +175,20 @@ def _norm(v):
     return v.strip().lower() if isinstance(v, str) else v
 
 
+COUNT_TOL = {"pave_per_side": 0.2}  # counts a judge makes by eye: within 20 % is the same
+
+
+def _same(key, a, b) -> bool:
+    if key in COUNT_TOL and isinstance(a, int) and isinstance(b, int):
+        return abs(a - b) <= max(1, COUNT_TOL[key] * max(a, b))
+    return _norm(a) == _norm(b)
+
+
 def mismatches(ans: dict) -> list[dict]:
     """The structural answers where the CAD is not the photo, and every defect the judge saw on the CAD."""
     p, c = ans.get("photo") or {}, ans.get("cad") or {}
     out = [{"key": k, "photo": p.get(k), "cad": c.get(k)} for k in STRUCTURAL
-           if k in p and _norm(p.get(k)) != _norm(c.get(k))]
+           if k in p and not _same(k, p.get(k), c.get(k))]
     d = c.get("defects")
     if d and _norm(d) not in ("none", "no", ""):  # a defect is never a matter of taste: it blocks until fixed
         out.append({"key": "defects", "photo": "none", "cad": d})
@@ -214,9 +225,11 @@ def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
         ov["pave_fill"] = PAVE_FILL[_norm(photo["pave_size"])]
     if "pave_extent" in keys and _norm(photo.get("pave_extent")) in PAVE_TO_DEG:
         ov["pave_to_deg"] = PAVE_TO_DEG[_norm(photo["pave_extent"])]
+    if "pave_per_side" in keys and isinstance(photo.get("pave_per_side"), int) and photo["pave_per_side"] > 0:
+        ov["pave_per_side"] = photo["pave_per_side"]
     if "band_width" in keys and _norm(photo.get("band_width")) == "thin":
         ov["band_section"] = "designer"  # the sketch's blobby section loses to the designers' thin band
     handled = {"band_layout", "front_lines", "motifs", "petals", "stones_per_petal", "head_height", "pave_size",
-               "pave_extent", "band_width"}
+               "pave_extent", "band_width", "pave_per_side"}
     open_ += [m for m in found if m["key"] not in handled]
     return ov, open_

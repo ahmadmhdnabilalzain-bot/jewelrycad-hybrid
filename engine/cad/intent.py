@@ -357,7 +357,8 @@ def reading_count(spec, nouns=("band", "bands", "wire", "wires", "strands", "row
 
 
 PAVE_MIN_MM = 0.8      # the smallest melee a fill correction sets
-PAVE_WALL_MM = 0.25    # metal each side of a band's pave row (CONV §3 seat wall)
+PAVE_WALL_MM = 0.25
+PAVE_CLAW_GAP_MM = 0.25  # between French-set stones: the V claw they share    # metal each side of a band's pave row (CONV §3 seat wall)
 SPREAD_MAX_ID = 0.25  # a split's shoulders at most this x ID off centre at the head (W2's rope shoulders ~4 mm)
 HEAD_MEDIUM_MM = 1.5  # a "medium" head's top over the physical minimum (the culet just clearing the finger)
 PETAL_LINE_STONES = 3      # a flower petal of melee is a line of stones (W1, the founder: "each line is one petal";
@@ -926,10 +927,20 @@ def band_stones(spec, rec, bandinfo: dict, headinfo: dict, elements: list, repor
             d = round(max(PAVE_MIN_MM, min(ov["pave_fill"] * wband, wband - 2 * PAVE_WALL_MM)), 2)
             L = W = d
             pitch = round(d + 0.05, 3)
-        if ov.get("pave_to_deg") and not arms:  # ... and runs this far round
-            arc = math.radians(max(0.0, float(ov["pave_to_deg"]) - start)) * (r0 + bandinfo["tt"])
-            n_side = max(1, int(arc // pitch) + 1)
+        if (ov.get("pave_to_deg") or ov.get("pave_per_side")) and not arms:  # ... runs this far round, this many
             import dataclasses
+            to = float(ov.get("pave_to_deg") or (start + math.degrees(n_side * pitch / (r0 + bandinfo["tt"]))))
+            arc = math.radians(max(0.0, to - start)) * (r0 + bandinfo["tt"])
+            if ov.get("pave_per_side"):  # the judge counted them: that many over the arc, stones sized to fit
+                n_side = int(ov["pave_per_side"])
+                wband = float(bandinfo["wb"])
+                d_fit = arc / max(1, n_side) - PAVE_CLAW_GAP_MM  # French pave: a V claw between neighbours
+                caps = [d_fit, wband - 2 * PAVE_WALL_MM] + ([ov["pave_fill"] * wband] if ov.get("pave_fill") else [])
+                d = round(max(PAVE_MIN_MM, min(caps)), 2)
+                L = W = d
+                pitch = round(arc / max(1, n_side), 3)
+            else:
+                n_side = max(1, int(arc // pitch) + 1)
             g = dataclasses.replace(g, count=n_side * 2)
         if bandinfo.get("layout") == "rows":  # stacked rows have no head between them: pave from the top of each row
             start = math.degrees(math.atan2(pitch / 2, r0 + bandinfo["tt"]))
