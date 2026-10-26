@@ -429,15 +429,17 @@ LEAF = {
     "min_area": 6.0,       # mm²: a patch smaller than ≈ 2 × 3 mm is a stalk, a rim or a chip, not a leaf
     "midrib_half": 0.5,    # half-width of the stone-free midrib: the photo's bold polished vein (#279; 0.35 before)
     "skin": 0.8,           # the figurative range 0.6–0.9; the AI leaf is ≈ 1.5 thick, 0.8 leaves room for the back
-    "edge_add": 0.15,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
+    "edge_add": 0.05,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
     #                        surface_pave's 0.35 a 4 mm leaf split by its midrib kept one row a side (14 stones on
-    #                        CB09's leaf against ≈ 40 in the photo)
+    #                        CB09's leaf against ≈ 40 in the photo); 0.15 → 0.05 (#279) keeps the stones the wider
+    #                        midrib takes: CB09's leaves 58 + 6 → 60 + 7 (probe_leaves.py; 0.15 left 51 + 4)
     # #279: the photo's leaves read as clean stones, not the petals' busy beads (#226 built 94 beads for 58 stones on
     # the big leaf). A leaf is a near-flat field, so it takes flat pavé's beads (CONVENTIONS §3, Ø0.43–0.65), at or
     # above the 18k pave_bead floor (0.43; 21k 0.50, 22k 0.55, engine/karat.py), not the figurative 0.35–0.45: fewer,
     # larger beads, since surface_pave keeps every bead site ≥ bead_d + 0.1 from the next. The 0.4 × D rule's 0.35
     # beads at 0.8 melee had left 0.349 webs read as prongs under the 0.5 floor (run 39559642297).
-    "bead_d": 0.55,
+    # CB09 (probe_leaves.py, midrib 0.5): big leaf 85 beads / 51 stones at 0.45, 81 at 0.55, 75 at 0.6.
+    "bead_d": 0.6,
 }
 
 
