@@ -319,6 +319,9 @@ def _wall_frame(R: float, phi_deg: float, y: float, z: float, side: float):
     return S.frame_at(radial * (R + z) + [0.0, y, 0.0], [0.0, side, 0.0], tangent)
 
 
+WALL_FIELD = "rows"  # the side walls' own unrolled field (#311); "lattice": the crown's lattice clipped (#260)
+
+
 def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """Pavé on each hollow tile (seats.py's triangular lattice, pitch = stone + 0.05, 3 shared beads per stone):
     on the crown between the slits (a bead rim from each slit) and inside the side walls, and with `sides` down
@@ -378,6 +381,85 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
         stones.extend(place(u, v) for u, v in st)
         beads.extend(place(u, v) for (u, v), k in zip(bd, near) if k)  # only beads holding a stone
 
+    def lay_rows(z_lo, z_hi, arc, place, shift):
+        """The side wall as its own field (#311): the curved wall unrolled, with the triangular lattice turned to
+        run up the wall. Columns of stones a pitch apart rise from the liner rim to the crown's edge, neighbouring
+        columns half a pitch apart in height, each column following the leaned tile (`shift`), and as many columns
+        as the wall's length along the ring holds (`arc(z)`, longer near the crown). On a1's 1.7-2.7 mm walls rows
+        along the ring alternate 2 and 1 stones, a zig-zag that, like the crown lattice clipped by the wall (#260),
+        reads as a cluster with bare strips round it; a1 itself runs one column of seats down each wall."""
+        pitch = S.pave_pitch(d)
+        top, bot = z_hi - d / 2, z_lo + d / 2
+        if top < bot:
+            return
+        v_mid = (z_lo + z_hi) / 2
+
+        def columns(m, phase):
+            col = pitch * math.sqrt(3) / 2
+            for _ in range(40):  # the lean moves a column's stones along the ring: keep every stone a pitch apart
+                st = []
+                for j in range(m):
+                    u0 = (j - (m - 1) / 2) * col
+                    z = top - ((j + phase) % 2) * pitch / 2
+                    while z >= bot - 1e-9:
+                        if abs(u0) <= arc(z) / 2 - d / 2 + 1e-6:
+                            st.append(np.array([shift(z - v_mid) + u0, z]))
+                        z -= pitch
+                if len(st) < 2:
+                    return st
+                a = np.array(st)
+                dd = np.linalg.norm(a[:, None] - a[None], axis=2) + np.eye(len(a)) * 1e9
+                if dd.min() >= pitch - 1e-6:
+                    return st
+                col += 0.01
+            return []
+        m_max = max(1, int((arc(z_hi) - d) // (pitch * math.sqrt(3) / 2)) + 1)
+        best = max((columns(m, ph) for m in range(1, m_max + 1) for ph in (0, 1)), key=len)
+        if not best:
+            return
+        # where the wall narrows (towards the liner) fewer columns fit: fill on the lines of fewer columns, top down,
+        # every stone a pitch from the rest
+        col = pitch * math.sqrt(3) / 2
+        lines = sorted({round((j - (m - 1) / 2) * col, 6) for m in range(1, m_max + 1) for j in range(m)}, key=abs)
+        st = [np.asarray(q) for q in best]
+        for z in np.arange(top, bot - 1e-9, -0.02):
+            for u0 in lines:
+                if abs(u0) > arc(z) / 2 - d / 2 + 1e-6:
+                    continue
+                q = np.array([shift(z - v_mid) + u0, z])
+                if min(np.linalg.norm(q - x) for x in st) >= pitch - 1e-6:
+                    st.append(q)
+        st = np.array(st)
+        # shared beads at the centres of the lattice's triangles (Delaunay on the stones, triangles no wider than a
+        # stretched lattice's), then the edge stones topped up to `need`
+        bd = []
+        if len(st) >= 3:
+            from scipy.spatial import Delaunay, QhullError
+            try:
+                tri = Delaunay(st).simplices
+            except QhullError:  # one column: collinear
+                tri = []
+            for t3 in tri:
+                q = st[t3]
+                e = np.linalg.norm(q - np.roll(q, 1, axis=0), axis=1)
+                c = q.mean(0)
+                if e.max() <= 1.35 * pitch and (np.linalg.norm(q - c, axis=1) - bd_d / 2 < d / 2).all():
+                    bd.append(c)
+
+        def clip(q):
+            z = float(np.clip(q[1], z_lo, z_hi))
+            c, half = shift(z - v_mid), arc(z) / 2
+            return np.array([np.clip(q[0], c - half, c + half), z])
+        bd = np.array(bd) if bd else np.zeros((0, 2))
+        bd = _top_up(st, bd, need, d, bd_d, clip, a0=0.0)
+        per = np.array(S._beads_per_stone(st, list(bd), d - 0.04, bd_d)) if len(bd) else np.zeros(len(st), int)
+        st = st[per >= need]
+        if not len(st):
+            return
+        near = np.linalg.norm(bd[:, None] - st[None], axis=2).min(1) - bd_d / 2 < d / 2 if len(bd) else []
+        stones.extend(place(u, z - v_mid) for u, z in st)
+        beads.extend(place(u, z - v_mid) for (u, z), k in zip(bd, near) if k)
+
     for t in rep["tiles"]:
         if not t["hollow"]:
             continue
@@ -408,8 +490,10 @@ def pave_layout(p: DomeParams, rep: dict, sides: bool = True) -> tuple[list[np.n
                 def wall_shift(v, z_lo=z_lo, z_hi=z_hi):
                     z = (z_lo + z_hi) / 2 + v
                     return lean * z / scale * (R + z)
-                # the arc length at the wall's lowest row: the rows above have more room, never less
-                lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall, wall_shift)
+                if WALL_FIELD == "rows":
+                    lay_rows(z_lo, z_hi, lambda z, span=span: span * (R + z) - 2 * rim, wall, wall_shift)
+                else:  # the crown's lattice, sized by the wall's lowest row (#260)
+                    lay(span * (R + z_lo) - 2 * rim, z_hi - z_lo, wall, wall_shift)
     return [_sway(f, p.wave) for f in stones], [_sway(f, p.wave) for f in beads]
 
 
@@ -436,9 +520,9 @@ def _k(karat) -> int:
     return int(str(karat).rstrip("kK"))
 
 
-def _top_up(st: np.ndarray, bd: np.ndarray, need: int, d: float, bd_d: float, clip) -> np.ndarray:
+def _top_up(st: np.ndarray, bd: np.ndarray, need: int, d: float, bd_d: float, clip, a0: float = 30.0) -> np.ndarray:
     """Extra beads for the stones holding fewer than `need` (a narrow tile, or 22k's 4 per stone): at the lattice's
-    triangle centres round the stone (pitch/√3, every 60° from 30°), pulled inside the patch by `clip` (never nearer the
+    triangle centres round the stone (pitch/√3, every 60° from `a0`: 30° on rows along u, 0° on columns), pulled inside the patch by `clip` (never nearer the
     stone than 0.9 of that, so it stays off the table), never closer to another stone than a lattice bead is, nor
     nearer another bead than the lattice's own beads are (pitch/√3)."""
     S = _seats()
@@ -449,7 +533,7 @@ def _top_up(st: np.ndarray, bd: np.ndarray, need: int, d: float, bd_d: float, cl
             held = sum(np.linalg.norm(b - c) - bd_d / 2 < d / 2 for b in bd)
             if held >= need:
                 break
-            a = math.radians(30 + 60 * k)
+            a = math.radians(a0 + 60 * k)
             q = clip(c + r * np.array([math.cos(a), math.sin(a)]))
             dist = np.linalg.norm(st - q, axis=1)
             # held by its own stone's girdle but not over its table (≥ 0.9 of a lattice bead's distance); no closer
