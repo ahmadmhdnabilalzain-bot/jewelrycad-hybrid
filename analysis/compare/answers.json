@@ -31,6 +31,37 @@
     "stones_per_petal": 0
    }
   },
+  "b8a62b7ff019fd16": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "high",
+    "head_outline": "round",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: a wide low bezel halo sitting down into a wide band carrying several rows of pave over its top and sides; CAD: the halo stands high on posts over a band with one row of pave",
+   "photo": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "round",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "full",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "e02bf28959a4126a": {
    "cad": {
     "band_layout": "single",
@@ -125,10 +156,72 @@
     "petals": 0,
     "stones_per_petal": 0
    }
+  },
+  "b3236fecc9b04f13": {
+   "cad": {
+    "band_layout": "split",
+    "centre_stones": 8,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "oval",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: two wavy arms pass each other and frame an eye-shaped opening with the cluster inside; CAD: two nearly straight arms join at the sides, the cluster sits on top",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 8,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "low",
+    "head_outline": "marquise",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
   }
  },
  "H3": {
   "08fabc8a44301b97": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 0,
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "medium",
+    "head_outline": "irregular",
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: the band's two ends rise into an upright butterfly of plate-walled wings, pave on two loops; CAD: a flat wire outline butterfly on posts over a single band",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 0,
+    "front_lines": 1,
+    "head": "motif",
+    "head_height": "high",
+    "head_outline": "irregular",
+    "head_vs_band": "much_wider",
+    "motif_kind": "butterfly",
+    "motifs": 1,
+    "pave": "motif_only",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
+  "5130d7b0191e03d8": {
    "cad": {
     "band_layout": "single",
     "centre_stones": 0,
@@ -253,6 +346,37 @@
     "petals": 0,
     "stones_per_petal": 0
    }
+  },
+  "cf6596e24f55385d": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "high",
+    "head_outline": "square",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: the band's ends meet the head offset (a bypass twist), the princess sits lower; CAD: a straight band, tall basket",
+   "photo": {
+    "band_layout": "bypass",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "prong",
+    "head_height": "medium",
+    "head_outline": "square",
+    "head_vs_band": "wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
   }
  },
  "W1": {
@@ -286,9 +410,71 @@
     "petals": 5,
     "stones_per_petal": 3
    }
+  },
+  "a95edfec481fb9ad": {
+   "cad": {
+    "band_layout": "spiral",
+    "centre_stones": 0,
+    "front_lines": 5,
+    "head": "motif",
+    "head_height": "low",
+    "head_outline": "none",
+    "head_vs_band": "wider",
+    "motif_kind": "flower",
+    "motifs": 5,
+    "pave": "rows",
+    "petals": 5,
+    "stones_per_petal": 3
+   },
+   "notes": "matches: one wire spiralling, five lines across the front, a five-petal star flower on each line",
+   "photo": {
+    "band_layout": "spiral",
+    "centre_stones": 0,
+    "front_lines": 5,
+    "head": "motif",
+    "head_height": "low",
+    "head_outline": "none",
+    "head_vs_band": "wider",
+    "motif_kind": "flower",
+    "motifs": 5,
+    "pave": "rows",
+    "petals": 5,
+    "stones_per_petal": 3
+   }
   }
  },
  "W2": {
+  "783be5d9be376b88": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 10,
+    "front_lines": 1,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "cross",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: rope shoulders split in two wires each side under a tightly packed marquise cluster of ovals; CAD: one band, the stones spread in a cross",
+   "photo": {
+    "band_layout": "split",
+    "centre_stones": 10,
+    "front_lines": 2,
+    "head": "cluster",
+    "head_height": "medium",
+    "head_outline": "marquise",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "none",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "a7fda5a8b63034bf": {
    "cad": {
     "band_layout": "single",
@@ -353,6 +539,37 @@
   }
  },
  "W3": {
+  "55a562435500dd19": {
+   "cad": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "medium",
+    "head_outline": "rectangle",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   },
+   "notes": "photo: the halo sits low on a thin pave band; CAD: the same parts, the halo stands higher",
+   "photo": {
+    "band_layout": "single",
+    "centre_stones": 1,
+    "front_lines": 1,
+    "head": "halo",
+    "head_height": "low",
+    "head_outline": "rectangle",
+    "head_vs_band": "much_wider",
+    "motif_kind": "none",
+    "motifs": 0,
+    "pave": "rows",
+    "petals": 0,
+    "stones_per_petal": 0
+   }
+  },
   "9cfb98683fbcebcf": {
    "cad": {
     "band_layout": "single",
