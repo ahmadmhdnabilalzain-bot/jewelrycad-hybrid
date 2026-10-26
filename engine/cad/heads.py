@@ -293,10 +293,16 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
     return out
 
 
-def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, normal) -> cq.Workplane:
+def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, normal):
     """One claw: a tapered post lofted from `base` to the girdle contact, then bent in over the crown to the tip
-    (a domed bead for round claws, a flattened tab for step cuts, a pointed V for pear / marquise points)."""
+    (a domed bead for round claws, a flattened tab for step cuts, a pointed V for pear / marquise points).
+    Each piece is a single CadQuery solid, fused in manifold3d: OCC's unions of the lofts, the bead and the tip lost
+    part of one claw of four (H6's princess: 4.71 mm3 against 4.88, its tip visibly sliced)."""
+    import manifold3d as m3d
+    from cad.types import ANGLE_DEG, CHORD_MM
     base, mid, tip = (np.asarray(v, float) for v in (base, girdle_pt, tip))
+    tm = lambda w: seats.cq_to_manifold(w, CHORD_MM, math.radians(ANGLE_DEG))  # noqa: E731
+    seg = 48
 
     def ring(p, axis, r):
         axis = axis / np.linalg.norm(axis)
@@ -304,14 +310,13 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
 
     d_mid = 0.5 * (d_base + d_tip)
     ax1 = mid - base
-    post = cq.Solid.makeLoft([ring(base, ax1, d_base / 2), ring(mid, ax1, d_mid / 2)], True)
     ax2 = tip - mid
-    bend = cq.Solid.makeLoft([ring(mid, ax2, d_mid / 2), ring(tip, ax2, d_tip / 2)], True)
-    out = cq.Workplane("XY").add(post).union(cq.Workplane("XY").add(bend))
-    out = out.union(cq.Workplane("XY").sphere(d_mid / 2).translate(tuple(mid)))
+    pieces = [tm(cq.Workplane("XY").add(cq.Solid.makeLoft([ring(base, ax1, d_base / 2), ring(mid, ax1, d_mid / 2)], True))),
+              tm(cq.Workplane("XY").add(cq.Solid.makeLoft([ring(mid, ax2, d_mid / 2), ring(tip, ax2, d_tip / 2)], True))),
+              m3d.Manifold.sphere(d_mid / 2, seg).translate(mid.tolist())]
     if kind == "tab":
         tabw = cq.Workplane("XY").box(d_tip * 1.6, d_tip * 1.6, d_tip * 0.7).translate(tuple(tip))
-        out = out.union(tabw.edges().fillet(d_tip * 0.3))
+        pieces.append(tm(tabw.edges().fillet(d_tip * 0.3)))
     elif kind == "v":
         n = np.r_[np.asarray(normal, float), 0.0]
         side = np.cross(n, [0, 0, 1.0])
@@ -319,10 +324,10 @@ def _claw_solid(base, girdle_pt, tip, d_base: float, d_tip: float, kind: str, no
         pts = [tip - n * 0.15 + side * w, tip + n * 0.45 * d_tip, tip - n * 0.15 - side * w]
         v = (cq.Workplane("XY").polyline([tuple(p[:2]) for p in pts]).close()
              .extrude(d_tip * 0.7).translate((0, 0, tip[2] - d_tip * 0.35)))
-        out = out.union(v.edges("|Z").fillet(min(0.08, d_tip * 0.15)))
+        pieces.append(tm(v.edges("|Z").fillet(min(0.08, d_tip * 0.15))))
     else:
-        out = out.union(cq.Workplane("XY").sphere(d_tip / 2).translate(tuple(tip)))
-    return out
+        pieces.append(m3d.Manifold.sphere(d_tip / 2, seg).translate(tip.tolist()))
+    return m3d.Manifold.batch_boolean(pieces, m3d.OpType.Add)
 
 
 FOOT_SCALE = 0.78  # the basket narrows to 0.78 × the girdle outline at its foot (under the pavilion)
@@ -347,15 +352,15 @@ def claws(shape: str, L: float, W: float, layout: list[Claw], base_z: float, kar
     pr = proportions(shape, W)
     zt = zg + pr["girdle"]  # girdle top
     z_mid = zg + pr["girdle"] / 2
-    out = None
+    out = []
     for c in layout:
         q, n = np.asarray(c.xy, float), np.asarray(c.normal, float)
         at = _post(q, n, pd, base_z, z_mid)
         base, mid = at(base_z)[2], at(z_mid)[2]
         tip = np.r_[q - n * HEAD_RULES["tip_over_crown"] + n * pd / 2 * 0.5, zt + HEAD_RULES["tip_above_girdle"]]
-        one = _claw_solid(base, mid, tip, pd, pd * seats.RULES["prong_taper_ratio"], tip_style or c.kind, n)
-        out = one if out is None else out.union(one)
-    return out
+        out.append(_claw_solid(base, mid, tip, pd, pd * seats.RULES["prong_taper_ratio"], tip_style or c.kind, n))
+    import manifold3d as m3d
+    return m3d.Manifold.batch_boolean(out, m3d.OpType.Add)  # every claw whole (an OCC union lost one's tip)
 
 
 def _rail(shape: str, L: float, W: float, z: float, scale: float, offset: float, d: float) -> cq.Workplane:
@@ -442,7 +447,8 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
     # the rails meet the claws in manifold3d: OCC's union of a rail into the claws does not always close (W3's
     # cushion, depending on what the process built before), the mesh union always does
     from cad.types import ANGLE_DEG, CHORD_MM
-    metal = m3d.Manifold.batch_boolean([seats.cq_to_manifold(x, CHORD_MM, math.radians(ANGLE_DEG)) for x in pieces],
+    metal = m3d.Manifold.batch_boolean([x if isinstance(x, m3d.Manifold) else
+                                        seats.cq_to_manifold(x, CHORD_MM, math.radians(ANGLE_DEG)) for x in pieces],
                                        m3d.OpType.Add) if len(pieces) > 1 else pieces[0]
     cut = seat_cutter(shape, L, W, depth=abs(base_z) + 2.0)
     return Part(name, "head", metal, _placements(shape, L, W, "claw" if shape != "round" else "prong", material, name),

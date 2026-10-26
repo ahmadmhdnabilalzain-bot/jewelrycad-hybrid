@@ -46,6 +46,9 @@ QUESTIONS = {
     "head_vs_band": (("narrower", "same", "wider", "much_wider"), "How wide is the head against the band?"),
     "head_outline": (("none", "round", "oval", "marquise", "square", "rectangle", "cross", "irregular"),
                      "Seen from above, what outline do the head's stones make together?"),
+    "defects": ("str", "Look closely at every part: is anything broken, sliced, malformed, floating, missing or "
+                       "asymmetric where it should match (claw tips, beads, seats without stones, gaps)? List each, "
+                       "or 'none'. (For the photo: 'none'.)"),
 }
 # the answers that decide "the same ring"; motif_kind is free text, compared loosely
 STRUCTURAL = ("front_lines", "band_layout", "head", "centre_stones", "motifs", "petals", "stones_per_petal", "pave",
@@ -163,10 +166,14 @@ def _norm(v):
 
 
 def mismatches(ans: dict) -> list[dict]:
-    """The structural answers where the CAD is not the photo."""
+    """The structural answers where the CAD is not the photo, and every defect the judge saw on the CAD."""
     p, c = ans.get("photo") or {}, ans.get("cad") or {}
-    return [{"key": k, "photo": p.get(k), "cad": c.get(k)} for k in STRUCTURAL
-            if k in p and _norm(p.get(k)) != _norm(c.get(k))]
+    out = [{"key": k, "photo": p.get(k), "cad": c.get(k)} for k in STRUCTURAL
+           if k in p and _norm(p.get(k)) != _norm(c.get(k))]
+    d = c.get("defects")
+    if d and _norm(d) not in ("none", "no", ""):  # a defect is never a matter of taste: it blocks until fixed
+        out.append({"key": "defects", "photo": "none", "cad": d})
+    return out
 
 
 def corrections(found: list[dict], photo: dict) -> tuple[dict, list[dict]]:
