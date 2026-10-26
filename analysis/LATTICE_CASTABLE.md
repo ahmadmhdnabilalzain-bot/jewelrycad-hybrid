@@ -483,6 +483,56 @@ design verdict; the IoU is informational (`judge.SIL_MATCH`).
 - the rebuilt petals' outline against the AI's (0.839 vs 0.904 refined): blade width/length per layer from the photo;
 - fewer, larger leaf beads and a wider polished midrib.
 
+### CB09 residuals 2: the back ring's phase, the reach swap, cleaner leaf pavé (issue #279)
+
+Run of record: `regen.py` locally on branch head `5bd0321`, seeded, cached `bench-complex-v1` mesh, 0 credits (the
+Namespace runners were stalled). Results are in `regen_out/CB09_regen.json`, `CB09_regen_sheet.jpg` and
+`CB09_outline_gap.png`.
+
+**What the outline gap was.** `outline_gap.py` overlays the photo mask on the piece's silhouette at the refined pose.
+On #226's build the misses were whole back petals: blue where the photo shows a gap between two upper petals, and
+red beside it where the photo's back petal is. The petal tips were not too narrow.
+- **Widths:** measured on the photo, 0.36–0.39 × the tip radius, which is the reading's 0.38.
+- **The back ring's phase.** Pixel tips about the centre stone put each back tip 24–34° past the upper tip before it
+  (mean 27.8°), not 36°. The photo turns the other way from the flower frame: on `probe_rings.py`'s overlay, a
+  +phase moves a petal clockwise in the image. So the offset is **44°** in the frame. The flower-only probe
+  (refined IoU) agrees:
+  - 36° (#226): 0.854
+  - 40°: 0.871
+  - 44°: 0.878
+  - 48°: 0.886
+
+  The pixel reading, 44°, is used, not the silhouette's best.
+- **Reach was swapped.** #223's own pixel measure (upper tips 414–423 px, back ≈ 398) puts the upper ring at the tip
+  radius and the back ring at 0.96 of it, but the reading had the two the other way round.
+
+**Leaves.**
+- `LEAF` values are read at call time.
+- Beads: `bead_d` 0.6, flat pavé's Ø0.43–0.65 (CONVENTIONS §3), at or above every karat's pave_bead floor (22k 0.55).
+- Edge: `edge_add` 0.05, so the stones run up to the edge as in the photo.
+- Midrib: `midrib_half` 0.5, tapering to `midrib_tip` 0.15 at the tip (from the other #279 session).
+- Seat cups (0.37 × D about each seat) are kept out of `enforce_gauges`, `pad_thin` and `pad_locations`
+  (`lattice.kept_out`, `run.fix(keep_out=)`). 129 cups: pad_thin skipped 113 thin samples there.
+
+| | #226 (run 39612999464) | **#279 (local, `5bd0321`)** |
+|---|---|---|
+| Rings: back phase / reach (upper, back) | 36° / 0.95, 1.0 | **44° / 1.0, 0.96** |
+| Chosen phase / scale | 10.5 / 1.0 | 0.0 / 1.05 |
+| Silhouette IoU, **refined** at the photo's pose (AI 0.904) | 0.839 | **0.882** (≥ 0.86); bank 0.783 (AI 0.779) |
+| Leaves: stones (big + band-side) | 58 + 6 | **64 + 14** |
+| Big leaf: beads / stone | 94 / 58 = 1.62, Ø0.45 | 88 / 64 = **1.38, Ø0.6** |
+| Stones cut (photo reads 126) | 118 | **135** (51 petal, 78 leaf, centre + 5 bezels) |
+| Seat pits with the leaves counted | 102 (74 + 24 + 4), MATCH | **129 (97 + 25 + 7), MATCH** (floor ≥ 101) |
+| Castability | WARN (flow only), below_warn 0 | **WARN (flow only)**: thickness, print, clearance pass; below_warn 0; feeders 14 → 9 |
+| Bodies / ring gap | 1 / 0.32 | **1 / 0.335** |
+| 18k weight, recommended / lightest | 9.54 / = recommended | 10.18 (castability read); `weights.py` versions pending |
+| Judge (rubric v3) | MATCH 3.30 | **MATCH 3.55** (`CB09_residuals279`) |
+
+**Stone layout stays 3.** Two gaps remain:
+- The midrib is a stone-free strip on the AI leaf surface, not the photo's raised, polished vein. Building that vein
+  means rebuilding the leaf in CAD (full-CAD track E/D), which is beyond this issue.
+- In the point render the leaf pavé still reads bead-dense.
+
 ## Known limits and next steps
 
 - **CB11 is MATCH by regeneration (above).** What still differs from the photo:
