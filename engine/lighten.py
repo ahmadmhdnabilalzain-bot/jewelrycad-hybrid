@@ -847,7 +847,7 @@ def printer_guard(mesh: trimesh.Trimesh, vs: dict[str, LightenResult], f_man: m3
     """The printer bar no worse (#351): a version whose cavity fails a printer grade (detail_metrics.printer_ready)
     that the input passed is replaced by the metal as built, with the reason recorded. The cavity is smoothed
     (RULES smooth_vox), so this only fires on a surface the smoothing could not save."""
-    import detail_metrics as D  # noqa: PLC0415
+    import detail_metrics as D
     m0, out, man = None, {}, f_man if f_man is not None else as_manifold(mesh)
     for name, r in vs.items():
         if r.strategy == "none" or r.manifold is man:
