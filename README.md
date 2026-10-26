@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-26, 00:05 UTC)
+## Status (2026-10-26, 01:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -261,6 +261,10 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), freeform pavé flow on CB21/CB16 (#326, #67; feeder attribution #344).
   Merged since the last status:
+  - **The section fit never thins a band below its floor** (#342, #138, gate designs scrollband and H2):
+    `shank.layered_heights` / `layer_runs` / `fit_kt_floor` keep the metal up to castability's warn floors (1.0 mm
+    wall, 0.3 mm relief) and fit only what stands above them. Scrollband (cached mesh, 0 credits): solid shank
+    0.874 → 1.431 mm, 8.32 g 18k (designer 7.92).
   - **Renders at Matrix Gold / Rhino quality: the render library** (#302, #296, track R, ledger #58/#60,
     `analysis/RENDER_LIBRARY.md`): gold F0 from the measured CIELAB of 14–22k yellow, 18k rose and white gold;
     per-channel gem IOR from n_D + Abbe for 14 stone types; a painted light-tent studio with a real sweep and
