@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 23:05 UTC)
+## Status (2026-10-26, 00:05 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,9 +259,17 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
-  (draft #302).
+  priority), freeform pavé flow on CB21/CB16 (#326, #67; feeder attribution #344).
   Merged since the last status:
+  - **Renders at Matrix Gold / Rhino quality: the render library** (#302, #296, track R, ledger #58/#60,
+    `analysis/RENDER_LIBRARY.md`): gold F0 from the measured CIELAB of 14–22k yellow, 18k rose and white gold;
+    per-channel gem IOR from n_D + Abbe for 14 stone types; a painted light-tent studio with a real sweep and
+    contact shadow; `agx_gold` keeps 18k chroma (saturation 0.34 → 0.55). Studio `matrix` is now the default.
+    Proof run: all 6 designs pass in both options, no empty seat (mermaid 101/101 stones). The Matrix bar is
+    **not calibrated** yet (0 of 9 reference pages gave a usable render), so its look bounds are advisories; #340.
+  - **Off-centre open backs by a side wall** (#336, #67, ledger #43, `analysis/COMPLEX_SEATS.md` §7): CB21
+    field 1 open seats 29 → 41, skin median 1.55 → 0.88 mm, no measured seat problems on either field; the
+    castability guard re-runs after the plate rounds. CB21 still FAILs flow at 33 feeders (limit 21.85).
   - **An unsure reading is re-read before any Tripo spend** (#341, #337, ledger #50,
     `analysis/UNDERSTANDING_CALIBRATION.md` §14–§15): the DesignSpec carries per-field confidence; below
     `READ_CONFIDENCE_MIN` 0.6 (8 of the 11 calibration readings below it were wrong) the job re-reads with the
