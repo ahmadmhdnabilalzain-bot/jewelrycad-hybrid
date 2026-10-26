@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-26, 01:10 UTC)
+## Status (2026-10-26, 02:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -261,6 +261,10 @@ live here. Nothing important exists only on someone's laptop.
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
   priority), freeform pavé flow on CB21/CB16 (#326, #67; feeder attribution #344).
   Merged since the last status:
+  - **CB21's flow hot spots attributed** (#344, #67, `analysis/COMPLEX_SEATS.md` §7): `complex_seats.hot_spot_owners`
+    sorts each hot-spot feeder into the form, a pavé field or off-field. CB21 (cached mesh, 0 credits): 33 feeders
+    (limit 21.85) = 4 the form's own cuff ends, 12 the head core, 17 lone plate nodes on the two arms; the seats
+    add 26. At least 12 must go: next a solid feed path along each arm's midline, then the head core.
   - **The section fit never thins a band below its floor** (#342, #138, gate designs scrollband and H2):
     `shank.layered_heights` / `layer_runs` / `fit_kt_floor` keep the metal up to castability's warn floors (1.0 mm
     wall, 0.3 mm relief) and fit only what stands above them. Scrollband (cached mesh, 0 credits): solid shank
