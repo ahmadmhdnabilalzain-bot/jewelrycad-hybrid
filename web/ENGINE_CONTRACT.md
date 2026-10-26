@@ -121,7 +121,8 @@ Uses `karat`, `weight_version`, `stone_type`, `variation` (re-enters the pipelin
 and `change_requests`.
 ```json
 {
-  "renders": ["render_01.png", "…", "render_08.png"],     // 6–8 angles, ≥ 1200 px, first = hero view
+  "renders": ["with_stones_render_01.png", "…"],          // 6–8 angles, ≥ 1200 px, first = hero view, stones set
+  "renders_metal_only": ["metal_only_render_01.png", "…"], // the same cameras, metal only, seats empty by design (ledger #53)
   "weights": { "18k": {"recommended": {"g": 5.43}, "lightest": {"g": 4.02}}, … },   // exact, from the mesh
   "deliverables": {"stl": "design_metal.stl", "3dm": "design.3dm", "pdf": "spec_sheet.pdf"},
   "checks": {"castable": true, "notes": ["…"]}
