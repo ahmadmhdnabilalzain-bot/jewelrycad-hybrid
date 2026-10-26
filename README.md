@@ -47,7 +47,7 @@ live here. Nothing important exists only on someone's laptop.
 7. **Photoreal renders** of the actual model (Blender Cycles), then user approval.
 8. **Deliver** STL + 3DM + spec sheet.
 
-## Status (2026-10-25, 19:05 UTC)
+## Status (2026-10-26, 02:10 UTC)
 
 - ✅ **Designer files analysed.** 50 training STLs were analysed by 6 analysts, then independently re-measured
   (13 claims confirmed, 9 range-corrected, 3 wrong, all fixed).
@@ -259,9 +259,31 @@ live here. Nothing important exists only on someone's laptop.
     fields within ±20 % (12 exact; 10/15 under the v5 rule), setting and piece type 16/16 (§13).
   - Every recommended dimension names its rule and source (`analysis/UNDERSTANDING_CALIBRATION.md`).
 - 🔄 **In progress:** recognize-and-rebuild + stones in every render (draft PR #199, #194, ledger #52–#54, top
-  priority), freeform pavé flow on CB21/CB16 (#326, #67), and the full-CAD track R renders
-  (draft #302).
+  priority), freeform pavé flow on CB21/CB16 (#326, #67; feeder attribution #344).
   Merged since the last status:
+  - **CB21's flow hot spots attributed** (#344, #67, `analysis/COMPLEX_SEATS.md` §7): `complex_seats.hot_spot_owners`
+    sorts each hot-spot feeder into the form, a pavé field or off-field. CB21 (cached mesh, 0 credits): 33 feeders
+    (limit 21.85) = 4 the form's own cuff ends, 12 the head core, 17 lone plate nodes on the two arms; the seats
+    add 26. At least 12 must go: next a solid feed path along each arm's midline, then the head core.
+  - **The section fit never thins a band below its floor** (#342, #138, gate designs scrollband and H2):
+    `shank.layered_heights` / `layer_runs` / `fit_kt_floor` keep the metal up to castability's warn floors (1.0 mm
+    wall, 0.3 mm relief) and fit only what stands above them. Scrollband (cached mesh, 0 credits): solid shank
+    0.874 → 1.431 mm, 8.32 g 18k (designer 7.92).
+  - **Renders at Matrix Gold / Rhino quality: the render library** (#302, #296, track R, ledger #58/#60,
+    `analysis/RENDER_LIBRARY.md`): gold F0 from the measured CIELAB of 14–22k yellow, 18k rose and white gold;
+    per-channel gem IOR from n_D + Abbe for 14 stone types; a painted light-tent studio with a real sweep and
+    contact shadow; `agx_gold` keeps 18k chroma (saturation 0.34 → 0.55). Studio `matrix` is now the default.
+    Proof run: all 6 designs pass in both options, no empty seat (mermaid 101/101 stones). The Matrix bar is
+    **not calibrated** yet (0 of 9 reference pages gave a usable render), so its look bounds are advisories; #340.
+  - **Off-centre open backs by a side wall** (#336, #67, ledger #43, `analysis/COMPLEX_SEATS.md` §7): CB21
+    field 1 open seats 29 → 41, skin median 1.55 → 0.88 mm, no measured seat problems on either field; the
+    castability guard re-runs after the plate rounds. CB21 still FAILs flow at 33 feeders (limit 21.85).
+  - **An unsure reading is re-read before any Tripo spend** (#341, #337, ledger #50,
+    `analysis/UNDERSTANDING_CALIBRATION.md` §14–§15): the DesignSpec carries per-field confidence; below
+    `READ_CONFIDENCE_MIN` 0.6 (8 of the 11 calibration readings below it were wrong) the job re-reads with the
+    customer's extra views, then a multiview reading, else escalates with reason `reading`, 0 credits.
+    Coloured stones the photo misses are now found as plates on the mesh and seated (`engine/baked_stones.py`:
+    synthetic band 3/3 seated, `check_stone_seats` pass). W2 is not fixed: its cluster is one melted dome (#343).
   - **A failed reading escalates before any Tripo spend** (#335, #285, ledger #50): when `understand` leaves no
     DesignSpec (an invalid reading or a missing reader), the job ends `escalated` before `image_to_3d`, with only
     `input/` and `job_report.json` in the folder; `retry._reading_failed` stops the ladder (0 Tripo calls, no
@@ -425,7 +447,7 @@ live here. Nothing important exists only on someone's laptop.
   Merged last hour:
   - **CB02 Serpenti whole-figure pavé** (#234, #136) and the **pavé tile dome builder** (#236, #231: pavedome
     10.60 → 7.18 g PASS, castability FAIL → WARN; design_match MATCH since #259).
-  Backlog (unclaimed): reading confidence + Tripo-baked stones (#337), pavé dome side walls (#311, draft #332
+  Backlog (unclaimed): W2's melted cluster (#343), pavé dome side walls (#311, draft #332
   released), CB09 lotus residuals 2 (#279), launch-gate designs without a cached Tripo mesh (#239), plus the
   launch-gate block issues (#137, #140, #144–#161, #200–#205, #264).
 - ✅ **Updates:** a digest is posted on the pinned "📣 Updates" issue from every coordinator event, at most every
