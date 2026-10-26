@@ -127,7 +127,7 @@ def _chunks(n, size=4000):
 def _spread(qn, N, idx, ok):
     """Largest angle (deg) between each query normal and its same-surface neighbours (dot > -0.5: not the far
     skin of a thin wall)."""
-    dots = np.einsum("nkj,nj->nk", N[idx], qn)
+    dots = np.einsum("nkj,nj->nk", np.take(N, idx, axis=0), qn)   # np.take: the same rows, 2.5x faster (#312)
     dots = np.where(ok & (dots > -0.5), dots, 1.0)
     return np.degrees(np.arccos(np.clip(dots.min(1), -1, 1)))
 

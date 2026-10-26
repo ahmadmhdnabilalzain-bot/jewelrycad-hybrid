@@ -114,14 +114,28 @@ def _cross(a, b):
     return out
 
 
-def _centres(V, F):
+def _corners(V, F):
+    """V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]: the same rows, gathered by np.take on contiguous index columns (5x faster
+    than fancy indexing on F's strided columns; the gathers were most of _centres and _normals, #312)."""
+    return tuple(np.take(V, np.ascontiguousarray(F[:, j]), axis=0) for j in range(3))
+
+
+def _centres(V, F, corners=None):
     """V[F].mean(1), bit-identical (the same sum, then / 3) without the (m, 3, 3) gather: 3x faster."""
-    return (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3
+    a, b, c = corners or _corners(V, F)
+    return (a + b + c) / 3
 
 
-def _normals(V, F):
-    n = _cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-    a = np.linalg.norm(n, axis=1)
+def _norm(X):
+    """np.linalg.norm(X, axis=1) for (n, 3) rows: the same sum in the same order, bit-identical, ~7x faster (the
+    norm inside _normals was most of its 50 s on H6's finish, #312)."""
+    return np.sqrt(X[:, 0] * X[:, 0] + X[:, 1] * X[:, 1] + X[:, 2] * X[:, 2])
+
+
+def _normals(V, F, corners=None):
+    a, b, c = corners or _corners(V, F)
+    n = _cross(b - a, c - a)
+    a = _norm(n)
     return n / np.maximum(a, 1e-18)[:, None], 0.5 * a
 
 
@@ -133,7 +147,7 @@ def _weighted_mean(rows, cols, w, X, m):
 
 
 def _unit(X):
-    return X / np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-18)
+    return X / np.maximum(_norm(X), 1e-18)[:, None]
 
 
 def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = False):
@@ -160,9 +174,12 @@ def vertex_update(V, F, Nt, iters: int = 20, movable=None, normal_only: bool = F
     mov = np.ones(len(verts), bool) if movable is None else movable[verts]
     Vl = V[verts]
     X = np.empty((m, 13))                             # per-face terms, filled in place each iteration
+    Fc = [np.ascontiguousarray(Fl[:, j]) for j in range(3)]
     for _ in range(iters):
-        C = _centres(Vl, Fl)
-        n, A = _normals(Vl, Fl)
+        corners = tuple(np.take(Vl, f, axis=0) for f in Fc)
+        C = _centres(Vl, Fl, corners)
+        n, A = _normals(Vl, Fl, corners)
+        corners = None
         np.multiply((A * np.einsum("ij,ij->i", Na, C))[:, None], Na, out=X[:, 0:3])
         np.multiply(A[:, None], NN, out=X[:, 3:9])
         X[:, 9] = A
@@ -218,10 +235,11 @@ def wall_thickness(mesh: trimesh.Trimesh, spacing: float = 0.03, lam: float = 2.
     t = np.full(len(V), np.inf)
     for c in FM._chunks(len(V), 50000):
         _, idx = tree.query(np.hstack([V[c], -lam * VN[c]]), k=8, workers=-1)
-        q = P[idx]
+        q = np.take(P, idx, axis=0)
         depth = np.einsum("nkj,nj->nk", V[c][:, None, :] - q, VN[c])   # how far behind the vertex the sample is
         lateral = np.linalg.norm((V[c][:, None, :] - q) - depth[..., None] * VN[c][:, None, :], axis=-1)
-        opp = (np.einsum("nkj,nj->nk", PN[idx], VN[c]) < -0.5) & (depth > 0) & (lateral < np.maximum(0.5 * depth, 0.1))
+        opp = ((np.einsum("nkj,nj->nk", np.take(PN, idx, axis=0), VN[c]) < -0.5) & (depth > 0)
+               & (lateral < np.maximum(0.5 * depth, 0.1)))
         t[c] = np.where(opp, depth, np.inf).min(1)
     return t
 
@@ -351,26 +369,30 @@ def guidance_normals(mesh: trimesh.Trimesh, scale: float = GUIDE_MM, sigma_r: fl
     tree = cKDTree(P)
     sig_s = scale / 2
     G = np.empty_like(N)
-    for c in FM._chunks(len(P), 20000):
+    chunks = FM._chunks(len(P), 20000)
+    near = []   # each chunk's neighbours and spatial weights: the same query for every roll (#312)
+    for c in chunks:
         d, idx, ok = FM._neighbours(tree, P[c], 64, scale)
-        same = ok & (np.einsum("nkj,nj->nk", N[idx], N[c]) > 0.0)
-        w = np.where(same, np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2)), 0)
-        G[c] = _unit((N[idx] * w[..., None]).sum(1) + 1e-12 * N[c])
+        Ni = np.take(N, idx, axis=0)
+        same = ok & (np.einsum("nkj,nj->nk", Ni, N[c]) > 0.0)
+        ws = np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2))
+        near.append((idx, same, ws))
+        w = np.where(same, ws, 0)
+        G[c] = _unit((Ni * w[..., None]).sum(1) + 1e-12 * N[c])
     for _ in range(rolls):
         G2 = np.empty_like(G)
-        for c in FM._chunks(len(P), 20000):
-            d, idx, ok = FM._neighbours(tree, P[c], 64, scale)
-            same = ok & (np.einsum("nkj,nj->nk", N[idx], N[c]) > 0.0)
-            ws = np.exp(-np.where(ok, d, 0) ** 2 / (2 * sig_s ** 2))
-            wr = np.exp(-np.sum((G[idx] - G[c][:, None, :]) ** 2, -1) / (2 * sigma_r ** 2))
+        for c, (idx, same, ws) in zip(chunks, near):
+            wr = np.exp(-np.sum((np.take(G, idx, axis=0) - G[c][:, None, :]) ** 2, -1) / (2 * sigma_r ** 2))
             w = np.where(same, ws * wr, 0)
-            G2[c] = _unit((N[idx] * w[..., None]).sum(1) + 1e-12 * G[c])
+            G2[c] = _unit((np.take(N, idx, axis=0) * w[..., None]).sum(1) + 1e-12 * G[c])
         G = G2
+    near = None
     C = np.asarray(mesh.triangles_center)
     Nf = np.asarray(mesh.face_normals)
     d, idx = tree.query(C, k=4, workers=-1)
-    w = np.exp(-d ** 2 / (2 * s ** 2)) * (np.einsum("nkj,nj->nk", G[idx], Nf) > 0)
-    T = (G[idx] * w[..., None]).sum(1)
+    Gi = np.take(G, idx, axis=0)
+    w = np.exp(-d ** 2 / (2 * s ** 2)) * (np.einsum("nkj,nj->nk", Gi, Nf) > 0)
+    T = (Gi * w[..., None]).sum(1)
     bad = np.linalg.norm(T, axis=1) < 1e-9
     T[bad] = Nf[bad]
     return _unit(T), {"scale_mm": scale, "sigma_r": sigma_r, "rolls": rolls, "samples": len(P)}
@@ -449,7 +471,7 @@ def two_flanks(N, A, idx, ok, iters: int = 4):
     edge ratio (within-cluster dispersion / total dispersion: ≈ 0.25 on a uniformly curved surface, → 0 on a soft
     edge between two flat flanks) and the angle between the flanks (deg). The dot products are batched matmuls,
     each computed once (einsum over (m, k, 3) was a third of H6's finish, #312)."""
-    n = N[idx]                                        # (m, k, 3)
+    n = np.take(N, idx, axis=0)                       # (m, k, 3)
     m_ = np.arange(len(n))
 
     def dot(c):                                       # (m, k): every neighbour's normal against c (m, 3)
@@ -458,7 +480,7 @@ def two_flanks(N, A, idx, ok, iters: int = 4):
     def wsum(w):                                      # (m, 3): Σ_k w n
         return np.matmul(w[:, None, :], n)[:, 0]
     same = ok & (dot(N[idx[:, 0]]) > 0.0)
-    w = np.where(same, A[idx], 0.0)
+    w = np.where(same, np.take(A, idx), 0.0)
     W = np.maximum(w.sum(1), 1e-18)
     mean = _unit(wsum(w))
     dm = dot(mean)
@@ -545,7 +567,7 @@ def unsharp(mesh: trimesh.Trimesh, scale: float = 0.15, amount: float = 1.5, rad
         for c in FM._chunks(len(fi), 20000):
             f = fi[c]
             d, idx, ok = FM._neighbours(tree, C[f], 96, scale)
-            Pn = PN[idx]                              # (n, k, 3); the sums below are batched matmuls (#312)
+            Pn = np.take(PN, idx, axis=0)             # (n, k, 3); the sums below are batched matmuls (#312)
             same = ok & (np.matmul(Pn, N[f][:, :, None])[..., 0] > 0.0)
             w = np.where(same, np.exp(-np.where(ok, d, 0) ** 2 / (2 * (scale / 2) ** 2)), 0)
             mean = _unit(np.matmul(w[:, None, :], Pn)[:, 0] + 1e-12 * N[f])
