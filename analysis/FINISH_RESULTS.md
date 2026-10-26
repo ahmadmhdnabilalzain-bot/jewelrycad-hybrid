@@ -295,6 +295,20 @@ of a folded face. It was a fold, not a thinned wall, so the wall map could not c
   castability warn → warn, p1 0.107 → 0.134, ID 0.0, peak 3.6 GB standalone. The step took 935 s on this
   container, so the regularise pass itself (about 2 min) is the next saving, along with polish and sharpen.
 
+**The regularise gate (`3dc9c4e`).** `regularise` evens beads, milgrain, granulation and domed scales. On H1 and
+H6 it spent 1–2 min finding element families, then refused them (the seats and prongs are not domes on a fair
+base). `finish.apply` now runs it only when the reading's `techniques` name one of those (`finish.REPEATED`). A spec
+without `techniques` (no reading) still runs it. Full H6 job (`H6_job_gate.json`; cached GLBs, 0 credits): regularise
+skipped, kept up to *crisp detail*, one ladder rung, castability warn → warn (p1 0.107 → 0.102), ID 0.0, finish
+714 s on this container. The status is `partial` only because there is no Blender here (render stub).
+
+**Exact-arithmetic speed-ups (`4dc2bab`).** `_cross` and `_centres` replace `np.cross` and `V[F].mean(1)`: the same
+STL to the last bit, 767 → 721 s standalone (`H6_profile_gate.txt`). This container runs about 2× slower than the
+one behind the 390 s profile, so the timings only compare within one container. What is left, in order:
+- `sharpen` 186 s (`feature_faces`, called 4 times, 104 s; `two_flanks` 92 s);
+- `vertex_update` 151 s, castability ×2 88 s, the mirror 59 s (refused on H6: 8 % of the metal lost);
+- the wall map 53 s.
+
 **H2 and H3, full blind jobs on this branch** (head `4dc2bab`). Cached Phase 0/0b GLBs, `--budget 0` (0 credits),
 4 cores. RSS was sampled every 0.5 s over the whole job. `before_after.py` measures `work/inlays.stl` against
 `work/finish.stl`; data in `H2_job.json` and `H3_job.json`.
