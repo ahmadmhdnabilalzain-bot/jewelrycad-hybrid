@@ -1576,11 +1576,12 @@ def step_finish(mesh, base, spec, gems=(), inlays=(), shank_rep=None, target_id=
     r0 = bore_radius(mesh) if ring else None
     id0 = []  # the exact ID, measured only when the cheap bound says the bore may have moved (258 s a call on H6)
     tries = []
+    baseline = {}  # the input's castability and printer measure, measured once for both tries (#312)
     # the bore is protected from the first try: the polish moved it 0.012 mm on H6 and 0.012-0.017 on the synthetic
     # band, so an unprotected first try always ran twice (#312); the second try stays as the ID guard's fallback
     for bore in dict.fromkeys([max(cad_bore or 0.0, R + 0.05), max(cad_bore or 0.0, R + 0.3)] if ring else [None]):
         out, rep = Fi.apply(mesh, spec, protect=lambda C, b=bore: protect(C, b), max_edge=FINISH_MAX_EDGE,
-                            refine=FINISH_REFINE, measure=FINISH_MEASURE)
+                            refine=FINISH_REFINE, measure=FINISH_MEASURE, baseline=baseline)
         moved, how = None, None
         if rep.get('applied') and ring:
             moved, how = round(2 * (bore_radius(out) - r0), 4), 'bound'

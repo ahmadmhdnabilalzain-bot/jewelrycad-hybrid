@@ -853,8 +853,11 @@ def _release():
 
 
 def castability(mesh, ring=True):
+    """castability.analyse of a mesh in mm. A watertight mesh is welded on exact duplicates first (closed=True):
+    the 1e-5 weld pinched H6's refined skin into open shells and cost 56 s of a 76 s repair-lite (#312)."""
     import castability as C
-    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind="ring" if ring else None, scale=1.0)
+    rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind="ring" if ring else None, scale=1.0,
+                       closed=bool(mesh.is_watertight))
     return rep
 
 
@@ -921,14 +924,17 @@ def _cast_summary(c: dict) -> dict:
 
 def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: bool = True, measure: bool = True,
           steps=("polish", "sharpen", "regularise", "symmetry"), max_edge: float = MAX_EDGE_MM,
-          refine: str = "uniform", check_printer: bool | None = None) -> tuple[trimesh.Trimesh, dict]:
+          refine: str = "uniform", check_printer: bool | None = None,
+          baseline: dict | None = None) -> tuple[trimesh.Trimesh, dict]:
     """House-level finish of a sculpted (Tripo-kept) mesh in mm. Returns (mesh, report).
 
     The steps run in order and every stage is kept. The finished mesh is tried first; if a guard says no
     (watertight, volume, castability no worse, the printer bar no worse), the last step is dropped and the previous stage tried (the ladder:
     all → without the repeated elements → polish only); the input comes back unchanged only when even the polish
     would harm it. refine="local" subdivides only the unprotected faces still over max_edge (refine_local)
-    instead of the whole mesh."""
+    instead of the whole mesh. baseline: a dict the caller keeps across calls on the same input mesh; the input's
+    castability and printer measure are stored in it and reused, not measured again (job.step_finish's second
+    try with a wider bore protected, #312)."""
     t0 = time.time()
     ring = is_ring(spec)
     sym = _get(spec, "symmetry")
@@ -977,11 +983,16 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
         if any(v.get("applied") for v in rep["steps"]["regularise"].values()):
             stages.append(("repeated elements", _bare(m)))
     _release()
-    cb = castability(mesh, ring) if check_castability else None
+    base = baseline if baseline is not None else {}
+    if check_castability and "castability" not in base:
+        base["castability"] = castability(mesh, ring)
+    cb = base["castability"] if check_castability else None
     if cb is not None:
         rep["castability_input"] = _cast_summary(cb)
     # the printer bar no worse (#312): ~8 s a measure on 1.5 M faces; defaults with the castability guard
-    pm0 = D.measure(mesh) if (check_castability if check_printer is None else check_printer) else None
+    if (check_castability if check_printer is None else check_printer) and "printer" not in base:
+        base["printer"] = D.measure(mesh)
+    pm0 = base["printer"] if (check_castability if check_printer is None else check_printer) else None
     if pm0 is not None:
         rep["printer_input"] = {g: f is None for g, f in printer_grades(pm0).items()}
     tried = []
