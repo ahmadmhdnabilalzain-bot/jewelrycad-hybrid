@@ -430,7 +430,8 @@ LEAF = {
     "midrib_half": 0.5,    # half-width of the stone-free midrib: the photo's bold polished vein (#279; 0.35 before)
     "midrib_tip": 0.15,    # its half-width at the tip: the photo's vein runs bold out of the stalk and thins to a line at
     #                        the tip (#279). On CB09 0.15 keeps #223's 58 + 6 stones with the bold stalk end (a straight
-    #                        0.5 strip: 51 + 4; tip 0.25: 57 + 6), and 88 beads instead of 94; see leaf_fields
+    #                        0.5 strip: 51 + 4; tip 0.25: 57 + 6), and 88 beads instead of 94 (measured at edge_add 0.15,
+    #                        bead_d 0.55; not yet re-probed with 0.05 / 0.6); see leaf_fields
     "skin": 0.8,           # the figurative range 0.6–0.9; the AI leaf is ≈ 1.5 thick, 0.8 leaves room for the back
     "edge_add": 0.05,      # stone girdle to the leaf's edge: the photo's stones run up to a thin polished rim; at
     #                        surface_pave's 0.35 a 4 mm leaf split by its midrib kept one row a side (14 stones on
