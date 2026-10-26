@@ -85,6 +85,7 @@ assert SS.match(_two, [_seat]) == ([], [0]), "a stone-sized pit beside them is a
 _one = [R.Stone("round", (0.8,), (0.0, 0.0, -0.42), (0, 0, 1), "pave")]
 assert SS.match(_one, [SS.Seat("cut", np.array([0.03, 0.0, 0.0]), _n, 0.873)]) == ([0], [])
 assert SS.match(_one, [SS.Seat("cut", np.array([0.394, 0.0, 0.19]), _n, 0.607)]) == ([], [])
+assert SS.match(_one, [SS.Seat("cut", np.array([0.402, 0.0, 0.19]), _n, 0.614)]) == ([], [])
 _far = [R.Stone("round", (0.8,), (0.0, 0.0, -18.0), (0, 0, -1), "pave")]
 assert SS.match(_far, [SS.Seat("cut", np.array([0.0, 0.0, 0.0]), _n, 0.8)]) == ([], [0])
 assert SS.match(_one, [SS.Seat("cut", np.array([1.0, 0.0, 0.0]), _n, 0.8)]) == ([], [0]), "a pitch away: empty"

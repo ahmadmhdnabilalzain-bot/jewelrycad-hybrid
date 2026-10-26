@@ -1045,9 +1045,9 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
         if (under & (lat <= tol * size)).any():
             covered.append(i)
             continue
-        # a pit whose centre lies inside a placed stone's girdle is that stone's own seat read off-centre: no stone
-        # fits there (#348: a 0.61 pit 0.394 off a 0.8 stone's axis, 0.61 down)
-        if (under & (lat < W / 2)).any():
+        # a pit that a placed stone's girdle overlaps by about half its width is that stone's own seat read
+        # off-centre: no stone fits there (#348: 0.61 pits 0.394 and 0.402 off 0.8 stones' axes, 0.61 down)
+        if (under & ((W + s.d) / 2 - lat >= OWN_SEAT_OVERLAP * s.d)).any():
             continue
         # a pit whose disc runs into a placed stone's girdle cannot hold a stone: it is the gap between touching
         # stones (H2's leaf: a 0.7 "seat" in a triangle of 1.4 stones, 0.8 from their centres), not an empty seat
@@ -1061,6 +1061,7 @@ def match(stones: list[Stone], seats: list[Seat], tol: float = MATCH_TOL) -> tup
 
 
 SET_DEPTH = 0.8  # × the stone: how far below a pit's rim point a set stone's girdle may sit along its normal (#348)
+OWN_SEAT_OVERLAP = 0.45  # × the pit: the girdle overlap that makes it the placed stone's own seat (#348)
 GAP_OVERLAP = 0.2  # × the pit: the overlap with a placed girdle that makes it a gap
 GAP_SMALLER = 0.6  # a gap pit is under this × the neighbouring stone (H2: 0.7 in 1.4 stones = 0.5; a 1.0 seat by a 1.5 field = 0.7 is a seat)
 
