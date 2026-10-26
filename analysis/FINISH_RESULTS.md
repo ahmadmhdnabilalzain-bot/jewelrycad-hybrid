@@ -352,8 +352,17 @@ bench reading. Driver: `analysis/finish_job/run_cb.py`. `--budget 0`, 0 credits,
 - **The printer bar** is unchanged by the finish on both. CB11 passes it before and after. CB13 fails before and
   after on `turn_surface_deg` 38.5° (its designed facets are not read as feature lines), not on chord or edge.
 - **CB01** was OOM-killed in `seats` at 13.9 GB on a 1.77 M-face ring, before the finish step, so it cannot be run in
-  a 16 GB session. CB07, CB08, CB14 and CB05 run as guarded gate jobs on 64 GB runners, launch-gate run 18
-  (`analysis/launch_gate/RUN`, partial).
+  a 16 GB session.
+- **CB03** spent more than 2 h (5.5 CPU-hours) in `seats`, still before the finish step. It was stopped, so this is a
+  seats cost and is not measured here.
+- **CB07 and CB08**, local runs by the parallel session (`CB07_job.json`, `CB08_job.json`):
+  - **CB07:** applied, noise 1.56 → 0.39 µm, house level fail → pass, castability p1 0.173 → 0.167, ID 0.0, finish
+    641 s. The job peaked at 12.9 GB.
+  - **CB08:** the skin was already house level (noise 0.08 µm). The finish raised `turn_surface_deg` from 4.49° to
+    7.71°, which would turn a passing printer grade into a failing one. That is why the ladder now refuses a rung
+    that fails a printer grade the input passed (`e8349ed`).
+- **Launch-gate run 18** (partial: CB07, CB08, CB14, CB05, guarded jobs on 64 GB runners, run 40254923983) had sat
+  queued since 01:36Z as of 07:15Z, because the `jc-16` runners were not taking jobs.
 
 ## Run it
 
