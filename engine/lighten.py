@@ -104,6 +104,10 @@ RULES = {
     "max_voxels": 30e6,
     "pitch": 0.1,
     "simplify_mm": 0.001,        # after the boolean: collapse edges shorter / flatter than 1 µm
+    # the cavity's signed distance is smoothed before its level set (#351): the voxel staircase turned ~20-26°
+    # facet to facet and failed the printer bar (detail_metrics.PRINTER, 5°) that the input passed
+    "smooth_vox": 1.5,           # Gaussian sigma, in voxels
+    "smooth_grow_vox": 0.25,     # the smoothed cavity reaches at most this past the unsmoothed one (the walls)
 }
 
 
@@ -392,12 +396,16 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     if not mask.any():
         return m3d.Manifold()
     idx = np.argwhere(mask)
-    lo = np.maximum(idx.min(0) - 3, 0)
-    hi = np.minimum(idx.max(0) + 4, mask.shape)
+    lo = np.maximum(idx.min(0) - 4, 0)  # room for the smoothing kernel
+    hi = np.minimum(idx.max(0) + 5, mask.shape)
     sub = mask[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
     sd = (ndimage.distance_transform_edt(sub) - ndimage.distance_transform_edt(~sub)).astype(np.float64)
     # crossing exactly between an inside and an outside voxel centre
-    sd = np.where(sd > 0, sd - 0.5, sd + 0.5) * f.pitch
+    sd = np.where(sd > 0, sd - 0.5, sd + 0.5)
+    if RULES["smooth_vox"] > 0:  # a smooth cavity surface, never more than smooth_grow_vox into the walls
+        sd = np.minimum(ndimage.gaussian_filter(sd, RULES["smooth_vox"], mode="nearest"),
+                        sd + RULES["smooth_grow_vox"])
+    sd = sd * f.pitch
     sd = np.clip(sd, -3 * f.pitch, 3 * f.pitch)
     sd = np.pad(sd, 1, constant_values=-3 * f.pitch)
     mv = memoryview(np.ascontiguousarray(sd))
@@ -823,6 +831,41 @@ def versions(mesh, karat: str = "18k", category: str | None = None, piece_type: 
     if rejected:
         best.checks["rejected_castability"] = rejected
     return {"recommended": rec, "lightest": best}
+
+
+def printer_guard(mesh: trimesh.Trimesh, vs: dict[str, LightenResult], f_man: m3d.Manifold | None = None
+                  ) -> dict[str, LightenResult]:
+    """The printer bar no worse (#351): a version whose cavity fails a printer grade (detail_metrics.printer_ready)
+    that the input passed is replaced by the metal as built, with the reason recorded. The cavity is smoothed
+    (RULES smooth_vox), so this only fires on a surface the smoothing could not save."""
+    import detail_metrics as D  # noqa: PLC0415
+    m0, out, man = None, {}, f_man if f_man is not None else as_manifold(mesh)
+    for name, r in vs.items():
+        if r.strategy == "none" or r.manifold is man:
+            out[name] = r
+            continue
+        m0 = m0 or D.measure(mesh)
+        m1 = D.measure(to_trimesh(r.manifold))
+        why = D.printer_regressions(m0, m1)
+        r.checks["printer"] = {"turn_deg": m1.get("turn_wide_deg", m1["turn_deg"]), "chord_um": m1["chord_um"]["p95"],
+                               "turn_in_deg": m0.get("turn_wide_deg", m0["turn_deg"]), "regressions": why}
+        if why:
+            u = LightenResult("none", r.karat, name, man, r.volume_in_mm3, r.volume_in_mm3, {},
+                              {"passed": True, "note": "the scoop failed the printer bar: metal as built",
+                               "rejected_printer": {"strategy": r.strategy, "saved_pct": round(100 * r.saved_frac, 1),
+                                                    "regressions": why}})
+            vin = (r.checks.get("castability") or {}).get("verdict_in")
+            if vin is not None:
+                u.checks["castability"] = {"verdict": vin, "verdict_in": vin, "regression": False}
+            r = u
+        out[name] = r
+    if out.get("lightest") is not None and out.get("recommended") is not None \
+            and out["lightest"].volume_mm3 > out["recommended"].volume_mm3:  # the lightest is never heavier
+        rec = out["recommended"]
+        out["lightest"] = LightenResult(rec.strategy, rec.karat, "lightest", rec.manifold, rec.volume_in_mm3,
+                                        rec.volume_mm3, rec.params, {**rec.checks, "note": "no lighter safe option "
+                                                                     "than recommended (printer bar)"})
+    return out
 
 
 def _sculpt():
