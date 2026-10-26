@@ -179,4 +179,20 @@ prot, rpr = Fi.apply(noisy, {"ring": False, "symmetry": None}, protect=keep, che
 fv = np.unique(noisy.faces[keep].ravel())
 if rpr["subdivided"] == 0:
     assert np.allclose(prot.vertices[fv], noisy.vertices[fv], atol=0.002), "protected faces stay where they were"
+# the printer bar no worse (#312): CB08's clean skin read turn 4.49 deg before the finish and 7.71 after
+ok_m = {"chord_um": {"p95": 3.8}, "detail_edge_mm": {"p95": 0.04}, "turn_deg": 24.0, "turn_surface_deg": 4.49}
+rough = ok_m | {"turn_surface_deg": 7.71}
+assert Fi.printer_not_worse(ok_m, ok_m) == (True, [])
+okp, why = Fi.printer_not_worse(ok_m, rough)
+assert not okp and why == ["printer turn p95 7.71 deg > 5.0 (passed before)"], why
+assert Fi.printer_not_worse(rough, rough | {"turn_surface_deg": 9.0})[0], "a grade failed before may stay failed"
+real = Fi.D.measure
+try:  # every rung roughens a passing turn: the ladder refuses each and the input comes back
+    Fi.D.measure = lambda m, *a, **k: ok_m if m is noisy else rough
+    same2, rpt = Fi.apply(noisy, {"ring": False, "symmetry": None}, check_castability=False, measure=False,
+                          check_printer=True)
+finally:
+    Fi.D.measure = real
+assert same2 is noisy and not rpt["applied"] and rpt["printer_input"]["turn"], rpt.get("why")
+assert all("printer turn" in p for t in rpt["ladder"] for p in t["problems"]), rpt["ladder"]
 print("ok")

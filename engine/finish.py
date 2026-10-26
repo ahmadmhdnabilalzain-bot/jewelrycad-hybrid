@@ -44,8 +44,10 @@ from scipy.sparse import coo_matrix, csr_matrix
 from scipy.spatial import cKDTree
 
 try:  # engine/ on sys.path (CI runs tests from engine/) or the package layout
+    import detail_metrics as D
     import finish_surface as FM
 except ImportError:  # pragma: no cover
+    from . import detail_metrics as D
     from . import finish_surface as FM
 
 POLISH_CAP = 0.08         # mm: Tripo's wobble and terraces: 3–8 µm RMS, steps up to ~0.08 (bench panther, CB05)
@@ -826,6 +828,24 @@ def not_worse(before: dict, after: dict) -> tuple[bool, list]:
     return not why, why
 
 
+PRINTER_GRADES = {"chord": "chord p95", "edge": "detail edge p95", "turn": "turn p95"}
+
+
+def printer_grades(m: dict) -> dict:
+    """Which printer grades (detail_metrics.printer_ready, #280) a mesh's measure fails: {grade: fail text}."""
+    fails = D.printer_ready(m)["fails"]
+    return {g: next((f for f in fails if f.startswith(p)), None) for g, p in PRINTER_GRADES.items()}
+
+
+def printer_not_worse(before: dict, after: dict) -> tuple[bool, list]:
+    """The printer bar no worse (#312): no grade the input passed (chord, detail edge, turn) fails after. A clean
+    skin can pass before the finish; CB08's sculpted signet read turn 4.49° (bar 5°) and 7.71° after sharpen +
+    unsharp, so the finish would have failed a deliverable that passed."""
+    b, a = printer_grades(before), printer_grades(after)
+    why = [f"printer {a[g]} (passed before)" for g in PRINTER_GRADES if b[g] is None and a[g] is not None]
+    return not why, why
+
+
 # --- the step -----------------------------------------------------------------------------------------------------
 
 def gate_metrics(before, after, ring, cb=None, ca=None) -> dict:
@@ -849,11 +869,11 @@ def _cast_summary(c: dict) -> dict:
 
 def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: bool = True, measure: bool = True,
           steps=("polish", "sharpen", "regularise", "symmetry"), max_edge: float = MAX_EDGE_MM,
-          refine: str = "uniform") -> tuple[trimesh.Trimesh, dict]:
+          refine: str = "uniform", check_printer: bool | None = None) -> tuple[trimesh.Trimesh, dict]:
     """House-level finish of a sculpted (Tripo-kept) mesh in mm. Returns (mesh, report).
 
     The steps run in order and every stage is kept. The finished mesh is tried first; if a guard says no
-    (watertight, volume, castability no worse), the last step is dropped and the previous stage tried (the ladder:
+    (watertight, volume, castability no worse, the printer bar no worse), the last step is dropped and the previous stage tried (the ladder:
     all → without the repeated elements → polish only); the input comes back unchanged only when even the polish
     would harm it. refine="local" subdivides only the unprotected faces still over max_edge (refine_local)
     instead of the whole mesh."""
@@ -908,6 +928,10 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
     cb = castability(mesh, ring) if check_castability else None
     if cb is not None:
         rep["castability_input"] = _cast_summary(cb)
+    # the printer bar no worse (#312): ~8 s a measure on 1.5 M faces; defaults with the castability guard
+    pm0 = D.measure(mesh) if (check_castability if check_printer is None else check_printer) else None
+    if pm0 is not None:
+        rep["printer_input"] = {g: f is None for g, f in printer_grades(pm0).items()}
     tried = []
     chosen = m = None  # the stages list holds the only reference to each stage
     for k in range(len(stages), 0, -1):
@@ -929,6 +953,8 @@ def apply(mesh: trimesh.Trimesh, spec=None, *, protect=None, check_castability: 
             problems.append("not watertight")
         if abs(dv) > MAX_VOLUME_CHANGE:
             problems.append(f"volume {dv:+.3%}")
+        if pm0 is not None and not problems:
+            problems.extend(printer_not_worse(pm0, D.measure(cand))[1])
         ca = None
         if cb is not None and not problems:
             ca = castability(cand, ring)
